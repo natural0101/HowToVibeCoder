@@ -1,0 +1,542 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using UnityEngine;
+
+namespace HowToVibeCoder.Coop
+{
+    [Serializable]
+    public struct CoderSnapshotDto
+    {
+        public int netId;
+        public int speciesIdx;
+        public bool isShiny;
+        public bool isGuru;
+        public bool isEnforcer;
+        public float px, py, pz;
+        public float yaw;
+        public int state;
+        public float hp;
+    }
+
+    [Serializable]
+    public sealed class WorldSnapshotDto
+    {
+        public int cash;
+        public int seated;
+        public bool hasKeycard;
+        public bool elevatorRepaired;
+        public bool wifiActive;
+        public float baitX, baitY, baitZ;
+        public int spilledCoolersMask;
+
+        public int bossState;
+        public float bossHp;
+        public float bossShield;
+        public int bossPhase;
+        public float bossX, bossY, bossZ;
+        public float bossYaw;
+
+        public List<CoderSnapshotDto> coders = new List<CoderSnapshotDto>();
+    }
+
+    /// <summary>
+    /// Authoritative Host -> Guest 3-Player Co-op World Synchronization:
+    /// - Auto-attached to LanCoopSession in Awake() (zero scene rebuild dependency)
+    /// - Host broadcasts compact world snapshots every 0.12s (VibeCoderNPCs, shared Cash/Flags/Bait,
+    ///   Spilled Water Coolers bitmask, Elevator Boss state & transform)
+    /// - Guest smoothly applies snapshots (creating/updating/removing VibeCoderNPCs by NetId via ApplyNetworkSnapshot)
+    /// - Includes RunLocalLoopbackVerification(out string report) for automated 2-peer UDP QA testing.
+    /// </summary>
+    public sealed class CoopWorldSync : MonoBehaviour
+    {
+        public static CoopWorldSync Instance { get; private set; }
+
+        public const float SnapshotInterval = 0.12f;
+
+        private LanCoopSession _session;
+        private float _sendTimer;
+        private int _nextCoderNetId = 100;
+
+        private readonly List<InteractableStation> _waterCoolers = new List<InteractableStation>();
+        private readonly Dictionary<int, VibeCoderNPC> _coderLookup = new Dictionary<int, VibeCoderNPC>();
+        private readonly HashSet<int> _seenNetIds = new HashSet<int>();
+        private readonly WorldSnapshotDto _outgoingSnapshot = new WorldSnapshotDto();
+
+        private bool _coolersCached;
+        private bool _hasBossTarget;
+        private Vector3 _bossTargetPos;
+        private float _bossTargetYaw;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+            Instance = this;
+            _session = GetComponent<LanCoopSession>();
+        }
+
+        private void OnEnable()
+        {
+            if (_session == null) _session = GetComponent<LanCoopSession>() ?? LanCoopSession.Instance;
+            if (_session != null)
+            {
+                _session.OnWorldSnapshotJson += HandleWorldSnapshotJson;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_session != null)
+            {
+                _session.OnWorldSnapshotJson -= HandleWorldSnapshotJson;
+            }
+        }
+
+        private void Update()
+        {
+            if (_session == null) _session = LanCoopSession.Instance;
+            if (_session == null || !_session.IsCoopActive) return;
+
+            if (_session.Role == CoopRole.Host)
+            {
+                _sendTimer -= GameStateManager.UnscaledStep;
+                if (_sendTimer <= 0f)
+                {
+                    _sendTimer = SnapshotInterval;
+                    BroadcastWorldSnapshot();
+                }
+            }
+            else if (_session.Role == CoopRole.Guest && _hasBossTarget)
+            {
+                var boss = ElevatorBossController.Instance;
+                if (boss != null && boss.IsActive)
+                {
+                    float blend = 1f - Mathf.Exp(-12f * Time.deltaTime);
+                    boss.transform.position = Vector3.Lerp(boss.transform.position, _bossTargetPos, blend);
+                    boss.transform.rotation = Quaternion.Slerp(boss.transform.rotation, Quaternion.Euler(0f, _bossTargetYaw, 0f), blend);
+                }
+            }
+        }
+
+        private void CacheWaterCoolersIfNeeded()
+        {
+            if (_coolersCached && _waterCoolers.Count > 0) return;
+            _waterCoolers.Clear();
+            var stations = FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+            for (int i = 0; i < stations.Length; i++)
+            {
+                if (stations[i] != null && stations[i].Kind == StationKind.WaterCooler)
+                {
+                    _waterCoolers.Add(stations[i]);
+                }
+            }
+
+            // Deterministic spatial ordering so Host and Guest assign identical bitmask indices
+            _waterCoolers.Sort((a, b) =>
+            {
+                int cmpX = Mathf.RoundToInt(a.transform.position.x * 10f).CompareTo(Mathf.RoundToInt(b.transform.position.x * 10f));
+                if (cmpX != 0) return cmpX;
+                return Mathf.RoundToInt(a.transform.position.z * 10f).CompareTo(Mathf.RoundToInt(b.transform.position.z * 10f));
+            });
+            _coolersCached = true;
+        }
+
+        public VibeCoderNPC FindCoderByNetId(int netId)
+        {
+            if (netId <= 0) return null;
+            if (_coderLookup.TryGetValue(netId, out var cached) && cached != null)
+            {
+                return cached;
+            }
+
+            var all = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                var npc = all[i];
+                if (npc == null) continue;
+                if (npc.NetId > 0) _coderLookup[npc.NetId] = npc;
+                if (npc.NetId == netId) return npc;
+            }
+            return null;
+        }
+
+        private void BroadcastWorldSnapshot()
+        {
+            var gsm = GameStateManager.Instance;
+            var boss = ElevatorBossController.Instance;
+            CacheWaterCoolersIfNeeded();
+
+            _outgoingSnapshot.cash = gsm != null ? gsm.Cash : 0;
+            _outgoingSnapshot.seated = gsm != null ? gsm.SeatedCodersCount : 0;
+            _outgoingSnapshot.hasKeycard = gsm != null && gsm.HasElevatorKeycard;
+            _outgoingSnapshot.elevatorRepaired = gsm != null && gsm.ElevatorRepaired;
+            _outgoingSnapshot.wifiActive = gsm != null && gsm.FreeWifiBaitActive;
+            if (gsm != null)
+            {
+                _outgoingSnapshot.baitX = gsm.ActiveBaitPosition.x;
+                _outgoingSnapshot.baitY = gsm.ActiveBaitPosition.y;
+                _outgoingSnapshot.baitZ = gsm.ActiveBaitPosition.z;
+            }
+
+            int coolerMask = 0;
+            for (int i = 0; i < _waterCoolers.Count && i < 31; i++)
+            {
+                if (_waterCoolers[i] != null && _waterCoolers[i].IsEmpty)
+                {
+                    coolerMask |= (1 << i);
+                }
+            }
+            _outgoingSnapshot.spilledCoolersMask = coolerMask;
+
+            if (boss != null)
+            {
+                _outgoingSnapshot.bossState = (int)boss.State;
+                _outgoingSnapshot.bossHp = boss.Hp;
+                _outgoingSnapshot.bossShield = boss.ShieldHp;
+                _outgoingSnapshot.bossPhase = boss.Phase;
+                _outgoingSnapshot.bossX = boss.transform.position.x;
+                _outgoingSnapshot.bossY = boss.transform.position.y;
+                _outgoingSnapshot.bossZ = boss.transform.position.z;
+                _outgoingSnapshot.bossYaw = boss.transform.eulerAngles.y;
+            }
+            else
+            {
+                _outgoingSnapshot.bossState = 0;
+                _outgoingSnapshot.bossHp = 0f;
+                _outgoingSnapshot.bossShield = 0f;
+                _outgoingSnapshot.bossPhase = 1;
+            }
+
+            _outgoingSnapshot.coders.Clear();
+            var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            for (int i = 0; i < coders.Length; i++)
+            {
+                var npc = coders[i];
+                if (npc == null) continue;
+                if (npc.NetId <= 0)
+                {
+                    npc.NetId = _nextCoderNetId++;
+                }
+                _coderLookup[npc.NetId] = npc;
+
+                Vector3 p = npc.transform.position;
+                _outgoingSnapshot.coders.Add(new CoderSnapshotDto
+                {
+                    netId = npc.NetId,
+                    speciesIdx = npc.SpeciesIndex,
+                    isShiny = npc.IsShiny,
+                    isGuru = npc.IsGuru,
+                    isEnforcer = npc.IsEnforcer,
+                    px = p.x,
+                    py = p.y,
+                    pz = p.z,
+                    yaw = npc.transform.eulerAngles.y,
+                    state = (int)npc.State,
+                    hp = npc.Health
+                });
+            }
+
+            string payload = JsonUtility.ToJson(_outgoingSnapshot);
+            _session.SendCustomPacket(new CoopPacketDto
+            {
+                kind = "world",
+                playerId = _session.LocalPlayerId,
+                cash = _outgoingSnapshot.cash,
+                seated = _outgoingSnapshot.seated,
+                bossHp = _outgoingSnapshot.bossHp,
+                bossShield = _outgoingSnapshot.bossShield,
+                payload = payload
+            }, false);
+        }
+
+        private void HandleWorldSnapshotJson(string json)
+        {
+            if (_session == null || _session.Role != CoopRole.Guest || string.IsNullOrEmpty(json)) return;
+
+            WorldSnapshotDto snap;
+            try
+            {
+                snap = JsonUtility.FromJson<WorldSnapshotDto>(json);
+            }
+            catch
+            {
+                return;
+            }
+            if (snap == null) return;
+
+            var gsm = GameStateManager.Instance;
+            if (gsm != null)
+            {
+                gsm.Cash = snap.cash;
+                gsm.SeatedCodersCount = snap.seated;
+                gsm.HasElevatorKeycard = snap.hasKeycard;
+                gsm.ElevatorRepaired = snap.elevatorRepaired;
+                gsm.FreeWifiBaitActive = snap.wifiActive;
+                gsm.ActiveBaitPosition = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
+            }
+
+            ApplyCoolerBitmask(snap.spilledCoolersMask);
+            ApplyBossSnapshot(snap);
+            ApplyCodersSnapshot(snap.coders, gsm);
+        }
+
+        private void ApplyCoolerBitmask(int mask)
+        {
+            if (mask == 0) return;
+            CacheWaterCoolersIfNeeded();
+            for (int i = 0; i < _waterCoolers.Count && i < 31; i++)
+            {
+                if ((mask & (1 << i)) == 0) continue;
+                var cooler = _waterCoolers[i];
+                if (cooler != null && !cooler.IsEmpty)
+                {
+                    if (cooler.CanInteract())
+                    {
+                        cooler.Interact(gameObject);
+                    }
+                    else
+                    {
+                        cooler.IsEmpty = true;
+                    }
+                }
+            }
+        }
+
+        private void ApplyBossSnapshot(WorldSnapshotDto snap)
+        {
+            var boss = ElevatorBossController.Instance;
+            if (boss == null) return;
+
+            boss.State = (ElevatorBossState)Mathf.Clamp(snap.bossState, 0, 8);
+            boss.Hp = snap.bossHp;
+            boss.ShieldHp = snap.bossShield;
+            boss.Phase = Mathf.Clamp(snap.bossPhase, 1, 3);
+
+            if (boss.IsActive)
+            {
+                if (boss.BossVisualRoot != null && !boss.BossVisualRoot.activeSelf)
+                {
+                    boss.BossVisualRoot.SetActive(true);
+                }
+                _bossTargetPos = new Vector3(snap.bossX, snap.bossY, snap.bossZ);
+                _bossTargetYaw = snap.bossYaw;
+                if (!_hasBossTarget)
+                {
+                    boss.transform.position = _bossTargetPos;
+                    boss.transform.rotation = Quaternion.Euler(0f, _bossTargetYaw, 0f);
+                }
+                _hasBossTarget = true;
+            }
+            else
+            {
+                _hasBossTarget = false;
+            }
+        }
+
+        private void ApplyCodersSnapshot(List<CoderSnapshotDto> coders, GameStateManager gsm)
+        {
+            _coderLookup.Clear();
+            var existing = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            for (int i = 0; i < existing.Length; i++)
+            {
+                var npc = existing[i];
+                if (npc != null && npc.NetId > 0)
+                {
+                    _coderLookup[npc.NetId] = npc;
+                }
+            }
+
+            _seenNetIds.Clear();
+            if (coders != null)
+            {
+                for (int i = 0; i < coders.Count; i++)
+                {
+                    var c = coders[i];
+                    if (c.netId <= 0) continue;
+                    _seenNetIds.Add(c.netId);
+
+                    if (!_coderLookup.TryGetValue(c.netId, out var npc) || npc == null)
+                    {
+                        var go = new GameObject($"NetVibeCoder_{c.netId}");
+                        npc = go.AddComponent<VibeCoderNPC>();
+                        npc.Initialize(c.speciesIdx, new Vector3(c.px, c.py, c.pz), c.isGuru, c.isEnforcer, c.isShiny);
+                        npc.NetId = c.netId;
+                        _coderLookup[c.netId] = npc;
+                    }
+
+                    // Keep smooth local shoulder carry if this guest is carrying the coder right now
+                    if (gsm != null && gsm.CarriedCoder == npc) continue;
+
+                    npc.ApplyNetworkSnapshot(
+                        new Vector3(c.px, c.py, c.pz),
+                        c.yaw,
+                        (CoderAIState)Mathf.Clamp(c.state, 0, 6),
+                        c.hp,
+                        c.isShiny);
+                }
+            }
+
+            for (int i = 0; i < existing.Length; i++)
+            {
+                var npc = existing[i];
+                if (npc == null) continue;
+                if (gsm != null && gsm.CarriedCoder == npc) continue;
+                if (npc.NetId <= 0 || !_seenNetIds.Contains(npc.NetId))
+                {
+                    Destroy(npc.gameObject);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Automated QA loopback test verifying all 3 co-op peers (Host + Guest1 + Guest2) over 127.0.0.1 UDP:
+        /// tests 3-player pose/hello, WorldSnapshotDto broadcast to both guests, emote, friendly-fire, revive, and coder throw packets.
+        /// </summary>
+        public static bool RunLocalLoopbackVerification(out string report)
+        {
+            UdpClient hostSock = null;
+            UdpClient guest1Sock = null;
+            UdpClient guest2Sock = null;
+            var sb = new StringBuilder();
+            try
+            {
+                hostSock = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+                guest1Sock = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+                guest2Sock = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+                hostSock.Client.ReceiveTimeout = 600;
+                guest1Sock.Client.ReceiveTimeout = 600;
+                guest2Sock.Client.ReceiveTimeout = 600;
+
+                var hostEp = (IPEndPoint)hostSock.Client.LocalEndPoint;
+                var guest1Ep = (IPEndPoint)guest1Sock.Client.LocalEndPoint;
+                var guest2Ep = (IPEndPoint)guest2Sock.Client.LocalEndPoint;
+
+                // 1. Both Guest1 (Slot #2) & Guest2 (Slot #3) -> Host hello + pose
+                var hello1 = new CoopPacketDto { kind = "hello", playerId = 2002, displayName = "QA_Guest1", px = 3.5f, py = 0.05f, pz = 8.25f, yaw = 135f, weapon = (int)WeaponType.Belt };
+                var hello2 = new CoopPacketDto { kind = "hello", playerId = 3003, displayName = "QA_Guest2", px = -2.4f, py = 0.05f, pz = 9.10f, yaw = 210f, weapon = (int)WeaponType.SolderingIron };
+                byte[] h1b = Encoding.UTF8.GetBytes(JsonUtility.ToJson(hello1));
+                byte[] h2b = Encoding.UTF8.GetBytes(JsonUtility.ToJson(hello2));
+                guest1Sock.Send(h1b, h1b.Length, hostEp);
+                guest2Sock.Send(h2b, h2b.Length, hostEp);
+
+                IPEndPoint from = new IPEndPoint(IPAddress.Any, 0);
+                var rx1 = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(hostSock.Receive(ref from)));
+                var rx2 = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(hostSock.Receive(ref from)));
+                bool gotBoth = (rx1.playerId == 2002 && rx2.playerId == 3003) || (rx1.playerId == 3003 && rx2.playerId == 2002);
+                if (!gotBoth || rx1.kind != "hello" || rx2.kind != "hello")
+                {
+                    report = "FAIL: 3-peer hello packet mismatch";
+                    return false;
+                }
+                sb.AppendLine("PASS: 3-peer (Host+Guest1+Guest2) hello/pose loopback verified.");
+
+                // 2. Host -> Guest1 & Guest2 full WorldSnapshotDto
+                var worldSnap = new WorldSnapshotDto
+                {
+                    cash = 1337,
+                    seated = 2,
+                    hasKeycard = true,
+                    elevatorRepaired = false,
+                    wifiActive = true,
+                    baitX = 4.65f,
+                    baitY = 0f,
+                    baitZ = 12.15f,
+                    spilledCoolersMask = 0b0101,
+                    bossState = (int)ElevatorBossState.Combat,
+                    bossHp = 840f,
+                    bossShield = 95f,
+                    bossPhase = 2,
+                    bossX = 0f,
+                    bossY = 0f,
+                    bossZ = -15.5f,
+                    bossYaw = 180f,
+                    coders = new List<CoderSnapshotDto>
+                    {
+                        new CoderSnapshotDto
+                        {
+                            netId = 101,
+                            speciesIdx = 6,
+                            isShiny = true,
+                            px = -6.2f,
+                            py = 0.01f,
+                            pz = 4.4f,
+                            yaw = 45f,
+                            state = (int)CoderAIState.Subdued,
+                            hp = 12f
+                        }
+                    }
+                };
+                var worldPkt = new CoopPacketDto
+                {
+                    kind = "world",
+                    playerId = 1001,
+                    cash = worldSnap.cash,
+                    payload = JsonUtility.ToJson(worldSnap)
+                };
+                byte[] worldBytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(worldPkt));
+                hostSock.Send(worldBytes, worldBytes.Length, guest1Ep);
+                hostSock.Send(worldBytes, worldBytes.Length, guest2Ep);
+
+                foreach (var gs in new[] { guest1Sock, guest2Sock })
+                {
+                    var rxWorldPkt = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(gs.Receive(ref from)));
+                    var rxWorld = JsonUtility.FromJson<WorldSnapshotDto>(rxWorldPkt.payload);
+                    if (rxWorld == null || rxWorld.cash != 1337 || !rxWorld.hasKeycard || rxWorld.spilledCoolersMask != 5 ||
+                        rxWorld.bossPhase != 2 || rxWorld.coders == null || rxWorld.coders.Count != 1 ||
+                        rxWorld.coders[0].netId != 101 || !rxWorld.coders[0].isShiny)
+                    {
+                        report = "FAIL: 3-peer world snapshot round-trip mismatch";
+                        return false;
+                    }
+                }
+                sb.AppendLine("PASS: Host->Guest1+Guest2 WorldSnapshotDto (3/3 slots) verified.");
+
+                // 3. Viral packets: emote, friendly-fire, revive, throw to both guests
+                var viralPackets = new[]
+                {
+                    new CoopPacketDto { kind = "emote", playerId = 1001, intArg = (int)CoopEmoteKind.Dance90s },
+                    new CoopPacketDto { kind = "ff", playerId = 1001, targetPlayerId = 2002, intArg = (int)WeaponType.Belt, vx = 8.5f, vy = 3.2f, vz = 0f },
+                    new CoopPacketDto { kind = "revive", playerId = 1001, targetPlayerId = 2002, boolArg = true },
+                    new CoopPacketDto { kind = "throw", playerId = 2002, intArg = 101, px = 1f, py = 1.5f, pz = 2f, vx = 0f, vy = 4.2f, vz = 10.5f }
+                };
+                for (int i = 0; i < viralPackets.Length; i++)
+                {
+                    byte[] raw = Encoding.UTF8.GetBytes(JsonUtility.ToJson(viralPackets[i]));
+                    hostSock.Send(raw, raw.Length, guest1Ep);
+                    hostSock.Send(raw, raw.Length, guest2Ep);
+                    foreach (var gs in new[] { guest1Sock, guest2Sock })
+                    {
+                        var rx = JsonUtility.FromJson<CoopPacketDto>(Encoding.UTF8.GetString(gs.Receive(ref from)));
+                        if (rx.kind != viralPackets[i].kind || rx.intArg != viralPackets[i].intArg)
+                        {
+                            report = $"FAIL: viral packet '{viralPackets[i].kind}' mismatch";
+                            return false;
+                        }
+                    }
+                }
+                sb.AppendLine("PASS: 3-peer viral packets (emote/ff/revive/throw) verified.");
+                report = sb.ToString().Trim();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                report = $"FAIL: Loopback exception: {ex.Message}";
+                return false;
+            }
+            finally
+            {
+                try { hostSock?.Close(); } catch { }
+                try { guest1Sock?.Close(); } catch { }
+                try { guest2Sock?.Close(); } catch { }
+            }
+        }
+    }
+}

@@ -1,0 +1,874 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.UI;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace HowToVibeCoder.Editor
+{
+    public static class PlaythroughValidator
+    {
+        [Serializable] private class Check
+        {
+            public int number;
+            public string title, status = "NOT_RUN";
+            public float atShiftSeconds;
+            public List<string> observations = new();
+        }
+
+        [Serializable] private class Report
+        {
+            public string utc, unity, scene, status = "RUNNING", failure;
+            public string driver = "Real Windows batch Play Mode, native player loop, 20 Hz. Inputs and UI/interaction commands; named encounter fixtures are listed below.";
+            public float stepSeconds = .05f, shiftSeconds, endingSeconds;
+            public int frames, passed, contractsPaid, exceptions;
+            public List<Check> checks = new();
+            public List<string> errors = new(), screenshots = new();
+        }
+
+        private static readonly string[] Titles = {
+            "Ground hall, technical stairs and north airlock", "Frogs / bug tracker / $15 net", "Bait / belt / carry / Tarot / slot / intake desk",
+            "Open office", "Active bounties and purchases", "North security airlock",
+            "Panel repair and boss intro", "Live boss fight", "Boss verdict",
+            "Independent cabin ending"
+        };
+        private static Report report;
+        private static Check check;
+        private static BatchPlayModeLoop loop;
+        private static Keyboard keyboard;
+        private static Mouse mouse;
+        private static GameStateManager G => GameStateManager.Instance;
+        private static FloorThreatDirector D => FloorThreatDirector.Instance;
+        private static PlayerFPSController P => PlayerFPSController.Instance;
+        private static ElevatorBossController B => ElevatorBossController.Instance;
+        private static WeaponSystem W => WeaponSystem.Instance;
+        private static string Root => Path.GetFullPath(Path.Combine(Application.dataPath,".."));
+        private static T[] All<T>() where T:Object => Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+        private static InteractableStation Station(StationKind kind) => All<InteractableStation>().First(s=>s.Kind==kind);
+        private static QuarantineGateController[] Gates => All<QuarantineGateController>();
+        private static void Save() => File.WriteAllText(Path.Combine(Root,"Logs/playthrough-report.json"),JsonUtility.ToJson(report,true));
+        private static void OnLog(string message,string stack,LogType type)
+        {
+            if (type == LogType.Exception) report.exceptions++;
+            if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert)
+                if (report.errors.Count < 30) report.errors.Add(message+"\\n"+stack);
+        }
+
+        public static async void RunFullCampaignSimulation()
+        {
+            BatchPlayModeLoop.SilenceAudio();
+            await System.Threading.Tasks.Task.Yield();
+            if (!Application.isBatchMode || !Environment.GetCommandLineArgs().Contains("-quit") || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+                throw new InvalidOperationException("Requires GPU-backed -batchmode -quit.");
+            report = new Report {utc=DateTime.UtcNow.ToString("o"),unity=Application.unityVersion,scene=Floor1SceneBuilder.ScenePath};
+            foreach (string title in Titles) report.checks.Add(new Check{number=report.checks.Count+1,title=title});
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                Save();
+                EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+                using (loop = new BatchPlayModeLoop())
+                {
+                    UnityEngine.Random.InitState(1937); // Seed the initial population as well as the shift.
+                    loop.Enter();
+                    var previousRouting=InputSystem.settings.editorInputBehaviorInPlayMode;
+                    InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                    var background = InputSystem.settings.backgroundBehavior;
+                    InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+                    keyboard = InputSystem.AddDevice<Keyboard>();
+                    mouse = InputSystem.AddDevice<Mouse>();
+                    InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent();
+                    InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
+                    try
+                    {
+                        UnityEngine.Random.InitState(1937);
+                        Frames(2);
+                        G.StartNewShift(true);
+                        DestructionProof();
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("Floor1_Entropic");
+                        Frames(2); G.StartNewShift(true);
+                        payouts.Clear(); awards.Clear();
+                        G.OnContractPaid += (index,reward)=>payouts.Add(reward);
+                        G.OnCashEarned += (amount,reason)=>{ if(reason!=null) awards.Add(amount); };
+                        Campaign();
+                    }
+                    finally
+                    {
+                        InputSystem.RemoveDevice(keyboard);
+                        InputSystem.RemoveDevice(mouse);
+                        InputSystem.settings.editorInputBehaviorInPlayMode=previousRouting;
+                        InputSystem.settings.backgroundBehavior=background;
+                    }
+                }
+                if (report.errors.Count != 0 || report.passed != 10) throw new InvalidOperationException("Incomplete or runtime errors.");
+                if (report.screenshots.Distinct().Count() != 7)
+                    throw new InvalidOperationException("Incomplete campaign proof set.");
+                string proofCopy = Environment.GetEnvironmentVariable("VIBE_PLAYTHROUGH_PROOF_DIR");
+                if (!string.IsNullOrEmpty(proofCopy))
+                {
+                    Directory.CreateDirectory(proofCopy);
+                    foreach (string shot in report.screenshots)
+                        File.Copy(Path.Combine(Root, shot), Path.Combine(proofCopy, Path.GetFileName(shot)), true);
+                }
+                report.status="PASS";
+            }
+            catch(Exception e)
+            {
+                report.exceptions++;
+                report.status="FAIL";
+                report.failure=e.ToString();
+                if (check!=null && check.status=="RUNNING") check.status="FAIL";
+                Debug.LogWarning(report.failure);
+            }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+                Save();
+                UnityEditor.EditorApplication.Exit(report.status=="PASS"?0:1);
+            }
+        }
+
+        public static async void CaptureArchitecturalSpawn()
+        {
+            BatchPlayModeLoop.SilenceAudio();
+            await System.Threading.Tasks.Task.Yield();
+            report=new Report();
+            Application.logMessageReceived+=OnLog;
+            try
+            {
+                EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+                using(loop=new BatchPlayModeLoop())
+                {
+                    loop.Enter();
+                    Frames(2);
+                    G.StartNewShift(true);
+                    if(P.transform.position.y >= -3f) throw new InvalidOperationException("Incorrect ground-hall spawn");
+                    Shot("ground_hall_overhaul_01_spawn",P.PlayerCamera.transform.position,new Vector3(-5.9f,-2,.5f));
+                    check=new Check { title="Architectural route" };
+                    ClimbStairs(false);
+                    G.OwnedWeaponsMask|=1<<(int)WeaponType.MicroUzi;
+                    W.Equip(WeaponType.MicroUzi);
+                    var security=GameObject.Find("tech_section_gate");
+                    if(!security) throw new InvalidOperationException("Missing north access plate.");
+                    Pose(security.transform.position+new Vector3(.35f,-1.55f,3.12f),security.transform.position);
+                    Frames(5);
+                    Shot("arch_qc_uzi",P.PlayerCamera.transform.position,security.transform.position,true);
+                    var desk=All<Transform>().First(t=>t.name.EndsWith("DualMonitorDesk") && t.Find("memo_pad"));
+                    Vector3 surface=desk.TransformPoint(new Vector3(0,.78f,0));
+                    Shot("arch_qc_workstation",desk.TransformPoint(new Vector3(-.4f,1.58f,-1.4f)),surface);
+                    Debug.Log("[ArchOverhaul] Captured player spawn, walked both stair flights, equipped MicroUzi and inspected dressed workstation.");
+
+                }
+                UnityEditor.EditorApplication.Exit(0);
+            }
+            catch(Exception error)
+            {
+                Debug.LogException(error);
+                UnityEditor.EditorApplication.Exit(1);
+            }
+            finally { Application.logMessageReceived-=OnLog; }
+        }
+
+        public static void CaptureBossArmor()
+        {
+            BatchPlayModeLoop.SilenceAudio();
+            report = new Report();
+            EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+            bool oldEnabled = UnityEditor.EditorSettings.enterPlayModeOptionsEnabled;
+            var oldOptions = UnityEditor.EditorSettings.enterPlayModeOptions;
+            UnityEditor.EditorSettings.enterPlayModeOptions = UnityEditor.EnterPlayModeOptions.DisableDomainReload;
+            UnityEditor.EditorSettings.enterPlayModeOptionsEnabled = true;
+            bool started = false;
+            int combatFrame = -1;
+            var deadline = DateTime.UtcNow.AddMinutes(4);
+            UnityEditor.EditorApplication.update += Tick;
+            UnityEditor.EditorApplication.EnterPlaymode();
+
+            void Tick()
+            {
+                int exitCode = 0;
+                try
+                {
+                    if (DateTime.UtcNow > deadline) throw new TimeoutException("Combat capture timed out");
+                    if (!Application.isPlaying || !G || !P || !B) return;
+                    if (!started)
+                    {
+                        started = true;
+                        Time.captureDeltaTime = .05f;
+                        G.StartNewShift(true);
+                        B.TriggerBossSequenceAfterSoldering();
+                        Pose(B.transform.position + new Vector3(.4f, .05f, -8.6f), B.transform.position + Vector3.up);
+                        return;
+                    }
+                    if (!B.IsInCombat) return;
+                    if (combatFrame < 0)
+                    {
+                        G.OwnedWeaponsMask |= 1 << (int)WeaponType.MicroUzi;
+                        W.Equip(WeaponType.MicroUzi);
+                        combatFrame = Time.frameCount;
+                    }
+                    if (Time.frameCount < combatFrame + 20) return;
+                    var skin = B.GetComponentInChildren<SkinnedMeshRenderer>();
+                    if (!skin || !skin.sharedMesh)
+                        throw new InvalidOperationException("Missing skinned boss");
+                    Bounds MeasurePose()
+                    {
+                        var mesh = skin.sharedMesh;
+                        var vertices = mesh.vertices;
+                        var weights = mesh.boneWeights;
+                        var bind = mesh.bindposes;
+                        var joints = skin.bones;
+                        var matrices = joints.Select((joint, i) => joint.localToWorldMatrix * bind[i]).ToArray();
+                        var bounds = new Bounds(matrices[weights[0].boneIndex0].MultiplyPoint3x4(vertices[0]), Vector3.zero);
+                        for (int i = 0; i < vertices.Length; i++)
+                            bounds.Encapsulate(matrices[weights[i].boneIndex0].MultiplyPoint3x4(vertices[i]));
+                        return bounds;
+                    }
+                    var current = MeasurePose();
+                    var min = current.min;
+                    var max = current.max;
+                    var bloom = VolumeManager.instance.stack.GetComponent<UnityEngine.Rendering.Universal.Bloom>();
+                    var cameraData = P.PlayerCamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                    Debug.Log($"Boss camera bloom {bloom.IsActive()} post {cameraData.renderPostProcessing}");
+                    var center = (min + max) * .5f;
+                    var towards = P.transform.position - center;
+                    towards.y = 0;
+                    towards.Normalize();
+                    float originalFov = P.PlayerCamera.fieldOfView;
+                    P.PlayerCamera.fieldOfView = 47f;
+                    Shot("boss_v2_pass2_unity_combat",center + towards*4.1f + Vector3.up*.35f,center,true);
+                    var chest = center + Vector3.up*(max.y-min.y)*.33f;
+                    P.PlayerCamera.fieldOfView = 34f;
+                    Shot("boss_v2_pass2_unity_closeup",chest + towards*1.85f + Vector3.up*.08f,chest);
+                    P.PlayerCamera.fieldOfView = originalFov;
+
+                    min = MeasurePose().min;
+                    Debug.Log($"Boss armor rendered sole {min.y:F6}");
+                    if (Mathf.Abs(min.y) >= .0005f || !bloom.IsActive() || !cameraData.renderPostProcessing)
+                        throw new InvalidOperationException("Combat ground or bloom check failed");
+                }
+                catch (Exception e) { Debug.LogException(e); exitCode = 1; }
+                UnityEditor.EditorApplication.update -= Tick;
+                UnityEditor.EditorSettings.enterPlayModeOptions = oldOptions;
+                UnityEditor.EditorSettings.enterPlayModeOptionsEnabled = oldEnabled;
+                UnityEditor.EditorApplication.Exit(exitCode);
+            }
+        }
+
+        public static async void CaptureBossGrips()
+        {
+            BatchPlayModeLoop.SilenceAudio();
+            await System.Threading.Tasks.Task.Yield();
+            report = new Report();
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+                using (loop = new BatchPlayModeLoop())
+                {
+                    loop.Enter();
+                    Frames(2);
+                    LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                    G.StartNewShift(true);
+                    B.TriggerBossSequenceAfterSoldering();
+                    Pose(B.transform.position + new Vector3(.4f, .05f, -8.6f), B.transform.position + Vector3.up);
+                    var weapons = new[] { WeaponType.MicroUzi, WeaponType.CaptureNet, WeaponType.Belt, WeaponType.SolderingIron };
+                    for (int i = 0; i < 420 && !B.IsInCombat; i++) Frames(1);
+                    if (!B.IsInCombat) throw new InvalidOperationException("Boss did not enter combat.");
+                    foreach (var weapon in weapons)
+                    {
+                        G.OwnedWeaponsMask |= 1 << (int)weapon;
+                        W.Equip(weapon);
+                        Frames(8);
+                        string name = weapon == WeaponType.MicroUzi ? "f1_uzi_grip_fixed_proof" : "f1_grip_" + weapon;
+                        Shot(name, P.PlayerCamera.transform.position, B.transform.position + Vector3.up, true);
+                    }
+                }
+                if (report.errors.Count > 0) throw new InvalidOperationException(string.Join("\n", report.errors));
+                UnityEditor.EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                UnityEditor.EditorApplication.Exit(1);
+            }
+            finally { Application.logMessageReceived -= OnLog; }
+        }
+
+        static void Begin(int n)
+        {
+            check=report.checks[n-1];check.status="RUNNING"; Save();
+            Debug.Log("[Playthrough] "+n+" "+check.title);
+        }
+        static void Verify(bool truth,string observation)
+        {
+            if (!truth) throw new InvalidOperationException(check?.title+": "+observation);
+            check.observations.Add(observation);
+        }
+        static void Pass()
+        {
+            check.status="PASS"; check.atShiftSeconds=report.shiftSeconds;report.passed++; Save();
+        }
+        static void Frames(int count)
+        {
+            for(int i=0;i<count;i++)
+            {
+                bool playing=G && G.CurrentScreen==GameScreen.Playing;
+                loop.Frame();
+                if (!Application.isPlaying || Mathf.Abs(Time.captureDeltaTime-.05f)>.0002f || Time.deltaTime>.0502f)
+                    throw new InvalidOperationException("Fixed play step lost: "+Time.deltaTime+" screen="+G.CurrentScreen+" scale="+Time.timeScale);
+                if(playing) report.shiftSeconds+=Time.deltaTime;
+                report.frames++;
+                if(report.errors.Count>0) throw new InvalidOperationException(report.errors[0]);
+            }
+        }
+        static void Keypress(Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));Frames(1);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());Frames(1);
+        }
+        // A medical clipboard pauses the economy; measure working time, not menu frames.
+        static void WorkFrames(int count)
+        {
+            for(int frame=0;frame<count;frame++)
+            {
+                if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+                if(G.CurrentScreen!=GameScreen.Playing) throw new InvalidOperationException("Unexpected screen during shift: "+G.CurrentScreen);
+                Frames(1);
+            }
+        }
+        static void Click(string name)
+        {
+            var btn=All<Button>().Single(b=>b.name==name && b.isActiveAndEnabled);
+            if(!btn.interactable) throw new InvalidOperationException("Inactive button: "+name);
+            btn.onClick.Invoke();
+        }
+
+        // A deterministic encounter driver places the player at an interaction approach;
+        // the actual first-person ray, collider, range check and keyboard action must succeed.
+        static void Approach(Component target, float range=2.0f, Vector3? from=null)
+        {
+            var box=target.GetComponent<Collider>() ?? target.GetComponentInChildren<Collider>();
+            var point=box.bounds.center;
+            Vector3 direction=from ?? Vector3.back;
+            string blockers="";
+            foreach(float distance in new[]{range,1.1f,.65f})
+            foreach(var offset in new[]{direction,Vector3.forward,Vector3.right,Vector3.left,Vector3.back,
+                      new Vector3(-1,0,-1).normalized,new Vector3(1,0,1).normalized})
+            {
+                Vector3 pos=point+offset*distance;
+                pos.y=.06f;
+                Pose(pos,point);
+                if(P.WorldRay(new Ray(P.PlayerCamera.transform.position,P.PlayerCamera.transform.forward),P.InteractDistance,out var hit) && (hit.transform==target.transform || hit.transform.IsChildOf(target.transform))) return;
+                if(hit.collider) blockers+=hit.collider.name+" ";
+            }
+            throw new InvalidOperationException("No unobstructed approach to "+target.name+" at "+point+" blocked by "+blockers);
+        }
+
+        static void Pose(Vector3 foot,Vector3 focus)
+        {
+            var cc=P.GetComponent<CharacterController>();
+            cc.enabled=false;P.transform.position=foot;cc.enabled=true;
+            Aim(focus);
+            Physics.SyncTransforms();
+        }
+        static void Aim(Vector3 focus)
+        {
+            Vector3 dir=focus-P.PlayerCamera.transform.position;
+            P.transform.rotation=Quaternion.LookRotation(new Vector3(dir.x,0,dir.z));
+            P.PlayerCamera.transform.localRotation=Quaternion.identity;
+            float pitch=-Mathf.Atan2(dir.y,new Vector2(dir.x,dir.z).magnitude)*Mathf.Rad2Deg;
+            typeof(PlayerFPSController).GetField("_pitch",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(P,pitch);
+            P.CameraPivot.localRotation=Quaternion.Euler(pitch,0,0);
+            P.PlayerCamera.transform.LookAt(focus);
+            Physics.SyncTransforms();
+        }
+        static void ClimbStairs(bool proof)
+        {
+            var controller=P.GetComponent<CharacterController>();
+            foreach(var point in new[]{new Vector2(-5.9f,-.15f),new Vector2(-5.9f,4.25f),new Vector2(-4.1f,4.25f),new Vector2(-4.1f,1.35f),new Vector2(-2.65f,1.35f)})
+            {
+                for(int i=0;i<100;i++)
+                {
+                    var delta=new Vector3(point.x-P.transform.position.x,0,point.y-P.transform.position.z);
+                    if(delta.magnitude<.1f) break;
+                    controller.Move(Vector3.ClampMagnitude(delta,P.WalkSpeed*.05f)); Frames(1);
+                }
+                Verify(Vector2.Distance(point,new Vector2(P.transform.position.x,P.transform.position.z))<.12f,"Stair waypoint "+point+" reached at "+P.transform.position);
+                if(proof && point==new Vector2(-5.9f,4.25f)) Shot("pt_stair_landing",P.PlayerCamera.transform.position,new Vector3(-4.1f,.7f,.35f));
+            }
+            Verify(P.transform.position.y>-.35f,"Reached office floor by stairs");
+        }
+        static void WalkTo(Component target,float reach=2.82f,List<Vector3> rejected=null)
+        {
+            var controller=P.GetComponent<CharacterController>();
+            if(P.transform.position.y < -2.8f) ClimbStairs(false);
+            var path=FloorRoutePilot.Plan(target,reach,rejected);
+            for (int i=1;i<path.Count;i++)
+            {
+                if(!target || G.CurrentScreen!=GameScreen.Playing) return;
+                if(target is VibeCoderNPC && i>1 && Vector3.Distance(path[path.Count-1],target.transform.position)>reach+1.7f) break;
+                for(int attempt=0;attempt<12;attempt++)
+                {
+                    if(!target || G.CurrentScreen!=GameScreen.Playing) return;
+                    if(P.Health<62 && G.CoffeeCharges>0) Keypress(Key.H);
+                    Vector3 delta=path[i]-P.transform.position;delta.y=0;
+                    if(delta.magnitude<.12f) break;
+                    float pace=P.WalkSpeed * (G.CarriedCoder ? .76f : 1f) * (P.DamageSlowed ? .52f : 1f);
+                    controller.Move(Vector3.ClampMagnitude(delta,pace*.05f));Frames(1);
+                }
+            }
+            Physics.SyncTransforms();
+        }
+        static void Use(Component obj)
+        {
+            var rejected=new List<Vector3>();
+            for(int tryAim=0;tryAim<12;tryAim++)
+            {
+                WalkTo(obj,2.82f,rejected);
+                Frames(2);
+                if (G.CurrentScreen == GameScreen.Knockout)
+                {
+                    Until(() => G.CurrentScreen == GameScreen.Playing, 55, "medical recovery on route to " + obj.name);
+                    rejected.Clear();
+                    continue;
+                }
+                Aim((obj.GetComponent<Collider>() ?? obj.GetComponentInChildren<Collider>()).bounds.center);
+                Frames(1);
+                if (!ReferenceEquals(P.CurrentInteractable,obj))
+                {
+                    rejected.Add(P.transform.position);
+                    continue;
+                }
+                bool catchingFrog = obj is BugFrogNPC;
+                int pocketBefore = G.PocketFrogCount;
+                Keypress(Key.E);
+                // A moving frog can leave the ray between aiming and the input frame.
+                // Verify the pickup itself; never count a click on the shop behind it.
+                if (catchingFrog && G.PocketFrogCount <= pocketBefore)
+                {
+                    if (G.CurrentScreen == GameScreen.Shop) Keypress(Key.Escape);
+                    rejected.Clear();
+                    continue;
+                }
+                if (obj is VeronikaBoothController && !G.MetVeronika)
+                    throw new InvalidOperationException($"Reception: target={P.CurrentPromptText}, screen={G.CurrentScreen}, keyDevice={keyboard.enabled}, camera={P.PlayerCamera.transform.position} at {P.PlayerCamera.transform.forward}");
+                return;
+            }
+            throw new InvalidOperationException("E target unavailable: "+obj.name+" actual="+P.CurrentPromptText+" screen="+G.CurrentScreen+" can="+((IInteractable)obj).CanInteract()+" carried="+G.CarriedCoder+" from="+P.PlayerCamera.transform.position+" dir="+P.PlayerCamera.transform.forward+" target="+obj.transform.position);
+        }
+        static void Hit(VibeCoderNPC npc)
+        {
+            if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+            if(P.Health<65 && G.CoffeeCharges>0) Keypress(Key.H);
+            if (W.EquippedWeapon!=WeaponType.Belt) Keypress(Key.Digit2);
+            WalkTo(npc);
+            Aim(npc.GetComponent<Collider>().bounds.center);
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
+            Frames(1);
+            InputSystem.QueueStateEvent(mouse,new MouseState());
+            Frames(10);
+        }
+        static VibeCoderNPC Recruit(bool lured)
+        {
+            for (int attempt=0;attempt<50;attempt++)
+            {
+                var candidates=All<VibeCoderNPC>().Where(n=>!n.IsGuru && !n.IsEnforcer && n.State!=CoderAIState.SeatedAtDesk &&
+                    (!lured || n.State==CoderAIState.LuredAtBait)).OrderBy(n=>(n.transform.position-P.transform.position).sqrMagnitude);
+                foreach(var npc in candidates)
+                {
+                    try { FloorRoutePilot.Plan(npc);return npc; }
+                    catch(InvalidOperationException) { /* A moving recruit may be behind another door. */ }
+                }
+                Frames(10);
+            }
+            throw new InvalidOperationException("No reachable recruit in the lobby.");
+        }
+
+        static VibeCoderNPC Capture(VibeCoderNPC npc)
+        {
+            W.Equip(WeaponType.Belt);
+            for(int i=0;i<20 && npc.State!=CoderAIState.Subdued;i++)
+            {
+                if (i>0 && i%6==0) Use(Station(StationKind.MacBookBaitDesk));
+                Hit(npc);
+            }
+            if(npc.State!=CoderAIState.Subdued) throw new InvalidOperationException("Belt did not subdue "+npc.name+": "+npc.State+" HP "+npc.Health+" ego "+npc.Ego+" distance "+Vector3.Distance(P.transform.position,npc.transform.position)+" screen "+G.CurrentScreen);
+            // A belt cone can subdue a group at the bait. Collect an exposed member
+            // rather than attempting to click through the recruit standing in front.
+            foreach(var candidate in All<VibeCoderNPC>().Where(n=>n.State==CoderAIState.Subdued).OrderBy(n=>n==npc?0:1))
+            {
+                try { FloorRoutePilot.Plan(candidate); }
+                catch(InvalidOperationException) { continue; }
+                for(int attempt=0;attempt<3 && !G.CarriedCoder;attempt++) Use(candidate);
+                if(G.CarriedCoder==candidate){npc=candidate;break;}
+            }
+            Verify(G.CarriedCoder==npc,"NDA carry: "+npc.Species.NameRu+" state="+npc.State+" selected="+P.CurrentPromptText);
+            return npc;
+        }
+        static void CloseSlot()
+        {
+            if(!G.Slot.Active) return;
+            Frames(80);Keypress(Key.Enter);
+            if(G.CurrentScreen!=GameScreen.Playing) throw new InvalidOperationException("777 did not return to play.");
+        }
+        static void Buy(int item)
+        {
+            for(int attempt=0;attempt<4 && G.CurrentScreen!=GameScreen.Shop;attempt++)
+            {
+                if(G.CurrentScreen==GameScreen.Knockout) Until(()=>G.CurrentScreen==GameScreen.Playing,60,"shopping recovery");
+                Use(Station(StationKind.ArsenalCounter));
+            }
+            Verify(G.CurrentScreen==GameScreen.Shop,"Arsenal opened for item "+item);
+            Click("CatalogItem_"+item);Click("Purchase");Keypress(Key.Escape);
+        }
+        static void Contract(int index)
+        {
+            Use(Station(StationKind.ContractBoard));Click("Contract_"+index);
+            if(G.ActiveContractIndex!=index && (G.CompletedMask & (1<<index))==0)
+                throw new InvalidOperationException("Board did not accept "+index);
+        }
+        static void Shot(string name,Vector3 eye, Vector3 look, bool includeHud=false)
+        {
+            var cam=P.PlayerCamera;
+            var tr=cam.transform; Vector3 position=tr.position; Quaternion rotation=tr.rotation;
+            var old=RenderTexture.active;var oldTarget=cam.targetTexture;
+            var format = name.StartsWith("boss_v2_pass2_", StringComparison.Ordinal) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32;
+            var rt=RenderTexture.GetTemporary(1920,1080,24,format);
+            var pixels=new Texture2D(1920,1080,TextureFormat.RGB24,false);
+            Canvas canvas=GameUIManager.Instance.GetComponentInChildren<Canvas>();
+            var mode=canvas.renderMode;
+            var canvasCamera=canvas.worldCamera;
+            var distance=canvas.planeDistance;
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            float scale=canvas.scaleFactor;
+            try
+            {
+                tr.SetPositionAndRotation(eye,Quaternion.LookRotation(look-eye));
+                cam.targetTexture=rt;
+                if(includeHud)
+                {
+                    scaler.enabled=false;
+                    canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera=cam;
+                    canvas.planeDistance=cam.nearClipPlane+.01f;
+                    canvas.scaleFactor=rt.width/scaler.referenceResolution.x;
+                    Canvas.ForceUpdateCanvases();
+                }
+                cam.Render();RenderTexture.active=rt;
+                pixels.ReadPixels(new Rect(0,0,1920,1080),0,0);pixels.Apply();
+                string captureRoot = Environment.GetEnvironmentVariable("VIBE_QA_CAPTURE_DIR")
+                    ?? Path.Combine(Path.GetTempPath(), "teamon-codex-artifacts", "vibecoder-floor1");
+                string path=Path.Combine(captureRoot,name+".png");
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Root,path)));
+                File.WriteAllBytes(Path.Combine(Root,path),pixels.EncodeToPNG()); report.screenshots.Add(path);
+            }
+            finally
+            {
+                tr.SetPositionAndRotation(position,rotation);cam.targetTexture=oldTarget;
+                if(includeHud)
+                {
+                    canvas.worldCamera=canvasCamera;
+                    canvas.renderMode=mode;
+                    canvas.planeDistance=distance;
+                    scaler.enabled=true;
+                    canvas.scaleFactor=scale;
+                    Canvas.ForceUpdateCanvases();
+                }
+                RenderTexture.active=old;RenderTexture.ReleaseTemporary(rt);Object.Destroy(pixels);
+            }
+        }
+
+        static void FireFrame()
+        {
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
+            Frames(1);
+            InputSystem.QueueStateEvent(mouse,new MouseState());
+            Frames(1);
+        }
+        static void AttackUntil(Component target,WeaponType weapon,Func<bool> ended,Action beforeShot=null)
+        {
+            W.Equip(weapon);
+            for(int shot=0;shot<(target is ElevatorBossController ? 1200 : 240) && !ended();shot++)
+            {
+                if(G.CurrentScreen==GameScreen.Knockout) throw new InvalidOperationException("Knocked out fighting "+weapon);
+                if(P.Health<64 && G.CoffeeCharges>0) Keypress(Key.H);
+                var col=target.GetComponent<Collider>();
+                var focus=col.bounds.center;
+                float range=weapon==WeaponType.SolderingIron ? 3.2f : 27;
+                var ray=new Ray(P.PlayerCamera.transform.position,focus-P.PlayerCamera.transform.position);
+                var triggers=weapon==WeaponType.SolderingIron ? QueryTriggerInteraction.Collide : QueryTriggerInteraction.Ignore;
+                if(!P.WorldRay(ray,range,out var h,triggers) || !h.transform.IsChildOf(target.transform))
+                    WalkTo(target,range);
+                if(ended()) break;
+                Aim(col.bounds.center);beforeShot?.Invoke();FireFrame();
+                if(!ended() && weapon!=WeaponType.MicroUzi) Frames(9);
+            }
+            if(!ended()) throw new InvalidOperationException("Weapon did not finish "+target.name+" with "+weapon);
+        }
+
+        static void Campaign()
+        {
+            Begin(1);
+            Verify(P.transform.position.y < -3f,"Ground hall spawn");
+            Shot("pt_ground_hall",P.PlayerCamera.transform.position,new Vector3(-5.9f,-2,.5f));
+            ClimbStairs(true);
+            Verify(!G.WestUnlocked && !G.EastUnlocked && Gates.Select(g => g.Zone).Distinct().Count()==3,"Open office and northern interlock");
+            foreach (var gate in Gates)
+                Verify(gate.Leaves.All(x=>x.GetComponent<Collider>().enabled && !x.GetComponent<Collider>().isTrigger),
+                    gate.Zone+": "+gate.Leaves.Length+" solid leaves");
+            Verify(All<InteractableStation>().Count(s=>s.Kind==StationKind.NorthElevatorPanel)==1,"No southern repair bypass");
+            foreach (var locked in new[]{Station(StationKind.NorthElevatorPanel)})
+            {
+                bool reachable=true;
+                try { FloorRoutePilot.Plan(locked); }
+                catch(InvalidOperationException ex) when(ex.Message.StartsWith("No physical walking route")) { reachable=false; }
+                Verify(!reachable,"No walkable approach to locked "+locked.name);
+            }
+            Pass();
+
+            Begin(2);
+            Use(VeronikaBoothController.Instance); Verify(G.MetVeronika,"Veronika greeting");
+            Shot("pt_reception",P.PlayerCamera.transform.position,VeronikaBoothController.Instance.transform.position+Vector3.up);
+            Until(()=>All<BugFrogNPC>().Length>=3,600,"frog spawn");
+            for(int attempt=0;attempt<20 && G.PocketFrogCount<3;attempt++)
+            {
+                var frogsOnFloor=All<BugFrogNPC>();
+                if(frogsOnFloor.Length>0) Use(frogsOnFloor[0]); else Frames(20);
+            }
+            Verify(G.PocketFrogCount==3,"Three live frogs caught by E");
+            var terminal=Station(StationKind.BugTerminal);
+            Use(terminal); int frogs=G.Cash;
+            Verify(frogs>=15 && G.PocketFrogCount==0,"Tracker payout including first net order: $"+frogs);
+            Buy(0);Verify(G.HasWeapon(WeaponType.CaptureNet) && G.Cash==frogs-15,"Net debited exactly $15");
+            Use(terminal);Pass();
+
+            Begin(3);
+            Until(()=>All<QuarantineGateController>().Where(g=>g.Zone==QuarantineZone.West).All(g=>g.IsOpen),80,"west gate open");
+            Use(Station(StationKind.MacBookBaitDesk));Frames(3);
+            var first=Recruit(true);
+            first=Capture(first);bool roll=first.IsShiny || first.Species.Rarity>=VibeCoderRarity.Rare;int before=G.Cash;Use(VeronikaBoothController.Instance);
+            Verify(G.TotalCodersSoldToHr==1 && G.Cash>before && G.LastTarotVerdict.Length>0 && G.Slot.Active==roll,"HR bounty, "+G.LastTarotVerdict);
+            CloseSlot();
+            var second=Recruit(false);
+            second=Capture(second);
+            var desk=GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>();
+            Use(desk);Verify(desk.IsOccupied && second.State==CoderAIState.SeatedAtDesk && G.SeatedCodersCount==1,"Accessible intake desk occupied");
+            Pass();
+
+            Begin(4);
+            Verify(G.CashMultiplier>=1.1f,"Open office staffed");
+            var office=GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>();
+            WalkTo(office);
+            Shot("pt_openspace",P.PlayerCamera.transform.position,GameObject.Find("GalleyDesk_3").transform.position+Vector3.up);
+            Pass(); Begin(5); Contract(2);
+            for(int trip=0;trip<60 && G.Cash<1370;trip++)
+            {
+                if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+                W.Equip(WeaponType.CaptureNet);
+                for(int i=0;i<3 && G.PocketFrogCount<3;i++)
+                {
+                    bool caught=false;
+                    foreach(var frog in All<BugFrogNPC>().Where(f=>f.CanInteract()).OrderBy(f=>(f.transform.position-P.transform.position).sqrMagnitude))
+                    {
+                        try {Use(frog);caught=true;break;}
+                        catch(InvalidOperationException ex) when(ex.Message.StartsWith("No physical walking route") || ex.Message.StartsWith("E target unavailable")) {}
+                    }
+                    if(!caught) Frames(40);
+                }
+                if(G.PocketFrogCount>0) Use(terminal);
+            }
+            Verify(G.Cash>=1370,"Earned loadout and pass");
+            Buy(2);Buy(3);if(!G.HasElevatorKeycard) Buy(GameStateManager.WeaponCatalog.Length);
+            Verify(G.NorthUnlocked && G.HasWeapon(WeaponType.MicroUzi),"Loadout and access");
+            Pass(); Begin(6); Frames(20);
+            Verify(Gates.Single(g => g.Zone == QuarantineZone.North).IsOpen,"Northern airlock open");
+            Use(Station(StationKind.CoffeeMachine));
+            Use(Station(StationKind.NorthElevatorPanel));
+            Verify(G.CurrentScreen==GameScreen.SolderingMinigame,"Reached panel"); Pass(); Begin(7);
+            SolderPanel(); Verify(G.ElevatorRepaired,"Panel repaired");
+            Until(()=>B.IsInCombat,420,"boss intro");Verify(B.IsInCombat && B.Phase==1,"Boss entered arena");
+            Shot("pt_04_boss_combat",P.PlayerCamera.transform.position,B.transform.position+Vector3.up,true);
+            Pass();Begin(8);
+            var started=Time.time;
+            Fight(false);
+            Verify(B.State==ElevatorBossState.Dying || B.IsDefeated,"Boss defeated by live fire; HP "+B.Hp+", player "+P.Health+", combat "+(Time.time-started)+" s");
+            Pass(); Begin(9);
+            Until(()=>B.IsDefeated,100,"meltdown");
+            Verify(B.IsDefeated && G.CurrentScreen==GameScreen.EscapeDossier,"Elevator verdict available");
+            Shot("pt_escape",P.PlayerCamera.transform.position,P.PlayerCamera.transform.position+P.PlayerCamera.transform.forward,true);
+            Click("DossierOpt1"); Verify(G.IsFloor2Unlocked,"Verdict unlocked Floor 2"); Pass();
+            Begin(10); AlternateFromEarnedBranch(); Pass();
+            report.endingSeconds=report.shiftSeconds;
+        }
+
+        static void Fight(bool escape)
+        {
+
+            var controller=P.GetComponent<CharacterController>();
+            WalkTo(Station(StationKind.NorthElevatorCabinEscape));
+            float dodgeUntil=0, dodgeX=0, previousBossY=B.transform.position.y;
+            for(int frame=0;frame<6000 && B.IsInCombat && (!escape || B.Hp>B.MaxHp*.35f);frame++)
+            {
+                if(P.Health<65 && G.CoffeeCharges>0) Keypress(Key.H);
+                var warning=GameObject.Find("Missile lock");
+                if(warning && warning.TryGetComponent<LineRenderer>(out var line))
+                {
+                    dodgeX=line.GetPosition(1).x>0 ? -2.95f : 2.95f;
+                    dodgeUntil=Time.time+.45f;
+                }
+                float goalX=Time.time<dodgeUntil ? dodgeX : 2.6f*Mathf.Sin(Time.time*2);
+                Vector3 waypoint=new Vector3(goalX,P.transform.position.y,-6.3f);
+                controller.Move(Vector3.ClampMagnitude(waypoint-P.transform.position,P.SprintSpeed*.05f));
+                if(frame%80==0) Debug.Log($"Fight {frame}: {P.Health} HP, boss {B.Hp}/{B.ShieldHp}, player {P.transform.position}, boss {B.transform.position}, rounds {W.UziAmmo}");
+                var target=B.GetComponent<Collider>().bounds.center;
+                var eye=P.PlayerCamera.transform.position;
+                if(frame%30==0 && (!P.WorldRay(new Ray(eye,target-eye),45,out var sight,QueryTriggerInteraction.Ignore) || !sight.transform.IsChildOf(B.transform))) WalkTo(B,20);
+                float bossY=B.transform.position.y;
+                if(bossY>.4f && bossY<previousBossY && P.IsGrounded) Keypress(Key.Space);
+                previousBossY=bossY;
+                if(W.EquippedWeapon!=WeaponType.MicroUzi) W.Equip(WeaponType.MicroUzi);
+                var drone=All<BossHunterDrone>().FirstOrDefault();
+                var rogue=All<VibeCoderNPC>().FirstOrDefault(n=>n.State==CoderAIState.Combat && P.WorldRay(new Ray(eye,n.GetComponent<Collider>().bounds.center-eye),40,out var visible,QueryTriggerInteraction.Ignore) && visible.transform.IsChildOf(n.transform));
+                Aim(drone?drone.transform.position:rogue?rogue.GetComponent<Collider>().bounds.center:target);
+                InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left,true));
+                Frames(1);
+            }
+            InputSystem.QueueStateEvent(mouse,new MouseState());
+        }
+
+        static void SolderPanel()
+        {
+            foreach(var key in new[]{Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4})
+            {
+                Keypress(key);
+                Frames(12);
+            }
+            Until(()=>G.ElevatorRepaired,50,"panel completion");
+        }
+
+        static void DestructionProof()
+        {
+            var props=All<HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp>();
+            var glass=All<HowToVibeCoder.EnvironmentFX.BreakableGlassPanel>();
+            var pair=(from prop in props where prop.name.Contains("monitor") from panel in glass
+                      let g=panel.Intact.GetComponentInChildren<Renderer>().bounds.ClosestPoint(prop.transform.position)
+                      orderby Vector3.Distance(g,prop.transform.position) select (prop,g)).First();
+            var focus=(pair.g+pair.prop.transform.position)*.5f;
+            HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp.Blast(focus,5.2f);
+            Frames(6);
+            
+            Shot("f1_destruction_physics_proof",focus+new Vector3(2.1f,1.5f,-2.4f),focus);
+            Debug.Log($"Office destructibles {props.Length}, monitors {props.Count(p=>p.name.Contains("monitor"))}");
+        }
+
+        static readonly List<int> payouts=new();
+        static readonly List<int> awards=new();
+
+        static void Until(Func<bool> predicate,int maxFrames,string eventName)
+        {
+            for(int i=0;i<maxFrames && !predicate();i++) Frames(1);
+            if(!predicate()) throw new InvalidOperationException("Timed out: "+eventName);
+        }
+
+        static void ExtraContracts(VibeCoderNPC worker)
+        {
+            Use(Station(StationKind.CoffeeMachine));
+            for(int frame=0;G.SecurityLevel>=45 && frame<3000;frame++)
+            {
+                if(D.RaidCount>0) Keypress(Key.P);
+                if(P.Health<65) Use(Station(StationKind.CoffeeMachine));
+                ServiceLine();
+                if(worker.IsSlacking) Hit(worker);
+                Frames(1);
+            }
+            Contract(1);
+            check.observations.Add($"Quiet contract accepted: {report.shiftSeconds:F1}s, heat {G.SecurityLevel}");
+            // Use a real rare recruit from the rotating unlocked population.
+            while(G.ActiveContractIndex==1)
+            {
+                var npc=All<VibeCoderNPC>().Where(n=>!n.IsEnforcer && !n.IsGuru && n.State!=CoderAIState.SeatedAtDesk)
+                    .OrderByDescending(n=>n.Species.Rarity).FirstOrDefault();
+                if(!npc){Frames(30);continue;}
+                npc=Capture(npc);
+                if(npc.Species.Rarity!=VibeCoderRarity.Common)
+                    Use(All<InteractableStation>().First(s=>s.Kind==StationKind.GalleyWorkstation && !s.IsOccupied));
+                else {Use(VeronikaBoothController.Instance);CloseSlot();}
+            }
+            Verify(payouts.Contains(980),"Quiet rare hire: $980");
+            Contract(0);
+            Verify(payouts.Contains(650),"Two desks and $450 held: $650, once");
+            Use(Station(StationKind.CoffeeMachine));
+            Contract(3);int waves=0;
+            WalkTo(GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>());
+            for(int i=0;i<950 && G.ActiveContractIndex==3;i++)
+            {
+                waves=Mathf.Max(waves,D.DefenseWaves);
+                if(P.Health<68 && G.CoffeeCharges>0) Keypress(Key.H);
+                if(P.Health<60 && G.CoffeeCharges==0)
+                {
+                    Use(Station(StationKind.CoffeeMachine));
+                    WalkTo(GameObject.Find("GalleyDesk_0").GetComponent<InteractableStation>());
+                }
+                if(D.RaidCount>0) Keypress(Key.P);
+                Frames(1);
+            }
+            Verify(waves==2 && payouts.Contains(1200),"Friday: actually survived 45 seconds and two waves, $1200");
+        }
+
+        static void ServiceLine()
+        {
+            if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
+            if(G.InOutage) Use(Station(StationKind.BugTerminal));
+            if(!D.Commissioned && D.CanCommission(D.NextStation)) Use(D.NextStation);
+        }
+
+        static void RunLines(VibeCoderNPC worker)
+        {
+            // Keep the galley working, handle P1 incidents, travel to the live cabinets.
+            for(int tick=0;tick<24000 && !D.Commissioned;tick+=10)
+            {
+                if(G.CurrentScreen==GameScreen.Knockout){Frames(52);continue;}
+                if(D.RaidCount>0) Keypress(Key.P);
+                if(G.InOutage) Use(Station(StationKind.BugTerminal));
+                if(D.CanCommission(D.NextStation)) Use(D.NextStation);
+                if(tick%200==0 && worker.IsSlacking) Hit(worker);
+                if(P.Health<65) Use(Station(StationKind.CoffeeMachine));
+                if(D.RaidCount>0) Keypress(Key.P);
+                Frames(10);
+            }
+            Verify(D.Commissioned,"Nine live relay handshakes completed, outages serviced");
+        }
+
+        static void AlternateFromEarnedBranch()
+        {
+            // Independent ending fixture: restore earned inventory and commissioned line
+            // checkpoint in a freshly loaded scene, never the combat or victory flags.
+            int mask=G.OwnedWeaponsMask;int cash=G.Cash;
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Floor1_Entropic"); Frames(3);
+            G.OwnedWeaponsMask=mask;G.Cash=cash;G.MetVeronika=true;G.Onboarding=OnboardingStep.Done;G.HasElevatorKeycard=true;
+
+            G.StartNewShift(true);Frames(20);
+            Verify(!G.IsFloor2Unlocked && !G.BossDefeated && B.State==ElevatorBossState.Inactive,"Fresh alternate branch with earned gear, no victory state");
+            Use(Station(StationKind.NorthElevatorPanel));SolderPanel();
+            Until(()=>B.IsInCombat,420,"alternate boss");
+            var cabin=Station(StationKind.NorthElevatorCabinEscape);
+            Fight(true);
+            Use(cabin);Frames(10);
+            Verify(B.State==ElevatorBossState.EscapedPursuit && G.IsFloor2Unlocked && G.CurrentScreen==GameScreen.EscapeDossier && !G.BossDefeated,
+                "Inside cabin: [E] closed doors, opened escape dossier, unlocked floor 2 without killing boss");
+        }
+    }
+}
+
+

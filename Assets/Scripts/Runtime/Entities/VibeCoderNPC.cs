@@ -1,0 +1,2363 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Entities
+{
+    public enum CoderAIState
+    {
+        Patrolling,
+        LuredAtBait,
+        Fleeing,
+        Combat,
+        Subdued,
+        Carried,
+        SeatedAtDesk
+    }
+
+    /// <summary>
+    /// Floor 1 Vibe Coder NPC supporting all 12 species (vc_0..vc_11) with full 10-part hierarchical
+    /// skeleton assembly & animation matching CoderArticulation.cs so every coder stands grounded at Y=0:
+    /// Patrolling -> Lured to MacBook Free Wi-Fi Bait -> Combat (throwing 3D office projectiles) / Fleeing ->
+    /// Subdued (kneeling/dizzy, ready for [E] NDA capture) -> Carried -> Seated at Open-Space desk for passive cash!
+    /// </summary>
+    public sealed class VibeCoderNPC : MonoBehaviour, IDamageable, IInteractable
+    {
+        [Header("Species & Stats")]
+        public int SpeciesIndex;
+        public VibeCoderSpeciesDef Species;
+        public CoderAIState State = CoderAIState.Patrolling;
+        public float MaxHealth = 90f;
+        public float Health = 90f;
+        public float Ego = 100f;
+        public float MoveSpeed = 3.2f;
+
+        [Header("Visuals")]
+        public Transform VisualRoot;
+        public bool IsShiny;
+
+        public int NetId { get; set; }
+        public bool IsThrown { get; private set; }
+
+        public bool IsSlacking { get; private set; }
+        public bool IsEnforcer { get; private set; }
+        public bool IsGuru => Species.Archetype == CoderArchetype.SaasGuruMiniBoss;
+        private static int _nextNetId = 1;
+        private TextMesh _badge;
+        private string _badgeRu;
+        private string _badgeEn;
+        private string _badgeZh;
+        private int _burstRemaining;
+        private float _workTimer, _baitResistance;
+        private Vector3 _patrolTarget;
+        private float _stateTimer;
+        private float _throwCooldown;
+        private bool _isWindingUpThrow;
+        private float _throwWindupTimer;
+        private float _throwWindupDuration = 0.38f;
+        private Vector3 _pendingThrowTarget;
+        private float _hitFlashTimer;
+        private bool _hitFlashActive;
+        private float _flinchT;
+        private Vector3 _knockbackVel;
+        private VolumetricLightningVFX _stunArc;
+        private Light _shinyLight;
+        private ParticleSystem _shinySparkles;
+        private readonly List<Material> _visualMaterials = new List<Material>();
+        private readonly List<Color> _baseEmissionColors = new List<Color>();
+        private static Texture2D _cachedStarSparkleTex;
+        private static Material _cachedStarSparkleMat;
+
+        // Thrown parabolic flight state (Co-op teammate pass / toss!)
+        private Vector3 _thrownVelocity;
+        private Vector3 _thrownSpinDeg;
+        private float _thrownAge;
+        private const float ThrownGravity = -18f;
+
+        // Co-op Guest network snapshot smoothing
+        private bool _hasNetworkSnapshot;
+        private Vector3 _netTargetPos;
+        private float _netTargetYaw;
+
+        // 4-Class Vibe Coder Abilities (cooldown 6.5s..9.5s)
+        private float _abilityCooldown = 3.2f;
+        private float _cryptoDashTimer;
+        private float _cryptoSparkTick;
+        private int _cryptoDecoysSpawned;
+        private float _cryptoStrafeSign = 1f;
+        private float _ndaShieldTimer;
+        private GameObject _ndaShieldVisual;
+        private VolumetricLightningVFX _ndaShieldArc;
+        private int _abilityLineIndex;
+
+        private static readonly string[] JuniorLinesRu =
+        {
+            "ЭТО НАПИСАЛ ЧАТ, НЕ Я!",
+            "ПЕРЕГЕНЕРИРУЙТЕ МЕНЯ!",
+            "ПРОМПТ СЛОМАЛСЯ!"
+        };
+        private static readonly string[] JuniorLinesEn =
+        {
+            "CHAT WROTE THAT, NOT ME!",
+            "REGENERATE ME!",
+            "THE PROMPT BROKE!"
+        };
+        private static readonly string[] TeamLeadLinesRu =
+        {
+            "КОЛЛЕГИ, БЫСТРЫЙ СИНК!",
+            "СРОЧНЫЙ ДЕЙЛИК НА 40 МИН!",
+            "ЗАПИШИТЕ В ДЖИРУ!"
+        };
+        private static readonly string[] TeamLeadLinesEn =
+        {
+            "TEAM, QUICK SYNC!",
+            "40-MIN STANDUP NOW!",
+            "LOG IT IN JIRA!"
+        };
+        private static readonly string[] CryptoBroLinesRu =
+        {
+            "ТУ ЗЕ МУН! НЕ ФИКСИРУЙ!",
+            "МОЙ ТОКЕН ВЫРОС НА 1000%!",
+            "ЭТО НЕ СКАМ, ЭТО ВЕБ3!"
+        };
+        private static readonly string[] CryptoBroLinesEn =
+        {
+            "TO THE MOON! DIAMOND HANDS!",
+            "MY TOKEN PUMPED 1000%!",
+            "IT'S NOT A SCAM, IT'S WEB3!"
+        };
+        private static readonly string[] SeniorLinesRu =
+        {
+            "ПЕРЕПИШИ НА РАСТ!",
+            "200 КОММЕНТОВ НА ПР!",
+            "ГДЕ ТЕСТЫ, ЮНИОР?!"
+        };
+        private static readonly string[] SeniorLinesEn =
+        {
+            "REWRITE IT IN RUST!",
+            "200 COMMENTS ON YOUR PR!",
+            "WHERE ARE THE TESTS, JUNIOR?!"
+        };
+
+        private const float HitFlashDuration = 0.12f;
+        private const float ThrowWindupSeconds = 0.38f;
+
+        // Articulated 10-part rig references for vc_0..vc_11.glb
+        private Transform _pelvisPivot;
+        private Transform _torsoPart;
+        private Transform _headPart;
+        private Transform _upperArmL;
+        private Transform _forearmL;
+        private Transform _upperArmR;
+        private Transform _forearmR;
+        private Transform _thighL;
+        private Transform _shinL;
+        private Transform _thighR;
+        private Transform _shinR;
+        private float _walkPhase;
+        private bool _isMovingThisFrame;
+        private Animation _aaaAnimation;
+        private string _lastAaaClipKeyword;
+
+        private static readonly string[] ProjectileAssets =
+        {
+            "proj_coffee_cup",
+            "proj_keyboard",
+            "proj_laptop",
+            "proj_taser_dart"
+        };
+
+        public void Initialize(int speciesIdx, Vector3 spawnPos, bool guru = false, bool enforcer = false, bool isShiny = false)
+        {
+            if (NetId <= 0)
+            {
+                NetId = _nextNetId++;
+            }
+            SpeciesIndex = Mathf.Clamp(speciesIdx, 0, GameStateManager.VibeCoderSpecies.Length - 1);
+            Species = GameStateManager.VibeCoderSpecies[SpeciesIndex];
+            IsEnforcer = enforcer;
+            IsShiny = isShiny;
+            IsThrown = false;
+            _abilityCooldown = UnityEngine.Random.Range(2.4f, 4.2f);
+            _abilityLineIndex = UnityEngine.Random.Range(0, 3);
+            if (guru)
+            {
+                Species.Archetype = CoderArchetype.SaasGuruMiniBoss;
+                Species.NameRu = "Гуру Табсора";
+                Species.Bounty = 450;
+            }
+            transform.position = new Vector3(spawnPos.x, 0f, spawnPos.z);
+
+            MaxHealth = Species.Archetype switch
+            {
+                CoderArchetype.SaasGuruMiniBoss => 600f,
+                CoderArchetype.SeniorArchitect => 145f,
+                CoderArchetype.CryptoBro => 115f,
+                CoderArchetype.TeamLeadMeeter => 105f,
+                _ => 85f
+            };
+            // Props and service-door jambs are solid; never materialize an actor inside them.
+            for (int i=0;i<64;i++)
+            {
+                Vector3 candidate = spawnPos + Quaternion.Euler(0,i*45f,0)*Vector3.forward*(i/8*.52f);
+                candidate.y = .02f;
+                if (Physics.CheckCapsule(candidate+Vector3.up*.48f,candidate+Vector3.up*1.4f,.42f,~0,QueryTriggerInteraction.Ignore)) continue;
+                transform.position = candidate;
+                break;
+            }
+            Health = MaxHealth;
+            Ego = 100f;
+            MoveSpeed = Species.Rarity >= VibeCoderRarity.Rare ? 3.8f : 3.1f;
+
+            BuildVisualModel();
+            CacheVisualMaterials();
+            PickNextPatrolPoint();
+            if (guru || enforcer)
+            {
+                State = CoderAIState.Combat;
+                _badge = MakeBadge(
+                    guru ? "ГУРУ ТАБСОРА" : "СЛУЖБА БЕЗОПАСНОСТИ",
+                    guru ? "TABSOR GURU" : "SECURITY",
+                    guru ? new Color(1f,.68f,.12f) : new Color(.5f,.82f,1f));
+                if (guru)
+                {
+                    var crownMesh = RuntimeModelLoader.TryInstantiateModel("Cosmetics","hat_crown",_headPart ? _headPart : VisualRoot);
+                    if (crownMesh) crownMesh.transform.localPosition = _headPart ? new Vector3(0,.34f,0) : Vector3.up*2.12f;
+                    var crown = new GameObject("GuruCrownGlow").AddComponent<Light>();
+                    crown.transform.SetParent(transform, false);
+                    crown.transform.localPosition = Vector3.up * 2.05f;
+                    crown.color = new Color(1f,.18f,.035f);
+                    crown.range = 4f;
+                    crown.intensity = 3;
+                }
+            }
+
+            if (IsShiny)
+            {
+                ApplyShinyVisuals();
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("shiny_sparkle", transform.position, 0.85f, 1.0f);
+            }
+        }
+
+        private void OnEnable()
+        {
+            LocalizationDB.OnLanguageChanged += HandleLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseClonedVisualMaterials();
+        }
+
+        private void ReleaseClonedVisualMaterials()
+        {
+            for (int i = 0; i < _visualMaterials.Count; i++)
+            {
+                var m = _visualMaterials[i];
+                if (m != null)
+                {
+                    if (Application.isPlaying) Destroy(m);
+                    else DestroyImmediate(m);
+                }
+            }
+            _visualMaterials.Clear();
+            _baseEmissionColors.Clear();
+        }
+
+        private void HandleLanguageChanged(string _)
+        {
+            if (_badge == null || string.IsNullOrEmpty(_badgeRu)) return;
+            ApplyLocalizedTextMeshFont(_badge);
+            _badge.text = LocalizationDB.T(_badgeRu, _badgeEn, _badgeZh);
+        }
+
+        private TextMesh MakeBadge(string labelRu, string labelEn, Color color, string labelZh = null)
+        {
+            _badgeRu = labelRu;
+            _badgeEn = labelEn;
+            _badgeZh = labelZh;
+            var text = new GameObject("Status").AddComponent<TextMesh>();
+            text.transform.SetParent(transform, false);
+            text.transform.localPosition = Vector3.up * (IsGuru ? 2.65f : 2.10f);
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.characterSize = .026f;
+            text.fontSize = 72;
+            ApplyLocalizedTextMeshFont(text);
+            text.color = color;
+            text.text = LocalizationDB.T(labelRu, labelEn, labelZh);
+            Camera cam = PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null
+                ? PlayerFPSController.Instance.PlayerCamera
+                : Camera.main;
+            if (cam != null) text.transform.rotation = cam.transform.rotation;
+            return text;
+        }
+
+        private void UpdateBadgeContent(string labelRu, string labelEn, Color color, string labelZh = null)
+        {
+            if (_badge == null)
+            {
+                _badge = MakeBadge(labelRu, labelEn, color, labelZh);
+                return;
+            }
+            _badgeRu = labelRu;
+            _badgeEn = labelEn;
+            _badgeZh = labelZh;
+            _badge.color = color;
+            ApplyLocalizedTextMeshFont(_badge);
+            _badge.text = LocalizationDB.T(labelRu, labelEn, labelZh);
+            _badge.gameObject.SetActive(true);
+        }
+
+        private void CacheVisualMaterials()
+        {
+            ReleaseClonedVisualMaterials();
+            if (VisualRoot == null) return;
+
+            var renderers = VisualRoot.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < renderers.Length; r++)
+            {
+                var rend = renderers[r];
+                if (rend == null || rend is ParticleSystemRenderer) continue;
+                var mats = rend.materials; // Per-instance materials so hit-flash & shiny sheen never bleed onto shared assets
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    Color baseEm = Color.black;
+                    if (m.HasProperty("_EmissionColor")) baseEm = m.GetColor("_EmissionColor");
+                    else if (m.HasProperty("emissiveFactor")) baseEm = m.GetColor("emissiveFactor");
+                    _visualMaterials.Add(m);
+                    _baseEmissionColors.Add(baseEm);
+                }
+            }
+        }
+
+        private void ApplyShinyVisuals()
+        {
+            // 1. Classy subtle golden-champagne rim highlight that preserves AAA character textures & facial readability
+            Color champagneGold = new Color(1.0f, 0.90f, 0.56f, 1f);
+            Color warmSheen = new Color(0.95f, 0.72f, 0.22f, 1f);
+            for (int i = 0; i < _visualMaterials.Count; i++)
+            {
+                var m = _visualMaterials[i];
+                if (m == null) continue;
+
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Min(0.36f, m.GetFloat("_Smoothness") + 0.12f));
+                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.08f);
+                if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 0.62f);
+                if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", 0.08f);
+
+                if (m.HasProperty("_BaseColor"))
+                {
+                    Color c = m.GetColor("_BaseColor");
+                    m.SetColor("_BaseColor", Color.Lerp(c, new Color(champagneGold.r, champagneGold.g, champagneGold.b, c.a), 0.16f));
+                }
+                else if (m.HasProperty("baseColorFactor"))
+                {
+                    Color c = m.GetColor("baseColorFactor");
+                    m.SetColor("baseColorFactor", Color.Lerp(c, new Color(champagneGold.r, champagneGold.g, champagneGold.b, c.a), 0.16f));
+                }
+
+                Texture baseTex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : (m.HasProperty("baseColorTexture") ? m.GetTexture("baseColorTexture") : null);
+                m.EnableKeyword("_EMISSION");
+                if (baseTex != null)
+                {
+                    if (m.HasProperty("_EmissionMap") && m.GetTexture("_EmissionMap") == null) m.SetTexture("_EmissionMap", baseTex);
+                    if (m.HasProperty("emissiveTexture") && m.GetTexture("emissiveTexture") == null) m.SetTexture("emissiveTexture", baseTex);
+                }
+                _baseEmissionColors[i] = _baseEmissionColors[i] + warmSheen * 0.09f;
+                if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", _baseEmissionColors[i]);
+                if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", _baseEmissionColors[i]);
+            }
+
+            // 2. Soft warm golden halo light placed gently overhead (never inside torso -> zero blown-out yellow patches!)
+            var lightGo = new GameObject("ShinyGoldenLight");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 2.25f, 0.45f);
+            _shinyLight = lightGo.AddComponent<Light>();
+            _shinyLight.type = LightType.Point;
+            _shinyLight.color = new Color(1f, 0.86f, 0.48f);
+            _shinyLight.range = 3.0f;
+            _shinyLight.intensity = 0.45f;
+            _shinyLight.shadows = LightShadows.None;
+
+            // 3. Lightweight orbiting golden sparkle particles
+            CreateShinySparkleParticles();
+
+            // 4. Clean compact floating golden badge (RU / EN / ZH) oriented to camera
+            if (_badge == null)
+            {
+                _badge = MakeBadge("★ РЕДКИЙ", "★ SHINY", new Color(1f, 0.88f, 0.34f), "★ 稀有");
+                _badge.characterSize = 0.0095f;
+                _badge.transform.localPosition = Vector3.up * 2.18f;
+                OrientBadgeToCamera();
+            }
+        }
+
+        private void CreateShinySparkleParticles()
+        {
+            var psGo = new GameObject("ShinySparkleParticles");
+            psGo.transform.SetParent(transform, false);
+            psGo.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+            _shinySparkles = psGo.AddComponent<ParticleSystem>();
+            _shinySparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = _shinySparkles.main;
+            main.loop = true;
+            main.duration = 2.0f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.85f, 1.45f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.055f, 0.115f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.56f, 1f), new Color(1f, 0.72f, 0.18f, 1f));
+            main.maxParticles = 28;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.gravityModifier = -0.04f;
+
+            var emission = _shinySparkles.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 14f;
+
+            var shape = _shinySparkles.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.ConeVolume;
+            shape.angle = 0f;
+            shape.radius = 0.48f;
+            shape.radiusThickness = 0.35f;
+            shape.length = 1.45f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+
+            var vel = _shinySparkles.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.Local;
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(1.65f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.32f);
+
+            var colOverLife = _shinySparkles.colorOverLifetime;
+            colOverLife.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(1f, 0.96f, 0.75f), 0f),
+                    new GradientColorKey(new Color(1f, 0.82f, 0.32f), 0.55f),
+                    new GradientColorKey(new Color(1f, 0.62f, 0.12f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(1f, 0.18f),
+                    new GradientAlphaKey(0.85f, 0.72f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            colOverLife.color = new ParticleSystem.MinMaxGradient(grad);
+
+            var sizeOverLife = _shinySparkles.sizeOverLifetime;
+            sizeOverLife.enabled = true;
+            var sizeCurve = new AnimationCurve(
+                new Keyframe(0f, 0.15f),
+                new Keyframe(0.32f, 1.0f),
+                new Keyframe(1f, 0.0f));
+            sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
+
+            var psRend = psGo.GetComponent<ParticleSystemRenderer>();
+            if (psRend != null)
+            {
+                psRend.renderMode = ParticleSystemRenderMode.Billboard;
+                psRend.sharedMaterial = GetShinySparkleMaterial();
+            }
+        }
+
+        private static Material GetShinySparkleMaterial()
+        {
+            if (_cachedStarSparkleMat != null) return _cachedStarSparkleMat;
+            if (_cachedStarSparkleTex == null)
+            {
+                const int size = 64;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.filterMode = FilterMode.Bilinear;
+                var pixels = new Color[size * size];
+                float half = (size - 1) * 0.5f;
+                for (int y = 0; y < size; y++)
+                {
+                    float dy = (y - half) / half;
+                    for (int x = 0; x < size; x++)
+                    {
+                        float dx = (x - half) / half;
+                        float r = Mathf.Sqrt(dx * dx + dy * dy);
+                        float core = Mathf.Exp(-r * r * 14f);
+                        float crossH = Mathf.Exp(-Mathf.Abs(dy) * 14f) * Mathf.Exp(-Mathf.Abs(dx) * 2.4f);
+                        float crossV = Mathf.Exp(-Mathf.Abs(dx) * 14f) * Mathf.Exp(-Mathf.Abs(dy) * 2.4f);
+                        float a = Mathf.Clamp01(core + (crossH + crossV) * 0.82f) * Mathf.Clamp01(1f - r);
+                        pixels[y * size + x] = new Color(1f, 0.96f, 0.78f, a);
+                    }
+                }
+                tex.SetPixels(pixels);
+                tex.Apply(false, true);
+                _cachedStarSparkleTex = tex;
+            }
+
+            _cachedStarSparkleMat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(1.75f, 1.35f, 0.45f, 1f));
+            if (_cachedStarSparkleMat.HasProperty("_BaseMap")) _cachedStarSparkleMat.SetTexture("_BaseMap", _cachedStarSparkleTex);
+            if (_cachedStarSparkleMat.HasProperty("_MainTex")) _cachedStarSparkleMat.SetTexture("_MainTex", _cachedStarSparkleTex);
+            return _cachedStarSparkleMat;
+        }
+
+        private void UpdateMaterialFeedback()
+        {
+            if (_visualMaterials.Count == 0 && _shinyLight == null) return;
+
+            float flashT = _hitFlashTimer > 0f ? Mathf.Clamp01(_hitFlashTimer / HitFlashDuration) : 0f;
+            float shinyPulse = IsShiny ? (0.72f + 0.38f * Mathf.Sin(Time.time * 3.4f + SpeciesIndex)) : 0f;
+
+            if (_shinyLight != null)
+            {
+                float stateScale = State == CoderAIState.Carried ? 0.55f : (State == CoderAIState.SeatedAtDesk ? 0.75f : 1.0f);
+                _shinyLight.intensity = (0.42f + 0.12f * Mathf.Sin(Time.time * 3.4f + SpeciesIndex)) * stateScale;
+            }
+
+            if (!IsShiny && flashT <= 0f && !_hitFlashActive) return;
+
+            Color flashColor = new Color(2.4f, 2.05f, 1.65f, 1f);
+            // Subtle warm gold sheen so rare AAA textures stay crisp & readable (sparkles + badge carry the gold signal)
+            Color shinyRim = new Color(0.06f, 0.042f, 0.012f, 1f) * shinyPulse;
+
+            for (int i = 0; i < _visualMaterials.Count; i++)
+            {
+                var m = _visualMaterials[i];
+                if (m == null) continue;
+                Color targetEm = _baseEmissionColors[i] + shinyRim;
+                if (flashT > 0f)
+                {
+                    targetEm = Color.Lerp(targetEm, flashColor, flashT);
+                }
+                m.EnableKeyword("_EMISSION");
+                if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", targetEm);
+                if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", targetEm);
+            }
+
+            if (flashT <= 0f) _hitFlashActive = false;
+        }
+
+        private static void ApplyLocalizedTextMeshFont(TextMesh text)
+        {
+            if (text == null) return;
+            Font font = LocalizationDB.GetBodyFont();
+            if (font == null) return;
+            text.font = font;
+            var mr = text.GetComponent<MeshRenderer>();
+            if (mr != null && font.material != null)
+            {
+                mr.sharedMaterial = font.material;
+            }
+        }
+
+        private void OrientBadgeToCamera()
+        {
+            if (_badge == null) return;
+            Camera cam = PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null
+                ? PlayerFPSController.Instance.PlayerCamera
+                : Camera.main;
+            if (cam != null)
+            {
+                _badge.transform.rotation = cam.transform.rotation;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            OrientBadgeToCamera();
+        }
+
+        private void BuildVisualModel()
+        {
+            if (VisualRoot == null)
+            {
+                var vr = new GameObject("VisualRoot");
+                vr.transform.SetParent(transform, false);
+                VisualRoot = vr.transform;
+            }
+
+            if (VisualRoot.childCount == 0)
+            {
+                bool preferVariant2 = (NetId % 2 == 0) || (SpeciesIndex % 2 == 1);
+                string aaaName = preferVariant2 ? "f1_char_vibecoder_v2" : "f1_char_vibecoder";
+                GameObject aaaCoder = RuntimeModelLoader.TryInstantiateModel("Floor1_AAA", aaaName, VisualRoot);
+                if (aaaCoder == null && preferVariant2)
+                {
+                    aaaName = "f1_char_vibecoder";
+                    aaaCoder = RuntimeModelLoader.TryInstantiateModel("Floor1_AAA", aaaName, VisualRoot);
+                }
+                if (aaaCoder != null)
+                {
+                    foreach (var c in aaaCoder.GetComponentsInChildren<Collider>(true))
+                    {
+                        if (Application.isPlaying) Destroy(c);
+                        else DestroyImmediate(c);
+                    }
+                    _aaaAnimation = aaaCoder.GetComponentInChildren<Animation>(true);
+                    _lastAaaClipKeyword = null;
+                    float initSample = (SpeciesIndex * 0.27f) % 1.0f;
+                    AaaGlbMeshFixer.SampleAnimationForShowcase(aaaCoder, "idle|stand|breath", initSample, regroundY: false);
+                    if (!AaaGlbMeshFixer.NormalizeSkinnedHeightAndGround(aaaCoder, 1.78f))
+                    {
+                        NormalizeAaaRuntimeModel(aaaCoder, 1.78f);
+                    }
+                    AaaGlbMeshFixer.FixWindingAndMaterials(aaaCoder, aaaName);
+                    if (Application.isPlaying)
+                    {
+                        AaaGlbMeshFixer.EnsureAnimationPlaying(aaaCoder, "idle|stand|breath", initSample);
+                    }
+                }
+                else
+                {
+                    // Avoid legacy pirate/corsair vc_0/vc_1 and pirate-hatted char_vibe_coder in 2026 Class-A office; route to clean office coder vc_2
+                    int modIdx = SpeciesIndex % 12;
+                    bool isLegacyPirate = modIdx <= 1
+                        || string.Equals(Species.ModelAsset, "vc_0", System.StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(Species.ModelAsset, "vc_1", System.StringComparison.OrdinalIgnoreCase);
+                    string speciesModel = isLegacyPirate ? "vc_2" : Species.ModelAsset;
+                    int safeIdx = isLegacyPirate ? 4 : modIdx;
+                    GameObject model = RuntimeModelLoader.TryInstantiateModel("Characters", speciesModel, VisualRoot)
+                        ?? RuntimeModelLoader.TryInstantiateModel("Characters", $"vc_{safeIdx}", VisualRoot)
+                        ?? RuntimeModelLoader.TryInstantiateModel("Characters", "vc_2", VisualRoot);
+
+                    if (model != null)
+                    {
+                        foreach (var c in model.GetComponentsInChildren<Collider>(true))
+                        {
+                            Destroy(c);
+                        }
+                        AssembleCoderArticulatedSkeleton(model);
+                    }
+                    else
+                    {
+                        var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                        body.name = "CoderBody";
+                        body.transform.SetParent(VisualRoot, false);
+                        body.transform.localPosition = new Vector3(0f, 0.86f, 0f);
+                        body.transform.localScale = new Vector3(0.55f, 0.84f, 0.45f);
+                        Destroy(body.GetComponent<Collider>());
+                        body.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(Species.PrimaryColor, 0.05f, 0.35f);
+
+                        var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        head.name = "CoderHead";
+                        head.transform.SetParent(VisualRoot, false);
+                        head.transform.localPosition = new Vector3(0f, 1.54f, 0f);
+                        head.transform.localScale = new Vector3(0.32f, 0.35f, 0.32f);
+                        Destroy(head.GetComponent<Collider>());
+                        head.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(226, 188, 160, 255), 0.02f, 0.3f);
+
+                        var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        visor.name = "HeadphonesAccent";
+                        visor.transform.SetParent(VisualRoot, false);
+                        visor.transform.localPosition = new Vector3(0f, 1.56f, 0.12f);
+                        visor.transform.localScale = new Vector3(0.36f, 0.09f, 0.14f);
+                        Destroy(visor.GetComponent<Collider>());
+                        visor.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(Species.AccentColor, 0.3f, 0.65f, (Color)Species.AccentColor * 0.4f);
+                    }
+                }
+            }
+
+            if (GetComponent<CapsuleCollider>() == null)
+            {
+                var col = gameObject.AddComponent<CapsuleCollider>();
+                col.center = new Vector3(0f, 0.92f, 0f);
+                col.radius = 0.42f;
+                col.height = 1.84f;
+            }
+        }
+
+        private static void NormalizeAaaRuntimeModel(GameObject inst, float targetHeight)
+        {
+            var rends = inst.GetComponentsInChildren<Renderer>(true);
+            if (rends == null || rends.Length == 0) return;
+            Bounds b = rends[0].bounds;
+            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            if (b.size.y > 0.001f)
+            {
+                inst.transform.localScale = Vector3.one * (targetHeight / b.size.y);
+                b = rends[0].bounds;
+                for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            }
+            Vector3 anchor = inst.transform.parent != null ? inst.transform.parent.position : Vector3.zero;
+            inst.transform.position += new Vector3(anchor.x - b.center.x, anchor.y - b.min.y, anchor.z - b.center.z);
+        }
+
+        /// <summary>
+        /// Assembles vc_0..vc_11.glb's 10 modular body parts into the exact upright hierarchy from CoderArticulation.cs
+        /// (PelvisY = 0.90m, feet grounded at Y = 0.00m, total height ~1.86m, facing +Z).
+        /// </summary>
+        private void AssembleCoderArticulatedSkeleton(GameObject model)
+        {
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            float scale = Species.Archetype == CoderArchetype.SaasGuruMiniBoss ? 1.22f : 1.0f;
+            model.transform.localScale = Vector3.one * scale;
+
+            _torsoPart = FindPart(model.transform, "Torso");
+            _headPart = FindPart(model.transform, "Head");
+            _upperArmL = FindPart(model.transform, "UpperArmL");
+            _forearmL = FindPart(model.transform, "ForearmL");
+            _upperArmR = FindPart(model.transform, "UpperArmR");
+            _forearmR = FindPart(model.transform, "ForearmR");
+            _thighL = FindPart(model.transform, "ThighL");
+            _shinL = FindPart(model.transform, "ShinL");
+            _thighR = FindPart(model.transform, "ThighR");
+            _shinR = FindPart(model.transform, "ShinR");
+
+            if (_torsoPart == null) return;
+
+            var pelvisGo = new GameObject("CoderPelvisPivot");
+            pelvisGo.transform.SetParent(model.transform, false);
+            pelvisGo.transform.localPosition = new Vector3(0f, 0.90f, 0f);
+            _pelvisPivot = pelvisGo.transform;
+
+            _torsoPart.SetParent(_pelvisPivot, false);
+            _torsoPart.localPosition = Vector3.zero;
+
+            if (_headPart != null)
+            {
+                _headPart.SetParent(_torsoPart, false);
+                _headPart.localPosition = new Vector3(0f, 0.540f, 0f);
+            }
+
+            // glTFast negates X: Left = -X, Right = +X
+            if (_upperArmL != null)
+            {
+                _upperArmL.SetParent(_torsoPart, false);
+                _upperArmL.localPosition = new Vector3(-0.180f, 0.440f, 0f);
+                if (_forearmL != null)
+                {
+                    _forearmL.SetParent(_upperArmL, false);
+                    _forearmL.localPosition = new Vector3(0f, -0.260f, 0f);
+                }
+            }
+
+            if (_upperArmR != null)
+            {
+                _upperArmR.SetParent(_torsoPart, false);
+                _upperArmR.localPosition = new Vector3(0.180f, 0.440f, 0f);
+                if (_forearmR != null)
+                {
+                    _forearmR.SetParent(_upperArmR, false);
+                    _forearmR.localPosition = new Vector3(0f, -0.260f, 0f);
+                }
+            }
+
+            if (_thighL != null)
+            {
+                _thighL.SetParent(_pelvisPivot, false);
+                _thighL.localPosition = new Vector3(-0.098f, 0f, 0f);
+                if (_shinL != null)
+                {
+                    _shinL.SetParent(_thighL, false);
+                    _shinL.localPosition = new Vector3(0f, -0.420f, 0f);
+                }
+            }
+
+            if (_thighR != null)
+            {
+                _thighR.SetParent(_pelvisPivot, false);
+                _thighR.localPosition = new Vector3(0.098f, 0f, 0f);
+                if (_shinR != null)
+                {
+                    _shinR.SetParent(_thighR, false);
+                    _shinR.localPosition = new Vector3(0f, -0.420f, 0f);
+                }
+            }
+        }
+
+        private static Transform FindPart(Transform root, string partName)
+        {
+            if (root == null) return null;
+            if (string.Equals(root.name, partName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(root.name, partName + "_Mesh", StringComparison.OrdinalIgnoreCase))
+            {
+                return root;
+            }
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindPart(root.GetChild(i), partName);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+
+            float dt = Time.deltaTime;
+            _throwCooldown = Mathf.Max(0f, _throwCooldown - dt);
+            _hitFlashTimer = Mathf.Max(0f, _hitFlashTimer - dt);
+            _flinchT = Mathf.MoveTowards(_flinchT, 0f, dt * 4.8f);
+            _isMovingThisFrame = false;
+            _baitResistance = Mathf.Max(0f, _baitResistance - dt);
+            _abilityCooldown = Mathf.Max(0f, _abilityCooldown - dt);
+
+            UpdateActiveClassBuffs(dt);
+
+            if (IsThrown)
+            {
+                TickThrownFlight(dt);
+                UpdateArticulatedPose(dt);
+                UpdateMaterialFeedback();
+                return;
+            }
+
+            // Co-op Guest: smoothly mirror Host's authoritative NPC snapshot unless locally carried
+            bool isGuestRemote = _hasNetworkSnapshot &&
+                LanCoopSession.Instance != null &&
+                LanCoopSession.Instance.Role == CoopRole.Guest &&
+                State != CoderAIState.Carried;
+            if (isGuestRemote)
+            {
+                float moveDist = Vector3.Distance(transform.position, _netTargetPos);
+                _isMovingThisFrame = moveDist > 0.04f && (State == CoderAIState.Patrolling || State == CoderAIState.Fleeing || State == CoderAIState.Combat || State == CoderAIState.LuredAtBait);
+                float lerpT = 1f - Mathf.Exp(-14f * dt);
+                transform.position = Vector3.Lerp(transform.position, _netTargetPos, lerpT);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, _netTargetYaw, 0f), lerpT);
+                UpdateArticulatedPose(dt);
+                UpdateMaterialFeedback();
+                return;
+            }
+
+            if (gsm.FreeWifiBaitActive && !IsEnforcer && !IsGuru && _baitResistance == 0f &&
+                (State == CoderAIState.Patrolling || State == CoderAIState.Fleeing || State == CoderAIState.Combat))
+            {
+                _isWindingUpThrow = false;
+                State = CoderAIState.LuredAtBait;
+            }
+
+            if (State != CoderAIState.Combat)
+            {
+                _isWindingUpThrow = false;
+                _throwWindupTimer = 0f;
+            }
+
+            if (_knockbackVel.sqrMagnitude > 0.01f)
+            {
+                Slide(_knockbackVel.normalized, _knockbackVel.magnitude * dt);
+                _knockbackVel = Vector3.Lerp(_knockbackVel, Vector3.zero, 1f - Mathf.Exp(-9f * dt));
+            }
+
+            switch (State)
+            {
+                case CoderAIState.Patrolling:
+                    TickPatrol(gsm, dt);
+                    break;
+                case CoderAIState.LuredAtBait:
+                    TickLured(gsm, dt);
+                    break;
+                case CoderAIState.Fleeing:
+                    TickFlee(dt);
+                    break;
+                case CoderAIState.Combat:
+                    TickCombat(dt);
+                    break;
+                case CoderAIState.Subdued:
+                    TickSubdued(dt);
+                    break;
+                case CoderAIState.Carried:
+                    TickCarried();
+                    break;
+                case CoderAIState.SeatedAtDesk:
+                    TickSeated(dt);
+                    break;
+            }
+
+            if (State != CoderAIState.Carried && VisualRoot != null)
+            {
+                if (VisualRoot.localScale != Vector3.one)
+                {
+                    VisualRoot.localScale = Vector3.one;
+                    VisualRoot.localRotation = Quaternion.identity;
+                }
+                if (State != CoderAIState.LuredAtBait && _pelvisPivot != null && VisualRoot.localPosition.sqrMagnitude > 0.0001f)
+                {
+                    VisualRoot.localPosition = Vector3.Lerp(VisualRoot.localPosition, Vector3.zero, 1f - Mathf.Exp(-12f * dt));
+                }
+            }
+
+            UpdateArticulatedPose(dt);
+            UpdateMaterialFeedback();
+        }
+
+        private static void BlendPart(Transform part, Quaternion target, float blend)
+        {
+            if (part != null)
+            {
+                part.localRotation = Quaternion.Slerp(part.localRotation, target, blend);
+            }
+        }
+
+        private void UpdateArticulatedPose(float dt)
+        {
+            if (_aaaAnimation != null && _aaaAnimation.GetClipCount() > 0)
+            {
+                string desiredKeyword = ResolveAaaAnimationKeyword();
+                if (!string.Equals(_lastAaaClipKeyword, desiredKeyword, StringComparison.Ordinal) || !_aaaAnimation.isPlaying)
+                {
+                    _lastAaaClipKeyword = desiredKeyword;
+                    AaaGlbMeshFixer.EnsureAnimationPlaying(_aaaAnimation.gameObject, desiredKeyword, -1f);
+                }
+            }
+
+            if (_pelvisPivot == null) return;
+
+            float blend = 1f - Mathf.Exp(-14f * dt);
+
+            if (_isMovingThisFrame)
+            {
+                _walkPhase += dt * (State == CoderAIState.Fleeing ? 12.5f : 8.5f);
+            }
+            float s = _isMovingThisFrame ? Mathf.Sin(_walkPhase) : 0f;
+            float breath = Mathf.Sin(Time.time * 2.5f + SpeciesIndex);
+            float flinchEase = _flinchT * _flinchT;
+
+            if (State == CoderAIState.Carried)
+            {
+                float moveAmt = GameInput.MoveAxis.sqrMagnitude > 0.04f ? 1f : 0f;
+                float sway = Mathf.Sin(Time.time * 4.75f) * (2.5f + 5.5f * moveAmt);
+                _pelvisPivot.localPosition = Vector3.Lerp(_pelvisPivot.localPosition, new Vector3(0f, 0.86f, 0f), blend);
+                BlendPart(_torsoPart, Quaternion.Euler(34f, 0f, sway * 0.45f), blend);
+                BlendPart(_headPart, Quaternion.Euler(28f, 0f, sway * 0.85f), blend);
+                BlendPart(_thighL, Quaternion.Euler(34f + sway * 0.6f, 0f, -6f), blend);
+                BlendPart(_shinL, Quaternion.Euler(44f, 0f, 0f), blend);
+                BlendPart(_thighR, Quaternion.Euler(28f - sway * 0.6f, 0f, 6f), blend);
+                BlendPart(_shinR, Quaternion.Euler(38f, 0f, 0f), blend);
+                BlendPart(_upperArmL, Quaternion.Euler(-48f, 0f, 14f), blend);
+                BlendPart(_forearmL, Quaternion.Euler(-22f, 0f, 0f), blend);
+                BlendPart(_upperArmR, Quaternion.Euler(-44f, 0f, -14f), blend);
+                BlendPart(_forearmR, Quaternion.Euler(-22f, 0f, 0f), blend);
+                return;
+            }
+
+            if (State == CoderAIState.Subdued)
+            {
+                _pelvisPivot.localPosition = Vector3.Lerp(_pelvisPivot.localPosition, new Vector3(0f, 0.56f, 0f), blend);
+                BlendPart(_torsoPart, Quaternion.Euler(22f - flinchEase * 18f, Mathf.Sin(Time.time * 3.8f) * 14f, 0f), blend);
+                BlendPart(_headPart, Quaternion.Euler(18f - flinchEase * 24f, 0f, Mathf.Sin(Time.time * 5.2f) * 18f), blend);
+                BlendPart(_thighL, Quaternion.Euler(-70f, 0f, -6f), blend);
+                BlendPart(_shinL, Quaternion.Euler(110f, 0f, 0f), blend);
+                BlendPart(_thighR, Quaternion.Euler(-70f, 0f, 6f), blend);
+                BlendPart(_shinR, Quaternion.Euler(110f, 0f, 0f), blend);
+                BlendPart(_upperArmL, Quaternion.Euler(-25f, 0f, -15f), blend);
+                BlendPart(_forearmL, Quaternion.Euler(-24f, 0f, 0f), blend);
+                BlendPart(_upperArmR, Quaternion.Euler(-25f, 0f, 15f), blend);
+                BlendPart(_forearmR, Quaternion.Euler(-24f, 0f, 0f), blend);
+                return;
+            }
+
+            if (State == CoderAIState.SeatedAtDesk)
+            {
+                _pelvisPivot.localPosition = Vector3.Lerp(_pelvisPivot.localPosition, new Vector3(0f, 0.54f, 0f), blend);
+                BlendPart(_torsoPart, Quaternion.Euler(IsSlacking ? -22f : 10f, 0f, 0f), blend);
+                BlendPart(_headPart, Quaternion.Euler(IsSlacking ? -8f : 10f, Mathf.Sin(Time.time * 1.4f + SpeciesIndex) * 6f, 0f), blend);
+                BlendPart(_thighL, Quaternion.Euler(-85f, 0f, 0f), blend);
+                BlendPart(_shinL, Quaternion.Euler(85f, 0f, 0f), blend);
+                BlendPart(_thighR, Quaternion.Euler(-85f, 0f, 0f), blend);
+                BlendPart(_shinR, Quaternion.Euler(85f, 0f, 0f), blend);
+                float typeWave = IsSlacking ? 0f : Mathf.Sin(Time.time * 14f + SpeciesIndex) * 9f;
+                BlendPart(_upperArmL, Quaternion.Euler(-48f + typeWave, 0f, -8f), blend);
+                BlendPart(_forearmL, Quaternion.Euler(-52f - typeWave, 0f, 0f), blend);
+                BlendPart(_upperArmR, Quaternion.Euler(IsSlacking ? -100f : -48f - typeWave, 0f, IsSlacking ? Mathf.Sin(Time.time*4f)*20f : 8f), blend);
+                BlendPart(_forearmR, Quaternion.Euler(-52f + typeWave, 0f, 0f), blend);
+                return;
+            }
+
+            float legAmp = State == CoderAIState.Fleeing ? 34f : 22f;
+            float throwWindupT = _isWindingUpThrow && _throwWindupDuration > 0.001f
+                ? Mathf.Clamp01(1f - _throwWindupTimer / _throwWindupDuration)
+                : 0f;
+
+            // Expressive class-specific combat stances so coders NEVER look like stiff soldiers at attention!
+            float stanceCrouch = 0f;
+            float baseTorsoPitch = State == CoderAIState.Fleeing ? 12f : 5f + breath * 2.2f;
+            float baseTorsoYaw = Mathf.Sin(Time.time * 2.2f + SpeciesIndex * 1.7f) * 6f;
+            float stanceThighL = -10f;
+            float stanceShinL = 14f;
+            float stanceThighR = 12f;
+            float stanceShinR = 16f;
+            float stanceArmL = -34f;
+            float stanceArmLRoll = -12f;
+            float stanceForeL = -42f;
+            float stanceArmR = -48f;
+            float stanceArmRRoll = 12f;
+            float stanceForeR = -46f;
+
+            if (State == CoderAIState.Combat && !_isMovingThisFrame)
+            {
+                float gesture = Mathf.Sin(Time.time * 5.2f + SpeciesIndex * 2.1f);
+                switch (Species.Archetype)
+                {
+                    case CoderArchetype.JuniorPrompter:
+                        // Panicked forward lean, throwing hot coffee with right arm raised high, left hand guarding chest
+                        stanceCrouch = 0.05f;
+                        baseTorsoPitch = 13f + gesture * 3f;
+                        baseTorsoYaw = -16f;
+                        stanceThighL = -18f; stanceShinL = 24f;
+                        stanceThighR = 16f;  stanceShinR = 22f;
+                        stanceArmL = -52f;   stanceArmLRoll = -22f; stanceForeL = -68f;
+                        stanceArmR = -114f + gesture * 10f; stanceArmRRoll = 18f; stanceForeR = -38f;
+                        break;
+                    case CoderArchetype.TeamLeadMeeter:
+                        // Lecturing "URGENT DAILY SYNC!" stance — right arm raised preaching, left holding invisible calendar
+                        stanceCrouch = 0.02f;
+                        baseTorsoPitch = 4f + gesture * 2.5f;
+                        baseTorsoYaw = 10f + gesture * 5f;
+                        stanceThighL = -12f; stanceShinL = 14f;
+                        stanceThighR = 10f;  stanceShinR = 12f;
+                        stanceArmL = -58f;   stanceArmLRoll = -14f; stanceForeL = -72f;
+                        stanceArmR = -128f + gesture * 12f; stanceArmRRoll = 22f; stanceForeR = -26f;
+                        break;
+                    case CoderArchetype.CryptoBro:
+                        // Cocky sprinter half-crouch ready to dash & toss coins
+                        stanceCrouch = 0.11f;
+                        baseTorsoPitch = 19f + gesture * 3f;
+                        baseTorsoYaw = 14f;
+                        stanceThighL = -28f; stanceShinL = 38f;
+                        stanceThighR = 22f;  stanceShinR = 32f;
+                        stanceArmL = -44f + gesture * 12f; stanceArmLRoll = -26f; stanceForeL = -78f;
+                        stanceArmR = -66f - gesture * 12f; stanceArmRRoll = 26f;  stanceForeR = -76f;
+                        break;
+                    case CoderArchetype.SeniorArchitect:
+                        // Stern NDA holo-shield projection — both forearms thrust forward, braced wide stance
+                        stanceCrouch = 0.06f;
+                        baseTorsoPitch = 8f;
+                        baseTorsoYaw = -8f;
+                        stanceThighL = -20f; stanceShinL = 26f;
+                        stanceThighR = 18f;  stanceShinR = 24f;
+                        stanceArmL = -74f + gesture * 4f; stanceArmLRoll = -20f; stanceForeL = -22f;
+                        stanceArmR = -76f - gesture * 4f; stanceArmRRoll = 20f;  stanceForeR = -24f;
+                        break;
+                }
+            }
+
+            _pelvisPivot.localPosition = Vector3.Lerp(
+                _pelvisPivot.localPosition,
+                new Vector3(0f, 0.90f - stanceCrouch + Mathf.Abs(s) * 0.035f, -flinchEase * 0.04f),
+                blend);
+
+            float torsoPitch = baseTorsoPitch - flinchEase * 24f - throwWindupT * 10f;
+            float torsoYaw = baseTorsoYaw - throwWindupT * 14f;
+            BlendPart(_torsoPart, Quaternion.Euler(torsoPitch, torsoYaw, flinchEase * 6f), blend);
+
+            float headPitch = -flinchEase * 28f - throwWindupT * 6f - stanceCrouch * 65f;
+            float headYaw = Mathf.Sin(Time.time * 2.1f + SpeciesIndex) * 9f + throwWindupT * 8f - baseTorsoYaw * 0.45f;
+            BlendPart(_headPart, Quaternion.Euler(headPitch, headYaw, flinchEase * -8f), blend);
+
+            if (_isMovingThisFrame)
+            {
+                BlendPart(_thighL, Quaternion.Euler(s * legAmp, 0f, -4f), blend);
+                BlendPart(_shinL, Quaternion.Euler(Mathf.Max(0f, -s * legAmp * 0.9f), 0f, 0f), blend);
+                BlendPart(_thighR, Quaternion.Euler(-s * legAmp, 0f, 4f), blend);
+                BlendPart(_shinR, Quaternion.Euler(Mathf.Max(0f, s * legAmp * 0.9f), 0f, 0f), blend);
+            }
+            else
+            {
+                BlendPart(_thighL, Quaternion.Euler(stanceThighL, 0f, -6f), blend);
+                BlendPart(_shinL, Quaternion.Euler(stanceShinL, 0f, 0f), blend);
+                BlendPart(_thighR, Quaternion.Euler(stanceThighR, 0f, 6f), blend);
+                BlendPart(_shinR, Quaternion.Euler(stanceShinR, 0f, 0f), blend);
+            }
+
+            float armPitchL = _isMovingThisFrame
+                ? (-s * 26f - 10f)
+                : (State == CoderAIState.Combat ? (stanceArmL + throwWindupT * 18f) : -14f);
+            BlendPart(_upperArmL, Quaternion.Euler(armPitchL - flinchEase * 18f, 0f, stanceArmLRoll - flinchEase * 10f), blend);
+            BlendPart(_forearmL, Quaternion.Euler(_isMovingThisFrame ? -30f : stanceForeL, 0f, 0f), blend);
+
+            float armPitchR = _isWindingUpThrow
+                ? Mathf.Lerp(-48f, -158f, throwWindupT)
+                : (_isMovingThisFrame ? (s * 26f - 10f) : (State == CoderAIState.Combat ? stanceArmR : -14f));
+            float armRollR = _isWindingUpThrow ? Mathf.Lerp(8f, 18f, throwWindupT) : (stanceArmRRoll + flinchEase * 10f);
+            float forearmPitchR = _isWindingUpThrow ? Mathf.Lerp(-34f, -58f, throwWindupT) : (_isMovingThisFrame ? -30f : stanceForeR);
+            BlendPart(_upperArmR, Quaternion.Euler(armPitchR - flinchEase * 18f, 0f, armRollR), blend);
+            BlendPart(_forearmR, Quaternion.Euler(forearmPitchR, 0f, 0f), blend);
+        }
+
+        private string ResolveAaaAnimationKeyword()
+        {
+            if (State == CoderAIState.Subdued) return "stun|hit|dizzy|crouch|kneel|idle";
+            if (State == CoderAIState.SeatedAtDesk) return "sit|type|idle";
+            if (State == CoderAIState.Fleeing || (_isMovingThisFrame && _cryptoDashTimer > 0f)) return "run|sprint|jog|walk|idle";
+            if (_isMovingThisFrame) return "walk|jog|run|idle";
+            if (State == CoderAIState.Combat) return "combat|fight|attack|ready|idle";
+            return "idle|stand|breath";
+        }
+
+        public void SampleShowcasePose(string clipKeyword = "idle|stand|breath", float sampleTime = 0.35f)
+        {
+            if (VisualRoot == null) return;
+            GameObject target = VisualRoot.childCount > 0 ? VisualRoot.GetChild(0).gameObject : VisualRoot.gameObject;
+            AaaGlbMeshFixer.SampleAnimationForShowcase(target, clipKeyword, sampleTime, regroundY: true);
+        }
+
+        public void ApplyShowcaseCombatPose(float dt = 0.08f)
+        {
+            SampleShowcasePose("combat|fight|ready|idle", 0.38f);
+            for (int k = 0; k < 8; k++) UpdateArticulatedPose(dt);
+        }
+
+        private void TickPatrol(GameStateManager gsm, float dt)
+        {
+            if (gsm.FreeWifiBaitActive)
+            {
+                State = CoderAIState.LuredAtBait;
+                return;
+            }
+
+            MoveToward(_patrolTarget, MoveSpeed * 0.72f, dt);
+            if (Vector3.Distance(transform.position, _patrolTarget) < 1.1f)
+            {
+                _stateTimer -= dt;
+                if (_stateTimer <= 0f) PickNextPatrolPoint();
+            }
+
+            // Aggro if player gets close (ambient coders in wings stay non-hostile until Veronika intro or provoked!)
+            var player = PlayerFPSController.Instance;
+            if (gsm.MetVeronika && player != null && Vector3.Distance(transform.position, player.transform.position) < 6.8f)
+            {
+                State = Species.Archetype == CoderArchetype.JuniorPrompter ? CoderAIState.Fleeing : CoderAIState.Combat;
+            }
+        }
+
+        private void TickLured(GameStateManager gsm, float dt)
+        {
+            if (!gsm.FreeWifiBaitActive)
+            {
+                State = CoderAIState.Patrolling;
+                return;
+            }
+            Vector3 baitPos = gsm.ActiveBaitPosition;
+            baitPos.y = 0f;
+            float d = Vector3.Distance(transform.position, baitPos);
+            if (d > 1.75f)
+            {
+                MoveToward(baitPos, MoveSpeed * 0.95f, dt);
+            }
+            else if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * 5.2f)) * 0.06f, 0f);
+            }
+        }
+
+        private void TickFlee(float dt)
+        {
+            var player = PlayerFPSController.Instance;
+            if (player == null)
+            {
+                State = CoderAIState.Patrolling;
+                return;
+            }
+
+            Vector3 away = transform.position - player.transform.position;
+            away.y = 0f;
+            float dist = away.magnitude;
+            if (dist > 15f)
+            {
+                State = CoderAIState.Patrolling;
+                return;
+            }
+
+            // Trigger class ability during flee/chase (e.g. JuniorPrompter "Промпт-Паника", CryptoBro dash)
+            TryTriggerClassAbility(player, dist);
+
+            float speedMult = _cryptoDashTimer > 0f ? 2.15f : 1.15f;
+            Vector3 dest = transform.position + away.normalized * 5f;
+            MoveToward(dest, MoveSpeed * speedMult, dt);
+        }
+
+        private void TickCombat(float dt)
+        {
+            var player = PlayerFPSController.Instance;
+            if (player == null)
+            {
+                State = CoderAIState.Patrolling;
+                return;
+            }
+
+            Vector3 toPlayer = player.transform.position - transform.position;
+            toPlayer.y = 0f;
+            float dist = toPlayer.magnitude;
+
+            if (IsGuru && player.transform.position.x > -9.6f) return; // Guards the wing, not the HR spawn.
+            if (!IsEnforcer && !IsGuru && dist > 18f)
+            {
+                State = CoderAIState.Patrolling;
+                return;
+            }
+
+            // Trigger 4-class archetype ability on cooldown (6.5s-9.5s)
+            TryTriggerClassAbility(player, dist);
+
+            if (toPlayer.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toPlayer.normalized), 1f - Mathf.Exp(-8f * dt));
+            }
+
+            if (_cryptoDashTimer > 0f)
+            {
+                // Turbo Pump & Dump zig-zag dash around player
+                Vector3 sideDir = Quaternion.Euler(0f, 90f * _cryptoStrafeSign, 0f) * toPlayer.normalized;
+                Vector3 dashGoal = transform.position + (sideDir * 0.85f + toPlayer.normalized * (dist > 7f ? 0.45f : -0.35f)).normalized * 4.5f;
+                MoveToward(dashGoal, MoveSpeed * 2.15f, dt);
+            }
+            else if (dist < 4.5f)
+            {
+                MoveToward(transform.position - toPlayer.normalized * 3f, MoveSpeed * 0.85f, dt);
+            }
+            else if (dist > 9.5f || !HasLineOfFire(player))
+            {
+                Vector3 goal = IsEnforcer || IsGuru ? FloorThreatDirector.Instance.NextHuntPoint(transform.position, player.transform.position) : player.transform.position;
+                MoveToward(goal, MoveSpeed, dt);
+            }
+
+            if (_isWindingUpThrow)
+            {
+                _throwWindupTimer -= dt;
+                // Track player during first 65% of wind-up so strafe-dodging & Belt parrying feel fair and crisp
+                if (_throwWindupTimer > _throwWindupDuration * 0.35f)
+                {
+                    _pendingThrowTarget = player.transform.position + Vector3.up * 1.25f;
+                }
+                if (_throwWindupTimer <= 0f)
+                {
+                    _isWindingUpThrow = false;
+                    if (IsGuru)
+                    {
+                        _burstRemaining++;
+                        _throwCooldown = _burstRemaining % 3 == 0 ? 2.1f : .18f;
+                    }
+                    else _throwCooldown = IsEnforcer ? 2f : Species.Rarity >= VibeCoderRarity.Rare ? 2.1f : 2.9f;
+                    ThrowOfficeProjectile(_pendingThrowTarget);
+                }
+            }
+            else if (_throwCooldown <= 0f && dist < 14f && HasLineOfFire(player))
+            {
+                _isWindingUpThrow = true;
+                _throwWindupDuration = (IsGuru && (_burstRemaining % 3 != 0)) ? 0.14f : ThrowWindupSeconds;
+                _throwWindupTimer = _throwWindupDuration;
+                _pendingThrowTarget = player.transform.position + Vector3.up * 1.25f;
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.76f, UnityEngine.Random.Range(1.22f, 1.42f));
+            }
+        }
+
+        private bool HasLineOfFire(PlayerFPSController player)
+        {
+            return !Physics.Linecast(transform.position+Vector3.up*1.35f,player.transform.position+Vector3.up*1.25f,
+                       out var hit,~0,QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(player.transform);
+        }
+
+        private void TickSubdued(float dt)
+        {
+            if (_pelvisPivot == null && VisualRoot != null)
+            {
+                VisualRoot.localPosition = new Vector3(0f, -0.32f, 0f);
+                VisualRoot.localRotation = Quaternion.Euler(14f, Mathf.Sin(Time.time * 4f) * 12f, 0f);
+            }
+        }
+
+        private void TickCarried()
+        {
+            var player = PlayerFPSController.Instance;
+            if (player == null) return;
+            // Fireman's carry slung cleanly over the right shoulder (above lower-right HUD text, zero center FOV obstruction)
+            Quaternion playerYawRot = Quaternion.Euler(0f, player.CurrentYaw, 0f);
+            Vector3 right = playerYawRot * Vector3.right;
+            Vector3 forward = playerYawRot * Vector3.forward;
+            float moveAmt = GameInput.MoveAxis.sqrMagnitude > 0.04f ? 1f : 0f;
+            float bobY = Mathf.Sin(Time.time * 9.5f) * 0.032f * moveAmt + Mathf.Sin(Time.time * 2.2f) * 0.008f;
+            float bobRoll = Mathf.Cos(Time.time * 4.75f) * 2.8f * moveAmt;
+            transform.position = player.transform.position + right * 0.48f + forward * 0.56f + Vector3.up * (1.16f + bobY);
+            transform.rotation = playerYawRot * Quaternion.Euler(72f, 145f, -18f + bobRoll);
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one * 0.54f;
+            }
+        }
+
+        private void TickSeated(float dt)
+        {
+            if (!IsSlacking && (_workTimer -= dt) <= 0)
+            {
+                IsSlacking = true;
+                GameStateManager.Instance.SlackingCount++;
+                UpdateBadgeContent("ЗАЛИПАЕТ В ТВИТТЕРЕ!", "DOOMSCROLLING TWITTER!", new Color(1f, .65f, .08f));
+            }
+            if (_pelvisPivot == null && VisualRoot != null)
+            {
+                VisualRoot.localPosition = new Vector3(0f, -0.35f + Mathf.Sin(Time.time * 9f) * 0.025f, 0f);
+                VisualRoot.localRotation = Quaternion.identity;
+            }
+        }
+
+        private void MoveToward(Vector3 target, float speed, float dt)
+        {
+            Vector3 here = transform.position;
+            if (!IsEnforcer && !IsGuru && (Mathf.Abs(here.x) > 10f && Mathf.Sign(here.x) * target.x < 9.1f ||
+                Mathf.Abs(here.x) < 9.1f && Mathf.Abs(target.x) > 10f))
+            {
+                float side = Mathf.Abs(here.x)>10f ? Mathf.Sign(here.x) : Mathf.Sign(target.x);
+                float opening = here.z > 10 ? 14.5f : here.z < -7 && GameStateManager.Instance.NorthUnlocked ? -11 : 5.2f;
+                if (Mathf.Abs(here.z-opening)>1.25f)
+                    target = new Vector3(9.6f*side + Mathf.Sign(here.x-9.6f*side)*1.1f,0,opening);
+            }
+            Vector3 diff = target - transform.position;
+            diff.y = 0f;
+            if (diff.sqrMagnitude < 0.01f) return;
+            _isMovingThisFrame = true;
+            Vector3 dir = diff.normalized;
+            if (!Slide(dir,speed*dt))
+            {
+                float side = SpeciesIndex % 2 == 0 ? 1 : -1;
+                if (!Slide(Quaternion.Euler(0,side*62,0)*dir,speed*dt))
+                    Slide(Quaternion.Euler(0,-side*85,0)*dir,speed*dt);
+            }
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-8f * dt));
+        }
+
+        private readonly Collider[] _movementHits=new Collider[16];
+        private bool Slide(Vector3 direction,float distance)
+        {
+            Vector3 p=transform.position;
+            if (Physics.CapsuleCast(p+Vector3.up*.48f,p+Vector3.up*1.38f,.36f,direction,
+                    out var hit,distance+.05f,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform)) return false;
+            Vector3 next=p+direction*distance;
+            if (!GameStateManager.Instance.WestUnlocked && (Mathf.Abs(next.x)>8.95f || next.z>15.62f || next.z<1.25f))
+                return false;
+            int overlaps=Physics.OverlapCapsuleNonAlloc(next+Vector3.up*.47f,next+Vector3.up*1.38f,.35f,_movementHits,~0,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<overlaps;i++)
+                if(!_movementHits[i].transform.IsChildOf(transform)) return false;
+            transform.position=new Vector3(Mathf.Clamp(next.x,-34,34),.01f,Mathf.Clamp(next.z,-34,18));
+            return true;
+        }
+
+        private void PickNextPatrolPoint()
+        {
+            _stateTimer = UnityEngine.Random.Range(1.4f, 3.2f);
+            float x = UnityEngine.Random.Range(-18f, 18f);
+            float z = UnityEngine.Random.Range(-12f, 12f);
+            // Keep outside central elevator core (-4.8..4.8, -8.8..0.8)
+            if (Mathf.Abs(x) < 5.2f && z > -9.2f && z < 1.2f) x = x < 0f ? -7.5f : 7.5f;
+            _patrolTarget = new Vector3(x, 0f, z);
+        }
+
+        private void ThrowOfficeProjectile(Vector3 aimWorldPos)
+        {
+            Vector3 spawnPos = transform.position + Vector3.up * 1.35f + transform.forward * 0.55f;
+            Vector3 dir = (aimWorldPos - spawnPos).normalized;
+            string asset = IsEnforcer || IsGuru ? "proj_taser_dart" : ProjectileAssets[SpeciesIndex % ProjectileAssets.Length];
+            var shot = OfficeProjectile3D.Spawn(spawnPos, dir, 13.5f, IsGuru ? 8f : 12f, asset, gameObject);
+            if (IsGuru)
+            {
+                shot.name = _burstRemaining % 2 == 0 ? "500 ERROR" : "API KEY LEAKED";
+                var trail = shot.gameObject.AddComponent<TrailRenderer>();
+                trail.time = .24f;
+                trail.startWidth = .18f;
+                trail.endWidth = .02f;
+                trail.sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(Color.red, 0, .3f, Color.red * 4);
+                var label = new GameObject("Error readout").AddComponent<TextMesh>();
+                label.transform.SetParent(shot.transform,false);
+                shot.Readout=label.transform;
+                ApplyLocalizedTextMeshFont(label);
+                label.text = shot.name;
+                label.characterSize = .019f;
+                label.fontSize = 36;
+                label.color = new Color(1,.17f,.1f);
+            }
+        }
+
+        public bool ApplyDamage(DamageInfo info)
+        {
+            var gsm = GameStateManager.Instance;
+            if (IsSlacking && (info.Kind == DamageKind.Belt || info.Kind == DamageKind.SolderingIron))
+            {
+                IsSlacking = false;
+                _workTimer = UnityEngine.Random.Range(22f,32f) + 10;
+                if (IsShiny)
+                {
+                    UpdateBadgeContent("★ РЕДКИЙ", "★ SHINY", new Color(1f, 0.84f, 0.26f), "★ 稀有");
+                }
+                else if (_badge != null)
+                {
+                    _badge.gameObject.SetActive(false);
+                }
+                gsm.SlackingCount--;
+                gsm.AddCash(15, LocalizationDB.T("Кадр снова пишет код", "Coder is back to shipping code"));
+                StudioAudioSystem.Instance?.PlaySfx("galley_whack", .9f);
+                return true;
+            }
+            if (IsGuru || IsEnforcer)
+            {
+                if (Health <= 0) return false;
+                Health = Mathf.Max(0, Health - info.Amount);
+                _hitFlashTimer = HitFlashDuration;
+                _hitFlashActive = true;
+                _flinchT = 1f;
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
+                if (Health == 0)
+                {
+                    FloorThreatDirector.Instance.Defeated(this);
+                    gameObject.SetActive(false);
+                    Destroy(gameObject);
+                }
+                return true;
+            }
+            if (State == CoderAIState.Subdued || State == CoderAIState.Carried || State == CoderAIState.SeatedAtDesk)
+                return false;
+
+            _baitResistance = 8f;
+            float egoDamage = info.Amount * Mathf.Max(1f, info.EgoBreakMultiplier);
+            // Keep BareHands punch exact 1.00 damage (ArmorPiercing >= 0.99f bypasses 0.65 multiplier)
+            float hpLoss = info.ArmorPiercing >= 0.99f ? info.Amount : info.Amount * 0.65f;
+
+            // SeniorArchitect cyan NDA holo-shield: 50% damage reduction while active (preserves exact BareHands 1.00 punch contract)
+            bool isBareHandsPunch = info.Amount <= 1.01f && info.ArmorPiercing >= 0.99f && info.Kind == DamageKind.Belt;
+            if (_ndaShieldTimer > 0f && !isBareHandsPunch)
+            {
+                hpLoss *= 0.5f;
+                egoDamage *= 0.5f;
+                Vector3 hitPt = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : (transform.position + Vector3.up * 1.1f);
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPt, -info.HitDirection, 10, new Color(0.22f, 0.88f, 1f));
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", hitPt, 0.55f, 1.45f);
+            }
+
+            Ego = Mathf.Max(0f, Ego - egoDamage);
+            Health = Mathf.Max(1f, Health - hpLoss);
+            _hitFlashTimer = HitFlashDuration;
+            _hitFlashActive = true;
+            _flinchT = 1f;
+            _knockbackVel = new Vector3(info.HitDirection.x, 0f, info.HitDirection.z).normalized * 5.2f;
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
+
+            if (info.Kind == DamageKind.SolderingIron || info.Kind == DamageKind.Electric)
+            {
+                if (_stunArc == null)
+                {
+                    _stunArc = VolumetricLightningVFX.AttachContinuousArc(transform, new Vector3(-0.3f, 0.9f, 0f), new Vector3(0.3f, 1.4f, 0f), 0.08f, 2);
+                }
+            }
+
+            if (Ego <= 0.01f || Health <= 1.5f)
+            {
+                GameStateManager.Instance?.RegisterFinish(info.Kind,State==CoderAIState.LuredAtBait);
+                EnterSubduedState();
+            }
+            else if (State == CoderAIState.Patrolling || State == CoderAIState.LuredAtBait)
+            {
+                State = CoderAIState.Combat;
+            }
+            return true;
+        }
+
+        private void EnterSubduedState()
+        {
+            ClearActiveClassBuffs();
+            _isWindingUpThrow = false;
+            _throwWindupTimer = 0f;
+            State = CoderAIState.Subdued;
+            _knockbackVel = Vector3.zero;
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.9f, 0.78f);
+            GameStateManager.Instance?.RequestBanner(
+                LocalizationDB.FormatT("{0} сломлен! Подойди и забери по NDA [E].", "{0} subdued! Press [E] to capture via NDA.", LocalizationDB.Tr(Species.NameRu)),
+                2.8f);
+        }
+
+        public void DropFromCarry(Vector3 worldPos)
+        {
+            ClearActiveClassBuffs();
+            IsThrown = false;
+            _isWindingUpThrow = false;
+            _throwWindupTimer = 0f;
+            State = CoderAIState.Subdued;
+            _knockbackVel = Vector3.zero;
+            transform.position = new Vector3(worldPos.x, Mathf.Max(0f, worldPos.y), worldPos.z);
+            Vector3 euler = transform.eulerAngles;
+            transform.rotation = Quaternion.Euler(0f, euler.y, 0f);
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one;
+            }
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                if (c != null) c.enabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Public API contract: launches a subdued coder in a smooth parabolic flight (gravity -18f)
+        /// with wall bounce, landing back in Subdued state with thud SFX + dust puff so a teammate can catch/pick them up!
+        /// </summary>
+        public void LaunchThrown(Vector3 origin, Vector3 velocity)
+        {
+            ClearActiveClassBuffs();
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CarriedCoder == this)
+            {
+                gsm.CarriedCoder = null;
+            }
+
+            _isWindingUpThrow = false;
+            _throwWindupTimer = 0f;
+            _knockbackVel = Vector3.zero;
+            State = CoderAIState.Subdued;
+            IsThrown = true;
+            _thrownAge = 0f;
+            _thrownVelocity = velocity;
+            _thrownSpinDeg = new Vector3(
+                UnityEngine.Random.Range(-170f, 170f),
+                UnityEngine.Random.Range(240f, 400f),
+                UnityEngine.Random.Range(-130f, 130f));
+
+            transform.position = origin;
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one;
+            }
+
+            // Re-enable colliders so teammates can even catch mid-air, while flight physics ignores self/thrower briefly
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                if (c != null) c.enabled = true;
+            }
+
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("belt_whip", origin, 0.72f, 1.18f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", origin, 0.75f, 1.38f);
+        }
+
+        private void TickThrownFlight(float dt)
+        {
+            _thrownAge += dt;
+            _thrownVelocity.y += ThrownGravity * dt;
+
+            Vector3 curPos = transform.position;
+            Vector3 step = _thrownVelocity * dt;
+            float stepDist = step.magnitude;
+
+            if (stepDist > 0.0005f)
+            {
+                Vector3 dir = step / stepDist;
+                if (Physics.SphereCast(curPos + Vector3.up * 0.45f, 0.34f, dir, out RaycastHit hit, stepDist + 0.06f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    bool ignoreHit = hit.transform.IsChildOf(transform) ||
+                        (_thrownAge < 0.16f && PlayerFPSController.Instance != null && hit.transform.IsChildOf(PlayerFPSController.Instance.transform));
+
+                    if (!ignoreHit)
+                    {
+                        if (Mathf.Abs(hit.normal.y) < 0.55f)
+                        {
+                            // Wall bounce!
+                            Vector3 reflected = Vector3.Reflect(_thrownVelocity, hit.normal);
+                            _thrownVelocity = new Vector3(reflected.x * 0.55f, Mathf.Max(reflected.y * 0.45f, 1.2f), reflected.z * 0.55f);
+                            curPos = hit.point + hit.normal * 0.38f - Vector3.up * 0.45f;
+                            step = Vector3.zero;
+
+                            StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", hit.point, 0.76f, 1.12f);
+                            CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 10, new Color(0.92f, 0.88f, 0.80f));
+                            OfficePropChaos.TriggerBlast(hit.point, 2.4f, 5.0f);
+                        }
+                        else if (hit.normal.y >= 0.55f && _thrownVelocity.y <= 0f)
+                        {
+                            LandFromThrown(new Vector3(hit.point.x, Mathf.Max(0.01f, hit.point.y), hit.point.z));
+                            return;
+                        }
+                    }
+                }
+            }
+
+            Vector3 nextPos = curPos + step;
+
+            // Keep inside Floor 1 skyscraper bounds with soft wall bounce
+            if (nextPos.x < -34f || nextPos.x > 34f)
+            {
+                nextPos.x = Mathf.Clamp(nextPos.x, -34f, 34f);
+                _thrownVelocity.x = -_thrownVelocity.x * 0.5f;
+            }
+            if (nextPos.z < -34f || nextPos.z > 18f)
+            {
+                nextPos.z = Mathf.Clamp(nextPos.z, -34f, 18f);
+                _thrownVelocity.z = -_thrownVelocity.z * 0.5f;
+            }
+
+            // Land smoothly back on the floor in Subdued state
+            if ((nextPos.y <= 0.02f && _thrownVelocity.y <= 0f) || _thrownAge > 4.5f)
+            {
+                LandFromThrown(new Vector3(nextPos.x, 0.01f, nextPos.z));
+                return;
+            }
+
+            transform.position = nextPos;
+            transform.Rotate(_thrownSpinDeg * dt, Space.Self);
+        }
+
+        private void LandFromThrown(Vector3 landPos)
+        {
+            IsThrown = false;
+            _thrownVelocity = Vector3.zero;
+            State = CoderAIState.Subdued;
+
+            transform.position = new Vector3(landPos.x, Mathf.Max(0.01f, landPos.y), landPos.z);
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one;
+            }
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                if (c != null) c.enabled = true;
+            }
+
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", transform.position, 0.90f, 0.94f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.14f, Vector3.up, 12, new Color(0.88f, 0.84f, 0.76f));
+            OfficePropChaos.TriggerBlast(transform.position, 2.2f, 4.2f);
+        }
+
+        /// <summary>
+        /// Public API contract: smoothly updates NPC state when running on a Co-op Guest.
+        /// </summary>
+        public void ApplyNetworkSnapshot(Vector3 pos, float yaw, CoderAIState state, float hp, bool isShiny)
+        {
+            _hasNetworkSnapshot = true;
+            _netTargetPos = pos;
+            _netTargetYaw = yaw;
+            Health = hp;
+
+            if (isShiny && !IsShiny)
+            {
+                IsShiny = true;
+                ApplyShinyVisuals();
+            }
+
+            if (State != state)
+            {
+                State = state;
+                if (state == CoderAIState.Carried)
+                {
+                    IsThrown = false;
+                    ClearActiveClassBuffs();
+                    foreach (var c in GetComponentsInChildren<Collider>(true))
+                        if (c != null) c.enabled = false;
+                }
+                else
+                {
+                    if (VisualRoot != null)
+                    {
+                        VisualRoot.localPosition = Vector3.zero;
+                        VisualRoot.localRotation = Quaternion.identity;
+                        VisualRoot.localScale = Vector3.one;
+                    }
+                    foreach (var c in GetComponentsInChildren<Collider>(true))
+                        if (c != null) c.enabled = true;
+                }
+            }
+
+            // Snap immediately on first snapshot if far away (initial spawn sync)
+            if (Vector3.SqrMagnitude(transform.position - pos) > 36f)
+            {
+                transform.position = pos;
+                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+        }
+
+        private void UpdateActiveClassBuffs(float dt)
+        {
+            if (_cryptoDashTimer > 0f)
+            {
+                _cryptoDashTimer = Mathf.Max(0f, _cryptoDashTimer - dt);
+                _cryptoSparkTick -= dt;
+                if (_cryptoSparkTick <= 0f)
+                {
+                    _cryptoSparkTick = 0.12f;
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(
+                        transform.position + Vector3.up * 0.85f,
+                        -transform.forward + Vector3.up * 0.35f,
+                        8,
+                        new Color(1f, 0.82f, 0.24f));
+                }
+
+                // Leave 2 decoy coin sparks along the dash path
+                if (_cryptoDecoysSpawned == 1 && _cryptoDashTimer <= 0.82f)
+                {
+                    _cryptoDecoysSpawned = 2;
+                    CryptoCoinDecoy.Spawn(transform.position + Vector3.up * 0.72f);
+                }
+            }
+
+            if (_ndaShieldTimer > 0f)
+            {
+                _ndaShieldTimer = Mathf.Max(0f, _ndaShieldTimer - dt);
+                if (_ndaShieldVisual != null)
+                {
+                    _ndaShieldVisual.SetActive(true);
+                    _ndaShieldVisual.transform.Rotate(Vector3.up, 75f * dt);
+                    float pulse = 1f + 0.05f * Mathf.Sin(Time.time * 14f);
+                    _ndaShieldVisual.transform.localScale = new Vector3(1.18f * pulse, 2.05f, 1.18f * pulse);
+                }
+                if (_ndaShieldTimer <= 0f)
+                {
+                    SetNdaShieldVisualActive(false);
+                }
+            }
+        }
+
+        private void ClearActiveClassBuffs()
+        {
+            _cryptoDashTimer = 0f;
+            _ndaShieldTimer = 0f;
+            SetNdaShieldVisualActive(false);
+        }
+
+        private void SetNdaShieldVisualActive(bool active)
+        {
+            if (active)
+            {
+                if (_ndaShieldVisual == null)
+                {
+                    var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    shell.name = "SeniorNdaHoloShield";
+                    shell.transform.SetParent(transform, false);
+                    shell.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+                    shell.transform.localScale = new Vector3(1.18f, 2.05f, 1.18f);
+                    var col = shell.GetComponent<Collider>();
+                    if (col != null) Destroy(col);
+
+                    var rend = shell.GetComponent<Renderer>();
+                    var mat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.16f, 0.82f, 1.25f, 0.36f));
+                    rend.sharedMaterial = mat;
+                    rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    rend.receiveShadows = false;
+                    _ndaShieldVisual = shell;
+
+                    _ndaShieldArc = VolumetricLightningVFX.AttachContinuousArc(
+                        shell.transform,
+                        new Vector3(-0.42f, -0.35f, 0.2f),
+                        new Vector3(0.42f, 0.35f, -0.2f),
+                        0.032f,
+                        2,
+                        false,
+                        0.18f);
+                }
+                _ndaShieldVisual.SetActive(true);
+            }
+            else if (_ndaShieldVisual != null)
+            {
+                _ndaShieldVisual.SetActive(false);
+            }
+        }
+
+        private void TryTriggerClassAbility(PlayerFPSController player, float distToPlayer)
+        {
+            if (IsGuru || IsEnforcer || IsThrown) return;
+            if (_abilityCooldown > 0f || player == null) return;
+            if (distToPlayer > 13.5f) return;
+
+            _abilityCooldown = UnityEngine.Random.Range(6.5f, 9.5f);
+            int idx = _abilityLineIndex++ % 3;
+
+            switch (Species.Archetype)
+            {
+                case CoderArchetype.JuniorPrompter:
+                    ExecuteJuniorPromptPanic(player, idx);
+                    break;
+
+                case CoderArchetype.TeamLeadMeeter:
+                    ExecuteTeamLeadUrgentDaily(player, idx);
+                    break;
+
+                case CoderArchetype.CryptoBro:
+                    ExecuteCryptoPumpAndDump(idx);
+                    break;
+
+                case CoderArchetype.SeniorArchitect:
+                    ExecuteSeniorCodeReviewShield(player, distToPlayer, idx);
+                    break;
+            }
+        }
+
+        private void ExecuteJuniorPromptPanic(PlayerFPSController player, int lineIdx)
+        {
+            // Hurls a hot coffee cup / glitch token projectile toward player while panicking backwards
+            Vector3 spawnPos = transform.position + Vector3.up * 1.38f + transform.forward * 0.45f;
+            Vector3 targetPos = player.transform.position + Vector3.up * 1.20f;
+            Vector3 toPlayer = (targetPos - spawnPos).normalized;
+
+            var shot = OfficeProjectile3D.Spawn(spawnPos, toPlayer, 15.2f, 10f, "proj_coffee_cup", gameObject);
+            if (shot != null)
+            {
+                var tr = shot.gameObject.AddComponent<TrailRenderer>();
+                tr.time = 0.22f;
+                tr.startWidth = 0.12f;
+                tr.endWidth = 0.02f;
+                tr.sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
+                    new Color(1f, 0.56f, 0.16f), 0f, 0.3f, new Color(2.4f, 0.95f, 0.22f));
+            }
+
+            Vector3 away = transform.position - player.transform.position;
+            away.y = 0f;
+            if (away.sqrMagnitude > 0.01f)
+            {
+                _knockbackVel = away.normalized * 6.4f;
+            }
+
+            string line = LocalizationDB.T(JuniorLinesRu[lineIdx], JuniorLinesEn[lineIdx]);
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.5f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(spawnPos, toPlayer, 10, new Color(1f, 0.62f, 0.22f));
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.85f, 1.48f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("water_splash", spawnPos, 0.55f, 1.35f);
+        }
+
+        private void ExecuteTeamLeadUrgentDaily(PlayerFPSController player, int lineIdx)
+        {
+            // Drops a pulsing golden floor aura ring (r = 3.2m, 4.5s) labeled "СРОЧНЫЙ ДЕЙЛИК"
+            Vector3 ringPos = Vector3.Lerp(transform.position, player.transform.position, 0.38f);
+            ringPos.y = 0.03f;
+            UrgentDailyAuraRing.Spawn(ringPos, 3.2f, 4.5f);
+
+            string line = LocalizationDB.T(TeamLeadLinesRu[lineIdx], TeamLeadLinesEn[lineIdx]);
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.7f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.72f, 1.18f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, 0.78f, 1.05f);
+        }
+
+        private void ExecuteCryptoPumpAndDump(int lineIdx)
+        {
+            // 1.6s turbo speed-dash with golden spark trail leaving 2 decoy coin sparks that briefly dazzle
+            _cryptoDashTimer = 1.6f;
+            _cryptoSparkTick = 0f;
+            _cryptoDecoysSpawned = 1;
+            _cryptoStrafeSign = UnityEngine.Random.value < 0.5f ? 1f : -1f;
+
+            CryptoCoinDecoy.Spawn(transform.position + Vector3.up * 0.72f);
+
+            string line = LocalizationDB.T(CryptoBroLinesRu[lineIdx], CryptoBroLinesEn[lineIdx]);
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.6f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.0f, Vector3.up, 16, new Color(1f, 0.84f, 0.24f));
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("tarot_cash", transform.position, 0.82f, 1.32f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("shiny_sparkle", transform.position, 0.75f, 1.15f);
+        }
+
+        private void ExecuteSeniorCodeReviewShield(PlayerFPSController player, float distToPlayer, int lineIdx)
+        {
+            // 2.5s cyan NDA holo-shield (50% damage reduction) + short-range shockwave pushback (r = 3.2m)
+            _ndaShieldTimer = 2.5f;
+            SetNdaShieldVisualActive(true);
+
+            CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 3.4f, 0.42f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.0f, Vector3.up, 18, new Color(0.24f, 0.88f, 1f));
+            OfficePropChaos.TriggerBlast(transform.position, 3.6f, 6.2f);
+
+            if (distToPlayer <= 3.2f)
+            {
+                Vector3 pushDir = player.transform.position - transform.position;
+                pushDir.y = 0f;
+                if (pushDir.sqrMagnitude < 0.001f) pushDir = transform.forward;
+                pushDir.Normalize();
+
+                var cc = player.GetComponent<CharacterController>();
+                if (cc != null && cc.enabled)
+                {
+                    cc.Move(pushDir * 2.15f + Vector3.up * 0.18f);
+                }
+                player.AddCameraShake(0.32f);
+                player.AddFovKick(2.8f);
+            }
+
+            string line = LocalizationDB.T(SeniorLinesRu[lineIdx], SeniorLinesEn[lineIdx]);
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.7f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", transform.position, 0.86f, 0.82f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.78f, 0.78f);
+        }
+
+        public bool CanInteract()
+        {
+            var gsm = GameStateManager.Instance;
+            return State == CoderAIState.Subdued && gsm != null && gsm.CarriedCoder == null;
+        }
+
+        public string GetPromptText()
+        {
+            return LocalizationDB.FormatT("[E] Оформить NDA и взять ({0})", "[E] Sign NDA & Carry ({0})", LocalizationDB.Tr(Species.NameRu));
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CarriedCoder != null || State != CoderAIState.Subdued) return;
+
+            IsThrown = false;
+            ClearActiveClassBuffs();
+
+            if (_stunArc != null)
+            {
+                Destroy(_stunArc.gameObject);
+                _stunArc = null;
+            }
+
+            State = CoderAIState.Carried;
+            gsm.CarriedCoder = this;
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                if (c != null) c.enabled = false;
+            }
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one * 0.62f;
+            }
+            StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
+            gsm.RequestBanner(
+                LocalizationDB.T("Отнеси кадра к Веронике (кэш + HR-крутилка) или посади в Опенспейс (+$75 и +10% к выплатам)!",
+                                 "Bring coder to Veronika (cash + HR Wheel) or seat at Open-Space (+$75 & +10% payouts)!"),
+                3.6f);
+            if (gsm.Onboarding <= OnboardingStep.CaptureFirstCoder)
+            {
+                gsm.AdvanceOnboarding(OnboardingStep.SeatFirstGalley);
+            }
+        }
+
+        public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot)
+        {
+            IsThrown = false;
+            ClearActiveClassBuffs();
+            State = CoderAIState.SeatedAtDesk;
+            _workTimer = UnityEngine.Random.Range(22f,32f);
+            transform.position = seatPos;
+            transform.rotation = seatRot;
+            if (VisualRoot != null)
+            {
+                VisualRoot.localPosition = Vector3.zero;
+                VisualRoot.localRotation = Quaternion.identity;
+                VisualRoot.localScale = Vector3.one;
+            }
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+            {
+                if (c != null) c.enabled = true;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Spinning 3D office projectile (coffee cup, mechanical keyboard, laptop, taser dart) thrown by Vibe Coders.
+    /// Can be dodged or parried right back with the 90s Belt!
+    /// </summary>
+    public sealed class OfficeProjectile3D : MonoBehaviour, IParryable
+    {
+        public Transform Readout;
+        private void LateUpdate()
+        {
+            if (Readout && PlayerFPSController.Instance) Readout.rotation=PlayerFPSController.Instance.PlayerCamera.transform.rotation;
+        }
+        private Vector3 _velocity;
+        private float _damage;
+        private float _age;
+        private GameObject _owner;
+        private bool _parried;
+
+        public static OfficeProjectile3D Spawn(Vector3 pos, Vector3 dir, float speed, float damage, string modelAsset, GameObject owner)
+        {
+            var go = new GameObject($"Projectile_{modelAsset}");
+            go.transform.position = pos;
+
+            var model = RuntimeModelLoader.TryInstantiateModel("Weapons", modelAsset, go.transform)
+                ?? RuntimeModelLoader.TryInstantiateModel("Environment", modelAsset, go.transform);
+            if (model == null)
+            {
+                var fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                fallback.transform.SetParent(go.transform, false);
+                fallback.transform.localScale = new Vector3(0.28f, 0.14f, 0.22f);
+                Destroy(fallback.GetComponent<Collider>());
+                fallback.GetComponent<Renderer>().sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(220, 145, 55, 255), 0.3f, 0.5f);
+            }
+            else
+            {
+                foreach (var c in model.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            }
+
+            var col = go.AddComponent<SphereCollider>();
+            col.radius = 0.26f;
+            col.isTrigger = true;
+
+            var body = go.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            var proj = go.AddComponent<OfficeProjectile3D>();
+            proj._velocity = dir.normalized * speed;
+            proj._damage = damage;
+            proj._owner = owner;
+            return proj;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            _age += dt;
+            if (_age > 5f)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            transform.position += _velocity * dt;
+            transform.Rotate(new Vector3(360f, 480f, 220f) * dt);
+        }
+
+        public bool TryParry(Vector3 newDirection, GameObject parrier)
+        {
+            if (_parried) return false;
+            _parried = true;
+            _owner = parrier;
+            _velocity = newDirection.normalized * (_velocity.magnitude * 1.55f);
+            _damage *= 2.4f;
+            _age = 0f;
+            return true;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.gameObject == _owner) return;
+
+            if (!_parried)
+            {
+                var player = other.GetComponentInParent<PlayerFPSController>();
+                if (player != null)
+                {
+                    player.TakeDamage(_damage, transform.position);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position, -_velocity.normalized, 10);
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+            else
+            {
+                var dmg = other.GetComponentInParent<IDamageable>();
+                if (dmg != null)
+                {
+                    dmg.ApplyDamage(new DamageInfo
+                    {
+                        Amount = _damage,
+                        EgoBreakMultiplier = 3.0f,
+                        ArmorPiercing = 0.8f,
+                        Kind = DamageKind.Belt,
+                        HitPoint = transform.position,
+                        HitDirection = _velocity.normalized,
+                        Instigator = _owner
+                    });
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position, -_velocity.normalized, 16);
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+
+            if (!other.isTrigger && other.GetComponentInParent<VibeCoderNPC>() == null)
+            {
+                Destroy(gameObject);
+            }
+        }
+    }
+
+    /// <summary>
+    /// TeamLeadMeeter «Срочный Дейлик» pulsing golden floor aura ring (r = 3.2m, 4.5s).
+    /// Slows any player standing inside by 40% (ref-counted clean restore!) and drains stamina.
+    /// </summary>
+    public sealed class UrgentDailyAuraRing : MonoBehaviour
+    {
+        private static int _activeSlowRefCount;
+        private static float _savedWalkSpeed;
+        private static float _savedSprintSpeed;
+        private static float _savedCrouchSpeed;
+
+        private float _radius = 3.2f;
+        private float _duration = 4.5f;
+        private float _age;
+        private bool _playerInside;
+        private LineRenderer _ringLr;
+        private Transform _discTransform;
+        private TextMesh _label;
+        private Light _glow;
+        private const int Segments = 56;
+
+        public static void Spawn(Vector3 floorPos, float radius = 3.2f, float duration = 4.5f)
+        {
+            var go = new GameObject("UrgentDailyAuraRing");
+            go.transform.position = new Vector3(floorPos.x, 0.03f, floorPos.z);
+            var aura = go.AddComponent<UrgentDailyAuraRing>();
+            aura.Initialize(radius, duration);
+        }
+
+        private void Initialize(float radius, float duration)
+        {
+            _radius = Mathf.Max(1.0f, radius);
+            _duration = Mathf.Max(1.0f, duration);
+
+            // Pulsing golden perimeter ring
+            _ringLr = gameObject.AddComponent<LineRenderer>();
+            _ringLr.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(2.4f, 1.65f, 0.28f, 0.92f));
+            _ringLr.useWorldSpace = false;
+            _ringLr.loop = true;
+            _ringLr.positionCount = Segments;
+            _ringLr.startWidth = 0.14f;
+            _ringLr.endWidth = 0.14f;
+            _ringLr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _ringLr.receiveShadows = false;
+
+            for (int i = 0; i < Segments; i++)
+            {
+                float ang = (i / (float)Segments) * Mathf.PI * 2f;
+                _ringLr.SetPosition(i, new Vector3(Mathf.Cos(ang) * _radius, 0.04f, Mathf.Sin(ang) * _radius));
+            }
+
+            // Soft golden floor disc
+            var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            disc.name = "DailyAuraDisc";
+            disc.transform.SetParent(transform, false);
+            disc.transform.localPosition = new Vector3(0f, 0.01f, 0f);
+            disc.transform.localScale = new Vector3(_radius * 2f, 0.005f, _radius * 2f);
+            Destroy(disc.GetComponent<Collider>());
+            var discRend = disc.GetComponent<Renderer>();
+            discRend.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.85f, 0.56f, 0.08f, 0.20f));
+            discRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            discRend.receiveShadows = false;
+            _discTransform = disc.transform;
+
+            // Floating overhead label "СРОЧНЫЙ ДЕЙЛИК" with crisp dark backing plate (high enough to clear plants/desks)
+            var labelGo = new GameObject("DailyAuraLabel");
+            labelGo.transform.SetParent(transform, false);
+            labelGo.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+            _label = labelGo.AddComponent<TextMesh>();
+            _label.text = LocalizationDB.T("СРОЧНЫЙ ДЕЙЛИК", "URGENT DAILY");
+            _label.anchor = TextAnchor.MiddleCenter;
+            _label.alignment = TextAlignment.Center;
+            _label.characterSize = 0.019f;
+            _label.fontSize = 64;
+            _label.color = new Color(1f, 0.90f, 0.36f, 1f);
+            Font font = LocalizationDB.GetBodyFont();
+            if (font != null)
+            {
+                _label.font = font;
+                var mr = _label.GetComponent<MeshRenderer>();
+                if (mr != null && font.material != null) mr.sharedMaterial = font.material;
+            }
+            var bg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bg.name = "DailyAuraLabelBg";
+            bg.transform.SetParent(labelGo.transform, false);
+            bg.transform.localPosition = new Vector3(0f, 0f, 0.04f);
+            bg.transform.localScale = new Vector3(1.85f, 0.36f, 0.015f);
+            var bgCol = bg.GetComponent<Collider>();
+            if (bgCol != null) { if (Application.isPlaying) Destroy(bgCol); else DestroyImmediate(bgCol); }
+            var bgRend = bg.GetComponent<Renderer>();
+            if (bgRend != null)
+            {
+                var bgMat = new Material(Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit"));
+                bgMat.color = new Color(0.06f, 0.04f, 0.04f, 0.92f);
+                bgRend.sharedMaterial = bgMat;
+                bgRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                bgRend.receiveShadows = false;
+            }
+
+            var lightGo = new GameObject("DailyAuraLight");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+            _glow = lightGo.AddComponent<Light>();
+            _glow.type = LightType.Point;
+            _glow.color = new Color(1f, 0.78f, 0.24f);
+            _glow.range = _radius * 1.4f;
+            _glow.intensity = 2.4f;
+            _glow.shadows = LightShadows.None;
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CurrentScreen != GameScreen.Playing) return;
+
+            float dt = Time.deltaTime;
+            _age += dt;
+            if (_age >= _duration)
+            {
+                ReleaseSlowIfHeld();
+                Destroy(gameObject);
+                return;
+            }
+
+            float remainFrac = Mathf.Clamp01((_duration - _age) / 0.5f);
+            float pulse = 0.94f + 0.07f * Mathf.Sin(_age * 7.5f);
+            if (_discTransform != null)
+            {
+                _discTransform.localScale = new Vector3(_radius * 2f * pulse, 0.005f, _radius * 2f * pulse);
+            }
+            if (_ringLr != null)
+            {
+                float w = (0.11f + 0.04f * Mathf.Sin(_age * 9f)) * remainFrac;
+                _ringLr.startWidth = w;
+                _ringLr.endWidth = w;
+            }
+            if (_glow != null)
+            {
+                _glow.intensity = (2.0f + 0.7f * Mathf.Sin(_age * 8f)) * remainFrac;
+            }
+            if (_label != null)
+            {
+                Camera cam = PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null
+                    ? PlayerFPSController.Instance.PlayerCamera
+                    : Camera.main;
+                if (cam != null) _label.transform.rotation = cam.transform.rotation;
+                _label.transform.localPosition = new Vector3(0f, 0.90f + Mathf.Sin(_age * 3.5f) * 0.08f, 0f);
+            }
+
+            var player = PlayerFPSController.Instance;
+            if (player != null)
+            {
+                Vector3 delta = player.transform.position - transform.position;
+                delta.y = 0f;
+                bool insideNow = delta.sqrMagnitude <= _radius * _radius;
+
+                if (insideNow && !_playerInside)
+                {
+                    AcquireSlow(player);
+                    _playerInside = true;
+                }
+                else if (!insideNow && _playerInside)
+                {
+                    ReleaseSlowIfHeld();
+                }
+
+                if (_playerInside)
+                {
+                    // Drain a touch of stamina while stuck in the urgent daily
+                    player.Stamina = Mathf.Max(0f, player.Stamina - 14f * dt);
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseSlowIfHeld();
+        }
+
+        private static void AcquireSlow(PlayerFPSController player)
+        {
+            if (player == null) return;
+            if (_activeSlowRefCount == 0)
+            {
+                _savedWalkSpeed = player.WalkSpeed;
+                _savedSprintSpeed = player.SprintSpeed;
+                _savedCrouchSpeed = player.CrouchSpeed;
+                player.WalkSpeed = _savedWalkSpeed * 0.60f;
+                player.SprintSpeed = _savedSprintSpeed * 0.60f;
+                player.CrouchSpeed = _savedCrouchSpeed * 0.60f;
+            }
+            _activeSlowRefCount++;
+        }
+
+        private void ReleaseSlowIfHeld()
+        {
+            if (!_playerInside) return;
+            _playerInside = false;
+            _activeSlowRefCount = Mathf.Max(0, _activeSlowRefCount - 1);
+            if (_activeSlowRefCount == 0 && PlayerFPSController.Instance != null && _savedWalkSpeed > 0.1f)
+            {
+                PlayerFPSController.Instance.WalkSpeed = _savedWalkSpeed;
+                PlayerFPSController.Instance.SprintSpeed = _savedSprintSpeed;
+                PlayerFPSController.Instance.CrouchSpeed = _savedCrouchSpeed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// CryptoBro «Памп и Дамп» spinning golden decoy coin spark that briefly dazzles nearby players.
+    /// </summary>
+    public sealed class CryptoCoinDecoy : MonoBehaviour
+    {
+        private float _age;
+        private bool _dazzled;
+        private Light _coinLight;
+        private const float Lifetime = 2.2f;
+
+        public static void Spawn(Vector3 worldPos)
+        {
+            var go = new GameObject("CryptoCoinDecoy");
+            go.transform.position = worldPos;
+            var decoy = go.AddComponent<CryptoCoinDecoy>();
+            decoy.BuildVisual();
+        }
+
+        private void BuildVisual()
+        {
+            var coin = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            coin.name = "CoinDisc";
+            coin.transform.SetParent(transform, false);
+            coin.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            coin.transform.localScale = new Vector3(0.42f, 0.035f, 0.42f);
+            Destroy(coin.GetComponent<Collider>());
+            coin.GetComponent<Renderer>().sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
+                new Color32(255, 206, 64, 255), 0.92f, 0.90f, new Color(2.6f, 1.85f, 0.32f));
+
+            var lightGo = new GameObject("CoinFlashLight");
+            lightGo.transform.SetParent(transform, false);
+            _coinLight = lightGo.AddComponent<Light>();
+            _coinLight.type = LightType.Point;
+            _coinLight.color = new Color(1f, 0.84f, 0.28f);
+            _coinLight.range = 4.5f;
+            _coinLight.intensity = 3.2f;
+            _coinLight.shadows = LightShadows.None;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            _age += dt;
+            transform.Rotate(Vector3.up, 420f * dt, Space.World);
+            transform.position += Vector3.up * (Mathf.Sin(_age * 6f) * 0.22f * dt);
+
+            if (_coinLight != null)
+            {
+                _coinLight.intensity = Mathf.Lerp(3.6f, 0f, Mathf.Clamp01(_age / Lifetime));
+            }
+
+            if (!_dazzled && _age >= 0.25f)
+            {
+                var player = PlayerFPSController.Instance;
+                if (player != null && Vector3.Distance(player.transform.position + Vector3.up, transform.position) < 3.4f)
+                {
+                    _dazzled = true;
+                    player.AddCameraShake(0.24f);
+                    player.AddFovKick(4.2f);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position, Vector3.up, 18, new Color(1f, 0.88f, 0.34f));
+                    StudioAudioSystem.Instance?.PlaySfxAtPoint("shiny_sparkle", transform.position, 0.85f, 1.45f);
+                }
+            }
+
+            if (_age >= Lifetime)
+            {
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position, Vector3.up, 10, new Color(1f, 0.80f, 0.22f));
+                Destroy(gameObject);
+            }
+        }
+    }
+}

@@ -1,0 +1,158 @@
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HowToVibeCoder.Entities
+{
+    /// <summary>
+    /// Iconic Floor 1 Main Office Entrance Claude («КУС НЕ ПРОЙДЕН») diorama reaction & inspection gag.
+    /// - Auto-triggers ONCE ~0.9s after shift starts when the player is within 10m (never freezes movement).
+    /// - Implements IInteractable so pressing [E] cycles through 3 sharp 90s-vs-2026 hero lines.
+    /// - Auto-attaches at runtime if an existing scene loads without the component pre-baked.
+    /// </summary>
+    public sealed class EntranceClaudeReaction : MonoBehaviour, IInteractable
+    {
+        public const float AutoTriggerDelaySeconds = 0.5f;
+        public const float AutoTriggerMaxDistance = 9.5f;
+
+        private bool _groundHallLineTriggered;
+        private bool _autoTriggered;
+        private float _playingElapsed;
+        private int _inspectLineIndex;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void RegisterSceneHook()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            EnsureAttachedInActiveScene();
+        }
+
+        private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            EnsureAttachedInActiveScene();
+        }
+
+        public static void EnsureAttachedInActiveScene()
+        {
+            var setpiece = GameObject.Find("KYC_Barricade_Setpiece");
+            if (setpiece == null) return;
+
+            foreach (var child in setpiece.GetComponentsInChildren<Transform>(true))
+            {
+                if (child != null && child.name.IndexOf("VoxelGuard", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    child.gameObject.SetActive(true);
+                }
+            }
+
+            if (setpiece.GetComponent<EntranceClaudeReaction>() == null)
+            {
+                setpiece.AddComponent<EntranceClaudeReaction>();
+            }
+
+            if (setpiece.GetComponentInChildren<Collider>() == null)
+            {
+                var col = setpiece.AddComponent<BoxCollider>();
+                col.center = new Vector3(0f, 1.15f, 0f);
+                col.size = new Vector3(3.4f, 2.3f, 1.85f);
+            }
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+
+            var player = PlayerFPSController.Instance;
+            if (player == null) return;
+
+            _playingElapsed += Time.deltaTime;
+
+            // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
+            if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && player.transform.position.y < -2.0f)
+            {
+                _groundHallLineTriggered = true;
+                PlayGroundHallReaction(gsm);
+                return;
+            }
+
+            // 2. Floor 1 office entrance reaction once player climbs up the tech stairs (Y > -0.6m) and spots both Claudes!
+            if (_autoTriggered) return;
+            if (player.transform.position.y < -0.6f) return;
+
+            Vector3 delta = player.transform.position - transform.position;
+            delta.y = 0f;
+            if (delta.sqrMagnitude > AutoTriggerMaxDistance * AutoTriggerMaxDistance) return;
+
+            _autoTriggered = true;
+            PlayEntranceReaction(gsm);
+        }
+
+        private static void PlayGroundHallReaction(GameStateManager gsm)
+        {
+            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.72f, 0.96f);
+            gsm.RequestBanner(
+                LocalizationDB.T(
+                    "Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+                    "Hero: Great... Main lobby is trashed and the elevator is sparking. Guess I'm taking the service stairs up to Floor 1.",
+                    "主角：真行……一楼大厅被砸烂了，电梯还在冒火花。算了，走消防楼梯上办公层吧。"),
+                5.2f);
+        }
+
+        private static void PlayEntranceReaction(GameStateManager gsm)
+        {
+            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.78f, 1.04f);
+            gsm.RequestBanner(
+                LocalizationDB.T(
+                    "Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+                    "Hero: ...What the fuck is that orange blocky thing at the office entrance?! Am I hallucinating?! Better walk inside and ask the lady at reception.",
+                    "主角：……办公室门口那块橙色方块玩意儿是什么鬼？！我是撞坏脑子还是出现幻觉了？！进去问问前台小姐到底是怎么回事。"),
+                5.5f);
+        }
+
+        public bool CanInteract()
+        {
+            var gsm = GameStateManager.Instance;
+            return gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+        }
+
+        public string GetPromptText()
+        {
+            return LocalizationDB.T(
+                "[E] Осмотреть оранжевого «Клауда»",
+                "[E] Inspect the orange \"Claude\"",
+                "[E] 检查橙色方块「克劳德」");
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || !CanInteract()) return;
+
+            _autoTriggered = true;
+            StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.82f, 0.96f + 0.08f * (_inspectLineIndex % 3));
+
+            string line = (_inspectLineIndex % 3) switch
+            {
+                0 => LocalizationDB.T(
+                    "Герой: «КУС не пройден»... Какой ещё кус?! В девяносто восьмом у нас тут охрана в малиновых пиджаках стояла, а не оранжевые табуретки с ногами!",
+                    "Hero: \"KYC failed\"... What the hell is KYC?! Back in '98 we had bouncers in crimson blazers, not orange walking footstools!",
+                    "主角：「KYC 未通过」……什么鬼 KYC？！98年这儿站的可都是穿紫红西装的保镖，哪有长腿的橙色板凳！"),
+                1 => LocalizationDB.T(
+                    "Герой: Постучал по башке — пустая... А на табличке «токены кончились, дайте доступ». Двести баксов в месяц за рыжий кирпич — красиво живут!",
+                    "Hero: Knocked on its head — hollow... And the sign says \"out of tokens, give access\". Two hundred bucks a month for an orange brick — wild times!",
+                    "主角：敲了敲它脑袋——空心的……牌子上还写着「Token 用完了」。两百美元一个月买块橙色砖头——真会玩！"),
+                _ => LocalizationDB.T(
+                    "Герой: Говорят, этот рыжий кирпич за них теперь весь код пишет. Ну и дела... Ремня на них нет — ничего, щас исправим!",
+                    "Hero: They say this orange brick writes all their code now. Unbelievable... Nobody ever took a belt to 'em — don't worry, I'll fix that!",
+                    "主角：听说这橙色砖块现在替他们写全部代码。真离谱……欠皮带抽了——别急，马上给他们补一课！")
+            };
+
+            _inspectLineIndex = (_inspectLineIndex + 1) % 3;
+            gsm.RequestBanner(line, 5.2f);
+        }
+    }
+}

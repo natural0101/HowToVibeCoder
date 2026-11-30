@@ -1,0 +1,9504 @@
+{
+  "schemaVersion": "1.0",
+  "floorName": "Этаж 1 — «ЭНТРОПИК»",
+  "coordinateSystem": {
+    "source": "Raylib_RightHanded_YUp_Meters",
+    "units": "meters",
+    "cardinalDirections": {
+      "north": "-Z",
+      "south": "+Z",
+      "east": "+X",
+      "west": "-X",
+      "up": "+Y"
+    },
+    "unityConversionNote": "1:1 metric scale. When importing GLB via glTFast into Unity Left-Handed (+Y up), match root coordinate handedness consistently across architecture & props."
+  },
+  "bounds": {
+    "halfWidth": 38.0,
+    "halfDepth": 38.0,
+    "width": 76.0,
+    "depth": 76.0,
+    "ceilingHeight": 11.2,
+    "min": [
+      -38.0,
+      0.0,
+      -38.0
+    ],
+    "max": [
+      38.0,
+      11.2,
+      38.0
+    ]
+  },
+  "zones": [
+    {
+      "id": "south_lobby_atrium",
+      "nameRu": "Южный Атриум и База",
+      "boundsMin": [
+        -9.6,
+        0.0,
+        0.5
+      ],
+      "boundsMax": [
+        9.6,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "west_dev_openspace",
+      "nameRu": "Западный Опенспейс",
+      "boundsMin": [
+        -38.0,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        -9.6,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "east_server_archive_wing",
+      "nameRu": "Восточное Крыло (Серверная и Архив)",
+      "boundsMin": [
+        9.6,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        38.0,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "north_boss_arena",
+      "nameRu": "Северная Арена Босса Лифта",
+      "boundsMin": [
+        -9.6,
+        0.0,
+        -24.5
+      ],
+      "boundsMax": [
+        9.6,
+        11.2,
+        -8.5
+      ]
+    },
+    {
+      "id": "north_executive_lounge",
+      "nameRu": "Северный Панорамный Лаунж",
+      "boundsMin": [
+        -14.0,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        14.0,
+        11.2,
+        -24.5
+      ]
+    },
+    {
+      "id": "west_meeting_suite",
+      "nameRu": "Западная Переговорная",
+      "boundsMin": [
+        -37.5,
+        0.0,
+        -3.0
+      ],
+      "boundsMax": [
+        -30.0,
+        3.1,
+        5.0
+      ]
+    },
+    {
+      "id": "east_meeting_suite",
+      "nameRu": "Восточная Переговорная",
+      "boundsMin": [
+        30.0,
+        0.0,
+        -3.0
+      ],
+      "boundsMax": [
+        37.5,
+        3.1,
+        5.0
+      ]
+    }
+  ],
+  "playerSpawn": {
+    "position": [
+      -8.4,
+      -2.08,
+      -2.0
+    ],
+    "eyeHeight": 1.72,
+    "playerRadius": 0.4,
+    "lookTarget": [
+      1.5,
+      -2.1,
+      -1.6
+    ]
+  },
+  "landmarks": {
+    "centralElevatorCore": {
+      "center": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "halfWidth": 4.5,
+      "halfDepth": 4.5,
+      "portalClearWidth": 2.72,
+      "portalClearHeight": 3.08,
+      "northDoorPos": [
+        0.0,
+        0.0,
+        -8.5
+      ],
+      "southDoorPos": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "northCallPanelPos": [
+        -1.82,
+        0.0,
+        -9.2
+      ],
+      "southCallPanelPos": [
+        1.82,
+        0.0,
+        1.1
+      ],
+      "walls": [
+        {
+          "center": [
+            0.0,
+            5.6,
+            -4.0
+          ],
+          "size": [
+            9.0,
+            11.2,
+            0.32
+          ],
+          "role": "center_divider"
+        },
+        {
+          "center": [
+            -4.38,
+            5.6,
+            -4.0
+          ],
+          "size": [
+            0.24,
+            11.2,
+            9.0
+          ],
+          "role": "side_shaft_wall"
+        },
+        {
+          "center": [
+            0.0,
+            7.14,
+            -8.38
+          ],
+          "size": [
+            9.0,
+            8.12,
+            0.24
+          ],
+          "role": "portal_lintel"
+        },
+        {
+          "center": [
+            -2.93,
+            1.54,
+            -8.4
+          ],
+          "size": [
+            3.14,
+            3.08,
+            0.4
+          ],
+          "role": "portal_jamb"
+        },
+        {
+          "center": [
+            2.93,
+            1.54,
+            -8.4
+          ],
+          "size": [
+            3.14,
+            3.08,
+            0.4
+          ],
+          "role": "portal_jamb"
+        },
+        {
+          "center": [
+            4.38,
+            5.6,
+            -4.0
+          ],
+          "size": [
+            0.24,
+            11.2,
+            9.0
+          ],
+          "role": "side_shaft_wall"
+        },
+        {
+          "center": [
+            0.0,
+            7.14,
+            0.38
+          ],
+          "size": [
+            9.0,
+            8.12,
+            0.24
+          ],
+          "role": "portal_lintel"
+        },
+        {
+          "center": [
+            -2.93,
+            1.54,
+            0.4
+          ],
+          "size": [
+            3.14,
+            3.08,
+            0.4
+          ],
+          "role": "portal_jamb"
+        },
+        {
+          "center": [
+            2.93,
+            1.54,
+            0.4
+          ],
+          "size": [
+            3.14,
+            3.08,
+            0.4
+          ],
+          "role": "portal_jamb"
+        }
+      ],
+      "models": {
+        "lobbyFacade": "elevator_lobby_facade.glb",
+        "cabinInterior": "elevator_cabin_interior.glb",
+        "doorLeaf": "elevator_door_leaf.glb",
+        "floorMedallion": "elevator_floor_medallion.glb",
+        "cabinPanel": "prop_elevator_cabin_panel.glb",
+        "panelBroken": "prop_elevator_panel_broken.glb",
+        "panelFixed": "prop_elevator_panel_fixed.glb"
+      }
+    },
+    "hrTarotBooth": {
+      "position": [
+        0.0,
+        0.0,
+        14.48
+      ],
+      "colliderSize": [
+        3.2,
+        1.08,
+        1.68
+      ],
+      "refillPoint": [
+        1.9,
+        0.0,
+        13.53
+      ],
+      "contractBoardPos": [
+        -3.16,
+        0.0,
+        14.38
+      ],
+      "models": [
+        "prop_hr_reception_desk.glb",
+        "prop_veronika_tarot_table.glb",
+        "prop_reception_chair.glb"
+      ]
+    },
+    "arsenalShop": {
+      "position": [
+        -6.1,
+        0.0,
+        14.7
+      ],
+      "colliderSize": [
+        4.5,
+        1.12,
+        1.9
+      ],
+      "model": "prop_arsenal_counter.glb"
+    },
+    "centralMacBookTrap": {
+      "position": [
+        3.6,
+        0.0,
+        10.2
+      ],
+      "trapScale": 0.9,
+      "tableTopY": 0.846,
+      "model": "prop_macbook_trap_desk.glb"
+    },
+    "bossArenaWall": {
+      "center": [
+        0.0,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        8.2,
+        4.2,
+        0.24
+      ],
+      "boxMin": [
+        -4.1,
+        0.0,
+        -15.92
+      ],
+      "boxMax": [
+        4.1,
+        4.2,
+        -15.68
+      ],
+      "destructibleOnBossIntro": true,
+      "arenaTablePos": [
+        3.1,
+        0.0,
+        -12.3
+      ],
+      "arenaTableBoxMin": [
+        2.35,
+        0.0,
+        -12.7
+      ],
+      "arenaTableBoxMax": [
+        3.85,
+        0.8,
+        -11.9
+      ]
+    },
+    "stations": {
+      "bugTerminal": {
+        "position": [
+          -3.1,
+          0.0,
+          10.85
+        ],
+        "size": [
+          0.75,
+          1.35,
+          0.65
+        ],
+        "model": "prop_bug_terminal.glb"
+      },
+      "coffeeMachine": {
+        "position": [
+          2.96,
+          0.0,
+          12.22
+        ],
+        "size": [
+          0.85,
+          1.39,
+          0.68
+        ],
+        "model": "prop_coffee_machine.glb"
+      },
+      "fridayDeployConsole": {
+        "position": [
+          -3.25,
+          0.0,
+          1.48
+        ],
+        "size": [
+          0.83,
+          1.14,
+          0.61
+        ]
+      },
+      "extinguisher": {
+        "position": [
+          13.14,
+          0.0,
+          1.75
+        ],
+        "size": [
+          0.4,
+          0.94,
+          0.4
+        ],
+        "model": "prop_extinguisher.glb"
+      },
+      "serverCart": {
+        "position": [
+          13.33,
+          0.0,
+          0.74
+        ],
+        "size": [
+          0.85,
+          0.96,
+          0.67
+        ],
+        "model": "prop_server_cart.glb"
+      },
+      "sideServerRacks": [
+        {
+          "position": [
+            12.85,
+            0.0,
+            -12.8
+          ],
+          "size": [
+            0.94,
+            2.05,
+            0.92
+          ],
+          "model": "prop_server_rack.glb"
+        },
+        {
+          "position": [
+            -22.5,
+            0.0,
+            -12.5
+          ],
+          "size": [
+            0.94,
+            2.05,
+            0.92
+          ],
+          "model": "prop_server_rack.glb"
+        }
+      ],
+      "printBoard": {
+        "position": [
+          -4.56,
+          1.14,
+          -5.95
+        ],
+        "yawDeg": -90.0
+      },
+      "loungeTable": {
+        "position": [
+          -3.9,
+          0.0,
+          9.7
+        ],
+        "size": [
+          1.44,
+          0.4,
+          0.68
+        ]
+      },
+      "breakTable": {
+        "position": [
+          4.0,
+          0.0,
+          13.0
+        ],
+        "size": [
+          1.1,
+          0.88,
+          0.88
+        ]
+      },
+      "shaftCafeTable": {
+        "position": [
+          5.18,
+          0.0,
+          -1.62
+        ],
+        "size": [
+          1.1,
+          0.88,
+          1.1
+        ]
+      },
+      "openspaceScrumTables": [
+        [
+          -18.65,
+          0.0,
+          8.35
+        ],
+        [
+          -24.85,
+          0.0,
+          1.8
+        ],
+        [
+          -18.65,
+          0.0,
+          -5.0
+        ],
+        [
+          19.45,
+          0.0,
+          7.0
+        ],
+        [
+          19.45,
+          0.0,
+          -7.0
+        ]
+      ]
+    }
+  },
+  "roomDoors": [
+    {
+      "index": 0,
+      "position": [
+        4.1,
+        0.0,
+        16.25
+      ],
+      "exitSignZ": -1,
+      "kind": "tech_utility",
+      "plaqueRu": "ТЕХ. ПОМЕЩЕНИЕ",
+      "plaqueEn": "UTILITY ROOM"
+    },
+    {
+      "index": 1,
+      "position": [
+        7.45,
+        0.0,
+        16.25
+      ],
+      "exitSignZ": -1,
+      "kind": "tech_staff",
+      "plaqueRu": "СЛУЖЕБНЫЙ ВХОД",
+      "plaqueEn": "STAFF ONLY"
+    },
+    {
+      "index": 2,
+      "position": [
+        -17.8,
+        0.0,
+        -15.8
+      ],
+      "exitSignZ": 1,
+      "kind": "coworking",
+      "plaqueRu": "КОВОРКИНГ",
+      "plaqueEn": "CO-WORKING"
+    },
+    {
+      "index": 3,
+      "position": [
+        17.8,
+        0.0,
+        -15.8
+      ],
+      "exitSignZ": 1,
+      "kind": "meeting",
+      "plaqueRu": "ПЕРЕГОВОРНАЯ",
+      "plaqueEn": "MEETING ROOM"
+    }
+  ],
+  "frogVentMouths": [
+    {
+      "index": 0,
+      "position": [
+        8.91,
+        0.0,
+        11.65
+      ],
+      "zone": "lobby_credenza"
+    },
+    {
+      "index": 1,
+      "position": [
+        12.2,
+        0.0,
+        1.89
+      ],
+      "zone": "rack_b12"
+    },
+    {
+      "index": 2,
+      "position": [
+        12.85,
+        0.0,
+        -12.32
+      ],
+      "zone": "east_side_rack"
+    }
+  ],
+  "quarantineGates": [
+    {
+      "position": [
+        -9.6,
+        0.0,
+        -11.0
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        -9.6,
+        0.0,
+        5.2
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        -9.6,
+        0.0,
+        14.5
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        9.6,
+        0.0,
+        -11.0
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        9.6,
+        0.0,
+        5.2
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        9.6,
+        0.0,
+        14.5
+      ],
+      "alignedAlongZ": true,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        -6.0,
+        0.0,
+        -15.8
+      ],
+      "alignedAlongZ": false,
+      "clearWidth": 3.76,
+      "height": 3.2
+    },
+    {
+      "position": [
+        6.0,
+        0.0,
+        -15.8
+      ],
+      "alignedAlongZ": false,
+      "clearWidth": 3.76,
+      "height": 3.2
+    }
+  ],
+  "interiorWallBays": [
+    {
+      "center": [
+        0.0,
+        2.1,
+        20.0
+      ],
+      "size": [
+        19.2,
+        4.2,
+        0.24
+      ],
+      "zone": "south_perimeter_lobby"
+    },
+    {
+      "center": [
+        0.0,
+        2.3,
+        15.6
+      ],
+      "size": [
+        5.6,
+        4.6,
+        0.32
+      ],
+      "zone": "veronika_backwall"
+    },
+    {
+      "center": [
+        -5.15,
+        2.3,
+        16.35
+      ],
+      "size": [
+        4.7,
+        4.6,
+        0.16
+      ],
+      "zone": "arsenal_glass_sidelight"
+    },
+    {
+      "center": [
+        5.775,
+        2.3,
+        16.35
+      ],
+      "size": [
+        0.85,
+        4.6,
+        0.24
+      ],
+      "zone": "tech_portal_pier_mid"
+    },
+    {
+      "center": [
+        9.09,
+        2.3,
+        16.35
+      ],
+      "size": [
+        0.78,
+        4.6,
+        0.24
+      ],
+      "zone": "tech_portal_pier_east"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        -14.35
+      ],
+      "size": [
+        0.24,
+        4.2,
+        2.9
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        -2.9
+      ],
+      "size": [
+        0.24,
+        4.2,
+        12.4
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        9.85
+      ],
+      "size": [
+        0.24,
+        4.2,
+        5.5
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        18.2
+      ],
+      "size": [
+        0.24,
+        4.2,
+        3.6
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -12.225,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        8.65,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_inner"
+    },
+    {
+      "center": [
+        -19.525,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        0.95,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_outer"
+    },
+    {
+      "center": [
+        -14.8,
+        2.1,
+        20.0
+      ],
+      "size": [
+        10.4,
+        4.2,
+        0.24
+      ],
+      "zone": "south_wing_wall"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        -14.35
+      ],
+      "size": [
+        0.24,
+        4.2,
+        2.9
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        -2.9
+      ],
+      "size": [
+        0.24,
+        4.2,
+        12.4
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        9.85
+      ],
+      "size": [
+        0.24,
+        4.2,
+        5.5
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        18.2
+      ],
+      "size": [
+        0.24,
+        4.2,
+        3.6
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        12.225,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        8.65,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_inner"
+    },
+    {
+      "center": [
+        19.525,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        0.95,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_outer"
+    },
+    {
+      "center": [
+        14.8,
+        2.1,
+        20.0
+      ],
+      "size": [
+        10.4,
+        4.2,
+        0.24
+      ],
+      "zone": "south_wing_wall"
+    }
+  ],
+  "pillars": [
+    {
+      "center": [
+        -7.8,
+        0.0,
+        9.2
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ПИШИ КОД ПРОМПТАМИ",
+      "posterSubtitle": "ДУМАТЬ ВРЕДНО - ЖМИ TAB!",
+      "accentColor": [
+        0,
+        240,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        7.8,
+        0.0,
+        9.2
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "СЕНЬОРЫ НЕ НУЖНЫ",
+      "posterSubtitle": "НАЖМИ ACCEPT ALL В ПЯТНИЦУ!",
+      "accentColor": [
+        255,
+        50,
+        140,
+        255
+      ]
+    },
+    {
+      "center": [
+        -9.5,
+        0.0,
+        -4.0
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "< РАЗВИЛКА ВЛЕВО",
+      "posterSubtitle": "ЗАПАДНЫЙ ОПЕНСПЕЙС КУБИКЛОВ",
+      "accentColor": [
+        255,
+        195,
+        35,
+        255
+      ]
+    },
+    {
+      "center": [
+        9.5,
+        0.0,
+        -4.0
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "РАЗВИЛКА ВПРАВО >",
+      "posterSubtitle": "ВОСТОЧНАЯ СЕРВЕРНАЯ И КОПИРЫ",
+      "accentColor": [
+        60,
+        255,
+        150,
+        255
+      ]
+    },
+    {
+      "center": [
+        -7.8,
+        0.0,
+        -15.5
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ОСТОРОЖНО: СЕРВЕРНАЯ B12",
+      "posterSubtitle": "СИНЯЯ ИЗОЛЕНТА ДЕРЖИТ ПРОД",
+      "accentColor": [
+        255,
+        70,
+        70,
+        255
+      ]
+    },
+    {
+      "center": [
+        7.8,
+        0.0,
+        -15.5
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ЛИФТ НА 2-Й ЭТАЖ",
+      "posterSubtitle": "ДОПУСК ТОЛЬКО С КЛЮЧ-КАРТОЙ",
+      "accentColor": [
+        185,
+        110,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        -18.5,
+        0.0,
+        2.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "ЗАПАДНОЕ КРЫЛО",
+      "posterSubtitle": "КУБИКЛЫ И КСЕРОКСЫ 1994",
+      "accentColor": [
+        70,
+        215,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        18.5,
+        0.0,
+        2.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "ВОСТОЧНОЕ КРЫЛО",
+      "posterSubtitle": "АРХИВ И БУХГАЛТЕРИЯ",
+      "accentColor": [
+        255,
+        155,
+        55,
+        255
+      ]
+    },
+    {
+      "center": [
+        -16.5,
+        0.0,
+        -21.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "СЕВЕРНЫЙ ХОЛЛ",
+      "posterSubtitle": "СЕВЕРНЫЙ ЛИФТ — КАРАНТИН СБ",
+      "accentColor": [
+        255,
+        85,
+        125,
+        255
+      ]
+    },
+    {
+      "center": [
+        16.5,
+        0.0,
+        -21.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "CLOUD ENTROPIC",
+      "posterSubtitle": "КОРПОРАЦИЯ «ЭНТРОПИК»",
+      "accentColor": [
+        90,
+        245,
+        175,
+        255
+      ]
+    }
+  ],
+  "ambushCovers": [
+    {
+      "index": 0,
+      "nameRu": "Кожаный Диван из 90-х",
+      "position": [
+        -3.9,
+        0.0,
+        8.2
+      ],
+      "radius": 2.55,
+      "visualKind": 0,
+      "model": "prop_leather_sofa.glb"
+    },
+    {
+      "index": 1,
+      "nameRu": "Развесистый Офисный Фикус",
+      "position": [
+        3.9,
+        0.0,
+        8.1
+      ],
+      "radius": 2.45,
+      "visualKind": 1,
+      "model": "prop_ficus_tree.glb"
+    },
+    {
+      "index": 2,
+      "nameRu": "Офисный Кулер с Бутылью",
+      "position": [
+        4.8,
+        0.0,
+        -4.1
+      ],
+      "radius": 2.3,
+      "visualKind": 2,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 3,
+      "nameRu": "Серверная Стойка Опенспейса",
+      "position": [
+        12.2,
+        0.0,
+        1.4
+      ],
+      "radius": 2.45,
+      "visualKind": 3,
+      "model": "prop_server_rack.glb"
+    }
+  ],
+  "galleyDesks": [
+    {
+      "index": 0,
+      "deskPosition": [
+        -14.5,
+        0.0,
+        5.5
+      ],
+      "chairPosition": [
+        -14.5,
+        0.0,
+        6.2544
+      ],
+      "workstationScale": 0.92,
+      "model": "prop_workstation_full.glb"
+    },
+    {
+      "index": 1,
+      "deskPosition": [
+        -20.7,
+        0.0,
+        5.5
+      ],
+      "chairPosition": [
+        -20.7,
+        0.0,
+        6.2544
+      ],
+      "workstationScale": 0.92,
+      "model": "prop_workstation_full.glb"
+    },
+    {
+      "index": 2,
+      "deskPosition": [
+        -14.5,
+        0.0,
+        12.0
+      ],
+      "chairPosition": [
+        -14.5,
+        0.0,
+        12.7544
+      ],
+      "workstationScale": 0.92,
+      "model": "prop_workstation_full.glb"
+    },
+    {
+      "index": 3,
+      "deskPosition": [
+        -20.7,
+        0.0,
+        12.0
+      ],
+      "chairPosition": [
+        -20.7,
+        0.0,
+        12.7544
+      ],
+      "workstationScale": 0.92,
+      "model": "prop_workstation_full.glb"
+    }
+  ],
+  "waterCoolerDispenserBays": [
+    {
+      "index": 0,
+      "position": [
+        6.56,
+        0.0,
+        9.25
+      ],
+      "yawDeg": -90.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 1,
+      "position": [
+        -7.75,
+        0.0,
+        10.4
+      ],
+      "yawDeg": 0.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 2,
+      "position": [
+        10.01,
+        0.0,
+        -13.52
+      ],
+      "yawDeg": 90.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 3,
+      "position": [
+        -7.76,
+        0.0,
+        -16.7
+      ],
+      "yawDeg": 180.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 4,
+      "position": [
+        15.75,
+        0.0,
+        19.59
+      ],
+      "yawDeg": 180.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 5,
+      "position": [
+        -16.6,
+        0.0,
+        19.59
+      ],
+      "yawDeg": 180.0,
+      "model": "prop_water_cooler.glb"
+    },
+    {
+      "index": 6,
+      "position": [
+        -9.15,
+        0.0,
+        11.45
+      ],
+      "yawDeg": 90.0,
+      "model": "prop_water_cooler.glb"
+    }
+  ],
+  "pendantLightsXZ": [
+    [
+      0,
+      13.1
+    ],
+    [
+      3.6,
+      10.2
+    ],
+    [
+      -3.9,
+      9.7
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      8.9,
+      13.4
+    ],
+    [
+      -7.6,
+      3.7
+    ],
+    [
+      8.75,
+      12
+    ],
+    [
+      -15.5,
+      5.0
+    ],
+    [
+      -21.7,
+      5.0
+    ],
+    [
+      14.8,
+      3.5
+    ],
+    [
+      23.0,
+      -10.5
+    ],
+    [
+      -15.5,
+      11.5
+    ],
+    [
+      -21.7,
+      11.5
+    ],
+    [
+      -18.65,
+      8.35
+    ],
+    [
+      -26.9,
+      5.0
+    ],
+    [
+      -15.5,
+      -2.0
+    ],
+    [
+      -21.7,
+      -2.0
+    ],
+    [
+      -15.5,
+      -9.0
+    ],
+    [
+      -21.7,
+      -9.0
+    ],
+    [
+      -26.9,
+      -9.0
+    ],
+    [
+      -18.65,
+      -5.0
+    ],
+    [
+      15.8,
+      10.0
+    ],
+    [
+      23.0,
+      10.0
+    ],
+    [
+      23.0,
+      3.0
+    ],
+    [
+      15.8,
+      -4.0
+    ],
+    [
+      23.0,
+      -4.0
+    ],
+    [
+      19.45,
+      -7.0
+    ],
+    [
+      0,
+      -30.5
+    ],
+    [
+      -6.2,
+      -29.8
+    ],
+    [
+      6.2,
+      -29.8
+    ],
+    [
+      -15.8,
+      -29.5
+    ],
+    [
+      15.8,
+      -29.5
+    ],
+    [
+      -23.0,
+      -29.5
+    ],
+    [
+      23.0,
+      -29.5
+    ],
+    [
+      -33.75,
+      1.0
+    ],
+    [
+      33.75,
+      1.0
+    ]
+  ],
+  "carpetAndRunnerZones": {
+    "southLobbyRunner": {
+      "center": [
+        0.0,
+        0.013,
+        8.005
+      ],
+      "size": [
+        4.8,
+        0.024,
+        14.71
+      ],
+      "color": [
+        108,
+        24,
+        38,
+        255
+      ],
+      "material": "lobby_runner_burgundy"
+    },
+    "northBossRunner": {
+      "center": [
+        0.0,
+        0.013,
+        -16.575
+      ],
+      "size": [
+        4.8,
+        0.024,
+        15.85
+      ],
+      "color": [
+        108,
+        24,
+        38,
+        255
+      ],
+      "material": "lobby_runner_burgundy"
+    },
+    "westOpenspaceCarpet": {
+      "center": [
+        -24.2,
+        0.011,
+        -9.5
+      ],
+      "size": [
+        22.4,
+        0.018,
+        53.0
+      ],
+      "color": [
+        54,
+        57,
+        66,
+        255
+      ],
+      "material": "office_carpet_modular"
+    },
+    "eastWingCarpet": {
+      "center": [
+        24.2,
+        0.011,
+        -9.5
+      ],
+      "size": [
+        22.4,
+        0.018,
+        53.0
+      ],
+      "color": [
+        62,
+        56,
+        50,
+        255
+      ],
+      "material": "office_carpet_modular"
+    },
+    "northWingCarpet": {
+      "center": [
+        0.0,
+        0.011,
+        -30.5
+      ],
+      "size": [
+        26.0,
+        0.018,
+        12.2
+      ],
+      "color": [
+        52,
+        55,
+        62,
+        255
+      ],
+      "material": "office_carpet_modular"
+    },
+    "borderedRugs": [
+      {
+        "center": [
+          -4.55,
+          0.016,
+          9.45
+        ],
+        "size": [
+          3.85,
+          3.65
+        ],
+        "color": [
+          126,
+          92,
+          70,
+          255
+        ]
+      },
+      {
+        "center": [
+          3.75,
+          0.016,
+          12.8
+        ],
+        "size": [
+          2.75,
+          2.65
+        ],
+        "color": [
+          56,
+          46,
+          42,
+          255
+        ]
+      },
+      {
+        "center": [
+          -8.15,
+          0.016,
+          2.05
+        ],
+        "size": [
+          2.35,
+          3.25
+        ],
+        "color": [
+          68,
+          52,
+          46,
+          255
+        ]
+      },
+      {
+        "center": [
+          8.15,
+          0.016,
+          2.05
+        ],
+        "size": [
+          2.35,
+          3.25
+        ],
+        "color": [
+          68,
+          52,
+          46,
+          255
+        ]
+      },
+      {
+        "center": [
+          -33.75,
+          0.016,
+          1.0
+        ],
+        "size": [
+          6.4,
+          6.8
+        ],
+        "color": [
+          44,
+          54,
+          62,
+          255
+        ]
+      },
+      {
+        "center": [
+          33.75,
+          0.016,
+          1.0
+        ],
+        "size": [
+          6.4,
+          6.8
+        ],
+        "color": [
+          44,
+          54,
+          62,
+          255
+        ]
+      },
+      {
+        "center": [
+          0.0,
+          0.016,
+          -30.5
+        ],
+        "size": [
+          7.6,
+          5.8
+        ],
+        "color": [
+          46,
+          58,
+          54,
+          255
+        ]
+      },
+      {
+        "center": [
+          -5.8,
+          0.016,
+          -30.5
+        ],
+        "size": [
+          3.2,
+          6.6
+        ],
+        "color": [
+          68,
+          44,
+          42,
+          255
+        ]
+      },
+      {
+        "center": [
+          5.8,
+          0.016,
+          -30.5
+        ],
+        "size": [
+          3.2,
+          6.6
+        ],
+        "color": [
+          68,
+          44,
+          42,
+          255
+        ]
+      },
+      {
+        "center": [
+          -18.65,
+          0.016,
+          8.35
+        ],
+        "size": [
+          3.4,
+          3.2
+        ],
+        "color": [
+          66,
+          36,
+          42,
+          255
+        ]
+      },
+      {
+        "center": [
+          -24.85,
+          0.016,
+          1.8
+        ],
+        "size": [
+          3.2,
+          3.2
+        ],
+        "color": [
+          44,
+          56,
+          66,
+          255
+        ]
+      },
+      {
+        "center": [
+          -18.65,
+          0.016,
+          -5.0
+        ],
+        "size": [
+          3.4,
+          3.2
+        ],
+        "color": [
+          58,
+          52,
+          46,
+          255
+        ]
+      },
+      {
+        "center": [
+          19.45,
+          0.016,
+          7.0
+        ],
+        "size": [
+          3.4,
+          3.2
+        ],
+        "color": [
+          68,
+          42,
+          38,
+          255
+        ]
+      },
+      {
+        "center": [
+          19.45,
+          0.016,
+          -7.0
+        ],
+        "size": [
+          3.4,
+          3.2
+        ],
+        "color": [
+          46,
+          54,
+          68,
+          255
+        ]
+      }
+    ]
+  },
+  "benchIslandSpines": [
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        11.465
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        11.465
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        11.465
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        4.965
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        4.965
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        4.965
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        -2.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        -2.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        -2.035
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        -9.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        -9.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        -9.035
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        -25.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        -25.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        -25.035
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -15.545,
+        0.0,
+        -31.535
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -21.745,
+        0.0,
+        -31.535
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "west",
+      "center": [
+        -26.9,
+        0.0,
+        -31.535
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        15.845,
+        0.0,
+        9.965
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        9.965
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        14.8,
+        0.0,
+        2.965
+      ],
+      "spanWidth": 2.08,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        2.965
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        15.845,
+        0.0,
+        -4.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        -4.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        15.845,
+        0.0,
+        -11.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        -11.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        15.845,
+        0.0,
+        -25.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        -25.035
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        15.845,
+        0.0,
+        -31.535
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    },
+    {
+      "wing": "east",
+      "center": [
+        23.045,
+        0.0,
+        -31.535
+      ],
+      "spanWidth": 4.18,
+      "lightY": 3.95
+    }
+  ],
+  "officePropModelMap": {
+    "DualMonitorDesk": "prop_workstation_full.glb",
+    "LeatherSofa": "prop_leather_sofa.glb",
+    "PottedFicus": "prop_ficus_tree.glb",
+    "RollingWhiteboard": "prop_whiteboard.glb",
+    "WaterCooler": "prop_water_cooler.glb",
+    "TrashBin": "prop_trash_bin.glb",
+    "FilingCabinet": "prop_filing_cabinet.glb",
+    "VendingMachine": "prop_vending_machine.glb",
+    "XeroxPhotocopier": "prop_xerox_printer.glb",
+    "MeetingDesk": "office_workstation.glb"
+  },
+  "officePropsCount": 347,
+  "officeProps": [
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -5.65,
+        0.0,
+        9.7
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -5.65,
+        0.0,
+        8.15
+      ],
+      "size": [
+        0.55,
+        1.8,
+        0.55
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -6.05,
+        0.0,
+        11.55
+      ],
+      "size": [
+        0.55,
+        1.8,
+        0.55
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -8.85,
+        0.0,
+        1.85
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -8.85,
+        0.0,
+        3.18
+      ],
+      "size": [
+        0.6,
+        1.85,
+        0.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        8.85,
+        0.0,
+        1.85
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        8.85,
+        0.0,
+        3.18
+      ],
+      "size": [
+        0.6,
+        1.85,
+        0.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        12.8,
+        0.0,
+        14.6
+      ],
+      "size": [
+        1.9,
+        1.8,
+        0.55
+      ],
+      "rotationYawDeg": -125.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        6.56,
+        0.0,
+        9.25
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        4.97,
+        0.0,
+        13.28
+      ],
+      "size": [
+        0.4,
+        0.5,
+        0.4
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        12.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        10.93
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.55,
+        0.0,
+        10.65
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        10.93
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        12.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.74,
+        0.0,
+        12.28
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        10.93
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        10.93
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -23.84,
+        0.0,
+        10.65
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        12.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -25.85,
+        0.0,
+        12.28
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        5.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.54,
+        0.0,
+        5.78
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        4.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        4.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -17.64,
+        0.0,
+        4.15
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        5.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        4.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.75,
+        0.0,
+        4.15
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        4.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        5.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -13.45,
+        0.0,
+        -1.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.74,
+        0.0,
+        -1.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -25.85,
+        0.0,
+        -1.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.54,
+        0.0,
+        -8.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -19.65,
+        0.0,
+        -8.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -13.45,
+        0.0,
+        -24.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.74,
+        0.0,
+        -24.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -25.85,
+        0.0,
+        -24.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.54,
+        0.0,
+        -30.72
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -19.65,
+        0.0,
+        -30.72
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -11.8,
+        0.0,
+        15.6
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -16.8,
+        0.0,
+        15.4
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -24.8,
+        0.0,
+        14.8
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -11.8,
+        0.0,
+        2.8
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -24.9,
+        0.0,
+        5.5
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -18.65,
+        0.0,
+        -1.8
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -24.9,
+        0.0,
+        -8.5
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -11.9,
+        0.0,
+        -14.2
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        11.2,
+        0.0,
+        15.8
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        21.25,
+        0.0,
+        13.8
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        11.9,
+        0.0,
+        4.2
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        19.45,
+        0.0,
+        -0.4
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        12.2,
+        0.0,
+        -14.4
+      ],
+      "size": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -18.65,
+        0.0,
+        15.2
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": 18.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -25.0,
+        0.0,
+        8.8
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": -30.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -18.65,
+        0.0,
+        -12.4
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": 148.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        19.45,
+        0.0,
+        14.2
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": -20.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        26.2,
+        0.0,
+        0.2
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": 34.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -11.6,
+        0.0,
+        14.1
+      ],
+      "size": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -24.85,
+        0.0,
+        12.0
+      ],
+      "size": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -11.7,
+        0.0,
+        -4.4
+      ],
+      "size": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        11.8,
+        0.0,
+        12.6
+      ],
+      "size": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        26.2,
+        0.0,
+        7.2
+      ],
+      "size": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.05,
+        0.0,
+        10.78
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        25.14,
+        0.0,
+        10.78
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        10.5
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        82,
+        88,
+        102,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.85,
+        0.0,
+        3.78
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.05,
+        0.0,
+        -3.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -3.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        25.14,
+        0.0,
+        -3.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.85,
+        0.0,
+        -10.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        17.94,
+        0.0,
+        -10.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        82,
+        88,
+        102,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.05,
+        0.0,
+        -24.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        25.14,
+        0.0,
+        -24.22
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        -24.5
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        82,
+        88,
+        102,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.85,
+        0.0,
+        -30.72
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        17.94,
+        0.0,
+        -30.72
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        52,
+        58,
+        70,
+        255
+      ],
+      "accentColor": [
+        240,
+        240,
+        248,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -31.0
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        13.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        65,
+        235,
+        185,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        15.9
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -34.2,
+        0.0,
+        10.9
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        13.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        245,
+        185,
+        72,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        15.9
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        34.2,
+        0.0,
+        10.9
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -9.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        65,
+        235,
+        185,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -7.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -28.4,
+        0.0,
+        -12.0
+      ],
+      "size": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -9.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        245,
+        185,
+        72,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -7.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        28.4,
+        0.0,
+        -12.0
+      ],
+      "size": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -17.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        65,
+        235,
+        185,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -15.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -35.2,
+        0.0,
+        -19.9
+      ],
+      "size": [
+        1.1,
+        2.3,
+        1.1
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -17.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        245,
+        185,
+        72,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -15.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        35.2,
+        0.0,
+        -19.9
+      ],
+      "size": [
+        1.1,
+        2.3,
+        1.1
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -25.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        65,
+        235,
+        185,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -23.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -34.2,
+        0.0,
+        -28.1
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -25.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        245,
+        185,
+        72,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -23.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        34.2,
+        0.0,
+        -28.1
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -32.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        65,
+        235,
+        185,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -30.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -28.4,
+        0.0,
+        -35.0
+      ],
+      "size": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -32.5
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        72,
+        84,
+        255
+      ],
+      "accentColor": [
+        245,
+        185,
+        72,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -30.1
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        28.4,
+        0.0,
+        -35.0
+      ],
+      "size": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -19.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -21.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -23.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -7.2,
+        0.0,
+        -17.6
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -7.2,
+        0.0,
+        -25.4
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -11.4,
+        0.0,
+        -21.2
+      ],
+      "size": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -10.6,
+        0.0,
+        -26.5
+      ],
+      "size": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -20.5,
+        0.0,
+        -20.0
+      ],
+      "size": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -5.8,
+        0.0,
+        -28.0
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -5.8,
+        0.0,
+        -33.0
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -10.8,
+        0.0,
+        -30.5
+      ],
+      "size": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -3.6,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -12.2,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -20.5,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -27.5,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -19.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -21.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -23.2
+      ],
+      "size": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true,
+      "primaryColor": [
+        72,
+        78,
+        92,
+        255
+      ],
+      "accentColor": [
+        215,
+        222,
+        235,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        7.2,
+        0.0,
+        -17.6
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        7.2,
+        0.0,
+        -25.4
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        11.4,
+        0.0,
+        -21.2
+      ],
+      "size": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        10.6,
+        0.0,
+        -26.5
+      ],
+      "size": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        20.5,
+        0.0,
+        -20.0
+      ],
+      "size": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        5.8,
+        0.0,
+        -28.0
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        5.8,
+        0.0,
+        -33.0
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        10.8,
+        0.0,
+        -30.5
+      ],
+      "size": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        3.6,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        12.2,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        20.5,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        27.5,
+        0.0,
+        -35.4
+      ],
+      "size": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "MeetingDesk",
+      "position": [
+        0.0,
+        0.0,
+        -30.5
+      ],
+      "size": [
+        2.1,
+        1.4,
+        1.05
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -11.2,
+        0.0,
+        1.8
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        11.2,
+        0.0,
+        3.0
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -11.5,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        11.5,
+        0.0,
+        -10.5
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -24.0,
+        0.0,
+        -28.0
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        24.0,
+        0.0,
+        -28.0
+      ],
+      "size": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        215,
+        220,
+        228,
+        255
+      ],
+      "accentColor": [
+        45,
+        235,
+        165,
+        255
+      ]
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -12.5,
+        0.0,
+        -19.0
+      ],
+      "size": [
+        2.2,
+        1.95,
+        0.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        242,
+        246,
+        252,
+        255
+      ],
+      "accentColor": [
+        235,
+        45,
+        95,
+        255
+      ]
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        12.5,
+        0.0,
+        -19.0
+      ],
+      "size": [
+        2.2,
+        1.95,
+        0.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        242,
+        246,
+        252,
+        255
+      ],
+      "accentColor": [
+        35,
+        155,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -19.0,
+        0.0,
+        16.5
+      ],
+      "size": [
+        2.2,
+        1.95,
+        0.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        242,
+        246,
+        252,
+        255
+      ],
+      "accentColor": [
+        235,
+        45,
+        95,
+        255
+      ]
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        19.0,
+        0.0,
+        16.5
+      ],
+      "size": [
+        2.2,
+        1.95,
+        0.25
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        242,
+        246,
+        252,
+        255
+      ],
+      "accentColor": [
+        35,
+        155,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -16.5,
+        0.0,
+        22.0
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        255,
+        60,
+        120,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        16.5,
+        0.0,
+        22.0
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -33.5,
+        0.0,
+        8.5
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        255,
+        60,
+        120,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -33.5,
+        0.0,
+        -12.5
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        -10.5,
+        0.0,
+        -34.5
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        255,
+        60,
+        120,
+        255
+      ]
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        10.5,
+        0.0,
+        -34.5
+      ],
+      "size": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        28,
+        34,
+        52,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        -7.75,
+        0.0,
+        10.4
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        10.01,
+        0.0,
+        -13.52
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        -7.76,
+        0.0,
+        -16.7
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        15.75,
+        0.0,
+        19.59
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        -16.6,
+        0.0,
+        19.59
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "WaterCooler",
+      "position": [
+        -9.15,
+        0.0,
+        11.45
+      ],
+      "size": [
+        0.6,
+        1.7,
+        0.6
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -11.5,
+        0.0,
+        21.2
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -9.65,
+        0.0,
+        21.2
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        18.6,
+        0.0,
+        21.2
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        20.45,
+        0.0,
+        21.2
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -22.5,
+        0.0,
+        -5.0
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -20.65,
+        0.0,
+        -5.0
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        22.5,
+        0.0,
+        -7.4
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        24.35,
+        0.0,
+        -7.4
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -18.5,
+        0.0,
+        -28.5
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -16.65,
+        0.0,
+        -28.5
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        18.5,
+        0.0,
+        -28.5
+      ],
+      "size": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true,
+      "primaryColor": [
+        104,
+        38,
+        34,
+        255
+      ],
+      "accentColor": [
+        255,
+        205,
+        65,
+        255
+      ]
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        20.35,
+        0.0,
+        -28.5
+      ],
+      "size": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        38,
+        162,
+        76,
+        255
+      ],
+      "accentColor": [
+        138,
+        92,
+        56,
+        255
+      ]
+    },
+    {
+      "kind": "MeetingDesk",
+      "position": [
+        -33.75,
+        0.0,
+        1.0
+      ],
+      "size": [
+        1.15,
+        1.4,
+        2.4
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        -33.75,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        7.5,
+        3.1,
+        0.08
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        -33.75,
+        0.0,
+        5.0
+      ],
+      "size": [
+        7.5,
+        3.1,
+        0.08
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        -30.0,
+        0.0,
+        -1.7
+      ],
+      "size": [
+        0.08,
+        3.1,
+        2.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        -30.0,
+        0.0,
+        3.7
+      ],
+      "size": [
+        0.08,
+        3.1,
+        2.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -34.4,
+        0.0,
+        -2.35
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -36.2,
+        0.0,
+        4.1
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "MeetingDesk",
+      "position": [
+        33.75,
+        0.0,
+        1.0
+      ],
+      "size": [
+        1.15,
+        1.4,
+        2.4
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        33.75,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        7.5,
+        3.1,
+        0.08
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        33.75,
+        0.0,
+        5.0
+      ],
+      "size": [
+        7.5,
+        3.1,
+        0.08
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        30.0,
+        0.0,
+        -1.7
+      ],
+      "size": [
+        0.08,
+        3.1,
+        2.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "MeetingGlass",
+      "position": [
+        30.0,
+        0.0,
+        3.7
+      ],
+      "size": [
+        0.08,
+        3.1,
+        2.6
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        34.4,
+        0.0,
+        -2.35
+      ],
+      "size": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        36.2,
+        0.0,
+        4.1
+      ],
+      "size": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "CeilingDuct",
+      "position": [
+        -22.0,
+        10.72,
+        0.0
+      ],
+      "size": [
+        1.15,
+        0.55,
+        70.3
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        62,
+        68,
+        82,
+        255
+      ],
+      "accentColor": [
+        0,
+        225,
+        255,
+        200
+      ]
+    },
+    {
+      "kind": "CeilingDuct",
+      "position": [
+        -9.5,
+        10.72,
+        0.0
+      ],
+      "size": [
+        1.15,
+        0.55,
+        70.3
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        62,
+        68,
+        82,
+        255
+      ],
+      "accentColor": [
+        0,
+        225,
+        255,
+        200
+      ]
+    },
+    {
+      "kind": "CeilingDuct",
+      "position": [
+        9.5,
+        10.72,
+        0.0
+      ],
+      "size": [
+        1.15,
+        0.55,
+        70.3
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        62,
+        68,
+        82,
+        255
+      ],
+      "accentColor": [
+        0,
+        225,
+        255,
+        200
+      ]
+    },
+    {
+      "kind": "CeilingDuct",
+      "position": [
+        22.0,
+        10.72,
+        0.0
+      ],
+      "size": [
+        1.15,
+        0.55,
+        70.3
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false,
+      "primaryColor": [
+        62,
+        68,
+        82,
+        255
+      ],
+      "accentColor": [
+        0,
+        225,
+        255,
+        200
+      ]
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        10.93
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        10.71
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        4.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        4.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -2.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.55,
+        0.0,
+        -2.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -2.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -17.64,
+        0.0,
+        -2.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -2.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.75,
+        0.0,
+        -2.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -2.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -23.84,
+        0.0,
+        -2.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -2.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        -2.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -9.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.55,
+        0.0,
+        -9.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -9.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -17.64,
+        0.0,
+        -9.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -9.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.75,
+        0.0,
+        -9.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -9.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -23.84,
+        0.0,
+        -9.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -9.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        -9.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.55,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -17.64,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.75,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -23.84,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.55,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -17.64,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -21.75,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -23.84,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -27.95,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        9.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        9.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        9.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.84,
+        0.0,
+        9.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        9.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        9.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        9.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        9.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        2.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        2.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        2.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        2.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        2.43
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        2.21
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -4.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        -4.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -4.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.84,
+        0.0,
+        -4.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -4.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        -4.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -4.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        -4.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -11.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        -11.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -11.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.84,
+        0.0,
+        -11.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -11.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        -11.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -11.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        -11.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.84,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -25.57
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        -25.79
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        13.75,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        0,
+        235,
+        255,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        15.84,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        20.95,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -32.07
+      ],
+      "size": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true,
+      "primaryColor": [
+        68,
+        74,
+        88,
+        255
+      ],
+      "accentColor": [
+        65,
+        250,
+        145,
+        255
+      ]
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        23.04,
+        0.0,
+        -32.29
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": false
+    },
+    {
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -5.04,
+        0.0,
+        -3.55
+      ],
+      "size": [
+        1.04,
+        1.2,
+        1.82
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -5.02,
+        0.0,
+        -6.55
+      ],
+      "size": [
+        1.0,
+        1.85,
+        1.18
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -5.02,
+        0.0,
+        -5.32
+      ],
+      "size": [
+        1.0,
+        1.85,
+        1.18
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -4.81,
+        0.0,
+        -2.43
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -4.98,
+        0.0,
+        -0.65
+      ],
+      "size": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "VendingMachine",
+      "position": [
+        5.02,
+        0.0,
+        -6.1
+      ],
+      "size": [
+        0.98,
+        2.2,
+        1.25
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        4.81,
+        0.0,
+        -4.86
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        5.0,
+        0.0,
+        -7.68
+      ],
+      "size": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        -8.88,
+        0.0,
+        -1.03
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        -9.04,
+        0.0,
+        -2.7
+      ],
+      "size": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        -9.1,
+        0.0,
+        -7.63
+      ],
+      "size": [
+        0.66,
+        1.98,
+        2.22
+      ],
+      "rotationYawDeg": 90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        -9.11,
+        0.0,
+        -5.71
+      ],
+      "size": [
+        0.68,
+        0.94,
+        1.15
+      ],
+      "rotationYawDeg": 180.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "LeatherSofa",
+      "position": [
+        8.88,
+        0.0,
+        -1.03
+      ],
+      "size": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "PottedFicus",
+      "position": [
+        9.04,
+        0.0,
+        -2.7
+      ],
+      "size": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "RollingWhiteboard",
+      "position": [
+        9.1,
+        0.0,
+        -7.63
+      ],
+      "size": [
+        0.66,
+        1.98,
+        2.22
+      ],
+      "rotationYawDeg": -90.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "FilingCabinet",
+      "position": [
+        9.11,
+        0.0,
+        -5.71
+      ],
+      "size": [
+        0.68,
+        0.94,
+        1.15
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        6.56,
+        0.0,
+        8.55
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -7.11,
+        0.0,
+        10.4
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        10.01,
+        0.0,
+        -14.22
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -7.12,
+        0.0,
+        -16.7
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        16.39,
+        0.0,
+        19.59
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -15.96,
+        0.0,
+        19.59
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    },
+    {
+      "kind": "TrashBin",
+      "position": [
+        -9.15,
+        0.0,
+        10.75
+      ],
+      "size": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "rotationYawDeg": 0.0,
+      "hasCollision": true
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+using System;
+using HowToVibeCoder.Player;
+using UnityEngine;
+
+namespace HowToVibeCoder.Audio
+{
+    public enum MouthViseme
+    {
+        Closed = 0,
+        Slight = 1,
+        Open = 2,
+        Round = 3
+    }
+
+    /// <summary>
+    /// Language-agnostic real-time PCM audio lip-sync for HR Veronika.
+    /// Analyzes ANY playing AudioClip via AudioClip.GetData() at 30Hz (280Hz HPF -> RMS energy + ZCR brightness)
+    /// to drive her 4 3D head viseme meshes (Closed, Slight, Open, Round) + Blink, plus speech-synced head nods
+    /// and Tarot arm gestures across RU, EN, and any future language automatically.
+    /// </summary>
+    public sealed class VeronikaAudioLipSync : MonoBehaviour
+    {
+        [Header("Audio Source (auto-binds to StudioAudioSystem.VeronikaVoiceSource if null)")]
+        public AudioSource VoiceSource;
+
+        [Header("3D Head Viseme Meshes (all share exact neck pivot)")]
+        public GameObject HeadClosed;
+        public GameObject HeadBlink;
+        public GameObject HeadTalkSlight;
+        public GameObject HeadTalkOpen;
+        public GameObject HeadTalkRound;
+
+        [Header("Articulated Head & Tarot Arms")]
+        public Transform HeadPivot;
+        public Transform LeftArmPivot;
+        public Transform RightArmPivot;
+        public Transform TorsoTransform;
+
+        [Header("Tuning")]
+        [Range(15f, 45f)] public float AnalysisHz = 30f;
+        [Range(0.02f, 0.12f)] public float MinVisemeHoldSeconds = 0.048f;
+        public float HeadNodMaxDegrees = 3.5f;
+        public float MaxTrackYawDegrees = 35f;
+        public float MaxTrackPitchDegrees = 12f;
+        public float HeadTrackMaxDistance = 14f;
+
+        public MouthViseme CurrentViseme { get; private set; } = MouthViseme.Closed;
+        public float SpeechEnergy { get; private set; }
+        public float SpeechBrightness { get; private set; }
+        public bool IsSpeaking { get; private set; }
+
+        private AudioClip _analyzedClip;
+        private float[] _frameEnergies;
+        private float[] _frameBrightness;
+        private float _visemeHoldTimer;
+        private float _blinkTimer = 2.6f;
+        private bool _isBlinking;
+        private float _fallbackSpeakTimer;
+        private float _gesturePhase;
+
+        private Quaternion _headRestLocalRot = Quaternion.identity;
+        private Vector3 _headRestLocalPos;
+        private Quaternion _leftArmRestLocalRot = Quaternion.identity;
+        private Vector3 _leftArmRestLocalPos;
+        private Quaternion _rightArmRestLocalRot = Quaternion.identity;
+        private Vector3 _rightArmRestLocalPos;
+        private Quaternion _torsoRestLocalRot = Quaternion.identity;
+        private Vector3 _torsoRestLocalScale = Vector3.one;
+        private bool _restCaptured;
+
+        private void Start()
+        {
+            CaptureRestPoses();
+            ApplyVisemeMeshes(MouthViseme.Closed, false);
+        }
+
+        public void CaptureRestPoses()
+        {
+            if (_restCaptured) return;
+            _restCaptured = true;
+            if (TorsoTransform == null)
+            {
+                TorsoTransform = transform.Find("Veronika_Body");
+            }
+            if (HeadPivot != null)
+            {
+                _headRestLocalRot = HeadPivot.localRotation;
+                _headRestLocalPos = HeadPivot.localPosition;
+            }
+            if (LeftArmPivot != null)
+            {
+                _leftArmRestLocalRot = LeftArmPivot.localRotation;
+                _leftArmRestLocalPos = LeftArmPivot.localPosition;
+            }
+            if (RightArmPivot != null)
+            {
+                _rightArmRestLocalRot = RightArmPivot.localRotation;
+                _rightArmRestLocalPos = RightArmPivot.localPosition;
+            }
+            if (TorsoTransform != null)
+            {
+                _torsoRestLocalRot = TorsoTransform.localRotation;
+                _torsoRestLocalScale = TorsoTransform.localScale;
+            }
+        }
+
+        /// <summary>
+        /// Triggers procedural syllable fallback animation if speaking subtitle without a WAV clip.
+        /// </summary>
+        public void TriggerFallbackSpeech(float durationSeconds)
+        {
+            _fallbackSpeakTimer = Mathf.Max(_fallbackSpeakTimer, durationSeconds);
+        }
+
+        private void Update()
+        {
+            if (VoiceSource == null && StudioAudioSystem.Instance != null)
+            {
+                VoiceSource = StudioAudioSystem.Instance.VeronikaVoiceSource;
+            }
+
+            float dt = Time.deltaTime;
+            UpdateBlink(dt);
+
+            bool sourcePlaying = VoiceSource != null && VoiceSource.isPlaying && VoiceSource.clip != null;
+            if (sourcePlaying)
+            {
+                if (_analyzedClip != VoiceSource.clip)
+                {
+                    AnalyzeClipPcm(VoiceSource.clip);
+                }
+
+                IsSpeaking = true;
+                EvaluateAnalyzedFrame(VoiceSource.time, dt);
+            }
+            else if (_fallbackSpeakTimer > 0f)
+            {
+                _fallbackSpeakTimer = Mathf.Max(0f, _fallbackSpeakTimer - dt);
+                IsSpeaking = _fallbackSpeakTimer > 0.02f;
+                EvaluateFallbackOscillator(dt);
+            }
+            else
+            {
+                IsSpeaking = false;
+                SpeechEnergy = Mathf.MoveTowards(SpeechEnergy, 0f, dt * 8f);
+                SpeechBrightness = Mathf.MoveTowards(SpeechBrightness, 0f, dt * 8f);
+                SetVisemeHysteresis(MouthViseme.Closed, dt);
+            }
+
+            ApplyVisemeMeshes(CurrentViseme, _isBlinking && CurrentViseme == MouthViseme.Closed);
+            ApplySpeechMotion(dt);
+        }
+
+        private void UpdateBlink(float dt)
+        {
+            _blinkTimer -= dt;
+            if (_isBlinking)
+            {
+                if (_blinkTimer <= 0f)
+                {
+                    _isBlinking = false;
+                    _blinkTimer = UnityEngine.Random.Range(2.4f, 5.2f);
+                }
+            }
+            else if (_blinkTimer <= 0f)
+            {
+                _isBlinking = true;
+                _blinkTimer = 0.13f;
+            }
+        }
+
+        /// <summary>
+        /// Pre-analyzes any AudioClip's raw PCM waveform via AudioClip.GetData():
+        /// 280Hz 2-stage high-pass filter -> 30Hz windows -> adaptive noise-floor-gated perceptual energy
+        /// + voiced-normalized zero-crossing brightness (distinguishes rounded O/U vowels from bright open/slight vowels).
+        /// </summary>
+        private void AnalyzeClipPcm(AudioClip clip)
+        {
+            _analyzedClip = clip;
+            if (clip == null || clip.samples <= 0)
+            {
+                _frameEnergies = null;
+                _frameBrightness = null;
+                return;
+            }
+
+            int channels = Mathf.Max(1, clip.channels);
+            int sampleRate = Mathf.Max(8000, clip.frequency);
+            int totalFrames = clip.samples;
+            float[] interleaved = new float[totalFrames * channels];
+            if (!clip.GetData(interleaved, 0))
+            {
+                _frameEnergies = null;
+                _frameBrightness = null;
+                return;
+            }
+
+            // Downmix to mono + apply 2-stage RC high-pass filter (~280Hz) to strip room hum/plosives
+            float[] mono = new float[totalFrames];
+            float rc = 1f / (2f * Mathf.PI * 280f);
+            float dtSample = 1f / sampleRate;
+            float alpha = rc / (rc + dtSample);
+
+            float prevIn1 = 0f, prevOut1 = 0f;
+            float prevIn2 = 0f, prevOut2 = 0f;
+
+            for (int i = 0; i < totalFrames; i++)
+            {
+                float s = 0f;
+                int idx = i * channels;
+                for (int c = 0; c < channels; c++) s += interleaved[idx + c];
+                s /= channels;
+
+                float hp1 = alpha * (prevOut1 + s - prevIn1);
+                prevIn1 = s;
+                prevOut1 = hp1;
+
+                float hp2 = alpha * (prevOut2 + hp1 - prevIn2);
+                prevIn2 = hp1;
+                prevOut2 = hp2;
+
+                mono[i] = hp2;
+            }
+
+            int hop = Mathf.Max(64, Mathf.RoundToInt(sampleRate / AnalysisHz));
+            int winCount = Mathf.Max(1, (totalFrames + hop - 1) / hop);
+            float[] rawRms = new float[winCount];
+            float[] rawZcr = new float[winCount];
+
+            float peakRms = 0.0001f;
+            float minRms = float.MaxValue;
+
+            for (int w = 0; w < winCount; w++)
+            {
+                int start = w * hop;
+                int end = Mathf.Min(totalFrames, start + hop);
+                int count = Mathf.Max(1, end - start);
+
+                double sumSq = 0.0;
+                int crossings = 0;
+                float prev = mono[start];
+
+                for (int i = start; i < end; i++)
+                {
+                    float v = mono[i];
+                    sumSq += v * v;
+                    if ((v >= 0f && prev < 0f) || (v < 0f && prev >= 0f)) crossings++;
+                    prev = v;
+                }
+
+                float rms = Mathf.Sqrt((float)(sumSq / count));
+                float zcr = crossings / (float)count;
+                rawRms[w] = rms;
+                rawZcr[w] = zcr;
+
+                if (rms > peakRms) peakRms = rms;
+                if (rms < minRms) minRms = rms;
+            }
+
+            // Adaptive noise floor gate + perceptual compression
+            float floor = minRms + (peakRms - minRms) * 0.08f;
+            float span = Mathf.Max(0.0005f, peakRms - floor);
+
+            _frameEnergies = new float[winCount];
+            _frameBrightness = new float[winCount];
+
+            for (int w = 0; w < winCount; w++)
+            {
+                float norm = Mathf.Clamp01((rawRms[w] - floor) / span);
+                _frameEnergies[w] = Mathf.Pow(norm, 0.72f);
+                // Normalize ZCR brightness into 0..1 across typical speech range (0.04 .. 0.34)
+                _frameBrightness[w] = Mathf.Clamp01((rawZcr[w] - 0.04f) / 0.30f);
+            }
+        }
+
+        private void EvaluateAnalyzedFrame(float playbackTime, float dt)
+        {
+            if (_frameEnergies == null || _frameEnergies.Length == 0)
+            {
+                EvaluateFallbackOscillator(dt);
+                return;
+            }
+
+            int idx = Mathf.Clamp(Mathf.FloorToInt(playbackTime * AnalysisHz), 0, _frameEnergies.Length - 1);
+            float e = _frameEnergies[idx];
+            float b = _frameBrightness[idx];
+
+            SpeechEnergy = Mathf.Lerp(SpeechEnergy, e, 1f - Mathf.Exp(-24f * dt));
+            SpeechBrightness = Mathf.Lerp(SpeechBrightness, b, 1f - Mathf.Exp(-20f * dt));
+
+            MouthViseme desired;
+            if (SpeechEnergy < 0.14f)
+            {
+                desired = MouthViseme.Closed;
+            }
+            else if (SpeechEnergy > 0.56f && SpeechBrightness >= 0.34f)
+            {
+                desired = MouthViseme.Open;
+            }
+            else if (SpeechEnergy > 0.30f && SpeechBrightness < 0.34f)
+            {
+                desired = MouthViseme.Round;
+            }
+            else
+            {
+                desired = MouthViseme.Slight;
+            }
+
+            SetVisemeHysteresis(desired, dt);
+        }
+
+        private void EvaluateFallbackOscillator(float dt)
+        {
+            float t = Time.time;
+            float wave = 0.5f + 0.5f * Mathf.Sin(t * 21f) * Mathf.Cos(t * 7.3f);
+            SpeechEnergy = Mathf.Lerp(SpeechEnergy, wave * 0.85f, dt * 16f);
+            SpeechBrightness = 0.5f + 0.5f * Mathf.Sin(t * 9.1f);
+
+            MouthViseme desired = SpeechEnergy < 0.22f
+                ? MouthViseme.Closed
+                : SpeechEnergy > 0.62f
+                    ? MouthViseme.Open
+                    : SpeechBrightness < 0.42f ? MouthViseme.Round : MouthViseme.Slight;
+
+            SetVisemeHysteresis(desired, dt);
+        }
+
+        private void SetVisemeHysteresis(MouthViseme desired, float dt)
+        {
+            _visemeHoldTimer = Mathf.Max(0f, _visemeHoldTimer - dt);
+            if (desired == CurrentViseme) return;
+
+            if (_visemeHoldTimer <= 0f || desired == MouthViseme.Closed)
+            {
+                CurrentViseme = desired;
+                _visemeHoldTimer = MinVisemeHoldSeconds;
+            }
+        }
+
+        private void ApplyVisemeMeshes(MouthViseme viseme, bool blink)
+        {
+            if (HeadClosed != null) HeadClosed.SetActive(!blink && viseme == MouthViseme.Closed);
+            if (HeadBlink != null) HeadBlink.SetActive(blink);
+            if (HeadTalkSlight != null) HeadTalkSlight.SetActive(!blink && viseme == MouthViseme.Slight);
+            if (HeadTalkOpen != null) HeadTalkOpen.SetActive(!blink && viseme == MouthViseme.Open);
+            if (HeadTalkRound != null) HeadTalkRound.SetActive(!blink && viseme == MouthViseme.Round);
+        }
+
+        private void ApplySpeechMotion(float dt)
+        {
+            CaptureRestPoses();
+            _gesturePhase += dt * (IsSpeaking ? 3.8f : 1.1f);
+            float e = SpeechEnergy;
+            float t = Time.time;
+
+            // Gentle, organic breathing cycle (~17 breaths/min) shared across torso, shoulders, and neck
+            float breath = (Mathf.Sin(t * 1.85f) + 0.22f * Mathf.Sin(t * 3.7f - 0.55f)) * 0.82f;
+            float breathYScaleDelta = breath * 0.0075f;
+
+            if (TorsoTransform != null)
+            {
+                TorsoTransform.localScale = new Vector3(
+                    _torsoRestLocalScale.x * (1f + breath * 0.0055f),
+                    _torsoRestLocalScale.y * (1f + breathYScaleDelta),
+                    _torsoRestLocalScale.z * (1f + breath * 0.0095f));
+                Quaternion targetTorso = _torsoRestLocalRot * Quaternion.Euler(breath * 0.75f, 0f, Mathf.Sin(t * 0.68f) * 0.55f);
+                TorsoTransform.localRotation = Quaternion.Slerp(TorsoTransform.localRotation, targetTorso, 1f - Mathf.Exp(-6f * dt));
+            }
+
+            if (HeadPivot != null)
+            {
+                float headBreathLift = _headRestLocalPos.y * breathYScaleDelta;
+                HeadPivot.localPosition = _headRestLocalPos + new Vector3(0f, headBreathLift, 0f);
+
+                float trackYaw = 0f;
+                float trackPitch = 0f;
+                float trackWeight = 0f;
+
+                var player = PlayerFPSController.Instance;
+                if (player != null && HeadPivot.parent != null)
+                {
+                    Vector3 targetWorld = player.PlayerCamera != null
+                        ? player.PlayerCamera.transform.position
+                        : player.transform.position + Vector3.up * 1.62f;
+
+                    Vector3 localTarget = HeadPivot.parent.InverseTransformPoint(targetWorld);
+                    Vector3 localDir = localTarget - _headRestLocalPos;
+                    float dist = localDir.magnitude;
+
+                    if (localDir.z > 0.25f && dist < HeadTrackMaxDistance)
+                    {
+                        trackWeight = Mathf.Clamp01(1f - Mathf.Max(0f, dist - (HeadTrackMaxDistance * 0.65f)) / (HeadTrackMaxDistance * 0.35f));
+                        float rawYaw = Mathf.Atan2(localDir.x, localDir.z) * Mathf.Rad2Deg;
+                        float horiz = Mathf.Sqrt(localDir.x * localDir.x + localDir.z * localDir.z);
+                        float rawPitch = -Mathf.Atan2(localDir.y, Mathf.Max(0.15f, horiz)) * Mathf.Rad2Deg;
+                        trackYaw = Mathf.Clamp(rawYaw, -MaxTrackYawDegrees, MaxTrackYawDegrees) * trackWeight;
+                        trackPitch = Mathf.Clamp(rawPitch, -MaxTrackPitchDegrees, MaxTrackPitchDegrees) * trackWeight;
+                    }
+                }
+
+                float speechPitch = Mathf.Sin(_gesturePhase * 1.4f) * HeadNodMaxDegrees * e;
+                float speechRoll = Mathf.Cos(_gesturePhase * 0.9f) * (HeadNodMaxDegrees * 0.7f) * e;
+                float idleYaw = Mathf.Sin(t * 0.65f) * 2.5f * (1f - trackWeight * 0.75f);
+                float breathPitch = breath * 0.8f;
+
+                Quaternion target = _headRestLocalRot * Quaternion.Euler(
+                    Mathf.Clamp(trackPitch + speechPitch + breathPitch, -MaxTrackPitchDegrees - 4f, MaxTrackPitchDegrees + 4f),
+                    Mathf.Clamp(trackYaw + idleYaw, -MaxTrackYawDegrees - 3f, MaxTrackYawDegrees + 3f),
+                    speechRoll);
+                HeadPivot.localRotation = Quaternion.Slerp(HeadPivot.localRotation, target, 1f - Mathf.Exp(-7.5f * dt));
+            }
+
+            if (LeftArmPivot != null)
+            {
+                float shoulderBreathLift = _leftArmRestLocalPos.y * breathYScaleDelta;
+                LeftArmPivot.localPosition = _leftArmRestLocalPos + new Vector3(0f, shoulderBreathLift, 0f);
+                float lift = Mathf.Sin(_gesturePhase) * 7.5f * e + Mathf.Sin(t * 1.3f) * 1.2f + breath * 1.1f;
+                Quaternion target = _leftArmRestLocalRot * Quaternion.Euler(-lift, 0f, lift * 0.35f + breath * 0.9f);
+                LeftArmPivot.localRotation = Quaternion.Slerp(LeftArmPivot.localRotation, target, 1f - Mathf.Exp(-8f * dt));
+            }
+
+            if (RightArmPivot != null)
+            {
+                float shoulderBreathLift = _rightArmRestLocalPos.y * breathYScaleDelta;
+                RightArmPivot.localPosition = _rightArmRestLocalPos + new Vector3(0f, shoulderBreathLift, 0f);
+                float lift = Mathf.Cos(_gesturePhase * 1.15f) * 8.5f * e + Mathf.Cos(t * 1.1f) * 1.4f + breath * 1.1f;
+                Quaternion target = _rightArmRestLocalRot * Quaternion.Euler(-lift, 0f, -lift * 0.35f - breath * 0.9f);
+                RightArmPivot.localRotation = Quaternion.Slerp(RightArmPivot.localRotation, target, 1f - Mathf.Exp(-8f * dt));
+            }
+        }
+    }
+}

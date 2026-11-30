@@ -1,0 +1,1192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6112d52ab57dfe46ad849f9dc435452, type: 3}
+  m_Name: GameAssetRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::HowToVibeCoder.Core.GameAssetRegistry
+  ModelEntries:
+  - Key: Hero/Hero90s_Unity
+    Prefab: {fileID: 6635245195314443262, guid: 4f062d1f8673e9a4a8a20fb098adbe51, type: 3}
+  - Key: Hero90s_Unity
+    Prefab: {fileID: 6635245195314443262, guid: 4f062d1f8673e9a4a8a20fb098adbe51, type: 3}
+  - Key: Characters/char_partner_90s
+    Prefab: {fileID: -5769692649204435575, guid: 0fa8411fa60db6c45bb8c469d4e8b4b6, type: 3}
+  - Key: char_partner_90s
+    Prefab: {fileID: -5769692649204435575, guid: 0fa8411fa60db6c45bb8c469d4e8b4b6, type: 3}
+  - Key: Characters/char_vibe_coder
+    Prefab: {fileID: -1155596177144528863, guid: aed36586812e24840b09324468ce689e, type: 3}
+  - Key: char_vibe_coder
+    Prefab: {fileID: -1155596177144528863, guid: aed36586812e24840b09324468ce689e, type: 3}
+  - Key: Characters/char_vibe_coder_seated
+    Prefab: {fileID: -1155596177144528863, guid: 05c50d75319c4724a84ca8bad1797ad0, type: 3}
+  - Key: char_vibe_coder_seated
+    Prefab: {fileID: -1155596177144528863, guid: 05c50d75319c4724a84ca8bad1797ad0, type: 3}
+  - Key: Characters/escaped_ai_boss
+    Prefab: {fileID: 8771091787928289351, guid: 1a459fb8f0045374c90831a46c71bd3e, type: 3}
+  - Key: escaped_ai_boss
+    Prefab: {fileID: 8771091787928289351, guid: 1a459fb8f0045374c90831a46c71bd3e, type: 3}
+  - Key: Characters/prop_bug_frog
+    Prefab: {fileID: -183090017121755319, guid: a8f119d7c3206b5409822127b8fc345d, type: 3}
+  - Key: prop_bug_frog
+    Prefab: {fileID: -183090017121755319, guid: a8f119d7c3206b5409822127b8fc345d, type: 3}
+  - Key: Characters/vc_0
+    Prefab: {fileID: 8771091787928289351, guid: 82e6679845a043442ac8155728219936, type: 3}
+  - Key: vc_0
+    Prefab: {fileID: 8771091787928289351, guid: 82e6679845a043442ac8155728219936, type: 3}
+  - Key: Characters/vc_1
+    Prefab: {fileID: 8771091787928289351, guid: 20282f72d3a4ff04e94f8a2f84723b2a, type: 3}
+  - Key: vc_1
+    Prefab: {fileID: 8771091787928289351, guid: 20282f72d3a4ff04e94f8a2f84723b2a, type: 3}
+  - Key: Characters/vc_10
+    Prefab: {fileID: 8771091787928289351, guid: 19cac86a1b0a5bb4ea04f02b1f49c6aa, type: 3}
+  - Key: vc_10
+    Prefab: {fileID: 8771091787928289351, guid: 19cac86a1b0a5bb4ea04f02b1f49c6aa, type: 3}
+  - Key: Characters/vc_11
+    Prefab: {fileID: 8771091787928289351, guid: d468d10835b5c304c9ec77a9ca32a21e, type: 3}
+  - Key: vc_11
+    Prefab: {fileID: 8771091787928289351, guid: d468d10835b5c304c9ec77a9ca32a21e, type: 3}
+  - Key: Characters/vc_2
+    Prefab: {fileID: 8771091787928289351, guid: c5b8b62ab3df1d9469bcd7068576c631, type: 3}
+  - Key: vc_2
+    Prefab: {fileID: 8771091787928289351, guid: c5b8b62ab3df1d9469bcd7068576c631, type: 3}
+  - Key: Characters/vc_3
+    Prefab: {fileID: 8771091787928289351, guid: 1bb2e8ab05aad7b48b3a52d9b4e16a86, type: 3}
+  - Key: vc_3
+    Prefab: {fileID: 8771091787928289351, guid: 1bb2e8ab05aad7b48b3a52d9b4e16a86, type: 3}
+  - Key: Characters/vc_4
+    Prefab: {fileID: 8771091787928289351, guid: 51a2246fa1deb964ca254d0f3a1e1439, type: 3}
+  - Key: vc_4
+    Prefab: {fileID: 8771091787928289351, guid: 51a2246fa1deb964ca254d0f3a1e1439, type: 3}
+  - Key: Characters/vc_5
+    Prefab: {fileID: 8771091787928289351, guid: b6cab242e1183a44893490ecf53e39ca, type: 3}
+  - Key: vc_5
+    Prefab: {fileID: 8771091787928289351, guid: b6cab242e1183a44893490ecf53e39ca, type: 3}
+  - Key: Characters/vc_6
+    Prefab: {fileID: 8771091787928289351, guid: ad4676be53c290646a830cd41f24c593, type: 3}
+  - Key: vc_6
+    Prefab: {fileID: 8771091787928289351, guid: ad4676be53c290646a830cd41f24c593, type: 3}
+  - Key: Characters/vc_7
+    Prefab: {fileID: 8771091787928289351, guid: c0e57fcc1f69f3248b91b9547fb8c1b6, type: 3}
+  - Key: vc_7
+    Prefab: {fileID: 8771091787928289351, guid: c0e57fcc1f69f3248b91b9547fb8c1b6, type: 3}
+  - Key: Characters/vc_8
+    Prefab: {fileID: 8771091787928289351, guid: 5c6d96436ef4f8c4d8d56094f54f6fff, type: 3}
+  - Key: vc_8
+    Prefab: {fileID: 8771091787928289351, guid: 5c6d96436ef4f8c4d8d56094f54f6fff, type: 3}
+  - Key: Characters/vc_9
+    Prefab: {fileID: 8771091787928289351, guid: 341a14c7564c4ad4db4a740cadda1214, type: 3}
+  - Key: vc_9
+    Prefab: {fileID: 8771091787928289351, guid: 341a14c7564c4ad4db4a740cadda1214, type: 3}
+  - Key: Cosmetics/eye_accountant
+    Prefab: {fileID: -711716178181528169, guid: e7ea3404934456246ae88f448b2f1944, type: 3}
+  - Key: eye_accountant
+    Prefab: {fileID: -711716178181528169, guid: e7ea3404934456246ae88f448b2f1944, type: 3}
+  - Key: Cosmetics/eye_aviators
+    Prefab: {fileID: -4561578427813623229, guid: 76f683a90f6d7ff49964009626257306, type: 3}
+  - Key: eye_aviators
+    Prefab: {fileID: -4561578427813623229, guid: 76f683a90f6d7ff49964009626257306, type: 3}
+  - Key: Cosmetics/eye_dealwithit
+    Prefab: {fileID: -4962699420561558662, guid: ee047cde93ecfa848af02483e65c98ec, type: 3}
+  - Key: eye_dealwithit
+    Prefab: {fileID: -4962699420561558662, guid: ee047cde93ecfa848af02483e65c98ec, type: 3}
+  - Key: Cosmetics/eye_matrix
+    Prefab: {fileID: -7758546229007235334, guid: 120968b7eb6d6b8478b2bdf7fee9f05c, type: 3}
+  - Key: eye_matrix
+    Prefab: {fileID: -7758546229007235334, guid: 120968b7eb6d6b8478b2bdf7fee9f05c, type: 3}
+  - Key: Cosmetics/hat_chef
+    Prefab: {fileID: -746630366276661912, guid: 84ba7e537c8c73042843654a39d33f09, type: 3}
+  - Key: hat_chef
+    Prefab: {fileID: -746630366276661912, guid: 84ba7e537c8c73042843654a39d33f09, type: 3}
+  - Key: Cosmetics/hat_cowboy
+    Prefab: {fileID: -1672506616850788050, guid: 0848e376cb1e64840a5230ef363ace9d, type: 3}
+  - Key: hat_cowboy
+    Prefab: {fileID: -1672506616850788050, guid: 0848e376cb1e64840a5230ef363ace9d, type: 3}
+  - Key: Cosmetics/hat_crown
+    Prefab: {fileID: -2629996419836672247, guid: e2f427f260c395548b561f6d419a7020, type: 3}
+  - Key: hat_crown
+    Prefab: {fileID: -2629996419836672247, guid: e2f427f260c395548b561f6d419a7020, type: 3}
+  - Key: Cosmetics/hat_frog_head
+    Prefab: {fileID: 1493749973948474059, guid: f220f631459f337459160d18016266cd, type: 3}
+  - Key: hat_frog_head
+    Prefab: {fileID: 1493749973948474059, guid: f220f631459f337459160d18016266cd, type: 3}
+  - Key: Cosmetics/hat_pirate
+    Prefab: {fileID: -2556146701786404965, guid: 220501af85cd2aa4c9e22c9b1e65d396, type: 3}
+  - Key: hat_pirate
+    Prefab: {fileID: -2556146701786404965, guid: 220501af85cd2aa4c9e22c9b1e65d396, type: 3}
+  - Key: Cosmetics/hat_tinfoil
+    Prefab: {fileID: 3110320239320240033, guid: e2086053d38c72b4b8ec2cbe0eab4a2d, type: 3}
+  - Key: hat_tinfoil
+    Prefab: {fileID: 3110320239320240033, guid: e2086053d38c72b4b8ec2cbe0eab4a2d, type: 3}
+  - Key: Cosmetics/hat_traffic_cone
+    Prefab: {fileID: 2426797612784681343, guid: a7d635dae00721f459c1a9a265bea52a, type: 3}
+  - Key: hat_traffic_cone
+    Prefab: {fileID: 2426797612784681343, guid: a7d635dae00721f459c1a9a265bea52a, type: 3}
+  - Key: Cosmetics/hat_ushanka
+    Prefab: {fileID: -7946982767560262886, guid: 6635bbf54e6caee46858848f51f9243d, type: 3}
+  - Key: hat_ushanka
+    Prefab: {fileID: -7946982767560262886, guid: 6635bbf54e6caee46858848f51f9243d, type: 3}
+  - Key: Weapons/fps_hands_bare
+    Prefab: {fileID: 8771091787928289351, guid: e62b38a23898e294db2c20ede2dcb33c, type: 3}
+  - Key: fps_hands_bare
+    Prefab: {fileID: 8771091787928289351, guid: e62b38a23898e294db2c20ede2dcb33c, type: 3}
+  - Key: Weapons/fps_hands_belt
+    Prefab: {fileID: 2516959402979092331, guid: 3da5786e926b2b14297c4c1e20b06872, type: 3}
+  - Key: fps_hands_belt
+    Prefab: {fileID: 2516959402979092331, guid: 3da5786e926b2b14297c4c1e20b06872, type: 3}
+  - Key: Weapons/fps_hands_cs2
+    Prefab: {fileID: 8771091787928289351, guid: b70ba3c91b5fef14fa5147cdad6ee736, type: 3}
+  - Key: fps_hands_cs2
+    Prefab: {fileID: 8771091787928289351, guid: b70ba3c91b5fef14fa5147cdad6ee736, type: 3}
+  - Key: Weapons/fps_hands_flipoff
+    Prefab: {fileID: 8771091787928289351, guid: 0a73ce4970252a44a869e8c1a7687dd0, type: 3}
+  - Key: fps_hands_flipoff
+    Prefab: {fileID: 8771091787928289351, guid: 0a73ce4970252a44a869e8c1a7687dd0, type: 3}
+  - Key: Weapons/fps_hands_net
+    Prefab: {fileID: 8771091787928289351, guid: e55178dbabc00c64f8ea31a0ec27f30b, type: 3}
+  - Key: fps_hands_net
+    Prefab: {fileID: 8771091787928289351, guid: e55178dbabc00c64f8ea31a0ec27f30b, type: 3}
+  - Key: Weapons/fps_hands_shotgun
+    Prefab: {fileID: 8771091787928289351, guid: 22a6b9b3ceb494044a3bd45b0a1067a5, type: 3}
+  - Key: fps_hands_shotgun
+    Prefab: {fileID: 8771091787928289351, guid: 22a6b9b3ceb494044a3bd45b0a1067a5, type: 3}
+  - Key: Weapons/fps_hands_solder
+    Prefab: {fileID: 2516959402979092331, guid: 59fde8c07992ec444931073966d9926f, type: 3}
+  - Key: fps_hands_solder
+    Prefab: {fileID: 2516959402979092331, guid: 59fde8c07992ec444931073966d9926f, type: 3}
+  - Key: Weapons/fps_hands_uzi
+    Prefab: {fileID: 8771091787928289351, guid: 50343d9751c677c4abe1d2e53cc680ab, type: 3}
+  - Key: fps_hands_uzi
+    Prefab: {fileID: 8771091787928289351, guid: 50343d9751c677c4abe1d2e53cc680ab, type: 3}
+  - Key: Weapons/fps_left_bolt
+    Prefab: {fileID: 8771091787928289351, guid: 95f1d67491eec39449769e5fb0934bb7, type: 3}
+  - Key: fps_left_bolt
+    Prefab: {fileID: 8771091787928289351, guid: 95f1d67491eec39449769e5fb0934bb7, type: 3}
+  - Key: Weapons/fps_left_mag
+    Prefab: {fileID: 8771091787928289351, guid: 18341a9a6976a224e951028ea690761c, type: 3}
+  - Key: fps_left_mag
+    Prefab: {fileID: 8771091787928289351, guid: 18341a9a6976a224e951028ea690761c, type: 3}
+  - Key: Weapons/fps_left_shells
+    Prefab: {fileID: 8771091787928289351, guid: 6c6c37554c43f2a43b3771223a670bf8, type: 3}
+  - Key: fps_left_shells
+    Prefab: {fileID: 8771091787928289351, guid: 6c6c37554c43f2a43b3771223a670bf8, type: 3}
+  - Key: Weapons/proj_coffee_cup
+    Prefab: {fileID: 7096033257686687165, guid: b77f82b7da8708741809fda5576e7cb1, type: 3}
+  - Key: proj_coffee_cup
+    Prefab: {fileID: 7096033257686687165, guid: b77f82b7da8708741809fda5576e7cb1, type: 3}
+  - Key: Weapons/proj_keyboard
+    Prefab: {fileID: 3454001613906677030, guid: a0f7b7e7f5209c6469466deaf7003759, type: 3}
+  - Key: proj_keyboard
+    Prefab: {fileID: 3454001613906677030, guid: a0f7b7e7f5209c6469466deaf7003759, type: 3}
+  - Key: Weapons/proj_laptop
+    Prefab: {fileID: 6707390243483707935, guid: e510c2e7e4c95984e8d3e76636f74933, type: 3}
+  - Key: proj_laptop
+    Prefab: {fileID: 6707390243483707935, guid: e510c2e7e4c95984e8d3e76636f74933, type: 3}
+  - Key: Weapons/proj_taser_dart
+    Prefab: {fileID: 547376555270076103, guid: f94af88e569cc4542875caeb933cfcb0, type: 3}
+  - Key: proj_taser_dart
+    Prefab: {fileID: 547376555270076103, guid: f94af88e569cc4542875caeb933cfcb0, type: 3}
+  - Key: Weapons/weapon_belt_90s
+    Prefab: {fileID: 3087481586501374400, guid: 11aa7045dc2e70c49ae9e426b1392d96, type: 3}
+  - Key: weapon_belt_90s
+    Prefab: {fileID: 3087481586501374400, guid: 11aa7045dc2e70c49ae9e426b1392d96, type: 3}
+  - Key: Weapons/weapon_net_90s
+    Prefab: {fileID: 4007305892056096304, guid: d0c0992a38d88f847896ad99d7fd8c54, type: 3}
+  - Key: weapon_net_90s
+    Prefab: {fileID: 4007305892056096304, guid: d0c0992a38d88f847896ad99d7fd8c54, type: 3}
+  - Key: Weapons/weapon_shotgun_90s
+    Prefab: {fileID: -271900182896154052, guid: 5b3ecb29c32a4a64699dc6a9f2b9a6cf, type: 3}
+  - Key: weapon_shotgun_90s
+    Prefab: {fileID: -271900182896154052, guid: 5b3ecb29c32a4a64699dc6a9f2b9a6cf, type: 3}
+  - Key: Weapons/weapon_solder_90s
+    Prefab: {fileID: -6878917839775821363, guid: ed3d67d837b98604e82abf72460e4995, type: 3}
+  - Key: weapon_solder_90s
+    Prefab: {fileID: -6878917839775821363, guid: ed3d67d837b98604e82abf72460e4995, type: 3}
+  - Key: Weapons/weapon_uzi_90s
+    Prefab: {fileID: 1298778152765233564, guid: 0888f57b5c4e9cd4e91c6cd4ca003771, type: 3}
+  - Key: weapon_uzi_90s
+    Prefab: {fileID: 1298778152765233564, guid: 0888f57b5c4e9cd4e91c6cd4ca003771, type: 3}
+  - Key: Environment/prop_token_missile
+    Prefab: {fileID: 2723263538660274093, guid: 02a366bb72dc48e4f9dc56eadd421c09, type: 3}
+  - Key: prop_token_missile
+    Prefab: {fileID: 2723263538660274093, guid: 02a366bb72dc48e4f9dc56eadd421c09, type: 3}
+  - Key: Floor1_AAA/f1_acc_rfid_badge
+    Prefab: {fileID: 569496125694053626, guid: 6ed23162698c64146bd670e760120504, type: 3}
+  - Key: f1_acc_rfid_badge
+    Prefab: {fileID: 569496125694053626, guid: 6ed23162698c64146bd670e760120504, type: 3}
+  - Key: Floor1_AAA/f1_acc_veronika_glasses
+    Prefab: {fileID: 569496125694053626, guid: e461cdd30b15880458f7aa411081996d, type: 3}
+  - Key: f1_acc_veronika_glasses
+    Prefab: {fileID: 569496125694053626, guid: e461cdd30b15880458f7aa411081996d, type: 3}
+  - Key: Floor1_AAA/f1_acc_vibecoder_headphones
+    Prefab: {fileID: 569496125694053626, guid: af9130a45830cb44a8585462239da041, type: 3}
+  - Key: f1_acc_vibecoder_headphones
+    Prefab: {fileID: 569496125694053626, guid: af9130a45830cb44a8585462239da041, type: 3}
+  - Key: Floor1_AAA/f1_boss_ai_agent_v01
+    Prefab: {fileID: 2107409826236812522, guid: e3d3732c2835f254eae7d7fb49af18de, type: 3}
+  - Key: f1_boss_ai_agent_v01
+    Prefab: {fileID: 2107409826236812522, guid: e3d3732c2835f254eae7d7fb49af18de, type: 3}
+  - Key: Floor1_AAA/f1_cad_desk_lamp
+    Prefab: {fileID: 8771091787928289351, guid: dce992eb6a2791044b4803933446be40, type: 3}
+  - Key: f1_cad_desk_lamp
+    Prefab: {fileID: 8771091787928289351, guid: dce992eb6a2791044b4803933446be40, type: 3}
+  - Key: Floor1_AAA/f1_char_veronika
+    Prefab: {fileID: 8771091787928289351, guid: c2e02b6deae367647ba4b6bcc007659f, type: 3}
+  - Key: f1_char_veronika
+    Prefab: {fileID: 8771091787928289351, guid: c2e02b6deae367647ba4b6bcc007659f, type: 3}
+  - Key: Floor1_AAA/f1_char_veronika_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 0032ebf5d41966b41b5f17bb09e3d654, type: 3}
+  - Key: f1_char_veronika_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 0032ebf5d41966b41b5f17bb09e3d654, type: 3}
+  - Key: Floor1_AAA/f1_char_vibecoder
+    Prefab: {fileID: 8771091787928289351, guid: c44068a3399e950499dbb86c84419e9a, type: 3}
+  - Key: f1_char_vibecoder
+    Prefab: {fileID: 8771091787928289351, guid: c44068a3399e950499dbb86c84419e9a, type: 3}
+  - Key: Floor1_AAA/f1_char_vibecoder_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 8cdd1ed312304924d811bfee1a72851d, type: 3}
+  - Key: f1_char_vibecoder_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 8cdd1ed312304924d811bfee1a72851d, type: 3}
+  - Key: Floor1_AAA/f1_char_vibecoder_v2
+    Prefab: {fileID: 8771091787928289351, guid: 64bdc3f4e245aee42a1254984cd450bd, type: 3}
+  - Key: f1_char_vibecoder_v2
+    Prefab: {fileID: 8771091787928289351, guid: 64bdc3f4e245aee42a1254984cd450bd, type: 3}
+  - Key: Floor1_AAA/f1_char_vibecoder_v2_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 323a89a837e63ad4eb52427f684fd023, type: 3}
+  - Key: f1_char_vibecoder_v2_pre_hairv2
+    Prefab: {fileID: 8771091787928289351, guid: 323a89a837e63ad4eb52427f684fd023, type: 3}
+  - Key: Floor1_AAA/f1_desk_empty
+    Prefab: {fileID: -3051021443222763715, guid: 2396fa00ccbd1cb48b9f73d6be05d200, type: 3}
+  - Key: f1_desk_empty
+    Prefab: {fileID: -3051021443222763715, guid: 2396fa00ccbd1cb48b9f73d6be05d200, type: 3}
+  - Key: Floor1_AAA/f1_ergo_chair
+    Prefab: {fileID: 569496125694053626, guid: d101d998df0206041b17b8f048888c2a, type: 3}
+  - Key: f1_ergo_chair
+    Prefab: {fileID: 569496125694053626, guid: d101d998df0206041b17b8f048888c2a, type: 3}
+  - Key: Floor1_AAA/f1_head_veronika
+    Prefab: {fileID: 2656085093349488118, guid: 7873ff6ba011c374eb1ef4e6d1400b7e, type: 3}
+  - Key: f1_head_veronika
+    Prefab: {fileID: 2656085093349488118, guid: 7873ff6ba011c374eb1ef4e6d1400b7e, type: 3}
+  - Key: Floor1_AAA/f1_head_vibecoder_1
+    Prefab: {fileID: -2042131129687882903, guid: 3797bbd27cbc3914da6a15a9ced397a7, type: 3}
+  - Key: f1_head_vibecoder_1
+    Prefab: {fileID: -2042131129687882903, guid: 3797bbd27cbc3914da6a15a9ced397a7, type: 3}
+  - Key: Floor1_AAA/f1_head_vibecoder_2
+    Prefab: {fileID: 2209294343879649280, guid: a527de6bda9badb4783eac4a9f010abf, type: 3}
+  - Key: f1_head_vibecoder_2
+    Prefab: {fileID: 2209294343879649280, guid: a527de6bda9badb4783eac4a9f010abf, type: 3}
+  - Key: Floor1_AAA/f1_keyboard_75
+    Prefab: {fileID: 569496125694053626, guid: 28b980aec509bdc49a318a2116c71f72, type: 3}
+  - Key: f1_keyboard_75
+    Prefab: {fileID: 569496125694053626, guid: 28b980aec509bdc49a318a2116c71f72, type: 3}
+  - Key: Floor1_AAA/f1_monitor_27_vert
+    Prefab: {fileID: 8771091787928289351, guid: 8ae119ae6e748e94aa2b2d807f9951f2, type: 3}
+  - Key: f1_monitor_27_vert
+    Prefab: {fileID: 8771091787928289351, guid: 8ae119ae6e748e94aa2b2d807f9951f2, type: 3}
+  - Key: Floor1_AAA/f1_monitor_38
+    Prefab: {fileID: 8771091787928289351, guid: 15075a5a972b4d344af823e030fb4214, type: 3}
+  - Key: f1_monitor_38
+    Prefab: {fileID: 8771091787928289351, guid: 15075a5a972b4d344af823e030fb4214, type: 3}
+  - Key: Floor1_AAA/f1_mouse
+    Prefab: {fileID: 569496125694053626, guid: 37d105e04558a194690965b8c70388d1, type: 3}
+  - Key: f1_mouse
+    Prefab: {fileID: 569496125694053626, guid: 37d105e04558a194690965b8c70388d1, type: 3}
+  - Key: Floor1_AAA/f1_pc_tower
+    Prefab: {fileID: -5445257199095728425, guid: 1010283cd217e8e4286fb2a9104bc149, type: 3}
+  - Key: f1_pc_tower
+    Prefab: {fileID: -5445257199095728425, guid: 1010283cd217e8e4286fb2a9104bc149, type: 3}
+  - Key: Floor1_AAA/f1_prop_aframe_repair
+    Prefab: {fileID: -48080005602792203, guid: 53d57e014540b514e80f238dfbefd5b3, type: 3}
+  - Key: f1_prop_aframe_repair
+    Prefab: {fileID: -48080005602792203, guid: 53d57e014540b514e80f238dfbefd5b3, type: 3}
+  - Key: Floor1_AAA/f1_prop_coffee_table
+    Prefab: {fileID: -8220911616807787770, guid: 070a266884d40834cad24b83d92e9516, type: 3}
+  - Key: f1_prop_coffee_table
+    Prefab: {fileID: -8220911616807787770, guid: 070a266884d40834cad24b83d92e9516, type: 3}
+  - Key: Floor1_AAA/f1_prop_desk_phone
+    Prefab: {fileID: 5720889299744288260, guid: 0c2ba52228b19fc4e8bda76b99fab00d, type: 3}
+  - Key: f1_prop_desk_phone
+    Prefab: {fileID: 5720889299744288260, guid: 0c2ba52228b19fc4e8bda76b99fab00d, type: 3}
+  - Key: Floor1_AAA/f1_prop_fire_cabinet_pk
+    Prefab: {fileID: -2560126806400456624, guid: c2a4af92fe6cf284a957464237cdcfc9, type: 3}
+  - Key: f1_prop_fire_cabinet_pk
+    Prefab: {fileID: -2560126806400456624, guid: c2a4af92fe6cf284a957464237cdcfc9, type: 3}
+  - Key: Floor1_AAA/f1_prop_lounge_sofa
+    Prefab: {fileID: -7971054870428802564, guid: ad0a0b4e4d5061947bce38f9a189213d, type: 3}
+  - Key: f1_prop_lounge_sofa
+    Prefab: {fileID: -7971054870428802564, guid: ad0a0b4e4d5061947bce38f9a189213d, type: 3}
+  - Key: Floor1_AAA/f1_prop_phone_booth
+    Prefab: {fileID: -7653122785101791100, guid: 44c1e47950504af48a248a1c577df788, type: 3}
+  - Key: f1_prop_phone_booth
+    Prefab: {fileID: -7653122785101791100, guid: 44c1e47950504af48a248a1c577df788, type: 3}
+  - Key: Floor1_AAA/f1_prop_safety_cone
+    Prefab: {fileID: 4231697834005125240, guid: dc94f1bf9a7533b4dbf4866a44249597, type: 3}
+  - Key: f1_prop_safety_cone
+    Prefab: {fileID: 4231697834005125240, guid: dc94f1bf9a7533b4dbf4866a44249597, type: 3}
+  - Key: Floor1_AAA/f1_prop_stanchion_belt
+    Prefab: {fileID: -5467978566442796920, guid: 214a736d8a34a7442b3dc1c16059e703, type: 3}
+  - Key: f1_prop_stanchion_belt
+    Prefab: {fileID: -5467978566442796920, guid: 214a736d8a34a7442b3dc1c16059e703, type: 3}
+  - Key: Floor1_AAA/f1_prop_toolbox
+    Prefab: {fileID: -6612745348302544818, guid: 57c55612bc5adf941962806be219ac5e, type: 3}
+  - Key: f1_prop_toolbox
+    Prefab: {fileID: -6612745348302544818, guid: 57c55612bc5adf941962806be219ac5e, type: 3}
+  - Key: Floor1_AAA/f1_prop_wall_sconce_bronze
+    Prefab: {fileID: 3131241295565059029, guid: b234acf4f27bff34f8616386af18ac80, type: 3}
+  - Key: f1_prop_wall_sconce_bronze
+    Prefab: {fileID: 3131241295565059029, guid: b234acf4f27bff34f8616386af18ac80, type: 3}
+  - Key: Floor1_AAA/f1_reception_desk
+    Prefab: {fileID: 4449623349406939444, guid: 50af1031cd9078647a708d93283eb3c0, type: 3}
+  - Key: f1_reception_desk
+    Prefab: {fileID: 4449623349406939444, guid: 50af1031cd9078647a708d93283eb3c0, type: 3}
+  - Key: Floor1_AAA/f1_skyline_evolution
+    Prefab: {fileID: -3435513136832425390, guid: 5d1f951f2f91be54882aa54bb98a4139, type: 3}
+  - Key: f1_skyline_evolution
+    Prefab: {fileID: -3435513136832425390, guid: 5d1f951f2f91be54882aa54bb98a4139, type: 3}
+  - Key: Floor1_AAA/f1_skyline_glass_tower
+    Prefab: {fileID: 7822290431687498401, guid: 32e561401726b3043abd1dc27a804d8a, type: 3}
+  - Key: f1_skyline_glass_tower
+    Prefab: {fileID: 7822290431687498401, guid: 32e561401726b3043abd1dc27a804d8a, type: 3}
+  - Key: Floor1_AAA/intake_folders
+    Prefab: {fileID: 8771091787928289351, guid: 46b830c93ed4d9e47a3fd790f049ee19, type: 3}
+  - Key: intake_folders
+    Prefab: {fileID: 8771091787928289351, guid: 46b830c93ed4d9e47a3fd790f049ee19, type: 3}
+  - Key: Floor1_AAA/lift_call_station
+    Prefab: {fileID: 8771091787928289351, guid: d14f6279560718d48bcc95e96c476bf2, type: 3}
+  - Key: lift_call_station
+    Prefab: {fileID: 8771091787928289351, guid: d14f6279560718d48bcc95e96c476bf2, type: 3}
+  - Key: Floor1_AAA/lift_indicator_err
+    Prefab: {fileID: 8771091787928289351, guid: 04bc7b940383e4147a35ad1ef3fbf511, type: 3}
+  - Key: lift_indicator_err
+    Prefab: {fileID: 8771091787928289351, guid: 04bc7b940383e4147a35ad1ef3fbf511, type: 3}
+  - Key: Floor1_AAA/memo_pad
+    Prefab: {fileID: -5028766804151427883, guid: 3c2df94042dfe1b4983b4245db5e6599, type: 3}
+  - Key: memo_pad
+    Prefab: {fileID: -5028766804151427883, guid: 3c2df94042dfe1b4983b4245db5e6599, type: 3}
+  - Key: Floor1_AAA/plaque_bezel
+    Prefab: {fileID: 6121752705775504443, guid: b26eed33dfae01d49b5cb3f45722b8ea, type: 3}
+  - Key: plaque_bezel
+    Prefab: {fileID: 6121752705775504443, guid: b26eed33dfae01d49b5cb3f45722b8ea, type: 3}
+  - Key: Floor1_AAA/plaque_pin
+    Prefab: {fileID: 8771091787928289351, guid: e8d51744be49ec7459adb0a857e21446, type: 3}
+  - Key: plaque_pin
+    Prefab: {fileID: 8771091787928289351, guid: e8d51744be49ec7459adb0a857e21446, type: 3}
+  - Key: Floor1_AAA/porcelain_cup
+    Prefab: {fileID: 8771091787928289351, guid: 393c1fe941fd89f42b8cedf693407c0a, type: 3}
+  - Key: porcelain_cup
+    Prefab: {fileID: 8771091787928289351, guid: 393c1fe941fd89f42b8cedf693407c0a, type: 3}
+  - Key: Floor1_AAA/power_bar
+    Prefab: {fileID: 8771091787928289351, guid: 003a29879dadc254684c82d126a9cbe2, type: 3}
+  - Key: power_bar
+    Prefab: {fileID: 8771091787928289351, guid: 003a29879dadc254684c82d126a9cbe2, type: 3}
+  - Key: Floor1_AAA/spiral_ledger
+    Prefab: {fileID: 8771091787928289351, guid: 39ed268ab9441b342a371087b6be0423, type: 3}
+  - Key: spiral_ledger
+    Prefab: {fileID: 8771091787928289351, guid: 39ed268ab9441b342a371087b6be0423, type: 3}
+  TextureEntries:
+  - Key: Icons/icon_slot_0_bare
+    Texture: {fileID: 2800000, guid: b490a83895be3644e9e7f339226d1f8f, type: 3}
+  - Key: icon_slot_0_bare
+    Texture: {fileID: 2800000, guid: b490a83895be3644e9e7f339226d1f8f, type: 3}
+  - Key: Icons/icon_slot_1_belt
+    Texture: {fileID: 2800000, guid: 12237c34cf6209d47822f3e2b90e069f, type: 3}
+  - Key: icon_slot_1_belt
+    Texture: {fileID: 2800000, guid: 12237c34cf6209d47822f3e2b90e069f, type: 3}
+  - Key: Icons/icon_slot_2_solder
+    Texture: {fileID: 2800000, guid: 8600bbcfb0392b14bac8583e2ab7722b, type: 3}
+  - Key: icon_slot_2_solder
+    Texture: {fileID: 2800000, guid: 8600bbcfb0392b14bac8583e2ab7722b, type: 3}
+  - Key: Icons/icon_slot_3_uzi
+    Texture: {fileID: 2800000, guid: 47cc78c958ae5e84abd40068da1bd16c, type: 3}
+  - Key: icon_slot_3_uzi
+    Texture: {fileID: 2800000, guid: 47cc78c958ae5e84abd40068da1bd16c, type: 3}
+  - Key: Icons/icon_slot_4_shotgun
+    Texture: {fileID: 2800000, guid: 8f9474f5752363c4f8cce6d7f402a3d2, type: 3}
+  - Key: icon_slot_4_shotgun
+    Texture: {fileID: 2800000, guid: 8f9474f5752363c4f8cce6d7f402a3d2, type: 3}
+  - Key: Icons/icon_slot_net
+    Texture: {fileID: 2800000, guid: 27e6c0ab1dbbe1b4ab86dcbbd091dcf3, type: 3}
+  - Key: icon_slot_net
+    Texture: {fileID: 2800000, guid: 27e6c0ab1dbbe1b4ab86dcbbd091dcf3, type: 3}
+  - Key: Decals/decal_arcana_banner
+    Texture: {fileID: 2800000, guid: 8e212134f1c57934c847bbefe90f3482, type: 3}
+  - Key: decal_arcana_banner
+    Texture: {fileID: 2800000, guid: 8e212134f1c57934c847bbefe90f3482, type: 3}
+  - Key: Decals/decal_arcana_banner_en
+    Texture: {fileID: 2800000, guid: 247c14b2720226d4c8da5e077e1e9682, type: 3}
+  - Key: decal_arcana_banner_en
+    Texture: {fileID: 2800000, guid: 247c14b2720226d4c8da5e077e1e9682, type: 3}
+  - Key: Decals/decal_arcana_banner_zh
+    Texture: {fileID: 2800000, guid: 37b7228f8c336244aac24096f9f76cd6, type: 3}
+  - Key: decal_arcana_banner_zh
+    Texture: {fileID: 2800000, guid: 37b7228f8c336244aac24096f9f76cd6, type: 3}
+  - Key: Decals/decal_door_service
+    Texture: {fileID: 2800000, guid: 64aa6a8708f5f484eb052bc796278fd0, type: 3}
+  - Key: decal_door_service
+    Texture: {fileID: 2800000, guid: 64aa6a8708f5f484eb052bc796278fd0, type: 3}
+  - Key: Decals/decal_door_service_en
+    Texture: {fileID: 2800000, guid: d4695b08e3f8cb44f9d412c36a6c1e6e, type: 3}
+  - Key: decal_door_service_en
+    Texture: {fileID: 2800000, guid: d4695b08e3f8cb44f9d412c36a6c1e6e, type: 3}
+  - Key: Decals/decal_door_service_zh
+    Texture: {fileID: 2800000, guid: c5f89ad03384cb8489e10b1753a976ee, type: 3}
+  - Key: decal_door_service_zh
+    Texture: {fileID: 2800000, guid: c5f89ad03384cb8489e10b1753a976ee, type: 3}
+  - Key: Decals/decal_door_tech
+    Texture: {fileID: 2800000, guid: a707beaf7abd9204ba5f9a83dd294482, type: 3}
+  - Key: decal_door_tech
+    Texture: {fileID: 2800000, guid: a707beaf7abd9204ba5f9a83dd294482, type: 3}
+  - Key: Decals/decal_door_tech_en
+    Texture: {fileID: 2800000, guid: 3a1dd73b0102ce447b441d9e227a6e02, type: 3}
+  - Key: decal_door_tech_en
+    Texture: {fileID: 2800000, guid: 3a1dd73b0102ce447b441d9e227a6e02, type: 3}
+  - Key: Decals/decal_door_tech_zh
+    Texture: {fileID: 2800000, guid: c7e9038cf2751784197d2537f499aa21, type: 3}
+  - Key: decal_door_tech_zh
+    Texture: {fileID: 2800000, guid: c7e9038cf2751784197d2537f499aa21, type: 3}
+  - Key: Decals/decal_poster_moscow_city
+    Texture: {fileID: 2800000, guid: 5d1db47ee031e294ca3ad17d8011d47a, type: 3}
+  - Key: decal_poster_moscow_city
+    Texture: {fileID: 2800000, guid: 5d1db47ee031e294ca3ad17d8011d47a, type: 3}
+  - Key: Decals/decal_poster_moscow_city_en
+    Texture: {fileID: 2800000, guid: 141ded97cc7ac2347b27027ab2a15906, type: 3}
+  - Key: decal_poster_moscow_city_en
+    Texture: {fileID: 2800000, guid: 141ded97cc7ac2347b27027ab2a15906, type: 3}
+  - Key: Decals/decal_poster_moscow_city_zh
+    Texture: {fileID: 2800000, guid: 732c59b1f37fb4945ada4ee963e0d920, type: 3}
+  - Key: decal_poster_moscow_city_zh
+    Texture: {fileID: 2800000, guid: 732c59b1f37fb4945ada4ee963e0d920, type: 3}
+  - Key: Decals/decal_poster_option
+    Texture: {fileID: 2800000, guid: 9a8b51f69413ae1418f1a42a9b1f431d, type: 3}
+  - Key: decal_poster_option
+    Texture: {fileID: 2800000, guid: 9a8b51f69413ae1418f1a42a9b1f431d, type: 3}
+  - Key: Decals/decal_poster_option_en
+    Texture: {fileID: 2800000, guid: 08b2a639af1633f4e9c92e0e8473ceb5, type: 3}
+  - Key: decal_poster_option_en
+    Texture: {fileID: 2800000, guid: 08b2a639af1633f4e9c92e0e8473ceb5, type: 3}
+  - Key: Decals/decal_poster_option_zh
+    Texture: {fileID: 2800000, guid: 0e60f6620d657d0479e081da5145bcd0, type: 3}
+  - Key: decal_poster_option_zh
+    Texture: {fileID: 2800000, guid: 0e60f6620d657d0479e081da5145bcd0, type: 3}
+  - Key: Decals/decal_quarantine_glass
+    Texture: {fileID: 2800000, guid: c7a248c2e1fe98144b0df2252b186524, type: 3}
+  - Key: decal_quarantine_glass
+    Texture: {fileID: 2800000, guid: c7a248c2e1fe98144b0df2252b186524, type: 3}
+  - Key: Decals/decal_quarantine_glass_en
+    Texture: {fileID: 2800000, guid: 926655b656692fe429f2b8d769cc6cb9, type: 3}
+  - Key: decal_quarantine_glass_en
+    Texture: {fileID: 2800000, guid: 926655b656692fe429f2b8d769cc6cb9, type: 3}
+  - Key: Decals/decal_quarantine_glass_zh
+    Texture: {fileID: 2800000, guid: 929e7085033281f48960e018796327bc, type: 3}
+  - Key: decal_quarantine_glass_zh
+    Texture: {fileID: 2800000, guid: 929e7085033281f48960e018796327bc, type: 3}
+  - Key: Decals/hr_nameplate_em_en
+    Texture: {fileID: 2800000, guid: f4eaca0b67756af4782f23d3595fece6, type: 3}
+  - Key: hr_nameplate_em_en
+    Texture: {fileID: 2800000, guid: f4eaca0b67756af4782f23d3595fece6, type: 3}
+  - Key: Decals/hr_nameplate_em_zh
+    Texture: {fileID: 2800000, guid: 292ffd547e718684fba4b93f47a54de1, type: 3}
+  - Key: hr_nameplate_em_zh
+    Texture: {fileID: 2800000, guid: 292ffd547e718684fba4b93f47a54de1, type: 3}
+  - Key: Decals/hr_nameplate_en
+    Texture: {fileID: 2800000, guid: ead7c54825ad22d43976189ceb348a5e, type: 3}
+  - Key: hr_nameplate_en
+    Texture: {fileID: 2800000, guid: ead7c54825ad22d43976189ceb348a5e, type: 3}
+  - Key: Decals/hr_nameplate_zh
+    Texture: {fileID: 2800000, guid: 9ae3fc7c6be7bb747bf2a2be9a22de30, type: 3}
+  - Key: hr_nameplate_zh
+    Texture: {fileID: 2800000, guid: 9ae3fc7c6be7bb747bf2a2be9a22de30, type: 3}
+  - Key: Decals/kyc_barricade_front_en
+    Texture: {fileID: 2800000, guid: 4e8a69548d25e354e9bac6575d561c39, type: 3}
+  - Key: kyc_barricade_front_en
+    Texture: {fileID: 2800000, guid: 4e8a69548d25e354e9bac6575d561c39, type: 3}
+  - Key: Decals/kyc_barricade_front_zh
+    Texture: {fileID: 2800000, guid: ba9b41c1c1971464d9999a7d0326de9a, type: 3}
+  - Key: kyc_barricade_front_zh
+    Texture: {fileID: 2800000, guid: ba9b41c1c1971464d9999a7d0326de9a, type: 3}
+  - Key: Decals/kyc_holo_text_en
+    Texture: {fileID: 2800000, guid: 9b9d7913fa60b9f47b087f1b5272992a, type: 3}
+  - Key: kyc_holo_text_en
+    Texture: {fileID: 2800000, guid: 9b9d7913fa60b9f47b087f1b5272992a, type: 3}
+  - Key: Decals/kyc_holo_text_zh
+    Texture: {fileID: 2800000, guid: 1ad5b1c67c7591147a823ca312ec6ebd, type: 3}
+  - Key: kyc_holo_text_zh
+    Texture: {fileID: 2800000, guid: 1ad5b1c67c7591147a823ca312ec6ebd, type: 3}
+  - Key: Decals/kyc_placard_access_ru
+    Texture: {fileID: 2800000, guid: 71057eb30e2f59243b34d97a54c1c496, type: 3}
+  - Key: kyc_placard_access_ru
+    Texture: {fileID: 2800000, guid: 71057eb30e2f59243b34d97a54c1c496, type: 3}
+  - Key: Decals/kyc_placard_access_zh
+    Texture: {fileID: 2800000, guid: fa90e1eb7710c6048a43689dd7915c6a, type: 3}
+  - Key: kyc_placard_access_zh
+    Texture: {fileID: 2800000, guid: fa90e1eb7710c6048a43689dd7915c6a, type: 3}
+  - Key: Decals/kyc_placard_tokens_en
+    Texture: {fileID: 2800000, guid: 3b4691ab2585bb646a9e738a230f6d2f, type: 3}
+  - Key: kyc_placard_tokens_en
+    Texture: {fileID: 2800000, guid: 3b4691ab2585bb646a9e738a230f6d2f, type: 3}
+  - Key: Decals/kyc_placard_tokens_zh
+    Texture: {fileID: 2800000, guid: 7b033e9cedc72e846bcb528174225451, type: 3}
+  - Key: kyc_placard_tokens_zh
+    Texture: {fileID: 2800000, guid: 7b033e9cedc72e846bcb528174225451, type: 3}
+  - Key: Decals/kyc_placard_unban_ru
+    Texture: {fileID: 2800000, guid: cb7943d59cb751348a94e753bcc95c5e, type: 3}
+  - Key: kyc_placard_unban_ru
+    Texture: {fileID: 2800000, guid: cb7943d59cb751348a94e753bcc95c5e, type: 3}
+  - Key: Decals/kyc_placard_unban_zh
+    Texture: {fileID: 2800000, guid: 35c0707bdba1c9d4fb1a12c5ca018113, type: 3}
+  - Key: kyc_placard_unban_zh
+    Texture: {fileID: 2800000, guid: 35c0707bdba1c9d4fb1a12c5ca018113, type: 3}
+  - Key: Decals/lift_entropic
+    Texture: {fileID: 2800000, guid: 5d9e270194885134595341c4456e749c, type: 3}
+  - Key: lift_entropic
+    Texture: {fileID: 2800000, guid: 5d9e270194885134595341c4456e749c, type: 3}
+  - Key: Comic/comic_p1
+    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
+  - Key: comic_p1
+    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
+  - Key: Comic/comic_panel_01
+    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
+  - Key: comic_panel_01
+    Texture: {fileID: 2800000, guid: 97edee48f4858bd42aa2db2f6ffb5b52, type: 3}
+  - Key: Comic/comic_p2
+    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
+  - Key: comic_p2
+    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
+  - Key: Comic/comic_panel_02
+    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
+  - Key: comic_panel_02
+    Texture: {fileID: 2800000, guid: 61b7a2d86abcf134098c172a099af293, type: 3}
+  - Key: Comic/comic_p3
+    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
+  - Key: comic_p3
+    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
+  - Key: Comic/comic_panel_03
+    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
+  - Key: comic_panel_03
+    Texture: {fileID: 2800000, guid: 1e60ec14900ba8244a69846475fe7317, type: 3}
+  - Key: Comic/comic_p4
+    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
+  - Key: comic_p4
+    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
+  - Key: Comic/comic_panel_04
+    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
+  - Key: comic_panel_04
+    Texture: {fileID: 2800000, guid: ec8a77858aed2974e8b47d59d55afca7, type: 3}
+  - Key: Comic/comic_p5
+    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
+  - Key: comic_p5
+    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
+  - Key: Comic/comic_panel_05
+    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
+  - Key: comic_panel_05
+    Texture: {fileID: 2800000, guid: ce22f1674a78b7d4e921908b8f3a6b1d, type: 3}
+  - Key: Comic/comic_p6
+    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
+  - Key: comic_p6
+    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
+  - Key: Comic/comic_panel_06
+    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
+  - Key: comic_panel_06
+    Texture: {fileID: 2800000, guid: 685a2f273078e4647adddbc1940daaa8, type: 3}
+  - Key: Comic/comic_p7
+    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
+  - Key: comic_p7
+    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
+  - Key: Comic/comic_panel_07
+    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
+  - Key: comic_panel_07
+    Texture: {fileID: 2800000, guid: 2de8fe851b736b642a5ffbb5e42a64c0, type: 3}
+  - Key: Comic/comic_p8
+    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
+  - Key: comic_p8
+    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
+  - Key: Comic/comic_panel_08
+    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
+  - Key: comic_panel_08
+    Texture: {fileID: 2800000, guid: fcd84cfa88d3d3441980cacebfc1e3ba, type: 3}
+  - Key: UI/app_icon
+    Texture: {fileID: 2800000, guid: 43d14301df939e34d9b21f84fd913e41, type: 3}
+  - Key: app_icon
+    Texture: {fileID: 2800000, guid: 43d14301df939e34d9b21f84fd913e41, type: 3}
+  - Key: UI/archive
+    Texture: {fileID: 2800000, guid: 52de2f675e135a44e9de1d91452eb308, type: 3}
+  - Key: archive
+    Texture: {fileID: 2800000, guid: 52de2f675e135a44e9de1d91452eb308, type: 3}
+  - Key: UI/archive_desk_bg
+    Texture: {fileID: 2800000, guid: 302e43c43a6ae7949a4443da28c097aa, type: 3}
+  - Key: archive_desk_bg
+    Texture: {fileID: 2800000, guid: 302e43c43a6ae7949a4443da28c097aa, type: 3}
+  - Key: UI/archive_folder_sheet
+    Texture: {fileID: 2800000, guid: f525e02ab5df11942a8e9064e95258e3, type: 3}
+  - Key: archive_folder_sheet
+    Texture: {fileID: 2800000, guid: f525e02ab5df11942a8e9064e95258e3, type: 3}
+  - Key: UI/contracts_corkboard
+    Texture: {fileID: 2800000, guid: 79955da380566044aaa193f9d79c4b06, type: 3}
+  - Key: contracts_corkboard
+    Texture: {fileID: 2800000, guid: 79955da380566044aaa193f9d79c4b06, type: 3}
+  - Key: UI/contract_note_card
+    Texture: {fileID: 2800000, guid: bcd0bacfd9dff104ab328ca5dbe76b48, type: 3}
+  - Key: contract_note_card
+    Texture: {fileID: 2800000, guid: bcd0bacfd9dff104ab328ca5dbe76b48, type: 3}
+  - Key: UI/elevator_box_bg
+    Texture: {fileID: 2800000, guid: 4d48196887508d941b275bc904655236, type: 3}
+  - Key: elevator_box_bg
+    Texture: {fileID: 2800000, guid: 4d48196887508d941b275bc904655236, type: 3}
+  - Key: UI/ending_floor1_poster
+    Texture: {fileID: 2800000, guid: c26e80fcb1118e74d9e4b974f212dce0, type: 3}
+  - Key: ending_floor1_poster
+    Texture: {fileID: 2800000, guid: c26e80fcb1118e74d9e4b974f212dce0, type: 3}
+  - Key: UI/fx_explosion_burst
+    Texture: {fileID: 2800000, guid: a6ba858756ba93346a9b4cbde198c263, type: 3}
+  - Key: fx_explosion_burst
+    Texture: {fileID: 2800000, guid: a6ba858756ba93346a9b4cbde198c263, type: 3}
+  - Key: UI/fx_fire_flames
+    Texture: {fileID: 2800000, guid: a0b1499534c00334ca37c0ba05a864e0, type: 3}
+  - Key: fx_fire_flames
+    Texture: {fileID: 2800000, guid: a0b1499534c00334ca37c0ba05a864e0, type: 3}
+  - Key: UI/fx_smoke_puff
+    Texture: {fileID: 2800000, guid: 92853726702235b4991043a9560e7a2a, type: 3}
+  - Key: fx_smoke_puff
+    Texture: {fileID: 2800000, guid: 92853726702235b4991043a9560e7a2a, type: 3}
+  - Key: UI/Icons/icon_slot_0_bare
+    Texture: {fileID: 2800000, guid: cffb9b4948db35446b1a0b2b98da2f5f, type: 3}
+  - Key: UI/icon_slot_0_bare
+    Texture: {fileID: 2800000, guid: cffb9b4948db35446b1a0b2b98da2f5f, type: 3}
+  - Key: UI/Icons/icon_slot_1_belt
+    Texture: {fileID: 2800000, guid: 475b84be03da83841a94bf3ec8156efd, type: 3}
+  - Key: UI/icon_slot_1_belt
+    Texture: {fileID: 2800000, guid: 475b84be03da83841a94bf3ec8156efd, type: 3}
+  - Key: UI/Icons/icon_slot_2_solder
+    Texture: {fileID: 2800000, guid: 28c8bf9c64c6f0041936ea38f201a368, type: 3}
+  - Key: UI/icon_slot_2_solder
+    Texture: {fileID: 2800000, guid: 28c8bf9c64c6f0041936ea38f201a368, type: 3}
+  - Key: UI/Icons/icon_slot_3_uzi
+    Texture: {fileID: 2800000, guid: 5f6fe1d4ebdbb9b4fa46bb7e111b4fd3, type: 3}
+  - Key: UI/icon_slot_3_uzi
+    Texture: {fileID: 2800000, guid: 5f6fe1d4ebdbb9b4fa46bb7e111b4fd3, type: 3}
+  - Key: UI/Icons/icon_slot_4_shotgun
+    Texture: {fileID: 2800000, guid: a530a738f9377a44b91b415e410b8519, type: 3}
+  - Key: UI/icon_slot_4_shotgun
+    Texture: {fileID: 2800000, guid: a530a738f9377a44b91b415e410b8519, type: 3}
+  - Key: UI/Icons/icon_slot_net
+    Texture: {fileID: 2800000, guid: c7b718fa518e32d4abc3d793092cea67, type: 3}
+  - Key: UI/icon_slot_net
+    Texture: {fileID: 2800000, guid: c7b718fa518e32d4abc3d793092cea67, type: 3}
+  - Key: UI/indie_btn_amber
+    Texture: {fileID: 2800000, guid: 49ebc2815225fce43973f419d002af9f, type: 3}
+  - Key: indie_btn_amber
+    Texture: {fileID: 2800000, guid: 49ebc2815225fce43973f419d002af9f, type: 3}
+  - Key: UI/indie_btn_cream
+    Texture: {fileID: 2800000, guid: f00fa2c596548d84ba1329a21cc99678, type: 3}
+  - Key: indie_btn_cream
+    Texture: {fileID: 2800000, guid: f00fa2c596548d84ba1329a21cc99678, type: 3}
+  - Key: UI/indie_btn_crimson
+    Texture: {fileID: 2800000, guid: 41d16c48c7cad9341a3c2c867df21548, type: 3}
+  - Key: indie_btn_crimson
+    Texture: {fileID: 2800000, guid: 41d16c48c7cad9341a3c2c867df21548, type: 3}
+  - Key: UI/indie_btn_green
+    Texture: {fileID: 2800000, guid: 522f3fb9692366640a74fa5dcf1fe093, type: 3}
+  - Key: indie_btn_green
+    Texture: {fileID: 2800000, guid: 522f3fb9692366640a74fa5dcf1fe093, type: 3}
+  - Key: UI/indie_btn_ink
+    Texture: {fileID: 2800000, guid: 39ddf5d5c1501fc4baf8f3c712b042b4, type: 3}
+  - Key: indie_btn_ink
+    Texture: {fileID: 2800000, guid: 39ddf5d5c1501fc4baf8f3c712b042b4, type: 3}
+  - Key: UI/indie_icon_audio
+    Texture: {fileID: 2800000, guid: 5364b644f70c7a54ca1cefd579d6f949, type: 3}
+  - Key: indie_icon_audio
+    Texture: {fileID: 2800000, guid: 5364b644f70c7a54ca1cefd579d6f949, type: 3}
+  - Key: UI/indie_icon_char
+    Texture: {fileID: 2800000, guid: 05d00069102e89d49ac11d9073541062, type: 3}
+  - Key: indie_icon_char
+    Texture: {fileID: 2800000, guid: 05d00069102e89d49ac11d9073541062, type: 3}
+  - Key: UI/indie_icon_close
+    Texture: {fileID: 2800000, guid: e39893970ed3e944291bd71b1723a545, type: 3}
+  - Key: indie_icon_close
+    Texture: {fileID: 2800000, guid: e39893970ed3e944291bd71b1723a545, type: 3}
+  - Key: UI/indie_icon_coop
+    Texture: {fileID: 2800000, guid: edd7cbcf600b86e4e93944ad80b95e7e, type: 3}
+  - Key: indie_icon_coop
+    Texture: {fileID: 2800000, guid: edd7cbcf600b86e4e93944ad80b95e7e, type: 3}
+  - Key: UI/indie_icon_dot_green
+    Texture: {fileID: 2800000, guid: 1dbebf8e1667e6147a7facc358bc7f45, type: 3}
+  - Key: indie_icon_dot_green
+    Texture: {fileID: 2800000, guid: 1dbebf8e1667e6147a7facc358bc7f45, type: 3}
+  - Key: UI/indie_icon_exit
+    Texture: {fileID: 2800000, guid: 6830e036e05f8a44baaf6f2b40b9faec, type: 3}
+  - Key: indie_icon_exit
+    Texture: {fileID: 2800000, guid: 6830e036e05f8a44baaf6f2b40b9faec, type: 3}
+  - Key: UI/indie_icon_globe
+    Texture: {fileID: 2800000, guid: d3d1fa7866af1274889edc7401050975, type: 3}
+  - Key: indie_icon_globe
+    Texture: {fileID: 2800000, guid: d3d1fa7866af1274889edc7401050975, type: 3}
+  - Key: UI/indie_icon_keys
+    Texture: {fileID: 2800000, guid: 4d147af274350ed458dd200e356510c6, type: 3}
+  - Key: indie_icon_keys
+    Texture: {fileID: 2800000, guid: 4d147af274350ed458dd200e356510c6, type: 3}
+  - Key: UI/indie_icon_play
+    Texture: {fileID: 2800000, guid: 581732ee8b90efd4e8af18ee22265633, type: 3}
+  - Key: indie_icon_play
+    Texture: {fileID: 2800000, guid: 581732ee8b90efd4e8af18ee22265633, type: 3}
+  - Key: UI/indie_icon_settings
+    Texture: {fileID: 2800000, guid: f792bc2d018436949880abb31c5a91a9, type: 3}
+  - Key: indie_icon_settings
+    Texture: {fileID: 2800000, guid: f792bc2d018436949880abb31c5a91a9, type: 3}
+  - Key: UI/indie_keycap
+    Texture: {fileID: 2800000, guid: ee2db41b73c6240449d0e9020a4700f8, type: 3}
+  - Key: indie_keycap
+    Texture: {fileID: 2800000, guid: ee2db41b73c6240449d0e9020a4700f8, type: 3}
+  - Key: UI/indie_panel_cream
+    Texture: {fileID: 2800000, guid: 409c9d99cdfe25646b86e9ed9ed2ba85, type: 3}
+  - Key: indie_panel_cream
+    Texture: {fileID: 2800000, guid: 409c9d99cdfe25646b86e9ed9ed2ba85, type: 3}
+  - Key: UI/indie_section_kraft
+    Texture: {fileID: 2800000, guid: 75aee167e0538c246b3023f435428c28, type: 3}
+  - Key: indie_section_kraft
+    Texture: {fileID: 2800000, guid: 75aee167e0538c246b3023f435428c28, type: 3}
+  - Key: UI/indie_slider_fill
+    Texture: {fileID: 2800000, guid: c73b5c4fda0082c49b3f6b444e120897, type: 3}
+  - Key: indie_slider_fill
+    Texture: {fileID: 2800000, guid: c73b5c4fda0082c49b3f6b444e120897, type: 3}
+  - Key: UI/indie_slider_thumb
+    Texture: {fileID: 2800000, guid: 88443258ab106df449b40845c381f46e, type: 3}
+  - Key: indie_slider_thumb
+    Texture: {fileID: 2800000, guid: 88443258ab106df449b40845c381f46e, type: 3}
+  - Key: UI/indie_slider_track
+    Texture: {fileID: 2800000, guid: b635a19de8667a540b7bb694b2b7603b, type: 3}
+  - Key: indie_slider_track
+    Texture: {fileID: 2800000, guid: b635a19de8667a540b7bb694b2b7603b, type: 3}
+  - Key: UI/indie_tab_active
+    Texture: {fileID: 2800000, guid: a21d9cceeed6de14b8b9fa19fa1339ef, type: 3}
+  - Key: indie_tab_active
+    Texture: {fileID: 2800000, guid: a21d9cceeed6de14b8b9fa19fa1339ef, type: 3}
+  - Key: UI/indie_tab_inactive
+    Texture: {fileID: 2800000, guid: 52e4c03e745a7e94fa06f64a9b15ffa5, type: 3}
+  - Key: indie_tab_inactive
+    Texture: {fileID: 2800000, guid: 52e4c03e745a7e94fa06f64a9b15ffa5, type: 3}
+  - Key: UI/indie_tape
+    Texture: {fileID: 2800000, guid: 65b5343983cd6314fac2b4db25667de6, type: 3}
+  - Key: indie_tape
+    Texture: {fileID: 2800000, guid: 65b5343983cd6314fac2b4db25667de6, type: 3}
+  - Key: UI/indie_well_cream
+    Texture: {fileID: 2800000, guid: f605c577c3d0388489e2e9f32c6e5bc1, type: 3}
+  - Key: indie_well_cream
+    Texture: {fileID: 2800000, guid: f605c577c3d0388489e2e9f32c6e5bc1, type: 3}
+  - Key: UI/keycard_sb_icon
+    Texture: {fileID: 2800000, guid: b20e49075eced524b832a399a32408b8, type: 3}
+  - Key: keycard_sb_icon
+    Texture: {fileID: 2800000, guid: b20e49075eced524b832a399a32408b8, type: 3}
+  - Key: UI/knockout_clipboard_bg
+    Texture: {fileID: 2800000, guid: a548cb9625eb0c74eb4d4eb4e5a84c50, type: 3}
+  - Key: knockout_clipboard_bg
+    Texture: {fileID: 2800000, guid: a548cb9625eb0c74eb4d4eb4e5a84c50, type: 3}
+  - Key: UI/menu_banner
+    Texture: {fileID: 2800000, guid: eb1d48704e7098b47af932845206d341, type: 3}
+  - Key: menu_banner
+    Texture: {fileID: 2800000, guid: eb1d48704e7098b47af932845206d341, type: 3}
+  - Key: UI/session_01_card
+    Texture: {fileID: 2800000, guid: b07624851fdc05142aa1af2b52238777, type: 3}
+  - Key: session_01_card
+    Texture: {fileID: 2800000, guid: b07624851fdc05142aa1af2b52238777, type: 3}
+  - Key: UI/shop_briefcase_bg
+    Texture: {fileID: 2800000, guid: 5187c93dc33336e4692477ced6eeb121, type: 3}
+  - Key: shop_briefcase_bg
+    Texture: {fileID: 2800000, guid: 5187c93dc33336e4692477ced6eeb121, type: 3}
+  - Key: UI/slot_cabinet_777
+    Texture: {fileID: 2800000, guid: f13c0015d4a841e49a1f618a807f2fd6, type: 3}
+  - Key: slot_cabinet_777
+    Texture: {fileID: 2800000, guid: f13c0015d4a841e49a1f618a807f2fd6, type: 3}
+  - Key: UI/slot_card_foil_bg
+    Texture: {fileID: 2800000, guid: 466c2d7cb624d3c47b941d0bc6d00d6b, type: 3}
+  - Key: slot_card_foil_bg
+    Texture: {fileID: 2800000, guid: 466c2d7cb624d3c47b941d0bc6d00d6b, type: 3}
+  - Key: UI/slot_card_glow
+    Texture: {fileID: 2800000, guid: 96bff137253fb954a98229f75f69c019, type: 3}
+  - Key: slot_card_glow
+    Texture: {fileID: 2800000, guid: 96bff137253fb954a98229f75f69c019, type: 3}
+  - Key: UI/slot_glass_vignette
+    Texture: {fileID: 2800000, guid: bc9335477166b7a45981a898e6433e28, type: 3}
+  - Key: slot_glass_vignette
+    Texture: {fileID: 2800000, guid: bc9335477166b7a45981a898e6433e28, type: 3}
+  - Key: UI/soldering_iron_sprite
+    Texture: {fileID: 2800000, guid: 9af5109acb52e4248a8ff0a136ef3b7d, type: 3}
+  - Key: soldering_iron_sprite
+    Texture: {fileID: 2800000, guid: 9af5109acb52e4248a8ff0a136ef3b7d, type: 3}
+  - Key: UI/title_logo_htvc
+    Texture: {fileID: 2800000, guid: 1ded44f411b860c47bdc2279ccf323bd, type: 3}
+  - Key: title_logo_htvc
+    Texture: {fileID: 2800000, guid: 1ded44f411b860c47bdc2279ccf323bd, type: 3}
+  - Key: UI/ui_app_icon_512
+    Texture: {fileID: 2800000, guid: 2b017a0da908d8044a6eb362c00f247d, type: 3}
+  - Key: ui_app_icon_512
+    Texture: {fileID: 2800000, guid: 2b017a0da908d8044a6eb362c00f247d, type: 3}
+  - Key: UI/ui_manila_dossier_bg
+    Texture: {fileID: 2800000, guid: da258b58018478b4bb140169b3e05a03, type: 3}
+  - Key: ui_manila_dossier_bg
+    Texture: {fileID: 2800000, guid: da258b58018478b4bb140169b3e05a03, type: 3}
+  - Key: UI/ui_walnut_panel_9slice
+    Texture: {fileID: 2800000, guid: f2d30305b89805443bb91ef3fb2051e0, type: 3}
+  - Key: ui_walnut_panel_9slice
+    Texture: {fileID: 2800000, guid: f2d30305b89805443bb91ef3fb2051e0, type: 3}
+  - Key: VFX/vfx_explosion_smoke_4x4
+    Texture: {fileID: 2800000, guid: 0704c0ecc1a928044af87c56e4987483, type: 3}
+  - Key: vfx_explosion_smoke_4x4
+    Texture: {fileID: 2800000, guid: 0704c0ecc1a928044af87c56e4987483, type: 3}
+  - Key: VFX/vfx_fire_tongues_4x4
+    Texture: {fileID: 2800000, guid: 9d8f8fb22e67be847a7cc4554cd57512, type: 3}
+  - Key: vfx_fire_tongues_4x4
+    Texture: {fileID: 2800000, guid: 9d8f8fb22e67be847a7cc4554cd57512, type: 3}
+  - Key: VFX/vfx_lightning_noise
+    Texture: {fileID: 2800000, guid: b5a9c16f1d3f5874e9aed8f3a6dcbcc7, type: 3}
+  - Key: vfx_lightning_noise
+    Texture: {fileID: 2800000, guid: b5a9c16f1d3f5874e9aed8f3a6dcbcc7, type: 3}
+  - Key: VFX/vfx_muzzle_flash_2x2
+    Texture: {fileID: 2800000, guid: 4ab5a9e253fd6a441ae793f679d33b4e, type: 3}
+  - Key: vfx_muzzle_flash_2x2
+    Texture: {fileID: 2800000, guid: 4ab5a9e253fd6a441ae793f679d33b4e, type: 3}
+  - Key: VFX/vfx_scorch_decal
+    Texture: {fileID: 2800000, guid: 9d085486bb8e09648b773dd87c9e183b, type: 3}
+  - Key: vfx_scorch_decal
+    Texture: {fileID: 2800000, guid: 9d085486bb8e09648b773dd87c9e183b, type: 3}
+  - Key: VFX/vfx_smoke_wisp_4x4
+    Texture: {fileID: 2800000, guid: 5ba3bdbc4f72aef4395be565e5cdbefd, type: 3}
+  - Key: vfx_smoke_wisp_4x4
+    Texture: {fileID: 2800000, guid: 5ba3bdbc4f72aef4395be565e5cdbefd, type: 3}
+  - Key: VFX/vfx_spark_streak
+    Texture: {fileID: 2800000, guid: 323957913d8aecd4c967bc301633c703, type: 3}
+  - Key: vfx_spark_streak
+    Texture: {fileID: 2800000, guid: 323957913d8aecd4c967bc301633c703, type: 3}
+  - Key: VFX/vfx_water_puddle
+    Texture: {fileID: 2800000, guid: 1c457a0540911994786fa19a5351866a, type: 3}
+  - Key: vfx_water_puddle
+    Texture: {fileID: 2800000, guid: 1c457a0540911994786fa19a5351866a, type: 3}
+  - Key: Weapons/fps_hands_skin_albedo
+    Texture: {fileID: 2800000, guid: 5720348720b73704bad9dc6d5cac7305, type: 3}
+  - Key: fps_hands_skin_albedo
+    Texture: {fileID: 2800000, guid: 5720348720b73704bad9dc6d5cac7305, type: 3}
+  - Key: Weapons/shotgun_blued
+    Texture: {fileID: 2800000, guid: 7b945e61a9b87b048960179b33ead8d4, type: 3}
+  - Key: shotgun_blued
+    Texture: {fileID: 2800000, guid: 7b945e61a9b87b048960179b33ead8d4, type: 3}
+  - Key: Weapons/shotgun_engraved
+    Texture: {fileID: 2800000, guid: 66079ab9bef83644a82bd17fa1093fc8, type: 3}
+  - Key: shotgun_engraved
+    Texture: {fileID: 2800000, guid: 66079ab9bef83644a82bd17fa1093fc8, type: 3}
+  - Key: Weapons/shotgun_walnut
+    Texture: {fileID: 2800000, guid: 0e267d75a61e6be4ba418bc189d4fd49, type: 3}
+  - Key: shotgun_walnut
+    Texture: {fileID: 2800000, guid: 0e267d75a61e6be4ba418bc189d4fd49, type: 3}
+  - Key: Weapons/shotgun_walnut_checkered
+    Texture: {fileID: 2800000, guid: cbef6050d80659c4ba07969d4d37223a, type: 3}
+  - Key: shotgun_walnut_checkered
+    Texture: {fileID: 2800000, guid: cbef6050d80659c4ba07969d4d37223a, type: 3}
+  FontEntries:
+  - Key: NotoSansCJKsc-Bold
+    Font: {fileID: 12800000, guid: 9f5ea1c63a6ca7843ae8970244c9397f, type: 3}
+  - Key: Onest-Bold
+    Font: {fileID: 12800000, guid: 1f120293b1c693a40ad1c35c9393b09a, type: 3}
+  - Key: Onest-ExtraBold
+    Font: {fileID: 12800000, guid: 6c6c4c1f2bc3d3a47a53465e1ed08a7f, type: 3}
+  - Key: Onest-Medium
+    Font: {fileID: 12800000, guid: e4a771265e3852e47a998dff2b7efe5d, type: 3}
+  - Key: Onest-Regular
+    Font: {fileID: 12800000, guid: 802aba7e8ee4b0c43a2870d07a9e2180, type: 3}
+  - Key: Onest-SemiBold
+    Font: {fileID: 12800000, guid: ea7a781a99765014497179c0c2713f02, type: 3}
+  - Key: Onest-Variable
+    Font: {fileID: 12800000, guid: 3de5ee84ff6dded4ab120d2349c74c4b, type: 3}
+  - Key: RussoOne-Regular
+    Font: {fileID: 12800000, guid: 3543636b0cab5a046a8538364791ec1e, type: 3}
+  - Key: Unbounded-Bold
+    Font: {fileID: 12800000, guid: c3736bf536c5f8348983cd27524f1da1, type: 3}
+  - Key: Unbounded-ExtraBold
+    Font: {fileID: 12800000, guid: 2d52dc8d67a916345859cb95b942850f, type: 3}
+  - Key: Unbounded-SemiBold
+    Font: {fileID: 12800000, guid: b0f6ecb23bdf70241b30654cae2c0c9a, type: 3}
+  - Key: Unbounded-Variable
+    Font: {fileID: 12800000, guid: 05f8c3a70928ea24fbeae88dbc48b726, type: 3}
+  AudioEntries:
+  - Key: VO/en/vo_boss90s_0
+    Clip: {fileID: 8300000, guid: cac2c84f92f246348b7d72519e459df1, type: 3}
+  - Key: VO/en/vo_boss90s_1
+    Clip: {fileID: 8300000, guid: 2c69162611d224649baf7e8adfb4a6a0, type: 3}
+  - Key: VO/en/vo_boss90s_2
+    Clip: {fileID: 8300000, guid: bac90adc22a5c0e4db22bbc388c97726, type: 3}
+  - Key: VO/en/vo_boss_defeat_twist
+    Clip: {fileID: 8300000, guid: b4d7a2284eecfa2478d97b4261309aa1, type: 3}
+  - Key: VO/en/vo_boss_mock_0
+    Clip: {fileID: 8300000, guid: 36f246ef3bc1fa44e8b19f13752ff69d, type: 3}
+  - Key: VO/en/vo_boss_mock_1
+    Clip: {fileID: 8300000, guid: 003e11694fae099409719d22fa2319c8, type: 3}
+  - Key: VO/en/vo_boss_mock_2
+    Clip: {fileID: 8300000, guid: 090796cf322617c4db2446a9f81ca306, type: 3}
+  - Key: VO/en/vo_boss_mock_3
+    Clip: {fileID: 8300000, guid: f510748ddff78c94cb37c769d38356d0, type: 3}
+  - Key: VO/en/vo_boss_reveal
+    Clip: {fileID: 8300000, guid: 42f1677960ce2dc4d8a1eb35f1b84773, type: 3}
+  - Key: VO/en/vo_coder_0
+    Clip: {fileID: 8300000, guid: c429b8911fe0dbb4493dc2317edf6168, type: 3}
+  - Key: VO/en/vo_coder_1
+    Clip: {fileID: 8300000, guid: eefaad2701a57054a8df9a7ca06f5305, type: 3}
+  - Key: VO/en/vo_coder_2
+    Clip: {fileID: 8300000, guid: 04e6d4ee32554d84ab831ed904cf09c3, type: 3}
+  - Key: VO/en/vo_coder_3
+    Clip: {fileID: 8300000, guid: bb366b0cbb57fd943a0027e394de05db, type: 3}
+  - Key: VO/en/vo_comic_1
+    Clip: {fileID: 8300000, guid: 84ddcfe92b27302478b6b098af187e7e, type: 3}
+  - Key: VO/en/vo_comic_2
+    Clip: {fileID: 8300000, guid: 9b84a93acbfb4104ab52e4fe5370b0e1, type: 3}
+  - Key: VO/en/vo_comic_3
+    Clip: {fileID: 8300000, guid: ef6f5a038df17f84e8e635438e90ce86, type: 3}
+  - Key: VO/en/vo_comic_4
+    Clip: {fileID: 8300000, guid: f06a333734c07684b9a24cec89905a3c, type: 3}
+  - Key: VO/en/vo_comic_5
+    Clip: {fileID: 8300000, guid: 3bb81e09d76549644956efc7e6b53ec7, type: 3}
+  - Key: VO/en/vo_comic_6
+    Clip: {fileID: 8300000, guid: 3c8812a4f545efd4184db0b097bc7b4d, type: 3}
+  - Key: VO/en/vo_comic_7
+    Clip: {fileID: 8300000, guid: 0e97a46a447231b41a04bc2a135fcc72, type: 3}
+  - Key: VO/en/vo_comic_8
+    Clip: {fileID: 8300000, guid: b66835921f598cd45bc77d1a2d9a5f8f, type: 3}
+  - Key: VO/en/vo_pa_0
+    Clip: {fileID: 8300000, guid: efdaa71d3f796954b8c9a18102043121, type: 3}
+  - Key: VO/en/vo_pa_1
+    Clip: {fileID: 8300000, guid: f2b6b54805cbea540aa2a83e423bd2f2, type: 3}
+  - Key: VO/en/vo_pa_2
+    Clip: {fileID: 8300000, guid: 9a74d2a7c0518914fa6ca7df6f55f7ee, type: 3}
+  - Key: VO/en/vo_pa_3
+    Clip: {fileID: 8300000, guid: e37d9d440e305024a9c8570d802032fd, type: 3}
+  - Key: VO/en/vo_pa_4
+    Clip: {fileID: 8300000, guid: 0e61c2c2db737f44d8529fa233ab5093, type: 3}
+  - Key: VO/en/vo_petrovich_quarantine
+    Clip: {fileID: 8300000, guid: 9bb03d2791c237f43a1d58da126eb5c9, type: 3}
+  - Key: VO/en/vo_veronika_bait
+    Clip: {fileID: 8300000, guid: 1bfa40d9fd7676b428becead32debfb6, type: 3}
+  - Key: VO/en/vo_veronika_buynet
+    Clip: {fileID: 8300000, guid: c21fc05e90da3ee4cb2237e7099cbeab, type: 3}
+  - Key: VO/en/vo_veronika_capture
+    Clip: {fileID: 8300000, guid: 0f218b5d7f5ab94438ca6b95e922828e, type: 3}
+  - Key: VO/en/vo_veronika_deposit
+    Clip: {fileID: 8300000, guid: fa674cf6d3bab6745b70fc9dd3220daa, type: 3}
+  - Key: VO/en/vo_veronika_done
+    Clip: {fileID: 8300000, guid: 4b65ad40143193947840e8204ca7cbe6, type: 3}
+  - Key: VO/en/vo_veronika_first_frog
+    Clip: {fileID: 8300000, guid: 15a52415d6511024191184cb216ad61e, type: 3}
+  - Key: VO/en/vo_veronika_frogs
+    Clip: {fileID: 8300000, guid: 789a3a5de4a7a3a4690f44b8f122251f, type: 3}
+  - Key: VO/en/vo_veronika_galley_tip
+    Clip: {fileID: 8300000, guid: d047e9e90b3764f4983c454d818fd074, type: 3}
+  - Key: VO/en/vo_veronika_heal_done
+    Clip: {fileID: 8300000, guid: 10fa0bffe837d97418ce61b67a21d7df, type: 3}
+  - Key: VO/en/vo_veronika_heal_lesson
+    Clip: {fileID: 8300000, guid: f04b45dbc7b4832489e903cac1ff8794, type: 3}
+  - Key: VO/en/vo_veronika_intro
+    Clip: {fileID: 8300000, guid: be2aa80e1c4046d4bba40e5e21224705, type: 3}
+  - Key: VO/en/vo_veronika_keycard
+    Clip: {fileID: 8300000, guid: 39aeade5cd5143744b77b12f93243d94, type: 3}
+  - Key: VO/en/vo_veronika_shop_open
+    Clip: {fileID: 8300000, guid: 95a75550b517b3d4a9ffbdff3059a8cd, type: 3}
+  - Key: VO/en/vo_veronika_slot_jackpot
+    Clip: {fileID: 8300000, guid: e137c7234bb71cb4ab177feacf3ac194, type: 3}
+  - Key: VO/en/vo_veronika_slot_spin
+    Clip: {fileID: 8300000, guid: 2966bd795e95f044bb1ce8e77204e142, type: 3}
+  - Key: VO/en/vo_veronika_tarot_0
+    Clip: {fileID: 8300000, guid: 944dbfc81c6b5d040b4f32bb167a115d, type: 3}
+  - Key: VO/en/vo_veronika_tarot_1
+    Clip: {fileID: 8300000, guid: 47d6a20650f038442a2e260f392377c9, type: 3}
+  - Key: VO/en/vo_veronika_tarot_2
+    Clip: {fileID: 8300000, guid: 0b1e134b16a88134c8066f9ce2c127bf, type: 3}
+  - Key: VO/en/vo_veronika_wings_locked
+    Clip: {fileID: 8300000, guid: 53a5af821d32c0748a8af42a07d9673d, type: 3}
+  - Key: VO/en/vo_veronika_wings_unlocked
+    Clip: {fileID: 8300000, guid: 31b68e64353f70e44ae19865af3d2de9, type: 3}
+  - Key: VO/ru/vo_boss90s_0
+    Clip: {fileID: 8300000, guid: d16efebdc30ea9942ac27ae8e512fce6, type: 3}
+  - Key: VO/ru/vo_boss90s_1
+    Clip: {fileID: 8300000, guid: 80bda0d18a175f74f87923f3424745f5, type: 3}
+  - Key: VO/ru/vo_boss90s_2
+    Clip: {fileID: 8300000, guid: 3c351bf5a9ef1f44f922f0a7bd69571c, type: 3}
+  - Key: VO/ru/vo_boss_defeat_twist
+    Clip: {fileID: 8300000, guid: ce172776d1946ab458046f84f24e6e12, type: 3}
+  - Key: VO/ru/vo_boss_mock_0
+    Clip: {fileID: 8300000, guid: be450f1693669c94bbf685ce39ab7217, type: 3}
+  - Key: VO/ru/vo_boss_mock_1
+    Clip: {fileID: 8300000, guid: 9b2cb9eee4b22724594389236c22e6d8, type: 3}
+  - Key: VO/ru/vo_boss_mock_2
+    Clip: {fileID: 8300000, guid: fda3daaf0796da343857b25524488ae7, type: 3}
+  - Key: VO/ru/vo_boss_mock_3
+    Clip: {fileID: 8300000, guid: 26d4e72cbb843a145b264acded6431bf, type: 3}
+  - Key: VO/ru/vo_boss_reveal
+    Clip: {fileID: 8300000, guid: b4deb6990203abc4ca05616f08a9460b, type: 3}
+  - Key: VO/ru/vo_coder_0
+    Clip: {fileID: 8300000, guid: 6ce6f31a1c651ba45a204a97bc2e11ca, type: 3}
+  - Key: VO/ru/vo_coder_1
+    Clip: {fileID: 8300000, guid: 6ce7e08636a5f4a4585836440a68882c, type: 3}
+  - Key: VO/ru/vo_coder_2
+    Clip: {fileID: 8300000, guid: 4725cece0c4771c4b9be5f820bcfbfd8, type: 3}
+  - Key: VO/ru/vo_coder_3
+    Clip: {fileID: 8300000, guid: f513a886887797b4bbf16e3421716f33, type: 3}
+  - Key: VO/ru/vo_comic_1
+    Clip: {fileID: 8300000, guid: 383b5b1ff669c304f820b04f82390b67, type: 3}
+  - Key: VO/ru/vo_comic_2
+    Clip: {fileID: 8300000, guid: 16fa54078095cac46ad04209074aa494, type: 3}
+  - Key: VO/ru/vo_comic_3
+    Clip: {fileID: 8300000, guid: 486a1c247a8412f47b82fa5252da968b, type: 3}
+  - Key: VO/ru/vo_comic_4
+    Clip: {fileID: 8300000, guid: 54b316a401f2bdd46abd4ea3f1218fb1, type: 3}
+  - Key: VO/ru/vo_comic_5
+    Clip: {fileID: 8300000, guid: 5ce4a6e9c6b7a29428c1a5d525e77d69, type: 3}
+  - Key: VO/ru/vo_comic_6
+    Clip: {fileID: 8300000, guid: afa231551334e184090356df1a50739c, type: 3}
+  - Key: VO/ru/vo_comic_7
+    Clip: {fileID: 8300000, guid: 460b1288f36bd6a439308235f5c5bd8d, type: 3}
+  - Key: VO/ru/vo_comic_8
+    Clip: {fileID: 8300000, guid: 756ead6ac80bf2048ac27374f46e749d, type: 3}
+  - Key: VO/ru/vo_pa_0
+    Clip: {fileID: 8300000, guid: 9e8cd33868b6b0a46b6d25a17179f351, type: 3}
+  - Key: VO/ru/vo_pa_1
+    Clip: {fileID: 8300000, guid: 1a5682d48cbc5e74c90368ee0c6dc066, type: 3}
+  - Key: VO/ru/vo_pa_2
+    Clip: {fileID: 8300000, guid: ed2ba1917a3ab194c85bf9a30a4fd142, type: 3}
+  - Key: VO/ru/vo_pa_3
+    Clip: {fileID: 8300000, guid: 12caacc840c6fa04192b1afacdd8dd30, type: 3}
+  - Key: VO/ru/vo_pa_4
+    Clip: {fileID: 8300000, guid: fba7979cc27c9b34c9e28ae95860d3d2, type: 3}
+  - Key: VO/ru/vo_petrovich_quarantine
+    Clip: {fileID: 8300000, guid: d65c75fbf245b1a4aa9c8bffa328a6b2, type: 3}
+  - Key: VO/ru/vo_veronika_bait
+    Clip: {fileID: 8300000, guid: 1892ac2d329b89b40ad97a98bd01a211, type: 3}
+  - Key: VO/ru/vo_veronika_buynet
+    Clip: {fileID: 8300000, guid: f012bdb1ae539c54cb39735c5aa65e6f, type: 3}
+  - Key: VO/ru/vo_veronika_capture
+    Clip: {fileID: 8300000, guid: ffccab17615bbe349b9a6c1bfbf96218, type: 3}
+  - Key: VO/ru/vo_veronika_deposit
+    Clip: {fileID: 8300000, guid: a8e61ee1b63353c4c9d2d834739dc463, type: 3}
+  - Key: VO/ru/vo_veronika_done
+    Clip: {fileID: 8300000, guid: bef602492a5f06f43863518bd71f73ea, type: 3}
+  - Key: VO/ru/vo_veronika_first_frog
+    Clip: {fileID: 8300000, guid: 792796e6193ec9e42bc018f7422b8277, type: 3}
+  - Key: VO/ru/vo_veronika_frogs
+    Clip: {fileID: 8300000, guid: 784eb3d82e1ed8243ab921f82a8a18de, type: 3}
+  - Key: VO/ru/vo_veronika_galley_tip
+    Clip: {fileID: 8300000, guid: 19051b4d53537e8428967181d23055a8, type: 3}
+  - Key: VO/ru/vo_veronika_heal_done
+    Clip: {fileID: 8300000, guid: 539319f2a333fa3488bafc652dbe448f, type: 3}
+  - Key: VO/ru/vo_veronika_heal_lesson
+    Clip: {fileID: 8300000, guid: 731b38459123b6840af3dcd0e32d8ef2, type: 3}
+  - Key: VO/ru/vo_veronika_intro
+    Clip: {fileID: 8300000, guid: 1f6658a5c4c8afc449a6e5a640bb7648, type: 3}
+  - Key: VO/ru/vo_veronika_keycard
+    Clip: {fileID: 8300000, guid: 2a589d3b3e3f7eb418982b7d8ffd151a, type: 3}
+  - Key: VO/ru/vo_veronika_shop_open
+    Clip: {fileID: 8300000, guid: 0098dc58822b05043803e2d87e23c615, type: 3}
+  - Key: VO/ru/vo_veronika_slot_jackpot
+    Clip: {fileID: 8300000, guid: 4eaa6164c8792574980423692d4971c8, type: 3}
+  - Key: VO/ru/vo_veronika_slot_spin
+    Clip: {fileID: 8300000, guid: 4fa8fda766f52e2429ed6d5c0cbea286, type: 3}
+  - Key: VO/ru/vo_veronika_tarot_0
+    Clip: {fileID: 8300000, guid: d8bcbbde18559a042818225b5377f385, type: 3}
+  - Key: VO/ru/vo_veronika_tarot_1
+    Clip: {fileID: 8300000, guid: 1e6f829de30abc245bdd578b1e8cf541, type: 3}
+  - Key: VO/ru/vo_veronika_tarot_2
+    Clip: {fileID: 8300000, guid: 0fbb58535fe607748b3728029011182c, type: 3}
+  - Key: VO/ru/vo_veronika_wings_locked
+    Clip: {fileID: 8300000, guid: e5f0ac8b37a643541a1756985b0274eb, type: 3}
+  - Key: VO/ru/vo_veronika_wings_unlocked
+    Clip: {fileID: 8300000, guid: 51136ba8eae1c1d4a9f2a7eb6ed5b4ec, type: 3}
+  - Key: SFX/anxiety_alarm
+    Clip: {fileID: 8300000, guid: 34017477cecabb2409710332887f9a5b, type: 3}
+  - Key: SFX/belt_whip
+    Clip: {fileID: 8300000, guid: ef1e2cfd47612044ea8c330bf416f61e, type: 3}
+  - Key: SFX/boss_siren
+    Clip: {fileID: 8300000, guid: 1cf3f304746bd7e409dd68ed4ba4fd49, type: 3}
+  - Key: SFX/case_tick
+    Clip: {fileID: 8300000, guid: 620ac72066e75d5439d6f5ee42e766a8, type: 3}
+  - Key: SFX/chatgun_beam
+    Clip: {fileID: 8300000, guid: 7dd24aaf0544a8c41b077d58092f195f, type: 3}
+  - Key: SFX/coffee_sip
+    Clip: {fileID: 8300000, guid: e218c9fc57938264aab7def94c7ec263, type: 3}
+  - Key: SFX/comic_page_turn
+    Clip: {fileID: 8300000, guid: 79e12ca20c87c41488527b7ace287592, type: 3}
+  - Key: SFX/comic_panel_slam
+    Clip: {fileID: 8300000, guid: 3a8b883664888a949824f2d78b801913, type: 3}
+  - Key: SFX/door_slide
+    Clip: {fileID: 8300000, guid: 66ddf6f5fb80d1f4d996cf716fda0a61, type: 3}
+  - Key: SFX/fist_punch
+    Clip: {fileID: 8300000, guid: c55f087919cb76a41a66cf8d9ebd0120, type: 3}
+  - Key: SFX/footstep_carpet_1
+    Clip: {fileID: 8300000, guid: 4c1f8a683af9f5547b17f82686bf5584, type: 3}
+  - Key: SFX/footstep_carpet_2
+    Clip: {fileID: 8300000, guid: c43ad89606edf074aaadeeea0177e787, type: 3}
+  - Key: SFX/footstep_marble_1
+    Clip: {fileID: 8300000, guid: f2c4f5c0c547c9e4a8a756c945e282ea, type: 3}
+  - Key: SFX/footstep_marble_2
+    Clip: {fileID: 8300000, guid: a1b8c891356eac6418c50344e66fb7ce, type: 3}
+  - Key: SFX/footstep_water
+    Clip: {fileID: 8300000, guid: 4a4b5b3d1197605458f0be02012d4ba3, type: 3}
+  - Key: SFX/galley_whack
+    Clip: {fileID: 8300000, guid: e880a7eb0ed103f4999fec0d8e1db29d, type: 3}
+  - Key: SFX/hitmarker
+    Clip: {fileID: 8300000, guid: 90b909d7f9b2b2247abf32b46a38c5f1, type: 3}
+  - Key: SFX/land_thud
+    Clip: {fileID: 8300000, guid: b3e20c8db22a45d4ca21f891609cd58b, type: 3}
+  - Key: SFX/macbook_bait
+    Clip: {fileID: 8300000, guid: 1c4afca82ef9635439b90d1f216a2d32, type: 3}
+  - Key: SFX/office_ambient_loop
+    Clip: {fileID: 8300000, guid: b4ca9ebe28ba27b4992910851b9eed8e, type: 3}
+  - Key: SFX/radio_chirp
+    Clip: {fileID: 8300000, guid: dc70e02a8fdb9434db4118736bb07c68, type: 3}
+  - Key: SFX/reload_clack
+    Clip: {fileID: 8300000, guid: ffa814fa0f63ed345bbff13a7f8c1beb, type: 3}
+  - Key: SFX/shiny_sparkle
+    Clip: {fileID: 8300000, guid: d349e7340e4a42c40ae63af132ecc8c4, type: 3}
+  - Key: SFX/shotgun_blast
+    Clip: {fileID: 8300000, guid: cbc11e2f174930e46b58c62f75a3faff, type: 3}
+  - Key: SFX/solder_sizzle
+    Clip: {fileID: 8300000, guid: 17910cd892b1f0741ab149e069a5ed75, type: 3}
+  - Key: SFX/subdued_drop
+    Clip: {fileID: 8300000, guid: d44120bac30abe1438b0912e6de3569e, type: 3}
+  - Key: SFX/tarot_cash
+    Clip: {fileID: 8300000, guid: 58580c9b8c27b4a439943aec4dee62f7, type: 3}
+  - Key: SFX/ui_click
+    Clip: {fileID: 8300000, guid: 91144bf1f9632384db1c32c4073745bb, type: 3}
+  - Key: SFX/ui_hover
+    Clip: {fileID: 8300000, guid: 20b984f38f9701b44bce40161984d5b3, type: 3}
+  - Key: SFX/uzi_shot
+    Clip: {fileID: 8300000, guid: 8417729f47f1f404d9d429b41de19a84, type: 3}
+  - Key: SFX/voice_agent
+    Clip: {fileID: 8300000, guid: 78592ce754d9dcd4d87127fa023ba931, type: 3}
+  - Key: SFX/voice_boss_90s
+    Clip: {fileID: 8300000, guid: 2073b847ff902ee4688178b46e3cf951, type: 3}
+  - Key: SFX/voice_veronika
+    Clip: {fileID: 8300000, guid: b340f099ec165434b861e7ba39f26a08, type: 3}
+  - Key: SFX/voice_vibecoder
+    Clip: {fileID: 8300000, guid: 5e7c8b59d4c183a4c8a25ec7cd081449, type: 3}
+  - Key: SFX/water_splash
+    Clip: {fileID: 8300000, guid: 3bed3cb618e911f419ba3138444f2396, type: 3}
+  - Key: Music/music_boss_fight
+    Clip: {fileID: 8300000, guid: 42e6804cc01921e4f80360a8686b6713, type: 3}
+  - Key: Music/music_main_menu
+    Clip: {fileID: 8300000, guid: 3f6a898cbaf78364d84eeb86823bf716, type: 3}
+  - Key: Music/music_office_90s
+    Clip: {fileID: 8300000, guid: b40d1abd69c4405439182c76fd0a9e16, type: 3}
+  BundledVoLanguages:
+  - en
+  - ru
+  ConfigEntries:
+  - Key: Floor1_GameplayData
+    TextAsset: {fileID: 4900000, guid: f34f284268695ff49a6c4103165f570e, type: 3}
+  - Key: Floor1_Layout
+    TextAsset: {fileID: 4900000, guid: 0fed0b04eeadcdd4db1cade21042fb6c, type: 3}
+  - Key: fps_grips
+    TextAsset: {fileID: 4900000, guid: 93908d802b472f34d94228abec1bac9a, type: 3}
+  - Key: Localization_RU_EN
+    TextAsset: {fileID: 4900000, guid: 0daf17fa20097f548963525cb82312d7, type: 3}
+  - Key: Localization_ZH
+    TextAsset: {fileID: 4900000, guid: a3b36ded7c842434bb5a2b5b312768ad, type: 3}

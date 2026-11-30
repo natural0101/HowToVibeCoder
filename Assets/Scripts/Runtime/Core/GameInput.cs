@@ -1,0 +1,201 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace HowToVibeCoder.Core
+{
+    /// <summary>
+    /// Unity 6 unified input wrapper supporting both the new Input System package
+    /// and legacy Input Manager seamlessly without runtime InvalidOperationException.
+    /// </summary>
+    public static class GameInput
+    {
+        public static Vector2 MoveAxis
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var kb = Keyboard.current;
+                if (kb == null) return Vector2.zero;
+                float x = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f) -
+                          (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
+                float y = (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) -
+                          (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
+                Vector2 v = new Vector2(x, y);
+                return v.sqrMagnitude > 1f ? v.normalized : v;
+#else
+                Vector2 v = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+                return v.sqrMagnitude > 1f ? v.normalized : v;
+#endif
+            }
+        }
+
+        public static Vector2 MouseDelta
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                return m != null ? m.delta.ReadValue() * 0.1f : Vector2.zero;
+#else
+                return new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+#endif
+            }
+        }
+
+        public static float MouseScrollY
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                return m != null ? m.scroll.ReadValue().y / 120f : 0f;
+#else
+                return Input.mouseScrollDelta.y;
+#endif
+            }
+        }
+
+        public static Vector2 MousePosition
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                return m != null ? m.position.ReadValue() : Vector2.zero;
+#else
+                return Input.mousePosition;
+#endif
+            }
+        }
+
+        public static bool GetMouseButton(int button)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var m = Mouse.current;
+            if (m == null) return false;
+            return button switch
+            {
+                0 => m.leftButton.isPressed,
+                1 => m.rightButton.isPressed,
+                2 => m.middleButton.isPressed,
+                _ => false
+            };
+#else
+            return Input.GetMouseButton(button);
+#endif
+        }
+
+        public static bool GetMouseButtonDown(int button)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var m = Mouse.current;
+            if (m == null) return false;
+            return button switch
+            {
+                0 => m.leftButton.wasPressedThisFrame,
+                1 => m.rightButton.wasPressedThisFrame,
+                2 => m.middleButton.wasPressedThisFrame,
+                _ => false
+            };
+#else
+            return Input.GetMouseButtonDown(button);
+#endif
+        }
+
+        public static bool GetKey(KeyCode code)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            var key = ToInputSystemKey(code);
+            return key != Key.None && kb[key].isPressed;
+#else
+            return Input.GetKey(code);
+#endif
+        }
+
+        public static bool GetKeyDown(KeyCode code)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            var key = ToInputSystemKey(code);
+            return key != Key.None && kb[key].wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(code);
+#endif
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        private static Key ToInputSystemKey(KeyCode code)
+        {
+            return code switch
+            {
+                KeyCode.A => Key.A,
+                KeyCode.B => Key.B,
+                KeyCode.C => Key.C,
+                KeyCode.D => Key.D,
+                KeyCode.E => Key.E,
+                KeyCode.F => Key.F,
+                KeyCode.G => Key.G,
+                KeyCode.H => Key.H,
+                KeyCode.I => Key.I,
+                KeyCode.J => Key.J,
+                KeyCode.K => Key.K,
+                KeyCode.L => Key.L,
+                KeyCode.M => Key.M,
+                KeyCode.N => Key.N,
+                KeyCode.O => Key.O,
+                KeyCode.P => Key.P,
+                KeyCode.Q => Key.Q,
+                KeyCode.R => Key.R,
+                KeyCode.S => Key.S,
+                KeyCode.T => Key.T,
+                KeyCode.U => Key.U,
+                KeyCode.V => Key.V,
+                KeyCode.W => Key.W,
+                KeyCode.X => Key.X,
+                KeyCode.Y => Key.Y,
+                KeyCode.Z => Key.Z,
+                KeyCode.Alpha0 => Key.Digit0,
+                KeyCode.Alpha1 => Key.Digit1,
+                KeyCode.Alpha2 => Key.Digit2,
+                KeyCode.Alpha3 => Key.Digit3,
+                KeyCode.Alpha4 => Key.Digit4,
+                KeyCode.Alpha5 => Key.Digit5,
+                KeyCode.Alpha6 => Key.Digit6,
+                KeyCode.Alpha7 => Key.Digit7,
+                KeyCode.Alpha8 => Key.Digit8,
+                KeyCode.Alpha9 => Key.Digit9,
+                KeyCode.Keypad0 => Key.Numpad0,
+                KeyCode.Keypad1 => Key.Numpad1,
+                KeyCode.Keypad2 => Key.Numpad2,
+                KeyCode.Keypad3 => Key.Numpad3,
+                KeyCode.Keypad4 => Key.Numpad4,
+                KeyCode.Keypad5 => Key.Numpad5,
+                KeyCode.Space => Key.Space,
+                KeyCode.Escape => Key.Escape,
+                KeyCode.Return => Key.Enter,
+                KeyCode.KeypadEnter => Key.NumpadEnter,
+                KeyCode.Tab => Key.Tab,
+                KeyCode.LeftShift => Key.LeftShift,
+                KeyCode.RightShift => Key.RightShift,
+                KeyCode.LeftControl => Key.LeftCtrl,
+                KeyCode.RightControl => Key.RightCtrl,
+                KeyCode.LeftArrow => Key.LeftArrow,
+                KeyCode.RightArrow => Key.RightArrow,
+                KeyCode.UpArrow => Key.UpArrow,
+                KeyCode.DownArrow => Key.DownArrow,
+                KeyCode.F1 => Key.F1,
+                KeyCode.F2 => Key.F2,
+                KeyCode.F3 => Key.F3,
+                KeyCode.F5 => Key.F5,
+                KeyCode.F9 => Key.F9,
+                _ => Key.None
+            };
+        }
+#endif
+    }
+}

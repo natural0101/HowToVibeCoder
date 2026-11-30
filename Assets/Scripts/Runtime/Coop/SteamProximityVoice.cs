@@ -1,0 +1,661 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using Steamworks;
+using UnityEngine;
+
+namespace HowToVibeCoder.Coop
+{
+    /// <summary>
+    /// Steamworks.NET 3D Proximity Voice Chat:
+    /// - Captures local microphone via SteamUser voice API (Push-to-Talk on V, or open-mic with V mute toggle).
+    /// - Immediately stops recording on SetLocalKnockedOut(true) so voice cuts off mid-scream!
+    /// - Streams decompressed 16-bit PCM into per-peer ring-buffer AudioClips on 3D spatial AudioSources
+    ///   with real Physics.Linecast wall occlusion (AudioLowPassFilter 22000Hz -> 950Hz, 0.55x volume).
+    /// </summary>
+    public sealed class SteamProximityVoice : MonoBehaviour
+    {
+        public static SteamProximityVoice Instance { get; private set; }
+
+        public bool PushToTalk { get; set; } = true;
+        public bool IsMuted { get; set; }
+        public bool IsLocalSpeaking { get; private set; }
+        public float MaxHearDistance = 22f;
+
+        private const int DefaultSampleRate = 24000;
+        private const int RingBufferSeconds = 2;
+        private const float SpeakingHoldSeconds = 0.3f;
+        private const float ClearCutoffHz = 22000f;
+        private const float OccludedCutoffHz = 950f;
+        private const float OccludedVolumeScale = 0.55f;
+        private const float PeerHeadHeightOffset = 1.55f;
+
+        private int _sampleRate = DefaultSampleRate;
+        private bool _sampleRateResolved;
+        private bool _isRecording;
+        private bool _localKnockedOut;
+        private bool _steamSpeakingFlag;
+        private float _lastLocalVoiceTime = -10f;
+
+        private byte[] _compressedCaptureBuffer = new byte[8192];
+        private byte[] _decompressedPcmBuffer = new byte[32768];
+        private readonly float[] _zeroClearChunk = new float[256];
+
+        private readonly Dictionary<ulong, PeerVoiceEmitter> _emitters = new Dictionary<ulong, PeerVoiceEmitter>();
+        private readonly List<ulong> _staleEmitterKeys = new List<ulong>(4);
+        private SteamCoopTransport _subscribedTransport;
+
+        private sealed class PeerVoiceEmitter
+        {
+            public ulong SteamId;
+            public GameObject Root;
+            public AudioSource Source;
+            public AudioLowPassFilter LowPass;
+            public AudioClip Clip;
+            public int RingSamples;
+            public int SampleRate;
+            public int WritePos;
+            public int LastPlayHead;
+            public float LastVoiceTime = -10f;
+            public bool IsOccluded;
+            public float CurrentCutoff = ClearCutoffHz;
+            public float CurrentVolume = 1f;
+        }
+
+        public static SteamProximityVoice EnsureInstance()
+        {
+            if (Instance != null) return Instance;
+
+            var existing = FindFirstObjectByType<SteamProximityVoice>();
+            if (existing != null)
+            {
+                Instance = existing;
+                return Instance;
+            }
+
+            var go = new GameObject("SteamProximityVoice");
+            if (Application.isPlaying) DontDestroyOnLoad(go);
+            Instance = go.AddComponent<SteamProximityVoice>();
+            return Instance;
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            if (transform.parent == null)
+            {
+                if (Application.isPlaying) DontDestroyOnLoad(gameObject);
+            }
+        }
+
+        private void Start()
+        {
+            BindTransport();
+        }
+
+        private void OnDestroy()
+        {
+            StopRecordingImmediate();
+            UnbindTransport();
+            ClearAllEmitters();
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        public bool IsPeerSpeaking(ulong steamId)
+        {
+            if (steamId == 0) return false;
+            return _emitters.TryGetValue(steamId, out var emitter) &&
+                   emitter != null &&
+                   (Time.unscaledTime - emitter.LastVoiceTime) <= SpeakingHoldSeconds;
+        }
+
+        public bool IsAnyPeerSpeaking()
+        {
+            float now = Time.unscaledTime;
+            foreach (var kv in _emitters)
+            {
+                if (kv.Value != null && (now - kv.Value.LastVoiceTime) <= SpeakingHoldSeconds)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void SetLocalKnockedOut(bool knockedOut)
+        {
+            _localKnockedOut = knockedOut;
+            if (knockedOut)
+            {
+                StopRecordingImmediate();
+            }
+        }
+
+        public void UpdatePeerPosition(ulong steamId, Vector3 worldPos)
+        {
+            if (steamId == 0) return;
+
+            var emitter = GetOrCreateEmitter(steamId);
+            if (emitter == null || emitter.Root == null) return;
+
+            Vector3 peerHead = worldPos + Vector3.up * PeerHeadHeightOffset;
+            emitter.Root.transform.position = peerHead;
+            emitter.IsOccluded = CheckWallOcclusion(peerHead);
+        }
+
+        private void Update()
+        {
+            BindTransport();
+            UpdateLocalVoiceCapture();
+            UpdatePeerEmitters();
+        }
+
+        private void BindTransport()
+        {
+            var transport = SteamCoopTransport.Instance;
+            if (transport == null || transport == _subscribedTransport) return;
+
+            UnbindTransport();
+            _subscribedTransport = transport;
+            _subscribedTransport.OnVoicePacketReceived += HandleVoicePacketReceived;
+            _subscribedTransport.OnLobbyMembersChanged += HandleLobbyMembersChanged;
+        }
+
+        private void UnbindTransport()
+        {
+            if (_subscribedTransport == null) return;
+            _subscribedTransport.OnVoicePacketReceived -= HandleVoicePacketReceived;
+            _subscribedTransport.OnLobbyMembersChanged -= HandleLobbyMembersChanged;
+            _subscribedTransport = null;
+        }
+
+        private void HandleLobbyMembersChanged(int memberCount)
+        {
+            var transport = _subscribedTransport;
+            if (transport == null || !transport.InSteamLobby || memberCount <= 1)
+            {
+                StopRecordingImmediate();
+                ClearAllEmitters();
+                return;
+            }
+
+            ulong[] activeOthers = transport.GetOtherMemberIds();
+            _staleEmitterKeys.Clear();
+            foreach (var kv in _emitters)
+            {
+                bool stillPresent = false;
+                for (int i = 0; i < activeOthers.Length; i++)
+                {
+                    if (activeOthers[i] == kv.Key)
+                    {
+                        stillPresent = true;
+                        break;
+                    }
+                }
+                if (!stillPresent)
+                {
+                    _staleEmitterKeys.Add(kv.Key);
+                }
+            }
+
+            for (int i = 0; i < _staleEmitterKeys.Count; i++)
+            {
+                RemoveEmitter(_staleEmitterKeys[i]);
+            }
+        }
+
+        private void UpdateLocalVoiceCapture()
+        {
+            var transport = SteamCoopTransport.Instance;
+            bool steamReady = transport != null && transport.IsSteamAvailable && transport.InSteamLobby;
+
+            if (!PushToTalk && GameInput.GetKeyDown(KeyCode.V))
+            {
+                IsMuted = !IsMuted;
+            }
+
+            bool wantRecord = steamReady && !_localKnockedOut && !IsMuted &&
+                              (!PushToTalk || GameInput.GetKey(KeyCode.V));
+
+            if (!wantRecord)
+            {
+                if (_isRecording)
+                {
+                    StopRecordingImmediate();
+                }
+                else
+                {
+                    IsLocalSpeaking = false;
+                    SyncSteamVoiceSpeakingFlag(transport, false);
+                }
+                return;
+            }
+
+            ResolveOptimalSampleRate();
+
+            if (!_isRecording)
+            {
+                try
+                {
+                    SteamUser.StartVoiceRecording();
+                    _isRecording = true;
+                }
+                catch (Exception ex)
+                {
+                    _isRecording = false;
+                    Debug.LogWarning($"[SteamProximityVoice] StartVoiceRecording failed: {ex.Message}");
+                    return;
+                }
+            }
+
+            try
+            {
+                EVoiceResult avail = SteamUser.GetAvailableVoice(out uint compressedBytes);
+                if (avail == EVoiceResult.k_EVoiceResultOK && compressedBytes > 0)
+                {
+                    if (compressedBytes > _compressedCaptureBuffer.Length)
+                    {
+                        _compressedCaptureBuffer = new byte[Mathf.Min((int)compressedBytes * 2, 65536)];
+                    }
+
+                    EVoiceResult voiceRes = SteamUser.GetVoice(
+                        true,
+                        _compressedCaptureBuffer,
+                        (uint)_compressedCaptureBuffer.Length,
+                        out uint bytesWritten);
+
+                    if (voiceRes == EVoiceResult.k_EVoiceResultOK && bytesWritten > 0)
+                    {
+                        transport.BroadcastVoiceCompressed(_compressedCaptureBuffer, (int)bytesWritten);
+                        _lastLocalVoiceTime = Time.unscaledTime;
+                        IsLocalSpeaking = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SteamProximityVoice] Voice capture error: {ex.Message}");
+                StopRecordingImmediate();
+                return;
+            }
+
+            if (Time.unscaledTime - _lastLocalVoiceTime > SpeakingHoldSeconds)
+            {
+                IsLocalSpeaking = false;
+            }
+
+            SyncSteamVoiceSpeakingFlag(transport, IsLocalSpeaking);
+        }
+
+        private void StopRecordingImmediate()
+        {
+            var transport = SteamCoopTransport.Instance;
+            bool wasRecording = _isRecording;
+            _isRecording = false;
+            IsLocalSpeaking = false;
+
+            if (transport != null && transport.IsSteamAvailable)
+            {
+                if (wasRecording || _localKnockedOut)
+                {
+                    try
+                    {
+                        SteamUser.StopVoiceRecording();
+                    }
+                    catch
+                    {
+                        // Ignore cleanup error
+                    }
+                }
+                SyncSteamVoiceSpeakingFlag(transport, false);
+            }
+            else
+            {
+                _steamSpeakingFlag = false;
+            }
+        }
+
+        private void SyncSteamVoiceSpeakingFlag(SteamCoopTransport transport, bool speaking)
+        {
+            if (_steamSpeakingFlag == speaking) return;
+            _steamSpeakingFlag = speaking;
+
+            if (transport == null || !transport.IsSteamAvailable || transport.LocalSteamId == 0) return;
+            try
+            {
+                SteamFriends.SetInGameVoiceSpeaking(new CSteamID(transport.LocalSteamId), speaking);
+            }
+            catch
+            {
+                // Best-effort Steam voice ducking flag
+            }
+        }
+
+        private void HandleVoicePacketReceived(ulong senderSteamId, byte[] compressedData, int length)
+        {
+            var transport = SteamCoopTransport.Instance;
+            if (transport == null || !transport.IsSteamAvailable) return;
+            if (senderSteamId == 0 || compressedData == null || length <= 0) return;
+
+            ResolveOptimalSampleRate();
+
+            try
+            {
+                EVoiceResult res = SteamUser.DecompressVoice(
+                    compressedData,
+                    (uint)length,
+                    _decompressedPcmBuffer,
+                    (uint)_decompressedPcmBuffer.Length,
+                    out uint bytesWritten,
+                    (uint)_sampleRate);
+
+                if (res == EVoiceResult.k_EVoiceResultBufferTooSmall && bytesWritten > 0 && bytesWritten <= 262144)
+                {
+                    _decompressedPcmBuffer = new byte[Mathf.Max((int)bytesWritten * 2, _decompressedPcmBuffer.Length * 2)];
+                    res = SteamUser.DecompressVoice(
+                        compressedData,
+                        (uint)length,
+                        _decompressedPcmBuffer,
+                        (uint)_decompressedPcmBuffer.Length,
+                        out bytesWritten,
+                        (uint)_sampleRate);
+                }
+
+                if (res != EVoiceResult.k_EVoiceResultOK || bytesWritten < 2) return;
+
+                var emitter = GetOrCreateEmitter(senderSteamId);
+                if (emitter == null) return;
+
+                WritePcm16ToRingBuffer(emitter, _decompressedPcmBuffer, (int)bytesWritten);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SteamProximityVoice] DecompressVoice error: {ex.Message}");
+            }
+        }
+
+        private void WritePcm16ToRingBuffer(PeerVoiceEmitter emitter, byte[] pcmBytes, int byteCount)
+        {
+            if (emitter.Clip == null || emitter.Source == null) return;
+
+            int sampleCount = byteCount / 2;
+            if (sampleCount <= 0) return;
+            if (sampleCount > emitter.RingSamples)
+            {
+                sampleCount = emitter.RingSamples;
+            }
+
+            float[] samples = new float[sampleCount];
+            float peak = 0f;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                int idx = i * 2;
+                short pcm16 = (short)(pcmBytes[idx] | (pcmBytes[idx + 1] << 8));
+                float sample = pcm16 / 32768f;
+                samples[i] = sample;
+                float abs = Mathf.Abs(sample);
+                if (abs > peak) peak = abs;
+            }
+
+            if (peak > 0.004f)
+            {
+                emitter.LastVoiceTime = Time.unscaledTime;
+            }
+
+            int playHead = emitter.Source.isPlaying ? emitter.Source.timeSamples : 0;
+            int bufferedAhead = (emitter.WritePos - playHead + emitter.RingSamples) % emitter.RingSamples;
+            int jitterLead = Mathf.Max(256, emitter.SampleRate / 12); // ~83ms jitter cushion
+            int maxLead = Mathf.Max(jitterLead * 4, emitter.SampleRate / 2); // 0.5s max drift
+
+            if (!emitter.Source.isPlaying || bufferedAhead == 0 || bufferedAhead > maxLead)
+            {
+                emitter.WritePos = (playHead + jitterLead) % emitter.RingSamples;
+            }
+
+            int firstChunk = Mathf.Min(sampleCount, emitter.RingSamples - emitter.WritePos);
+            if (firstChunk == sampleCount)
+            {
+                emitter.Clip.SetData(samples, emitter.WritePos);
+            }
+            else
+            {
+                float[] part1 = new float[firstChunk];
+                Array.Copy(samples, 0, part1, 0, firstChunk);
+                emitter.Clip.SetData(part1, emitter.WritePos);
+
+                int secondChunk = sampleCount - firstChunk;
+                float[] part2 = new float[secondChunk];
+                Array.Copy(samples, firstChunk, part2, 0, secondChunk);
+                emitter.Clip.SetData(part2, 0);
+            }
+
+            emitter.WritePos = (emitter.WritePos + sampleCount) % emitter.RingSamples;
+
+            if (!emitter.Source.isPlaying)
+            {
+                emitter.LastPlayHead = playHead;
+                emitter.Source.Play();
+            }
+        }
+
+        private void UpdatePeerEmitters()
+        {
+            if (_emitters.Count == 0) return;
+
+            float dt = Time.unscaledDeltaTime;
+            float smooth = 1f - Mathf.Exp(-10f * Mathf.Clamp(dt, 0.001f, 0.1f));
+            float clampedMaxDist = Mathf.Max(3f, MaxHearDistance);
+
+            foreach (var kv in _emitters)
+            {
+                var emitter = kv.Value;
+                if (emitter == null || emitter.Source == null) continue;
+
+                emitter.Source.maxDistance = clampedMaxDist;
+
+                float targetCutoff = emitter.IsOccluded ? OccludedCutoffHz : ClearCutoffHz;
+                float targetVolume = emitter.IsOccluded ? OccludedVolumeScale : 1f;
+
+                emitter.CurrentCutoff = Mathf.Lerp(emitter.CurrentCutoff, targetCutoff, smooth);
+                emitter.CurrentVolume = Mathf.Lerp(emitter.CurrentVolume, targetVolume, smooth);
+
+                if (emitter.LowPass != null)
+                {
+                    emitter.LowPass.cutoffFrequency = emitter.CurrentCutoff;
+                }
+                emitter.Source.volume = emitter.CurrentVolume;
+
+                if (emitter.Source.isPlaying && emitter.Clip != null)
+                {
+                    ClearPlayedRingSamples(emitter);
+                }
+            }
+        }
+
+        private void ClearPlayedRingSamples(PeerVoiceEmitter emitter)
+        {
+            int playHead = emitter.Source.timeSamples;
+            int played = (playHead - emitter.LastPlayHead + emitter.RingSamples) % emitter.RingSamples;
+            if (played <= 0) return;
+
+            // Leave a tiny safety margin behind playHead so we never clear samples currently being mixed
+            int clearPos = emitter.LastPlayHead;
+            int remaining = Mathf.Min(played, emitter.RingSamples);
+
+            while (remaining > 0)
+            {
+                int toEnd = emitter.RingSamples - clearPos;
+                int chunk = Mathf.Min(remaining, Mathf.Min(toEnd, _zeroClearChunk.Length));
+                if (chunk == _zeroClearChunk.Length)
+                {
+                    emitter.Clip.SetData(_zeroClearChunk, clearPos);
+                }
+                else
+                {
+                    emitter.Clip.SetData(new float[chunk], clearPos);
+                }
+                clearPos = (clearPos + chunk) % emitter.RingSamples;
+                remaining -= chunk;
+            }
+
+            emitter.LastPlayHead = playHead;
+        }
+
+        private bool CheckWallOcclusion(Vector3 peerHead)
+        {
+            Camera cam = null;
+            if (PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null)
+            {
+                cam = PlayerFPSController.Instance.PlayerCamera;
+            }
+            if (cam == null)
+            {
+                cam = Camera.main;
+            }
+            if (cam == null) return false;
+
+            Vector3 origin = cam.transform.position;
+            Vector3 toPeer = peerHead - origin;
+            float dist = toPeer.magnitude;
+            if (dist < 0.25f) return false;
+
+            if (!Physics.Linecast(origin, peerHead, out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
+
+            // If the linecast grazed the local player's own CharacterController, step past it once
+            if (IsLocalPlayerCollider(hit.collider))
+            {
+                Vector3 dir = toPeer / dist;
+                Vector3 steppedOrigin = hit.point + dir * 0.12f;
+                if (Vector3.Dot(peerHead - steppedOrigin, dir) <= 0.1f)
+                {
+                    return false;
+                }
+                return Physics.Linecast(steppedOrigin, peerHead, out _, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            }
+
+            return true;
+        }
+
+        private static bool IsLocalPlayerCollider(Collider col)
+        {
+            if (col == null) return false;
+            var localPlayer = PlayerFPSController.Instance;
+            if (localPlayer == null) return false;
+            return col.transform == localPlayer.transform || col.transform.IsChildOf(localPlayer.transform);
+        }
+
+        private PeerVoiceEmitter GetOrCreateEmitter(ulong steamId)
+        {
+            if (_emitters.TryGetValue(steamId, out var existing) && existing != null && existing.Root != null)
+            {
+                return existing;
+            }
+
+            ResolveOptimalSampleRate();
+
+            var root = new GameObject($"SteamVoice_{steamId}");
+            root.transform.SetParent(transform, false);
+
+            var source = root.AddComponent<AudioSource>();
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 2.2f;
+            source.maxDistance = Mathf.Max(3f, MaxHearDistance);
+            source.dopplerLevel = 0f;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.volume = 1f;
+
+            var lowPass = root.AddComponent<AudioLowPassFilter>();
+            lowPass.cutoffFrequency = ClearCutoffHz;
+            lowPass.lowpassResonanceQ = 1f;
+
+            int ringSamples = _sampleRate * RingBufferSeconds;
+            var clip = AudioClip.Create($"SteamVoiceStream_{steamId}", ringSamples, 1, _sampleRate, false);
+            source.clip = clip;
+
+            var emitter = new PeerVoiceEmitter
+            {
+                SteamId = steamId,
+                Root = root,
+                Source = source,
+                LowPass = lowPass,
+                Clip = clip,
+                RingSamples = ringSamples,
+                SampleRate = _sampleRate,
+                WritePos = 0,
+                LastPlayHead = 0,
+                LastVoiceTime = -10f,
+                CurrentCutoff = ClearCutoffHz,
+                CurrentVolume = 1f
+            };
+
+            _emitters[steamId] = emitter;
+            return emitter;
+        }
+
+        private void RemoveEmitter(ulong steamId)
+        {
+            if (!_emitters.TryGetValue(steamId, out var emitter)) return;
+            _emitters.Remove(steamId);
+
+            if (emitter == null) return;
+            if (emitter.Source != null)
+            {
+                emitter.Source.Stop();
+            }
+            if (emitter.Clip != null)
+            {
+                Destroy(emitter.Clip);
+            }
+            if (emitter.Root != null)
+            {
+                Destroy(emitter.Root);
+            }
+        }
+
+        private void ClearAllEmitters()
+        {
+            foreach (var kv in _emitters)
+            {
+                var emitter = kv.Value;
+                if (emitter == null) continue;
+                if (emitter.Source != null) emitter.Source.Stop();
+                if (emitter.Clip != null) Destroy(emitter.Clip);
+                if (emitter.Root != null) Destroy(emitter.Root);
+            }
+            _emitters.Clear();
+        }
+
+        private void ResolveOptimalSampleRate()
+        {
+            if (_sampleRateResolved) return;
+            var transport = SteamCoopTransport.Instance;
+            if (transport == null || !transport.IsSteamAvailable) return;
+
+            try
+            {
+                uint optimal = SteamUser.GetVoiceOptimalSampleRate();
+                _sampleRate = (optimal >= 11025 && optimal <= 48000) ? (int)optimal : DefaultSampleRate;
+                _sampleRateResolved = true;
+            }
+            catch
+            {
+                _sampleRate = DefaultSampleRate;
+            }
+        }
+    }
+}

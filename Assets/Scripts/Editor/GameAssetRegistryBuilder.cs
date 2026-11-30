@@ -1,0 +1,611 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using HowToVibeCoder.Core;
+using UnityEditor;
+using UnityEngine;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>
+    /// Scans all project Models, Art/Textures, Fonts, Audio (VO/SFX/Music), and Configs,
+    /// enforces DecompressOnLoad on all VO WAVs for standalone PCM lip-sync (AudioClip.GetData),
+    /// prefers native glTFast URP .glb over .fbx for Hero models, syncs Config JSONs to StreamingAssets,
+    /// and writes Assets/Resources/GameAssetRegistry.asset.
+    /// </summary>
+    public static class GameAssetRegistryBuilder
+    {
+        public const string RegistryAssetPath = "Assets/Resources/GameAssetRegistry.asset";
+
+        private static readonly string[] ModelFolders =
+        {
+            "Hero",
+            "Characters",
+            "Cosmetics",
+            "Weapons",
+            "Environment",
+            "Floor1_AAA"
+        };
+
+        [MenuItem("HowToVibeCoder/Rebuild Asset Registry")]
+        public static GameAssetRegistry RebuildRegistry()
+        {
+            EnsureResourcesFolder();
+
+            var registry = AssetDatabase.LoadAssetAtPath<GameAssetRegistry>(RegistryAssetPath);
+            if (registry == null)
+            {
+                registry = ScriptableObject.CreateInstance<GameAssetRegistry>();
+                AssetDatabase.CreateAsset(registry, RegistryAssetPath);
+            }
+
+            registry.ModelEntries.Clear();
+            registry.TextureEntries.Clear();
+            registry.FontEntries.Clear();
+            registry.AudioEntries.Clear();
+            registry.BundledVoLanguages.Clear();
+            registry.ConfigEntries.Clear();
+
+            PopulateModels(registry);
+            PopulateTextures(registry);
+            PopulateFonts(registry);
+            int reimportedVo = PopulateAudio(registry);
+            PopulateConfigs(registry);
+            int addedVfxShaders = EnsureVfxShadersAlwaysIncluded();
+
+            EditorUtility.SetDirty(registry);
+            AssetDatabase.SaveAssets();
+            GameAssetRegistry.ResetCacheForEditor();
+            registry.RebuildRuntimeCaches();
+
+            Debug.Log(
+                $"[GameAssetRegistryBuilder] Rebuilt {RegistryAssetPath}: " +
+                $"Models={registry.ModelEntries.Count}, Textures={registry.TextureEntries.Count}, " +
+                $"Fonts={registry.FontEntries.Count}, Audio={registry.AudioEntries.Count} " +
+                $"(VO langs=[{string.Join(",", registry.BundledVoLanguages)}], VO reimported={reimportedVo}), " +
+                $"Configs={registry.ConfigEntries.Count}, AddedAlwaysIncludedVfxShaders={addedVfxShaders}");
+
+            return registry;
+        }
+
+        private static void EnsureResourcesFolder()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+            {
+                AssetDatabase.CreateFolder("Assets", "Resources");
+            }
+        }
+
+        private static void PopulateModels(GameAssetRegistry registry)
+        {
+            var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int excludedStaticCount = 0;
+
+            foreach (string subFolder in ModelFolders)
+            {
+                string absDir = Path.Combine(Application.dataPath, "Models", subFolder);
+                if (!Directory.Exists(absDir)) continue;
+
+                // Group by baseName so .glb is always preferred over .fbx when both exist (e.g. Hero90s_Unity.glb > .fbx).
+                var bestByBase = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                string[] files = Directory.GetFiles(absDir, "*.*", SearchOption.AllDirectories);
+                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string file = files[i];
+                    if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+
+                    string ext = Path.GetExtension(file).ToLowerInvariant();
+                    if (ext != ".glb" && ext != ".fbx" && ext != ".prefab") continue;
+
+                    string baseName = Path.GetFileNameWithoutExtension(file);
+                    if (!IsRuntimeModelIncluded(subFolder, baseName))
+                    {
+                        excludedStaticCount++;
+                        continue;
+                    }
+
+                    if (!bestByBase.TryGetValue(baseName, out string existing))
+                    {
+                        bestByBase[baseName] = file;
+                    }
+                    else
+                    {
+                        int newPrio = GetModelExtensionPriority(ext);
+                        int oldPrio = GetModelExtensionPriority(Path.GetExtension(existing).ToLowerInvariant());
+                        if (newPrio > oldPrio)
+                        {
+                            bestByBase[baseName] = file;
+                        }
+                    }
+                }
+
+                var sortedNames = new List<string>(bestByBase.Keys);
+                sortedNames.Sort(StringComparer.OrdinalIgnoreCase);
+
+                for (int i = 0; i < sortedNames.Count; i++)
+                {
+                    string baseName = sortedNames[i];
+                    string unityPath = ToUnityAssetPath(bestByBase[baseName]);
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(unityPath);
+                    if (prefab == null) continue;
+
+                    AddModelKey(registry, seenKeys, $"{subFolder}/{baseName}", prefab);
+                    AddModelKey(registry, seenKeys, baseName, prefab);
+                }
+            }
+
+            Debug.Log($"[GameAssetRegistryBuilder] PopulateModels: kept {registry.ModelEntries.Count / 2} runtime models, excluded {excludedStaticCount} static/unused models.");
+        }
+
+        /// <summary>
+        /// Only registers models actually instantiated at runtime via RuntimeModelLoader / GameAssetRegistry.
+        /// Excludes static scene-baked environment architecture & Veronika booth parts so they are not
+        /// synchronously loaded into RAM via resources.assets at startup.
+        /// </summary>
+        private static bool IsRuntimeModelIncluded(string subFolder, string baseName)
+        {
+            if (string.IsNullOrEmpty(baseName)) return false;
+
+            if (string.Equals(subFolder, "Hero", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(subFolder, "Cosmetics", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(subFolder, "Weapons", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(subFolder, "Floor1_AAA", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (string.Equals(subFolder, "Characters", StringComparison.OrdinalIgnoreCase))
+            {
+                return baseName.StartsWith("vc_", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "char_vibe_coder", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "char_vibe_coder_seated", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "char_partner_90s", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "escaped_ai_boss", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_bug_frog", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_frog_jaba", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (string.Equals(subFolder, "Environment", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Equals(baseName, "prop_token_missile", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_frog_jaba", StringComparison.OrdinalIgnoreCase)
+                    || baseName.StartsWith("proj_", StringComparison.OrdinalIgnoreCase);
+            }
+
+            return false;
+        }
+
+        private static int GetModelExtensionPriority(string extLower)
+        {
+            switch (extLower)
+            {
+                case ".glb": return 3;
+                case ".prefab": return 2;
+                case ".fbx": return 1;
+                default: return 0;
+            }
+        }
+
+        private static void AddModelKey(GameAssetRegistry registry, HashSet<string> seen, string key, GameObject prefab)
+        {
+            if (seen.Add(key))
+            {
+                registry.ModelEntries.Add(new GameAssetRegistry.ModelEntry { Key = key, Prefab = prefab });
+            }
+        }
+
+        private static void PopulateTextures(GameAssetRegistry registry)
+        {
+            var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Art", "Icons"), "Icons", addComicPanelAliases: false);
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Art", "Decals"), "Decals", addComicPanelAliases: false);
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Art", "Comic"), "Comic", addComicPanelAliases: true);
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Art", "UI"), "UI", addComicPanelAliases: false);
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Art", "VFX"), "VFX", addComicPanelAliases: false, configureVfxImport: true);
+            ScanTextureFolder(registry, seenKeys, Path.Combine(Application.dataPath, "Textures", "Weapons"), "Weapons", addComicPanelAliases: false);
+        }
+
+        private static void ScanTextureFolder(
+            GameAssetRegistry registry,
+            HashSet<string> seenKeys,
+            string absRoot,
+            string logicalSubFolder,
+            bool addComicPanelAliases,
+            bool configureVfxImport = false)
+        {
+            if (!Directory.Exists(absRoot)) return;
+
+            string[] files = Directory.GetFiles(absRoot, "*.*", SearchOption.AllDirectories);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                string file = files[i];
+                if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext != ".png" && ext != ".jpg" && ext != ".jpeg" && ext != ".tga") continue;
+
+                string baseName = Path.GetFileNameWithoutExtension(file);
+                if (IsExcludedTexture(logicalSubFolder, baseName)) continue;
+
+                string unityPath = ToUnityAssetPath(file);
+                if (configureVfxImport)
+                {
+                    EnsureVfxTextureImportSettings(unityPath, baseName);
+                }
+                else if (string.Equals(logicalSubFolder, "UI", StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(baseName, "ending_floor1_poster", StringComparison.OrdinalIgnoreCase))
+                {
+                    EnsureUiPosterImportSettings(unityPath);
+                }
+
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(unityPath);
+                if (tex == null) continue;
+
+                string relInside = GetRelativeSubPath(absRoot, file);
+                string relNoExt = StripExtension(relInside);
+
+                AddTextureKey(registry, seenKeys, $"{logicalSubFolder}/{relNoExt}", tex);
+                AddTextureKey(registry, seenKeys, $"{logicalSubFolder}/{baseName}", tex);
+                AddTextureKey(registry, seenKeys, relNoExt, tex);
+                AddTextureKey(registry, seenKeys, baseName, tex);
+
+                // Register comic_panel_01..08 aliases alongside comic_p1..8 so either lookup convention resolves.
+                if (addComicPanelAliases && baseName.StartsWith("comic_p", StringComparison.OrdinalIgnoreCase))
+                {
+                    string suffix = baseName.Substring("comic_p".Length);
+                    if (int.TryParse(suffix, out int panelNum) && panelNum >= 1 && panelNum <= 99)
+                    {
+                        string alias = $"comic_panel_{panelNum:00}";
+                        AddTextureKey(registry, seenKeys, $"{logicalSubFolder}/{alias}", tex);
+                        AddTextureKey(registry, seenKeys, alias, tex);
+                    }
+                }
+            }
+        }
+
+        private static bool IsExcludedTexture(string logicalSubFolder, string baseName)
+        {
+            if (string.IsNullOrEmpty(baseName)) return true;
+
+            // Confirmed zero runtime references in Assets/Scripts/Runtime/
+            if (baseName.StartsWith("win98_", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(baseName, "mixer_console", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(baseName, "pause_clipboard", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(baseName, "comic_page1", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(baseName, "comic_page2", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            // Art/UI/comic_p1..8 are stale duplicates of the canonical Art/Comic/comic_p1..8 panels.
+            if (string.Equals(logicalSubFolder, "UI", StringComparison.OrdinalIgnoreCase)
+                && baseName.StartsWith("comic_p", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static void EnsureVfxTextureImportSettings(string unityAssetPath, string baseName)
+        {
+            var importer = AssetImporter.GetAtPath(unityAssetPath) as TextureImporter;
+            if (importer == null) return;
+
+            bool isNoise = string.Equals(baseName, "vfx_lightning_noise", StringComparison.OrdinalIgnoreCase);
+            bool isPackedLinear = isNoise
+                || string.Equals(baseName, "vfx_explosion_smoke_4x4", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(baseName, "vfx_fire_tongues_4x4", StringComparison.OrdinalIgnoreCase);
+
+            TextureWrapMode desiredWrap = isNoise ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            bool desiredSrgb = !isPackedLinear;
+            bool desiredAlphaTrans = !isPackedLinear;
+            int desiredMaxSize = string.Equals(baseName, "vfx_explosion_smoke_4x4", StringComparison.OrdinalIgnoreCase) ? 2048 : 1024;
+
+            bool dirty = false;
+            if (importer.textureType != TextureImporterType.Default) { importer.textureType = TextureImporterType.Default; dirty = true; }
+            if (importer.sRGBTexture != desiredSrgb) { importer.sRGBTexture = desiredSrgb; dirty = true; }
+            if (importer.alphaIsTransparency != desiredAlphaTrans) { importer.alphaIsTransparency = desiredAlphaTrans; dirty = true; }
+            if (importer.wrapMode != desiredWrap) { importer.wrapMode = desiredWrap; dirty = true; }
+            if (importer.filterMode != FilterMode.Bilinear) { importer.filterMode = FilterMode.Bilinear; dirty = true; }
+            if (importer.maxTextureSize < desiredMaxSize) { importer.maxTextureSize = desiredMaxSize; dirty = true; }
+            if (importer.mipmapEnabled) { importer.mipmapEnabled = false; dirty = true; }
+
+            if (dirty)
+            {
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static void EnsureUiPosterImportSettings(string unityAssetPath)
+        {
+            var importer = AssetImporter.GetAtPath(unityAssetPath) as TextureImporter;
+            if (importer == null) return;
+
+            bool dirty = false;
+            if (importer.textureType != TextureImporterType.Default) { importer.textureType = TextureImporterType.Default; dirty = true; }
+            if (!importer.sRGBTexture) { importer.sRGBTexture = true; dirty = true; }
+            if (importer.wrapMode != TextureWrapMode.Clamp) { importer.wrapMode = TextureWrapMode.Clamp; dirty = true; }
+            if (importer.filterMode != FilterMode.Bilinear) { importer.filterMode = FilterMode.Bilinear; dirty = true; }
+            if (importer.maxTextureSize < 2048) { importer.maxTextureSize = 2048; dirty = true; }
+            if (importer.mipmapEnabled) { importer.mipmapEnabled = false; dirty = true; }
+
+            if (dirty)
+            {
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static int EnsureVfxShadersAlwaysIncluded()
+        {
+            string vfxShadersDir = Path.Combine(Application.dataPath, "Shaders", "VFX");
+            if (!Directory.Exists(vfxShadersDir)) return 0;
+
+            var graphicsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (graphicsAssets == null || graphicsAssets.Length == 0) return 0;
+
+            var serialized = new SerializedObject(graphicsAssets[0]);
+            var arrayProp = serialized.FindProperty("m_AlwaysIncludedShaders");
+            if (arrayProp == null || !arrayProp.isArray) return 0;
+
+            var existing = new HashSet<Shader>();
+            for (int i = 0; i < arrayProp.arraySize; i++)
+            {
+                var shaderRef = arrayProp.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                if (shaderRef != null) existing.Add(shaderRef);
+            }
+
+            int added = 0;
+            string[] shaderFiles = Directory.GetFiles(vfxShadersDir, "*.shader", SearchOption.AllDirectories);
+            Array.Sort(shaderFiles, StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < shaderFiles.Length; i++)
+            {
+                string unityPath = ToUnityAssetPath(shaderFiles[i]);
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(unityPath);
+                if (shader == null || existing.Contains(shader)) continue;
+
+                int idx = arrayProp.arraySize;
+                arrayProp.InsertArrayElementAtIndex(idx);
+                arrayProp.GetArrayElementAtIndex(idx).objectReferenceValue = shader;
+                existing.Add(shader);
+                added++;
+            }
+
+            if (added > 0)
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return added;
+        }
+
+        private static void AddTextureKey(GameAssetRegistry registry, HashSet<string> seen, string key, Texture2D tex)
+        {
+            if (seen.Add(key))
+            {
+                registry.TextureEntries.Add(new GameAssetRegistry.TextureEntry { Key = key, Texture = tex });
+            }
+        }
+
+        private static void PopulateFonts(GameAssetRegistry registry)
+        {
+            string fontsDir = Path.Combine(Application.dataPath, "Fonts");
+            if (!Directory.Exists(fontsDir)) return;
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] files = Directory.GetFiles(fontsDir, "*.*", SearchOption.AllDirectories);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                string file = files[i];
+                if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext != ".ttf" && ext != ".otf") continue;
+
+                string unityPath = ToUnityAssetPath(file);
+                var font = AssetDatabase.LoadAssetAtPath<Font>(unityPath);
+                if (font == null) continue;
+
+                string baseName = Path.GetFileNameWithoutExtension(file);
+                if (seen.Add(baseName))
+                {
+                    registry.FontEntries.Add(new GameAssetRegistry.FontEntry { Key = baseName, Font = font });
+                }
+            }
+        }
+
+        private static int PopulateAudio(GameAssetRegistry registry)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int reimportedVoCount = 0;
+
+            // 1. Voice-Over (Assets/Audio/VO/<lang>/*.wav) — enforce DecompressOnLoad for AudioClip.GetData() lip-sync!
+            string voRoot = Path.Combine(Application.dataPath, "Audio", "VO");
+            if (Directory.Exists(voRoot))
+            {
+                string[] langDirs = Directory.GetDirectories(voRoot);
+                Array.Sort(langDirs, StringComparer.OrdinalIgnoreCase);
+
+                for (int d = 0; d < langDirs.Length; d++)
+                {
+                    string lang = Path.GetFileName(langDirs[d]).ToLowerInvariant();
+                    if (!registry.BundledVoLanguages.Contains(lang))
+                    {
+                        registry.BundledVoLanguages.Add(lang);
+                    }
+
+                    string[] voFiles = Directory.GetFiles(langDirs[d], "*.*", SearchOption.AllDirectories);
+                    Array.Sort(voFiles, StringComparer.OrdinalIgnoreCase);
+
+                    for (int i = 0; i < voFiles.Length; i++)
+                    {
+                        string file = voFiles[i];
+                        if (!IsAudioFile(file)) continue;
+
+                        string unityPath = ToUnityAssetPath(file);
+                        if (EnsureDecompressOnLoad(unityPath))
+                        {
+                            reimportedVoCount++;
+                        }
+
+                        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(unityPath);
+                        if (clip == null) continue;
+
+                        string baseName = Path.GetFileNameWithoutExtension(file);
+                        string key = $"VO/{lang}/{baseName}";
+                        if (seen.Add(key))
+                        {
+                            registry.AudioEntries.Add(new GameAssetRegistry.AudioEntry { Key = key, Clip = clip });
+                        }
+                    }
+                }
+            }
+
+            // 2. SFX (Assets/Audio/SFX/*)
+            ScanFlatAudioFolder(registry, seen, Path.Combine(Application.dataPath, "Audio", "SFX"), "SFX");
+
+            // 3. Music (Assets/Audio/Music/*)
+            ScanFlatAudioFolder(registry, seen, Path.Combine(Application.dataPath, "Audio", "Music"), "Music");
+
+            return reimportedVoCount;
+        }
+
+        private static void ScanFlatAudioFolder(GameAssetRegistry registry, HashSet<string> seen, string absDir, string category)
+        {
+            if (!Directory.Exists(absDir)) return;
+
+            string[] files = Directory.GetFiles(absDir, "*.*", SearchOption.AllDirectories);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                string file = files[i];
+                if (!IsAudioFile(file)) continue;
+
+                string unityPath = ToUnityAssetPath(file);
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(unityPath);
+                if (clip == null) continue;
+
+                string baseName = Path.GetFileNameWithoutExtension(file);
+                string key = $"{category}/{baseName}";
+                if (seen.Add(key))
+                {
+                    registry.AudioEntries.Add(new GameAssetRegistry.AudioEntry { Key = key, Clip = clip });
+                }
+            }
+        }
+
+        private static bool EnsureDecompressOnLoad(string unityAssetPath)
+        {
+            var importer = AssetImporter.GetAtPath(unityAssetPath) as AudioImporter;
+            if (importer == null) return false;
+
+            var settings = importer.defaultSampleSettings;
+            if (settings.loadType != AudioClipLoadType.DecompressOnLoad)
+            {
+                settings.loadType = AudioClipLoadType.DecompressOnLoad;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsAudioFile(string file)
+        {
+            if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) return false;
+            string ext = Path.GetExtension(file).ToLowerInvariant();
+            return ext == ".wav" || ext == ".ogg" || ext == ".mp3";
+        }
+
+        private static void PopulateConfigs(GameAssetRegistry registry)
+        {
+            string configDir = Path.Combine(Application.dataPath, "Config");
+            if (!Directory.Exists(configDir)) return;
+
+            string streamingConfigDir = Path.Combine(Application.streamingAssetsPath, "Config");
+            Directory.CreateDirectory(streamingConfigDir);
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] files = Directory.GetFiles(configDir, "*.json", SearchOption.TopDirectoryOnly);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                string file = files[i];
+                if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+
+                string unityPath = ToUnityAssetPath(file);
+                var textAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(unityPath);
+                string baseName = Path.GetFileNameWithoutExtension(file);
+                if (textAsset != null && seen.Add(baseName))
+                {
+                    registry.ConfigEntries.Add(new GameAssetRegistry.ConfigEntry { Key = baseName, TextAsset = textAsset });
+                }
+
+                // Sync to StreamingAssets/Config/ for external config override support
+                string dstPath = Path.Combine(streamingConfigDir, Path.GetFileName(file));
+                CopyFileIfChanged(file, dstPath);
+            }
+        }
+
+        private static void CopyFileIfChanged(string src, string dst)
+        {
+            try
+            {
+                if (File.Exists(dst))
+                {
+                    var srcInfo = new FileInfo(src);
+                    var dstInfo = new FileInfo(dst);
+                    if (srcInfo.Length == dstInfo.Length && srcInfo.LastWriteTimeUtc <= dstInfo.LastWriteTimeUtc)
+                    {
+                        return;
+                    }
+                }
+                File.Copy(src, dst, true);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[GameAssetRegistryBuilder] Failed copying config {src} -> {dst}: {ex.Message}");
+            }
+        }
+
+        private static string ToUnityAssetPath(string absolutePath)
+        {
+            string normAbs = Path.GetFullPath(absolutePath).Replace('\\', '/');
+            string normData = Path.GetFullPath(Application.dataPath).Replace('\\', '/');
+            if (normAbs.StartsWith(normData, StringComparison.OrdinalIgnoreCase))
+            {
+                return "Assets" + normAbs.Substring(normData.Length);
+            }
+            return normAbs;
+        }
+
+        private static string GetRelativeSubPath(string rootDir, string filePath)
+        {
+            string normRoot = Path.GetFullPath(rootDir).Replace('\\', '/').TrimEnd('/') + "/";
+            string normFile = Path.GetFullPath(filePath).Replace('\\', '/');
+            if (normFile.StartsWith(normRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                return normFile.Substring(normRoot.Length);
+            }
+            return Path.GetFileName(normFile);
+        }
+
+        private static string StripExtension(string relPath)
+        {
+            int lastSlash = relPath.LastIndexOf('/');
+            int lastDot = relPath.LastIndexOf('.');
+            return lastDot > lastSlash ? relPath.Substring(0, lastDot) : relPath;
+        }
+    }
+}
+#endif

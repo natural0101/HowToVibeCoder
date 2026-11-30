@@ -1,0 +1,357 @@
+using System;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Entities
+{
+    /// <summary>
+    /// HR Veronika at her Art-Deco Tarot Reception Booth (0, 0, 14.48).
+    /// Integrates VeronikaAudioLipSync (language-agnostic real-time PCM visemes + blinking),
+    /// glowing crystal ball & flickering candles, Vibe Coder bounty turn-in + Tarot verdict,
+    /// 777 Slot Machine trigger, and Veronika's Arsenal Shop.
+    /// </summary>
+    public sealed class VeronikaBoothController : MonoBehaviour, IInteractable
+    {
+        public static VeronikaBoothController Instance { get; private set; }
+
+        [Header("References")]
+        public VeronikaAudioLipSync LipSync;
+        public Light CrystalBallLight;
+        public Light LeftCandleLight;
+        public Light RightCandleLight;
+
+        private float _crystalPhase;
+        private int _greetingIndex;
+        private static readonly string[] TarotGreetingsVo =
+        {
+            "vo_veronika_tarot_0",
+            "vo_veronika_tarot_1",
+            "vo_veronika_tarot_2"
+        };
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            if (LipSync == null) LipSync = GetComponentInChildren<VeronikaAudioLipSync>();
+            if (LevelDesignStageConfig.HideAllCharacters)
+            {
+                HideVeronikaCharacterMeshes();
+                return;
+            }
+            RefineVeronikaMaterials();
+            EnsureVeronikaIdleAnimation();
+        }
+
+        private void Start()
+        {
+            if (LevelDesignStageConfig.HideAllCharacters)
+            {
+                HideVeronikaCharacterMeshes();
+                return;
+            }
+            EnsureVeronikaIdleAnimation();
+        }
+
+        private void HideVeronikaCharacterMeshes()
+        {
+            string[] charRoots = { "Veronika_AAA_Body", "Veronika_Body", "VeronikaArmPivot_L", "VeronikaArmPivot_R", "Veronika_HandsFallback", "VeronikaHeadPivot" };
+            for (int i = 0; i < charRoots.Length; i++)
+            {
+                var t = transform.Find(charRoots[i]);
+                if (t != null) t.gameObject.SetActive(false);
+            }
+        }
+
+        public void EnsureVeronikaIdleAnimation()
+        {
+            GameObject target = GetVeronikaBodyRoot();
+            if (target != null)
+            {
+                AaaGlbMeshFixer.EnsureAnimationPlaying(target, "idle_loop|idle|stand|breath", 0.35f);
+            }
+        }
+
+        public void SampleIdlePoseForShowcase(float sampleTime = 0.35f)
+        {
+            GameObject target = GetVeronikaBodyRoot();
+            if (target != null)
+            {
+                AaaGlbMeshFixer.SampleAnimationForShowcase(target, "idle_loop|idle|stand|breath", sampleTime, regroundY: true);
+            }
+        }
+
+        private GameObject GetVeronikaBodyRoot()
+        {
+            Transform aaaBody = transform.Find("Veronika_AAA_Body");
+            if (aaaBody != null) return aaaBody.childCount > 0 ? aaaBody.GetChild(0).gameObject : aaaBody.gameObject;
+            var anim = GetComponentInChildren<Animation>(true);
+            return anim != null ? anim.gameObject : null;
+        }
+
+        public void RefineVeronikaMaterials()
+        {
+            foreach (var rend in GetComponentsInChildren<Renderer>(true))
+            {
+                if (rend == null) continue;
+                var mats = rend.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string n = m.name.ToLowerInvariant();
+                    if (n.Contains("skin") || n.Contains("ivory"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+                        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.22f);
+                        if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 0.78f);
+                        if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", 0f);
+                    }
+                    else if (n.Contains("oxblood") || n.Contains("wool") || n.Contains("twill") || n.Contains("satin"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+                        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", n.Contains("satin") ? 0.30f : 0.14f);
+                        if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", n.Contains("satin") ? 0.70f : 0.86f);
+                        if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", 0f);
+                    }
+                }
+            }
+        }
+
+        private void Update()
+        {
+            _crystalPhase += Time.deltaTime;
+            if (CrystalBallLight != null)
+            {
+                float speakBoost = LipSync != null ? LipSync.SpeechEnergy * 0.18f : 0f;
+                CrystalBallLight.intensity = 0.26f + 0.055f * Mathf.Sin(_crystalPhase * 2.4f) + speakBoost;
+            }
+            if (LeftCandleLight != null)
+            {
+                LeftCandleLight.intensity = 0.19f + 0.045f * Mathf.PerlinNoise(1.7f, _crystalPhase * 9.2f);
+            }
+            if (RightCandleLight != null)
+            {
+                RightCandleLight.intensity = 0.19f + 0.045f * Mathf.PerlinNoise(8.3f, _crystalPhase * 8.7f);
+            }
+        }
+
+        public bool CanInteract()
+        {
+            var gsm = GameStateManager.Instance;
+            return gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+        }
+
+        public string GetPromptText()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CarriedCoder != null)
+            {
+                return LocalizationDB.T("[E] Сдать вайб-кодера Веронике на Вайб-Чек", "[E] Turn in Vibe Coder to Veronika for Vibe Check");
+            }
+            return LocalizationDB.T("[E] Арсенал и Таро Вероники", "[E] Veronika's Arsenal & Tarot");
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+
+            // Turn in carried Vibe Coder for bounty + Tarot reading + 777 Slot Machine roll!
+            if (gsm.CarriedCoder is VibeCoderNPC carried)
+            {
+                ProcessCoderTurnIn(gsm, carried);
+                return;
+            }
+
+            // First onboarding dialogue (4 crisp back-and-forth lines: 90s hero vs modern 2026 HR-tarot Veronika!)
+            if (!gsm.MetVeronika)
+            {
+                gsm.MetVeronika = true;
+                gsm.BaitStock = Mathf.Max(gsm.BaitStock, 1);
+                gsm.AdvanceOnboarding(OnboardingStep.CatchFrogs);
+                SpeakLine("vo_veronika_intro", null);
+                gsm.QueueDialogue(
+                    (LocalizationDB.T(
+                        "Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+                        "Hero: Hey lady, two orange blocky guys are protesting outside and the lobby lift is wrecked. What the hell is going on?",
+                        "主角：喂美女，门口两个橙色方块在闹事，楼下电梯也被砸烂了。这儿到底怎么回事？"), 3.9f),
+                    (LocalizationDB.T(
+                        "Вероника: Наш ИИ-Агент v0.1 захватил башню и вырубил лифты! Прогеры слетели с катушек на вайб-кодинге, а из багов попёрли жабычи.",
+                        "Veronika: Our AI Agent v0.1 hijacked the tower and killed the lifts! Coders went feral on vibe-coding, and bug-frogs spilled out of prod.",
+                        "维罗妮卡：我们的 AI 特工 v0.1 劫持了大楼还关了电梯！程序员写氛围代码写疯了，Bug 里还蹦出一堆蛤蟆。"), 4.4f),
+                    (LocalizationDB.T(
+                        "Герой: Понятно, дурдом на выезде... Как мне на второй этаж-то пробиться?",
+                        "Hero: Got it, total madhouse... So how do I break through to Floor 2?",
+                        "主角：懂了，大型疯人院……那我怎么冲上 2 楼？"), 3.2f),
+                    (LocalizationDB.T(
+                        "Вероника: Через Техчасть на севере — но нужен Паяльник ($90) и Пропуск СБ ($1000). Лови кодеров и жабычей, тащи ко мне на Вайб-Чек — и закрутим башку в HR-крутилке!",
+                        "Veronika: Through North Tech Section — grab a Soldering Iron ($90) and Security Pass ($1000). Catch coders & bug-frogs, bring them for a Vibe Check and spin my HR Wheel!",
+                        "维罗妮卡：走北侧技术区——需要电烙铁 ($90) 和安保门禁卡 ($1000)。去抓程序员和蛤蟆带回来做氛围测评，顺便转转我的 HR 大转盘！"), 5.0f)
+                );
+                return;
+            }
+
+            if (gsm.BaitStock <= 0)
+            {
+                gsm.BaitStock = 1;
+            }
+
+            // Open Veronika's Arsenal & Upgrades Shop
+            string vo = TarotGreetingsVo[_greetingIndex % TarotGreetingsVo.Length];
+            _greetingIndex++;
+            SpeakLine(vo, null);
+            gsm.SetScreen(GameScreen.Shop);
+        }
+
+        public void SpeakLine(string voClipName, string bannerFallback)
+        {
+            float dur = StudioAudioSystem.Instance != null ? StudioAudioSystem.Instance.PlayVeronikaVo(voClipName) : 0f;
+            if (dur <= 0.05f && LipSync != null)
+            {
+                LipSync.TriggerFallbackSpeech(3.0f);
+            }
+            if (!string.IsNullOrEmpty(bannerFallback))
+            {
+                GameStateManager.Instance?.RequestBanner(bannerFallback, Mathf.Max(3.2f, dur));
+            }
+        }
+
+        private void ProcessCoderTurnIn(GameStateManager gsm, VibeCoderNPC coder)
+        {
+            var spec = coder.Species;
+            bool isShiny = coder.IsShiny;
+            int bounty = spec.Bounty;
+            if (isShiny)
+            {
+                bounty *= 2;
+                gsm.ShinyCodersCaught++;
+            }
+            if (gsm.HasUpgrade(Sidegrade.NetPro90s))
+            {
+                bounty = Mathf.RoundToInt(bounty * 1.35f);
+            }
+            bounty = Mathf.RoundToInt(bounty * gsm.CashMultiplier);
+
+            string tarotCard = spec.Archetype switch
+            {
+                CoderArchetype.SeniorArchitect => "XVI Башня",
+                CoderArchetype.TeamLeadMeeter => "X Колесо Фортуны",
+                CoderArchetype.CryptoBro => "XV Дьявол",
+                _ => "0 Шут"
+            };
+            string mbti = spec.Archetype switch
+            {
+                CoderArchetype.SeniorArchitect => "INTJ",
+                CoderArchetype.TeamLeadMeeter => "ENTJ",
+                CoderArchetype.CryptoBro => "ENFP",
+                _ => "INFP"
+            };
+
+            gsm.LastTarotVerdict = $"{LocalizationDB.Tr("Вайб-Чек")} — {LocalizationDB.Tr(tarotCard)} ({mbti})";
+            gsm.TotalCodersSoldToHr++;
+            gsm.OnCoderHandled(spec, true);
+            gsm.CarriedCoder = null;
+            Destroy(coder.gameObject);
+
+            string cashTag = isShiny
+                ? $"★ {LocalizationDB.Tr(spec.NameRu)} ×2 ({gsm.LastTarotVerdict})"
+                : $"{LocalizationDB.Tr(spec.NameRu)} ({gsm.LastTarotVerdict})";
+            gsm.AddCash(bounty, cashTag);
+            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
+
+            // Trigger HR-Roulette ONLY for Shiny or Rare+ coders (Common coders give crisp cash + Tarot verdict!)
+            if (isShiny || spec.Rarity >= VibeCoderRarity.Rare)
+            {
+                if (isShiny)
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.95f);
+                    SpeakLine("vo_veronika_tarot_1", LocalizationDB.T(
+                        "СИЯЮЩИЙ КАДР! ЗАКРУТИМ БАШКУ В HR-КРУТИЛКЕ!",
+                        "SHINY CODER! SPINNING THE HR WHEEL!",
+                        "闪光稀有程序员！启动 HR 幸运大转盘！"));
+                }
+                else
+                {
+                    SpeakLine("vo_veronika_tarot_1", gsm.LastTarotVerdict);
+                }
+
+                VibeCoderRarity rollRarity = isShiny && spec.Rarity < VibeCoderRarity.Rare
+                    ? VibeCoderRarity.Rare
+                    : spec.Rarity;
+                gsm.Slot.StartRoll(gsm, rollRarity);
+                StudioAudioSystem.Instance?.StartSlotLoop();
+                gsm.SetScreen(GameScreen.SlotMachine);
+            }
+            else
+            {
+                SpeakLine("vo_veronika_tarot_1", gsm.LastTarotVerdict);
+                gsm.TryTriggerStoryBeat(1 << 2, LocalizationDB.T(
+                    "Герой: Погоди... ты реально оцениваешь прогеров по картам Таро и четырём буквам?! Ну и контора...",
+                    "Hero: Wait... you seriously grade coders with Tarot cards and four MBTI letters?! What a company...",
+                    "主角：等等……你真拿塔罗牌和四个字母给程序员定级？！什么奇葩公司……"), 4.2f, queue: true);
+            }
+        }
+    }
+
+    public enum StationKind
+    {
+        BugTerminal,
+        CoffeeMachine,
+        MacBookBaitDesk,
+        WaterCooler,
+        GalleyWorkstation,
+        ArsenalCounter,
+        ContractBoard,
+        NorthElevatorPanel,
+        NorthElevatorCabinEscape,
+        ServerRack
+    }
+
+
+
+    public sealed class WaterPuddleHazard : MonoBehaviour, IElectrifiable
+    {
+        public InteractableStation OwnerStation;
+
+        public void Electrify(float duration)
+        {
+            OwnerStation?.Electrify(duration);
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            var boss = other.GetComponentInParent<ElevatorBossController>();
+            if (boss != null && boss.IsInCombat)
+            {
+                boss.NotifyEnteredWaterPuddle(OwnerStation != null && OwnerStation.ElectrifiedTimer > 0f);
+            }
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (OwnerStation != null && OwnerStation.ElectrifiedTimer > 0f)
+            {
+                var dmg = other.GetComponentInParent<IDamageable>();
+                if (dmg != null && other.GetComponentInParent<Player.PlayerFPSController>() == null)
+                {
+                    dmg.ApplyDamage(new DamageInfo
+                    {
+                        Amount = 22f * Time.deltaTime,
+                        EgoBreakMultiplier = 2.8f,
+                        ArmorPiercing = 1f,
+                        Kind = DamageKind.Electric,
+                        HitPoint = other.transform.position,
+                        HitDirection = Vector3.up
+                    });
+                }
+            }
+        }
+    }
+}

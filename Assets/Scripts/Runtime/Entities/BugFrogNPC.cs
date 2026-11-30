@@ -1,0 +1,265 @@
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Entities
+{
+    public enum BugFrogTier
+    {
+        Hopper1Dollar = 0,
+        Syntax2Dollar = 1,
+        Crash4Dollar = 2,
+        Hotfix8Dollar = 3
+    }
+
+    /// <summary>
+    /// Hopping wind-up Jaba-frog NPC strictly capped at 3 on Floor 1 by BugFrogManager.
+    /// Spawns real prop_bug_frog.glb (or prop_frog_jaba fallback) scaled cleanly on the marble floor
+    /// with tier pigment tinting and lively squash-and-stretch hopping!
+    /// Common frogs are hand-catchable via [E]; rare/epic frogs require CaptureNet strike!
+    /// </summary>
+    public sealed class BugFrogNPC : MonoBehaviour, IInteractable, IDamageable
+    {
+        public BugFrogTier Tier = BugFrogTier.Hopper1Dollar;
+        public int DollarValue = 1;
+        public bool RequiresNet = false;
+
+        private Transform _visualRoot;
+        private float _hopCooldown;
+        private bool _airborne;
+        private Vector3 _hopStart;
+        private Vector3 _hopEnd;
+        private float _hopElapsed;
+        private const float HopDuration = 0.46f;
+        private bool _caught;
+
+        public void Initialize(BugFrogTier tier, Vector3 spawnPos)
+        {
+            Tier = tier;
+            transform.position = new Vector3(spawnPos.x, 0.01f, spawnPos.z);
+
+            Color32 tint;
+            switch (tier)
+            {
+                case BugFrogTier.Syntax2Dollar:
+                    DollarValue = 25;
+                    RequiresNet = false;
+                    tint = new Color32(48, 224, 245, 255);
+                    break;
+                case BugFrogTier.Crash4Dollar:
+                    DollarValue = 40;
+                    RequiresNet = true;
+                    tint = new Color32(246, 74, 58, 255);
+                    break;
+                case BugFrogTier.Hotfix8Dollar:
+                    DollarValue = 65;
+                    RequiresNet = true;
+                    tint = new Color32(255, 212, 62, 255);
+                    break;
+                default:
+                    DollarValue = 15;
+                    RequiresNet = false;
+                    tint = new Color32(96, 232, 78, 255);
+                    break;
+            }
+
+            BuildVisual(tint);
+            _hopCooldown = UnityEngine.Random.Range(0.4f, 1.3f);
+        }
+
+        private void BuildVisual(Color32 tint)
+        {
+            var vr = new GameObject("FrogVisualRoot");
+            vr.transform.SetParent(transform, false);
+            _visualRoot = vr.transform;
+
+            GameObject model = RuntimeModelLoader.TryInstantiateModel("Characters", "prop_bug_frog", _visualRoot)
+                ?? RuntimeModelLoader.TryInstantiateModel("Characters", "prop_frog_jaba", _visualRoot)
+                ?? RuntimeModelLoader.TryInstantiateModel("Environment", "prop_frog_jaba", _visualRoot);
+
+            if (model != null)
+            {
+                foreach (var c in model.GetComponentsInChildren<Collider>(true))
+                {
+                    Destroy(c);
+                }
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                // prop_bug_frog.glb is 0.171m tall natively -> scale 1.55x (~26cm) for crisp readability on marble floor
+                model.transform.localScale = Vector3.one * (Tier == BugFrogTier.Hotfix8Dollar ? 1.75f : 1.55f);
+                ApplyTierTint(model, tint, Tier == BugFrogTier.Hotfix8Dollar);
+            }
+            else
+            {
+                var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                body.name = "FrogBody";
+                body.transform.SetParent(_visualRoot, false);
+                body.transform.localPosition = new Vector3(0f, 0.14f, 0f);
+                body.transform.localScale = new Vector3(0.32f, 0.22f, 0.36f);
+                Destroy(body.GetComponent<Collider>());
+                body.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(tint, 0.25f, 0.6f, (Color)tint * 0.25f);
+            }
+
+            if (GetComponent<SphereCollider>() == null)
+            {
+                var col = gameObject.AddComponent<SphereCollider>();
+                col.center = new Vector3(0f, 0.18f, 0f);
+                col.radius = 0.36f;
+            }
+        }
+
+        private static void ApplyTierTint(GameObject model, Color32 tint, bool goldGlow)
+        {
+            Color col = tint;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.materials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string mn = m.name.ToLowerInvariant();
+                    // Keep eyes/key accents distinct, tint body/shell cleanly
+                    if (mn.Contains("eye") || mn.Contains("pupil") || mn.Contains("brass") || mn.Contains("key")) continue;
+                    Color blended = Color.Lerp(Color.white, col, 0.72f);
+                    if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", blended);
+                    if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", blended);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", blended);
+                    if (m.HasProperty("_Color")) m.SetColor("_Color", blended);
+                    if (goldGlow)
+                    {
+                        var goldEm = new Color(1.1f, 0.82f, 0.15f);
+                        if (m.HasProperty("emissiveFactor")) m.SetVector("emissiveFactor", goldEm);
+                        if (m.HasProperty("_EmissionColor"))
+                        {
+                            m.EnableKeyword("_EMISSION");
+                            m.SetColor("_EmissionColor", goldEm);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (_caught || gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+
+            float dt = Time.deltaTime;
+            if (_airborne)
+            {
+                _hopElapsed += dt;
+                float t = Mathf.Clamp01(_hopElapsed / HopDuration);
+                Vector3 pos = Vector3.Lerp(_hopStart, _hopEnd, t);
+                float arc = Mathf.Sin(t * Mathf.PI);
+                pos.y = 0.01f + arc * 0.62f;
+                transform.position = pos;
+
+                if (_visualRoot != null)
+                {
+                    float stretch = 1f + arc * 0.22f;
+                    float inv = 1f / Mathf.Sqrt(stretch);
+                    _visualRoot.localScale = new Vector3(inv, stretch, inv);
+                }
+
+                if (t >= 1f)
+                {
+                    _airborne = false;
+                    _hopCooldown = UnityEngine.Random.Range(0.65f, 1.65f);
+                    if (_visualRoot != null) _visualRoot.localScale = Vector3.one;
+                }
+            }
+            else
+            {
+                _hopCooldown -= dt;
+                if (_visualRoot != null)
+                {
+                    float idleSquash = 1f + Mathf.Sin(Time.time * 6.5f + GetInstanceID()) * 0.04f;
+                    _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
+                }
+                if (_hopCooldown <= 0f)
+                {
+                    StartHop();
+                }
+            }
+        }
+
+        private void StartHop()
+        {
+            _airborne = true;
+            _hopElapsed = 0f;
+            _hopStart = transform.position;
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float dist = UnityEngine.Random.Range(1.2f, 2.6f);
+            Vector3 target = _hopStart + new Vector3(Mathf.Cos(angle) * dist, 0f, Mathf.Sin(angle) * dist);
+            // Keep frogs lively in the South Lobby Atrium
+            target.x = Mathf.Clamp(target.x, -8.2f, 8.2f);
+            target.z = Mathf.Clamp(target.z, 2.2f, 13.4f);
+            target.y = 0.01f;
+            if (Physics.CheckSphere(target + Vector3.up*.39f,.30f,~0,QueryTriggerInteraction.Ignore))
+                target = _hopStart;
+            _hopEnd = target;
+
+            Vector3 dir = _hopEnd - _hopStart;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(dir.normalized);
+        }
+
+        public bool CanInteract()
+        {
+            var gsm = GameStateManager.Instance;
+            return !_caught && gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+        }
+
+        public string GetPromptText()
+        {
+            string label = Tier switch
+            {
+                BugFrogTier.Syntax2Dollar => LocalizationDB.T("Кэш-жабыч ($25)", "Cache-Frog ($25)"),
+                BugFrogTier.Crash4Dollar => LocalizationDB.T("Краш-жабыч 500 ($40 — Сачок!)", "Crash-Frog 500 ($40 — Net!)"),
+                BugFrogTier.Hotfix8Dollar => LocalizationDB.T("Золотой Хотфикс-жабыч ($65 — Сачок!)", "Golden Hotfix-Frog ($65 — Net!)"),
+                _ => LocalizationDB.T("Жабыч-баг ($15)", "Bug-Frog ($15)")
+            };
+            return $"[E] {label}";
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            if (_caught) return;
+            if (RequiresNet && (GameStateManager.Instance == null || !GameStateManager.Instance.HasWeapon(WeaponType.CaptureNet)))
+            {
+                GameStateManager.Instance?.RequestBanner(
+                    LocalizationDB.T("Выскальзывает из голых рук — купи Сачок за $15 у Вероники!", "Too slippery for bare hands — buy the Capture Net ($15) from Veronika!"),
+                    2.6f);
+                StartHop();
+                return;
+            }
+            CatchFrog();
+        }
+
+        public bool ApplyDamage(DamageInfo info)
+        {
+            if (_caught) return false;
+            if (info.Kind == DamageKind.Net || !RequiresNet)
+            {
+                CatchFrog();
+                return true;
+            }
+            return false;
+        }
+
+        private void CatchFrog()
+        {
+            if (_caught) return;
+            _caught = true;
+            GameStateManager.Instance?.AddPocketFrog(DollarValue);
+            StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.35f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.2f, Vector3.up, 10, new Color(0.45f, 1f, 0.45f));
+            Destroy(gameObject);
+        }
+    }
+
+
+}

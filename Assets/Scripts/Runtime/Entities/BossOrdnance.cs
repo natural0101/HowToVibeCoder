@@ -1,0 +1,195 @@
+using UnityEngine;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+
+namespace HowToVibeCoder.Entities
+{
+    public static class BossOrdnance
+    {
+        static readonly Material[] Profiles = new Material[4];
+        public static Material Profile(int index)
+        {
+            if (!Profiles[index])
+            {
+                Profiles[index] = new Material(Resources.Load<Shader>("Shaders/AtriumParticles"));
+                Profiles[index].SetFloat("_Mode", index);
+                if(index!=0) Profiles[index].SetFloat("_Dst",1);
+            }
+            return Profiles[index];
+        }
+
+        static ParticleSystem Layer(Transform parent, string name, int profile, Color tint,
+            float life, float size, float speed, float rate, int burst, float growth, float angle)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = rate > 0;
+            main.duration = main.loop ? 2 : .1f;
+            main.startColor = tint;
+            main.startLifetime = life;
+            main.startSize = new ParticleSystem.MinMaxCurve(size*.75f,size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed*.55f,speed);
+            main.startRotation = new ParticleSystem.MinMaxCurve(-3f,3f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.radius = .012f;
+            shape.angle = angle;
+            var emission = ps.emission;
+            emission.rateOverTime = rate;
+            if (burst > 0) emission.SetBursts(new[]{new ParticleSystem.Burst(0,(short)burst)});
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(profile == 0 ? Color.gray : Color.white,1)},
+                new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(0,1)});
+            fade.color = grad;
+            var scale = ps.sizeOverLifetime;
+            scale.enabled = true;
+            scale.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0,1,1,growth));
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = Profile(profile);
+            if (profile == 1 && speed > 3) {
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = .038f;
+                renderer.lengthScale = 1.2f;
+            }
+            ps.Play();
+            return ps;
+        }
+
+        static Material scorch;
+        public static void Scorch(Vector3 point)
+        {
+            if(!Physics.Raycast(point+Vector3.up*.25f,Vector3.down,out var hit,4,~0,QueryTriggerInteraction.Ignore)) return;
+            var mark=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var col=mark.GetComponent<Collider>(); col.enabled=false; Object.Destroy(col);
+            mark.name="Blast scorch";
+            mark.transform.SetPositionAndRotation(hit.point+hit.normal*.005f,Quaternion.FromToRotation(Vector3.up,hit.normal));
+            mark.transform.localScale=new Vector3(.58f,.002f,.49f);
+            if(!scorch) scorch=new Material(Shader.Find("Universal Render Pipeline/Lit")) {color=new Color(.065f,.06f,.055f)};
+            mark.GetComponent<Renderer>().sharedMaterial=scorch;
+            Object.Destroy(mark,24);
+        }
+        public static void PropImpact(Vector3 point,bool electric)
+        {
+            var go=new GameObject("Prop impact");
+            go.transform.SetPositionAndRotation(point,Quaternion.LookRotation(Vector3.up));
+            Layer(go.transform,"Dust",0,new Color(.46f,.42f,.38f,.5f),.7f,.075f,.8f,0,6,2,38);
+            Layer(go.transform,"Fragments",1,electric?new Color(.1f,3,4):new Color(.9f,.59f,.32f),.43f,.035f,4,0,15,.2f,65);
+            Object.Destroy(go,1);
+        }
+
+        public static void Exhaust(Transform rocket)
+        {
+            var nozzle = new GameObject("Motor exhaust").transform;
+            nozzle.SetParent(rocket,false);
+            nozzle.localPosition = Vector3.back*.31f;
+            nozzle.localRotation = Quaternion.Euler(0,180,0);
+            Layer(nozzle,"Turbulent wake",0,new Color(.63f,.66f,.69f,.83f),.78f,.22f,1,115,0,4,22);
+            Layer(nozzle,"Incandescent grit",1,new Color(1,.38f,.06f),.32f,.036f,5,85,0,.2f,16);
+            Layer(nozzle,"Motor flame",1,new Color(5,2,.28f),.09f,.16f,2,110,0,.22f,6);
+            var light=nozzle.gameObject.AddComponent<Light>();
+            light.color=new Color(1,.34f,.06f); light.intensity=3; light.range=3;
+        }
+
+        public static GameObject Impact(Vector3 pos, Vector3 outward)
+        {
+            var go = new GameObject("Ordnance airburst");
+            go.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(outward));
+            Layer(go.transform,"Rolling smoke",0,new Color(.39f,.32f,.29f,.9f),1.15f,.55f,2.6f,0,23,3,80);
+            Layer(go.transform,"Hot fragments",1,new Color(1,.32f,.045f),.56f,.073f,9,0,68,.14f,78);
+            Layer(go.transform,"Ignition",1,new Color(1,.58f,.19f),.19f,1.4f,.3f,0,3,1.4f,40);
+            Layer(go.transform,"Pressure front",3,new Color(1.8f,.65f,.16f,.64f),.35f,.32f,0,0,1,12,0);
+            var flash=go.AddComponent<Light>();
+            flash.range=6; flash.color=new Color(1,.38f,.09f); flash.intensity=6;
+            if(Application.isPlaying) {Object.Destroy(flash,.11f); Object.Destroy(go,1.4f);}
+            return go;
+        }
+    }
+
+    public sealed class BossHunterDrone : MonoBehaviour, IDamageable
+    {
+        ElevatorBossController owner;
+        Vector3 lockedAim;
+        bool warned;
+        float phase, age, cooldown, health=28;
+        LineRenderer laser;
+        public static BossHunterDrone Deploy(ElevatorBossController boss,float offset,Vector3 aim)
+        {
+            var go = new GameObject("Hunter drone");
+            var drone=go.AddComponent<BossHunterDrone>();
+            drone.owner=boss; drone.phase=offset; drone.cooldown=2.1f+offset*.2f;
+            Instantiate(boss.DronePrefab,go.transform,false);
+            go.AddComponent<BoxCollider>().size=new Vector3(.54f,.18f,.38f);
+            drone.laser=go.AddComponent<LineRenderer>();
+            drone.laser.sharedMaterial=BossOrdnance.Profile(1);
+            drone.laser.startColor=new Color(3,.015f,.04f,.9f);
+            drone.laser.endColor=new Color(2,.012f,.028f,.55f);
+            drone.laser.startWidth=.022f; drone.laser.endWidth=.011f;
+            drone.laser.positionCount=2;
+            drone.Track(aim);
+            return drone;
+        }
+        void Track(Vector3 aim)
+        {
+            float arc=age*.74f+phase;
+            transform.position=owner.transform.position+new Vector3(1.85f*Mathf.Cos(arc),2.05f+.34f*Mathf.Sin(arc*2+.3f),-1+.73f*Mathf.Sin(arc));
+            transform.LookAt(aim);
+            laser.SetPosition(0,transform.position+transform.forward*.18f);
+            laser.SetPosition(1,aim);
+        }
+        void Update()
+        {
+            if(!owner || !owner.IsInCombat){Destroy(gameObject);return;}
+            var player=PlayerFPSController.Instance;
+            if(!player)return;
+            age+=Time.deltaTime; cooldown-=Time.deltaTime;
+            var aim=player.transform.position+Vector3.up+Vector3.right*Mathf.Sin(age*3+phase)*Mathf.Clamp01(cooldown-.2f);
+            if(!warned && cooldown<=.85f){
+                warned=true; lockedAim=aim;
+                HowToVibeCoder.Audio.StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",transform.position,.35f,1.8f);
+            }
+            laser.startWidth=warned?.045f:.012f;
+            laser.startColor=warned?new Color(4,.03f,.08f):Color.red;
+            Track(warned?lockedAim:aim);
+            if(cooldown<=0){
+                HunterPulse.Fire(laser.GetPosition(0)+transform.forward*.15f,transform.forward);
+                warned=false; cooldown=4.5f;
+            }
+        }
+        public bool ApplyDamage(DamageInfo info){
+            if(health<=0)return false;
+            health-=info.Amount;
+            if(health<=0){BossOrdnance.Impact(transform.position,Vector3.up);Destroy(gameObject);}
+            return true;
+        }
+    }
+
+    public sealed class HunterPulse : MonoBehaviour
+    {
+        float age;
+        public static void Fire(Vector3 pos,Vector3 dir){
+            var go=new GameObject("Hunter plasma bolt");
+            go.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(dir));
+            var line=go.AddComponent<LineRenderer>();
+            line.useWorldSpace=false;line.positionCount=2;line.sharedMaterial=BossOrdnance.Profile(1);
+            line.startColor=line.endColor=new Color(4,.07f,.19f);
+            line.startWidth=.075f;line.endWidth=.025f;
+            line.SetPosition(0,Vector3.zero);line.SetPosition(1,Vector3.back*.32f);
+            go.AddComponent<HunterPulse>();
+        }
+        void Update(){
+            float step=14*Time.deltaTime;age+=Time.deltaTime;
+            if(Physics.Raycast(transform.position,transform.forward,out var hit,step,~0,QueryTriggerInteraction.Ignore)){
+                hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(20,transform.position);
+                Destroy(gameObject);return;
+            }
+            transform.position+=transform.forward*step;
+            if(age>2)Destroy(gameObject);
+        }
+    }
+}
