@@ -1,0 +1,168 @@
+{
+  "status": "CHECKPOINT_SAVED",
+  "owned_pid": 121716,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_121658\\manifest.json",
+  "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json",
+    "parent_report_sha256": "1e3e432c9d2ffd59148ec7e609656c891cc9403a95dd9ca0f101dcb8fc6a7155",
+    "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "launch_driver": {
+        "returncode": 0,
+        "stdout": "\"C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_121658\\\\campaign-input-report.json\"\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "readiness_observations": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 1.25,
+      "eval_timeout_seconds": 6,
+      "read_only_error": "Owned CLI command failed: {\n  \"success\": false,\n  \"command\": \"command\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"code\": \"EDITOR_CONNECTION_LOST\",\n      \"message\": \"Failed to execute command 'script': the Editor closed the connection without answering, as it does for an evalToken it doesn't accept; the command may not have run. Editor мог всё же выполнить её, например если команда запустила перезагрузку скриптов. Проверьте результат, прежде чем запускать её снова.\"\n    }\n  ],\n  \"warnings\": []\n}\n "
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 6.26600000000326,
+      "eval_timeout_seconds": 6,
+      "read_only_error": "Command '['unity', 'command', 'script', 'eval', '--file', 'C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_121658\\\\read-play-readiness.cs', '--timeout', '6', '--caller', 'plugin', '--skill', 'unity-cli', '--project-path', 'C:\\\\Users\\\\se-20\\\\.gemini\\\\antigravity\\\\scratch\\\\HowToVibeCoder_Unity', '--pid', '121716', '--format', 'json']' timed out after 6.25 seconds"
+    },
+    {
+      "attempt": 3,
+      "elapsed_seconds": 1.1560000000026776,
+      "eval_timeout_seconds": 3,
+      "snapshot": {
+        "pid": 121716,
+        "playing": true,
+        "compiling": false,
+        "updating": false,
+        "frame": 19,
+        "realtime": 8.416168506519277,
+        "scene": "Floor1_Entropic",
+        "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+        "sceneHandle": -37406,
+        "gameInstance": 143058,
+        "playerInstance": 126844,
+        "screen": "MainMenu",
+        "floor": 1,
+        "started": false,
+        "pendingLoad": false,
+        "drivers": 0,
+        "driverObjects": 0
+      }
+    },
+    {
+      "attempt": 4,
+      "elapsed_seconds": 1.1569999999992433,
+      "eval_timeout_seconds": 2,
+      "snapshot": {
+        "pid": 121716,
+        "playing": true,
+        "compiling": false,
+        "updating": false,
+        "frame": 47,
+        "realtime": 9.780760106519274,
+        "scene": "Floor1_Entropic",
+        "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+        "sceneHandle": -37406,
+        "gameInstance": 143058,
+        "playerInstance": 126844,
+        "screen": "MainMenu",
+        "floor": 1,
+        "started": false,
+        "pendingLoad": false,
+        "drivers": 0,
+        "driverObjects": 0
+      }
+    },
+    {
+      "launch_attempt": {
+        "status": "IPC_RETURNED",
+        "pid": 121716,
+        "original_launch_sha256": "1f815effb0595fe602f649e5568c1900d1a3be4684aba36238b9047f89ff4b2d",
+        "guarded_launch_sha256": "e9bb28139dfb23cae4ad0f18310bcf8047f6e923bfe38c152457cdf242084127",
+        "mutating_attempts": 1,
+        "retry_allowed": false
+      }
+    },
+    {
+      "launch_outcome": {
+        "status": "IPC_RETURNED",
+        "pid": 121716,
+        "original_launch_sha256": "1f815effb0595fe602f649e5568c1900d1a3be4684aba36238b9047f89ff4b2d",
+        "guarded_launch_sha256": "e9bb28139dfb23cae4ad0f18310bcf8047f6e923bfe38c152457cdf242084127",
+        "mutating_attempts": 1,
+        "retry_allowed": false
+      }
+    }
+  ],
+  "readiness": {
+    "status": "READY",
+    "attempts": 4,
+    "previous": {
+      "pid": 121716,
+      "playing": true,
+      "compiling": false,
+      "updating": false,
+      "frame": 19,
+      "realtime": 8.416168506519277,
+      "scene": "Floor1_Entropic",
+      "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+      "sceneHandle": -37406,
+      "gameInstance": 143058,
+      "playerInstance": 126844,
+      "screen": "MainMenu",
+      "floor": 1,
+      "started": false,
+      "pendingLoad": false,
+      "drivers": 0,
+      "driverObjects": 0
+    },
+    "current": {
+      "pid": 121716,
+      "playing": true,
+      "compiling": false,
+      "updating": false,
+      "frame": 47,
+      "realtime": 9.780760106519274,
+      "scene": "Floor1_Entropic",
+      "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+      "sceneHandle": -37406,
+      "gameInstance": 143058,
+      "playerInstance": 126844,
+      "screen": "MainMenu",
+      "floor": 1,
+      "started": false,
+      "pendingLoad": false,
+      "drivers": 0,
+      "driverObjects": 0
+    },
+    "budget_seconds": 12.0,
+    "read_only": true
+  }
+}

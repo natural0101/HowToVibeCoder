@@ -1,0 +1,73 @@
+--- accepted_F3_probe
++++ F4_existing_active_boss_probe
+@@ -1278,8 +1278,8 @@
+     }
+     IEnumerator BoundedCampaign()
+     {
+-        if (parentHash != "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1")
+-            throw new InvalidOperationException("Restricted healing probe requires genuine103329 parent");
++        if (string.IsNullOrEmpty(parentHash))
++            throw new InvalidOperationException("Restricted healing probe requires a genuine active-F4-boss parent selected by prepare_segment");
+         if(report.resumed)
+         {
+             string path=Path.Combine(Application.persistentDataPath,"htvc_floor1_save.json");
+@@ -1304,14 +1304,14 @@
+             if(!report.resumeStateMatched) throw new InvalidOperationException("Continue differs from genuine checkpoint floor/inventory/health/position");
+         }
+         else throw new InvalidOperationException("Restricted healing probe requires native Continue");
+-        yield return Stage("F3 native station healing refusal",65,ProbeHealingStation());
++        yield return Stage("F4 native station healing refusal",65,ProbeHealingStation());
+         Finish("PASS", null);
+     }
+     HealingSnapshot HealingState(string phase, Component station)
+     {
+-        if (!G || G.CurrentFloor != 3 || !P || !D3 || !D3.Boss)
+-            throw new InvalidOperationException("F3 native healing observation lost its scene");
+-        var sample = new HealingSnapshot { phase = phase, station = station ? station.name : "not selected", currentInteractable = P.CurrentInteractable == null ? "none" : P.CurrentInteractable.ToString(), frame = Time.frameCount, elapsed = Now - begin, floor = G.CurrentFloor, cash = G.Cash, charges = G.CoffeeCharges, maxCharges = G.MaxCoffeeCharges, health = P.Health, maxHealth = P.MaxHealth, bossHealth = D3.Boss.Health, bossActive = D3.Boss.Active, bossDefeated = D3.Boss.Defeated, position = P.transform.position };
++        if (!G || G.CurrentFloor != 4 || !P || !D4 || !D4.Boss)
++            throw new InvalidOperationException("F4 native healing observation lost its scene");
++        var sample = new HealingSnapshot { phase = phase, station = station ? station.name : "not selected", currentInteractable = P.CurrentInteractable == null ? "none" : P.CurrentInteractable.ToString(), frame = Time.frameCount, elapsed = Now - begin, floor = G.CurrentFloor, cash = G.Cash, charges = G.CoffeeCharges, maxCharges = G.MaxCoffeeCharges, health = P.Health, maxHealth = P.MaxHealth, bossHealth = D4.Boss.Health, bossActive = D4.Boss.Active, bossDefeated = D4.Boss.Defeated, position = P.transform.position };
+         report.healingProbe.samples.Add(sample);
+         return sample;
+     }
+@@ -1337,21 +1337,20 @@
+     {
+         report.healingProbe.status = "RUNNING";
+         movement = Vector3.zero; fire = combat = hasLook = false; manualKeys.Clear();
+-        var station = S3("Coffee");
+-        var initial = HealingState("resumed-pre-boss", station);
+-        if (D3.Boss.Active || D3.Boss.Defeated || !D3.ReadyForBoss || report.shots != 0)
+-            throw new InvalidOperationException("F3 probe requires genuine ready pre-boss checkpoint");
++        var station = S4("Coffee");
++        var initial = HealingState("resumed-active-boss", station);
++        if (!D4.Boss.Active || D4.Boss.Defeated || !D4.ReadyForBoss || report.shots != 0)
++            throw new InvalidOperationException("F4 probe requires a genuine already-active boss checkpoint");
+         if (initial.charges < 1) throw new InvalidOperationException("Parent has no real carried coffee charge");
++        float initialShield = D4.Boss.RemainingDroneHealth;
+         yield return SettleForNavigation("healing probe after native resume");
+-        yield return Use(S3("BossStart"), () => D3.Boss.Active);
+-        var active = HealingState("after-native-boss-start", station);
+-        if (!active.bossActive || active.bossDefeated) throw new InvalidOperationException("Native E did not start F3 boss");
+-        // Wait for the real boss to damage the stationary player; no damage call or health write.
+-        movement = Vector3.zero; fire = combat = hasLook = false;
+-        yield return Until(() => P.Health < P.MaxHealth, 18f, "Natural F3 boss damage before healing test");
+-        var damaged = HealingState("after-natural-boss-damage", station);
++        // A full-health checkpoint may wait for an actual ongoing boss attack, never synthetic damage.
++        if (P.Health >= P.MaxHealth)
++            yield return Until(() => P.Health < P.MaxHealth, 18f, "Natural F4 boss damage before healing test");
++        var damaged = HealingState("genuine-damage-before-route", station);
+         if (!damaged.bossActive || damaged.bossDefeated || damaged.health <= 0 || damaged.health >= damaged.maxHealth)
+             throw new InvalidOperationException("No genuine surviving damage observation");
++        if (P.transform.position.y > 2f) yield return SecurityStairs(false);
+         yield return Navigate(station);
+         float aimDeadline = Now + 4f;
+         while (!ReferenceEquals(P.CurrentInteractable, station))
+@@ -1368,7 +1367,7 @@
+         if (afterCoffee.charges != beforeCoffee.charges - 1) throw new InvalidOperationException("Native H did not consume exactly one carried coffee charge");
+         yield return Wait(1.2f); yield return ProbeHealingPress(station, 2);
+         yield return Wait(1.2f); yield return ProbeHealingPress(station, 3);
+-        if (report.shots != 0 || !D3.Boss.Active || D3.Boss.Defeated || Mathf.Abs(D3.Boss.Health - initial.bossHealth) > .001f) throw new InvalidOperationException("Restricted probe changed boss combat");
++        if (report.shots != 0 || !D4.Boss.Active || D4.Boss.Defeated || Mathf.Abs(D4.Boss.Health - initial.bossHealth) > .001f || Mathf.Abs(D4.Boss.RemainingDroneHealth - initialShield) > .001f) throw new InvalidOperationException("Restricted probe changed boss combat");
+         report.healingProbe.status = "PASS";
+         Save();
+     }

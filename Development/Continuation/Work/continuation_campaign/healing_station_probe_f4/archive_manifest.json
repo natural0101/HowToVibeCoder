@@ -1,0 +1,55 @@
+{
+  "status": "ARCHIVED_CPU_CANDIDATE_NO_ELIGIBLE_PARENT",
+  "created_utc": "2026-12-03T09:10:00.469816+00:00",
+  "files": [
+    {
+      "path": "healing_station_probe_f4/BoundedCampaignInputDriver.cs",
+      "sha256": "14e47f4a56a4789ce1ca0ee4cd60585c0f939f7d2538bc65ed9c556c77687eeb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "healing_station_probe_f4/checks_receipt.json",
+      "sha256": "f471a4e3c9be879c180cf118e3dfea0e3b246c852574739df452d6bf8336af95",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\checks_receipt.json"
+    },
+    {
+      "path": "healing_station_probe_f4/check_staging.py",
+      "sha256": "bb66d5b56793457f11ec0bb1a1dfac11fe1d056cc377043d1d71d4a7ec6a0148",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\check_staging.py"
+    },
+    {
+      "path": "healing_station_probe_f4/parent_guard.py",
+      "sha256": "92b6b69ea6f1fcca46cda58b50f3f18c1e2a47e7e705fe5d42a2c67333e97795",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\parent_guard.py"
+    },
+    {
+      "path": "healing_station_probe_f4/prepare_segment.py",
+      "sha256": "c0e4d63a769cd08cd15612d400eeb2fcc172b75155c610ceb5d2db79175fe3d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\prepare_segment.py"
+    },
+    {
+      "path": "healing_station_probe_f4/probe.diff",
+      "sha256": "1b8523d0a787cbda14339f98dd2c4c6bc89dbaadd9d1f1eb09f3c9157acc0481",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\probe.diff"
+    },
+    {
+      "path": "healing_station_probe_f4/README.md",
+      "sha256": "e3d7c6fe58cc9444cdc15578c2e18b4e102657ac96d0d55c565aae332dac9fea",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4\\README.md"
+    },
+    {
+      "path": "healing_station_probe_f4/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_healing_f4_ready_v5.py",
+      "sha256": "902e276644a17aa6045fb06929fda9526e8241570de95dc74a2902166623f8db",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f4_ready_v5.py"
+    }
+  ],
+  "git_exact_bytes": true,
+  "launch_manifest_issued": false,
+  "live_acceptance": false,
+  "main_campaign_parent_unchanged": "120116"
+}

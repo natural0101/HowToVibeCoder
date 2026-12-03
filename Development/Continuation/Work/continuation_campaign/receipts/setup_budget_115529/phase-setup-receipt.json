@@ -1,0 +1,36 @@
+{
+  "status": "PHASE_SETUP_FAILED",
+  "owned_pid": 108988,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_115529\\manifest.json",
+  "parent_checkpoint_sha256": "65b81a25e75d15b31188c15429a8d0e947dbf36fcad1054fc217431946a89e0e",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_113731\\campaign-input-report.json",
+    "parent_report_sha256": "1267e4dfb92529f61a08ee0a1c3acc12d5fbdfdbb9aaadd7b9a9233caf22b05b",
+    "parent_checkpoint_sha256": "65b81a25e75d15b31188c15429a8d0e947dbf36fcad1054fc217431946a89e0e",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "error": "Play did not produce two stable advancing MainMenu frames within bounded readiness budget"
+}

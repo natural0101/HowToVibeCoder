@@ -1,0 +1,24 @@
+{
+  "status": "NATIVE_CONTINUE_REACHED_VICTORY",
+  "parent_checkpoint_sha256": "bc25e3ef2fc79bff8081d67a3acea7c42bb27b55630cd76d5cc5ee64a24483d5",
+  "parent_scope": "121658 physically began exit and natively saved at z=-24.2230816, Finished=false; boss defeated and Verdict1.",
+  "current_run_scope": "Native Continue matched exact position and state, then Victory appeared at frame73 before any route or station interaction. No new physical final passage was performed in122102.",
+  "strict_resume_position_delta": 0,
+  "victory_frame": 73,
+  "interactions": 0,
+  "shots": 0,
+  "new_checkpoint_created": false,
+  "root_report": "Root viewed final PNG; owned launcher50156 nativeExit0/exactrestore; wrapper43969 exit0.",
+  "GP001_remaining": [
+    "Fresh continuous native final passage observed through Victory",
+    "Authored final save/readback and usable menu/Continue after completion",
+    "Exact standalone acceptance"
+  ],
+  "GP003_remaining": [
+    "F4 native healing denial: exposed-route sibling prepared, not yet live accepted",
+    "After-victory station refill",
+    "Exact standalone acceptance"
+  ],
+  "blanket_findings_closed": false,
+  "installer_acceptance": false
+}

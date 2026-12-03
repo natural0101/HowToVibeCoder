@@ -1,0 +1,63 @@
+{
+  "CurrentFloor": 4,
+  "Cash": 7925,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 74.0,
+  "CoffeeCharges": 1,
+  "PlayerPos": {
+    "x": 0.011812940239906311,
+    "y": 0.18999987840652466,
+    "z": -24.223081588745117
+  },
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "AuditMask": 7,
+    "EvidenceChoice": 2,
+    "Briefed": true,
+    "LeaksSealed": true,
+    "IdentityVerified": true,
+    "Finished": false,
+    "FrogsDelivered": 0,
+    "KeyMask": 3,
+    "LaserMask": 7,
+    "Verdict": 1,
+    "Boss": {
+      "Active": false,
+      "Defeated": true,
+      "Health": 0.0,
+      "Landing": 0.0,
+      "Intro": 0.0,
+      "DroneHealth": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Position": {
+        "x": 7.044255256652832,
+        "y": 0.0,
+        "z": -9.181485176086426
+      },
+      "LandingFrom": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": -22.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.3521558940410614,
+        "z": 0.0,
+        "w": 0.9359413385391235
+      }
+    }
+  },
+  "checkpoint_sha256": "bc25e3ef2fc79bff8081d67a3acea7c42bb27b55630cd76d5cc5ee64a24483d5",
+  "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "main_campaign_parent": "121658",
+  "healing_parent": "120841",
+  "root_report": "Root viewed bossdone and Pause Save pixels; ownedPID121716 native exit0; exact owner-state restore.",
+  "final_passage": "Started physically, bounded save before Victory.",
+  "finale_accepted": false,
+  "standalone_acceptance": false,
+  "installer_acceptance": false
+}

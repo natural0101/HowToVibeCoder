@@ -1,0 +1,84 @@
+{
+  "status": "DIAGNOSED_NO_READINESS_QUERY_ATTEMPT",
+  "parent_unchanged": "113731",
+  "parent_checkpoint_sha256": "65b81a25e75d15b31188c15429a8d0e947dbf36fcad1054fc217431946a89e0e",
+  "driver_started": false,
+  "driver_started_evidence": [
+    "No attempt marker",
+    "No report",
+    "No readiness observations; code breaks before command at remaining<1.3s"
+  ],
+  "phase_start_age_seconds": 53.382798194885254,
+  "readiness_snippet_file_age_seconds_approx": 58.93301010131836,
+  "launch_age_limit_seconds": 60.0,
+  "segment_seconds": 60.0,
+  "readiness_budget_from_file_timestamp_approx": 1.0669898986816406,
+  "cause": "Late acceptance-phase start and scene/Play setup consumed the remaining age140 budget before a single readiness read. Generic readiness timeout does not establish a stuck probe.",
+  "next_run": "Start the60second phase promptly after owned Editor readiness, preferably by age40seconds; preserve age140 exit boundary and180second watchdog. No blind mutation retry or budget extension.",
+  "root_report": "Native exit0 and exact owner-state restore. Wrapper confirms delayed exit request and exited process; final auto_tick5s timed out.",
+  "saved_log_sha256": "a16435884e55bed768d22f3e2129dd82c7798f95c94526053f984bdda7e70c36",
+  "saved_log_original_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\setup_budget_115529\\live-editor-108988.log",
+  "lifecycle_excerpt": [
+    {
+      "line": 9,
+      "text": "Date: 2026-12-03T08:55:30Z"
+    },
+    {
+      "line": 131,
+      "text": "Domain Reload Profiling: 575ms"
+    },
+    {
+      "line": 256,
+      "text": "Domain Reload Profiling: 3491ms"
+    },
+    {
+      "line": 367,
+      "text": "Loaded scene 'Assets/Scenes/Floor4_Security.unity'"
+    },
+    {
+      "line": 433,
+      "text": "Loaded scene 'Assets/Scenes/Floor1_Entropic.unity'"
+    },
+    {
+      "line": 443,
+      "text": "Reloading assemblies for play mode."
+    },
+    {
+      "line": 444,
+      "text": "Reloading assemblies after forced synchronous recompile."
+    },
+    {
+      "line": 484,
+      "text": "Pipeline Server stopped"
+    },
+    {
+      "line": 497,
+      "text": "Domain Reload Profiling: 2402ms"
+    },
+    {
+      "line": 529,
+      "text": "Asset Pipeline Refresh (id=50aa98b552350c5409091f8edac6223e): Total: 2.534 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)"
+    },
+    {
+      "line": 580,
+      "text": "Loaded scene 'Temp/__Backupscenes/0.backup'"
+    },
+    {
+      "line": 612,
+      "text": "Pipeline Server stopped"
+    }
+  ],
+  "git_crlf_check": {
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=cr-at-eol",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "",
+    "semantics": "Per-command CRLF recognition; raw files/index unchanged. Does not normalize frozen bytes or disable trailing-space checks."
+  }
+}

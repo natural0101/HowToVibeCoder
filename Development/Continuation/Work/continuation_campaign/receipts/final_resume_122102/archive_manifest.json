@@ -1,0 +1,58 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T09:26:50.008970+00:00",
+  "files": [
+    {
+      "path": "campaign-input-report.json",
+      "sha256": "1b84568d5b690a7322f05c866bb8bf41c2d101a3ba04b8f4d1615b6822a4c052",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\campaign-input-report.json"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "ce15f123b30c20a79d321a006d5cb597e7fe77dd4d2907cf3bbe4842c9a22640",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\manifest.json"
+    },
+    {
+      "path": "frames.csv",
+      "sha256": "09a2cadd1a4d24913ce3faa09e9f2f9a02bebd77666c018c28a6bc6d7035438b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\frames.csv"
+    },
+    {
+      "path": "phase-setup-receipt.json",
+      "sha256": "fe981628eafd07f9a0f99e7707a4cd3c7fb8ef7a5b9e90009217a96500ab0e70",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\phase-setup-receipt.json"
+    },
+    {
+      "path": "driver-launch-attempt.json",
+      "sha256": "db063b67b8b0bbb94c078f065dd3abdb629d776793f42fe89504878f0bb3881e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\driver-launch-attempt.json"
+    },
+    {
+      "path": "open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\open-saved-floor1.cs"
+    },
+    {
+      "path": "read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122102\\read-play-readiness.cs"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "d52819fcfcc346c0c10a630c519d3045b4f9297e92f2de18338775c687c37b25",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "SCOPED_ACCEPTANCE.json",
+      "sha256": "d91dcd016420e0a504445bb76f2febca4e0bfb29713935ba1a5dd09443f6aed5",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "CHECKPOINT_NOTE.md",
+      "sha256": "7ab1dbe5285814aea50d9292c41600abb57b1a9306efb480647b0caa0c69b60e",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "blanket_findings_closed": false
+}

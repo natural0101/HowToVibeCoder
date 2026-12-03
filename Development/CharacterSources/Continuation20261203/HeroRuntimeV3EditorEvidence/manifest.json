@@ -1,0 +1,14 @@
+{
+  "scope": "Root supplied Editor evidence, separately copied; no PNGs, saves or preference snapshots; original frozen 40-file source archive unchanged",
+  "rootObserved": "All 8 wardrobe palettes and all 6 runtime images opened. Runtime machine 504 real frames, 12 exit states, 48 rows; native exit 0 and exact state restoration. Scope: v3 grip/cuffs and wardrobe accepted; neck UV, third torso button and breast-pocket pose defects remain pending staged v21 review. No standalone acceptance claimed.",
+  "files": {
+    "hero-v3-runtime-live01\\runtime-cli.json": "3fe21233832e412c1fa53acb0f5d93e5640153886fd97aec31ca6c94a930c4c6",
+    "hero-v3-runtime-live01\\runtime-start.json": "8354022a1293dde4d4086f5bd0c17b725a0e5a179a096c4502ca3544c44013bd",
+    "hero-v3-runtime-live01\\runtime.json": "b7005bcad110fecca5195531bb2cdc5650619c90ec0e34897ed3bdaea7be5772",
+    "hero-v3-wardrobe-live01\\registry-before.json": "c4ede9f416b74396be50bb5647b52b27d73eaa36909eb2108b41e508d29f8101",
+    "hero-v3-wardrobe-live01\\registry-cli.json": "327bd2b068eaf7a347e9abc9835b163fe2d459d6f082e29f8ccb771ad6e0d85b",
+    "hero-v3-wardrobe-live01\\registry.json": "6ef317ac7699a163104937fc16525df2f1e9ac1b10820d9c4f18f31245fced78",
+    "hero-v3-wardrobe-live01\\wardrobe-cli.json": "327bd2b068eaf7a347e9abc9835b163fe2d459d6f082e29f8ccb771ad6e0d85b",
+    "hero-v3-wardrobe-live01\\wardrobe.json": "7843264ee6f9cfbce3f664d024cc841e240d79b988e1089f58afc263453d2246"
+  }
+}

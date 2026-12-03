@@ -1,0 +1,44 @@
+{
+  "status": "PASS_CPU_ONLY_EXACT_ACTIVE_F4_PARENT_120841",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_resume_unchanged": true,
+  "navigation_unchanged_from_accepted_F3": true,
+  "real_ineligible_parents_rejected": [
+    {
+      "run": "120116",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    },
+    {
+      "run": "113731",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    },
+    {
+      "run": "103329",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    }
+  ],
+  "preparation_rejects_before_creating_output": true,
+  "active_parent_positive_provenance_test": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json",
+    "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+    "boss_active": true,
+    "floor": 4,
+    "player_hp": 100.0,
+    "coffee_charges": 3,
+    "position": {
+      "x": 10.026847839355469,
+      "y": 4.309386730194092,
+      "z": -16.916934967041016
+    }
+  },
+  "prepared_manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_121239\\manifest.json",
+  "no_boss_start_or_shooting": true,
+  "native_stairs_descent_if_upper": true,
+  "native_E_H_E_E": "same accepted denial assertions; boss health and drone shield remain unchanged",
+  "driver_sha256": "c795db66e87af7a8b0050dae3069a700f9d0871c447ae3b80c88f986715edabb",
+  "helper_sha256": "fdc35fff12f4877f8bcb0f07c82401332c741dbe8459811db00907dc1a04432b",
+  "checkpoint_installed": false,
+  "manifest_issued": true,
+  "live_acceptance": false
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\run_campaign_f4_resume_ready_v5.py", line 68, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\run_campaign_f4_resume_ready_v5.py", line 56, in main
+    state['readiness']=await_play_ready(session,out,float(m['segment_seconds']),record_readiness);save()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\play_readiness_v5.py", line 78, in await_play_ready
+    raise TimeoutError('Play did not produce two stable advancing MainMenu frames within bounded readiness budget')
+TimeoutError: Play did not produce two stable advancing MainMenu frames within bounded readiness budget

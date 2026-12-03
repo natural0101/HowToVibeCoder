@@ -1,0 +1,32 @@
+{
+  "status": "PHASE_EXITED",
+  "session": {
+    "pid": 108988,
+    "birth": 1796288130.7227433,
+    "desktop": "VibeReview_254861707d0b449ab97ec5395b77f080",
+    "age_seconds": 53.382798194885254,
+    "approved_project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+    "snapshot_exists": true
+  },
+  "phase_seconds_requested": 90.0,
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_115624_098527",
+  "owner_state_restore": "Must be verified from live_editor launcher after exit; helper does not restore or claim native exit code.",
+  "phase_seconds_allowed": 86.61720180511475,
+  "phase_pid": 106832,
+  "phase_exit_code": 1,
+  "graceful_exit": {
+    "requested": true,
+    "watchdog_seconds_unchanged": 180,
+    "errors": [
+      "auto_tick: Command '['unity', 'command', 'editor', 'set_auto_tick', '--enabled', 'true', '--interval-ms', '50', '--persist', 'false', '--caller', 'plugin', '--skill', 'unity-cli', '--project-path', 'C:\\\\Users\\\\se-20\\\\.gemini\\\\antigravity\\\\scratch\\\\HowToVibeCoder_Unity', '--pid', '108988', '--format', 'json']' timed out after 5 seconds"
+    ],
+    "exit_command": {
+      "returncode": 0,
+      "stdout": "true\n",
+      "stderr": ""
+    },
+    "editor_exited": true,
+    "owner_restore": "Read live_editor launcher terminal receipt; this helper does not restore state or claim native exit code."
+  },
+  "session_age_on_return": 67.65472912788391
+}

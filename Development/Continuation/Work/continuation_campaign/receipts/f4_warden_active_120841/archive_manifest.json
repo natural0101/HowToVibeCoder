@@ -1,0 +1,100 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T09:14:32.790530+00:00",
+  "files": [
+    {
+      "path": "receipts/f4_warden_active_120841/campaign-input-report.json",
+      "sha256": "1e3e432c9d2ffd59148ec7e609656c891cc9403a95dd9ca0f101dcb8fc6a7155",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/manifest.json",
+      "sha256": "4e732d646813ca96b0673e472d0dbab9c810e3ca98d128f2aa98bd1aa00abd62",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\manifest.json"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/frames.csv",
+      "sha256": "1918e8ef5b0a19d863ff1395e894b598b57188020620dcf3e0b09859640c7eda",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\frames.csv"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/phase-setup-receipt.json",
+      "sha256": "00a7fb66322c681795629b57743abce68c2e4ff341cba17f25fa3c3c0b6cd94a",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/driver-launch-attempt.json",
+      "sha256": "2ed8058366b46f10f5e5693b2717549ac63e80981c6b6dec19460dba13f15c45",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\driver-launch-attempt.json"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\read-play-readiness.cs"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/SCOPED_ACCEPTANCE.json",
+      "sha256": "0740444a27ab32c28ad029a9c99d7a0263998a22c70fd7dff8ffc520491ffd0e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f4_warden_active_120841/CHECKPOINT_NOTE.md",
+      "sha256": "f1816630c35404c1f9b51e709baddde45702d39a1393c2ff80aee8274f8319d0",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/BoundedCampaignInputDriver.cs",
+      "sha256": "c795db66e87af7a8b0050dae3069a700f9d0871c447ae3b80c88f986715edabb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/checks_receipt.json",
+      "sha256": "9f57990de8505c189125de58b6b0d45d27adc952529ea87f6b702bc846d51a59",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\checks_receipt.json"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/check_staging.py",
+      "sha256": "0016233d9219f2d7df6d74d7cc2b05c7b7d0c1e1ed6810bbc3c801e67dabc1e1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\check_staging.py"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/parent_guard.py",
+      "sha256": "d3954928a7afc7548dbeb77ae29d64244169bb444766942374fdfc249c5302bb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\parent_guard.py"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/prepare_segment.py",
+      "sha256": "c0e4d63a769cd08cd15612d400eeb2fcc172b75155c610ceb5d2db79175fe3d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\prepare_segment.py"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/README.md",
+      "sha256": "e4f0fe462254490de6c972cd6ce2ab3182e679e1786634677d8fe5217e86e8e1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f4_120841\\README.md"
+    },
+    {
+      "path": "healing_station_probe_f4_120841/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_healing_f4_120841_ready_v5.py",
+      "sha256": "fdc35fff12f4877f8bcb0f07c82401332c741dbe8459811db00907dc1a04432b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f4_120841_ready_v5.py"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_main_campaign_checkpoint": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "f4_healing_live_acceptance": false,
+  "blanket_findings_closed": false
+}

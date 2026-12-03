@@ -1,0 +1,31 @@
+{
+  "status": "PASS_CPU_ONLY_AWAIT_GENUINE_ACTIVE_F4_PARENT",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_resume_unchanged": true,
+  "navigation_unchanged_from_accepted_F3": true,
+  "real_ineligible_parents_rejected": [
+    {
+      "run": "120116",
+      "reason": "F4 healing requires an actual active undefeated boss checkpoint"
+    },
+    {
+      "run": "113731",
+      "reason": "F4 healing requires an actual active undefeated boss checkpoint"
+    },
+    {
+      "run": "103329",
+      "reason": "F4 healing parent is on a different floor"
+    }
+  ],
+  "preparation_rejects_before_creating_output": true,
+  "active_parent_positive_provenance_test": "Pending real checkpoint; no fabricated state/manifest used",
+  "no_boss_start_or_shooting": true,
+  "native_stairs_descent_if_upper": true,
+  "native_E_H_E_E": "same accepted denial assertions; boss health and drone shield remain unchanged",
+  "driver_sha256": "14e47f4a56a4789ce1ca0ee4cd60585c0f939f7d2538bc65ed9c556c77687eeb",
+  "helper_sha256": "902e276644a17aa6045fb06929fda9526e8241570de95dc74a2902166623f8db",
+  "checkpoint_installed": false,
+  "manifest_issued": false,
+  "live_acceptance": false
+}

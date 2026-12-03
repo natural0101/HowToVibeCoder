@@ -1,0 +1,61 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T09:01:56.517211+00:00",
+  "files": [
+    {
+      "path": "phase-setup-receipt.json",
+      "sha256": "8691f9df8b45911d1033e9a0845dda59c9a87e71f6ea0352840edcc5f738db74",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_115529\\phase-setup-receipt.json"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "5c217a07e2c5d23a004d002b0f8b76451d962bd5874df724a3b655714979b09e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_115529\\manifest.json"
+    },
+    {
+      "path": "read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_115529\\read-play-readiness.cs"
+    },
+    {
+      "path": "open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_115529\\open-saved-floor1.cs"
+    },
+    {
+      "path": "wrapper-receipt.json",
+      "sha256": "675b313cefc985ace094f14376d8ad242c45a78be3345d19395618cd0a1f8bff",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_115624_098527\\receipt.json"
+    },
+    {
+      "path": "wrapper-phase.stderr.log",
+      "sha256": "677fb66163a8fc59dc60e43ddc2e2395dc6a2538991fff51ea127e1e0402f238",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_115624_098527\\phase.stderr.log"
+    },
+    {
+      "path": "wrapper-request-exit.cs",
+      "sha256": "f2c9a56c164dacfc7963759ffe46437407dd6e324f4bdfff78166975092d1d31",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_115624_098527\\request-exit.cs"
+    },
+    {
+      "path": "DIAGNOSIS.json",
+      "sha256": "d6e3b0484a0921cad26a1dc7d84804c081dca2b7c48c1a78cd97445e901ed854",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\setup_budget_115529\\diagnosis.json"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "excluded": [
+    "raw editor log retained externally; selected lifecycle lines archived",
+    "save bytes",
+    "PNG",
+    "generated launch.cs",
+    "compiled artifacts",
+    "QA state"
+  ],
+  "parent_unchanged": "113731"
+}

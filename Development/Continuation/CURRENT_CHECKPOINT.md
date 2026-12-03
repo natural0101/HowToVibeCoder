@@ -154,3 +154,20 @@ F3 healing114318 PASS: genuine103329 resume, native boss start; natural damage10
 113731 native campaign CHECKPOINT_SAVED, strictresume, SHA65b81a25e75d15b31188c15429a8d0e947dbf36fcad1054fc217431946a89e0e; rootsavepixels viewed,114552exit0/exactrestore. No newF4objectiveprogress: QA driver unconditionally repeated briefing/audits already saved ascomplete. Frozen staging f4_objective_resume corrects only resumeguards using realnative fields;10managedchecks/compilePASS, not yet live. Readinessv5 also serializes sceneHandle asint instead ofemptystruct. F4boss/finale stillopen.
 
 Viktoria transientV8 root session107540 completed all5views,0consoleerrors,scene/GLB hashesunchanged,exit0/exactrestore. Root viewed hem/collar/full3quarter and exact cuff_inner_baseline/cuff_normal_probe pair. V8 hem improvement confirmed; collar shoulder edge still jagged, cuff blackinnerband/graystrips remain after normals-only change. Not accepted/installed. Initial root looked at stale cuff_baseline outerangle; corrected by opening actual cuff_inner_baseline from the newreceipt. No baseline-mismatch assertion remains.
+
+## F4 достигнут активный босс; точечные дефекты персонажей
+
+120116: nativeF4 EvidenceChoice2,LeaksSealedtrue,IdentityVerifiedtrue,KeyMask3,LaserMask1,cash5875, checkpoint86da174b2c652e420b53411a90dbd599a2f702ac5b000b773ce9f60f82da4ba2.120841: LaserMask7, bossactive6600, drones0/0/0/166, HP100,coffee3,cash6125,Y4.30938673; checkpoint1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8. Root оба savepixels просмотрел,115584/111540exit0/exactrestore. F4healing121239 failed honestly: no naturaldamage18s at upperbalcony before any stationpress; rootfailpixels viewed,122236exit0/exactrestore; no checkpoint. Parent120841 remains until later successfulrun.
+
+HeroR5 neckUV corrected as candidate:1980 nondegenerate UVtriangles, sourcefaceUV/geometry preserved; rootfront/left viewed, stretchedtexturelines gone. R6 button/pocket candidates NOT accepted: fresh±45left images show crushedChest/Spine clothtransition and deformed first/secondbuttons. Thirdbutton seating improved only; newrigweight/rigidattachment diagnosis ongoing. Installedhero remainsV3 GLB49369..., notR6.
+
+Viktoria surfaceprobe119100 PASS0errors/noAssetwrites/exit0/exactrestore. Realposedpixelhits: innercuffdarkband Jacket_Sleeve_R; thinrim Shirt_Cuff_R; collarjaggedregion Jacket_Body. Worker sourcefound wristloopends4mm abovejoint whilecuffextends30mm, so missinganatomicalunderlap exposesfarinsidecloth. Narrowanatomicalextension and upperbodyedge-normal diagnosis inprogress; nonewinstallation.
+
+
+## Свежая приёмка 12:30
+
+Hero R7 root CPU renders plus45left/minus45left просмотрены: поперечное схлопывание груди устранено, rigid-прототип трёх пуговиц сохраняет форму. Нагрудный карман всё ещё выступает; R8 и runtime attachments ожидают приёмки. Не установлен.
+
+Viktoria transient V9 owned113836: три свежих кадра просмотрены, 0 console errors, sourceFilesUnchanged, nativeExitCode0/exactrestore. Wrist underlap исправляет центральный просвет, но боковые полосы манжеты и зубчатая граница JacketBody у плеча остаются. Wholemodel rejected; следующая диагностика геометрии, не повтор normals-only. Assets не изменены.
+
+Установленная UI-сборка повторно запущена на private desktop: fresh main-menu1920x1080 просмотрен, Play callback PASS, exit0/exactrestore. Installer SHA d7652e1ab4906b5d89ea0022b3c6c808f8474612ece9c83e1905b3e4bd33cd62 подтверждён; последующие изменения персонажей в него не включены.

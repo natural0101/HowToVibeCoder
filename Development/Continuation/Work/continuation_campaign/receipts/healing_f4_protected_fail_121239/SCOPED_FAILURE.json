@@ -1,0 +1,14 @@
+{
+  "status": "NATIVE_DAMAGE_WAIT_FAILED_BEFORE_STATION_TEST",
+  "strict_resume": true,
+  "grounded": true,
+  "natural_damage_timeout_seconds": 18,
+  "hp_remained": 100,
+  "station_presses": 0,
+  "shots": 0,
+  "checkpoint_created": false,
+  "root_report": "Root viewed protected-balcony fail pixels; ownedPID122236 native exit0; exact owner-state restore.",
+  "worker_diagnosis": "Actual scene rail2056247863 intercepts drone3 to settled player torso ray; sibling exposed route includes runtime all-collider line guard.",
+  "main_parent_at_failure": "120841",
+  "F4_healing_accepted": false
+}

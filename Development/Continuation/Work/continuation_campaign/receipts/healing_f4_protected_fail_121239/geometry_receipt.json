@@ -1,0 +1,37 @@
+{
+  "status": "PASS_CPU_SERIALIZED_RAIL_INTERSECTION",
+  "scene_sha256": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+  "collider_file_id": 2056247863,
+  "collider_world_center": [
+    8.00000023841858,
+    3.78624995,
+    -19.0
+  ],
+  "collider_world_size": [
+    0.09500027,
+    1.1724999,
+    3.0000005
+  ],
+  "drone_origin": [
+    5.0,
+    4.3,
+    -22.0
+  ],
+  "prior_stationary_torso": [
+    10.0268478,
+    4.27999973,
+    -16.916935
+  ],
+  "prior_segment_hit": [
+    7.952500103418581,
+    4.2882529168192836,
+    -19.014480936108036
+  ],
+  "candidate_torso": [
+    10,
+    4.28,
+    -22
+  ],
+  "candidate_same_rail_hit": null,
+  "scope": "One actual obstructing box proved. Runtime healingLines must still check every current collider before damage wait. No live acceptance."
+}
