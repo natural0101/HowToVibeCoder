@@ -1,0 +1,24 @@
+{
+  "status": "LOD0_CANDIDATE_DEFORM_PASS_UNITY_PENDING",
+  "recordedUtc": "2026-12-03T06:21:53.587556+00:00",
+  "acceptanceAuthority": "root visual review instruction, preserved after worker reopened the same image",
+  "rootObservation": "Black neck tear gone; neck smooth; shoulder/sleeve seams intact.",
+  "rootView": {
+    "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-viktoria-lod0-v5b-20261203/modular_deform.png",
+    "sha256": "c333be65216782687dfff5f2d0376acbeb0c7494e6065e3cf2888898f3043d37",
+    "bytes": 936292,
+    "archivedImage": false
+  },
+  "reviewedAssets": {
+    "Candidate/Viktoria_LOD0.blend": "8a71cd9c4f5a949f90cb77f1ff9b22065e48b3735aa7aa9759c8ca69836335f6",
+    "Candidate/Viktoria_LOD0.glb": "0c9bcf3bb126280c01f9cba29cbe84343e3f36db2adb085c3d01b8384805c2ad"
+  },
+  "scope": "LOD0 deformation view only. Candidate is not installed.",
+  "pending": [
+    "LOD1 and LOD2 distance-appropriate visual review",
+    "Unity import, materials, animation and LOD acceptance",
+    "Actual Unity check of minor jacket/collar step-edge highlights",
+    "Standalone and installer acceptance"
+  ],
+  "supersedesStatusOnly": "Copied Candidate manifests/HANDOFF preserve their original pre-root-review status and bytes."
+}

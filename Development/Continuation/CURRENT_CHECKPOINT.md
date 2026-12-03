@@ -85,3 +85,10 @@ Viktoria LOD0v5a profile/deform просмотрены: рукавные раз�
 Startup hang повторно воспроизведён root: скрытое Recovering Scene Backups даже при пустом Temp/__Backupscenes. После No на точном owned private desktop Editor загрузился; delayed Exit(0),nativeExitCode0 и exactrestore подтверждены. Старый QAbackup сохранён снаружиrepo. Fresh091447 продолжилF2, но resumeguard FAIL наframe7 до завершения ожидаемогоrestore; driver анализируется, это пока не доказанный дефект игры.
 
 Viktoria LOD0v5b: root свежийdeform просмотрел, чёрная щель шеи исчезла. Причинаv5a былаинверсия5треугольниковпослередукции; v5b сохраняетисходнуюшею/веса, CPU0инверсий. КандидатныйdeformPASS, Unity/standaloneнеприняты. HeroV14/V16 архив проверенroot47SHA, staged exact133SHAсV13, developmentpush989724a выполнен.
+
+
+## F2 сохранение после продолжения
+
+Run092115: CHECKPOINT_SAVED, strict resumeStateMatched=true; native Pause/Save, cash1575, owned63, HP90, pocket2. Checkpoint62d306f4939d44f942c927de9cf1fe894f1d689abf871c85f17651a6a83e1471. Root просмотрел свежий кадр сохранения; nativeExitCode0 и точное восстановление пользовательских данных подтверждены. Причина предыдущего FAIL — преждевременная проверка до GameStateManager.Start/ApplyPendingLoad; исправлен только QA driver ожиданием штатного _pendingLoad==null, сравнения не ослаблены. Вложенные diagnostic DTO не попали в JsonUtility report; worker исправляет сериализацию отдельно. F2 задачи ещё не завершены.
+
+ViktoriaTailoredV5b архивирована с отдельными модулями и тремя LOD, LOD0 deform принят как кандидат. Исходная игровая Idle имеет22кости, кандидат49; до установки нужен отдельный retarget/живой контроль. Новые персонажи пока не вAssets.

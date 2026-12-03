@@ -1,0 +1,313 @@
+{
+  "status": "PARTIAL_VISUAL_PASS_NOT_INSTALLED",
+  "pass": true,
+  "commonRigBones": 49,
+  "independentModules": 29,
+  "roundtrips": [
+    {
+      "state": "rest",
+      "maxSurfaceErrorMetres": 3.753867304112646e-06,
+      "modules": [
+        {
+          "name": "Hand_L",
+          "vertices": 6983,
+          "maxSurfaceErrorMetres": 3.223614157832344e-07
+        },
+        {
+          "name": "Hand_R",
+          "vertices": 6983,
+          "maxSurfaceErrorMetres": 5.997601419949206e-07
+        },
+        {
+          "name": "Jacket_Body",
+          "vertices": 83183,
+          "maxSurfaceErrorMetres": 3.607958660722943e-07
+        },
+        {
+          "name": "Jacket_Button_1",
+          "vertices": 323,
+          "maxSurfaceErrorMetres": 1.2013700256829907e-07
+        },
+        {
+          "name": "Jacket_Button_2",
+          "vertices": 323,
+          "maxSurfaceErrorMetres": 1.1944189282075968e-07
+        },
+        {
+          "name": "Jacket_Collar",
+          "vertices": 4294,
+          "maxSurfaceErrorMetres": 2.3900719270386617e-07
+        },
+        {
+          "name": "Jacket_Lapel_L",
+          "vertices": 266,
+          "maxSurfaceErrorMetres": 1.2332905896528246e-07
+        },
+        {
+          "name": "Jacket_Lapel_R",
+          "vertices": 266,
+          "maxSurfaceErrorMetres": 1.212866607147589e-07
+        },
+        {
+          "name": "Jacket_PocketFlap_L",
+          "vertices": 98,
+          "maxSurfaceErrorMetres": 1.2105761015845928e-07
+        },
+        {
+          "name": "Jacket_PocketFlap_R",
+          "vertices": 98,
+          "maxSurfaceErrorMetres": 1.2036781527058338e-07
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "vertices": 45626,
+          "maxSurfaceErrorMetres": 3.6164107086733566e-07
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "vertices": 45623,
+          "maxSurfaceErrorMetres": 4.267693611836876e-07
+        },
+        {
+          "name": "Shirt_Body",
+          "vertices": 23552,
+          "maxSurfaceErrorMetres": 3.5801571129923104e-07
+        },
+        {
+          "name": "Shirt_CollarLeaf_L",
+          "vertices": 1274,
+          "maxSurfaceErrorMetres": 1.008067940233559e-07
+        },
+        {
+          "name": "Shirt_CollarLeaf_R",
+          "vertices": 1274,
+          "maxSurfaceErrorMetres": 9.446843307614472e-08
+        },
+        {
+          "name": "Shirt_CollarStand",
+          "vertices": 3072,
+          "maxSurfaceErrorMetres": 2.3844768293201923e-07
+        },
+        {
+          "name": "Shirt_Cuff_L",
+          "vertices": 384,
+          "maxSurfaceErrorMetres": 1.497548112183722e-07
+        },
+        {
+          "name": "Shirt_Cuff_R",
+          "vertices": 384,
+          "maxSurfaceErrorMetres": 4.2981520209650625e-07
+        },
+        {
+          "name": "Shoe_Sole_L",
+          "vertices": 192,
+          "maxSurfaceErrorMetres": 2.4495595880580368e-06
+        },
+        {
+          "name": "Shoe_Sole_R",
+          "vertices": 192,
+          "maxSurfaceErrorMetres": 2.4454056983813643e-06
+        },
+        {
+          "name": "Shoe_Upper_L",
+          "vertices": 962,
+          "maxSurfaceErrorMetres": 3.709328666445799e-06
+        },
+        {
+          "name": "Shoe_Upper_R",
+          "vertices": 962,
+          "maxSurfaceErrorMetres": 3.753867304112646e-06
+        },
+        {
+          "name": "Trousers",
+          "vertices": 12618,
+          "maxSurfaceErrorMetres": 3.3793207876442466e-06
+        },
+        {
+          "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+          "vertices": 6401,
+          "maxSurfaceErrorMetres": 2.508492684683006e-07
+        },
+        {
+          "name": "Viktoria_LowBun_CANDIDATE",
+          "vertices": 1223,
+          "maxSurfaceErrorMetres": 2.400854270945274e-07
+        },
+        {
+          "name": "Viktoria_TaperedBrows_CANDIDATE",
+          "vertices": 988,
+          "maxSurfaceErrorMetres": 2.4027400513659813e-07
+        },
+        {
+          "name": "Viktoria_eye_l",
+          "vertices": 5282,
+          "maxSurfaceErrorMetres": 2.4027400513659813e-07
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "vertices": 70446,
+          "maxSurfaceErrorMetres": 2.413114259525173e-07
+        },
+        {
+          "name": "viktoria_MouthCavity",
+          "vertices": 600,
+          "maxSurfaceErrorMetres": 2.413114259525173e-07
+        }
+      ],
+      "pass": true
+    },
+    {
+      "state": "root_deform",
+      "maxSurfaceErrorMetres": 3.753867304112646e-06,
+      "modules": [
+        {
+          "name": "Hand_L",
+          "vertices": 6983,
+          "maxSurfaceErrorMetres": 3.8743019104003906e-07
+        },
+        {
+          "name": "Hand_R",
+          "vertices": 6983,
+          "maxSurfaceErrorMetres": 5.5033518719938e-07
+        },
+        {
+          "name": "Jacket_Body",
+          "vertices": 83183,
+          "maxSurfaceErrorMetres": 3.773408252527588e-07
+        },
+        {
+          "name": "Jacket_Button_1",
+          "vertices": 323,
+          "maxSurfaceErrorMetres": 1.2013700256829907e-07
+        },
+        {
+          "name": "Jacket_Button_2",
+          "vertices": 323,
+          "maxSurfaceErrorMetres": 1.1944189282075968e-07
+        },
+        {
+          "name": "Jacket_Collar",
+          "vertices": 4294,
+          "maxSurfaceErrorMetres": 3.579381768759049e-07
+        },
+        {
+          "name": "Jacket_Lapel_L",
+          "vertices": 266,
+          "maxSurfaceErrorMetres": 1.22028140481234e-07
+        },
+        {
+          "name": "Jacket_Lapel_R",
+          "vertices": 266,
+          "maxSurfaceErrorMetres": 1.6912161981963436e-07
+        },
+        {
+          "name": "Jacket_PocketFlap_L",
+          "vertices": 98,
+          "maxSurfaceErrorMetres": 1.2105761015845928e-07
+        },
+        {
+          "name": "Jacket_PocketFlap_R",
+          "vertices": 98,
+          "maxSurfaceErrorMetres": 1.2036781527058338e-07
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "vertices": 45626,
+          "maxSurfaceErrorMetres": 3.772672698687529e-07
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "vertices": 45623,
+          "maxSurfaceErrorMetres": 3.86569553256777e-07
+        },
+        {
+          "name": "Shirt_Body",
+          "vertices": 23552,
+          "maxSurfaceErrorMetres": 2.702825838696299e-07
+        },
+        {
+          "name": "Shirt_CollarLeaf_L",
+          "vertices": 1274,
+          "maxSurfaceErrorMetres": 1.008067940233559e-07
+        },
+        {
+          "name": "Shirt_CollarLeaf_R",
+          "vertices": 1274,
+          "maxSurfaceErrorMetres": 9.446843307614472e-08
+        },
+        {
+          "name": "Shirt_CollarStand",
+          "vertices": 3072,
+          "maxSurfaceErrorMetres": 3.576472806798847e-07
+        },
+        {
+          "name": "Shirt_Cuff_L",
+          "vertices": 384,
+          "maxSurfaceErrorMetres": 2.6656007889869215e-07
+        },
+        {
+          "name": "Shirt_Cuff_R",
+          "vertices": 384,
+          "maxSurfaceErrorMetres": 3.6010283110954333e-07
+        },
+        {
+          "name": "Shoe_Sole_L",
+          "vertices": 192,
+          "maxSurfaceErrorMetres": 2.4495595880580368e-06
+        },
+        {
+          "name": "Shoe_Sole_R",
+          "vertices": 192,
+          "maxSurfaceErrorMetres": 2.4454056983813643e-06
+        },
+        {
+          "name": "Shoe_Upper_L",
+          "vertices": 962,
+          "maxSurfaceErrorMetres": 3.709328666445799e-06
+        },
+        {
+          "name": "Shoe_Upper_R",
+          "vertices": 962,
+          "maxSurfaceErrorMetres": 3.753867304112646e-06
+        },
+        {
+          "name": "Trousers",
+          "vertices": 12618,
+          "maxSurfaceErrorMetres": 3.3793207876442466e-06
+        },
+        {
+          "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+          "vertices": 6401,
+          "maxSurfaceErrorMetres": 2.499000686384534e-07
+        },
+        {
+          "name": "Viktoria_LowBun_CANDIDATE",
+          "vertices": 1223,
+          "maxSurfaceErrorMetres": 2.399561367383285e-07
+        },
+        {
+          "name": "Viktoria_TaperedBrows_CANDIDATE",
+          "vertices": 988,
+          "maxSurfaceErrorMetres": 2.417710618374258e-07
+        },
+        {
+          "name": "Viktoria_eye_l",
+          "vertices": 5282,
+          "maxSurfaceErrorMetres": 2.414263917671633e-07
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "vertices": 70446,
+          "maxSurfaceErrorMetres": 2.428306515867007e-07
+        },
+        {
+          "name": "viktoria_MouthCavity",
+          "vertices": 600,
+          "maxSurfaceErrorMetres": 2.41483888885341e-07
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "renderRuns": 0
+}

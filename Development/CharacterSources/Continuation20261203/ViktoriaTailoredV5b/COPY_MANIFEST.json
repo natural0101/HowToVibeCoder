@@ -1,0 +1,773 @@
+{
+  "status": "ALL_COPIED_BYTES_VERIFIED",
+  "files": [
+    {
+      "path": "Candidate/export_roundtrip.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/export_roundtrip.json",
+      "bytes": 26913,
+      "sha256": "c5c4beddf7dae586a25eff672f7b72cd97027ddad5204839063a110fa8c64e14"
+    },
+    {
+      "path": "Candidate/HANDOFF.md",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/HANDOFF.md",
+      "bytes": 2503,
+      "sha256": "aa160f7e2fd3b5146ac348d3a55472cd701205a0affcc257dbd289436362bad9"
+    },
+    {
+      "path": "Candidate/lod0_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/lod0_quality.json",
+      "bytes": 10412,
+      "sha256": "446e3cdd67d186c490a0f46b4e3742c9c72994d48027404db83e522e2911474e"
+    },
+    {
+      "path": "Candidate/lod1_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/lod1_quality.json",
+      "bytes": 10391,
+      "sha256": "ccc96454f01dc3539d23a0f6fd609d3b7a1ebe698a48aeb292a93b29ffc689de"
+    },
+    {
+      "path": "Candidate/lod2_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/lod2_quality.json",
+      "bytes": 10691,
+      "sha256": "6186d6551c8d39b7b374e2c03ab3db66d7c0825b395836ee1d3276bc1dcfb94e"
+    },
+    {
+      "path": "Candidate/modules_lod0/Hand_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Hand_L.glb",
+      "bytes": 189560,
+      "sha256": "34c8235c7108d384dbb4d3b1735355ef3ecacc3d714e0d3ed3293868e88c9f9b"
+    },
+    {
+      "path": "Candidate/modules_lod0/Hand_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Hand_R.glb",
+      "bytes": 189608,
+      "sha256": "383019733d5922c881e906c352546281b92177909e39c444fe2647f3cb46f957"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Body.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Body.glb",
+      "bytes": 379372,
+      "sha256": "538c453545bafb58f80b31944778b7a3d204269b3230d481e1e86f0279fd1654"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Button_1.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Button_1.glb",
+      "bytes": 24388,
+      "sha256": "599c8122ece102da0f4edc5abc42649d7ae78ebe55dc2b566f3087dd8b53d176"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Button_2.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Button_2.glb",
+      "bytes": 24436,
+      "sha256": "26d7cdcad013b8de30ac2f0dc378d79c5c55002d1ad62087c7d764f69981ac16"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Collar.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Collar.glb",
+      "bytes": 67848,
+      "sha256": "7a6de598c89e2557ae298fd3d09c89683fcf9211316898e937ea3630eefb411d"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Lapel_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Lapel_L.glb",
+      "bytes": 32224,
+      "sha256": "a1cedc3917cc98edc03a9eae47ccaab028ff0b7a41d6f9e6a755cc44242cd5c7"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Lapel_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Lapel_R.glb",
+      "bytes": 32224,
+      "sha256": "e2abe336002874eaf0bded0856a0bdcb87761b8aa2cdeac7100049b1fcae9283"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_PocketFlap_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_PocketFlap_L.glb",
+      "bytes": 22812,
+      "sha256": "2dfc9d1febabecb2e4a5be6d01e36f166f1c38763e7a0828935076028bf26a70"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_PocketFlap_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_PocketFlap_R.glb",
+      "bytes": 22816,
+      "sha256": "6c69a8d356d1268a3765e1aca2719fcbea39b4193ba82af2979c3f689a491ea8"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Sleeve_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Sleeve_L.glb",
+      "bytes": 339052,
+      "sha256": "228f2f50b2186032237c153b344de73bd204b66ee0fa4932377bace463d3494a"
+    },
+    {
+      "path": "Candidate/modules_lod0/Jacket_Sleeve_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Jacket_Sleeve_R.glb",
+      "bytes": 337924,
+      "sha256": "0690b58fd008c7b9b5f76caaf561620aebb52488120b82ec7d52b45ee53e451b"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_Body.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_Body.glb",
+      "bytes": 194364,
+      "sha256": "351955f9e02320544d3f9592418cc173b36f20407ea45e86f5bff7fc0765112f"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_CollarLeaf_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_CollarLeaf_L.glb",
+      "bytes": 34240,
+      "sha256": "e4506a5f8f56dc902971b95f78724299050e9f0b65cc29690d13057f0dd0180a"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_CollarLeaf_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_CollarLeaf_R.glb",
+      "bytes": 34244,
+      "sha256": "f6ad22e3ff64c4a2549bb6c787ed922d7176fff21b3060f7e657ac21b1fa0f8f"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_CollarStand.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_CollarStand.glb",
+      "bytes": 26580,
+      "sha256": "0494fdd816e52785c0ce32e69ecafd1bdcbdd73102504c741a79c851b9d72fc8"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_Cuff_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_Cuff_L.glb",
+      "bytes": 27132,
+      "sha256": "a86ba3c09861ebd08864554854504e5c0ea6b611df5e130a08b88d70bbc74ad4"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shirt_Cuff_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shirt_Cuff_R.glb",
+      "bytes": 27140,
+      "sha256": "04795a6f8c1b92f192c97218691ae355c868020a17adbd7c79283d57b42cad2b"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shoe_Sole_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shoe_Sole_L.glb",
+      "bytes": 28068,
+      "sha256": "3f42b9992fb40b7c7bfcfb13501db450f3f7e2a9a4de4232cefd29f3d31695d9"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shoe_Sole_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shoe_Sole_R.glb",
+      "bytes": 28076,
+      "sha256": "e1bd1a8180cc901ff2e03bdb2631ece02f7770bd64007552fcdaa57cb5164c69"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shoe_Upper_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shoe_Upper_L.glb",
+      "bytes": 39832,
+      "sha256": "d97cec992838a512f962c61c4fd66c500c34bc74b122b6f89164aa97d4fc64e0"
+    },
+    {
+      "path": "Candidate/modules_lod0/Shoe_Upper_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Shoe_Upper_R.glb",
+      "bytes": 39840,
+      "sha256": "597ab8021a259abd77fab296b559851296efd008b56091b967e304c0f0a8624b"
+    },
+    {
+      "path": "Candidate/modules_lod0/Trousers.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Trousers.glb",
+      "bytes": 220844,
+      "sha256": "e8daebb39094f65bbd1360bd214a3813d86ea0ace242497cda34afce20058b18"
+    },
+    {
+      "path": "Candidate/modules_lod0/Viktoria_eye_l.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Viktoria_eye_l.glb",
+      "bytes": 100376,
+      "sha256": "8464202ff2c223820e74d712fdf4ba8664191657adb0fa7829ef4e1afdf2eb90"
+    },
+    {
+      "path": "Candidate/modules_lod0/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "bytes": 452080,
+      "sha256": "2bb66f650298c88ff5050db8c68f531972ff7234272cd207b6154a2fe427bc85"
+    },
+    {
+      "path": "Candidate/modules_lod0/viktoria_HeadSkin.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/viktoria_HeadSkin.glb",
+      "bytes": 2007880,
+      "sha256": "e76d49b594a1e7b40d176d24d8331fdfca8f1a0a4b6b514a29f04af30be73394"
+    },
+    {
+      "path": "Candidate/modules_lod0/Viktoria_LowBun_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Viktoria_LowBun_CANDIDATE.glb",
+      "bytes": 51280,
+      "sha256": "1c1477d76fec7a1d327662d0593c08ad139749107803a6698de3ca0e2560feaf"
+    },
+    {
+      "path": "Candidate/modules_lod0/viktoria_MouthCavity.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/viktoria_MouthCavity.glb",
+      "bytes": 45284,
+      "sha256": "80539baa2ca840599176bbde6bb5ad6bc82bfcbed06bdf28cdaad168a66baaa4"
+    },
+    {
+      "path": "Candidate/modules_lod0/Viktoria_TaperedBrows_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/modules_lod0/Viktoria_TaperedBrows_CANDIDATE.glb",
+      "bytes": 82176,
+      "sha256": "cdc2a4ffc11264f3530b1c30c2f61b814cf2e8bd41a54ec476db017edc3c6296"
+    },
+    {
+      "path": "Candidate/neck_diagnosis.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/neck_diagnosis.json",
+      "bytes": 929805,
+      "sha256": "6c2fb626944cca56c7baea6e148e541b06ecb7c0be16338df3b94de5f1643834"
+    },
+    {
+      "path": "Candidate/neck_repair_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/neck_repair_manifest.json",
+      "bytes": 1519,
+      "sha256": "c1a4a4a343858b78f0b8da75483ec5da91c3a58ea9cfd6808bfda5638cd837b2"
+    },
+    {
+      "path": "Candidate/optimized_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/optimized_manifest.json",
+      "bytes": 22475,
+      "sha256": "f1be7e246b9346026600ce7179559d68a8bcf0083d3e8413b53545138990835d"
+    },
+    {
+      "path": "Candidate/package_hashes.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/package_hashes.json",
+      "bytes": 6036,
+      "sha256": "610d97a6dd043e3616b25623c61e003af9e67814ae4f459ee9a056b739ad7ea0"
+    },
+    {
+      "path": "Candidate/sources/check_viktoria_v5b_lod0_quality.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/check_viktoria_v5b_lod0_quality.py",
+      "bytes": 3058,
+      "sha256": "2d97c96966224aa09a3e36ab74e8d70d7481e8994ba5fbc9654064111cafe5d2"
+    },
+    {
+      "path": "Candidate/sources/check_viktoria_v5b_lod1_quality.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/check_viktoria_v5b_lod1_quality.py",
+      "bytes": 3060,
+      "sha256": "00b3a1aadb31963573e3686c8113c25b67b29011bc2f72a12bd9ac8e14a9685b"
+    },
+    {
+      "path": "Candidate/sources/check_viktoria_v5b_lod2_quality.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/check_viktoria_v5b_lod2_quality.py",
+      "bytes": 3060,
+      "sha256": "843f808095f066aafc5b309697bd4d43e01a5c70fceda18bea617fff9ea13836"
+    },
+    {
+      "path": "Candidate/sources/diagnose_viktoria_lod_neck.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/diagnose_viktoria_lod_neck.py",
+      "bytes": 3705,
+      "sha256": "85453095be85eeb12ad59b94fcd8762bc4d53174c116b15695f2bcfb97e8cd87"
+    },
+    {
+      "path": "Candidate/sources/diagnose_viktoria_v5b_neck.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/diagnose_viktoria_v5b_neck.py",
+      "bytes": 3707,
+      "sha256": "ccf86b58478a59be02caac777f33b020f48ab71c558c1f81943656096b284424"
+    },
+    {
+      "path": "Candidate/sources/package_viktoria_v5b_lods.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/package_viktoria_v5b_lods.py",
+      "bytes": 2635,
+      "sha256": "0b1266f12b267f11c84e0d6099d6c44d29949418724f9b38b09d0cc89397d113"
+    },
+    {
+      "path": "Candidate/sources/repair_viktoria_lod_neck.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/repair_viktoria_lod_neck.py",
+      "bytes": 3746,
+      "sha256": "1004a25f1d902570808a92b056c9766a6e513535f6baec32c2e08f9fdb5da81d"
+    },
+    {
+      "path": "Candidate/sources/root_viktoria_v5b_lod0_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/root_viktoria_v5b_lod0_review.py",
+      "bytes": 3163,
+      "sha256": "99414d1d5a3692defb4531c7b174bc72e4e5956089d4a63502b122f3fd036904"
+    },
+    {
+      "path": "Candidate/sources/root_viktoria_v5b_lod1_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/root_viktoria_v5b_lod1_review.py",
+      "bytes": 3165,
+      "sha256": "194cc62259536258d54c0c18c3fc36744e07cf05fdcc71e01fdd45307ae3483b"
+    },
+    {
+      "path": "Candidate/sources/root_viktoria_v5b_lod2_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/root_viktoria_v5b_lod2_review.py",
+      "bytes": 3165,
+      "sha256": "67d5b9cae3ce233c0de4142031b4906742ee781adf561e24335d2ec16e8d4ca2"
+    },
+    {
+      "path": "Candidate/sources/roundtrip_viktoria_v5b_lods.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/roundtrip_viktoria_v5b_lods.py",
+      "bytes": 2057,
+      "sha256": "e9146754a191fd83ecab54645a7502d8b923ea0a830a88a39e797ba26cb9dbf6"
+    },
+    {
+      "path": "Candidate/sources/run_root_viktoria_v5b_lod0_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/run_root_viktoria_v5b_lod0_review.py",
+      "bytes": 990,
+      "sha256": "94369845c06bb0ebdeec4757c9d2a70e673f8b55a3a1ccce2de6af246d351eae"
+    },
+    {
+      "path": "Candidate/sources/run_root_viktoria_v5b_lod1_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/run_root_viktoria_v5b_lod1_review.py",
+      "bytes": 992,
+      "sha256": "d952dfaa95f12e432a62cc411cdb5259380feb33d075d520229fab1a9ee531d2"
+    },
+    {
+      "path": "Candidate/sources/run_root_viktoria_v5b_lod2_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/sources/run_root_viktoria_v5b_lod2_review.py",
+      "bytes": 992,
+      "sha256": "6ed675b653be5949707a3efbbca6f7696ffd6b501de6ff1892cc851bc10f980a"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD0.blend",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD0.blend",
+      "bytes": 5417473,
+      "sha256": "8a71cd9c4f5a949f90cb77f1ff9b22065e48b3735aa7aa9759c8ca69836335f6"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD0.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD0.glb",
+      "bytes": 4633984,
+      "sha256": "0c9bcf3bb126280c01f9cba29cbe84343e3f36db2adb085c3d01b8384805c2ad"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD1.blend",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD1.blend",
+      "bytes": 3857084,
+      "sha256": "7ee0b9d15804001c1059a530fadb8046400dbdc9b1d01e5751004ee7fa8459db"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD1.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD1.glb",
+      "bytes": 3193688,
+      "sha256": "885591a7bae270b3f4bf5d8f425248eacfcb8c28e6c1d34472e11f4fbdd86601"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD2.blend",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD2.blend",
+      "bytes": 3127058,
+      "sha256": "89d4200b4e62df447c538c99e2ad41e50cf2495e92b9a9450bef9e01fcf96f6a"
+    },
+    {
+      "path": "Candidate/Viktoria_LOD2.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5b_20261203/Viktoria_LOD2.glb",
+      "bytes": 2526332,
+      "sha256": "4abcf898231ccb3bde9035e7eb2fb071c685a9aafc5eb5d916ed20f1279a396d"
+    },
+    {
+      "path": "FullQualitySource/collar_mark_diagnosis.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/collar_mark_diagnosis.json",
+      "bytes": 11059,
+      "sha256": "0682e625d52e92ce05377b12816ce713910bbb0f08e9244024f09b8e85b4c5f8"
+    },
+    {
+      "path": "FullQualitySource/deform_hair_diagnosis.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/deform_hair_diagnosis.json",
+      "bytes": 337,
+      "sha256": "649a1892128bc07016cecbf2e73584f70eb1140d9584bd69f679c77af1aeb593"
+    },
+    {
+      "path": "FullQualitySource/export_roundtrip.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/export_roundtrip.json",
+      "bytes": 9070,
+      "sha256": "7216285ef7acfe11ac657097ac89d810bcbb2e2670bb83ba13052213dcb97160"
+    },
+    {
+      "path": "FullQualitySource/hair_surface_diagnosis.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/hair_surface_diagnosis.json",
+      "bytes": 1666,
+      "sha256": "607606cc2df53d700f16f879ad6142b32035f97ca6df71b52b28c575eb44d7b3"
+    },
+    {
+      "path": "FullQualitySource/HANDOFF.md",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/HANDOFF.md",
+      "bytes": 1776,
+      "sha256": "5992be6d7f38bb8ec0cd32be77aa24e362cb3f22961d2cfd7ae705c4bca08fb0"
+    },
+    {
+      "path": "FullQualitySource/module_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/module_manifest.json",
+      "bytes": 12164,
+      "sha256": "019b7296763865e092db3103d5b7377aa6c1935a51c5df0558e057953be3c2b7"
+    },
+    {
+      "path": "FullQualitySource/modules/Hand_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Hand_L.glb",
+      "bytes": 458664,
+      "sha256": "2b41746a726662096f5f4903885bb332750b5254a7078577f676300b485dbcd3"
+    },
+    {
+      "path": "FullQualitySource/modules/Hand_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Hand_R.glb",
+      "bytes": 458664,
+      "sha256": "9d26f87af3d772b273a04f9de9756665046166bd32a6804dbc94adddfdd82ef3"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Body.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Body.glb",
+      "bytes": 5651500,
+      "sha256": "248fc310b701b336d56246980f5336b768f192e44115d0e0b4846cfa67efc834"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Button_1.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Button_1.glb",
+      "bytes": 37456,
+      "sha256": "30af812d4a913009c9085a96108c6bed0b875a6227176a531d57a9f1e2bf4593"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Button_2.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Button_2.glb",
+      "bytes": 37452,
+      "sha256": "43ea9fcdc96b74186b8e72d9daf1a1743c349536d84926c8294bf9c1a4d451d1"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Collar.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Collar.glb",
+      "bytes": 257808,
+      "sha256": "ef80dbc1a5f2bb1d40c15715a0e3ad29f6c15b4266817353020eaef948396a83"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Lapel_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Lapel_L.glb",
+      "bytes": 32224,
+      "sha256": "a1cedc3917cc98edc03a9eae47ccaab028ff0b7a41d6f9e6a755cc44242cd5c7"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Lapel_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Lapel_R.glb",
+      "bytes": 32224,
+      "sha256": "e2abe336002874eaf0bded0856a0bdcb87761b8aa2cdeac7100049b1fcae9283"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_PocketFlap_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_PocketFlap_L.glb",
+      "bytes": 22812,
+      "sha256": "2dfc9d1febabecb2e4a5be6d01e36f166f1c38763e7a0828935076028bf26a70"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_PocketFlap_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_PocketFlap_R.glb",
+      "bytes": 22816,
+      "sha256": "6c69a8d356d1268a3765e1aca2719fcbea39b4193ba82af2979c3f689a491ea8"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Sleeve_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Sleeve_L.glb",
+      "bytes": 2566856,
+      "sha256": "02da1fd6c506a871dea5e00ec213a7156ecf02ae80e839ea4c3da589cc00cf5c"
+    },
+    {
+      "path": "FullQualitySource/modules/Jacket_Sleeve_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Jacket_Sleeve_R.glb",
+      "bytes": 2566692,
+      "sha256": "720ecc51bba4a58183b3e433351d66ba456cf1fee52afb40c4c23b234540a424"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_Body.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_Body.glb",
+      "bytes": 1334748,
+      "sha256": "a3b4409e3e68839e44a3adbef6435a0e1935b5e05d73358905e985eb39429a29"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_CollarLeaf_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_CollarLeaf_L.glb",
+      "bytes": 88684,
+      "sha256": "8e2b3a8e4c7256336ade25419117321ac9b1a9101d28c33392d05ab1bef03e9d"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_CollarLeaf_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_CollarLeaf_R.glb",
+      "bytes": 88692,
+      "sha256": "4c500d58dbdb3a871dadd8b4b84fee3ce98023f83418fb7c86b6d8535450a13e"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_CollarStand.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_CollarStand.glb",
+      "bytes": 187864,
+      "sha256": "dd8b567ec04170e7770e07e98a6e88c40af0322cb661bda6c00c237aa2b40727"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_Cuff_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_Cuff_L.glb",
+      "bytes": 38840,
+      "sha256": "dcb58ff5b253901501669b9bdff76140eafa409cb759236d0a4dfd0c1f4816ac"
+    },
+    {
+      "path": "FullQualitySource/modules/Shirt_Cuff_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shirt_Cuff_R.glb",
+      "bytes": 38844,
+      "sha256": "347c8a8120cbdc0f21bb10ded7ca713d0c6c55e009d26b857f7cb4e139c4477d"
+    },
+    {
+      "path": "FullQualitySource/modules/Shoe_Sole_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shoe_Sole_L.glb",
+      "bytes": 28068,
+      "sha256": "3f42b9992fb40b7c7bfcfb13501db450f3f7e2a9a4de4232cefd29f3d31695d9"
+    },
+    {
+      "path": "FullQualitySource/modules/Shoe_Sole_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shoe_Sole_R.glb",
+      "bytes": 28076,
+      "sha256": "e1bd1a8180cc901ff2e03bdb2631ece02f7770bd64007552fcdaa57cb5164c69"
+    },
+    {
+      "path": "FullQualitySource/modules/Shoe_Upper_L.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shoe_Upper_L.glb",
+      "bytes": 71200,
+      "sha256": "84b1027973ab7c8d8b0b4531a068b32bad6d7f657ac06cbadd64a4c036ce0591"
+    },
+    {
+      "path": "FullQualitySource/modules/Shoe_Upper_R.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Shoe_Upper_R.glb",
+      "bytes": 71204,
+      "sha256": "3acb37b676b0db581e296d715ec684965fb47b8a1a4e816b287d97c4dee26f55"
+    },
+    {
+      "path": "FullQualitySource/modules/Trousers.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Trousers.glb",
+      "bytes": 819480,
+      "sha256": "95368aa8e4ffe5b7e5eafd1f77a2bae400f37c19fc63f33f6ca8c8089637f2dc"
+    },
+    {
+      "path": "FullQualitySource/modules/Viktoria_eye_l.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Viktoria_eye_l.glb",
+      "bytes": 341700,
+      "sha256": "bfddf1b8f1f16421269093c6181cce2fb86f730f600aaa84f0fb4525f26f5185"
+    },
+    {
+      "path": "FullQualitySource/modules/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "bytes": 452080,
+      "sha256": "2bb66f650298c88ff5050db8c68f531972ff7234272cd207b6154a2fe427bc85"
+    },
+    {
+      "path": "FullQualitySource/modules/viktoria_HeadSkin.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/viktoria_HeadSkin.glb",
+      "bytes": 7469400,
+      "sha256": "87e0de3aaad8b42448cad911fd9dab59ae9cd4281f2d72753671e76d28ae8fd8"
+    },
+    {
+      "path": "FullQualitySource/modules/Viktoria_LowBun_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Viktoria_LowBun_CANDIDATE.glb",
+      "bytes": 94364,
+      "sha256": "681cb1548b468571d248c1d703118a78be3412532833090cc008d12a0c6d27c8"
+    },
+    {
+      "path": "FullQualitySource/modules/viktoria_MouthCavity.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/viktoria_MouthCavity.glb",
+      "bytes": 45284,
+      "sha256": "80539baa2ca840599176bbde6bb5ad6bc82bfcbed06bdf28cdaad168a66baaa4"
+    },
+    {
+      "path": "FullQualitySource/modules/Viktoria_TaperedBrows_CANDIDATE.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/modules/Viktoria_TaperedBrows_CANDIDATE.glb",
+      "bytes": 119560,
+      "sha256": "c461be9d8071f8772994cbe5af4af3ff925e614a0782f4c3229c2e51f51a96f5"
+    },
+    {
+      "path": "FullQualitySource/package_hashes.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/package_hashes.json",
+      "bytes": 4938,
+      "sha256": "1a1ea2538061882f4530716ae64265ce8691bd99166d697f2c164cca9331c58f"
+    },
+    {
+      "path": "FullQualitySource/root_pose_geometry_check.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/root_pose_geometry_check.json",
+      "bytes": 707,
+      "sha256": "52ba2d82c0ca1aba1c7f41c980fd8e239c12f6fa40241b4858d7c816054f602f"
+    },
+    {
+      "path": "FullQualitySource/source_checks.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/source_checks.json",
+      "bytes": 5225,
+      "sha256": "da51574db78610a70069ac8fa19ffcb7ccce71cce29be34efcf9b4acda1f8edb"
+    },
+    {
+      "path": "FullQualitySource/source_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/source_manifest.json",
+      "bytes": 3453,
+      "sha256": "8384d5752dea3e5e75f254018f1ce5614549420f8f63bb4b5fa8c4776d837fec"
+    },
+    {
+      "path": "FullQualitySource/sources/build_viktoria_v5.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/build_viktoria_v5.py",
+      "bytes": 11229,
+      "sha256": "5e9682bbd89046a1c94d83bb0e6eb9a101ed30dca93ce2211c89325d3b8cc55e"
+    },
+    {
+      "path": "FullQualitySource/sources/check_viktoria_v4_v5_pose.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/check_viktoria_v4_v5_pose.py",
+      "bytes": 3487,
+      "sha256": "d3b2d6c5db11baec5946776b90d3e26a02f9ab9b8c5107c424997ffb8fabdc99"
+    },
+    {
+      "path": "FullQualitySource/sources/check_viktoria_v5_source.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/check_viktoria_v5_source.py",
+      "bytes": 2821,
+      "sha256": "5a0b4b8684c56fa7ca8b8e3582129f2c4a43e19f49ddadf72f557ca1a9e63c8b"
+    },
+    {
+      "path": "FullQualitySource/sources/diagnose_viktoria_v5_collar_marks.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/diagnose_viktoria_v5_collar_marks.py",
+      "bytes": 2841,
+      "sha256": "372113098384b035701fed7e6d239652568ca36a08b8d92dc467e8c257f99e09"
+    },
+    {
+      "path": "FullQualitySource/sources/package_viktoria_v5.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/package_viktoria_v5.py",
+      "bytes": 3371,
+      "sha256": "ecbbdb68c1e2197532317a5be07ee111d742ebd0047134c97879092fcc50a63f"
+    },
+    {
+      "path": "FullQualitySource/sources/root_viktoria_v5_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/root_viktoria_v5_review.py",
+      "bytes": 3182,
+      "sha256": "88195bb77b6914b8f1f6a07920851fe5503337d274d85d2ea4f2629bc686d909"
+    },
+    {
+      "path": "FullQualitySource/sources/roundtrip_viktoria_v5.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/roundtrip_viktoria_v5.py",
+      "bytes": 2648,
+      "sha256": "7c5692100fc19887794336cf883dd0365db7f218520712677f737472df97aaec"
+    },
+    {
+      "path": "FullQualitySource/sources/run_root_viktoria_v5_review.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/sources/run_root_viktoria_v5_review.py",
+      "bytes": 980,
+      "sha256": "af68cc3a39ea4b89a0ad3dffc19d2baa642dec036a516d38c413e4d346f1ef71"
+    },
+    {
+      "path": "FullQualitySource/Viktoria_Tailored_Modular_v5.blend",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/Viktoria_Tailored_Modular_v5.blend",
+      "bytes": 19357056,
+      "sha256": "b0c2f1c62f08d0eca8c91627e032c31324f9036f5ad0358cf5dce6183e8e5b1c"
+    },
+    {
+      "path": "FullQualitySource/Viktoria_Tailored_Modular_v5.glb",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v5_20261203/Viktoria_Tailored_Modular_v5.glb",
+      "bytes": 22968728,
+      "sha256": "379d2a88c96effea4649190891d457480cfbcb51b3df758ad107bb5561f7187b"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/export_roundtrip.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/export_roundtrip.json",
+      "bytes": 26913,
+      "sha256": "c3d15c5d9a8cfb6b136fef52463c271dc1cc681fff35194cbb8e502d587c366f"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod0_bend_refinement.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod0_bend_refinement.json",
+      "bytes": 234,
+      "sha256": "926f06e4eaf30e9c4e1dd3a4cdc932295879c753900dd0d0039d2e29e2933a2e"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod0_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod0_manifest.json",
+      "bytes": 7520,
+      "sha256": "06b2d74e8f59b2790f9afa92c7d0accb41d2c22b8949d2819ec96f7ae31e1312"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod0_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod0_quality.json",
+      "bytes": 10413,
+      "sha256": "ddd2f6a2952456ea9c998122c21590f05bc75f1408f47ffb84ed96f58b7a8a54"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod1_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod1_manifest.json",
+      "bytes": 7309,
+      "sha256": "cd7c521f90463a2c29c812a88b402789d96cfb80e60269b7a5feedd88f02f2b5"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod1_pose_geometry_check.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod1_pose_geometry_check.json",
+      "bytes": 707,
+      "sha256": "f5051f579c7368543dddf26ea8b1befae54e3eb542c7d23d23e97c837857a75d"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod1_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod1_quality.json",
+      "bytes": 10394,
+      "sha256": "d69b00e371a8094d7d6dcafc3408b10a98c7e4c3053e21fefd50e922072d408a"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod2_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod2_manifest.json",
+      "bytes": 8601,
+      "sha256": "cece65f5b5fdf8548256abdb769a60783d58b5b1e9bea8ef97030f9a68cb6336"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod2_pose_geometry_check.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod2_pose_geometry_check.json",
+      "bytes": 707,
+      "sha256": "f559376eed0da013067de0b224b7ee51786377a7b973b4d8ade8d39578a2c968"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/lod2_quality.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/lod2_quality.json",
+      "bytes": 10691,
+      "sha256": "52da9798d4708e2e6e4e6236434bd7216aac023ab20f7c6f00d9573896bd149d"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/neck_diagnosis.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/neck_diagnosis.json",
+      "bytes": 529957,
+      "sha256": "a0ad678e40396ff2169d6bd4dc27747734e993d189aba5d232fe88e6ac9acc1f"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/optimized_manifest.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/optimized_manifest.json",
+      "bytes": 22079,
+      "sha256": "dd718c15ccc1d1fe5127b7c008caea5102b772ba3503e50cea4f32c6aa8b6beb"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/package_hashes.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/package_hashes.json",
+      "bytes": 7115,
+      "sha256": "1d60fb313def4845b783b98f2823ee7c522a31820f74f340a9d061b618007108"
+    },
+    {
+      "path": "Provenance/RejectedV5aReceipts/root_pose_geometry_check.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_optimized_v5a_20261203/root_pose_geometry_check.json",
+      "bytes": 707,
+      "sha256": "e66692a6a8fe4c63495965d6126dfebd2c47e6378284856704a86b021d00b06f"
+    },
+    {
+      "path": "Provenance/Builders/optimize_viktoria_v5_lod0.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/optimize_viktoria_v5_lod0.py",
+      "bytes": 11189,
+      "sha256": "fa03135f0a0755fd4b6f8e68a8f8260a5e608f6172e3df8b4aa088696375c4e1"
+    },
+    {
+      "path": "Provenance/Builders/optimize_viktoria_v5_lod1.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/optimize_viktoria_v5_lod1.py",
+      "bytes": 144,
+      "sha256": "26b02fa0df97b3c236dba89f1f37bf41cc2a0260dab2d8ec27a20f4e3fe5c95d"
+    },
+    {
+      "path": "Provenance/Builders/optimize_viktoria_v5_lod2.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/optimize_viktoria_v5_lod2.py",
+      "bytes": 144,
+      "sha256": "8113bbabbc4b8909246e96460103848303a826d35fa77ee5a58ca8c3f2dae71e"
+    },
+    {
+      "path": "Provenance/Builders/refine_viktoria_lod0_bends.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/refine_viktoria_lod0_bends.py",
+      "bytes": 4338,
+      "sha256": "9f28a883d1b8be0400338167ac9f75d8e493576c0f9a5bad3ed98f85fd8a1a37"
+    },
+    {
+      "path": "Provenance/Builders/run_geometry.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/run_geometry.py",
+      "bytes": 958,
+      "sha256": "13bf331fac938259a5402e4ac92060a7123ce56897b083b2ed368ff0e2654f7b"
+    },
+    {
+      "path": "Provenance/Builders/diagnose_viktoria_v5_collar_marks.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/diagnose_viktoria_v5_collar_marks.py",
+      "bytes": 2841,
+      "sha256": "372113098384b035701fed7e6d239652568ca36a08b8d92dc467e8c257f99e09"
+    },
+    {
+      "path": "Provenance/Builders/shared_v1_build_modular.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_tailored_modular_v1_20261203/build_modular.py",
+      "bytes": 16447,
+      "sha256": "f7675b8ca06a5e14621c026c9d688ba80ae936bdf7ad97329f40b5f0af6e5fc7"
+    }
+  ]
+}

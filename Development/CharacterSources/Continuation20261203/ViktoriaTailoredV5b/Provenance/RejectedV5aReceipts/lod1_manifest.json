@@ -1,0 +1,323 @@
+{
+  "status": "LOD1_CPU_CANDIDATE_FRESH_ROOT_REVIEW_REQUIRED",
+  "sourceImmutable": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v5_20261203\\Viktoria_Tailored_Modular_v5.blend",
+  "sourceTriangles": 636348,
+  "totalTriangles": 70360,
+  "commonRigBones": 49,
+  "independentModules": 29,
+  "sewnGroups": [
+    {
+      "modules": [
+        "Jacket_Body",
+        "Jacket_Sleeve_L",
+        "Jacket_Sleeve_R"
+      ],
+      "sourceTriangles": 345144,
+      "targetTriangles": 18000,
+      "actualTriangles": 18000,
+      "seamDuplicatesWeldedBeforeReduction": 1864,
+      "adaptivePoseRefinements": [],
+      "method": "single sewn mesh reduction before exact face repartition"
+    },
+    {
+      "modules": [
+        "Shirt_Body",
+        "Shirt_CollarStand"
+      ],
+      "sourceTriangles": 52736,
+      "targetTriangles": 6500,
+      "actualTriangles": 6500,
+      "seamDuplicatesWeldedBeforeReduction": 256,
+      "adaptivePoseRefinements": [],
+      "method": "single sewn mesh reduction before exact face repartition"
+    }
+  ],
+  "individualReductions": [
+    {
+      "module": "viktoria_HeadSkin",
+      "sourceTriangles": 138952,
+      "targetTriangles": 16000,
+      "actualTriangles": 16000,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Hand_L",
+      "sourceTriangles": 13008,
+      "targetTriangles": 2500,
+      "actualTriangles": 2500,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Hand_R",
+      "sourceTriangles": 13008,
+      "targetTriangles": 2500,
+      "actualTriangles": 2500,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Trousers",
+      "sourceTriangles": 24304,
+      "targetTriangles": 3500,
+      "actualTriangles": 3500,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "sourceTriangles": 12672,
+      "targetTriangles": 12672,
+      "actualTriangles": 12672,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Viktoria_eye_l",
+      "sourceTriangles": 9792,
+      "targetTriangles": 1400,
+      "actualTriangles": 1400,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Jacket_Collar",
+      "sourceTriangles": 8584,
+      "targetTriangles": 1100,
+      "actualTriangles": 1100,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Shirt_CollarLeaf_L",
+      "sourceTriangles": 2544,
+      "targetTriangles": 400,
+      "actualTriangles": 400,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Shirt_CollarLeaf_R",
+      "sourceTriangles": 2544,
+      "targetTriangles": 400,
+      "actualTriangles": 400,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Viktoria_LowBun_CANDIDATE",
+      "sourceTriangles": 2208,
+      "targetTriangles": 700,
+      "actualTriangles": 700,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Viktoria_TaperedBrows_CANDIDATE",
+      "sourceTriangles": 1968,
+      "targetTriangles": 500,
+      "actualTriangles": 500,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Shoe_Upper_L",
+      "sourceTriangles": 1920,
+      "targetTriangles": 500,
+      "actualTriangles": 498,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Shoe_Upper_R",
+      "sourceTriangles": 1920,
+      "targetTriangles": 500,
+      "actualTriangles": 498,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Shirt_Cuff_L",
+      "sourceTriangles": 768,
+      "targetTriangles": 250,
+      "actualTriangles": 250,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Shirt_Cuff_R",
+      "sourceTriangles": 768,
+      "targetTriangles": 250,
+      "actualTriangles": 250,
+      "uvLayersPreserved": []
+    },
+    {
+      "module": "Jacket_Button_1",
+      "sourceTriangles": 528,
+      "targetTriangles": 120,
+      "actualTriangles": 120,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    },
+    {
+      "module": "Jacket_Button_2",
+      "sourceTriangles": 528,
+      "targetTriangles": 120,
+      "actualTriangles": 120,
+      "uvLayersPreserved": [
+        "UVMap"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "name": "Hand_L",
+      "vertices": 1264,
+      "triangles": 2500
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "vertices": 125,
+      "triangles": 250
+    },
+    {
+      "name": "Hand_R",
+      "vertices": 1263,
+      "triangles": 2500
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "vertices": 125,
+      "triangles": 250
+    },
+    {
+      "name": "Viktoria_TaperedBrows_CANDIDATE",
+      "vertices": 254,
+      "triangles": 500
+    },
+    {
+      "name": "viktoria_MouthCavity",
+      "vertices": 532,
+      "triangles": 252
+    },
+    {
+      "name": "Viktoria_LowBun_CANDIDATE",
+      "vertices": 352,
+      "triangles": 700
+    },
+    {
+      "name": "viktoria_HeadSkin",
+      "vertices": 8353,
+      "triangles": 16000
+    },
+    {
+      "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "vertices": 6401,
+      "triangles": 12672
+    },
+    {
+      "name": "Viktoria_eye_l",
+      "vertices": 892,
+      "triangles": 1400
+    },
+    {
+      "name": "Trousers",
+      "vertices": 1748,
+      "triangles": 3500
+    },
+    {
+      "name": "Shoe_Upper_L",
+      "vertices": 251,
+      "triangles": 498
+    },
+    {
+      "name": "Shoe_Sole_L",
+      "vertices": 192,
+      "triangles": 380
+    },
+    {
+      "name": "Shoe_Upper_R",
+      "vertices": 251,
+      "triangles": 498
+    },
+    {
+      "name": "Shoe_Sole_R",
+      "vertices": 192,
+      "triangles": 380
+    },
+    {
+      "name": "Jacket_Lapel_L",
+      "vertices": 266,
+      "triangles": 528
+    },
+    {
+      "name": "Jacket_PocketFlap_L",
+      "vertices": 98,
+      "triangles": 192
+    },
+    {
+      "name": "Jacket_Lapel_R",
+      "vertices": 266,
+      "triangles": 528
+    },
+    {
+      "name": "Jacket_PocketFlap_R",
+      "vertices": 98,
+      "triangles": 192
+    },
+    {
+      "name": "Jacket_Button_1",
+      "vertices": 62,
+      "triangles": 120
+    },
+    {
+      "name": "Jacket_Button_2",
+      "vertices": 62,
+      "triangles": 120
+    },
+    {
+      "name": "Shirt_CollarLeaf_L",
+      "vertices": 202,
+      "triangles": 400
+    },
+    {
+      "name": "Shirt_CollarLeaf_R",
+      "vertices": 202,
+      "triangles": 400
+    },
+    {
+      "name": "Jacket_Collar",
+      "vertices": 552,
+      "triangles": 1100
+    },
+    {
+      "name": "Jacket_Body",
+      "vertices": 3561,
+      "triangles": 6729
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "vertices": 2919,
+      "triangles": 5641
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "vertices": 2913,
+      "triangles": 5630
+    },
+    {
+      "name": "Shirt_Body",
+      "vertices": 3171,
+      "triangles": 6246
+    },
+    {
+      "name": "Shirt_CollarStand",
+      "vertices": 175,
+      "triangles": 254
+    }
+  ],
+  "renders": 0,
+  "installed": false
+}

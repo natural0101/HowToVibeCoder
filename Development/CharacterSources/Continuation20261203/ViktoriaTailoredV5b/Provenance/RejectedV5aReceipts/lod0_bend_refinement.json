@@ -1,0 +1,9 @@
+{
+  "module": "Jacket_Sleeve_L",
+  "refinedFaces": [
+    7577
+  ],
+  "newVertices": 3,
+  "method": "local midpoint projection to immutable v5 surface and exact source barycentric skin transfer",
+  "restSourceUnchanged": true
+}

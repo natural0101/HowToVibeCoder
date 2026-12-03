@@ -1,0 +1,219 @@
+{
+  "status": "CPU_SOURCE_CHECKS_ONLY_ROOT_VISUAL_REQUIRED",
+  "modules": [
+    {
+      "name": "Hand_L",
+      "vertices": 6529,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 48
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "vertices": 384,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Hand_R",
+      "vertices": 6529,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 48
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "vertices": 384,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Viktoria_TaperedBrows_CANDIDATE",
+      "vertices": 988,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "viktoria_MouthCavity",
+      "vertices": 532,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 532
+    },
+    {
+      "name": "Viktoria_LowBun_CANDIDATE",
+      "vertices": 1106,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "viktoria_HeadSkin",
+      "vertices": 70446,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 1936
+    },
+    {
+      "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "vertices": 6401,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 128
+    },
+    {
+      "name": "Viktoria_eye_l",
+      "vertices": 5282,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 760
+    },
+    {
+      "name": "Trousers",
+      "vertices": 12150,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shoe_Upper_L",
+      "vertices": 962,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shoe_Sole_L",
+      "vertices": 192,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shoe_Upper_R",
+      "vertices": 962,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shoe_Sole_R",
+      "vertices": 192,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_Body",
+      "vertices": 83183,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 1864
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "vertices": 45626,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 932
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "vertices": 45623,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 932
+    },
+    {
+      "name": "Jacket_Lapel_L",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_PocketFlap_L",
+      "vertices": 98,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_Lapel_R",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_PocketFlap_R",
+      "vertices": 98,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_Button_1",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_Button_2",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shirt_Body",
+      "vertices": 23552,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 256
+    },
+    {
+      "name": "Shirt_CollarStand",
+      "vertices": 3072,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 256
+    },
+    {
+      "name": "Shirt_CollarLeaf_L",
+      "vertices": 1274,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Shirt_CollarLeaf_R",
+      "vertices": 1274,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    },
+    {
+      "name": "Jacket_Collar",
+      "vertices": 4294,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0
+    }
+  ],
+  "sharedJacketSeamVertices": 1864,
+  "seamWeightMismatches": 0,
+  "invalidWeights": 0,
+  "nonfinitePositions": 0,
+  "zeroAreaFaces": 0,
+  "internalNonmanifoldEdges": 0,
+  "headHashUnchanged": true,
+  "neckSkinTests": 40,
+  "minimumShirtAheadOfSkinMm": 4.0253,
+  "neckSkinPenetrations": 0,
+  "jacketCollarPresent": true
+}

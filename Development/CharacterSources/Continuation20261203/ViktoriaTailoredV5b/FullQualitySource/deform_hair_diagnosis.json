@@ -1,0 +1,18 @@
+{
+  "hairBackProfileSkinProtrusionSamples": 0,
+  "hairMaxSkinProtrusionMm": 0,
+  "hairConflicts": [],
+  "posedSeamPairs": 1864,
+  "posedMaxSeamGapMm": 0.0,
+  "modifiers": {
+    "Jacket_Body": [
+      "ARMATURE"
+    ],
+    "Jacket_Sleeve_L": [
+      "ARMATURE"
+    ],
+    "Jacket_Sleeve_R": [
+      "ARMATURE"
+    ]
+  }
+}

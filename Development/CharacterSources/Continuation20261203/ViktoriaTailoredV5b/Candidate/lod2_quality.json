@@ -1,0 +1,376 @@
+{
+  "status": "CPU_LOD2_CHECKED_FRESH_VISUAL_REQUIRED",
+  "rigBones": 49,
+  "modules": [
+    {
+      "name": "Hand_L",
+      "vertices": 509,
+      "triangles": 1000,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.6055010599084198,
+      "sourceP95ErrorMm": 0.4095498821698128,
+      "sourceRmsErrorMm": 0.21396353967019224
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "vertices": 75,
+      "triangles": 150,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.8176904520951211,
+      "sourceP95ErrorMm": 0.6603903835639351,
+      "sourceRmsErrorMm": 0.3412220281709982
+    },
+    {
+      "name": "Hand_R",
+      "vertices": 508,
+      "triangles": 1000,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.6283725961111486,
+      "sourceP95ErrorMm": 0.40488602244295174,
+      "sourceRmsErrorMm": 0.2185418116334768
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "vertices": 75,
+      "triangles": 150,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.5954987718723714,
+      "sourceP95ErrorMm": 0.5627268110401927,
+      "sourceRmsErrorMm": 0.33620867911469143
+    },
+    {
+      "name": "Viktoria_TaperedBrows_CANDIDATE",
+      "vertices": 104,
+      "triangles": 200,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.15156518202275038,
+      "sourceP95ErrorMm": 0.10550405277172104,
+      "sourceRmsErrorMm": 0.0632029627949304
+    },
+    {
+      "name": "viktoria_MouthCavity",
+      "vertices": 420,
+      "triangles": 140,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.10172299516852945,
+      "sourceP95ErrorMm": 0.03147483403154183,
+      "sourceRmsErrorMm": 0.01707859095746906
+    },
+    {
+      "name": "Viktoria_LowBun_CANDIDATE",
+      "vertices": 177,
+      "triangles": 350,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.6316120270639658,
+      "sourceP95ErrorMm": 0.46337739331647754,
+      "sourceRmsErrorMm": 0.26226928553363993
+    },
+    {
+      "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "vertices": 6401,
+      "triangles": 12672,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.0,
+      "sourceP95ErrorMm": 0.0,
+      "sourceRmsErrorMm": 0.0
+    },
+    {
+      "name": "Viktoria_eye_l",
+      "vertices": 450,
+      "triangles": 600,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.43397105764597654,
+      "sourceP95ErrorMm": 0.2917256279033608,
+      "sourceRmsErrorMm": 0.15891333684290604
+    },
+    {
+      "name": "Trousers",
+      "vertices": 798,
+      "triangles": 1600,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 2.1606297232210636,
+      "sourceP95ErrorMm": 1.3541870343033218,
+      "sourceRmsErrorMm": 0.709439766697546
+    },
+    {
+      "name": "Shoe_Upper_L",
+      "vertices": 152,
+      "triangles": 300,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.7516809273511171,
+      "sourceP95ErrorMm": 0.5739936896134168,
+      "sourceRmsErrorMm": 0.30151878259924
+    },
+    {
+      "name": "Shoe_Sole_L",
+      "vertices": 92,
+      "triangles": 180,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.4142617108300328,
+      "sourceP95ErrorMm": 0.25649833551142365,
+      "sourceRmsErrorMm": 0.12609777567793515
+    },
+    {
+      "name": "Shoe_Upper_R",
+      "vertices": 152,
+      "triangles": 300,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.7516135228797793,
+      "sourceP95ErrorMm": 0.5740036838687956,
+      "sourceRmsErrorMm": 0.30151839119125534
+    },
+    {
+      "name": "Shoe_Sole_R",
+      "vertices": 92,
+      "triangles": 180,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.4142601974308491,
+      "sourceP95ErrorMm": 0.2564956244896166,
+      "sourceRmsErrorMm": 0.12609776943361103
+    },
+    {
+      "name": "Jacket_Lapel_L",
+      "vertices": 127,
+      "triangles": 250,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.48473072820343077,
+      "sourceP95ErrorMm": 0.21476679830811915,
+      "sourceRmsErrorMm": 0.09615620184776834
+    },
+    {
+      "name": "Jacket_PocketFlap_L",
+      "vertices": 52,
+      "triangles": 100,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.03111868500127457,
+      "sourceP95ErrorMm": 0.024469914933433753,
+      "sourceRmsErrorMm": 0.009671936071873348
+    },
+    {
+      "name": "Jacket_Lapel_R",
+      "vertices": 127,
+      "triangles": 250,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.48982282169163227,
+      "sourceP95ErrorMm": 0.2108400105498731,
+      "sourceRmsErrorMm": 0.09647326491700603
+    },
+    {
+      "name": "Jacket_PocketFlap_R",
+      "vertices": 52,
+      "triangles": 100,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.030904666346032172,
+      "sourceP95ErrorMm": 0.02424675803922582,
+      "sourceRmsErrorMm": 0.009609331762943367
+    },
+    {
+      "name": "Jacket_Button_1",
+      "vertices": 32,
+      "triangles": 60,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.2552685036789626,
+      "sourceP95ErrorMm": 0.23367178509943187,
+      "sourceRmsErrorMm": 0.1674153100785974
+    },
+    {
+      "name": "Jacket_Button_2",
+      "vertices": 32,
+      "triangles": 60,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 0.2669439709279686,
+      "sourceP95ErrorMm": 0.21471566215041094,
+      "sourceRmsErrorMm": 0.16695031820533102
+    },
+    {
+      "name": "Shirt_CollarLeaf_L",
+      "vertices": 102,
+      "triangles": 200,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.4238392284605652,
+      "sourceP95ErrorMm": 0.12331777506915378,
+      "sourceRmsErrorMm": 0.07052377619625438
+    },
+    {
+      "name": "Shirt_CollarLeaf_R",
+      "vertices": 102,
+      "triangles": 200,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.1698836131254211,
+      "sourceP95ErrorMm": 0.12453486924641761,
+      "sourceRmsErrorMm": 0.058440097686828375
+    },
+    {
+      "name": "Jacket_Collar",
+      "vertices": 227,
+      "triangles": 450,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.4852821584790945,
+      "sourceP95ErrorMm": 0.32064333790913224,
+      "sourceRmsErrorMm": 0.1557625669210904
+    },
+    {
+      "name": "Jacket_Body",
+      "vertices": 1321,
+      "triangles": 2403,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.5503373686224222,
+      "sourceP95ErrorMm": 0.3777548554353416,
+      "sourceRmsErrorMm": 0.21199989994162372
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "vertices": 964,
+      "triangles": 1804,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.7339202566072345,
+      "sourceP95ErrorMm": 0.4060443825437687,
+      "sourceRmsErrorMm": 0.21994759759768068
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "vertices": 957,
+      "triangles": 1799,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.8247034274972975,
+      "sourceP95ErrorMm": 0.40071771945804346,
+      "sourceRmsErrorMm": 0.2257403945255188
+    },
+    {
+      "name": "Shirt_Body",
+      "vertices": 3171,
+      "triangles": 6246,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.4417148884385824,
+      "sourceP95ErrorMm": 0.22929238912183791,
+      "sourceRmsErrorMm": 0.12206826630014048
+    },
+    {
+      "name": "Shirt_CollarStand",
+      "vertices": 175,
+      "triangles": 254,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [],
+      "sourceMaxErrorMm": 0.2576138358563185,
+      "sourceP95ErrorMm": 0.08620758235338143,
+      "sourceRmsErrorMm": 0.0476167215242327
+    },
+    {
+      "name": "viktoria_HeadSkin",
+      "vertices": 7788,
+      "triangles": 14673,
+      "zeroArea": 0,
+      "internalNonmanifold": 0,
+      "invalidWeights": 0,
+      "uvLayersPreserved": [
+        "UVMap"
+      ],
+      "sourceMaxErrorMm": 1.1808923445641994,
+      "sourceP95ErrorMm": 0.2859349566278963,
+      "sourceRmsErrorMm": 0.12299977319223494
+    }
+  ],
+  "totalTriangles": 47671,
+  "sharedSeamVertices": 339,
+  "seamWeightMismatches": 0,
+  "structuralPass": true
+}

@@ -1,0 +1,32 @@
+{
+  "version": 0,
+  "meshes": [
+    {
+      "name": "Jacket_Body",
+      "invertedTriangles": 0,
+      "axillaInvertedTriangles": 0,
+      "invertedBounds": null
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "axillaInvertedTriangles": 0,
+      "invertedBounds": null
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "axillaInvertedTriangles": 0,
+      "invertedBounds": null
+    },
+    {
+      "name": "Shirt_Body",
+      "invertedTriangles": 0,
+      "axillaInvertedTriangles": 0,
+      "invertedBounds": null
+    }
+  ],
+  "shirtOutsideJacketSamples": 0,
+  "maxShirtProtrusionMm": 0,
+  "worstSamples": []
+}

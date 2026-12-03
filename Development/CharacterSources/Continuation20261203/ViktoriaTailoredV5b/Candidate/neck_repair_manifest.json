@@ -1,0 +1,44 @@
+[
+  {
+    "lod": 0,
+    "status": "NECK_REPAIR_CANDIDATE_ROOT_DEFORM_RECHECK_REQUIRED",
+    "totalTriangles": 111596,
+    "headTriangles": 29307,
+    "sourceProtectedNeckVertices": 5522,
+    "sourceProtectedNeckHash": "04332acba4d1f51dca27830fd647db29a0eae9e77b4fcd4fe1c9c278348b41fc",
+    "protectedNeckExact": true,
+    "selectionMinimumZ": 1.565,
+    "sourceFixedNeckTriangles": 13460,
+    "allOtherMeshesGeometryUnchanged": true,
+    "commonRigBones": 49,
+    "independentModules": 29
+  },
+  {
+    "lod": 1,
+    "status": "NECK_REPAIR_CANDIDATE_ROOT_DEFORM_RECHECK_REQUIRED",
+    "totalTriangles": 69577,
+    "headTriangles": 15217,
+    "sourceProtectedNeckVertices": 5522,
+    "sourceProtectedNeckHash": "04332acba4d1f51dca27830fd647db29a0eae9e77b4fcd4fe1c9c278348b41fc",
+    "protectedNeckExact": true,
+    "selectionMinimumZ": 1.565,
+    "sourceFixedNeckTriangles": 13460,
+    "allOtherMeshesGeometryUnchanged": true,
+    "commonRigBones": 49,
+    "independentModules": 29
+  },
+  {
+    "lod": 2,
+    "status": "NECK_REPAIR_CANDIDATE_ROOT_DEFORM_RECHECK_REQUIRED",
+    "totalTriangles": 47671,
+    "headTriangles": 14673,
+    "sourceProtectedNeckVertices": 5522,
+    "sourceProtectedNeckHash": "04332acba4d1f51dca27830fd647db29a0eae9e77b4fcd4fe1c9c278348b41fc",
+    "protectedNeckExact": true,
+    "selectionMinimumZ": 1.565,
+    "sourceFixedNeckTriangles": 13460,
+    "allOtherMeshesGeometryUnchanged": true,
+    "commonRigBones": 49,
+    "independentModules": 29
+  }
+]

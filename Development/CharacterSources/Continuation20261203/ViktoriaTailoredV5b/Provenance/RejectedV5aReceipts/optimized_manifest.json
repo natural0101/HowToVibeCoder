@@ -1,0 +1,780 @@
+{
+  "status": "REJECTED_NECK_DEFORMATION_SUPERSEDED_BY_V5B",
+  "sourceArchive": "../viktoria_tailored_modular_v5_20261203",
+  "sourceVisualStatus": "v5 source profile/deform partial pass only",
+  "lods": [
+    {
+      "level": 0,
+      "blend": "Viktoria_LOD0.blend",
+      "glb": "Viktoria_LOD0.glb",
+      "triangles": 112288,
+      "commonRigBones": 49,
+      "independentModules": 29,
+      "modules": [
+        {
+          "name": "Hand_L",
+          "vertices": 2519,
+          "triangles": 5000,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Hand_L.glb",
+          "bytes": 189560,
+          "sha256": "34c8235c7108d384dbb4d3b1735355ef3ecacc3d714e0d3ed3293868e88c9f9b",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Hand_R",
+          "vertices": 2517,
+          "triangles": 4999,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Hand_R.glb",
+          "bytes": 189608,
+          "sha256": "383019733d5922c881e906c352546281b92177909e39c444fe2647f3cb46f957",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Body",
+          "vertices": 6523,
+          "triangles": 12499,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Body.glb",
+          "bytes": 379372,
+          "sha256": "538c453545bafb58f80b31944778b7a3d204269b3230d481e1e86f0279fd1654",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Button_1",
+          "vertices": 92,
+          "triangles": 180,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Jacket_Button_1.glb",
+          "bytes": 24388,
+          "sha256": "599c8122ece102da0f4edc5abc42649d7ae78ebe55dc2b566f3087dd8b53d176",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Button_2",
+          "vertices": 92,
+          "triangles": 180,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Jacket_Button_2.glb",
+          "bytes": 24436,
+          "sha256": "26d7cdcad013b8de30ac2f0dc378d79c5c55002d1ad62087c7d764f69981ac16",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Collar",
+          "vertices": 902,
+          "triangles": 1800,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Collar.glb",
+          "bytes": 67848,
+          "sha256": "7a6de598c89e2557ae298fd3d09c89683fcf9211316898e937ea3630eefb411d",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Lapel_L",
+          "vertices": 266,
+          "triangles": 528,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Lapel_L.glb",
+          "bytes": 32224,
+          "sha256": "a1cedc3917cc98edc03a9eae47ccaab028ff0b7a41d6f9e6a755cc44242cd5c7",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Lapel_R",
+          "vertices": 266,
+          "triangles": 528,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Lapel_R.glb",
+          "bytes": 32224,
+          "sha256": "e2abe336002874eaf0bded0856a0bdcb87761b8aa2cdeac7100049b1fcae9283",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_PocketFlap_L",
+          "vertices": 98,
+          "triangles": 192,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_PocketFlap_L.glb",
+          "bytes": 22812,
+          "sha256": "2dfc9d1febabecb2e4a5be6d01e36f166f1c38763e7a0828935076028bf26a70",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_PocketFlap_R",
+          "vertices": 98,
+          "triangles": 192,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_PocketFlap_R.glb",
+          "bytes": 22816,
+          "sha256": "6c69a8d356d1268a3765e1aca2719fcbea39b4193ba82af2979c3f689a491ea8",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "vertices": 5773,
+          "triangles": 11278,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Sleeve_L.glb",
+          "bytes": 339052,
+          "sha256": "228f2f50b2186032237c153b344de73bd204b66ee0fa4932377bace463d3494a",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "vertices": 5754,
+          "triangles": 11229,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Jacket_Sleeve_R.glb",
+          "bytes": 337924,
+          "sha256": "0690b58fd008c7b9b5f76caaf561620aebb52488120b82ec7d52b45ee53e451b",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_Body",
+          "vertices": 3171,
+          "triangles": 6246,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_Body.glb",
+          "bytes": 194364,
+          "sha256": "351955f9e02320544d3f9592418cc173b36f20407ea45e86f5bff7fc0765112f",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_CollarLeaf_L",
+          "vertices": 302,
+          "triangles": 600,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_CollarLeaf_L.glb",
+          "bytes": 34240,
+          "sha256": "e4506a5f8f56dc902971b95f78724299050e9f0b65cc29690d13057f0dd0180a",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_CollarLeaf_R",
+          "vertices": 302,
+          "triangles": 600,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_CollarLeaf_R.glb",
+          "bytes": 34244,
+          "sha256": "f6ad22e3ff64c4a2549bb6c787ed922d7176fff21b3060f7e657ac21b1fa0f8f",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_CollarStand",
+          "vertices": 175,
+          "triangles": 254,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_CollarStand.glb",
+          "bytes": 26580,
+          "sha256": "0494fdd816e52785c0ce32e69ecafd1bdcbdd73102504c741a79c851b9d72fc8",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_Cuff_L",
+          "vertices": 175,
+          "triangles": 350,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_Cuff_L.glb",
+          "bytes": 27132,
+          "sha256": "a86ba3c09861ebd08864554854504e5c0ea6b611df5e130a08b88d70bbc74ad4",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shirt_Cuff_R",
+          "vertices": 175,
+          "triangles": 350,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shirt_Cuff_R.glb",
+          "bytes": 27140,
+          "sha256": "04795a6f8c1b92f192c97218691ae355c868020a17adbd7c79283d57b42cad2b",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shoe_Sole_L",
+          "vertices": 192,
+          "triangles": 380,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shoe_Sole_L.glb",
+          "bytes": 28068,
+          "sha256": "3f42b9992fb40b7c7bfcfb13501db450f3f7e2a9a4de4232cefd29f3d31695d9",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shoe_Sole_R",
+          "vertices": 192,
+          "triangles": 380,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shoe_Sole_R.glb",
+          "bytes": 28076,
+          "sha256": "e1bd1a8180cc901ff2e03bdb2631ece02f7770bd64007552fcdaa57cb5164c69",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shoe_Upper_L",
+          "vertices": 402,
+          "triangles": 800,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shoe_Upper_L.glb",
+          "bytes": 39832,
+          "sha256": "d97cec992838a512f962c61c4fd66c500c34bc74b122b6f89164aa97d4fc64e0",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Shoe_Upper_R",
+          "vertices": 402,
+          "triangles": 800,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Shoe_Upper_R.glb",
+          "bytes": 39840,
+          "sha256": "597ab8021a259abd77fab296b559851296efd008b56091b967e304c0f0a8624b",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Trousers",
+          "vertices": 2998,
+          "triangles": 6000,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Trousers.glb",
+          "bytes": 220844,
+          "sha256": "e8daebb39094f65bbd1360bd214a3813d86ea0ace242497cda34afce20058b18",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+          "vertices": 6401,
+          "triangles": 12672,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+          "bytes": 452080,
+          "sha256": "2bb66f650298c88ff5050db8c68f531972ff7234272cd207b6154a2fe427bc85",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Viktoria_LowBun_CANDIDATE",
+          "vertices": 502,
+          "triangles": 1000,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Viktoria_LowBun_CANDIDATE.glb",
+          "bytes": 51280,
+          "sha256": "1c1477d76fec7a1d327662d0593c08ad139749107803a6698de3ca0e2560feaf",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Viktoria_TaperedBrows_CANDIDATE",
+          "vertices": 404,
+          "triangles": 800,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Viktoria_TaperedBrows_CANDIDATE.glb",
+          "bytes": 82176,
+          "sha256": "cdc2a4ffc11264f3530b1c30c2f61b814cf2e8bd41a54ec476db017edc3c6296",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "Viktoria_eye_l",
+          "vertices": 1319,
+          "triangles": 2200,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/Viktoria_eye_l.glb",
+          "bytes": 100376,
+          "sha256": "8464202ff2c223820e74d712fdf4ba8664191657adb0fa7829ef4e1afdf2eb90",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "vertices": 15490,
+          "triangles": 29999,
+          "uvLayers": [
+            "UVMap"
+          ],
+          "moduleFile": "modules_lod0/viktoria_HeadSkin.glb",
+          "bytes": 2025132,
+          "sha256": "0188bae61016df54e17ccf7b7eac6b98a93d823fa4b370b45f913958407b76c8",
+          "skins": 1,
+          "joints": 49
+        },
+        {
+          "name": "viktoria_MouthCavity",
+          "vertices": 532,
+          "triangles": 252,
+          "uvLayers": [],
+          "moduleFile": "modules_lod0/viktoria_MouthCavity.glb",
+          "bytes": 45284,
+          "sha256": "80539baa2ca840599176bbde6bb5ad6bc82bfcbed06bdf28cdaad168a66baaa4",
+          "skins": 1,
+          "joints": 49
+        }
+      ],
+      "bytes": 4651236,
+      "sha256": "a9855c34c8cc8d5bd728b22f23a6bf0cc555638efd9e39b9858ce4c321a9c799",
+      "skins": 1,
+      "joints": 49
+    },
+    {
+      "level": 1,
+      "blend": "Viktoria_LOD1.blend",
+      "glb": "Viktoria_LOD1.glb",
+      "triangles": 70360,
+      "commonRigBones": 49,
+      "independentModules": 29,
+      "modules": [
+        {
+          "name": "Hand_L",
+          "vertices": 1264,
+          "triangles": 2500,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Hand_R",
+          "vertices": 1263,
+          "triangles": 2500,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Body",
+          "vertices": 3561,
+          "triangles": 6729,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Button_1",
+          "vertices": 62,
+          "triangles": 120,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Button_2",
+          "vertices": 62,
+          "triangles": 120,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Collar",
+          "vertices": 552,
+          "triangles": 1100,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Lapel_L",
+          "vertices": 266,
+          "triangles": 528,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Lapel_R",
+          "vertices": 266,
+          "triangles": 528,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_PocketFlap_L",
+          "vertices": 98,
+          "triangles": 192,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_PocketFlap_R",
+          "vertices": 98,
+          "triangles": 192,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "vertices": 2919,
+          "triangles": 5641,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "vertices": 2913,
+          "triangles": 5630,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Body",
+          "vertices": 3171,
+          "triangles": 6246,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarLeaf_L",
+          "vertices": 202,
+          "triangles": 400,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarLeaf_R",
+          "vertices": 202,
+          "triangles": 400,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarStand",
+          "vertices": 175,
+          "triangles": 254,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Cuff_L",
+          "vertices": 125,
+          "triangles": 250,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Cuff_R",
+          "vertices": 125,
+          "triangles": 250,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Sole_L",
+          "vertices": 192,
+          "triangles": 380,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Sole_R",
+          "vertices": 192,
+          "triangles": 380,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Upper_L",
+          "vertices": 251,
+          "triangles": 498,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Upper_R",
+          "vertices": 251,
+          "triangles": 498,
+          "uvLayers": []
+        },
+        {
+          "name": "Trousers",
+          "vertices": 1748,
+          "triangles": 3500,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+          "vertices": 6401,
+          "triangles": 12672,
+          "uvLayers": []
+        },
+        {
+          "name": "Viktoria_LowBun_CANDIDATE",
+          "vertices": 352,
+          "triangles": 700,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_TaperedBrows_CANDIDATE",
+          "vertices": 254,
+          "triangles": 500,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_eye_l",
+          "vertices": 892,
+          "triangles": 1400,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "vertices": 8353,
+          "triangles": 16000,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "viktoria_MouthCavity",
+          "vertices": 532,
+          "triangles": 252,
+          "uvLayers": []
+        }
+      ],
+      "bytes": 3218760,
+      "sha256": "4f2436f76fa74dfb531ed845563afec461950cac0762bf5c367c2a4840e0a702",
+      "skins": 1,
+      "joints": 49
+    },
+    {
+      "level": 2,
+      "blend": "Viktoria_LOD2.blend",
+      "glb": "Viktoria_LOD2.glb",
+      "triangles": 38997,
+      "commonRigBones": 49,
+      "independentModules": 29,
+      "modules": [
+        {
+          "name": "Hand_L",
+          "vertices": 509,
+          "triangles": 1000,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Hand_R",
+          "vertices": 508,
+          "triangles": 1000,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Body",
+          "vertices": 1321,
+          "triangles": 2403,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Button_1",
+          "vertices": 32,
+          "triangles": 60,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Button_2",
+          "vertices": 32,
+          "triangles": 60,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Jacket_Collar",
+          "vertices": 227,
+          "triangles": 450,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Lapel_L",
+          "vertices": 127,
+          "triangles": 250,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Lapel_R",
+          "vertices": 127,
+          "triangles": 250,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_PocketFlap_L",
+          "vertices": 52,
+          "triangles": 100,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_PocketFlap_R",
+          "vertices": 52,
+          "triangles": 100,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "vertices": 964,
+          "triangles": 1804,
+          "uvLayers": []
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "vertices": 957,
+          "triangles": 1799,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Body",
+          "vertices": 3171,
+          "triangles": 6246,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarLeaf_L",
+          "vertices": 102,
+          "triangles": 200,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarLeaf_R",
+          "vertices": 102,
+          "triangles": 200,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_CollarStand",
+          "vertices": 175,
+          "triangles": 254,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Cuff_L",
+          "vertices": 75,
+          "triangles": 150,
+          "uvLayers": []
+        },
+        {
+          "name": "Shirt_Cuff_R",
+          "vertices": 75,
+          "triangles": 150,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Sole_L",
+          "vertices": 92,
+          "triangles": 180,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Sole_R",
+          "vertices": 92,
+          "triangles": 180,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Upper_L",
+          "vertices": 152,
+          "triangles": 300,
+          "uvLayers": []
+        },
+        {
+          "name": "Shoe_Upper_R",
+          "vertices": 152,
+          "triangles": 300,
+          "uvLayers": []
+        },
+        {
+          "name": "Trousers",
+          "vertices": 798,
+          "triangles": 1600,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+          "vertices": 6401,
+          "triangles": 12672,
+          "uvLayers": []
+        },
+        {
+          "name": "Viktoria_LowBun_CANDIDATE",
+          "vertices": 177,
+          "triangles": 350,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_TaperedBrows_CANDIDATE",
+          "vertices": 104,
+          "triangles": 200,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "Viktoria_eye_l",
+          "vertices": 450,
+          "triangles": 600,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "vertices": 3205,
+          "triangles": 5999,
+          "uvLayers": [
+            "UVMap"
+          ]
+        },
+        {
+          "name": "viktoria_MouthCavity",
+          "vertices": 420,
+          "triangles": 140,
+          "uvLayers": []
+        }
+      ],
+      "bytes": 2144304,
+      "sha256": "fa8a95580f041fa4754600ad5873e8513c8c40f91ec3406d3f4d3a3d2c843193",
+      "skins": 1,
+      "joints": 49
+    }
+  ],
+  "hairCapPreservedExactly": true,
+  "clothingMethod": "weld shared seams, reduce one connected garment, restore source weights, adapt bend triangles, partition shared surface",
+  "sharedMaterialUVPolicy": "No new atlases or rebaking; all LODs preserve source UV layers/materials",
+  "limitations": [
+    "Fresh root profile and deformation review required after optimization",
+    "Small jacket/collar edge marks remain a runtime visual gate",
+    "No Unity/Assets/standalone installation performed"
+  ],
+  "rendersByWorker": 0,
+  "rootReview": "LOD0 profile/sleeve silhouette partial pass; new dark neck inversion found in deform. v5b preserves original neck to address it."
+}
