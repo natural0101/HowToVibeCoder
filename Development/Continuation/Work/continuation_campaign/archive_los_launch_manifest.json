@@ -1,0 +1,97 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T06:15:41.828883+00:00",
+  "destination": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign",
+  "files": [
+    {
+      "path": "boss_los_route/BoundedCampaignInputDriver.cs",
+      "sha256": "f6b778435299b4765a47d65f343b9f83ba29a3df325a21fdd45d0e9b488a5757",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "boss_los_route/checks_receipt.json",
+      "sha256": "128fe45c2b2eee3f5ff52e4873290566dbcdc49ee36b5cf550867d48e58e35d4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\checks_receipt.json"
+    },
+    {
+      "path": "boss_los_route/check_staging.py",
+      "sha256": "f1b6eee292645973b790e2c022d92ffa3fcd3c4afc55ecad729783268cb77993",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\check_staging.py"
+    },
+    {
+      "path": "boss_los_route/navigation.diff",
+      "sha256": "98e6c741f046c3d5d989d09e9ef0ec479e5dc353206b3aee246065a7248e6865",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\navigation.diff"
+    },
+    {
+      "path": "boss_los_route/patch_manifest.json",
+      "sha256": "fdc03b24bd8a722a3178b21c560268764e25b8f647ccab84860df7bc2bcdcd98",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\patch_manifest.json"
+    },
+    {
+      "path": "boss_los_route/prepare_patch.py",
+      "sha256": "037706567c7ca7f6a37dc09b8f0b7bcbcb11923e1d6e8360af91bee94bc939d7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\prepare_patch.py"
+    },
+    {
+      "path": "boss_los_route/prepare_segment.py",
+      "sha256": "eb0549a6a798114179c8874567a912d0cf05a53fa5b431d29db3db039965c5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\prepare_segment.py"
+    },
+    {
+      "path": "boss_los_route/README.md",
+      "sha256": "2d7b0ac95d9b95ec71ee5df72e818fc98224de478e25ab52a7d13ef0d764d96b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_los_route\\README.md"
+    },
+    {
+      "path": "run_in_owned_editor.py",
+      "sha256": "a9c26a2cd0aa37735998955be3224b3fdf790fc2987f4355e5fb6ce0222aeeb3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\run_in_owned_editor.py"
+    },
+    {
+      "path": "watch_terminal.py",
+      "sha256": "216f04a78b8f092c8163c8134ea2621c215832812ee6c220bd1f879d30455e59",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\watch_terminal.py"
+    },
+    {
+      "path": "orchestration/exit-after-campaign.cs",
+      "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\exit-after-campaign.cs"
+    },
+    {
+      "path": "receipts/run084949/campaign-input-report.json",
+      "sha256": "9e7a9a46f34cd9594576360b7ca6314eb41f555798ee445d7777780bccd937b7",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/run084949/manifest.json",
+      "sha256": "4580fa899656ec31f9e935f159dd535f67867d300c67279e479301087977871e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\manifest.json"
+    },
+    {
+      "path": "receipts/run090322/prepared-manifest.json",
+      "sha256": "a1c2b8be90fc6553b70355228a97310b953a21f4d2633a068291d7374c008737",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_090322\\manifest.json"
+    },
+    {
+      "path": "receipts/campaign_progress_084949.json",
+      "sha256": "9a163c609d550855a0ff9e03ac79e04514ce44614cc1ca864d501f27f8f58381"
+    },
+    {
+      "path": "receipts/startup_090322_readonly.json",
+      "sha256": "88969cec3cfe55d0e72f73dfafa7b6eb6a5b71163b77d5f091e04a897f912647"
+    },
+    {
+      "path": "boss_los_route/SCOPED_ACCEPTANCE.md",
+      "sha256": "d20ee55133ea49786f73653f4fff38d6a1f0e6811dc1220d113b9aba253d1fc6"
+    }
+  ],
+  "excluded": [
+    "genuine-checkpoint.json",
+    "QA snapshots and user preferences",
+    "screenshots",
+    "DLL/PDB/RSP/cache",
+    "raw licensing log"
+  ],
+  "scope": "Only Development/Continuation/Work/continuation_campaign; CURRENT_CHECKPOINT and unrelated files untouched by this script"
+}

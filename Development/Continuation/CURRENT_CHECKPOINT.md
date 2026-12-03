@@ -80,3 +80,8 @@ Viktoria tailoredv4 fullsilhouetteacceptablebutdeformshowedarmseamtears; v5weigh
 Root просмотрел свежие два ракурса HeroV16 после reload/frame1: garment и левый хват прошли кандидатную визуальную проверку. Семантически отдельные33модуля V14 сохранены. Runtime49bones/IK и точный EXE ещё не приняты; вAssets старый герой. HeroV13 архивирован честно как RIGHT_PARTIAL_PASS_LEFT_REJECTED; повторно проверены86SHA,0расхождений.
 
 Viktoria LOD0v5a profile/deform просмотрены: рукавные разрывы устранены; резкая чёрная складка/щель справа шеи вdeform отправлена на точечную диагностику. Кандидат не установлен.
+
+
+Startup hang повторно воспроизведён root: скрытое Recovering Scene Backups даже при пустом Temp/__Backupscenes. После No на точном owned private desktop Editor загрузился; delayed Exit(0),nativeExitCode0 и exactrestore подтверждены. Старый QAbackup сохранён снаружиrepo. Fresh091447 продолжилF2, но resumeguard FAIL наframe7 до завершения ожидаемогоrestore; driver анализируется, это пока не доказанный дефект игры.
+
+Viktoria LOD0v5b: root свежийdeform просмотрел, чёрная щель шеи исчезла. Причинаv5a былаинверсия5треугольниковпослередукции; v5b сохраняетисходнуюшею/веса, CPU0инверсий. КандидатныйdeformPASS, Unity/standaloneнеприняты. HeroV14/V16 архив проверенroot47SHA, staged exact133SHAсV13, developmentpush989724a выполнен.

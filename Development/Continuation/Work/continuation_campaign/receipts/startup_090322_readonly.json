@@ -1,0 +1,50 @@
+{
+  "status": "RECOVERY_MODAL_CONFIRMED_BY_ROOT_REPRODUCTION_NO_CAMPAIGN_090322",
+  "run": "20261203_090322",
+  "campaign_report_exists": false,
+  "prepared_manifest_sha256": "a1c2b8be90fc6553b70355228a97310b953a21f4d2633a068291d7374c008737",
+  "attempted_parent_checkpoint_sha256": "31be0b0bb879966bd5403a06329d975e3b9a43595855da9a14522c2813d2b6fb",
+  "worker_observed_readonly_before_retry": {
+    "editor_log_bytes": 2714,
+    "last_log_message": "Successfully changed project path to HowToVibeCoder_Unity, then normalized project path; no initialization/Pipeline output",
+    "licensing": "Personal unlimited entitlement resolved and updated successfully; earlier access-token/signature warnings were not the blocker",
+    "active_editor_player_hub_at_audit": [],
+    "owned_pid48948_exited": true,
+    "Temp_Backupscenes_entries": [],
+    "exclusive_read_open_succeeded": [
+      "Temp/UnityLockfile",
+      "Library/ArtifactDB-lock",
+      "Library/SourceAssetDB-lock"
+    ],
+    "project_editor_version": "6000.3.29f1 matches installed Editor",
+    "application_unity_crash_or_hang_events_0855_0908": [],
+    "owner_state": {
+      "source": "Worker read-only compare before root retry091155",
+      "player_prefs_exact": true,
+      "editor_prefs_exact": true,
+      "four_game_files_exact": true,
+      "unrestored_snapshot_present": false
+    }
+  },
+  "root_reported_090322": {
+    "watchdog_seconds": 180,
+    "native_exit_code": 15,
+    "owner_restored": true
+  },
+  "root_live_reproduction": {
+    "owned_pid": 79848,
+    "method": "Native enumeration of the owned private desktop and child controls",
+    "confirmed_modal": "Recovering Scene Backups",
+    "buttons": [
+      "Yes",
+      "No"
+    ],
+    "backup_directory_empty_but_modal_persisted": true,
+    "resolution": "Root selected No after SetThreadDesktop; previous QA backup retained outside repo",
+    "result": "Editor loaded; auto_tick true50ms passed; delayed Exit(0); native exit0; exact owner-state restore passed",
+    "campaign_started": false,
+    "provenance": "Root live tool receipts relayed to this worker; no full modal screenshot/stdout copied here"
+  },
+  "conclusion": "Startup was waiting for a hidden native recovery dialog, not licensing or an active lock.090322 produced no campaign/checkpoint. Subsequent controlled reproduction diagnosed and cleared the modal, then exited without running a campaign.",
+  "actions_by_worker": "Read-only diagnosis and scoped source/report archiving only. No Unity launch, process mutation, dialog click, lock deletion, backup move or game-state change."
+}

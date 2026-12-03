@@ -1,0 +1,7 @@
+{
+  "status": "STAGED_NOT_LIVE",
+  "accepted_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\boss_padding_egress\\BoundedCampaignInputDriver.cs",
+  "accepted_sha256": "cee9bc452455520103c37601c921bc10296e4c5a993ae0d61bb7e4cd621b83af",
+  "candidate_sha256": "f6b778435299b4765a47d65f343b9f83ba29a3df325a21fdd45d0e9b488a5757",
+  "scope": "F1 bounded grounded LOS route; combat-only Plan edge mode;25s real damage watchdog"
+}

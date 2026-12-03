@@ -1,0 +1,116 @@
+{
+  "status": "F1_BOSS_VERDICT_AND_F2_ARRIVAL_VERIFIED_EDITOR_ONLY",
+  "run": "20261203_084949",
+  "campaign_report_sha256": "9e7a9a46f34cd9594576360b7ca6314eb41f555798ee445d7777780bccd937b7",
+  "frames_sha256": "097e05c48912eb972264b89f9b002ca1847ece0c25901d19a6464e1d66ef8ee8",
+  "driver_byte_sha256": "f6b778435299b4765a47d65f343b9f83ba29a3df325a21fdd45d0e9b488a5757",
+  "driver_normalized_sha256": "64c58c5ad1e72834d3a862bf05ab03a655e2a09555fcc29218e12478ea696b10",
+  "latest_valid_checkpoint": {
+    "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\genuine-checkpoint.json",
+    "sha256": "31be0b0bb879966bd5403a06329d975e3b9a43595855da9a14522c2813d2b6fb",
+    "floor": 2,
+    "cash": 1575,
+    "health": 81.0,
+    "F1BossDefeated": true,
+    "F1Verdict": 1,
+    "F2Briefed": false,
+    "F2CompletedNodes": 0
+  },
+  "observed": {
+    "resumeStateMatched": true,
+    "initialPlayCallbacks": 0,
+    "unexpectedDisplacements": 0,
+    "shots": 468,
+    "defensiveShots": 4,
+    "combatPaddingEscapeChecks": 102,
+    "combatSightRoutes": 0,
+    "combatSightReacquired": 0,
+    "f1MaxNoDamageSeconds": 3.3992233276367188,
+    "maxCombatQueryMs": 3.362300000000687,
+    "floorTransitions": [
+      1,
+      2
+    ],
+    "errors": []
+  },
+  "frame_evidence": {
+    "boss_zero": {
+      "frame": "1379",
+      "realtime": "70.572",
+      "frame_ms": "38.885",
+      "scene": "-58530",
+      "floor": "1",
+      "screen": "Playing",
+      "x": "-16.427",
+      "y": "1.150",
+      "z": "-16.573",
+      "hp": "81.00",
+      "cash": "75",
+      "weapon": "MicroUzi",
+      "fire": "1",
+      "keys": "S+D",
+      "boss_hp": "0.00",
+      "planning": "0"
+    },
+    "F1Victory": {
+      "frame": "1420",
+      "realtime": "72.637",
+      "frame_ms": "50.625",
+      "scene": "-58530",
+      "floor": "1",
+      "screen": "Victory",
+      "x": "-16.490",
+      "y": "0.080",
+      "z": "-16.621",
+      "hp": "81.00",
+      "cash": "1575",
+      "weapon": "MicroUzi",
+      "fire": "0",
+      "keys": "",
+      "boss_hp": "0.00",
+      "planning": "0"
+    },
+    "F2_final_native_save": {
+      "frame": "1573",
+      "realtime": "81.212",
+      "frame_ms": "50.345",
+      "scene": "-197954",
+      "floor": "2",
+      "screen": "Pause",
+      "x": "0.000",
+      "y": "0.050",
+      "z": "20.000",
+      "hp": "81.00",
+      "cash": "1575",
+      "weapon": "Belt",
+      "fire": "0",
+      "keys": "",
+      "boss_hp": "5400.00",
+      "planning": "0"
+    }
+  },
+  "visual_review": {
+    "root": "Reported fresh boss/F2 views inspected",
+    "worker": "Opened arrival2 and nativePauseSave screenshots; F2 pause explicitly shows Saved and cash1575",
+    "images_retained_in_temp_only": [
+      "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\0000009-stage-1.png",
+      "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\0001420-done-1.png",
+      "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\0001446-arrival-2.png",
+      "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_084949\\0001572-native-pause-save.png"
+    ]
+  },
+  "limits": [
+    "F2 objectives not started in this checkpoint",
+    "F2 partial-pocket resume regression remains unobserved",
+    "Global LOS-route branch not exercised: combatSightRoutes0/reacquired0",
+    "F1 success observed with visibility-scoring improvement and102 padding-escape checks",
+    "No standalone/full campaign/installer acceptance from this Editor run"
+  ],
+  "owner_restore_readonly_verified": {
+    "source": "Worker read-only compare before root retry091155",
+    "player_prefs_exact": true,
+    "editor_prefs_exact": true,
+    "four_game_files_exact": true,
+    "unrestored_snapshot_present": false
+  }
+}
