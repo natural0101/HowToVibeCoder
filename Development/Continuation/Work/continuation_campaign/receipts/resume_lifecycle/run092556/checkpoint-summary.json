@@ -1,0 +1,23 @@
+{
+  "CurrentFloor": 2,
+  "Cash": 1775,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 100.0,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": 9.74263858795166,
+    "y": 0.07999984920024872,
+    "z": -2.3303885459899902
+  },
+  "checkpoint_sha256": "4e6a698143ba86263bd17f1660ebe0f42f3705d6b35000916c93c18493b15c57",
+  "checkpoint_bytes_archived": false,
+  "resumeStateMatched": true,
+  "errors": [],
+  "root_acceptance": "Root reports native Pause Save screenshot reviewed, native exit0 and exact owner-state restore. Editor only.",
+  "Floor2": {
+    "Briefed": true,
+    "CompletedNodes": 1,
+    "EmployeeRecords": 7,
+    "FrogsDelivered": 3
+  }
+}

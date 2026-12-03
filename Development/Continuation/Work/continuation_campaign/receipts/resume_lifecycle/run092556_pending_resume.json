@@ -1,0 +1,251 @@
+{
+  "run": "092556",
+  "acceptance": "PENDING_ROOT_FINAL",
+  "raw_report_status_at_read": "CHECKPOINT_SAVED",
+  "scope": "Only resume/writer observation; run completion and F2 objectives not accepted by this receipt.",
+  "parent_checkpoint_sha256": "62d306f4939d44f942c927de9cf1fe894f1d689abf871c85f17651a6a83e1471",
+  "resumeExpected": {
+    "CurrentFloor": 2,
+    "Cash": 1575,
+    "OwnedWeaponsMask": 63,
+    "PlayerHp": 90,
+    "PlayerPos": {
+      "x": -11.3335037,
+      "y": 0.07999979,
+      "z": 5.24218225
+    }
+  },
+  "resumeActual": {
+    "CurrentFloor": 2,
+    "Cash": 1575,
+    "OwnedWeaponsMask": 63,
+    "PlayerHp": 90,
+    "PlayerPos": {
+      "x": -11.3335037,
+      "y": 0.07999979,
+      "z": 5.24218225
+    }
+  },
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "resumeTimeline": [
+    {
+      "frame": 2,
+      "sceneHandle": -540,
+      "gameInstance": 87126,
+      "elapsed": 0.05817699432373047,
+      "scene": "Floor1_Entropic",
+      "screen": "MainMenu",
+      "phase": "before-native-continue",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 1,
+        "Cash": 0,
+        "OwnedWeaponsMask": 5,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": -8.4,
+          "y": -3.75,
+          "z": -2
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "sceneHandle": -540,
+      "gameInstance": 87126,
+      "elapsed": 0.1456313133239746,
+      "scene": "Floor1_Entropic",
+      "screen": "MainMenu",
+      "phase": "Update",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 1,
+        "Cash": 0,
+        "OwnedWeaponsMask": 5,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": -8.4,
+          "y": -3.75,
+          "z": -2
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "sceneHandle": -540,
+      "gameInstance": 87126,
+      "elapsed": 0.1725482940673828,
+      "scene": "Floor1_Entropic",
+      "screen": "MainMenu",
+      "phase": "Update",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 1,
+        "Cash": 0,
+        "OwnedWeaponsMask": 5,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": -8.4,
+          "y": -3.75,
+          "z": -2
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "sceneHandle": -540,
+      "gameInstance": 87126,
+      "elapsed": 0.21055316925048828,
+      "scene": "Floor1_Entropic",
+      "screen": "MainMenu",
+      "phase": "Update",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 1,
+        "Cash": 0,
+        "OwnedWeaponsMask": 5,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": -8.4,
+          "y": -3.75,
+          "z": -2
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "sceneHandle": -540,
+      "gameInstance": 87126,
+      "elapsed": 0.26143836975097656,
+      "scene": "Floor1_Entropic",
+      "screen": "MainMenu",
+      "phase": "Update",
+      "pendingLoad": true,
+      "actual": {
+        "CurrentFloor": 1,
+        "Cash": 0,
+        "OwnedWeaponsMask": 5,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": -8.4,
+          "y": -3.75,
+          "z": -2
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "sceneHandle": -58530,
+      "gameInstance": 118808,
+      "elapsed": 1.5860896110534668,
+      "scene": "Floor2_HR",
+      "screen": "Playing",
+      "phase": "Update",
+      "pendingLoad": true,
+      "actual": {
+        "CurrentFloor": 2,
+        "Cash": 0,
+        "OwnedWeaponsMask": 7,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": 0,
+          "y": 0.05,
+          "z": 20
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "sceneHandle": -58530,
+      "gameInstance": 118808,
+      "elapsed": 1.7494797706604004,
+      "scene": "Floor2_HR",
+      "screen": "Playing",
+      "phase": "Update",
+      "pendingLoad": true,
+      "actual": {
+        "CurrentFloor": 2,
+        "Cash": 0,
+        "OwnedWeaponsMask": 7,
+        "PlayerHp": 100,
+        "PlayerPos": {
+          "x": 0,
+          "y": 0.05,
+          "z": 20
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "sceneHandle": -58530,
+      "gameInstance": 118808,
+      "elapsed": 1.7971882820129395,
+      "scene": "Floor2_HR",
+      "screen": "Playing",
+      "phase": "Update",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 2,
+        "Cash": 1575,
+        "OwnedWeaponsMask": 63,
+        "PlayerHp": 90,
+        "PlayerPos": {
+          "x": -11.3335037,
+          "y": 0.07999979,
+          "z": 5.24218225
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "sceneHandle": -58530,
+      "gameInstance": 118808,
+      "elapsed": 1.8467469215393066,
+      "scene": "Floor2_HR",
+      "screen": "Playing",
+      "phase": "Update",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 2,
+        "Cash": 1575,
+        "OwnedWeaponsMask": 63,
+        "PlayerHp": 90,
+        "PlayerPos": {
+          "x": -11.3335037,
+          "y": 0.07999979,
+          "z": 5.24218225
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "sceneHandle": -58530,
+      "gameInstance": 118808,
+      "elapsed": 1.8467841148376465,
+      "scene": "Floor2_HR",
+      "screen": "Playing",
+      "phase": "strict-resume-comparison",
+      "pendingLoad": false,
+      "actual": {
+        "CurrentFloor": 2,
+        "Cash": 1575,
+        "OwnedWeaponsMask": 63,
+        "PlayerHp": 90,
+        "PlayerPos": {
+          "x": -11.3335037,
+          "y": 0.07999979,
+          "z": 5.24218225
+        }
+      }
+    }
+  ],
+  "writer_nested_fields_present": true
+}

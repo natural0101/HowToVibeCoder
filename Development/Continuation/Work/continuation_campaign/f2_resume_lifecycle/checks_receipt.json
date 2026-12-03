@@ -1,0 +1,78 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "parent_checkpoint_sha256": "31be0b0bb879966bd5403a06329d975e3b9a43595855da9a14522c2813d2b6fb",
+  "driver_sha256": "5e1345bb0778ddc284735a807a6834208c444f9fb07e658fea979c52f352e08e",
+  "strict_guard_unchanged": true,
+  "gameplay_routines_unchanged": true,
+  "owning_source_hashes": {
+    "Assets\\Scripts\\Runtime\\Core\\GameSaveSystem.cs": "ca33122d082562012bfa318dbaeebfc78ba909644a3dc3fabcbf58eac86bfabd",
+    "Assets\\Scripts\\Runtime\\Core\\GameStateManager.cs": "7dfd0753e6958f2df1f2d6a4447a05c660d40cb80dbf77fb1be4604ef5f33cb4",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2Director.cs": "04c4195c636d98953197ea5c5ebd794177e6c20a24a7d11e4a63b522ab2687e6"
+  },
+  "owning_files_written": false,
+  "frozen_previous_unchanged": true,
+  "checkpoint_installed": false,
+  "launch_prepared": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\checks\\audit_20261203_092059_960478",
+  "expected": {
+    "CurrentFloor": 2,
+    "Cash": 1575,
+    "OwnedWeaponsMask": 63,
+    "PlayerHp": 81.0,
+    "PlayerPos": {
+      "x": 0.0,
+      "y": 0.05000000074505806,
+      "z": 20.0
+    }
+  },
+  "prior_observed": {
+    "run": "091447",
+    "f2_frames": [
+      {
+        "frame": "7",
+        "realtime": "1.544",
+        "frame_ms": "633.451",
+        "scene": "-58530",
+        "floor": "2",
+        "screen": "Playing",
+        "x": "0.000",
+        "y": "0.050",
+        "z": "20.000",
+        "hp": "100.00",
+        "cash": "0",
+        "weapon": "Belt",
+        "fire": "0",
+        "keys": "",
+        "boss_hp": "5400.00",
+        "planning": "0"
+      },
+      {
+        "frame": "8",
+        "realtime": "1.686",
+        "frame_ms": "811.020",
+        "scene": "-58530",
+        "floor": "2",
+        "screen": "Playing",
+        "x": "0.000",
+        "y": "0.050",
+        "z": "20.000",
+        "hp": "100.00",
+        "cash": "0",
+        "weapon": "Belt",
+        "fire": "0",
+        "keys": "",
+        "boss_hp": "5400.00",
+        "planning": "0"
+      }
+    ],
+    "owned_mask": "not recorded in old report; no numeric claim"
+  },
+  "diagnosis": "Lifecycle cadence hypothesis: F2 ConfigureScene exposes Playing before deferred GameStateManager.Start applies pending save; driver checks in Update before coroutine resume. Fresh live run required.",
+  "not_verified": [
+    "live resume pending transition",
+    "post-restore exact values",
+    "F2 campaign continuation"
+  ],
+  "limits": "CPU2threads;120s subprocess;no Unity;no saves installed"
+}

@@ -1,0 +1,59 @@
+--- f2_resume_lifecycle
++++ receipt_json_v2
+@@ -161,7 +161,7 @@
+         runner.Setup(output, true);
+         return Path.Combine(runner.report.output, "campaign-input-report.json");
+     }
+-    public static string Status() => Instance ? JsonUtility.ToJson(Instance.report, true) : "No active input driver";
++    public static string Status() => Instance ? EvidenceJson(Instance.report) : "No active input driver";
+     public void StopRun() { Finish("STOPPED", "Stopped by operator"); }
+     void Setup(string output, bool depth)
+     {
+@@ -315,7 +315,46 @@
+         string file = Path.Combine(report.output, report.frames.ToString("D7") + "-" + name + ".png");
+         ScreenCapture.CaptureScreenshot(file); report.screenshots.Add(file);
+     }
+-    void Save() => File.WriteAllText(Path.Combine(report.output, "campaign-input-report.json"), JsonUtility.ToJson(report, true));
++    // Pipeline eval types live in a dynamic assembly. Unity's field serializer omits
++    // nested DTO fields there; serialize the actual public data fields explicitly.
++    public static string EvidenceJson(object value)
++    {
++        if (value == null) return "null";
++        if (value is string text)
++        {
++            var escaped = new System.Text.StringBuilder("\"");
++            foreach (char c in text)
++            {
++                if (c == '\"' || c == '\\') escaped.Append('\\').Append(c);
++                else if (char.IsControl(c) || char.IsSurrogate(c)) escaped.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
++                else escaped.Append(c);
++            }
++            return escaped.Append('\"').ToString();
++        }
++        if (value is bool flag) return flag ? "true" : "false";
++        if (value is float f)
++        {
++            if (float.IsNaN(f) || float.IsInfinity(f)) throw new InvalidOperationException("Non-finite evidence float");
++            return f.ToString("R", CultureInfo.InvariantCulture);
++        }
++        if (value is double d)
++        {
++            if (double.IsNaN(d) || double.IsInfinity(d)) throw new InvalidOperationException("Non-finite evidence double");
++            return d.ToString("R", CultureInfo.InvariantCulture);
++        }
++        if (value is int || value is long || value is uint || value is ulong || value is short || value is ushort || value is byte || value is sbyte || value is decimal)
++            return ((IFormattable)value).ToString(null, CultureInfo.InvariantCulture);
++        if (value is IEnumerable sequence)
++        {
++            var items = new List<string>();
++            foreach (var item in sequence) items.Add(EvidenceJson(item));
++            return "[" + string.Join(",", items) + "]";
++        }
++        var fields = value.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
++        if (fields.Length == 0) throw new InvalidOperationException("Unsupported evidence type: " + value.GetType().FullName);
++        return "{" + string.Join(",", fields.Select(field => EvidenceJson(field.Name) + ":" + EvidenceJson(field.GetValue(value)))) + "}";
++    }
++    void Save() => File.WriteAllText(Path.Combine(report.output, "campaign-input-report.json"), EvidenceJson(report));
+     void Finish(string status, string reason)
+     {
+         if (closed) return; closed = true; report.status = status; report.failure = reason;

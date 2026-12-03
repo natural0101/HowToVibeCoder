@@ -1,0 +1,162 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T06:29:27.845225+00:00",
+  "files": [
+    {
+      "path": "f2_resume_lifecycle/BoundedCampaignInputDriver.cs",
+      "sha256": "5e1345bb0778ddc284735a807a6834208c444f9fb07e658fea979c52f352e08e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "f2_resume_lifecycle/checks_receipt.json",
+      "sha256": "f95479de5bbb6ec16aa5965217d7702b114410ace9f3811325014413b4571725",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\checks_receipt.json"
+    },
+    {
+      "path": "f2_resume_lifecycle/check_staging.py",
+      "sha256": "849e223a608027b726f0ee2f00256dc2430c7fb3207e676df7b71f663890479f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\check_staging.py"
+    },
+    {
+      "path": "f2_resume_lifecycle/diagnostic.diff",
+      "sha256": "318dfd7f58308e57a3455e64a96654770fff24e90380173ba4896aeafd223cc7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\diagnostic.diff"
+    },
+    {
+      "path": "f2_resume_lifecycle/prepare_segment.py",
+      "sha256": "eb0549a6a798114179c8874567a912d0cf05a53fa5b431d29db3db039965c5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\prepare_segment.py"
+    },
+    {
+      "path": "f2_resume_lifecycle/README.md",
+      "sha256": "a64b8751ef2c487212c1aa42a0d45e2c867fe54aaf8b7ad588bbda9625dc2b83",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_resume_lifecycle\\README.md"
+    },
+    {
+      "path": "f2_resume_lifecycle/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipt_json_v2/BoundedCampaignInputDriver.cs",
+      "sha256": "8dcaf4808f9cc2c57be197fcaa802e9f63bb697b5f6124742768521a6a429b73",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "receipt_json_v2/checks_receipt.json",
+      "sha256": "ecd74b225f17077f8e8fbb1368eb085d3eff8978374d5ff24a5ee8781146d58a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\checks_receipt.json"
+    },
+    {
+      "path": "receipt_json_v2/check_staging.py",
+      "sha256": "6d5dea46e6bf0cb5644b1c282e550b290302a62d7942ad28d81041bf7d98cac7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\check_staging.py"
+    },
+    {
+      "path": "receipt_json_v2/prepare_segment.py",
+      "sha256": "eb0549a6a798114179c8874567a912d0cf05a53fa5b431d29db3db039965c5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\prepare_segment.py"
+    },
+    {
+      "path": "receipt_json_v2/README.md",
+      "sha256": "ab8dcae3baaace2d7dd277fd87a1f107b8a07e52bee6e461e4ebb3c7b620051a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\README.md"
+    },
+    {
+      "path": "receipt_json_v2/writer.diff",
+      "sha256": "67e9f8f205ba1ce43181c79e94759eb366ac11b228e17d1ccad2d6481be1256c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\writer.diff"
+    },
+    {
+      "path": "receipt_json_v2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run091447/campaign-input-report.json",
+      "sha256": "da368148272099c8fb52b8b70765fc1b7d1a7565d2cb8ebe252b84818b068e48",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_091447\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run091447/manifest.json",
+      "sha256": "149429d0417cdd10d2e36206db999d182239356c629ded0c2ad9aae560ab141d",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_091447\\manifest.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run091447/frames.csv",
+      "sha256": "8207d709b433210ddfbfd570283d9d6cedefe814b4e3321890b0469a24434005",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_091447\\frames.csv"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092115/campaign-input-report.json",
+      "sha256": "e1ae47f0944f79cdc1347aeea201e5a0ce7605662c785028d6490d841763f63c",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092115\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092115/manifest.json",
+      "sha256": "956d1ed6f24ef5f1293db2a86a94c36d801794b557576c6ed75b94fb50a0e220",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092115\\manifest.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092115/frames.csv",
+      "sha256": "b7e7dab3d339f8fb8628dab31746d2c05c50d6632f2e8490ac8f0b8bb59f01cb",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092115\\frames.csv"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092115/checkpoint-summary.json",
+      "sha256": "978fd6e5b0e8e38aa7d894b83c019d3d8ae5d4e8f245f5bacd8c63349f5e4300",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556/campaign-input-report.json",
+      "sha256": "36f56e03892c17e4eba307257139dbc1ce89876f9c2675c8daae65ef67919452",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092556\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556/manifest.json",
+      "sha256": "8e04735ba92a03b0665eaa1425703a6302a176b2237bd86a1a3d3e313e7dcd8e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092556\\manifest.json"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556/frames.csv",
+      "sha256": "74909dc7370d4af44932a48fb03a678036a3ea8d99bf8edfef16b2bf679079db",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092556\\frames.csv"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556/checkpoint-summary.json",
+      "sha256": "d54cccd7d63b07110047e18882793772debe4b3766e8c187573b761e9144d036",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556_pending_resume.json",
+      "sha256": "5e60685480561a649f67b29b6767855f2d186387b53040fb033c9424134d9ab5",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/run092556/SCOPED_ACCEPTANCE.md",
+      "sha256": "a4b74597c380dd579244045639b51797b254e0fc1362e577afa19c6fc2c3cad4",
+      "source": "generated archive receipt"
+    },
+    {
+      "path": "receipts/resume_lifecycle/DIAGNOSIS.md",
+      "sha256": "eebdaa802558d23ed27eb521ff3aab0af3addfe2fbc152623facec6481aa2a0b",
+      "source": "generated archive receipt"
+    }
+  ],
+  "git_filtered_matches_exact_bytes": true,
+  "current_run_acceptance": "092556 bounded Editor resume, writer and partial-pocket intake PASS; root final confirmed",
+  "excluded": [
+    "save bytes",
+    "screenshots",
+    "DLL/PDB/RSP",
+    "checks directory",
+    "launch.cs",
+    "QA snapshots"
+  ],
+  "source_files_unchanged": true
+}

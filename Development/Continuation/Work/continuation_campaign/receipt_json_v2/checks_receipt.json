@@ -1,0 +1,33 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "csharp_json_roundtrip": "PASS",
+  "checks": [
+    "nested expected/actual/vector fields",
+    "lists of custom objects: timeline/stages/plans",
+    "primitive lists",
+    "null",
+    "ru-RU culture invariant numbers",
+    "unicode/quotes/backslash/newline/tab strings",
+    "nonfinite rejection"
+  ],
+  "scope": "writer and Status only; all gameplay and resume guard routines byte-identical",
+  "driver_sha256": "8dcaf4808f9cc2c57be197fcaa802e9f63bb697b5f6124742768521a6a429b73",
+  "frozen_predecessor_unchanged": true,
+  "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092115\\campaign-input-report.json",
+  "parent_checkpoint_sha256": "62d306f4939d44f942c927de9cf1fe894f1d689abf871c85f17651a6a83e1471",
+  "parent_resume_pass": true,
+  "prior_missing_fields": [
+    "resumeExpected",
+    "resumeActual",
+    "resumeTimeline",
+    "resumeComparison",
+    "stages",
+    "plans"
+  ],
+  "checkpoint_installed": false,
+  "owning_files_written": false,
+  "live_json_acceptance": false,
+  "prepared_launch": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\receipt_json_v2\\checks\\audit_20261203_092459_074748"
+}

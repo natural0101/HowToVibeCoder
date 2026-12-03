@@ -1,0 +1,80 @@
+--- boss_los_route
++++ f2_resume_lifecycle
+@@ -28,6 +28,9 @@
+         public string utc, status = "RUNNING", failure, output, unity, stage;
+         public string parentCheckpointSha256, checkpointSha256, checkpointPath;
+         public bool resumed, resumeStateMatched;
++        public SavedProbe resumeExpected, resumeActual;
++        public ResumeComparison resumeComparison;
++        public List<ResumeSample> resumeTimeline = new();
+         public string method = "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures";
+         public bool depthFlow;
+         public int frames, replans, shots, fireFrames, interactions, unexpectedDisplacements, pauseCount, initialPlayCallbacks, defensiveShots, coffeeRefills, baitUses, routeRecoveries;
+@@ -78,7 +81,34 @@
+     const int PlanSliceNodeLimit = 120, PlanSliceNeighborLimit = 900;
+     static double CpuMs => System.Diagnostics.Stopwatch.GetTimestamp() * (1000.0 / System.Diagnostics.Stopwatch.Frequency);
+     float segmentSeconds; string parentHash;
+-    [Serializable] sealed class SavedProbe { public int CurrentFloor, Cash, OwnedWeaponsMask; public float PlayerHp; public Vector3 PlayerPos; }
++    [Serializable] public sealed class SavedProbe { public int CurrentFloor, Cash, OwnedWeaponsMask; public float PlayerHp; public Vector3 PlayerPos; }
++    [Serializable] public sealed class ResumeComparison
++    {
++        public bool floor, cash, ownedWeapons, health, position;
++        public float healthDelta, positionDistance;
++    }
++    [Serializable] public sealed class ResumeSample
++    {
++        public int frame, sceneHandle, gameInstance;
++        public double elapsed;
++        public string scene, screen, phase;
++        public bool pendingLoad;
++        public SavedProbe actual;
++    }
++    bool observingResume;
++    static readonly System.Reflection.FieldInfo PendingLoadField = typeof(GameSaveSystem).GetField("_pendingLoad", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
++    static bool NativeLoadPending()
++    {
++        if (PendingLoadField == null) throw new InvalidOperationException("Native save lifecycle field unavailable; resume cannot be verified");
++        return PendingLoadField.GetValue(null) != null;
++    }
++    SavedProbe ReadLiveResume() => G && P ? new SavedProbe { CurrentFloor = G.CurrentFloor, Cash = G.Cash, OwnedWeaponsMask = G.OwnedWeaponsMask, PlayerHp = P.Health, PlayerPos = P.transform.position } : null;
++    void RecordResume(string phase)
++    {
++        var scene = SceneManager.GetActiveScene();
++        report.resumeActual = ReadLiveResume();
++        report.resumeTimeline.Add(new ResumeSample { frame = Time.frameCount, elapsed = Wall - wallBegin, sceneHandle = scene.handle, scene = scene.name, screen = G ? G.CurrentScreen.ToString() : "missing", gameInstance = G ? G.GetInstanceID() : 0, pendingLoad = NativeLoadPending(), actual = report.resumeActual, phase = phase });
++    }
+     static string Hash(byte[] bytes) { using(var sha=System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+     bool economyDefense, handlingDefense;
+     VibeCoderNPC[] fieldCoders = Array.Empty<VibeCoderNPC>();
+@@ -236,6 +266,7 @@
+             else if (!IsPaused && suspended) { pausedAccumulated += Wall - pauseStarted; suspended = false; }
+             report.frames++; report.elapsed = Now - begin; report.wallElapsed = Wall - wallBegin;
+             report.pausedSeconds = pausedAccumulated + (suspended ? Wall - pauseStarted : 0);
++            if (observingResume) RecordResume("Update");
+             report.maxFrameMs = Math.Max(report.maxFrameMs, Time.unscaledDeltaTime * 1000);
+             if (G && P)
+             {
+@@ -1150,11 +1181,22 @@
+             string path=Path.Combine(Application.persistentDataPath,"htvc_floor1_save.json");
+             if(!File.Exists(path) || Hash(File.ReadAllBytes(path))!=parentHash) throw new InvalidOperationException("Installed checkpoint hash differs from parent receipt");
+             var saved=JsonUtility.FromJson<SavedProbe>(File.ReadAllText(path));
++            report.resumeExpected = saved;
++            observingResume = true;
++            RecordResume("before-native-continue");
+             int scene=SceneManager.GetActiveScene().handle;
+             yield return Click("Btn_Continue");
+-            yield return Until(()=>G && P && SceneManager.GetActiveScene().handle!=scene && G.CurrentScreen!=GameScreen.MainMenu,15,"Native Continue");
++            // Upper-floor ConfigureScene can expose Playing before GameStateManager.Start
++            // resumes after Update and applies the pending save. Observe that native boundary;
++            // do not wait for expected values, which would hide an incorrect restore.
++            yield return Until(()=>G && P && SceneManager.GetActiveScene().handle!=scene && G.CurrentScreen!=GameScreen.MainMenu && !NativeLoadPending(),15,"Native Continue completed pending restore");
+             yield return null;
++            RecordResume("strict-resume-comparison");
++            var actual = report.resumeActual;
++            report.resumeComparison = new ResumeComparison { floor = saved.CurrentFloor == actual.CurrentFloor, cash = saved.Cash == actual.Cash, ownedWeapons = saved.OwnedWeaponsMask == actual.OwnedWeaponsMask, health = Mathf.Abs(saved.PlayerHp - actual.PlayerHp) < 1f, position = Vector3.Distance(saved.PlayerPos, actual.PlayerPos) < .6f, healthDelta = actual.PlayerHp - saved.PlayerHp, positionDistance = Vector3.Distance(saved.PlayerPos, actual.PlayerPos) };
+             report.resumeStateMatched=saved.CurrentFloor==G.CurrentFloor && saved.Cash==G.Cash && saved.OwnedWeaponsMask==G.OwnedWeaponsMask && Mathf.Abs(saved.PlayerHp-P.Health)<1f && Vector3.Distance(saved.PlayerPos,P.transform.position)<.6f;
++            observingResume = false;
++            Save();
+             if(!report.resumeStateMatched) throw new InvalidOperationException("Continue differs from genuine checkpoint floor/inventory/health/position");
+         }
+         else yield return Stage("F1 start and basement stairs",90,StartFloor1());
