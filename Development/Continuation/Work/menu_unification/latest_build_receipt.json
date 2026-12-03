@@ -7,6 +7,8 @@
   "pixels_viewed": true,
   "play_callback": "PASS",
   "owner_state": "restored_exactly",
-  "installer": "packaging",
-  "native_all_menu_navigation": "not_verified"
+  "installer": "INSTALL_PAYLOAD_PASS_204_files",
+  "native_all_menu_navigation": "not_verified",
+  "installed_player": "PASS_pixels_viewed_Play_callback",
+  "installer_sha256": "d7652e1ab4906b5d89ea0022b3c6c808f8474612ece9c83e1905b3e4bd33cd62"
 }
