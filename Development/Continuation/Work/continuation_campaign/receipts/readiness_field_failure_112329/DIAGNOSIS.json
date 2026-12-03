@@ -1,0 +1,12 @@
+{
+  "status": "SETUP_FAILED_BEFORE_DRIVER",
+  "root_cause": "Readiness used GameStateManager; actual field belongs to GameSaveSystem",
+  "flags": "NonPublic|Static were correct",
+  "failed_readonly_query_attempts": 2,
+  "driver_started": false,
+  "driver_started_evidence": "No launch attempt marker or campaign report, and root confirmation",
+  "main_parent_unchanged": "105110",
+  "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "corrected_candidate": "play_readiness_v4.py",
+  "live_fix_acceptance": false
+}

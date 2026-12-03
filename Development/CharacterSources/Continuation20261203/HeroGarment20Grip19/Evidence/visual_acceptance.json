@@ -1,0 +1,26 @@
+{
+  "status": "ROOT_SCOPED_BLENDER_VISUAL_PASS",
+  "reportedBy": "root",
+  "frames": [
+    {
+      "review": "review_r3",
+      "view": "neutral_front",
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-garment18\\review_r3\\neutral_front.png",
+      "sha256": "a7cd87cba64fcd9953e29e8a29ad687c955789e91cbb03ca57edfff7ec8aa4c7"
+    },
+    {
+      "review": "review_r4",
+      "view": "shotgun_left",
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-garment18\\review_r4\\shotgun_left.png",
+      "sha256": "faae2c35d65f592f71570ab91a933ffae840dd6de915c308b318feeac54ff4db"
+    },
+    {
+      "review": "review_r4",
+      "view": "shotgun_right",
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-garment18\\review_r4\\shotgun_right.png",
+      "sha256": "08173c0c45639fc8dd5633c6d1c88731f4f6464b67bf2923304323dca5a043d1"
+    }
+  ],
+  "scope": "Garment cuff/neck/arm connection, button visibility and breast pocket in these views. No Unity/standalone acceptance.",
+  "neutralGeometryProof": "detail20_receipt.json confirms all module positions/normals/UVs unchanged from R3."
+}

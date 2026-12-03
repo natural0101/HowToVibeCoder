@@ -1,0 +1,50 @@
+{
+  "status": "PHASE_SETUP_FAILED",
+  "owned_pid": 110796,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_112329\\manifest.json",
+  "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\campaign-input-report.json",
+    "parent_report_sha256": "f931d8cb276bdfd0a072685606b6431356f9d78e8bab3c2bad912a92d2cde896",
+    "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "readiness_observations": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 6.280999999995402,
+      "eval_timeout_seconds": 6,
+      "read_only_error": "Command '['unity', 'command', 'script', 'eval', '--file', 'C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_112329\\\\read-play-readiness.cs', '--timeout', '6', '--caller', 'plugin', '--skill', 'unity-cli', '--project-path', 'C:\\\\Users\\\\se-20\\\\.gemini\\\\antigravity\\\\scratch\\\\HowToVibeCoder_Unity', '--pid', '110796', '--format', 'json']' timed out after 6.25 seconds"
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 1.2030000000013388,
+      "eval_timeout_seconds": 5,
+      "read_only_error": "Owned CLI command failed:  error: RUNTIME_EXCEPTION: Runtime Error. InvalidOperationException: Pending-load lifecycle field unavailable\n  at Script+<<Initialize>>d__0.MoveNext () [0x0006d] in eval.cs:6 \n  at Unity.Pipeline.Compilation.EvalCodeCompiler.Run (Unity.Pipeline.Compilation.CompilationResult compilation, System.Boolean dryRun, System.Diagnostics.Stopwatch stopwatch, Unity.Pipeline.Telemetry.EvalAnalyticsDetails details) [0x00117] in .\\Library\\PackageCache\\com.unity.pipeline@c0af79690db1\\Runtime\\Compilation\\EvalCodeCompiler.cs:129 \n"
+    }
+  ],
+  "error": "Owned CLI command failed:  error: RUNTIME_EXCEPTION: Runtime Error. InvalidOperationException: Pending-load lifecycle field unavailable\n  at Script+<<Initialize>>d__0.MoveNext () [0x0006d] in eval.cs:6 \n  at Unity.Pipeline.Compilation.EvalCodeCompiler.Run (Unity.Pipeline.Compilation.CompilationResult compilation, System.Boolean dryRun, System.Diagnostics.Stopwatch stopwatch, Unity.Pipeline.Telemetry.EvalAnalyticsDetails details) [0x00117] in .\\Library\\PackageCache\\com.unity.pipeline@c0af79690db1\\Runtime\\Compilation\\EvalCodeCompiler.cs:129 \n"
+}

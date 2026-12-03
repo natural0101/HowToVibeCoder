@@ -1,0 +1,25 @@
+{
+  "status": "ROOT_LEFT_RIGHT_PIXEL_REVIEW_PENDING",
+  "weightChanges": {
+    "MODULE_Button_1": 249,
+    "MODULE_Button_2": 249,
+    "MODULE_Button_3": 249,
+    "MODULE_Button_4": 249,
+    "MODULE_Button_5": 249,
+    "MODULE_Button_6": 249,
+    "MODULE_BreastPocket": 335,
+    "MODULE_JacketBody": 366
+  },
+  "allGeometryNormalsUVUnchanged": true,
+  "shirtClothIncludingCuffsBitExact": true,
+  "clothSignatures": {
+    "MODULE_ShirtCollar_Fabric": "f409c196f6fa7a7b68e96cf3da150b5796bd8f182f959a6e0e9538a55f1c52b1",
+    "MODULE_ShirtCuff_L": "3e04405fb8608b50bd2a4e58236cde8a63408deddbe90729bc6fa0dee84377b7",
+    "MODULE_ShirtCuff_R": "6877883555ae8e9e9306dfa57922483bc463aab603e1963ce99e1d0d1c7fc7a2",
+    "MODULE_ShirtSleeve_L": "b57dcee241a420acfc60ad07543d4d857720e71b9567c9c6e6fa372f1b1a3f28",
+    "MODULE_ShirtSleeve_R": "2383882d72d4879314fc0aee47398a374fa57c1c444e39cf651ca314b369f1ff",
+    "MODULE_ShirtTorso": "c4a25eac862061d081ba2a5c48f3f2587f90d0a7fb3627946cd2caca225caa52"
+  },
+  "moduleCount": 33,
+  "bones": 49
+}

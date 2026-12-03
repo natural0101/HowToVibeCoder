@@ -1,0 +1,60 @@
+{
+  "CurrentFloor": 4,
+  "Cash": 5375,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 80.0,
+  "CoffeeCharges": 3,
+  "PlayerPos": {
+    "x": 3.3768081665039062,
+    "y": 0.07999996840953827,
+    "z": 5.17700719833374
+  },
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "AuditMask": 7,
+    "EvidenceChoice": 0,
+    "Briefed": true,
+    "LeaksSealed": false,
+    "IdentityVerified": false,
+    "Finished": false,
+    "FrogsDelivered": 0,
+    "KeyMask": 0,
+    "LaserMask": 0,
+    "Verdict": 0,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6600.0,
+      "Landing": 0.0,
+      "Intro": 0.0,
+      "DroneHealth": [
+        650.0,
+        650.0,
+        650.0,
+        650.0
+      ],
+      "Position": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": -22.0
+      },
+      "LandingFrom": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "checkpoint_sha256": "65b81a25e75d15b31188c15429a8d0e947dbf36fcad1054fc217431946a89e0e",
+  "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "root_report": "Root viewed native Pause Save; native exit0; exact owner-state restore.",
+  "new_objective_completion": false,
+  "main_campaign_parent": "113731",
+  "readiness": "V4 reached two advancing MainMenu frames and at-most-once launch; sceneHandle was{} and requires explicit int in V5"
+}

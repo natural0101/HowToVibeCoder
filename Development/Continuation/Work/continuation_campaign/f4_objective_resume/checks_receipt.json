@@ -1,0 +1,39 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "compiled_driver_and_readiness": "PASS",
+  "managed_extracted_objective_cases": [
+    "Old repeated completed briefing/audits reproduced",
+    "Actual113731 resumes at evidence",
+    "Fresh native F4 objectives",
+    "Partial bit masks",
+    "Choice alone is not sealed",
+    "Sealed native flag skips evidence",
+    "All fulfilled performs zero actions",
+    "Current scene never uses obsolete frog branch",
+    "Failed native action cannot advance to evidence",
+    "Resume after interrupted bit progress"
+  ],
+  "count": 10,
+  "actual_113731_checkpoint_verified": true,
+  "native_semantics_source_verified": true,
+  "mutation_audit": "PASS",
+  "parent_provenance": "PASS",
+  "driver_diff_only_ObjectivesFloor4": true,
+  "native_guard_fields": [
+    "Briefed",
+    "AuditMask bits",
+    "LeaksSealed",
+    "KeyMask bits",
+    "IdentityVerified",
+    "LaserMask bits"
+  ],
+  "EvidenceChoice_alone_not_completion": true,
+  "legacy_frog_branch_removed": "Actual Floor4Station.LeakIntake is wrong choice1; current native audit path used in all modes",
+  "malformed_readiness_handle_rejected": true,
+  "new_driver_sha256": "56e8d345d0c893b44d61a95b2487b349a261c2f111ba223faac971c39decacad",
+  "helper_sha256": "20391d092cee3fd534172513c17ab6e436be1378b57fb584cf5aac055df5be01",
+  "readiness_sha256": "afe5003d2adf4937392d2e66f850c85be8862abde4a115aee525765105322d22",
+  "checkpoint_installed": false,
+  "Assets_changed": false,
+  "live_acceptance": false
+}

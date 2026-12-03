@@ -1,0 +1,36 @@
+{
+  "status": "PHASE_SETUP_FAILED",
+  "owned_pid": 100084,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105708\\manifest.json",
+  "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\campaign-input-report.json",
+    "parent_report_sha256": "f931d8cb276bdfd0a072685606b6431356f9d78e8bab3c2bad912a92d2cde896",
+    "parent_checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "error": "Owned CLI command failed: {\n  \"success\": false,\n  \"command\": \"command\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"code\": \"EDITOR_CONNECTION_LOST\",\n      \"message\": \"Failed to execute command 'script': the Editor closed the connection without answering, as it does for an evalToken it doesn't accept; the command may not have run. Editor мог всё же выполнить её, например если команда запустила перезагрузку скриптов. Проверьте результат, прежде чем запускать её снова.\"\n    }\n  ],\n  \"warnings\": []\n}\n "
+}

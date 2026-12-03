@@ -1,0 +1,14 @@
+[
+  {
+    "frozen_predecessor": "run_campaign_phase_padding_ready_v3.py",
+    "predecessor_sha256": "d02e88bf6380f99a8f5b00027392d105ef74beee6d849a6850b4f188e5a73df4",
+    "new_helper": "run_campaign_phase_padding_ready_v4.py",
+    "new_sha256": "e6af138208113c87b7adea25116f02140a8d4ce4d5d0939f7098432f7f4deabc"
+  },
+  {
+    "frozen_predecessor": "run_healing_f3_ready_v3.py",
+    "predecessor_sha256": "1546aa119de6a15a77045f24f3dffdd2b95e963e3658d66f48d7eff21f702b2b",
+    "new_helper": "run_healing_f3_ready_v4.py",
+    "new_sha256": "6054400117d3213a0c953497fe595882b75f19b8b7bf5fe05981d95c41ef3b7b"
+  }
+]

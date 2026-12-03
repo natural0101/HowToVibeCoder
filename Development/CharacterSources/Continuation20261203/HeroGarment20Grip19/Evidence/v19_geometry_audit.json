@@ -1,0 +1,351 @@
+{
+  "moduleCount": 33,
+  "boneCount": 49,
+  "totalTriangles": 158056,
+  "sharedClothSources": 408,
+  "maximumSeamGap": 0.0,
+  "seamWeightMismatches": 0,
+  "neckRingVertices": 220,
+  "neckRingMinNormalDot": 0.9999997094273567,
+  "neckFaces": 1980,
+  "neckSideFacesInward": 0,
+  "modules": {
+    "MODULE_BreastPocket": {
+      "vertices": 556,
+      "triangles": 1048,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_1": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_2": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_3": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_4": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_5": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_6": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_7": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_8": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Button_9": {
+      "vertices": 249,
+      "triangles": 480,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Hair": {
+      "vertices": 4502,
+      "triangles": 9000,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Hand_L": {
+      "vertices": 6653,
+      "triangles": 13264,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Hand_R": {
+      "vertices": 6653,
+      "triangles": 13264,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Head": {
+      "vertices": 11452,
+      "triangles": 21191,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_JacketBody": {
+      "vertices": 10534,
+      "triangles": 20464,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_JacketCollar": {
+      "vertices": 549,
+      "triangles": 1008,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_JacketSleeve_L": {
+      "vertices": 1776,
+      "triangles": 3456,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_JacketSleeve_R": {
+      "vertices": 1872,
+      "triangles": 3648,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Lapel_L": {
+      "vertices": 748,
+      "triangles": 1368,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Lapel_R": {
+      "vertices": 719,
+      "triangles": 1320,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Pocket_L": {
+      "vertices": 185,
+      "triangles": 328,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Pocket_R": {
+      "vertices": 185,
+      "triangles": 328,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtCollar_Fabric": {
+      "vertices": 2842,
+      "triangles": 5672,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtCuff_L": {
+      "vertices": 756,
+      "triangles": 1428,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtCuff_R": {
+      "vertices": 756,
+      "triangles": 1428,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtSleeve_L": {
+      "vertices": 4092,
+      "triangles": 7938,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtSleeve_R": {
+      "vertices": 4092,
+      "triangles": 7938,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_ShirtTorso": {
+      "vertices": 8774,
+      "triangles": 17141,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [
+        710,
+        725,
+        726,
+        728,
+        823,
+        871,
+        1031,
+        2473,
+        2828,
+        2829,
+        2843,
+        2844,
+        2855,
+        2857,
+        2858,
+        2859,
+        2860,
+        2861,
+        2878,
+        2882,
+        3662,
+        4230,
+        4231,
+        4234,
+        4243,
+        4245,
+        4246,
+        4255,
+        4256,
+        4258,
+        4260,
+        4262,
+        4263,
+        4266,
+        4389,
+        4391,
+        4392,
+        4393,
+        4394,
+        4395,
+        4396,
+        4397,
+        4398,
+        4399,
+        4400,
+        4401,
+        4402,
+        4403,
+        4404,
+        4405,
+        4406,
+        4413,
+        4414,
+        4415,
+        4416,
+        4417,
+        4418,
+        4419,
+        4420,
+        4421,
+        4422,
+        4423,
+        4424,
+        4425,
+        4426,
+        4427,
+        4428,
+        4429,
+        4430,
+        4431,
+        4439,
+        4440,
+        4517,
+        4518,
+        4521,
+        4522,
+        4523,
+        4524,
+        4525,
+        4526,
+        4527,
+        4528,
+        4530,
+        4532,
+        4534,
+        4647,
+        4648,
+        4650,
+        4651,
+        4652,
+        4653,
+        4654,
+        4656,
+        4659,
+        4660,
+        4661,
+        4662,
+        4671,
+        4672,
+        4674,
+        6537,
+        6538,
+        6540,
+        6542,
+        6544
+      ],
+      "invalidUV": 0
+    },
+    "MODULE_Shoe_L": {
+      "vertices": 390,
+      "triangles": 756,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Shoe_R": {
+      "vertices": 390,
+      "triangles": 756,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_TieBlade": {
+      "vertices": 1675,
+      "triangles": 3168,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_TieKnot": {
+      "vertices": 931,
+      "triangles": 1760,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    },
+    "MODULE_Trousers": {
+      "vertices": 8123,
+      "triangles": 16064,
+      "zeroAreaTriangles": [],
+      "facesAgainstOriginalNormal": [],
+      "invalidUV": 0
+    }
+  }
+}

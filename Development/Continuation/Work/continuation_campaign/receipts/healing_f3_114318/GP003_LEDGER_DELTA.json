@@ -1,0 +1,23 @@
+{
+  "finding": "GP-003",
+  "status": "PARTIAL_LIVE_ACCEPTANCE_REMAINS_OPEN",
+  "original_findings_sha256": "fdf1db9b06c224f88cfd1129aee7b21b91afaa7f78fe0edce2ee6ce9f4ef0961",
+  "original_verify_after": "Start each upper-floor boss fight and verify the player cannot trivially exit the arena for unlimited 1-second full heals.",
+  "accepted_delta": {
+    "F2": "101002 native active-boss station denial previously accepted; after one carriedH charge2 did not refill",
+    "F3": "114318 native BossStart from genuine103329, real damage100→80; E1 remains80/charges3; H heals100 and consumes3→2; E2/E3 keep2, three refusal banners, boss active6000 throughout; no shooting/save"
+  },
+  "remaining": [
+    "F4 native active-boss medical-station denial, with genuine damage and missing carried charge",
+    "After-victory station refill readback where applicable; not covered by these restricted denial probes",
+    "Repeat affected upper-floor guard in exact Windows standalone"
+  ],
+  "scope_exclusions": [
+    "No blanket GP-003 closure",
+    "No new campaign checkpoint",
+    "No F4 healing or boss acceptance",
+    "No UI/installer acceptance"
+  ],
+  "main_campaign_parent_unchanged": "113731",
+  "probe_parent_unchanged": "103329"
+}

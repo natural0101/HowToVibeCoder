@@ -1,0 +1,24 @@
+{
+  "L": {
+    "oldVertices": 8501,
+    "newVertices": 4092,
+    "newFaces": 4044,
+    "jacketRings": 37,
+    "armholeVertices": 120,
+    "cuffOuterVertices": 42,
+    "innerFacingVertices": 210,
+    "disconnectedLongCuffTubeReplaced": true,
+    "cuffDoubleShellReconstructed": true
+  },
+  "R": {
+    "oldVertices": 8261,
+    "newVertices": 4092,
+    "newFaces": 4044,
+    "jacketRings": 39,
+    "armholeVertices": 120,
+    "cuffOuterVertices": 42,
+    "innerFacingVertices": 210,
+    "disconnectedLongCuffTubeReplaced": true,
+    "cuffDoubleShellReconstructed": true
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "pass": true,
+  "gripFrames": {
+    "LeftHand": 5.364418029785156e-07,
+    "LeftThumbProximal": 5.960464477539062e-07,
+    "LeftThumbIntermediate": 5.960464477539062e-07,
+    "LeftThumbDistal": 4.76837158203125e-07,
+    "LeftIndexProximal": 5.364418029785156e-07,
+    "LeftIndexIntermediate": 4.6938657760620117e-07,
+    "LeftIndexDistal": 5.364418029785156e-07,
+    "LeftMiddleProximal": 4.172325134277344e-07,
+    "LeftMiddleIntermediate": 5.960464477539062e-07,
+    "LeftMiddleDistal": 5.364418029785156e-07,
+    "LeftRingProximal": 4.76837158203125e-07,
+    "LeftRingIntermediate": 4.76837158203125e-07,
+    "LeftRingDistal": 4.172325134277344e-07,
+    "LeftLittleProximal": 4.76837158203125e-07,
+    "LeftLittleIntermediate": 5.364418029785156e-07,
+    "LeftLittleDistal": 4.172325134277344e-07,
+    "RightHand": 4.172325134277344e-07,
+    "RightThumbProximal": 3.2782554626464844e-07,
+    "RightThumbIntermediate": 3.8743019104003906e-07,
+    "RightThumbDistal": 8.940696716308594e-07,
+    "RightIndexProximal": 4.470348358154297e-07,
+    "RightIndexIntermediate": 5.364418029785156e-07,
+    "RightIndexDistal": 4.172325134277344e-07,
+    "RightMiddleProximal": 3.8743019104003906e-07,
+    "RightMiddleIntermediate": 3.2782554626464844e-07,
+    "RightMiddleDistal": 4.917383193969727e-07,
+    "RightRingProximal": 3.5762786865234375e-07,
+    "RightRingIntermediate": 3.5762786865234375e-07,
+    "RightRingDistal": 3.2782554626464844e-07,
+    "RightLittleProximal": 4.470348358154297e-07,
+    "RightLittleIntermediate": 4.470348358154297e-07,
+    "RightLittleDistal": 5.066394805908203e-07
+  },
+  "hands": {
+    "L": {
+      "vertices": 6653,
+      "mostlyDigitVertices": 4688,
+      "maximumMostlyDigitDifference": 5.033417270795862e-07,
+      "rigidHandVertices": 6124,
+      "maximumRigidHandDifference": 5.094802676820385e-07,
+      "maximumWholeHandDifference": 0.016104899198653606
+    },
+    "R": {
+      "vertices": 6653,
+      "mostlyDigitVertices": 4669,
+      "maximumMostlyDigitDifference": 0.00015906882020488437,
+      "rigidHandVertices": 6075,
+      "maximumRigidHandDifference": 3.665201031043781e-07,
+      "maximumWholeHandDifference": 0.007043108229558026
+    }
+  },
+  "weaponRigidDelta": [
+    0.0,
+    -0.14000000059604645,
+    0.0
+  ],
+  "scope": "Both wrist/finger frames and purely hand-weighted vertices preserve rigid contact. Blended wrist and mostly-finger vertices have measured changes; sleeve/wrist transition requires pixels."
+}

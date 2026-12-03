@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\run_campaign_phase_padding_recovery.py", line 63, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\run_campaign_phase_padding_recovery.py", line 52, in main
+    state['steps'].append({'launch_driver':command(session,['script','eval','--file',launch,'--timeout','10'],13)});state['status']='DRIVER_RUNNING';save()
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\continuation_campaign\root_qa_helpers\owned_session.py", line 52, in command
+    if result.returncode:raise RuntimeError('Owned CLI command failed: '+result.stdout[-2000:]+' '+result.stderr[-1000:])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Owned CLI command failed: {
+  "success": false,
+  "command": "command",
+  "data": null,
+  "errors": [
+    {
+      "code": "EDITOR_CONNECTION_LOST",
+      "message": "Failed to execute command 'script': the Editor closed the connection without answering, as it does for an evalToken it doesn't accept; the command may not have run. Editor мог всё же выполнить её, например если команда запустила перезагрузку скриптов. Проверьте результат, прежде чем запускать её снова."
+    }
+  ],
+  "warnings": []
+}
+ 

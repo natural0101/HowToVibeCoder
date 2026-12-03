@@ -1,0 +1,74 @@
+{
+  "status": "ROOT_LEFT_RIGHT_PIXEL_REVIEW_PENDING",
+  "sourceFile": "Hero_Garment20_Neutral.blend",
+  "sourceSha256": "9fd417e1e74f22bac9d85eac5613bef7195d2dd1b4dbc4af9e26dd2f9aceb6ab",
+  "clothSelfCrossingsByPose": {
+    "neutral": 0,
+    "to_shotgun_1": 0,
+    "to_shotgun_2": 0,
+    "to_shotgun_3": 0,
+    "to_shotgun_4": 0,
+    "upperarm_left_30": 0,
+    "upperarm_right_30": 0,
+    "elbow_left_90": 0,
+    "elbow_right_90": 0
+  },
+  "cuffJacketCrossingsByPose": {
+    "neutral": 0,
+    "to_shotgun_1": 0,
+    "to_shotgun_2": 0,
+    "to_shotgun_3": 0,
+    "to_shotgun_4": 0,
+    "upperarm_left_30": 0,
+    "upperarm_right_30": 0,
+    "elbow_left_90": 0,
+    "elbow_right_90": 0
+  },
+  "allJacketClothCrossingsByPose": {
+    "neutral": 118,
+    "to_shotgun_1": 118,
+    "to_shotgun_2": 118,
+    "to_shotgun_3": 389,
+    "to_shotgun_4": 688,
+    "upperarm_left_30": 154,
+    "upperarm_right_30": 194,
+    "elbow_left_90": 118,
+    "elbow_right_90": 118
+  },
+  "crossingScopeNote": "Non-cuff internal underlap and elbow intersections remain; raw pairs retained. Whole-model visibility grid reports only exposed cuff hem faces, not proof of all pixels.",
+  "moduleCount": 33,
+  "bones": 49,
+  "triangles": 158056,
+  "rootRenderDimensions": [
+    960,
+    960
+  ],
+  "weaponWorldMatrix": [
+    [
+      -1.0,
+      -8.742277657347586e-08,
+      0.0,
+      -0.03999999910593033
+    ],
+    [
+      8.742277657347586e-08,
+      -1.0,
+      0.0,
+      -0.30000001192092896
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      1.2999999523162842
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "assetsInstalled": false,
+  "inheritedClothEvidence": "r3 geometry/topology/self-intersection checks retained because all shirt positions/weights/UV/normals proven bit-exact by detail20_receipt."
+}

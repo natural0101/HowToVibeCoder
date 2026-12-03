@@ -1,0 +1,8 @@
+{
+  "status": "IPC_RETURNED",
+  "pid": 115976,
+  "original_launch_sha256": "39a7ec43a9f79d78efdc054f7f8fb7c3d0ff59754d1b000484ca0cc26f8f695d",
+  "guarded_launch_sha256": "e1808d0538233e5175fa19e7c6b30c54e47409c5e365e3a5047cd246e15e39fc",
+  "mutating_attempts": 1,
+  "retry_allowed": false
+}

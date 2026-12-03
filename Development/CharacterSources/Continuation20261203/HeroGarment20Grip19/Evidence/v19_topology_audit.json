@@ -1,0 +1,11 @@
+{
+  "edgeCounts": {
+    "2": 35896,
+    "1": 255
+  },
+  "windingConflicts": 0,
+  "nonManifoldEdges": 0,
+  "badSkinVertices": 0,
+  "conflicts": [],
+  "skin": []
+}

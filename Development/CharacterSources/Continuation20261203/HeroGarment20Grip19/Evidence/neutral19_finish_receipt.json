@@ -1,0 +1,19 @@
+{
+  "sewnFacesReoriented": {
+    "MODULE_ShirtTorso": 0,
+    "MODULE_ShirtSleeve_L": 168,
+    "MODULE_ShirtSleeve_R": 168,
+    "MODULE_ShirtCuff_L": 0,
+    "MODULE_ShirtCuff_R": 0
+  },
+  "neckSharedColorBoundaryVertices": 220,
+  "neckUsesHeadDiffuseGraph": true,
+  "headGeometryAndSkinUVPreserved": true,
+  "neckNormalMapDisabledOnUVContinuation": true,
+  "jacketWristWeightsTransferredToForearm": {
+    "L": 350,
+    "R": 370
+  },
+  "jacketGeometryPreserved": true,
+  "rootFreshVisualRequired": true
+}

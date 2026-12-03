@@ -1,0 +1,47 @@
+[
+  {
+    "pose": "neutral",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "to_shotgun_1",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "to_shotgun_2",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "to_shotgun_3",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "to_shotgun_4",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "upperarm_left_30",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "upperarm_right_30",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "elbow_left_90",
+    "exactCrossings": 0,
+    "pairs": []
+  },
+  {
+    "pose": "elbow_right_90",
+    "exactCrossings": 0,
+    "pairs": []
+  }
+]

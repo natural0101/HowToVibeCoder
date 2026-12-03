@@ -1,0 +1,56 @@
+{
+  "pass": true,
+  "skinMaterials": [
+    {
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularFactor": 0.7200000286102295
+        }
+      },
+      "name": "Mat_Hero_Skin.001",
+      "normalTexture": {
+        "index": 0,
+        "scale": 0.2199999988079071
+      },
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8069999814033508,
+          0.5400000214576721,
+          0.38100001215934753,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.5600000023841858
+      }
+    },
+    {
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularFactor": 0.7200000286102295
+        }
+      },
+      "name": "Mat_Hero_Skin_Neck_Continuous",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8069999814033508,
+          0.5400000214576721,
+          0.38100001215934753,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.5600000023841858
+      }
+    }
+  ],
+  "neckDiffuseMatchesHead": true,
+  "neckNormalMapAbsent": true,
+  "sharedSkinImageSha256": "236edfd9a0d5aaacf23e34a3d79920dafdc94674443f9af1bf8c4473710490a8",
+  "glbBytes": 7074948,
+  "profileSha256": "2435174435846e4ef9cc3cb10b1b08766a3482dbd71fe4af4646d94c609392d7"
+}

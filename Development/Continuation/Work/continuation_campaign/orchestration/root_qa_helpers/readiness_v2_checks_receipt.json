@@ -1,0 +1,42 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "checks": [
+    "two advancing stable frames",
+    "transient read-only disconnect recovers",
+    "frozen frames rejected",
+    "pending compile rejected",
+    "pending import rejected",
+    "nonmenu rejected",
+    "wrong pid rejected",
+    "existing driver rejected",
+    "existing inactive driver object rejected",
+    "pending native load rejected",
+    "unknown CLI failure not swallowed",
+    "new instance requires second stable sample",
+    "attempt marker before IPC prevents duplicate mutation"
+  ],
+  "count": 13,
+  "readonly_probe_compile": "PASS",
+  "both_guarded_driver_wrappers_compile": "PASS",
+  "max_readiness_seconds": 12,
+  "existing_watchdog_seconds": 180,
+  "original_exit_start_age": 140,
+  "driver_launch_attempts_max": 1,
+  "frozen_predecessors_unchanged": true,
+  "sources": [
+    {
+      "frozen_predecessor": "run_campaign_phase_padding_recovery.py",
+      "predecessor_sha256": "f8dd1c6d7c13f5fc365390f57a8f7f627cb33f9409147b94cdaa84606936f56f",
+      "new_helper": "run_campaign_phase_padding_ready_v2.py",
+      "new_sha256": "e3112d199e3c2570e8409dbe03b53e847d02650137ba640a124e2992f52e7ed3"
+    },
+    {
+      "frozen_predecessor": "run_healing_f3_phase.py",
+      "predecessor_sha256": "5bacdeceff37e475ce417e3b9df6037cef5c5aa45f58d325237730e7d55353fd",
+      "new_helper": "run_healing_f3_ready_v2.py",
+      "new_sha256": "197ee3c023246923a385021beff0f152557b7020e0815b3acfb2d9a378922cc2"
+    }
+  ],
+  "readiness_module_sha256": "1291f541b6e9ec1ce2317bd99f2ef5975b0011dec90818ee58b8ac99afe1dad6",
+  "live_acceptance": false
+}

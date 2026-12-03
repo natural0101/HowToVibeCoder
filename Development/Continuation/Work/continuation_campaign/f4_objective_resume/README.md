@@ -1,0 +1,9 @@
+# Resume only unfinished native F4 objectives
+
+113731 strictly resumed105110 but spent its segment revisiting Briefing and already-read audit terminals. The authored save still has Briefed=true, AuditMask7, LeaksSealed=false. This was a QA orchestration loop, not loss of game progress.
+
+Only `ObjectivesFloor4` changes. It checks each native completed flag/bit before calling the existing physical/native-E `Use`: Briefed, AuditMask bits, LeaksSealed, KeyMask bits, IdentityVerified and LaserMask bits. Briefing/audits/evidence/polygraph additionally require their real postcondition. EvidenceReplay is the correct choice2; EvidenceChoice2 alone does not permit skipping when LeaksSealed=false. The obsolete false-mode frog branch is removed because the current native LeakIntake calls ChooseEvidence(1), the intentionally wrong explanation; all current F4 modes use the audit flow. No gameplay setters, direct interactions or position changes were introduced.
+
+Ten managed tests execute the exact old and new IEnumerator bodies with a native-action fixture. The old repeat defect is reproduced; new113731 starts at EvidenceReplay; partial masks, interruption, wrong completion assumption and failed native actions are covered. Full driver/readiness compilation, mutation audit and exact parent provenance pass. This remains a staged candidate until a root run shows native F4 progress.
+
+Use root helper `run_campaign_f4_resume_ready_v5.py`. It fixes the new driver SHA and retains the V4 readiness/at-most-once launch logic. V5 also serializes `sceneHandle` as an explicit int and rejects malformed nonnumeric handles:113731's V4 anonymous SceneHandle serialized as{}, so that field did not prove identity there. Exact PID/game/player identity and advancing frames were present. Existing source and failure receipts remain frozen. No worker Unity launch or checkpoint installation.

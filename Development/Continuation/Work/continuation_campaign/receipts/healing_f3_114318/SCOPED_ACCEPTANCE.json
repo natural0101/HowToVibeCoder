@@ -1,0 +1,409 @@
+{
+  "status": "PASS_EDITOR_NATIVE_F3_HEALING_DENIAL",
+  "probe_parent": "103329",
+  "probe_parent_checkpoint_sha256": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+  "main_campaign_parent_unchanged": "113731",
+  "elapsed": 29.530144691467285,
+  "shots": 0,
+  "natural_damage": {
+    "before": 100,
+    "after": 80
+  },
+  "healingProbe": {
+    "status": "PASS",
+    "automaticCoffeeDisabled": true,
+    "gameplayWrites": false,
+    "samples": [
+      {
+        "phase": "resumed-pre-boss",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "none",
+        "frame": 74,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 1.3604583740234375,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": false,
+        "bossDefeated": false,
+        "position": {
+          "x": -16.5539646,
+          "y": 0.07999991,
+          "z": -2.738709
+        }
+      },
+      {
+        "phase": "after-native-boss-start",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_BossStart (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 223,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 8.835013389587402,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -3.15289831,
+          "y": 0.07999979,
+          "z": -4.947194
+        }
+      },
+      {
+        "phase": "after-natural-boss-damage",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_BossStart (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 355,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 15.444966316223145,
+        "health": 80,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -3.15289831,
+          "y": 0.07999979,
+          "z": -4.947194
+        }
+      },
+      {
+        "phase": "before-E-1",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 530,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 25.734505653381348,
+        "health": 80,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "after-E-1",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 537,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 26.084248542785645,
+        "health": 80,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "before-carried-H",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 537,
+        "floor": 3,
+        "charges": 3,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 26.085820198059082,
+        "health": 80,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "after-carried-H",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 544,
+        "floor": 3,
+        "charges": 2,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 26.45373249053955,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "before-E-2",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 568,
+        "floor": 3,
+        "charges": 2,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 27.65414524078369,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "after-E-2",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 574,
+        "floor": 3,
+        "charges": 2,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 27.955208778381348,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "before-E-3",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 598,
+        "floor": 3,
+        "charges": 2,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 29.180275917053223,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      },
+      {
+        "phase": "after-E-3",
+        "station": "F3_Supply_Coffee",
+        "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+        "frame": 605,
+        "floor": 3,
+        "charges": 2,
+        "maxCharges": 3,
+        "cash": 3975,
+        "elapsed": 29.530171394348145,
+        "health": 100,
+        "maxHealth": 100,
+        "bossHealth": 6000,
+        "bossActive": true,
+        "bossDefeated": false,
+        "position": {
+          "x": -19.0176926,
+          "y": 0.07999979,
+          "z": -4.44966745
+        }
+      }
+    ],
+    "presses": [
+      {
+        "before": {
+          "phase": "before-E-1",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 530,
+          "floor": 3,
+          "charges": 3,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 25.734505653381348,
+          "health": 80,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "after": {
+          "phase": "after-E-1",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 537,
+          "floor": 3,
+          "charges": 3,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 26.084248542785645,
+          "health": 80,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "refusalBanner": "25.78: Запас станции закрыт на время боя. Используй кофе, который уже взял.",
+        "noHealthIncrease": true,
+        "noChargeRefill": true,
+        "bossRemainsActive": true
+      },
+      {
+        "before": {
+          "phase": "before-E-2",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 568,
+          "floor": 3,
+          "charges": 2,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 27.65414524078369,
+          "health": 100,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "after": {
+          "phase": "after-E-2",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 574,
+          "floor": 3,
+          "charges": 2,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 27.955208778381348,
+          "health": 100,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "refusalBanner": "27.70: Запас станции закрыт на время боя. Используй кофе, который уже взял.",
+        "noHealthIncrease": true,
+        "noChargeRefill": true,
+        "bossRemainsActive": true
+      },
+      {
+        "before": {
+          "phase": "before-E-3",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 598,
+          "floor": 3,
+          "charges": 2,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 29.180275917053223,
+          "health": 100,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "after": {
+          "phase": "after-E-3",
+          "station": "F3_Supply_Coffee",
+          "currentInteractable": "F3_Supply_Coffee (HowToVibeCoder.Floor3.Floor3Station)",
+          "frame": 605,
+          "floor": 3,
+          "charges": 2,
+          "maxCharges": 3,
+          "cash": 3975,
+          "elapsed": 29.530171394348145,
+          "health": 100,
+          "maxHealth": 100,
+          "bossHealth": 6000,
+          "bossActive": true,
+          "bossDefeated": false,
+          "position": {
+            "x": -19.0176926,
+            "y": 0.07999979,
+            "z": -4.44966745
+          }
+        },
+        "refusalBanner": "29.23: Запас станции закрыт на время боя. Используй кофе, который уже взял.",
+        "noHealthIncrease": true,
+        "noChargeRefill": true,
+        "bossRemainsActive": true
+      }
+    ]
+  },
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 5.96046448e-08
+  },
+  "checkpoint_authored": false,
+  "root_report": "Root viewed final screenshot; ownedPID115976 native exit0; exact owner-state restore.",
+  "worker_visual_review": false,
+  "standalone_acceptance": false
+}

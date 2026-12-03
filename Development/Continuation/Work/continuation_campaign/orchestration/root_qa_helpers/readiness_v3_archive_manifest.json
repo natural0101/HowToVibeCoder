@@ -1,0 +1,44 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T08:20:04.580489+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/play_readiness_v3.py",
+      "sha256": "4ffaeba84e995658729f469eff4499f88b170818829368825c26919c395eba8b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\play_readiness_v3.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_campaign_phase_padding_ready_v3.py",
+      "sha256": "d02e88bf6380f99a8f5b00027392d105ef74beee6d849a6850b4f188e5a73df4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_campaign_phase_padding_ready_v3.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_healing_f3_ready_v3.py",
+      "sha256": "1546aa119de6a15a77045f24f3dffdd2b95e963e3658d66f48d7eff21f702b2b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f3_ready_v3.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/check_readiness_v3.py",
+      "sha256": "9c5f401c908af2b3821afe261d37f2b67bb9e67e97fdc990e939028354199281",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\check_readiness_v3.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/readiness_v3_sources.json",
+      "sha256": "67f032c9718f5c324b039803672cace2483f94e652c0ce571494d671cec28d17",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v3_sources.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/readiness_v3_checks_receipt.json",
+      "sha256": "5043bb086a82fb13dea4871fe0c5691b8f4daed27df4435f6874d554578a8dea",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v3_checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/READINESS_V3.md",
+      "sha256": "fc3fc48a29ebb11f282a320c86fa6879677987fee47f05c1481db8bdf3c0e5a2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\READINESS_V3.md"
+    }
+  ],
+  "git_exact_bytes": true,
+  "v2_frozen_unchanged": true,
+  "live_acceptance": false
+}

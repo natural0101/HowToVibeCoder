@@ -1,0 +1,29 @@
+--- navigation_padding_recovery
++++ f4_objective_resume
+@@ -1478,11 +1478,22 @@
+     { yield return Use(S3("Coffee")); yield return Use(S3("BossStart")); yield return Fight(3, 400); yield return Use(S3("SettlementFixed")); }
+     IEnumerator ObjectivesFloor4()
+     {
+-        yield return Use(S4("Briefing"));
+-        if (report.depthFlow) { for (int i = 0; i < 3; i++) yield return Use(S4("AuditTerminal", i)); yield return Use(S4("EvidenceReplay")); }
+-        else { yield return CatchBatch(3); yield return Use(S4("LeakIntake")); }
++        RecordTactic("F4 resumed objectives briefed=" + D4.Briefed + " audit=" + D4.AuditMask
++            + " leaks=" + D4.LeaksSealed + " evidence=" + D4.EvidenceChoice
++            + " keys=" + D4.KeyMask + " identity=" + D4.IdentityVerified + " lasers=" + D4.LaserMask);
++        if (!D4.Briefed) yield return Use(S4("Briefing"), () => D4.Briefed);
++        // Current native F4 uses audit evidence; legacy LeakIntake now chooses the wrong cause.
++        // Resume from actual individual bits, never replay a completed remote terminal.
++        for (int i = 0; i < 3; i++)
++        {
++            int index = i;
++            if ((D4.AuditMask & (1 << index)) == 0)
++                yield return Use(S4("AuditTerminal", index), () => (D4.AuditMask & (1 << index)) != 0);
++        }
++        // EvidenceChoice alone is not completion: ChooseEvidence accepts replay only after all logs.
++        if (!D4.LeaksSealed) yield return Use(S4("EvidenceReplay"), () => D4.LeaksSealed);
+         for (int i = 0; i < 2; i++) if((D4.KeyMask&(1<<i))==0) yield return Use(S4("BiometricKey", i));
+-        yield return Use(S4("Polygraph"));
++        if (!D4.IdentityVerified) yield return Use(S4("Polygraph"), () => D4.IdentityVerified);
+         for (int i = 0; i < 3; i++) if((D4.LaserMask&(1<<i))==0) yield return Use(S4("LaserNode", i));
+         if (!D4.ReadyForBoss) throw new InvalidOperationException("F4 audit and security gates unsolved");
+     }

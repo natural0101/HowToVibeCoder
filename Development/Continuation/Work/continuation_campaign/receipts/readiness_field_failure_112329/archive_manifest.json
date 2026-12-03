@@ -1,0 +1,86 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T08:33:53.657347+00:00",
+  "files": [
+    {
+      "path": "receipts/readiness_field_failure_112329/phase-setup-receipt.json",
+      "sha256": "8e26139be46a5a6fd474e0ebab4aa0df7683711606242923dad2c6e5c7365316",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_112329\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/manifest.json",
+      "sha256": "cb010c8e996e90d99b2a6df74de929101d016aa2850844f02d5f31f2caacdf31",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_112329\\manifest.json"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_112329\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/read-play-readiness.cs",
+      "sha256": "ba8887a6e71c1f700b7d13d41a13b8c230c6f70db2e5f2a5eed0891921df869e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_112329\\read-play-readiness.cs"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/acceptance_wrapper_receipt.json",
+      "sha256": "4bc170c0f4458db9b6d564160858508ee30bf651272b9254a5196944a53cdd6c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_112417_233457\\receipt.json"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/readiness_field_failure_112329/DIAGNOSIS.json",
+      "sha256": "2d519b5cfef6e3a55b6581e9b9404eb9776eb2373c59f5591ee5bb35f23216fd",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/play_readiness_v4.py",
+      "sha256": "97bb890abc40faf9691d99aacef1b7db5e48157642ddd9c69f44d41e199ba349",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\play_readiness_v4.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_campaign_phase_padding_ready_v4.py",
+      "sha256": "e6af138208113c87b7adea25116f02140a8d4ce4d5d0939f7098432f7f4deabc",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_campaign_phase_padding_ready_v4.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_healing_f3_ready_v4.py",
+      "sha256": "6054400117d3213a0c953497fe595882b75f19b8b7bf5fe05981d95c41ef3b7b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f3_ready_v4.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/check_readiness_v4.py",
+      "sha256": "2805b5148ed216a46b750a921f87e3bb20cf1973ed6937eb22c85b53341165fc",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\check_readiness_v4.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/readiness_v4_sources.json",
+      "sha256": "489d745756c1292d8931025e0788f0482d88be686e7d4e7fd4d3a75f2a254efe",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v4_sources.json"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/readiness_v4_checks_receipt.json",
+      "sha256": "b630858e4a6801be4325e86c63e72c6f952b24e9721a12d9138b351ef8a45944",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v4_checks_receipt.json"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/READINESS_V4.md",
+      "sha256": "1c10433ae25335a0178e888a48afe25bd08e6b3a99472884c2d5bc649b8b9f3a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\READINESS_V4.md"
+    }
+  ],
+  "git_exact_bytes": true,
+  "v3_frozen_unchanged": true,
+  "live_acceptance": false,
+  "excluded": [
+    "save bytes",
+    "PNG",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA state"
+  ]
+}

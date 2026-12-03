@@ -1,0 +1,138 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T08:14:50.137205+00:00",
+  "files": [
+    {
+      "path": "receipts/play_setup_failure_105708/phase-setup-receipt.json",
+      "sha256": "36c64ba2d93112dd9e181a9bfa3e4e203e5c2fd402caecbbb1b9a4be2500ebff",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105708\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/manifest.json",
+      "sha256": "8c9beb7df981f952540d861f5952570835c5a753627a78cd97e3c52edfe8872f",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105708\\manifest.json"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105708\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/acceptance_wrapper/receipt.json",
+      "sha256": "8641a177d9e317b796fcde854ca8239ffeaea9f1d1f2efa65b5cd755fc628886",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_105803_417599\\receipt.json"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/acceptance_wrapper/phase.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_105803_417599\\phase.stdout.log"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/acceptance_wrapper/phase.stderr.log",
+      "sha256": "1046c201ee95022580e14345b373fa2bdf4eaf63f33e077b6969d343f7506180",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_105803_417599\\phase.stderr.log"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/acceptance_wrapper/request-exit.cs",
+      "sha256": "4811ff0217cf902fb73a5da17a9db6913cc6dbd7c46f7cd23dc28bdfd36f2c1d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_105803_417599\\request-exit.cs"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/play_setup_failure_105708/DIAGNOSIS.json",
+      "sha256": "ea7453b44ad2234e0898e8b3fb146e9fa80b0acdd14c133125d5e67ce2da927a",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/play_readiness_v2.py",
+      "sha256": "1291f541b6e9ec1ce2317bd99f2ef5975b0011dec90818ee58b8ac99afe1dad6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\play_readiness_v2.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_campaign_phase_padding_ready_v2.py",
+      "sha256": "e3112d199e3c2570e8409dbe03b53e847d02650137ba640a124e2992f52e7ed3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_campaign_phase_padding_ready_v2.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_healing_f3_phase.py",
+      "sha256": "5bacdeceff37e475ce417e3b9df6037cef5c5aa45f58d325237730e7d55353fd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f3_phase.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_healing_f3_ready_v2.py",
+      "sha256": "197ee3c023246923a385021beff0f152557b7020e0815b3acfb2d9a378922cc2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_healing_f3_ready_v2.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/check_readiness_v2.py",
+      "sha256": "cba5b69f751b710af3cc21a63060f142c2e96b3dc33dae2c732de25665f4f354",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\check_readiness_v2.py"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/readiness_v2_sources.json",
+      "sha256": "25cbd334089816c771b427e903fb97a9f1d9441af7736d8cacacfa4b03d905f8",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v2_sources.json"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/readiness_v2_checks_receipt.json",
+      "sha256": "ef9a3df2ee3a06a1eb9e1aa0f5e66be7d209af77031f3456ce7d6453bbc88be2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\readiness_v2_checks_receipt.json"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/READINESS_V2.md",
+      "sha256": "a732238f1bbad949211e7e0282148cb45d98201afb5b346e56f58538c970ca8d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\READINESS_V2.md"
+    },
+    {
+      "path": "healing_station_probe_f3/BoundedCampaignInputDriver.cs",
+      "sha256": "65a76fb899fa6a31d7b1f0dab6c33aad154067c2a282dac5541d21e5a77fecad",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "healing_station_probe_f3/checks_receipt.json",
+      "sha256": "81b31f46835eea417bf18c98d056899dd8908de36adb0c735929fbe403e8408a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\checks_receipt.json"
+    },
+    {
+      "path": "healing_station_probe_f3/check_staging.py",
+      "sha256": "1a6d9c7ed9b353eef185e16911689823a7e7762c4cbd272da76cd36cb1060670",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\check_staging.py"
+    },
+    {
+      "path": "healing_station_probe_f3/prepare_segment.py",
+      "sha256": "7a5d380fdcd3348e5b5d5ceedf7bf3a73e6cb98fac2f6859f785783c358250fd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\prepare_segment.py"
+    },
+    {
+      "path": "healing_station_probe_f3/probe.diff",
+      "sha256": "d0d18da0fbf4e5f2785e765b6ebe79dea7d952111ed8f347073443066aaf3ff6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\probe.diff"
+    },
+    {
+      "path": "healing_station_probe_f3/README.md",
+      "sha256": "4b5f43c829c3eec67ecceed399bacba063e72d2c8c4e45f2ef3142e85922acf6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\healing_station_probe_f3\\README.md"
+    },
+    {
+      "path": "healing_station_probe_f3/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_successful_campaign_checkpoint": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "new_helpers_live_acceptance": false,
+  "excluded": [
+    "save bytes",
+    "PNG",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA state",
+    "later editor log"
+  ],
+  "blanket_findings_closed": false
+}

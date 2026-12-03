@@ -1,0 +1,14 @@
+{
+  "status": "SETUP_FAILURE_NO_CAMPAIGN_CHECKPOINT",
+  "play_command_exit": 0,
+  "next_driver_eval": "EDITOR_CONNECTION_LOST",
+  "driver_command_outcome_from_IPC": "unknown; CLI explicitly warns it may have run",
+  "root_additional_readback": "Root confirms no driver/no report; native exit0/exactrestore",
+  "campaign_report_exists": false,
+  "checkpoint_exists": false,
+  "unchanged_main_parent": "105110",
+  "unchanged_parent_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "hypothesis": "Play domain reload/readiness race; reload not proven from this receipt alone",
+  "editor_log": "Shared log now starts2026-12-03T08:05:21Z and ownerrecordPID101708; it is a later session, excluded rather than misattributed",
+  "mutation_retry": false
+}

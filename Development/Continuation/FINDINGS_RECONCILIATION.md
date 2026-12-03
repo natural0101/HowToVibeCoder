@@ -4,6 +4,15 @@ This is an evidence ledger, not release acceptance. Original source: `D:/Codex/2
 
 ## Latest verified deltas — 2026-12-03
 
+### Subsequent native campaign evidence
+
+- GP-006: genuine saved/continued campaign now reached F4 through real F1, F2 and F3 boss defeats and lift transitions. Latest successful parent105110 has F4 Briefed=true, AuditMask=7, cash5375 and HP80. `Work/continuation_campaign/receipts/f4_arrival_104714/` proves F3 boss/cryovalves/arrival; `receipts/f4_audit_105110/` proves the partial F4 audit. F4 objectives, boss and finale remain unverified. Run105708 failed during QA startup before driver installation and is not a checkpoint.
+- GP-003: actual F2 station E/H/E/E probe101002 proved refusal during active combat, with unchanged station health/charge counts and visible feedback. F3/F4 and standalone remain open. See `Work/continuation_campaign/receipts/healing_f2_101002/`.
+- Character scope: the new modular Hero is a working-tree integration whose pose-driver logic passed504frames/12exit states; the model is visually rejected for garment intersections. New garment and pose revisions remain staged. Viktoria V7b installation was rolled back; separate live import probes proved the original animation offset and corrected0–3second candidate. Neither new character has standalone acceptance.
+- The clipped temporary cabin floor indicator is separate from the11permanent ENV-01 signs. Actual facade geometry proves the occlusion; a one-coordinate source correction is applied locally, pending fresh1080/720 native-lift pixels and standalone. No ENV-01 blanket closure.
+
+The earlier bullet points and tables below retain their dated scope; these newer receipts supersede their campaign counts and candidate versions, without closing unrelated gates.
+
 - UI: canonical light/sticker styling and Russo One/Onest typography reached the exact installed Windows player. Main Menu pixels and Play callback passed; all-menu native navigation is still unproven. Editor interaction evidence covers pause/settings/wardrobe returns, explicit knockout recovery and preserved IP inputs across languages. See `Work/menu_unification/latest_build_receipt.json` and related installed-player receipts.
 - ENV-03: clean cloud chair v9 is now installed at both F2 reception anchors. Three independent atlases/materials retained, three close LOD views and near/distant views inspected in Unity; reopened scene verified after unrelated serialization cleanup. Existing colliders retained. Exact standalone acceptance remains open; current installer predates these chairs. See `Work/cloud_chair_unity/root_review.json`.
 - GP-006: genuine hash-linked native Continue chain reached earned keycard, repaired elevator and active F1 boss. Latest successful checkpoint is run080516, cash75, HP77, boss not defeated. Run081053 failed honestly after18seconds: harness issued no movement because each desired step intersected the boss collider. A subsequent paused read-only probe confirmed capsule hits0.483/0.348/0.301m and free sideways paths; this is a harness navigation correction, not evidence to nerf the game. No F2–F4 campaign claim.
