@@ -1,0 +1,476 @@
+{
+  "createdUtc": "2026-12-03T11:55:37.970326+00:00",
+  "status": "READONLY_RECONCILIATION_28_NO_CANONICAL_LEDGER_EDITS",
+  "originalCount": 28,
+  "reconciledCount": 28,
+  "currentReleaseAssemblySha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6",
+  "interpretation": "OPEN means required scope is not yet demonstrated; it does not assert every historical defect still reproduces. Confirmed scopes below never imply full game acceptance. No new whole-ID closure made by this worker.",
+  "confirmedFixedScopes": [
+    {
+      "ids": [
+        "UI-02"
+      ],
+      "scope": "Exact Windows MainMenu/Pause/Settings4/Wardrobe2 callbacks and rootvisual1080/720 accepted."
+    },
+    {
+      "ids": [
+        "AUD-001"
+      ],
+      "scope": "Original42 audio regression cases PASS and current repair SHA match; no repeated unaffected tests."
+    },
+    {
+      "ids": [
+        "LOC-02"
+      ],
+      "scope": "Active original text/price defects corrected; old$8lookup alias explicitly retained."
+    },
+    {
+      "ids": [
+        "GP-003"
+      ],
+      "scope": "Native Editor bossfight station-denial all3floors; F4postboss refill."
+    },
+    {
+      "ids": [
+        "ENV-01"
+      ],
+      "scope": "Cabin panel only,6Editor frames/nativeF2→F3."
+    },
+    {
+      "ids": [
+        "ENV-03"
+      ],
+      "scope": "F2window top-junction only,3Editor views."
+    }
+  ],
+  "currentMajorRisks": [
+    {
+      "ids": [
+        "GP-001",
+        "GP-006"
+      ],
+      "risk": "Exact-release continuousfinale/save/menu/relaunch and fullcampaign acceptance open."
+    },
+    {
+      "ids": [
+        "PERF-001",
+        "PERF-002",
+        "MOD-03",
+        "MOD-04",
+        "LIVE-01"
+      ],
+      "risk": "Allfloor profiler/VRAM/LOD/offscreen/shadow scope open;20FPS cap not headroom."
+    },
+    {
+      "ids": [
+        "MOD-06",
+        "MOD-09",
+        "FPS-01"
+      ],
+      "risk": "InstalledHeroV5 has skin/pocket concerns;V6candidate notinstalled. ViktoriaV7b installed;V11d/LOD2upgrade unresolved. WeaponFOV/walls matrix open."
+    },
+    {
+      "ids": [
+        "ENV-01",
+        "ENV-02",
+        "ENV-03"
+      ],
+      "risk": "Scoped props/window/lift do not prove four-floor commercial visual quality."
+    },
+    {
+      "ids": [
+        "LOC-01"
+      ],
+      "risk": "Actual ZH signage/UI allfloors not accepted."
+    }
+  ],
+  "deliveryRegressionOutsideOriginal28": {
+    "status": "ROOT_FIX_IN_PROGRESS",
+    "source": "Root explicit message during this audit",
+    "finding": "Existing game/uninstall StartMenu links target old TEMP test install; uninstall registry targets TEMP/HTVC_InstallTest. Old verification helper restored registry only, not shortcuts.",
+    "rootAction": "Current test install then stable LocalAppData/Programs/HowToVibeCoderDevelopment install and exact file/newrun verification.",
+    "workerNext": "Prepare sibling verify_installer_v2 with exact game shortcut+registry backup/restore; do not launch."
+  },
+  "findings": [
+    {
+      "id": "GP-001",
+      "priority": "P0",
+      "evidenceState": "OPEN_RELEASE_FINALE",
+      "confirmed": "Код завершения исправлен; Editor достиг Victory при resume из уже открытого выхода. Есть настоящий checkpoint124825 до вердикта/выхода.",
+      "remaining": "Точная EXE: непрерывный проход→Victory→finalsave→MainMenu/Continue→relaunch; это не доказывается меню callback.",
+      "originalVerifyAfter": "Complete Floor 4 in Play Mode, press [E] at ExitStation, verify Victory/Finale UI opens cleanly with verdict summary and functional Main Menu button.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "ENV-01",
+      "priority": "P1",
+      "evidenceState": "PARTIAL_EDITOR_FIX",
+      "confirmed": "Физическое табло кабины V2 принято в6кадрах1080/720 и штатном F2→F3.",
+      "remaining": "Все11исходных офисных табличек требуют отдельной сверки; новое табло не закрывает их.",
+      "originalVerifyAfter": "Re-capture office-signage and Floors 1-4 screenshots at 1080p and verify zero column/rail/cabinet clipping, centered lintel alignment, and clean glyph rendering.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "ENV-02",
+      "priority": "P1",
+      "evidenceState": "OPEN_VISUAL_SCOPE",
+      "confirmed": "CAD-путь rack screen есть по прошлой сверке; текущая полная визуальная приёмка rack/polygraph/lectern не собрана.",
+      "remaining": "Точные closeups трёх исходных объектов; классифицировать оставшийся Quad.",
+      "originalVerifyAfter": "Grep scene builders for PrimitiveType.Quad (0 hits on monitors/racks) and inspect close-up 1080p screenshots of ServerRack and Floor 4 polygraph/Viktoria desk.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "ENV-03",
+      "priority": "P1",
+      "evidenceState": "PARTIAL_EDITOR_FIX",
+      "confirmed": "F2 transom установлен и принят в3свежих ракурсах; reception/кресла улучшены. Общий разрыв качества этажей этим не закрыт.",
+      "remaining": "Свежая приёмка ключевых зон F2–F4, свет/потолки/плотность/F4стены и exact EXE.",
+      "originalVerifyAfter": "Снять свежие 1080p-кадры всех ключевых зон Этажей 2–4 и оценить по 6 осям визуальной карты (>=4/5 по плотности, свету и единому стилю).",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "FPS-01",
+      "priority": "P1",
+      "evidenceState": "OPEN_MATRIX",
+      "confirmed": "Текущий HeroV5/shotgun runtime имеет scoped Editor проверки. Standalone Playing кадры показывают только обычный FOV/предмет.",
+      "remaining": "Все5оружий, FOV60/74/95(текущий контракт допускает105),16:9/16:10 и стены; не подменять гардеробом.",
+      "originalVerifyAfter": "Capture 1080p screenshots at FOV 60°, 74°, 95° (16:9 and 16:10) and standing flush against a wall for all 5 weapons; verify zero wall clipping, zero sleeve cutoff, and clear separation above hotbar.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "GP-002",
+      "priority": "P1",
+      "evidenceState": "OPEN_NATIVE_INTRO",
+      "confirmed": "Регрессия172 и нативный запуск F3/F4боссов есть; последовательность входных кадров безпрыжка отдельно не принята.",
+      "remaining": "F3/F4до триггера и полная introпоследовательность в точной EXE.",
+      "originalVerifyAfter": "Inspect Floor 3 and Floor 4 arenas before BossStart and capture video/frames of BeginEncounter() to confirm smooth shaft rise and zero instant teleports.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "GP-003",
+      "priority": "P1",
+      "evidenceState": "PARTIAL_NATIVE_EDITOR_FIX",
+      "confirmed": "F2/F3/F4 настоящие E/H/E/E во время боя подтверждают запрет бесплатного лечения. F4 после боя83/2→100/3 отдельно;12482570→100 с зарядами уже3.",
+      "remaining": "Повтор affected guard/refill в точной EXE; F2/F3noncombat refill там где требуется.",
+      "originalVerifyAfter": "Start each upper-floor boss fight and verify the player cannot trivially exit the arena for unlimited 1-second full heals.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "LIVE-01",
+      "priority": "P1",
+      "evidenceState": "PARTIAL_RELEASE_LOG",
+      "confirmed": "Оба свежих F1menu/Playing лога не содержат shadowatlas warning.",
+      "remaining": "Полный обход других этажей/камер и проверка bloom; absence только F1startup не закрывает всё.",
+      "originalVerifyAfter": "Запустить пересобранный HowToVibeCoder.exe в 1920x1080 и проверить отсутствие строки 'Reduced additional punctual light shadows resolution' в Player.log.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "LOC-01",
+      "priority": "P1",
+      "evidenceState": "OPEN_ZH_VISUAL",
+      "confirmed": "Переводы/конфиги совпадают с аудированным manifest; старый keyaudit имел0missing. Новые runtime literals отдельно не пересканированы.",
+      "remaining": "ZH реальные таблички/UI всех4этажей и актуальное покрытие ключей.",
+      "originalVerifyAfter": "Run a static script verifying 0 runtime LocalizationDB.T/FormatT keys missing from Localization_ZH.json and capture ZH screenshots on Floors 1-4.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-01",
+      "priority": "P1",
+      "evidenceState": "OPEN_EXACT_MODEL_PROOF",
+      "confirmed": "Есть прежний cat_v7 CPUaudit; новое соответствие точной модели и deformationкарт не установлено этим read-only проходом.",
+      "remaining": "Хвост/бедро/вест/усы на текущей модели в исходных45°позах.",
+      "originalVerifyAfter": "Re-render Blender deformation test (45deg thigh stride + 45deg arm raise) and confirm zero tail-to-foot stretching and smooth vest hem.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-02",
+      "priority": "P1",
+      "evidenceState": "OPEN_EXACT_MODEL_PROOF",
+      "confirmed": "Прежний design-lead CPUaudit не равен новой приёмке установленной модели.",
+      "remaining": "Брюки/волосы/глаза в stride/arm и действующийLOD.",
+      "originalVerifyAfter": "Re-render turnaround & stride/arm deformation sheets; confirm zero trouser bleed-through, matte hair, and active LODGroup in Floor2_HR.unity.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-03",
+      "priority": "P1",
+      "evidenceState": "OPEN_GPU_BUDGET",
+      "confirmed": "Избранные texturecompression/LODправки есть; aggregateGPU учёт F2 после замен отсутствует.",
+      "remaining": "ActualGPU texture payload≤100MiB и реальный incrementalLOD budget.",
+      "originalVerifyAfter": "Re-run Blender/Unity texture audit and confirm total Floor 2 character VRAM <= 100MB BC7.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-04",
+      "priority": "P1",
+      "evidenceState": "OPEN_LOD_PROFILE",
+      "confirmed": "Новые персонажи имеютLOD; ВикторияLOD0/1 кандидат принят частично,LOD2hem отклонён, upgrade не выполнен.",
+      "remaining": "Точные sceneLODcounts, переходы и прекращение offscreen skinning в profiler.",
+      "originalVerifyAfter": "Verify LODGroup count >= 5 on Floor 2, 2 on Floor 3, >= 1 on Floor 4, and confirm offscreen characters stop skinning in Unity Profiler.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-05",
+      "priority": "P1",
+      "evidenceState": "PARTIAL_TEXTURE_FIX",
+      "confirmed": "Прежняя фактическая BC7квитанция Leviathan21.333MiB; текущие суставы/визор/геометрия не закрыты этим чтением.",
+      "remaining": "Closeups joint/visor, topology и финальныеLOD/bounds.",
+      "originalVerifyAfter": "Re-render Leviathan arm-joint closeup and verify smooth mechanical joints, 0 non-manifold edges, and <=22MB BC7 VRAM.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-06",
+      "priority": "P1",
+      "evidenceState": "OPEN_INSTALLED_CHARACTER",
+      "confirmed": "Assets Виктории остаютсяV7b/Time0. V11d кандидат улучшает collar/hem;LOD2hem отклонён; dark/mottledneck concern остаётся.",
+      "remaining": "Точный установленный facecloseup/skin плюс согласованныеLOD; кандидат не считать installed.",
+      "originalVerifyAfter": "Inspect 1080p face closeup render of f4_hr_viktoria and verify crisp symmetric irises, clean sclera, and natural skin shading.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "PERF-001",
+      "priority": "P1",
+      "evidenceState": "OPEN_RELEASE_PROFILE",
+      "confirmed": "Свежий player работает в20FPS QA cap; это не measured frameheadroom.",
+      "remaining": "Все4этажа frameCPU/GPU,shadow/lightbudget,VRAM в release.",
+      "originalVerifyAfter": "Profile frame times and URP additional-light/shadow-atlas usage in standalone Win64 build on all 4 floors.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "UI-01",
+      "priority": "P1",
+      "evidenceState": "SOURCE_FIX_WITH_NARROW_GAP",
+      "confirmed": "ТекущийUI иcontroller используют общий PlayerLookPreferences, finiteguard иpersist безplayer. PASS118 покрываетcontrollercamera, не реальныйsettingsslider безplayer.",
+      "remaining": "Одна узкая UIпроверка NaN/out-of-range безplayer/persistence; не повторять неизменённые118cases.",
+      "originalVerifyAfter": "Run unit/playmode test writing NaN, -999, +999 to HTVC_FOV and HTVC_MouseSens, open Settings with and without PlayerFPSController, and confirm clean fallback, valid slider thumb, and persisted PlayerPrefs.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "AUD-001",
+      "priority": "P2",
+      "evidenceState": "CONFIRMED_REGRESSION_SOURCE_MATCH",
+      "confirmed": "PASS42 realaudio engine: overlap pitch, pause, prefs,glass,scene continuity. Runtime/validator/glass assets совпадают с repairmanifest SHA.",
+      "remaining": "Исходный regression scope подтверждён; fresh release listening отдельно, не основание повторять неизменённуюsuite.",
+      "originalVerifyAfter": "Re-run ui-audio verification plus new checks for corrupted volume prefs, Pause VO freeze, and Floor 2 monitor-wing shatter audio.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "GP-004",
+      "priority": "P2",
+      "evidenceState": "OPEN_BOSS_VISUAL_PROFILE",
+      "confirmed": "172fixture checks и реальная победаF4 подтверждены; не все3deadposes/предбоевойskinning scope просмотрены.",
+      "remaining": "Все3точных defeatedvisuals и Max precombat skinningcost.",
+      "originalVerifyAfter": "Verify 0 skinning cost for Max before BossStart and visually inspect all three bosses after HP reaches 0.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "GP-005",
+      "priority": "P2",
+      "evidenceState": "PARTIAL_REGRESSION",
+      "confirmed": "172fixture checks проверяют ранниеverdict/exit banners; полная nativeEматрицаF2–F4 отдельно не подтверждена.",
+      "remaining": "Ранние verdict/exit на всех3этажах реальнымE.",
+      "originalVerifyAfter": "Interact with Verdict and Exit stations before boss defeat on Floors 2-4 and confirm clear feedback banners appear.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "GP-006",
+      "priority": "P2",
+      "evidenceState": "PARTIAL_GENUINE_CAMPAIGN",
+      "confirmed": "Настоящий путь через этажи достигF4 и победил босса; экономика/задачи выполнялись по сегментам.",
+      "remaining": "Полное завершение, трата дохода upperfloors и distinctmechanics; не закрывать callbackменю.",
+      "originalVerifyAfter": "Complete a full 4-floor run and confirm cash earned on Floors 2-4 can be spent and each floor feels mechanically distinct.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "LOC-02",
+      "priority": "P2",
+      "evidenceState": "ACTIVE_TEXT_FIX_CONFIRMED",
+      "confirmed": "Config/StreamingAssets совпадают с auditmanifest. ZHbrand leaks отсутствуют, актуальная rarehint65 совпадает сBugFrog; Radio comment удалён.",
+      "remaining": "Legacylookup key с$8 сохранён только как alias с переводами$65; не считать его активной подсказкой или скрывать наличие.",
+      "originalVerifyAfter": "Re-run localization audit script and confirm 0 leaks and 0 price mismatches.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-07",
+      "priority": "P2",
+      "evidenceState": "OPEN_EXACT_DEFORMATION",
+      "confirmed": "Старые coach/remote/Max/warden CPUreceipts существуют; свежая вся4model visualприёмка не найдена.",
+      "remaining": "4исходные модели45°shoulder/65°elbow с точнымиidentity.",
+      "originalVerifyAfter": "Re-render Blender deformation sheets for all 4 characters and confirm zero batwing webbing, chest cave-in, or red-lining poke-through.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-08",
+      "priority": "P2",
+      "evidenceState": "OPEN_FIVE_CLOSEUPS",
+      "confirmed": "Точечная работа над Hero/Viktoria не закрывает5исходных coach/Alisa/remote/Veronika/vibecoder2blemishes.",
+      "remaining": "5точных текущих face/upperbody closeups.",
+      "originalVerifyAfter": "Re-render 1080p face/upper-body closeups and verify all 5 blemishes are gone.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-09",
+      "priority": "P2",
+      "evidenceState": "PARTIAL_ASSET_BUDGET",
+      "confirmed": "Прежниеhands23997–24000tris и.667/1.667MiB,belt1MiB; текущийHeroV5 wardrobe/runtime scopedPASS, skin/pocket открыты.",
+      "remaining": "Все11hands opaque culling,actualHeroGPU и deformation; HeroV6 пока candidate.",
+      "originalVerifyAfter": "Re-run Blender metrics audit and confirm doubleSided=0 on opaque viewmodels, fps_hands_* <=25k tris / <=2MB BC7, weapon_belt_90s <=2MB BC7.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "PERF-002",
+      "priority": "P2",
+      "evidenceState": "SOURCE_FIX_PROFILE_OPEN",
+      "confirmed": "Perframe discovery/capsule/objectivecache устранены по sourceaudit;172fixture zeroalloc1000polls.",
+      "remaining": "Actual UnityProfiler lift/F2/F4; не выдавать sourcegrep за profiler.",
+      "originalVerifyAfter": "Verify zero FindObjectsByType/GetComponent/List allocations per frame in Unity Profiler during lift transition and Floor 2/4 gameplay.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "UI-02",
+      "priority": "P2",
+      "evidenceState": "CONFIRMED_SCOPED_RELEASE_UI",
+      "confirmed": "Owner canon теперь цветное главное меню. Точная freshEXE:25states×1080/720,root fonts/layoutPASS,callbacks+centerraycast и возвратыPASS.",
+      "remaining": "Inactive ShiftModeModal не показывался; nativekeyboard/settingsvalues отдельны. Исходная видимая Main/Pause/Settings/Wardrobe несогласованность закрыта в указанномscope.",
+      "originalVerifyAfter": "Capture 1920x1080 and 1280x720 screenshots of Main Menu -> Pause -> Settings -> Character to verify consistent theme transitions.",
+      "wholeFindingClosureClaimed": false
+    },
+    {
+      "id": "MOD-10",
+      "priority": "P3",
+      "evidenceState": "OPEN_REFERENCE_AUDIT",
+      "confirmed": "Legacy/fallback bodyparts должны различаться; точная unusedGUID/aniso/cleanimport сверка не выполнена заново.",
+      "remaining": "Удалять/архивировать только provenunused; activefallback сохранить; aniso≥4 проверить.",
+      "originalVerifyAfter": "Verify clean Unity import and smaller Assets/Models footprint.",
+      "wholeFindingClosureClaimed": false
+    }
+  ],
+  "freshRepairManifestComparison": [
+    {
+      "target": "Assets/Scripts/Runtime/Audio/StudioAudioSystem.cs",
+      "matchesRepairManifest": true,
+      "sha256": "2abda42f5c58777fdf39df90d61db5f32e886ed7cfc918097a4aa8032a23fc46"
+    },
+    {
+      "target": "Assets/Scripts/Runtime/Environment/BreakableGlassPanel.cs",
+      "matchesRepairManifest": true,
+      "sha256": "f7ba4ba2d41f1840258181ca4c6d9d2e09bdd40eda305b8325e24073e06ce2b6"
+    },
+    {
+      "target": "Assets/Scripts/Runtime/Core/WorldSignLocalizer.cs",
+      "matchesRepairManifest": true,
+      "sha256": "b740896958f323b58ccb6c84e0022915e8505c9ad5f83720c2d0f7591a7e2374"
+    },
+    {
+      "target": "Assets/Scripts/Editor/StudioAudioRegressionValidator.cs",
+      "matchesRepairManifest": true,
+      "sha256": "b73bcf5e7b2eeee4cf89576091119a3e51c789f1d4923bf5cf487525569f231d"
+    },
+    {
+      "target": "Assets/Audio/THIRD_PARTY_AUDIO.md",
+      "matchesRepairManifest": true,
+      "sha256": "83ce04907ee855dbaf213bcacd5c7b6e1e3da47cebe39f573be460af2e2ddaac"
+    },
+    {
+      "target": "Assets/StreamingAssets/Config/Localization_ZH.json",
+      "matchesRepairManifest": true,
+      "sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12"
+    },
+    {
+      "target": "Assets/Config/Localization_ZH.json",
+      "matchesRepairManifest": true,
+      "sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12"
+    },
+    {
+      "target": "Assets/StreamingAssets/Config/Localization_RU_EN.json",
+      "matchesRepairManifest": true,
+      "sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164"
+    },
+    {
+      "target": "Assets/Config/Localization_RU_EN.json",
+      "matchesRepairManifest": true,
+      "sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164"
+    },
+    {
+      "target": "Assets/StreamingAssets/Config/Floor1_GameplayData.json",
+      "matchesRepairManifest": true,
+      "sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93"
+    },
+    {
+      "target": "Assets/Config/Floor1_GameplayData.json",
+      "matchesRepairManifest": true,
+      "sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93"
+    },
+    {
+      "target": "Assets/Audio/SFX/department_design_ambient.wav",
+      "matchesRepairManifest": true,
+      "sha256": "7e9bfaca4f5fbbccbe674e577405df1c3e827c166c524a751de0c166db41d679"
+    },
+    {
+      "target": "Assets/Audio/SFX/department_gpu_ambient.wav",
+      "matchesRepairManifest": true,
+      "sha256": "f794d6e9ff35fd17622c83ae62551d509b4150a0ecd91b3660da47071fff34f7"
+    },
+    {
+      "target": "Assets/Audio/SFX/department_security_ambient.wav",
+      "matchesRepairManifest": true,
+      "sha256": "1d5f4f3188a8529b618fbb19e7b847eba6904f4bb3b175dbd5f5c6e83cc1e7b4"
+    },
+    {
+      "target": "Assets/Audio/SFX/glass_break.wav",
+      "matchesRepairManifest": true,
+      "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\outputs\\independent_review\\review_20261201_0215\\findings.json",
+      "sha256": "fdf1db9b06c224f88cfd1129aee7b21b91afaa7f78fe0edce2ee6ce9f4ef0961"
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\acceptance_audit.json",
+      "sha256": "0e3b4d76377a3cef80c724f78e40fe99a1f4577f7c32940625d928259999fd21"
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\audio_localization\\manifest.json",
+      "sha256": "241703b9a8d8d714705fd9847f31d61669f2e1e5bef8012d7ae91b4e9e4abfbf"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\standalone_menu_qa_v2\\ACCEPTANCE.json",
+      "sha256": "0656b9591ab63249c3e4e160edea7288c5ca6b33c060924b4f70c0c19f6d0c97"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\studio-audio-regression.json",
+      "sha256": "fe6a50006f9196627fca53c3e9241f8334aff90769162d4d5126953188e0ad9e"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\player-look-preferences-regression.json",
+      "sha256": "71a50718dd285811ded0a26a7896e185c3e1b3cda8590d2f1a6bff3813cc451c"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\department-review-regression.json",
+      "sha256": "8a4a377150cc138a2814542747b58aa76eeeb2fc051889a169ec2329264d1a03"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\CURRENT_CHECKPOINT.md",
+      "sha256": "ad3809f1a7be4820cb90c99d788867fbc09fa872aa602141848e758b0537f3e5"
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_campaign_gates_134233\\PLAN.md",
+      "sha256": "09dccb9ecd6b6b06e16e159e5d81bdd63bceb5e451ea1fdd34f9be96deb712dd"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\lift_panel_134233\\SCOPED_ACCEPTANCE.json",
+      "sha256": "ce977160c333e1600434cd94ca757a3ac72ee5205ea4556bde5c59fe82335228"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\env03_window_105206\\SCOPED_ACCEPTANCE.json",
+      "sha256": "92a76e4551dd276f371ff2d6f66183502df1e4bf39568b5a90a2a586a8612ab4"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\postboss_f4_124825\\SCOPED_ACCEPTANCE.json",
+      "sha256": "a715cf47c99c9ce90ac5eeb1b6d2c10c9256a3435b93f33e505f8ff20e3fda18"
+    }
+  ],
+  "writes": "Only this new staging JSON. No Assets/checkpoint/canonicalfindings edits, launches or state changes."
+}

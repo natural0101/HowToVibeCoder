@@ -1,0 +1,5 @@
+var cleanup=AppDomain.CurrentDomain.GetData("HTVC_HERO_RUNTIME_QA_CLEANUP") as Action;
+cleanup?.Invoke();
+foreach(var key in new[]{"HTVC_NECK_AB_CLEANUP","HTVC_V5_WARDROBE_CLEANUP"}){var action=AppDomain.CurrentDomain.GetData(key) as Action;action?.Invoke();Require(AppDomain.CurrentDomain.GetData(key)==null,"Probe cleanup ownership leak: "+key);}
+Require(GameObject.Find("HTVC_HERO_RUNTIME_QA")==null,"Probe cleanup did not remove owned object");
+return "Owned probe cleaned; Editor and unrelated objects untouched.";

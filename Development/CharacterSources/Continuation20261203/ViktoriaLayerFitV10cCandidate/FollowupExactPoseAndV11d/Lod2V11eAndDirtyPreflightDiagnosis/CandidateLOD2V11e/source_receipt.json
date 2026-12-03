@@ -1,0 +1,604 @@
+{
+  "status": "V11E_LOD2_BODY_HEM_NORMAL_ONLY_CANDIDATE_ROOT_VISUAL_PENDING",
+  "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_inner_shirt_fit_v11d_lods_20261203/Viktoria_LOD2_Idle.blend",
+  "sourceSha256": "1002732b204cbfac217504bc2e40e33f00edbb7382338ae7b77504023f24e83d",
+  "rootCause": "Six decimated bottom vertices exceeded old absolute z0.93502 cutoff, leaving25side corners tilted43to47degrees. Cap adjacency includes those actual bottom-edge vertices.",
+  "minimumZ": 0.9349910020828247,
+  "capFaces": 42,
+  "capVertices": 46,
+  "changedCorners": [
+    {
+      "loop": 109,
+      "vertex": 75,
+      "z": 0.935036301612854,
+      "beforeToFaceDeg": 44.71853598673203,
+      "afterToFaceDeg": 2.138447918983425
+    },
+    {
+      "loop": 196,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 45.020365461249476,
+      "afterToFaceDeg": 1.1530092497100242
+    },
+    {
+      "loop": 257,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 44.77741221737754,
+      "afterToFaceDeg": 3.1847524316632194
+    },
+    {
+      "loop": 280,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 43.624763153424524,
+      "afterToFaceDeg": 3.6539842932089797
+    },
+    {
+      "loop": 863,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 44.90114792438149,
+      "afterToFaceDeg": 0.5248866441414043
+    },
+    {
+      "loop": 916,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 44.87879613032262,
+      "afterToFaceDeg": 0.7013713684968349
+    },
+    {
+      "loop": 919,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 44.36668903692257,
+      "afterToFaceDeg": 2.9151738297461014
+    },
+    {
+      "loop": 977,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 44.56351801332942,
+      "afterToFaceDeg": 3.4415075668570494
+    },
+    {
+      "loop": 994,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 44.40904303996582,
+      "afterToFaceDeg": 4.001984565855245
+    },
+    {
+      "loop": 997,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 44.27376772835914,
+      "afterToFaceDeg": 4.126588987544257
+    },
+    {
+      "loop": 2667,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 46.05883766794197,
+      "afterToFaceDeg": 3.718627764834919
+    },
+    {
+      "loop": 3378,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 46.36801301091177,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3379,
+      "vertex": 719,
+      "z": 0.9349920153617859,
+      "beforeToFaceDeg": 0.4873863442770956,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3483,
+      "vertex": 389,
+      "z": 0.9350005984306335,
+      "beforeToFaceDeg": 0.22468435547200563,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3484,
+      "vertex": 1012,
+      "z": 0.9349935054779053,
+      "beforeToFaceDeg": 0.5918220177598533,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3492,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 46.340828858015115,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3493,
+      "vertex": 719,
+      "z": 0.9349920153617859,
+      "beforeToFaceDeg": 0.42841545147855753,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3494,
+      "vertex": 127,
+      "z": 0.9350037574768066,
+      "beforeToFaceDeg": 0.21939690860034305,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3496,
+      "vertex": 685,
+      "z": 0.9349991679191589,
+      "beforeToFaceDeg": 0.2502292096070004,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3497,
+      "vertex": 75,
+      "z": 0.935036301612854,
+      "beforeToFaceDeg": 46.0254619485627,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3498,
+      "vertex": 479,
+      "z": 0.9350007772445679,
+      "beforeToFaceDeg": 0.19077408040869226,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3501,
+      "vertex": 479,
+      "z": 0.9350007772445679,
+      "beforeToFaceDeg": 0.17582935970043992,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3502,
+      "vertex": 1086,
+      "z": 0.9350118041038513,
+      "beforeToFaceDeg": 0.28185525330040734,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3503,
+      "vertex": 470,
+      "z": 0.9350000023841858,
+      "beforeToFaceDeg": 0.15949038660721904,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3504,
+      "vertex": 470,
+      "z": 0.9350000023841858,
+      "beforeToFaceDeg": 0.2102892915691674,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3507,
+      "vertex": 389,
+      "z": 0.9350005984306335,
+      "beforeToFaceDeg": 0.5848376157249864,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3508,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 43.06575656608859,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3509,
+      "vertex": 1012,
+      "z": 0.9349935054779053,
+      "beforeToFaceDeg": 0.21760587825349234,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3510,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 46.72600713097423,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3511,
+      "vertex": 965,
+      "z": 0.9349931478500366,
+      "beforeToFaceDeg": 0.08392937119122329,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3512,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 43.82815594162375,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3513,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 47.292024907493186,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3516,
+      "vertex": 138,
+      "z": 0.9350016117095947,
+      "beforeToFaceDeg": 0.05934702678045817,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3518,
+      "vertex": 337,
+      "z": 0.9350033402442932,
+      "beforeToFaceDeg": 0.408782739720017,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3524,
+      "vertex": 191,
+      "z": 0.9350000023841858,
+      "beforeToFaceDeg": 0.07401874669521497,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3528,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 47.03562643624008,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3529,
+      "vertex": 744,
+      "z": 0.9349964261054993,
+      "beforeToFaceDeg": 0.45370305294176616,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3530,
+      "vertex": 138,
+      "z": 0.9350016117095947,
+      "beforeToFaceDeg": 0.08846932589537937,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3531,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 46.39295344666607,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3532,
+      "vertex": 685,
+      "z": 0.9349991679191589,
+      "beforeToFaceDeg": 0.16785879574329948,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3533,
+      "vertex": 719,
+      "z": 0.9349920153617859,
+      "beforeToFaceDeg": 0.38206117205707596,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3535,
+      "vertex": 654,
+      "z": 0.9349929690361023,
+      "beforeToFaceDeg": 0.10467832529117166,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 3683,
+      "vertex": 75,
+      "z": 0.935036301612854,
+      "beforeToFaceDeg": 44.28042033261073,
+      "afterToFaceDeg": 3.091995047639861
+    },
+    {
+      "loop": 3760,
+      "vertex": 75,
+      "z": 0.935036301612854,
+      "beforeToFaceDeg": 43.378975381047034,
+      "afterToFaceDeg": 3.84730724813749
+    },
+    {
+      "loop": 3761,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 43.4468811217753,
+      "afterToFaceDeg": 3.901939796874306
+    },
+    {
+      "loop": 3841,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 43.630982040663824,
+      "afterToFaceDeg": 4.161654324969456
+    },
+    {
+      "loop": 3845,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 44.17619506097092,
+      "afterToFaceDeg": 3.9981660632223845
+    },
+    {
+      "loop": 3847,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 44.99355355366259,
+      "afterToFaceDeg": 1.8914473611414306
+    },
+    {
+      "loop": 3877,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 44.638872075347585,
+      "afterToFaceDeg": 0.6262009211734663
+    },
+    {
+      "loop": 4458,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 44.2658037277869,
+      "afterToFaceDeg": 2.8191812839336845
+    },
+    {
+      "loop": 4581,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 44.57197037242731,
+      "afterToFaceDeg": 3.419649253965716
+    },
+    {
+      "loop": 4586,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 44.9331917568726,
+      "afterToFaceDeg": 1.1750317005848494
+    },
+    {
+      "loop": 6279,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 44.18182996703618,
+      "afterToFaceDeg": 0.7984389754124414
+    },
+    {
+      "loop": 6304,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 43.72253389629867,
+      "afterToFaceDeg": 1.564730491557454
+    },
+    {
+      "loop": 6308,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 44.05414641069196,
+      "afterToFaceDeg": 0.7780834642210696
+    },
+    {
+      "loop": 6356,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 46.8763191040387,
+      "afterToFaceDeg": 4.785691997166732
+    },
+    {
+      "loop": 7029,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 47.22673171412245,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7030,
+      "vertex": 127,
+      "z": 0.9350037574768066,
+      "beforeToFaceDeg": 0.5787838803253865,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7031,
+      "vertex": 719,
+      "z": 0.9349920153617859,
+      "beforeToFaceDeg": 0.38206117205707596,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7131,
+      "vertex": 479,
+      "z": 0.9350007772445679,
+      "beforeToFaceDeg": 0.21850323437634242,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7134,
+      "vertex": 479,
+      "z": 0.9350007772445679,
+      "beforeToFaceDeg": 0.19683189791353822,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7136,
+      "vertex": 1086,
+      "z": 0.9350118041038513,
+      "beforeToFaceDeg": 0.094872788324825,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7137,
+      "vertex": 470,
+      "z": 0.9350000023841858,
+      "beforeToFaceDeg": 0.16192549578867402,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7140,
+      "vertex": 470,
+      "z": 0.9350000023841858,
+      "beforeToFaceDeg": 0.21397886104123046,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7144,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 47.540770151781295,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7145,
+      "vertex": 988,
+      "z": 0.9350435137748718,
+      "beforeToFaceDeg": 43.00287784458945,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7146,
+      "vertex": 379,
+      "z": 0.9350473880767822,
+      "beforeToFaceDeg": 46.43363063826808,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7148,
+      "vertex": 965,
+      "z": 0.9349931478500366,
+      "beforeToFaceDeg": 0.21489135830608827,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7149,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 46.12743325777641,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7152,
+      "vertex": 338,
+      "z": 0.9350420236587524,
+      "beforeToFaceDeg": 46.30044194945283,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7153,
+      "vertex": 337,
+      "z": 0.9350033402442932,
+      "beforeToFaceDeg": 0.14803752007085635,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7154,
+      "vertex": 947,
+      "z": 0.9349910020828247,
+      "beforeToFaceDeg": 0.5241405526962862,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7155,
+      "vertex": 138,
+      "z": 0.9350016117095947,
+      "beforeToFaceDeg": 0.08156468499537084,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7156,
+      "vertex": 744,
+      "z": 0.9349964261054993,
+      "beforeToFaceDeg": 0.467718761201191,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7157,
+      "vertex": 947,
+      "z": 0.9349910020828247,
+      "beforeToFaceDeg": 0.16668903246644223,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7158,
+      "vertex": 212,
+      "z": 0.9350000619888306,
+      "beforeToFaceDeg": 0.06561060373405075,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7161,
+      "vertex": 136,
+      "z": 0.9350279569625854,
+      "beforeToFaceDeg": 46.26175575799388,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7162,
+      "vertex": 743,
+      "z": 0.9349937438964844,
+      "beforeToFaceDeg": 0.1384764158313889,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7163,
+      "vertex": 744,
+      "z": 0.9349964261054993,
+      "beforeToFaceDeg": 0.3274564510050421,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7164,
+      "vertex": 106,
+      "z": 0.9350311756134033,
+      "beforeToFaceDeg": 45.9861268891326,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7165,
+      "vertex": 75,
+      "z": 0.935036301612854,
+      "beforeToFaceDeg": 46.032770250974615,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7166,
+      "vertex": 685,
+      "z": 0.9349991679191589,
+      "beforeToFaceDeg": 0.2430896608923537,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7167,
+      "vertex": 73,
+      "z": 0.9350022673606873,
+      "beforeToFaceDeg": 0.11534990222982817,
+      "afterToFaceDeg": 0.0
+    },
+    {
+      "loop": 7168,
+      "vertex": 654,
+      "z": 0.9349929690361023,
+      "beforeToFaceDeg": 0.05934702678045817,
+      "afterToFaceDeg": 0.0
+    }
+  ],
+  "lowerSideCornersOver25DegAfter": 0,
+  "positionsFacesWeightsExact": true,
+  "unrelated28ModulesExact": true,
+  "noMaterialsRigOrSkinChanges": true,
+  "assetsWritten": false
+}

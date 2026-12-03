@@ -1,0 +1,10 @@
+{
+  "status": "DELIVERY_PAYLOAD_AND_SHORTCUT_PASS_RUNTIME_PENDING",
+  "installerSha256": "a761b11f27363f108c047eddebaee68797acaabd014f564b58da0d96b2bfd582",
+  "target": "C:\\Users\\se-20\\AppData\\Local\\Programs\\HowToVibeCoderDevelopment",
+  "checkedFiles": 205,
+  "mismatches": [],
+  "shortcut": "C:\\Users\\se-20\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\How to Vibe Coder\\How to Vibe Coder.lnk",
+  "shortcutTarget": "C:\\Users\\se-20\\AppData\\Local\\Programs\\HowToVibeCoderDevelopment\\HowToVibeCoder.exe",
+  "assemblySha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6"
+}

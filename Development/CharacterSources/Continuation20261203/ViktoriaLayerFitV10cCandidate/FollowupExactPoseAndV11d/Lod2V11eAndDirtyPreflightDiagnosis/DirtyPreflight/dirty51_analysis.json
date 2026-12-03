@@ -1,0 +1,77 @@
+{
+  "status": "DIRTY51_CHARACTERIZED_ORIGIN_PENDING_READ_PROBE",
+  "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v11d_upgrade/preflight_20261203_114647_563.json",
+  "groups": {
+    "UnityEngine.Material | Assets/Models/Floor4_Characters/f4_hr_viktoria.glb": 15,
+    "UnityEngine.Mesh | Assets/Models/Floor4_Characters/f4_hr_viktoria.glb": 12,
+    "UnityEngine.Mesh | Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb": 12,
+    "UnityEngine.Mesh | Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb": 12
+  },
+  "dirtyMeshIdsAllInPriorStateSerialization": true,
+  "dirtyMeshSerializedShaEqualsPriorStateDigest": true,
+  "dirtyMeshNamesPerLod": {
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb": [
+      "Hair_AnatomicalPinnaContour_V3",
+      "ShoeSole",
+      "ShoeSole.001",
+      "ShoeUpper",
+      "ShoeUpper.001",
+      "Sphere",
+      "Sphere.001",
+      "Sphere.004",
+      "Sphere.005",
+      "Tapered_Volume_Brows",
+      "base.001",
+      "viktoria_MouthCavity_Mesh"
+    ],
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb": [
+      "Hair_AnatomicalPinnaContour_V3",
+      "ShoeSole",
+      "ShoeSole.001",
+      "ShoeUpper",
+      "ShoeUpper.001",
+      "Sphere",
+      "Sphere.001",
+      "Sphere.004",
+      "Sphere.005",
+      "Tapered_Volume_Brows",
+      "base.001",
+      "viktoria_MouthCavity_Mesh"
+    ],
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb": [
+      "Hair_AnatomicalPinnaContour_V3",
+      "ShoeSole",
+      "ShoeSole.001",
+      "ShoeUpper",
+      "ShoeUpper.001",
+      "Sphere",
+      "Sphere.001",
+      "Sphere.004",
+      "Sphere.005",
+      "Tapered_Volume_Brows",
+      "base.001",
+      "viktoria_MouthCavity_Mesh"
+    ]
+  },
+  "materialNames": [
+    "GrayBrownIris",
+    "Hair_SourceColor_Matte",
+    "LowBun_Chestnut",
+    "Pupil",
+    "Sclera",
+    "Tapered_BrowFibres",
+    "Viktoria_Black_Leather",
+    "Viktoria_Hand_Skin",
+    "viktoria_HeadSkin_Mat",
+    "Viktoria_Horn_Buttons",
+    "viktoria_MouthCavity_Mat",
+    "Viktoria_Navy_Lapel",
+    "Viktoria_Navy_Wool",
+    "Viktoria_Rubber_Sole",
+    "Viktoria_Warm_Ivory_Cotton"
+  ],
+  "criticalOrdering": "Original Check runs State() before Dirty(); State calls EditorJsonUtility.ToJson on60unchanged meshes and15materials. Current receipt cannot prove whether flags predated its own reads.",
+  "unproven": "No allowance to discard dirty data from matching source-file hashes alone. Imported in-memory edits and serializer/importer normalization must be distinguished.",
+  "next": "Run fresh-session dirty_read_probe.cs before old preflight/Play. No SaveAssets/ClearDirty/reimport in that probe.",
+  "strictGuardUnchanged": true
+}

@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "actualUnityCoreModule": "C:\\Users\\se-20\\UnityEditors\\6000.3.29f1\\Editor\\Data\\Managed\\UnityEngine\\UnityEngine.CoreModule.dll",
+  "dumpSHA256": "b58621c3b398de70dbfb38be0b35a52f6c82dd48a831a6bb020c58eb40a006fa",
+  "normalizerSHA256": "dd22c44e54f2a8570ad779db0f631384054e0d9a6be4aa4712d7d8173ce09fdc",
+  "stdout": "{\"pass\":true,\"vertices\":12015,\"oldZeroNormals\":1443,\"newZeroNormals\":0,\"minimumAccumulatedMagnitude\":1.8909064181116264E-07,\"maxUnitSquaredError\":1.1920928955078125E-07,\"rejectedInvalidInputs\":4,\"tinyMagnitude\":2.805233634717297E-06}\n",
+  "stderr": "",
+  "UnityEditorLaunched": false
+}

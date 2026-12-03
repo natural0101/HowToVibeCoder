@@ -1,0 +1,31 @@
+{
+  "status": "V11D_LOD2_HEM_VISUAL_FAIL_V11E_SIBLING_PREPARED_PREFLIGHT_DIRTY51_UNRESOLVED",
+  "installedVersion": "V7b/Time0",
+  "rootObserved": "LOD2 collar white teeth absent; hem_mid/fullIdle show obvious black triangular/vertical shading at lower Jacket_Body. Console0, source unchanged, Editor exit0 and exact restoration reported.",
+  "workerViewedAllThreeRejectedImages": true,
+  "v11eChange": "Only LOD2 Jacket_Body corner normals; lower-cap-adjacent vertex selection fixes six missed decimated edge vertices. Geometry/UV/weights/materials/rig/Idle/28other modules preserved.",
+  "v11eLowerSideCornersOver25Deg": 0,
+  "v11eLiveVisualPending": true,
+  "dirty51Origin": "15materials+36meshes; original Check serialized mesh data before checking dirty flags, so read-probe required to establish origin. No dirtyguard waiver.",
+  "nextRoot": [
+    "dirty_read_probe.cs in fresh F4 Edit before preflight/Play",
+    "run_v11e_lod2_phase.py in owned bounded session",
+    "Only then prepare new sibling threeLOD package after evidence"
+  ],
+  "images": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod2_collar_extreme.png",
+      "sha256": "6f3c4fc4585b224b4eb7e334923e467a29d50daef2fc6f4d50ab6442fc19a81d"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod2_hem_mid.png",
+      "sha256": "5f31f5f02ca37e916cc13fb93c094ffdc687df23bfcb0c0f7f9441e4f8311156"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod2_idle_mid.png",
+      "sha256": "72657a55c88d8c6359c8ca104b9c0c27ffb28c06375a085c831476b8448c87d1"
+    }
+  ],
+  "assetsWritten": false,
+  "unityStartedByWorker": false
+}

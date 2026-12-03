@@ -1,0 +1,19 @@
+{
+  "status": "V11E_LOD2_SCOPED_EXPORT_PASS_ROOT_VISUAL_PENDING",
+  "rows": [
+    {
+      "file": "Viktoria_LOD2_Idle_Time0.glb",
+      "sha256": "26b8a440bbbb45daa86be9bab022fa39ce0548b49c32fd9c4850a330ac26703e",
+      "onlyBodyNormalsChange": true,
+      "allGeometryUvWeightsMaterialsBindsAndImagesExact": true,
+      "unrelated28ModulesExact": true
+    },
+    {
+      "file": "Viktoria_LOD2_Neutral.glb",
+      "sha256": "6950fec9c80e8a917edf8d4fc4f35088d5403d262200ee15c55b057bbf9efae6",
+      "onlyBodyNormalsChange": true,
+      "allGeometryUvWeightsMaterialsBindsAndImagesExact": true,
+      "unrelated28ModulesExact": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "model": "Promoted exact previously verified analysis export; no second export or source mutation",
+  "modelSHA": "76b2c3bfaa6bc28ffad46cc5acb6766709864f0c5eca66d29d9a4743532df29d",
+  "sourceSHA": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "geometryDelta": "Only lower head/neck custom normals; hidden planar cap normal-fan sharp flags changed in source; topology/UV/weights/materials/textures unchanged",
+  "qa": "QA2 exact geometric safe normalization and QA1 wardrobe identity checks",
+  "productionWrites": false
+}

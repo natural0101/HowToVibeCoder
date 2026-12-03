@@ -1,0 +1,18 @@
+{
+  "status": "CPU_SYNTAX_PASS",
+  "compilerExit": 0,
+  "unityLaunched": false,
+  "runtimeAcceptance": false,
+  "sources": {
+    "cleanup.body.txt": "501623459457ace4901de345921c03d16e9cc6ee6e3eb1b826026750056cacc7",
+    "common.cs.txt": "fe1d0512c33ab574679c61bce5d9c29c1d94f6b3988051c0902dea8e54d16de4",
+    "hardware.body.txt": "d14e920a0ae426cf938eb22d901fee05ddaba3254ba5a0c0bd6500a5bedcd470",
+    "headmesh.body.txt": "a1dc02e2311f46fd3fd0a5805100ece9884caf0d5e884991adc36f03170a5b59",
+    "neck.body.txt": "5d0401567f856c3e540e3a19a15100c2d2650db0b487ae67d495d67b41ea0cfc",
+    "prepare.py": "e5709550361b44b7fc0c87cdeb998935399a281933bd09917cfebde458b158c9",
+    "registry.body.txt": "603834e7b2e9791a912fc5a72abd2d7dc65f81e3bafc4dbdf15dec793cd7fc2c",
+    "runtime.body.txt": "9c468eb8bc979b8c7c19c111c49dad61b5bf130b274a89bb0e72921667e8b1b6",
+    "run_root.py": "077a77ff9c431060f8ef0c923e99025c19cb343826b2e801a9bc77451ef16923",
+    "wardrobe.body.txt": "fd96bd893c49ca2285870345e67a394ca2dc9bb2fa7cec139199f9df65074cb7"
+  }
+}

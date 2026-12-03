@@ -1,0 +1,26 @@
+{
+  "status": "STAGING_READY_CPU_VERIFIED_NOT_VISUALLY_ACCEPTED",
+  "qa2ChangedFromQA1": [
+    "README.md",
+    "root_acceptance\\neck.body.txt",
+    "root_acceptance\\prepare.py"
+  ],
+  "source27SHA256": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "qa2Compile": "CPU_SYNTAX_PASS",
+  "probe": {
+    "pass": true,
+    "actualUnityCoreModule": "C:\\Users\\se-20\\UnityEditors\\6000.3.29f1\\Editor\\Data\\Managed\\UnityEngine\\UnityEngine.CoreModule.dll",
+    "dumpSHA256": "b58621c3b398de70dbfb38be0b35a52f6c82dd48a831a6bb020c58eb40a006fa",
+    "normalizerSHA256": "dd22c44e54f2a8570ad779db0f631384054e0d9a6be4aa4712d7d8173ce09fdc",
+    "stdout": "{\"pass\":true,\"vertices\":12015,\"oldZeroNormals\":1443,\"newZeroNormals\":0,\"minimumAccumulatedMagnitude\":1.8909064181116264E-07,\"maxUnitSquaredError\":1.1920928955078125E-07,\"rejectedInvalidInputs\":4,\"tinyMagnitude\":2.805233634717297E-06}\n",
+    "stderr": "",
+    "UnityEditorLaunched": false
+  },
+  "rootCommands": [
+    "python hero_runtime_v5_qa2/run_review_phase.py neck --run-id hero-v5-qa2-neck-live01",
+    "python hero_garment_v17/run_root_neck_review.py hero_garment_v17/candidate_neck27 front",
+    "python hero_garment_v17/run_root_neck_review.py hero_garment_v17/candidate_neck27 minus45_right"
+  ],
+  "productionModified": false,
+  "unityLaunched": false
+}

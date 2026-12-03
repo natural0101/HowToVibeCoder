@@ -1,0 +1,210 @@
+[
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/__pycache__/install_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/__pycache__/run_review_phase.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/__pycache__/test_installer.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/__pycache__/verify_export.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/__pycache__/prepare.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/__pycache__/run_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/cleanup.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/cleanup.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/compile.log",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/hardware.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/hardware.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/headmesh.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/headmesh.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/HeroQA.Syntax.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/HeroQA.Syntax.pdb",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/neck.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/neck.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/registry.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/registry.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/runtime.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/runtime.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/syntax.rsp",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/wardrobe.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/root_acceptance/generated/syntax-check/wardrobe.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/Source/__pycache__/finish_neck27.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v6/Staged.Runtime.ref.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/__pycache__/run_review_phase.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/__pycache__/verify_safe_normalization.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/managed_probe/Probe.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/managed_probe/UnityEngine.CoreModule.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/managed_probe/UnityEngine.SharedInternalsModule.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/__pycache__/prepare.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/__pycache__/run_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/cleanup.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/cleanup.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/compile.log",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/hardware.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/hardware.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/headmesh.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/headmesh.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/HeroQA.Syntax.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/HeroQA.Syntax.pdb",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/neck.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/neck.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/registry.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/registry.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/runtime.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/runtime.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/syntax.rsp",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/wardrobe.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/root_acceptance/generated/syntax-check/wardrobe.wrapped.cs",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa2/Staged.Runtime.ref.dll",
+    "reason": "Compiled library/cache/generated intermediate excluded; source and receipts preserved"
+  }
+]

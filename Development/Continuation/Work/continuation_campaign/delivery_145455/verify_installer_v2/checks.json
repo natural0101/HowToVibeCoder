@@ -1,0 +1,25 @@
+{
+  "status": "OFFLINE_SHORTCUT_RESTORE_CHECKS_PASS",
+  "checks": [
+    "exact restore after all eight game shortcuts changed",
+    "game StartMenu restored",
+    "localized uninstall shortcut restored",
+    "desktop shortcut restored",
+    "new English/common desktop game links removed",
+    "foreign file inside product group preserved",
+    "new empty common product group removed without recursion",
+    "deleted owner game shortcut restored",
+    "foreign recovery path refused before writes",
+    "foreign bytes unchanged after rejected recovery",
+    "nonallowlisted direct path refused",
+    "nonempty newly created product group retained",
+    "shipping payload exclusions match installer",
+    "zero native process creation and zero owner registry writes"
+  ],
+  "count": 14,
+  "helperSha256": "4dd63dad03677d21eb3a2f8456bb35ccab540fe3130415a4ad0e41b5928b37c5",
+  "unityOrInstallerOrPlayerLaunched": false,
+  "ownerShortcutOrRegistryMutation": false,
+  "fixture": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\menu_unification\\verify_installer_v2\\checks_839cb0d8",
+  "liveInstallerVerification": "NOT_RUN_BY_WORKER"
+}

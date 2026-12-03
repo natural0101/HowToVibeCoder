@@ -1,0 +1,24 @@
+{
+  "status": "ROOT_SOURCE_RENDER_SCOPED_PASS",
+  "sourceSHA256": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "views": [
+    {
+      "view": "front",
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-neck-source-review\\candidate_neck27\\front.png",
+      "sha256": "c7283352dc5217c89e8eb3ee35bf669e876c63570c00a87bc5715dd705bf10b7",
+      "rootViewed": true,
+      "rootVerdict": "SCOPED_PASS"
+    },
+    {
+      "view": "minus45_right",
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-neck-source-review\\candidate_neck27\\minus45_right.png",
+      "sha256": "2313bbc2f5d7f3c5ceb9756387a5ea3e570ec3346b3e27e96eb74972f69a7bca",
+      "rootViewed": true,
+      "rootVerdict": "SCOPED_PASS"
+    }
+  ],
+  "scope": "Lower neck shading only; longitudinal bands removed, shape/collar preserved",
+  "receivedFrom": "root direct messages after view_image",
+  "unityAccepted": false,
+  "standaloneAccepted": false
+}

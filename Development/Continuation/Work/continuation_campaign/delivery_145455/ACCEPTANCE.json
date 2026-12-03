@@ -1,0 +1,50 @@
+{
+  "status": "STABLE_DELIVERY_PAYLOAD_SHORTCUTS_AND_INSTALLED_CALLBACK_PASS",
+  "createdUtc": "2026-12-03T12:03:11.634918+00:00",
+  "installerSha256": "a761b11f27363f108c047eddebaee68797acaabd014f564b58da0d96b2bfd582",
+  "assemblySha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6",
+  "stableTarget": "C:\\Users\\se-20\\AppData\\Local\\Programs\\HowToVibeCoderDevelopment",
+  "shippingFilesMatchedByRoot": 205,
+  "sourcePayloadUnchangedInInstalledRun": true,
+  "installedRun": "20261203_145644_44a288fb",
+  "installedRunRows": 25,
+  "installedRunNativeExitCode": 0,
+  "ownerStateRestoredExactly": true,
+  "shortcutsReadBackNow": [
+    {
+      "name": "How to Vibe Coder.lnk",
+      "targetMatchesStable": true,
+      "workingDirectoryMatchesStable": true,
+      "targetFileExists": true
+    },
+    {
+      "name": "Удалить How to Vibe Coder.lnk",
+      "targetMatchesStable": true,
+      "workingDirectoryMatchesStable": true,
+      "targetFileExists": true
+    }
+  ],
+  "uninstallInstallLocationMatchesStable": true,
+  "rootVisualReview": "Root personally viewed fresh installed MainMenu and Pause; prior same-payload1080/720 menu visual acceptance remains separately recorded.",
+  "historicalStatusesPreserved": "Raw delivery receipt says runtime pending; raw runtime receipt says visual pending. This separate acceptance combines them without rewriting originals.",
+  "deliveryRegression": "Old test installer restored registry but left links to TEMP. Root established permanent development install and new shortcuts; readback now confirms stable game/uninstall targets.",
+  "newHelper": {
+    "state": "STAGING_OFFLINE_CHECKED_NOT_LIVE_RUN",
+    "offlineChecks": 14,
+    "scope": "Exact8game StartMenu/Desktop link paths plus2HKCU uninstall branches. No foreign shortcuts, no recursive deletion.",
+    "sha256": "4dd63dad03677d21eb3a2f8456bb35ccab540fe3130415a4ad0e41b5928b37c5"
+  },
+  "openScope": [
+    "Native device input, settings-value mutation and full campaign remain separate.",
+    "25-state installed run is1080p;720p accepted against same source player payload before installation.",
+    "No broad character/environment/performance or Steam/GitHub release acceptance."
+  ],
+  "archiveExclusions": [
+    "PNG",
+    "shortcut binaries/backups",
+    "registry/private recovery snapshots",
+    "EXE/DLL/PDB/RSP",
+    "offline fixture files"
+  ],
+  "rootOneOffInstallerHelper": "Included as provenance only. It refuses an existing stable target and is not the test helper to rerun."
+}

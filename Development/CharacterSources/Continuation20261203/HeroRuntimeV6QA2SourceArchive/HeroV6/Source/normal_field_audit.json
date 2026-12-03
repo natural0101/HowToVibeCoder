@@ -1,0 +1,58 @@
+{
+  "status": "NORMAL_FIELD27_CPU_PASS_ROOT_PIXELS_PENDING",
+  "sourceSHA": "1d593fc04ff2ae827cb3021e41e7b776c8775465be5d5c628cdb06e23ed766c2",
+  "candidateSHA": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "changedCornerNormals": 12596,
+  "normalHeightFade": [
+    1.495,
+    1.525
+  ],
+  "hiddenPlanarCapNormals": [
+    0,
+    0,
+    -1
+  ],
+  "bottomCapSharpNormalEdges": 220,
+  "allOtherSharpFlagsExact": true,
+  "unmodifiedCornerEncodedAndDecodedExact": true,
+  "decodedNormalFieldMaxVectorError": 0.0004968487221109323,
+  "other32ModulesExact": true,
+  "geometryTopologyUVWeightsMaterialsTexturesExact": true,
+  "seamSharedVertices": 220,
+  "seamMinimumNormalDot": 0.999999756462751,
+  "rings": [
+    {
+      "z": 1.42,
+      "closeAngularPairs": 21,
+      "closePairNormalJumpDegreesMax": 0.2197363560629647,
+      "sourceNormalDeviationFromFieldMaxVector": 0.00042478130515016967
+    },
+    {
+      "z": 1.44,
+      "closeAngularPairs": 21,
+      "closePairNormalJumpDegreesMax": 0.22696144946331825,
+      "sourceNormalDeviationFromFieldMaxVector": 0.00012561281449460164
+    },
+    {
+      "z": 1.455,
+      "closeAngularPairs": 21,
+      "closePairNormalJumpDegreesMax": 0.27856021077000237,
+      "sourceNormalDeviationFromFieldMaxVector": 0.00012750487075747602
+    },
+    {
+      "z": 1.466,
+      "closeAngularPairs": 21,
+      "closePairNormalJumpDegreesMax": 0.3185454891295314,
+      "sourceNormalDeviationFromFieldMaxVector": 0.0004968487133639765
+    },
+    {
+      "z": 1.475,
+      "closeAngularPairs": 21,
+      "closePairNormalJumpDegreesMax": 0.37800573382744374,
+      "sourceNormalDeviationFromFieldMaxVector": 0.00023757727160864003
+    }
+  ],
+  "assetsWritten": false,
+  "rendered": false,
+  "method": "Fourier4 radial surface derivatives with cubic Hermite height interpolation; identical field across head/neck material seam; smooth fade to old lower-head normals; hidden planar cap has independent normal fan"
+}

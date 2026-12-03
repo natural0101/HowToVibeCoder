@@ -1,0 +1,66 @@
+{
+  "status": "V6_FROZEN_STAGING_ONLY_SOURCE_RENDER_SCOPED_PASS_QA2_CPU_PASS",
+  "preservedUtc": "2026-12-03T12:00:47.010229+00:00",
+  "archiveOnly": true,
+  "assetsWritten": false,
+  "checkpointWritten": false,
+  "indexWritten": false,
+  "unityLaunched": false,
+  "installedHero": "V5 unchanged",
+  "installedPayloadObserved": [
+    {
+      "path": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "sha256": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Config/hero_shotgun_grip_v16.json",
+      "sha256": "2e2575e711e2b1fa64553bc5d44e5eed569d9c2e3f29ba3436a9e7152a329267",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs",
+      "sha256": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs",
+      "sha256": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta",
+      "sha256": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+      "sha256": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+      "sha256": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+      "matchesV5": true
+    }
+  ],
+  "sourceViewsRootAccepted": [
+    "front",
+    "minus45_right"
+  ],
+  "sourceModelSHA": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "frozenPackageVerifiedFiles": 46,
+  "QA2CpuProof": {
+    "actualImportedVertices": 12015,
+    "oldZeroNormals": 1443,
+    "correctedZeroNormals": 0,
+    "invalidInputsRejected": 4,
+    "allSevenSnippetsCompile": true
+  },
+  "unresolved": [
+    "V6 not installed/imported; no Unity or exact standalone acceptance",
+    "Pocket and cuff findings unchanged",
+    "Full game/campaign acceptance not inferred"
+  ],
+  "archiveUse": "Source preservation, not a directly runnable release bundle: original frozen manifest includes excluded compiler ref DLL. See EXCLUDED and FROZEN_V6_VERIFICATION; use original staging package or regenerate compiler dependencies before execution."
+}

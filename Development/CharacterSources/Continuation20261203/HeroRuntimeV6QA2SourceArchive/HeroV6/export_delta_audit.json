@@ -1,0 +1,84 @@
+{
+  "pass": true,
+  "baselineV5SHA": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+  "candidateModelSHA": "76b2c3bfaa6bc28ffad46cc5acb6766709864f0c5eca66d29d9a4743532df29d",
+  "headOnlyNormalDelta": true,
+  "geometryUVWeightsMaterialsImagesRigExact": true,
+  "otherModulesExact": 32,
+  "upperFaceNormalsExact": true,
+  "head": [
+    {
+      "material": "Mat_Hero_Skin_SeamFair26",
+      "triangleCorners": 43083,
+      "changedNormalCorners": 6601,
+      "maximumChangedHeightM": 1.5247342586517334,
+      "normalLengthRange": [
+        0.9999998807907104,
+        1.0000001192092896
+      ]
+    },
+    {
+      "material": "Mat_Hero_Skin_Neck_SeamFair26",
+      "triangleCorners": 5940,
+      "changedNormalCorners": 5720,
+      "maximumChangedHeightM": 1.4750003814697266,
+      "normalLengthRange": [
+        0.9999999403953552,
+        1.0000001192092896
+      ]
+    },
+    {
+      "material": "Mat_Hero_Sclera.001",
+      "triangleCorners": 5304,
+      "changedNormalCorners": 0,
+      "maximumChangedHeightM": null,
+      "normalLengthRange": [
+        0.9999999403953552,
+        1.0000001192092896
+      ]
+    },
+    {
+      "material": "Mat_Hero_Iris.001",
+      "triangleCorners": 4056,
+      "changedNormalCorners": 0,
+      "maximumChangedHeightM": null,
+      "normalLengthRange": [
+        0.9999999403953552,
+        1.0000001192092896
+      ]
+    },
+    {
+      "material": "Mat_Hero_Pupil.001",
+      "triangleCorners": 1608,
+      "changedNormalCorners": 0,
+      "maximumChangedHeightM": null,
+      "normalLengthRange": [
+        0.9999999403953552,
+        1.0
+      ]
+    },
+    {
+      "material": "Mat_Hero_Catchlight.001",
+      "triangleCorners": 582,
+      "changedNormalCorners": 0,
+      "maximumChangedHeightM": null,
+      "normalLengthRange": [
+        0.9999999403953552,
+        1.0
+      ]
+    },
+    {
+      "material": "Mat_Hero_Brows.001",
+      "triangleCorners": 3000,
+      "changedNormalCorners": 0,
+      "maximumChangedHeightM": null,
+      "normalLengthRange": [
+        0.9999998807907104,
+        1.0000001192092896
+      ]
+    }
+  ],
+  "sourceUnchanged": true,
+  "assetsWritten": false,
+  "UnityAcceptancePending": true
+}
