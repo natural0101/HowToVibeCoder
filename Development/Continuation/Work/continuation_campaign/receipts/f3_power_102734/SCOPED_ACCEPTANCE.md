@@ -1,0 +1,7 @@
+# F3 fuses and power
+
+102734 completed a65.13s native resumed segment from100620. Strict floor/cash/inventory/health/position comparison passed; all3 fuses collected, power online, cash3575 and HP95. Root reports native save image inspected, launcher exit0 and exact owner-state restoration. This remains partial F3: CoolingMask0, FeedOnline=false, verdict0, boss inactiveHP6000. No boss/finale/whole-floor acceptance.
+
+The saved-Floor1 Edit→Play setup and finally-owned exit were used for this run. The old100620-specific phase helper is preserved separately. The current helper accepts a generic successful parent report only after validating actual checkpoint bytes, report SHA agreement, manifest SHA, unchanged segment limits and the exact audited driver launch including arguments. CPU provenance checks confirm102734 is permitted and reject corrupted/failed parents and altered launches. That new generic helper has not yet run live.
+
+The next campaign parent is102734. No new checkpoint was installed or game process launched by this worker. Grounded driver source remains the previously archived exact bytes. Scoped helper archive includes prepared recovery handling (CPU-only unless separately live accepted), not its backup copies or transient receipts. No saved-game bytes, PNG, compiled artifact, generated campaign launch.cs or QA state archived. ENV-01 and remaining gameplay/standalone/installer findings stay open.

@@ -1,0 +1,18 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "checks": [
+    "genuine102734 parent accepted",
+    "existing100620 parent accepted",
+    "mismatched parent hash refused",
+    "failed parent report refused",
+    "failed mutation audit refused",
+    "changed driver deadline refused",
+    "modified launch tail refused"
+  ],
+  "parent_checkpoint_sha256": "647eec8615f251a851be4361f9da2318d90b60a11ca63b42ff1a603c850db57b",
+  "helper_sha256": "ea9154d5d07a28f7291da14bc9c248cb703b3e23e3a003bbe3565ffa893473ac",
+  "live_generic_parent_acceptance": false,
+  "save_bytes_installed_or_copied": false,
+  "Unity_launched": false,
+  "prepared_test_manifest": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\checks\\parent_20261203_103257_153199\\manifest.json"
+}

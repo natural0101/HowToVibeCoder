@@ -1,0 +1,19 @@
+{
+  "status": "PASS_CPU_OFFLINE",
+  "tests": 7,
+  "failures": 0,
+  "errors": 0,
+  "sources": {
+    "check_helpers.py": "0222ef4698becf416e21b1ba7d43cdd512a36b28e344fdda4160d21f34454b68",
+    "owned_session.py": "93d2eedd01348e25115b887f7541959b4f219359192ccc52ab6068f48a9f65ab",
+    "recovery_modal.py": "23588c2a1dc192fcd4decace94073695c861e660ddddc011ea43bf3925e1a76a",
+    "run_acceptance_owned.py": "39fade7332f7ae8e7052b3c1dc9e9d51503332fb038f32c4c49c7e7e74da0d5d"
+  },
+  "real_editor_launched": false,
+  "real_desktop_selected": false,
+  "real_no_clicked": false,
+  "original_180_second_limit": true,
+  "live_recovery_acceptance": false,
+  "live_graceful_exit_acceptance": false,
+  "checks_output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\checks\\20261203_100629_189931"
+}

@@ -1,0 +1,63 @@
+{
+  "CurrentFloor": 3,
+  "Cash": 3575,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 95.0,
+  "CoffeeCharges": 2,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": 2.248882532119751,
+    "y": 0.0799999088048935,
+    "z": -0.5863717198371887
+  },
+  "run": "102734",
+  "elapsed": 65.13123035430908,
+  "checkpoint_sha256": "647eec8615f251a851be4361f9da2318d90b60a11ca63b42ff1a603c850db57b",
+  "parent_checkpoint_sha256": "4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a",
+  "checkpoint_bytes_archived": false,
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "Briefed": true,
+    "FeedOnline": false,
+    "PowerOnline": true,
+    "Finished": false,
+    "CoolingMask": 0,
+    "FuseMask": 7,
+    "FrogsDelivered": 0,
+    "Verdict": 0,
+    "Elapsed": 86.47307586669922,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6000.0,
+      "Heat": 0.0,
+      "Frozen": 0.0,
+      "Intro": 0.0,
+      "Position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -15.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "root_acceptance": "Root reports native Pause Save image inspected, launcher native exit0 and exact owner-state restore.",
+  "driver_source_ref": "grounded_navigation/BoundedCampaignInputDriver.cs",
+  "driver_source_sha256": "020f580aa2c3f736649adc29b88f145f76b8ed3990d505fc6fb2eb2699cdb78e",
+  "generic_helper_status": "CPU checks PASS, not yet live with102734 as parent",
+  "generic_helper_sha256": "ea9154d5d07a28f7291da14bc9c248cb703b3e23e3a003bbe3565ffa893473ac"
+}
