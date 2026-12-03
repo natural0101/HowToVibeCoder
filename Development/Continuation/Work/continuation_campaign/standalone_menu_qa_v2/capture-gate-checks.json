@@ -1,0 +1,17 @@
+{
+  "status": "CAPTURE_GATE_PASS",
+  "output": "CAPTURE_GATE_PASS checks=21",
+  "helperSha256": "a5a51dc0223b505d2010814b4c8b358813154e6a1c8185a82d5b9219b43f0f0c",
+  "candidateSha256": "40c9b1fccc9272d81dbb305e91212b07f5a26c97c43c9ba3b9b0e94c349d66fe",
+  "nativeUnityOrPlayerLaunches": 0,
+  "liveEvidence": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_142740_0e97b033\\playing_fixture.png",
+  "latePngVsFailReceiptMilliseconds": 66.315,
+  "deadlineSeconds": 5,
+  "retryAfterSeconds": 2,
+  "retryCountMaximum": 1,
+  "preservedTotalDeadlines": {
+    "runtime": 85,
+    "wrapper": 110
+  },
+  "visualAcceptance": "PENDING_ROOT_REBUILD_AND_NEW_RUN"
+}

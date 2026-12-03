@@ -1,0 +1,25 @@
+{
+  "status": "FAIL_PRESERVED",
+  "run": "20261203_142740_0e97b033",
+  "nativeExitCode": 12,
+  "completedRows": 11,
+  "error": "System.InvalidOperationException: Screenshot was not written: playing_fixture\r\n  at HowToVibeCoder.QA.StandaloneMenuReview.Update () [0x00312] in <759bee7aea3843e497ec62f7c8e26326>:0 ",
+  "prefsRestored": true,
+  "editorPrefsRestored": true,
+  "savesAndCharacterRestored": true,
+  "payloadUnchanged": null,
+  "payloadUnchangedNote": "Not recorded by v1 driver after nonzero exit; do not infer true.",
+  "latePng": {
+    "name": "playing_fixture.png",
+    "bytes": 2724701,
+    "sha256": "a1e36a3562b82e1b8c2a80572500fcb51120eeb3dff3096113c132a8b4cc221c",
+    "millisecondsAfterFailReceipt": 66.3153,
+    "writeUtc": "2026-12-03T11:28:09.617395+00:00",
+    "failReceiptWriteUtc": "2026-12-03T11:28:09.551080+00:00",
+    "pixelsViewedByWorker": true,
+    "observedContent": "Actual Playing state with F1 HUD; no blank frame."
+  },
+  "originalDriverReceiptSha256": "78574c7a23b69358924fb66622301ff39acdc87edf7520c9f8340445d1e9e881",
+  "originalMenuReceiptSha256": "21f6c1367c977d1b2f742b5d21a77c5474b834cc0a8d350c4c13458abcd7737c",
+  "cause": "v1 checked asynchronous screenshot completion after0.3seconds/3frames and exited66ms before the fullPNG was written."
+}

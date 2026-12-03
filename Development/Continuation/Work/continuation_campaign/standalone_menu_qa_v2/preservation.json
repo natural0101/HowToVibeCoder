@@ -1,0 +1,18 @@
+{
+  "v1PreservedFiles": [
+    "archive_source.py",
+    "candidate_E.log",
+    "candidate_P.log",
+    "check_candidate.py",
+    "check_guards.py",
+    "checks.json",
+    "guard-checks.json",
+    "README.md",
+    "run_menu_review.py",
+    "StandaloneMenuReview.cs"
+  ],
+  "launcherByteIdentical": true,
+  "v2SourceSha256": "40c9b1fccc9272d81dbb305e91212b07f5a26c97c43c9ba3b9b0e94c349d66fe",
+  "assetsChangedByWorker": false,
+  "status": "V2_STAGED_CPU_PASS_ROOT_LIVE_PENDING"
+}

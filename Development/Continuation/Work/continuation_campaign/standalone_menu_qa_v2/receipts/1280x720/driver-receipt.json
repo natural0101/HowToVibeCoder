@@ -1,0 +1,1280 @@
+{
+  "status": "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING",
+  "errors": [],
+  "privateDesktop": true,
+  "nativeInputTested": false,
+  "resolution": "1280x720",
+  "exe": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Builds\\Win64\\HowToVibeCoder.exe",
+  "visualReview": "PENDING",
+  "folder": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96",
+  "payloadBefore": {
+    "HowToVibeCoder.exe": {
+      "bytes": 667136,
+      "sha256": "a93ec78b3c8e85f0d24494b2c5d5697b385d3ce31cba8d1481c18262044b8eb5"
+    },
+    "HowToVibeCoder_Data/app.info": {
+      "bytes": 32,
+      "sha256": "c1fb8ad7b941116bdd8a9f650cbd830d3fdc07da298fdf02b0a44688a11384bf"
+    },
+    "HowToVibeCoder_Data/boot.config": {
+      "bytes": 156,
+      "sha256": "0370f7063e4d7734baae6dad0688dea8a99b0e377e846c77ec2df6542a6fcd7e"
+    },
+    "HowToVibeCoder_Data/globalgamemanagers": {
+      "bytes": 407588,
+      "sha256": "0a62e5e25dfde4743f5ac756d7b9fe880b6deca8f984b894cc2893b6e3d9ace4"
+    },
+    "HowToVibeCoder_Data/globalgamemanagers.assets": {
+      "bytes": 1105080,
+      "sha256": "8d62ba248f67164676d881b92116b9189aef3f3b7f361b965b337701d0fca365"
+    },
+    "HowToVibeCoder_Data/globalgamemanagers.assets.resS": {
+      "bytes": 6174944,
+      "sha256": "26b24bbd0bdb7017ecbac3b829c0ed7c4848bc343af5702e96ebdb75a7258b04"
+    },
+    "HowToVibeCoder_Data/level0": {
+      "bytes": 45750784,
+      "sha256": "accfe9ff171a86119613ad9db32b4f1327a1649c16195171f4f3b89bc48a33fc"
+    },
+    "HowToVibeCoder_Data/level1": {
+      "bytes": 3088428,
+      "sha256": "f0811b3bc5513e360bdbfcaa453d0d63ac23622789aab7bc5e3b49bdaaddf9f7"
+    },
+    "HowToVibeCoder_Data/level1.resS": {
+      "bytes": 252192,
+      "sha256": "5abc5e87a491487c4906de65da59fdb984ff319784e45ac02837a6adb5d9b2cc"
+    },
+    "HowToVibeCoder_Data/level2": {
+      "bytes": 1442220,
+      "sha256": "7f366689afefb20246919b0400e1921af70bd0376459007741d674720cd61393"
+    },
+    "HowToVibeCoder_Data/level2.resS": {
+      "bytes": 3501648,
+      "sha256": "e7f50ae8d05f25b7edcda5f967e9fc64fcaefbf03c0509ab18045b5fe4af2602"
+    },
+    "HowToVibeCoder_Data/level3": {
+      "bytes": 1919988,
+      "sha256": "23eddb7afd3d588e61d23b2bbaa744f4e4df8b63dca115624d5cf4e28a3a2a6f"
+    },
+    "HowToVibeCoder_Data/level3.resS": {
+      "bytes": 5045920,
+      "sha256": "a895b06ab43330e23bfdd8684df792f73a4e2e14ce1c46275cf920e1cb8552cc"
+    },
+    "HowToVibeCoder_Data/Managed/Assembly-CSharp.dll": {
+      "bytes": 810496,
+      "sha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6"
+    },
+    "HowToVibeCoder_Data/Managed/glTFast.dll": {
+      "bytes": 307712,
+      "sha256": "c61a74ac41b0fcf9df7259fa09fafc70e2810363eb74c2c6b6f16e4ce4bce0bd"
+    },
+    "HowToVibeCoder_Data/Managed/glTFast.Documentation.Examples.dll": {
+      "bytes": 28672,
+      "sha256": "2458a49da7821dd888c98addb6b094a6c0e027a7f358820fae9d0077dd010416"
+    },
+    "HowToVibeCoder_Data/Managed/glTFast.dots.dll": {
+      "bytes": 3584,
+      "sha256": "f1ac7897530b38a25281a892bbb662f78729b3b0316dfdc8ffac115c7eca30d5"
+    },
+    "HowToVibeCoder_Data/Managed/glTFast.Export.dll": {
+      "bytes": 89600,
+      "sha256": "b0af9ac99d83df451f171b245339562a72b174607130e7cc8704d11d5c4f04c9"
+    },
+    "HowToVibeCoder_Data/Managed/glTFast.Newtonsoft.dll": {
+      "bytes": 11776,
+      "sha256": "5f57db11f5333530e9d5e5d9ca3e26118c684e77a946898b1c023af127a36b27"
+    },
+    "HowToVibeCoder_Data/Managed/Mono.Security.dll": {
+      "bytes": 241152,
+      "sha256": "ffb6b94c196f696fe8643800744f50ab6988ef6a8e9154ebd97987f6a8c380b8"
+    },
+    "HowToVibeCoder_Data/Managed/mscorlib.dll": {
+      "bytes": 4632064,
+      "sha256": "37112a6105aa0540579d49745a57d2dcc2148246feecd18a72fe8adee7ab38cb"
+    },
+    "HowToVibeCoder_Data/Managed/netstandard.dll": {
+      "bytes": 90112,
+      "sha256": "6ae62e082dc494a2433984177f60ca4db5fae69b1f360a8b33754172b310b8c5"
+    },
+    "HowToVibeCoder_Data/Managed/Newtonsoft.Json.dll": {
+      "bytes": 691712,
+      "sha256": "a56146202232958f46bd6a28b5a7da166aea123ee0d646735a46e5c341dfbf1f"
+    },
+    "HowToVibeCoder_Data/Managed/Steamworks.NET.dll": {
+      "bytes": 418816,
+      "sha256": "6fdc892bbc76ea5346249427ae65952864d65a695b028351a66bcd2af17307ed"
+    },
+    "HowToVibeCoder_Data/Managed/System.ComponentModel.Composition.dll": {
+      "bytes": 257024,
+      "sha256": "8161d85676aeea9a584b15324163f49e86d03765d143454096f30dba678a6786"
+    },
+    "HowToVibeCoder_Data/Managed/System.Configuration.dll": {
+      "bytes": 124928,
+      "sha256": "4d306c0188e9c56f97774776e73bb452a7361a546c542b5383dadc18242cb685"
+    },
+    "HowToVibeCoder_Data/Managed/System.Core.dll": {
+      "bytes": 1113088,
+      "sha256": "660bf1fe0d3bf007269eb791f9a809ea6e6ea3285bdb002bbae3ea694b2b551d"
+    },
+    "HowToVibeCoder_Data/Managed/System.Data.DataSetExtensions.dll": {
+      "bytes": 29696,
+      "sha256": "7b657786773e617a86815cad5d8e8afe3485530a3acd1eda10bf387ac8fc9fad"
+    },
+    "HowToVibeCoder_Data/Managed/System.Data.dll": {
+      "bytes": 2125312,
+      "sha256": "1b3bf49e7b2cc24b086503c93c638239d5555cb7ab074d21c7b5f0a8185fe464"
+    },
+    "HowToVibeCoder_Data/Managed/System.dll": {
+      "bytes": 2641920,
+      "sha256": "4492e20b232e35e43646d4ad4b3d7c59974605f58bf49dc771887be050312575"
+    },
+    "HowToVibeCoder_Data/Managed/System.Drawing.dll": {
+      "bytes": 489984,
+      "sha256": "c7a6cba36403ac2389214620affd260f59be91bdf05b8640c0a8e527daa69ef5"
+    },
+    "HowToVibeCoder_Data/Managed/System.EnterpriseServices.dll": {
+      "bytes": 44544,
+      "sha256": "4922d9e029d183f58c6eb4fd821f68ebf574242c2bdda3d14c66e45c80608cee"
+    },
+    "HowToVibeCoder_Data/Managed/System.IO.Compression.dll": {
+      "bytes": 114688,
+      "sha256": "8b592aaeb79718ae973da625b7b10d83cd3130e12b9a6517acdfe36368763774"
+    },
+    "HowToVibeCoder_Data/Managed/System.IO.Compression.FileSystem.dll": {
+      "bytes": 18432,
+      "sha256": "5d366cb015c14ad3957506655182c84da804be8ed6adaf1c163040599b1e89c3"
+    },
+    "HowToVibeCoder_Data/Managed/System.Net.Http.dll": {
+      "bytes": 122880,
+      "sha256": "f294d08c8180002bc7062c16978db016ced91360c67c8e61567c7002dd592bc5"
+    },
+    "HowToVibeCoder_Data/Managed/System.Numerics.dll": {
+      "bytes": 119296,
+      "sha256": "bf8fcdff13272b7e3532b7bd700bcbb8ed087a033248ce777c2eabaf284c8b18"
+    },
+    "HowToVibeCoder_Data/Managed/System.Runtime.dll": {
+      "bytes": 12288,
+      "sha256": "e0a7334b7ba419aaab6bd3bb6992d693e689341a9178172c9bf99c2aa6a085bd"
+    },
+    "HowToVibeCoder_Data/Managed/System.Runtime.Serialization.dll": {
+      "bytes": 934400,
+      "sha256": "39c93b51ba1b857db47ec20fa01ebdb8f7b6da35ee72bbf1d5511c2aa459cb9a"
+    },
+    "HowToVibeCoder_Data/Managed/System.Security.dll": {
+      "bytes": 320000,
+      "sha256": "7afe85961400ea0f4aaf26531ad3804d8b919669b9c94e3c01be9f745aed052e"
+    },
+    "HowToVibeCoder_Data/Managed/System.ServiceModel.Internals.dll": {
+      "bytes": 215040,
+      "sha256": "71bc4f1c26c1f871a40fe0b86426f1560833bc131b5efbbba1fe38091aac71b4"
+    },
+    "HowToVibeCoder_Data/Managed/System.Transactions.dll": {
+      "bytes": 35328,
+      "sha256": "b85175ec1a7c6cb5d7b2f5d2b1724d9d6b4cbf7fe2e63b04f099f6a221ff8335"
+    },
+    "HowToVibeCoder_Data/Managed/System.Xml.dll": {
+      "bytes": 3160064,
+      "sha256": "0b9361730de6fd7209413138d0c3f4871d80c37540b6c7b841f25c3c5958d86a"
+    },
+    "HowToVibeCoder_Data/Managed/System.Xml.Linq.dll": {
+      "bytes": 136704,
+      "sha256": "91515a7a8256ad90955dc175dea69e2b21ea0bb0e72a9d3e9042f906eb21ac6a"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.AI.Navigation.dll": {
+      "bytes": 29696,
+      "sha256": "79b91d023a54c3a27b0174cc5fcdccc0971cd78d4f640b3f37191acf7ceb3d25"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Burst.dll": {
+      "bytes": 296960,
+      "sha256": "0ac253e9fb20a0f3c71a0a6d9112e847e0017136e6c3df2b3bec24e0f797b591"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Burst.Unsafe.dll": {
+      "bytes": 5632,
+      "sha256": "9d9c1ff52411decbee5d9f0d1cd61ebeaa222077aa77a52101ea3debafae98e2"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Cinemachine.dll": {
+      "bytes": 456192,
+      "sha256": "65bd91caae369e25b4658dac4f5d404d3652702bb2f64a30f05f1c1d054db27f"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Collections.dll": {
+      "bytes": 432128,
+      "sha256": "4360c5fe6c502f18eeb0e11bb57feac8ef03fb903d6777d22a87602bcb6218cb"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Collections.LowLevel.ILSupport.dll": {
+      "bytes": 5120,
+      "sha256": "ff50383f807f9692e4913b97e47d86fefcb8faa33d6d48cd3e3fd6fc7ffb448d"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.InputSystem.dll": {
+      "bytes": 1095680,
+      "sha256": "f73615d92124600654f005c1dc9fda738ec2f25276174c1c9961eb86f266b161"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.InputSystem.ForUI.dll": {
+      "bytes": 15360,
+      "sha256": "98e15d7f750b791767ff4298b7c9aaeeff4bdadf26a5133124888dfbdf91a415"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.InternalAPIEngineBridge.004.dll": {
+      "bytes": 4096,
+      "sha256": "0ac0721ab4340c129c05f767195c7e16b6c77c3b78d796106830eb50eb53903a"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Mathematics.dll": {
+      "bytes": 737280,
+      "sha256": "25aa558c62a616909de96325efc670a01aa5ad155224988f9d7a5e8f3f8f3e57"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Multiplayer.Center.Common.dll": {
+      "bytes": 8704,
+      "sha256": "e5488f2b557c82b7abf38705758ba0c4e1649419e1398f4092293bc6f8052e62"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Pipeline.Attributes.dll": {
+      "bytes": 10240,
+      "sha256": "5ed3e932b6d7a84521c02b21782ef59c22182fcaca1ae82f7e321f73ef60abc1"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipeline.Universal.ShaderLibrary.dll": {
+      "bytes": 7680,
+      "sha256": "8b71f48277323bc7a507b1169d09d627e1d5032500219fc2b4ee09cd69ba4ba0"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Core.Runtime.dll": {
+      "bytes": 1139712,
+      "sha256": "648906a276c49911a57db7b0fef32bf5594491d639c02c1ef49e9eb5a822bd8e"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Core.Runtime.Shared.dll": {
+      "bytes": 4608,
+      "sha256": "afe276a37fdefe1d85e4349089370124c123cb3a88e41d7c379e101986b66689"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Core.ShaderLibrary.dll": {
+      "bytes": 3584,
+      "sha256": "df37fa7b9c893e3a0f2775166191d2e37cccb88ff23aaf45a13b7572b4a7adc0"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.GPUDriven.Runtime.dll": {
+      "bytes": 220160,
+      "sha256": "9fb53615bb87ccba594f9d178efe639ed2b7b45c38f317d0892d3ea90ed2bbac"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll": {
+      "bytes": 3584,
+      "sha256": "e0a653f6d5dd96643eb64fb9e65ac9d14c65e551029ecdc07d7f62b8cafbebf4"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Universal.2D.Runtime.dll": {
+      "bytes": 221696,
+      "sha256": "0c2079e8a88565af6ce1aa17f0ffe997e7b8b05e9144c6dad6136fa88e91dbb7"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Universal.Config.Runtime.dll": {
+      "bytes": 4096,
+      "sha256": "ebcaca63d97bf287416b0fdcc262562f22bc391e15f19dfc5a4ac20ac0dfd5e9"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll": {
+      "bytes": 714752,
+      "sha256": "556ced83c93e3dd5326ff3dda7336d9c1ebfcb01d5d9f542ed3ee8392d746166"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.RenderPipelines.Universal.Shaders.dll": {
+      "bytes": 3584,
+      "sha256": "e4151482d60f9a3602f69cfeee6eb387a50f291ea5f46a9e41c6a832afa9525b"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Splines.dll": {
+      "bytes": 144896,
+      "sha256": "6a33c8cfb70d62f57226320fddab4f73f6b1caf41b9edef10394963d321451ef"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.TextMeshPro.dll": {
+      "bytes": 438784,
+      "sha256": "ae6d6eed30a0877a79e45c052e35026d1174aec82fbf757d490443b9d6013ab7"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.Timeline.dll": {
+      "bytes": 121856,
+      "sha256": "7313863b9dce5d510f3823439ce2845f12a55b515817a59ce65a549d9914679d"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.UnifiedRayTracing.Runtime.dll": {
+      "bytes": 91136,
+      "sha256": "628b0591251de79f180cb3b1fd923d06944b5fdb8e78df8f786b3ce667572a63"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.VisualScripting.Antlr3.Runtime.dll": {
+      "bytes": 86016,
+      "sha256": "ed7ce205f66eafe39bbb5d084d42e7fe11cb4b386ff208e5d5110891be0b7b37"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.VisualScripting.Core.dll": {
+      "bytes": 549376,
+      "sha256": "dec7eb6dcaa0d0e65f6a4add211fb698506a2158e4f4eee85d4e91dfece0c6c3"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.VisualScripting.DocCodeExamples.dll": {
+      "bytes": 6144,
+      "sha256": "16d89bb98e2ce62ee44166ad2175e3e242fae345f8292519057a9e0793637ee7"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.VisualScripting.Flow.dll": {
+      "bytes": 335872,
+      "sha256": "e3c30bda589790a41c463f79308b5a127494f09125d1aa35e8e059128276055b"
+    },
+    "HowToVibeCoder_Data/Managed/Unity.VisualScripting.State.dll": {
+      "bytes": 27136,
+      "sha256": "e25399d8115a4502d1ab6dbc0fb049a3e4a37f267d0d3488f987ea0c8fbac06c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AccessibilityModule.dll": {
+      "bytes": 51120,
+      "sha256": "a9707d310f3c272e8fa03bf9d8c1ead85f0b29b9410caabd6162704d26abc813"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll": {
+      "bytes": 125352,
+      "sha256": "3b8f9927eec7ca48d77d413534ca071f2f803f06456c42136912454b30ee242c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AIModule.dll": {
+      "bytes": 77232,
+      "sha256": "42ef28f3d43c5ad4e9864e5670eaab868740fd5a8d96891a134a4bf2838db710"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AMDModule.dll": {
+      "bytes": 21936,
+      "sha256": "6dd443f81a15d68caf82f3c46b61631c3d3c6e5bb369086d7c7ba50cb4e28f33"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AndroidJNIModule.dll": {
+      "bytes": 121776,
+      "sha256": "147b4ebb95da02ea73d05bdab0504dea298a1fb92daad551618030f3a0a43b9a"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AnimationModule.dll": {
+      "bytes": 225712,
+      "sha256": "f397ff6a46212f56fb85762a3e8bc663645dcb0ce0ac6d959745a2ec1f493e85"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ARModule.dll": {
+      "bytes": 25512,
+      "sha256": "6f7164c2674ca785a456c14d42daf6a315a319adef16bb97354143c2581b46ec"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AssetBundleModule.dll": {
+      "bytes": 41904,
+      "sha256": "75403149db3d70074f4369f7c94ec8493a5015f66cc77405b96ec524e7018e89"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.AudioModule.dll": {
+      "bytes": 142760,
+      "sha256": "ddf59301af67fbe56490b73623f65d61a17c08aa2ab592d60bf04f09444d0bb3"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ClothModule.dll": {
+      "bytes": 36272,
+      "sha256": "0b103ec81f6bbd11579b84e548d07c7514816e367e57c1a0ed0b6942889d4f09"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ClusterInputModule.dll": {
+      "bytes": 28080,
+      "sha256": "b05c986f11a499aa0cea549194af42d1f79d60238f8176b28b59cf82f775ac10"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ClusterRendererModule.dll": {
+      "bytes": 26536,
+      "sha256": "f02705a555ef6fa5ad243362a5e189076507f7491745426ea8fef31811e65450"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ContentLoadModule.dll": {
+      "bytes": 32688,
+      "sha256": "0c4e21a84f1f89d40d8901b605baf77b0abd6b983d48c9f8b1c059cea0c581c3"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.CoreModule.dll": {
+      "bytes": 1986480,
+      "sha256": "b5b401c58fdec4b066370d0ec2408ca6846837229dea1358292a838276161fc9"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.CrashReportingModule.dll": {
+      "bytes": 26544,
+      "sha256": "30335b76de0fde676938b75aa8c4834e2f8eccc7bf63ec6e9fdf07abac56d276"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.DirectorModule.dll": {
+      "bytes": 41896,
+      "sha256": "1e6e9d81701f568160ed9d210af683a180e52cdb1b3c5da9da6ca42e9c1960ff"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.dll": {
+      "bytes": 197544,
+      "sha256": "f1c6c4c49b693ac2d63c8e802c61ca034876e3d9cd4bbe793247bd1e1b94929e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.DSPGraphModule.dll": {
+      "bytes": 31664,
+      "sha256": "a9c0201bd0dc4ef04d646811dbfcfb50ff881b809416794667ba8ddd9f940c5a"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.GameCenterModule.dll": {
+      "bytes": 46000,
+      "sha256": "645fd4a76f4fef679f1fe646376d2198bac4f157c5f5a226b2232b08f486dfe9"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.GIModule.dll": {
+      "bytes": 24496,
+      "sha256": "f28cb2e6b5a45c50c912c8f71465e5fa966bcbd2405f1a9e168ec2033caf7c81"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll": {
+      "bytes": 14256,
+      "sha256": "5507681e1e83524950a1f2e166144413e6d71d3c2dc4d9b85d13cc07fe64398e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.GridModule.dll": {
+      "bytes": 30632,
+      "sha256": "98b57aa72e3eca175d6cc679d6438f4e47156665da1df474ba1516862755791c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.HierarchyCoreModule.dll": {
+      "bytes": 109488,
+      "sha256": "30940f8dd2f6dd9bd1bf937f579d666d4039b9dee7bc1b008da4b9e0de41dc0d"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.HierarchyModule.dll": {
+      "bytes": 102312,
+      "sha256": "f62a23e7044e53dabaac808af7abd015d36c099a4f575a2a579f9c06b4af2176"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.HotReloadModule.dll": {
+      "bytes": 24496,
+      "sha256": "7d0009527fc02d2e4e5ffa136f53fc8a1c7c715572056d48dcf482adb32ee865"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.IdentifiersModule.dll": {
+      "bytes": 16808,
+      "sha256": "372caa40da1775ff332bbaad9c71ab76a798c1eaa61c5cf8ae06fcaa84a57545"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ImageConversionModule.dll": {
+      "bytes": 31144,
+      "sha256": "766554ff87584ab5b7866b4a930f528168009947407ce7552184ade4ce4b6c31"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.IMGUIModule.dll": {
+      "bytes": 214448,
+      "sha256": "b86b7ee10b530d9a6e27d554f54432ce71c6d0c75a2963e362a2a366540cd669"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.InputForUIModule.dll": {
+      "bytes": 57768,
+      "sha256": "e1beb1a53a9cd1758eabbc8bc8b00cff2192a9c76911938e6afcdb72af826ae3"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.InputLegacyModule.dll": {
+      "bytes": 45480,
+      "sha256": "08b040b2e80a6a414ec7857d6fcd9a2b43fa8c3e8cd228de1c94b1f81db6c4b9"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.InputModule.dll": {
+      "bytes": 28592,
+      "sha256": "d6e8060ab0777a6c0c870cf31e773229afd5fc74a0f6c84cf511c9950f77473f"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.InsightsModule.dll": {
+      "bytes": 14248,
+      "sha256": "94fb2bd1428c6103e2f07af6a99fd983707bf67c8c8122b1c6c1bce18a3d5da6"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.JSONSerializeModule.dll": {
+      "bytes": 27056,
+      "sha256": "13217e172f78fbe20ca50efb94892ebc413ef837a3d5d10c103bd79b384c6bf2"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.LocalizationModule.dll": {
+      "bytes": 27048,
+      "sha256": "08171a772a75b85611d0efe51169186fa9da89f75f435a11108e443e9a8df8dc"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.MarshallingModule.dll": {
+      "bytes": 83880,
+      "sha256": "a5f9269fd2c8ddb895c9b2d025d69b37ac2eed38e575f2dc61ac6158f010e27a"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.MultiplayerModule.dll": {
+      "bytes": 17832,
+      "sha256": "6ba457cf1af1336e1c3cad6a066e88caace54a51b5e6dec8f840f7c27957f034"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.NVIDIAModule.dll": {
+      "bytes": 40880,
+      "sha256": "8e13c3acd2d9a1e7c698e9f0ffe503c86f989677039a87c532e7dc6536292e16"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ParticleSystemModule.dll": {
+      "bytes": 172464,
+      "sha256": "2f8af7079d42c355af9a07a5d2f1a7b101a52c08d3c537fed2e7865022efaf0e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.PerformanceReportingModule.dll": {
+      "bytes": 25000,
+      "sha256": "92b94b676f099e43eb403089997452d22f71040eed147f260b10506070365b92"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.Physics2DModule.dll": {
+      "bytes": 586152,
+      "sha256": "88607c2d2df6afc6fd4e4d6d5e25c1b99253d45816f2013fd931a4ff8e60e590"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll": {
+      "bytes": 14256,
+      "sha256": "bf6479792b00d2289a98b6d26c0b20bd5ba989b53e27ab9b11ffad0d21d4537c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.PhysicsModule.dll": {
+      "bytes": 183720,
+      "sha256": "1c46d5e1a907d22e690d1541f088a0b2aaa55859749902f77566d8dc0ca89c26"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.PropertiesModule.dll": {
+      "bytes": 134064,
+      "sha256": "e16676882a4a5d60881719350b11d450888c9dc9ce10acae01c922fee04052f2"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.RenderAs2DModule.dll": {
+      "bytes": 25520,
+      "sha256": "3a1e8409d667afce197a88f75bef12033a8c5edf74ee97a627160a46e32fdbb9"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll": {
+      "bytes": 24496,
+      "sha256": "b871954809dcf8429cac21a32ad1aa1138c8910e7446b4e0a2817365228ebe90"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ScreenCaptureModule.dll": {
+      "bytes": 26544,
+      "sha256": "7677db1bd985c085109ba67a1da5730b02fd92dfcda3f8e4b1163bbf0975946f"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ShaderRuntimeModule.dll": {
+      "bytes": 25520,
+      "sha256": "17f5fd8763e4f71ceda9fb32214f9164743a384af11d933578507451076526a8"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll": {
+      "bytes": 24496,
+      "sha256": "a0edfe9a04128c5a9bf63446fbe8d42b24eb98b39c1abc36af70564bbf8d80dd"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.SharedInternalsModule.dll": {
+      "bytes": 38320,
+      "sha256": "0be01f537bf15c1d8dd81aca3fb6497f86cca607315f2d147c4b0615bb6eeca3"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.SpriteMaskModule.dll": {
+      "bytes": 28592,
+      "sha256": "7aeecdaa89ebd4535510f7b58cfdd4da2f675679d4cb7f8b9f3addb51842432e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.SpriteShapeModule.dll": {
+      "bytes": 32680,
+      "sha256": "da97c755eb04b453e326224495173b3935c886fdcace063063e8747b3425827a"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.StreamingModule.dll": {
+      "bytes": 26024,
+      "sha256": "766b939ddf47f8222070508ea66072f14b06bfa8e7a19e849046b1e90145e274"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.SubstanceModule.dll": {
+      "bytes": 29096,
+      "sha256": "9dfb099378c0c5925cb61bd27ea24a9fe64744a5b4c44875aded2e53d4e0d278"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.SubsystemsModule.dll": {
+      "bytes": 42408,
+      "sha256": "2295f2c6aaf375b64ee325cc91d72b117a06e9b08afb4b5c2200a20d7940d697"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TerrainModule.dll": {
+      "bytes": 134056,
+      "sha256": "814f0eb1066ffae54cd65a8f46afea36b774639cc53219c18d46ba4ac35c837c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TerrainPhysicsModule.dll": {
+      "bytes": 25520,
+      "sha256": "68a5ee601523648f1d00472e55344ea85360522f02ee740270a71662a10a443e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll": {
+      "bytes": 91568,
+      "sha256": "f388ba9b185cd629ee691c5632bbfb57ecd98356c0dae0c6fbafd8378b28959e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll": {
+      "bytes": 334760,
+      "sha256": "7f6bec152d14f09b7d9f078360cfe696df950e71fec58e1d863b8c865d824bc7"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TextRenderingModule.dll": {
+      "bytes": 39336,
+      "sha256": "491feb12f1b7e9e98f065debf5f4b86131ed2604c339348b8a5de3817ecdf8fa"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TilemapModule.dll": {
+      "bytes": 58800,
+      "sha256": "a247a4d4c3cf45f0d1af30df01f2f3560cce4c9aa40748adfaab72dc5cbe15ed"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.TLSModule.dll": {
+      "bytes": 32168,
+      "sha256": "4bc18988b5dfe04ebe7fb7fafd26ac5d3f4f122e730a256adebda8ddd2670aaa"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UI.dll": {
+      "bytes": 263680,
+      "sha256": "adc3054f02b5ad148a1bf9f4a9fa44150534a19fcc43de062b3ca62ed2a27a09"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UIElementsModule.dll": {
+      "bytes": 2460072,
+      "sha256": "6e85a9596dab84734be4278bc6074b95c24281db48c0f433cd22dfc953df6dee"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UIModule.dll": {
+      "bytes": 50088,
+      "sha256": "a176ccc80ad574c3b1adadc67ef42658559d3abdce0a3fbaf9f77c2504103fb7"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UmbraModule.dll": {
+      "bytes": 24488,
+      "sha256": "7ddaf28596b536215b90e1c868bd21cd7f74dd1a7310e1174056e1b60f5fa393"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll": {
+      "bytes": 35760,
+      "sha256": "f58856d2b295fa93f536d747a5bebd2b06845e42cf57b143cc18af83edfab6db"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityAnalyticsModule.dll": {
+      "bytes": 60840,
+      "sha256": "4276dc44b5d5be32f777551d3f826e1fd6c11f99191828830212657520e2a1d0"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityConnectModule.dll": {
+      "bytes": 27568,
+      "sha256": "074408301b40093570f5bf59143cfb375184dbc79c3d371befe62b032089eb83"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityConsentModule.dll": {
+      "bytes": 16304,
+      "sha256": "5d159fda873ac44aa51e7d3a6004fa944cc4768001262b520c3da63d3b6650e2"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityCurlModule.dll": {
+      "bytes": 26032,
+      "sha256": "390ad965a147d8abdb1a867788a64dc63c418b729e474c4e9986918d36a62f58"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll": {
+      "bytes": 28584,
+      "sha256": "72f245b6a23b4a8b46107b3a4bea4fb4f9dc5c4383594164b2c4962e1b97ab46"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll": {
+      "bytes": 28592,
+      "sha256": "714903045ab1f7de76c00e9ef6182696eb1499d323ce1c5f56daf7ef0a81b9c6"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityWebRequestModule.dll": {
+      "bytes": 70064,
+      "sha256": "188e272e6d01f579c84a7c7d8fc232eac89bb26c63ea17d332e2324e7733033c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll": {
+      "bytes": 27568,
+      "sha256": "0169986281e0577b460715fd3509fa1caa714bad929d17637e151e07476e850d"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll": {
+      "bytes": 36784,
+      "sha256": "975109119a38027c29f300969ac60b5eb4035c3a42fa627d38e2aacb8eae3a9c"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VectorGraphicsModule.dll": {
+      "bytes": 260016,
+      "sha256": "f08cbcb7c2d1f3403c7f077383261bccf26428a068d22c6bb3ecb75d28b66daa"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VehiclesModule.dll": {
+      "bytes": 31656,
+      "sha256": "b2a46c182c40d27d17dffec3be7ffeb8f883e83c5f9a81e6eca42e5a9acdb647"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VFXModule.dll": {
+      "bytes": 78248,
+      "sha256": "792e0dbbdff86247aa4ec9f3ea53eefbf85ec23596dc4a2deda38a592f282509"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VideoModule.dll": {
+      "bytes": 49064,
+      "sha256": "394f654375810fc1630896c1ede47906e8b519cf2c6df09f923144a06a6e931b"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VirtualTexturingModule.dll": {
+      "bytes": 42920,
+      "sha256": "93898e80f581d4d7bcc3832fb14bd314ce0a57bd31b664076d9622fb50ad922d"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.VRModule.dll": {
+      "bytes": 31664,
+      "sha256": "c889d68768af195d329dd3d1106449c8aebae4e1a1d8546f019a21582381ab4b"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.WindModule.dll": {
+      "bytes": 26536,
+      "sha256": "4015d35f62afebbd59dc6070a333ffc4b01c2c40d18c4636a31b6732312e666e"
+    },
+    "HowToVibeCoder_Data/Managed/UnityEngine.XRModule.dll": {
+      "bytes": 88496,
+      "sha256": "a75c1b6b1235dfa77f760a3f83d21a99a1772e413e49b90688ec30401fd07ad9"
+    },
+    "HowToVibeCoder_Data/Plugins/x86_64/lib_burst_generated.dll": {
+      "bytes": 597504,
+      "sha256": "4ae8bfc434e2e5cd57b7ccd7157beef7600656b62084e0c35bd11eb342060b34"
+    },
+    "HowToVibeCoder_Data/Plugins/x86_64/steam_api64.dll": {
+      "bytes": 319128,
+      "sha256": "e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d"
+    },
+    "HowToVibeCoder_Data/Resources/unity default resources": {
+      "bytes": 5883716,
+      "sha256": "32b58bdb9cf090212b46a8ca7436dcdae89e4ef43e9d55a835233c21d1347734"
+    },
+    "HowToVibeCoder_Data/Resources/unity_builtin_extra": {
+      "bytes": 454244,
+      "sha256": "95f72965910c0991e28cad2c4cc8893c4bbf1e1d2c7bcdb76edee94d272c3653"
+    },
+    "HowToVibeCoder_Data/resources.assets": {
+      "bytes": 103722680,
+      "sha256": "98d961a6d192a0bd5387e846b4b750cc5632f069103b5f41324bf105ff931451"
+    },
+    "HowToVibeCoder_Data/resources.assets.resS": {
+      "bytes": 664670064,
+      "sha256": "124cf8047bed2b59015cf51c8621e4653a9cc9cccdb60f586253c235dba6c70e"
+    },
+    "HowToVibeCoder_Data/resources.resource": {
+      "bytes": 19161920,
+      "sha256": "d8dcfd0be43fb2c1b9e707afb26966610143490ac7747728412840366e91d802"
+    },
+    "HowToVibeCoder_Data/RuntimeInitializeOnLoads.json": {
+      "bytes": 7627,
+      "sha256": "106ff3447d6a9f94c086e4bfb5e61f56992db008804a5ae545366fa75e0b15be"
+    },
+    "HowToVibeCoder_Data/ScriptingAssemblies.json": {
+      "bytes": 4584,
+      "sha256": "2e66a7dd70b99c16b369c1a39d2c93ea914e8d061460ba2d31238a83ad334e9c"
+    },
+    "HowToVibeCoder_Data/sharedassets0.assets": {
+      "bytes": 21692360,
+      "sha256": "730c796dda377dca8a157aae932f28257da0c40f49440187493b544c8440ed55"
+    },
+    "HowToVibeCoder_Data/sharedassets0.assets.resS": {
+      "bytes": 219894496,
+      "sha256": "dd03e0edece4d749c2d712762ac89a49de33ae98e16e47c85889e242a6c61fcf"
+    },
+    "HowToVibeCoder_Data/sharedassets1.assets": {
+      "bytes": 138233448,
+      "sha256": "79bb7b3cf4381e4f77e10157be8987cb066383b7fb7ea4b7f0d6cf086bbf375a"
+    },
+    "HowToVibeCoder_Data/sharedassets1.assets.resS": {
+      "bytes": 1300681248,
+      "sha256": "d8e0ec415ca7ebfd2e025090f3d0be739b7850c5632d3a3032fb46f96e28971b"
+    },
+    "HowToVibeCoder_Data/sharedassets2.assets": {
+      "bytes": 57214068,
+      "sha256": "3b78dacc4e01639456d835f70c5c2768f2999574928b08095464cb4930f18ba9"
+    },
+    "HowToVibeCoder_Data/sharedassets2.assets.resS": {
+      "bytes": 90364464,
+      "sha256": "2b83fa7d92e19a136e00b06f83b3c7f7244b3eab07ae19cdad6e01993e036a92"
+    },
+    "HowToVibeCoder_Data/sharedassets3.assets": {
+      "bytes": 24111412,
+      "sha256": "8e17da56a9ef0e8c729fa3d4b259ccf8a72ecf2466e6c067de50a28f5d75503e"
+    },
+    "HowToVibeCoder_Data/sharedassets3.assets.resS": {
+      "bytes": 238531824,
+      "sha256": "1df7b59972dd6c374893c421cd365647d2a1f7abba255f00234e39e5998e09ef"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/Floor1_GameplayData.json": {
+      "bytes": 58051,
+      "sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/Floor1_Layout.json": {
+      "bytes": 145486,
+      "sha256": "c124823cbf00085d4ce09da52b93dd5623d0365471b701c38da5ed6cf7eb62ae"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/fps_grips.json": {
+      "bytes": 20569,
+      "sha256": "7edb2930331da96ceaf43d5c8bc816ef0e2962e32088abb19eac9c4e37559206"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/hero_shotgun_grip_v16.json": {
+      "bytes": 36586,
+      "sha256": "2e2575e711e2b1fa64553bc5d44e5eed569d9c2e3f29ba3436a9e7152a329267"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/Localization_RU_EN.json": {
+      "bytes": 213817,
+      "sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164"
+    },
+    "HowToVibeCoder_Data/StreamingAssets/Config/Localization_ZH.json": {
+      "bytes": 219716,
+      "sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12"
+    },
+    "UnityPlayer.dll": {
+      "bytes": 36891568,
+      "sha256": "4909f001142f07fc7c9dc94411a168b61d49110ceac2dab9116de08a3d56ad5d"
+    }
+  },
+  "pid": 150696,
+  "nativeExitCode": 0,
+  "callbackReceipt": {
+    "status": "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING",
+    "error": "",
+    "coverage": "Real Button.onClick callbacks and center GraphicRaycaster checks; no native pointer/keyboard input. Playing/Pause entry is an explicit fixture.",
+    "rows": [
+      {
+        "name": "main_menu",
+        "action": "Initial player state",
+        "screen": "MainMenu",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_menu.png",
+        "hitTarget": "",
+        "captureIdentity": "-74/102704/102688/MainMenu/2/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 46,
+        "completedFrame": 58,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4014320373535156
+      },
+      {
+        "name": "main_settings_audio",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_settings_audio.png",
+        "hitTarget": "Btn_Settings",
+        "captureIdentity": "-74/102704/102688/Settings/59/1280x720/Page_Audio",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 81,
+        "completedFrame": 91,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.33547115325927734
+      },
+      {
+        "name": "main_settings_1",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_settings_1.png",
+        "hitTarget": "FolderTab_1",
+        "captureIdentity": "-74/102704/102688/Settings/59/1280x720/Page_Video",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 114,
+        "completedFrame": 126,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.40032386779785156
+      },
+      {
+        "name": "main_settings_2",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_settings_2.png",
+        "hitTarget": "FolderTab_2",
+        "captureIdentity": "-74/102704/102688/Settings/59/1280x720/Page_LangControls",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 149,
+        "completedFrame": 161,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4007101058959961
+      },
+      {
+        "name": "main_settings_3",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_settings_3.png",
+        "hitTarget": "FolderTab_3",
+        "captureIdentity": "-74/102704/102688/Settings/59/1280x720/Page_Coop",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 184,
+        "completedFrame": 196,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4004850387573242
+      },
+      {
+        "name": "main_settings_return",
+        "action": "Button.onClick",
+        "screen": "MainMenu",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_settings_return.png",
+        "hitTarget": "Btn_SettingsDone",
+        "captureIdentity": "-74/102704/102688/MainMenu/197/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 219,
+        "completedFrame": 230,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.3681211471557617
+      },
+      {
+        "name": "main_wardrobe_open",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_wardrobe_open.png",
+        "hitTarget": "Btn_Character",
+        "captureIdentity": "-74/102704/102688/Wardrobe/231/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 253,
+        "completedFrame": 265,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.40078067779541016
+      },
+      {
+        "name": "main_wardrobe_look",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_wardrobe_look.png",
+        "hitTarget": "WardrobeTab_0",
+        "captureIdentity": "-74/102704/102688/Wardrobe/231/1280x720/Page_Look",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 288,
+        "completedFrame": 300,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4008626937866211
+      },
+      {
+        "name": "main_wardrobe_skins",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_wardrobe_skins.png",
+        "hitTarget": "WardrobeTab_1",
+        "captureIdentity": "-74/102704/102688/Wardrobe/231/1280x720/Page_WeaponSkins",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 323,
+        "completedFrame": 335,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4019756317138672
+      },
+      {
+        "name": "main_wardrobe_return",
+        "action": "Button.onClick",
+        "screen": "MainMenu",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\main_wardrobe_return.png",
+        "hitTarget": "BtnDone",
+        "captureIdentity": "-74/102704/102688/MainMenu/336/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 357,
+        "completedFrame": 369,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.40111541748046875
+      },
+      {
+        "name": "play_callback",
+        "action": "Button.onClick",
+        "screen": "Eyecatch",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\play_callback.png",
+        "hitTarget": "Btn_Play",
+        "captureIdentity": "-74/102704/102688/Eyecatch/370/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 392,
+        "completedFrame": 404,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.400787353515625
+      },
+      {
+        "name": "playing_fixture",
+        "action": "FIXTURE: skip intro for menu-only scope",
+        "screen": "Playing",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\playing_fixture.png",
+        "hitTarget": "",
+        "captureIdentity": "-74/102704/102688/Playing/405/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 427,
+        "completedFrame": 442,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.5415439605712891
+      },
+      {
+        "name": "pause_fixture",
+        "action": "FIXTURE: open Pause; Escape input untested",
+        "screen": "Pause",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_fixture.png",
+        "hitTarget": "",
+        "captureIdentity": "-74/102704/102688/Pause/443/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 465,
+        "completedFrame": 479,
+        "captureAttempts": 1,
+        "timeScale": 0.0,
+        "captureWaitSeconds": 0.5614356994628906
+      },
+      {
+        "name": "pause_settings_audio",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_settings_audio.png",
+        "hitTarget": "Btn_PauseSettings",
+        "captureIdentity": "-74/102704/102688/Settings/480/1280x720/Page_Audio",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 502,
+        "completedFrame": 517,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.5009117126464844
+      },
+      {
+        "name": "pause_settings_1",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_settings_1.png",
+        "hitTarget": "FolderTab_1",
+        "captureIdentity": "-74/102704/102688/Settings/480/1280x720/Page_Video",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 540,
+        "completedFrame": 552,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.40131187438964844
+      },
+      {
+        "name": "pause_settings_2",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_settings_2.png",
+        "hitTarget": "FolderTab_2",
+        "captureIdentity": "-74/102704/102688/Settings/480/1280x720/Page_LangControls",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 575,
+        "completedFrame": 590,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.5011501312255859
+      },
+      {
+        "name": "pause_settings_3",
+        "action": "Button.onClick",
+        "screen": "Settings",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_settings_3.png",
+        "hitTarget": "FolderTab_3",
+        "captureIdentity": "-74/102704/102688/Settings/480/1280x720/Page_Coop",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 613,
+        "completedFrame": 627,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.48447227478027344
+      },
+      {
+        "name": "pause_settings_return",
+        "action": "Button.onClick",
+        "screen": "Pause",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_settings_return.png",
+        "hitTarget": "Btn_SettingsDone",
+        "captureIdentity": "-74/102704/102688/Pause/628/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 649,
+        "completedFrame": 662,
+        "captureAttempts": 1,
+        "timeScale": 0.0,
+        "captureWaitSeconds": 0.44033050537109375
+      },
+      {
+        "name": "pause_wardrobe_open",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_wardrobe_open.png",
+        "hitTarget": "Btn_PauseChar",
+        "captureIdentity": "-74/102704/102688/Wardrobe/663/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 685,
+        "completedFrame": 697,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4016132354736328
+      },
+      {
+        "name": "pause_wardrobe_look",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_wardrobe_look.png",
+        "hitTarget": "WardrobeTab_0",
+        "captureIdentity": "-74/102704/102688/Wardrobe/663/1280x720/Page_Look",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 720,
+        "completedFrame": 732,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.6261196136474609
+      },
+      {
+        "name": "pause_wardrobe_skins",
+        "action": "Button.onClick",
+        "screen": "Wardrobe",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_wardrobe_skins.png",
+        "hitTarget": "WardrobeTab_1",
+        "captureIdentity": "-74/102704/102688/Wardrobe/663/1280x720/Page_WeaponSkins",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 737,
+        "completedFrame": 748,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.3672599792480469
+      },
+      {
+        "name": "pause_wardrobe_return",
+        "action": "Button.onClick",
+        "screen": "Pause",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_wardrobe_return.png",
+        "hitTarget": "BtnDone",
+        "captureIdentity": "-74/102704/102688/Pause/749/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 770,
+        "completedFrame": 785,
+        "captureAttempts": 1,
+        "timeScale": 0.0,
+        "captureWaitSeconds": 0.5014533996582031
+      },
+      {
+        "name": "resume_callback",
+        "action": "Button.onClick",
+        "screen": "Playing",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\resume_callback.png",
+        "hitTarget": "Btn_Resume",
+        "captureIdentity": "-74/102704/102688/Playing/786/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 809,
+        "completedFrame": 823,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4886322021484375
+      },
+      {
+        "name": "pause_again_fixture",
+        "action": "FIXTURE: open Pause",
+        "screen": "Pause",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\pause_again_fixture.png",
+        "hitTarget": "",
+        "captureIdentity": "-74/102704/102688/Pause/824/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 846,
+        "completedFrame": 862,
+        "captureAttempts": 1,
+        "timeScale": 0.0,
+        "captureWaitSeconds": 0.534423828125
+      },
+      {
+        "name": "back_to_main",
+        "action": "Button.onClick",
+        "screen": "MainMenu",
+        "screenshot": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-standalone-menu-suite\\20261203_143729_35ae6a96\\back_to_main.png",
+        "hitTarget": "Btn_PauseMainMenu",
+        "captureIdentity": "-74/102704/102688/MainMenu/863/1280x720/",
+        "width": 1280,
+        "height": 720,
+        "requestedFrame": 885,
+        "completedFrame": 897,
+        "captureAttempts": 1,
+        "timeScale": 1.0,
+        "captureWaitSeconds": 0.4008827209472656
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "name": "main_menu",
+      "sha256": "0458442f9ed6a33ed1e7c1716da5a9b23fa5e29eb4899d3c700963b69b34727e",
+      "bytes": 1181387,
+      "stddev": 75.46732242360692
+    },
+    {
+      "name": "main_settings_audio",
+      "sha256": "073425ff2539bdf57665c2117c36982e569706cff83af07ff97a2655454e588d",
+      "bytes": 748151,
+      "stddev": 77.93706866373216
+    },
+    {
+      "name": "main_settings_1",
+      "sha256": "4dbda48c2b7fa48c031e286c47a19012c4baf40bba5ec57612f940f068bbb271",
+      "bytes": 761774,
+      "stddev": 78.41035601741879
+    },
+    {
+      "name": "main_settings_2",
+      "sha256": "2f850a4048b94d24ba07453da2a37436927212e0b21a5c5ed47510bc4b86fe18",
+      "bytes": 773366,
+      "stddev": 79.37439342993636
+    },
+    {
+      "name": "main_settings_3",
+      "sha256": "eafe202c6fe0bd0dba18161eaf142f790a79360a8892f67728032721c5b4d6bc",
+      "bytes": 754155,
+      "stddev": 79.51385358238491
+    },
+    {
+      "name": "main_settings_return",
+      "sha256": "b2f432eefb81c097db8c4612746d18de1970212f1642efe1cdc41afe212e88cc",
+      "bytes": 1184478,
+      "stddev": 75.60988753515721
+    },
+    {
+      "name": "main_wardrobe_open",
+      "sha256": "7e49c6b14ff4e5797e27a74690ac5663cd28534c718040574b63aa1b534e2e33",
+      "bytes": 422672,
+      "stddev": 89.97158664346128
+    },
+    {
+      "name": "main_wardrobe_look",
+      "sha256": "ee42fbefddcb3a502ffa608fe313cc99540f3c2d83417576e271d16318bc028a",
+      "bytes": 423800,
+      "stddev": 89.97355702183754
+    },
+    {
+      "name": "main_wardrobe_skins",
+      "sha256": "8fc7eb8a5e83dcfa672d6b886f59b794c5319bdcb903ba24954ea3ecd54013e9",
+      "bytes": 435292,
+      "stddev": 85.06554354479577
+    },
+    {
+      "name": "main_wardrobe_return",
+      "sha256": "1e7db89c5f99018682840a192db1350cc038df0070cafc1c57b188407fdff23e",
+      "bytes": 1181030,
+      "stddev": 75.73925402977389
+    },
+    {
+      "name": "play_callback",
+      "sha256": "4bfd7e17661c1d05f063fb2c3c388374d827cfb161a97d2e9bf5e4ab7911ca42",
+      "bytes": 1008682,
+      "stddev": 63.51409493084681
+    },
+    {
+      "name": "playing_fixture",
+      "sha256": "e5deefea108634a5bb82d709839c2475eb1cb23402751987b059094a7944a485",
+      "bytes": 1226535,
+      "stddev": 47.878651360421834
+    },
+    {
+      "name": "pause_fixture",
+      "sha256": "4abbe6a39c613f05295f7efafb25dfbe6248c542008544b03c15ebacf9a149e5",
+      "bytes": 985746,
+      "stddev": 64.70062577239233
+    },
+    {
+      "name": "pause_settings_audio",
+      "sha256": "17c46da31fb6e54535390e7ce9122848af73bf214ae885673363d29ecffc5e99",
+      "bytes": 777545,
+      "stddev": 87.60825114965265
+    },
+    {
+      "name": "pause_settings_1",
+      "sha256": "265ad23326b707ab2217605df4a0c9006331424f95b5815d52fe12e669fc9f82",
+      "bytes": 790131,
+      "stddev": 88.15677209491047
+    },
+    {
+      "name": "pause_settings_2",
+      "sha256": "c71bd5bed0b4de329a1958ab76dcf449c385c521bfa43bbd2b105ed67b8421e6",
+      "bytes": 802415,
+      "stddev": 89.13628541333064
+    },
+    {
+      "name": "pause_settings_3",
+      "sha256": "aa41d1bfb006e9d58801f74cfe97f31a22c02ea5aa16de9b79f6a79ebe22adf9",
+      "bytes": 785104,
+      "stddev": 88.30169732262944
+    },
+    {
+      "name": "pause_settings_return",
+      "sha256": "7f79dc13a70787d7945e4cff8a0ce6e4113184ef7658821d6221f1d957f37fb0",
+      "bytes": 984520,
+      "stddev": 64.69978867693007
+    },
+    {
+      "name": "pause_wardrobe_open",
+      "sha256": "84215ce3460c3483c44b57331fa7ff70f8e3c7d50b878927734d5cbf8bb03786",
+      "bytes": 435852,
+      "stddev": 85.06164021719188
+    },
+    {
+      "name": "pause_wardrobe_look",
+      "sha256": "bebdf7cbf56f48ebaef28436860076cacfd9d56d026f43accf058b553aa38aa8",
+      "bytes": 423730,
+      "stddev": 89.97252340868785
+    },
+    {
+      "name": "pause_wardrobe_skins",
+      "sha256": "d179b6ec5b8b2c70ba854dec183a2229a9c714945a50cc6f2fb70ab86813530a",
+      "bytes": 435296,
+      "stddev": 85.06451420970117
+    },
+    {
+      "name": "pause_wardrobe_return",
+      "sha256": "98fa50ede55dec210eeed3aeffdef64fc7d94ecfc6bfcc4186e3bf5899e98a36",
+      "bytes": 983160,
+      "stddev": 64.69895067741217
+    },
+    {
+      "name": "resume_callback",
+      "sha256": "ba2207e2142e5274ea490d89e3ad37dcda5de615c8b2d9ddeb0e06908d721103",
+      "bytes": 1238372,
+      "stddev": 48.526633514683
+    },
+    {
+      "name": "pause_again_fixture",
+      "sha256": "6b1424375d9b453cc5f38c8ce0f8f86583b9556508d7e46ac77e61bbc1659ecf",
+      "bytes": 982050,
+      "stddev": 64.70251192256414
+    },
+    {
+      "name": "back_to_main",
+      "sha256": "7a5ba34500559dccb8ab6f3f68e767f1a469a78527f915348e5c461b1ad49063",
+      "bytes": 1187209,
+      "stddev": 75.86810155619905
+    }
+  ],
+  "crashMarkers": [],
+  "exceptionMarkers": [],
+  "payloadUnchanged": true,
+  "ownedProcessExited": true,
+  "prefsRestored": true,
+  "editorPrefsRestored": true,
+  "savesAndCharacterRestored": true,
+  "elapsedSeconds": 43.437999999994645
+}

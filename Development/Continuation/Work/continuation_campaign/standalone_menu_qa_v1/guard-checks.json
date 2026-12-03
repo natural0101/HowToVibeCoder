@@ -1,0 +1,32 @@
+{
+  "status": "GUARD_REJECTIONS_PASS",
+  "cases": [
+    {
+      "name": "wrong_product",
+      "rejected": true,
+      "processCreated": false
+    },
+    {
+      "name": "wrong_assembly",
+      "rejected": true,
+      "processCreated": false
+    },
+    {
+      "name": "active_editor_or_player",
+      "rejected": true,
+      "processCreated": false
+    },
+    {
+      "name": "unrestored_snapshot",
+      "rejected": true,
+      "processCreated": false
+    },
+    {
+      "name": "existing_driver_lock",
+      "rejected": true,
+      "processCreated": false
+    }
+  ],
+  "stateWrites": false,
+  "nativeLaunches": 0
+}

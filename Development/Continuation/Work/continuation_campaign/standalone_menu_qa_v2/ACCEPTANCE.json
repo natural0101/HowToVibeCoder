@@ -1,0 +1,65 @@
+{
+  "status": "EXACT_PLAYER_MENU_CALLBACK_PASS_ROOT_SCOPED_VISUAL_PASS_INSTALLER_OPEN",
+  "createdUtc": "2026-12-03T11:43:37.409952+00:00",
+  "qaSourceSha256": "40c9b1fccc9272d81dbb305e91212b07f5a26c97c43c9ba3b9b0e94c349d66fe",
+  "assemblySha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6",
+  "runs": [
+    {
+      "run": "20261203_143620_36d7bcb8",
+      "resolution": "1920x1080",
+      "rows": 25,
+      "nativeExitCode": 0,
+      "ownedProcessExited": true,
+      "payloadUnchanged": true,
+      "exactStateRestored": true,
+      "maximumCaptureWaitSeconds": 0.87664794921875,
+      "maximumCaptureAttempts": 1,
+      "elapsedSeconds": 51.0940000000046,
+      "driverReceiptSha256": "f1f155884a3f67815036acb1770c668aad551804489f302135303d4ac27953f9",
+      "menuReceiptSha256": "8c0fe145c04d714e8d3787c56360b96396d591df782f3c3a734f3110ec4eb591",
+      "screenshotsVerified": 25,
+      "sourceRuntimeStatusPreserved": "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING"
+    },
+    {
+      "run": "20261203_143729_35ae6a96",
+      "resolution": "1280x720",
+      "rows": 25,
+      "nativeExitCode": 0,
+      "ownedProcessExited": true,
+      "payloadUnchanged": true,
+      "exactStateRestored": true,
+      "maximumCaptureWaitSeconds": 0.6261196136474609,
+      "maximumCaptureAttempts": 1,
+      "elapsedSeconds": 43.437999999994645,
+      "driverReceiptSha256": "6b476a1598f044241096c65160ba2d69c4dba144c9b0a93bbf08a5dd6ae70abd",
+      "menuReceiptSha256": "91c750e310804c0f62608b29b29b383a8146113b1b26b15e06c4e355ad174727",
+      "screenshotsVerified": 25,
+      "sourceRuntimeStatusPreserved": "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING"
+    }
+  ],
+  "build": {
+    "observedBuildSuccessLine": "[WindowsBuildPipeline] BUILD SUCCEEDED: C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Builds/Win64/HowToVibeCoder.exe (2903,64 MB, 50,5s)",
+    "logSha256": "7fd863fee4b90de3b55b1260bf68c31473ee5bd664333954ffc6d290793bf8b5",
+    "rootReportedOwnedEditorPid": 128848,
+    "rootReportedNativeExitCode": 0,
+    "rootReportedExactOwnerStateRestore": true,
+    "note": "Build success observed in log; native exit and restore separately reported by root."
+  },
+  "visualAcceptance": {
+    "reviewer": "root",
+    "basis": "Parent acceptance message after personally viewing fresh rendered frames",
+    "1080p": "All-state overview plus key full-size views reviewed.",
+    "720p": "MainMenu, all4settings, bothwardrobe, Pause, all4pause-settings, bothpause-wardrobe, Playing and back-to-main full-size reviewed.",
+    "finding": "Fonts/layout scopedPASS. 720p fine print is small, not missing.",
+    "ownerAcceptance": "Not claimed"
+  },
+  "limits": [
+    "Native pointer/keyboard input untested.",
+    "Playing/Pause entry remains explicit fixture.",
+    "Settings value mutation, other gameplay menus and full campaign are not covered.",
+    "Installed-player and refreshed installer acceptance remain open. ISCC packaging in progress at archive time.",
+    "No broad game/character/scene artistic or performance acceptance inferred."
+  ],
+  "historicalReceiptPolicy": "Original v1FAIL and v2 runtime VISUAL_REVIEW_PENDING statuses preserved; rootvisual acceptance recorded separately.",
+  "archivePolicy": "Source, compile/check JSON, player logs and receipts only; noPNG, saves, registry snapshots, executable/DLL/PDB/RSP or testfixtures."
+}

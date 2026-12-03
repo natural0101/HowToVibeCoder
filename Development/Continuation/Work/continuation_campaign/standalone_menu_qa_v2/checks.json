@@ -1,0 +1,46 @@
+{
+  "status": "CPU_COMPILE_AND_ROUTE_PASS_LIVE_PENDING",
+  "routeScreenshotsPerResolution": 25,
+  "route": [
+    "main_menu",
+    "main_settings_audio",
+    "main_settings_1",
+    "main_settings_2",
+    "main_settings_3",
+    "main_settings_return",
+    "main_wardrobe_open",
+    "main_wardrobe_look",
+    "main_wardrobe_skins",
+    "main_wardrobe_return",
+    "play_callback",
+    "playing_fixture",
+    "pause_fixture",
+    "pause_settings_audio",
+    "pause_settings_1",
+    "pause_settings_2",
+    "pause_settings_3",
+    "pause_settings_return",
+    "pause_wardrobe_open",
+    "pause_wardrobe_look",
+    "pause_wardrobe_skins",
+    "pause_wardrobe_return",
+    "resume_callback",
+    "pause_again_fixture",
+    "back_to_main"
+  ],
+  "liveRun": false,
+  "nativeInputVerified": false,
+  "sources": {
+    "StandaloneMenuReview.cs": "40c9b1fccc9272d81dbb305e91212b07f5a26c97c43c9ba3b9b0e94c349d66fe",
+    "run_menu_review.py": "a27a05e20eb937d593b1b1059849bb2866a3e747ab7a7bf3a82c719cd1969522",
+    "check_candidate.py": "ed57e63549cd3c16dd07ed8b97542b7d557f45a87bdb1c6035599891f3ee0707"
+  },
+  "compiles": [
+    {
+      "context": "P",
+      "exit": 0,
+      "rspSha256": "c71ee1c30fcba21236d0cc7e3e8b18c24fd61eba560f151501457c0e2cefc1c4",
+      "log": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_menu_qa_v2\\candidate_P.log"
+    }
+  ]
+}

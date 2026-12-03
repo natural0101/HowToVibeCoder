@@ -1,0 +1,61 @@
+Mono path[0] = 'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Builds/Win64/HowToVibeCoder_Data/Managed'
+Mono config path = 'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Builds/Win64/MonoBleedingEdge/etc'
+JobSystem: Creating JobQueue using job-worker-count value 2
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.29f1 (96d2fe17529c)
+[Subsystems] Discovering subsystems at path C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Builds/Win64/HowToVibeCoder_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 3070 Ti (ID=0x2482)
+    Vendor:   NVIDIA
+    VRAM:     8017 MB
+    Driver:   32.0.16.2140
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.092 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+Using Windows.Gaming.Input
+UnloadTime: 0.597700 ms
+[SteamCoopTransport] SteamAPI.Init() returned false (Steam not running). Using LAN / Offline mode.
+[AaaGlbFix] f1_boss_ai_agent_v01: meshes=1, flippedWinding=0, calibratedMats=10
+[MenuReviewCapture] Requested main_menu frame=46 identity=-74/102704/102688/MainMenu/2/1280x720/
+[MenuReviewCapture] Requested main_settings_audio frame=81 identity=-74/102704/102688/Settings/59/1280x720/Page_Audio
+[MenuReviewCapture] Requested main_settings_1 frame=114 identity=-74/102704/102688/Settings/59/1280x720/Page_Video
+[MenuReviewCapture] Requested main_settings_2 frame=149 identity=-74/102704/102688/Settings/59/1280x720/Page_LangControls
+[MenuReviewCapture] Requested main_settings_3 frame=184 identity=-74/102704/102688/Settings/59/1280x720/Page_Coop
+[MenuReviewCapture] Requested main_settings_return frame=219 identity=-74/102704/102688/MainMenu/197/1280x720/
+[MenuReviewCapture] Requested main_wardrobe_open frame=253 identity=-74/102704/102688/Wardrobe/231/1280x720/
+[MenuReviewCapture] Requested main_wardrobe_look frame=288 identity=-74/102704/102688/Wardrobe/231/1280x720/Page_Look
+[MenuReviewCapture] Requested main_wardrobe_skins frame=323 identity=-74/102704/102688/Wardrobe/231/1280x720/Page_WeaponSkins
+[MenuReviewCapture] Requested main_wardrobe_return frame=357 identity=-74/102704/102688/MainMenu/336/1280x720/
+[MenuReviewCapture] Requested play_callback frame=392 identity=-74/102704/102688/Eyecatch/370/1280x720/
+[MenuReviewCapture] Requested playing_fixture frame=427 identity=-74/102704/102688/Playing/405/1280x720/
+[MenuReviewCapture] Requested pause_fixture frame=465 identity=-74/102704/102688/Pause/443/1280x720/
+[MenuReviewCapture] Requested pause_settings_audio frame=502 identity=-74/102704/102688/Settings/480/1280x720/Page_Audio
+[MenuReviewCapture] Requested pause_settings_1 frame=540 identity=-74/102704/102688/Settings/480/1280x720/Page_Video
+[MenuReviewCapture] Requested pause_settings_2 frame=575 identity=-74/102704/102688/Settings/480/1280x720/Page_LangControls
+[MenuReviewCapture] Requested pause_settings_3 frame=613 identity=-74/102704/102688/Settings/480/1280x720/Page_Coop
+[MenuReviewCapture] Requested pause_settings_return frame=649 identity=-74/102704/102688/Pause/628/1280x720/
+[MenuReviewCapture] Requested pause_wardrobe_open frame=685 identity=-74/102704/102688/Wardrobe/663/1280x720/
+[MenuReviewCapture] Requested pause_wardrobe_look frame=720 identity=-74/102704/102688/Wardrobe/663/1280x720/Page_Look
+[MenuReviewCapture] Requested pause_wardrobe_skins frame=737 identity=-74/102704/102688/Wardrobe/663/1280x720/Page_WeaponSkins
+[MenuReviewCapture] Requested pause_wardrobe_return frame=770 identity=-74/102704/102688/Pause/749/1280x720/
+[MenuReviewCapture] Requested resume_callback frame=809 identity=-74/102704/102688/Playing/786/1280x720/
+[AaaGlbFix] f1_char_vibecoder: meshes=3, flippedWinding=0, calibratedMats=3
+[MenuReviewCapture] Requested pause_again_fixture frame=846 identity=-74/102704/102688/Pause/824/1280x720/
+[MenuReviewCapture] Requested back_to_main frame=885 identity=-74/102704/102688/MainMenu/863/1280x720/
+[MenuReview] CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING 
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
