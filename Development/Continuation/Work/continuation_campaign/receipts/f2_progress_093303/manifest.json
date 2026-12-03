@@ -1,0 +1,72 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T06:38:44.962482+00:00",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "run092848/campaign-input-report.json",
+      "sha256": "4db87a370f538de17a46a7409cc40d08163ef7e97b7bb04ada26dd8f26e55cdf",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092848\\campaign-input-report.json"
+    },
+    {
+      "path": "run092848/manifest.json",
+      "sha256": "ea712c6ca9f2d20aeed71a1507cc324569e5f47535572026b3a72241c0c08dd5",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092848\\manifest.json"
+    },
+    {
+      "path": "run092848/frames.csv",
+      "sha256": "094e3dbf6d6075c48effdb18e41f2f36f6afc899ae88274e1997ee184e18165c",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_092848\\frames.csv"
+    },
+    {
+      "path": "run092848/checkpoint-summary.json",
+      "sha256": "1964a0b72481a3ae441c256109634760ffccb637111fbad6f47a8b7b12595fa0",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "run093303/campaign-input-report.json",
+      "sha256": "bdb6188954e64e54472833b0349b7f4a063403a9127e5829a239773fd44ab316",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\campaign-input-report.json"
+    },
+    {
+      "path": "run093303/manifest.json",
+      "sha256": "ef0b242f15a72a985597f01b014d70e97aec4fe3a2eb3bfcbbbb53c8a996dc2e",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\manifest.json"
+    },
+    {
+      "path": "run093303/frames.csv",
+      "sha256": "b277ca30c8b2e5c73951a5b6dd1caba60f0b4df456fdec6dbe054198034b040a",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\frames.csv"
+    },
+    {
+      "path": "run093303/checkpoint-summary.json",
+      "sha256": "42721ef04f1d96a1fe08ffda3fca06c87d2c6892c02d026ee6cdfd445802ce5f",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "ORIGINAL_FINDINGS_READBACKS.json",
+      "sha256": "f5de204f6afd226dd31dc70a9eaa1ad3bc72aae4872d32d08f933bf653b5dfcf",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "SCOPED_ACCEPTANCE.md",
+      "sha256": "0ba3a60e646621ba1b926d45902069cef36fec50038059c5145d9cf19215264f",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_checkpoint": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "findings_blanket_closed": false,
+  "root_current_run_mutated": false,
+  "excluded": [
+    "save bytes",
+    "screenshots",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA snapshots"
+  ]
+}

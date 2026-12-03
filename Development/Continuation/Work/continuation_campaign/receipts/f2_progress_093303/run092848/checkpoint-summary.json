@@ -1,0 +1,74 @@
+{
+  "CurrentFloor": 2,
+  "Cash": 2175,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 100.0,
+  "CoffeeCharges": 3,
+  "PocketFrogCount": 0,
+  "Floor2": {
+    "Briefed": true,
+    "Finished": false,
+    "InterviewVerified": true,
+    "CompletedNodes": 7,
+    "EmployeeRecords": 7,
+    "FrogsDelivered": 3,
+    "Verdict": 0,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 5400.0,
+      "Intro": 0.0,
+      "Monitors": [
+        900.0,
+        900.0,
+        900.0
+      ],
+      "Position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -15.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "run": "092848",
+  "checkpoint_sha256": "9d1e474d4092a534784013c460c6dc5d074a58acf08211f1e70a3efa1bed8719",
+  "parent_checkpoint_sha256": "4e6a698143ba86263bd17f1660ebe0f42f3705d6b35000916c93c18493b15c57",
+  "checkpoint_bytes_archived": false,
+  "resumeStateMatched": true,
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "elapsed": 70.12148571014404,
+  "shots": 14,
+  "interactions": 5,
+  "stages": [
+    {
+      "name": "F2 remaining objectives",
+      "result": "PASS",
+      "detail": null,
+      "started": 1.7317438125610352,
+      "ended": 38.50309658050537,
+      "floor": 2,
+      "cash": 2175,
+      "health": 100,
+      "endPosition": {
+        "x": 11.3227491,
+        "y": 0.07999979,
+        "z": -2.25017571
+      }
+    }
+  ],
+  "root_acceptance": "Root reports final native save image viewed, native exit0, exact owner-state restore. Editor only."
+}

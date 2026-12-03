@@ -1,0 +1,105 @@
+{
+  "original_findings_count": 28,
+  "original_findings_sha256": "fdf1db9b06c224f88cfd1129aee7b21b91afaa7f78fe0edce2ee6ce9f4ef0961",
+  "original_repair_plan_sha256": "74dc4cb23b83b563f911312c769b57a22b9b7c486a0e141da70be5dec160431e",
+  "scope": "Only six GP findings reconciled; other22 not closed or reassessed here.",
+  "as_of_completed_run": "093303",
+  "unaccepted_active_run": "093528 remains root-owned and outside this receipt",
+  "original_requirements": {
+    "GP-001": {
+      "priority": "P0",
+      "verify_after": "Complete Floor 4 in Play Mode, press [E] at ExitStation, verify Victory/Finale UI opens cleanly with verdict summary and functional Main Menu button."
+    },
+    "GP-002": {
+      "priority": "P1",
+      "verify_after": "Inspect Floor 3 and Floor 4 arenas before BossStart and capture video/frames of BeginEncounter() to confirm smooth shaft rise and zero instant teleports."
+    },
+    "GP-003": {
+      "priority": "P1",
+      "verify_after": "Start each upper-floor boss fight and verify the player cannot trivially exit the arena for unlimited 1-second full heals."
+    },
+    "GP-004": {
+      "priority": "P2",
+      "verify_after": "Verify 0 skinning cost for Max before BossStart and visually inspect all three bosses after HP reaches 0."
+    },
+    "GP-005": {
+      "priority": "P2",
+      "verify_after": "Interact with Verdict and Exit stations before boss defeat on Floors 2-4 and confirm clear feedback banners appear."
+    },
+    "GP-006": {
+      "priority": "P2",
+      "verify_after": "Complete a full 4-floor run and confirm cash earned on Floors 2-4 can be spent and each floor feels mechanically distinct."
+    }
+  },
+  "requirements": {
+    "GP-001": {
+      "accepted_scope": "No finale acceptance from these F2 runs.",
+      "remaining": [
+        "Reach F4 through genuine hash-linked native campaign.",
+        "Defeat Warden, sign verdict, open actual exit and cross cabin boundary with native input.",
+        "Read Finished, Victory, final saved floor/progress, one-time reward/completion; inspect final recap/stat text and clear completion banner.",
+        "Use Main Menu and native Continue from authored final save; inspect retained finale.",
+        "Repeat affected finale behavior in exact Windows standalone."
+      ]
+    },
+    "GP-002": {
+      "accepted_scope": "No F3/F4 introduction acceptance from F2 evidence.",
+      "remaining": [
+        "F3 before-trigger frame: boss below closed shaft; then trigger/open/rise sequence, timestamps/positions and images show no visible teleport.",
+        "F4 before-trigger frame: Warden already at upper anchor; trigger sequence without ground-to-balcony pop.",
+        "Use current scenes and exact standalone after final visual edits."
+      ]
+    },
+    "GP-003": {
+      "accepted_scope": "Current source guards active bosses before station HP/charge writes. Driver drinks station coffee before BossStart; no recorded native E rejection during battle. No finding closure.",
+      "remaining": [
+        "For each F2/F3/F4 retain a genuine active-boss checkpoint.",
+        "At actual Coffee/Matcha/Medical station, record boss Active/Defeated, HP, CoffeeCharges/MaxCoffeeCharges, time/frame and station identity.",
+        "Press native E with no H/autocoffee input in the observation window; record refusal banner, still-active boss and post HP/charges. HP may fall from real attacks but must not increase; charges must not refill.",
+        "Retry native E beyond normal station cooldown to demonstrate no repeated refill; if all charges were full, discharge one legitimately first for a meaningful refill test.",
+        "After victory verify station refill works again; repeat affected guard in exact standalone."
+      ]
+    },
+    "GP-004": {
+      "accepted_scope": "093303 shows active Max, all monitors destroyed and health2980. No boss-death or precombat skinning acceptance. Source contains parked VisualRoot inactive and shared PowerDown.",
+      "remaining": [
+        "For Max before trigger, read VisualRoot.activeInHierarchy=false and descendant renderer/animator effective inactivity; profile no hidden skinning cost.",
+        "For Max/Leviathan/Warden capture HP0 defeat moment and settled pose after>=1.2s; read Active=false, Defeated=true, colliders disabled, animators/lights stopped.",
+        "Inspect current post-defeat model visually and after native save/reload; ensure no upright frozen idle, float/sink or restored active VFX."
+      ]
+    },
+    "GP-005": {
+      "accepted_scope": "Successful required interactions do not prove locked-state feedback. No native premature interaction evidence in retained runs.",
+      "remaining": [
+        "On F2/F3/F4 before boss defeat, native E on verdict/settlement and Exit gives visible localized prerequisite feedback, with no reward/verdict/transition.",
+        "After boss defeat but before verdict, native E on Exit gives sign-report prerequisite feedback.",
+        "Partial-delivery feedback F3/F4 remains separate if current floor uses that station; use actual partial carried inventory, not field writes."
+      ]
+    },
+    "GP-006": {
+      "accepted_scope": "Genuine chain reaches F2;092556 verifies partial-pocket intake,092848 verifies all3 F2 nodes and interview,093303 demonstrates real monitor/shield/body combat. No full campaign or upper-floor spending acceptance.",
+      "remaining": [
+        "Complete genuine F2 verdict/lift→F3 distinctive fuse/power/ordered cooling/feed→F3 verdict/lift→F4 audit/biokey/laser→final passage.",
+        "Native Arsenal/upgrade purchase on upper floors using genuinely earned cash: price deduction, ownership/stat benefit and save/reload persistence. Driver currently buys only via F1 Veronika.",
+        "Observe department NPC/mechanics and actual ambient/music variation; objective completion does not prove audio/content depth.",
+        "Keep hash-linked saves and truthful bounded-resume description; do not call interrupted stage default cash0/HP0 an actual state.",
+        "Full exact Windows EXE campaign/console/performance and installer acceptance remain separate."
+      ]
+    }
+  },
+  "current_runtime_hashes": {
+    "Assets/Scripts/Runtime/Core/GameSaveSystem.cs": "ca33122d082562012bfa318dbaeebfc78ba909644a3dc3fabcbf58eac86bfabd",
+    "Assets/Scripts/Runtime/Core/GameStateManager.cs": "7dfd0753e6958f2df1f2d6a4447a05c660d40cb80dbf77fb1be4604ef5f33cb4",
+    "Assets/Scripts/Runtime/Floor2/Floor2InteractableStation.cs": "56d433bdecf5a8ea43dd36f035f88900119ea7c6e5aaa966cbbd232d6fcc72a1",
+    "Assets/Scripts/Runtime/Floor3/Floor3Station.cs": "cb6defe4cb983c722f114c6ec643be6ff580f5177598fa522528ba22efc56855",
+    "Assets/Scripts/Runtime/Floor4/Floor4Station.cs": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667",
+    "Assets/Scripts/Runtime/Floor2/DepartmentBossPresentation.cs": "db173b098e0ac2597f3ee20bd34e3101c6870d6b05440e4e241735b8ddf13d45",
+    "Assets/Scripts/Runtime/Floor2/HRDirectorBoss.cs": "a1e324a673b601d5952407e531a0a3e7a751500914eaa4884937abefe72da2f3",
+    "Assets/Scripts/Runtime/Floor3/MinerLeviathanBoss.cs": "22513d0c8c30c6c695925d738849575344c15198d4874b7c774a1ed08117c2d6",
+    "Assets/Scripts/Runtime/Floor4/NDAWardenBoss.cs": "1a7d5fe73f16115258e718faa0564356ef2ff809da74fd833c1e52d1491445ae",
+    "Assets/Scripts/Runtime/Floor4/Floor4Director.cs": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4"
+  },
+  "driver_sha256": "8dcaf4808f9cc2c57be197fcaa802e9f63bb697b5f6124742768521a6a429b73",
+  "blanket_closure": false,
+  "root_reports_vs_direct_evidence": "Saved JSON/frames/reports/hashes inspected directly. Native exit0, exact owner restore and image review attributed to root."
+}

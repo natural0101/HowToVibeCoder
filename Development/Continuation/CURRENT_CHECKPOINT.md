@@ -92,3 +92,12 @@ Viktoria LOD0v5b: root свежийdeform просмотрел, чёрная щ�
 Run092115: CHECKPOINT_SAVED, strict resumeStateMatched=true; native Pause/Save, cash1575, owned63, HP90, pocket2. Checkpoint62d306f4939d44f942c927de9cf1fe894f1d689abf871c85f17651a6a83e1471. Root просмотрел свежий кадр сохранения; nativeExitCode0 и точное восстановление пользовательских данных подтверждены. Причина предыдущего FAIL — преждевременная проверка до GameStateManager.Start/ApplyPendingLoad; исправлен только QA driver ожиданием штатного _pendingLoad==null, сравнения не ослаблены. Вложенные diagnostic DTO не попали в JsonUtility report; worker исправляет сериализацию отдельно. F2 задачи ещё не завершены.
 
 ViktoriaTailoredV5b архивирована с отдельными модулями и тремя LOD, LOD0 deform принят как кандидат. Исходная игровая Idle имеет22кости, кандидат49; до установки нужен отдельный retarget/живой контроль. Новые персонажи пока не вAssets.
+
+
+## Следующий проверенный шаг
+
+093303 — последний успешный parent: cash2175, HP87, F2 CompletedNodes7, InterviewVerifiedtrue, bossHealth2980, все3монитора0. Checkpointb0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9. Root просмотрел сохранение, exit0/exactrestore. 093528 победилF2Max (stagePASS, HP74), но сразу после боя QA WalkPoint ошибочно потребовал floorheight пока герой был в воздухе. RunFAIL, неcheckpoint; root просмотрел failpixels, exit0/exactrestore. findings_campaign готовит bounded groundingwait, не ослабляя floorheightguard; отдельно native healing-denial probe из093303.
+
+hero_runtime_v1 — готовый staging payload neutral49bones + profile + explicit pose-driver + LanCoop patch. Root прочитал patch, worker runtime/editorcompile+614managedchecks+numericalauditPASS. Не установлен; cloud_chair готовит scoped Unity acceptance snippets.
+
+Viktoria Idle49 экспортирован отдельно, root просмотрел LOD0frame19front и LOD2frame55full: шея цела, но collar rejected за светлые горизонтальные пластины. Диагноз подтвердил неверный открытый UNDER-collar припуск и пересечение Jacket_Body. V6 исправляет только collar/localneckline; freshLOD0frontframe19 rootpartialPASS, пластины исчезли. Worker исправляет ещё1инверсиюLOD1stress; текущие archive/Assets не менялись. Следующий frozenvariant требуетprofile/deform и Unityприёмки.

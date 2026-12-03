@@ -1,0 +1,74 @@
+{
+  "CurrentFloor": 2,
+  "Cash": 2175,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 87.0,
+  "CoffeeCharges": 3,
+  "PocketFrogCount": 0,
+  "Floor2": {
+    "Briefed": true,
+    "Finished": false,
+    "InterviewVerified": true,
+    "CompletedNodes": 7,
+    "EmployeeRecords": 7,
+    "FrogsDelivered": 3,
+    "Verdict": 0,
+    "Boss": {
+      "Active": true,
+      "Defeated": false,
+      "Health": 2980.0,
+      "Intro": 0.0,
+      "Monitors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Position": {
+        "x": -2.9124698638916016,
+        "y": 0.0,
+        "z": -15.93214225769043
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.06046801060438156,
+        "z": 0.0,
+        "w": 0.9981701970100403
+      }
+    }
+  },
+  "run": "093303",
+  "checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "parent_checkpoint_sha256": "9d1e474d4092a534784013c460c6dc5d074a58acf08211f1e70a3efa1bed8719",
+  "checkpoint_bytes_archived": false,
+  "resumeStateMatched": true,
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "elapsed": 70.11744832992554,
+  "shots": 297,
+  "interactions": 2,
+  "stages": [
+    {
+      "name": "F2 Max",
+      "result": "CHECKPOINT_SAVED",
+      "detail": null,
+      "started": 24.62760305404663,
+      "ended": 70.11745595932007,
+      "floor": 2,
+      "cash": 0,
+      "health": 0,
+      "endPosition": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    }
+  ],
+  "root_acceptance": "Root reports final native save image viewed, native exit0, exact owner-state restore. Editor only."
+}
