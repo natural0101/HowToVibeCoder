@@ -1,0 +1,4 @@
+interface:
+  display_name: "How to Vibe Coder — production"
+  short_description: "Качество игры, модели и безопасная проверка Unity"
+  default_prompt: "Используй $how-to-vibe-coder-production, прочитай передачу проекта и продолжи доводку игры с проверкой реальных кадров."
