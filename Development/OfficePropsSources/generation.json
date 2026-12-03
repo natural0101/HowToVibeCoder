@@ -1,0 +1,22 @@
+{
+  "job": {
+    "id": "office_boucle_chair",
+    "image": "chair_threequarter.png",
+    "seed": 403,
+    "ready": true
+  },
+  "profile": {
+    "gpu": "NVIDIA L4",
+    "vram_gib": 22.0343017578125,
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "pipeline": "1024_cascade",
+    "max_num_tokens": 49152,
+    "low_vram": true
+  },
+  "seconds": 460.34338063899986,
+  "cuda_peak_allocated_gib": 13.970990657806396,
+  "cuda_peak_reserved_gib": 18.33984375,
+  "candidate": "/content/drive/MyDrive/3D_Studio_Colab/HowToVibeCoder_OfficeProps_20261203/office_boucle_chair/office_boucle_chair_candidate.glb",
+  "qc_status": "PENDING_VISUAL_AND_TOPOLOGY_REVIEW"
+}
