@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Audio;
 using UnityEngine;
@@ -562,10 +562,16 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        // Shared read-only eligibility. Keep acceptance and board controls on one rule.
+        public bool CanAcceptContract(int index)
+        {
+            return index >= 0 && index < Contracts.Length && ActiveContractIndex < 0 &&
+                (CompletedMask & (1 << index)) == 0 && !(index == 4 && ElevatorRepaired);
+        }
+
         public bool AcceptContract(int index)
         {
-            if (index < 0 || index >= Contracts.Length || ActiveContractIndex >= 0 ||
-                (CompletedMask & (1 << index)) != 0 || (index == 4 && ElevatorRepaired)) return false;
+            if (!CanAcceptContract(index)) return false;
             ActiveContractIndex = index;
             if(index==3) DefenseElapsed=0;
             ActiveContractTimer = Contracts[index].DurationSeconds;

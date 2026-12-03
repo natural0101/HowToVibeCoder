@@ -4,7 +4,7 @@ sys.path.insert(0,str(Path(__file__).parent.parent))
 from cli import command,evaluate
 group=sys.argv[1];width=int(sys.argv[2]) if len(sys.argv)>2 else 1920
 height=width*9//16
-out=Path(os.environ['TEMP'])/'teamon-codex-artifacts/vibecoder-menu-unification'/('pass1-'+str(width))
+out=Path(os.environ['TEMP'])/'teamon-codex-artifacts/vibecoder-menu-unification'/('typography-v1-'+str(width))
 out.mkdir(parents=True,exist_ok=True)
 prefix='using System.Linq;using UnityEngine;using UnityEngine.UI;using HowToVibeCoder.Core;using HowToVibeCoder.UI;var g=GameStateManager.Instance;var ui=GameUIManager.Instance;'
 groups={
