@@ -435,6 +435,8 @@ namespace HowToVibeCoder.UI
 
         private void HandleLanguageChanged(string lang)
         {
+            string settingsIp = _coopIpInput ? _coopIpInput.text : null;
+            string lobbyIp = _lobbyIpInput ? _lobbyIpInput.text : null;
             WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);
             GameScreen cur = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentScreen : GameScreen.MainMenu;
             RefreshActiveFonts();
@@ -449,6 +451,8 @@ namespace HowToVibeCoder.UI
             }
             _panels.Clear();
             BuildAllScreens();
+            if (_coopIpInput && settingsIp != null) _coopIpInput.SetTextWithoutNotify(settingsIp);
+            if (_lobbyIpInput && lobbyIp != null) _lobbyIpInput.SetTextWithoutNotify(lobbyIp);
             HandleScreenChanged(cur);
         }
 
@@ -2255,7 +2259,7 @@ namespace HowToVibeCoder.UI
                     if (_hudTeammateNames[slotIdx] != null)
                     {
                         string display = string.IsNullOrWhiteSpace(m.DisplayName) ? $"#{m.PlayerId}" : m.DisplayName;
-                        _hudTeammateNames[slotIdx].text = m.IsHost ? $"★ {display}" : display;
+                        _hudTeammateNames[slotIdx].text = m.IsHost ? display + LocalizationDB.T(" (хост)", " (host)", "（房主）") : display;
                     }
 
                     if (_hudTeammateDots[slotIdx] != null)
@@ -5038,7 +5042,7 @@ namespace HowToVibeCoder.UI
                 if (occupied && isHost)
                 {
                     _lobbySlotBadgeBgs[slotIndex].color = IndieAmber;
-                    _lobbySlotBadgeTexts[slotIndex].text = LocalizationDB.T("★ ХОСТ", "★ HOST", "★ 房主");
+                    _lobbySlotBadgeTexts[slotIndex].text = LocalizationDB.T("ХОСТ", "HOST", "房主");
                     _lobbySlotBadgeTexts[slotIndex].color = IndieInk;
                 }
                 else if (occupied)

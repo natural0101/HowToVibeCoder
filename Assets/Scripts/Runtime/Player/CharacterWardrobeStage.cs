@@ -1,4 +1,4 @@
-using HowToVibeCoder.Core;
+﻿using HowToVibeCoder.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -39,6 +39,7 @@ namespace HowToVibeCoder.Player
         private float _yawVel;
         private bool _dragging;
         private Vector2 _lastMousePos;
+        private GameScreen _returnScreen = GameScreen.MainMenu;
         private Camera _mainGameplayCamera;
         private bool _studioAmbientActive;
         private Color _floorSky, _floorEquator, _floorGround;
@@ -357,6 +358,10 @@ namespace HowToVibeCoder.Player
         private void HandleScreenChanged(GameScreen screen)
         {
             bool active = screen == GameScreen.Wardrobe;
+            var gsm = GameStateManager.Instance;
+            if (active && gsm != null && gsm.PreviousScreen != GameScreen.Wardrobe)
+                _returnScreen = gsm.PreviousScreen == GameScreen.Pause ? GameScreen.Pause
+                    : gsm.HasStartedShift && gsm.PreviousScreen != GameScreen.MainMenu ? GameScreen.Playing : GameScreen.MainMenu;
             SetStudioAmbient(active);
             if (WardrobeCamera != null) WardrobeCamera.enabled = active;
 
@@ -433,7 +438,7 @@ namespace HowToVibeCoder.Player
             var gsm = GameStateManager.Instance;
             if (gsm != null)
             {
-                gsm.SetScreen(gsm.HasStartedShift ? GameScreen.Playing : GameScreen.MainMenu);
+                gsm.SetScreen(gsm.HasStartedShift ? _returnScreen : GameScreen.MainMenu);
             }
         }
 

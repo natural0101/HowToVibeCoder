@@ -29,7 +29,8 @@ namespace HowToVibeCoder.Coop
         public ulong LocalSteamId { get; private set; }
         public string LocalSteamName { get; private set; } = string.Empty;
         public int LobbyMemberCount { get; private set; }
-        public string LastStatus { get; private set; } = "Initializing Steam...";
+        private CoopStatusMessage _lastStatus = new CoopStatusMessage("Подключаем Steam…", "Connecting to Steam…", "正在连接 Steam…");
+        public string LastStatus => _lastStatus.Text;
 
         public event Action<ulong, string> OnJsonPacketReceived;
         public event Action<int> OnLobbyMembersChanged;
@@ -101,7 +102,7 @@ namespace HowToVibeCoder.Coop
             if (Application.isBatchMode)
             {
                 IsSteamAvailable = false;
-                LastStatus = "LAN / Offline (Batchmode)";
+                _lastStatus = new CoopStatusMessage("Steam отключён в этом режиме. Доступна локальная сеть.", "Steam is disabled in this mode. LAN is available.", "此模式已禁用 Steam，可使用局域网。");
                 Debug.Log("[SteamCoopTransport] Batchmode detected — skipping SteamAPI.Init().");
                 return;
             }
@@ -111,7 +112,7 @@ namespace HowToVibeCoder.Coop
                 if (!Packsize.Test())
                 {
                     IsSteamAvailable = false;
-                    LastStatus = "Steamworks Packsize mismatch — LAN fallback";
+                    _lastStatus = new CoopStatusMessage("Модуль Steam несовместим. Доступна локальная сеть.", "Steam module is incompatible. LAN is available.", "Steam 模块不兼容，可使用局域网。");
                     Debug.LogWarning("[SteamCoopTransport] Steamworks Packsize.Test() failed.");
                     return;
                 }
@@ -119,7 +120,7 @@ namespace HowToVibeCoder.Coop
                 if (!DllCheck.Test())
                 {
                     IsSteamAvailable = false;
-                    LastStatus = "steam_api64.dll check failed — LAN fallback";
+                    _lastStatus = new CoopStatusMessage("Модуль Steam не загрузился. Доступна локальная сеть.", "Steam module could not load. LAN is available.", "无法加载 Steam 模块，可使用局域网。");
                     Debug.LogWarning("[SteamCoopTransport] Steamworks DllCheck.Test() failed.");
                     return;
                 }
@@ -127,7 +128,7 @@ namespace HowToVibeCoder.Coop
                 if (!SteamAPI.Init())
                 {
                     IsSteamAvailable = false;
-                    LastStatus = "Steam client offline — LAN fallback";
+                    _lastStatus = new CoopStatusMessage("Steam не подключён. Можно играть по локальной сети.", "Steam is offline. You can play over LAN.", "Steam 未连接，可通过局域网联机。");
                     Debug.Log("[SteamCoopTransport] SteamAPI.Init() returned false (Steam not running). Using LAN / Offline mode.");
                     return;
                 }
@@ -136,7 +137,7 @@ namespace HowToVibeCoder.Coop
                 IsSteamAvailable = true;
                 LocalSteamId = SteamUser.GetSteamID().m_SteamID;
                 LocalSteamName = SteamFriends.GetPersonaName() ?? "Player";
-                LastStatus = $"Steam Online ({LocalSteamName})";
+                _lastStatus = new CoopStatusMessage("Steam подключён: {0}", "Steam connected: {0}", "Steam 已连接：{0}", LocalSteamName);
 
                 try
                 {
@@ -155,7 +156,7 @@ namespace HowToVibeCoder.Coop
             {
                 _steamInitialized = false;
                 IsSteamAvailable = false;
-                LastStatus = $"Steam unavailable ({ex.GetType().Name}) — LAN fallback";
+                _lastStatus = new CoopStatusMessage("Steam недоступен. Доступна локальная сеть. Причина: {0}", "Steam unavailable. LAN is available. Reason: {0}", "Steam 不可用，可使用局域网。原因：{0}", ex.GetType().Name);
                 Debug.LogWarning($"[SteamCoopTransport] Steam initialization skipped: {ex.Message}");
             }
         }
@@ -198,7 +199,7 @@ namespace HowToVibeCoder.Coop
         {
             if (!IsSteamAvailable)
             {
-                LastStatus = "Steam offline — use LAN Co-op";
+                _lastStatus = new CoopStatusMessage("Steam не подключён. Создай комнату в локальной сети.", "Steam is offline. Create a LAN room.", "Steam 未连接，请创建局域网房间。");
                 return;
             }
 
@@ -210,14 +211,14 @@ namespace HowToVibeCoder.Coop
                 }
 
                 int clampedMax = Mathf.Clamp(maxMembers, 2, 3);
-                LastStatus = "Creating Steam Friends Lobby...";
+                _lastStatus = new CoopStatusMessage("Создаём комнату Steam для друзей…", "Creating a Steam room for friends…", "正在创建 Steam 好友房间…");
                 SteamAPICall_t handle = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, clampedMax);
                 _crLobbyCreated?.Set(handle);
             }
             catch (Exception ex)
             {
                 _pendingOpenInviteOverlay = false;
-                LastStatus = $"CreateLobby error: {ex.Message}";
+                _lastStatus = new CoopStatusMessage("Не удалось создать комнату Steam: {0}", "Could not create the Steam room: {0}", "无法创建 Steam 房间：{0}", ex.Message);
                 Debug.LogWarning($"[SteamCoopTransport] CreateFriendsLobby failed: {ex.Message}");
             }
         }
@@ -226,13 +227,13 @@ namespace HowToVibeCoder.Coop
         {
             if (!IsSteamAvailable)
             {
-                LastStatus = "Steam offline — cannot join Steam lobby";
+                _lastStatus = new CoopStatusMessage("Для входа в комнату Steam запусти клиент Steam.", "Start Steam to join a Steam room.", "请启动 Steam 客户端以加入 Steam 房间。");
                 return;
             }
 
             if (lobbyId == 0)
             {
-                LastStatus = "Invalid Steam lobby ID";
+                _lastStatus = new CoopStatusMessage("Не удалось найти комнату: неверный номер Steam.", "Could not find the room: invalid Steam room ID.", "无法找到房间：Steam 房间编号无效。");
                 return;
             }
 
@@ -243,13 +244,13 @@ namespace HowToVibeCoder.Coop
                     LeaveLobby();
                 }
 
-                LastStatus = "Joining Steam Lobby...";
+                _lastStatus = new CoopStatusMessage("Подключаемся к комнате Steam…", "Joining the Steam room…", "正在加入 Steam 房间…");
                 SteamAPICall_t handle = SteamMatchmaking.JoinLobby(new CSteamID(lobbyId));
                 _crLobbyEnter?.Set(handle);
             }
             catch (Exception ex)
             {
-                LastStatus = $"JoinLobby error: {ex.Message}";
+                _lastStatus = new CoopStatusMessage("Не удалось войти в комнату Steam: {0}", "Could not join the Steam room: {0}", "无法加入 Steam 房间：{0}", ex.Message);
                 Debug.LogWarning($"[SteamCoopTransport] JoinLobby failed: {ex.Message}");
             }
         }
@@ -289,7 +290,9 @@ namespace HowToVibeCoder.Coop
             finally
             {
                 ResetLobbyState();
-                LastStatus = IsSteamAvailable ? $"Steam Online ({LocalSteamName})" : "Steam offline";
+                _lastStatus = IsSteamAvailable
+                    ? new CoopStatusMessage("Steam подключён: {0}", "Steam connected: {0}", "Steam 已连接：{0}", LocalSteamName)
+                    : new CoopStatusMessage("Steam не подключён. Доступна локальная сеть.", "Steam is offline. LAN is available.", "Steam 未连接，可使用局域网。");
                 OnLobbyMembersChanged?.Invoke(0);
             }
         }
@@ -298,7 +301,7 @@ namespace HowToVibeCoder.Coop
         {
             if (!IsSteamAvailable)
             {
-                LastStatus = "Steam offline — LAN fallback active";
+                _lastStatus = new CoopStatusMessage("Steam не подключён. Пригласи друзей по IP.", "Steam is offline. Invite friends by IP address.", "Steam 未连接，请通过 IP 地址邀请好友。");
                 return;
             }
 
@@ -307,7 +310,7 @@ namespace HowToVibeCoder.Coop
                 if (InSteamLobby && CurrentLobbyId != 0)
                 {
                     SteamFriends.ActivateGameOverlayInviteDialog(new CSteamID(CurrentLobbyId));
-                    LastStatus = "Steam Invite Overlay opened";
+                    _lastStatus = new CoopStatusMessage("Открыто окно приглашения друзей в Steam.", "Steam friend invitations are open.", "Steam 好友邀请窗口已打开。");
                 }
                 else
                 {
@@ -318,7 +321,7 @@ namespace HowToVibeCoder.Coop
             catch (Exception ex)
             {
                 _pendingOpenInviteOverlay = false;
-                LastStatus = $"Overlay error: {ex.Message}";
+                _lastStatus = new CoopStatusMessage("Не удалось открыть приглашения Steam: {0}", "Could not open Steam invitations: {0}", "无法打开 Steam 邀请窗口：{0}", ex.Message);
                 Debug.LogWarning($"[SteamCoopTransport] OpenInviteOverlay failed: {ex.Message}");
             }
         }
@@ -502,7 +505,7 @@ namespace HowToVibeCoder.Coop
             if (ioFailure)
             {
                 _pendingOpenInviteOverlay = false;
-                LastStatus = "Steam lobby creation IO failure";
+                _lastStatus = new CoopStatusMessage("Steam не ответил при создании комнаты. Попробуй ещё раз.", "Steam did not respond while creating the room. Try again.", "创建房间时 Steam 未响应，请重试。");
                 return;
             }
             OnLobbyCreated(cb);
@@ -515,7 +518,7 @@ namespace HowToVibeCoder.Coop
             if (cb.m_eResult != EResult.k_EResultOK)
             {
                 _pendingOpenInviteOverlay = false;
-                LastStatus = $"Steam lobby failed ({cb.m_eResult})";
+                _lastStatus = new CoopStatusMessage("Не удалось создать комнату Steam: {0}", "Could not create the Steam room: {0}", "无法创建 Steam 房间：{0}", cb.m_eResult);
                 Debug.LogWarning($"[SteamCoopTransport] LobbyCreated failed: {cb.m_eResult}");
                 return;
             }
@@ -548,7 +551,7 @@ namespace HowToVibeCoder.Coop
             if (ioFailure)
             {
                 _pendingOpenInviteOverlay = false;
-                LastStatus = "Steam lobby join IO failure";
+                _lastStatus = new CoopStatusMessage("Steam не ответил при входе в комнату. Попробуй ещё раз.", "Steam did not respond while joining the room. Try again.", "加入房间时 Steam 未响应，请重试。");
                 return;
             }
             OnLobbyEnter(cb);
@@ -562,7 +565,7 @@ namespace HowToVibeCoder.Coop
             {
                 _pendingOpenInviteOverlay = false;
                 ResetLobbyState();
-                LastStatus = $"Failed to join Steam lobby ({(EChatRoomEnterResponse)cb.m_EChatRoomEnterResponse})";
+                _lastStatus = new CoopStatusMessage("Не удалось войти в комнату Steam: {0}", "Could not join the Steam room: {0}", "无法加入 Steam 房间：{0}", (EChatRoomEnterResponse)cb.m_EChatRoomEnterResponse);
                 Debug.LogWarning($"[SteamCoopTransport] LobbyEnter failed: {cb.m_EChatRoomEnterResponse}");
                 return;
             }
@@ -619,7 +622,7 @@ namespace HowToVibeCoder.Coop
             try
             {
                 SteamFriends.ActivateGameOverlayInviteDialog(new CSteamID(CurrentLobbyId));
-                LastStatus = "Steam Lobby ready — Invite Overlay opened";
+                _lastStatus = new CoopStatusMessage("Комната Steam готова. Пригласи друзей в открытом окне.", "Steam room ready. Invite friends in the open window.", "Steam 房间已就绪，请在打开的窗口中邀请好友。");
             }
             catch (Exception ex)
             {
@@ -694,8 +697,9 @@ namespace HowToVibeCoder.Coop
                     }
                 }
 
-                string roleLabel = IsLobbyOwner ? "Host" : "Guest";
-                LastStatus = $"Steam Lobby ({roleLabel}, {LobbyMemberCount}/3)";
+                _lastStatus = IsLobbyOwner
+                    ? new CoopStatusMessage("Комната Steam: ты ведущий, игроков {0}/3", "Steam room: you are the host, {0}/3 players", "Steam 房间：你是房主，{0}/3 名玩家", LobbyMemberCount)
+                    : new CoopStatusMessage("Комната Steam: ты гость, игроков {0}/3", "Steam room: you are a guest, {0}/3 players", "Steam 房间：你是访客，{0}/3 名玩家", LobbyMemberCount);
                 OnLobbyMembersChanged?.Invoke(LobbyMemberCount);
             }
             catch (Exception ex)

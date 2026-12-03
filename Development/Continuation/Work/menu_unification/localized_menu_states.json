@@ -1,0 +1,338 @@
+[
+  {
+    "code": "g.StartNewShift(true);return g.HasStartedShift;",
+    "result": true
+  },
+  {
+    "code": "LocalizationDB.SetLanguage(\"ru\");g.RestoreContracts(new GameStateManager.ContractSaveState());g.ElevatorRepaired=false;g.SetScreen(GameScreen.Contracts);return g.CurrentScreen.ToString();",
+    "result": "Contracts"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Contract_1\").onClick.Invoke();g.SetScreen(GameScreen.Contracts);return new {active=g.ActiveContractIndex,buttons=Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Where(b=>b.name.StartsWith(\"Contract_\")).OrderBy(b=>b.name).Select(b=>new{b.name,b.interactable,text=b.GetComponentInChildren<Text>().text}).ToArray()};",
+    "result": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "В РАБОТЕ"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        }
+      ]
+    }
+  },
+  {
+    "language": "ru",
+    "active_callback": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "В РАБОТЕ"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "ДРУГОЙ КОНТРАКТ АКТИВЕН"
+        }
+      ]
+    }
+  },
+  {
+    "code": "g.RestoreContracts(new GameStateManager.ContractSaveState{CompletedMask=1,CompletedContracts=1});g.ElevatorRepaired=true;g.SetScreen(GameScreen.Pause);g.SetScreen(GameScreen.Contracts);return g.CanAcceptContract(4);",
+    "result": false
+  },
+  {
+    "code": "g.SetScreen(GameScreen.Playing);PlayerFPSController.Instance.TakeDamage(99999,PlayerFPSController.Instance.transform.position);return g.CurrentScreen.ToString();",
+    "result": "Knockout"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_KnockoutRecover\").onClick.Invoke();return new{screen=g.CurrentScreen.ToString(),health=PlayerFPSController.Instance.Health};",
+    "result": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "language": "ru",
+    "recovery": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "code": "g.SetScreen(GameScreen.EscapeDossier);return g.CurrentScreen.ToString();",
+    "result": "EscapeDossier"
+  },
+  {
+    "code": "LocalizationDB.SetLanguage(\"en\");g.RestoreContracts(new GameStateManager.ContractSaveState());g.ElevatorRepaired=false;g.SetScreen(GameScreen.Contracts);return g.CurrentScreen.ToString();",
+    "result": "Contracts"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Contract_1\").onClick.Invoke();g.SetScreen(GameScreen.Contracts);return new {active=g.ActiveContractIndex,buttons=Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Where(b=>b.name.StartsWith(\"Contract_\")).OrderBy(b=>b.name).Select(b=>new{b.name,b.interactable,text=b.GetComponentInChildren<Text>().text}).ToArray()};",
+    "result": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "IN PROGRESS"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        }
+      ]
+    }
+  },
+  {
+    "language": "en",
+    "active_callback": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "IN PROGRESS"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "ANOTHER CONTRACT IS ACTIVE"
+        }
+      ]
+    }
+  },
+  {
+    "code": "g.RestoreContracts(new GameStateManager.ContractSaveState{CompletedMask=1,CompletedContracts=1});g.ElevatorRepaired=true;g.SetScreen(GameScreen.Pause);g.SetScreen(GameScreen.Contracts);return g.CanAcceptContract(4);",
+    "result": false
+  },
+  {
+    "code": "g.SetScreen(GameScreen.Playing);PlayerFPSController.Instance.TakeDamage(99999,PlayerFPSController.Instance.transform.position);return g.CurrentScreen.ToString();",
+    "result": "Knockout"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_KnockoutRecover\").onClick.Invoke();return new{screen=g.CurrentScreen.ToString(),health=PlayerFPSController.Instance.Health};",
+    "result": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "language": "en",
+    "recovery": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "code": "g.SetScreen(GameScreen.EscapeDossier);return g.CurrentScreen.ToString();",
+    "result": "EscapeDossier"
+  },
+  {
+    "code": "LocalizationDB.SetLanguage(\"zh\");g.RestoreContracts(new GameStateManager.ContractSaveState());g.ElevatorRepaired=false;g.SetScreen(GameScreen.Contracts);return g.CurrentScreen.ToString();",
+    "result": "Contracts"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Contract_1\").onClick.Invoke();g.SetScreen(GameScreen.Contracts);return new {active=g.ActiveContractIndex,buttons=Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Where(b=>b.name.StartsWith(\"Contract_\")).OrderBy(b=>b.name).Select(b=>new{b.name,b.interactable,text=b.GetComponentInChildren<Text>().text}).ToArray()};",
+    "result": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "进行中"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        }
+      ]
+    }
+  },
+  {
+    "language": "zh",
+    "active_callback": {
+      "active": 1,
+      "buttons": [
+        {
+          "name": "Contract_0",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_1",
+          "interactable": false,
+          "text": "进行中"
+        },
+        {
+          "name": "Contract_2",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_3",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        },
+        {
+          "name": "Contract_4",
+          "interactable": false,
+          "text": "已有进行中的合约"
+        }
+      ]
+    }
+  },
+  {
+    "code": "g.RestoreContracts(new GameStateManager.ContractSaveState{CompletedMask=1,CompletedContracts=1});g.ElevatorRepaired=true;g.SetScreen(GameScreen.Pause);g.SetScreen(GameScreen.Contracts);return g.CanAcceptContract(4);",
+    "result": false
+  },
+  {
+    "code": "g.SetScreen(GameScreen.Playing);PlayerFPSController.Instance.TakeDamage(99999,PlayerFPSController.Instance.transform.position);return g.CurrentScreen.ToString();",
+    "result": "Knockout"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_KnockoutRecover\").onClick.Invoke();return new{screen=g.CurrentScreen.ToString(),health=PlayerFPSController.Instance.Health};",
+    "result": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "language": "zh",
+    "recovery": {
+      "screen": "Playing",
+      "health": 100.0
+    }
+  },
+  {
+    "code": "g.SetScreen(GameScreen.EscapeDossier);return g.CurrentScreen.ToString();",
+    "result": "EscapeDossier"
+  },
+  {
+    "code": "LocalizationDB.SetLanguage(\"ru\");g.SetScreen(GameScreen.Pause);return g.CurrentScreen.ToString();",
+    "result": "Pause"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_PauseSettings\").onClick.Invoke();return g.CurrentScreen.ToString();",
+    "result": "Settings"
+  },
+  {
+    "button": "Btn_PauseSettings",
+    "result": "Settings"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_SettingsDone\").onClick.Invoke();return g.CurrentScreen.ToString();",
+    "result": "Pause"
+  },
+  {
+    "button": "Btn_SettingsDone",
+    "result": "Pause"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_PauseChar\").onClick.Invoke();return g.CurrentScreen.ToString();",
+    "result": "Wardrobe"
+  },
+  {
+    "button": "Btn_PauseChar",
+    "result": "Wardrobe"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"BtnDone\").onClick.Invoke();return g.CurrentScreen.ToString();",
+    "result": "Pause"
+  },
+  {
+    "button": "BtnDone",
+    "result": "Pause"
+  },
+  {
+    "code": "Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b=>b.name==\"Btn_Resume\").onClick.Invoke();return g.CurrentScreen.ToString();",
+    "result": "Playing"
+  },
+  {
+    "button": "Btn_Resume",
+    "result": "Playing"
+  }
+]

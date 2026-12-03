@@ -1,4 +1,4 @@
-using HowToVibeCoder.Entities;
+﻿using HowToVibeCoder.Entities;
 using System;
 using System.Collections;
 using HowToVibeCoder.Audio;
@@ -98,7 +98,6 @@ namespace HowToVibeCoder.Player
         private readonly float _damageSlowDuration = 0.25f;
         private bool _sprintExhausted;
         private float _co2Cooldown;
-        private float _knockoutTimer;
         private GameObject _deployedBaitProp;
         private Light _baitLight;
         public bool DamageSlowed => _damageSlowTimer > 0;
@@ -189,9 +188,9 @@ namespace HowToVibeCoder.Player
 
             if (gsm.CurrentScreen == GameScreen.Knockout)
             {
-                _knockoutTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
-                if (_knockoutTimer <= 0 || GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0))
-                    RecoverAtReception(gsm);
+                // Keep the medical report readable until an explicit recovery action.
+                if (gsm.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Space))
+                    RecoverFromKnockout();
                 return;
             }
             if (gsm.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Escape))
@@ -923,7 +922,6 @@ namespace HowToVibeCoder.Player
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.ResetAfterKnockout();
             if (HowToVibeCoder.Floor2.Floor2Director.Instance) HowToVibeCoder.Floor2.Floor2Director.Instance.HandleKnockout();
             CampaignProgress.Active?.HandleKnockout();
-            _knockoutTimer = 2.5f;
             gsm.SetScreen(GameScreen.Knockout);
         }
 

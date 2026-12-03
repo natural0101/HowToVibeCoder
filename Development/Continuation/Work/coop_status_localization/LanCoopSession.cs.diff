@@ -1,0 +1,90 @@
+--- a/Assets/Scripts/Runtime/Coop/LanCoopSession.cs
++++ b/Assets/Scripts/Runtime/Coop/LanCoopSession.cs
+@@ -93,7 +93,8 @@
+ 
+         public CoopRole Role { get; private set; } = CoopRole.Offline;
+         public int LocalPlayerId { get; private set; }
+-        public string StatusText { get; private set; } = string.Empty;
++        private CoopStatusMessage _statusText;
++        public string StatusText => _statusText.Text;
+         public int ConnectedPlayerCount => Role == CoopRole.Offline ? 1 : Mathf.Min(MaxPlayers, 1 + _remoteAvatars.Count);
+         public bool IsCoopActive => Role != CoopRole.Offline;
+ 
+@@ -311,11 +312,7 @@
+                     Role = CoopRole.Host;
+                 }
+ 
+-                StatusText = LocalizationDB.FormatT(
+-                    "Steam P2P лобби ({0}/{1})",
+-                    "Steam P2P lobby ({0}/{1})",
+-                    Mathf.Clamp(count, 1, MaxPlayers),
+-                    MaxPlayers);
++                _statusText = new CoopStatusMessage("Комната Steam: игроков {0}/{1}", "Steam room: {0}/{1} players", "Steam 房间：{0}/{1} 名玩家", Mathf.Clamp(count, 1, MaxPlayers), MaxPlayers);
+ 
+                 SendHelloPacket();
+             }
+@@ -324,7 +321,7 @@
+         public void StartSoloShift()
+         {
+             ShutdownSession();
+-            StatusText = LocalizationDB.T("Соло-смена", "Solo shift");
++            _statusText = new CoopStatusMessage("Одиночная смена", "Solo shift", "单人班次");
+         }
+ 
+         public void StartCoopHost(bool preferSteam = true)
+@@ -346,16 +343,16 @@
+             bool lanBound = TryStartLanHostSockets(out string lanError);
+             if (!steamHosted && !lanBound)
+             {
+-                StatusText = LocalizationDB.FormatT("Ошибка хоста: {0}", "Host error: {0}", lanError);
++                _statusText = new CoopStatusMessage("Не удалось создать комнату: {0}", "Could not create the room: {0}", "无法创建房间：{0}", lanError);
+                 ShutdownSession();
+                 return;
+             }
+ 
+             Role = CoopRole.Host;
+             _hostPlayerId = LocalPlayerId;
+-            StatusText = steamHosted
+-                ? LocalizationDB.T("Комната Steam P2P + LAN открыта (до 3 игроков)", "Steam P2P + LAN room open (up to 3 players)")
+-                : LocalizationDB.FormatT("Хост LAN запущен (порт {0})", "Hosting LAN session (port {0})", GameplayPort);
++            _statusText = steamHosted
++                ? new CoopStatusMessage("Комната Steam / LAN: до 3 игроков", "Steam / LAN room: up to 3 players", "Steam / 局域网房间：最多 3 名玩家")
++                : new CoopStatusMessage("Комната в локальной сети открыта. Порт {0}.", "LAN room is open. Port {0}.", "局域网房间已开启，端口 {0}。", GameplayPort);
+             GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
+         }
+ 
+@@ -373,9 +370,7 @@
+                 return;
+             }
+ 
+-            StatusText = LocalizationDB.T(
+-                "Steam не запущен — пригласи друзей по LAN / IP",
+-                "Steam not running — invite friends via LAN / IP");
++            _statusText = new CoopStatusMessage("Steam не подключён. Пригласи друзей по IP.", "Steam is offline. Invite friends by IP address.", "Steam 未连接，请通过 IP 地址邀请好友。");
+             GameStateManager.Instance?.RequestBanner(StatusText, 3.2f);
+         }
+ 
+@@ -419,7 +414,7 @@
+             {
+                 if (!IPAddress.TryParse(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress.Trim(), out var ip))
+                 {
+-                    StatusText = LocalizationDB.T("Неверный IP-адрес", "Invalid IP address");
++                    _statusText = new CoopStatusMessage("Неверный IP-адрес. Проверь адрес ведущего.", "Invalid IP address. Check the host address.", "IP 地址无效，请检查房主的地址。");
+                     return;
+                 }
+ 
+@@ -434,12 +429,12 @@
+ 
+                 SendHelloPacket();
+ 
+-                StatusText = LocalizationDB.FormatT("Подключено к {0}", "Connected to {0}", ip);
++                _statusText = new CoopStatusMessage("Подключено к {0}", "Connected to {0}", "已连接到 {0}", ip);
+                 GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
+             }
+             catch (Exception ex)
+             {
+-                StatusText = LocalizationDB.FormatT("Ошибка подключения: {0}", "Join error: {0}", ex.Message);
++                _statusText = new CoopStatusMessage("Не удалось подключиться: {0}", "Could not connect: {0}", "无法连接：{0}", ex.Message);
+                 ShutdownSession();
+             }
+         }

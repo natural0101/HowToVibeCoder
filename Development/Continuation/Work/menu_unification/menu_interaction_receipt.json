@@ -1,0 +1,41 @@
+[
+  {
+    "code": "g.SetScreen(GameScreen.Playing);g.Cash=23;p.TakeDamage(99999,p.transform.position);return new{screen=g.CurrentScreen.ToString(),g.LastKnockoutFine,g.Cash};",
+    "result": {
+      "screen": "Knockout",
+      "LastKnockoutFine": 23,
+      "Cash": 0
+    }
+  },
+  {
+    "code": "return g.CurrentScreen.ToString();",
+    "result": "Knockout"
+  },
+  {
+    "code": "InputSystem.QueueStateEvent(Mouse.current,new MouseState{position=new Vector2(16,16),buttons=1});return \"background click queued\";",
+    "result": "background click queued"
+  },
+  {
+    "code": "InputSystem.QueueStateEvent(Mouse.current,new MouseState{position=new Vector2(16,16)});return g.CurrentScreen.ToString();",
+    "result": "Knockout"
+  },
+  {
+    "code": "InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState(Key.Space));return \"space queued\";",
+    "result": "space queued"
+  },
+  {
+    "code": "InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState());return g.CurrentScreen.ToString();",
+    "result": "Playing"
+  },
+  {
+    "code": "var f=typeof(GameUIManager).GetField(\"_coopIpInput\",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);var l=typeof(GameUIManager).GetField(\"_lobbyIpInput\",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);((InputField)f.GetValue(ui)).text=\"192.168.10.24\";((InputField)l.GetValue(ui)).text=\"10.0.0.18\";LocalizationDB.SetLanguage(\"en\");return new{settings=((InputField)f.GetValue(ui)).text,lobby=((InputField)l.GetValue(ui)).text};",
+    "result": {
+      "settings": "192.168.10.24",
+      "lobby": "10.0.0.18"
+    }
+  },
+  {
+    "code": "LocalizationDB.SetLanguage(\"ru\");g.SetScreen(GameScreen.CoopLobby);return g.CurrentScreen.ToString();",
+    "result": "CoopLobby"
+  }
+]

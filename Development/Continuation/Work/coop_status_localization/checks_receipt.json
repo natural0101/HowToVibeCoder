@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "runtime_compile": "PASS",
+  "formatter_checks": "PASS status variants=93; existing-message language switch RU/EN/ZH; exact diagnostic detail; default-empty fallback",
+  "staged_sha256": {
+    "SteamCoopTransport.cs": "b53acabd72bf9d5393c1da02978c778007b5209673fdce4deec9fe372e2aa855",
+    "LanCoopSession.cs": "45ae28694d0d6ae66b0fd848ed79c9af5c49accc2e3be57abc9c6e55ab7fd555",
+    "CoopStatusMessage.cs": "33eac4fe4ec357b9c2616740e6fa6e22dca0268256244b4f602c51576dea9dbd"
+  },
+  "owning_unchanged": true,
+  "scope_verified": "Only manifest-listed status property/assignment changes; exact non-status text and diagnostics logs preserved",
+  "limits": "DOTNET_PROCESSOR_COUNT=2, subprocess timeout120s, no Unity/network calls",
+  "not_verified": [
+    "live room status pixels",
+    "real Steam/LAN connection",
+    "standalone after integration"
+  ]
+}

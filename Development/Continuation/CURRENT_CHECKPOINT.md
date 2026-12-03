@@ -40,3 +40,11 @@ Runtime и Editor Roslyn compile PASS. Свежие реальные 1920×1080 
 
 
 Установщик завершён: outputs/HowToVibeCoder_Development_Setup.exe текущего чата. Изолированная установка PASS, все204файла совпали с точной сборкой поSHA256. Запущен именно установленный EXE, MainMenu screenshot и Play callback PASS; root просмотрел свежие пиксели. Настройки, saves и прежние uninstall registry keys восстановлены точно. Это не прохождение кампании и не доказательство всей native-навигации; ранее описанный foreground-блок для неё сохраняется.
+
+## Дополнительная живая приёмка меню
+
+Knockout больше не закрывается автоматически через2.5сек или любымLMB; остаютсяSpace (со screen-frame guard) и кнопка восстановления. Проверены: ожидание3.2сек, клик по фону, Space, fine23 приcash23, health восстановления; UI-кадры RU/EN/ZH просмотрены. Pause→Settings→Pause и Pause→Wardrobe→Pause→Playing проверены через реальные UI callbacks. Ввод обоихIP переживает language rebuild; символ★ без глифа заменён текстовым обозначением хоста. Steam/LAN statuses теперь RU/EN/ZH и переводятся при чтении; compile+93format checks, реальныеRU/ZH lobby кадры просмотрены. Настройки/saves/character.json восстанавливаются QA helper. Эти последние правки ещё НЕ входят в ранее выданный установщик.
+
+Настоящий Continue изcheckpoint c766... прошёл точную сверку сохранённого состояния; run073556 остановлен на маршруте возлеNPC (не ошибка загрузки). Подготовлен независимый dynamic_navigation driver, текущий run074627. Никаких gameplaymutations.
+
+Root visual rejects: Viktoria modularv1 (грудные чашки/плечевые разрывы),v2 (пояса торса/наплечники). v3 — силуэт торса улучшен, close/profile/deform ещё впереди, не установлен. Hero v8 костюм и левый хват не приняты; v9 tailoring отклонён по новым пересечениям. Выбран поиск качественногоCC0garment source вместо дальнейшего подгона аналитических плоскостей.
