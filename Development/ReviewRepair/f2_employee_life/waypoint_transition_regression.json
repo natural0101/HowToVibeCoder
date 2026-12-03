@@ -1,0 +1,7 @@
+{
+  "status": "PASS_RED_GREEN",
+  "realSharedStepHelper": "PASS94",
+  "oldCombatDeadZoneMutant": "EXPECTED_FAIL",
+  "failure": "Regression:0.19m remaining still advances toward0.12m waypoint radius",
+  "liveProjectEdited": false
+}

@@ -38,7 +38,7 @@ namespace HowToVibeCoder.Editor
             _props=new GameObject("Floor2_HR_Props").transform;
             _font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
             if(!_font)throw new FileNotFoundException("Missing Onest plate font.");
-            BuildArchitectureRenovated();BuildStations();BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
+            BuildArchitectureRenovated();BuildStations();BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
                     foreach(var material in renderer.sharedMaterials)

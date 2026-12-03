@@ -1,0 +1,20 @@
+{
+  "output_root": "/content/drive/MyDrive/3D_Studio_Colab/HowToVibeCoder_OfficeProps_20261203",
+  "source_root": "/content/vibe_office_inputs",
+  "jobs": [
+    {
+      "id": "office_boucle_chair",
+      "image": "chair_threequarter.png",
+      "seed": 403,
+      "ready": true
+    }
+  ],
+  "references": [
+    "chair_front.png",
+    "chair_side.png",
+    "chair_back.png"
+  ],
+  "input_sha256": "47553d7f62481470af1a7e8babd5ad94518f6253a67c626fa4e8444c3ed38595",
+  "model": "microsoft/TRELLIS.2-4B",
+  "conditioning": "single image; front-side-back sheet only for QA"
+}

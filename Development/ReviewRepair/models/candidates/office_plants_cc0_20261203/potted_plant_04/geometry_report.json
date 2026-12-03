@@ -1,0 +1,45 @@
+{
+  "asset": "potted_plant_04",
+  "source_bounds": [
+    [
+      -0.08394315838813782,
+      -0.1008082702755928,
+      0.0003753884811885655
+    ],
+    [
+      0.08394316583871841,
+      0.08394315838813782,
+      0.26783305406570435
+    ]
+  ],
+  "output_bounds": [
+    [
+      -0.08394315838813782,
+      -0.1008082702755928,
+      0.0
+    ],
+    [
+      0.08394316583871841,
+      0.08394315838813782,
+      0.26745766401290894
+    ]
+  ],
+  "lods": [
+    {
+      "file": "potted_plant_04_LOD0.glb",
+      "triangles": 7549,
+      "bytes": 2084324
+    },
+    {
+      "file": "potted_plant_04_LOD1.glb",
+      "triangles": 4904,
+      "bytes": 2027040
+    },
+    {
+      "file": "potted_plant_04_LOD2.glb",
+      "triangles": 3018,
+      "bytes": 1980584
+    }
+  ],
+  "note": "No rendering or GPU used. Root must visually review in scene."
+}

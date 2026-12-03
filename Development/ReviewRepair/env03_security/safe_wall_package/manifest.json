@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+  "model": "Assets/Models/Floor4_CAD/f4_wall.glb",
+  "scene": "Assets/Scenes/Floor4_Security.unity",
+  "material": "Assets/Materials/UpperFloors/SecurityPartitionBacking.asset",
+  "source": "BuildTools/generate_upper_floors_cad.py",
+  "modelGuid": "eefe143cd2c4ece4bb400221c7b53ac7",
+  "instanceCount": 60,
+  "expectedTriangles": 4104,
+  "expectedMaterialNames": [
+    "Gunmetal anodized",
+    "Security cassette powdercoat",
+    "Security folded edge metal"
+  ],
+  "candidateSha256": "77c6a810b99ff9246433a960056fb6d82556cbffea0ee0308a3ab4454c7fdd62",
+  "trackedFiles": [
+    {
+      "path": "Assets/Scenes/Floor4_Security.unity",
+      "sha256": "da9bc4b22f2e9e6abf201926fe2cb001db656731c154b160644953d360e73dfa",
+      "mutated": true
+    },
+    {
+      "path": "Assets/Scenes/Floor4_Security.unity.meta",
+      "sha256": "a0aacee9601daebabc56e57efdd7da42cbf32c381ab1f07f29480fbaa1b38708",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Models/Floor4_CAD/f4_wall.glb",
+      "sha256": "0b7fdc7be97cfe6c7bdf49d50ca900f95e4cf53bb304712a90f82800b2e5274f",
+      "mutated": true
+    },
+    {
+      "path": "Assets/Models/Floor4_CAD/f4_wall.glb.meta",
+      "sha256": "1d08e25ac029eb8eb88c599e7e5e26e952f0db147736c75b2fc8244c0a09d3d5",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Materials/UpperFloors/SecurityPartitionBacking.asset",
+      "sha256": "3b87eebb3f4a154d9d94236f63fc0ccd7202530ba8f1e3492360d0ed819ca4cd",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Materials/UpperFloors/SecurityPartitionBacking.asset.meta",
+      "sha256": "6254a130d3c5f34b010b417ae56fe4c815c82b7dfd34da9781f14dbea9543284",
+      "mutated": false
+    },
+    {
+      "path": "BuildTools/generate_upper_floors_cad.py",
+      "sha256": "bb642127735a74b39961e14214edd8ba7ee390c6914fdc468208ff0b05df88e3",
+      "mutated": true
+    },
+    {
+      "path": "Assets/Scripts/Editor/DepartmentWallMaterialBuilder.cs",
+      "sha256": "13a49a2fa093bd2ba18569dea92dc29aa919c95fc7d498bd2f6594362369b41f",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Scripts/Editor/DepartmentWallMaterialBuilder.cs.meta",
+      "sha256": "d13a2c37d15c76de6136ba6dd9430c94782a70710cf3775e972b7e19254ef4f1",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+      "sha256": "0afc2b3c407e400086f059e2083c3d535a9413f08148f3458bc834cfca4a84f2",
+      "mutated": false
+    },
+    {
+      "path": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs.meta",
+      "sha256": "b33426710ef3ddbd8c306ea1b1859380d4ee69f65620fa60f2fa144c3fb5b1bf",
+      "mutated": false
+    }
+  ],
+  "oldFunction": "def f4wall():\n    box('Structural security wall',(0,0,2.4),(4,.20,4.8),black,.02)\n    for x in [-1,1]:\n        for z in [1.2,3.6]:box('Ceramic armour panel',(x,-.12,z),(1.965,.10,2.35),white,.028)\n    box('Security wall shadowline',(0,-.18,.18),(3.92,.035,.15),black,.008)",
+  "newFunction": "def f4wall():\n    # Replacement cassettes and real edge closures; preserve old collision envelope exactly.\n    def _cassette_box(name,center,size,material,bevel=.004):\n        o=box(name,center,size,material,bevel)\n        for modifier in o.modifiers:\n            if modifier.type=='BEVEL':modifier.segments=2\n        return o\n    backing=black # Preserve the exact material slot expected by DepartmentWallMaterialBuilder.\n    panel=mat('Security cassette powdercoat',(178,190,196),.08,.60)\n    edge=mat('Security folded edge metal',(91,105,114),.65,.42)\n    # Substrate ends inside closure profiles: never overlap visible coplanar end/top faces.\n    _cassette_box('Structural security wall',(0,0,2.3675),(3.964,.16,4.735),backing,.01)\n    # 1m-wide replaceable cassettes on BOTH sides: no exposed blank back of corridor partitions.\n    # 18mm vertical /20mm horizontal recessed fixing joints. No applied decals or decorative greebles.\n    for side in [-1,1]:\n        depth=.08 if side<0 else .02;center=-.12 if side<0 else .09\n        for col,x in enumerate([-1.485,-.495,.495,1.485]):\n            for row,z in enumerate([.7975,1.9225,3.0475,4.1725]):\n                _cassette_box('Security removable cassette %d %d %d'%(side,col,row),(x,center,z),(.972,depth,1.105),panel,.004)\n    # Wrapped end profiles make the partition thickness and finished top legible.\n    for side in [-1,1]:\n        _cassette_box('Security end closure',(side*1.991,-.04875,2.4),(.018,.2975,4.8),edge,.003)\n    # Exact old envelope: X +/-2, Z0..4.8, depth -0.1975..+0.1 in Blender coordinates.\n    _cassette_box('Security front plinth',(0,-.13875,.1075),(3.964,.1175,.215),edge,.004)\n    _cassette_box('Security rear plinth',(0,.09,.1075),(3.964,.02,.215),edge,.004)\n    _cassette_box('Security top closure',(0,-.04875,4.7675),(3.964,.2975,.065),edge,.004)"
+}

@@ -1,0 +1,185 @@
+[
+  {
+    "file": "calathea_orbifolia_01\\calathea_orbifolia_01_LOD0.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "calathea_orbifolia_01",
+        "doubleSided": true,
+        "alphaMode": "MASK"
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 2317740
+  },
+  {
+    "file": "calathea_orbifolia_01\\calathea_orbifolia_01_LOD1.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "calathea_orbifolia_01",
+        "doubleSided": true,
+        "alphaMode": "MASK"
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 2290340
+  },
+  {
+    "file": "calathea_orbifolia_01\\calathea_orbifolia_01_LOD2.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "calathea_orbifolia_01",
+        "doubleSided": true,
+        "alphaMode": "MASK"
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 2270092
+  },
+  {
+    "file": "pachira_aquatica_01\\pachira_aquatica_01_LOD0.glb",
+    "embedded_images": 6,
+    "materials": [
+      {
+        "name": "pachira_aquatica_01_bark",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "pachira_aquatica_01_leaves",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 3256128
+  },
+  {
+    "file": "pachira_aquatica_01\\pachira_aquatica_01_LOD1.glb",
+    "embedded_images": 6,
+    "materials": [
+      {
+        "name": "pachira_aquatica_01_bark",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "pachira_aquatica_01_leaves",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 3216016
+  },
+  {
+    "file": "pachira_aquatica_01\\pachira_aquatica_01_LOD2.glb",
+    "embedded_images": 6,
+    "materials": [
+      {
+        "name": "pachira_aquatica_01_bark",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "pachira_aquatica_01_leaves",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "MatteCeramic",
+        "doubleSided": true,
+        "alphaMode": null
+      },
+      {
+        "name": "DarkSoil",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 3185080
+  },
+  {
+    "file": "potted_plant_04\\potted_plant_04_LOD0.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "potted_plant_04",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 2084324
+  },
+  {
+    "file": "potted_plant_04\\potted_plant_04_LOD1.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "potted_plant_04",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 2027040
+  },
+  {
+    "file": "potted_plant_04\\potted_plant_04_LOD2.glb",
+    "embedded_images": 3,
+    "materials": [
+      {
+        "name": "potted_plant_04",
+        "doubleSided": true,
+        "alphaMode": null
+      }
+    ],
+    "bytes": 1980584
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "asset": "pachira_aquatica_01",
+  "source_bounds": [
+    [
+      -0.2374652475118637,
+      -0.3916022479534149,
+      -0.007645981386303902
+    ],
+    [
+      0.2656799554824829,
+      0.2157546728849411,
+      0.7274014353752136
+    ]
+  ],
+  "output_bounds": [
+    [
+      -0.2374652475118637,
+      -0.3916022479534149,
+      0.0
+    ],
+    [
+      0.2656799554824829,
+      0.23000000417232513,
+      1.0743473768234253
+    ]
+  ],
+  "lods": [
+    {
+      "file": "pachira_aquatica_01_LOD0.glb",
+      "triangles": 5613,
+      "bytes": 3256128
+    },
+    {
+      "file": "pachira_aquatica_01_LOD1.glb",
+      "triangles": 3829,
+      "bytes": 3216016
+    },
+    {
+      "file": "pachira_aquatica_01_LOD2.glb",
+      "triangles": 2556,
+      "bytes": 3185080
+    }
+  ],
+  "note": "No rendering or GPU used. Root must visually review in scene."
+}

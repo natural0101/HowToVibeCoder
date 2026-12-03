@@ -1,0 +1,1 @@
+HowToVibeCoder.Core.GameStateManager.Instance.SetScreen(HowToVibeCoder.Core.GameScreen.Playing); return new {cap=UnityEngine.Application.targetFrameRate, scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name};

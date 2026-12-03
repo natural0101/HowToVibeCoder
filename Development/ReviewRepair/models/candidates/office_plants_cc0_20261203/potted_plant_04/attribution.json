@@ -1,0 +1,42 @@
+{
+  "id": "potted_plant_04",
+  "species": "Haworthia zebra succulent",
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "source": "https://polyhaven.com/a/potted_plant_04",
+  "authors": {
+    "James Ray Cock": "All"
+  },
+  "files": [
+    {
+      "file": "potted_plant_04.bin",
+      "md5": "03774ca8e28e2aa30fb26cb68d5e0093",
+      "bytes": 241800,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin"
+    },
+    {
+      "file": "textures/potted_plant_04_nor_gl_1k.jpg",
+      "md5": "1c0b87906fd92c7b7ce5508110976474",
+      "bytes": 817786,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_nor_gl_1k.jpg"
+    },
+    {
+      "file": "textures/potted_plant_04_arm_1k.jpg",
+      "md5": "ed0030c6085bba45b6f63f3043b0b237",
+      "bytes": 478413,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_arm_1k.jpg"
+    },
+    {
+      "file": "textures/potted_plant_04_diff_1k.jpg",
+      "md5": "4a72fb3667fd3686ca4014f6676f59c4",
+      "bytes": 577545,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_diff_1k.jpg"
+    },
+    {
+      "file": "potted_plant_04_1k.gltf",
+      "md5": "077d481764145f6e5e256593aab427bb",
+      "bytes": 7081,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_04/potted_plant_04_1k.gltf"
+    }
+  ]
+}

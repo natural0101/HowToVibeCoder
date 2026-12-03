@@ -1,0 +1,364 @@
+{
+  "status": "MEASURED_CPU_ONLY",
+  "runtime": ".NET 6.0.21",
+  "sceneBoxCount": 273,
+  "measurementsPerLeg": 120,
+  "warmupPerLeg": 15,
+  "instrumentation": "Only grid/dequeue/enqueue counters injected into a staging COPY of the exact route helper. No runtime source edits.",
+  "costBoundary": "CPU wall-clock includes managed scanning of273 inflated serialized AABBs. No Unity Physics/PhysX, GPU, renderer or main-thread frame cost measured; timings cannot predict Unity physics cost.",
+  "results": [
+    {
+      "role": 0,
+      "leg": "spawn_to_first",
+      "start": [
+        -18,
+        8
+      ],
+      "goal": [
+        -14,
+        11.3
+      ],
+      "gridCells": 950,
+      "expandedNodes": 217,
+      "enqueuedNodes": 234,
+      "overlapEquivalentCalls": 295,
+      "edgePredicateCalls": 259,
+      "capsuleEquivalentCalls": 259,
+      "totalPhysicsEquivalentCalls": 554,
+      "waypoints": 4,
+      "cpuMedianMs": 0.3587,
+      "cpuP95Ms": 0.5175,
+      "cpuMaxMs": 0.5767,
+      "allocatedBytesPerCallIncludingStopwatch": 7128
+    },
+    {
+      "role": 0,
+      "leg": "Intake paperwork -> Coffee break",
+      "start": [
+        -14,
+        11.3
+      ],
+      "goal": [
+        -18,
+        8
+      ],
+      "gridCells": 950,
+      "expandedNodes": 593,
+      "enqueuedNodes": 620,
+      "overlapEquivalentCalls": 721,
+      "edgePredicateCalls": 645,
+      "capsuleEquivalentCalls": 645,
+      "totalPhysicsEquivalentCalls": 1366,
+      "waypoints": 4,
+      "cpuMedianMs": 0.9193,
+      "cpuP95Ms": 1.3076,
+      "cpuMaxMs": 1.4754,
+      "allocatedBytesPerCallIncludingStopwatch": 7408
+    },
+    {
+      "role": 0,
+      "leg": "Coffee break -> Intake paperwork",
+      "start": [
+        -18,
+        8
+      ],
+      "goal": [
+        -14,
+        11.3
+      ],
+      "gridCells": 950,
+      "expandedNodes": 217,
+      "enqueuedNodes": 234,
+      "overlapEquivalentCalls": 295,
+      "edgePredicateCalls": 259,
+      "capsuleEquivalentCalls": 259,
+      "totalPhysicsEquivalentCalls": 554,
+      "waypoints": 4,
+      "cpuMedianMs": 0.3575,
+      "cpuP95Ms": 0.5316,
+      "cpuMaxMs": 0.6268,
+      "allocatedBytesPerCallIncludingStopwatch": 7128
+    },
+    {
+      "role": 1,
+      "leg": "spawn_to_first",
+      "start": [
+        13,
+        8
+      ],
+      "goal": [
+        13,
+        8
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 0,
+      "edgePredicateCalls": 0,
+      "capsuleEquivalentCalls": 0,
+      "totalPhysicsEquivalentCalls": 0,
+      "waypoints": 0,
+      "cpuMedianMs": 0,
+      "cpuP95Ms": 0.0001,
+      "cpuMaxMs": 0.0001,
+      "allocatedBytesPerCallIncludingStopwatch": 72
+    },
+    {
+      "role": 1,
+      "leg": "Pitch table -> Coffee break",
+      "start": [
+        13,
+        8
+      ],
+      "goal": [
+        19,
+        9.7
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 1,
+      "edgePredicateCalls": 1,
+      "capsuleEquivalentCalls": 1,
+      "totalPhysicsEquivalentCalls": 2,
+      "waypoints": 1,
+      "cpuMedianMs": 0.0015,
+      "cpuP95Ms": 0.0015,
+      "cpuMaxMs": 0.0052,
+      "allocatedBytesPerCallIncludingStopwatch": 288
+    },
+    {
+      "role": 1,
+      "leg": "Coffee break -> Pitch table",
+      "start": [
+        19,
+        9.7
+      ],
+      "goal": [
+        13,
+        8
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 1,
+      "edgePredicateCalls": 1,
+      "capsuleEquivalentCalls": 1,
+      "totalPhysicsEquivalentCalls": 2,
+      "waypoints": 1,
+      "cpuMedianMs": 0.0019,
+      "cpuP95Ms": 0.0048,
+      "cpuMaxMs": 0.0146,
+      "allocatedBytesPerCallIncludingStopwatch": 288
+    },
+    {
+      "role": 2,
+      "leg": "spawn_to_first",
+      "start": [
+        21,
+        3
+      ],
+      "goal": [
+        21,
+        3
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 0,
+      "edgePredicateCalls": 0,
+      "capsuleEquivalentCalls": 0,
+      "totalPhysicsEquivalentCalls": 0,
+      "waypoints": 0,
+      "cpuMedianMs": 0,
+      "cpuP95Ms": 0.0001,
+      "cpuMaxMs": 0.0001,
+      "allocatedBytesPerCallIncludingStopwatch": 72
+    },
+    {
+      "role": 2,
+      "leg": "Design review -> Design review",
+      "start": [
+        21,
+        3
+      ],
+      "goal": [
+        21,
+        3
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 0,
+      "edgePredicateCalls": 0,
+      "capsuleEquivalentCalls": 0,
+      "totalPhysicsEquivalentCalls": 0,
+      "waypoints": 0,
+      "cpuMedianMs": 0,
+      "cpuP95Ms": 0.0001,
+      "cpuMaxMs": 0.0001,
+      "allocatedBytesPerCallIncludingStopwatch": 72
+    },
+    {
+      "role": 3,
+      "leg": "spawn_to_first",
+      "start": [
+        -18,
+        -16
+      ],
+      "goal": [
+        -18,
+        -16
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 0,
+      "edgePredicateCalls": 0,
+      "capsuleEquivalentCalls": 0,
+      "totalPhysicsEquivalentCalls": 0,
+      "waypoints": 0,
+      "cpuMedianMs": 0,
+      "cpuP95Ms": 0.0001,
+      "cpuMaxMs": 0.0001,
+      "allocatedBytesPerCallIncludingStopwatch": 72
+    },
+    {
+      "role": 3,
+      "leg": "Team lead rest -> Inspect meeting table",
+      "start": [
+        -18,
+        -16
+      ],
+      "goal": [
+        -19,
+        -20.8
+      ],
+      "gridCells": 540,
+      "expandedNodes": 367,
+      "enqueuedNodes": 389,
+      "overlapEquivalentCalls": 429,
+      "edgePredicateCalls": 413,
+      "capsuleEquivalentCalls": 413,
+      "totalPhysicsEquivalentCalls": 842,
+      "waypoints": 5,
+      "cpuMedianMs": 0.5902,
+      "cpuP95Ms": 0.8983,
+      "cpuMaxMs": 0.9664,
+      "allocatedBytesPerCallIncludingStopwatch": 4760
+    },
+    {
+      "role": 3,
+      "leg": "Inspect meeting table -> Team lead rest",
+      "start": [
+        -19,
+        -20.8
+      ],
+      "goal": [
+        -18,
+        -16
+      ],
+      "gridCells": 540,
+      "expandedNodes": 347,
+      "enqueuedNodes": 372,
+      "overlapEquivalentCalls": 423,
+      "edgePredicateCalls": 396,
+      "capsuleEquivalentCalls": 396,
+      "totalPhysicsEquivalentCalls": 819,
+      "waypoints": 4,
+      "cpuMedianMs": 0.5559,
+      "cpuP95Ms": 0.8235,
+      "cpuMaxMs": 0.8872,
+      "allocatedBytesPerCallIncludingStopwatch": 4672
+    },
+    {
+      "role": 4,
+      "leg": "spawn_to_first",
+      "start": [
+        13,
+        -6
+      ],
+      "goal": [
+        13,
+        -6
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 0,
+      "edgePredicateCalls": 0,
+      "capsuleEquivalentCalls": 0,
+      "totalPhysicsEquivalentCalls": 0,
+      "waypoints": 0,
+      "cpuMedianMs": 0,
+      "cpuP95Ms": 0.0001,
+      "cpuMaxMs": 0.0001,
+      "allocatedBytesPerCallIncludingStopwatch": 72
+    },
+    {
+      "role": 4,
+      "leg": "Laptop work -> Interview check-in",
+      "start": [
+        13,
+        -6
+      ],
+      "goal": [
+        13,
+        -4.5
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 1,
+      "edgePredicateCalls": 1,
+      "capsuleEquivalentCalls": 1,
+      "totalPhysicsEquivalentCalls": 2,
+      "waypoints": 1,
+      "cpuMedianMs": 0.0011,
+      "cpuP95Ms": 0.0011,
+      "cpuMaxMs": 0.0074,
+      "allocatedBytesPerCallIncludingStopwatch": 288
+    },
+    {
+      "role": 4,
+      "leg": "Interview check-in -> Laptop work",
+      "start": [
+        13,
+        -4.5
+      ],
+      "goal": [
+        13,
+        -6
+      ],
+      "gridCells": 0,
+      "expandedNodes": 0,
+      "enqueuedNodes": 0,
+      "overlapEquivalentCalls": 1,
+      "edgePredicateCalls": 1,
+      "capsuleEquivalentCalls": 1,
+      "totalPhysicsEquivalentCalls": 2,
+      "waypoints": 1,
+      "cpuMedianMs": 0.0011,
+      "cpuP95Ms": 0.0011,
+      "cpuMaxMs": 0.004,
+      "allocatedBytesPerCallIncludingStopwatch": 288
+    }
+  ],
+  "worstNominalFiveRoleBatch": {
+    "totalPhysicsEquivalentCalls": 2212,
+    "medianMs": 1.5542,
+    "p95Ms": 2.024,
+    "maxMs": 2.2007
+  },
+  "theoreticalCap": {
+    "maxGridCells": 4096,
+    "clearQueryUpperBound": 4097,
+    "edgeQueryConservativeUpperBound": 24608,
+    "note": "Exceptional save/lure/dynamic blocker states may expand far beyond nominal duty legs; this is a conservative combinatorial bound, not an observed workload."
+  },
+  "sceneSha256": "f4cea91a354b6c0361f9a02e7836dc4a685865d1378d202b84a57be3eb870088",
+  "stagedHelperSha256": "6cfea65a7f746de97768d0420d4ca3d6d51b3e680b659043e035576d20f43c7b",
+  "tieredCompilation": false,
+  "findUnchangedAfterWaypointFix": true,
+  "currentHelperSha256": "0526483be47fec808c270a14a0cca475027d9e9e393577eadadc2a7302498e52"
+}

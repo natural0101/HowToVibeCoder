@@ -1,0 +1,148 @@
+[
+  {
+    "id": "potted_plant_04",
+    "species": "Haworthia zebra succulent",
+    "license": "CC0-1.0",
+    "license_url": "https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/potted_plant_04",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "files": [
+      {
+        "file": "potted_plant_04.bin",
+        "md5": "03774ca8e28e2aa30fb26cb68d5e0093",
+        "bytes": 241800,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin"
+      },
+      {
+        "file": "textures/potted_plant_04_nor_gl_1k.jpg",
+        "md5": "1c0b87906fd92c7b7ce5508110976474",
+        "bytes": 817786,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_nor_gl_1k.jpg"
+      },
+      {
+        "file": "textures/potted_plant_04_arm_1k.jpg",
+        "md5": "ed0030c6085bba45b6f63f3043b0b237",
+        "bytes": 478413,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_arm_1k.jpg"
+      },
+      {
+        "file": "textures/potted_plant_04_diff_1k.jpg",
+        "md5": "4a72fb3667fd3686ca4014f6676f59c4",
+        "bytes": 577545,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_diff_1k.jpg"
+      },
+      {
+        "file": "potted_plant_04_1k.gltf",
+        "md5": "077d481764145f6e5e256593aab427bb",
+        "bytes": 7081,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_04/potted_plant_04_1k.gltf"
+      }
+    ]
+  },
+  {
+    "id": "calathea_orbifolia_01",
+    "species": "Calathea orbifolia",
+    "license": "CC0-1.0",
+    "license_url": "https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+    "authors": {
+      "Rob Tuytel": "scanning",
+      "Rico Cilliers": "modeling"
+    },
+    "files": [
+      {
+        "file": "textures/calathea_orbifolia_01_arm_1k.jpg",
+        "md5": "195b131e3812528555d2f8c18e148910",
+        "bytes": 421555,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg"
+      },
+      {
+        "file": "textures/calathea_orbifolia_01_diff_1k.jpg",
+        "md5": "a84ed342fdc66b44ddebdb1fd9bee1d5",
+        "bytes": 455819,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg"
+      },
+      {
+        "file": "calathea_orbifolia_01.bin",
+        "md5": "71dd2ea7aaba98bbd675db12ae382bbd",
+        "bytes": 407968,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/calathea_orbifolia_01/calathea_orbifolia_01.bin"
+      },
+      {
+        "file": "textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+        "md5": "93ff03e73a6483a29c272f8704f9d8dd",
+        "bytes": 581558,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg"
+      },
+      {
+        "file": "calathea_orbifolia_01_1k.gltf",
+        "md5": "7ff4de041509fbaa45f8f3dd52b3113d",
+        "bytes": 9309,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf"
+      }
+    ]
+  },
+  {
+    "id": "pachira_aquatica_01",
+    "species": "Pachira aquatica",
+    "license": "CC0-1.0",
+    "license_url": "https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/pachira_aquatica_01",
+    "authors": {
+      "Rob Tuytel": "scanning",
+      "Rico Cilliers": "modeling"
+    },
+    "files": [
+      {
+        "file": "textures/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+        "md5": "de36315221e10e1d594946a825678eae",
+        "bytes": 723624,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg"
+      },
+      {
+        "file": "textures/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+        "md5": "ce579513b75d94b077eb45107f78a513",
+        "bytes": 490166,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_1k.jpg"
+      },
+      {
+        "file": "textures/pachira_aquatica_01_leaves_diff_1k.jpg",
+        "md5": "32dde4e411de4fcaf3d4b88fb3a72913",
+        "bytes": 320484,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_1k.jpg"
+      },
+      {
+        "file": "textures/pachira_aquatica_01_bark_arm_1k.jpg",
+        "md5": "3b3a69f6e56a58eef1b3f314c855b2a8",
+        "bytes": 588614,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_arm_1k.jpg"
+      },
+      {
+        "file": "textures/pachira_aquatica_01_bark_diff_1k.jpg",
+        "md5": "70e2a72e0146e333f40ce8d2c36ddb7c",
+        "bytes": 592488,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg"
+      },
+      {
+        "file": "textures/pachira_aquatica_01_leaves_arm_1k.jpg",
+        "md5": "dd5afb417b488286d57ba5bf5fb71192",
+        "bytes": 372937,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_arm_1k.jpg"
+      },
+      {
+        "file": "pachira_aquatica_01.bin",
+        "md5": "4e3aa7e0cfa77099421a2b3b65211f1c",
+        "bytes": 2036788,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pachira_aquatica_01/pachira_aquatica_01.bin"
+      },
+      {
+        "file": "pachira_aquatica_01_1k.gltf",
+        "md5": "52839b556e333d0ec6460051e2723447",
+        "bytes": 13730,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pachira_aquatica_01/pachira_aquatica_01_1k.gltf"
+      }
+    ]
+  }
+]

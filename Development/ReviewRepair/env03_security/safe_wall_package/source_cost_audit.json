@@ -1,0 +1,1063 @@
+{
+  "status": "SOURCE_AUDIT_PASS_NOT_INSTALLED",
+  "instances": [
+    {
+      "id": "!u!1001 &12258894",
+      "position": [
+        8.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &18034522",
+      "position": [
+        26.0,
+        0.0,
+        22.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &60264703",
+      "position": [
+        7.0,
+        0.0,
+        14.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &99222857",
+      "position": [
+        24.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &120823237",
+      "position": [
+        -7.0,
+        0.0,
+        2.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &142504349",
+      "position": [
+        26.0,
+        0.0,
+        10.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &196386639",
+      "position": [
+        26.0,
+        0.0,
+        -2.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &248190719",
+      "position": [
+        -7.0,
+        0.0,
+        14.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &325664803",
+      "position": [
+        12.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &337609139",
+      "position": [
+        5.2,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        0.4,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &356453854",
+      "position": [
+        0.0,
+        4.8,
+        24.0
+      ],
+      "scale": [
+        2.2,
+        0.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &442271118",
+      "position": [
+        12.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &464139882",
+      "position": [
+        -24.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &471073387",
+      "position": [
+        26.0,
+        0.0,
+        -22.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &474892841",
+      "position": [
+        26.0,
+        0.0,
+        6.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &528097008",
+      "position": [
+        -5.2,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        0.4,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &538754293",
+      "position": [
+        -26.0,
+        0.0,
+        10.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &544957746",
+      "position": [
+        26.0,
+        0.0,
+        2.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &594175087",
+      "position": [
+        -26.0,
+        0.0,
+        -22.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &626512759",
+      "position": [
+        -26.0,
+        0.0,
+        -10.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &636169763",
+      "position": [
+        -20.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &670454463",
+      "position": [
+        -5.2,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        0.4,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &688100986",
+      "position": [
+        24.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &704145172",
+      "position": [
+        16.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &753456091",
+      "position": [
+        7.0,
+        0.0,
+        -6.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &941422004",
+      "position": [
+        -7.0,
+        0.0,
+        6.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &970016965",
+      "position": [
+        20.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &990821479",
+      "position": [
+        26.0,
+        0.0,
+        -6.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1031263085",
+      "position": [
+        7.0,
+        0.0,
+        2.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1038149082",
+      "position": [
+        -8.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1054876722",
+      "position": [
+        -26.0,
+        0.0,
+        -14.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1076149646",
+      "position": [
+        -16.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1076302756",
+      "position": [
+        -26.0,
+        0.0,
+        -2.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1096624507",
+      "position": [
+        -7.0,
+        0.0,
+        18.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1225293165",
+      "position": [
+        26.0,
+        0.0,
+        -18.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1239943820",
+      "position": [
+        20.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1254812258",
+      "position": [
+        -8.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1294906187",
+      "position": [
+        5.2,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        0.4,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1390396240",
+      "position": [
+        -26.0,
+        0.0,
+        -18.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1467503625",
+      "position": [
+        -26.0,
+        0.0,
+        22.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1534199128",
+      "position": [
+        -26.0,
+        0.0,
+        6.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1570062674",
+      "position": [
+        26.0,
+        0.0,
+        -10.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1622740577",
+      "position": [
+        -26.0,
+        0.0,
+        18.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1665872441",
+      "position": [
+        -20.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1672533471",
+      "position": [
+        26.0,
+        0.0,
+        18.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1707450076",
+      "position": [
+        -26.0,
+        0.0,
+        2.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1733572185",
+      "position": [
+        -12.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1762393437",
+      "position": [
+        7.0,
+        0.0,
+        18.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1779501450",
+      "position": [
+        8.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1793370026",
+      "position": [
+        -7.0,
+        0.0,
+        -6.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1811197502",
+      "position": [
+        26.0,
+        0.0,
+        -14.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1829064655",
+      "position": [
+        -26.0,
+        0.0,
+        14.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1914888456",
+      "position": [
+        -12.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1926495550",
+      "position": [
+        7.0,
+        0.0,
+        6.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &1928656548",
+      "position": [
+        -26.0,
+        0.0,
+        -6.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &2004884394",
+      "position": [
+        0.0,
+        4.8,
+        -24.0
+      ],
+      "scale": [
+        2.2,
+        0.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &2018022611",
+      "position": [
+        26.0,
+        0.0,
+        14.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &2052081963",
+      "position": [
+        -16.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &2095965581",
+      "position": [
+        16.0,
+        0.0,
+        24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    },
+    {
+      "id": "!u!1001 &2122784860",
+      "position": [
+        -24.0,
+        0.0,
+        -24.0
+      ],
+      "scale": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "meshOverrides": [],
+      "materialOverridePaths": [
+        "m_Materials.Array.data[0]"
+      ]
+    }
+  ],
+  "meshOverrideCount": 0,
+  "before": {
+    "triangles": 1128,
+    "sections": 2,
+    "materials": [
+      "Gunmetal anodized",
+      "Ceramic security cladding"
+    ],
+    "bytes": 61368
+  },
+  "after": {
+    "triangles": 4104,
+    "sections": 3,
+    "materials": [
+      "Gunmetal anodized",
+      "Security cassette powdercoat",
+      "Security folded edge metal"
+    ],
+    "bytes": 196780
+  },
+  "instanceCount": 60,
+  "totalTrianglesBefore": 67680,
+  "totalTrianglesAfter": 246240,
+  "totalTriangleDelta": 178560,
+  "totalSectionsBefore": 120,
+  "totalSectionsAfter": 180,
+  "sectionDelta": 60,
+  "scaleGroups": {
+    "[1.0, 1.5, 1.0]": 44,
+    "[1.0, 1.0, 1.0]": 10,
+    "[0.4, 1.5, 1.0]": 4,
+    "[2.2, 0.5, 1.0]": 2
+  },
+  "referenceScope": [
+    "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scenes\\Floor4_Security.unity"
+  ],
+  "batchCaveat": "Sections are theoretical full-visibility base-pass submissions before batching, NOT measured draw calls. Shadows/additional passes/culling/SRP/static batching change actual counts.",
+  "transientProfilerCaveat": "Compare candidate clones to original-mesh clones; production static batching can differ. Keep frame cap and quality fixed; report unavailable GPU timers as unavailable."
+}

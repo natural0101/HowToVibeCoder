@@ -1,0 +1,1 @@
+UnityEditor.EditorApplication.delayCall += () => UnityEditor.EditorApplication.Exit(0); return true;

@@ -1,0 +1,1325 @@
+[
+  {
+    "frame": 24,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -18.8893223,
+          0.0,
+          7.8840003
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 1.8989265,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-18.88932228088379,\"y\":0.0,\"z\":7.884000301361084},\"Rotation\":{\"x\":0.0,\"y\":-0.7476032376289368,\"z\":0.0,\"w\":0.6641456484794617},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 40.8789253,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":0.9968423247337341,\"z\":0.0,\"w\":0.07940640300512314},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07063835114240647,\"z\":0.0,\"w\":0.9975020289421082},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 46.8789253,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9850483536720276,\"z\":0.0,\"w\":0.17227816581726075},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 42.8789253,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":0.9968423247337341,\"z\":0.0,\"w\":0.07940640300512314},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 147,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514443397521973,\"z\":0.0,\"w\":0.6597965359687805},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 34.46502,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":1.3181070679380014e-9},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437601685523987,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 40.46502,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853755682706833},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 36.46502,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":1.3181070679380014e-9},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 270,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 28.2808781,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":8.686299051291209e-17},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 34.2808647,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 30.2808723,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":8.686299051291209e-17},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 393,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 22.13137,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":6.341611007443737e-24},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 28.1313477,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 24.1313667,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":6.341611007443737e-24},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 517,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 15.9302,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.010752870768341e-31},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 21.9301777,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 17.9301968,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.010752870768341e-31},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 640,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 9.780934,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":2.9573720255924676e-38},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 15.7809191,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 11.7809324,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":2.9573720255924676e-38},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 763,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Pitch table",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 3.63097286,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.203895392974451e-45},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 9.630956,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Laptop work",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 5.63097048,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.203895392974451e-45},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 886,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          14.9242563,
+          0.0,
+          8.545205
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Coffee break",
+        "routePoints": 1,
+        "routeStep": 0,
+        "dutyStop": 1,
+        "dwellSeconds": 18.0,
+        "repathWait": 0.550375342,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":14.924256324768067,\"y\":0.0,\"z\":8.545205116271973},\"Rotation\":{\"x\":0.0,\"y\":0.603084921836853,\"z\":0.0,\"w\":0.7976770401000977},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Team lead rest",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 3.48098826,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853754937648773},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -5.599986
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Interview check-in",
+        "routePoints": 1,
+        "routeStep": 0,
+        "dutyStop": 1,
+        "dwellSeconds": 24.0,
+        "repathWait": 2.5497613,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-5.5999860763549809},\"Rotation\":{\"x\":0.0,\"y\":0.16822899878025056,\"z\":0.0,\"w\":0.9857479333877564},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  },
+  {
+    "frame": 1009,
+    "screen": "Playing",
+    "player": [
+      0.0,
+      0.05,
+      19.0
+    ],
+    "employees": [
+      {
+        "role": "OfficeManager",
+        "position": [
+          -20.1118927,
+          0.0,
+          7.724535
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Intake paperwork",
+        "routePoints": 4,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 38.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":0,\"Position\":{\"x\":-20.111892700195314,\"y\":0.0,\"z\":7.72453498840332},\"Rotation\":{\"x\":0.0,\"y\":-0.7514442801475525,\"z\":0.0,\"w\":0.6597965955734253},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "FoosballChampion",
+        "position": [
+          18.8113232,
+          0.0,
+          9.646541
+        ],
+        "home": [
+          13.0,
+          0.0,
+          8.0
+        ],
+        "activity": "Coffee break",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 1,
+        "dwellSeconds": 16.8998375,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":1,\"Position\":{\"x\":18.811323165893556,\"y\":0.0,\"z\":9.646540641784668},\"Rotation\":{\"x\":0.0,\"y\":0.0998845249414444,\"z\":0.0,\"w\":0.9949990510940552},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "PajamaSenior",
+        "position": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "home": [
+          21.0,
+          0.0,
+          3.0
+        ],
+        "activity": "Design review",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 0,
+        "dwellSeconds": 50.0,
+        "repathWait": 0.0,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437602430582047,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CatTeamLead",
+        "position": [
+          -16.0895672,
+          0.0,
+          -16.919836
+        ],
+        "home": [
+          -18.0,
+          0.0,
+          -16.0
+        ],
+        "activity": "Inspect meeting table",
+        "routePoints": 3,
+        "routeStep": 0,
+        "dutyStop": 1,
+        "dwellSeconds": 14.0,
+        "repathWait": 0.399886,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":3,\"Position\":{\"x\":-16.089567184448243,\"y\":0.0,\"z\":-16.919836044311525},\"Rotation\":{\"x\":0.0,\"y\":-0.8467071652412415,\"z\":0.0,\"w\":-0.5320592522621155},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      },
+      {
+        "role": "CameraOffRemote",
+        "position": [
+          13.0,
+          0.0,
+          -4.680035
+        ],
+        "home": [
+          13.0,
+          0.0,
+          -6.0
+        ],
+        "activity": "Interview check-in",
+        "routePoints": 0,
+        "routeStep": 0,
+        "dutyStop": 1,
+        "dwellSeconds": 18.9996719,
+        "repathWait": 1.39982307,
+        "windup": 0.0,
+        "attackCooldown": 3.0,
+        "Health": 280.0,
+        "Ego": 180.0,
+        "Subdued": false,
+        "Resolved": false,
+        "clearPlayerSight": false,
+        "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-4.68003511428833},\"Rotation\":{\"x\":0.0,\"y\":1.5457990443223935e-9,\"z\":0.0,\"w\":1.0},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+      }
+    ],
+    "projectiles": 0
+  }
+]

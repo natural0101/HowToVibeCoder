@@ -1,0 +1,65 @@
+{
+  "status": "ONE_INSTANCE_EDITOR_GEOMETRY_VISUAL_PASS_GLOBAL_INSTALL_PENDING",
+  "views_reviewed": [
+    "before_front",
+    "candidate_front",
+    "before_back",
+    "candidate_back",
+    "candidate_end",
+    "candidate_top"
+  ],
+  "observed": [
+    "Finished rear cassette surface replaces blank structural back",
+    "End and top closure visibly meet at original envelope",
+    "Front cassette joints are legible at player height"
+  ],
+  "limits": [
+    "Economy QA setting20FPS, not full-quality/standalone art acceptance",
+    "No global replacement",
+    "Global frame-time/material-batch delta not yet measured",
+    "Ceiling and lighting still flat"
+  ],
+  "receipt": {
+    "mode": "TRANSIENT_ONE_INSTANCE_AB",
+    "candidatePath": "Assets/Models/ReviewCandidates/f4_wall_cassette_preview.glb",
+    "originalPosition": [
+      -7.0,
+      0.0,
+      14.0
+    ],
+    "originalScale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "originalBoundsMin": [
+      -7.10000038,
+      0.0,
+      12.0
+    ],
+    "originalBoundsMax": [
+      -6.8025,
+      4.8,
+      16.0
+    ],
+    "candidateBoundsMin": [
+      -7.10000038,
+      0.0,
+      12.0
+    ],
+    "candidateBoundsMax": [
+      -6.8025,
+      4.8,
+      16.0
+    ],
+    "originalColliderCount": 1,
+    "wallInstanceCount": 60,
+    "unchangedSiblingRenderers": 59,
+    "restorePassed": true,
+    "frame": 141,
+    "performanceMeasured": false
+  },
+  "console_errors": 0,
+  "session_exit_code": 0,
+  "qa_state_restored": true
+}

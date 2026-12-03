@@ -1,0 +1,72 @@
+[
+  {
+    "file": "calathea_orbifolia_01\\calathea_orbifolia_01_LOD1_geometry.glb",
+    "bytes": 84640,
+    "material_names": [
+      "calathea_orbifolia_01",
+      "MatteCeramic",
+      "DarkSoil"
+    ],
+    "triangles": 2761,
+    "images": 0,
+    "geometry_binary_preserved": true
+  },
+  {
+    "file": "calathea_orbifolia_01\\calathea_orbifolia_01_LOD2_geometry.glb",
+    "bytes": 64392,
+    "material_names": [
+      "calathea_orbifolia_01",
+      "MatteCeramic",
+      "DarkSoil"
+    ],
+    "triangles": 1899,
+    "images": 0,
+    "geometry_binary_preserved": true
+  },
+  {
+    "file": "pachira_aquatica_01\\pachira_aquatica_01_LOD1_geometry.glb",
+    "bytes": 125972,
+    "material_names": [
+      "pachira_aquatica_01_bark",
+      "pachira_aquatica_01_leaves",
+      "MatteCeramic",
+      "DarkSoil"
+    ],
+    "triangles": 3829,
+    "images": 0,
+    "geometry_binary_preserved": true
+  },
+  {
+    "file": "pachira_aquatica_01\\pachira_aquatica_01_LOD2_geometry.glb",
+    "bytes": 95032,
+    "material_names": [
+      "pachira_aquatica_01_bark",
+      "pachira_aquatica_01_leaves",
+      "MatteCeramic",
+      "DarkSoil"
+    ],
+    "triangles": 2556,
+    "images": 0,
+    "geometry_binary_preserved": true
+  },
+  {
+    "file": "potted_plant_04\\potted_plant_04_LOD1_geometry.glb",
+    "bytes": 152580,
+    "material_names": [
+      "potted_plant_04"
+    ],
+    "triangles": 4904,
+    "images": 0,
+    "geometry_binary_preserved": true
+  },
+  {
+    "file": "potted_plant_04\\potted_plant_04_LOD2_geometry.glb",
+    "bytes": 106124,
+    "material_names": [
+      "potted_plant_04"
+    ],
+    "triangles": 3018,
+    "images": 0,
+    "geometry_binary_preserved": true
+  }
+]

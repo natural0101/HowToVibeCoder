@@ -1,0 +1,11 @@
+{
+  "chairRestGeometryUnchanged": true,
+  "chairParts": 7,
+  "archConnectedClosedComponents": 1,
+  "archNonManifoldAfterSeamWeld": 0,
+  "scope": [
+    "assets/f2_taxelle_felt_arch.glb",
+    "chair_cad_candidate/f2_taxelle_boucle_chair_CAD.glb"
+  ],
+  "status": "CPU_PASS_ROOT_LIVE_REVIEW_REQUIRED"
+}

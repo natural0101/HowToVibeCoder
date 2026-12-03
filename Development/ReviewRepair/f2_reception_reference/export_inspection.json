@@ -1,0 +1,105 @@
+[
+  {
+    "asset": "f2_taxelle_document_cabinet.glb",
+    "meshCount": 1,
+    "nonManifoldAfterSeamWeld": 0,
+    "boundsBlender": [
+      [
+        -1.225000023841858,
+        -0.2865000069141388,
+        0.0
+      ],
+      [
+        1.225000023841858,
+        0.2750000059604645,
+        2.192500114440918
+      ]
+    ]
+  },
+  {
+    "asset": "f2_taxelle_felt_arch.glb",
+    "meshCount": 1,
+    "nonManifoldAfterSeamWeld": 0,
+    "boundsBlender": [
+      [
+        -1.0750000476837158,
+        -0.039000000804662704,
+        0.0
+      ],
+      [
+        1.0750000476837158,
+        0.0,
+        3.25
+      ]
+    ]
+  },
+  {
+    "asset": "f2_taxelle_floor_lamp.glb",
+    "meshCount": 1,
+    "nonManifoldAfterSeamWeld": 0,
+    "boundsBlender": [
+      [
+        -0.14000000059604645,
+        -0.12239143252372742,
+        0.004000000189989805
+      ],
+      [
+        0.14000000059604645,
+        0.10999999940395355,
+        1.6611186265945435
+      ]
+    ]
+  },
+  {
+    "asset": "f2_taxelle_reception_counter.glb",
+    "meshCount": 1,
+    "nonManifoldAfterSeamWeld": 0,
+    "boundsBlender": [
+      [
+        -1.7200000286102295,
+        -0.6299999952316284,
+        0.017999999225139618
+      ],
+      [
+        1.7200000286102295,
+        0.6200000047683716,
+        1.0950000286102295
+      ]
+    ],
+    "retainedPropSupports": [
+      {
+        "name": "LunTerminal",
+        "supportHeight": 1.0950000286102295
+      },
+      {
+        "name": "ExistingFolders",
+        "supportHeight": 1.0950000286102295
+      },
+      {
+        "name": "ExistingDeskLamp",
+        "supportHeight": 1.0950000286102295
+      },
+      {
+        "name": "AlisaNamePlate",
+        "supportHeight": 1.0950000286102295
+      }
+    ]
+  },
+  {
+    "asset": "f2_taxelle_side_table.glb",
+    "meshCount": 1,
+    "nonManifoldAfterSeamWeld": 0,
+    "boundsBlender": [
+      [
+        -0.24500000476837158,
+        -0.20499999821186066,
+        0.004999999888241291
+      ],
+      [
+        0.24500000476837158,
+        0.20499999821186066,
+        0.5550000071525574
+      ]
+    ]
+  }
+]

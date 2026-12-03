@@ -1,0 +1,1 @@
+var m=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>("Assets/Materials/Floor2Arrival/WovenCarpet0.mat"); return Newtonsoft.Json.JsonConvert.SerializeObject(new {shader=m.shader.name,properties=Enumerable.Range(0,m.shader.GetPropertyCount()).Select(i=>m.shader.GetPropertyName(i)).ToArray()});

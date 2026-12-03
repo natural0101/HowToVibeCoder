@@ -1,0 +1,94 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Floor2;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>Explicit, reversible preview in the already-loaded Floor2 scene. Never saves or rebuilds.</summary>
+    public static class Floor2TaxelleReceptionPreview
+    {
+        const string RootName = "F2_TaxelleReceptionPreview";
+        const string Assets = "Assets/Models/Floor2_Taxelle/";
+        static readonly string[] Required = {"f2_taxelle_felt_arch", "f2_taxelle_reception_counter", "f2_taxelle_side_table", "f2_taxelle_document_cabinet", "f2_taxelle_floor_lamp"};
+        static readonly Vector3 Briefing = new(-12,0,9), Intake = new(-10,0,8), Alisa = new(-12,0,11.6f);
+
+        public static string Preview(string chairAssetPath = null)
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (Application.isPlaying || scene.name != "Floor2_HR") throw new InvalidOperationException("Load Floor2_HR outside Play first.");
+            if (GameObject.Find(RootName)) throw new InvalidOperationException("A Taxelle preview already exists. Undo that operation before another preview.");
+            foreach (string id in Required)
+                if (!AssetDatabase.LoadAssetAtPath<GameObject>(Assets+id+".glb")) throw new FileNotFoundException(Assets+id+".glb");
+            GameObject chair = string.IsNullOrEmpty(chairAssetPath) ? null : AssetDatabase.LoadAssetAtPath<GameObject>(chairAssetPath);
+            if (!string.IsNullOrEmpty(chairAssetPath) && !chair) throw new FileNotFoundException(chairAssetPath);
+            var stations = Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(s=>s.gameObject.scene==scene).ToArray();
+            var before = stations.ToDictionary(s=>s, s=>(s.transform.position,s.Kind,s.StationId));
+            CheckStation(stations,Floor2StationKind.Briefing,Briefing); CheckStation(stations,Floor2StationKind.Intake,Intake);
+            var alisa = Exact("f2_hr_alisa",Alisa,.30f);
+            if (Mathf.Abs(alisa.transform.position.x-Alisa.x)>.05f || Mathf.Abs(alisa.transform.position.z-Alisa.z)>.05f) throw new InvalidOperationException("Alisa moved; re-evaluate composition first.");
+            var alisaPosition=alisa.transform.position;
+            var counter=Exact("f2_intake_desk",new Vector3(-12,0,10));
+            var namePlate=Exact("F2_AlisaName",new Vector3(-12,1.1492963f,9.25f),.01f);
+            if (counter.GetComponents<BoxCollider>().Length!=3) throw new InvalidOperationException("Expected three existing counter collision sections.");
+            var cabinets=new[]{Exact("f2_credenza",new Vector3(-13,0,4.48f)),Exact("f2_credenza",new Vector3(-10.4f,0,4.48f))};
+            var shelves=new[]{Exact("f2_matcha_shelf",new Vector3(-13,1.10f,4.32f)),Exact("f2_matcha_shelf",new Vector3(-10.4f,1.10f,4.32f))};
+            // Verify every exact target before the first mutation. No room-wide object-name deletion.
+            var clutter=new[]{Exact("f2_lounge_sofa",new Vector3(-5.05f,0,13)),Exact("f2_low_table",new Vector3(-6.55f,0,13)),Exact("intake_folders",new Vector3(-6.55f,.435f,13)),Exact("f2_laptop",new Vector3(-6.55f,.435f,13.2f),.15f)};
+            Undo.IncrementCurrentGroup(); int undo=Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Preview Taxelle reception");
+            try
+            {
+                var root=new GameObject(RootName); Undo.RegisterCreatedObjectUndo(root,"Create reception preview");
+                foreach(var go in new[]{counter}.Concat(cabinets).Concat(shelves)) HideRenderers(go);
+                foreach(var go in clutter) { Undo.RecordObject(go,"Hide replaced waiting furniture"); go.SetActive(false); }
+                // The old desk was deeper at its centre. Seat the existing label on the new top.
+                Undo.RecordObject(namePlate.transform,"Seat Alisa nameplate on new counter");namePlate.transform.position+=Vector3.forward*.28f;
+                // Existing counter / storage colliders remain, as do all original stations, documents and terminal.
+                Model("f2_taxelle_reception_counter",new Vector3(-12,0,10),180,root.transform);
+                Model("f2_taxelle_felt_arch",new Vector3(-7.3f,.025f,4.13f),0,root.transform);
+                Model("f2_taxelle_document_cabinet",new Vector3(-13,0,4.48f),0,root.transform);
+                Model("f2_taxelle_document_cabinet",new Vector3(-10.4f,0,4.48f),0,root.transform);
+                var table=Model("f2_taxelle_side_table",new Vector3(-7.3f,.020f,5.45f),0,root.transform); Solid(table,new Vector3(.49f,.555f,.41f),new Vector3(0,.2775f,0));
+                Model("f2_taxelle_floor_lamp",new Vector3(-8.85f,.020f,4.65f),0,root.transform);
+                foreach(var p in new[]{new Vector3(-8.1f,0,5.10f),new Vector3(-6.5f,0,5.10f)})
+                {
+                    var anchor=new GameObject(p.x < -7.3f ? "TaxelleChair_Left" : "TaxelleChair_Right");Undo.RegisterCreatedObjectUndo(anchor,"Create chair anchor");anchor.transform.SetParent(root.transform,false);anchor.transform.position=p;
+                    anchor.transform.rotation=Quaternion.Euler(0,p.x < -7.3f ? 12 : -12,0);
+                    if (!chair) continue; // An explicit empty anchor, never a placeholder cube/old sofa.
+                    var go=(GameObject)PrefabUtility.InstantiatePrefab(chair,scene);Undo.RegisterCreatedObjectUndo(go,"Place reference chair");go.transform.SetParent(anchor.transform,false);
+                    var b=BoundsOf(go); if (b.size.y<.65f || b.size.y>1.15f) throw new InvalidOperationException("Chair must be authored at human scale; do not silently rescale it.");
+                    go.transform.position+=Vector3.up*(.020f-b.min.y);b=BoundsOf(go);
+                    if (b.size.x>.95f || b.size.z>.95f) throw new InvalidOperationException("Chair exceeds reserved footprint.");
+                    var c=Undo.AddComponent<BoxCollider>(anchor);c.center=new Vector3(0,b.size.y*.5f+.02f,0);c.size=new Vector3(.74f,b.size.y,.77f);
+                }
+                foreach(var pair in before)
+                    if (!pair.Key || pair.Key.transform.position!=pair.Value.Item1 || pair.Key.Kind!=pair.Value.Item2 || pair.Key.StationId!=pair.Value.Item3)
+                        throw new InvalidOperationException("A quest station changed during preview.");
+                if(alisa.transform.position!=alisaPosition) throw new InvalidOperationException("Alisa moved during preview.");
+                Undo.CollapseUndoOperations(undo);
+                return chair ? "Taxelle reception staged in loaded scene; all quest stations and Alisa preserved; scene NOT saved." : "Architecture-only preview staged; chair anchors EMPTY pending authored model; scene NOT saved.";
+            }
+            catch { Undo.RevertAllDownToGroup(undo); throw; }
+        }
+
+        static void CheckStation(Floor2InteractableStation[] all,Floor2StationKind kind,Vector3 position)
+        { var found=all.Where(s=>s.Kind==kind).ToArray(); if(found.Length!=1 || Vector3.Distance(found[0].transform.position,position)>.02f)throw new InvalidOperationException("Unexpected "+kind+" station position"); }
+        static GameObject Exact(string name,Vector3 position,float tolerance=.03f)
+        { var scene=SceneManager.GetActiveScene();var hits=Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(t=>t.gameObject.scene==scene && t.name==name && Vector3.Distance(t.position,position)<tolerance).ToArray();if(hits.Length!=1)throw new InvalidOperationException("Expected unique "+name+" at "+position+", got "+hits.Length);return hits[0].gameObject; }
+        static void HideRenderers(GameObject go)
+        { foreach(var r in go.GetComponentsInChildren<Renderer>(true)){Undo.RecordObject(r,"Replace legacy reception visual");r.enabled=false;} }
+        static GameObject Model(string id,Vector3 p,float yaw,Transform root)
+        { var go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Assets+id+".glb"),root.gameObject.scene);Undo.RegisterCreatedObjectUndo(go,"Place reception CAD");go.name=id;go.transform.SetParent(root,false);go.transform.SetPositionAndRotation(p,Quaternion.Euler(0,yaw,0));return go; }
+        static void Solid(GameObject go,Vector3 size,Vector3 center)
+        { var c=Undo.AddComponent<BoxCollider>(go);c.size=size;c.center=center; }
+        static Bounds BoundsOf(GameObject go)
+        { var rs=go.GetComponentsInChildren<Renderer>();if(rs.Length==0)throw new InvalidOperationException("Missing chair renderer");var b=rs[0].bounds;foreach(var r in rs.Skip(1))b.Encapsulate(r.bounds);return b; }
+    }
+}
+#endif

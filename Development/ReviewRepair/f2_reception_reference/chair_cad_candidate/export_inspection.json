@@ -1,0 +1,7 @@
+{
+  "meshCount": 1,
+  "nonManifoldAfterSeamWeld": 0,
+  "clearOpeningAt600mmAcross300mm": true,
+  "groundY": 0.0,
+  "status": "CPU_CONTRACT_PASS_VISUAL_REVIEW_PENDING"
+}

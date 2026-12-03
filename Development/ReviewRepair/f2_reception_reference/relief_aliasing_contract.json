@@ -1,0 +1,18 @@
+[
+  {
+    "file": "diagnostic_relief\\old_relief_no_normal.glb",
+    "frontNormalMaxAngleDegrees": 86.74966430664062,
+    "frontNormal95pDegrees": 70.90734100341797,
+    "normalTexturePresent": false,
+    "tangentAttributePresent": false,
+    "sha256": "780effc8c14d371ecb9b33f634abf84eef0425230e7e8f4fceed81d036343e8c"
+  },
+  {
+    "file": "assets\\f2_taxelle_felt_arch.glb",
+    "frontNormalMaxAngleDegrees": 17.26664161682129,
+    "frontNormal95pDegrees": 12.657502174377441,
+    "normalTexturePresent": false,
+    "tangentAttributePresent": false,
+    "sha256": "76b6e642a25c706aecc5917406caf838754eacf7dcbc755535a64496b1d8b0fa"
+  }
+]

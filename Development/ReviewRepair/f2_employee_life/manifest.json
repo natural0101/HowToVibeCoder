@@ -1,0 +1,25 @@
+{
+  "status": "READY_ROOT_WAYPOINT_FIX_EQUIVALENT_SHARED_HELPER",
+  "files": [
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\f2_employee_life\\Floor2Employee.cs",
+      "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Floor2\\Floor2Employee.cs",
+      "operation": "replace",
+      "beforeSha256": "f09650b0d77ea0ed70c7e8e8ecb49db5cdc1c5eb1889bd4c96dd7e1249d02f8a",
+      "afterSha256": "29a2e7128d5764d6a3863124c318ec3334cabcfeb53c8ab0336fbcef71ce0331"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\f2_employee_life\\Floor2OfficeRoutine.cs",
+      "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Floor2\\Floor2OfficeRoutine.cs",
+      "operation": "create",
+      "beforeSha256": null,
+      "afterSha256": "0526483be47fec808c270a14a0cca475027d9e9e393577eadadc2a7302498e52"
+    }
+  ],
+  "cpuTests": 94,
+  "unityLaunched": false,
+  "sceneEdited": false,
+  "newNpcCount": 0,
+  "sceneColliderEvidence": "8dcda517001d43ee8fb546e0631fdfffea30ed6c433e043eff1db191e676a837",
+  "note": "Root already installed an equivalent direct Floor2Movement step. This staged variant shares its step/arrival calculation with executable regression tests. Sync only when root ends live session."
+}

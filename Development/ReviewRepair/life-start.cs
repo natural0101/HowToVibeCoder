@@ -1,0 +1,1 @@
+HowToVibeCoder.Core.GameStateManager.Instance.SetScreen(HowToVibeCoder.Core.GameScreen.Playing);HowToVibeCoder.Player.PlayerFPSController.Instance.RestoreSavedPose(new UnityEngine.Vector3(0,.05f,19),180,0,100,100);return UnityEngine.Application.targetFrameRate;

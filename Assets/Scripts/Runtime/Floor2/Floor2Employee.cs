@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
@@ -20,10 +21,20 @@ namespace HowToVibeCoder.Floor2
         private float _attack = 3f, _windup, _stun, _revealed, _lureTime, _hintTime;
         private bool _armor = true;
         private Vector3 _aim;
+        private Floor2OfficeRoutine _routine;
+        private List<OfficePoint> _route;
+        private int _officeStop, _routeStep;
+        private float _officeWait, _repathWait;
+        private OfficePoint _routeGoal;
+        private readonly RaycastHit[] _sightHits = new RaycastHit[40];
+        private readonly RaycastHit[] _routeHits = new RaycastHit[40];
+        private readonly Collider[] _routeOverlaps = new Collider[40];
+        public string OfficeActivity { get; private set; }
+        private void Awake() { _home = transform.position; }
         public bool CameraHidden => Role == Floor2EmployeeRole.CameraOffRemote && _revealed <= 0f && !Subdued && !Resolved;
         private void Start()
         {
-            _home = transform.position;
+            ResetOfficeRoutine();
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 1.8f; c.radius = .34f; c.center = Vector3.up * .9f; }
         }
         public string DisplayName => Role switch
@@ -37,10 +48,10 @@ namespace HowToVibeCoder.Floor2
         private void Update()
         {
             var gsm = GameStateManager.Instance;
-            if (!gsm || gsm.CurrentScreen != GameScreen.Playing || Resolved || Subdued) return;
+            if (!Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
             float dt = Time.deltaTime;
             _revealed = Mathf.Max(0, _revealed - dt); _stun = Mathf.Max(0, _stun - dt); _hintTime -= dt;
-            if (_stun > 0) return;
+            if (!Floor2OfficeRoutine.CanAct(true, Resolved, Subdued, _stun > 0)) return;
             var player = PlayerFPSController.Instance;
             if (!player) return;
             Vector3 delta = player.transform.position - transform.position; delta.y = 0;
@@ -48,28 +59,38 @@ namespace HowToVibeCoder.Floor2
             if (_lureTime > 0)
             {
                 _lureTime -= dt;
-                Move(_lure, Role == Floor2EmployeeRole.CatTeamLead ? 3.8f : 2f, dt);
+                OfficeActivity = "Following bait";
+                FollowOfficeRoute(_lure, Role == Floor2EmployeeRole.CatTeamLead ? 3.8f : 2f, dt, true);
                 return;
             }
-            if (distance > 13f) { Move(_home + new Vector3(Mathf.Sin(Time.time * .4f), 0, Mathf.Cos(Time.time * .4f)) * 1.6f, .8f, dt); return; }
-            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * 5f);
-            if (Role == Floor2EmployeeRole.CatTeamLead)
+            bool visible = ClearSight(player.transform.position + Vector3.up, player.transform);
+            if (!Floor2OfficeRoutine.CanEngage(distance, visible))
             {
-                Move(_home + new Vector3(Mathf.Sin(Time.time), 0, Mathf.Cos(Time.time)) * 3f, 3.8f, dt);
+                // Losing the player cancels the telegraph; no attacks banked behind glass.
+                _windup = 0f; _attack = Mathf.Max(_attack, 1f);
+                TickOfficeRoutine(dt); return;
+            }
+            OfficeActivity = "Encounter"; _route = null; _repathWait = 0f;
+            _officeWait = _routine?.Stops[_officeStop].Seconds ?? 30f;
+            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * 5f);
+            if (_windup <= 0f && Role == Floor2EmployeeRole.CatTeamLead)
+            {
+                if (distance > 2.2f) Move(player.transform.position - delta.normalized * 2.1f, 3.8f, dt);
                 if (distance < 3f) player.Stamina = Mathf.Max(0f, player.Stamina - dt * 12f);
             }
-            else if (Role == Floor2EmployeeRole.CameraOffRemote && CameraHidden)
+            else if (_windup <= 0f && Role == Floor2EmployeeRole.CameraOffRemote && CameraHidden)
                 Move(_home - delta.normalized * 2.5f, 2.5f, dt);
-            else if (distance > 7f && (transform.position - _home).sqrMagnitude < 64f)
+            else if (_windup <= 0f && distance > 7f && (transform.position - _home).sqrMagnitude < 64f)
                 Move(player.transform.position, Role == Floor2EmployeeRole.PajamaSenior ? 1f : 1.7f, dt);
             if (_windup > 0)
             {
                 _windup -= dt;
                 if (_windup <= 0)
                 {
-                    Floor2Projectile.Launch(transform.position + Vector3.up * 1.35f,
-                        _aim - transform.position - Vector3.up * 1.35f, Role == Floor2EmployeeRole.FoosballChampion ? 15f : 10f,
-                        10f, gameObject, ProjectilePrefab);
+                    if (Floor2OfficeRoutine.CanRelease(ClearSight(player.transform.position + Vector3.up, player.transform), ClearSight(_aim, player.transform)))
+                        Floor2Projectile.Launch(transform.position + Vector3.up * 1.35f,
+                            _aim - transform.position - Vector3.up * 1.35f, Role == Floor2EmployeeRole.FoosballChampion ? 15f : 10f,
+                            10f, gameObject, ProjectilePrefab);
                     _attack = Role == Floor2EmployeeRole.FoosballChampion ? 2.9f : 4.8f;
                 }
             }
@@ -86,6 +107,90 @@ namespace HowToVibeCoder.Floor2
             Vector3 delta = target - transform.position; delta.y = 0;
             if (delta.sqrMagnitude < .04f) return;
             Floor2Movement.Move(transform, delta.normalized * Mathf.Min(speed * dt, delta.magnitude), .35f, 1.7f);
+        }
+        private bool ClearSight(Vector3 point, Transform player)
+        {
+            var origin = transform.position + Vector3.up * 1.35f;
+            var ray = point - origin; float length = ray.magnitude;
+            if (length < .001f) return true;
+            int count = Physics.RaycastNonAlloc(origin, ray / length, _sightHits, length, ~0, QueryTriggerInteraction.Ignore);
+            if (count == _sightHits.Length) return false; // Truncated hit lists cannot prove visibility.
+            for (int i = 0; i < count; i++)
+            {
+                var hit = _sightHits[i].collider;
+                if (!hit || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player)) continue;
+                return false; // Physical glass is a barrier, regardless of its visual transparency.
+            }
+            return true;
+        }
+        private static OfficePoint Point(Vector3 p) => new OfficePoint(p.x, p.z);
+        private Vector3 World(OfficePoint p) => new Vector3(p.X, transform.position.y, p.Z);
+        private void ResetOfficeRoutine()
+        {
+            _routine = Floor2OfficeRoutine.ForRole((int)Role); _officeStop = 0;
+            _officeWait = _routine.Stops[0].Seconds; _route = null; _routeStep = 0; _repathWait = 0;
+            OfficeActivity = _routine.Stops[0].Activity;
+        }
+        private void TickOfficeRoutine(float dt)
+        {
+            if (_routine == null) ResetOfficeRoutine();
+            var stop = _routine.Stops[_officeStop]; OfficeActivity = stop.Activity;
+            if (Point(transform.position).DistanceSquared(stop.Position) > .20f * .20f)
+            { FollowOfficeRoute(World(stop.Position), .8f, dt, false); return; }
+            _route = null;
+            Vector3 look = World(stop.LookAt) - transform.position; look.y = 0;
+            if (look.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), dt * 2.5f);
+            if (_routine.Stops.Length < 2) return; // A settled designer does not pace just to animate the room.
+            _officeWait -= dt;
+            if (_officeWait <= 0f) { _officeStop = (_officeStop + 1) % _routine.Stops.Length; _officeWait = _routine.Stops[_officeStop].Seconds; }
+        }
+        private bool ClearFoot(OfficePoint p)
+        {
+            Vector3 foot = World(p); const float radius = .36f;
+            int count = Physics.OverlapCapsuleNonAlloc(foot + Vector3.up * (radius + .08f), foot + Vector3.up * (1.7f - radius),
+                radius, _routeOverlaps, ~0, QueryTriggerInteraction.Ignore);
+            if (count == _routeOverlaps.Length) return false;
+            for (int i = 0; i < count; i++) if (_routeOverlaps[i] && !_routeOverlaps[i].transform.IsChildOf(transform)) return false;
+            return true;
+        }
+        private bool ClearEdge(OfficePoint from, OfficePoint to)
+        {
+            Vector3 foot = World(from), delta = World(to) - foot; float distance = delta.magnitude;
+            if (distance < .001f) return true;
+            const float radius = .36f;
+            int count = Physics.CapsuleCastNonAlloc(foot + Vector3.up * (radius + .08f), foot + Vector3.up * (1.7f - radius),
+                radius, delta / distance, _routeHits, distance + .01f, ~0, QueryTriggerInteraction.Ignore);
+            if (count == _routeHits.Length) return false;
+            for (int i = 0; i < count; i++) if (_routeHits[i].collider && !_routeHits[i].collider.transform.IsChildOf(transform)) return false;
+            return true;
+        }
+        private void FollowOfficeRoute(Vector3 target, float speed, float dt, bool scriptedLure)
+        {
+            if (_routine == null) ResetOfficeRoutine();
+            var from = Point(transform.position); var goal = Point(target);
+            if (from.DistanceSquared(goal) <= .20f * .20f) return;
+            _repathWait = Mathf.Max(0, _repathWait - dt);
+            if (_route != null && _routeGoal.DistanceSquared(goal) > .01f) { _route = null; _repathWait = 0; }
+            if (_route == null && _repathWait <= 0f)
+            {
+                // Returning after an encounter/load may start outside the duty area. Expand only to that saved foot;
+                // a scripted lure is the explicit exception allowed to choose a destination beyond the office.
+                var area = _routine.Area.Include(from); if (scriptedLure) area = area.Include(goal);
+                _route = Floor2OfficeRoute.Find(from, goal, area, ClearFoot, ClearEdge); _routeGoal = goal; _routeStep = 0;
+                _repathWait = 3f;
+                if (_route.Count == 0) { _route = null; OfficeActivity = "Waiting for clear route"; return; }
+            }
+            if (_route == null) { OfficeActivity = "Waiting for clear route"; return; }
+            while (_routeStep < _route.Count && Floor2OfficeRoute.ReachedWaypoint(from, _route[_routeStep])) _routeStep++;
+            if (_routeStep >= _route.Count) { _route = null; return; }
+            var next = _route[_routeStep];
+            if (!ClearEdge(from, next)) { _route = null; _repathWait = 1.5f; OfficeActivity = "Waiting for clear route"; return; }
+            var direction = World(next) - transform.position; direction.y = 0;
+            if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), dt * 4f);
+            float distance = direction.magnitude;
+            float step = Floor2OfficeRoute.StepDistance(from, next, speed, dt);
+            if (distance > .001f && step > 0f)
+                Floor2Movement.Move(transform, direction / distance * step, .35f, 1.7f);
         }
         public void LureTo(Vector3 point, float duration)
         {
@@ -141,6 +246,7 @@ namespace HowToVibeCoder.Floor2
         {
             Health = saved.Health; Ego = saved.Ego; _revealed = saved.Revealed; Resolved = saved.Resolved; Subdued = saved.Subdued; _armor = saved.Armor;
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 3f; _windup = 0f;
+            ResetOfficeRoutine();
         }
     }
 

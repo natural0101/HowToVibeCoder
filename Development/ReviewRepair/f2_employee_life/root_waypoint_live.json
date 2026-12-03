@@ -1,0 +1,147 @@
+{
+  "frame": 807,
+  "screen": "Playing",
+  "player": [
+    0.0,
+    0.05,
+    19.0
+  ],
+  "employees": [
+    {
+      "role": "OfficeManager",
+      "position": [
+        -14.0952873,
+        0.0,
+        11.156332
+      ],
+      "home": [
+        -18.0,
+        0.0,
+        8.0
+      ],
+      "activity": "Intake paperwork",
+      "routePoints": 0,
+      "routeStep": 3,
+      "dutyStop": 0,
+      "dwellSeconds": 11.0655193,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":0,\"Position\":{\"x\":-14.095287322998047,\"y\":0.0,\"z\":11.156332015991211},\"Rotation\":{\"x\":0.0,\"y\":0.8611552119255066,\"z\":0.0,\"w\":0.5083421468734741},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "FoosballChampion",
+      "position": [
+        13.0,
+        0.0,
+        8.0
+      ],
+      "home": [
+        13.0,
+        0.0,
+        8.0
+      ],
+      "activity": "Pitch table",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 0,
+      "dwellSeconds": 1.20081615,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":1,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":8.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.203895392974451e-45},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "PajamaSenior",
+      "position": [
+        21.0,
+        0.0,
+        3.0
+      ],
+      "home": [
+        21.0,
+        0.0,
+        3.0
+      ],
+      "activity": "Design review",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 0,
+      "dwellSeconds": 50.0,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437603920698166,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "CatTeamLead",
+      "position": [
+        -18.0,
+        0.0,
+        -16.0
+      ],
+      "home": [
+        -18.0,
+        0.0,
+        -16.0
+      ],
+      "activity": "Team lead rest",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 0,
+      "dwellSeconds": 7.20082235,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":3,\"Position\":{\"x\":-18.0,\"y\":0.0,\"z\":-16.0},\"Rotation\":{\"x\":0.0,\"y\":-0.9951333403587341,\"z\":0.0,\"w\":0.09853753447532654},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "CameraOffRemote",
+      "position": [
+        13.0,
+        0.0,
+        -6.0
+      ],
+      "home": [
+        13.0,
+        0.0,
+        -6.0
+      ],
+      "activity": "Laptop work",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 0,
+      "dwellSeconds": 3.200817,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-6.0},\"Rotation\":{\"x\":0.0,\"y\":1.0,\"z\":0.0,\"w\":4.203895392974451e-45},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    }
+  ],
+  "projectiles": 0
+}

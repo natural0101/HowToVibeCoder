@@ -1,0 +1,45 @@
+{
+  "asset": "calathea_orbifolia_01",
+  "source_bounds": [
+    [
+      -0.178414985537529,
+      -0.24281249940395355,
+      -0.006017263047397137
+    ],
+    [
+      0.16900880634784698,
+      0.1974693387746811,
+      0.297185480594635
+    ]
+  ],
+  "output_bounds": [
+    [
+      -0.178414985537529,
+      -0.24281249940395355,
+      0.0
+    ],
+    [
+      0.17000000178813934,
+      0.1974693387746811,
+      0.5207027196884155
+    ]
+  ],
+  "lods": [
+    {
+      "file": "calathea_orbifolia_01_LOD0.glb",
+      "triangles": 3968,
+      "bytes": 2317740
+    },
+    {
+      "file": "calathea_orbifolia_01_LOD1.glb",
+      "triangles": 2761,
+      "bytes": 2290340
+    },
+    {
+      "file": "calathea_orbifolia_01_LOD2.glb",
+      "triangles": 1899,
+      "bytes": 2270092
+    }
+  ],
+  "note": "No rendering or GPU used. Root must visually review in scene."
+}

@@ -1,0 +1,13 @@
+{
+  "status": "LIVE_WAYPOINT_FIX_VERIFIED",
+  "reception_position": [-14.0952873,0,11.156332],
+  "activity_at_arrival": "Intake paperwork",
+  "observed_return_activity": "Coffee break",
+  "observed_return_position": [-17.04539,0,10.6191626],
+  "return_destination_reached": "not observed in this bounded session",
+  "glass_sight": false,
+  "doorway_sight": true,
+  "pause_positions_unchanged": true,
+  "console_errors": 0,
+  "save_preferences_restored": true
+}

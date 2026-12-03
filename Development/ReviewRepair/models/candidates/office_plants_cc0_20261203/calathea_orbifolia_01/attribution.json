@@ -1,0 +1,43 @@
+{
+  "id": "calathea_orbifolia_01",
+  "species": "Calathea orbifolia",
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+  "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+  },
+  "files": [
+    {
+      "file": "textures/calathea_orbifolia_01_arm_1k.jpg",
+      "md5": "195b131e3812528555d2f8c18e148910",
+      "bytes": 421555,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg"
+    },
+    {
+      "file": "textures/calathea_orbifolia_01_diff_1k.jpg",
+      "md5": "a84ed342fdc66b44ddebdb1fd9bee1d5",
+      "bytes": 455819,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg"
+    },
+    {
+      "file": "calathea_orbifolia_01.bin",
+      "md5": "71dd2ea7aaba98bbd675db12ae382bbd",
+      "bytes": 407968,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/calathea_orbifolia_01/calathea_orbifolia_01.bin"
+    },
+    {
+      "file": "textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+      "md5": "93ff03e73a6483a29c272f8704f9d8dd",
+      "bytes": 581558,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg"
+    },
+    {
+      "file": "calathea_orbifolia_01_1k.gltf",
+      "md5": "7ff4de041509fbaa45f8f3dd52b3113d",
+      "bytes": 9309,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf"
+    }
+  ]
+}

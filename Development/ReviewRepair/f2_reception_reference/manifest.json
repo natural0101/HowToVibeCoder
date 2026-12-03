@@ -1,0 +1,41 @@
+{
+  "status": "STAGED_ROOT_VISUAL_REVIEW_REQUIRED",
+  "assets": [
+    {
+      "name": "f2_taxelle_document_cabinet.glb",
+      "bytes": 1632368,
+      "sha256": "d619ca555d4fa15f4d7bad5f6c173751f1fb3321ad26e5dac667f6f836b00dc6",
+      "meshes": 1,
+      "materialPrimitives": 7
+    },
+    {
+      "name": "f2_taxelle_felt_arch.glb",
+      "bytes": 820060,
+      "sha256": "76b6e642a25c706aecc5917406caf838754eacf7dcbc755535a64496b1d8b0fa",
+      "meshes": 1,
+      "materialPrimitives": 1
+    },
+    {
+      "name": "f2_taxelle_floor_lamp.glb",
+      "bytes": 165968,
+      "sha256": "02c4b38e9e7677df7a045fd727acb6d25e92e51b73f4a6f10b65287531e16d4e",
+      "meshes": 1,
+      "materialPrimitives": 2
+    },
+    {
+      "name": "f2_taxelle_reception_counter.glb",
+      "bytes": 1195756,
+      "sha256": "0b09368b3301a1ccbcc61b2ea60c59bed00374dc252f2053b6746dd1425378a4",
+      "meshes": 1,
+      "materialPrimitives": 3
+    },
+    {
+      "name": "f2_taxelle_side_table.glb",
+      "bytes": 225144,
+      "sha256": "a181d2466805202194f588a12398bb46ebdc35d29eee2e464003e3acfff5a6c7",
+      "meshes": 1,
+      "materialPrimitives": 2
+    }
+  ],
+  "latestFeltRevision": "coarse shallow relief, no tangent normal map; root live acceptance pending"
+}

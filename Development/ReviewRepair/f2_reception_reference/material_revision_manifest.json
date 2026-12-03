@@ -1,0 +1,139 @@
+[
+  {
+    "file": "assets\\f2_taxelle_felt_arch.glb",
+    "sha256": "7ce37f29c771537fde1956e929d7409e486a8595815a966407224edeabdb0f7f",
+    "materials": [
+      {
+        "name": "Taxelle raspberry acoustic felt",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.3499999940395355
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9700000286102295
+        }
+      }
+    ],
+    "images": [
+      {
+        "name": "raspberry_felt_normal",
+        "meanRGB": [
+          127.50238800048828,
+          127.500732421875,
+          253.93061065673828
+        ],
+        "stdRGB": [
+          11.904931264050374,
+          11.755666439351057,
+          1.2135679089879152
+        ]
+      },
+      {
+        "name": "raspberry_felt_albedo",
+        "meanRGB": [
+          163.01403045654297,
+          14.000934600830078,
+          66.0055923461914
+        ],
+        "stdRGB": [
+          5.4036888789269595,
+          0.5333239154004678,
+          2.2032927767554065
+        ]
+      }
+    ]
+  },
+  {
+    "file": "chair_cad_candidate\\f2_taxelle_boucle_chair_CAD.glb",
+    "sha256": "f3dbd26a7419b3eb2fc29f82c1e5c287594f83f57968ce56c3531b0180e81aaf",
+    "materials": [
+      {
+        "name": "Taxelle sage boucle wool",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.8999999761581421
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicFactor": 0,
+          "metallicRoughnessTexture": {
+            "index": 2
+          }
+        }
+      },
+      {
+        "name": "Hidden graphite glides",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.012983032502233982,
+            0.013702083379030228,
+            0.011612244881689548,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8500000238418579
+        }
+      },
+      {
+        "name": "Sage tailored seam yarn",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.366252601146698,
+            0.423267662525177,
+            0.33716362714767456,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9800000190734863
+        }
+      }
+    ],
+    "images": [
+      {
+        "name": "SageBoucle_normal",
+        "meanRGB": [
+          127.51603031158447,
+          127.52101993560791,
+          249.99162483215332
+        ],
+        "stdRGB": [
+          24.459811014781923,
+          24.486868486335254,
+          7.703727432281085
+        ]
+      },
+      {
+        "name": "SageBoucle_albedo",
+        "meanRGB": [
+          180.1115598678589,
+          186.96310710906982,
+          176.1954689025879
+        ],
+        "stdRGB": [
+          13.87467608494069,
+          14.402700513836061,
+          13.573349016482881
+        ]
+      },
+      {
+        "name": "SageBoucle_roughness",
+        "meanRGB": [
+          255.0,
+          250.59636402130127,
+          255.0
+        ],
+        "stdRGB": [
+          0.0,
+          6.341290896242078,
+          0.0
+        ]
+      }
+    ]
+  }
+]

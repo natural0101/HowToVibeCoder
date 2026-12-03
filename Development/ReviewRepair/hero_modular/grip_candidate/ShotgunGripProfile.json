@@ -311,15 +311,15 @@
   "contactAudit": [
     {
       "side": "L",
-      "verticesWithin3mm": 2373,
-      "suspectedPenetratingVerticesOver2mm": 227,
+      "verticesWithin3mm": 897,
+      "suspectedPenetratingVerticesOver2mm": 165,
       "maxSuspectedDepth": 0.009946230798959732
     },
     {
       "side": "R",
-      "verticesWithin3mm": 764,
-      "suspectedPenetratingVerticesOver2mm": 256,
-      "maxSuspectedDepth": 0.011504202149808407
+      "verticesWithin3mm": 673,
+      "suspectedPenetratingVerticesOver2mm": 255,
+      "maxSuspectedDepth": 0.011679586954414845
     }
   ],
   "weaponSHA": "dd7a59aa882c731b07b2ab159730f7db34029f8eb7d205401f64441363099d44",

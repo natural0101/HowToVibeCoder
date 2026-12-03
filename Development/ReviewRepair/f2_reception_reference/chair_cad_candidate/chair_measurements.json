@@ -1,0 +1,69 @@
+{
+  "status": "CAD_FALLBACK_CANDIDATE_ROOT_VISUAL_COMPARISON_REQUIRED",
+  "coordinateSystem": "Unity metres, +Z forward",
+  "parts": [
+    {
+      "part": "Left_Continuous_Side_Support",
+      "vertices": 992,
+      "triangles": 1980,
+      "nonManifold": 0
+    },
+    {
+      "part": "Recessed_Base_and_Glides",
+      "vertices": 384,
+      "triangles": 764,
+      "nonManifold": 0
+    },
+    {
+      "part": "Right_Continuous_Side_Support",
+      "vertices": 992,
+      "triangles": 1980,
+      "nonManifold": 0
+    },
+    {
+      "part": "Rounded_Upper_Backrest",
+      "vertices": 1240,
+      "triangles": 2476,
+      "nonManifold": 0
+    },
+    {
+      "part": "Seat_Cushion",
+      "vertices": 768,
+      "triangles": 1532,
+      "nonManifold": 0
+    },
+    {
+      "part": "Seat_Tailored_Seam",
+      "vertices": 768,
+      "triangles": 1536,
+      "nonManifold": 0
+    },
+    {
+      "part": "Upholstered_Pouf_Base",
+      "vertices": 672,
+      "triangles": 1340,
+      "nonManifold": 0
+    }
+  ],
+  "triangles": 11608,
+  "boundsBlender": [
+    [
+      -0.3509949743747711,
+      -0.32100000977516174,
+      0.0
+    ],
+    [
+      0.3509949743747711,
+      0.40799999237060547,
+      0.8740000128746033
+    ]
+  ],
+  "dimensionsUnity": [
+    0.7019899487495422,
+    0.8740000128746033,
+    0.7290000021457672
+  ],
+  "seatHeight": 0.502,
+  "reference": "exec-05d58aea-f550-4c6b-85ef-1b911f28f765.png",
+  "sha256": "f3dbd26a7419b3eb2fc29f82c1e5c287594f83f57968ce56c3531b0180e81aaf"
+}

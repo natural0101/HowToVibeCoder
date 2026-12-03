@@ -1,0 +1,147 @@
+{
+  "frame": 1132,
+  "screen": "Playing",
+  "player": [
+    0.0,
+    0.05,
+    19.0
+  ],
+  "employees": [
+    {
+      "role": "OfficeManager",
+      "position": [
+        -17.04539,
+        0.0,
+        10.6191626
+      ],
+      "home": [
+        -18.0,
+        0.0,
+        8.0
+      ],
+      "activity": "Coffee break",
+      "routePoints": 4,
+      "routeStep": 1,
+      "dutyStop": 1,
+      "dwellSeconds": 24.0,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":0,\"Position\":{\"x\":-17.04538917541504,\"y\":0.0,\"z\":10.619162559509278},\"Rotation\":{\"x\":0.0,\"y\":0.7930412292480469,\"z\":0.0,\"w\":-0.6091679930686951},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "FoosballChampion",
+      "position": [
+        18.8109512,
+        0.0,
+        9.646436
+      ],
+      "home": [
+        13.0,
+        0.0,
+        8.0
+      ],
+      "activity": "Coffee break",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 1,
+      "dwellSeconds": 11.9495,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":1,\"Position\":{\"x\":18.810951232910158,\"y\":0.0,\"z\":9.646435737609864},\"Rotation\":{\"x\":0.0,\"y\":0.06932926923036576,\"z\":0.0,\"w\":0.997593879699707},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "PajamaSenior",
+      "position": [
+        21.0,
+        0.0,
+        3.0
+      ],
+      "home": [
+        21.0,
+        0.0,
+        3.0
+      ],
+      "activity": "Design review",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 0,
+      "dwellSeconds": 50.0,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":2,\"Position\":{\"x\":21.0,\"y\":0.0,\"z\":3.0},\"Rotation\":{\"x\":0.0,\"y\":-0.07437603920698166,\"z\":0.0,\"w\":0.9972302913665772},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "CatTeamLead",
+      "position": [
+        -16.09548,
+        0.0,
+        -20.3744259
+      ],
+      "home": [
+        -18.0,
+        0.0,
+        -16.0
+      ],
+      "activity": "Inspect meeting table",
+      "routePoints": 3,
+      "routeStep": 1,
+      "dutyStop": 1,
+      "dwellSeconds": 14.0,
+      "repathWait": 0.0,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":3,\"Position\":{\"x\":-16.09547996520996,\"y\":0.0,\"z\":-20.374425888061525},\"Rotation\":{\"x\":0.0,\"y\":-0.9940942525863648,\"z\":0.0,\"w\":0.10852062702178955},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    },
+    {
+      "role": "CameraOffRemote",
+      "position": [
+        13.0,
+        0.0,
+        -4.680201
+      ],
+      "home": [
+        13.0,
+        0.0,
+        -6.0
+      ],
+      "activity": "Interview check-in",
+      "routePoints": 0,
+      "routeStep": 0,
+      "dutyStop": 1,
+      "dwellSeconds": 14.049283,
+      "repathWait": 1.400473,
+      "windup": 0.0,
+      "attackCooldown": 3.0,
+      "Health": 280.0,
+      "Ego": 180.0,
+      "Subdued": false,
+      "Resolved": false,
+      "clearPlayerSight": false,
+      "snapshot": "{\"Role\":4,\"Position\":{\"x\":13.0,\"y\":0.0,\"z\":-4.680201053619385},\"Rotation\":{\"x\":0.0,\"y\":2.877238149408376e-15,\"z\":0.0,\"w\":1.0},\"Health\":280.0,\"Ego\":180.0,\"Revealed\":0.0,\"Resolved\":false,\"Subdued\":false,\"Armor\":true}"
+    }
+  ],
+  "projectiles": 0
+}

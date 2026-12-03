@@ -1,0 +1,211 @@
+{
+  "status": "PASS",
+  "checks": 94,
+  "method": "PURE_CSHARP_POLICY_AND_AUTHORED_BOX_MAP",
+  "routes": [
+    {
+      "role": 0,
+      "activity": "Intake paperwork",
+      "waypoints": [
+        [
+          -20.3,
+          7.7
+        ],
+        [
+          -20.3,
+          10.2
+        ],
+        [
+          -14.299999,
+          10.7
+        ],
+        [
+          -14,
+          11.3
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "activity": "Coffee break",
+      "waypoints": [
+        [
+          -16.3,
+          10.7
+        ],
+        [
+          -20.3,
+          10.2
+        ],
+        [
+          -20.3,
+          7.7
+        ],
+        [
+          -18,
+          8
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "activity": "Intake paperwork",
+      "waypoints": [
+        [
+          -20.3,
+          7.7
+        ],
+        [
+          -20.3,
+          10.2
+        ],
+        [
+          -14.299999,
+          10.7
+        ],
+        [
+          -14,
+          11.3
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "activity": "Pitch table",
+      "waypoints": [
+        [
+          13,
+          8
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "activity": "Coffee break",
+      "waypoints": [
+        [
+          19,
+          9.7
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "activity": "Pitch table",
+      "waypoints": [
+        [
+          13,
+          8
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "activity": "Design review",
+      "waypoints": [
+        [
+          21,
+          3
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "activity": "Design review",
+      "waypoints": [
+        [
+          21,
+          3
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "activity": "Team lead rest",
+      "waypoints": [
+        [
+          -18,
+          -16
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "activity": "Inspect meeting table",
+      "waypoints": [
+        [
+          -15.299999,
+          -17.3
+        ],
+        [
+          -15.299999,
+          -18.8
+        ],
+        [
+          -15.799999,
+          -21.3
+        ],
+        [
+          -18.8,
+          -21.3
+        ],
+        [
+          -19,
+          -20.8
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "activity": "Team lead rest",
+      "waypoints": [
+        [
+          -16.3,
+          -21.3
+        ],
+        [
+          -15.299999,
+          -20.3
+        ],
+        [
+          -15.299999,
+          -17.3
+        ],
+        [
+          -18,
+          -16
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "activity": "Laptop work",
+      "waypoints": [
+        [
+          13,
+          -6
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "activity": "Interview check-in",
+      "waypoints": [
+        [
+          13,
+          -4.5
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "activity": "Laptop work",
+      "waypoints": [
+        [
+          13,
+          -6
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "DEFECT_REPRODUCED_CURRENT_ASSET_SHADOWS_EXCLUDED",
+  "views": [
+    "f2-current-window-budget/Floor2_HR/f2_entry.png",
+    "f2-current-window-no-shadows/Floor2_HR/f2_entry.png"
+  ],
+  "base": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment",
+  "camera": [
+    0,
+    1.66,
+    19
+  ],
+  "look_at": [
+    -7,
+    1.6,
+    6
+  ],
+  "fov": 80,
+  "result": "Upper-right black triangular frame artefact persists with current imported project and every Light.shadows disabled. No lighting/shadow patch justified. Need isolate actual rendering primitive and imported mesh identity.",
+  "console_errors": 0,
+  "exit_code": 0,
+  "state_restored": true,
+  "scene_saved": false
+}

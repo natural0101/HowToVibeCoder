@@ -1,0 +1,28 @@
+{
+  "status": "STRUCTURE_CHECKED_NOT_VISUALLY_REVIEWED",
+  "files": [
+    {
+      "file": "hair_cap.glb",
+      "sha256": "6c09c9d7640e1c45fcccc1f9b149f851e99198c5561e02885caadc7381c343d6",
+      "bytes": 307812,
+      "meshes": 1,
+      "vertices_with_material_splits": 6401,
+      "triangles": 12672,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "portrait_candidate.glb",
+      "sha256": "86bf89327c9664f346fbe25595c96d0ce7fa436b853de18cfacdac0b7616c56f",
+      "bytes": 6710600,
+      "meshes": 6,
+      "vertices_with_material_splits": 84700,
+      "triangles": 165644,
+      "embedded_images": 2,
+      "finite_positions": true,
+      "valid_indices": true
+    }
+  ],
+  "preserved_modules": []
+}

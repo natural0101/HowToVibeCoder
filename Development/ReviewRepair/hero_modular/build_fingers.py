@@ -32,6 +32,9 @@ for o in hands:
   ids=triangles[idx];factors=bary(p,*[points[i] for i in ids]);weights={}
   for i,t in zip(ids,factors):
    for bone,w in source[i]['weights'].items():
+    # MPFB also has selection masks (body, Left, Right, fingernails).
+    # They are not deform bones and must never become Hand influences.
+    if bone not in mapping and not bone.startswith(('wrist.','metacarpal','lowerarm')):continue
     dest=mapping.get(bone,side+'Hand')
     if bone.startswith('lowerarm'):dest=side+'LowerArm'
     weights[dest]=weights.get(dest,0)+w*t

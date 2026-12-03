@@ -1,0 +1,98 @@
+{
+  "status": "UNREVIEWED_CPU_ONLY",
+  "changed_only": "local_hair_edge_last_six_rows",
+  "source_glb_sha256": "45984c30b928e5883885c88a89c3730e7641eaa61f57dd571440b0c9ba9ae029",
+  "ear_cut_width_unchanged": true,
+  "edge_curvature": [
+    {
+      "columns": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "before": {
+        "max_turn_degrees": 130.8593981441374,
+        "rms_turn_degrees": 63.13030449847809,
+        "total_turn_degrees": 530.4522105610089,
+        "y_width": 0.1422061175107956
+      },
+      "after": {
+        "max_turn_degrees": 26.925136242648072,
+        "rms_turn_degrees": 13.604893631903828,
+        "total_turn_degrees": 143.5627426344239,
+        "y_width": 0.1422061175107956
+      },
+      "y_coordinates_unchanged": true,
+      "z_delta_max": 0.016417190432548523
+    },
+    {
+      "columns": [
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "before": {
+        "max_turn_degrees": 137.4247050189269,
+        "rms_turn_degrees": 58.45812279491318,
+        "total_turn_degrees": 493.1498035141571,
+        "y_width": 0.14243272691965103
+      },
+      "after": {
+        "max_turn_degrees": 22.649011430447388,
+        "rms_turn_degrees": 13.218710562886303,
+        "total_turn_degrees": 136.48010027500158,
+        "y_width": 0.14243272691965103
+      },
+      "y_coordinates_unchanged": true,
+      "z_delta_max": 0.02051052451133728
+    }
+  ],
+  "skin_offset_outer": 0.0008,
+  "skin_offset_inner": -0.004,
+  "changed_vertex_count": 208,
+  "outside_patch_vertices_unchanged": true,
+  "non_hair_modules_unchanged": true,
+  "preserved_module_hashes": {
+    "viktoria_HeadSkin": "29402b7495cb5293c5e6097060a0fb766dd055390017db1a29d5caa3dcc50655",
+    "Viktoria_LowBun_CANDIDATE": "0275e951c553c03254b633e3f635c6e9b275facb537951a753fb4494892026fd",
+    "viktoria_MouthCavity": "bd0f5acf41470c1a53f0964a7ca0fb6d7d7c6d35ab9f44e37a0e9ba9af928a66",
+    "Viktoria_eye_l": "30226e05a1eefea1c07f37109c815e3166a11453e6cddc072495860fa370789c",
+    "Viktoria_TaperedBrows_CANDIDATE": "24b56fa47b6b2acbdc339bc7b9fe220f3cc0be862ef5ee0538e6c1610968c30b"
+  },
+  "ear_clearance_conflicts": [],
+  "topology": {
+    "vertices": 6401,
+    "faces": 6400,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "internal_nonmanifold_edges": 0,
+    "boundary_edges": 128
+  },
+  "renders": 0,
+  "bakes": 0,
+  "threads": 2
+}

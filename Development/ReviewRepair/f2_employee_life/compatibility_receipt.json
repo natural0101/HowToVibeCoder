@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "snapshotSchemaExact": true,
+  "encounterMethodsExact": true,
+  "restoreAddsRoutineResetOnly": true,
+  "runtimeCompile": "PASS",
+  "unityLaunched": false
+}

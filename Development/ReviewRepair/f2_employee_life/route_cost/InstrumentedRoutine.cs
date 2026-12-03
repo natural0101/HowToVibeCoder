@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+
+namespace HowToVibeCoder.Floor2
+{
+    // Engine-independent office intentions and bounded routing. Physics supplies clearance at runtime.
+    internal readonly struct OfficePoint
+    {
+        public readonly float X, Z;
+        public OfficePoint(float x,float z){X=x;Z=z;}
+        public float DistanceSquared(OfficePoint b){float x=X-b.X,z=Z-b.Z;return x*x+z*z;}
+    }
+    internal readonly struct OfficeArea
+    {
+        public readonly float MinX,MaxX,MinZ,MaxZ;
+        public OfficeArea(float minX,float maxX,float minZ,float maxZ){MinX=minX;MaxX=maxX;MinZ=minZ;MaxZ=maxZ;}
+        public bool Contains(OfficePoint p)=>p.X>=MinX && p.X<=MaxX && p.Z>=MinZ && p.Z<=MaxZ;
+        public OfficeArea Include(OfficePoint p)=>new OfficeArea(Math.Min(MinX,p.X-.5f),Math.Max(MaxX,p.X+.5f),Math.Min(MinZ,p.Z-.5f),Math.Max(MaxZ,p.Z+.5f));
+    }
+    internal readonly struct OfficeStop
+    {
+        public readonly string Activity;public readonly OfficePoint Position,LookAt;public readonly float Seconds;
+        public OfficeStop(string activity,float x,float z,float lookX,float lookZ,float seconds){Activity=activity;Position=new OfficePoint(x,z);LookAt=new OfficePoint(lookX,lookZ);Seconds=seconds;}
+    }
+    internal sealed class Floor2OfficeRoutine
+    {
+        public readonly OfficeArea Area;public readonly OfficeStop[] Stops;
+        Floor2OfficeRoutine(OfficeArea area,params OfficeStop[] stops){Area=area;Stops=stops;}
+        // Existing authored roles: no new NPCs, room edits, props or quest data.
+        public static Floor2OfficeRoutine ForRole(int role)=>role switch
+        {
+            0=>new Floor2OfficeRoutine(new OfficeArea(-23.3f,-4.7f,4.7f,17.1f),
+                new OfficeStop("Intake paperwork",-14,11.3f,-12,10,38),new OfficeStop("Coffee break",-18,8,-18,9,24)),
+            1=>new Floor2OfficeRoutine(new OfficeArea(4.7f,23.3f,2.7f,17.2f),
+                new OfficeStop("Pitch table",13,8,13,6,42),new OfficeStop("Coffee break",19,9.7f,19,11,18)),
+            2=>new Floor2OfficeRoutine(new OfficeArea(18.5f,23.3f,2.7f,4.0f),
+                new OfficeStop("Design review",21,3,20.7f,5,50)),
+            3=>new Floor2OfficeRoutine(new OfficeArea(-23.3f,-8.7f,-23.3f,-14.7f),
+                new OfficeStop("Team lead rest",-18,-16,-18.4f,-18,48),new OfficeStop("Inspect meeting table",-19,-20.8f,-19,-19.5f,14)),
+            _=>new Floor2OfficeRoutine(new OfficeArea(10.5f,15.5f,-7.5f,-3.5f),
+                new OfficeStop("Laptop work",13,-6,13,-6.8f,44),new OfficeStop("Interview check-in",13,-4.5f,13,-3,24))
+        };
+        public static bool CanAct(bool playing,bool resolved,bool subdued,bool stunned)=>playing&&!resolved&&!subdued&&!stunned;
+        public static bool CanEngage(float distance,bool clearSight)=>distance<13f && clearSight;
+        public static bool CanRelease(bool clearSight,bool clearAimedShot)=>clearSight && clearAimedShot;
+    }
+    internal static class Floor2OfficeRoute
+    {
+        const float Cell=.5f;
+        public static int LastGridCells,LastDequeued,LastEnqueued;
+        public static List<OfficePoint> Find(OfficePoint start,OfficePoint goal,OfficeArea area,
+            Func<OfficePoint,bool> clear,Func<OfficePoint,OfficePoint,bool> edge)
+        {
+            var empty=new List<OfficePoint>();
+            if(!area.Contains(start)||!area.Contains(goal)||!clear(goal))return empty;
+            if(edge(start,goal))return new List<OfficePoint>{goal};
+            int width=(int)Math.Floor((area.MaxX-area.MinX)/Cell)+1,height=(int)Math.Floor((area.MaxZ-area.MinZ)/Cell)+1;
+            if(width<1||height<1||width*height>4096)return empty;
+            LastGridCells=width*height;
+            OfficePoint Point(int id)=>new OfficePoint(area.MinX+(id%width)*Cell,area.MinZ+(id/width)*Cell);
+            var parent=new int[width*height];var visited=new bool[parent.Length];var occupancy=new byte[parent.Length];var queue=new Queue<int>();
+            bool ClearNode(int id){if(occupancy[id]==0)occupancy[id]=(byte)(clear(Point(id))?1:2);return occupancy[id]==1;}
+            // Start from every nearby safe grid node reachable from the exact current foot position.
+            for(int id=0;id<parent.Length;id++)if(Point(id).DistanceSquared(start)<=.8f*.8f && ClearNode(id) && edge(start,Point(id)))
+            {visited[id]=true;parent[id]=-1;queue.Enqueue(id);LastEnqueued++;}
+            int reached=-1;var dx=new[]{1,-1,0,0};var dz=new[]{0,0,1,-1};
+            while(queue.Count>0) {
+                int id=queue.Dequeue();LastDequeued++;var point=Point(id);
+                if(point.DistanceSquared(goal)<=.8f*.8f && edge(point,goal)){reached=id;break;}
+                int x=id%width,z=id/width;
+                for(int d=0;d<4;d++) {
+                    int nx=x+dx[d],nz=z+dz[d];if(nx<0||nx>=width||nz<0||nz>=height)continue;
+                    int next=nz*width+nx;if(visited[next])continue;
+                    var target=Point(next);if(!ClearNode(next)||!edge(point,target))continue;
+                    visited[next]=true;parent[next]=id;queue.Enqueue(next);LastEnqueued++;
+                }
+            }
+            if(reached<0)return empty;
+            var raw=new List<OfficePoint>{goal};for(int id=reached;id>=0;id=parent[id])raw.Add(Point(id));raw.Reverse();
+            // Only shortcut when the SAME full-body clearance predicate accepts the whole segment.
+            var path=new List<OfficePoint>();var from=start;int index=0;
+            while(index<raw.Count) {
+                int last=index;for(int j=index+1;j<raw.Count;j++){if(!edge(from,raw[j]))break;last=j;}
+                path.Add(raw[last]);from=raw[last];index=last+1;
+            }
+            return path;
+        }
+    }
+}

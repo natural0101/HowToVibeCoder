@@ -1,0 +1,410 @@
+{
+  "objects": [
+    {
+      "name": "Shotgun_SawedOff_90s",
+      "vertices": 7178,
+      "min": [
+        -0.06980000436306,
+        -0.42399999499320984,
+        1.191514492034912
+      ],
+      "max": [
+        -0.01020000409334898,
+        -0.04399999976158142,
+        1.3220434188842773
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "bone": "LeftLittleProximal",
+      "gun": "Shotgun_SawedOff_90s",
+      "count": 44,
+      "max": 0.006081425119191408,
+      "center": [
+        -0.053631273860281166,
+        -0.28041452304883435,
+        1.283425959673795
+      ]
+    },
+    {
+      "bone": "LeftHand",
+      "gun": "Shotgun_SawedOff_90s",
+      "count": 17,
+      "max": 0.008134573698043823,
+      "center": [
+        -0.0349387386265923,
+        -0.2581599705359515,
+        1.2821327868629904
+      ]
+    },
+    {
+      "bone": "LeftMiddleProximal",
+      "gun": "Shotgun_SawedOff_90s",
+      "count": 15,
+      "max": 0.00837632268667221,
+      "center": [
+        -0.028347543875376382,
+        -0.3148739675680796,
+        1.2821133375167846
+      ]
+    },
+    {
+      "bone": "LeftRingProximal",
+      "gun": "Shotgun_SawedOff_90s",
+      "count": 11,
+      "max": 0.004020916298031807,
+      "center": [
+        -0.048675797202370384,
+        -0.2993990264155648,
+        1.2809140031987971
+      ]
+    }
+  ],
+  "groups": {
+    "L": {
+      "LeftIndexIntermediate": {
+        "count": 366,
+        "near": 8,
+        "sumDist": 4.414284276543185,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftIndexProximal": {
+        "count": 365,
+        "near": 0,
+        "sumDist": 9.468809612095356,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftIndexDistal": {
+        "count": 439,
+        "near": 61,
+        "sumDist": 3.55567362452166,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftHand": {
+        "count": 934,
+        "near": 172,
+        "sumDist": 23.624237873009406,
+        "insideNormal": [
+          0.004195570329309284,
+          -0.013460163079018792,
+          -0.03541861934456522
+        ]
+      },
+      "LeftMiddleIntermediate": {
+        "count": 347,
+        "near": 33,
+        "sumDist": 3.9401160003617406,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftMiddleProximal": {
+        "count": 343,
+        "near": 64,
+        "sumDist": 3.2681217986755655,
+        "insideNormal": [
+          0.02918462839842781,
+          0.0012544497230615429,
+          -0.0498921529612345
+        ]
+      },
+      "LeftMiddleDistal": {
+        "count": 470,
+        "near": 53,
+        "sumDist": 4.65291184755597,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftRingIntermediate": {
+        "count": 321,
+        "near": 44,
+        "sumDist": 3.219096262462699,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftRingProximal": {
+        "count": 390,
+        "near": 139,
+        "sumDist": 2.4682560873898183,
+        "insideNormal": [
+          -0.01145461102998583,
+          -0.002609386211507158,
+          -0.021349207945482215
+        ]
+      },
+      "LeftRingDistal": {
+        "count": 446,
+        "near": 58,
+        "sumDist": 3.824015679070726,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftLittleIntermediate": {
+        "count": 343,
+        "near": 92,
+        "sumDist": 1.9671312902100908,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftLittleProximal": {
+        "count": 369,
+        "near": 200,
+        "sumDist": 1.383413817606197,
+        "insideNormal": [
+          -0.10792281138584504,
+          0.006374263260800153,
+          -0.09224433500417745
+        ]
+      },
+      "LeftLittleDistal": {
+        "count": 455,
+        "near": 203,
+        "sumDist": 1.841045335517265,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftThumbIntermediate": {
+        "count": 339,
+        "near": 0,
+        "sumDist": 9.299406657926738,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftThumbDistal": {
+        "count": 398,
+        "near": 52,
+        "sumDist": 4.069713149394374,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftThumbProximal": {
+        "count": 56,
+        "near": 0,
+        "sumDist": 2.2252928745001554,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "LeftLowerArm": {
+        "count": 272,
+        "near": 0,
+        "sumDist": 15.408190283924341,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "R": {
+      "RightIndexIntermediate": {
+        "count": 366,
+        "near": 0,
+        "sumDist": 4.669564347714186,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightIndexProximal": {
+        "count": 364,
+        "near": 0,
+        "sumDist": 6.248038208112121,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightIndexDistal": {
+        "count": 439,
+        "near": 52,
+        "sumDist": 4.175464487285353,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightHand": {
+        "count": 937,
+        "near": 8,
+        "sumDist": 34.4443004950881,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightMiddleIntermediate": {
+        "count": 347,
+        "near": 0,
+        "sumDist": 4.846064054407179,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightMiddleProximal": {
+        "count": 343,
+        "near": 30,
+        "sumDist": 4.874879039707594,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightMiddleDistal": {
+        "count": 470,
+        "near": 34,
+        "sumDist": 4.624571912398096,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightRingIntermediate": {
+        "count": 321,
+        "near": 0,
+        "sumDist": 4.989494392648339,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightRingProximal": {
+        "count": 390,
+        "near": 0,
+        "sumDist": 6.037824924569577,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightRingDistal": {
+        "count": 446,
+        "near": 35,
+        "sumDist": 4.393730850271822,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightLittleIntermediate": {
+        "count": 343,
+        "near": 0,
+        "sumDist": 5.096467772033066,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightLittleProximal": {
+        "count": 369,
+        "near": 0,
+        "sumDist": 5.5844213552773,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightLittleDistal": {
+        "count": 455,
+        "near": 75,
+        "sumDist": 3.9056755423080176,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightThumbIntermediate": {
+        "count": 339,
+        "near": 25,
+        "sumDist": 5.728749983594753,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightThumbDistal": {
+        "count": 398,
+        "near": 55,
+        "sumDist": 4.414359048550068,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightThumbProximal": {
+        "count": 56,
+        "near": 0,
+        "sumDist": 2.253002390265465,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "RightLowerArm": {
+        "count": 270,
+        "near": 0,
+        "sumDist": 20.4248899333179,
+        "insideNormal": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

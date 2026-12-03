@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-02T22:43:53.334253+00:00",
+  "utc": "2026-12-03T01:29:50.485880+00:00",
   "status": "ACTIVE_PARTIAL",
   "limitation": "Current source and Editor evidence only; latest standalone and installer acceptance still pending. No broad artistic acceptance inferred from compile/tests.",
   "total": 28,
@@ -30,8 +30,8 @@
       "id": "ENV-03",
       "priority": "P1",
       "acceptance": "OPEN_NOT_CERTIFIED",
-      "observed": "Lighting v2 and ceiling F2 portal recesses integrated. F3 interior-fill-v4 improved in seven reviewed views. F4 v4 too flat; F2 coffee counter too dark. Native ceiling/cabin preserved.",
-      "remaining": "Tune F4 ambient and F2 task lights, resolve F3 portal crown/ceiling intersection and window triangles; fresh four-floor visual and standalone acceptance."
+      "observed": "F4 header triangle fixed and viewed in Editor; F4 wall cassette one-instance front/back/end/top visually reviewed with exact restore, global performance/install pending. F2 window triangle persists with current geometry and all light shadows disabled; root cause remains open. Lighting/ceiling defects remain.",
+      "remaining": "F2 actual mesh/primitive isolation; F4 wall global bounded performance then installation; F4 ceiling/lighting, F2 task lights, F3 portal intersection; fresh standalone four-floor visuals."
     },
     {
       "id": "FPS-01",

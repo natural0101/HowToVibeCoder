@@ -5,7 +5,7 @@
   },
   {
     "path": "Development/ReviewRepair/acceptance_audit.json",
-    "sha256": "2c78abf8daa5785dda7a10b70ac73f73bf4223fe6c44ed49938bd066e0b13a30"
+    "sha256": "0e3b4d76377a3cef80c724f78e40fe99a1f4577f7c32940625d928259999fd21"
   },
   {
     "path": "Development/ReviewRepair/architecture-f3.cs",
@@ -18,6 +18,46 @@
   {
     "path": "Development/ReviewRepair/architecture-refresh.cs",
     "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-build-v2.cs",
+    "sha256": "a897869e6d6cb914e593d416ee92353010af97bbb73b14dea68b3e0fbecd8b4b"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-build.cs",
+    "sha256": "a897869e6d6cb914e593d416ee92353010af97bbb73b14dea68b3e0fbecd8b4b"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-capture.cs",
+    "sha256": "a370427994ef98051912ed781684ff47018e15af66721e452400a7442ead86c5"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-close-capture.cs",
+    "sha256": "080b40d5b23b9ff2c6daa906c4a0c1d75a13edcb88ed523c2d0124dc7623ade6"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-final-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-fitted-capture.cs",
+    "sha256": "a2aa7e8fde85a4f949cf5dd624a98c34646934c07b01901db4dce18f3e6fe4f2"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-route-check.cs",
+    "sha256": "3a6e8cb60ea171fad32878925c02e4bf003c035c30930679c196d448e40dc7e0"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-save.cs",
+    "sha256": "dcd49e4bddca7a5ac5dcb58ba133dc8a7226fcf312dde9401c7a8330d167eacd"
+  },
+  {
+    "path": "Development/ReviewRepair/arrival-woven-capture.cs",
+    "sha256": "94701d12dc3a393046ff9abedad96681014a6953cd046b9e8fb129e7b5895f67"
   },
   {
     "path": "Development/ReviewRepair/bait-gate-state.cs",
@@ -100,6 +140,14 @@
     "sha256": "8c8d3c4126e21ffde4e8f0e2ac5a0dbfd48cad92186bb88c32f5083bfca0bd7d"
   },
   {
+    "path": "Development/ReviewRepair/carpet-properties.cs",
+    "sha256": "0a7d16b1c5511e0fb0a6436b00210e0f8476597b8a577453cf840846073f5323"
+  },
+  {
+    "path": "Development/ReviewRepair/clean_scene_serialization.py",
+    "sha256": "d6280bf43fcd643eae1a738d7154758e33bad608d3ea6abfffea0be60368d5ee"
+  },
+  {
     "path": "Development/ReviewRepair/cli.py",
     "sha256": "c0feedad96d27ffb78b3f28aa201658b8351f8b57092f067c0e5309310904b3a"
   },
@@ -118,6 +166,10 @@
   {
     "path": "Development/ReviewRepair/CONTINUATION.md",
     "sha256": "526de966e1464b97a8dfe6a466c43447a17b0dfca629e2e575065c923207f13d"
+  },
+  {
+    "path": "Development/ReviewRepair/defer-isolation-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
   },
   {
     "path": "Development/ReviewRepair/department-depth-integrated.json",
@@ -170,6 +222,22 @@
   {
     "path": "Development/ReviewRepair/env-mechanical-4.cs",
     "sha256": "e458630d08eab91330e04e1143037f653d3395cd7ecb2eb9f7551e2da0670bc7"
+  },
+  {
+    "path": "Development/ReviewRepair/f2-shadow-diagnostic.cs",
+    "sha256": "d956abecc8b4c3566cfc3f09c04731e5fc93768010c889d8508098c427d0d097"
+  },
+  {
+    "path": "Development/ReviewRepair/f2-window-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
+  },
+  {
+    "path": "Development/ReviewRepair/f2-window-open.cs",
+    "sha256": "d8e14ea41877f753af467e6f29c55132ed597cdf9826fe470a5e8ee6e6e50361"
+  },
+  {
+    "path": "Development/ReviewRepair/f2-window-readback.cs",
+    "sha256": "c05e9888b949942c46d8f2db1207bbaca950072d202a636578204f90307cf455"
   },
   {
     "path": "Development/ReviewRepair/f4-fill-v5.cs",
@@ -304,6 +372,10 @@
     "sha256": "e23b61322f5fa763c90fcf650430378b5f8e23e956f6965d754237c3d52d4aa2"
   },
   {
+    "path": "Development/ReviewRepair/inspect_scene_delta.py",
+    "sha256": "da3f5b3344cc79be0f93e8bf026afa38700d89e9faebf0f87f4cdd0ccc5813b9"
+  },
+  {
     "path": "Development/ReviewRepair/integrate_depth.py",
     "sha256": "4e99cf04ceda52f4625f11471dc7d0d831f9ece9950fd76e3d30fd0e5e5de54a"
   },
@@ -316,8 +388,36 @@
     "sha256": "9a1e4ed9264b924a6bdfaf56c30f6f20561ac958f3f6d6d31e455c09921b841d"
   },
   {
+    "path": "Development/ReviewRepair/life-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
+  },
+  {
+    "path": "Development/ReviewRepair/life-los-safe.cs",
+    "sha256": "888ca398d1932c1afe19ab649019c297c2a692ba64e856a0968fa09ea592ad04"
+  },
+  {
+    "path": "Development/ReviewRepair/life-los.cs",
+    "sha256": "830dd8a479e2766a4855a9721f3e397f7fa85b83dfe3e64baec51380181c5aaf"
+  },
+  {
+    "path": "Development/ReviewRepair/life-open.cs",
+    "sha256": "d8e14ea41877f753af467e6f29c55132ed597cdf9826fe470a5e8ee6e6e50361"
+  },
+  {
+    "path": "Development/ReviewRepair/life-pause.cs",
+    "sha256": "80d4c28f52489748a1d0047bc04fd9600f942a470cc882359c0ba48c95c1896f"
+  },
+  {
+    "path": "Development/ReviewRepair/life-readback.cs",
+    "sha256": "1a0a82800ac54763d1d6cbaee00749a0e6b3fe5236a14331b4d8fa130cb61814"
+  },
+  {
+    "path": "Development/ReviewRepair/life-start.cs",
+    "sha256": "36d486ad69d248d8e288ea6e8104c210e04452842e67e2a054d371b79062e3d3"
+  },
+  {
     "path": "Development/ReviewRepair/live-editor-process.json",
-    "sha256": "c64636a47ab1ba06713eb99017cc1d36d2deea42a3bf8f1f4bf2b3478cb66727"
+    "sha256": "a020c97a1fec3cb7d6dbffd7c0481e1e1e3d9c2c4934db38ec91861891ff77b0"
   },
   {
     "path": "Development/ReviewRepair/live-failure-state.cs",
@@ -326,6 +426,10 @@
   {
     "path": "Development/ReviewRepair/live_editor.py",
     "sha256": "7be0bf0bee0b7c61d93cd5e4c48235e1cf60fc8d8909e108f896275ec24f662d"
+  },
+  {
+    "path": "Development/ReviewRepair/normalize_scene_whitespace.py",
+    "sha256": "46d91d7ebf4720518c6e62715e8612761897ff10db53f7637f26c13d6df325cd"
   },
   {
     "path": "Development/ReviewRepair/office-fill-capture.cs",
@@ -358,6 +462,26 @@
   {
     "path": "Development/ReviewRepair/PAUSED_20261201.md",
     "sha256": "15cf75b2642813fb45ba33abebd98834281a3c90dd66373bfd1a2dfded57e957"
+  },
+  {
+    "path": "Development/ReviewRepair/plants-capture.cs",
+    "sha256": "6dd4ad80cef23a23e0b482219f60ed39e42f31b9201501957e50b83926930c0c"
+  },
+  {
+    "path": "Development/ReviewRepair/plants-close-capture.cs",
+    "sha256": "211bf39cb00d236ce8fd75958b7db892fc3dbb52979f7baa02fbfd7d6197baf7"
+  },
+  {
+    "path": "Development/ReviewRepair/plants-material-readback.cs",
+    "sha256": "5737d6aa6502fffd04857dfeef76372f796900520c87391788d3bacd36fc29f0"
+  },
+  {
+    "path": "Development/ReviewRepair/plants-only-preview.cs",
+    "sha256": "0ea870e0c193f9451ff8e2b625f2708b675689c359307f574ba8dbaeeb36ad1d"
+  },
+  {
+    "path": "Development/ReviewRepair/prepare_plant_captures.py",
+    "sha256": "60fd3a906cbcba6e9dae9c718d3a3495bc6c86354dbd2fc65f2590215b2b8e65"
   },
   {
     "path": "Development/ReviewRepair/probe-diagnostic-capture.cs",
@@ -464,6 +588,34 @@
     "sha256": "27e3cea380f286c5b051bf0a00692941872b65d4740d96c6a6224c9748cb526d"
   },
   {
+    "path": "Development/ReviewRepair/taxelle-capture.cs",
+    "sha256": "0a63fae390f9498debe42dacab9bf2d7fd4248c22f4dbb3db5ae9b09c4235a14"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-chair-preview.cs",
+    "sha256": "483e1206249d98756a86efaf1630052a541d8f3e640b07250b6a00d1fb2f95bc"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-light-test.cs",
+    "sha256": "7d3d4db454ff9a0676f8fe4690fcc52fdaf793e75d1a89d2adceba948ebe57f4"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-panel-clearance.cs",
+    "sha256": "bb0b27e328712fc4f2723d5c54d2f1f70457bf9eb69f01816d1297c0df375b3f"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-plant-preview.cs",
+    "sha256": "18917682d3b0486d7cb93fe597beee2319618d6316dfe7153fae968328a8a478"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-save-reviewed.cs",
+    "sha256": "7c553f78b028ea52601eaf72aaade06f2ed3361adafb4bd62496ab3926c0be8c"
+  },
+  {
+    "path": "Development/ReviewRepair/taxelle-shadow-probe.cs",
+    "sha256": "83026cdc9c9791ef94856216511d6d1187170f123e5f585287d9149b339ffaf6"
+  },
+  {
     "path": "Development/ReviewRepair/try_office_fill.py",
     "sha256": "f77a56f24875b462de0c491b18b5df891882941dc08189f02297869f5a931cbc"
   },
@@ -474,6 +626,18 @@
   {
     "path": "Development/ReviewRepair/ui_capture.py",
     "sha256": "0470cd5305e27189fc901c84c316352cd4aaaf09eca51047f1e3dc4b6da38c4a"
+  },
+  {
+    "path": "Development/ReviewRepair/wall-exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd"
+  },
+  {
+    "path": "Development/ReviewRepair/wall-open.cs",
+    "sha256": "168a5665bac69b8ac7fb1fc7dac0ac5e98c55a74574d121f4a5e840c92cb69eb"
+  },
+  {
+    "path": "Development/ReviewRepair/wall-playing.cs",
+    "sha256": "dca305e384089c8bb890d8bfa1b22c9474f8e81a803a65e5b8f07bdc02498380"
   },
   {
     "path": "Development/ReviewRepair/write_interior_v4_review.py",
@@ -768,6 +932,10 @@
     "sha256": "986d22b764407c23d1a225968a7c9dfee77e0578e263d61b4b30d4a4d3ca4cb6"
   },
   {
+    "path": "Development/ReviewRepair/env03_security/build_install_package.py",
+    "sha256": "2e83ab560d6c4a4956d2c50805831d8422f344bd4b1dc111ff6f10eba970ceb5"
+  },
+  {
     "path": "Development/ReviewRepair/env03_security/capture-after.cs",
     "sha256": "c953e2774e9f73242c0c43808192325cbb14d3bef202a8d8461e0cb9aea1370b"
   },
@@ -778,6 +946,10 @@
   {
     "path": "Development/ReviewRepair/env03_security/capture-no-shadows.cs",
     "sha256": "6f8a68a36cc8daa0472c3876e42b156ad34dda71fb908d92120ea4e3ed1a4330"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/capture_f2_current.cs",
+    "sha256": "7a2cbebd1585dd66430a140ba81c3b45faec0e4f9cd32844f60f9f2b8225dac2"
   },
   {
     "path": "Development/ReviewRepair/env03_security/compare_source_rebuild.py",
@@ -816,6 +988,14 @@
     "sha256": "0e72feee95202e93bb239f26093db2b948645763f05d2a7b56b880816ff8cad5"
   },
   {
+    "path": "Development/ReviewRepair/env03_security/isolate_f2_ceiling.cs",
+    "sha256": "07cc08fa36fdd6126d95f738dcae95d72bf0d71658d56c601d9a40ae47669b1f"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/isolate_f2_windows.cs",
+    "sha256": "6b747c17b390be1edee7d3a169c72c161a3de73dd8bf20c3385b8e00e92bc9cf"
+  },
+  {
     "path": "Development/ReviewRepair/env03_security/portal_cpu_receipt.json",
     "sha256": "fd1cd820e1785c77b4e70f11ac3042687fa263561d2effdd43b0850976613400"
   },
@@ -848,8 +1028,16 @@
     "sha256": "38bf926d6d29a7a75ce4be78216ca4b7d67b015246f04df28cfee19bde836eae"
   },
   {
+    "path": "Development/ReviewRepair/env03_security/root_f2_current_review.json",
+    "sha256": "4f02b9498be286bc409c15fd48a70cfb349d22e0c088298b82834470e9c4e5b9"
+  },
+  {
     "path": "Development/ReviewRepair/env03_security/root_live_review.json",
     "sha256": "9748f5c04edf6c2b384fb52c6ac8fd795871a6da6f4a54d44f5454f952513ac2"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/root_wall_preview_review.json",
+    "sha256": "8eac6e702933bc3d7c510f4e87fc271c09a0f84ff79fd83b8605e09d8b61bbd1"
   },
   {
     "path": "Development/ReviewRepair/env03_security/run_cpu_build.py",
@@ -916,6 +1104,74 @@
     "sha256": "9838d7f8aa35b14be5049fd5592add2bcaab727ac01886d57e9b810819ca03e2"
   },
   {
+    "path": "Development/ReviewRepair/f2_arrival/review.json",
+    "sha256": "0d74de80c0982d1c6651a55d2534e15c0c3af424d3e2cb3512d99ba41cc3de7e"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/audit_scene_routes.py",
+    "sha256": "41092cf203de42cf5344228bb50e858bac12dc1bf026e66125f412f5d5e23cd8"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/compatibility_receipt.json",
+    "sha256": "3e1f4fc625c357aa429bf92c4e0ba4a1873625749e348de6f9f470a033229b8a"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/cpu_test_receipt.json",
+    "sha256": "895044b48c55f5ac612c2d9611c3e28ec0fc1d9bdbb286a69f653c342dfdff40"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/Floor2Employee.cs",
+    "sha256": "29a2e7128d5764d6a3863124c318ec3334cabcfeb53c8ab0336fbcef71ce0331"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/Floor2OfficeRoutine.cs",
+    "sha256": "0526483be47fec808c270a14a0cca475027d9e9e393577eadadc2a7302498e52"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/manifest.json",
+    "sha256": "131f1290364dbdb0ac26bea4d1ae9ad6161405d52dda065ae32085b083f3b29a"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/OfficeRoutineCpuTests.cs",
+    "sha256": "5d2114c9ce5b25e00bfd869003d01cf4f42dd323ac543172af6c04636aaafb11"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/readback.cs",
+    "sha256": "d68271edc2f7bf81cadfde4f65f556c99b060ad1cd56dafd036ed3d28a7c9651"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/READY.md",
+    "sha256": "ea6536026388f34efeef48002758510d4b86b6450761205267bf6e101e5e5e65"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/root_live_observations.json",
+    "sha256": "3016599e1f20abf9cd4791a799e76a027bc099ce0e6a825e08e7096c01e76d57"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/root_waypoint_acceptance.json",
+    "sha256": "edd654b6e0720468ff65ef7d776c62fce086e8acd19786833e11dccd47b2aeae"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/root_waypoint_live.json",
+    "sha256": "4621852f36b1c5144676d99fd657eaa2efb6441adb105a82f71e9baf252c5454"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/root_waypoint_return_live.json",
+    "sha256": "87e7d2e20d5495d367d3041cd0dc7274e8a49bc9d22bdb240c4413fc11b45a30"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/scene_obstacles.json",
+    "sha256": "eaa765fec2db05c5c992f35ef07f3b238f1649811858465c70e6ab3cc4612a8a"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/verify_cpu.py",
+    "sha256": "c56aeb8437a020ae39a0219d74653df545008cba02a453d3821f3b5cead19f53"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/waypoint_transition_regression.json",
+    "sha256": "8c27d44a4f17c10520f43a4293a8e8261b64b9205b8dcc730bcbb8ab8a605e5d"
+  },
+  {
     "path": "Development/ReviewRepair/f2_portal_ceiling/apply.py",
     "sha256": "d9fd76e3ec39d9b577da7fc1117f33e1b8ebae2a4776436374f39cd49959fcfb"
   },
@@ -930,6 +1186,74 @@
   {
     "path": "Development/ReviewRepair/f2_portal_ceiling/source_receipt.json",
     "sha256": "fb743f94700f2b56ab4a72c8a7afb5bd95dd554478a1a1716f54cbdda08f2b30"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/asset_audit.json",
+    "sha256": "cee79ebf2a14bfd43e575fcc8c3abd2cb69d8961ae4ee88feea054f245a17eaa"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/export_inspection.json",
+    "sha256": "f0f1d1b7dce86a80eb2154a65443da023b5cda02a41ba60d1920148c970cccbf"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/Floor2TaxelleReceptionPreview.cs",
+    "sha256": "7915fb2eed09ea5dbd2589967343d2a9586dde637fca6b26d2d395fa3f614402"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/generate.py",
+    "sha256": "6f3fdd8525ddf1547019fc9f751df49a7506f649974e2b8168bf49778ce2ad1f"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/generate_chair.py",
+    "sha256": "9febeb5e56c85f112891dfe10d69bc8153a11994bb301a94ee1dfa9358d711f5"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/HANDOFF.md",
+    "sha256": "67083b8259cbb3d7934aa322cd0e8202a37a6c36f1fd5af5332a0accdd61c3f0"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/inspect_chair.py",
+    "sha256": "ea4a1a4e70758bddab198ba3bf26786ddf82cb5e78048d235d41dcd791a981fa"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/inspect_kit.py",
+    "sha256": "8576795422d0d064fd36f5a219136684ad2de7f836b84fc63c6f0eaa825784a5"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/manifest.json",
+    "sha256": "e4fcd97ff02ae8b1a573892d8d2df0d3587774528a3955a858f728e7fd9569f9"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/material_diagnosis_before.json",
+    "sha256": "826fb3d1e78db777c3f578a1d83cbd3cd258fd113ed571567c8cb532f08aa20c"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/material_revision_manifest.json",
+    "sha256": "5a4f885eadda385ce311f52d631d1f96d1d79e121652a9d258cd7d6407b3afdc"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/material_revision_verification.json",
+    "sha256": "5568b1c5cc0e75cea93b1026548aacceababa5b64ccd4ed9bb152d43e84aaac9"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/refresh_felt.py",
+    "sha256": "2925a7888ef712dc479db7bf8323e94d63852bb8b4305442ab82baeda604396d"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/relief_aliasing_contract.json",
+    "sha256": "97f7e51ba5769116a64a3c575fd8d7536d41fee689ba886c2761651414eb35b5"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/RELIEF_V3.md",
+    "sha256": "c61f6570722c8fb00e081d1c4978b2d880349f6a7e3063d9c0484cb8f458836e"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/root_live_review.json",
+    "sha256": "c9eacc71f2706007b37640dd11b18a92ed54f0c55a508e5c03b514282f46f70d"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/verify_material_revision.py",
+    "sha256": "82bc81ef4c2a30db5c90bbde31242fe0a4821d97760c72d8d4fd83467779b9f8"
   },
   {
     "path": "Development/ReviewRepair/grips/build_grip.py",
@@ -996,6 +1320,10 @@
     "sha256": "b682305b191c9911a5308d6a9afeefd683eb284860f9f556ae023ef9d38c7a38"
   },
   {
+    "path": "Development/ReviewRepair/hero_modular/audit_grip.py",
+    "sha256": "75135c07c0c07aef873cfea56e4dac34d4c2336c460b03420fd9221d8c301c81"
+  },
+  {
     "path": "Development/ReviewRepair/hero_modular/before_collar.json",
     "sha256": "7238bc1ea6067a0eba8df81f13edb51956c0fa6485289854f60766c8a54320cf"
   },
@@ -1005,7 +1333,11 @@
   },
   {
     "path": "Development/ReviewRepair/hero_modular/build_fingers.py",
-    "sha256": "0eef69deba72f2315a321060960f470ef9d5e1d4fe39888126d088b33be23b17"
+    "sha256": "f189765febcf21dc218151359a723b2ffee1edfb46ade2d4015f4b4615f82d7b"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/check_contact_sign.py",
+    "sha256": "d1e00f1dd0c6760b30befdb04233a78e5c18ca0267b4c27d0a19207d8b6a5aeb"
   },
   {
     "path": "Development/ReviewRepair/hero_modular/collar.py",
@@ -1030,6 +1362,10 @@
   {
     "path": "Development/ReviewRepair/hero_modular/finger_anatomy.json",
     "sha256": "e4a3dd44edb43879f767769cb2f18db81e58ea1db28cf1eeb708d0be90abdfde"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/fit_grip.py",
+    "sha256": "e9933d21ffc4b7d1daad3799781392021bb378d6e65b04918ca46674665fb80c"
   },
   {
     "path": "Development/ReviewRepair/hero_modular/freeze_v3.py",
@@ -1064,6 +1400,10 @@
     "sha256": "a11d486a477d94a708bf011d9ed2e8225bf03585552c40f49fe8bf1797e437bc"
   },
   {
+    "path": "Development/ReviewRepair/hero_modular/package_shotgun.py",
+    "sha256": "14a227cad7f350ae7358cfb54bc2ba4cb780bcfa3165573071f9641e42932b28"
+  },
+  {
     "path": "Development/ReviewRepair/hero_modular/pose_shotgun.py",
     "sha256": "51d72f926c34c3e46b73c8dc9d18355ecb82b6c576f2bdcfc3915b598f42ddb0"
   },
@@ -1078,6 +1418,14 @@
   {
     "path": "Development/ReviewRepair/hero_modular/root_tailoring_review.json",
     "sha256": "146b52882dc4b022a8ac0e1a7e0821379f8fccdfd939f0e5373276ba9c58c79f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/scan_grip.py",
+    "sha256": "59102259991787a27552a9f9d161ab251ebb6f53885f72ef74671db8cd0aefc0"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/verify_grip_export.py",
+    "sha256": "c57d314183759e3e3a58ecb69821e3dd50356a5cc836dd36aa44aeeb2b8b2db7"
   },
   {
     "path": "Development/ReviewRepair/hero_rebuild/audit.json",
@@ -1852,6 +2200,46 @@
     "sha256": "0fa52c56109c494077c7a622ba8f4eb28ce667f69f3d2035a597b4d4e8734af7"
   },
   {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/check-install.cs",
+    "sha256": "9791f443708bac6f7b0b294041a9d24474b73bf4cd285f3d0a914ae138c7e01b"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/compile_cpu.py",
+    "sha256": "0e8b7d519fe4a8336de15c07921494fb51c4b30bc1f52af3ae311b76cba7ffc0"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/compile_receipt.json",
+    "sha256": "b201e5a8467989ac28a24817159b3c5df2f87ea0f62c34d57e43fba788fd527b"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/launch-install.cs",
+    "sha256": "a3a8ec7ef7ddc5b20b5d4ef5fb850b5a7ff2e59c4882e621e676bf76eb70a0e7"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/launch-profiler.cs",
+    "sha256": "b4596f39e59cd649a394388c3d6a9bc6abc13e056caef46108001642bc6b465d"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/manifest.json",
+    "sha256": "dfafd85d3fe93df3b3592f81ce261379d230f4d576d2ef12a536a5daea4f0711"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/README.md",
+    "sha256": "5d1652b540ace6850cdddb05fec77b4b5a5e2dd69f33e9d9d571ab7f27673639"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/source_cost_audit.json",
+    "sha256": "95f719619dccf7ef09ebdf434a7a54bccc2c8cd4f682cb203561c7ccf264e88b"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/WallInstallTransaction.cs",
+    "sha256": "e0fe513fcabcc2f1ec09914547b1944988ffc28a13c40307003ec1da4ea985e4"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/safe_wall_package/WallTransientProfiler.cs",
+    "sha256": "504c6410991704a6387871d34e84aabcf31df2a2ae68875a8ec7f9a5d118fbd6"
+  },
+  {
     "path": "Development/ReviewRepair/environment_density/Editor/DepartmentEnvironmentFitoutBuilder.cs",
     "sha256": "f15703d53398daeccbd06c46c0a2adad3e12c4b977aa0ef0febcec06051da27f"
   },
@@ -1896,12 +2284,76 @@
     "sha256": "ed5b5bcde6f75b11631c9a3284396f27be0bdafa2ca8b4ed9fd43e6f3792acbb"
   },
   {
+    "path": "Development/ReviewRepair/f2_employee_life/compile/MutantOfficeTests.runtimeconfig.json",
+    "sha256": "56acd6c24d6cd707662579f0ab679c89d6d8829cef9021cc2d2d8bf4b0b38a39"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/compile/OfficeTests.runtimeconfig.json",
+    "sha256": "56acd6c24d6cd707662579f0ab679c89d6d8829cef9021cc2d2d8bf4b0b38a39"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/compile/OldDeadZoneMutant.cs",
+    "sha256": "66751ee8107abaae975b1f92afc5b605727a737ef4d85b828b21226cc0f32d06"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/compile/Readback.cs",
+    "sha256": "48af4a8150c0e3ebf29b474136ff26f1c42009a81b2e9f4e5a6b124761757287"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/audit_current_scene.py",
+    "sha256": "41092cf203de42cf5344228bb50e858bac12dc1bf026e66125f412f5d5e23cd8"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/CostProbeCompileOnly.cs",
+    "sha256": "db6fdb3d13d7c322dd2a7c291d5ce803564d16adaf33df4a637055461cbd7cfb"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/InstrumentedRoutine.cs",
+    "sha256": "18033631c3162518e05112f13867da51903eeb80c75f83b5060da48801259364"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/measure_one_live_find.cs",
+    "sha256": "69ee18272a18a2f81ba4c1dc1a5b3ec49f42fdc5492598a1f2e696eb5d0871a9"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/README.md",
+    "sha256": "7ac7f7e86307af708270b4fdcf41decf33c7f9566cb36c4ff6bbfcc4618c4cec"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/RouteBench.runtimeconfig.json",
+    "sha256": "56acd6c24d6cd707662579f0ab679c89d6d8829cef9021cc2d2d8bf4b0b38a39"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/RouteCostBench.cs",
+    "sha256": "82ec330f5d6732208d3744d3829b686105eec95df093f73ba7c32ff4224cdea2"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/route_cost_receipt.json",
+    "sha256": "23c719497bcc4e089a0ee286dfe4ac08a3dee314462fc5deff8ede6eba8e844f"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/run_bench.py",
+    "sha256": "bd6dcd15532213da302e8355d866512fd1b4c69657a7231293bd948544b4982d"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_employee_life/route_cost/scene_obstacles.json",
+    "sha256": "67eb85dca3ba6a18e8ce7d89d166fa13a5476981d89ff01ebd556213d31262b0"
+  },
+  {
     "path": "Development/ReviewRepair/f2_portal_ceiling/compile/compile_staged.py",
     "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
   },
   {
     "path": "Development/ReviewRepair/f2_portal_ceiling/compile/Editor/Floor2SceneBuilder.Fitout.cs",
     "sha256": "d523d30b8e976b8a1a449555d7f547bf1f936a0087b374ddc7a90679a5f32b67"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/chair_cad_candidate/chair_measurements.json",
+    "sha256": "ac687e3de82a2c44310769d8fd2e258507ceff7ef2bc41d53d9bf1ad5cd01554"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_reception_reference/chair_cad_candidate/export_inspection.json",
+    "sha256": "7a661e643447f17d84fedfb5cfd229b7393c0b06a874f5941bde468b5ab43896"
   },
   {
     "path": "Development/ReviewRepair/grips/models/fps_hands_shotgun.json",
@@ -1940,12 +2392,64 @@
     "sha256": "3a6e17ab5697665bd33d63d154c82c9a791a32627bca1159125bd1801f1a06b8"
   },
   {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/contact_diagnostic.json",
+    "sha256": "dfaf6c467fb4e1b74cfbc610dd088c3f33febeadbed483f05da4e3bee1be06df"
+  },
+  {
     "path": "Development/ReviewRepair/hero_modular/grip_candidate/finger_contract.json",
     "sha256": "1701c8f278ba31f3738216bb4fa34e14cc6a7cba23d2d79869682a6e89ccebe3"
   },
   {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_Left.json",
+    "sha256": "9176479e38724c80086306dc27bbc35d42f4228ec8ea32a74455b1107038cf46"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v2_Left.json",
+    "sha256": "131d3045df71fba3c7188c23962d85a0da0a8d13f5aa880954ec0a044a7af851"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v2_Right.json",
+    "sha256": "44b662e1771aed3843ba8b46113a7e0dab3cdb0ab9119e39dc439448effd046a"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v3_Left.json",
+    "sha256": "5b0e8756e0efd399a003597363c4ed82d02d1196d0a54227ef67885d99e0514f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v3_Right.json",
+    "sha256": "c302962124117fdd9a1824332ab22ece9e72a2f38ece044cfbd897316d4da71f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v4_Left.json",
+    "sha256": "2e5ca5ce4b6149d482834e8b5354da6eca438480304d93a8bf0452d2f066d476"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/Fit_v5_Left.json",
+    "sha256": "b1cfba062c4807a42b52adb36907bba2f8fb227cd66ed31c2ac4c162ff72c04f"
+  },
+  {
     "path": "Development/ReviewRepair/hero_modular/grip_candidate/ShotgunGripProfile.json",
-    "sha256": "ba6b9d116d052a8c4424d145c5e279a33331b1441b6f023d4190c422ba756ad7"
+    "sha256": "7069bdcc649e0b03e6c3c7163feca65a87bbe667a357173af6cbf61ef898ec7f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/sign_audit.json",
+    "sha256": "7131cfb77594b7da6a40fecc54fc8f3618d5d4bb2e94d9f9ad02687243d2b3a6"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/review_shotgun/Shotgun_Review_Profile.json",
+    "sha256": "eae90e912c36c5420e316326755671634a8b7df3273fb24f1598e06866ed8e84"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/review_shotgun_v5/export_roundtrip.json",
+    "sha256": "ca2fd0b82214472aa600dcc731dd434fb4e6e5e88432cbe0b823ff3f14c8c73f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/review_shotgun_v5/HANDOFF.md",
+    "sha256": "a4b35806b8e40281a072a47b80ba1fe9a5feb96d8d53845dee42fb627b0ff330"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/review_shotgun_v5/Shotgun_Review_Profile.json",
+    "sha256": "ce64e592ce7b623e34ec342048736ac6b69eeaf06f07f355f96ec427db925d87"
   },
   {
     "path": "Development/ReviewRepair/hud_simplification/before/GameUIManager.cs",
@@ -2200,6 +2704,10 @@
     "sha256": "5e770c752e76c120aabeee96a00974d407e9997b6811ff00af43123eb896e574"
   },
   {
+    "path": "Development/ReviewRepair/models/scripts/build_office_plants_cpu.py",
+    "sha256": "68c208adb45ea9cf19e28af233482378d255002c84d1338fa890db1bbb6521b1"
+  },
+  {
     "path": "Development/ReviewRepair/models/scripts/build_viktoria_mpfb.py",
     "sha256": "f04bfdcaf9dbb534e0d92f9c17c8ea39e9463e22b0c82d031a7f957fe0dde290"
   },
@@ -2254,6 +2762,10 @@
   {
     "path": "Development/ReviewRepair/models/scripts/inspect_head_material.py",
     "sha256": "129281f3f8bc8a514a1113a73d4e51fc664609cdd3eadbf7611d45c6abe451ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/inspect_pinna_cpu.py",
+    "sha256": "284ed5abd3a6dfd6cf81b4b644aa98fd5155986e4791c8edba287aa440a116e7"
   },
   {
     "path": "Development/ReviewRepair/models/scripts/inspect_viktoria_modules_cpu.py",
@@ -2362,6 +2874,14 @@
   {
     "path": "Development/ReviewRepair/models/scripts/refine_face.py",
     "sha256": "403db4429e34ec51920dc772757d16a4023da3acec880f569d4ba5266e4fb38c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/refine_viktoria_ear_contour_cpu.py",
+    "sha256": "dbc354cc0ae3e1812cc2767d0154666f5ba54f7f52dcf0e20481b432418f9fcd"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/refine_viktoria_hair_edge_cpu.py",
+    "sha256": "c3c5083552729533368860b23922292959baa1ca64f009adaa2eb176ea656710"
   },
   {
     "path": "Development/ReviewRepair/models/scripts/refine_viktoria_modules_cpu.py",
@@ -2496,6 +3016,22 @@
     "sha256": "230644b61438bc92718f350dd672470f73ef4efc4c8c33749a77fbcb86f396b5"
   },
   {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/geometry_lod_check.json",
+    "sha256": "f08d68ddbe444a2a111aeaa6ddaaa7923cfddd4eccfaca6e58aaf13a3ddf059b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/HANDOFF.md",
+    "sha256": "fe2790eb12b4a975f264d2d05422393882257510f65e4b87f28a0dc523603944"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/manifest.json",
+    "sha256": "015b254bffdcc84dd9d118b9e2ef6f63a047a664100101e120fb9abfe6569110"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/structural_check.json",
+    "sha256": "bf6dccfed1732f51cabc587e6c20795894ffec9151c7a2db77c418f406165935"
+  },
+  {
     "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/cpu_geometry_report.json",
     "sha256": "f3b6701f88c8791e90f7c655818feecf0fac713c363e662f48b8fdb6972f3607"
   },
@@ -2528,12 +3064,84 @@
     "sha256": "9bd368095caf222078346a9e8eca2a6a15abf557d6bba04f9a595f7ae0e40800"
   },
   {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/root_cpu_portrait.py",
+    "sha256": "2ba8e07619b41d772f7428d93eec10ce4003f61f1404b40f7787759f4fda0a0b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/root_visual_review.json",
+    "sha256": "9d8853f9216e7a8f2cf32f6138e12bf98e2d3bb125880f7a14efd9e92cbff3f9"
+  },
+  {
     "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/structural_check.json",
     "sha256": "acc52e289b69bce7e97ba369558240886ea78e07efb94aca879814050cde7e23"
   },
   {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v3_20261203/ear_contour_report.json",
+    "sha256": "e08f5e5cda40b721bf6b3fa44e30f61e192749e6cc751f54e6bd1dec9084f7ce"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v3_20261203/HANDOFF.md",
+    "sha256": "d0daeba477ee9661bd7085dab54282934d6535c5cf7ecb7231ca92a994d4da6e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v3_20261203/root_cpu_portrait.py",
+    "sha256": "51ef311af7ced2e11476c92daafcf3f758f7481b4146bee5237e6bad51f7852f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v3_20261203/structural_check.json",
+    "sha256": "afd72642a580bbcb97a4d8ef09436ee78066b49c5589e811dfee494d7bf790fe"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v4_20261203/edge_curvature_report.json",
+    "sha256": "4bc27518e76d1ba65839a210c278c2cc4f62f034fb68b394ed64eb23db64b031"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v4_20261203/HANDOFF.md",
+    "sha256": "33a7bfcd058e245b39a7285269fd5685c02202418b0ca3aea7f8f634693bf644"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v4_20261203/structural_check.json",
+    "sha256": "29b56e7e2c7c20f49b6e85ca12991c987f88219a5e72c5c7fe9d839c7d228e67"
+  },
+  {
     "path": "Development/ReviewRepair/models/candidates/viktoria_mpfb/recipe.json",
     "sha256": "a6bad2a4ca3992a409b0c3900c6ded5641759ddbd0203d980772e140b9078434"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/calathea_orbifolia_01/attribution.json",
+    "sha256": "76d41078aabde30ce78ba5235380fa9de862b8bed6fd26c76697536f02e66a4d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/calathea_orbifolia_01/geometry_report.json",
+    "sha256": "3d2f907d82b0ed3e8257753c86a5b270fb30b7f440737b19b2a075d0031d6f84"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/pachira_aquatica_01/attribution.json",
+    "sha256": "001eb09701433eddb1cb1bab656a2d08879ad7d9172c1ae783883c5176d7eb58"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/pachira_aquatica_01/geometry_report.json",
+    "sha256": "8b466d269456f468d198e297c55b7fc2575f0b2e10876049f82fff6f24156f21"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/potted_plant_04/attribution.json",
+    "sha256": "331fb222ff5910a25cb4591cf0b1b569b959ec7cb8de5a15315bacb12d29205f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/potted_plant_04/geometry_report.json",
+    "sha256": "e286f0f6a7a129f947742276c1a5d62d35a4799edc9fd04d2bf039ec17382a54"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/calathea_orbifolia_01/source/api_files.json",
+    "sha256": "38d0eae4efa23ed46992e6bc9f5761dd2a48e80561608882800b39e3d1b420d1"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/pachira_aquatica_01/source/api_files.json",
+    "sha256": "4e054d4c7096f5ed1376692ded3d86445abc1a14ba0c06a0e1c6e5afb21f6bb5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/office_plants_cc0_20261203/potted_plant_04/source/api_files.json",
+    "sha256": "1698c74d382aecb2c25f9bb243169db437f7f4ffb4c2335a13fcd377a53f90ea"
   },
   {
     "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/sources/recipe.json",
