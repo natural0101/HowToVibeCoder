@@ -1,0 +1,37 @@
+--- grounded_navigation
++++ navigation_padding_recovery
+@@ -574,21 +574,22 @@
+         yield return Wait(.20f+Mathf.Min(attempt,5)*.10f);
+         if(NeedsDefense()){yield return DefendNearby();yield break;}
+         var start=P.transform.position;
+-        // Real capsule casts and floor/hazard checks; movement remains ordinary keyboard input.
++        // Same strict actual-body and reverse-sweep proof used in combat; only QA padding may overlap at start.
++        // Endpoint/intermediate floor, hazard and padded Clear checks remain mandatory; ordinary keyboard movement only.
+         var candidates=new List<Vector3>();
+         foreach(float distance in new[]{.45f,.75f,1.05f})for(int i=0;i<16;i++)
+         {
+             float angle=(i*22.5f+attempt*11.25f)*Mathf.Deg2Rad;
+             var delta=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*distance;
+             var endpoint=start+delta;
+-            if(!Clear(endpoint) || !Edge(start,endpoint))continue;
++            if(!Clear(endpoint) || !CombatEdge(start,endpoint))continue;
+             bool safe=true;
+             for(float t=.25f;t<1;t+=.25f)if(!Clear(start+delta*t)){safe=false;break;}
+             if(safe)candidates.Add(endpoint);
+         }
+         if(candidates.Count==0)
+         {
+-            RecordTactic("route recovery waited for temporary crowd; attempt="+attempt);
++            RecordTactic("route recovery found no physically safe escape; attempt="+attempt);
+             yield return Wait(.45f);yield break;
+         }
+         var forward=toward-start;forward.y=0;forward.Normalize();
+@@ -608,7 +609,7 @@
+         while(Now<endTime && Vector3.Distance(P.transform.position,destination)>.20f)
+         {
+             var delta=destination-P.transform.position;delta.y=0;
+-            if(!Edge(P.transform.position,destination))break;
++            if(!CombatEdge(P.transform.position,destination))break;
+             movement=delta;look=P.PlayerCamera.transform.position+delta.normalized*5;hasLook=true;
+             yield return null;
+         }

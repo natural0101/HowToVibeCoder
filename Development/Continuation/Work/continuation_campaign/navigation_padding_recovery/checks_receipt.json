@@ -1,0 +1,15 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "parent_provenance": "PASS",
+  "recovery_only_change": true,
+  "normal_Edge_Plan_Clear_unchanged": true,
+  "strict_CombatEdge_proof_unchanged": true,
+  "driver_sha256": "dc4f50ccb1b4075cd7adcef1665aeaf42d8e7466b764e2406df7f88ec97d259a",
+  "normalized_sha256": "8538e4bb1da6e0e11a54648aea7f4880fcb7c49fa173c95c200b69fa6ede9857",
+  "helper_sha256": "f8dd1c6d7c13f5fc365390f57a8f7f627cb33f9409147b94cdaa84606936f56f",
+  "parent_checkpoint_sha256": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

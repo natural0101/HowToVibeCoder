@@ -1,0 +1,252 @@
+{
+  "status": "CPU_GEOMETRY_DIAGNOSIS",
+  "models": [
+    {
+      "name": "elevator_cabin_interior",
+      "sha256": "c07520d1d107142131b382a4ce243e07281c6191719d10ce09ade23eb2261c01"
+    },
+    {
+      "name": "elevator_cabin_upper_shell",
+      "sha256": "3adbfb4c908cb35804e6f26471bc892c5d956a5d2441ea5db3c31cc939f0497f"
+    },
+    {
+      "name": "elevator_lobby_facade",
+      "sha256": "4a085680b2d0bc38aac7b88c62def48bcb514c8b6c13601fdaab2106f3b5bff1"
+    }
+  ],
+  "triangle_count": 49324,
+  "camera_local": [
+    0,
+    1.65,
+    -2.05
+  ],
+  "source_label_local": [
+    0,
+    2.82,
+    -4.39
+  ],
+  "current_samples": [
+    {
+      "label_y": 2.55,
+      "screen_y_at1080": 213.98838013713663,
+      "occluders": []
+    },
+    {
+      "label_y": 2.6,
+      "screen_y_at1080": 195.87662347808856,
+      "occluders": []
+    },
+    {
+      "label_y": 2.65,
+      "screen_y_at1080": 177.76486681904066,
+      "occluders": []
+    },
+    {
+      "label_y": 2.7,
+      "screen_y_at1080": 159.65311015999265,
+      "occluders": []
+    },
+    {
+      "label_y": 2.75,
+      "screen_y_at1080": 141.5413535009447,
+      "occluders": []
+    },
+    {
+      "label_y": 2.8,
+      "screen_y_at1080": 123.42959684189685,
+      "occluders": []
+    },
+    {
+      "label_y": 2.82,
+      "screen_y_at1080": 116.18489417827766,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9999997391659989,
+          "point": [
+            0.0,
+            2.8199996948242188,
+            -4.3899993896484375
+          ],
+          "det": 5.133024078078027
+        }
+      ]
+    },
+    {
+      "label_y": 2.84,
+      "screen_y_at1080": 108.94019151465841,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            2.824743597018413,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    },
+    {
+      "label_y": 2.86,
+      "screen_y_at1080": 101.69548885103922,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            2.844487186884269,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    },
+    {
+      "label_y": 2.9,
+      "screen_y_at1080": 87.20608352380088,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            2.88397436661598,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    },
+    {
+      "label_y": 2.95,
+      "screen_y_at1080": 69.09432686475276,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            2.93333334128062,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    },
+    {
+      "label_y": 3.0,
+      "screen_y_at1080": 50.98257020570492,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            2.9826923159452585,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    },
+    {
+      "label_y": 3.05,
+      "screen_y_at1080": 32.87081354665702,
+      "occluders": [
+        {
+          "mesh": "elevator_lobby_facade_aaa_reveal",
+          "t": 0.9871794932927842,
+          "point": [
+            0.0,
+            3.032051290609898,
+            -4.360000014305115
+          ],
+          "det": 91.96668753387466
+        }
+      ]
+    }
+  ],
+  "proposed_front_surface_samples": [
+    {
+      "point": [
+        -0.7,
+        2.68,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        -0.7,
+        2.78,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        -0.7,
+        2.88,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0,
+        2.68,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0,
+        2.78,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0,
+        2.88,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0.7,
+        2.68,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0.7,
+        2.78,
+        -4.32
+      ],
+      "occluders": []
+    },
+    {
+      "point": [
+        0.7,
+        2.88,
+        -4.32
+      ],
+      "occluders": []
+    }
+  ],
+  "assumptions": [
+    "GLB mesh local transforms as stored; runtime yaw/scale applied as owning source",
+    "Two-sided geometric rays; rendering sidedness and actual TMP glyph bounds require root readback"
+  ],
+  "owning_source_sha256": "1e2247e83e9970a4294c041e47f77d2edb84da558cb86f960fefbe7d263bd25f",
+  "Assets_changed": false
+}

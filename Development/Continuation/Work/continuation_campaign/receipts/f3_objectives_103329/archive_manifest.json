@@ -1,0 +1,191 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T07:48:24.038124+00:00",
+  "files": [
+    {
+      "path": "receipts/f3_objectives_103329/campaign-input-report.json",
+      "sha256": "257a09ca50ebe98a261a5b81ea906de4928c011f062a5b7cbbd7b4134c03cb0b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/manifest.json",
+      "sha256": "9c7899c8acd073f5c27de61e43dfc587ed4b183c487e202e45278de8b019884f",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\manifest.json"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/frames.csv",
+      "sha256": "291dae671b79489a7eb6ec311104404fa04b6316b3e0be6923b1b416a32f4c09",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\frames.csv"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/phase-setup-receipt.json",
+      "sha256": "a05d9fcd022624f6d4b5964fb59314148fc7d7a44685b618e576d5ca713244d0",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/campaign-input-report.json",
+      "sha256": "8c274d37a6876c2a96f2b44f43eb69abad8b168dae87886536b2d9f449bec3de",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103634\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/manifest.json",
+      "sha256": "feb0d49d4529d72e3601875eaa52b9a048a6fa8450c57c388345686cc957cef1",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103634\\manifest.json"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/frames.csv",
+      "sha256": "c3865dc6d896d69659f7c2af32d296609925430167a5eaa2d9b4537da914404b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103634\\frames.csv"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/phase-setup-receipt.json",
+      "sha256": "9586d0228cec0ba1db1e7f14b11340d865db384ee0d57b6d4910ec68ca4371df",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103634\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103634\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/diagnose_f3_terminal.py",
+      "sha256": "843251f44bc3353c6da304cc7b3558a98b77c20dbd9d81c9dc9e8e700e714ae5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\diagnose_f3_terminal.py"
+    },
+    {
+      "path": "receipts/f3_terminal_fail_103634/f3_terminal_diagnosis.json",
+      "sha256": "1fa30eadbf298af273725dd6214f5f159763d8f61a9ee65ce0049b12a13d0a8b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f3_terminal_diagnosis.json"
+    },
+    {
+      "path": "navigation_padding_recovery/BoundedCampaignInputDriver.cs",
+      "sha256": "dc4f50ccb1b4075cd7adcef1665aeaf42d8e7466b764e2406df7f88ec97d259a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "navigation_padding_recovery/checks_receipt.json",
+      "sha256": "8868940d1a3a15bc5477bd11a74c1fa8415bc0e44d280a8636818ddc21273d2e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\checks_receipt.json"
+    },
+    {
+      "path": "navigation_padding_recovery/check_staging.py",
+      "sha256": "5cbea70dc0033216cfbc5dc64049db4cef76fb2f877ae2964a265210f2506de1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\check_staging.py"
+    },
+    {
+      "path": "navigation_padding_recovery/navigation_padding.diff",
+      "sha256": "de19577feb337e39655ba03acccfe70feee50b67ac9df8c25a41be13cdfbe7fd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\navigation_padding.diff"
+    },
+    {
+      "path": "navigation_padding_recovery/prepare_segment.py",
+      "sha256": "eb0549a6a798114179c8874567a912d0cf05a53fa5b431d29db3db039965c5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\prepare_segment.py"
+    },
+    {
+      "path": "navigation_padding_recovery/README.md",
+      "sha256": "5437c4f10017f00eebd9238b47db095e979af595e1da0430489846d42556f66e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\navigation_padding_recovery\\README.md"
+    },
+    {
+      "path": "navigation_padding_recovery/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "lift_indicator_clip/CampaignLiftTransition.cs",
+      "sha256": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\CampaignLiftTransition.cs"
+    },
+    {
+      "path": "lift_indicator_clip/candidate_receipt.json",
+      "sha256": "5106fd199905790e45cac9b8df42eb47302185f1ba380f52ce6f24c63f2f3281",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\candidate_receipt.json"
+    },
+    {
+      "path": "lift_indicator_clip/checks_receipt.json",
+      "sha256": "c9dd2570381b9ee34492d81ec8efca35ba9c5a5157aa6daf9f1871c176f54e36",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\checks_receipt.json"
+    },
+    {
+      "path": "lift_indicator_clip/check_staging.py",
+      "sha256": "90e2ed0d7d21f3eb9d1d4752d3cac5a499ade5f48f44f2a7625c5618c03857fc",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\check_staging.py"
+    },
+    {
+      "path": "lift_indicator_clip/diagnose_geometry.py",
+      "sha256": "16670b85329e7a922e19f47c02d986ad2f47859547566792c58cfedb8723fcd0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\diagnose_geometry.py"
+    },
+    {
+      "path": "lift_indicator_clip/geometry_receipt.json",
+      "sha256": "73f192fb91f15436c679a9b31ad0cbc50eab3ce95c66320fe1620843efcdc4c0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\geometry_receipt.json"
+    },
+    {
+      "path": "lift_indicator_clip/indicator_depth.diff",
+      "sha256": "640e17277a3826b64758fe466cb1a5433ea8c3d2c8c20fd40d2813731451e5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\indicator_depth.diff"
+    },
+    {
+      "path": "lift_indicator_clip/prepare_candidate.py",
+      "sha256": "15acdeca428aeb2fdbf3a6ddd431d33b81a756857bf68bded15699ea5a8fe65f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\prepare_candidate.py"
+    },
+    {
+      "path": "lift_indicator_clip/README.md",
+      "sha256": "f80d1706783acf365e0fd7af35ba49b8d89531bff0af017e41e60dab87458bb8",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\README.md"
+    },
+    {
+      "path": "lift_indicator_clip/read_indicator.cs",
+      "sha256": "07459b7f36ddbf9750ef09a993a442d041a9eb6e5c9c05791834452b0ea5ca30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_indicator_clip\\read_indicator.cs"
+    },
+    {
+      "path": "lift_indicator_clip/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "orchestration/root_qa_helpers/run_campaign_phase_padding_recovery.py",
+      "sha256": "f8dd1c6d7c13f5fc365390f57a8f7f627cb33f9409147b94cdaa84606936f56f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_campaign_phase_padding_recovery.py"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/SCOPED_ACCEPTANCE.json",
+      "sha256": "c0e8ac86ea5ef9fee76729a2b0c6c550d1b8b35b83c770087fa222f98fd520a3",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f3_objectives_103329/CHECKPOINT_NOTE.md",
+      "sha256": "df82c9383e1e7d6bdf53bf967f2bf21f796b539998b50f07bcf9162d2eefe317",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_successful_campaign_checkpoint": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+  "excluded": [
+    "save bytes",
+    "PNG",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA state"
+  ],
+  "blanket_findings_closed": false
+}

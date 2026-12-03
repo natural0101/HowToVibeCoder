@@ -1,0 +1,59 @@
+{
+  "CurrentFloor": 3,
+  "Cash": 3975,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 100.0,
+  "CoffeeCharges": 3,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": -16.553964614868164,
+    "y": 0.07999996840953827,
+    "z": -2.738708972930908
+  },
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "Briefed": true,
+    "FeedOnline": true,
+    "PowerOnline": true,
+    "Finished": false,
+    "CoolingMask": 7,
+    "FuseMask": 7,
+    "FrogsDelivered": 0,
+    "Verdict": 0,
+    "Elapsed": 147.45135498046875,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6000.0,
+      "Heat": 0.0,
+      "Frozen": 0.0,
+      "Intro": 0.0,
+      "Position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -15.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "checkpoint_sha256": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+  "parent_checkpoint_sha256": "647eec8615f251a851be4361f9da2318d90b60a11ca63b42ff1a603c850db57b",
+  "elapsed": 65.13167095184326,
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "root_report": "Done1 and native Pause Save viewed; native exit0; exact owner-state restore. Worker does not independently claim screenshot acceptance.",
+  "following_failure": "103634 terminal navigation FAIL, no checkpoint; root viewed failure and reports exit0/exactrestore",
+  "checkpoint_bytes_archived": false
+}

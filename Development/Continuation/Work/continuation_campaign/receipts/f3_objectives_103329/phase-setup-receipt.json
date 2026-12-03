@@ -1,0 +1,42 @@
+{
+  "status": "CHECKPOINT_SAVED",
+  "owned_pid": 97780,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\manifest.json",
+  "parent_checkpoint_sha256": "647eec8615f251a851be4361f9da2318d90b60a11ca63b42ff1a603c850db57b",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_102734\\campaign-input-report.json",
+    "parent_report_sha256": "45cb29eb3876c093838e183983ed4387326a1f958c8f7cf6738dba791555a5b2",
+    "parent_checkpoint_sha256": "647eec8615f251a851be4361f9da2318d90b60a11ca63b42ff1a603c850db57b",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "launch_driver": {
+        "returncode": 0,
+        "stdout": "\"C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_103329\\\\campaign-input-report.json\"\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

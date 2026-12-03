@@ -1,0 +1,41 @@
+{
+  "status": "DIAGNOSED_STATIC_SCENE_AND_FRAME_TRACE",
+  "terminal": {
+    "position": [
+      0.0,
+      0.0,
+      -7.0
+    ],
+    "rotation": [
+      -0.0,
+      -0.0,
+      -0.0,
+      1.0
+    ],
+    "size": [
+      2.8,
+      1.5050001,
+      0.8500004
+    ],
+    "center": [
+      0.0,
+      0.75250006,
+      0.0
+    ],
+    "collider_id": "1819648445"
+  },
+  "last_position_rounded_1mm": [
+    1.694,
+    0.08,
+    -6.287
+  ],
+  "horizontal_distance_to_box": 0.41155787539547833,
+  "rounding_distance_uncertainty": 0.0007071067811865476,
+  "controller_radius": 0.4,
+  "edge_padding_radius": 0.415,
+  "actual_body_clear_even_with_rounding": true,
+  "padded_body_overlaps_even_with_rounding": true,
+  "root_cause": "QA Edge treats a start overlap of the 15mm safety margin as blocked in every direction; recovery calls the same strict Edge, so cannot escape even though actual capsule fits. Static box corner, not crowd.",
+  "candidate": "Only recovery invokes existing CombatEdge proof (actual body overlap/sweep clear, padded endpoint clear, reverse padded sweep restricted to original start contact in last45mm). Endpoint/intermediate Clear, floor/hazards and normal navigation Edge remain unchanged.",
+  "requires_live": "Runtime Physics proof and actual keyboard escape to valve; no scene/collider change."
+}

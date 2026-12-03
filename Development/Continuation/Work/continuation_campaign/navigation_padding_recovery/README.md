@@ -1,0 +1,7 @@
+# Strict recovery from QA margin only
+
+Native103634 stopped at F3 terminal corner. The actual saved scene box spans X[-1.4,1.4], Z[-7.4250002,-6.5749998]. The rounded final player foot(1.694,.080,-6.287) lies0.411558m from the box corner. Even allowing trace rounding±0.000707m, radius0.4 clears and padded0.415 overlaps. No nearby NPC was reported. This is a QA recovery deadlock, not evidence that the game collider is wrong.
+
+Only `RecoverRouteBlockage` changes: two calls use the existing `CombatEdge` proof, and the unsupported temporary-crowd diagnosis becomes a neutral safe-escape failure. The proof rejects any true-body overlap or forward sweep hit, requires a clear padded endpoint, permits only initial padded hits, and restricts the reverse sweep to the same contact within the last45mm. `Clear` endpoint/intermediate floor and hazard checks remain mandatory. All ordinary navigation, planning, combat proof, game logic and scene data are unchanged.
+
+Runtime compilation, mutation audit and exact parent provenance passed. This is a candidate until root observes native keyboard escape and the actual valve interaction. Prepare from successful103329; failed103634 has no checkpoint. Use the root-only `run_campaign_phase_padding_recovery.py` helper, which fixes the candidate source SHA and preserves the approved original launcher/exit limits. Worker did not install a save, launch Unity or change Assets.

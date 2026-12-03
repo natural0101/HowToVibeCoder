@@ -1,0 +1,16 @@
+{
+  "status": "STAGED_NOT_INSTALLED",
+  "owning_source_sha256": "1e2247e83e9970a4294c041e47f77d2edb84da558cb86f960fefbe7d263bd25f",
+  "candidate_sha256": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+  "only_change": "CabinFloorIndicator localZ -4.39 to -4.32",
+  "preserved": [
+    "all scene files",
+    "cabin anchors",
+    "doors",
+    "colliders",
+    "text font/size/alignment",
+    "camera"
+  ],
+  "static_geometry": "9 sample rays clear; actual TMP bounds and fresh pixels require root acceptance",
+  "live_acceptance": false
+}

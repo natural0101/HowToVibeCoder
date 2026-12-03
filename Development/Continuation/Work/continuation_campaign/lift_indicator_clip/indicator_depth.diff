@@ -1,0 +1,11 @@
+--- Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs
++++ Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs
+@@ -113,7 +113,7 @@
+                 light.intensity = 4; light.range = 6; light.shadows = LightShadows.None;
+             }
+             var label = new GameObject("CabinFloorIndicator"); label.transform.SetParent(transform, false);
+-            label.transform.localPosition = new Vector3(0, 2.82f, -4.39f); label.transform.localRotation = Quaternion.Euler(0, 180, 0);
++            label.transform.localPosition = new Vector3(0, 2.82f, -4.32f); label.transform.localRotation = Quaternion.Euler(0, 180, 0);
+             _indicator = label.AddComponent<TextMeshPro>(); _indicator.fontSize = 4.3f;
+             _indicator.alignment = TextAlignmentOptions.Center; _indicator.color = new Color(1, .83f, .43f);
+             _indicator.rectTransform.sizeDelta = new Vector2(2.4f, .75f);
