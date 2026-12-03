@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "runtime_compile": "PASS",
+  "scenario_output": "PASS guard equivalence/read-only cases=4224; named scenarios=6",
+  "staged_sha256": {
+    "GameUIManager.contracts.methods.cs": "d58530fbcf9d3a65ac1c4bc3f2bcebca0dd25d00d399f28e437ed9c12db8ccc4",
+    "GameStateManager.contracts.api.cs": "b1a89f859034c3085703b445721ef3218d7e516ecd4c2f649bac39dac200ee90"
+  },
+  "owning_source_sha256": {
+    "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\UI\\GameUIManager.cs": "79f1440813df6dc3ccb455544ddeac816df10c812dc2b678b97fdcdd7dfadccc",
+    "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Core\\GameStateManager.cs": "396bae6db050008ae28de7e2d8daf2001af9a5f7a317293ef0a5756a7597b37c"
+  },
+  "owning_source_unchanged_during_check": true,
+  "limits": "DOTNET_PROCESSOR_COUNT=2, subprocess timeout120s, no Unity launched",
+  "checks": [
+    "acceptance mutation body unchanged",
+    "old/new guard equivalence",
+    "query has no state writes",
+    "six gameplay-state scenarios",
+    "shared UI query/no elevator rule duplication",
+    "authored artwork retained",
+    "five note bounds/content regions"
+  ],
+  "not_verified": [
+    "live typography",
+    "1080p/720p fresh visual review",
+    "native mouse/keyboard interaction",
+    "standalone"
+  ]
+}

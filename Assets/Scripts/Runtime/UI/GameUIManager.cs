@@ -2720,7 +2720,11 @@ namespace HowToVibeCoder.UI
                 if (_wardrobeTabBgs[i]) ShellTheme.SetButton(_wardrobeTabBgs[i].GetComponent<Button>(), i == _wardrobeTab);
             if (_wardrobeWeaponPillsRoot)
                 for (int i = 0; i < _wardrobeWeaponPillsRoot.childCount; i++)
-                    ShellTheme.SetButton(_wardrobeWeaponPillsRoot.GetChild(i).GetComponent<Button>(), i == _wardrobeSkinWeaponIdx);
+                {
+                    var pill = _wardrobeWeaponPillsRoot.GetChild(i);
+                    if (pill.gameObject.activeSelf)
+                        ShellTheme.SetButton(pill.GetComponent<Button>(), pill.name == "SkinWeaponPill_" + _wardrobeSkinWeaponIdx);
+                }
             foreach (var image in panel.GetComponentsInChildren<Image>(true))
                 if (image.name == "EquippedBadge") image.color = new Color32(38, 89, 62, 255);
         }
@@ -4049,13 +4053,11 @@ namespace HowToVibeCoder.UI
                 new Vector2(65,-480), new Vector2(590,150),
                 new Color32(220, 206, 174, 255), ColSepiaInk,
                 () => GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Contained), out _dossierOpt1Text);
-            AddBrassOutline(b1.gameObject, 1.5f);
 
             var b2 = CreateKeycapActionButton(paper.transform, "DossierOpt2", "2", "",
                 new Vector2(65,-660), new Vector2(590,150),
                 new Color32(220, 206, 174, 255), ColSepiaInk,
                 () => GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Released), out _dossierOpt2Text);
-            AddBrassOutline(b2.gameObject, 1.5f);
 
             CreateText(paper.transform, "SignOff",
                 LocalizationDB.T("УВИДИМСЯ НА ВТОРОМ ЭТАЖЕ, КОММЕРС...", "SEE YOU ON FLOOR TWO, FOUNDER..."),
@@ -6178,16 +6180,13 @@ namespace HowToVibeCoder.UI
         private Button CreateKeycapActionButton(Transform parent, string name, string keyLabel, string label,
             Vector2 pos, Vector2 size, Color bgColor, Color textColor, Action onClick, out Text labelText)
         {
-            var box = CreateBox(parent, name, pos, size, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), bgColor);
+            var box = CreateIndieSliced(parent, name, name == "DossierOpt1" ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                new Vector4(28, 38, 34, 28), pos, size, Vector2.up, Vector2.up, Vector2.up);
             var btn = box.AddComponent<Button>();
-            var colors = btn.colors;
-            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.16f);
-            colors.pressedColor = Color.Lerp(bgColor, Color.black, 0.18f);
-            btn.colors = colors;
+            btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => onClick?.Invoke());
 
-            float capW = Mathf.Max(32f, 14f + keyLabel.Length * 11f);
-            var cap = CreateKeycapBadge(box.transform, keyLabel, capW, 30f);
+            var cap = CreateIndieKeycap(box.transform, keyLabel, out float capW);
             var capRt = cap.GetComponent<RectTransform>();
             capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
             capRt.anchoredPosition = new Vector2(20f, 0f);
@@ -6196,10 +6195,10 @@ namespace HowToVibeCoder.UI
             var txtGo = new GameObject("Label");
             txtGo.transform.SetParent(box.transform, false);
             labelText = txtGo.AddComponent<Text>();
-            labelText.font = BodyFont != null ? BodyFont : DisplayFont;
+            labelText.font = GetIndieBoldFont();
             labelText.text = label;
             labelText.fontSize = 20;
-            labelText.color = textColor;
+            labelText.color = IndieInk;
             labelText.alignment = TextAnchor.MiddleLeft;
             labelText.horizontalOverflow = HorizontalWrapMode.Wrap;
             labelText.verticalOverflow = VerticalWrapMode.Overflow;
@@ -6210,6 +6209,7 @@ namespace HowToVibeCoder.UI
             trt.offsetMin = new Vector2(textLeft, 6f);
             trt.offsetMax = new Vector2(-18f, -6f);
 
+            box.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
             return btn;
         }
 

@@ -1,0 +1,50 @@
+[
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\contracts_menu\\GameUIManager.contracts.methods.cs",
+    "destination": "Development/Continuation/Work/contracts_menu/GameUIManager.contracts.methods.cs",
+    "sha256": "d58530fbcf9d3a65ac1c4bc3f2bcebca0dd25d00d399f28e437ed9c12db8ccc4",
+    "status": "staged_not_integrated_live_unverified"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\contracts_menu\\GameStateManager.contracts.api.cs",
+    "destination": "Development/Continuation/Work/contracts_menu/GameStateManager.contracts.api.cs",
+    "sha256": "b1a89f859034c3085703b445721ef3218d7e516ecd4c2f649bac39dac200ee90",
+    "status": "staged_not_integrated_live_unverified"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\contracts_menu\\README.md",
+    "destination": "Development/Continuation/Work/contracts_menu/README.md",
+    "sha256": "b4e3e6ca2deaf8e4bdb7dab3f2ba8b5f6e3353a0a9e4fbe2c68f0a7afec5acf3",
+    "status": "staged_not_integrated_live_unverified"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\contracts_menu\\check_staging.py",
+    "destination": "Development/Continuation/Work/contracts_menu/check_staging.py",
+    "sha256": "dd6ad23f3bf883b1052f4b5572ebc12689a8047b9146858a72fb682684ead4c6",
+    "status": "staged_not_integrated_live_unverified"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\contracts_menu\\checks_receipt.json",
+    "destination": "Development/Continuation/Work/contracts_menu/checks_receipt.json",
+    "sha256": "1a91280d6522923155ab75a73debd65aa4642cc50f30c13cbf6f93f9462f7cbf",
+    "status": "staged_not_integrated_live_unverified"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\resource_budget\\staged_compile.log",
+    "destination": "Development/Continuation/Work/menu_unification/staged_compile.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "offline_compile_only"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\resource_budget\\staged_editor_compile.log",
+    "destination": "Development/Continuation/Work/menu_unification/staged_editor_compile.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "offline_compile_only"
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\menu_unification\\capture_menus.py",
+    "destination": "Development/Continuation/Work/menu_unification/capture_menus.py",
+    "sha256": "dd4cb2585d91aaed290ac9b5ce98823d77f5705bcc43e035dbeea208c7ecadf3",
+    "status": "capture_helper"
+  }
+]
