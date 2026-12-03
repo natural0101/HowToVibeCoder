@@ -1,0 +1,36 @@
+{
+  "source": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "networkBytes": 268898,
+  "files": [
+    {
+      "entry": "clothes/male_casualsuit04/male_casualsuit04.thumb",
+      "bytes": 32838,
+      "sha256": "1424bac2dc95c2d6906bc0435b8de77ce71c25a35c97eece9c6c589944a2c683"
+    },
+    {
+      "entry": "clothes/male_casualsuit02/male_casualsuit02.thumb",
+      "bytes": 37906,
+      "sha256": "e994394780be666443e70349b7f9e55704895e699054a45b4113037fdbab8e68"
+    },
+    {
+      "entry": "clothes/male_worksuit01/male_worksuit01.thumb",
+      "bytes": 33917,
+      "sha256": "fad50094363c841033ae160982bd5570f40140b6381a5a69562a9cbdf0898e7a"
+    },
+    {
+      "entry": "clothes/male_casualsuit03/male_casualsuit03.thumb",
+      "bytes": 40578,
+      "sha256": "ea180cea474eeba10ed73b13920adee4e87ea12c84f96a7d58b02caef90caf72"
+    },
+    {
+      "entry": "clothes/male_casualsuit06/male_casualsuit06.thumb",
+      "bytes": 31691,
+      "sha256": "df34cd082fd23e39f25f78d64fb49c27ad5ed054077b4ea3b101c7a59a93e459"
+    },
+    {
+      "entry": "clothes/male_casualsuit01/male_casualsuit01.thumb",
+      "bytes": 39401,
+      "sha256": "cd8a8c9461b164542d8660b9beaae17636040c9199020b65755a03559809cfc1"
+    }
+  ]
+}

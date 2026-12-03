@@ -1,0 +1,176 @@
+{
+  "pass": true,
+  "scope": "GLTFanimationimport/frame1 against frozen candidate surfaces",
+  "modules": [
+    {
+      "module": "MODULE_BreastPocket",
+      "maxPosedSurfaceErrorM": 3.717085519383545e-07,
+      "exporterPruningBoundM": 2.976234603547877e-10
+    },
+    {
+      "module": "MODULE_Button_1",
+      "maxPosedSurfaceErrorM": 4.693274320288765e-07,
+      "exporterPruningBoundM": 1.4235551027945953e-08
+    },
+    {
+      "module": "MODULE_Button_2",
+      "maxPosedSurfaceErrorM": 4.371307227302168e-07,
+      "exporterPruningBoundM": 1.5042834730916143e-08
+    },
+    {
+      "module": "MODULE_Button_3",
+      "maxPosedSurfaceErrorM": 5.51393327441474e-07,
+      "exporterPruningBoundM": 1.3303319063806144e-08
+    },
+    {
+      "module": "MODULE_Button_4",
+      "maxPosedSurfaceErrorM": 5.172253736418497e-07,
+      "exporterPruningBoundM": 1.2056327364730598e-08
+    },
+    {
+      "module": "MODULE_Button_5",
+      "maxPosedSurfaceErrorM": 6.034510420249717e-07,
+      "exporterPruningBoundM": 1.2655861260571678e-08
+    },
+    {
+      "module": "MODULE_Button_6",
+      "maxPosedSurfaceErrorM": 5.198348844714928e-07,
+      "exporterPruningBoundM": 1.1146096905853805e-08
+    },
+    {
+      "module": "MODULE_Button_7",
+      "maxPosedSurfaceErrorM": 2.4980460011647665e-07,
+      "exporterPruningBoundM": 1.950121297667484e-15
+    },
+    {
+      "module": "MODULE_Button_8",
+      "maxPosedSurfaceErrorM": 1.2731898380025086e-07,
+      "exporterPruningBoundM": 7.585906323187445e-16
+    },
+    {
+      "module": "MODULE_Button_9",
+      "maxPosedSurfaceErrorM": 1.2293457984924316e-07,
+      "exporterPruningBoundM": 1.2145341903318612e-15
+    },
+    {
+      "module": "MODULE_Hair",
+      "maxPosedSurfaceErrorM": 2.4620757699267415e-07,
+      "exporterPruningBoundM": 0
+    },
+    {
+      "module": "MODULE_Hand_L",
+      "maxPosedSurfaceErrorM": 6.800630217185244e-06,
+      "exporterPruningBoundM": 0.00013410075083117613
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "maxPosedSurfaceErrorM": 1.4742920029675588e-05,
+      "exporterPruningBoundM": 0.0001990401825793918
+    },
+    {
+      "module": "MODULE_Head",
+      "maxPosedSurfaceErrorM": 2.633124154272082e-07,
+      "exporterPruningBoundM": 1.1401525655859197e-15
+    },
+    {
+      "module": "MODULE_JacketBody",
+      "maxPosedSurfaceErrorM": 4.9496143219585065e-06,
+      "exporterPruningBoundM": 5.118392413245e-06
+    },
+    {
+      "module": "MODULE_JacketCollar",
+      "maxPosedSurfaceErrorM": 5.005501293453563e-07,
+      "exporterPruningBoundM": 1.591549202795979e-11
+    },
+    {
+      "module": "MODULE_JacketSleeve_L",
+      "maxPosedSurfaceErrorM": 5.661569957737811e-06,
+      "exporterPruningBoundM": 5.6802030528705665e-05
+    },
+    {
+      "module": "MODULE_JacketSleeve_R",
+      "maxPosedSurfaceErrorM": 1.7885894294522586e-06,
+      "exporterPruningBoundM": 4.9169877368156035e-05
+    },
+    {
+      "module": "MODULE_Lapel_L",
+      "maxPosedSurfaceErrorM": 6.036797230990487e-07,
+      "exporterPruningBoundM": 5.428334203523247e-11
+    },
+    {
+      "module": "MODULE_Lapel_R",
+      "maxPosedSurfaceErrorM": 3.5863538982994214e-07,
+      "exporterPruningBoundM": 2.238039045396917e-11
+    },
+    {
+      "module": "MODULE_Pocket_L",
+      "maxPosedSurfaceErrorM": 1.2472770549720735e-07,
+      "exporterPruningBoundM": 2.347458948926503e-15
+    },
+    {
+      "module": "MODULE_Pocket_R",
+      "maxPosedSurfaceErrorM": 1.2405831739670248e-07,
+      "exporterPruningBoundM": 1.9377335090658745e-15
+    },
+    {
+      "module": "MODULE_ShirtCollar_Fabric",
+      "maxPosedSurfaceErrorM": 3.7299440691640484e-07,
+      "exporterPruningBoundM": 7.258529551452061e-10
+    },
+    {
+      "module": "MODULE_ShirtCuff_L",
+      "maxPosedSurfaceErrorM": 5.283907853481651e-07,
+      "exporterPruningBoundM": 1.55893995140723e-08
+    },
+    {
+      "module": "MODULE_ShirtCuff_R",
+      "maxPosedSurfaceErrorM": 7.167772082539159e-07,
+      "exporterPruningBoundM": 1.3912476970887129e-08
+    },
+    {
+      "module": "MODULE_ShirtSleeve_L",
+      "maxPosedSurfaceErrorM": 5.12045198775013e-06,
+      "exporterPruningBoundM": 7.875610520382718e-05
+    },
+    {
+      "module": "MODULE_ShirtSleeve_R",
+      "maxPosedSurfaceErrorM": 5.512185907718958e-06,
+      "exporterPruningBoundM": 3.049824623047901e-05
+    },
+    {
+      "module": "MODULE_ShirtTorso",
+      "maxPosedSurfaceErrorM": 1.4831896351097384e-06,
+      "exporterPruningBoundM": 7.453138461001596e-06
+    },
+    {
+      "module": "MODULE_Shoe_L",
+      "maxPosedSurfaceErrorM": 2.3919514546832943e-07,
+      "exporterPruningBoundM": 3.747451278050922e-16
+    },
+    {
+      "module": "MODULE_Shoe_R",
+      "maxPosedSurfaceErrorM": 2.7296206894789066e-07,
+      "exporterPruningBoundM": 2.797012791587287e-16
+    },
+    {
+      "module": "MODULE_TieBlade",
+      "maxPosedSurfaceErrorM": 2.166461285924015e-07,
+      "exporterPruningBoundM": 5.21788546620183e-15
+    },
+    {
+      "module": "MODULE_TieKnot",
+      "maxPosedSurfaceErrorM": 2.9437012472044444e-07,
+      "exporterPruningBoundM": 8.554474860876343e-12
+    },
+    {
+      "module": "MODULE_Trousers",
+      "maxPosedSurfaceErrorM": 2.2114548414720048e-07,
+      "exporterPruningBoundM": 1.0168257308315344e-11
+    }
+  ],
+  "moduleCount": 33,
+  "bones": 49,
+  "activeImportedAction": "Shotgun_SupportGrip16",
+  "maxSurfaceErrorM": 1.4742920029675588e-05,
+  "GLBSHA256": "30fab063dcce5cf52f8eedfd5252e6a72547d97b86dfe6a4d57ca101a92d16c1"
+}

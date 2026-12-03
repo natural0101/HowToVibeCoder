@@ -1,0 +1,3353 @@
+{
+  "screen": "Playing",
+  "health": 77.0,
+  "position": [
+    -14.4738741,
+    0.0799998641,
+    -16.3252754
+  ],
+  "radius": 0.4,
+  "height": 1.82,
+  "center": [
+    0.0,
+    0.91,
+    0.0
+  ],
+  "isGrounded": true,
+  "flags": "Below",
+  "boss": {
+    "position": [
+      -5.873336,
+      0.05,
+      -15.7755976
+    ],
+    "state": "Combat",
+    "Hp": 11080.0,
+    "ShieldHp": 0.0
+  },
+  "direct": [
+    {
+      "destination": [
+        -2.4,
+        0.0,
+        -6.3
+      ],
+      "fromActual": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.769357443,
+            0.0,
+            -0.6388185
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ],
+      "fromGround": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.769357443,
+            0.0,
+            -0.6388185
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ]
+    },
+    {
+      "destination": [
+        0.0,
+        0.0,
+        -6.3
+      ],
+      "fromActual": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.8220624,
+            0.0,
+            -0.5693975
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ],
+      "fromGround": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.8220624,
+            0.0,
+            -0.5693975
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ]
+    },
+    {
+      "destination": [
+        2.4,
+        0.0,
+        -6.3
+      ],
+      "fromActual": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.859710932,
+            0.0,
+            -0.510781
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ],
+      "fromGround": [
+        {
+          "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+          "type": "BoxCollider",
+          "distance": 0.0,
+          "normal": [
+            -0.859710932,
+            0.0,
+            -0.510781
+          ],
+          "boundsCenter": [
+            -12.225,
+            2.82499981,
+            -15.8
+          ],
+          "boundsSize": [
+            8.649999,
+            5.64999962,
+            0.239999771
+          ],
+          "boss": false,
+          "npc": false
+        }
+      ]
+    }
+  ],
+  "radial": [
+    {
+      "angle": 0.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.0238743,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7238741,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.4238739,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -12.6738739,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 22.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.923880041,
+                0.0,
+                -0.3826822
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.0581284,
+              0.08,
+              -16.1530685
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238797,
+                0.0,
+                -0.3826831
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7809649,
+              0.08,
+              -16.0382633
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238797,
+                0.0,
+                -0.382683158
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.5038,
+              0.08,
+              -15.9234581
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238795,
+                0.0,
+                -0.382683575
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -12.8108912,
+              0.08,
+              -15.636445
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 45.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707107842,
+                0.0,
+                -0.7071057
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.1556759,
+              0.08,
+              -16.0070782
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.9435444,
+              0.08,
+              -15.7949457
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7314119,
+              0.08,
+              -15.5828133
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.2010822,
+              0.08,
+              -15.0524836
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 67.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382684022,
+                0.0,
+                -0.9238793
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.3016663,
+              0.08,
+              -15.90953
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382684171,
+                0.0,
+                -0.9238792
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.186861,
+              0.08,
+              -15.6323662
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382683158,
+                0.0,
+                -0.9238797
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.0720568,
+              0.08,
+              -15.3552017
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382683575,
+                0.0,
+                -0.9238795
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7850437,
+              0.08,
+              -14.6622925
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 90.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -15.8752756
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -15.5752754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -15.2752752
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -14.5252752
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 112.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382684022,
+                0.0,
+                -0.9238793
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.6460819,
+              0.08,
+              -15.90953
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.3826831,
+                0.0,
+                -0.9238797
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.7608862,
+              0.08,
+              -15.6323662
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382683158,
+                0.0,
+                -0.9238797
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.8756914,
+              0.08,
+              -15.3552017
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382683575,
+                0.0,
+                -0.9238795
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.1627045,
+              0.08,
+              -14.6622925
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 135.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707107842,
+                0.0,
+                -0.7071057
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.7920723,
+              0.08,
+              -16.0070782
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.0042038,
+              0.08,
+              -15.7949457
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.2163363,
+              0.08,
+              -15.5828133
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707106769,
+                0.0,
+                -0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.746666,
+              0.08,
+              -15.0524836
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 157.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.923880041,
+                0.0,
+                -0.3826822
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.88962,
+              0.08,
+              -16.1530685
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.9238797,
+                0.0,
+                -0.3826831
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.1667833,
+              0.08,
+              -16.0382633
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.9238797,
+                0.0,
+                -0.382683158
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.4439478,
+              0.08,
+              -15.9234581
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.923879564,
+                0.0,
+                -0.382683367
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -16.136858,
+              0.08,
+              -15.636445
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 180.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.9238739,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.2238741,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.5238743,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -16.2738743,
+              0.08,
+              -16.3252754
+            ],
+            "overlap": [
+              "Floor1_Architecture/WallBay_9_north_partition_inner"
+            ],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 202.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.923880041,
+                0.0,
+                0.3826822
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.88962,
+              0.08,
+              -16.4974823
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.9238797,
+                0.0,
+                0.3826831
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.1667833,
+              0.08,
+              -16.6122875
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.9238797,
+                0.0,
+                0.382683158
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.4439478,
+              0.08,
+              -16.7270927
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.923879743,
+                0.0,
+                0.38268292
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -16.136858,
+              0.08,
+              -17.0141048
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 225.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707107842,
+                0.0,
+                0.7071057
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.7920723,
+              0.08,
+              -16.6434727
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.7071062,
+                0.0,
+                0.7071074
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.0042038,
+              0.08,
+              -16.8556061
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707106769,
+                0.0,
+                0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.2163363,
+              0.08,
+              -17.0677376
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.707106531,
+                0.0,
+                0.707107067
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.746666,
+              0.08,
+              -17.5980682
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 247.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382683277,
+                0.0,
+                0.9238796
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.6460819,
+              0.08,
+              -16.7410221
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382684171,
+                0.0,
+                0.9238792
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.7608871,
+              0.08,
+              -17.0181847
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382683158,
+                0.0,
+                0.9238797
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.8756914,
+              0.08,
+              -17.29535
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.382683575,
+                0.0,
+                0.9238795
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -15.1627045,
+              0.08,
+              -17.9882584
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 270.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -16.7752762
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -17.0752754
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -17.3752747
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.4738741,
+              0.08,
+              -18.1252747
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 292.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382684767,
+                0.0,
+                0.923878968
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.3016663,
+              0.08,
+              -16.74102
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382684171,
+                0.0,
+                0.9238792
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.186861,
+              0.08,
+              -17.0181847
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382683158,
+                0.0,
+                0.9238797
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.0720568,
+              0.08,
+              -17.29535
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.382683575,
+                0.0,
+                0.9238795
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7850437,
+              0.08,
+              -17.9882584
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 315.0,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707107842,
+                0.0,
+                0.7071057
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.1556759,
+              0.08,
+              -16.6434727
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.7071062,
+                0.0,
+                0.7071074
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.9435444,
+              0.08,
+              -16.8556061
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707106769,
+                0.0,
+                0.707106769
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7314119,
+              0.08,
+              -17.0677376
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.707106531,
+                0.0,
+                0.707107067
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.2010822,
+              0.08,
+              -17.5980682
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "angle": 337.5,
+      "probes": [
+        {
+          "distance": 0.45,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.923880041,
+                0.0,
+                0.3826822
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -14.0581284,
+              0.08,
+              -16.4974823
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 0.75,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238797,
+                0.0,
+                0.3826831
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.7809649,
+              0.08,
+              -16.6122875
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.05,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238797,
+                0.0,
+                0.382683158
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -13.5038,
+              0.08,
+              -16.7270927
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "distance": 1.8,
+          "hits": [
+            {
+              "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+              "type": "BoxCollider",
+              "distance": 0.0,
+              "normal": [
+                -0.9238797,
+                0.0,
+                0.382683128
+              ],
+              "boundsCenter": [
+                -12.225,
+                2.82499981,
+                -15.8
+              ],
+              "boundsSize": [
+                8.649999,
+                5.64999962,
+                0.239999771
+              ],
+              "boss": false,
+              "npc": false
+            }
+          ],
+          "point": {
+            "position": [
+              -12.8108912,
+              0.08,
+              -17.0141048
+            ],
+            "overlap": [],
+            "floor": [
+              {
+                "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                "distance": 0.26,
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "nearby": [
+    {
+      "path": "Floor1_Architecture/WallBay_9_north_partition_inner",
+      "type": "BoxCollider",
+      "center": [
+        -12.225,
+        2.82499981,
+        -15.8
+      ],
+      "size": [
+        8.649999,
+        5.64999962,
+        0.239999771
+      ]
+    },
+    {
+      "path": "Floor1_Props_And_Stations/Floor1_SplitFloorWithStairwell/FloorSlab_North",
+      "type": "BoxCollider",
+      "center": [
+        0.0,
+        -0.15,
+        -18.7
+      ],
+      "size": [
+        76.0,
+        0.3,
+        38.6
+      ]
+    },
+    {
+      "path": "Floor1_Architecture/TechDoor_2",
+      "type": "BoxCollider",
+      "center": [
+        -17.8,
+        1.41,
+        -15.8
+      ],
+      "size": [
+        2.31999969,
+        2.82,
+        0.200000763
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "name": "\u0421\u0411: \u0433\u0440\u0443\u043f\u043f\u0430 \u0437\u0430\u0434\u0435\u0440\u0436\u0430\u043d\u0438\u044f",
+      "IsEnforcer": true,
+      "IsGuru": false,
+      "Health": 145.0,
+      "position": [
+        -12.5337572,
+        0.01,
+        -12.3015194
+      ],
+      "distance": 4.467613
+    },
+    {
+      "name": "\u0421\u0411: \u0433\u0440\u0443\u043f\u043f\u0430 \u0437\u0430\u0434\u0435\u0440\u0436\u0430\u043d\u0438\u044f",
+      "IsEnforcer": true,
+      "IsGuru": false,
+      "Health": 145.0,
+      "position": [
+        -6.102895,
+        0.01,
+        -14.5169163
+      ],
+      "distance": 8.564365
+    }
+  ]
+}

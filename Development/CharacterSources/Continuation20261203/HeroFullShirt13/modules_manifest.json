@@ -1,0 +1,746 @@
+{
+  "status": "RIGHT_PARTIAL_PASS_LEFT_REJECTED_PENDING_SHOULDER_AND_ARMPIT_LAYER_CORRECTION",
+  "GLBMode": "NEUTRAL_REST_WITH_SKIN_NO_ANIMATION_NOT_POSED_ONLY",
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftThumbProximal",
+    "LeftThumbIntermediate",
+    "LeftThumbDistal",
+    "LeftIndexProximal",
+    "LeftIndexIntermediate",
+    "LeftIndexDistal",
+    "LeftMiddleProximal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleDistal",
+    "LeftRingProximal",
+    "LeftRingIntermediate",
+    "LeftRingDistal",
+    "LeftLittleProximal",
+    "LeftLittleIntermediate",
+    "LeftLittleDistal",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightThumbProximal",
+    "RightThumbIntermediate",
+    "RightThumbDistal",
+    "RightIndexProximal",
+    "RightIndexIntermediate",
+    "RightIndexDistal",
+    "RightMiddleProximal",
+    "RightMiddleIntermediate",
+    "RightMiddleDistal",
+    "RightRingProximal",
+    "RightRingIntermediate",
+    "RightRingDistal",
+    "RightLittleProximal",
+    "RightLittleIntermediate",
+    "RightLittleDistal",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ],
+  "boneCount": 49,
+  "moduleCount": 29,
+  "modules": [
+    {
+      "module": "MODULE_BreastPocket",
+      "vertices": 556,
+      "polygons": 524,
+      "triangles": 1048,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_1",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_2",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_3",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_4",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_5",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_6",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_7",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_8",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.0978193283081055e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Button_9",
+      "vertices": 249,
+      "polygons": 240,
+      "triangles": 480,
+      "materials": [
+        "Mat_Hero_Gold"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Hair",
+      "vertices": 4502,
+      "polygons": 9000,
+      "triangles": 9000,
+      "materials": [
+        "Mat_Hero_Hair.001"
+      ],
+      "uvLayers": [
+        "UVMap"
+      ],
+      "maxInfluences": 1,
+      "weightMaxError": 0.0,
+      "skeleton": "Armature",
+      "attributes": [
+        "custom_normal",
+        "UVMap",
+        "position"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Hand_L",
+      "vertices": 6653,
+      "polygons": 6632,
+      "triangles": 13264,
+      "materials": [
+        "Mat_Hero_Hands"
+      ],
+      "uvLayers": [
+        "UVMap"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "UVMap",
+        "position",
+        "sharp_face"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "vertices": 6653,
+      "polygons": 6632,
+      "triangles": 13264,
+      "materials": [
+        "Mat_Hero_Hands"
+      ],
+      "uvLayers": [
+        "UVMap"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "UVMap",
+        "position",
+        "sharp_face"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Head",
+      "vertices": 11452,
+      "polygons": 21191,
+      "triangles": 21191,
+      "materials": [
+        "Mat_Hero_Skin.001",
+        "Mat_Hero_Skin_Neck.001",
+        "Mat_Hero_Sclera.001",
+        "Mat_Hero_Iris.001",
+        "Mat_Hero_Pupil.001",
+        "Mat_Hero_Catchlight.001",
+        "Mat_Hero_Brows.001"
+      ],
+      "uvLayers": [
+        "UVMap"
+      ],
+      "maxInfluences": 2,
+      "weightMaxError": 2.9802322387695312e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "custom_normal",
+        "UVMap",
+        "material_index",
+        "position",
+        "sharp_face"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_JacketBody",
+      "vertices": 10534,
+      "polygons": 10232,
+      "triangles": 20464,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.842877388000488e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_JacketCollar",
+      "vertices": 549,
+      "polygons": 504,
+      "triangles": 1008,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.6566128730773926e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_JacketSleeve_L",
+      "vertices": 1776,
+      "polygons": 1728,
+      "triangles": 3456,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.0046870708465576e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_JacketSleeve_R",
+      "vertices": 1872,
+      "polygons": 1824,
+      "triangles": 3648,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Lapel_L",
+      "vertices": 748,
+      "polygons": 684,
+      "triangles": 1368,
+      "materials": [
+        "Mat_Hero_Lapel"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Lapel_R",
+      "vertices": 719,
+      "polygons": 660,
+      "triangles": 1320,
+      "materials": [
+        "Mat_Hero_Lapel"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Pocket_L",
+      "vertices": 185,
+      "polygons": 164,
+      "triangles": 328,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Pocket_R",
+      "vertices": 185,
+      "polygons": 164,
+      "triangles": 328,
+      "materials": [
+        "Mat_Hero_Blazer"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 3.725290298461914e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_ShirtBody_Sewn",
+      "vertices": 7184,
+      "polygons": 7182,
+      "triangles": 14119,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "uvLayers": [
+        "SourcePatternUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.7497451305389404e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "SourcePatternUV",
+        "custom_normal",
+        "sharp_edge"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_ShirtCollar_Fabric",
+      "vertices": 2842,
+      "polygons": 2836,
+      "triangles": 5672,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "uvLayers": [
+        "SourcePatternUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.423782229423523e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "SourcePatternUV",
+        "sharp_edge"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Shoe_L",
+      "vertices": 390,
+      "polygons": 436,
+      "triangles": 756,
+      "materials": [
+        "Mat_Hero_Shoes"
+      ],
+      "uvLayers": [],
+      "maxInfluences": 2,
+      "weightMaxError": 1.6763806343078613e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Shoe_R",
+      "vertices": 390,
+      "polygons": 436,
+      "triangles": 756,
+      "materials": [
+        "Mat_Hero_Shoes"
+      ],
+      "uvLayers": [],
+      "maxInfluences": 2,
+      "weightMaxError": 1.6763806343078613e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_TieBlade",
+      "vertices": 1675,
+      "polygons": 1584,
+      "triangles": 3168,
+      "materials": [
+        "Mat_Hero_Tie"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.842877388000488e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_TieKnot",
+      "vertices": 931,
+      "polygons": 880,
+      "triangles": 1760,
+      "materials": [
+        "Mat_Hero_Tie"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 3.725290298461914e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    },
+    {
+      "module": "MODULE_Trousers",
+      "vertices": 8123,
+      "polygons": 8032,
+      "triangles": 16064,
+      "materials": [
+        "Mat_Hero_Trousers"
+      ],
+      "uvLayers": [
+        "AuthorUV"
+      ],
+      "maxInfluences": 4,
+      "weightMaxError": 4.470348358154297e-08,
+      "skeleton": "Armature",
+      "attributes": [
+        "position",
+        "sharp_face",
+        "AuthorUV",
+        "custom_normal",
+        "sharp_edge",
+        "WeldedSourceVertex"
+      ],
+      "status": "candidate-not-installed"
+    }
+  ],
+  "referenceAnatomy": "Full REF_AnatomicalBody retained in editable blend, hidden fitting reference; not exported as duplicate visible skin",
+  "sourcePreviewSHA256": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c",
+  "neutralBlendSHA256": "35dfba517320a94912abd3e374dd1861fcced61be0c1a7bbe27af92e59735a60",
+  "GLBSHA256": "ddfe9f0afe312eaf6cfd0f33c5eaa3064747b4e3e5f920b9a89db06fe31dad50",
+  "sourceWarnings": [
+    "V13left shoulder/armpit white shirt penetrations remain",
+    "Grip remains rejected",
+    "Inherited body custom-normal/deformation warnings remain; see source CPUreport"
+  ],
+  "AssetsChanged": false
+}

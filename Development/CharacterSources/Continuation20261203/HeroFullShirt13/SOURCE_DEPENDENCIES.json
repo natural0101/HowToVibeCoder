@@ -1,0 +1,8 @@
+{
+  "existingRepositorySiblingSources": {
+    "../HeroAuthorSuit10/NativeBuilder/source.py": "32adbf4a8199424e1e85962cf9cae721f5ed5ce4591c68a327f321c717ccb247",
+    "../HeroAuthorSuit10/NativeBuilder/build_unity_hero_mpfb.py": "b9d98c3bcde96522cdd8768aa41a10e3b4339ce1e4b1653f40498b015d0022d7",
+    "../HeroAuthorSuit10/Inputs/Hero_Shotgun_Review_v8.blend": "296b1f7dca8a8072e4163632ff01c56e2e5038f300831d9397d5a869b143e363"
+  },
+  "comment": "Existing V10archive remains immutable; this package references its native anatomy generator and immutable v8identity/rig input."
+}

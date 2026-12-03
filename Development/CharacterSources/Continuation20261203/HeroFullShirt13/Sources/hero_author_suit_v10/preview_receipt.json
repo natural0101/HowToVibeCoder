@@ -1,0 +1,209 @@
+{
+  "status": "ONE_PREVIEW_AWAITING_ROOT_VISUAL_GATE",
+  "protectedUnchanged": true,
+  "protectedHashes": {
+    "MODULE_Head": "0235c7ee28f4c2942f928b1b23115d87321de7a90455699f813c9e99c489d599",
+    "MODULE_Hair": "2a3b9905cf78fdedf7cc09a8feaf99b3b47f332cf9a98c40a17551ddbb8f1472",
+    "MODULE_Hand_L": "a33d4a39b75b588e6c22b41172f9628b7b25602aafc4c214343ca8e85cbce799",
+    "MODULE_Hand_R": "5535343fe757df8d11605461efea38d20239ceb7e19d12710a238cf872ce5dc3",
+    "MODULE_Shoe_L": "d32db537f8c69c608d41a50d97642e5add220c873d6fe8ed7f7bbd30d239331d",
+    "MODULE_Shoe_R": "d4aa1838f44646a7b7dd05f92c7cf091dac59dbc4612dcd1aa96cdc7b6af3c98",
+    "REF_AnatomicalBody": "fc3385391c9b37ad6c34af28bbc00ea844a80fa17b417a0dd16d27a94b3fc422",
+    "Shotgun_SawedOff_90s": "668444ce96c87e6a910719edf4381377aa28abe56c940df709771bd079763790",
+    "rig_rest": "2929cdc8c4d605b4983e6c4270b1d4d32e708de9029859e8a03cfecf7930a180",
+    "rig_pose": "fd0d15226bba8e902695fa2ae90a60e18e8cd688f442c7dc9c563af9ba7fa298"
+  },
+  "nativeBodyCorrespondenceMaxDelta": 0.0,
+  "authorCageVertices": 8527,
+  "authorCageQuads": 8125,
+  "derivedQuads": 32500,
+  "rigBones": 49,
+  "sharedSeamVertices": 479,
+  "seamPositionDelta": 0,
+  "seamWeightDelta": 0,
+  "subdivisionBeforePartition": 1,
+  "modules": [
+    {
+      "module": "MODULE_Button_1",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "23",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_2",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "24",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_3",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "25",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_4",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "26",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_5",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "27",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_6",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "28",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_TieKnot",
+      "vertices": 931,
+      "quads": 880,
+      "sourceIslands": "13",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_TieBlade",
+      "vertices": 1675,
+      "quads": 1584,
+      "sourceIslands": "9",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_ShirtCollar",
+      "vertices": 1395,
+      "quads": 1288,
+      "sourceIslands": "10",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_ShirtInsert",
+      "vertices": 1618,
+      "quads": 1496,
+      "sourceIslands": "8",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Lapel_L",
+      "vertices": 748,
+      "quads": 684,
+      "sourceIslands": "16,36",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_JacketCollar",
+      "vertices": 549,
+      "quads": 504,
+      "sourceIslands": "19,20",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_JacketBody",
+      "vertices": 10534,
+      "quads": 10232,
+      "sourceIslands": "0,1,2,3,35",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_JacketSleeve_L",
+      "vertices": 1776,
+      "quads": 1728,
+      "sourceIslands": "7",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_BreastPocket",
+      "vertices": 556,
+      "quads": 524,
+      "sourceIslands": "18,34",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Pocket_L",
+      "vertices": 185,
+      "quads": 164,
+      "sourceIslands": "32",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Pocket_R",
+      "vertices": 185,
+      "quads": 164,
+      "sourceIslands": "33",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Lapel_R",
+      "vertices": 719,
+      "quads": 660,
+      "sourceIslands": "17",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_JacketSleeve_R",
+      "vertices": 1872,
+      "quads": 1824,
+      "sourceIslands": "4",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_7",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "29",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_8",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "30",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Button_9",
+      "vertices": 249,
+      "quads": 240,
+      "sourceIslands": "31",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_Trousers",
+      "vertices": 8123,
+      "quads": 8032,
+      "sourceIslands": "5,6,11,12,14,15",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_L",
+      "vertices": 336,
+      "quads": 288,
+      "sourceIslands": "21",
+      "allQuad": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_R",
+      "vertices": 336,
+      "quads": 288,
+      "sourceIslands": "22",
+      "allQuad": true
+    }
+  ],
+  "fullShirtBlocker": "Source has shirt insert and collar, not full torso/sleeves. No CC-BY source used. Anatomy retained unchanged.",
+  "sourceURL": "https://files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip",
+  "license": "CC0",
+  "author": "Margaret Toigo / MRT",
+  "sourceAsset": "toigo_male_suit_3",
+  "assetsChanged": false,
+  "GLBExported": false
+}

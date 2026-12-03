@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "scope": "Persistence, exact rest geometry/skin and weapon transform; not visual acceptance",
+  "reloadAndFrames": [
+    1,
+    2,
+    1
+  ],
+  "maxPoseBasisDelta": 0.0,
+  "activeAction": false,
+  "originalReviewActionRetained": true,
+  "meshGeometryWeightsVerified": 38,
+  "wristForearmToPalmDegrees": 17.65539013651181,
+  "candidateSHA256": "cb086054233691e2b70f7a49b0e99bd5f8e6760b129346e328b75d98dad06d30"
+}

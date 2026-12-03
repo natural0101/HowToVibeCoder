@@ -1,0 +1,38 @@
+{
+  "scope": "Physical collar correction; body positions/weights/shading are inherited V12. Existing body normal/deformation warnings are recorded, not accepted.",
+  "modules": [
+    {
+      "module": "MODULE_ShirtBody_Sewn",
+      "vertices": 7184,
+      "faces": 7182,
+      "boundaryEdges": 255,
+      "nonmanifoldEdges": 0,
+      "windingConflicts": 0,
+      "degenerateRest": 0,
+      "degeneratePosed": 0,
+      "negativeCornerNormalsRest": 93,
+      "negativeCornerNormalsPosed": 118,
+      "minimumCornerDotFace": -0.9541907086968422,
+      "finite": true,
+      "weightMaxError": 4.7497451305389404e-08,
+      "backfaceCulling": true
+    },
+    {
+      "module": "MODULE_ShirtCollar_Fabric",
+      "vertices": 2842,
+      "faces": 2836,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0,
+      "windingConflicts": 0,
+      "degenerateRest": 0,
+      "degeneratePosed": 0,
+      "negativeCornerNormalsRest": 0,
+      "negativeCornerNormalsPosed": 0,
+      "minimumCornerDotFace": 0.598680280148983,
+      "finite": true,
+      "weightMaxError": 4.423782229423523e-08,
+      "backfaceCulling": true
+    }
+  ],
+  "blendSHA256": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c"
+}

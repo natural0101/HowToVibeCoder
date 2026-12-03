@@ -1,0 +1,9 @@
+{
+  "existingRepositorySiblingSources": {
+    "../HeroFullShirt13/SHA256_MANIFEST.json": "6c094e0ea455ed725e387b2fdbf7ea9f052ee1f904fb02522983f5aaab44a503",
+    "../HeroFullShirt13/Sources/hero_fullshirt_v13/Hero_PhysicalCollar_Preview.blend": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c",
+    "../HeroFullShirt13/LICENSE_AND_ATTRIBUTION.md": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303",
+    "../HeroFullShirt13/SOURCE_DEPENDENCIES.json": "2e0fec90199b22a1e4848cdaddda4651364eb7180b78f28e8180c283afeda4b0"
+  },
+  "comment": "V13 immutable archive includes complete V11-V13 construction, CC0 originals/provenance, and exact HeroAuthorSuit10 native identity dependency. New package contains all V14/V16 edits and editable final sources."
+}

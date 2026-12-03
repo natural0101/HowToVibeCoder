@@ -1,0 +1,16 @@
+--- accepted/planning_budget
++++ candidate/f2_intake_resume
+@@ -1036,7 +1036,12 @@
+     IEnumerator ObjectivesFloor2()
+     {
+         if(!D2.Briefed) yield return Use(S2("Briefing"));
+-        if((D2.CompletedNodes&1)==0) { yield return CatchBatch(Mathf.Max(0,3-D2.FrogsDelivered-G.PocketFrogCount)); yield return Use(S2("Intake")); }
++        if((D2.CompletedNodes&1)==0)
++        {
++            // CatchBatch expects the total pocket count, including frogs restored by Continue.
++            yield return CatchBatch(Mathf.Max(0,3-D2.FrogsDelivered));
++            yield return Use(S2("Intake"), () => (D2.CompletedNodes & 1) != 0);
++        }
+         foreach (var role in new[] { Floor2EmployeeRole.OfficeManager, Floor2EmployeeRole.FoosballChampion, Floor2EmployeeRole.PajamaSenior, Floor2EmployeeRole.CameraOffRemote })
+         {
+             var employee = All<Floor2Employee>().First(e => e.Role == role);

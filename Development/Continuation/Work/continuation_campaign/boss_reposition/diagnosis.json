@@ -1,0 +1,55 @@
+{
+  "status": "CONFIRMED_BY_ROOT_LIVE_QUERY",
+  "failed_run": "20261203_081053",
+  "successful_parent": "20261203_080516",
+  "parent_checkpoint_sha256": "0c15ce7659b84a5f80b1785b14c16941cc08fd2c47c30b36b9400a96abd1cc45",
+  "playing_frames": 322,
+  "frames_with_wasd": 0,
+  "unique_xz": [
+    [
+      "-1.576",
+      "-15.251"
+    ]
+  ],
+  "player_saved_position": {
+    "x": -1.5762593746185303,
+    "y": 0.9421291351318359,
+    "z": -15.251004219055176
+  },
+  "boss_saved_position": {
+    "x": -0.37989678978919983,
+    "y": 0.05000000074505806,
+    "z": -13.936158180236816
+  },
+  "xz_distance": 1.7776680061743384,
+  "capsule_prediction": [
+    {
+      "desired_x": -2.4,
+      "desired_z": -6.3,
+      "predicted_boss_capsule_hit_distance": 0.48263624842202424,
+      "inside_06m_sweep": true
+    },
+    {
+      "desired_x": 0,
+      "desired_z": -6.3,
+      "predicted_boss_capsule_hit_distance": 0.34821993330275913,
+      "inside_06m_sweep": true
+    },
+    {
+      "desired_x": 2.4,
+      "desired_z": -6.3,
+      "predicted_boss_capsule_hit_distance": 0.3009712307298076,
+      "inside_06m_sweep": true
+    }
+  ],
+  "prediction_limit": "Analytic horizontal capsules only, player radius.4 from harness expectation; exact live collider transforms must be confirmed by probe",
+  "source_findings": [
+    "Fight uses constant center z−6.3, which lies outside boss movement area z−27..−9.8",
+    "Blocked Edge unconditionally sets movementzero; no recovery/replanning in visible-target combat",
+    "FloorThreatDirector continues security raids during active boss combat",
+    "NearbyThreat requires economyDefense, disabled before Fight, so raids ignored"
+  ],
+  "readonly_probe": "probe_geometry.cs",
+  "changes": "Separate staging F1 tactical input candidate prepared and CPU compiled; gameplay untouched.",
+  "live_query": "Exact direct blocker ElevatorBoss_AIAgent_v01 at.482636/.348220/.300971m;315/337.5degree steps free. Root tool receipt recorded in checks_receipt.json."
+}

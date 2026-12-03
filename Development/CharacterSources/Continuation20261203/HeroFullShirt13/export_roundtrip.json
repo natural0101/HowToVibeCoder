@@ -1,0 +1,308 @@
+{
+  "pass": true,
+  "scope": "GLTFneutral/skin/weights/49bones/articulation/seam roundtrip only; not visual or runtime acceptance",
+  "weightPolicy": "Installed Blender5.1 glTF primitive_extract.py __get_bone_data drops weights<=0.0001 then normalizes. Verified expected filtered weights; raw change and mathematical pose displacement bound separately recorded. No source weights or installed exporter modified.",
+  "boneCount": 49,
+  "skinCount": 1,
+  "moduleCount": 29,
+  "noPosedOnlyBake": true,
+  "neutralPoseVerified": true,
+  "animationsExported": false,
+  "sharedWeightedSourcePositions": 490,
+  "verifiedImportedSeamGroups": 490,
+  "maxRestSeamGapM": 0.0,
+  "maxPosedSeamGapM": 0.0,
+  "modules": [
+    {
+      "module": "MODULE_BreastPocket",
+      "importedVertices": 556,
+      "maxRestPositionErrorM": 1.2737007182295201e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 6.570680743944735e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 1.564642311435795e-09,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.85173342717826e-07
+    },
+    {
+      "module": "MODULE_Button_1",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 1.605336450438699e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.9131824952344232e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.431447683193255e-07
+    },
+    {
+      "module": "MODULE_Button_2",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 2.3288279749067442e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.6644664141706187e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.2984052350238926e-07
+    },
+    {
+      "module": "MODULE_Button_3",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 1.605336450438699e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.9652556854387058e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.295214187597594e-07
+    },
+    {
+      "module": "MODULE_Button_4",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 2.1503672087419545e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.850587410563321e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.4073563054116676e-07
+    },
+    {
+      "module": "MODULE_Button_5",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 2.982326918754552e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.5126303815348194e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.5914447715204005e-07
+    },
+    {
+      "module": "MODULE_Button_6",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 2.1503672087419545e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.9615006447158976e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.466862270011916e-07
+    },
+    {
+      "module": "MODULE_Button_7",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 1.2129470405852771e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 7.154763781436202e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 4.812718507826129e-15,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.388856046309229e-07
+    },
+    {
+      "module": "MODULE_Button_8",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 1.2289224571304658e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 6.957361786685823e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 2.792618495918676e-15,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.2130097104545712e-07
+    },
+    {
+      "module": "MODULE_Button_9",
+      "importedVertices": 249,
+      "maxRestPositionErrorM": 1.332930565922652e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 5.3646160957931954e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 5.373123880792478e-15,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.249812697778907e-07
+    },
+    {
+      "module": "MODULE_Hair",
+      "importedVertices": 4502,
+      "maxRestPositionErrorM": 1.3769722784218175e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 0,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.3735113668644772e-07
+    },
+    {
+      "module": "MODULE_Hand_L",
+      "importedVertices": 7116,
+      "maxRestPositionErrorM": 3.8857473327880143e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.149205035577694e-07,
+      "maxRawBoneWeightChange": 9.962551848730072e-05,
+      "exporterPruningDisplacementBoundM": 0.0001350252001479413,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 3.136270834147581e-06
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "importedVertices": 7116,
+      "maxRestPositionErrorM": 4.470348358154297e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 9.915178189601193e-08,
+      "maxRawBoneWeightChange": 0.00016260147094726562,
+      "exporterPruningDisplacementBoundM": 0.00019905450373679107,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.458473525417503e-05
+    },
+    {
+      "module": "MODULE_Head",
+      "importedVertices": 11784,
+      "maxRestPositionErrorM": 1.3412338262241974e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 2.9189488826020238e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.4390666080998926e-07
+    },
+    {
+      "module": "MODULE_JacketBody",
+      "importedVertices": 10835,
+      "maxRestPositionErrorM": 2.478438148045825e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.1439069003138513e-07,
+      "maxRawBoneWeightChange": 9.93209978332743e-05,
+      "exporterPruningDisplacementBoundM": 5.0268173188022e-06,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 4.802084276889218e-06
+    },
+    {
+      "module": "MODULE_JacketCollar",
+      "importedVertices": 570,
+      "maxRestPositionErrorM": 1.2737007182295201e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 9.314163040841095e-08,
+      "maxRawBoneWeightChange": 9.882054291665554e-05,
+      "exporterPruningDisplacementBoundM": 1.707805907319005e-11,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.5474014364590403e-07
+    },
+    {
+      "module": "MODULE_JacketSleeve_L",
+      "importedVertices": 1813,
+      "maxRestPositionErrorM": 2.5463114639023843e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 5.803874003618148e-08,
+      "maxRawBoneWeightChange": 8.881092071533203e-05,
+      "exporterPruningDisplacementBoundM": 5.8684230153356086e-05,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 5.6088697419909295e-06
+    },
+    {
+      "module": "MODULE_JacketSleeve_R",
+      "importedVertices": 1913,
+      "maxRestPositionErrorM": 3.175905476382468e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 9.709021342452218e-08,
+      "maxRawBoneWeightChange": 8.02396098151803e-05,
+      "exporterPruningDisplacementBoundM": 4.9169877368156035e-05,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.3677447441295953e-06
+    },
+    {
+      "module": "MODULE_Lapel_L",
+      "importedVertices": 779,
+      "maxRestPositionErrorM": 1.3017211131227668e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 7.861989392843327e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 2.499529654864117e-10,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.447735596433631e-07
+    },
+    {
+      "module": "MODULE_Lapel_R",
+      "importedVertices": 723,
+      "maxRestPositionErrorM": 2.4124770447997435e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.0768420466433781e-07,
+      "maxRawBoneWeightChange": 9.49826353462413e-05,
+      "exporterPruningDisplacementBoundM": 2.23815930347193e-11,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 2.3854201458561874e-07
+    },
+    {
+      "module": "MODULE_Pocket_L",
+      "importedVertices": 185,
+      "maxRestPositionErrorM": 2.0714757908990578e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 6.995714285640275e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 5.034817127357312e-15,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.399836975224389e-07
+    },
+    {
+      "module": "MODULE_Pocket_R",
+      "importedVertices": 185,
+      "maxRestPositionErrorM": 2.0714757908990578e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 6.864217305668774e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 7.341769061340726e-15,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.5557269250621175e-07
+    },
+    {
+      "module": "MODULE_ShirtBody_Sewn",
+      "importedVertices": 7787,
+      "maxRestPositionErrorM": 2.827296441409999e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.1628208063108048e-07,
+      "maxRawBoneWeightChange": 9.885070176096633e-05,
+      "exporterPruningDisplacementBoundM": 8.117138962142247e-05,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 6.354974175337702e-06
+    },
+    {
+      "module": "MODULE_ShirtCollar_Fabric",
+      "importedVertices": 3788,
+      "maxRestPositionErrorM": 2.3888378564151935e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.116428078873355e-07,
+      "maxRawBoneWeightChange": 9.470583609072492e-05,
+      "exporterPruningDisplacementBoundM": 2.904696806321385e-09,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 6.027146923770488e-07
+    },
+    {
+      "module": "MODULE_Shoe_L",
+      "importedVertices": 390,
+      "maxRestPositionErrorM": 4.009492329259956e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.6726704687997085e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 4.282787813281175e-07
+    },
+    {
+      "module": "MODULE_Shoe_R",
+      "importedVertices": 390,
+      "maxRestPositionErrorM": 3.5906560924559017e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.6726704687997085e-08,
+      "maxRawBoneWeightChange": 0,
+      "exporterPruningDisplacementBoundM": 0,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 3.632492280303268e-07
+    },
+    {
+      "module": "MODULE_TieBlade",
+      "importedVertices": 1675,
+      "maxRestPositionErrorM": 1.301321219671081e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 7.259837986328677e-08,
+      "maxRawBoneWeightChange": 5.960464477539063e-08,
+      "exporterPruningDisplacementBoundM": 1.3276160787358643e-14,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.8841510041056608e-07
+    },
+    {
+      "module": "MODULE_TieKnot",
+      "importedVertices": 931,
+      "maxRestPositionErrorM": 2.416221320800105e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 1.0998461530409287e-07,
+      "maxRawBoneWeightChange": 6.205504905665293e-05,
+      "exporterPruningDisplacementBoundM": 8.554285029865384e-12,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 1.7823333564592758e-07
+    },
+    {
+      "module": "MODULE_Trousers",
+      "importedVertices": 8542,
+      "maxRestPositionErrorM": 2.9153224545552803e-07,
+      "maxBoneWeightErrorAfterDocumentedExporterNormalization": 9.688403357355213e-08,
+      "maxRawBoneWeightChange": 8.463909762213007e-05,
+      "exporterPruningDisplacementBoundM": 1.0168257308315344e-11,
+      "unweighted": 0,
+      "maxPosedSurfaceErrorM": 3.1619464380128193e-07
+    }
+  ],
+  "GLBSHA256": "ddfe9f0afe312eaf6cfd0f33c5eaa3064747b4e3e5f920b9a89db06fe31dad50"
+}

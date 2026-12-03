@@ -1,0 +1,192 @@
+--- accepted/f2_intake_resume
++++ candidate/boss_reposition
+@@ -35,6 +35,8 @@
+         public List<PlanRecord> plans = new();
+         public double maxPlanWorkPerFrameMs;
+         public int deferredFrogs;
++        public int combatStepSelections, combatStepRecoveries, combatBlockedFrames;
++        public double maxCombatQueryMs;
+         public List<int> floorTransitions = new();
+         public List<StageRecord> stages = new();
+         public List<string> errors = new(), screenshots = new(), banners = new(), cashAwards = new(), tactics = new();
+@@ -60,6 +62,10 @@
+     bool hasLook, fire, mouseClick, combat, closed, planning;
+     bool suspended, injectedFire, checkpointing;
+     bool walkNeedsReplan, frogNavigationReached;
++    bool bossDefensiveFire, combatStepValid;
++    Vector3 combatStepGoal, combatProgressAnchor;
++    float combatProgressAt, combatNoStepSince = -1, nextCombatNote;
++    int combatStrafeSign = 1, lastBossTargetId;
+     readonly Dictionary<int, float> frogRetryAfter = new();
+     PlanRecord activePlan;
+     double planWorkThisFrameMs;
+@@ -168,7 +174,7 @@
+     { if (report.banners.Count < 400) report.banners.Add((Now - begin).ToString("F2", CultureInfo.InvariantCulture) + ": " + text); }
+     void Cash(int amount, string reason)
+     { report.cashAwards.Add((Now - begin).ToString("F2", CultureInfo.InvariantCulture) + ": " + amount + " " + reason); }
+-    void Fired(WeaponType weapon, Vector3 origin, Vector3 direction) { report.shots++; if (handlingDefense) report.defensiveShots++; }
++    void Fired(WeaponType weapon, Vector3 origin, Vector3 direction) { report.shots++; if (handlingDefense || bossDefensiveFire) report.defensiveShots++; }
+     float BossHp() => G.CurrentFloor == 1 ? (ElevatorBossController.Instance ? ElevatorBossController.Instance.Hp : 0)
+         : G.CurrentFloor == 2 ? (D2 && D2.Boss ? D2.Boss.Health : 0)
+         : G.CurrentFloor == 3 ? (D3 && D3.Boss ? D3.Boss.Health : 0) : (D4 && D4.Boss ? D4.Boss.Health : 0);
+@@ -789,9 +795,116 @@
+         yield return Until(() => G.Cash < before, 4, "Actual purchase failed: " + index);
+         yield return Click("CloseShop");
+     }
++    bool CombatGroundFoot(out Vector3 foot)
++    {
++        // Read actual floor support, including while normal Space input has the player airborne.
++        foot = P.transform.position;
++        var support = Physics.RaycastAll(foot + Vector3.up * .02f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore)
++            .Where(h => !Own(h.collider) && h.normal.y > .7f && !h.collider.GetComponentInParent<ElevatorBossController>()
++                && !h.collider.GetComponentInParent<VibeCoderNPC>()).OrderBy(h => h.distance).FirstOrDefault();
++        if (!support.collider) return false;
++        foot.y = support.point.y + .08f;
++        return true;
++    }
++    bool SafeCombatStep(Vector3 from, Vector3 destination)
++    {
++        // Capsule sweeps plus grounded samples: no ignored boss/NPC colliders or invented free cells.
++        if (!Edge(from, destination) || !Edge(P.transform.position, P.transform.position + destination - from)) return false;
++        for (int i = 1; i <= 3; i++) if (!Clear(Vector3.Lerp(from, destination, i / 3f))) return false;
++        return true;
++    }
++    VibeCoderNPC VisibleBossThreat()
++    {
++        // Unlike economy defense, this never leaves the boss to visit coffee/bait stations.
++        return FieldCoders().Where(n => n && n.isActiveAndEnabled && n.State == CoderAIState.Combat && n.Health > 0)
++            .Where(n => Vector3.Distance(n.transform.position, P.transform.position) < (n.IsEnforcer ? 14f : 6f)
++                && Visible(P.transform.position, n, 22f, out _, false))
++            .OrderBy(n => (n.transform.position - P.transform.position).sqrMagnitude).FirstOrDefault();
++    }
++    void F1CombatStep(ElevatorBossController boss, Component target)
++    {
++        double started = CpuMs;
++        try
++        {
++            if (!CombatGroundFoot(out var foot))
++            {
++                movement = Vector3.zero; combatStepValid = false; report.combatBlockedFrames++;
++                if (combatNoStepSince < 0) { combatNoStepSince = Now; RecordTactic("combat floor support unavailable at " + P.transform.position); }
++                if (Now - combatNoStepSince > 2.5f) throw new InvalidOperationException("No physical F1 floor support for 2.5s");
++                return;
++            }
++            var traveled = P.transform.position - combatProgressAnchor; traveled.y = 0;
++            if (traveled.magnitude > .12f) { combatProgressAnchor = P.transform.position; combatProgressAt = Now; }
++            else if (combatStepValid && Now - combatProgressAt > .7f)
++            {
++                report.combatStepRecoveries++; combatStrafeSign = -combatStrafeSign; combatStepValid = false;
++                combatProgressAt = Now; RecordRouteStall(combatStepGoal);
++            }
++            var remaining = combatStepGoal - foot; remaining.y = 0;
++            if (combatStepValid && (remaining.magnitude < .25f || !SafeCombatStep(foot, combatStepGoal))) combatStepValid = false;
++            if (!combatStepValid)
++            {
++                var away = foot - boss.transform.position; away.y = 0;
++                float distance = away.magnitude; away = distance > .01f ? away / distance : -P.transform.forward;
++                var tangent = Vector3.Cross(Vector3.up, away) * combatStrafeSign;
++                // Retreat from contact, then circle at ranged distance; never seek a point through the boss.
++                var preferred = (tangent + away * Mathf.Clamp((9f - distance) * .5f, -.4f, 2f)).normalized;
++                float bestScore = float.NegativeInfinity;
++                foreach (float length in new[] { 1.05f, .60f })
++                {
++                    for (int i = 0; i < 16; i++)
++                    {
++                        float angle = i * 22.5f * Mathf.Deg2Rad;
++                        var direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
++                        var destination = foot + direction * length;
++                        if (!SafeCombatStep(foot, destination)) continue;
++                        var fromBoss = destination - boss.transform.position; fromBoss.y = 0;
++                        float nextDistance = fromBoss.magnitude;
++                        float score = Vector3.Dot(direction, preferred) * 3f
++                            - Mathf.Abs(nextDistance - 9f) * .22f + length * .15f;
++                        if (nextDistance < 6f) score += (nextDistance - distance) * 5f;
++                        if (target && Visible(destination, target, 40f, out _, false)) score += .5f;
++                        foreach (var threat in FieldCoders())
++                        {
++                            if (!threat || !threat.isActiveAndEnabled || threat.State != CoderAIState.Combat || threat.Health <= 0) continue;
++                            float separation = Vector3.Distance(destination, threat.transform.position);
++                            if (separation < 4f) score -= (4f - separation) * 2f;
++                        }
++                        if (score <= bestScore) continue;
++                        bestScore = score; combatStepGoal = destination; combatStepValid = true;
++                    }
++                    if (combatStepValid) break; // Shorter step only if every longer sweep is blocked.
++                }
++                if (combatStepValid)
++                {
++                    report.combatStepSelections++;
++                    if (Now >= nextCombatNote)
++                    {
++                        nextCombatNote = Now + 2f;
++                        RecordTactic("combat physical step from=" + foot + " to=" + combatStepGoal + " bossDistance=" + distance.ToString("F2", CultureInfo.InvariantCulture));
++                    }
++                }
++            }
++            if (!combatStepValid)
++            {
++                movement = Vector3.zero; report.combatBlockedFrames++;
++                if (combatNoStepSince < 0)
++                {
++                    combatNoStepSince = Now; combatStrafeSign = -combatStrafeSign;
++                    RecordRouteStall(foot + (foot - boss.transform.position).normalized);
++                }
++                if (Now - combatNoStepSince > 2.5f) throw new InvalidOperationException("No safe physical F1 combat step for 2.5s at " + P.transform.position);
++                return;
++            }
++            combatNoStepSince = -1;
++            movement = combatStepGoal - foot; movement.y = 0;
++        }
++        finally { report.maxCombatQueryMs = Math.Max(report.maxCombatQueryMs, CpuMs - started); }
++    }
+     IEnumerator Fight(int floor, float timeout = 300)
+     {
+         yield return Equip(WeaponType.MicroUzi); combat = true; float end = Now + timeout;
++        combatStepValid = false; combatNoStepSince = -1; combatProgressAnchor = P.transform.position; combatProgressAt = Now;
+         while (true)
+         {
+             if (Now > end) throw new TimeoutException("Boss combat F" + floor);
+@@ -801,8 +914,16 @@
+             {
+                 var b = ElevatorBossController.Instance; if (b.IsDefeated || b.State == ElevatorBossState.Dying) break;
+                 if (!b.IsInCombat) { fire = false; yield return null; continue; }
+-                var drone = All<BossHunterDrone>().OrderBy(d => (d.transform.position - P.transform.position).sqrMagnitude).FirstOrDefault();
+-                target = drone ? (Component)drone : b; center = new Vector3(0, 0, -6.3f);
++                var threat = VisibleBossThreat();
++                var drone = All<BossHunterDrone>().Where(d => d && d.isActiveAndEnabled && Visible(P.transform.position, d, 40f, out _, false))
++                    .OrderBy(d => (d.transform.position - P.transform.position).sqrMagnitude).FirstOrDefault();
++                target = threat ? (Component)threat : drone ? (Component)drone : b;
++                bossDefensiveFire = threat; center = b.transform.position;
++                if (target.GetInstanceID() != lastBossTargetId)
++                {
++                    lastBossTargetId = target.GetInstanceID();
++                    RecordTactic("F1 combat target=" + target.name + " raidDefense=" + bossDefensiveFire + " hp=" + P.Health);
++                }
+             }
+             else if (floor == 2)
+             {
+@@ -831,6 +952,15 @@
+             }
+             if (!target || !target.gameObject.activeInHierarchy || !target.GetComponentsInChildren<Collider>().Any(c => c.enabled))
+             { fire = false; movement = Vector3.zero; yield return null; continue; }
++            if (floor == 1)
++            {
++                bool visible = Visible(P.transform.position, target, 40f, out look, false); hasLook = true;
++                F1CombatStep(ElevatorBossController.Instance, target);
++                // Movement selection never takes over look/fire. Keep shooting the visible target while retreating.
++                fire = visible && Vector3.Angle(P.PlayerCamera.transform.forward, look - P.PlayerCamera.transform.position) < 8f;
++                if (fire) report.fireFrames++;
++                yield return null; continue;
++            }
+             look = BoundsOf(target).center; hasLook = true;
+             if (!Visible(P.transform.position, target, 43, out _, false))
+             { fire = false; movement = Vector3.zero; yield return Navigate(target, 22, false); continue; }
+@@ -842,7 +972,7 @@
+             if (fire) report.fireFrames++;
+             yield return null;
+         }
+-        fire = combat = false; movement = Vector3.zero; yield return Wait(1.5f);
++        fire = combat = bossDefensiveFire = false; combatStepValid = false; movement = Vector3.zero; yield return Wait(1.5f);
+     }
+     IEnumerator SecurityStairs(bool up)
+     {

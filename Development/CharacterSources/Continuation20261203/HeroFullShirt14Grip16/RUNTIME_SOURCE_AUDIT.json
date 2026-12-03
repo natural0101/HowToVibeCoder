@@ -1,0 +1,60 @@
+{
+  "status": "READ_ONLY_PLAN_NO_ASSETS_WRITES",
+  "sources": [
+    {
+      "path": "Assets/Scripts/Runtime/Core/GameAssetRegistry.cs",
+      "sha256": "426836a092fa7011fea6fe26a8161726af3991479ffdfbe6d4ef043a066b156d",
+      "bytes": 10890
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/RuntimeModelLoader.cs",
+      "sha256": "d397d12d198e0b7589f7fa2c6e383c177495b9c6b6945e4190105b339a98e33e",
+      "bytes": 10571
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/GameAppearance.cs",
+      "sha256": "cfbbc6bfeb729116b81c28fb3d0b66b321aa3ab53d8333ec4ff9777078f04266",
+      "bytes": 20483
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+      "sha256": "45ae28694d0d6ae66b0fd848ed79c9af5c49accc2e3be57abc9c6e55ab7fd555",
+      "bytes": 72081
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+      "sha256": "2c8d7874bea0030d62af94dbc49336b775b7d50b3f09665e2d977df296a45879",
+      "bytes": 25188
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/WeaponSystem.cs",
+      "sha256": "fa524ce4c401fd15a59ba5f2ef34e4ccb65dbd2077d967b0330be069f0b38192",
+      "bytes": 62431
+    },
+    {
+      "path": "Assets/Scripts/Editor/GameAssetRegistryBuilder.cs",
+      "sha256": "5973da62d340a0ce2202da384e8914d92bc9da2731a37edbcb18773ba05d334c",
+      "bytes": 28757
+    },
+    {
+      "path": "Assets/Scripts/Editor/ModelReviewValidator.cs",
+      "sha256": "7784296eb3334163f2ff0c9be758f2e3f4305216660bc1405f7f5add6558baaf",
+      "bytes": 24990
+    },
+    {
+      "path": "Assets/Resources/GameAssetRegistry.asset",
+      "sha256": "cce4b8bc191f56caf5ed3a9f41bc0fb7efd26c1e7b25a8f65a39102076936cae",
+      "bytes": 78791
+    },
+    {
+      "path": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "sha256": "abbfe8f77f0b1e3b11fc9b486f9a7d9eac4efa03e068b06dd5d0e0dc1b13df6a",
+      "bytes": 5713384
+    },
+    {
+      "path": "Assets/Models/Hero/Hero90s_Unity.glb.meta",
+      "sha256": "1e9e60abff528ec43b854ad1f2eb2428a186b9dfa0b3c71bf39352e733c6ec9f",
+      "bytes": 785
+    }
+  ]
+}

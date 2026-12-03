@@ -1,0 +1,26 @@
+{
+  "source": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "networkBytes": 228151,
+  "files": [
+    {
+      "entry": "clothes/male_casualsuit03/male_casualsuit03.obj",
+      "bytes": 200956,
+      "sha256": "c55e02caa1f04126606eee5ac704637e9d3461bd527f26ade65e01973dc7aabb"
+    },
+    {
+      "entry": "clothes/male_casualsuit03/male_casualsuit03.mhclo",
+      "bytes": 170546,
+      "sha256": "ce796e4cc6ac312e0426d793ccc874d0d94c085e1c06764fe096ec8d59ae94c5"
+    },
+    {
+      "entry": "clothes/male_casualsuit03/male_casualsuit03.thumb",
+      "bytes": 40578,
+      "sha256": "ea180cea474eeba10ed73b13920adee4e87ea12c84f96a7d58b02caef90caf72"
+    },
+    {
+      "entry": "clothes/male_casualsuit03/male_casualsuit03.mhmat",
+      "bytes": 1396,
+      "sha256": "5fbf673d1db072aecb850ced389201ae729794deee851c0668e810e6ad082e5b"
+    }
+  ]
+}

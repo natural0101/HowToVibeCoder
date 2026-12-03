@@ -1,0 +1,346 @@
+{
+  "status": "CANDIDATE_VISUAL_PASS_RUNTIME_PENDING",
+  "fileCount": 47,
+  "totalBytes": 69171084,
+  "files": [
+    {
+      "path": "archive_package.py",
+      "bytes": 8183,
+      "sha256": "26ad8f5bfa38ee999cd1fc456dfb5b0de82b51df6375e46d9adeea2883935332",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\archive_package.py",
+      "sourceSHA256": "26ad8f5bfa38ee999cd1fc456dfb5b0de82b51df6375e46d9adeea2883935332"
+    },
+    {
+      "path": "LICENSE_AND_ATTRIBUTION.md",
+      "bytes": 1277,
+      "sha256": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroFullShirt13\\LICENSE_AND_ATTRIBUTION.md",
+      "sourceSHA256": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303"
+    },
+    {
+      "path": "Neutral/export_roundtrip.json",
+      "bytes": 14494,
+      "sha256": "c7e7d61c6e9723f3fe5c8ef2fe8bd5e4063696672cb734422227aa9dfbd9e5e6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package\\export_roundtrip.json",
+      "sourceSHA256": "c7e7d61c6e9723f3fe5c8ef2fe8bd5e4063696672cb734422227aa9dfbd9e5e6"
+    },
+    {
+      "path": "Neutral/Hero_FullShirt14.blend",
+      "bytes": 9322109,
+      "sha256": "95e1dc8a165013ad63e90978819744eb940b91d9aa330eea854426a6988e59ec",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package\\Hero_FullShirt14.blend",
+      "sourceSHA256": "95e1dc8a165013ad63e90978819744eb940b91d9aa330eea854426a6988e59ec"
+    },
+    {
+      "path": "Neutral/Hero_FullShirt14.glb",
+      "bytes": 6429212,
+      "sha256": "70bfb98515e858d8dbaedc4b6db731775e97d9f7a93fdb06b3b27d1826cc0a0c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package\\Hero_FullShirt14.glb",
+      "sourceSHA256": "70bfb98515e858d8dbaedc4b6db731775e97d9f7a93fdb06b3b27d1826cc0a0c"
+    },
+    {
+      "path": "Neutral/modules_manifest.json",
+      "bytes": 20503,
+      "sha256": "a2f54111067c739bcb6e08844ad96b927199dd9d6434ae0d5056ca659c52c683",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package\\modules_manifest.json",
+      "sourceSHA256": "a2f54111067c739bcb6e08844ad96b927199dd9d6434ae0d5056ca659c52c683"
+    },
+    {
+      "path": "Neutral/V14_PoseProfile.json",
+      "bytes": 22286,
+      "sha256": "5fc3c9f417a9c18c8cf79116f9fdba70a596f736ce257a33b607fd331e53c5d9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package\\V14_PoseProfile.json",
+      "sourceSHA256": "5fc3c9f417a9c18c8cf79116f9fdba70a596f736ce257a33b607fd331e53c5d9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3660,
+      "sha256": "a54a3848a7adc7e849dd421b5c3767add0060e5c5833e2b6349fefec5d7732c5"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 1117,
+      "sha256": "e2ff9ea5d8703df61c8037b2da74c75a04fbc330803bf0f7347578c2f3502b11"
+    },
+    {
+      "path": "RUNTIME_INTEGRATION_PLAN.md",
+      "bytes": 13162,
+      "sha256": "d26728cdd64604990d1aaaae8bc70008a13af10ff03d5f898f8c970b5cea571c"
+    },
+    {
+      "path": "runtime_mount_proposal.json",
+      "bytes": 1437,
+      "sha256": "40f8e6013517970eb828c5578047a9ce3657e41693f4b6bbbef5c67e7161807a"
+    },
+    {
+      "path": "RUNTIME_SOURCE_AUDIT.json",
+      "bytes": 2121,
+      "sha256": "e6a0f572191a4ab8a9312c707dbddcc1739bdd67dfffee12a963e06e573806de"
+    },
+    {
+      "path": "ShotgunPose/animation_roundtrip.json",
+      "bytes": 5652,
+      "sha256": "c61cdad7a57593221b6cb72c699d7f8e5362f8eeec65b7126bd7b8d999521a27",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\package\\animation_roundtrip.json",
+      "sourceSHA256": "c61cdad7a57593221b6cb72c699d7f8e5362f8eeec65b7126bd7b8d999521a27"
+    },
+    {
+      "path": "ShotgunPose/Hero_SupportGrip16_Animated.blend",
+      "bytes": 9345115,
+      "sha256": "d3af9e86dd34e86795a254ca67fccb730e7a4c17860986b47fd90ef035124059",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\package\\Hero_SupportGrip16_Animated.blend",
+      "sourceSHA256": "d3af9e86dd34e86795a254ca67fccb730e7a4c17860986b47fd90ef035124059"
+    },
+    {
+      "path": "ShotgunPose/Hero_SupportGrip16_Animated.glb",
+      "bytes": 6464456,
+      "sha256": "30fab063dcce5cf52f8eedfd5252e6a72547d97b86dfe6a4d57ca101a92d16c1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\package\\Hero_SupportGrip16_Animated.glb",
+      "sourceSHA256": "30fab063dcce5cf52f8eedfd5252e6a72547d97b86dfe6a4d57ca101a92d16c1"
+    },
+    {
+      "path": "ShotgunPose/Shotgun_SupportGrip16_Profile.json",
+      "bytes": 13762,
+      "sha256": "800f633e071e8bf7ffb50158af67bba7d204097de8a57341b2e980fe3b134459",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\package\\Shotgun_SupportGrip16_Profile.json",
+      "sourceSHA256": "64c69303835f6b0aaa9e01b9a6366fece57ca7eb73dfbda727dc02d8d9a4c6e2",
+      "adaptations": [
+        "Archive-relative reference correction or final readonly integration documentation"
+      ]
+    },
+    {
+      "path": "SOURCE_DEPENDENCIES.json",
+      "bytes": 790,
+      "sha256": "33fc1ec67e3fd76cb762387b9bfddf33e7a390a790a65227a99f426eb88fa8ed"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/build_receipt.json",
+      "bytes": 165216,
+      "sha256": "e39e91430fa72ba5fa0838e7cbda4a40f6f7523c5652ecb92f141342b3de5184",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\build_receipt.json",
+      "sourceSHA256": "e39e91430fa72ba5fa0838e7cbda4a40f6f7523c5652ecb92f141342b3de5184"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/diagnose_layers.py",
+      "bytes": 1665,
+      "sha256": "5574465f959a9ef5e723f485f43d8bbc0d355ee9141ab5698ffafc416751b7cf",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\diagnose_layers.py",
+      "sourceSHA256": "1227f2bf873342b6880a5d61cb4619e3dc8d58e7a2fc4316932e621169c5198a",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/fix_layers.py",
+      "bytes": 4561,
+      "sha256": "abdf8a43a9db2cfcc56ae3387f27053eaff4bfa721ce80b8d246193ffefa91c4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\fix_layers.py",
+      "sourceSHA256": "1567f21c595dfa17f70225eb185cd331a062c0fc21cda74f1212e7dbe233de2e",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/HANDOFF.md",
+      "bytes": 2063,
+      "sha256": "8671b79a8f2f5b8e34c74a10f676fecc95c044e541c379869bd240e4f46c397b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\HANDOFF.md",
+      "sourceSHA256": "8671b79a8f2f5b8e34c74a10f676fecc95c044e541c379869bd240e4f46c397b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/Hero_LayerClearance_Preview.blend",
+      "bytes": 8882334,
+      "sha256": "64699dc2b49e2cc05fe4e643cd19858bf0b01e45856753a025f7837b456a6839",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\Hero_LayerClearance_Preview.blend",
+      "sourceSHA256": "64699dc2b49e2cc05fe4e643cd19858bf0b01e45856753a025f7837b456a6839"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/Hero_ModularShirt_Preview.blend",
+      "bytes": 9344614,
+      "sha256": "b87fc94cc31854f2a4f052cea48562396067faa98db906fc8584ab947693b674",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\Hero_ModularShirt_Preview.blend",
+      "sourceSHA256": "b87fc94cc31854f2a4f052cea48562396067faa98db906fc8584ab947693b674"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/layer_after.json",
+      "bytes": 43325,
+      "sha256": "4374a8aa60b2c6d50b0f4209fcadda396d2c1df1298497459d118eb49c89f49b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\layer_after.json",
+      "sourceSHA256": "4374a8aa60b2c6d50b0f4209fcadda396d2c1df1298497459d118eb49c89f49b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/layer_diagnosis.json",
+      "bytes": 48981,
+      "sha256": "43f96d1471dfa86b51b8319c5d221d0e3556e21502d7c0be5989a1deb60c74cb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\layer_diagnosis.json",
+      "sourceSHA256": "43f96d1471dfa86b51b8319c5d221d0e3556e21502d7c0be5989a1deb60c74cb"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/package_rest.py",
+      "bytes": 3430,
+      "sha256": "2fb1e009082c03802bea1b5799d5db5b9b76758f00681a13dbd274274c191a61",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\package_rest.py",
+      "sourceSHA256": "f132fa252a28d45e39f77e1ef2e8bd409307ba24bfd6adc04dc6c7acbf4f13d3",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/root_review.py",
+      "bytes": 1993,
+      "sha256": "0efdfec234a97281dc113f424ba214b1679d151578782ee87a5b01dd2b3de5c8",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\root_review.py",
+      "sourceSHA256": "0efdfec234a97281dc113f424ba214b1679d151578782ee87a5b01dd2b3de5c8"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/run_root_review.py",
+      "bytes": 975,
+      "sha256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\run_root_review.py",
+      "sourceSHA256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/split_receipt.json",
+      "bytes": 218966,
+      "sha256": "4f9939fe39d071d523b003c6d3e6142e33356222969f37411fd723b57df72af9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\split_receipt.json",
+      "sourceSHA256": "4f9939fe39d071d523b003c6d3e6142e33356222969f37411fd723b57df72af9"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/split_shirt.py",
+      "bytes": 5090,
+      "sha256": "c71ec3e2bfd20d1d5b430b1070985877c30b18402ab4047390892a42343f2ef5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\split_shirt.py",
+      "sourceSHA256": "c71ec3e2bfd20d1d5b430b1070985877c30b18402ab4047390892a42343f2ef5"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/verify_layers.py",
+      "bytes": 1607,
+      "sha256": "5067b185094803e87a5188faf5205eda241e387a9207cb1080008fd2e415b026",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\verify_layers.py",
+      "sourceSHA256": "5067b185094803e87a5188faf5205eda241e387a9207cb1080008fd2e415b026"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v14/verify_roundtrip.py",
+      "bytes": 6484,
+      "sha256": "3cca35c00b2540bd142c4a4f9b02a1fd4528ca8eee0d0e115567bfe209a88051",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v14\\verify_roundtrip.py",
+      "sourceSHA256": "0384c9215655b2cb94bb24b3e2ffb3cc4ce1d7675bd9d21211162a47c9273731",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_grip_v16/build_grip.py",
+      "bytes": 5282,
+      "sha256": "b8ed8acc9d667aa1a342d77796247b4d67442b058507a3327f29824a343d8bbd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\build_grip.py",
+      "sourceSHA256": "b8ed8acc9d667aa1a342d77796247b4d67442b058507a3327f29824a343d8bbd"
+    },
+    {
+      "path": "Sources/hero_grip_v16/contact_receipt.json",
+      "bytes": 27123,
+      "sha256": "78efd26269c22982172a79ac2c993e2db188b1bdd18f6c59cdf09f021b24199a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\contact_receipt.json",
+      "sourceSHA256": "78efd26269c22982172a79ac2c993e2db188b1bdd18f6c59cdf09f021b24199a"
+    },
+    {
+      "path": "Sources/hero_grip_v16/diagnose_grip.py",
+      "bytes": 1839,
+      "sha256": "4bf03ce6fc82d4fba9ceb1b02fc003c48758d9e17517b604249597dea200f486",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\diagnose_grip.py",
+      "sourceSHA256": "4bf03ce6fc82d4fba9ceb1b02fc003c48758d9e17517b604249597dea200f486"
+    },
+    {
+      "path": "Sources/hero_grip_v16/grip_build.json",
+      "bytes": 28376,
+      "sha256": "c067bee03c19b3b8836817f29c56e0b13c0deafdd1ef74533321ce7c2d6bb308",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\grip_build.json",
+      "sourceSHA256": "c067bee03c19b3b8836817f29c56e0b13c0deafdd1ef74533321ce7c2d6bb308"
+    },
+    {
+      "path": "Sources/hero_grip_v16/HANDOFF.md",
+      "bytes": 2210,
+      "sha256": "4129a78b1d002fc5e99a9e82f315d90d9139ee88414a51570abb95b24141bf2b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\HANDOFF.md",
+      "sourceSHA256": "4129a78b1d002fc5e99a9e82f315d90d9139ee88414a51570abb95b24141bf2b"
+    },
+    {
+      "path": "Sources/hero_grip_v16/Hero_SupportGrip_ContactPreview.blend",
+      "bytes": 9343393,
+      "sha256": "cb086054233691e2b70f7a49b0e99bd5f8e6760b129346e328b75d98dad06d30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\Hero_SupportGrip_ContactPreview.blend",
+      "sourceSHA256": "cb086054233691e2b70f7a49b0e99bd5f8e6760b129346e328b75d98dad06d30"
+    },
+    {
+      "path": "Sources/hero_grip_v16/Hero_SupportGrip_Preview.blend",
+      "bytes": 9343374,
+      "sha256": "3d7c8c19826119b4f6c6e77cfa5c03a5732f6df8d5de74d46526b8eac2c3a7f8",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\Hero_SupportGrip_Preview.blend",
+      "sourceSHA256": "3d7c8c19826119b4f6c6e77cfa5c03a5732f6df8d5de74d46526b8eac2c3a7f8"
+    },
+    {
+      "path": "Sources/hero_grip_v16/inspect_runtime_mount.py",
+      "bytes": 2896,
+      "sha256": "5929a8d2085ebc23a1cc495c32080fb96d026a9ad423a3d9a75966443b7e60ab"
+    },
+    {
+      "path": "Sources/hero_grip_v16/package_pose.py",
+      "bytes": 3710,
+      "sha256": "5e01bda50c0272cab229fec9d47faacb5675cd056887600cf5956fb79f6bae25",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\package_pose.py",
+      "sourceSHA256": "5afb111fdb6317d4d068bac8033fad997801041fc592ffcced6bf7ae3485fa60",
+      "adaptations": [
+        "Repository-relative dependency path only",
+        "Repository-relative dependency path only",
+        "Archive-relative reference correction or final readonly integration documentation"
+      ]
+    },
+    {
+      "path": "Sources/hero_grip_v16/refine_contacts.py",
+      "bytes": 4452,
+      "sha256": "ca154c1734c0ad01c1c7b456f8b29e77d80a1aa8ec0182914777d200f8a4dcee",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\refine_contacts.py",
+      "sourceSHA256": "ca154c1734c0ad01c1c7b456f8b29e77d80a1aa8ec0182914777d200f8a4dcee"
+    },
+    {
+      "path": "Sources/hero_grip_v16/reload_verification.json",
+      "bytes": 445,
+      "sha256": "3d2648e59c39c52990a7d179a6293cc1a50b25fe5152f7e7f65589e46d88e853",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\reload_verification.json",
+      "sourceSHA256": "3d2648e59c39c52990a7d179a6293cc1a50b25fe5152f7e7f65589e46d88e853"
+    },
+    {
+      "path": "Sources/hero_grip_v16/root_review.py",
+      "bytes": 1994,
+      "sha256": "90bc2a8a7e7f6a4c00ebcc7483bb7f841b884667874e42066b7a86019c2e64c2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\root_review.py",
+      "sourceSHA256": "90bc2a8a7e7f6a4c00ebcc7483bb7f841b884667874e42066b7a86019c2e64c2"
+    },
+    {
+      "path": "Sources/hero_grip_v16/run_root_review.py",
+      "bytes": 975,
+      "sha256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\run_root_review.py",
+      "sourceSHA256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b"
+    },
+    {
+      "path": "Sources/hero_grip_v16/verify_animation.py",
+      "bytes": 2563,
+      "sha256": "694594ab57f9d5fde47c8975d931cdea7f6b02b1566ba900ba47625c56717da6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\verify_animation.py",
+      "sourceSHA256": "aa2dd183e6e37a441738ed74fc9bf499d6fd0c5d8aef38c716ecc45328c3d054",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_grip_v16/verify_reload.py",
+      "bytes": 1812,
+      "sha256": "7860c647c8d67556a7f60faa9c1e3386f141e77e3425803daefa4667323a4b3d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_grip_v16\\verify_reload.py",
+      "sourceSHA256": "7860c647c8d67556a7f60faa9c1e3386f141e77e3425803daefa4667323a4b3d"
+    }
+  ],
+  "manifestExcludedFromOwnHash": true
+}

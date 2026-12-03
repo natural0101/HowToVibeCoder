@@ -1,0 +1,71 @@
+--- frozen/boss_reposition
++++ candidate/boss_padding_egress
+@@ -37,6 +37,7 @@
+         public int deferredFrogs;
+         public int combatStepSelections, combatStepRecoveries, combatBlockedFrames;
+         public double maxCombatQueryMs;
++        public int combatPaddingEscapeChecks;
+         public List<int> floorTransitions = new();
+         public List<StageRecord> stages = new();
+         public List<string> errors = new(), screenshots = new(), banners = new(), cashAwards = new(), tactics = new();
+@@ -66,6 +67,7 @@
+     Vector3 combatStepGoal, combatProgressAnchor;
+     float combatProgressAt, combatNoStepSince = -1, nextCombatNote;
+     int combatStrafeSign = 1, lastBossTargetId;
++    float nextPaddingEscapeNote;
+     readonly Dictionary<int, float> frogRetryAfter = new();
+     PlanRecord activePlan;
+     double planWorkThisFrameMs;
+@@ -806,10 +808,50 @@
+         foot.y = support.point.y + .08f;
+         return true;
+     }
++    bool CombatEdge(Vector3 from, Vector3 to)
++    {
++        var cc = P.GetComponent<CharacterController>();
++        float physicalRadius = cc.radius, paddedRadius = physicalRadius + .015f;
++        var delta = to - from; delta.y = 0;
++        float length = delta.magnitude;
++        if (length < .001f) return true;
++        var direction = delta / length;
++        Vector3 Lower(Vector3 p, float radius) => p + Vector3.up * (radius + .08f);
++        Vector3 Upper(Vector3 p, float radius) => p + Vector3.up * (cc.height - radius);
++        var hits = Physics.CapsuleCastAll(Lower(from, paddedRadius), Upper(from, paddedRadius), paddedRadius,
++            direction, length, ~0, QueryTriggerInteraction.Ignore).Where(h => !Own(h.collider)).ToArray();
++        if (hits.Length == 0) return true;
++
++        // A start-overlap caused only by the QA safety margin is not a wall in every direction.
++        // Do not excuse a later hit, a real-body overlap, or any physical-radius sweep hit.
++        var initial = Physics.OverlapCapsule(Lower(from, paddedRadius), Upper(from, paddedRadius), paddedRadius,
++            ~0, QueryTriggerInteraction.Ignore).Where(c => !Own(c)).ToArray();
++        if (initial.Length == 0 || hits.Any(h => h.distance > .001f || !initial.Contains(h.collider))) return false;
++        if (Physics.OverlapCapsule(Lower(from, physicalRadius), Upper(from, physicalRadius), physicalRadius,
++            ~0, QueryTriggerInteraction.Ignore).Any(c => !Own(c))) return false;
++        if (Physics.CapsuleCastAll(Lower(from, physicalRadius), Upper(from, physicalRadius), physicalRadius,
++            direction, length, ~0, QueryTriggerInteraction.Ignore).Any(h => !Own(h.collider))) return false;
++        if (Physics.OverlapCapsule(Lower(to, paddedRadius), Upper(to, paddedRadius), paddedRadius,
++            ~0, QueryTriggerInteraction.Ignore).Any(c => !Own(c))) return false;
++
++        // Sweep from the clear endpoint back. Only the same initial padding contact is allowed,
++        // confined to the final4.5cm; this rejects tangential contact and crossing a thin wall.
++        var reverse = Physics.CapsuleCastAll(Lower(to, paddedRadius), Upper(to, paddedRadius), paddedRadius,
++            -direction, length, ~0, QueryTriggerInteraction.Ignore).Where(h => !Own(h.collider)).ToArray();
++        if (reverse.Any(h => !initial.Contains(h.collider) || h.distance < Mathf.Max(0, length - .045f))) return false;
++        report.combatPaddingEscapeChecks++;
++        if (Now >= nextPaddingEscapeNote)
++        {
++            nextPaddingEscapeNote = Now + 2f;
++            RecordTactic("combat padding escape candidate from=" + from + " to=" + to + " initial=["
++                + string.Join(",", initial.Select(c => c.name)) + "]; physical sweep clear; reverse clear until start margin");
++        }
++        return true;
++    }
+     bool SafeCombatStep(Vector3 from, Vector3 destination)
+     {
+-        // Capsule sweeps plus grounded samples: no ignored boss/NPC colliders or invented free cells.
+-        if (!Edge(from, destination) || !Edge(P.transform.position, P.transform.position + destination - from)) return false;
++        // Ground and actual-height sweeps, including narrowly verified escape from QA padding only.
++        if (!CombatEdge(from, destination) || !CombatEdge(P.transform.position, P.transform.position + destination - from)) return false;
+         for (int i = 1; i <= 3; i++) if (!Clear(Vector3.Lerp(from, destination, i / 3f))) return false;
+         return true;
+     }

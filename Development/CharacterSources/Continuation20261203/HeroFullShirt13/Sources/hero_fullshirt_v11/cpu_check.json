@@ -1,0 +1,88 @@
+{
+  "status": "CPU_PASS_VISUAL_PENDING",
+  "modules": [
+    {
+      "module": "MODULE_ShirtBody",
+      "vertices": 2303,
+      "faces": 2176,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 4.470348358154297e-08,
+      "maxInfluences": 4,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    },
+    {
+      "module": "MODULE_ShirtCollar",
+      "vertices": 533,
+      "faces": 480,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 4.3888576328754425e-08,
+      "maxInfluences": 4,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_L",
+      "vertices": 329,
+      "faces": 287,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 2.9802322387695312e-08,
+      "maxInfluences": 2,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_R",
+      "vertices": 385,
+      "faces": 343,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 2.9802322387695312e-08,
+      "maxInfluences": 2,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    },
+    {
+      "module": "MODULE_ShirtSleeve_L",
+      "vertices": 1555,
+      "faces": 1473,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 4.6566128730773926e-08,
+      "maxInfluences": 4,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    },
+    {
+      "module": "MODULE_ShirtSleeve_R",
+      "vertices": 1499,
+      "faces": 1417,
+      "degenerateFaces": 0,
+      "posedDegenerateFaces": 0,
+      "weightMaxError": 3.841705620288849e-08,
+      "maxInfluences": 4,
+      "finite": true,
+      "hasUV": true,
+      "oneSharedRig": true
+    }
+  ],
+  "moduleCount": 6,
+  "rigBones": 49,
+  "posedSharedSeamVertices": 289,
+  "posedSeamDeltaMax": 0.0,
+  "blendSHA256": "66cbb72e2a6d0d5c5b3ac5c238e3ecbee2a6d138f5825d1777c549a8811ceeaa",
+  "sourceHashes": {
+    "male_casualsuit03.mhclo": "ce796e4cc6ac312e0426d793ccc874d0d94c085e1c06764fe096ec8d59ae94c5",
+    "male_casualsuit03.mhmat": "5fbf673d1db072aecb850ced389201ae729794deee851c0668e810e6ad082e5b",
+    "male_casualsuit03.obj": "c55e02caa1f04126606eee5ac704637e9d3461bd527f26ade65e01973dc7aabb",
+    "male_casualsuit03.thumb": "ea180cea474eeba10ed73b13920adee4e87ea12c84f96a7d58b02caef90caf72"
+  }
+}

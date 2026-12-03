@@ -1,0 +1,625 @@
+{
+  "status": "RIGHT_PARTIAL_PASS_LEFT_REJECTED",
+  "fileCount": 86,
+  "totalBytes": 54812260,
+  "files": [
+    {
+      "path": "archive_package.py",
+      "bytes": 8550,
+      "sha256": "84e0350a83f7ffbc6f1bc831c4c388cc426b19644aaeec04d22a24e110fe8042",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\archive_package.py",
+      "sourceSHA256": "84e0350a83f7ffbc6f1bc831c4c388cc426b19644aaeec04d22a24e110fe8042"
+    },
+    {
+      "path": "CC0Sources/makehuman_system_assets.json",
+      "bytes": 39220,
+      "sha256": "e86f1572432cfd062f372adddba4eb7c2e2e31280e96c29291a970320e0a5df0",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\packs\\makehuman_system_assets.json",
+      "sourceSHA256": "e86f1572432cfd062f372adddba4eb7c2e2e31280e96c29291a970320e0a5df0"
+    },
+    {
+      "path": "CC0Sources/suit_download_receipt.json",
+      "bytes": 1875,
+      "sha256": "efbecb633707e0f0d9229719e69ab0a12dd1153e42d289dc61c7c6653b4a1787",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\source_download_receipt.json",
+      "sourceSHA256": "efbecb633707e0f0d9229719e69ab0a12dd1153e42d289dc61c7c6653b4a1787"
+    },
+    {
+      "path": "CC0Sources/suits01.json",
+      "bytes": 7137,
+      "sha256": "3abf3e5fcd114ce77eb049e1d8ad51ed41b3e4651c72840c502f5f0f99bdaa9f",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\packs\\suits01.json",
+      "sourceSHA256": "3abf3e5fcd114ce77eb049e1d8ad51ed41b3e4651c72840c502f5f0f99bdaa9f"
+    },
+    {
+      "path": "CC0Sources/toigo_male_suit_3/suit3.mhmat",
+      "bytes": 559,
+      "sha256": "be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\clothes\\toigo_male_suit_3\\suit3.mhmat",
+      "sourceSHA256": "be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e"
+    },
+    {
+      "path": "CC0Sources/toigo_male_suit_3/suit3.obj",
+      "bytes": 704735,
+      "sha256": "1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\clothes\\toigo_male_suit_3\\suit3.obj",
+      "sourceSHA256": "1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43"
+    },
+    {
+      "path": "CC0Sources/toigo_male_suit_3/toigo_male_suit_3.mhclo",
+      "bytes": 577386,
+      "sha256": "e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\clothes\\toigo_male_suit_3\\toigo_male_suit_3.mhclo",
+      "sourceSHA256": "e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01"
+    },
+    {
+      "path": "CC0Sources/toigo_male_suit_3/toigo_male_suit_3.thumb",
+      "bytes": 36626,
+      "sha256": "cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\SourceResearch\\sources\\clothes\\toigo_male_suit_3\\toigo_male_suit_3.thumb",
+      "sourceSHA256": "cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58"
+    },
+    {
+      "path": "export_roundtrip.json",
+      "bytes": 12849,
+      "sha256": "122ee1d07d81294f6c49b640be094a5cd4446a36b7a74fdbf670fb8ec410a389",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package\\export_roundtrip.json",
+      "sourceSHA256": "122ee1d07d81294f6c49b640be094a5cd4446a36b7a74fdbf670fb8ec410a389"
+    },
+    {
+      "path": "Hero_FullShirt13.blend",
+      "bytes": 8862292,
+      "sha256": "35dfba517320a94912abd3e374dd1861fcced61be0c1a7bbe27af92e59735a60",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package\\Hero_FullShirt13.blend",
+      "sourceSHA256": "35dfba517320a94912abd3e374dd1861fcced61be0c1a7bbe27af92e59735a60"
+    },
+    {
+      "path": "Hero_FullShirt13.glb",
+      "bytes": 6415428,
+      "sha256": "ddfe9f0afe312eaf6cfd0f33c5eaa3064747b4e3e5f920b9a89db06fe31dad50",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package\\Hero_FullShirt13.glb",
+      "sourceSHA256": "ddfe9f0afe312eaf6cfd0f33c5eaa3064747b4e3e5f920b9a89db06fe31dad50"
+    },
+    {
+      "path": "LICENSE_AND_ATTRIBUTION.md",
+      "bytes": 1277,
+      "sha256": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\CharacterSources\\Continuation20261203\\HeroAuthorSuit10\\LICENSE_AND_ATTRIBUTION.md",
+      "sourceSHA256": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303"
+    },
+    {
+      "path": "modules_manifest.json",
+      "bytes": 17936,
+      "sha256": "93b2d9b957cd6d34390465b5dbc32a3d5f8b6f2b760174900873206e17d0c03e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package\\modules_manifest.json",
+      "sourceSHA256": "93b2d9b957cd6d34390465b5dbc32a3d5f8b6f2b760174900873206e17d0c03e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2791,
+      "sha256": "b73ba670f4c6536c3475799ba113974aac7ef5f2bca28db2e1e102c45cb70a61"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 1009,
+      "sha256": "883b387fe5f73e23550ab322b1385d3f4fb108ee46ff942ba782c8d3ee96e28e"
+    },
+    {
+      "path": "SOURCE_DEPENDENCIES.json",
+      "bytes": 581,
+      "sha256": "2e0fec90199b22a1e4848cdaddda4651364eb7180b78f28e8180c283afeda4b0"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/build_preview.py",
+      "bytes": 9951,
+      "sha256": "57725d3e6c56ec64eb89358d8b18654a40307d5601859f1cb6776eb88dd54763",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\build_preview.py",
+      "sourceSHA256": "e3faf8ea7a443ec21fe81929d9c26727ccc43caf02c571cf4888b536a427de13",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/cpu_check.json",
+      "bytes": 8390,
+      "sha256": "6c6a86654afb24a997e19456bebf1970bb77a2683b95d8e3ba1e821712c7208b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\cpu_check.json",
+      "sourceSHA256": "6c6a86654afb24a997e19456bebf1970bb77a2683b95d8e3ba1e821712c7208b"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fit_native.py",
+      "bytes": 3710,
+      "sha256": "760f06710a3d9aff710d2f6852c5420c219cff4dbdcd4e005962b011a1f8d636",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fit_native.py",
+      "sourceSHA256": "bebdf5b0d189de39d2f11976201234a3be86c76b8cc224e62c75bd0badfc1043",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/fetch_shirt.py",
+      "bytes": 815,
+      "sha256": "9fa3292129f7ccde1073ba18565d8e0b92359750890eb1b32cc8ef1d04cc7489",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\fetch_shirt.py",
+      "sourceSHA256": "9fa3292129f7ccde1073ba18565d8e0b92359750890eb1b32cc8ef1d04cc7489"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/source_receipt.json",
+      "bytes": 933,
+      "sha256": "d45638ed1e95871e31ff3788bbb4b32c423e2937342b2676365c7daac08fef8e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\source_receipt.json",
+      "sourceSHA256": "d45638ed1e95871e31ff3788bbb4b32c423e2937342b2676365c7daac08fef8e"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/sources/clothes/male_casualsuit03/male_casualsuit03.mhclo",
+      "bytes": 170546,
+      "sha256": "ce796e4cc6ac312e0426d793ccc874d0d94c085e1c06764fe096ec8d59ae94c5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\sources\\clothes\\male_casualsuit03\\male_casualsuit03.mhclo",
+      "sourceSHA256": "ce796e4cc6ac312e0426d793ccc874d0d94c085e1c06764fe096ec8d59ae94c5"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/sources/clothes/male_casualsuit03/male_casualsuit03.mhmat",
+      "bytes": 1396,
+      "sha256": "5fbf673d1db072aecb850ced389201ae729794deee851c0668e810e6ad082e5b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\sources\\clothes\\male_casualsuit03\\male_casualsuit03.mhmat",
+      "sourceSHA256": "5fbf673d1db072aecb850ced389201ae729794deee851c0668e810e6ad082e5b"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/sources/clothes/male_casualsuit03/male_casualsuit03.obj",
+      "bytes": 200956,
+      "sha256": "c55e02caa1f04126606eee5ac704637e9d3461bd527f26ade65e01973dc7aabb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\sources\\clothes\\male_casualsuit03\\male_casualsuit03.obj",
+      "sourceSHA256": "c55e02caa1f04126606eee5ac704637e9d3461bd527f26ade65e01973dc7aabb"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/sources/clothes/male_casualsuit03/male_casualsuit03.thumb",
+      "bytes": 40578,
+      "sha256": "ea180cea474eeba10ed73b13920adee4e87ea12c84f96a7d58b02caef90caf72",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\sources\\clothes\\male_casualsuit03\\male_casualsuit03.thumb",
+      "sourceSHA256": "ea180cea474eeba10ed73b13920adee4e87ea12c84f96a7d58b02caef90caf72"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/fullshirt_research/thumbnail_receipt.json",
+      "bytes": 1312,
+      "sha256": "502b38483c803de63d00227c0de9f0e9259306c5f0293c502a8e16f510d039b1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fullshirt_research\\thumbnail_receipt.json",
+      "sourceSHA256": "502b38483c803de63d00227c0de9f0e9259306c5f0293c502a8e16f510d039b1"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/HANDOFF.md",
+      "bytes": 3737,
+      "sha256": "bb75506d4221ced8e68d135c9e8e0f2978c5e34fb1fc197df65953f2a0d073c4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\HANDOFF.md",
+      "sourceSHA256": "bb75506d4221ced8e68d135c9e8e0f2978c5e34fb1fc197df65953f2a0d073c4"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/Hero_Suit3_Preview.blend",
+      "bytes": 7890205,
+      "sha256": "2cc5745407fc9d8fa3264627d2d7f206e1a4a448ec5536386f6e6c3f19883956",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\Hero_Suit3_Preview.blend",
+      "sourceSHA256": "2cc5745407fc9d8fa3264627d2d7f206e1a4a448ec5536386f6e6c3f19883956"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/native_fit.json",
+      "bytes": 2726527,
+      "sha256": "20afbaadf82998f597a4df846a1e2049c77f3f081f3fe3a30c2477164dc90cad",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\native_fit.json",
+      "sourceSHA256": "20afbaadf82998f597a4df846a1e2049c77f3f081f3fe3a30c2477164dc90cad"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/preview_receipt.json",
+      "bytes": 5477,
+      "sha256": "8a2b977cc5818179c2d6b6edfd7a696b778fea933b1f627aaa8616877f5a5524",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\preview_receipt.json",
+      "sourceSHA256": "8a2b977cc5818179c2d6b6edfd7a696b778fea933b1f627aaa8616877f5a5524"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/root_review.py",
+      "bytes": 1955,
+      "sha256": "52bc9fc9a697779535248abd66e6a4fea8480204aeea560b555fb6baa4d243ac",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\root_review.py",
+      "sourceSHA256": "52bc9fc9a697779535248abd66e6a4fea8480204aeea560b555fb6baa4d243ac"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/run_root_review.py",
+      "bytes": 965,
+      "sha256": "df9bd57a650c8f83cfde5ba92192699c4905ff764a8a45605606386ce4be3bd4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\run_root_review.py",
+      "sourceSHA256": "df9bd57a650c8f83cfde5ba92192699c4905ff764a8a45605606386ce4be3bd4"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/source_mesh.py",
+      "bytes": 1687,
+      "sha256": "15b757aac3a4e847303c63266a0c8dbc404d20e5604efc3f02977d79198c1b02",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\source_mesh.py",
+      "sourceSHA256": "1bdf05e34af78fd9e8b2728a2f27f0df229078ed2a3f8480bb4ace8cc6ac0665",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/source_uv_islands.json",
+      "bytes": 114598,
+      "sha256": "d12ae074d4fe47e659897e2096f69327a667d080af97bc41064da3a4beb7c3ff",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\source_uv_islands.json",
+      "sourceSHA256": "d12ae074d4fe47e659897e2096f69327a667d080af97bc41064da3a4beb7c3ff"
+    },
+    {
+      "path": "Sources/hero_author_suit_v10/verify_preview.py",
+      "bytes": 2123,
+      "sha256": "512cfb6418ac537a5a3eb6181b67cbb7d692722487493e6ceeb160243384d64c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\verify_preview.py",
+      "sourceSHA256": "598ddeb3b40f3899d4b6021718b2b70c94a6dfe4495b76c176be4df4c4498847",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/build_fullshirt.py",
+      "bytes": 9401,
+      "sha256": "61559ae5dd1db58072b4c936c8af2909ca2618886998956ac9b5953ae4f22d7f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\build_fullshirt.py",
+      "sourceSHA256": "61559ae5dd1db58072b4c936c8af2909ca2618886998956ac9b5953ae4f22d7f"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/build_receipt.json",
+      "bytes": 4014,
+      "sha256": "46d5302629aff87ea33290b1cb63a18f711eb7e4d3b2655adff0b2d1bfe40a6d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\build_receipt.json",
+      "sourceSHA256": "46d5302629aff87ea33290b1cb63a18f711eb7e4d3b2655adff0b2d1bfe40a6d"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/cpu_check.json",
+      "bytes": 2550,
+      "sha256": "fd6438415a221d93532ffa037eebbd1a4ed086289b2c596d031670442eed09a4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\cpu_check.json",
+      "sourceSHA256": "fd6438415a221d93532ffa037eebbd1a4ed086289b2c596d031670442eed09a4"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/diagnose_regression.py",
+      "bytes": 1410,
+      "sha256": "cbce7ebf05f34ba6ecfd86f812961574634690c1bd629a79183c49c1ad1f246e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\diagnose_regression.py",
+      "sourceSHA256": "cbce7ebf05f34ba6ecfd86f812961574634690c1bd629a79183c49c1ad1f246e"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/fit_native.py",
+      "bytes": 3713,
+      "sha256": "cbd4e1dddee8dd676bffbac76e4818443f69a7f2d95bd11c9ee61a20839defe5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\fit_native.py",
+      "sourceSHA256": "5b3b9ea6efdbf67bbb37e9f27982fa2cb3561857f750c5a282d515bb02ab70fd",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/HANDOFF.md",
+      "bytes": 2461,
+      "sha256": "e0879847663a96b69ca3d038485d3b735c8b1f77e6cd938428794ec25214efd2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\HANDOFF.md",
+      "sourceSHA256": "e0879847663a96b69ca3d038485d3b735c8b1f77e6cd938428794ec25214efd2"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/Hero_FullShirt_Preview.blend",
+      "bytes": 8188251,
+      "sha256": "66cbb72e2a6d0d5c5b3ac5c238e3ecbee2a6d138f5825d1777c549a8811ceeaa",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\Hero_FullShirt_Preview.blend",
+      "sourceSHA256": "66cbb72e2a6d0d5c5b3ac5c238e3ecbee2a6d138f5825d1777c549a8811ceeaa"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/inspect_seams.py",
+      "bytes": 2002,
+      "sha256": "06a774e1869ed0b4c51c94decbd002a57b1c35b6fb1992f83206cbd6ab236d66",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\inspect_seams.py",
+      "sourceSHA256": "06a774e1869ed0b4c51c94decbd002a57b1c35b6fb1992f83206cbd6ab236d66"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/native_fit.json",
+      "bytes": 1329379,
+      "sha256": "5fff164b6a55158001475f8e10825384af94e626fb3378bb342eb2f8c2ab1511",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\native_fit.json",
+      "sourceSHA256": "5fff164b6a55158001475f8e10825384af94e626fb3378bb342eb2f8c2ab1511"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/prepare_review.py",
+      "bytes": 885,
+      "sha256": "561f4afecd6b8351c26141e990f3a688262075e93b687e0806c84fcf5c523da5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\prepare_review.py",
+      "sourceSHA256": "561f4afecd6b8351c26141e990f3a688262075e93b687e0806c84fcf5c523da5"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/prepare_sources.py",
+      "bytes": 625,
+      "sha256": "7791da3eda895a4c7b76b29c75449c936cd28cbc193c6f021b08a9308d1284e0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\prepare_sources.py",
+      "sourceSHA256": "7791da3eda895a4c7b76b29c75449c936cd28cbc193c6f021b08a9308d1284e0"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/regression_rays.json",
+      "bytes": 10584,
+      "sha256": "30f26914b2e7c6af4c64beb978a7a11d20cf76688fecff1daaa57c93b939d975",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\regression_rays.json",
+      "sourceSHA256": "30f26914b2e7c6af4c64beb978a7a11d20cf76688fecff1daaa57c93b939d975"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/REJECTED.md",
+      "bytes": 801,
+      "sha256": "9cd2ba44ffe715ed5a329301ae5bdf78e8e558e1dcfb1037a54cc9878cae7932",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\REJECTED.md",
+      "sourceSHA256": "9cd2ba44ffe715ed5a329301ae5bdf78e8e558e1dcfb1037a54cc9878cae7932"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/root_review.py",
+      "bytes": 1983,
+      "sha256": "9a98796b0b96331adbfd471d90510746919fca46511f0090e4ee721748080398",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\root_review.py",
+      "sourceSHA256": "9a98796b0b96331adbfd471d90510746919fca46511f0090e4ee721748080398"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/run_root_review.py",
+      "bytes": 975,
+      "sha256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\run_root_review.py",
+      "sourceSHA256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/seam_inspection.json",
+      "bytes": 28725,
+      "sha256": "c5232d7e3965776a4c34dfd0b228b45576c157b2ae91bd6f3e5904e62c11e0c3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\seam_inspection.json",
+      "sourceSHA256": "c5232d7e3965776a4c34dfd0b228b45576c157b2ae91bd6f3e5904e62c11e0c3"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/source_mesh.py",
+      "bytes": 1740,
+      "sha256": "85c83422dea2f95a6c76b82c3316be727f40223a743f969687cd048214c59833",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\source_mesh.py",
+      "sourceSHA256": "85c83422dea2f95a6c76b82c3316be727f40223a743f969687cd048214c59833"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/source_uv_islands.json",
+      "bytes": 33101,
+      "sha256": "fd47845963b232550550f88a14307a7b76744e9787efdf49de2cb92be231af17",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\source_uv_islands.json",
+      "sourceSHA256": "fd47845963b232550550f88a14307a7b76744e9787efdf49de2cb92be231af17"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v11/verify_preview.py",
+      "bytes": 2202,
+      "sha256": "6bbe3088c65968bb7feed287689ab3b7f4f806bff708a731c6cbe113da096582",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v11\\verify_preview.py",
+      "sourceSHA256": "6bbe3088c65968bb7feed287689ab3b7f4f806bff708a731c6cbe113da096582"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/build_graft.py",
+      "bytes": 12037,
+      "sha256": "6ff6ef8a94f8c80cea5051e4a0c7590d3a6c937194a8f27fdaf9b01a2708b34c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\build_graft.py",
+      "sourceSHA256": "6ff6ef8a94f8c80cea5051e4a0c7590d3a6c937194a8f27fdaf9b01a2708b34c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/build_receipt.json",
+      "bytes": 3629,
+      "sha256": "6c3cf7b7816281d45b9d2b78c72ec42fc0b6e243f64539de84416efaf3b2da5c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\build_receipt.json",
+      "sourceSHA256": "6c3cf7b7816281d45b9d2b78c72ec42fc0b6e243f64539de84416efaf3b2da5c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/cpu_check.json",
+      "bytes": 369,
+      "sha256": "26c6794a4205f882ea5f7da953eeac826cbca878b318ab01b45dbe09d747c729",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\cpu_check.json",
+      "sourceSHA256": "26c6794a4205f882ea5f7da953eeac826cbca878b318ab01b45dbe09d747c729"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/diagnose_regression.py",
+      "bytes": 1429,
+      "sha256": "91205bd36f2e0d547339984de1756a107c6756de682be06872ee4899f38be0a5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\diagnose_regression.py",
+      "sourceSHA256": "91205bd36f2e0d547339984de1756a107c6756de682be06872ee4899f38be0a5"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/graft_data.py",
+      "bytes": 2550,
+      "sha256": "ec6c0d40871b3cd5b4ed5be11d9d2401342e0b39977513b64aa64a5022111f53",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\graft_data.py",
+      "sourceSHA256": "ec6c0d40871b3cd5b4ed5be11d9d2401342e0b39977513b64aa64a5022111f53"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/graft_precheck.json",
+      "bytes": 6432,
+      "sha256": "729f1af810b56fd7cdbdd8cfb020dfd214809735eed1d457daa596dfd1b4072d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\graft_precheck.json",
+      "sourceSHA256": "729f1af810b56fd7cdbdd8cfb020dfd214809735eed1d457daa596dfd1b4072d"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/HANDOFF.md",
+      "bytes": 3498,
+      "sha256": "90d108fc9b918e15b7889eda00e0376e9ec5b210f52072371c6199d57d810030",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\HANDOFF.md",
+      "sourceSHA256": "90d108fc9b918e15b7889eda00e0376e9ec5b210f52072371c6199d57d810030"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/Hero_SewnShirt_Preview.blend",
+      "bytes": 8254881,
+      "sha256": "a7812e661572cf2283161da68c27c4a17cb7f3fa0dea13c4daae20408dec101c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\Hero_SewnShirt_Preview.blend",
+      "sourceSHA256": "a7812e661572cf2283161da68c27c4a17cb7f3fa0dea13c4daae20408dec101c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/prepare_review.py",
+      "bytes": 592,
+      "sha256": "dcd2681e3e34c8eda49b9df00b66c360706a176752723d37c0a6032887615718",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\prepare_review.py",
+      "sourceSHA256": "dcd2681e3e34c8eda49b9df00b66c360706a176752723d37c0a6032887615718"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/regression_rays.json",
+      "bytes": 10610,
+      "sha256": "db89d5286739892af90027b918672c694beb3da56adbc88b3a4eb42b38f4e58f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\regression_rays.json",
+      "sourceSHA256": "db89d5286739892af90027b918672c694beb3da56adbc88b3a4eb42b38f4e58f"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/REJECTED.md",
+      "bytes": 679,
+      "sha256": "9b53e9c8fc00d1f480b272acc1b08a83780cb5b83b86a5fbb9464cb9f5643fbc",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\REJECTED.md",
+      "sourceSHA256": "9b53e9c8fc00d1f480b272acc1b08a83780cb5b83b86a5fbb9464cb9f5643fbc"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/root_review.py",
+      "bytes": 1983,
+      "sha256": "40f3135a41dd03817a76e3f4268c6d97bc93d5528651008d3db1f2ad32d66ab4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\root_review.py",
+      "sourceSHA256": "40f3135a41dd03817a76e3f4268c6d97bc93d5528651008d3db1f2ad32d66ab4"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/run_root_review.py",
+      "bytes": 975,
+      "sha256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\run_root_review.py",
+      "sourceSHA256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v12/verify_graft.py",
+      "bytes": 2192,
+      "sha256": "1d7cda42f1da0008a00673ac63ce2beb6a40a8cddcd53e0fa8e46225d40957b9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v12\\verify_graft.py",
+      "sourceSHA256": "1d7cda42f1da0008a00673ac63ce2beb6a40a8cddcd53e0fa8e46225d40957b9"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/body_fold_normals.json",
+      "bytes": 8866,
+      "sha256": "76c26d3f651365eb3131ed0e3570580ad4739c03da159a58a4c6613796eb0647",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\body_fold_normals.json",
+      "sourceSHA256": "76c26d3f651365eb3131ed0e3570580ad4739c03da159a58a4c6613796eb0647"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/build_receipt.json",
+      "bytes": 3597,
+      "sha256": "73f360611da0f42f20ee61bfbbd18311f19b25b3fb18b10a65e9c9b123c48754",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\build_receipt.json",
+      "sourceSHA256": "73f360611da0f42f20ee61bfbbd18311f19b25b3fb18b10a65e9c9b123c48754"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/collar_diagnosis.json",
+      "bytes": 29660,
+      "sha256": "730cf30b05103db2f234455bab317b40cff8d0b39236685e5fe083cc55fd642c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\collar_diagnosis.json",
+      "sourceSHA256": "730cf30b05103db2f234455bab317b40cff8d0b39236685e5fe083cc55fd642c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/collar_verification.json",
+      "bytes": 29640,
+      "sha256": "8541fe6d7e6365dc0888c85db0abab66628ae12446fc1f142cb9d9148613d2e6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\collar_verification.json",
+      "sourceSHA256": "8541fe6d7e6365dc0888c85db0abab66628ae12446fc1f142cb9d9148613d2e6"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/cpu_check.json",
+      "bytes": 1243,
+      "sha256": "560c2e071a07732eb45229bf354359d38c23a9ec4f879c0f36eb95a1c8d152d0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\cpu_check.json",
+      "sourceSHA256": "560c2e071a07732eb45229bf354359d38c23a9ec4f879c0f36eb95a1c8d152d0"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/diagnose_collar.py",
+      "bytes": 2516,
+      "sha256": "82b9e787849497a2b9ca91880b680cf3e31024d8c6dbc2e6eb4f9e0ada884697",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\diagnose_collar.py",
+      "sourceSHA256": "82b9e787849497a2b9ca91880b680cf3e31024d8c6dbc2e6eb4f9e0ada884697"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/fix_collar.py",
+      "bytes": 7277,
+      "sha256": "48754776c06abbdeb58b3507b0904c94700f87af8408ca6d3c75cfd6621faca9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\fix_collar.py",
+      "sourceSHA256": "48754776c06abbdeb58b3507b0904c94700f87af8408ca6d3c75cfd6621faca9"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/HANDOFF.md",
+      "bytes": 3103,
+      "sha256": "08d6321f096927e3e50bd1fd0b344b1a09a413c200ceb408b93fba0b4a5b501c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\HANDOFF.md",
+      "sourceSHA256": "08d6321f096927e3e50bd1fd0b344b1a09a413c200ceb408b93fba0b4a5b501c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/Hero_PhysicalCollar_Preview.blend",
+      "bytes": 8882327,
+      "sha256": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\Hero_PhysicalCollar_Preview.blend",
+      "sourceSHA256": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/inspect_body_normals.py",
+      "bytes": 649,
+      "sha256": "43b34196400543450f529fa09809648befe75d80ba23942270ca72aa1d0a09af",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\inspect_body_normals.py",
+      "sourceSHA256": "43b34196400543450f529fa09809648befe75d80ba23942270ca72aa1d0a09af"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/package_rest.py",
+      "bytes": 3329,
+      "sha256": "5c55a8868149dac59f41abd36716bc0d3ce49d2f009b1ea984b1d1605d36965a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package_rest.py",
+      "sourceSHA256": "cdfc9d0bc78110bfc378e7a00a3e1ec39426182fa8dc76ccf537af6818eca669",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/prepare_review.py",
+      "bytes": 760,
+      "sha256": "50a230a45266e2f506faf62a26a1f7fe87f33862f2ef64cbadd6991bc4b5c25d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\prepare_review.py",
+      "sourceSHA256": "50a230a45266e2f506faf62a26a1f7fe87f33862f2ef64cbadd6991bc4b5c25d"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/root_review.py",
+      "bytes": 1993,
+      "sha256": "926dc579e89a82e46c926f7c7979dde0ceb0960ccb16dd401170fb8dc239f4d7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\root_review.py",
+      "sourceSHA256": "926dc579e89a82e46c926f7c7979dde0ceb0960ccb16dd401170fb8dc239f4d7"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/run_root_review.py",
+      "bytes": 975,
+      "sha256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\run_root_review.py",
+      "sourceSHA256": "66e236759745efae21e3fce849de8ee8a289318c0bd5d656d99e517d8e48f46b"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/verify_normal_rays.py",
+      "bytes": 2549,
+      "sha256": "b26458ec4c8f04dbe2cfb549a99a5e979f49efc751722ae02d3fd76f66acc1d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\verify_normal_rays.py",
+      "sourceSHA256": "b26458ec4c8f04dbe2cfb549a99a5e979f49efc751722ae02d3fd76f66acc1d6"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/verify_physical_collar.py",
+      "bytes": 2225,
+      "sha256": "5362290994a39aea86deeaea6a172e710d51525b1624a67245a6a8f9cdbe8aad",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\verify_physical_collar.py",
+      "sourceSHA256": "5362290994a39aea86deeaea6a172e710d51525b1624a67245a6a8f9cdbe8aad"
+    },
+    {
+      "path": "Sources/hero_fullshirt_v13/verify_roundtrip.py",
+      "bytes": 6476,
+      "sha256": "e62f1bfd9b0dbeabf5c83596fcf827ed8e49eb513d1e74ca8182946cbe99bbec",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\verify_roundtrip.py",
+      "sourceSHA256": "287f59b63baba72b18a8d9fb55cae3469c91bcacacdd53fb50c5801ca4149650",
+      "adaptations": [
+        "Repository-relative dependency path only"
+      ]
+    },
+    {
+      "path": "V13_PoseProfile.json",
+      "bytes": 22305,
+      "sha256": "b987596a451cfcc3ed4ea2baef7c7275e211f98c4465b16ded1d22a228e3f9a0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_fullshirt_v13\\package\\V13_PoseProfile.json",
+      "sourceSHA256": "b987596a451cfcc3ed4ea2baef7c7275e211f98c4465b16ded1d22a228e3f9a0"
+    }
+  ],
+  "manifestExcludedFromOwnHash": true
+}

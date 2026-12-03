@@ -62,3 +62,21 @@ HeroAuthorSuit10 archived with50 SHA-verified files, CC0 Suit3 native fitting an
 Fresh installer completed and verified:204 files SHA match, installed exact EXE MainMenu pixels viewed and Play callback PASS, owner prefs/saves/uninstall keys restored. Artifact outputs/HowToVibeCoder_Development_Setup.exe, SHA d7652e1ab4906b5d89ea0022b3c6c808f8474612ece9c83e1905b3e4bd33cd62. All latest UI changes through6581e46 included. No full native settings navigation or campaign acceptance claim.
 
 080516 genuine run:CHECKPOINT_SAVED, cash75, ownedmask63, ElevatorRepairedtrue, BossDefeatedfalse, HP77. Exact resume matched, final pause/save pixels viewed, owner restored. Latest successful checkpoint0c15ce7659b84a5f80b1785b14c16941cc08fd2c47c30b36b9400a96abd1cc45. Next segment must use staging f2_intake_resume candidate after its16case/compile audit, fixes double subtraction of pocket frogs in F2 driver only. V11 fullshirt right view rejected: torn shirt/tie/lapel intersections and lower white patch; worker fixing from CC0 fullshirt with V10 exterior unchanged.
+
+
+## Chair installation and combat diagnostics, 2026-12-03
+
+Clean cloud chairv9 now installed at twoF2anchors, all3closeLODviews plusmid/far inspected inUnity. Separateatlasmaterials, existingcolliders retained. Scene serialization cleaned byspecificobjectIDs and reopened; finalLOD0pixels viewed. Commitbf07d45 pushed. Standalone/installer currentlypredatechair.
+
+Genuine F1boss attempts081053/083635 failed honestly; rootproved first desiredstep crossedboss collider, thenQA inflatedcapsule was9.7mminsidewallwhile realCCfits. Newpaddingegressdriver084228 saved legitimatecheckpoint0ba33d3ddcb63b53073ad1073a4a5f7d00ea3aa4b3230376271513180ded37c9,HP77,boss11146. Only15shots: pathoscillatedbehindwall, so bossstillnotpassed. Worker findings_campaign preparing globalLOSreacquisition. Nextparent084228, notfailedattempts. Diagnostic082710 isNOTcheckpoint. AllownedUnitysessions exited/restored.
+
+Viktoria tailoredv4 fullsilhouetteacceptablebutdeformshowedarmseamtears; v5weights/hair/collar candidate nowrootreviewpending. Hero fullshirtv13 rightpartialpass, leftshows2shirtpenetrationsatshoulder/armpit; cloud_chairworker packaging exactv13 aspartial/rejected thenfixing. Gripnotaccepted; noneofnewcharactersinAssets.
+
+
+## Проверка после восстановления контекста
+
+Первый босс побеждён в настоящем input-run084949; настоящий лифт доставил героя наF2, native Pause/Save сохранил CurrentFloor2, Cash1575, HP81, Verdict1. Checkpoint SHA31be0b0bb879966bd5403a06329d975e3b9a43595855da9a14522c2813d2b6fb. Это не прохождениеF2. Сессии085626 и090322 не вошли в кампанию; watchdog180s закрыл Editor, точное восстановление пользовательских данных подтверждено. Повторный запуск требует диагностики startup, не продления лимита.
+
+Root просмотрел свежие два ракурса HeroV16 после reload/frame1: garment и левый хват прошли кандидатную визуальную проверку. Семантически отдельные33модуля V14 сохранены. Runtime49bones/IK и точный EXE ещё не приняты; вAssets старый герой. HeroV13 архивирован честно как RIGHT_PARTIAL_PASS_LEFT_REJECTED; повторно проверены86SHA,0расхождений.
+
+Viktoria LOD0v5a profile/deform просмотрены: рукавные разрывы устранены; резкая чёрная складка/щель справа шеи вdeform отправлена на точечную диагностику. Кандидат не установлен.

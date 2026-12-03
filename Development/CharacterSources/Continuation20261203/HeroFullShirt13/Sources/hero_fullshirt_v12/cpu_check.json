@@ -1,0 +1,15 @@
+{
+  "connectedComponents": [
+    8504
+  ],
+  "looseVertices": 0,
+  "nonmanifoldEdges": 0,
+  "windingConflicts": 0,
+  "boundaryEdges": 285,
+  "degenerateRest": 0,
+  "degeneratePosed": 0,
+  "finite": true,
+  "weightMaxError": 4.7497451305389404e-08,
+  "maxInfluences": 4,
+  "blendSHA256": "a7812e661572cf2283161da68c27c4a17cb7f3fa0dea13c4daae20408dec101c"
+}

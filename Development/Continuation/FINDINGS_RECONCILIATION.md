@@ -2,6 +2,15 @@
 
 This is an evidence ledger, not release acceptance. Original source: `D:/Codex/2026-11-30/x20/outputs/independent_review/review_20261201_0215/{findings.json,asset_matrix.csv,repair_plan.md}`. All28IDs and34matrix rows were read. The JSON uses **AUD-001**; repair_plan abbreviates it AUD-01. No finding is marked fully closed here.
 
+## Latest verified deltas — 2026-12-03
+
+- UI: canonical light/sticker styling and Russo One/Onest typography reached the exact installed Windows player. Main Menu pixels and Play callback passed; all-menu native navigation is still unproven. Editor interaction evidence covers pause/settings/wardrobe returns, explicit knockout recovery and preserved IP inputs across languages. See `Work/menu_unification/latest_build_receipt.json` and related installed-player receipts.
+- ENV-03: clean cloud chair v9 is now installed at both F2 reception anchors. Three independent atlases/materials retained, three close LOD views and near/distant views inspected in Unity; reopened scene verified after unrelated serialization cleanup. Existing colliders retained. Exact standalone acceptance remains open; current installer predates these chairs. See `Work/cloud_chair_unity/root_review.json`.
+- GP-006: genuine hash-linked native Continue chain reached earned keycard, repaired elevator and active F1 boss. Latest successful checkpoint is run080516, cash75, HP77, boss not defeated. Run081053 failed honestly after18seconds: harness issued no movement because each desired step intersected the boss collider. A subsequent paused read-only probe confirmed capsule hits0.483/0.348/0.301m and free sideways paths; this is a harness navigation correction, not evidence to nerf the game. No F2–F4 campaign claim.
+- MOD-06/MOD-08/MOD-09: modular Viktoria tailored v4 remains staged (distinct from the earlier rejected assembled v4). Neckline improved in root front/profile views; jacket collar/hair seam/deformation remain open. Hero authored Suit3 v10 has clean partial garment views, but grip is rejected; full-shirt v11/v12 regressions remain staged and are not installed. No character finding closed.
+
+The tables below retain original requirement scope; newer evidence above supersedes dated counts and candidate descriptions without closing unrelated gates.
+
 Owning-source audit: `D:/Codex/2026-11-30/x20/work/review_repair/continuation_campaign/current_audit.json`. It records hashes of current runtime files,34GLB paths, scenes, and six existing regression reports. Source-only checks do not prove pixels, imported memory, frustum behavior or a player build. Historical report hashes match; historical reports do not contain source fingerprints sufficient to prove every current code path unchanged.
 
 ## Campaign and interaction checks

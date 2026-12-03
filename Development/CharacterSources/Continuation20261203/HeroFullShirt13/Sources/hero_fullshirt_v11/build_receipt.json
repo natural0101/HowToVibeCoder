@@ -1,0 +1,84 @@
+{
+  "status": "FULL_SHIRT_SOURCE_TRIAL_ROOT_VISUAL_REQUIRED",
+  "source": "MakeHuman system male_casualsuit03",
+  "license": "CC0 explicit September2020",
+  "sourceShirtVertices": 1613,
+  "sourceShirtQuads": 1544,
+  "nativeBodyDeltaMax": 0,
+  "globalSubdivision": 1,
+  "modules": [
+    {
+      "module": "MODULE_ShirtCollar",
+      "vertices": 533,
+      "quads": 480
+    },
+    {
+      "module": "MODULE_ShirtBody",
+      "vertices": 2303,
+      "quads": 2176
+    },
+    {
+      "module": "MODULE_ShirtSleeve_L",
+      "vertices": 1555,
+      "quads": 1473
+    },
+    {
+      "module": "MODULE_ShirtSleeve_R",
+      "vertices": 1499,
+      "quads": 1417
+    },
+    {
+      "module": "MODULE_ShirtCuff_L",
+      "vertices": 329,
+      "quads": 287
+    },
+    {
+      "module": "MODULE_ShirtCuff_R",
+      "vertices": 385,
+      "quads": 343
+    }
+  ],
+  "shirtProjectionVertices": 3127,
+  "weightFields": {
+    "body": 794,
+    "jacket": 5286,
+    "pants": 235
+  },
+  "outerJacketAndIdentityUnchanged": true,
+  "preservedHashes": {
+    "MODULE_BreastPocket": "5f3dcd396443b8d9cd8e98e7bc55018df14895af20742539ba5abf6fddce1ed3",
+    "MODULE_Button_1": "b384b8bfa63bb69d661e23fee2058897f8f90d15db76ce6252d42f3055c9f9d8",
+    "MODULE_Button_2": "295f9984b9579c6953844ddf1e13d2460bde61c08da36a2f3adadeb7d653a4c7",
+    "MODULE_Button_3": "10dbf1883491cb2aa31e7452a8b59ae07d02ade652e9a47d2d21cd5d69011a7b",
+    "MODULE_Button_4": "449c8b43258e8570534b8dca593a2b1b54260f8c77e5124d7548048ae918d5a7",
+    "MODULE_Button_5": "ac2a52347539a6de005ff7e1df6c4e586113a5cb58e9af4d5b340e77bf52cdcd",
+    "MODULE_Button_6": "05090f31c40c35ff8a9e8d1a4602e75afd22ba5c87a76e080032830380debb14",
+    "MODULE_Button_7": "7b7a72c7029322cf0d53c2b74dd15d405135e66f202d8a45cf4a0dc7e158ad7d",
+    "MODULE_Button_8": "8ce19e40a6da861a24afc41564678d379062977e1d584c6d4467fc3d68c9ca8d",
+    "MODULE_Button_9": "66a9b64b0fafebc900a122b9d51dc73eb0246826314bfb878e3a0111b10423ad",
+    "MODULE_Hair": "2a3b9905cf78fdedf7cc09a8feaf99b3b47f332cf9a98c40a17551ddbb8f1472",
+    "MODULE_Hand_L": "a33d4a39b75b588e6c22b41172f9628b7b25602aafc4c214343ca8e85cbce799",
+    "MODULE_Hand_R": "5535343fe757df8d11605461efea38d20239ceb7e19d12710a238cf872ce5dc3",
+    "MODULE_Head": "0235c7ee28f4c2942f928b1b23115d87321de7a90455699f813c9e99c489d599",
+    "MODULE_JacketBody": "2f0b5825ecd76fc4ea810c59466f114ed2df58622f00c8752c30d56625bc30f1",
+    "MODULE_JacketCollar": "f2ece3e6eb14b7b26282075425a943d7af688e673de73ffdae2ae32ae0932888",
+    "MODULE_JacketSleeve_L": "2281ff54204a38d90029367b6686508bf3d5ed827dad71e5558e9b864c1c3294",
+    "MODULE_JacketSleeve_R": "6f1cca52a8cfad78a927202edd4abfc0446cc946bb5776fa79959077bf08de3d",
+    "MODULE_Lapel_L": "fdf9cfd717f341f2a43e726074b6469b2904dc7ab9bc1ab4ecadc9b200ae4fb9",
+    "MODULE_Lapel_R": "fcee71c5b6ebb8d1a62b1f0063f7fbe56411c9786330d1d1bc8ec248c0eebd04",
+    "MODULE_Pocket_L": "34b46387385d0c249e5070ed1e721c5d71b1985edd58ea319fcae61c8e5daa0f",
+    "MODULE_Pocket_R": "cfda19c59e436d18b6c6cb37e4a4803ddf988826e3682caecca6bc64fe9e91cf",
+    "MODULE_Shoe_L": "d32db537f8c69c608d41a50d97642e5add220c873d6fe8ed7f7bbd30d239331d",
+    "MODULE_Shoe_R": "d4aa1838f44646a7b7dd05f92c7cf091dac59dbc4612dcd1aa96cdc7b6af3c98",
+    "MODULE_TieBlade": "0b9c01f3b8b7daecb5fd550c55e5d92015449e038ac06b1fa55fb0a8bd66f0d2",
+    "MODULE_TieKnot": "e4829e7aafe0e906aa4e343eeafb1021384df08dcc0bd23566df36a206140876",
+    "MODULE_Trousers": "526096c454f52e247bf3e4a0b6473776b6d56f36f2d9e73c4b544d6221ca5dbc",
+    "REF_AnatomicalBody": "fc3385391c9b37ad6c34af28bbc00ea844a80fa17b417a0dd16d27a94b3fc422",
+    "Shotgun_SawedOff_90s": "668444ce96c87e6a910719edf4381377aa28abe56c940df709771bd079763790",
+    "rig_rest": "2929cdc8c4d605b4983e6c4270b1d4d32e708de9029859e8a03cfecf7930a180",
+    "rig_pose": "fd0d15226bba8e902695fa2ae90a60e18e8cd688f442c7dc9c563af9ba7fa298"
+  },
+  "anatomyDeleted": false,
+  "GLBExported": false,
+  "AssetsChanged": false
+}

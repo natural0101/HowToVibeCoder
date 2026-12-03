@@ -1,0 +1,41 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "restored_inventory_cases": 16,
+  "old_code_failure_cases": [
+    {
+      "delivered_before": 0,
+      "pocket_before": 1,
+      "caught": 1,
+      "delivered": 2,
+      "pocket": 0,
+      "intake_calls": 1
+    },
+    {
+      "delivered_before": 0,
+      "pocket_before": 2,
+      "caught": 0,
+      "delivered": 2,
+      "pocket": 0,
+      "intake_calls": 1
+    },
+    {
+      "delivered_before": 1,
+      "pocket_before": 1,
+      "caught": 0,
+      "delivered": 2,
+      "pocket": 0,
+      "intake_calls": 1
+    }
+  ],
+  "intake_success": "Actual CompletedNodes bit0 required",
+  "accepted_source_unchanged": true,
+  "driver_sha256": "56b7982fa203ee08c9655561c274d91a87d2e98619901c64816a6d581e791a86",
+  "prepared_without_checkpoint_install": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\f2_intake_resume\\checks\\audit_20261203_080617_198595",
+  "owning_files_written": false,
+  "not_verified": [
+    "live F2 partial-inventory Continue and intake"
+  ],
+  "limits": "2-thread .NET,120s subprocess cap,no Unity launch"
+}

@@ -1,0 +1,18 @@
+{
+  "successfulParent": "20261203_080516",
+  "parentHash": "0c15ce7659b84a5f80b1785b14c16941cc08fd2c47c30b36b9400a96abd1cc45",
+  "failedAttempts": [
+    {
+      "run": "20261203_081053",
+      "cause": "No movement selected because desired path crossed boss collider; live probe confirmed."
+    },
+    {
+      "run": "20261203_083635",
+      "cause": "QA capsule padding overlaps wall by9.7mm while actual controller fits; grounded probe confirms false start contact in all64sweeps."
+    }
+  ],
+  "diagnosticOnly": "20261203_082710 native Continue then Escape, no campaign checkpoint",
+  "currentTrial": "20261203_084228",
+  "ownerStateAfterPriorRuns": "restored_exactly",
+  "gameplayModified": false
+}

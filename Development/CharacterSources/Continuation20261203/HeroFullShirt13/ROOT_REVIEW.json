@@ -1,0 +1,20 @@
+{
+  "status": "RIGHT_PARTIAL_PASS_LEFT_REJECTED_PENDING_SHOULDER_AND_ARMPIT_LAYER_CORRECTION",
+  "observer": "root; reported through agent coordination",
+  "views": {
+    "shotgun_right": {
+      "rootStatus": "GARMENT_PARTIAL_PASS",
+      "evidencePath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-physicalcollar-v13-20261203\\shotgun_right.png",
+      "evidenceSHA256": "0ec5cba3086f13008a4a46b0d18b6ad0d86bd03eef2eca2002427fc8b5fcae5e"
+    },
+    "shotgun_left": {
+      "rootStatus": "REJECTED_TWO_SHIRT_LAYER_PENETRATIONS",
+      "evidencePath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-physicalcollar-v13-20261203\\shotgun_left.png",
+      "evidenceSHA256": "f53f9d058c2dc6bd9c864ca7cd1ad1cf26961e670aa2ebb5607ec590daa61542"
+    }
+  },
+  "candidateSHA256": "0fe026edd70d9db69d576372698e691b45370fa8f09dc43014741677983fc13c",
+  "gripAccepted": false,
+  "AssetsInstalled": false,
+  "screenshotsCopied": false
+}

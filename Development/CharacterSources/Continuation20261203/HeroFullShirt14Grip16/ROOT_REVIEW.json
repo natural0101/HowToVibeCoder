@@ -1,0 +1,24 @@
+{
+  "status": "CANDIDATE_VISUAL_PASS_RUNTIME_PENDING",
+  "observer": "root; both fresh V16 images after reload; worker independently viewed both",
+  "views": {
+    "shotgun_left": {
+      "rootStatus": "CANDIDATE_VISUAL_PASS",
+      "workerAlsoViewed": true,
+      "evidencePath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-supportgrip-v16-20261203\\shotgun_left.png",
+      "evidenceSHA256": "f4c304e8f1a9fb6554a2d59e774b6d3882f2414262fb37c708c4e3f69f6c0a39"
+    },
+    "shotgun_right": {
+      "rootStatus": "CANDIDATE_VISUAL_PASS",
+      "workerAlsoViewed": true,
+      "evidencePath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-supportgrip-v16-20261203\\shotgun_right.png",
+      "evidenceSHA256": "eb6d38af04e612ba5e890a65ab7b586c10aa38efad5dd9c12c115fddd5f35ee7"
+    }
+  },
+  "candidateSHA256": "cb086054233691e2b70f7a49b0e99bd5f8e6760b129346e328b75d98dad06d30",
+  "garmentLayersPass": true,
+  "supportGripCandidatePass": true,
+  "AssetsInstalled": false,
+  "runtimeAccepted": false,
+  "screenshotsCopied": false
+}
