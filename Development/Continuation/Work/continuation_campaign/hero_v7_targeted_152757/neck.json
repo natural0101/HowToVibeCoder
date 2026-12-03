@@ -1,0 +1,766 @@
+{
+  "status": "TARGETED_NECK_CAPTURED_NOT_ACCEPTED",
+  "sourceModelSha": "6a8a6d6224c7a40183d7558cefc9cd1a1f66dadc75c766806a1602e68295e514",
+  "originalMaterialSlots": [
+    0,
+    1
+  ],
+  "neckSlot": 1,
+  "sourceVertexCount": 12016,
+  "firstFrame": 57,
+  "lastFrame": 81,
+  "realFrameAdvance": 24,
+  "rows": [
+    {
+      "kind": "actual-material",
+      "slot": 0,
+      "name": "Mat_Hero_Skin_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "keywords": [],
+      "textures": [
+        {
+          "property": "unity_Lightmaps",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "unity_LightmapsInd",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "unity_ShadowMasks",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "baseColorTexture",
+          "texture": "Hero_LowerHead_SeamGutters26b",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "property": "normalTexture",
+          "texture": "Hero_LowerHead_nrm_SeamFair26",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "property": "occlusionTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "metallicRoughnessTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "emissiveTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "transmissionTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "colors": [
+        {
+          "property": "baseColorFactor",
+          "material": [
+            0.90982765,
+            0.761112154,
+            0.650728762,
+            1.0
+          ],
+          "block": [
+            0.806952357,
+            0.5394796,
+            0.3813261,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "actual-material",
+      "slot": 1,
+      "name": "Mat_Hero_Skin_Neck_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "keywords": [],
+      "textures": [
+        {
+          "property": "unity_Lightmaps",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "unity_LightmapsInd",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "unity_ShadowMasks",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "baseColorTexture",
+          "texture": "Hero_Neck_SeamFair26",
+          "width": 1024,
+          "height": 512
+        },
+        {
+          "property": "normalTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "occlusionTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "metallicRoughnessTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "emissiveTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "property": "transmissionTexture",
+          "texture": null,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "colors": [
+        {
+          "property": "baseColorFactor",
+          "material": [
+            0.90982765,
+            0.761112154,
+            0.650728762,
+            1.0
+          ],
+          "block": [
+            0.806952357,
+            0.5394796,
+            0.3813261,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "targeted-source-normal-check",
+      "vertices": 12016,
+      "zeroNormalCount": 0,
+      "sourceMeshInstance": 54802
+    },
+    {
+      "kind": "pose-applied",
+      "step": 0,
+      "frame": 57
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_original_front",
+      "when": "before-render",
+      "contained": true,
+      "min": [
+        0.2730674,
+        0.198135346,
+        0.2994401
+      ],
+      "max": [
+        0.7367802,
+        0.8610149,
+        0.461074
+      ],
+      "worldBoundsMin": [
+        -0.067865856,
+        -38.5799942,
+        -0.08022316
+      ],
+      "worldBoundsMax": [
+        0.07047134,
+        -38.4550247,
+        0.0804120749
+      ],
+      "cameraPosition": [
+        -0.116924994,
+        -38.51751,
+        0.363961935
+      ],
+      "target": [
+        0.00130274147,
+        -38.51751,
+        9.445846E-05
+      ],
+      "distance": 0.382592946,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_original_front",
+      "slot": 0,
+      "material": "Mat_Hero_Skin_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "baseColor": null,
+      "textures": [
+        "baseColorTexture",
+        "normalTexture"
+      ],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": false,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_original_front",
+      "slot": 1,
+      "material": "Mat_Hero_Skin_Neck_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "baseColor": null,
+      "textures": [
+        "baseColorTexture"
+      ],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": false,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_original_front",
+      "when": "after-render",
+      "contained": true,
+      "min": [
+        0.2730674,
+        0.198135346,
+        0.2994401
+      ],
+      "max": [
+        0.7367802,
+        0.8610149,
+        0.461074
+      ],
+      "worldBoundsMin": [
+        -0.067865856,
+        -38.5799942,
+        -0.08022316
+      ],
+      "worldBoundsMax": [
+        0.07047134,
+        -38.4550247,
+        0.0804120749
+      ],
+      "cameraPosition": [
+        -0.116924994,
+        -38.51751,
+        0.363961935
+      ],
+      "target": [
+        0.00130274147,
+        -38.51751,
+        9.445846E-05
+      ],
+      "distance": 0.382592946,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "neck_original_front",
+      "count": 164554,
+      "contained": true,
+      "boundsPixels": [
+        516,
+        238,
+        1096,
+        560
+      ],
+      "centroidPixels": [
+        806.00415,
+        402.722351
+      ],
+      "frame": 63
+    },
+    {
+      "kind": "capture",
+      "name": "neck_original_front",
+      "frame": 63,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "pose-applied",
+      "step": 1,
+      "frame": 63
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_original_minus45_right",
+      "when": "before-render",
+      "contained": true,
+      "min": [
+        0.2892875,
+        0.140410453,
+        0.420628369
+      ],
+      "max": [
+        0.7258622,
+        0.8676944,
+        0.5730244
+      ],
+      "worldBoundsMin": [
+        0.008263558,
+        -38.62068,
+        -0.300820261
+      ],
+      "worldBoundsMax": [
+        0.144957379,
+        -38.4231949,
+        -0.139947265
+      ],
+      "cameraPosition": [
+        0.376180351,
+        -38.52194,
+        0.16703096
+      ],
+      "target": [
+        0.07661047,
+        -38.52194,
+        -0.220383763
+      ],
+      "distance": 0.489726752,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_original_minus45_right",
+      "slot": 0,
+      "material": "Mat_Hero_Skin_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "baseColor": null,
+      "textures": [
+        "baseColorTexture",
+        "normalTexture"
+      ],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": false,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_original_minus45_right",
+      "slot": 1,
+      "material": "Mat_Hero_Skin_Neck_SeamFair26",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "baseColor": null,
+      "textures": [
+        "baseColorTexture"
+      ],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": false,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_original_minus45_right",
+      "when": "after-render",
+      "contained": true,
+      "min": [
+        0.2892875,
+        0.140410453,
+        0.420628369
+      ],
+      "max": [
+        0.7258622,
+        0.8676944,
+        0.5730244
+      ],
+      "worldBoundsMin": [
+        0.008263558,
+        -38.62068,
+        -0.300820261
+      ],
+      "worldBoundsMax": [
+        0.144957379,
+        -38.4231949,
+        -0.139947265
+      ],
+      "cameraPosition": [
+        0.376180351,
+        -38.52194,
+        0.16703096
+      ],
+      "target": [
+        0.07661047,
+        -38.52194,
+        -0.220383763
+      ],
+      "distance": 0.489726752,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "neck_original_minus45_right",
+      "count": 160842,
+      "contained": true,
+      "boundsPixels": [
+        669,
+        169,
+        1160,
+        714
+      ],
+      "centroidPixels": [
+        917.2058,
+        430.111053
+      ],
+      "frame": 69
+    },
+    {
+      "kind": "capture",
+      "name": "neck_original_minus45_right",
+      "frame": 69,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "pose-applied",
+      "step": 2,
+      "frame": 69
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_gray_original_normals_front",
+      "when": "before-render",
+      "contained": true,
+      "min": [
+        0.2730674,
+        0.198135346,
+        0.2994401
+      ],
+      "max": [
+        0.7367802,
+        0.8610149,
+        0.461074
+      ],
+      "worldBoundsMin": [
+        -0.067865856,
+        -38.5799942,
+        -0.08022316
+      ],
+      "worldBoundsMax": [
+        0.07047134,
+        -38.4550247,
+        0.0804120749
+      ],
+      "cameraPosition": [
+        -0.116924994,
+        -38.51751,
+        0.363961935
+      ],
+      "target": [
+        0.00130274147,
+        -38.51751,
+        9.445846E-05
+      ],
+      "distance": 0.382592946,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_gray_original_normals_front",
+      "slot": 0,
+      "material": "Universal Render Pipeline/Lit",
+      "shader": "Universal Render Pipeline/Lit",
+      "baseColor": [
+        0.6,
+        0.6,
+        0.6,
+        1.0
+      ],
+      "textures": [],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": true,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_gray_original_normals_front",
+      "slot": 1,
+      "material": "Universal Render Pipeline/Lit",
+      "shader": "Universal Render Pipeline/Lit",
+      "baseColor": [
+        0.6,
+        0.6,
+        0.6,
+        1.0
+      ],
+      "textures": [],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": true,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_gray_original_normals_front",
+      "when": "after-render",
+      "contained": true,
+      "min": [
+        0.2730674,
+        0.198135346,
+        0.2994401
+      ],
+      "max": [
+        0.7367802,
+        0.8610149,
+        0.461074
+      ],
+      "worldBoundsMin": [
+        -0.067865856,
+        -38.5799942,
+        -0.08022316
+      ],
+      "worldBoundsMax": [
+        0.07047134,
+        -38.4550247,
+        0.0804120749
+      ],
+      "cameraPosition": [
+        -0.116924994,
+        -38.51751,
+        0.363961935
+      ],
+      "target": [
+        0.00130274147,
+        -38.51751,
+        9.445846E-05
+      ],
+      "distance": 0.382592946,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "neck_gray_original_normals_front",
+      "count": 164554,
+      "contained": true,
+      "boundsPixels": [
+        516,
+        238,
+        1096,
+        560
+      ],
+      "centroidPixels": [
+        806.00415,
+        402.722351
+      ],
+      "frame": 75
+    },
+    {
+      "kind": "capture",
+      "name": "neck_gray_original_normals_front",
+      "frame": 75,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "pose-applied",
+      "step": 3,
+      "frame": 75
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_gray_original_normals_minus45_right",
+      "when": "before-render",
+      "contained": true,
+      "min": [
+        0.2892875,
+        0.140410453,
+        0.420628369
+      ],
+      "max": [
+        0.7258622,
+        0.8676944,
+        0.5730244
+      ],
+      "worldBoundsMin": [
+        0.008263558,
+        -38.62068,
+        -0.300820261
+      ],
+      "worldBoundsMax": [
+        0.144957379,
+        -38.4231949,
+        -0.139947265
+      ],
+      "cameraPosition": [
+        0.376180351,
+        -38.52194,
+        0.16703096
+      ],
+      "target": [
+        0.07661047,
+        -38.52194,
+        -0.220383763
+      ],
+      "distance": 0.489726752,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_gray_original_normals_minus45_right",
+      "slot": 0,
+      "material": "Universal Render Pipeline/Lit",
+      "shader": "Universal Render Pipeline/Lit",
+      "baseColor": [
+        0.6,
+        0.6,
+        0.6,
+        1.0
+      ],
+      "textures": [],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": true,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "capture-material",
+      "name": "neck_gray_original_normals_minus45_right",
+      "slot": 1,
+      "material": "Universal Render Pipeline/Lit",
+      "shader": "Universal Render Pipeline/Lit",
+      "baseColor": [
+        0.6,
+        0.6,
+        0.6,
+        1.0
+      ],
+      "textures": [],
+      "globalBlockEmpty": true,
+      "indexedBlockEmpty": true,
+      "originalActive": false,
+      "duplicateHeads": 0
+    },
+    {
+      "kind": "viewport",
+      "name": "neck_gray_original_normals_minus45_right",
+      "when": "after-render",
+      "contained": true,
+      "min": [
+        0.2892875,
+        0.140410453,
+        0.420628369
+      ],
+      "max": [
+        0.7258622,
+        0.8676944,
+        0.5730244
+      ],
+      "worldBoundsMin": [
+        0.008263558,
+        -38.62068,
+        -0.300820261
+      ],
+      "worldBoundsMax": [
+        0.144957379,
+        -38.4231949,
+        -0.139947265
+      ],
+      "cameraPosition": [
+        0.376180351,
+        -38.52194,
+        0.16703096
+      ],
+      "target": [
+        0.07661047,
+        -38.52194,
+        -0.220383763
+      ],
+      "distance": 0.489726752,
+      "roiVertices": 3655,
+      "neckVertices": 1326,
+      "jawVertices": 2329,
+      "method": "current_local_bone_chain_skinning"
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "neck_gray_original_normals_minus45_right",
+      "count": 160842,
+      "contained": true,
+      "boundsPixels": [
+        669,
+        169,
+        1160,
+        714
+      ],
+      "centroidPixels": [
+        917.2058,
+        430.111053
+      ],
+      "frame": 81
+    },
+    {
+      "kind": "capture",
+      "name": "neck_gray_original_normals_minus45_right",
+      "frame": 81,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    }
+  ],
+  "geometryPositionsChanged": false,
+  "assetsWritten": false,
+  "cleanup": true
+}

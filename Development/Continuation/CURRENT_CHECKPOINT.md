@@ -242,3 +242,17 @@ Exactinstalledexe run20261203_145644_44a288fb:25callbackstatesPASS,nativeExit0,p
 HeroV6 теперь установлен только в Unity project; model/config SHA exact76b2c3bfaa6bc28ffad46cc5acb6766709864f0c5eca66d29d9a4743532df29d. Hardware live02 и neck live01 завершены ранее; whole-neck НЕ принят: тонкие яркие вертикальные полоски остаются. В пользовательском EXE по-прежнему HeroV5.
 
 Viktoria combined v11e-combined-live01: wrapper phase0, launcher51137 nativeExit0, prefs/saves exactrestore подтверждены root. Root открыл3freshPNG collar_extreme/hem_mid/idle_mid: чёрные треугольники нижнего подола устранены, scoped visualPASS; mottled/darkskin остаётся открытым. Кандидат transient, AssetsV7b неизменны. Dirty probe сохранён для диагностики, guard не ослаблен. Receipts: Work/continuation_campaign/character_review_151534.
+
+
+## Безопасная повторная проверка установщика — 15:22
+
+Root live verify_installer_v2 run152256_3edadeea: nativeExit0,205shippingfilesmatch, source/installer unchanged, ownedtreeexited. Обе uninstallregistryветки и8точных разрешённых shortcutpaths восстановлены точно; errors[]. Root после выхода отдельно прочитал StartMenu target: permanent Development installation, не TEMP. Receipt сохранён в delivery_145455/verify_installer_v2/live_receipt_152256.json; приватные recovery/shortcutbytes остались только TEMP. Это проверка текущего доставленного HeroV5/ViktoriaV7b payload, не будущих character candidates.
+
+
+## HeroV7 — установлено и принято в затронутом Editor-scope
+
+Source28 заменяет только lateral lowerneck normals: доказан артефакт интерполяции нелинейного normalfield длинными нерегулярными треугольниками. Geometry/UV/weights/materials/textures/32othermodules/49bones/grip exactV6. Root2CPUsourceviews PASS. GuardedV7 установлен в Unity project; modelSHA6a8a6d6224c7a40183d7558cefc9cd1a1f66dadc75c766806a1602e68295e514.
+
+Bounded Editor161176 targeted01: registryPASS,4цветных+4actualmasks получены и все открыты root. Яркие вертикальные полоски нижней шеи исчезли в original/gray front и minus45_right; scoped neck visualPASS, consoleErrors0, cleanuptrue. Launcher nativeExit0, prefs/saves exactrestore. Wrapper152757_500326. Wholecharacter/cuff/pocket/standalone ещё не приняты. Пользовательская установка остаётся HeroV5.
+
+SourceArchive HeroRuntimeV7SourceArchive:59хешированных файлов проверены root, плюс manifest; frozenarchive не изменён. Живые receipts отдельно Work/continuation_campaign/hero_v7_targeted_152757.

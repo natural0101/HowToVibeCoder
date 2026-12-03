@@ -1,0 +1,8 @@
+{
+  "model": "Promoted exact previously verified analysis export; no second export or source mutation",
+  "modelSHA": "6a8a6d6224c7a40183d7558cefc9cd1a1f66dadc75c766806a1602e68295e514",
+  "sourceSHA": "114486473a35080d3d8cc21b55c5762e82d680cb8eaaf53e1419e1ffa9e4b2f0",
+  "geometryDelta": "Only lateral lower head/neck normals in z1.455\u20131.515; all sharp flags, topology, UV, weights, materials, textures unchanged fromV6",
+  "qa": "Single targeted neck phase: original and gray front/minus45, four colors plus four actual masks; scoped registry refresh first",
+  "productionWrites": false
+}

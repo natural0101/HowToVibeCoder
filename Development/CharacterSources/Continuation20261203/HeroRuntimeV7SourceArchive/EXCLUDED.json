@@ -1,0 +1,50 @@
+[
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/Staged.Runtime.ref.dll",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Config/hero_shotgun_grip_v16.json",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Config/hero_shotgun_grip_v16.json.meta",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Resources/GameAssetRegistry.asset",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Models/Hero/Hero90s_Unity.glb",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Models/Hero/Hero90s_Unity.glb.meta",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v7/root_rollback/Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs.meta",
+    "reason": "Explicit rollback exclusion or compiled dependency; original staging package retains exact material"
+  }
+]

@@ -1,0 +1,114 @@
+{
+  "status": "FROZEN_CPU_VERIFIED_ROOT_INSTALL_AND_UNITY_PENDING",
+  "baseline": "Exact installed runtimeV6",
+  "baseFiles": {
+    "Assets/Models/Hero/Hero90s_Unity.glb": "76b2c3bfaa6bc28ffad46cc5acb6766709864f0c5eca66d29d9a4743532df29d",
+    "Assets/Config/hero_shotgun_grip_v16.json": "6445da41117de887e3d5d1dd8232a23601e515a76a15e4765dc999704a74acd6",
+    "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+    "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+    "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+    "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+    "Assets/Scripts/Runtime/Coop/LanCoopSession.cs": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+    "Assets/Models/Hero/Hero90s_Unity.glb.meta": "1e9e60abff528ec43b854ad1f2eb2428a186b9dfa0b3c71bf39352e733c6ec9f",
+    "Assets/Config/hero_shotgun_grip_v16.json.meta": "06b7570db4d16397f03c3dfa7ce65a1019418cbb57e189be5eeed7a66ca3a062",
+    "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs.meta": "da433c3411665e333cd807ad914605622ceab0dcc6c25aa2a25ab66fde255c70",
+    "Assets/Resources/GameAssetRegistry.asset": "245343cfa6caa81cb2e679eac5ac296bd863997a5819bd8283720156c354f00c"
+  },
+  "preserveFiles": {
+    "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+    "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+    "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+    "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+    "Assets/Scripts/Runtime/Coop/LanCoopSession.cs": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+    "Assets/Models/Hero/Hero90s_Unity.glb.meta": "1e9e60abff528ec43b854ad1f2eb2428a186b9dfa0b3c71bf39352e733c6ec9f",
+    "Assets/Config/hero_shotgun_grip_v16.json.meta": "06b7570db4d16397f03c3dfa7ce65a1019418cbb57e189be5eeed7a66ca3a062",
+    "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs.meta": "da433c3411665e333cd807ad914605622ceab0dcc6c25aa2a25ab66fde255c70"
+  },
+  "absentBefore": [],
+  "payload": [
+    {
+      "source": "Models/Hero90s_Unity.glb",
+      "target": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "sha256": "6a8a6d6224c7a40183d7558cefc9cd1a1f66dadc75c766806a1602e68295e514",
+      "changed": true,
+      "new": false
+    },
+    {
+      "source": "Config/hero_shotgun_grip_v16.json",
+      "target": "Assets/Config/hero_shotgun_grip_v16.json",
+      "sha256": "0482dc4486478c3858da27dd10642294f4c556152f6517b449abbb33f5681e18",
+      "changed": true,
+      "new": false
+    },
+    {
+      "source": null,
+      "target": "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs",
+      "sha256": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+      "changed": false,
+      "new": false
+    },
+    {
+      "source": null,
+      "target": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs",
+      "sha256": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+      "changed": false,
+      "new": false
+    },
+    {
+      "source": null,
+      "target": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta",
+      "sha256": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+      "changed": false,
+      "new": false
+    },
+    {
+      "source": null,
+      "target": "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+      "sha256": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+      "changed": false,
+      "new": false
+    },
+    {
+      "source": null,
+      "target": "Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+      "sha256": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+      "changed": false,
+      "new": false
+    }
+  ],
+  "changedFiles": [
+    "Assets/Models/Hero/Hero90s_Unity.glb",
+    "Assets/Config/hero_shotgun_grip_v16.json"
+  ],
+  "sourceModel": "Source/Hero_Garment28_Neutral.blend",
+  "sourceSHA256": "114486473a35080d3d8cc21b55c5762e82d680cb8eaaf53e1419e1ffa9e4b2f0",
+  "verification": {
+    "sourceScopedNeckRootAccepted": true,
+    "sourceFrontRootAccepted": true,
+    "sourceMinus45RootAccepted": true,
+    "exportDeltaAudit": true,
+    "restPoseArticulationRoundtrip": true,
+    "bones": 49,
+    "modules": 33,
+    "primitives": 39,
+    "otherModulesByteExact": 32,
+    "runtimeCSharpByteExactV6": true,
+    "configChangeOnly": "modelSha256",
+    "geometryUVWeightsMaterialsImagesRigExactV6": true,
+    "onlyLowerHeadNeckNormalsChanged": true,
+    "unityAccepted": false,
+    "standaloneAccepted": false,
+    "normalPatchHeightRange": [
+      1.455,
+      1.515
+    ],
+    "allSharpFlagsExactV6": true,
+    "targetedCaptureCount": 4
+  },
+  "unresolved": [
+    "Pocket and cuff visual findings unchanged",
+    "Targeted imported Unity original/gray front/posed neck review pending",
+    "Exact standalone acceptance pending"
+  ],
+  "rollback": "INSTALL_PLAN.md; root_rollback exact V6 snapshot; registry restore only tracked own post-hash"
+}

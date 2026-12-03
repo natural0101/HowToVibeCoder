@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE28_ROOT_CPU_SCOPED_PASS_V7_FROZEN_UNITY_PENDING",
+  "preservedUtc": "2026-12-03T12:27:57.456629+00:00",
+  "sourceAcceptedViews": [
+    "front",
+    "minus45_right"
+  ],
+  "sourceSHA": "114486473a35080d3d8cc21b55c5762e82d680cb8eaaf53e1419e1ffa9e4b2f0",
+  "frozenV7ModelSHA": "6a8a6d6224c7a40183d7558cefc9cd1a1f66dadc75c766806a1602e68295e514",
+  "frozenV7VerifiedFiles": 45,
+  "sourceOnlyArchive": true,
+  "unityAccepted": false,
+  "standaloneAccepted": false,
+  "assetsOrBuildOrCheckpointOrIndexWritten": false,
+  "rollbackExcluded": true,
+  "screenshotsExcluded": true,
+  "stateSnapshotsExcluded": true,
+  "unresolved": [
+    "Imported Unity side-neck acceptance pending",
+    "Exact standalone acceptance pending",
+    "Pocket/cuff findings unchanged"
+  ],
+  "scope": "Normal-only source28 broad lateral height taper; targeted original/gray front/posed phase supplied. No seven-phase blanket."
+}

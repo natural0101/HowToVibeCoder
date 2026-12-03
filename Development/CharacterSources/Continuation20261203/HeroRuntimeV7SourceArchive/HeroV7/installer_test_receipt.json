@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "checks": [
+    "exact-baseline-preflight",
+    "foreign-base-refused-before-write",
+    "two-file-install-preserves-guid",
+    "foreign-payload-blocks-rollback",
+    "untracked-registry-blocks-rollback",
+    "tracked-registry-and-both-files-restored",
+    "second-copy-failure-restores-pair",
+    "frozen-tamper-refused"
+  ],
+  "realRepositoryWrites": false,
+  "unityLaunched": false
+}

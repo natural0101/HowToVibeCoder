@@ -1,0 +1,14 @@
+{
+  "status": "CPU_SYNTAX_PASS",
+  "compilerExit": 0,
+  "unityLaunched": false,
+  "runtimeAcceptance": false,
+  "sources": {
+    "cleanup.body.txt": "501623459457ace4901de345921c03d16e9cc6ee6e3eb1b826026750056cacc7",
+    "common.cs.txt": "fe1d0512c33ab574679c61bce5d9c29c1d94f6b3988051c0902dea8e54d16de4",
+    "neck.body.txt": "0e05366865e9a506cb918ed833335f2ac02e13b5fdac54014fba8d87cdc3a0c5",
+    "prepare.py": "0c7cfc74434f99a0a98d7daebfba10611866db043751cc7765c762b56cf6f3f6",
+    "registry.body.txt": "603834e7b2e9791a912fc5a72abd2d7dc65f81e3bafc4dbdf15dec793cd7fc2c",
+    "run_root.py": "5cfe003f4407b4e4459474b485486a4a9bb019d64d69116b933ff5ce751a116a"
+  }
+}

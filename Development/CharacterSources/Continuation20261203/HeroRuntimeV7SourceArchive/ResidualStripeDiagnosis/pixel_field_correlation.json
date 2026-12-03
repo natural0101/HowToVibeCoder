@@ -1,0 +1,286 @@
+{
+  "modelSHA": "76b2c3bfaa6bc28ffad46cc5acb6766709864f0c5eca66d29d9a4743532df29d",
+  "sourceCamera": [
+    -0.0012681457591182362,
+    -0.3822801801783319,
+    1.4824899999999985
+  ],
+  "sourceTarget": [
+    -0.0012681700334939135,
+    0.00031273391960479557,
+    1.4824899999999985
+  ],
+  "correlations": [
+    {
+      "row": 560,
+      "image": "neck_gray_original_normals_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.5281786607935574,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.44426087373756423,
+      "highpassPixelLuminanceRange": 4.0024953159482095,
+      "maxTriangleInterpolationFieldErrorDegrees": 4.505841326166226
+    },
+    {
+      "row": 560,
+      "image": "neck_original_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.5223233437614367,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.3544666715196819,
+      "highpassPixelLuminanceRange": 4.187604398529572,
+      "maxTriangleInterpolationFieldErrorDegrees": 4.505841326166226
+    },
+    {
+      "row": 560,
+      "image": "neck_no_normalmaps_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.4892329298314669,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.45643370085354446,
+      "highpassPixelLuminanceRange": 4.293890050739691,
+      "maxTriangleInterpolationFieldErrorDegrees": 4.505841326166226
+    },
+    {
+      "row": 560,
+      "image": "neck_unlit_albedo_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": -0.12234326055735317,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.3807206920556114,
+      "highpassPixelLuminanceRange": 1.7681589872586017,
+      "maxTriangleInterpolationFieldErrorDegrees": 4.505841326166226
+    },
+    {
+      "row": 580,
+      "image": "neck_gray_original_normals_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.9257498075932449,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.4196642286713951,
+      "highpassPixelLuminanceRange": 5.70886677130855,
+      "maxTriangleInterpolationFieldErrorDegrees": 3.4447045672378436
+    },
+    {
+      "row": 580,
+      "image": "neck_original_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.9022875364049056,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.45397935651476506,
+      "highpassPixelLuminanceRange": 5.704446113031111,
+      "maxTriangleInterpolationFieldErrorDegrees": 3.4447045672378436
+    },
+    {
+      "row": 580,
+      "image": "neck_no_normalmaps_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.9143326230878289,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.4555023609263161,
+      "highpassPixelLuminanceRange": 5.697929672155027,
+      "maxTriangleInterpolationFieldErrorDegrees": 3.4447045672378436
+    },
+    {
+      "row": 580,
+      "image": "neck_unlit_albedo_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.3232885692302048,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.28907558341620426,
+      "highpassPixelLuminanceRange": 2.3773141159517763,
+      "maxTriangleInterpolationFieldErrorDegrees": 3.4447045672378436
+    },
+    {
+      "row": 600,
+      "image": "neck_gray_original_normals_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.94790940282989,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.3240270110275991,
+      "highpassPixelLuminanceRange": 9.579303977086795,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.393996233693049
+    },
+    {
+      "row": 600,
+      "image": "neck_original_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.9540710264104949,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.2333007905067044,
+      "highpassPixelLuminanceRange": 9.148019868778704,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.393996233693049
+    },
+    {
+      "row": 600,
+      "image": "neck_no_normalmaps_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.9303321641592421,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.21653260814775058,
+      "highpassPixelLuminanceRange": 9.340484247797576,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.393996233693049
+    },
+    {
+      "row": 600,
+      "image": "neck_unlit_albedo_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.0590292349797821,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.1449276517734993,
+      "highpassPixelLuminanceRange": 2.0769795188355715,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.393996233693049
+    },
+    {
+      "row": 620,
+      "image": "neck_gray_original_normals_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.8751354186327209,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.08565930577133667,
+      "highpassPixelLuminanceRange": 6.17437075404635,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.874775181934373
+    },
+    {
+      "row": 620,
+      "image": "neck_original_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.8044930326222124,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.026918670137460018,
+      "highpassPixelLuminanceRange": 5.00842649869432,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.874775181934373
+    },
+    {
+      "row": 620,
+      "image": "neck_no_normalmaps_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.763244476886253,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.06774981759489286,
+      "highpassPixelLuminanceRange": 4.913401805035903,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.874775181934373
+    },
+    {
+      "row": 620,
+      "image": "neck_unlit_albedo_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": -0.306409730575919,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.17532060495524518,
+      "highpassPixelLuminanceRange": 1.3056994322271578,
+      "maxTriangleInterpolationFieldErrorDegrees": 7.874775181934373
+    },
+    {
+      "row": 640,
+      "image": "neck_gray_original_normals_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.5877678704228522,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.17328435988703497,
+      "highpassPixelLuminanceRange": 4.282984748205067,
+      "maxTriangleInterpolationFieldErrorDegrees": 1.4627456570849893
+    },
+    {
+      "row": 640,
+      "image": "neck_original_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.5286043939403517,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.1436699397022362,
+      "highpassPixelLuminanceRange": 4.1890493452320925,
+      "maxTriangleInterpolationFieldErrorDegrees": 1.4627456570849893
+    },
+    {
+      "row": 640,
+      "image": "neck_no_normalmaps_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.4957087490189421,
+      "correlationHighpassLuminanceContinuousFieldZ": -0.1655399232061832,
+      "highpassPixelLuminanceRange": 3.870913912517153,
+      "maxTriangleInterpolationFieldErrorDegrees": 1.4627456570849893
+    },
+    {
+      "row": 640,
+      "image": "neck_unlit_albedo_front",
+      "pixelRange": [
+        1030,
+        1090
+      ],
+      "correlationHighpassLuminanceInterpolatedNormalZ": 0.4365712751439227,
+      "correlationHighpassLuminanceContinuousFieldZ": 0.036111383483374664,
+      "highpassPixelLuminanceRange": 2.3642289161159624,
+      "maxTriangleInterpolationFieldErrorDegrees": 1.4627456570849893
+    }
+  ],
+  "sampledTriangles": 54,
+  "sourceZRange": [
+    1.4747842752714764,
+    1.490055878066922
+  ],
+  "sampledMaterialSlots": [
+    0,
+    1
+  ],
+  "maxInterpolationErrorDegrees": 7.874775181934373,
+  "sourceMapNotLiveTransformReadback": true,
+  "sourceProjectionMatchesActualMasks": 189,
+  "sourceProjectionMaskSamples": 190,
+  "sourceProjectionMismatches": [
+    {
+      "pixel": [
+        1086,
+        640
+      ],
+      "expectedSourceSlot": 1,
+      "actualPixelSlot": 0,
+      "match": false
+    }
+  ],
+  "imageSHA256": {
+    "neck_gray_original_normals_front": "bc3b9d1a37ddb51ba0f47fff9829ed1a51c8160e2dceee54c7aa59cdb4a0e25a",
+    "neck_original_front": "418538cba947c34942abe93b77f5e316c3094c57408be9c03157a83333eb66dd",
+    "neck_no_normalmaps_front": "a73d489798610b88e6519539725af9651b387d2c9d5d2128cd18b4e79d4ad9ce",
+    "neck_unlit_albedo_front": "ab9e6bcf656d0d264cad760db1507cd6013146a73f010015f598c8b1e5062d22"
+  },
+  "assetsWritten": false
+}

@@ -1,0 +1,39 @@
+{
+  "status": "LATERAL_NORMAL_FIELD28_CPU_PASS_ROOT_PIXELS_PENDING",
+  "sourceSHA": "b646a4d8c92ad70513eb05ff2fdfd9a71f0f5370e27fae9a8ced4beb30700b2d",
+  "candidateSHA": "114486473a35080d3d8cc21b55c5762e82d680cb8eaaf53e1419e1ffa9e4b2f0",
+  "changedCornerNormals": 6029,
+  "patchHeightRange": [
+    1.455,
+    1.515
+  ],
+  "fullHeightWeightRange": [
+    1.466,
+    1.495
+  ],
+  "angularAbsSinZeroFull": [
+    0.35,
+    0.65
+  ],
+  "decodedDesiredFieldMaxVectorError": 0.0007087622736259115,
+  "unmodifiedCornerEncodedAndDecodedExact": true,
+  "allSharpFlagsExact": true,
+  "other32ModulesExact": true,
+  "geometryTopologyUVWeightsMaterialsTexturesExact": true,
+  "bones49RestHierarchyExact": true,
+  "seamSharedVertices": 220,
+  "seamMinimumNormalDot": 0.9999997485564036,
+  "fadeBoundaryChecks": [
+    {
+      "height": 1.455,
+      "oneMicrometerInsidePatchMaxDeltaVector": 3.0878785288415485e-13
+    },
+    {
+      "height": 1.515,
+      "oneMicrometerInsidePatchMaxDeltaVector": 4.965005381612941e-13
+    }
+  ],
+  "assetsWritten": false,
+  "rendered": false,
+  "method": "Exact approved broad lateral taper from evaluate_proposed_field.py; linear endpoint unit-normal field in height, smooth angular and height fades"
+}

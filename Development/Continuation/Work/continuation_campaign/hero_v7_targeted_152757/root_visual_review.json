@@ -1,0 +1,29 @@
+{
+  "status": "SCOPED_NECK_VISUAL_PASS",
+  "viewsOpened": [
+    "neck_gray_original_normals_front.png",
+    "neck_gray_original_normals_front_skin_mask.png",
+    "neck_gray_original_normals_minus45_right.png",
+    "neck_gray_original_normals_minus45_right_skin_mask.png",
+    "neck_original_front.png",
+    "neck_original_front_skin_mask.png",
+    "neck_original_minus45_right.png",
+    "neck_original_minus45_right_skin_mask.png"
+  ],
+  "imageSha256": {
+    "neck_gray_original_normals_front.png": "0e99d5b39686265b0a08c821cb3fa147874684a5c30f8222c33980a4f85865f1",
+    "neck_gray_original_normals_front_skin_mask.png": "1edfd59509cecb4a46a22efea09aa8db97cd6d10460b266ca36be8a9df9539e5",
+    "neck_gray_original_normals_minus45_right.png": "c74e170e3d6d4758c0614b2c1a19d0991b0bbd0fe14a7d3301c7baef8cf21093",
+    "neck_gray_original_normals_minus45_right_skin_mask.png": "42e5994c310ca0122141cc4dc9392311f46636c646ed006c1c307009ee77dfc6",
+    "neck_original_front.png": "b1d5a5f871b29f6b22e232c48ae838d9d6b3af0e326f276aa6e0ebef105de43d",
+    "neck_original_front_skin_mask.png": "1edfd59509cecb4a46a22efea09aa8db97cd6d10460b266ca36be8a9df9539e5",
+    "neck_original_minus45_right.png": "32839f4820962ceeb2c106511fa553747056bfee1244a3566dd3f39b15e8e4bd",
+    "neck_original_minus45_right_skin_mask.png": "42e5994c310ca0122141cc4dc9392311f46636c646ed006c1c307009ee77dfc6"
+  },
+  "brightVerticalLowerNeckStripes": "absent in original and gray front/posed views",
+  "wholeCharacterAccepted": false,
+  "standaloneAccepted": false,
+  "nativeExitCode": 0,
+  "preferencesAndSavesRestoredExactly": true,
+  "consoleErrors": 0
+}
