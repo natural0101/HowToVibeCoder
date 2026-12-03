@@ -1,0 +1,57 @@
+{
+  "source_hashes": {
+    "Assets\\Scripts\\Runtime\\Core\\GameStateManager.cs": "7dfd0753e6958f2df1f2d6a4447a05c660d40cb80dbf77fb1be4604ef5f33cb4",
+    "Assets\\Scripts\\Runtime\\UI\\GameUIManager.cs": "9ad29e4177579709479f3248d9fb7c563b2f6b5732c89e825901bebfc94b9b8b",
+    "Assets\\Scripts\\Runtime\\UI\\ShellTheme.cs": "1539ce00b6b7a6f5676e89d99d72883f3b03d00e13f45696b99adcc7107bf688"
+  },
+  "fonts": [
+    {
+      "file": "NotoSansCJKsc-Bold.otf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-Bold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-ExtraBold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-Medium.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-Regular.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-SemiBold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Onest-Variable.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "RussoOne-Regular.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Unbounded-Bold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Unbounded-ExtraBold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Unbounded-SemiBold.ttf",
+      "missing_cyrillic": []
+    },
+    {
+      "file": "Unbounded-Variable.ttf",
+      "missing_cyrillic": []
+    }
+  ]
+}
