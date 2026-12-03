@@ -1052,7 +1052,7 @@ namespace HowToVibeCoder.Entities
             if (!impact) return;
             OfficePropChaos.TriggerBlast(wallPos, 11f, 12.5f);
             PlayerFPSController.Instance?.AddCameraShake(0.75f);
-            StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 1f, 0.55f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("boss_impact", wallPos, 0.8f, 1f);
         }
 
         private void TickCombat(float dt)
@@ -1171,7 +1171,7 @@ namespace HowToVibeCoder.Entities
                 }
 
                 PlayerFPSController.Instance?.AddCameraShake(0.68f);
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("shotgun_blast", slamOrigin, 0.96f, 0.48f);
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("boss_impact", slamOrigin, 0.8f, 0.96f);
                 StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", slamOrigin, 1.0f, 0.62f);
             }
         }
@@ -1413,7 +1413,7 @@ namespace HowToVibeCoder.Entities
                 Vector3 aim = chosenTarget + new Vector3(UnityEngine.Random.Range(-1.35f, 1.35f), 0f, UnityEngine.Random.Range(-1.35f, 1.35f));
                 BossTokenMissile.Spawn(origin, (aim - origin).normalized);
             }
-            StudioAudioSystem.Instance?.PlaySfx("chatgun_beam", 0.9f, 0.85f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("chatgun_beam", transform.position + Vector3.up * 2.4f, 0.60f, 0.98f);
         }
 
         public void NotifyEnteredWaterPuddle(bool electrified)
@@ -1686,7 +1686,7 @@ namespace HowToVibeCoder.Entities
             HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp.Blast(p,5.2f);
             BossOrdnance.Scorch(p);
             OfficePropChaos.TriggerBlast(p, 5.2f, 8.2f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("shotgun_blast", p, 0.55f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("boss_impact", p, 0.50f, 1f);
             Destroy(gameObject);
         }
     }

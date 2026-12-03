@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "checks": 65,
+  "suites": [
+    {
+      "suite": "ThermalTests",
+      "checks": 42,
+      "compileExit": 0,
+      "runExit": 0,
+      "stdout": "PASS thermal integration checks=42",
+      "generatedSourceSha256": "de24964a63a74fb1a79c8eab1bb6d8fed7aa236ac0f330c5816ebfecb6f82c2b"
+    },
+    {
+      "suite": "EnvironmentTests",
+      "checks": 23,
+      "compileExit": 0,
+      "runExit": 0,
+      "stdout": "PASS environment contact checks=23",
+      "generatedSourceSha256": "28fe403d587aeecc25dcdaa4f291434bacf2bc117979fbad6e60bed874b79e01"
+    }
+  ],
+  "source": "Assets/Scripts/Runtime/Player/WeaponSystem.cs",
+  "sourceSha256": "ffa4f6ffb0c5ea844778086888d7a9b8eaa15ccc77869d1d8ab1613b38b43e94",
+  "vfxSourceSha256": "e72639dd8ac96a399f8b0cf2fc3afda45a2c929638f3a11ec12acbd18c1c1fde",
+  "nativeLaunches": 0,
+  "workers": 2,
+  "perProcessTimeoutSeconds": 120,
+  "scope": "Actual current arithmetic methods and DPS declaration; simulated contact reset boundaries. Does not execute input, physics, colliders, particles, NPC behavior or Unity lifecycle."
+}

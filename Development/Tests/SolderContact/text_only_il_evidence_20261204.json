@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "comparison": "Actual QA07 development Player assembly versus current sources compiled offline with the same preserved QA07 Player options and references. Shipping build remains a separate acceptance.",
+  "metadataIlRowsCompared": 188876,
+  "methodsCompared": 2142,
+  "ilInstructionsCompared": 168824,
+  "changedInstructionCount": 1,
+  "exactLiteralChange": {
+    "method": "WeaponSystem.ApplyComedyFriendlyFireHit",
+    "offset": 240,
+    "opcode": "ldstr",
+    "before": "Р”СЂСѓР¶РµСЃС‚РІРµРЅРЅС‹Р№ С€Р»РµРїРѕРє РїРѕ {0}!",
+    "after": "Дружественный шлепок по {0}!"
+  },
+  "hashes": {
+    "exactQa07AssemblySha256": "d8822f920a06de0ef1f16e569e28b25fcd1ffcf8273e2810f88a57cf2b44b2ea",
+    "currentOfflineAssemblySha256": "d747b6f90e55eaadf24c86ae01a78e7ffc0615c89e67b6f0d65ae8037c06a286",
+    "sourceBeforeSha256": "ffa4f6ffb0c5ea844778086888d7a9b8eaa15ccc77869d1d8ab1613b38b43e94",
+    "sourceAfterSha256": "ca77add5695ad461a99cd267789f0aa955ad40ac7d7bb5919cd9dc2b069d24b3",
+    "playerResponseSha256": "8099f08f3fc15662f82b32db7e42114380a12f5c55664730dbec998c27ea83bf"
+  },
+  "scope": "Compared assembly/type/member metadata and IL instructions; all compared entries matched except this Russian literal. Two comment repairs do not change IL. MVID, timestamps, debug symbols and source paths excluded. No native game acceptance implied.",
+  "nativeUnityPlayerLaunched": false,
+  "runtimeProductUnchangedByComparison": true
+}

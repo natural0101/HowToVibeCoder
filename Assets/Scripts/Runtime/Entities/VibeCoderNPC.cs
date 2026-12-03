@@ -64,6 +64,7 @@ namespace HowToVibeCoder.Entities
         private float _hitFlashTimer;
         private bool _hitFlashActive;
         private float _flinchT;
+        private float _nextBurnVoiceTime;
         private Vector3 _knockbackVel;
         private VolumetricLightningVFX _stunArc;
         private Light _shinyLight;
@@ -181,6 +182,7 @@ namespace HowToVibeCoder.Entities
             SpeciesIndex = Mathf.Clamp(speciesIdx, 0, GameStateManager.VibeCoderSpecies.Length - 1);
             Species = GameStateManager.VibeCoderSpecies[SpeciesIndex];
             IsEnforcer = enforcer;
+            _nextBurnVoiceTime = 0f;
             IsShiny = isShiny;
             IsThrown = false;
             _abilityCooldown = UnityEngine.Random.Range(2.4f, 4.2f);
@@ -1387,6 +1389,7 @@ namespace HowToVibeCoder.Entities
         public bool ApplyDamage(DamageInfo info)
         {
             var gsm = GameStateManager.Instance;
+            bool thermalContact = info.Kind == DamageKind.SolderingIron;
             if (IsSlacking && (info.Kind == DamageKind.Belt || info.Kind == DamageKind.SolderingIron))
             {
                 IsSlacking = false;
@@ -1401,7 +1404,7 @@ namespace HowToVibeCoder.Entities
                 }
                 gsm.SlackingCount--;
                 gsm.AddCash(15, LocalizationDB.T("Кадр снова пишет код", "Coder is back to shipping code"));
-                StudioAudioSystem.Instance?.PlaySfx("galley_whack", .9f);
+                if (!thermalContact) StudioAudioSystem.Instance?.PlaySfx("galley_whack", .9f);
                 return true;
             }
             if (IsGuru || IsEnforcer)
@@ -1410,8 +1413,8 @@ namespace HowToVibeCoder.Entities
                 Health = Mathf.Max(0, Health - info.Amount);
                 _hitFlashTimer = HitFlashDuration;
                 _hitFlashActive = true;
-                _flinchT = 1f;
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
+                if (!thermalContact) _flinchT = 1f;
+                PlayDamageVoice(thermalContact);
                 if (Health == 0)
                 {
                     FloorThreatDirector.Instance.Defeated(this);
@@ -1435,19 +1438,25 @@ namespace HowToVibeCoder.Entities
                 hpLoss *= 0.5f;
                 egoDamage *= 0.5f;
                 Vector3 hitPt = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : (transform.position + Vector3.up * 1.1f);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPt, -info.HitDirection, 10, new Color(0.22f, 0.88f, 1f));
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", hitPt, 0.55f, 1.45f);
+                if (!thermalContact)
+                {
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPt, -info.HitDirection, 10, new Color(0.22f, 0.88f, 1f));
+                    StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", hitPt, 0.55f, 1.45f);
+                }
             }
 
             Ego = Mathf.Max(0f, Ego - egoDamage);
             Health = Mathf.Max(1f, Health - hpLoss);
             _hitFlashTimer = HitFlashDuration;
             _hitFlashActive = true;
-            _flinchT = 1f;
-            _knockbackVel = new Vector3(info.HitDirection.x, 0f, info.HitDirection.z).normalized * 5.2f;
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
+            if (!thermalContact)
+            {
+                _flinchT = 1f;
+                _knockbackVel = new Vector3(info.HitDirection.x, 0f, info.HitDirection.z).normalized * 5.2f;
+            }
+            PlayDamageVoice(thermalContact);
 
-            if (info.Kind == DamageKind.SolderingIron || info.Kind == DamageKind.Electric)
+            if (info.Kind == DamageKind.Electric)
             {
                 if (_stunArc == null)
                 {
@@ -1465,6 +1474,14 @@ namespace HowToVibeCoder.Entities
                 State = CoderAIState.Combat;
             }
             return true;
+        }
+
+        private void PlayDamageVoice(bool thermalContact)
+        {
+            // Continuous contact should not stack a new voice on every damage tick.
+            if (thermalContact && Time.time < _nextBurnVoiceTime) return;
+            if (thermalContact) _nextBurnVoiceTime = Time.time + 0.8f;
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.72f, UnityEngine.Random.Range(0.88f, 1.18f));
         }
 
         private void EnterSubduedState()

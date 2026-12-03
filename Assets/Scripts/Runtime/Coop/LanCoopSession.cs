@@ -1460,10 +1460,6 @@ namespace HowToVibeCoder.Coop
                     CombatJuiceVFX.Instance?.SpawnMuzzleFlash(muzzle, transform.forward, 0.85f, _currentWeapon == WeaponType.SawedOff);
                     CombatJuiceVFX.Instance?.SpawnBulletTracer(muzzle, muzzle + transform.forward * 18f, 0.028f, 0.06f);
                 }
-                else if (_currentWeapon == WeaponType.SolderingIron)
-                {
-                    VolumetricLightningVFX.SpawnArc(muzzle, muzzle + transform.forward * 2.2f, 0.18f, 0.09f, 2);
-                }
             }
         }
 

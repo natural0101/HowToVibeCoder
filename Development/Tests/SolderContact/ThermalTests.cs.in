@@ -1,0 +1,15 @@
+using System; class ThermalTests {
+// __PRODUCTION_DPS__
+
+// __PRODUCTION_METHOD__
+
+static int checks;
+static void Check(bool yes,string what){checks++;if(!yes)throw new Exception(what);}
+static float Hold(int fps,int seconds){float bank=0,total=0;for(int f=0;f<fps*seconds;f++)total+=SolderDamageStep(ref bank,1f/fps);Check(bank<.0001f,"no time lost at whole seconds fps"+fps);return total;}
+static void Main(){foreach(int fps in new[]{15,20,30,60,90,120,144,240}){
+float one=Hold(fps,1),two=Hold(fps,2);Check(Math.Abs(one-SolderContactDps)<.002f,"one second correct at"+fps);Check(Math.Abs(two-2*one)<.004f,"double hold double damage"+fps);}
+float b=0;Check(SolderDamageStep(ref b,.04f)==0,"no start burst");Check(SolderDamageStep(ref b,.04f)==0,"no sub-tick burst");Check(Math.Abs(SolderDamageStep(ref b,.02f)-SolderContactDps*.1f)<.001f,"first100ms");
+b=.08f; b=0;Check(SolderDamageStep(ref b,.02f)==0,"release/target change clears old residual");
+b=0;float sum=0;foreach(float dt in new[]{.017f,.033f,.15f,.2f,.3f,.3f})sum+=SolderDamageStep(ref b,dt);Check(Math.Abs(sum-SolderContactDps)<.002f,"irregular cadence time integral");
+b=0;foreach(float bad in new[]{0f,-1f,float.NaN,float.PositiveInfinity,float.NegativeInfinity})Check(SolderDamageStep(ref b,bad)==0&&b==0,"invalid/no time has no damage");Console.WriteLine("PASS thermal integration checks="+checks);
+}}

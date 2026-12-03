@@ -1,0 +1,28 @@
+{
+  "status": "EXACT_THREE_LINES_RESTORED_FROM_HEAD",
+  "source": "Assets/Scripts/Runtime/Player/WeaponSystem.cs",
+  "sourceBeforeSha256": "ffa4f6ffb0c5ea844778086888d7a9b8eaa15ccc77869d1d8ab1613b38b43e94",
+  "sourceAfterSha256": "ca77add5695ad461a99cd267789f0aa955ad40ac7d7bb5919cd9dc2b069d24b3",
+  "changedLines": [237, 1180, 1323],
+  "changes": {
+    "russianLocalizationArguments": 1,
+    "comments": 2,
+    "restoredRussianKey": "Дружественный шлепок по {0}!",
+    "allOtherBytesUnchanged": true,
+    "bomPreserved": true,
+    "newlineCountsPreserved": true
+  },
+  "portableCheck": {
+    "script": "text_repair_check.py",
+    "status": "PASS",
+    "checks": 4,
+    "requirements": "Python 3 standard library only"
+  },
+  "review": {
+    "status": "PASS_AFTER_EXACT_TEXT_REPAIR",
+    "otherCriticalRegressionsFound": 0,
+    "scope": "Independent source diff review of solder contact, audio routing and travel income. No main-menu, scene, UI or model asset changes in the reviewed diff."
+  },
+  "acceptanceBoundary": "This text-only delta follows QA07 native gameplay acceptance. QA07 remains earlier gameplay evidence. Shipping requires a separate fresh build containing the corrected text. No previously passed gameplay suite was repeated for this string/comment repair.",
+  "privacy": "No local absolute paths, temporary artifacts, backups, user preferences or save snapshots included."
+}

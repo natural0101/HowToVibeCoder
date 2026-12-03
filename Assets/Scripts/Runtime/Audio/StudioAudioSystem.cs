@@ -62,6 +62,8 @@ namespace HowToVibeCoder.Audio
         private const int Sfx3DPoolSize = 12;
 
         private readonly Dictionary<string, AudioClip> _sfxCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, AudioClip[]> _weaponSfxTakes = new Dictionary<string, AudioClip[]>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> _lastWeaponSfxTake = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AudioClip> _musicCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Dictionary<string, AudioClip>> _voCacheByLang = new Dictionary<string, Dictionary<string, AudioClip>>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _discoveredVoLanguages = new List<string>();
@@ -416,10 +418,42 @@ namespace HowToVibeCoder.Audio
             _crossfadeT = 0f;
         }
 
+        private AudioClip ResolvePlaybackSfx(string clipName)
+        {
+            bool weapon = string.Equals(clipName, "uzi_shot", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(clipName, "shotgun_blast", StringComparison.OrdinalIgnoreCase);
+            if (!weapon) return LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            if (!_weaponSfxTakes.TryGetValue(clipName, out var takes))
+            {
+                var available = new List<AudioClip>(3);
+                foreach (string suffix in new[] { "", "_02", "_03" })
+                {
+                    var take = LoadSfxClip(clipName + suffix);
+                    if (take != null && !available.Contains(take)) available.Add(take);
+                }
+                takes = available.ToArray();
+                _weaponSfxTakes[clipName] = takes;
+            }
+            // Optional takes may be absent in an older asset catalog. Never synthesize
+            // a missing variant, and keep the original take usable on its own.
+            if (takes.Length == 0) return LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            int previous = _lastWeaponSfxTake.TryGetValue(clipName, out int last) ? last : -1;
+            int draw = UnityEngine.Random.Range(0, takes.Length - (previous >= 0 && takes.Length > 1 ? 1 : 0));
+            int selected = SelectSfxTake(takes.Length, previous, draw);
+            _lastWeaponSfxTake[clipName] = selected;
+            return takes[selected];
+        }
+
+        private static int SelectSfxTake(int count, int previous, int draw)
+        {
+            if (count <= 1) return 0;
+            return previous >= 0 && draw >= previous ? draw + 1 : draw;
+        }
+
         public void PlaySfx(string clipName, float volumeScale = 1f, float pitch = 1f)
         {
             if (!_initialized) return;
-            AudioClip clip = LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            AudioClip clip = ResolvePlaybackSfx(clipName);
             if (clip == null) return;
             NormalizeVolumes();
             ApplyGameplayPause(ShouldPauseGameplay());
@@ -438,7 +472,7 @@ namespace HowToVibeCoder.Audio
         public void PlaySfxAtPoint(string clipName, Vector3 worldPos, float volumeScale = 1f, float pitch = 1f)
         {
             if (!_initialized) return;
-            AudioClip clip = LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            AudioClip clip = ResolvePlaybackSfx(clipName);
             PlaySfxAtPoint(clip, worldPos, volumeScale, pitch);
         }
 

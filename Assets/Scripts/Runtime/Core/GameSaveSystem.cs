@@ -161,7 +161,9 @@ namespace HowToVibeCoder.Core
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
-                data.Contracts = null; data.Floor2 = null; data.UpperFloorProgress = null;
+                // Clear floor-specific contracts while carrying the cumulative shift income.
+                data.Contracts = new GameStateManager.ContractSaveState { TotalEarned = gsm.TotalEarned, EarnedAtAcceptance = gsm.TotalEarned };
+                data.Floor2 = null; data.UpperFloorProgress = null;
                 data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;

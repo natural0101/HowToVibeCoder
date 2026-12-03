@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "provenance": "Executed external candidate tests before the Editor-only filter was installed; portable wrapper prepared later without recompiling during shipping02.",
+  "source": "Assets/Scripts/Editor/ShippingPipelineAttributeFilter.cs",
+  "sourceSha256": "b6d60334d76caea5ce3377867d32fa652fbe7b851ea58e492e266b3c3189a2a5",
+  "actualEditorReferenceCompile": "PASS",
+  "actualRejectedShipping01Audit": {
+    "managedAssemblies": 144,
+    "attributesTypes": 19,
+    "attributesAssemblyReferences": [
+      "netstandard",
+      "UnityEngine.CoreModule"
+    ],
+    "incomingReferences": 0,
+    "attributesSha256": "5ed3e932b6d7a84521c02b21782ef59c22182fcaca1ae82f7e321f73ef60abc1",
+    "onlyForbiddenAssembly": "Unity.Pipeline.Attributes.dll"
+  },
+  "compiledMethodChecks": 10,
+  "developmentInputsPreserved": true,
+  "incomingReferenceFailsClosed": true,
+  "metadataOnlyProductAssemblyInspection": true,
+  "payloadUnchanged": true,
+  "nativeUnityPlayerLaunched": false,
+  "originalExecutedHarnessSha256": "000ced058e456f5c20d3512efe78b896476ba4963da4dd4788ca0e8b37d8f9c0",
+  "portableHarnessAdaptation": "Same ten checks and actual production filter compilation; optional synthetic assembly inputs added so historical payloads are not required. Portable adaptation has not yet been executed.",
+  "supportedApi": "UnityEditor.Build.IFilterBuildAssemblies.OnFilterAssemblies; post-compilation build input filtering, not payload deletion",
+  "scope": "Proves input-list filtering and rejection cases. Does not prove a new Unity build, final payload, installation or Player behavior."
+}

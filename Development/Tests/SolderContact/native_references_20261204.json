@@ -1,0 +1,72 @@
+{
+  "buildLabel": "QA07",
+  "evidence": [
+    {
+      "run": "20261204_011829_5b698ef7",
+      "artifactRoot": "%TEMP%/teamon-codex-artifacts/htvc-windows-qa/20261204_011829_5b698ef7",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "receiptStatus": "PASS_REVIEW_REQUIRED",
+      "probeStatus": "PASS_REVIEW_REQUIRED",
+      "checks": 129,
+      "allChecksPass": true,
+      "nativeExitCode": 0,
+      "errors": [],
+      "logFindings": [],
+      "exactRestore": {
+        "prefsRestored": true,
+        "editorPrefsRestored": true,
+        "savesAndCharacterRestored": true
+      },
+      "receiptSha256": "23115c776d3942c11c7225f0bfe58f9d373581df341e8062eeb2f8e93444fe3e",
+      "probeSha256": "3f80529c8157482a4d4f7be81ecd5bb35c45886712acc7ef2e643b0e65f43e9e",
+      "scope": "External synthetic InputSystem fixture, NOT OS focus/input or earned campaign. Existing ordinary NPC, AI frozen, health1000/ego10000 explicitly seeded before each trial; actual NPC.ApplyDamage remains intact. Runtime poses, collider obstruction and owned-weapon mask are fixture state only. Fresh gameplay-camera screenshots require visual review.",
+      "screenshots": [
+        "01-idle.png",
+        "02-released.png",
+        "03-contact-smoke.png",
+        "04-away.png",
+        "05-paused.png",
+        "06-recovered-contact.png",
+        "07-contact-fov60.png",
+        "08-contact-fov95.png"
+      ]
+    },
+    {
+      "run": "20261204_011926_b0331602",
+      "artifactRoot": "%TEMP%/teamon-codex-artifacts/htvc-windows-qa/20261204_011926_b0331602",
+      "resolution": [
+        1280,
+        720
+      ],
+      "receiptStatus": "PASS_REVIEW_REQUIRED",
+      "probeStatus": "PASS_REVIEW_REQUIRED",
+      "checks": 130,
+      "allChecksPass": true,
+      "nativeExitCode": 0,
+      "errors": [],
+      "logFindings": [],
+      "exactRestore": {
+        "prefsRestored": true,
+        "editorPrefsRestored": true,
+        "savesAndCharacterRestored": true
+      },
+      "receiptSha256": "0313ba142a83a2f80c27e92591f230cf4c90335f3541da535b5ab27e807f7055",
+      "probeSha256": "ec2c30dbe1e765a528bd57d7647f0e0632df29efa174945bd30f7cbc0f3318dd",
+      "scope": "External synthetic InputSystem fixture, NOT OS focus/input or earned campaign. Existing ordinary NPC, AI frozen, health1000/ego10000 explicitly seeded before each trial; actual NPC.ApplyDamage remains intact. Runtime poses, collider obstruction and owned-weapon mask are fixture state only. Fresh gameplay-camera screenshots require visual review.",
+      "screenshots": [
+        "01-idle.png",
+        "02-released.png",
+        "03-contact-smoke.png",
+        "04-away.png",
+        "05-paused.png",
+        "06-recovered-contact.png",
+        "07-contact-fov60.png",
+        "08-contact-fov95.png"
+      ]
+    }
+  ],
+  "visualReview": "Root reported review of all16 full-resolution PNGs: visible smoke at real tip, no arc/swing, shoulder contact, FOV60/95 with overlay74 accepted. Not a new native run by this test harness."
+}

@@ -1,0 +1,184 @@
+{
+  "status": "NATIVE_FINALE_VERIFIED_ROOT_VISUAL_ACCEPTED",
+  "build": "QA07 development Windows Player",
+  "scope": "Loaded the exact already-earned final checkpoint; synthetic UI interactions, no presentation/gameplay prerequisite fixture. This gate verifies localized Victory, menu/Continue and New Game behavior. Full earned campaign lineage is separate. Not native OS focus/input, shipping or installed-build acceptance.",
+  "parentCampaign": {
+    "artifactDirectory": "20261204_021609_2e920320",
+    "status": "CAMPAIGN_FINAL_REACHED",
+    "receiptSha256": "2133db958dcee9b438e66d324389cde18ab32406f5592a575668d2267c51a5e8",
+    "campaignReportSha256": "9d8cb831d0bd9c8b550dd3260c1162d077899e7730b3e8ad785f1ef8a929a8a4",
+    "checkpointSha256": "875ed670fe7ca3619c3ec147b264a8e8a0e89e7e5470074d618d5bced6a482d7",
+    "floor": 4,
+    "cash": 8205,
+    "earned": 9590,
+    "nativeExitCode": 0,
+    "exactPreferencesAndSaveRestore": true,
+    "runtimeLogFindings": []
+  },
+  "victory": {
+    "languages": [
+      "ru",
+      "en",
+      "zh"
+    ],
+    "rank": "B",
+    "score": 95,
+    "earned": 9590,
+    "cash": 8205
+  },
+  "visualReview": {
+    "status": "ROOT_REPORTED_ACCEPTED",
+    "imagesViewed": 10,
+    "scope": "Root reported opening all10 fresh native images and accepting their rendered result. Independent evidence preparation rehashed and checked dimensions of all images; it does not claim another visual review.",
+    "rawReceiptsStillSay": "PASS_REVIEW_REQUIRED / visualReview PENDING; separate root visual acceptance is recorded here without rewriting raw receipts."
+  },
+  "runs": [
+    {
+      "artifactDirectory": "20261204_021645_8e3f26cb",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "receiptSha256": "2f9968c66963c7a7f5438a506d48c8e8163dd38ae1f45864d7a60ad8348d91bd",
+      "probeSha256": "2f0df30820b278c6c4addb05d5315deba83aba1d19d350ab07a33cf7aaa2d4f3",
+      "playerLogSha256": "282955005f772e53557ff37a2c6de25a030695147e53a0fba497e3a5bd8f9f15",
+      "externalAssemblySha256": "6c0d5da29e2cb987745fd5f454a006fc86dd94d290d71fe3bfbd9da9c4c312b1",
+      "sourceBundleSha256": "177b2adc71a9b629e546a164f21d554a7b084291e944e04b2f603605d744decb",
+      "builtAssemblyCSharpSha256": "d8822f920a06de0ef1f16e569e28b25fcd1ffcf8273e2810f88a57cf2b44b2ea",
+      "nativeExitCode": 0,
+      "exactPreferencesAndSaveRestore": true,
+      "errors": [],
+      "runtimeLogFindings": [],
+      "initialContinue": true,
+      "returnedToMenu": true,
+      "continueRestoredVictory": true,
+      "newGameResetToFloor1ZeroCashAndIncome": true,
+      "images": [
+        {
+          "file": "final-victory-ru.png",
+          "sha256": "5f9311efb48e28a835f02555ee2934fd697188f303887845dbf51a0d3f59fa79",
+          "language": "ru",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "final-victory-en.png",
+          "sha256": "46acf5815e0be9754f9b213d33c5389dfd8e3e3de0eae78b778496fe2f85bed0",
+          "language": "en",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "final-victory-zh.png",
+          "sha256": "5bd780af2b376cfa9bfb861420985b9f9314e53a2dffcc81efc0943d87601b50",
+          "language": "zh",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "continued-victory.png",
+          "sha256": "453ffd3ff1f342b89f3dc8a8d912f387d6b30c0dbf70f3a740c0e63ecf3413af",
+          "language": "ru",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "new-game-reset.png",
+          "sha256": "799fcc0d979564d6b26418a09129ac59086ccec9cdf65cd20d1235e11f8f14fe",
+          "language": "ru",
+          "floor": 1,
+          "cash": 0,
+          "earned": 0,
+          "score": 0,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "artifactDirectory": "20261204_021736_6970d2af",
+      "resolution": [
+        1280,
+        720
+      ],
+      "receiptSha256": "319a0e1a28930e844642fdb30116ef8b728f32338ff3a6b2a295fe3fb70f2a67",
+      "probeSha256": "5b995414e034ff9a8ac07284c18d1be547bdcbfbf31f7167bb8691d1d7a23249",
+      "playerLogSha256": "4feac822adb6a52b9b8cccb1fe57f314d922d4036605856502e47deef709d0b0",
+      "externalAssemblySha256": "201b136e810b22aeb6c82eb6a6c8cd91586899520d06d2d00f1775de420f769b",
+      "sourceBundleSha256": "177b2adc71a9b629e546a164f21d554a7b084291e944e04b2f603605d744decb",
+      "builtAssemblyCSharpSha256": "d8822f920a06de0ef1f16e569e28b25fcd1ffcf8273e2810f88a57cf2b44b2ea",
+      "nativeExitCode": 0,
+      "exactPreferencesAndSaveRestore": true,
+      "errors": [],
+      "runtimeLogFindings": [],
+      "initialContinue": true,
+      "returnedToMenu": true,
+      "continueRestoredVictory": true,
+      "newGameResetToFloor1ZeroCashAndIncome": true,
+      "images": [
+        {
+          "file": "final-victory-ru.png",
+          "sha256": "b01721daeb7b37fad2ef0444b878b13e6132949e76cee6e72ac8a15e9230b17f",
+          "language": "ru",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "final-victory-en.png",
+          "sha256": "2fdb070b3f301c5a42e7bdda8806b32d9b12ff8d1d39151f7809cd808de43ea6",
+          "language": "en",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "final-victory-zh.png",
+          "sha256": "fedf9b1a7b0ec266010c976329d836b43079d6c12f3d466056e29921a3a959e1",
+          "language": "zh",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "continued-victory.png",
+          "sha256": "a07e6fe5ba77b8c8ade442009243df728dafa01eb080b723f7a837cb2141747d",
+          "language": "ru",
+          "floor": 4,
+          "cash": 8205,
+          "earned": 9590,
+          "score": 95,
+          "rank": "B"
+        },
+        {
+          "file": "new-game-reset.png",
+          "sha256": "eb0eebc4d37128b2fa9ee98315dfac9254d81ea85b2bce2642b7d34fbb4e07a7",
+          "language": "ru",
+          "floor": 1,
+          "cash": 0,
+          "earned": 0,
+          "score": 0,
+          "rank": null
+        }
+      ]
+    }
+  ],
+  "privacy": "Compact sanitized references only; no absolute local paths, private preferences, save contents, backups or temporary files embedded."
+}

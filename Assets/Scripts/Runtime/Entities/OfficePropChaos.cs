@@ -195,6 +195,8 @@ namespace HowToVibeCoder.Entities
 
         private void HandleWeaponFired(WeaponType weapon, Vector3 origin, Vector3 dir)
         {
+            // A hot contact tool has no blast impulse on nearby office props.
+            if (weapon == WeaponType.SolderingIron) return;
             if (!_sceneScanned) ScanSceneProps();
             Vector3 fwd = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.forward;
 
@@ -227,9 +229,6 @@ namespace HowToVibeCoder.Entities
                     break;
                 }
 
-                case WeaponType.SolderingIron:
-                    ApplyBlastInternal(origin + fwd * 1.8f, 2.0f, 3.4f, origin, fwd, 70f);
-                    break;
             }
         }
 

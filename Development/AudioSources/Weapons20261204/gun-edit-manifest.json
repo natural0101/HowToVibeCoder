@@ -1,0 +1,74 @@
+[
+  {
+    "name": "uzi_shot",
+    "source": "Carl Gustav M45/G_31P.wav",
+    "sourceSha256": "5982c6c2fa44545b750ba6217ed57797a6a15c02f5c9943ac0e99e5f3ab2b158",
+    "startSeconds": 0.30828125,
+    "durationSeconds": 0.24,
+    "peak": 0.34,
+    "rms": 0.028675833680241108,
+    "sha256": "0a27f18cc87a4c4af11610b60c3bae97b2c72ab4de222db735fe45e1da002d1c",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  {
+    "name": "uzi_shot_02",
+    "source": "Carl Gustav M45/G_31P.wav",
+    "sourceSha256": "5982c6c2fa44545b750ba6217ed57797a6a15c02f5c9943ac0e99e5f3ab2b158",
+    "startSeconds": 3.49925,
+    "durationSeconds": 0.24,
+    "peak": 0.34,
+    "rms": 0.025920953108111117,
+    "sha256": "81219d207b850b196f333ae253b10a4c4e8d738499fcad9c00751ccf1db9a601",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  {
+    "name": "uzi_shot_03",
+    "source": "Carl Gustav M45/G_31P.wav",
+    "sourceSha256": "5982c6c2fa44545b750ba6217ed57797a6a15c02f5c9943ac0e99e5f3ab2b158",
+    "startSeconds": 6.72575,
+    "durationSeconds": 0.24,
+    "peak": 0.34,
+    "rms": 0.02630826863016357,
+    "sha256": "eef892a3f8c95b8b918cf8389bfef3f504df6ae6d700749f7f26ee283028ebdf",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  {
+    "name": "shotgun_blast",
+    "source": "Nova/O_21P.wav",
+    "sourceSha256": "5661d0625e4634f19e6e316c13693b80c8e28cd9f716cf9c75c465153ae40815",
+    "startSeconds": 0.42915625,
+    "durationSeconds": 0.65,
+    "peak": 0.52,
+    "rms": 0.0251821069119116,
+    "sha256": "6ec6d405f7cb76808f618f1edb2b3d180f69c79ba2e5f9396a85c22f8e7c1374",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  {
+    "name": "shotgun_blast_02",
+    "source": "Nova/O_21P.wav",
+    "sourceSha256": "5661d0625e4634f19e6e316c13693b80c8e28cd9f716cf9c75c465153ae40815",
+    "startSeconds": 3.4634791666666667,
+    "durationSeconds": 0.65,
+    "peak": 0.52,
+    "rms": 0.025770831105459087,
+    "sha256": "dd9bccad5077f04af97cad86a0a390a37546c1e8ef4207fb114901747da4cb9a",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  {
+    "name": "shotgun_blast_03",
+    "source": "Model 12/K_22P.wav",
+    "sourceSha256": "ea19e9a0be4686054847a58b0a43f6be82fbe65345489f41aa02dbcf166d34d0",
+    "startSeconds": 0.84015625,
+    "durationSeconds": 0.65,
+    "peak": 0.52,
+    "rms": 0.030135727159790772,
+    "sha256": "905f1eb19535e7ebb7e202893fa58ce598022b3a71037fa3817ce215709f0dbf",
+    "sampleRate": 48000,
+    "channels": 1
+  }
+]

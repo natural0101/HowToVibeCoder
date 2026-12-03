@@ -11,8 +11,8 @@ namespace HowToVibeCoder.Player
     /// <summary>
     /// Full Floor 1 first-person weapon & hands system:
     /// BareHands + all 5 real 3D .glb weapons (CaptureNet, Belt, SolderingIron, MicroUzi, SawedOff),
-    /// calibrated hand-to-grip alignment matching fps_grips.json, continuous HDR forked 3D lightning
-    /// crackling on the Soldering Iron tip, URP HDR muzzle flashes, shotgun shockwave, belt sparks,
+    /// calibrated hand-to-grip alignment matching fps_grips.json, restrained solder-tip smoke,
+    /// continuous thermal contact, URP HDR muzzle flashes, shotgun shockwave, belt sparks,
     /// live GameAppearance skin & blazer sleeve tinting, WeaponSkin swaps, recoil, tracers & shell casings.
     /// </summary>
     public sealed class WeaponSystem : MonoBehaviour
@@ -38,7 +38,20 @@ namespace HowToVibeCoder.Player
         private readonly List<Material> _skinMaterials = new List<Material>();
         private readonly Dictionary<WeaponType, bool> _slotUsesGlbHands = new Dictionary<WeaponType, bool>();
         private Transform _solderTipAnchor;
-        private VolumetricLightningVFX _solderIdleArc;
+        private SolderContactVFX _solderSmoke;
+        private Component _solderContactTarget;
+        private float _solderContactSeconds;
+        private float _solderEnvironmentSeconds;
+        private bool _solderEnvironmentActivated;
+        private float _solderNextFireEvent;
+        public const float SolderContactDps = 52f / .46f;
+        public const float SolderContactReach = 1.15f;
+        public bool SolderHeating { get; private set; }
+        public bool SolderContactActive { get; private set; }
+        public float SolderEffectiveReach { get; private set; }
+        public int SolderDamageApplications { get; private set; }
+        public float SolderAppliedDamage { get; private set; }
+        public Transform SolderTipAnchor => _solderTipAnchor;
         private FirstPersonViewmodelCamera _viewmodelPresentation;
 
         private float _attackCooldown;
@@ -81,8 +94,11 @@ namespace HowToVibeCoder.Player
             GameAppearance.OnAppearanceChanged += HandleAppearanceChanged;
         }
 
+        private void OnDisable() => StopSolderContact();
+
         private void OnDestroy()
         {
+            StopSolderContact();
             if (Instance == this) Instance = null;
             foreach (var material in _skinMaterials)
             {
@@ -116,6 +132,7 @@ namespace HowToVibeCoder.Player
 
         private void SetScreenVisibility(GameScreen screen)
         {
+            if (screen != GameScreen.Playing) StopSolderContact();
             if (screen == GameScreen.Playing) UpdateViewmodelPose(0f);
             ViewmodelAnchor.gameObject.SetActive(screen == GameScreen.Playing);
         }
@@ -234,7 +251,7 @@ namespace HowToVibeCoder.Player
                 BuildFallbackViewmodelGeometry(slot.transform, type, accentColor);
             }
 
-            // Attach continuous crackling HDR forked 3D lightning directly to the Soldering Iron tip!
+            // Keep the physical chisel anchor; smoke originates here, never from the hand or camera.
             if (type == WeaponType.SolderingIron)
             {
                 Transform tipParent = weaponObj != null ? weaponObj.transform : slot.transform;
@@ -265,15 +282,7 @@ namespace HowToVibeCoder.Player
                     tip.GetComponent<Renderer>().sharedMaterial = copper;
                 }
 
-                _solderIdleArc = VolumetricLightningVFX.AttachContinuousArc(
-                    _solderTipAnchor,
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(-0.055f, 0.055f, 0.115f),
-                    0.0055f,
-                    2,
-                    false,
-                    0.13f);
-                _solderIdleArc.Segments = 8;
+                _solderSmoke = tipGo.AddComponent<SolderContactVFX>();
             }
 
             // Disable colliders on viewmodels so they never block player raycasts
@@ -404,6 +413,7 @@ namespace HowToVibeCoder.Player
             if (gsm != null && !gsm.HasWeapon(weapon) && weapon != WeaponType.BareHands) return;
 
             bool changed = EquippedWeapon != weapon;
+            if (changed) StopSolderContact();
             if (EquippedWeapon != WeaponType.BareHands && changed)
             {
                 _lastNonBareWeapon = EquippedWeapon;
@@ -485,7 +495,8 @@ namespace HowToVibeCoder.Player
         private void Update()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing)
+            { StopSolderContact(); return; }
 
             float dt = Time.deltaTime;
             _attackCooldown = Mathf.Max(0f, _attackCooldown - dt);
@@ -622,7 +633,8 @@ namespace HowToVibeCoder.Player
 
         private void HandleCombatInput(GameStateManager gsm)
         {
-            if (Player != null && (Player.IsDowned || Player.CarriedPartner != null)) return;
+            if (Player == null || Player.IsDowned || Player.Health <= 0f || Player.CarriedPartner != null)
+            { StopSolderContact(); return; }
 
             bool lookingAtDownedPartner = Player != null
                 && Player.CurrentInteractable is RemotePartnerAvatar downedPartner
@@ -641,6 +653,15 @@ namespace HowToVibeCoder.Player
                 StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.7f, 1.25f);
                 TryParryProjectiles();
             }
+
+            if (EquippedWeapon == WeaponType.SolderingIron)
+            {
+                if (GameInput.GetMouseButton(0) && !IsReloading && Player.isActiveAndEnabled)
+                    TickSolderContact(gsm, Time.deltaTime);
+                else StopSolderContact();
+                return;
+            }
+            StopSolderContact();
 
             bool primaryInput = EquippedWeapon == WeaponType.MicroUzi
                 ? GameInput.GetMouseButton(0)
@@ -668,7 +689,7 @@ namespace HowToVibeCoder.Player
                     FireBeltWhip(gsm, origin, forward, cam.transform.right);
                     break;
                 case WeaponType.SolderingIron:
-                    FireSolderingIron(gsm, origin, forward);
+                    // Thermal contact is integrated only by the held-input path.
                     break;
                 case WeaponType.MicroUzi:
                     FireMicroUzi(origin, forward, cam.transform.right);
@@ -811,56 +832,119 @@ namespace HowToVibeCoder.Player
             OnWeaponFired?.Invoke(WeaponType.Belt, origin, forward);
         }
 
-        private void FireSolderingIron(GameStateManager gsm, Vector3 origin, Vector3 forward)
+        private void StopSolderContact()
         {
-            _attackCooldown = 0.46f;
-            _swingAnimT = 1f;
-            SolderingHeat = Mathf.Min(100f, SolderingHeat + (gsm.HasUpgrade(Sidegrade.Tape) ? 28f : 18f));
-            StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.95f, UnityEngine.Random.Range(0.92f, 1.12f));
+            SolderHeating = SolderContactActive = false;
+            SolderEffectiveReach = 0f;
+            _solderNextFireEvent = 0f;
+            ClearSolderTarget();
+            if (_solderSmoke) _solderSmoke.SetHeating(false, false);
+        }
 
-            Vector3 tip = _solderTipAnchor != null ? _solderTipAnchor.position : (origin + forward * 0.95f);
-            Vector3 target = origin + forward * 3.55f;
+        private void ClearSolderTarget()
+        {
+            _solderContactTarget = null;
+            _solderContactSeconds = _solderEnvironmentSeconds = 0f;
+            _solderEnvironmentActivated = false;
+        }
 
-            bool hitPartner = CheckCoopFriendlyFire(origin, forward, 3.6f, 24f, WeaponType.SolderingIron);
+        private static bool SolderEnvironmentStep(ref float seconds, ref bool activated, float dt)
+        {
+            if (activated || dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt)) return false;
+            seconds += dt;
+            if (seconds + .000001f < .1f) return false;
+            activated = true;
+            return true;
+        }
 
-            if (Player.WorldRay(new Ray(origin,forward),3.6f,out RaycastHit hit))
+        private static float SolderDamageStep(ref float seconds, float dt)
+        {
+            if (dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt)) return 0f;
+            seconds += dt;
+            int intervals = (int)((seconds + .000001f) / .1f);
+            if (intervals <= 0) return 0f;
+            float elapsed = intervals * .1f;
+            seconds = System.Math.Max(0f, seconds - elapsed);
+            return SolderContactDps * elapsed;
+        }
+
+        private static bool SameSolderReceiver(Collider a, Collider b)
+        {
+            var damageable = a.GetComponentInParent<IDamageable>();
+            if (damageable != null && damageable == b.GetComponentInParent<IDamageable>()) return true;
+            var electrifiable = a.GetComponentInParent<IElectrifiable>();
+            return electrifiable != null && electrifiable == b.GetComponentInParent<IElectrifiable>();
+        }
+
+        private void TickSolderContact(GameStateManager gsm, float dt)
+        {
+            Camera cam = Player ? Player.PlayerCamera : null;
+            if (!cam || !_solderTipAnchor || dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt))
+            { StopSolderContact(); return; }
+            SolderHeating = true;
+            SolderContactActive = false;
+            _swingAnimT = 0f;
+            SolderingHeat = Mathf.Min(100f, SolderingHeat + dt * (gsm.HasUpgrade(Sidegrade.Tape) ? 28f : 18f) / .46f);
+            Vector3 origin = cam.transform.position, forward = cam.transform.forward;
+            Vector3 tip = _solderTipAnchor.position;
+            if (Time.time >= _solderNextFireEvent)
             {
-                target = hit.point;
-                VolumetricLightningVFX.SpawnArc(tip, hit.point, 0.28f, 0.14f, 3);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 26, new Color(0.45f, 0.94f, 1f));
-
-                var electrifiable = hit.collider.GetComponentInParent<IElectrifiable>();
-                electrifiable?.Electrify(6.5f);
-
-                var dmg = hit.collider.GetComponentInParent<IDamageable>();
-                if (dmg != null)
-                {
-                    float egoBonus = gsm.HasUpgrade(Sidegrade.Tape) ? 1.45f : 1f;
-                    bool applied = dmg.ApplyDamage(new DamageInfo
-                    {
-                        Amount = 52f,
-                        EgoBreakMultiplier = 1.8f * egoBonus,
-                        ArmorPiercing = 1.0f,
-                        Kind = DamageKind.SolderingIron,
-                        HitPoint = hit.point,
-                        HitDirection = forward,
-                        Instigator = gameObject
-                    });
-                    if (applied)
-                    {
-                        RegisterHitFeedback(true);
-                        Player?.AddCameraShake(0.22f);
-                        Player?.AddFovKick(2.2f);
-                    }
-                }
+                _solderNextFireEvent = Time.time + .2f;
+                OnWeaponFired?.Invoke(WeaponType.SolderingIron, origin, forward);
             }
-            else if (!hitPartner)
+            // Reach follows the visible tool, with a small contact allowance. Camera
+            // ray picks the nearest surface; the tip ray also rejects side obstructions.
+            float reach = Mathf.Min(SolderContactReach, Mathf.Max(.25f, Vector3.Dot(tip - origin, forward) + .18f));
+            SolderEffectiveReach = reach;
+            if (!Player.WorldRay(new Ray(origin, forward), reach, out RaycastHit hit, QueryTriggerInteraction.Ignore) ||
+                Vector3.Distance(tip, hit.point) > .45f)
             {
-                VolumetricLightningVFX.SpawnArc(tip, target, 0.22f, 0.11f, 3);
+                ClearSolderTarget();
+                if (_solderSmoke) _solderSmoke.SetHeating(true, false);
+                return;
             }
-
-            Player?.AddRecoil(1.8f, 0.4f);
-            OnWeaponFired?.Invoke(WeaponType.SolderingIron, origin, forward);
+            Vector3 delta = hit.point - tip;
+            if (delta.sqrMagnitude > .0001f && Player.WorldRay(new Ray(tip, delta.normalized), delta.magnitude + .005f,
+                out var blocker, QueryTriggerInteraction.Ignore) && blocker.collider != hit.collider &&
+                !SameSolderReceiver(blocker.collider, hit.collider))
+            {
+                ClearSolderTarget();
+                if (_solderSmoke) _solderSmoke.SetHeating(true, false);
+                return;
+            }
+            SolderContactActive = true;
+            if (_solderSmoke) _solderSmoke.SetHeating(true, true);
+            // Partners block the ray, but never receive health damage or repeated comedy impulses.
+            if (hit.collider.GetComponentInParent<RemotePartnerAvatar>() || hit.collider.GetComponentInParent<PlayerFPSController>())
+            { ClearSolderTarget(); return; }
+            var damageable = hit.collider.GetComponentInParent<IDamageable>();
+            var electrifiable = hit.collider.GetComponentInParent<IElectrifiable>();
+            Component contact = damageable as Component ?? electrifiable as Component ?? hit.collider;
+            if (_solderContactTarget != contact) { ClearSolderTarget(); _solderContactTarget = contact; }
+            // Preserve authored solder-tool interactions (power panels, lamps, cooling,
+            // laser nodes), once per sustained physical contact, without ranged arcs.
+            if (electrifiable != null && SolderEnvironmentStep(ref _solderEnvironmentSeconds, ref _solderEnvironmentActivated, dt))
+                electrifiable.Electrify(6.5f);
+            if (damageable == null) { _solderContactSeconds = 0f; return; }
+            float amount = SolderDamageStep(ref _solderContactSeconds, dt);
+            if (amount <= 0f) return;
+            bool applied = damageable.ApplyDamage(new DamageInfo
+            {
+                Amount = amount,
+                EgoBreakMultiplier = 1.8f * (gsm.HasUpgrade(Sidegrade.Tape) ? 1.45f : 1f),
+                ArmorPiercing = 1f,
+                Kind = DamageKind.SolderingIron,
+                HitPoint = hit.point,
+                HitDirection = forward,
+                Instigator = gameObject
+            });
+            if (applied)
+            {
+                SolderDamageApplications++;
+                SolderAppliedDamage += amount;
+                HitmarkerAlpha = Mathf.Max(HitmarkerAlpha, .35f);
+                LastHitWasCrit = false; // No per-tick hitstop, beep, recoil, or electrical burst.
+            }
         }
 
         private void FireMicroUzi(Vector3 origin, Vector3 forward, Vector3 right)
@@ -874,7 +958,7 @@ namespace HowToVibeCoder.Player
             UziAmmo--;
             _attackCooldown = 0.082f;
             _swingAnimT = 0.45f;
-            StudioAudioSystem.Instance?.PlaySfx("uzi_shot", 0.85f, UnityEngine.Random.Range(0.95f, 1.07f));
+            StudioAudioSystem.Instance?.PlaySfx("uzi_shot", 0.85f, UnityEngine.Random.Range(0.985f, 1.015f));
 
             Vector3 spread = (forward + right * UnityEngine.Random.Range(-0.022f, 0.022f) + Vector3.up * UnityEngine.Random.Range(-0.022f, 0.022f)).normalized;
             Vector3 muzzle = origin + right * 0.24f - Vector3.up * 0.12f + forward * 0.82f;
@@ -924,7 +1008,7 @@ namespace HowToVibeCoder.Player
             SawedOffAmmo--;
             _attackCooldown = 0.56f;
             _swingAnimT = 1f;
-            StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 1.0f, UnityEngine.Random.Range(0.94f, 1.04f));
+            StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 1.0f, UnityEngine.Random.Range(0.985f, 1.015f));
 
             bool salt = gsm.HasUpgrade(Sidegrade.Salt);
             bool negotiator = gsm.HasUpgrade(Sidegrade.Negotiator);
@@ -1036,8 +1120,8 @@ namespace HowToVibeCoder.Player
         }
 
         /// <summary>
-        /// Comedy non-lethal co-op friendly-fire for Belt and Soldering Iron:
-        /// deals ZERO lethal damage, triggers slap/zap VFX + SFX and launches the partner with a 90s joke!
+        /// Comedy non-lethal co-op friendly-fire for Belt; solder contact never launches partners:
+        /// deals ZERO lethal damage, triggers belt slap feedback and a 90s joke.
         /// </summary>
         private bool CheckCoopFriendlyFire(Vector3 origin, Vector3 forward, float range, float halfAngleDeg, WeaponType weapon)
         {
@@ -1048,47 +1132,29 @@ namespace HowToVibeCoder.Player
             float cosThresh = Mathf.Cos(halfAngleDeg * Mathf.Deg2Rad);
             bool anyHit = false;
 
-            if (weapon == WeaponType.SolderingIron)
+            Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f);
+            for (int i = 0; i < cols.Length; i++)
             {
-                RaycastHit[] hits = Physics.SphereCastAll(origin, 0.34f, forward, range, ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < hits.Length; i++)
-                {
-                    var col = hits[i].collider;
-                    if (col == null) continue;
-                    var partner = col.GetComponentInParent<RemotePartnerAvatar>();
-                    if (partner == null || partner.IsCarriedByLocal || !hitPartners.Add(partner)) continue;
-                    if (IsBlockedByWall(origin, col.bounds.center, col, null)) continue;
+                var col = cols[i];
+                if (col == null) continue;
+                var partner = col.GetComponentInParent<RemotePartnerAvatar>();
+                if (partner == null || partner.IsCarriedByLocal || !hitPartners.Add(partner)) continue;
 
-                    ApplyComedyFriendlyFireHit(coop, partner, origin, forward, col.ClosestPoint(origin), weapon);
-                    anyHit = true;
-                }
+                Vector3 targetCenter = col.bounds.center;
+                Vector3 toTarget = targetCenter - origin;
+                float dist = toTarget.magnitude;
+                if (dist > range || dist < 0.01f) continue;
+
+                Vector3 dir = toTarget / dist;
+                if (Vector3.Dot(forward, dir) < cosThresh) continue;
+                if (IsBlockedByWall(origin, targetCenter, col, null)) continue;
+
+                ApplyComedyFriendlyFireHit(coop, partner, origin, forward, col.ClosestPoint(origin), weapon);
+                anyHit = true;
             }
-            else
-            {
-                Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f);
-                for (int i = 0; i < cols.Length; i++)
-                {
-                    var col = cols[i];
-                    if (col == null) continue;
-                    var partner = col.GetComponentInParent<RemotePartnerAvatar>();
-                    if (partner == null || partner.IsCarriedByLocal || !hitPartners.Add(partner)) continue;
-
-                    Vector3 targetCenter = col.bounds.center;
-                    Vector3 toTarget = targetCenter - origin;
-                    float dist = toTarget.magnitude;
-                    if (dist > range || dist < 0.01f) continue;
-
-                    Vector3 dir = toTarget / dist;
-                    if (Vector3.Dot(forward, dir) < cosThresh) continue;
-                    if (IsBlockedByWall(origin, targetCenter, col, null)) continue;
-
-                    ApplyComedyFriendlyFireHit(coop, partner, origin, forward, col.ClosestPoint(origin), weapon);
-                    anyHit = true;
-                }
-            }
-
             return anyHit;
         }
+
 
         private void ApplyComedyFriendlyFireHit(
             LanCoopSession coop,
@@ -1103,18 +1169,8 @@ namespace HowToVibeCoder.Player
             if (pushDir.sqrMagnitude < 0.001f) pushDir = forward;
             pushDir.Normalize();
 
-            if (weapon == WeaponType.SolderingIron)
-            {
-                Vector3 tip = _solderTipAnchor != null ? _solderTipAnchor.position : (origin + forward * 0.95f);
-                VolumetricLightningVFX.SpawnArc(tip, hitPoint, 0.28f, 0.14f, 3);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 22, new Color(0.45f, 0.94f, 1f));
-                StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.95f, 1.24f);
-            }
-            else
-            {
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 20, new Color(1f, 0.82f, 0.32f));
-                StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.95f, 1.15f);
-            }
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 20, new Color(1f, 0.82f, 0.32f));
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.95f, 1.15f);
 
             partner.TriggerFriendlyFireFlinch(pushDir);
             coop.BroadcastFriendlyFire(partner.PlayerId, pushDir * 8.5f + Vector3.up * 3.2f, (int)weapon);
@@ -1174,7 +1230,7 @@ namespace HowToVibeCoder.Player
         {
             HitmarkerAlpha = 1f;
             LastHitWasCrit = crit;
-            StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.72f, crit ? 1.18f : 1.0f);
+            StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.20f, crit ? 1.06f : 1.0f);
             if (crit) Player?.TriggerHitstop(0.038f);
         }
 

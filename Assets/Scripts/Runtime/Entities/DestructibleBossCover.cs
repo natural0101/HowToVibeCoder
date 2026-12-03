@@ -298,8 +298,8 @@ namespace HowToVibeCoder.Entities
             CombatJuiceVFX.Instance?.SpawnImpactSparks(center, dir, 28, new Color(1f, 0.62f, 0.22f));
             OfficePropChaos.TriggerBlast(center, 5.8f, 9.0f);
 
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("shotgun_blast", center, 0.82f, 0.62f);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", center, 0.92f, 0.78f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("boss_impact", center, 0.60f, 1f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", center, 0.35f, 0.95f);
 
             var player = PlayerFPSController.Instance;
             if (player != null && Vector3.Distance(player.transform.position, center) < 9.5f)

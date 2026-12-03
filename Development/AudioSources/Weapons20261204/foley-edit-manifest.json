@@ -1,0 +1,22 @@
+[
+  {
+    "name": "hitmarker",
+    "source": "impactWood_light_002.ogg",
+    "sourceSha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+    "startSeconds": 0.0,
+    "durationSeconds": 0.075,
+    "peak": 0.25,
+    "rms": 0.044534022060038946,
+    "sha256": "de16045767e861326f3fdf12dd7d1407fe92c74e5634fd5e2199f9274567c7d9"
+  },
+  {
+    "name": "boss_impact",
+    "source": "impactMetal_heavy_001.ogg",
+    "sourceSha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+    "startSeconds": 0.0,
+    "durationSeconds": 0.356375,
+    "peak": 0.42,
+    "rms": 0.04182426901939062,
+    "sha256": "6f892f00ed59a7ee38d0e239ca76440f99c69bd9bad3224b4a2fd48f86e750a6"
+  }
+]

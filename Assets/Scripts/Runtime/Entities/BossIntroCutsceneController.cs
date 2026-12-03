@@ -1506,7 +1506,7 @@ namespace HowToVibeCoder.Entities
             if (u >= 0.240f && (_audioCueMask & 16) == 0)
             {
                 _audioCueMask |= 16;
-                audio.PlaySfx("shotgun_blast", 0.72f, 1.38f); // Glass partition shatter burst
+                audio.PlaySfxAtPoint("glass_break", DestructibleWallPos, 0.72f, 1f); // Glass partition shatter burst
             }
             if (u >= FloorLandU && (_audioCueMask & 32) == 0)
             {
@@ -1536,12 +1536,12 @@ namespace HowToVibeCoder.Entities
             if (u >= ExplosionStartU && (_audioCueMask & 1024) == 0)
             {
                 _audioCueMask |= 1024;
-                audio.PlaySfx("shotgun_blast", 1.0f, 0.56f); // Wall breach explosion 1
+                audio.PlaySfxAtPoint("boss_impact", GetMissileTarget(1), 0.8f, 1f); // Wall breach explosion 1
             }
             if (u >= 0.684f && (_audioCueMask & 2048) == 0)
             {
                 _audioCueMask |= 2048;
-                audio.PlaySfx("shotgun_blast", 0.95f, 0.64f); // Hero carpet crater explosion 2
+                audio.PlaySfxAtPoint("boss_impact", GetMissileTarget(0), 0.7f, 0.98f); // Hero carpet crater explosion 2
             }
             if (u >= 0.77f && (_audioCueMask & 4096) == 0)
             {

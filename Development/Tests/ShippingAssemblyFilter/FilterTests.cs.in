@@ -1,0 +1,39 @@
+using System;
+using System.IO;
+using System.Linq;
+using Mono.Cecil;
+using HowToVibeCoder.Editor;
+namespace UnityEditor { [Flags] public enum BuildOptions {None=0,Development=1,CleanBuildCache=2,DetailedBuildReport=4} }
+namespace UnityEditor.Build { public interface IFilterBuildAssemblies {int callbackOrder{get;} string[] OnFilterAssemblies(UnityEditor.BuildOptions o,string[] a);} public class BuildFailedException:Exception{public BuildFailedException(string s):base(s){}} }
+public static class Tests {
+ static int checks;
+ static void Check(bool b,string n){if(!b)throw new Exception(n);checks++;}
+ static void Reject(Action a,string n){try{a();}catch(Exception){checks++;return;}throw new Exception(n);}
+ public static void Main(string[] args){
+  string input=args[0];
+  if(input=="--synthetic") {
+   input=Path.Combine(args[1],"SyntheticInputs");Directory.CreateDirectory(input);
+   foreach(string name in new[]{"Unity.Pipeline.Attributes","SyntheticUnrelated"})
+    using(var a=AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition(name,new Version(1,0)),name,ModuleKind.Dll))a.Write(Path.Combine(input,name+".dll"));
+  }
+  string[] paths=Directory.GetFiles(input,"*.dll").OrderBy(p=>p).ToArray();string attr=paths.Single(p=>Path.GetFileName(p)=="Unity.Pipeline.Attributes.dll");
+  string[] incoming=paths.Where(p=>p!=attr).Where(p=>{using(var a=AssemblyDefinition.ReadAssembly(p))return a.MainModule.AssemblyReferences.Any(r=>r.Name=="Unity.Pipeline.Attributes");}).ToArray();
+  Check(incoming.Length==0,"Actual incoming references must be zero");
+  var output=ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,paths);
+  Check(output.SequenceEqual(paths.Where(p=>p!=attr)),"Only exact unused attributes removed from build list");
+  Check(Object.ReferenceEquals(ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.Development,paths),paths),"Development array exactly preserved");
+  Check(Object.ReferenceEquals(ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,output),output),"Absent attribute array unchanged");
+  Check(new ShippingPipelineAttributeFilter().OnFilterAssemblies(UnityEditor.BuildOptions.CleanBuildCache|UnityEditor.BuildOptions.DetailedBuildReport,paths).SequenceEqual(output),"Production shipping options callback");
+  Reject(()=>ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,new[]{attr,attr}),"Duplicate attributes refused");
+  Reject(()=>ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,null),"Null list refused");
+  string dependent=Path.Combine(args[1],"SyntheticDependent.dll");
+  using(var a=AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("SyntheticDependent",new Version(1,0)),"SyntheticDependent",ModuleKind.Dll)){a.MainModule.AssemblyReferences.Add(new AssemblyNameReference("Unity.Pipeline.Attributes",new Version(1,0)));a.Write(dependent);}
+  Reject(()=>ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,new[]{attr,dependent}),"Incoming reference fails closed");
+  string fake=Path.Combine(args[1],"Unity.Pipeline.Attributes.dll");File.Copy(dependent,fake);
+  Reject(()=>ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,new[]{fake}),"Misnamed assembly fails closed");
+  string corrupt=Path.Combine(args[1],"Corrupt.dll");File.WriteAllText(corrupt,"NO PE");
+  Reject(()=>ShippingPipelineAttributeFilter.FilterForShipping(UnityEditor.BuildOptions.None,new[]{attr,corrupt}),"Unreadable reference graph fails closed");
+  using(var a=AssemblyDefinition.ReadAssembly(attr)){Console.WriteLine("attributeTypes="+a.MainModule.Types.Count);Console.WriteLine("attributeAssemblyReferences="+string.Join(",",a.MainModule.AssemblyReferences.Select(r=>r.Name)));}
+  Console.WriteLine("managedAssemblies="+paths.Length);Console.WriteLine("incomingReferences="+incoming.Length);Console.WriteLine("checks="+checks);
+ }
+}

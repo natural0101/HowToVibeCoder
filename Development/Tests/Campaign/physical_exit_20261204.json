@@ -1,0 +1,45 @@
+{
+  "status": "PRIOR_EARNED_PHYSICAL_PASSAGE_PROVEN",
+  "parentCheckpointSha256": "00c85ae9f4462835eee3ea002cb8d9138454ee7b6fd68acb12b19b7f24e52e66",
+  "parentReceiptSha256": "431b1bb095e8c7958f0be71a8a93d1c4cb7cce2d73076897278ed3c88c9d87ef",
+  "framesSha256": "90c511f29be1d74d600c12ceb18ff5ae2e19a94135cb38313de6aeb20aa45129",
+  "portalWorldPosition": [
+    0,
+    0,
+    -23
+  ],
+  "portalRotation": "identity",
+  "doorOpenBannerSeconds": 56.79,
+  "firstInsideWithPhysicalW": {
+    "frame": "3159",
+    "realtime": "58.099",
+    "frame_ms": "18.181",
+    "scene": "-21410",
+    "floor": "4",
+    "screen": "Playing",
+    "x": "-0.320",
+    "y": "0.190",
+    "z": "-23.562",
+    "hp": "19.00",
+    "cash": "8205",
+    "weapon": "MicroUzi",
+    "fire": "0",
+    "keys": "W",
+    "boss_hp": "0.00",
+    "planning": "0"
+  },
+  "savedLocalPosition": [
+    -0.042766131460666656,
+    0.18999987840652466,
+    -1.1146354675292969
+  ],
+  "savedExitOpened": true,
+  "savedBossDefeated": true,
+  "savedVerdict": 1,
+  "savedFinished": false,
+  "scope": "Physical entry belongs to accepted segment16. A later native resume may naturally finish its interrupted thanks delay; no new entry/E is claimed.",
+  "completionReceiptSha256": "2133db958dcee9b438e66d324389cde18ab32406f5592a575668d2267c51a5e8",
+  "completionCheckpointSha256": "875ed670fe7ca3619c3ec147b264a8e8a0e89e7e5470074d618d5bced6a482d7",
+  "finaleResumedAfterPriorPhysicalPassage": true,
+  "completionSegmentEInteractions": 0
+}

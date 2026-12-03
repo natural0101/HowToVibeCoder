@@ -1,0 +1,14 @@
+using System; class EnvironmentTests {
+// __PRODUCTION_METHOD__
+
+static int checks;
+static void Check(bool yes,string msg){checks++;if(!yes)throw new Exception(msg);}
+static void Main(){foreach(int fps in new[]{15,20,30,60,144,240}){
+float bank=0;bool activated=false;int count=0;for(int f=0;f<fps*3;f++)if(SolderEnvironmentStep(ref bank,ref activated,1f/fps))count++;
+Check(count==1,"one activation during3s contact"+fps);bank=0;activated=false;
+for(int f=0;f<fps;f++)if(SolderEnvironmentStep(ref bank,ref activated,1f/fps))count++;
+Check(count==2,"reset allows one next contact"+fps);}
+float b=0;bool a=false;Check(!SolderEnvironmentStep(ref b,ref a,.04f),"no instantaneous interaction");Check(!SolderEnvironmentStep(ref b,ref a,.05f),"still under100ms");Check(SolderEnvironmentStep(ref b,ref a,.01f),"activation at100ms");Check(!SolderEnvironmentStep(ref b,ref a,10f),"no repeat even long hold");
+b=0;a=false;Check(!SolderEnvironmentStep(ref b,ref a,.05f),"short contact1");b=0;a=false;Check(!SolderEnvironmentStep(ref b,ref a,.05f),"release resets partial contact");
+b=0;a=false;foreach(float bad in new[]{0f,-1f,float.NaN,float.PositiveInfinity,float.NegativeInfinity})Check(!SolderEnvironmentStep(ref b,ref a,bad)&&b==0&&!a,"invalid dt cannot activate");Console.WriteLine("PASS environment contact checks="+checks);
+}}

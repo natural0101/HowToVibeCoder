@@ -1432,6 +1432,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 34017477cecabb2409710332887f9a5b, type: 3}
   - Key: SFX/belt_whip
     Clip: {fileID: 8300000, guid: ef1e2cfd47612044ea8c330bf416f61e, type: 3}
+  - Key: SFX/boss_impact
+    Clip: {fileID: 8300000, guid: f691ed924ec347fc92f30fb3970a27d2, type: 3}
   - Key: SFX/boss_siren
     Clip: {fileID: 8300000, guid: 1cf3f304746bd7e409dd68ed4ba4fd49, type: 3}
   - Key: SFX/case_tick
@@ -1484,6 +1486,10 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: d349e7340e4a42c40ae63af132ecc8c4, type: 3}
   - Key: SFX/shotgun_blast
     Clip: {fileID: 8300000, guid: cbc11e2f174930e46b58c62f75a3faff, type: 3}
+  - Key: SFX/shotgun_blast_02
+    Clip: {fileID: 8300000, guid: 29420d4eed9a41928db0b65f730345d1, type: 3}
+  - Key: SFX/shotgun_blast_03
+    Clip: {fileID: 8300000, guid: 7e6e6f553c3c40a4921ea6f62928e8a8, type: 3}
   - Key: SFX/solder_sizzle
     Clip: {fileID: 8300000, guid: 17910cd892b1f0741ab149e069a5ed75, type: 3}
   - Key: SFX/subdued_drop
@@ -1496,6 +1502,10 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 20b984f38f9701b44bce40161984d5b3, type: 3}
   - Key: SFX/uzi_shot
     Clip: {fileID: 8300000, guid: 8417729f47f1f404d9d429b41de19a84, type: 3}
+  - Key: SFX/uzi_shot_02
+    Clip: {fileID: 8300000, guid: 61c485d85b974c69bb8920d6a503083c, type: 3}
+  - Key: SFX/uzi_shot_03
+    Clip: {fileID: 8300000, guid: 89e41f752dda4f03af2efcec6fb609bc, type: 3}
   - Key: SFX/voice_agent
     Clip: {fileID: 8300000, guid: 78592ce754d9dcd4d87127fa023ba931, type: 3}
   - Key: SFX/voice_boss_90s
