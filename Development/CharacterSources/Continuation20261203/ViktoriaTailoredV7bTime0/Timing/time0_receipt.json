@@ -1,0 +1,30 @@
+{
+  "status": "TIME_ORIGIN_ONLY_DERIVATION_CPU_PASS_UNITY_PENDING",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_collar_v7b_20261203\\Viktoria_LOD0_Idle.glb",
+  "sourceSha256": "7189d4ae282209dc471d03a4c27b1de3f5b55ed32a473711bf98c8028bc0c40d",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_collar_v7b_time0_20261203\\Viktoria_LOD0_Idle_Time0.glb",
+  "sha256": "9b2ed5ed064113222eabc9a2200c6af7eba0fbe2f4cef518a49e0b5b947bc8d1",
+  "originSecondsRemoved": 0.0416666679084301,
+  "timeAccessors": [
+    {
+      "accessor": 166,
+      "samples": 2,
+      "beforeMin": 0.0416666679084301,
+      "beforeMax": 3.0416667461395264,
+      "afterMin": 0.0,
+      "afterMax": 3.0
+    },
+    {
+      "accessor": 171,
+      "samples": 73,
+      "beforeMin": 0.0416666679084301,
+      "beforeMax": 3.0416667461395264,
+      "afterMin": 0.0,
+      "afterMax": 3.0
+    }
+  ],
+  "allAnimationOutputBytesUnchanged": true,
+  "geometrySkinMaterialTextureBytesUnchanged": true,
+  "nonTimingJsonUnchanged": true,
+  "frozenSourceUnchanged": true
+}

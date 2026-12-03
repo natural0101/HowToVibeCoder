@@ -1,0 +1,9 @@
+{
+  "status": "POST_EXIT_RECOVERY_BRANCH_TEST_PASS",
+  "successDoesNotRestore": true,
+  "missingSuccessRestoresAndVerifies": true,
+  "successHashDriftRestoresAndVerifies": true,
+  "failedRestoreNeverAccepted": true,
+  "unityLaunched": false,
+  "realProjectWrites": false
+}

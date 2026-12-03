@@ -1,0 +1,32 @@
+--- a/hero_modular/build_viktoria_idle49.py
++++ b/hero_modular/build_viktoria_idle49.py
+@@ -57,7 +57,7 @@
+  for o in meshes:o.select_set(True)
+  bpy.context.view_layer.objects.active=rig
+  path=O/f'Viktoria_LOD{lod}_Idle.glb'
+- bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1)
++ bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1,export_anim_slide_to_zero=True)
+  data=path.read_bytes();length,kind=struct.unpack_from('<II',data,12);doc=json.loads(data[20:20+length]);assert len(doc.get('animations',[]))==1 and doc['animations'][0]['name']=='Idle';assert len(doc['skins'][0]['joints'])==49
+  targets={doc['nodes'][c['target']['node']]['name'] for c in doc['animations'][0]['channels']};assert set(moving)<=targets
+  reports.append({'lod':lod,'neutralGlbSha256':sha(O/f'Viktoria_LOD{lod}_Neutral.glb'),'neutralMatchesReviewedCandidate':sha(O/f'Viktoria_LOD{lod}_Neutral.glb')==sha(SOURCE/f'Viktoria_LOD{lod}.glb'),
+--- a/hero_modular/repair_viktoria_collar_v6.py
++++ b/hero_modular/repair_viktoria_collar_v6.py
+@@ -75,7 +75,7 @@
+  bpy.ops.object.select_all(action='DESELECT');rig.select_set(True)
+  for o in meshes:o.select_set(True)
+  bpy.context.view_layer.objects.active=rig
+- bpy.ops.export_scene.gltf(filepath=str(O/f'Viktoria_LOD{lod}_Idle.glb'),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1)
++ bpy.ops.export_scene.gltf(filepath=str(O/f'Viktoria_LOD{lod}_Idle.glb'),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1,export_anim_slide_to_zero=True)
+  reports.append({'lod':lod,'necklineChangedVertices':len(changed),'necklineMaxMoveMm':max(changed)*1000,'unchangedOtherMeshHashes':untouched,'commonRigBones':len(rig.data.bones),'modules':len(meshes),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes)})
+  print('COLLAR_V6_CANDIDATE',lod,len(changed),max(changed)*1000,flush=True)
+ (O/'repair_manifest.json').write_text(json.dumps({'status':'COLLAR_GEOMETRY_CANDIDATE_CPU_AND_ROOT_PENDING','diagnosis':'Visible undercollar shelf and intersecting raw neckline, present in full source before LOD reduction','changed':['Jacket_Collar','Jacket_Body upper neckline and local face normals only'],'lods':reports},indent=2))
+--- a/hero_modular/refine_viktoria_collar_v7b_lod1.py
++++ b/hero_modular/refine_viktoria_collar_v7b_lod1.py
+@@ -30,6 +30,6 @@
+ for m in bpy.context.scene.objects:
+  if m.type=='MESH' and m.parent==rig and not m.name.startswith('REFERENCE'):m.select_set(True)
+ bpy.context.view_layer.objects.active=rig
+-bpy.ops.export_scene.gltf(filepath=str(O/'Viktoria_LOD1_Idle.glb'),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1)
++bpy.ops.export_scene.gltf(filepath=str(O/'Viktoria_LOD1_Idle.glb'),export_format='GLB',use_selection=True,export_skins=True,export_animations=True,export_animation_mode='ACTIVE_ACTIONS',export_nla_strips_merged_animation_name='Idle',export_force_sampling=True,export_frame_range=True,export_frame_step=1,export_anim_slide_to_zero=True)
+ report={'status':'ANATOMICAL_NECK_ARM_GATE_CANDIDATE_CHECKS_PENDING','cause':'Tucked neckline retained shoulder influence at old wider coordinates; its upper-arm gradient inverted one small LOD1 triangle during arm lift. Nearest LOD0 field transfer did not fix the spacing error.','method':'Re-evaluate the exact original smooth(.055,.105,abs(x)) cloth arm gate at new neckline coordinates, fold removed arm influence into Chest. Geometry and neck weights unchanged.','restGeometryUnchanged':True,'changedVertices':changed,'lod0AndLod2ByteIdenticalToV6':all((OLD/f'Viktoria_LOD{l}_Idle.{e}').read_bytes()==(O/f'Viktoria_LOD{l}_Idle.{e}').read_bytes() for l in [0,2] for e in ['blend','glb'])}
+ (O/'lod1_neck_weight_refinement.json').write_text(json.dumps(report,indent=2));print('LOD1_ANATOMICAL_GATE',len(changed),report['lod0AndLod2ByteIdenticalToV6'])

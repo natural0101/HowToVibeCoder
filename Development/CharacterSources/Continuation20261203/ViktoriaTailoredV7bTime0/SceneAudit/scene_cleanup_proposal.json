@@ -1,0 +1,211 @@
+{
+  "status": "STAGED_PROPOSAL_NOT_APPLIED",
+  "owningSceneSha256": "ce3697e7eb34ccddedfd38181789a8b928c2e057999f497e8bd606e1381da95b",
+  "proposalSha256": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+  "removedAddedLightDataCount": 32,
+  "restoredOnlyComponentListsCount": 32,
+  "otherInstalledDocumentsByteIdentical": true,
+  "existingEmbeddedMaterialDocuments": 196,
+  "embeddedMaterialContentChanged": 0,
+  "ownerNames": {
+    "CeilingLight": 25,
+    "CabinWarmLight": 6,
+    "SecurityAmbient": 1
+  },
+  "pairs": [
+    {
+      "componentId": "51638947",
+      "ownerGameObjectId": "51638944",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "56116875",
+      "ownerGameObjectId": "56116872",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "233657529",
+      "ownerGameObjectId": "233657526",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "329300306",
+      "ownerGameObjectId": "329300303",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "376624952",
+      "ownerGameObjectId": "376624949",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "382483877",
+      "ownerGameObjectId": "382483874",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "437105873",
+      "ownerGameObjectId": "437105870",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "642297785",
+      "ownerGameObjectId": "642297782",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "649428406",
+      "ownerGameObjectId": "649428403",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "721521597",
+      "ownerGameObjectId": "721521594",
+      "ownerName": "SecurityAmbient",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "839296387",
+      "ownerGameObjectId": "839296384",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "984551095",
+      "ownerGameObjectId": "984551092",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1005957414",
+      "ownerGameObjectId": "1005957411",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1064876370",
+      "ownerGameObjectId": "1064876367",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1165723626",
+      "ownerGameObjectId": "1165723623",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1206703543",
+      "ownerGameObjectId": "1206703540",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1234170922",
+      "ownerGameObjectId": "1234170919",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1285796923",
+      "ownerGameObjectId": "1285796920",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1517004697",
+      "ownerGameObjectId": "1517004694",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1529635762",
+      "ownerGameObjectId": "1529635759",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1533054862",
+      "ownerGameObjectId": "1533054859",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1573270529",
+      "ownerGameObjectId": "1573270526",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1615188996",
+      "ownerGameObjectId": "1615188993",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1738015726",
+      "ownerGameObjectId": "1738015723",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1813053096",
+      "ownerGameObjectId": "1813053093",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1889454045",
+      "ownerGameObjectId": "1889454042",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1946434028",
+      "ownerGameObjectId": "1946434025",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "1989722498",
+      "ownerGameObjectId": "1989722495",
+      "ownerName": "CabinWarmLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "2063182019",
+      "ownerGameObjectId": "2063182016",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "2074852392",
+      "ownerGameObjectId": "2074852389",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "2099902439",
+      "ownerGameObjectId": "2099902436",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    },
+    {
+      "componentId": "2110481570",
+      "ownerGameObjectId": "2110481567",
+      "ownerName": "CeilingLight",
+      "scriptGuid": "474bcb49853aa07438625e644c072ee6"
+    }
+  ],
+  "appliedToAssets": false,
+  "sceneReorderNormalized": false
+}

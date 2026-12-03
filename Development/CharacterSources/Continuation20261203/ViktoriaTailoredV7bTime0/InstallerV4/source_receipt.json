@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "v3InstallerSha256": "ec684236ecd66456085b79d1322b2283a882e86f11957c4f5442187d8208719c",
+  "v4InstallerSha256": "78a41d9281fe762be76d3659c26a3bf1856d6ca11ba07ac2ba735ba598a1f56f",
+  "guardEntriesUnchanged": true,
+  "files": {
+    "Installer.cs": "78a41d9281fe762be76d3659c26a3bf1856d6ca11ba07ac2ba735ba598a1f56f",
+    "MaterialSnapshot.cs": "76875605462040b51f1d49c2e7661ed9b6dd1db033ff3d5dfcd490e8347813ec",
+    "AtomicInstall.cs": "19ad6f93dd02c0501439e7bce5ab3c5fffd2a5e4aa24a939866460ea3a80c2cb",
+    "AnimationState.cs": "7f3506a9d01e002b20acf8c956f6a014022268a260f1b90ab136db85346581f1"
+  },
+  "timingRegression": {
+    "originalSha256": "7189d4ae282209dc471d03a4c27b1de3f5b55ed32a473711bf98c8028bc0c40d",
+    "time0Sha256": "9b2ed5ed064113222eabc9a2200c6af7eba0fbe2f4cef518a49e0b5b947bc8d1",
+    "sourceAndCloneLengthSeconds": 3,
+    "copySerializedExactCurvesVerified": true
+  }
+}

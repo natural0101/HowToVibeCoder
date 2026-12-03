@@ -1,0 +1,18 @@
+{
+  "status": "INSTALLED_STRUCTURAL_RELOAD_POST_EXIT_PASS_VISUAL_PENDING",
+  "levels": 3,
+  "meshesPerLevel": [
+    29,
+    29,
+    29
+  ],
+  "sharedBones": 49,
+  "idleSeconds": 3,
+  "postExitInstalledFileHashes": 12,
+  "canonicalGuidPreserved": true,
+  "anchorLifecycleAndStationColliderRegistryInvariantsPassed": true,
+  "visualStatus": "Fresh front/profile captured by root; previous clothing holes not seen; full front occluded by lectern, hem jagged edge and profile undercollar slit require diagnosis. No wholebody/LOD/standalone acceptance.",
+  "pngStorage": "TEMP only; no screenshots archived",
+  "sceneCleanup": "32 auto-added URP light-data documents isolated in staging proposal; not applied by worker",
+  "frozenV7bArchiveChanged": false
+}

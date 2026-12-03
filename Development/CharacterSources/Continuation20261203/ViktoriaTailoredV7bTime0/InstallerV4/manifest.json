@@ -1,0 +1,359 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "project": "C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity",
+  "gitHead": "80239112dfa567609aae443204c78488e2a1ac84",
+  "models": [
+    {
+      "lod": 0,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_collar_v7b_time0_20261203/Viktoria_LOD0_Idle_Time0.glb",
+      "sha256": "9b2ed5ed064113222eabc9a2200c6af7eba0fbe2f4cef518a49e0b5b947bc8d1",
+      "destination": "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+      "triangles": 115216
+    },
+    {
+      "lod": 1,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_collar_v7b_20261203/Viktoria_LOD1_Neutral.glb",
+      "sha256": "b9e84ee3d0b95059d9cf84bfbe68ddad849ff031d24f60a87ab266b3b0099456",
+      "destination": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb",
+      "triangles": 73897
+    },
+    {
+      "lod": 2,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_collar_v7b_20261203/Viktoria_LOD2_Neutral.glb",
+      "sha256": "04ee072a73f832172c40eb19ca376bc7e9edc2a74e4d4867895ac770ef423412",
+      "destination": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb",
+      "triangles": 52641
+    }
+  ],
+  "canonicalGuid": "2c3c0d887cba344419b14c874dccde36",
+  "touched": [
+    "Assets/Scenes/Floor4_Security.unity",
+    "Assets/Scenes/Floor4_Security.unity.meta",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb.meta",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb.meta",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb.meta",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim.meta",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller.meta"
+  ],
+  "guards": [
+    {
+      "path": "Assets/Scenes/Floor4_Security.unity",
+      "exists": true,
+      "sha256": "da9bc4b22f2e9e6abf201926fe2cb001db656731c154b160644953d360e73dfa"
+    },
+    {
+      "path": "Assets/Scenes/Floor4_Security.unity.meta",
+      "exists": true,
+      "sha256": "a0aacee9601daebabc56e57efdd7da42cbf32c381ab1f07f29480fbaa1b38708"
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+      "exists": true,
+      "sha256": "5e31c20d54b97d85dd88ed5385c6f17bc4e032697a8dd94c3d09c933b04b72a6"
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb.meta",
+      "exists": true,
+      "sha256": "2554ede47dd0988a70b3e642cb1930457ffa497e5a2aecad25ea29a9b88e00ef"
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb.meta",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb.meta",
+      "exists": false,
+      "sha256": null
+    },
+    {
+      "path": "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim",
+      "exists": true,
+      "sha256": "bb69e813a53bdd766673dee67f107116413bcfecce1993493de8362dedb03b8e"
+    },
+    {
+      "path": "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim.meta",
+      "exists": true,
+      "sha256": "8679b895d2c965c0a35501bbae74228224b71582f0db592e9c299520335a3ec4"
+    },
+    {
+      "path": "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller",
+      "exists": true,
+      "sha256": "46ceb5e2a5d9e30ed0f6a5bb649a0198040f2413622a8d9aa9eaf8526896e6a0"
+    },
+    {
+      "path": "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller.meta",
+      "exists": true,
+      "sha256": "af38b1f60931bf636b766621fe3818c49007f72abf47d03cbb3daaa89aa92398"
+    },
+    {
+      "path": "Assets/Scripts/Editor/CharacterAnimationBuilder.cs",
+      "exists": true,
+      "sha256": "fbfbfce33355527f7ff39526b20abb23d2f306e7089607b4ad7f3062917d1d3b"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Floor4/Floor4Station.cs",
+      "exists": true,
+      "sha256": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Floor4/Floor4Director.cs",
+      "exists": true,
+      "sha256": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4"
+    }
+  ],
+  "animationAssets": [
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller"
+  ],
+  "sharedMaterialTextureProof": {
+    "materials": [
+      {
+        "name": "Viktoria_Hand_Skin",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5699999928474426,
+            0.4000000059604645,
+            0.3100000023841858,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5699999928474426
+        }
+      },
+      {
+        "name": "Viktoria_Navy_Wool",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.019999999552965164,
+            0.035999998450279236,
+            0.05999999865889549,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.7799999713897705
+        }
+      },
+      {
+        "name": "Viktoria_Horn_Buttons",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.03500000014901161,
+            0.03999999910593033,
+            0.04800000041723251,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.4000000059604645
+        }
+      },
+      {
+        "name": "Viktoria_Navy_Lapel",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.01600000075995922,
+            0.028999999165534973,
+            0.04800000041723251,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.7200000286102295
+        }
+      },
+      {
+        "name": "Viktoria_Warm_Ivory_Cotton",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5899999737739563,
+            0.5699999928474426,
+            0.5099999904632568,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8299999833106995
+        }
+      },
+      {
+        "name": "Viktoria_Rubber_Sole",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.009999999776482582,
+            0.012000000104308128,
+            0.014000000432133675,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8500000238418579
+        }
+      },
+      {
+        "name": "Viktoria_Black_Leather",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.01600000075995922,
+            0.017999999225139618,
+            0.02199999988079071,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.3799999952316284
+        }
+      },
+      {
+        "name": "Sclera",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.7677688002586365,
+            0.7388448119163513,
+            0.6738595366477966,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5
+        }
+      },
+      {
+        "name": "GrayBrownIris",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.059253524988889694,
+            0.04143557325005531,
+            0.02451501041650772,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5199999809265137
+        }
+      },
+      {
+        "name": "Pupil",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.0013931888388469815,
+            0.0010835913708433509,
+            0.0009287925786338747,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5199999809265137
+        }
+      },
+      {
+        "extensions": {
+          "KHR_materials_specular": {
+            "specularFactor": 0.4000000059604645
+          }
+        },
+        "name": "Hair_SourceColor_Matte",
+        "pbrMetallicRoughness": {
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6299999952316284
+        }
+      },
+      {
+        "name": "viktoria_HeadSkin_Mat",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.7400000095367432
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "LowBun_Chestnut",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.02800000086426735,
+            0.012000000104308128,
+            0.00800000037997961,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6299999952316284
+        }
+      },
+      {
+        "name": "viktoria_MouthCavity_Mat",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.017389100044965744,
+            0.00489630876109004,
+            0.00489630876109004,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8799999952316284
+        }
+      },
+      {
+        "name": "Tapered_BrowFibres",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6399999856948853
+        }
+      }
+    ],
+    "textures": [
+      {
+        "sampler": 0,
+        "source": 0
+      },
+      {
+        "sampler": 0,
+        "source": 1
+      }
+    ],
+    "samplers": [
+      {
+        "magFilter": 9729,
+        "minFilter": 9987
+      }
+    ],
+    "images": [
+      {
+        "name": "viktoria_skin",
+        "mime": "image/png",
+        "sha256": "022d7663feadebe4f4f8945d372ebe5610ad8d346bf8e07a631343fc1c461525"
+      },
+      {
+        "name": "BrowFibres",
+        "mime": "image/png",
+        "sha256": "a88cdc4b8a410a3d731a1a73c499796b131e9d9ee8750e22803aa8fbe6a4bfe6"
+      }
+    ]
+  },
+  "thresholds": [
+    0.18,
+    0.08,
+    0
+  ],
+  "acceptance": "LOD0 collar front/profile/deform candidate pass; small undercollar gap remains Unity lighting gate. Far LOD visuals and performance remain pending.",
+  "installerRevision": "v4-time0-and-closed-editor-recovery",
+  "revisionScope": "V3 rig/anchor guards retained. Only LOD0 input timeline starts at0. Failed transactions are restored only by bounded root launcher after Editor exits; no cache-unload gate.",
+  "timingProof": {
+    "originalSha256": "7189d4ae282209dc471d03a4c27b1de3f5b55ed32a473711bf98c8028bc0c40d",
+    "time0Sha256": "9b2ed5ed064113222eabc9a2200c6af7eba0fbe2f4cef518a49e0b5b947bc8d1",
+    "sourceAndCloneLengthSeconds": 3,
+    "copySerializedExactCurvesVerified": true
+  }
+}
