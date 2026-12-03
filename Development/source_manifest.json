@@ -1065,7 +1065,7 @@
   },
   {
     "path": "Development/ReviewRepair/hero_modular/pose_shotgun.py",
-    "sha256": "32ba4fe0f97117494d4d5908eb29d61c02ee07fd0ef5a379b2be8d4fe4d92c2b"
+    "sha256": "51d72f926c34c3e46b73c8dc9d18355ecb82b6c576f2bdcfc3915b598f42ddb0"
   },
   {
     "path": "Development/ReviewRepair/hero_modular/render.py",
@@ -1942,6 +1942,10 @@
   {
     "path": "Development/ReviewRepair/hero_modular/grip_candidate/finger_contract.json",
     "sha256": "1701c8f278ba31f3738216bb4fa34e14cc6a7cba23d2d79869682a6e89ccebe3"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/ShotgunGripProfile.json",
+    "sha256": "ba6b9d116d052a8c4424d145c5e279a33331b1441b6f023d4190c422ba756ad7"
   },
   {
     "path": "Development/ReviewRepair/hud_simplification/before/GameUIManager.cs",

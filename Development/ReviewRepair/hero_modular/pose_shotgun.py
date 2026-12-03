@@ -8,8 +8,10 @@ from mathutils.bvhtree import BVHTree
 S=Path(__file__).parent;G=S/'grip_candidate'
 # Load the measured source pose definitions, stopping before any export or mesh work.
 reference=S.parent/'grips/build_grip.py';code=reference.read_text().split('# Compress only sub-millimetre')[0]
-code=code.replace("SRC=Path(r'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder/generate_anatomy.py')",f"SRC=Path(r'{S.parent/'grips/backup/generate_anatomy.py'}')")
-scope={'__file__':str(reference),'__name__':'measured_grip_reference'};exec(compile(code,str(reference),'exec'),scope)
+code=code[code.index("J=g['JOINT']"):]
+source=Path(r'C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder/generate_anatomy.py')
+g={'__file__':str(source),'__name__':'pose_reference'};exec(compile(source.read_text(),str(source),'exec'),g)
+scope={'g':g,'math':math,'Matrix':Matrix,'V':V,'Quaternion':Quaternion};exec(compile(code,str(reference),'exec'),scope)
 refs={s:scope['new_grip']('fps_shotgun',s)[0] for s in ['l','r']}
 J=scope['J'];A=scope['A'];T=scope['T'];C=Matrix.Rotation(math.pi/2,3,'X')
 bpy.ops.wm.open_mainfile(filepath=str(G/'Hero_Fingers.blend'))
