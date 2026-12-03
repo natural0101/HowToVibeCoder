@@ -1,0 +1,143 @@
+{
+  "status": "recording_draft_not_installed",
+  "language": "ru",
+  "scope": "Lun F2 introduction, F3 cooling, F4 exit",
+  "source": "Assets/Scripts/Runtime/Narrative/LunNarrative.cs",
+  "voice_direction": {
+    "lun": "Спокойный практичный помощник; тёплая естественная русская речь. Без карикатурного акцента и героического пафоса.",
+    "hero": "Кратко, по делу, с усталой иронией только в знакомстве. Не пародировать бандита.",
+    "corporate_assistant": "Безличное служебное сообщение, без злодейской интонации."
+  },
+  "lines": [
+    {
+      "id": "lun_intro_01",
+      "speaker": "lun",
+      "text": "Привет. Я Лун. На этом терминале меня оставили в резерве.",
+      "direction": "Спокойное знакомство. «В резерве» — факт, без обиды и жалобы.",
+      "source_method": "Introduce",
+      "condition": "Первое знакомство у терминала F2; Introduced ещё не установлен.",
+      "current_banner_seconds": 4.2,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "3c53279a97c1d92b726057c6e879f195ff333cd4a383707fa7b2a3c480fba7ea",
+      "rationale": "Сохранена действующая реплика: она объясняет статус Луна без новой предыстории."
+    },
+    {
+      "id": "lun_intro_hero_01",
+      "speaker": "hero",
+      "text": "А ты тоже отправишь меня оформлять заявку?",
+      "direction": "Сухая настороженность после общения с бюрократами. Без агрессии к Луну.",
+      "source_method": "Introduce",
+      "condition": "Очередь после lun_intro_01.",
+      "current_banner_seconds": 3.3,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "f95f796aaf5d93547422513e187da1c7026d75c609e4b18cee5c2f36e298db2b",
+      "rationale": "Сохранён вопрос героя; ответ Луна следует в существующей очереди."
+    },
+    {
+      "id": "lun_intro_02",
+      "speaker": "lun",
+      "text": "Сначала разберёмся, что сломалось. Я останусь на связи.",
+      "direction": "Практично и доброжелательно. Не обещание волшебного решения, а готовность помочь.",
+      "source_method": "Introduce",
+      "condition": "Очередь после lun_intro_hero_01.",
+      "current_banner_seconds": 4.0,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "e0d2b5d071a622bf25b4ce94f2e188efa6ff0b9e0c345671731c0a544c52577a",
+      "rationale": "Сохранён характер через действие: Лун помогает диагностировать, игрок решает задачи."
+    },
+    {
+      "id": "lun_repeat_01",
+      "speaker": "lun",
+      "text": "Я здесь. Связь работает.",
+      "direction": "Короткое спокойное подтверждение. Без вопросительной интонации.",
+      "source_method": "Introduce",
+      "condition": "Повторное общение; Introduced уже установлен; действующий cooldown терминала 12 секунд.",
+      "current_banner_seconds": 4.0,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "e6f8fba27fb71edee3aeb73cc6b964cbf4ec994dedb49ea3faabc5f363066c63",
+      "rationale": "Заменяет «Рассказывай»: текущая сцена не предоставляет ответ или диалоговую ветку."
+    },
+    {
+      "id": "lun_cooling_01",
+      "speaker": "lun",
+      "text": "Вижу схему охлаждения. Сначала обратка, потом насос, затем серверы.",
+      "direction": "Чётко разделить три узла короткими паузами; не диктовать номера клапанов.",
+      "source_method": "AfterPowerRestored",
+      "condition": "Только HasMet и первое успешное RepairPower на F3; CoolingHelp ещё не установлен.",
+      "current_banner_seconds": 6.5,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "3433f6212fbac3255f7cb70ec28b2c9476293d1136cff36d3b43994048e1e581",
+      "rationale": "Сохраняет реальный порядок 1,2,0; убирает произнесение римских цифр и дублирующую фразу о клапанах."
+    },
+    {
+      "id": "lun_exit_corporate_01",
+      "speaker": "corporate_assistant",
+      "text": "Аварийный выход недоступен. Поддержка прекращена.",
+      "direction": "Ровный служебный голос. Сухая точка между предложениями; без злорадства.",
+      "source_method": "BeginExitPresentation",
+      "condition": "Побеждён босс F4, выбран любой вердикт, начато открытие; CorporateDenial ещё не установлен.",
+      "current_banner_seconds": 4.0,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "e33919d6a6226f0cf4a5957c363c42a725a8d1e4022cc8545088409b99cda5d5",
+      "rationale": "Сохранён краткий отказ; он создаёт контраст с практической помощью Луна без нового антагониста."
+    },
+    {
+      "id": "lun_exit_known_01",
+      "speaker": "lun",
+      "text": "Я на связи. Блокировку ты снял. Теперь подам питание на дверь.",
+      "direction": "Уверенно, без торжественности. Лёгкое смысловое ударение на «ты».",
+      "source_method": "BeginExitPresentation",
+      "condition": "HasMet=true; очередь после корпоративного отказа. Взаимоисключающая альтернатива lun_exit_unknown_01.",
+      "current_banner_seconds": 5.5,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "6f8b22d308ddda18b934d6405cefa15a672b7d4a6e7f4b5c4bcb0b49a012f72e",
+      "rationale": "Сохраняет заслугу игрока и существующее действие Луна; сокращает объяснение для записи."
+    },
+    {
+      "id": "lun_exit_unknown_01",
+      "speaker": "lun",
+      "text": "Я Лун, резервный помощник. Ты снял блокировку. Подаю питание на дверь.",
+      "direction": "Быстро представиться, затем говорить деловито. Не ускорять речь ради таймера.",
+      "source_method": "BeginExitPresentation",
+      "condition": "HasMet=false; очередь после корпоративного отказа. Взаимоисключающая альтернатива lun_exit_known_01.",
+      "current_banner_seconds": 5.5,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "8d0868484e5763c591bf36d5f40ca5b8ab40d1c4e7ae815021b14eda0b65b4f3",
+      "rationale": "Объясняет появление незнакомого голоса. Пропущенная встреча F2 не мешает финалу и не требует возврата."
+    },
+    {
+      "id": "lun_door_open_01",
+      "speaker": "lun",
+      "text": "Открыто. Иди. Я подержу.",
+      "direction": "Тепло и собранно. Без надрыва и намёка на гибель или прощание.",
+      "source_method": "OnDoorActuallyOpened",
+      "condition": "Только после проверки реальных конечных положений обеих створок; ExitOpened ещё не установлен.",
+      "current_banner_seconds": 3.0,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "3dbf9e84fa97b4afdbbbe6c2cb8bd62830ce4441b505450bce163b85aa507401",
+      "rationale": "Сохранена реплика; не переносить на выбор вердикта или начало движения двери."
+    },
+    {
+      "id": "lun_thanks_hero_01",
+      "speaker": "hero",
+      "text": "Спасибо, Лун. Без тебя бы застрял.",
+      "direction": "Простая искренняя благодарность. Без шутки после слова «спасибо».",
+      "source_method": "OnDoorActuallyOpened",
+      "condition": "Очередь после lun_door_open_01.",
+      "current_banner_seconds": 3.2,
+      "audio_status": "not_recorded",
+      "measured_audio_seconds": null,
+      "text_sha256": "1a80fa0a77c4a22cd964def503e3ffecb01b5b1178442be2d034c2bab2427fee",
+      "rationale": "Сохранён человеческий отклик. Не утверждает, что Лун победил босса или выбрал судьбу архива."
+    }
+  ]
+}

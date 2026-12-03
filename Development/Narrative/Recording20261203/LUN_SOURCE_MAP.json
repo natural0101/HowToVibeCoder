@@ -1,0 +1,356 @@
+{
+  "observed_utc": "2026-12-03T13:20:24.600629+00:00",
+  "sources": [
+    {
+      "path": "Assets/Scripts/Runtime/Narrative/LunNarrative.cs",
+      "sha256": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 15,
+          "text": "public static void Introduce()"
+        },
+        {
+          "line": 24,
+          "text": "public static void AfterPowerRestored()"
+        },
+        {
+          "line": 30,
+          "text": "public static void BeginExitPresentation()"
+        },
+        {
+          "line": 37,
+          "text": "public static void OnDoorActuallyOpened()"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Narrative/LunEmergencyExitPresentation.cs",
+      "sha256": "8faae76e00562d982215fe4c234c8cd4bd95a64b2aa5f552ad34ea1366a33ce3",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 36,
+          "text": "if (!Eligible) { Director.CompleteFloor(); return; }"
+        },
+        {
+          "line": 48,
+          "text": "LunNarrative.BeginExitPresentation();"
+        },
+        {
+          "line": 58,
+          "text": "SetDoorFraction(1f); phase=Phase.Open;openElapsed=6.3f;"
+        },
+        {
+          "line": 72,
+          "text": "if(passageRequested && openElapsed>=6.3f) Finish();"
+        },
+        {
+          "line": 78,
+          "text": "if (phase==Phase.Dialogue && elapsed>=9.5f) { phase=Phase.Opening; elapsed=0; }"
+        },
+        {
+          "line": 97,
+          "text": "phase=Phase.Open;openElapsed=0; LunNarrative.OnDoorActuallyOpened();"
+        },
+        {
+          "line": 102,
+          "text": "phase=Phase.Complete; Director.CompleteFloor();"
+        },
+        {
+          "line": 109,
+          "text": "Director.CompleteFloor();"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Narrative/LunReserveTerminal.cs",
+      "sha256": "b44a853d7b29eec6d91dd2c8eb7fbf0be2e53716f781913da3c6a674255cc4ff",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 18,
+          "text": "nextTalk=Time.unscaledTime+12f;"
+        },
+        {
+          "line": 19,
+          "text": "LunNarrative.Introduce();"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Floor3/Floor3Director.cs",
+      "sha256": "b9ab7498c2f426f3330950bf7c74bf9e0975012c4b87f541d5eed0a5b19ff790",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 19,
+          "text": "private static readonly int[] CoolingOrder = { 1, 2, 0 };"
+        },
+        {
+          "line": 20,
+          "text": "public int NextCoolingValve => CoolingOrder[Mathf.Clamp(Count(CoolingMask), 0, 2)];"
+        },
+        {
+          "line": 82,
+          "text": "public void RepairPower()"
+        },
+        {
+          "line": 88,
+          "text": "HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();"
+        },
+        {
+          "line": 125,
+          "text": "public void CompleteFloor()"
+        },
+        {
+          "line": 146,
+          "text": "for (int i = 0; i < completed; i++) CoolingMask |= 1 << CoolingOrder[i];"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Floor4/Floor4Director.cs",
+      "sha256": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 103,
+          "text": "public void SignVerdict(int choice)"
+        },
+        {
+          "line": 112,
+          "text": "public void CompleteFloor()"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/UI/GameUIManager.cs",
+      "sha256": "3db6b49a604201dd9adb24348a98b38ae6597ed1cb68d00dabacbbab793729b7",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 734,
+          "text": "if (vSum > size.y - 12f && size.y > 16f) ppu = Mathf.Max(ppu, vSum / (size.y - 12f));"
+        },
+        {
+          "line": 735,
+          "text": "if (hSum > size.x - 12f && size.x > 16f) ppu = Mathf.Max(ppu, hSum / (size.x - 12f));"
+        },
+        {
+          "line": 839,
+          "text": "new Vector2(textLeft, optY), new Vector2(size.x - textLeft - 20f, size.y - 12f),"
+        },
+        {
+          "line": 847,
+          "text": "new Vector2(optX, optY), new Vector2(size.x - 36f, size.y - 12f),"
+        },
+        {
+          "line": 850,
+          "text": "float gap = 12f;"
+        },
+        {
+          "line": 856,
+          "text": "lbl.rectTransform.sizeDelta = new Vector2(textW + 10f, size.y - 12f);"
+        },
+        {
+          "line": 861,
+          "text": "new Vector2(optX, optY), new Vector2(size.x - 24f, size.y - 12f),"
+        },
+        {
+          "line": 1285,
+          "text": "AddIndieTapeStrip(captionCard.transform, \"CaptionTapeTR\", new Vector2(-26f, -8f), new Vector2(1f, 1f), -22f, 112f);"
+        },
+        {
+          "line": 1536,
+          "text": "new Vector2(12f, 0f), new Vector2(336f, 30f), TextAnchor.MiddleLeft,"
+        },
+        {
+          "line": 2097,
+          "text": "vdRt.anchoredPosition = new Vector2(12f, 0f);"
+        },
+        {
+          "line": 2098,
+          "text": "vdRt.sizeDelta = new Vector2(12f, 12f);"
+        },
+        {
+          "line": 2106,
+          "text": "\"STEAM\", 12, IndieAmber, new Vector2(-12f, 0f), new Vector2(130f, 24f),"
+        },
+        {
+          "line": 2127,
+          "text": "dRt.anchoredPosition = new Vector2(12f, 0f);"
+        },
+        {
+          "line": 2459,
+          "text": "AddIndieTapeStrip(board.transform, \"WardrobeTapeTR\", new Vector2(-34f, -12f), new Vector2(1f, 1f), -22f, 126f);"
+        },
+        {
+          "line": 2684,
+          "text": "var sbTrack = CreateBox(skinsTray.transform, \"SkinsScrollbar\", new Vector2(-12f, -18f), new Vector2(10f, 500f),"
+        },
+        {
+          "line": 3030,
+          "text": "new Vector2(-132f, -112f), new Vector2(62f, 62f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f));"
+        },
+        {
+          "line": 3154,
+          "text": "var pos = new Vector2(1006f + (i % 2) * 304f, -12f - (i / 2) * 222f);"
+        },
+        {
+          "line": 3166,
+          "text": "new Vector2(0f, 12f), new Vector2(268f, 48f), TextAnchor.MiddleCenter,"
+        },
+        {
+          "line": 3202,
+          "text": "const float uGapY = 12f;"
+        },
+        {
+          "line": 3281,
+          "text": "AddIndieTapeStrip(upCard.transform, \"UpTapeTL\", new Vector2(24f, -12f), Vector2.up, 24f, 108f);"
+        },
+        {
+          "line": 3950,
+          "text": "new Color(1f, 0.58f, 0.12f, 0.85f), p);"
+        },
+        {
+          "line": 4572,
+          "text": "var rowGo = CreateBox(keysCard.transform, $\"Bind_{b}\", new Vector2(bx, by), new Vector2(412f, 44f),"
+        },
+        {
+          "line": 4583,
+          "text": "new Vector2(labelX, 2f), new Vector2(412f - labelX - 6f, 34f), TextAnchor.MiddleLeft,"
+        },
+        {
+          "line": 4730,
+          "text": "new Vector2(512f, -14f), new Vector2(100f, 38f), Vector2.up, Vector2.up, Vector2.up);"
+        },
+        {
+          "line": 4817,
+          "text": "new Vector2(16f, 0f), new Vector2(212f, 38f), TextAnchor.MiddleLeft,"
+        },
+        {
+          "line": 4861,
+          "text": "StretchFull(lanListRt, 12f);"
+        },
+        {
+          "line": 5158,
+          "text": "new Vector2(12f, -4f), new Vector2(246f, 22f), TextAnchor.MiddleLeft, heavy: true);"
+        },
+        {
+          "line": 5160,
+          "text": "new Vector2(12f, -25f), new Vector2(246f, 18f), TextAnchor.MiddleLeft, heavy: false);"
+        },
+        {
+          "line": 5210,
+          "text": "trt.sizeDelta = new Vector2(measuredWidth - 12f, 28f);"
+        },
+        {
+          "line": 5458,
+          "text": "new Vector2(20f, -412f), new Vector2(580f, 108f), Vector2.up, Vector2.up, Vector2.up);"
+        },
+        {
+          "line": 5700,
+          "text": "private void ShowBanner(string text, float duration)"
+        },
+        {
+          "line": 5702,
+          "text": "_bannerQueue.Clear();"
+        },
+        {
+          "line": 6059,
+          "text": "if (ny >= 0.12f && ny <= 0.19f && nx >= 0.14f && nx <= 0.78f) on = true;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Entities/VeronikaBoothController.cs",
+      "sha256": "715cf836c938b246a7332627e36e106395ff5708aa821744acc4bf64f0b2f566",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 186,
+          "text": "\"Вероника: Наш ИИ-Агент v0.1 захватил башню и вырубил лифты! Прогеры слетели с катушек на вайб-кодинге, а из багов попёрли жабычи.\","
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Entities/BossIntroCutsceneController.cs",
+      "sha256": "389f59e2b8fc407ad4d25f1557184cca07f0afdc9e775ad78763345b4934bfd5",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 677,
+          "text": "if (_bossUpperArmR != null) _bossUpperArmR.localRotation = Quaternion.Euler(-28f, -12f, 10f);"
+        },
+        {
+          "line": 680,
+          "text": "if (_bossShinL != null) _bossShinL.localRotation = Quaternion.Euler(12f, 0f, 0f);"
+        },
+        {
+          "line": 731,
+          "text": "float aimSalvo = SmoothStep((u - LookUpEndU) / 0.12f) * (1f - SmoothStep((u - DodgeRollEndU) / 0.12f));"
+        },
+        {
+          "line": 733,
+          "text": "? Mathf.Abs(Mathf.Sin((u - SalvoStartU) * 140f)) * 12f"
+        },
+        {
+          "line": 796,
+          "text": "float rocketTime = (!isRepair && u >= SalvoStartU) ? (u - SalvoStartU) / 0.12f : -1f;"
+        },
+        {
+          "line": 1141,
+          "text": "float glassJolt = Mathf.Exp(-Mathf.Pow((u - 0.242f) / 0.012f, 2f)) * 0.072f;"
+        },
+        {
+          "line": 1188,
+          "text": "rollRad = Mathf.Lerp(-0.145f, -0.115f, k) + Mathf.Sin((u - GlanceShotgunU) * 32f) * 0.012f;"
+        },
+        {
+          "line": 1210,
+          "text": "float rollProg = SmoothStep(Mathf.Clamp01((f - 0.12f) / 0.84f));"
+        },
+        {
+          "line": 1220,
+          "text": "fov = Mathf.Lerp(58f, 50f, s) + 12f * diveArc;"
+        },
+        {
+          "line": 1326,
+          "text": "edgeColor = new Color(148f / 255f, 12f / 255f, 20f / 255f, (110f / 255f) * choke * pulse);"
+        },
+        {
+          "line": 1359,
+          "text": "float p1 = Mathf.Exp(-Mathf.Pow((u - 0.675f) / 0.012f, 2f));"
+        },
+        {
+          "line": 1519,
+          "text": "audio.PlayBossVo(\"vo_boss_reveal\");"
+        },
+        {
+          "line": 1817,
+          "text": "var mat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.82f, 0.16f, 0.12f), 0.5f, 0.72f, new Color(3.6f, 0.9f, 0.2f));"
+        },
+        {
+          "line": 2008,
+          "text": "subRt.sizeDelta = new Vector2(1240f, 112f);"
+        },
+        {
+          "line": 2231,
+          "text": "float arcLift = idx == 0 ? 0.34f * env : (idx == 1 || idx == 2) ? (0.36f + 0.12f * (idx - 1)) * env : 0.62f * env;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Audio/VO/ru/vo_manifest.json",
+      "sha256": "a3addf2c1cc43e8e98cb468424e376cc92277c6b09e629e829854aa39ab032a3",
+      "line_convention": "1-based raw LF",
+      "anchors": [
+        {
+          "line": 114,
+          "text": "\"vo_boss_reveal\": {"
+        }
+      ]
+    }
+  ]
+}

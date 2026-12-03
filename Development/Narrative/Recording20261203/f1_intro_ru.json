@@ -1,0 +1,57 @@
+{
+  "status": "recording_draft_not_installed",
+  "language": "ru",
+  "scene": "F1 first interaction with Veronika",
+  "source": "Assets/Scripts/Runtime/Entities/VeronikaBoothController.cs:Interact",
+  "trigger": "!MetVeronika; no carried coder",
+  "lines": [
+    {
+      "id": "f1_intro_hero_01",
+      "speaker": "hero",
+      "text": "У вас у входа забастовка, лифт разбит. Кто тут за старшего?",
+      "direction": "С раздражением после дороги. Вопрос конкретному человеку, без крика.",
+      "audio_status": "not_recorded",
+      "text_sha256": "07cfac6b98931f09cdfb20a838bcb6428156e37fbbb8880d93ee9537a4c445da"
+    },
+    {
+      "id": "f1_intro_veronika_01",
+      "speaker": "veronika",
+      "text": "Смотря по какому вопросу. Кадры — ко мне. Лифты — к техникам. Техники сейчас сами не в себе.",
+      "direction": "Деловито. Последняя фраза — сухая констатация, без кокетства.",
+      "audio_status": "not_recorded",
+      "text_sha256": "aa7a670bcb6ff4f8717131c8ec952b6a881d5b193e7f5282a8f68c149dfb64eb"
+    },
+    {
+      "id": "f1_intro_hero_02",
+      "speaker": "hero",
+      "text": "Мне на второй этаж. Давай без записи на четверг.",
+      "direction": "Коротко, устало; не пародировать бандита.",
+      "audio_status": "not_recorded",
+      "text_sha256": "d199421d548b44e36fb4f738e392c17b8821488e9db58eb5c65b4974b14f6bab"
+    },
+    {
+      "id": "f1_intro_veronika_02",
+      "speaker": "veronika",
+      "text": "Тогда через северную техчасть. Нужны паяльник и пропуск службы безопасности. Начни с жаб: сдашь в баг-трекер — получишь деньги на сачок.",
+      "direction": "Два смысловых блока: маршрут, затем ближайший шаг. Не скороговорка.",
+      "audio_status": "not_recorded",
+      "text_sha256": "1e1ae52771faa4e5088464ae1620a046840f0bb9ec283617dda55b0166a264d7"
+    },
+    {
+      "id": "f1_intro_hero_03",
+      "speaker": "hero",
+      "text": "Жаб за деньги. Ладно. Бывало и хуже.",
+      "direction": "Пауза после первого предложения; принимает странные правила.",
+      "audio_status": "not_recorded",
+      "text_sha256": "1aaef223d9d8583df59df614c4f28fe71b6b5f6d6dcad92e31647d3722a9b675"
+    },
+    {
+      "id": "f1_intro_veronika_03",
+      "speaker": "veronika",
+      "text": "А кодеров приноси ко мне. Проведём вайб-чек. Карты уже разложены.",
+      "direction": "Абсолютная профессиональная серьёзность: шутка в ситуации, не в хихиканье.",
+      "audio_status": "not_recorded",
+      "text_sha256": "ebae74a580c625fe1ec4971cfc4c5c3955fb926c56c6f9804f9dd5d54dc908cc"
+    }
+  ]
+}

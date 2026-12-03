@@ -1,0 +1,9 @@
+{
+  "status": "source_audit_not_listening_review",
+  "wav_count": 94,
+  "comic_caption_manifest_differences": 16,
+  "missing_wav": 0,
+  "incorrect_registry_links": 0,
+  "runtime_changed": false,
+  "new_audio_recorded": false
+}
