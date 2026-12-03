@@ -1,0 +1,1639 @@
+{
+  "status": "READ_ONLY_SOURCE_AND_SERIALIZED_FONT_MAPPING_AUDIT",
+  "created_utc": "2026-12-03T11:00:11.114233+00:00",
+  "fonts": {
+    "NotoSansCJKsc-Bold.otf": {
+      "path": "Assets/Fonts/NotoSansCJKsc-Bold.otf",
+      "guid": "9f5ea1c63a6ca7843ae8970244c9397f",
+      "sha256": "b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a",
+      "weight": 700,
+      "family": [
+        "Noto Sans CJK SC"
+      ],
+      "internal_style": [
+        "Bold"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": true
+      }
+    },
+    "Onest-Bold.ttf": {
+      "path": "Assets/Fonts/Onest-Bold.ttf",
+      "guid": "1f120293b1c693a40ad1c35c9393b09a",
+      "sha256": "d19c6d92dffda37ff1d926a3062d62e3fdffffa2187a9ccfed5f0d8a0ac6ad7e",
+      "weight": 700,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Onest-ExtraBold.ttf": {
+      "path": "Assets/Fonts/Onest-ExtraBold.ttf",
+      "guid": "6c6c4c1f2bc3d3a47a53465e1ed08a7f",
+      "sha256": "e9ecafda950ac005c975864249b0120bd3d92c2edb652fadb9fefd092721e25a",
+      "weight": 800,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Onest-Medium.ttf": {
+      "path": "Assets/Fonts/Onest-Medium.ttf",
+      "guid": "e4a771265e3852e47a998dff2b7efe5d",
+      "sha256": "defcfca7633e46e84ff04505a7d6ad567348f3af512a14e901a95a2eb073beed",
+      "weight": 500,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Onest-Plate.asset": {
+      "path": "Assets/Fonts/Onest-Plate.asset",
+      "guid": "275e7fc63c7c8bb4b83f65424213706a",
+      "sha256": "79c477690ef9ea8be582c13855f5a11fad102a3d63b87b7afd35edd6ef59fc58",
+      "source_font_guid": "ea7a781a99765014497179c0c2713f02",
+      "dynamic": true,
+      "clear_dynamic_data_on_build": true,
+      "character_table_empty": true,
+      "atlas": [
+        1024,
+        1024
+      ]
+    },
+    "Onest-Regular.ttf": {
+      "path": "Assets/Fonts/Onest-Regular.ttf",
+      "guid": "802aba7e8ee4b0c43a2870d07a9e2180",
+      "sha256": "f61cd63cab541ae3940cd6819b855e8cd720275b3452be474fa76163cdb6a880",
+      "weight": 400,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Onest-SemiBold.ttf": {
+      "path": "Assets/Fonts/Onest-SemiBold.ttf",
+      "guid": "ea7a781a99765014497179c0c2713f02",
+      "sha256": "15738217a0dbbe5fec88dc3879d7c6192ae3b578d141ea13835dddbea9841637",
+      "weight": 600,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Onest-Variable.ttf": {
+      "path": "Assets/Fonts/Onest-Variable.ttf",
+      "guid": "3de5ee84ff6dded4ab120d2349c74c4b",
+      "sha256": "966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31",
+      "weight": 400,
+      "family": [
+        "Onest"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": true,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "RussoOne-Regular.ttf": {
+      "path": "Assets/Fonts/RussoOne-Regular.ttf",
+      "guid": "3543636b0cab5a046a8538364791ec1e",
+      "sha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df",
+      "weight": 400,
+      "family": [
+        "Russo One"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": false,
+        "U+2192": false,
+        "U+2197": false,
+        "U+2605": false
+      }
+    },
+    "Unbounded-Bold.ttf": {
+      "path": "Assets/Fonts/Unbounded-Bold.ttf",
+      "guid": "c3736bf536c5f8348983cd27524f1da1",
+      "sha256": "13c211defb484b2acfe8c11f0ffc638f9fb0f3879c8bd3ebc6c20e4b5a1f7230",
+      "weight": 700,
+      "family": [
+        "Unbounded"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Unbounded-ExtraBold.ttf": {
+      "path": "Assets/Fonts/Unbounded-ExtraBold.ttf",
+      "guid": "2d52dc8d67a916345859cb95b942850f",
+      "sha256": "493de6a760fc74a9dd1477b4f8ee53c1535bd2014c3ba0ce134517811b8bb1c8",
+      "weight": 800,
+      "family": [
+        "Unbounded"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Unbounded-SemiBold.ttf": {
+      "path": "Assets/Fonts/Unbounded-SemiBold.ttf",
+      "guid": "b0f6ecb23bdf70241b30654cae2c0c9a",
+      "sha256": "3877b4b4ffec87bfb97ae86e10a88f82dcd9af4024233a5301f728f135f56543",
+      "weight": 600,
+      "family": [
+        "Unbounded SemiBold"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": false,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    },
+    "Unbounded-Variable.ttf": {
+      "path": "Assets/Fonts/Unbounded-Variable.ttf",
+      "guid": "05f8c3a70928ea24fbeae88dbc48b726",
+      "sha256": "323b511be380c8d474ef030686b71aedde501f8d9cd46da558b7c40454372c3f",
+      "weight": 400,
+      "family": [
+        "Unbounded"
+      ],
+      "internal_style": [
+        "Regular"
+      ],
+      "variable": true,
+      "include_data": true,
+      "glyphs": {
+        "U+0401": true,
+        "U+0451": true,
+        "U+0030": true,
+        "U+0031": true,
+        "U+0032": true,
+        "U+0033": true,
+        "U+0034": true,
+        "U+0035": true,
+        "U+0036": true,
+        "U+0037": true,
+        "U+0038": true,
+        "U+0039": true,
+        "U+2191": true,
+        "U+2192": true,
+        "U+2197": true,
+        "U+2605": false
+      }
+    }
+  },
+  "registered_fonts": [
+    {
+      "key": "NotoSansCJKsc-Bold",
+      "guid": "9f5ea1c63a6ca7843ae8970244c9397f",
+      "file": "NotoSansCJKsc-Bold.otf"
+    },
+    {
+      "key": "Onest-Bold",
+      "guid": "1f120293b1c693a40ad1c35c9393b09a",
+      "file": "Onest-Bold.ttf"
+    },
+    {
+      "key": "Onest-ExtraBold",
+      "guid": "6c6c4c1f2bc3d3a47a53465e1ed08a7f",
+      "file": "Onest-ExtraBold.ttf"
+    },
+    {
+      "key": "Onest-Medium",
+      "guid": "e4a771265e3852e47a998dff2b7efe5d",
+      "file": "Onest-Medium.ttf"
+    },
+    {
+      "key": "Onest-Regular",
+      "guid": "802aba7e8ee4b0c43a2870d07a9e2180",
+      "file": "Onest-Regular.ttf"
+    },
+    {
+      "key": "Onest-SemiBold",
+      "guid": "ea7a781a99765014497179c0c2713f02",
+      "file": "Onest-SemiBold.ttf"
+    },
+    {
+      "key": "Onest-Variable",
+      "guid": "3de5ee84ff6dded4ab120d2349c74c4b",
+      "file": "Onest-Variable.ttf"
+    },
+    {
+      "key": "RussoOne-Regular",
+      "guid": "3543636b0cab5a046a8538364791ec1e",
+      "file": "RussoOne-Regular.ttf"
+    },
+    {
+      "key": "Unbounded-Bold",
+      "guid": "c3736bf536c5f8348983cd27524f1da1",
+      "file": "Unbounded-Bold.ttf"
+    },
+    {
+      "key": "Unbounded-ExtraBold",
+      "guid": "2d52dc8d67a916345859cb95b942850f",
+      "file": "Unbounded-ExtraBold.ttf"
+    },
+    {
+      "key": "Unbounded-SemiBold",
+      "guid": "b0f6ecb23bdf70241b30654cae2c0c9a",
+      "file": "Unbounded-SemiBold.ttf"
+    },
+    {
+      "key": "Unbounded-Variable",
+      "guid": "05f8c3a70928ea24fbeae88dbc48b726",
+      "file": "Unbounded-Variable.ttf"
+    }
+  ],
+  "scenes": [
+    {
+      "path": "Assets/Scenes/Floor1_Entropic.unity",
+      "sha256": "4b5bae9a35e26db5db72164ec93cfda6baa92a3e6751be3eb9fa8e77bbe2ea3f",
+      "ui_assigned_fonts": [
+        {
+          "object": "GameSystems",
+          "field": "BodyFont",
+          "font": "Onest-SemiBold.ttf"
+        },
+        {
+          "object": "GameSystems",
+          "field": "DisplayFont",
+          "font": "RussoOne-Regular.ttf"
+        }
+      ],
+      "text_count": 25,
+      "font_counts": {
+        "Onest-Plate.asset": 25
+      },
+      "labels": [
+        {
+          "object": "ServiceNoticeInscription",
+          "component_id": "11091378",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0420\u0415\u041c\u041e\u041d\u0422",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "buffetInscription",
+          "component_id": "17212693",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a \u0411\u0423\u0424\u0415\u0422 24/7",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "HRNameplateInscription",
+          "component_id": "34637862",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "HR  \u0412\u0415\u0420\u041e\u041d\u0418\u041a\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_tech_sectionInscription",
+          "component_id": "256896319",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0422\u0415\u0425\u041d\u0418\u0427\u0415\u0421\u041a\u0410\u042f \u0427\u0410\u0421\u0422\u042c",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "StairDirectoryInscription",
+          "component_id": "366715177",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "<size=150%>\u2191 01</size>\n\u041b\u0415\u0421\u0422\u041d\u0418\u0426\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "floor1_stair_exitInscription",
+          "component_id": "369784829",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u042d\u0422\u0410\u0416 1 / \u0412\u0425\u041e\u0414 \u0412 \u041e\u0424\u0418\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "ExitBladeInscription",
+          "component_id": "393259046",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0412\u042b\u0425\u041e\u0414",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_entropic_office_eInscription",
+          "component_id": "432559511",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0424\u0418\u0421 \u00ab\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a\u00bb",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "stair_mid_signInscription",
+          "component_id": "782972430",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u042d\u0422\u0410\u0416 1   /   \u041e\u0424\u0418\u0421 \u00ab\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a\u00bb \u2192",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_entropic_officeInscription",
+          "component_id": "843869931",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_entropic_office_eInscription",
+          "component_id": "926487911",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0424\u0418\u0421 \u00ab\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a\u00bb",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_tech_sectionInscription",
+          "component_id": "1257075135",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0422\u0415\u0425\u041d\u0418\u0427\u0415\u0421\u041a\u0410\u042f \u0427\u0410\u0421\u0422\u042c",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "tech_section_gateInscription",
+          "component_id": "1296877532",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0422\u0415\u0425. \u0427\u0410\u0421\u0422\u042c\n\u0414\u041e\u0421\u0422\u0423\u041f \u0421\u0411",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_server_nocInscription",
+          "component_id": "1349979973",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u0415\u0420\u0412\u0415\u0420\u041d\u0410\u042f / NOC",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_entropic_office_wInscription",
+          "component_id": "1499480893",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0424\u0418\u0421 \u00ab\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a\u00bb",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "decal_door_serviceInscription",
+          "component_id": "1527712535",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u041b\u0423\u0416\u0415\u0411\u041d\u042b\u0419 \u0412\u0425\u041e\u0414",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "decal_door_serviceInscription",
+          "component_id": "1701092362",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u041b\u0423\u0416\u0415\u0411\u041d\u042b\u0419 \u0412\u0425\u041e\u0414",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "HRDepartmentPlateInscription",
+          "component_id": "1775557379",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0422\u0414\u0415\u041b \u041a\u0410\u0414\u0420\u041e\u0412",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "tech_section_gateInscription",
+          "component_id": "1790732662",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0422\u0415\u0425. \u0427\u0410\u0421\u0422\u042c\n\u0414\u041e\u0421\u0422\u0423\u041f \u0421\u0411",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "decal_door_techInscription",
+          "component_id": "1807397035",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0422\u0415\u0425. \u041f\u041e\u041c\u0415\u0429\u0415\u041d\u0418\u0415",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "coworkingInscription",
+          "component_id": "1841938682",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041e\u0412\u041e\u0420\u041a\u0418\u041d\u0413",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "meetingInscription",
+          "component_id": "1842427170",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041f\u0415\u0420\u0415\u0413\u041e\u0412\u041e\u0420\u041d\u0410\u042f",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_server_nocInscription",
+          "component_id": "1981233321",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u0415\u0420\u0412\u0415\u0420\u041d\u0410\u042f / NOC",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "arch_entropic_office_wInscription",
+          "component_id": "2015310512",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0424\u0418\u0421 \u00ab\u042d\u041d\u0422\u0420\u041e\u041f\u0418\u041a\u00bb",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "StairLintelInscription",
+          "component_id": "2134556330",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041b\u0415\u0421\u0422\u041d\u0418\u0426\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scenes/Floor2_HR.unity",
+      "sha256": "c15d2ab36a2dc1a9c0a9920b871164d10d8eab38020d32dad6b2fb0ddaf9fc3c",
+      "ui_assigned_fonts": [
+        {
+          "object": "GameSystems",
+          "field": "BodyFont",
+          "font": "Onest-SemiBold.ttf"
+        },
+        {
+          "object": "GameSystems",
+          "field": "DisplayFont",
+          "font": "RussoOne-Regular.ttf"
+        }
+      ],
+      "text_count": 9,
+      "font_counts": {
+        "Onest-Plate.asset": 9
+      },
+      "labels": [
+        {
+          "object": "F2_ArchiveLabelInscription",
+          "component_id": "84824430",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0410\u0420\u0425\u0418\u0412 \u041a\u0410\u041d\u0414\u0418\u0414\u0410\u0422\u041e\u0412",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_InterviewLabelInscription",
+          "component_id": "172740954",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u041e\u0411\u0415\u0421\u0415\u0414\u041e\u0412\u0410\u041d\u0418\u042f",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_Verdict1Inscription",
+          "component_id": "264579734",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u041e\u0425\u0420\u0410\u041d\u0418\u0422\u042c \u0417\u0410\u041f\u0418\u0421\u042c",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_PitchLabelInscription",
+          "component_id": "564491819",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041f\u0418\u0422\u0427-\u0410\u0420\u0415\u041d\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_Verdict-1Inscription",
+          "component_id": "1279786228",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0422\u041c\u0415\u041d\u0418\u0422\u042c \u0421\u041e\u0417\u0412\u041e\u041d\u042b",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_MatchaLabelInscription",
+          "component_id": "1336939358",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041c\u0410\u0422\u0427\u0410 \u0418 \u041f\u0410\u0423\u0417\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_AlisaNameInscription",
+          "component_id": "1434941632",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0410\u041b\u0418\u0421\u0410 / \u0420\u0415\u0421\u0423\u0420\u0421-\u041a\u041e\u0423\u0427",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_EntranceTitleInscription",
+          "component_id": "1686256582",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "02  \u0414\u0418\u0417\u0410\u0419\u041d \u0418 \u041f\u0420\u041e\u0414\u0423\u041a\u0422",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F2_RetroPromptInscription",
+          "component_id": "1827203983",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u0411\u042f\u0417\u0410\u0422\u0415\u041b\u042c\u041d\u041e\u0415 \u0420\u0415\u0422\u0420\u041e / 18:00",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scenes/Floor3_Fintech.unity",
+      "sha256": "86d4c90e87810b8817bf74d90e8e9ec8214d18763d3382dbee966a806a1dc357",
+      "ui_assigned_fonts": [
+        {
+          "object": "GameSystems",
+          "field": "BodyFont",
+          "font": "Onest-SemiBold.ttf"
+        },
+        {
+          "object": "GameSystems",
+          "field": "DisplayFont",
+          "font": "RussoOne-Regular.ttf"
+        }
+      ],
+      "text_count": 12,
+      "font_counts": {
+        "Onest-Plate.asset": 12
+      },
+      "labels": [
+        {
+          "object": "F3_SettlementLabel1Inscription",
+          "component_id": "170694065",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0420\u042b\u041d\u041e\u0427\u041d\u042b\u0419 \u0420\u0410\u0421\u0427\u0401\u0422",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_TitleInscription",
+          "component_id": "250047359",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "03  \u041a\u0420\u0418\u041f\u0422\u041e \u0418 GPU-\u0424\u0415\u0420\u041c\u0410",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_ValveLabel0Inscription",
+          "component_id": "377667970",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041b\u0410\u041f\u0410\u041d I",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_ServerInscription",
+          "component_id": "528178041",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0412\u042b\u0427\u0418\u0421\u041b\u0418\u0422\u0415\u041b\u042c\u041d\u042b\u0419 \u041a\u041e\u041d\u0422\u0423\u0420",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_ValveLabel1Inscription",
+          "component_id": "592300075",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041b\u0410\u041f\u0410\u041d II",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_SettlementLabel-1Inscription",
+          "component_id": "593792160",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0424\u0418\u041a\u0421\u0418\u0420\u041e\u0412\u0410\u041d\u041d\u042b\u0419 \u0420\u0410\u0421\u0427\u0401\u0422",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_SupplyToolSupplyInscription",
+          "component_id": "1050332095",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041f\u0410\u042f\u041b\u042c\u041d\u0418\u041a / \u0421\u0415\u0420\u0412\u0418\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_SupplyCoffeeInscription",
+          "component_id": "1475392154",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041e\u0424\u0415 / \u041f\u0415\u0420\u0415\u0420\u042b\u0412",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_CoolingInscription",
+          "component_id": "1700885456",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u0420\u0418\u041e\u041a\u041e\u041d\u0422\u0423\u0420 / \u0421\u0415\u0420\u0412\u0418\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_LiftLabelInscription",
+          "component_id": "1869107294",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041b\u0418\u0424\u0422\u041e\u0412\u041e\u0419 \u0425\u041e\u041b\u041b",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_ValveLabel2Inscription",
+          "component_id": "1891667306",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041b\u0410\u041f\u0410\u041d III",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F3_TradingInscription",
+          "component_id": "2001782463",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0411\u0418\u0420\u0416\u0415\u0412\u0410\u042f \u041b\u0418\u041d\u0418\u042f",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scenes/Floor4_Security.unity",
+      "sha256": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+      "ui_assigned_fonts": [
+        {
+          "object": "GameSystems",
+          "field": "BodyFont",
+          "font": "Onest-SemiBold.ttf"
+        },
+        {
+          "object": "GameSystems",
+          "field": "DisplayFont",
+          "font": "RussoOne-Regular.ttf"
+        }
+      ],
+      "text_count": 11,
+      "font_counts": {
+        "Onest-Plate.asset": 11
+      },
+      "labels": [
+        {
+          "object": "F4_SupplyCoffeeInscription",
+          "component_id": "118893311",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041a\u041e\u0424\u0415 / \u041f\u0415\u0420\u0415\u0420\u042b\u0412",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_PersonalKeysInscription",
+          "component_id": "163857645",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041b\u0418\u0427\u041d\u042b\u0415 \u041a\u041b\u042e\u0427\u0418",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_ArchiveInscription",
+          "component_id": "374157280",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0410\u0420\u0425\u0418\u0412 \u0421\u041e\u0413\u041b\u0410\u0428\u0415\u041d\u0418\u0419",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_SupplyToolSupplyInscription",
+          "component_id": "451473938",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041f\u0410\u042f\u041b\u042c\u041d\u0418\u041a / \u0421\u0415\u0420\u0412\u0418\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_BalconyInscription",
+          "component_id": "460768472",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041d\u0410\u0411\u041b\u042e\u0414\u0415\u041d\u0418\u0415 / \u0412\u0415\u0420\u0425\u041d\u0418\u0419 \u042f\u0420\u0423\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_LiftLabelInscription",
+          "component_id": "505731808",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041b\u0418\u0424\u0422\u041e\u0412\u041e\u0419 \u0425\u041e\u041b\u041b",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_VerdictLabel-1Inscription",
+          "component_id": "526443361",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0417\u0410\u041f\u0415\u0427\u0410\u0422\u0410\u0422\u042c \u0414\u0415\u041b\u041e",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_ServiceReplayInscription",
+          "component_id": "726808592",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u0421\u0415\u0420\u0412\u0418\u0421\u041d\u042b\u0419 \u0422\u041e\u041a\u0415\u041d",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_PolygraphInscription",
+          "component_id": "805570137",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041f\u041e\u041b\u0418\u0413\u0420\u0410\u0424 / \u041a\u041e\u041c\u041f\u041b\u0410\u0415\u041d\u0421",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_TitleInscription",
+          "component_id": "1512393242",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "04  \u0411\u0415\u0417\u041e\u041f\u0410\u0421\u041d\u041e\u0421\u0422\u042c \u0418 NDA",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        },
+        {
+          "object": "F4_VerdictLabel1Inscription",
+          "component_id": "1914440252",
+          "field": "m_fontAsset",
+          "font": "Onest-Plate.asset",
+          "text": "\u041e\u041f\u0423\u0411\u041b\u0418\u041a\u041e\u0412\u0410\u0422\u042c \u0423\u041b\u0418\u041a\u0418",
+          "source_cmap_missing": [],
+          "note": "Serialized assignment; runtime locale/other code may override"
+        }
+      ]
+    }
+  ],
+  "source_mappings": [
+    {
+      "path": "Assets/Scripts/Runtime/UI/GameUIManager.cs",
+      "sha256": "3db6b49a604201dd9adb24348a98b38ae6597ed1cb68d00dabacbbab793729b7",
+      "mapping_lines": [
+        {
+          "line": 349,
+          "text": "_latinBodyFont = BodyFont != null ? BodyFont : RuntimeModelLoader.LoadFontOrBuiltin(\"Onest-Bold.ttf\");"
+        },
+        {
+          "line": 350,
+          "text": "_latinDisplayFont = DisplayFont != null ? DisplayFont : RuntimeModelLoader.LoadFontOrBuiltin(\"Unbounded-Bold.ttf\");"
+        },
+        {
+          "line": 373,
+          "text": "BodyFont = LocalizationDB.GetBodyFont(_latinBodyFont);"
+        },
+        {
+          "line": 374,
+          "text": "DisplayFont = LocalizationDB.GetDisplayFont(_latinDisplayFont);"
+        },
+        {
+          "line": 688,
+          "text": "private Font GetIndieHeavyFont()"
+        },
+        {
+          "line": 690,
+          "text": "if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();"
+        },
+        {
+          "line": 691,
+          "text": "if (_indieHeavyFont == null)"
+        },
+        {
+          "line": 692,
+          "text": "_indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin(\"RussoOne-Regular.ttf\")"
+        },
+        {
+          "line": 693,
+          "text": "?? RuntimeModelLoader.LoadFontOrBuiltin(\"Onest-Bold.ttf\")"
+        },
+        {
+          "line": 698,
+          "text": "private Font GetIndieBoldFont()"
+        },
+        {
+          "line": 700,
+          "text": "if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();"
+        },
+        {
+          "line": 701,
+          "text": "if (_indieBoldFont == null)"
+        },
+        {
+          "line": 702,
+          "text": "_indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin(\"Onest-Bold.ttf\")"
+        },
+        {
+          "line": 703,
+          "text": "?? GetIndieHeavyFont();"
+        },
+        {
+          "line": 754,
+          "text": "Vector2? anchor = null, Vector2? pivot = null, Font overrideFont = null, bool heavy = true)"
+        },
+        {
+          "line": 760,
+          "text": "txt.font = overrideFont != null ? overrideFont : (heavy ? GetIndieHeavyFont() : LocalizationDB.GetBodyFont(RuntimeModelLoader.LoadFontOrBuiltin(\"Onest-Medium.ttf\")));"
+        },
+        {
+          "line": 818,
+          "text": "TextAnchor align = TextAnchor.MiddleLeft, Font overrideFont = null)"
+        },
+        {
+          "line": 993,
+          "text": "ShellTheme.Apply(_shiftModeModal, GetIndieBoldFont());"
+        },
+        {
+          "line": 1135,
+          "text": "Font cjkFont = LocalizationDB.GetCjkDisplayFont();"
+        },
+        {
+          "line": 1136,
+          "text": "Font latinFont = GetIndieHeavyFont();"
+        },
+        {
+          "line": 1170,
+          "text": "Font cjkFont = LocalizationDB.GetCjkDisplayFont();"
+        },
+        {
+          "line": 1171,
+          "text": "Font latinFont = GetIndieHeavyFont();"
+        },
+        {
+          "line": 1310,
+          "text": "_comicCaptionText.font = GetIndieBoldFont();"
+        },
+        {
+          "line": 1512,
+          "text": "_hudObjectiveText.font = GetIndieBoldFont();"
+        },
+        {
+          "line": 1764,
+          "text": "_hudPromptText.font = GetIndieBoldFont();"
+        },
+        {
+          "line": 2726,
+          "text": "ShellTheme.Apply(panel, GetIndieBoldFont());"
+        },
+        {
+          "line": 2895,
+          "text": "nameTxt.font = GetIndieHeavyFont();"
+        },
+        {
+          "line": 3517,
+          "text": "lbl.font = GetIndieHeavyFont();"
+        },
+        {
+          "line": 4300,
+          "text": "ShellTheme.Apply(panel, GetIndieBoldFont());"
+        },
+        {
+          "line": 5195,
+          "text": "txt.font = GetIndieHeavyFont();"
+        },
+        {
+          "line": 5283,
+          "text": "new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), GetIndieHeavyFont(), heavy: true);"
+        },
+        {
+          "line": 5982,
+          "text": "txt.font = GetIndieBoldFont();"
+        },
+        {
+          "line": 6171,
+          "text": "txt.font = GetIndieHeavyFont();"
+        },
+        {
+          "line": 6244,
+          "text": "labelText.font = GetIndieBoldFont();"
+        },
+        {
+          "line": 6309,
+          "text": "txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/UI/ShellTheme.cs",
+      "sha256": "1539ce00b6b7a6f5676e89d99d72883f3b03d00e13f45696b99adcc7107bf688",
+      "mapping_lines": []
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/LocalizationDB.cs",
+      "sha256": "77fdbaf02a34a3abb704e83074d4daa96b53c52ca5898b4102c7177f2a942bca",
+      "mapping_lines": [
+        {
+          "line": 172,
+          "text": "public static Font GetBodyFont(Font latinFallback = null)"
+        },
+        {
+          "line": 177,
+          "text": "return RuntimeModelLoader.LoadFontOrBuiltin(\"NotoSansCJKsc-Bold.otf\");"
+        },
+        {
+          "line": 179,
+          "text": "return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin(\"Onest-Bold.ttf\");"
+        },
+        {
+          "line": 182,
+          "text": "public static Font GetDisplayFont(Font latinFallback = null)"
+        },
+        {
+          "line": 187,
+          "text": "return RuntimeModelLoader.LoadFontOrBuiltin(\"NotoSansCJKsc-Bold.otf\");"
+        },
+        {
+          "line": 189,
+          "text": "return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin(\"Unbounded-Bold.ttf\");"
+        },
+        {
+          "line": 192,
+          "text": "public static Font GetCjkDisplayFont()"
+        },
+        {
+          "line": 194,
+          "text": "return RuntimeModelLoader.LoadFontOrBuiltin(\"NotoSansCJKsc-Bold.otf\");"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/WorldSignLocalizer.cs",
+      "sha256": "b740896958f323b58ccb6c84e0022915e8505c9ad5f83720c2d0f7591a7e2374",
+      "mapping_lines": [
+        {
+          "line": 280,
+          "text": "_texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text.Trim(), OrigFont = t.font });"
+        },
+        {
+          "line": 294,
+          "text": "_texts.Add(new WorldTextEntry { MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font });"
+        },
+        {
+          "line": 432,
+          "text": "Font cjkFont = isZh ? LocalizationDB.GetCjkDisplayFont() : null;"
+        },
+        {
+          "line": 441,
+          "text": "te.Plate.font=isZh && _chinesePlateFont ? _chinesePlateFont : te.PlateFont;"
+        },
+        {
+          "line": 447,
+          "text": "te.UiText.font = isZh && cjkFont != null ? cjkFont : te.OrigFont;"
+        },
+        {
+          "line": 452,
+          "text": "te.MeshText.font = isZh && cjkFont != null ? cjkFont : te.OrigFont;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/RuntimeModelLoader.cs",
+      "sha256": "d397d12d198e0b7589f7fa2c6e383c177495b9c6b6945e4190105b339a98e33e",
+      "mapping_lines": [
+        {
+          "line": 211,
+          "text": "public static Font LoadFontOrBuiltin(string preferredFileName = \"Onest-Bold.ttf\")"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs",
+      "sha256": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+      "mapping_lines": [
+        {
+          "line": 169,
+          "text": "_indicatorFont = TMP_FontAsset.CreateFontAsset(font, 90, 9,"
+        },
+        {
+          "line": 178,
+          "text": "_indicator = label.AddComponent<TextMeshPro>(); _indicator.font = _indicatorFont;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Entities/VibeCoderNPC.cs",
+      "sha256": "5278dbed58685a3d0c7fe21e78473cfe987811d688dcf20096b598cb71fbf84a",
+      "mapping_lines": [
+        {
+          "line": 556,
+          "text": "Font font = LocalizationDB.GetBodyFont();"
+        },
+        {
+          "line": 558,
+          "text": "text.font = font;"
+        },
+        {
+          "line": 2159,
+          "text": "Font font = LocalizationDB.GetBodyFont();"
+        },
+        {
+          "line": 2162,
+          "text": "_label.font = font;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Entities/BossIntroCutsceneController.cs",
+      "sha256": "389f59e2b8fc407ad4d25f1557184cca07f0afdc9e775ad78763345b4934bfd5",
+      "mapping_lines": [
+        {
+          "line": 266,
+          "text": "Font font = LocalizationDB.GetBodyFont();"
+        },
+        {
+          "line": 268,
+          "text": "if (_subtitleSpeakerText != null) _subtitleSpeakerText.font = font;"
+        },
+        {
+          "line": 269,
+          "text": "if (_subtitleLineText != null) _subtitleLineText.font = font;"
+        },
+        {
+          "line": 270,
+          "text": "if (_skipSpaceKeyText != null) _skipSpaceKeyText.font = font;"
+        },
+        {
+          "line": 271,
+          "text": "if (_skipEscKeyText != null) _skipEscKeyText.font = font;"
+        },
+        {
+          "line": 272,
+          "text": "if (_skipActionLabel != null) _skipActionLabel.font = font;"
+        },
+        {
+          "line": 1947,
+          "text": "Font font = LocalizationDB.GetBodyFont();"
+        },
+        {
+          "line": 2345,
+          "text": "txt.font = font;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+      "sha256": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+      "mapping_lines": [
+        {
+          "line": 1298,
+          "text": "Font font = LocalizationDB.GetBodyFont();"
+        },
+        {
+          "line": 1301,
+          "text": "_nameplate.font = font;"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Runtime/VFX/CombatJuiceVFX.cs",
+      "sha256": "ea9ed45a7eb6d1497b769d1e24ac423193efeb8efed8cbdd07d7dc16a13356c3",
+      "mapping_lines": [
+        {
+          "line": 1799,
+          "text": "uiText.font = LocalizationDB.GetDisplayFont() ?? LocalizationDB.GetBodyFont();"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Editor/OfficeSignageBuilder.cs",
+      "sha256": "5454958762b0892f786c392b3388c0d5dc646b408694281f31128e22c48f1290",
+      "mapping_lines": [
+        {
+          "line": 39,
+          "text": "text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(\"Assets/Fonts/Onest-Plate.asset\");"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+      "sha256": "07514e476f4fa34a639e4a1c1f8e22826d8ad0b8f921fed332d65296aa4c38f0",
+      "mapping_lines": [
+        {
+          "line": 1171,
+          "text": "static TMPro.TMP_FontAsset PlateFont()"
+        },
+        {
+          "line": 1173,
+          "text": "const string path=\"Assets/Fonts/Onest-Plate.asset\";"
+        },
+        {
+          "line": 1244,
+          "text": "text.font=PlateFont();text.text=CleanOfficeCaption(caption);text.alignment=TMPro.TextAlignmentOptions.Center;"
+        },
+        {
+          "line": 1383,
+          "text": "label.font=AssetDatabase.LoadAssetAtPath<Font>(\"Assets/Fonts/Onest-Bold.ttf\");"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+      "sha256": "75266fb7dd67b15468c15ad07d2f32539ef8ed718701a85ae51d3392db87a509",
+      "mapping_lines": [
+        {
+          "line": 39,
+          "text": "_font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(\"Assets/Fonts/Onest-Plate.asset\");"
+        },
+        {
+          "line": 217,
+          "text": "var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>(\"Assets/Fonts/Onest-SemiBold.ttf\");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>(\"Assets/Fonts/RussoOne-Regular.ttf\");"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+      "sha256": "0afc2b3c407e400086f059e2083c3d535a9413f08148f3458bc834cfca4a84f2",
+      "mapping_lines": [
+        {
+          "line": 47,
+          "text": "_font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(\"Assets/Fonts/Onest-Plate.asset\");"
+        },
+        {
+          "line": 417,
+          "text": "var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>(\"Assets/Fonts/Onest-SemiBold.ttf\");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>(\"Assets/Fonts/RussoOne-Regular.ttf\");"
+        }
+      ]
+    }
+  ],
+  "native_verified_subset": {
+    "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\lift_panel_134233\\lift-moving-read-indicator.json",
+    "sha256": "30779a2da798bc9f91d42dff6f213bbf759173423d1b90854adeafdeba33a0ae",
+    "scope": "lift moving phase only; rest of audit is owning source/serialized scene, no new runtime collection",
+    "font": {
+      "name": "Lift Onest Bold",
+      "family": "Onest",
+      "internalStyle": "Regular",
+      "scale": 1.0,
+      "pointSize": 90.0,
+      "population": "Static",
+      "atlasCount": 1,
+      "atlasSizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "requiredGlyphs": [
+        {
+          "unicode": 48,
+          "glyphIndex": 357,
+          "metrics": [
+            51.390625,
+            65.15625,
+            4.046875,
+            64.4375,
+            59.40625
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 49,
+          "glyphIndex": 358,
+          "metrics": [
+            25.375,
+            64.34375,
+            1.171875,
+            64.34375,
+            35.09375
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 50,
+          "glyphIndex": 359,
+          "metrics": [
+            44.8125,
+            64.4375,
+            1.890625,
+            64.4375,
+            50.484375
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 51,
+          "glyphIndex": 360,
+          "metrics": [
+            49.234375,
+            65.0625,
+            1.890625,
+            64.4375,
+            55.171875
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 52,
+          "glyphIndex": 361,
+          "metrics": [
+            52.375,
+            63.71875,
+            2.703125,
+            63.71875,
+            57.328125
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 53,
+          "glyphIndex": 362,
+          "metrics": [
+            47.0625,
+            64.4375,
+            4.5,
+            63.71875,
+            55.34375
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 54,
+          "glyphIndex": 363,
+          "metrics": [
+            48.234375,
+            65.15625,
+            4.140625,
+            64.4375,
+            56.15625
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 55,
+          "glyphIndex": 364,
+          "metrics": [
+            45.09375,
+            63.71875,
+            0.0,
+            63.71875,
+            46.078125
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 56,
+          "glyphIndex": 365,
+          "metrics": [
+            48.15625,
+            65.15625,
+            4.046875,
+            64.4375,
+            56.25
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 57,
+          "glyphIndex": 366,
+          "metrics": [
+            48.15625,
+            65.15625,
+            3.78125,
+            64.4375,
+            55.890625
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 8593,
+          "glyphIndex": 474,
+          "metrics": [
+            58.5,
+            61.015625,
+            4.234375,
+            61.015625,
+            66.953125
+          ],
+          "atlasIndex": 0
+        },
+        {
+          "unicode": 32,
+          "glyphIndex": 379,
+          "metrics": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            25.375
+          ],
+          "atlasIndex": 0
+        }
+      ],
+      "sourceFile": null,
+      "sourceNote": "Onest-Bold TTF has static weight700 and internal style Regular. Source SHA guarded externally. Static atlas clears sourceFontFile in Editor."
+    },
+    "font_size": 1.4
+  },
+  "important_distinctions": [
+    "Onest-Plate.asset is dynamic1024 with empty serialized glyph table and ClearDynamicDataOnBuild; empty table does not mean missing glyphs. Source is Onest-SemiBold weight600.",
+    "Onest-Bold source is static weight700 but internal styleRegular, not evidence of Regular weight.",
+    "World plates keep original Onest-SemiBold in RU/EN and WorldSignLocalizer switches to NotoSansCJKsc-Bold in ZH.",
+    "Main indie heavy menu/buttons use RussoOne; secondary body uses Onest-Medium; HUD prompt/objective use Onest-Bold.",
+    "Generic CreateText may use assigned BodyFont/DisplayFont, not indie helpers.",
+    "NPC/coop/cutscene body labels call GetBodyFont default Onest-Bold; combat VFX uses GetDisplayFont default Unbounded-Bold; ZH resolves NotoSansCJKsc-Bold.",
+    "RuntimeModelLoader can fallback to LegacyRuntime then OS fonts if registered assets fail. Registry exists; fallback activation is not proven here.",
+    "Image/GLB-textured signage typography is raster artwork, not a Unity font assignment; requires separate pixels/source-art audit."
+  ],
+  "Assets_written": false,
+  "Unity_launched": false,
+  "whole_runtime_font_acceptance": false
+}

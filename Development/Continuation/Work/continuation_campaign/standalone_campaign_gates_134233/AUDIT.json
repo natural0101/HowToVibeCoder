@@ -1,0 +1,358 @@
+{
+  "status": "READ_ONLY_GP001_GP003_STANDALONE_ROUTE_AUDIT",
+  "created_utc": "2026-12-03T10:53:19.766570+00:00",
+  "source_sha256": {
+    "Assets/Scripts/Runtime/Floor2/Floor2InteractableStation.cs": "56d433bdecf5a8ea43dd36f035f88900119ea7c6e5aaa966cbbd232d6fcc72a1",
+    "Assets/Scripts/Runtime/Floor3/Floor3Station.cs": "cb6defe4cb983c722f114c6ec643be6ff580f5177598fa522528ba22efc56855",
+    "Assets/Scripts/Runtime/Floor4/Floor4Station.cs": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667",
+    "Assets/Scripts/Runtime/Floor4/Floor4Director.cs": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4",
+    "Assets/Scripts/Runtime/Core/GameSaveSystem.cs": "ca33122d082562012bfa318dbaeebfc78ba909644a3dc3fabcbf58eac86bfabd",
+    "Assets/Scripts/Runtime/Narrative/LunEmergencyExitPresentation.cs": "8faae76e00562d982215fe4c234c8cd4bd95a64b2aa5f552ad34ea1366a33ce3",
+    "Assets/Scripts/Runtime/Narrative/LunNarrative.cs": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03",
+    "Assets/Scripts/Runtime/UI/GameUIManager.cs": "3db6b49a604201dd9adb24348a98b38ae6597ed1cb68d00dabacbbab793729b7",
+    "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+    "Assets/Scripts/Editor/WindowsBuildPipeline.cs": "dfd60c7c50ed6989252a1e5d1397a9a3fc90947946f142b74b64c69f8c62d674",
+    "Assets/Scenes/Floor4_Security.unity": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+    "ProjectSettings/ProjectSettings.asset": "ab7b0c8203837419e736e247c92f6d4137ff314c7ba300a0f685740cd658fe47",
+    "Library/PackageCache/com.unity.pipeline@c0af79690db1/Runtime/Unity.Pipeline.asmdef": "5ce143b44c72f151975687e90f7807dd8f82f5b4e839a0ce169b1f4947a0709a"
+  },
+  "eligible_parents": [
+    {
+      "purpose": "f2_station_denial",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\campaign-input-report.json",
+      "report_sha256": "bdb6188954e64e54472833b0349b7f4a063403a9127e5829a239773fd44ab316",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\genuine-checkpoint.json",
+      "checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+      "floor": 2,
+      "hp": 87.0,
+      "charges": 3,
+      "cash": 2175,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": -1.4345357418060303,
+        "y": 1.0653334856033325,
+        "z": -6.455938339233398
+      },
+      "boss_active": true,
+      "boss_defeated": false,
+      "boss_health": 2980.0,
+      "verdict": 0,
+      "finished": false,
+      "exit_opened": false,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\campaign-input-report.json",
+      "report_sha256": "257a09ca50ebe98a261a5b81ea906de4928c011f062a5b7cbbd7b4134c03cb0b",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_103329\\genuine-checkpoint.json",
+      "checkpoint_sha256": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+      "floor": 3,
+      "hp": 100.0,
+      "charges": 3,
+      "cash": 3975,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": -16.553964614868164,
+        "y": 0.07999996840953827,
+        "z": -2.738708972930908
+      },
+      "boss_active": false,
+      "boss_defeated": false,
+      "boss_health": 6000.0,
+      "verdict": 0,
+      "finished": false,
+      "exit_opened": false,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json",
+      "report_sha256": "1e3e432c9d2ffd59148ec7e609656c891cc9403a95dd9ca0f101dcb8fc6a7155",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\genuine-checkpoint.json",
+      "checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+      "floor": 4,
+      "hp": 100.0,
+      "charges": 3,
+      "cash": 6125,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": 10.026847839355469,
+        "y": 4.309386730194092,
+        "z": -16.916934967041016
+      },
+      "boss_active": true,
+      "boss_defeated": false,
+      "boss_health": 6600.0,
+      "verdict": 0,
+      "finished": false,
+      "exit_opened": false,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_124825\\campaign-input-report.json",
+      "report_sha256": "d12ad23527d9aa3286f84ab22b01fa121f31cddc7651347f6b843e0af330a96a",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_124825\\genuine-checkpoint.json",
+      "checkpoint_sha256": "958987915dcbd35a705f6e938ada53903d545c7f22ee69f4dde89da86185011c",
+      "floor": 4,
+      "hp": 100.0,
+      "charges": 3,
+      "cash": 6125,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": 16.21135139465332,
+        "y": 0.07999986410140991,
+        "z": -2.7459819316864014
+      },
+      "boss_active": false,
+      "boss_defeated": true,
+      "boss_health": 0.0,
+      "verdict": 0,
+      "finished": false,
+      "exit_opened": false,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    },
+    {
+      "purpose": "lift_panel",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\campaign-input-report.json",
+      "report_sha256": "17d9b7d9823617679e3d3d7ff398cc5d3844bf3499f8051e650f7c4135c01713",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\genuine-checkpoint.json",
+      "checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+      "floor": 2,
+      "hp": 74.0,
+      "charges": 3,
+      "cash": 3375,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": -0.7556484341621399,
+        "y": 0.07999992370605469,
+        "z": -18.921472549438477
+      },
+      "boss_active": false,
+      "boss_defeated": true,
+      "boss_health": 0.0,
+      "verdict": 1,
+      "finished": false,
+      "exit_opened": false,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_121658\\campaign-input-report.json",
+      "report_sha256": "786cb065854dddc83caad08bbc695147869ccdf8821209e6ad53fb0aaa100c8b",
+      "checkpoint": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_121658\\genuine-checkpoint.json",
+      "checkpoint_sha256": "bc25e3ef2fc79bff8081d67a3acea7c42bb27b55630cd76d5cc5ee64a24483d5",
+      "floor": 4,
+      "hp": 74.0,
+      "charges": 1,
+      "cash": 7925,
+      "owned_weapons_mask": 63,
+      "position": {
+        "x": 0.011812940239906311,
+        "y": 0.18999987840652466,
+        "z": -24.223081588745117
+      },
+      "boss_active": false,
+      "boss_defeated": true,
+      "boss_health": 0.0,
+      "verdict": 1,
+      "finished": false,
+      "exit_opened": true,
+      "claim_scope": "targeted genuine checkpoint route; not continuous standalone campaign"
+    }
+  ],
+  "wrong_parent_rejections": [
+    {
+      "purpose": "f2_station_denial",
+      "wrong_parent": "103329"
+    },
+    {
+      "purpose": "f2_station_denial",
+      "wrong_parent": "120841"
+    },
+    {
+      "purpose": "f2_station_denial",
+      "wrong_parent": "124825"
+    },
+    {
+      "purpose": "f2_station_denial",
+      "wrong_parent": "125705"
+    },
+    {
+      "purpose": "f2_station_denial",
+      "wrong_parent": "121658"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "wrong_parent": "093303"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "wrong_parent": "120841"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "wrong_parent": "124825"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "wrong_parent": "125705"
+    },
+    {
+      "purpose": "f3_station_denial",
+      "wrong_parent": "121658"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "wrong_parent": "093303"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "wrong_parent": "103329"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "wrong_parent": "124825"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "wrong_parent": "125705"
+    },
+    {
+      "purpose": "f4_station_denial",
+      "wrong_parent": "121658"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "wrong_parent": "093303"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "wrong_parent": "103329"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "wrong_parent": "120841"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "wrong_parent": "125705"
+    },
+    {
+      "purpose": "finale_continuous_passage",
+      "wrong_parent": "121658"
+    },
+    {
+      "purpose": "lift_panel",
+      "wrong_parent": "093303"
+    },
+    {
+      "purpose": "lift_panel",
+      "wrong_parent": "103329"
+    },
+    {
+      "purpose": "lift_panel",
+      "wrong_parent": "120841"
+    },
+    {
+      "purpose": "lift_panel",
+      "wrong_parent": "124825"
+    },
+    {
+      "purpose": "lift_panel",
+      "wrong_parent": "121658"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "wrong_parent": "093303"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "wrong_parent": "103329"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "wrong_parent": "120841"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "wrong_parent": "124825"
+    },
+    {
+      "purpose": "already_entered_exit_resume_only",
+      "wrong_parent": "125705"
+    }
+  ],
+  "existing_editor_evidence": [
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\healing_f2_101002\\SCOPED_ACCEPTANCE.json",
+      "sha256": "46c8955ffb3d92e924cb750dd36ade6d5df9e32bf98f37c2ddccbbee463d5cee",
+      "status": "F2_ACTIVE_BOSS_STATION_REFUSAL_PASS_EDITOR"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\healing_f3_114318\\SCOPED_ACCEPTANCE.json",
+      "sha256": "69b7799c6366207798a4789135689263fbda20ee487b65a71be4278402d0a995",
+      "status": "PASS_EDITOR_NATIVE_F3_HEALING_DENIAL"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\healing_f4_122357\\SCOPED_ACCEPTANCE.json",
+      "sha256": "1e71de1ee7de33fba40285e8f23c464b9cd472b31f54a8186dcf97367af6b1f1",
+      "status": "NATIVE_F4_ACTIVE_BOSS_STATION_DENIAL_ACCEPTED"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\postboss_f4_123955\\SCOPED_ACCEPTANCE_AND_STOP.json",
+      "sha256": "02dfbe235f4f04f611c49936dbffb41b78167252136bade25e9ed012b8eb78fc",
+      "status": null
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\postboss_f4_124825\\SCOPED_ACCEPTANCE.json",
+      "sha256": "a715cf47c99c9ce90ac5eeb1b6d2c10c9256a3435b93f33e505f8ff20e3fda18",
+      "status": "NATIVE_POSTBOSS_REFILL_AND_PREEXIT_CHECKPOINT"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\final_resume_122102\\SCOPED_ACCEPTANCE.json",
+      "sha256": "d91dcd016420e0a504445bb76f2febca4e0bfb29713935ba1a5dd09443f6aed5",
+      "status": "NATIVE_CONTINUE_REACHED_VICTORY"
+    },
+    {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Development\\Continuation\\Work\\continuation_campaign\\receipts\\lift_panel_134233\\SCOPED_ACCEPTANCE.json",
+      "sha256": "ce977160c333e1600434cd94ca757a3ac72ee5205ea4556bde5c59fe82335228",
+      "status": "NATIVE_EDITOR_LIFT_PANEL_V2_SCOPED_DESIGN_PASS"
+    }
+  ],
+  "build_state": {
+    "latest_receipt_source_head": "6581e46c300501b1daf6c23914415a9647834fd3",
+    "receipt_assembly_sha256": "6feb4a0ae02881829b3abded54eca4c99a4fbf024411b97a1f769ab41d5275a9",
+    "current_assembly_sha256": "6feb4a0ae02881829b3abded54eca4c99a4fbf024411b97a1f769ab41d5275a9",
+    "pipeline_runtime_present": false,
+    "fresh_source_bound_build_required": true,
+    "latest_receipt_is_not_proof_for_panel_v2_or_current_characters": true
+  },
+  "final_finished_checkpoint_available_for_gated_restart": false,
+  "reason_final_parent_rejected": "121658 is already inside opened exit and122102 reaches Victory on resume without a new passage;124825 is the valid pre-verdict/pre-exit parent.",
+  "remaining_GP001": [
+    "Continuous native verdict/exit/passage through Victory from124825",
+    "Final game-authored Finished=true save readback",
+    "Native Victory MainMenu then Continue and fresh-process final-save reload",
+    "Exact source-bound release EXE and installed payload acceptance"
+  ],
+  "remaining_GP003": [
+    "Exact source-bound release native E/H/E/E on F2,F3,F4",
+    "Noncombat station re-enablement with actually missing HP/charges; F4 Editor evidence exists, F2/F3 postboss unproven",
+    "Fresh screenshot and save-readback evidence without gameplay fixtures"
+  ],
+  "existing_harness_gaps": [
+    "Legacy audit_release_checkpoint.py accepts watcher manifest, not these campaign report parents",
+    "Legacy generic W/S/save route does not test healing or final passage/menu loop",
+    "Hardcoded old UI coordinates must be revalidated against current fresh pixels",
+    "Legacy state backup omits character.json; current qa_session_state includes it",
+    "Legacy active-Editor scan excludes newer TEMP continuation reports",
+    "Exact release has no Pipeline runtime server; Editor observer cannot be treated as shipped executable verification",
+    "Historical foreground failures are not resolved by private-desktop Play callbacks"
+  ],
+  "no_Unity_or_player_launched": true,
+  "no_Assets_or_owner_state_written": true,
+  "new_save_created": false,
+  "findings_closed": false
+}

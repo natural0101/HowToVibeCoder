@@ -1,0 +1,30 @@
+{
+  "status": "READ_ONLY_FONT_MAPPING_SUMMARY",
+  "scene_TMP_labels": 57,
+  "scene_counts": {
+    "F1": 25,
+    "F2": 9,
+    "F3": 12,
+    "F4": 11
+  },
+  "serialized_world_plate_font": "Onest-Plate.asset -> Onest-SemiBold.ttf, static TTFweight600, dynamic1024atlas, ClearDynamicDataOnBuild",
+  "missing_source_glyphs_in_serialized_plate_texts": 0,
+  "all_four_scene_ui_fields": {
+    "BodyFont": "Onest-SemiBold.ttf",
+    "DisplayFont": "RussoOne-Regular.ttf"
+  },
+  "runtime_sources": {
+    "indie_heavy_headings_buttons": "RussoOne-Regular.ttf",
+    "indie_nonheavy_explanations": "Onest-Medium.ttf",
+    "HUD_objective_prompt_and_bold_indie_helpers": "Onest-Bold.ttf",
+    "generic_CreateText": "Scene-assigned BodyFont/DisplayFont according to display flag",
+    "NPC_coop_nameplates_and_cutscene_subtitles": "LocalizationDB.GetBodyFont default Onest-Bold.ttf",
+    "combat_VFX": "LocalizationDB.GetDisplayFont default Unbounded-Bold.ttf",
+    "Chinese_UI_and_world_localizer": "NotoSansCJKsc-Bold.otf",
+    "native_lift_panel": "Explicit Onest-Bold.ttf, tiny static512atlas; actual native134233 readback verified"
+  },
+  "registered_fonts": 12,
+  "all_registered_font_data_included": true,
+  "important": "Empty serialized Onest-Plate glyph table is expected dynamic-clear behavior. Onest-Bold file internal styleRegular has actual weight700. RussoOne lacks up-arrow glyph, so it must not replace the lift font blindly.",
+  "limits": "Source/serialized audit, not a new whole-game runtime rendering inspection; textured artwork labels are outside font-component census. No Assets or font changes, no Unity launch."
+}
