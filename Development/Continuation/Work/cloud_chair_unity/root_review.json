@@ -1,0 +1,33 @@
+{
+  "status": "INSTALLED_EDITOR_VISUAL_PASS_STANDALONE_PENDING",
+  "scene": "Assets/Scenes/Floor2_HR.unity",
+  "anchors": [
+    "TaxelleChair_Left",
+    "TaxelleChair_Right"
+  ],
+  "collidersPerAnchor": 1,
+  "lodsPerAnchor": 3,
+  "review": "Fresh actual Unity play-mode 1280x960 LOD0/1/2 close views and automatic distance views inspected; scene reopened after restoring unrelated serialization, fresh LOD0 pixels inspected. No old UV black patches visible.",
+  "materials": [
+    "BoucleUpholstery_LOD0",
+    "BoucleUpholstery_LOD1",
+    "BoucleUpholstery_LOD2"
+  ],
+  "ownerState": "restored_exactly",
+  "sceneCleanup": "Only original chair anchor child lists modified; unrelated original materials, prefab metadata and automatic light components restored by object ID.",
+  "artifactNote": "Previously delivered installer does not include these chair changes.",
+  "models": [
+    {
+      "path": "Assets\\Models\\Floor2_Taxelle\\office_boucle_chair_LOD0.glb",
+      "sha256": "7131c095713ff23de703f3e1da8676cc2fc7420a4ab0ca8dd7509f81d37101a6"
+    },
+    {
+      "path": "Assets\\Models\\Floor2_Taxelle\\office_boucle_chair_LOD1.glb",
+      "sha256": "84ebef3af914d08c93fd4105f70c7e930f6509955208ff6c82475d0a73ad6856"
+    },
+    {
+      "path": "Assets\\Models\\Floor2_Taxelle\\office_boucle_chair_LOD2.glb",
+      "sha256": "5439ebe4796f61978bbe3414a5f1a98ba69c15ccb94adb052fbad5f82f16e90e"
+    }
+  ]
+}

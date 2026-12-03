@@ -1,0 +1,36 @@
+{
+  "status": "SOURCE_FIXED_CPU_COMPILE_PASS",
+  "builder": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2CloudChairBuilder.cs",
+  "builder_sha256": "24967fb0463155bfbd564fc709da402d179b34bbbd7a51ed243ac969d1d42dcd",
+  "editor_compile": "PASS with UNITY_EDITOR defined, changed builder only",
+  "assets": [
+    {
+      "file": "office_boucle_chair_LOD0.glb",
+      "sha256": "7131c095713ff23de703f3e1da8676cc2fc7420a4ab0ca8dd7509f81d37101a6",
+      "embedded_atlas_sha256": "d8c798fdf03ea8169e4fbe15056d43a4a40532f2fcabcc50b075af41061dfdef",
+      "material_count": 1,
+      "archive_identical": true
+    },
+    {
+      "file": "office_boucle_chair_LOD1.glb",
+      "sha256": "84ebef3af914d08c93fd4105f70c7e930f6509955208ff6c82475d0a73ad6856",
+      "embedded_atlas_sha256": "ec26c0c99fb2af06911c0be9a71c5bd9ff47f5be45c535c2e529bf014149cc47",
+      "material_count": 1,
+      "archive_identical": true
+    },
+    {
+      "file": "office_boucle_chair_LOD2.glb",
+      "sha256": "5439ebe4796f61978bbe3414a5f1a98ba69c15ccb94adb052fbad5f82f16e90e",
+      "embedded_atlas_sha256": "80b4d29934df67feef592dba309a8adbb9afe13196958e2091f3dd6317a7de0f",
+      "material_count": 1,
+      "archive_identical": true
+    }
+  ],
+  "per_lod_materials": "Preserved imported materials; preflight requires one non-null material per LOD and distinct material references before Undo mutation",
+  "scope": "Only builder source changed; no Assets models copied, no scene mutation, no Unity launched",
+  "not_verified": [
+    "Unity import materials and textures",
+    "live LOD0/1/2 visual acceptance"
+  ],
+  "limits": "2-thread .NET,120s subprocess cap"
+}

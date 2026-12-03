@@ -1,0 +1,422 @@
+[
+  {
+    "id": "26635710",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "123822785",
+    "type": "4",
+    "name": [],
+    "delta": 0
+  },
+  {
+    "id": "195229478",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "222919652",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "230800498",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "244947825",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "250633560",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "371671842",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "412366373",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "420807376",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "448409629",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "510335478",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "511690672",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "555948776",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "559790796",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "633741682",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "686860012",
+    "type": "4",
+    "name": [],
+    "delta": 0
+  },
+  {
+    "id": "702663258",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "752447761",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "761564925",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "762970445",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "773862708",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "851364426",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "856024535",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "864832547",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "934427030",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "964794508",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "986625080",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 35
+  },
+  {
+    "id": "1000650917",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1079450055",
+    "type": "21",
+    "name": [
+      "Mat_Evo_Glass_URPCalibrated"
+    ],
+    "delta": 91
+  },
+  {
+    "id": "1198205274",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "1210692258",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "1293253843",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "1371212049",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1379929332",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "1405358826",
+    "type": "1",
+    "name": [
+      "arena_lightSpot"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1460161094",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "1607837847",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "1612964322",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "1625806213",
+    "type": "21",
+    "name": [
+      "Graphite anodized alloy"
+    ],
+    "delta": 1
+  },
+  {
+    "id": "1626736969",
+    "type": "21",
+    "name": [
+      "Mat_Sky_DarkSteel"
+    ],
+    "delta": 1
+  },
+  {
+    "id": "1682207677",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "1704653649",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "1713498289",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "1797936995",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1819934605",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1842980133",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1844111345",
+    "type": "1",
+    "name": [
+      "interview_lightSpot"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1853855155",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  },
+  {
+    "id": "1943328269",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "1999471975",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "2015382052",
+    "type": "1",
+    "name": [
+      "CabinWarmLight"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "2025109572",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "2094011023",
+    "type": "21",
+    "name": [
+      "Mat_Sky_Glass_URPCalibrated"
+    ],
+    "delta": 92
+  },
+  {
+    "id": "2098303541",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "2108920797",
+    "type": "1001",
+    "name": [],
+    "delta": 4
+  },
+  {
+    "id": "2132510094",
+    "type": "1",
+    "name": [
+      "Floor2_CeilingFill"
+    ],
+    "delta": 36
+  },
+  {
+    "id": "2141334605",
+    "type": "1001",
+    "name": [],
+    "delta": 3
+  }
+]
