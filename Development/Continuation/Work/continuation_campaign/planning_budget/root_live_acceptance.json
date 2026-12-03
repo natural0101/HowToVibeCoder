@@ -1,0 +1,17 @@
+{
+  "run": "20261203_075946",
+  "status": "CHECKPOINT_SAVED",
+  "resumeStateMatched": true,
+  "initialPlayCallbacks": 0,
+  "unexpectedDisplacements": 0,
+  "cashBefore": 295,
+  "cashAfter": 975,
+  "floor": 1,
+  "deferredFrogs": 0,
+  "fallbackObserved": false,
+  "maxPlanWorkPerFrameMs": 5.8074,
+  "screenshotViewed": true,
+  "checkpoint_sha256": "28790c7a85ebbc7d9def7c18faff27e20084e9bcd317d7ed33b1af63ae364b81",
+  "ownerState": "restored_exactly",
+  "campaignComplete": false
+}

@@ -1,0 +1,341 @@
+{
+  "url": "https://files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip",
+  "entries": [
+    {
+      "name": "clothes/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/suit_dinner_jacket.mhmat",
+      "bytes": 582,
+      "compressed": 279
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/suit_dinner_jacket.obj",
+      "bytes": 663525,
+      "compressed": 202903
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/toigo_suit_with_dinner_jacket.thumb",
+      "bytes": 35600,
+      "compressed": 35171
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/toigo_suit_with_dinner_jacket.mhclo",
+      "bytes": 547155,
+      "compressed": 175495
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/SuitDinnerJacket.png",
+      "bytes": 4837996,
+      "compressed": 4783451
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/SuitDinnerJacket-spec.png",
+      "bytes": 4094416,
+      "compressed": 4035244
+    },
+    {
+      "name": "clothes/toigo_suit_with_dinner_jacket/SuitDinnerJacket-norm.png",
+      "bytes": 5127717,
+      "compressed": 5115817
+    },
+    {
+      "name": "clothes/toigo_female_suit/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_female_suit/toigo_female_suit.mhclo",
+      "bytes": 978009,
+      "compressed": 300281
+    },
+    {
+      "name": "clothes/toigo_female_suit/fem_suit.obj",
+      "bytes": 1225170,
+      "compressed": 345776
+    },
+    {
+      "name": "clothes/toigo_female_suit/MHSuitsFem-diff.png",
+      "bytes": 769237,
+      "compressed": 740824
+    },
+    {
+      "name": "clothes/toigo_female_suit/toigo_female_suit.thumb",
+      "bytes": 48174,
+      "compressed": 47770
+    },
+    {
+      "name": "clothes/toigo_female_suit/fem_suit.mhmat",
+      "bytes": 553,
+      "compressed": 264
+    },
+    {
+      "name": "clothes/toigo_female_suit/MHSuitsFem-spec.png",
+      "bytes": 204239,
+      "compressed": 171573
+    },
+    {
+      "name": "clothes/toigo_female_suit/MHSuitsFem-bump.png",
+      "bytes": 149244,
+      "compressed": 125597
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/DB-suit-Fem-norm.png",
+      "bytes": 3368345,
+      "compressed": 3330108
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/DB-suit-Fem.png",
+      "bytes": 2561814,
+      "compressed": 2514523
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/fem_suit_double_breasted.obj",
+      "bytes": 435552,
+      "compressed": 138054
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/fem_suit_double_breasted.mhmat",
+      "bytes": 568,
+      "compressed": 279
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/toigo_female_double-breasted_suit.mhclo",
+      "bytes": 365044,
+      "compressed": 126952
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/toigo_female_double-breasted_suit.thumb",
+      "bytes": 37411,
+      "compressed": 36963
+    },
+    {
+      "name": "clothes/toigo_female_double-breasted_suit/DB-suit-spec.png",
+      "bytes": 33746,
+      "compressed": 22207
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/toigo_female_suit_2.thumb",
+      "bytes": 36633,
+      "compressed": 36226
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/Fsuit2-norm.png",
+      "bytes": 2583270,
+      "compressed": 2551451
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/fem_suit2.mhmat",
+      "bytes": 543,
+      "compressed": 263
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/toigo_female_suit_2.mhclo",
+      "bytes": 576417,
+      "compressed": 202052
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/Fsuit2-spec.png",
+      "bytes": 21439,
+      "compressed": 517
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/Fsuit2.png",
+      "bytes": 2611873,
+      "compressed": 2562612
+    },
+    {
+      "name": "clothes/toigo_female_suit_2/fem_suit2.obj",
+      "bytes": 703468,
+      "compressed": 231689
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/toigo_suit_with_jacket_and_bowtie.thumb",
+      "bytes": 37151,
+      "compressed": 36743
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/SuitBowtie-diff2.png",
+      "bytes": 1922445,
+      "compressed": 1866145
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/SuitBowtie-bump.png",
+      "bytes": 42564,
+      "compressed": 30623
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/toigo_suit_with_jacket_and_bowtie.mhclo",
+      "bytes": 866807,
+      "compressed": 295920
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/SuitBowtie-spec.png",
+      "bytes": 21376,
+      "compressed": 506
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/jacket_bowtie_pants.mhmat",
+      "bytes": 562,
+      "compressed": 274
+    },
+    {
+      "name": "clothes/toigo_suit_with_jacket_and_bowtie/jacket_bowtie_pants.obj",
+      "bytes": 1080601,
+      "compressed": 318697
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/toigo_male_double-breasted_suit.mhclo",
+      "bytes": 364521,
+      "compressed": 124072
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/suit_double_breasted.obj",
+      "bytes": 435209,
+      "compressed": 135578
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/toigo_male_double-breasted_suit.thumb",
+      "bytes": 36333,
+      "compressed": 35888
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/suit_double_breasted.mhmat",
+      "bytes": 557,
+      "compressed": 273
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/DB-suit.png",
+      "bytes": 2615885,
+      "compressed": 2538730
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/DB-suit-norm.png",
+      "bytes": 2694821,
+      "compressed": 2651415
+    },
+    {
+      "name": "clothes/toigo_male_double-breasted_suit/DB-suit-spec.png",
+      "bytes": 33746,
+      "compressed": 22207
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/NewSuit3.png",
+      "bytes": 2396683,
+      "compressed": 2352267
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/toigo_male_suit_3.mhclo",
+      "bytes": 577386,
+      "compressed": 202672
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/toigo_male_suit_3.thumb",
+      "bytes": 36626,
+      "compressed": 36225
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/NewSuit3-spec.png",
+      "bytes": 31606,
+      "compressed": 18560
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/suit3.mhmat",
+      "bytes": 559,
+      "compressed": 269
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/NewSuit3-norm.png",
+      "bytes": 2834770,
+      "compressed": 2814090
+    },
+    {
+      "name": "clothes/toigo_male_suit_3/suit3.obj",
+      "bytes": 704735,
+      "compressed": 227236
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/Suit-tie-Jacket-spec.png",
+      "bytes": 21376,
+      "compressed": 519
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/Suit-tie-Jacket-bump.png",
+      "bytes": 303361,
+      "compressed": 285078
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.mhmat",
+      "bytes": 576,
+      "compressed": 277
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/Suit-tie-Jacket-diff.png",
+      "bytes": 264694,
+      "compressed": 244984
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.thumb",
+      "bytes": 36821,
+      "compressed": 36390
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.obj",
+      "bytes": 823197,
+      "compressed": 254757
+    },
+    {
+      "name": "clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+      "bytes": 674367,
+      "compressed": 242377
+    },
+    {
+      "name": "packs/",
+      "bytes": 0,
+      "compressed": 0
+    },
+    {
+      "name": "packs/suits01.json",
+      "bytes": 7137,
+      "compressed": 1208
+    }
+  ],
+  "metadata_download_bytes": 8281
+}

@@ -1,0 +1,51 @@
+{
+  "source": "https://files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip",
+  "network_bytes": 1010420,
+  "files": [
+    {
+      "entry": "clothes/toigo_male_suit_3/toigo_male_suit_3.mhclo",
+      "bytes": 577386,
+      "sha256": "e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_3/toigo_male_suit_3.thumb",
+      "bytes": 36626,
+      "sha256": "cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_3/suit3.mhmat",
+      "bytes": 559,
+      "sha256": "be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_3/suit3.obj",
+      "bytes": 704735,
+      "sha256": "1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.mhmat",
+      "bytes": 576,
+      "sha256": "88074bc1c5f9d7fe09bbffd84fe0a4bad3e2930c02911103a112cea917159e4e"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.thumb",
+      "bytes": 36821,
+      "sha256": "10316b4e7b0176edd292119e90ca9b0363fb528e1e8a1803a58ecf05a14a7ff3"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.obj",
+      "bytes": 823197,
+      "sha256": "7d80f673d1645bfcf6b6747f4a9e418c0cab65ac6330718cfc760962497ccb7d"
+    },
+    {
+      "entry": "clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+      "bytes": 674367,
+      "sha256": "7f927081c996cf42014ed2c78b9f10914740c7503eeaf9e176df0fc250dc2803"
+    },
+    {
+      "entry": "packs/suits01.json",
+      "bytes": 7137,
+      "sha256": "3abf3e5fcd114ce77eb049e1d8ad51ed41b3e4651c72840c502f5f0f99bdaa9f"
+    }
+  ]
+}

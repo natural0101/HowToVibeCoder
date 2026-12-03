@@ -48,3 +48,12 @@ Knockout больше не закрывается автоматически ч�
 Настоящий Continue изcheckpoint c766... прошёл точную сверку сохранённого состояния; run073556 остановлен на маршруте возлеNPC (не ошибка загрузки). Подготовлен независимый dynamic_navigation driver, текущий run074627. Никаких gameplaymutations.
 
 Root visual rejects: Viktoria modularv1 (грудные чашки/плечевые разрывы),v2 (пояса торса/наплечники). v3 — силуэт торса улучшен, close/profile/deform ещё впереди, не установлен. Hero v8 костюм и левый хват не приняты; v9 tailoring отклонён по новым пересечениям. Выбран поиск качественногоCC0garment source вместо дальнейшего подгона аналитических плоскостей.
+
+
+## Fresh continuation verification 2026-12-03 05:05 UTC
+
+Latest UI source6581e46 built successfully in62seconds,3038MB; exact standalone MainMenu pixels and Play callback passed. Owner state restored. Refreshed installer packaging is in progress; previous installer acceptance does not apply to the in-progress artifact. Build hashes recorded in Work/menu_unification/latest_build_receipt.json.
+
+Genuine campaigns074627 and075946 completed bounded native Pause/Save, both resumed exact checkpoints with0unexpected displacements. Latest075946 cash975, stillF1, checkpoint28790c7a85ebbc7d9def7c18faff27e20084e9bcd317d7ed33b1af63ae364b81. Fresh save pixels viewed. planning_budget ordinary path accepted, deferredFrogs0 so fallback not observed. Maximum search-work frame5.807ms is not standalone performance proof. Current080516 aims at keycard/boss.
+
+HeroAuthorSuit10 archived with50 SHA-verified files, CC0 Suit3 native fitting and editable modules. Root viewed both shotgun_left/right: garment significantly improved; white/red cuff overlap remains, grip rejected, fullshirt and runtime open. No Assets replacement. Viktoria v3 front rejected for open black neck/shoulder joins and jagged collar; worker correcting source.

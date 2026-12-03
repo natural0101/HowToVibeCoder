@@ -1,0 +1,109 @@
+--- continuation_campaign/BoundedCampaignInputDriver.cs
++++ dynamic_navigation/BoundedCampaignInputDriver.cs
+@@ -50,6 +50,7 @@
+     Vector2 pointer;
+     bool hasLook, fire, mouseClick, combat, closed, planning;
+     bool suspended, injectedFire, checkpointing;
++    bool walkNeedsReplan;
+     float segmentSeconds; string parentHash;
+     [Serializable] sealed class SavedProbe { public int CurrentFloor, Cash, OwnedWeaponsMask; public float PlayerHp; public Vector3 PlayerPos; }
+     static string Hash(byte[] bytes) { using(var sha=System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+@@ -214,7 +215,7 @@
+             {
+                 int scene = SceneManager.GetActiveScene().handle;
+                 if (G.CurrentFloor != lastFloor && (!report.resumed || report.resumeStateMatched)) { lastFloor = G.CurrentFloor; report.floorTransitions.Add(lastFloor); Shot("arrival-" + lastFloor); }
+-                if (scene == previousScene && previousPosition != Vector3.zero && Vector3.Distance(previousPosition, P.transform.position) > 6 && G.CurrentScreen == GameScreen.Playing)
++                if ((!report.resumed || report.resumeStateMatched) && scene == previousScene && previousPosition != Vector3.zero && Vector3.Distance(previousPosition, P.transform.position) > 6 && G.CurrentScreen == GameScreen.Playing)
+                     report.unexpectedDisplacements++;
+                 previousScene = scene; previousPosition = P.transform.position;
+                 var p = P.transform.position;
+@@ -394,7 +395,7 @@
+         RecordTactic(lastRouteFailure); // Staff movement and gate travel may invalidate a grid for a few frames.
+         planned = null;
+     }
+-    IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt)
++    IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt, bool preferSideStep = false)
+     {
+         report.routeRecoveries++; movement=Vector3.zero;fire=false;
+         yield return Wait(.20f+Mathf.Min(attempt,5)*.10f);
+@@ -417,7 +418,19 @@
+             RecordTactic("route recovery waited for temporary crowd; attempt="+attempt);
+             yield return Wait(.45f);yield break;
+         }
+-        var destination=candidates.OrderBy(p=>(p-toward).sqrMagnitude).First();
++        var forward=toward-start;forward.y=0;forward.Normalize();
++        var right=Vector3.Cross(Vector3.up,forward);
++        // A stalled forward step must not select the same forward corridor again.
++        // Alternate the preferred side; physical capsule/floor/hazard checks still decide safety.
++        var destination=candidates.OrderBy(p=>
++        {
++            if(!preferSideStep)return (p-toward).sqrMagnitude;
++            var delta=p-start;delta.y=0;var direction=delta.normalized;
++            float forwardness=Vector3.Dot(direction,forward);
++            return Mathf.Abs(forwardness)*2f+Mathf.Max(0,forwardness)*2f
++                +Vector3.Dot(direction,right)*(attempt%2==0?.2f:-.2f)
++                +Mathf.Abs(delta.magnitude-.75f)*.5f+(p-toward).sqrMagnitude*.1f;
++        }).First();
+         float endTime=Now+.65f;
+         while(Now<endTime && Vector3.Distance(P.transform.position,destination)>.20f)
+         {
+@@ -429,8 +442,22 @@
+         movement=Vector3.zero;yield return null;
+         RecordTactic("route recovery physical step="+Vector3.Distance(start,P.transform.position).ToString("F2",CultureInfo.InvariantCulture)+"m attempt="+attempt);
+     }
+-    IEnumerator WalkPoint(Vector3 destination, float timeout = 15)
+-    {
++    void RecordRouteStall(Vector3 destination)
++    {
++        var cc=P.GetComponent<CharacterController>();float r=cc.radius+.015f;
++        var from=P.transform.position;var delta=destination-from;delta.y=0;
++        var blockers=Physics.CapsuleCastAll(from+Vector3.up*(r+.08f),from+Vector3.up*(cc.height-r),
++            r,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)
++            .Where(h=>!Own(h.collider)).Select(h=>h.collider.name+"@"+h.distance.ToString("F2",CultureInfo.InvariantCulture)).Take(6);
++        var nearby=All<VibeCoderNPC>().Where(n=>n && Vector3.Distance(n.transform.position,from)<1.8f)
++            .Select(n=>n.name+"@"+Vector3.Distance(n.transform.position,from).ToString("F2",CultureInfo.InvariantCulture)).Take(6);
++        RecordTactic("route stalled from="+from+" toward="+destination+" cc="+cc.collisionFlags
++            +" enabled="+P.enabled+"/"+cc.enabled+" cast=["+string.Join(",",blockers)+"] nearbyNPC=["+string.Join(",",nearby)+"]");
++        if(report.routeRecoveries<2)Shot("route-stall-"+report.routeRecoveries);
++    }
++    IEnumerator WalkPoint(Vector3 destination, float timeout = 15, bool allowReplan = false)
++    {
++        walkNeedsReplan=false;
+         float end = Now + timeout, lastProgress = Now; Vector3 anchor = P.transform.position;
+         while (true)
+         {
+@@ -443,6 +470,14 @@
+             }
+             if (Now > end) throw new TimeoutException("Walking waypoint " + destination);
+             if (Vector3.Distance(anchor, P.transform.position) > .12f) { anchor = P.transform.position; lastProgress = Now; }
++            if (allowReplan && (Now-lastProgress>.8f || !Edge(P.transform.position,destination)))
++            {
++                movement=Vector3.zero;fire=false;
++                RecordRouteStall(destination);
++                yield return RecoverRouteBlockage(destination,report.routeRecoveries,true);
++                walkNeedsReplan=true;
++                yield break; // Caller abandons the stale route and plans around the current world.
++            }
+             if (Now - lastProgress > 2.2f) throw new InvalidOperationException("Physical route obstructed at " + P.transform.position + " toward " + destination);
+             movement = delta; look = P.PlayerCamera.transform.position + delta.normalized * 5; hasLook = true;
+             yield return null;
+@@ -462,7 +497,8 @@
+             {
+                 if (Now - routeStart > 3) break;
+                 if (NeedsDefense()) { yield return DefendNearby(); break; } // Replan after any defensive movement.
+-                yield return WalkPoint(waypoint);
++                yield return WalkPoint(waypoint,15,true);
++                if(walkNeedsReplan)break;
+             }
+         }
+         throw new InvalidOperationException("Navigation attempts exhausted for waypoint " + destination);
+@@ -483,7 +519,8 @@
+                 if (Visible(P.transform.position, target, reach, out _, interaction)) break;
+                 if (Now - routeStart > 3) break; // Refresh moving targets and live obstacles.
+                 if (NeedsDefense()) { yield return DefendNearby(); break; }
+-                yield return WalkPoint(waypoint);
++                yield return WalkPoint(waypoint,15,true);
++                if(walkNeedsReplan)break;
+             }
+         }
+         if (target && !Visible(P.transform.position, target, reach, out _, interaction)) throw new InvalidOperationException("Navigation attempts exhausted: " + target.name + "; last=" + lastRouteFailure);

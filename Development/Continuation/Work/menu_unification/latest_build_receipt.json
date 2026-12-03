@@ -1,0 +1,12 @@
+{
+  "source_head": "6581e46c300501b1daf6c23914415a9647834fd3",
+  "build": "SUCCEEDED_62_seconds",
+  "assembly_sha256": "6feb4a0ae02881829b3abded54eca4c99a4fbf024411b97a1f769ab41d5275a9",
+  "ui_source_sha256": "3db6b49a604201dd9adb24348a98b38ae6597ed1cb68d00dabacbbab793729b7",
+  "main_menu_capture": "20261203_045626",
+  "pixels_viewed": true,
+  "play_callback": "PASS",
+  "owner_state": "restored_exactly",
+  "installer": "packaging",
+  "native_all_menu_navigation": "not_verified"
+}

@@ -1,0 +1,1125 @@
+{
+  "nativeBodyDeltaMax": 0.0,
+  "objects": [
+    {
+      "name": "MODULE_Button_1",
+      "vertices": 266,
+      "polys": 288,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Button_2",
+      "vertices": 266,
+      "polys": 288,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Hair",
+      "vertices": 4502,
+      "polys": 9000,
+      "materials": [
+        "Mat_Hero_Hair.001"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Hand_L",
+      "vertices": 6653,
+      "polys": 6632,
+      "materials": [
+        "Mat_Hero_Hands"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Hand_R",
+      "vertices": 6653,
+      "polys": 6632,
+      "materials": [
+        "Mat_Hero_Hands"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Head",
+      "vertices": 11452,
+      "polys": 21191,
+      "materials": [
+        "Mat_Hero_Skin.001",
+        "Mat_Hero_Skin_Neck.001",
+        "Mat_Hero_Sclera.001",
+        "Mat_Hero_Iris.001",
+        "Mat_Hero_Pupil.001",
+        "Mat_Hero_Catchlight.001",
+        "Mat_Hero_Brows.001"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_JacketBody",
+      "vertices": 10596,
+      "polys": 10255,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_JacketCollar",
+      "vertices": 896,
+      "polys": 894,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_JacketSleeve_L",
+      "vertices": 5805,
+      "polys": 5632,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_JacketSleeve_R",
+      "vertices": 5805,
+      "polys": 5632,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Lapel_L",
+      "vertices": 450,
+      "polys": 832,
+      "materials": [
+        "Mat_Hero_Lapel"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Lapel_R",
+      "vertices": 450,
+      "polys": 832,
+      "materials": [
+        "Mat_Hero_Lapel"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Pocket_L",
+      "vertices": 98,
+      "polys": 168,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Pocket_R",
+      "vertices": 98,
+      "polys": 168,
+      "materials": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_ShirtBody",
+      "vertices": 2016,
+      "polys": 2014,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_ShirtCollarFold",
+      "vertices": 1344,
+      "polys": 1342,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_ShirtCuff_L",
+      "vertices": 240,
+      "polys": 192,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_ShirtCuff_R",
+      "vertices": 240,
+      "polys": 192,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_ShirtStand",
+      "vertices": 768,
+      "polys": 768,
+      "materials": [
+        "Mat_Hero_Shirt"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Shoe_L",
+      "vertices": 390,
+      "polys": 436,
+      "materials": [
+        "Mat_Hero_Shoes"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Shoe_R",
+      "vertices": 390,
+      "polys": 436,
+      "materials": [
+        "Mat_Hero_Shoes"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Tie",
+      "vertices": 428,
+      "polys": 787,
+      "materials": [
+        "Mat_Hero_Tie"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "MODULE_Trousers",
+      "vertices": 11314,
+      "polys": 11316,
+      "materials": [
+        "Mat_Hero_Trousers"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "CommonSkeleton",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": false
+    },
+    {
+      "name": "REF_AnatomicalBody",
+      "vertices": 13380,
+      "polys": 13378,
+      "materials": [
+        "AnatomyClay"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [
+        [
+          "Armature",
+          "ARMATURE"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "name": "Shotgun_SawedOff_90s",
+      "vertices": 7178,
+      "polys": 14180,
+      "materials": [
+        "BluedSteel",
+        "RawCutSteel",
+        "BoreBlack",
+        "BrassBead",
+        "ReceiverSteel",
+        "DarkSteelTrim",
+        "DarkWalnut"
+      ],
+      "matrix": [
+        [
+          -1.0,
+          -8.742277657347586e-08,
+          0.0,
+          -0.03999999910593033
+        ],
+        [
+          8.742277657347586e-08,
+          -1.0,
+          0.0,
+          -0.1599999964237213
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.2999999523162842
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "modifiers": [],
+      "hidden": false
+    }
+  ],
+  "refGroups": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ],
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftThumbProximal",
+    "LeftThumbIntermediate",
+    "LeftThumbDistal",
+    "LeftIndexProximal",
+    "LeftIndexIntermediate",
+    "LeftIndexDistal",
+    "LeftMiddleProximal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleDistal",
+    "LeftRingProximal",
+    "LeftRingIntermediate",
+    "LeftRingDistal",
+    "LeftLittleProximal",
+    "LeftLittleIntermediate",
+    "LeftLittleDistal",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightThumbProximal",
+    "RightThumbIntermediate",
+    "RightThumbDistal",
+    "RightIndexProximal",
+    "RightIndexIntermediate",
+    "RightIndexDistal",
+    "RightMiddleProximal",
+    "RightMiddleIntermediate",
+    "RightMiddleDistal",
+    "RightRingProximal",
+    "RightRingIntermediate",
+    "RightRingDistal",
+    "RightLittleProximal",
+    "RightLittleIntermediate",
+    "RightLittleDistal",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ]
+}

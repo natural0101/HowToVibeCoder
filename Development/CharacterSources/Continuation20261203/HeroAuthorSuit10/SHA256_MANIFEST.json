@@ -1,0 +1,378 @@
+{
+  "status": "GARMENT_PARTIAL_PASS_ONE_VIEW_FULL_SHIRT_INCOMPLETE",
+  "files": [
+    {
+      "path": "archive_asset_audit.json",
+      "bytes": 2897,
+      "sha256": "5f64c8f42f947709138ad2f4919e46920e441c6a64d1a2ebdf9fabf92514b353",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\archive_asset_audit.json",
+      "sourceSHA256": "5f64c8f42f947709138ad2f4919e46920e441c6a64d1a2ebdf9fabf92514b353"
+    },
+    {
+      "path": "archive_source.py",
+      "bytes": 9352,
+      "sha256": "2f91ef6638d48145da75558647dd55b63944f0a7b24d51150fc705abfc5dbb2e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\archive_source.py",
+      "sourceSHA256": "2f91ef6638d48145da75558647dd55b63944f0a7b24d51150fc705abfc5dbb2e"
+    },
+    {
+      "path": "audit_archive_assets.py",
+      "bytes": 502,
+      "sha256": "f13163605bb38f9e13efe637f07e8ed6b37124ee180b9ab651821022a450551c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\audit_archive_assets.py",
+      "sourceSHA256": "f13163605bb38f9e13efe637f07e8ed6b37124ee180b9ab651821022a450551c"
+    },
+    {
+      "path": "build_preview.py",
+      "bytes": 9923,
+      "sha256": "4d468db9d2ec980962a2811b27c771b39310227d28198c395e0c78ddacce454e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\build_preview.py",
+      "sourceSHA256": "e3faf8ea7a443ec21fe81929d9c26727ccc43caf02c571cf4888b536a427de13",
+      "adaptations": [
+        "Archive-relative dependency path"
+      ]
+    },
+    {
+      "path": "cpu_check.json",
+      "bytes": 8390,
+      "sha256": "6c6a86654afb24a997e19456bebf1970bb77a2683b95d8e3ba1e821712c7208b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\cpu_check.json",
+      "sourceSHA256": "6c6a86654afb24a997e19456bebf1970bb77a2683b95d8e3ba1e821712c7208b"
+    },
+    {
+      "path": "current_inspection.json",
+      "bytes": 18740,
+      "sha256": "c3e8acd1c0466a66a59112f56e3dbd078962f303b1f74bd65882f2838081ca93",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\current_inspection.json",
+      "sourceSHA256": "c3e8acd1c0466a66a59112f56e3dbd078962f303b1f74bd65882f2838081ca93"
+    },
+    {
+      "path": "fit_native.py",
+      "bytes": 3682,
+      "sha256": "ca3f809368635698d6c9699764b543396b28b11b36974044806cdf3e5852560c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\fit_native.py",
+      "sourceSHA256": "bebdf5b0d189de39d2f11976201234a3be86c76b8cc224e62c75bd0badfc1043",
+      "adaptations": [
+        "Archive-relative dependency path"
+      ]
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 3737,
+      "sha256": "bb75506d4221ced8e68d135c9e8e0f2978c5e34fb1fc197df65953f2a0d073c4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\HANDOFF.md",
+      "sourceSHA256": "bb75506d4221ced8e68d135c9e8e0f2978c5e34fb1fc197df65953f2a0d073c4"
+    },
+    {
+      "path": "Hero_Suit3_Preview.blend",
+      "bytes": 7890205,
+      "sha256": "2cc5745407fc9d8fa3264627d2d7f206e1a4a448ec5536386f6e6c3f19883956",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\Hero_Suit3_Preview.blend",
+      "sourceSHA256": "2cc5745407fc9d8fa3264627d2d7f206e1a4a448ec5536386f6e6c3f19883956"
+    },
+    {
+      "path": "Inputs/Hero_Shotgun_Review_v8.blend",
+      "bytes": 7288982,
+      "sha256": "296b1f7dca8a8072e4163632ff01c56e2e5038f300831d9397d5a869b143e363",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v8_complete\\Hero_Shotgun_Review.blend",
+      "sourceSHA256": "296b1f7dca8a8072e4163632ff01c56e2e5038f300831d9397d5a869b143e363"
+    },
+    {
+      "path": "inspect_current.py",
+      "bytes": 994,
+      "sha256": "683ab1a26baf6e40211a14e44ec376e1d1d5e7e4ab26aba8cbf1f486ae1129e6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\inspect_current.py",
+      "sourceSHA256": "48c7f38547e376949918c9042ae6a83acacf8283e00440a8c72aaebf1a4bbc77",
+      "adaptations": [
+        "Archive-relative dependency path"
+      ]
+    },
+    {
+      "path": "LICENSE_AND_ATTRIBUTION.md",
+      "bytes": 1277,
+      "sha256": "8d4cb958e70d8b27e36e27a7d3db57b32c734794d69d090c383501d5b73cc303"
+    },
+    {
+      "path": "native_fit.json",
+      "bytes": 2726527,
+      "sha256": "20afbaadf82998f597a4df846a1e2049c77f3f081f3fe3a30c2477164dc90cad",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\native_fit.json",
+      "sourceSHA256": "20afbaadf82998f597a4df846a1e2049c77f3f081f3fe3a30c2477164dc90cad"
+    },
+    {
+      "path": "NativeBuilder/build_unity_hero_mpfb.py",
+      "bytes": 116006,
+      "sha256": "b9d98c3bcde96522cdd8768aa41a10e3b4339ce1e4b1653f40498b015d0022d7",
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder\\scratch\\build_unity_hero_mpfb.py",
+      "sourceSHA256": "b9d98c3bcde96522cdd8768aa41a10e3b4339ce1e4b1653f40498b015d0022d7"
+    },
+    {
+      "path": "NativeBuilder/source.py",
+      "bytes": 1173,
+      "sha256": "32adbf4a8199424e1e85962cf9cae721f5ed5ce4591c68a327f321c717ccb247",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_rebuild\\source.py",
+      "sourceSHA256": "27c7331a2ce19c92cd163f231be8e9f7c12bcd8988a1e719adbac052b975393a",
+      "adaptations": [
+        "Archive-relative original builder dependency"
+      ]
+    },
+    {
+      "path": "preview_receipt.json",
+      "bytes": 5477,
+      "sha256": "8a2b977cc5818179c2d6b6edfd7a696b778fea933b1f627aaa8616877f5a5524",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\preview_receipt.json",
+      "sourceSHA256": "8a2b977cc5818179c2d6b6edfd7a696b778fea933b1f627aaa8616877f5a5524"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2437,
+      "sha256": "879ad183895acbb3976d6b6a5a294db2a07d3fef7fe7acbcff20b10f9a8f3899"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 903,
+      "sha256": "1443472282fed54ae9a242f21d848f6b1cfeccf6c6eba0d0226aa8fb36e046d0"
+    },
+    {
+      "path": "root_review.py",
+      "bytes": 1955,
+      "sha256": "52bc9fc9a697779535248abd66e6a4fea8480204aeea560b555fb6baa4d243ac",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\root_review.py",
+      "sourceSHA256": "52bc9fc9a697779535248abd66e6a4fea8480204aeea560b555fb6baa4d243ac"
+    },
+    {
+      "path": "run_root_review.py",
+      "bytes": 965,
+      "sha256": "df9bd57a650c8f83cfde5ba92192699c4905ff764a8a45605606386ce4be3bd4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\run_root_review.py",
+      "sourceSHA256": "df9bd57a650c8f83cfde5ba92192699c4905ff764a8a45605606386ce4be3bd4"
+    },
+    {
+      "path": "source_mesh.py",
+      "bytes": 1696,
+      "sha256": "6f9d0d2f4e82059bb966ac1411a9674769121c0cd1d1388c9ac322fbfe0eeb6f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\source_mesh.py",
+      "sourceSHA256": "1bdf05e34af78fd9e8b2728a2f27f0df229078ed2a3f8480bb4ace8cc6ac0665",
+      "adaptations": [
+        "Archive-relative dependency path"
+      ]
+    },
+    {
+      "path": "source_uv_islands.json",
+      "bytes": 114598,
+      "sha256": "d12ae074d4fe47e659897e2096f69327a667d080af97bc41064da3a4beb7c3ff",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\source_uv_islands.json",
+      "sourceSHA256": "d12ae074d4fe47e659897e2096f69327a667d080af97bc41064da3a4beb7c3ff"
+    },
+    {
+      "path": "SourceResearch/analyze_sources.py",
+      "bytes": 1600,
+      "sha256": "d99df82145598a034f9128dac93cd8a031007710dbcf31b512d3871c5b156cc7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\analyze_sources.py",
+      "sourceSHA256": "d99df82145598a034f9128dac93cd8a031007710dbcf31b512d3871c5b156cc7"
+    },
+    {
+      "path": "SourceResearch/fetch_selected.py",
+      "bytes": 1706,
+      "sha256": "585b3e859093a62e84d432236fd9377b9ce88c4ed29fe640322b47d6cc3cf1d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\fetch_selected.py",
+      "sourceSHA256": "585b3e859093a62e84d432236fd9377b9ce88c4ed29fe640322b47d6cc3cf1d6"
+    },
+    {
+      "path": "SourceResearch/fetch_system_selected.py",
+      "bytes": 1742,
+      "sha256": "33354408f9f9b484e06e4e3c702588f31bf73f1d8e9a74fd1bcade5690850fe9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\fetch_system_selected.py",
+      "sourceSHA256": "33354408f9f9b484e06e4e3c702588f31bf73f1d8e9a74fd1bcade5690850fe9"
+    },
+    {
+      "path": "SourceResearch/inspect_pack.py",
+      "bytes": 1292,
+      "sha256": "6edf2bd0bbf04902d84193fd47c65123e63a2d9555305ce2a59b3f417e24bc1e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\inspect_pack.py",
+      "sourceSHA256": "6edf2bd0bbf04902d84193fd47c65123e63a2d9555305ce2a59b3f417e24bc1e"
+    },
+    {
+      "path": "SourceResearch/RECOMMENDATION.md",
+      "bytes": 4771,
+      "sha256": "7b7b8a34ca2975b839d2907747f41c7e1d75d6348bead207d0fa8cfb041a4bcf",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\RECOMMENDATION.md",
+      "sourceSHA256": "7b7b8a34ca2975b839d2907747f41c7e1d75d6348bead207d0fa8cfb041a4bcf"
+    },
+    {
+      "path": "SourceResearch/source_download_receipt.json",
+      "bytes": 1875,
+      "sha256": "efbecb633707e0f0d9229719e69ab0a12dd1153e42d289dc61c7c6653b4a1787",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\source_download_receipt.json",
+      "sourceSHA256": "efbecb633707e0f0d9229719e69ab0a12dd1153e42d289dc61c7c6653b4a1787"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_casualsuit05/male_casualsuit05.mhclo",
+      "bytes": 217422,
+      "sha256": "df41c9fba3da054e35b964706ad2f8d189e65cc00a45f4a34f65235946f647f0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_casualsuit05\\male_casualsuit05.mhclo",
+      "sourceSHA256": "df41c9fba3da054e35b964706ad2f8d189e65cc00a45f4a34f65235946f647f0"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_casualsuit05/male_casualsuit05.mhmat",
+      "bytes": 1396,
+      "sha256": "e29fdf895bfc03ebf49f1fcb784cd41cfd8cf95beba4a0a54bc95c084b9b9528",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_casualsuit05\\male_casualsuit05.mhmat",
+      "sourceSHA256": "e29fdf895bfc03ebf49f1fcb784cd41cfd8cf95beba4a0a54bc95c084b9b9528"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_casualsuit05/male_casualsuit05.obj",
+      "bytes": 261223,
+      "sha256": "6069dd8b828591c16f74678c235387954775b815b5b77640d24fb7c9541b85c2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_casualsuit05\\male_casualsuit05.obj",
+      "sourceSHA256": "6069dd8b828591c16f74678c235387954775b815b5b77640d24fb7c9541b85c2"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_casualsuit05/male_casualsuit05.thumb",
+      "bytes": 39378,
+      "sha256": "ad39df902cbf63ce390e00bf3ceec495a6f94c3827875f57f669746cccf51ffb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_casualsuit05\\male_casualsuit05.thumb",
+      "sourceSHA256": "ad39df902cbf63ce390e00bf3ceec495a6f94c3827875f57f669746cccf51ffb"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+      "bytes": 515810,
+      "sha256": "6e725b0adac1a07173a14e15207d0b0125d5510455ef6dee756b5fa1c51cccef",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_elegantsuit01\\male_elegantsuit01.mhclo",
+      "sourceSHA256": "6e725b0adac1a07173a14e15207d0b0125d5510455ef6dee756b5fa1c51cccef"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_elegantsuit01/male_elegantsuit01.mhmat",
+      "bytes": 1293,
+      "sha256": "787bc0744174301c9ac0e33da4669bf37df9ac572ce950989f1bc6e71e938adf",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_elegantsuit01\\male_elegantsuit01.mhmat",
+      "sourceSHA256": "787bc0744174301c9ac0e33da4669bf37df9ac572ce950989f1bc6e71e938adf"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_elegantsuit01/male_elegantsuit01.obj",
+      "bytes": 633330,
+      "sha256": "3f6dfc8c10de6160b1e23aad6b4b201b7651914bf3ea5bc8a8aba03e0c0298ea",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_elegantsuit01\\male_elegantsuit01.obj",
+      "sourceSHA256": "3f6dfc8c10de6160b1e23aad6b4b201b7651914bf3ea5bc8a8aba03e0c0298ea"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/male_elegantsuit01/male_elegantsuit01.thumb",
+      "bytes": 36659,
+      "sha256": "8e3d5053b45c8bf55a8d452ce944ef7128c41bf4318e3f4de6752f25aaf972a3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\male_elegantsuit01\\male_elegantsuit01.thumb",
+      "sourceSHA256": "8e3d5053b45c8bf55a8d452ce944ef7128c41bf4318e3f4de6752f25aaf972a3"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_3/suit3.mhmat",
+      "bytes": 559,
+      "sha256": "be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_3\\suit3.mhmat",
+      "sourceSHA256": "be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_3/suit3.obj",
+      "bytes": 704735,
+      "sha256": "1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_3\\suit3.obj",
+      "sourceSHA256": "1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_3/toigo_male_suit_3.mhclo",
+      "bytes": 577386,
+      "sha256": "e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_3\\toigo_male_suit_3.mhclo",
+      "sourceSHA256": "e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_3/toigo_male_suit_3.thumb",
+      "bytes": 36626,
+      "sha256": "cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_3\\toigo_male_suit_3.thumb",
+      "sourceSHA256": "cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.mhmat",
+      "bytes": 576,
+      "sha256": "88074bc1c5f9d7fe09bbffd84fe0a4bad3e2930c02911103a112cea917159e4e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_tie_and_jacket\\jacket_tie_pants.mhmat",
+      "sourceSHA256": "88074bc1c5f9d7fe09bbffd84fe0a4bad3e2930c02911103a112cea917159e4e"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_tie_and_jacket/jacket_tie_pants.obj",
+      "bytes": 823197,
+      "sha256": "7d80f673d1645bfcf6b6747f4a9e418c0cab65ac6330718cfc760962497ccb7d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_tie_and_jacket\\jacket_tie_pants.obj",
+      "sourceSHA256": "7d80f673d1645bfcf6b6747f4a9e418c0cab65ac6330718cfc760962497ccb7d"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.mhclo",
+      "bytes": 674367,
+      "sha256": "7f927081c996cf42014ed2c78b9f10914740c7503eeaf9e176df0fc250dc2803",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_tie_and_jacket\\toigo_male_suit_tie_and_jacket.mhclo",
+      "sourceSHA256": "7f927081c996cf42014ed2c78b9f10914740c7503eeaf9e176df0fc250dc2803"
+    },
+    {
+      "path": "SourceResearch/sources/clothes/toigo_male_suit_tie_and_jacket/toigo_male_suit_tie_and_jacket.thumb",
+      "bytes": 36821,
+      "sha256": "10316b4e7b0176edd292119e90ca9b0363fb528e1e8a1803a58ecf05a14a7ff3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\clothes\\toigo_male_suit_tie_and_jacket\\toigo_male_suit_tie_and_jacket.thumb",
+      "sourceSHA256": "10316b4e7b0176edd292119e90ca9b0363fb528e1e8a1803a58ecf05a14a7ff3"
+    },
+    {
+      "path": "SourceResearch/sources/packs/makehuman_system_assets.json",
+      "bytes": 39220,
+      "sha256": "e86f1572432cfd062f372adddba4eb7c2e2e31280e96c29291a970320e0a5df0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\packs\\makehuman_system_assets.json",
+      "sourceSHA256": "e86f1572432cfd062f372adddba4eb7c2e2e31280e96c29291a970320e0a5df0"
+    },
+    {
+      "path": "SourceResearch/sources/packs/suits01.json",
+      "bytes": 7137,
+      "sha256": "3abf3e5fcd114ce77eb049e1d8ad51ed41b3e4651c72840c502f5f0f99bdaa9f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\sources\\packs\\suits01.json",
+      "sourceSHA256": "3abf3e5fcd114ce77eb049e1d8ad51ed41b3e4651c72840c502f5f0f99bdaa9f"
+    },
+    {
+      "path": "SourceResearch/suits01_entries.json",
+      "bytes": 9295,
+      "sha256": "6da1129cce6970a1be869f2c6665cdd2dccf94a3c95a050a808338cf7ded94a6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\suits01_entries.json",
+      "sourceSHA256": "6da1129cce6970a1be869f2c6665cdd2dccf94a3c95a050a808338cf7ded94a6"
+    },
+    {
+      "path": "SourceResearch/system_download_receipt.json",
+      "bytes": 1881,
+      "sha256": "9984a2d6b2355ed6f8a0f2baba8f5bd09eef24a548db331aac953698417fe427",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\system_download_receipt.json",
+      "sourceSHA256": "9984a2d6b2355ed6f8a0f2baba8f5bd09eef24a548db331aac953698417fe427"
+    },
+    {
+      "path": "SourceResearch/topology_sources.json",
+      "bytes": 35573,
+      "sha256": "9f1bd3480200043a76cae63f438b2017d7cd60ea42b768cedab03cbbe59f2775",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_tailoring_v9\\source_research\\topology_sources.json",
+      "sourceSHA256": "9f1bd3480200043a76cae63f438b2017d7cd60ea42b768cedab03cbbe59f2775"
+    },
+    {
+      "path": "verify_preview.py",
+      "bytes": 2132,
+      "sha256": "3dbc8c90e9720e5939aa29744bc021287fd9f4a704bb44f878edda43248847c4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_author_suit_v10\\verify_preview.py",
+      "sourceSHA256": "598ddeb3b40f3899d4b6021718b2b70c94a6dfe4495b76c176be4df4c4498847",
+      "adaptations": [
+        "Archive-relative dependency path"
+      ]
+    }
+  ],
+  "fileCount": 50,
+  "totalBytes": 22879420,
+  "scope": "Only HeroAuthorSuit10 directory, no Assets, no commit/push",
+  "excluded": [
+    "Caches",
+    "PYC",
+    "QA screenshots",
+    "CC-BY garment files"
+  ],
+  "sourceChanges": "None; archive path adaptations only",
+  "manifestExcludedFromOwnHash": true
+}

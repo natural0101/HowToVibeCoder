@@ -1,0 +1,238 @@
+--- accepted/dynamic_navigation
++++ candidate/planning_budget
+@@ -32,9 +32,18 @@
+         public bool depthFlow;
+         public int frames, replans, shots, fireFrames, interactions, unexpectedDisplacements, pauseCount, initialPlayCallbacks, defensiveShots, coffeeRefills, baitUses, routeRecoveries;
+         public double elapsed, wallElapsed, pausedSeconds, maxFrameMs;
++        public List<PlanRecord> plans = new();
++        public double maxPlanWorkPerFrameMs;
++        public int deferredFrogs;
+         public List<int> floorTransitions = new();
+         public List<StageRecord> stages = new();
+         public List<string> errors = new(), screenshots = new(), banners = new(), cashAwards = new(), tactics = new();
++    }
++    [Serializable] public sealed class PlanRecord
++    {
++        public string target, outcome = "RUNNING";
++        public int cells, slices, neighborChecks;
++        public double started, wallMs, cpuMs, maxSliceMs;
+     }
+     public static FullCampaignInputDriver Instance;
+     public Evidence report;
+@@ -50,7 +59,13 @@
+     Vector2 pointer;
+     bool hasLook, fire, mouseClick, combat, closed, planning;
+     bool suspended, injectedFire, checkpointing;
+-    bool walkNeedsReplan;
++    bool walkNeedsReplan, frogNavigationReached;
++    readonly Dictionary<int, float> frogRetryAfter = new();
++    PlanRecord activePlan;
++    double planWorkThisFrameMs;
++    const double PlanSliceBudgetMs = 4;
++    const int PlanSliceNodeLimit = 120, PlanSliceNeighborLimit = 900;
++    static double CpuMs => System.Diagnostics.Stopwatch.GetTimestamp() * (1000.0 / System.Diagnostics.Stopwatch.Frequency);
+     float segmentSeconds; string parentHash;
+     [Serializable] sealed class SavedProbe { public int CurrentFloor, Cash, OwnedWeaponsMask; public float PlayerHp; public Vector3 PlayerPos; }
+     static string Hash(byte[] bytes) { using(var sha=System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+@@ -230,6 +245,7 @@
+                 && (!BossIntroCutsceneController.Instance || !BossIntroCutsceneController.Instance.IsPlaying))
+             {
+                 checkpointing=true; movement=Vector3.zero;fire=combat=mouseClick=hasLook=false;manualKeys.Clear();
++                EndPlan("CHECKPOINT_INTERRUPTED");
+                 stack.Clear();stack.Push(Checkpoint());stageDeadline=Now+16f;
+             }
+             if (Now > lastFlush + 1) { lastFlush = Now; Save(); trace.Flush(); }
+@@ -238,6 +254,7 @@
+                 if (Wall > lastPauseFlush + 1) { lastPauseFlush = Wall; Save(); trace.Flush(); }
+                 return; // Neutral input, no coroutine or deadline advancement while paused.
+             }
++            planWorkThisFrameMs = 0;
+             // Advance nested IEnumerator routines without Editor-only pumping or time overrides.
+             for (int operations = 0; operations < 100 && stack.Count > 0; operations++)
+             {
+@@ -260,6 +277,7 @@
+     void Finish(string status, string reason)
+     {
+         if (closed) return; closed = true; report.status = status; report.failure = reason;
++        EndPlan("RUN_ENDED_" + status);
+         if (current != null && current.result == "RUNNING") { current.result = status; current.detail = reason; current.ended = Now - begin; }
+         movement = Vector3.zero; fire = combat = mouseClick = false; manualKeys.Clear();
+         Shot(status.ToLowerInvariant()); InputSystem.onBeforeUpdate -= Inject; Application.logMessageReceived -= OnLog;
+@@ -358,9 +376,30 @@
+         }
+         focus = b.center; return false;
+     }
+-    IEnumerator Plan(Component target, float reach, bool interaction, Vector3? pointGoal = null)
+-    {
+-        planning = true;
++    void RecordPlanSlice(double started)
++    {
++        if (activePlan == null) return;
++        double ms = CpuMs - started;
++        activePlan.cpuMs += ms; activePlan.slices++;
++        activePlan.maxSliceMs = Math.Max(activePlan.maxSliceMs, ms);
++        planWorkThisFrameMs += ms;
++        report.maxPlanWorkPerFrameMs = Math.Max(report.maxPlanWorkPerFrameMs, planWorkThisFrameMs);
++    }
++    void EndPlan(string outcome)
++    {
++        planning = false;
++        if (activePlan == null) return;
++        activePlan.outcome = outcome; activePlan.wallMs = (Now - begin - activePlan.started) * 1000;
++        activePlan = null;
++    }
++    IEnumerator Plan(Component target, float reach, bool interaction, Vector3? pointGoal = null,
++        int cellLimit = int.MaxValue, float deadline = float.PositiveInfinity)
++    {
++        if (planWorkThisFrameMs >= PlanSliceBudgetMs) yield return null;
++        planning = true; planned = null;
++        activePlan = new PlanRecord { target = target ? target.name : pointGoal.ToString(), started = Now - begin };
++        report.plans.Add(activePlan);
++        double sliceStarted = CpuMs; int sliceNodes = 0, sliceNeighbors = 0;
+         routeLasers = All<F4LaserHazard>(); routeFarmHazards = All<Floor3Hazard>();
+         const float cell = .45f; float level = P.transform.position.y > 2.5f ? 3.25f : .05f;
+         Vector2Int Grid(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.z / cell));
+@@ -368,18 +407,38 @@
+         var start = Grid(P.transform.position); var queue = new Queue<Vector2Int>(); queue.Enqueue(start);
+         var parents = new Dictionary<Vector2Int, Vector2Int> { [start] = start }; var blocked = new HashSet<Vector2Int>();
+         var directions = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right, new Vector2Int(1,1), new Vector2Int(-1,1), new Vector2Int(1,-1), new Vector2Int(-1,-1) };
+-        int count = 0; planned = null;
++        int count = 0;
+         while (queue.Count > 0)
+         {
++            if (!pointGoal.HasValue && !target) { RecordPlanSlice(sliceStarted); EndPlan("TARGET_GONE"); yield break; }
++            if (count >= cellLimit || Now >= deadline)
++            {
++                lastRouteFailure = "Bounded frog route deferred: " + (target ? target.name : pointGoal.ToString()) + "; cells=" + count;
++                RecordPlanSlice(sliceStarted); EndPlan("FROG_BUDGET"); RecordTactic(lastRouteFailure); yield break;
++            }
+             var at = queue.Dequeue(); Vector3 point = at == start ? P.transform.position : World(at);
++            activePlan.cells = ++count; sliceNodes++;
+             if (pointGoal.HasValue ? Vector3.Distance(point, pointGoal.Value) < .35f : Visible(point, target, reach, out _, interaction))
+             {
+                 planned = new List<Vector3>();
+                 while (at != start) { planned.Add(World(at)); at = parents[at]; }
+-                planned.Reverse(); planning = false; yield break;
++                planned.Reverse(); RecordPlanSlice(sliceStarted); EndPlan("FOUND"); yield break;
+             }
+             foreach (var d in directions)
+             {
++                // Budget inside the neighbor loop too: individual Physics calls remain indivisible.
++                if (sliceNodes >= PlanSliceNodeLimit || sliceNeighbors >= PlanSliceNeighborLimit || planWorkThisFrameMs + CpuMs - sliceStarted >= PlanSliceBudgetMs)
++                {
++                    RecordPlanSlice(sliceStarted); yield return null;
++                    sliceStarted = CpuMs; sliceNodes = sliceNeighbors = 0;
++                    if (!pointGoal.HasValue && !target) { RecordPlanSlice(sliceStarted); EndPlan("TARGET_GONE"); yield break; }
++                    if (Now >= deadline)
++                    {
++                        lastRouteFailure = "Bounded frog route deferred: " + (target ? target.name : pointGoal.ToString()) + "; cells=" + count;
++                        RecordPlanSlice(sliceStarted); EndPlan("FROG_BUDGET"); RecordTactic(lastRouteFailure); yield break;
++                    }
++                }
++                sliceNeighbors++; activePlan.neighborChecks++;
+                 var next = at + d;
+                 if (Mathf.Abs(next.x * cell) > 37 || Mathf.Abs(next.y * cell) > 37 || parents.ContainsKey(next) || blocked.Contains(next)) continue;
+                 Vector3 pos = World(next);
+@@ -388,12 +447,9 @@
+                 if (!Edge(point, pos)) continue;
+                 parents[next] = at; queue.Enqueue(next);
+             }
+-            if (++count % 120 == 0) yield return null; // No multi-second synchronous scene scan.
+-        }
+-        planning = false;
++        }
+         lastRouteFailure = "No physical route to " + (target ? target.name : pointGoal.ToString()) + "; cells=" + count + "; from=" + P.transform.position;
+-        RecordTactic(lastRouteFailure); // Staff movement and gate travel may invalidate a grid for a few frames.
+-        planned = null;
++        RecordPlanSlice(sliceStarted); EndPlan("NO_ROUTE"); RecordTactic(lastRouteFailure);
+     }
+     IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt, bool preferSideStep = false)
+     {
+@@ -503,27 +559,39 @@
+         }
+         throw new InvalidOperationException("Navigation attempts exhausted for waypoint " + destination);
+     }
+-    IEnumerator Navigate(Component target, float reach = 3.1f, bool interaction = true)
+-    {
+-        for (int attempt = 0; attempt < 8; attempt++)
++    IEnumerator Navigate(Component target, float reach = 3.1f, bool interaction = true, bool optionalFrog = false)
++    {
++        frogNavigationReached = false;
++        float frogDeadline = optionalFrog ? Now + 5f : float.PositiveInfinity;
++        for (int attempt = 0; attempt < (optionalFrog ? 2 : 8); attempt++)
+         {
+             if (!target) yield break;
+             if (NeedsDefense()) yield return DefendNearby();
+-            if (Visible(P.transform.position, target, reach, out _, interaction)) { movement = Vector3.zero; yield break; }
+-            report.replans++; movement = Vector3.zero; yield return Plan(target, reach, interaction);
+-            if(planned==null){yield return RecoverRouteBlockage(target.transform.position,attempt);continue;}
++            if (Visible(P.transform.position, target, reach, out _, interaction)) { movement = Vector3.zero; frogNavigationReached = true; yield break; }
++            if (Now >= frogDeadline) break;
++            report.replans++; movement = Vector3.zero;
++            yield return Plan(target, reach, interaction, null, optionalFrog ? 1800 : int.MaxValue,
++                optionalFrog ? Mathf.Min(frogDeadline, Now + 1.8f) : float.PositiveInfinity);
++            if (!target) yield break;
++            if(planned==null)
++            {
++                if (!optionalFrog || (attempt == 0 && Now < frogDeadline)) yield return RecoverRouteBlockage(target.transform.position,attempt);
++                continue;
++            }
+             float routeStart = Now;
+             foreach (var waypoint in planned)
+             {
+                 if (!target) yield break;
+                 if (Visible(P.transform.position, target, reach, out _, interaction)) break;
+-                if (Now - routeStart > 3) break; // Refresh moving targets and live obstacles.
++                if (Now - routeStart > 3 || Now >= frogDeadline) break; // Refresh moving targets and live obstacles.
+                 if (NeedsDefense()) { yield return DefendNearby(); break; }
+                 yield return WalkPoint(waypoint,15,true);
+                 if(walkNeedsReplan)break;
+             }
+         }
+-        if (target && !Visible(P.transform.position, target, reach, out _, interaction)) throw new InvalidOperationException("Navigation attempts exhausted: " + target.name + "; last=" + lastRouteFailure);
++        frogNavigationReached = target && Visible(P.transform.position, target, reach, out _, interaction);
++        movement = Vector3.zero;
++        if (!optionalFrog && target && !frogNavigationReached) throw new InvalidOperationException("Navigation attempts exhausted: " + target.name + "; last=" + lastRouteFailure);
+     }
+     IEnumerator Use(Component target, Func<bool> success = null)
+     {
+@@ -577,10 +645,36 @@
+             if (Now > end) throw new TimeoutException("Catch live frogs");
+             if (economyDefense) yield return FieldSupplies();
+             if (NeedsDefense()) yield return DefendNearby();
+-            var frog = All<BugFrogNPC>().Where(f => f.CanInteract() && (!f.RequiresNet || G.HasWeapon(WeaponType.CaptureNet)))
++            var frog = All<BugFrogNPC>().Where(f => f.CanInteract() && (!f.RequiresNet || G.HasWeapon(WeaponType.CaptureNet))
++                && (!frogRetryAfter.TryGetValue(f.GetInstanceID(), out var retry) || Now >= retry))
+                 .OrderBy(f => FrogRouteCost(f)).FirstOrDefault();
+-            if (!frog) { yield return Wait(1); continue; }
+-            int before = G.PocketFrogCount; yield return Use(frog, () => G.PocketFrogCount > before);
++            if (!frog) { yield return Wait(.5f); continue; }
++            int before = G.PocketFrogCount;
++            yield return TryCatchFrog(frog, before);
++            if (G.PocketFrogCount <= before && frog)
++            {
++                frogRetryAfter[frog.GetInstanceID()] = Now + 12f; report.deferredFrogs++;
++                RecordTactic("deferred unreachable moving frog for 12s: " + frog.name + "; still need=" + (count - G.PocketFrogCount));
++            }
++        }
++    }
++    IEnumerator TryCatchFrog(BugFrogNPC frog, int before)
++    {
++        // Only a replaceable live frog uses the bounded route. Stations/quest targets still use strict Use.
++        yield return Navigate(frog, 3.1f, true, true);
++        if (!frog || G.PocketFrogCount > before || !frogNavigationReached) yield break;
++        float end = Now + 1.2f;
++        while (Now < end && frog && G.PocketFrogCount <= before)
++        {
++            if (NeedsDefense()) { yield return DefendNearby(); yield break; }
++            Visible(P.transform.position, frog, 3.3f, out look); hasLook = true;
++            if (ReferenceEquals(P.CurrentInteractable, frog))
++            {
++                report.interactions++; yield return Press(Key.E);
++                if (G.PocketFrogCount > before) yield break;
++                yield return Wait(.2f);
++            }
++            else yield return null;
+         }
+     }
+     void RecordTactic(string text)

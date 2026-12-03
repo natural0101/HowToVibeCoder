@@ -1,0 +1,18 @@
+{
+  "observer": "root",
+  "reportSource": "Root collaboration message; archiver does not claim independent visual review",
+  "candidateSHA256": "2cc5745407fc9d8fa3264627d2d7f206e1a4a448ec5536386f6e6c3f19883956",
+  "view": "shotgun_left",
+  "status": "GARMENT_PARTIAL_PASS_ONE_VIEW",
+  "observation": "Significant suit improvement; lapels, collar and chest no longer have previous torn white protrusions.",
+  "unaccepted": [
+    "Full standalone shirt incomplete",
+    "Opposite/revealing angles",
+    "Runtime deformation and Unity acceptance",
+    "Grip visually wrong; separate task"
+  ],
+  "assetsInstalled": false,
+  "screenshotsArchived": false,
+  "screenshotPath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-hero-author-suit-v10-20261203\\shotgun_left.png",
+  "screenshotSHA256": "2413ec2a96a5334919567eae5de8aa64af0a20ffa105e1897320b58584dc0d68"
+}

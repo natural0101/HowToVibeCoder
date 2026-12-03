@@ -1,0 +1,1886 @@
+[
+  {
+    "asset": "elvs_male_shirt_tie_tucked1",
+    "obj": "mens_shirt_tie_tuck_elv1f.obj",
+    "vertices": 2441,
+    "polygons": 2333,
+    "triangles": 4666,
+    "face_sizes": {
+      "4": 2333
+    },
+    "groups": {
+      "(default)": 2333
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 1621,
+        "seed": 0,
+        "bounds": [
+          [
+            -5.2233,
+            5.2295
+          ],
+          [
+            2.0165,
+            7.2296
+          ],
+          [
+            -0.9213,
+            2.5298
+          ]
+        ]
+      },
+      {
+        "vertices": 273,
+        "seed": 1703,
+        "bounds": [
+          [
+            -5.1748,
+            -5.1168
+          ],
+          [
+            2.4192,
+            2.5061
+          ],
+          [
+            1.939,
+            2.0082
+          ]
+        ]
+      },
+      {
+        "vertices": 273,
+        "seed": 1767,
+        "bounds": [
+          [
+            5.1168,
+            5.1748
+          ],
+          [
+            2.4192,
+            2.5061
+          ],
+          [
+            1.939,
+            2.0082
+          ]
+        ]
+      },
+      {
+        "vertices": 128,
+        "seed": 2313,
+        "bounds": [
+          [
+            -0.4473,
+            0.4678
+          ],
+          [
+            1.8477,
+            6.6291
+          ],
+          [
+            0.7797,
+            1.9184
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1557,
+        "bounds": [
+          [
+            -5.0869,
+            -5.0251
+          ],
+          [
+            2.5067,
+            2.5948
+          ],
+          [
+            1.8242,
+            1.8932
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1630,
+        "bounds": [
+          [
+            5.0251,
+            5.0869
+          ],
+          [
+            2.5067,
+            2.5948
+          ],
+          [
+            1.8242,
+            1.8932
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# Exported from MakeClothes (TM)\n# author Elvaerwyn\n# license CC_by\n# homepage http://www.makehuman.org/\nuuid ee225430-2cc6-4ff2-9da6-b9a99657044d\nbasemesh hm08\ntag shirt\ntag menswear\ntag fashion\ntag traditional\ntag tie\n\nname mens_shirt_tie_tuck_elv1f\nobj_file mens_shirt_tie_tuck_elv1f.obj\nl_shear_x 10589 3924 1.5797 -1.5797\nl_shear_z 1892 3946 1.3160 -0.6583\nl_shear_y 1524 4370 6.1141 0.3438\nr_shear_x 3924 10589 -1.5797 1.5797\nr_shear_z 1892 3946 1.3160 -0.6583\nr_shear_y 1524 4370 6.1141 0.3438\nz_depth 47\nmax_pole 10\nmaterial mens_shirt_tie_tuck_elv1f.mhmat\n"
+  },
+  {
+    "asset": "elvs_male_shirt_untucked_bd1",
+    "obj": "mens_shirt_untuck_elvbhp1f.obj",
+    "vertices": 4685,
+    "polygons": 4028,
+    "triangles": 8056,
+    "face_sizes": {
+      "4": 4028
+    },
+    "groups": {
+      "(default)": 4028
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 1741,
+        "seed": 0,
+        "bounds": [
+          [
+            -5.2233,
+            5.2295
+          ],
+          [
+            0.4501,
+            7.2296
+          ],
+          [
+            -1.2866,
+            2.5298
+          ]
+        ]
+      },
+      {
+        "vertices": 273,
+        "seed": 2699,
+        "bounds": [
+          [
+            -5.1754,
+            -5.1153
+          ],
+          [
+            2.4199,
+            2.5073
+          ],
+          [
+            1.937,
+            2.0038
+          ]
+        ]
+      },
+      {
+        "vertices": 273,
+        "seed": 2763,
+        "bounds": [
+          [
+            5.1168,
+            5.1748
+          ],
+          [
+            2.4192,
+            2.5061
+          ],
+          [
+            1.939,
+            2.0082
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1677,
+        "bounds": [
+          [
+            -0.1195,
+            -0.0314
+          ],
+          [
+            6.0913,
+            6.1751
+          ],
+          [
+            1.019,
+            1.0593
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1750,
+        "bounds": [
+          [
+            -0.1195,
+            -0.0314
+          ],
+          [
+            5.6735,
+            5.7574
+          ],
+          [
+            1.1726,
+            1.2129
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1823,
+        "bounds": [
+          [
+            -0.1139,
+            -0.0258
+          ],
+          [
+            5.1825,
+            5.2663
+          ],
+          [
+            1.3479,
+            1.3881
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1896,
+        "bounds": [
+          [
+            -0.0948,
+            -0.0067
+          ],
+          [
+            4.7777,
+            4.8637
+          ],
+          [
+            1.4523,
+            1.4885
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 1969,
+        "bounds": [
+          [
+            -0.0967,
+            -0.0086
+          ],
+          [
+            4.3733,
+            4.4612
+          ],
+          [
+            1.5212,
+            1.5517
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2042,
+        "bounds": [
+          [
+            -0.0967,
+            -0.0086
+          ],
+          [
+            3.8904,
+            3.9786
+          ],
+          [
+            1.5517,
+            1.5811
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2115,
+        "bounds": [
+          [
+            -0.0973,
+            -0.0087
+          ],
+          [
+            3.3965,
+            3.4749
+          ],
+          [
+            1.5674,
+            1.6007
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2188,
+        "bounds": [
+          [
+            -0.1002,
+            -0.0089
+          ],
+          [
+            2.9829,
+            3.062
+          ],
+          [
+            1.6218,
+            1.6584
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2261,
+        "bounds": [
+          [
+            -0.1024,
+            -0.0092
+          ],
+          [
+            2.396,
+            2.4903
+          ],
+          [
+            1.6752,
+            1.7061
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2334,
+        "bounds": [
+          [
+            -0.1049,
+            -0.0094
+          ],
+          [
+            1.7841,
+            1.8844
+          ],
+          [
+            1.6842,
+            1.7148
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2407,
+        "bounds": [
+          [
+            -0.1067,
+            -0.0096
+          ],
+          [
+            1.1622,
+            1.2565
+          ],
+          [
+            1.676,
+            1.7099
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2480,
+        "bounds": [
+          [
+            -0.2487,
+            -0.194
+          ],
+          [
+            6.4395,
+            6.5271
+          ],
+          [
+            0.897,
+            0.9728
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2553,
+        "bounds": [
+          [
+            -5.0869,
+            -5.0251
+          ],
+          [
+            2.5067,
+            2.5948
+          ],
+          [
+            1.8242,
+            1.8932
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 2626,
+        "bounds": [
+          [
+            5.0251,
+            5.0869
+          ],
+          [
+            2.5067,
+            2.5948
+          ],
+          [
+            1.8242,
+            1.8932
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 4389,
+        "bounds": [
+          [
+            -0.5048,
+            -0.4291
+          ],
+          [
+            5.9884,
+            6.076
+          ],
+          [
+            0.9797,
+            1.0304
+          ]
+        ]
+      },
+      {
+        "vertices": 73,
+        "seed": 4537,
+        "bounds": [
+          [
+            0.4337,
+            0.52
+          ],
+          [
+            5.9879,
+            6.0755
+          ],
+          [
+            0.9771,
+            1.0151
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3309,
+        "bounds": [
+          [
+            -0.1448,
+            0.0278
+          ],
+          [
+            1.1739,
+            1.2423
+          ],
+          [
+            1.659,
+            1.6838
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3354,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            1.8023,
+            1.8707
+          ],
+          [
+            1.6659,
+            1.6959
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3399,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            2.414,
+            2.4824
+          ],
+          [
+            1.6528,
+            1.6828
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3444,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            2.9882,
+            3.058
+          ],
+          [
+            1.606,
+            1.6392
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3489,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            3.3974,
+            3.4672
+          ],
+          [
+            1.5515,
+            1.5847
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3534,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            3.9029,
+            3.9728
+          ],
+          [
+            1.5294,
+            1.5626
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3579,
+        "bounds": [
+          [
+            -0.1446,
+            0.0281
+          ],
+          [
+            4.3815,
+            4.4513
+          ],
+          [
+            1.5004,
+            1.5336
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3624,
+        "bounds": [
+          [
+            -0.1363,
+            0.0364
+          ],
+          [
+            4.7801,
+            4.8499
+          ],
+          [
+            1.4356,
+            1.4688
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3669,
+        "bounds": [
+          [
+            -0.1565,
+            0.0162
+          ],
+          [
+            5.1892,
+            5.2592
+          ],
+          [
+            1.3341,
+            1.3737
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3714,
+        "bounds": [
+          [
+            -0.1629,
+            0.0098
+          ],
+          [
+            5.6788,
+            5.7488
+          ],
+          [
+            1.1577,
+            1.1973
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 3759,
+        "bounds": [
+          [
+            -0.1629,
+            0.0098
+          ],
+          [
+            6.0995,
+            6.1689
+          ],
+          [
+            1.0052,
+            1.0475
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4164,
+        "bounds": [
+          [
+            -5.0955,
+            -4.9827
+          ],
+          [
+            2.4723,
+            2.6281
+          ],
+          [
+            1.8072,
+            1.917
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4209,
+        "bounds": [
+          [
+            -5.182,
+            -5.0804
+          ],
+          [
+            2.3838,
+            2.5457
+          ],
+          [
+            1.9202,
+            2.03
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4254,
+        "bounds": [
+          [
+            4.9887,
+            5.1014
+          ],
+          [
+            2.4708,
+            2.6267
+          ],
+          [
+            1.8072,
+            1.917
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4299,
+        "bounds": [
+          [
+            5.0804,
+            5.182
+          ],
+          [
+            2.3838,
+            2.5457
+          ],
+          [
+            1.9202,
+            2.03
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4344,
+        "bounds": [
+          [
+            -0.2801,
+            -0.155
+          ],
+          [
+            6.4361,
+            6.5424
+          ],
+          [
+            0.8627,
+            0.9999
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4492,
+        "bounds": [
+          [
+            -0.5492,
+            -0.3838
+          ],
+          [
+            5.9903,
+            6.0837
+          ],
+          [
+            0.9552,
+            1.0367
+          ]
+        ]
+      },
+      {
+        "vertices": 45,
+        "seed": 4640,
+        "bounds": [
+          [
+            0.3868,
+            0.5555
+          ],
+          [
+            5.9846,
+            6.0819
+          ],
+          [
+            0.9464,
+            1.0275
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3804,
+        "bounds": [
+          [
+            -0.0803,
+            -0.0327
+          ],
+          [
+            1.1856,
+            1.2025
+          ],
+          [
+            1.6882,
+            1.7089
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3819,
+        "bounds": [
+          [
+            -0.085,
+            -0.0375
+          ],
+          [
+            1.2172,
+            1.2339
+          ],
+          [
+            1.6915,
+            1.713
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3834,
+        "bounds": [
+          [
+            -0.0803,
+            -0.0327
+          ],
+          [
+            1.8115,
+            1.8284
+          ],
+          [
+            1.6951,
+            1.7158
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3849,
+        "bounds": [
+          [
+            -0.085,
+            -0.0375
+          ],
+          [
+            1.8432,
+            1.8599
+          ],
+          [
+            1.6935,
+            1.715
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3864,
+        "bounds": [
+          [
+            -0.0803,
+            -0.0327
+          ],
+          [
+            2.4182,
+            2.4351
+          ],
+          [
+            1.6951,
+            1.7158
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3879,
+        "bounds": [
+          [
+            -0.085,
+            -0.0375
+          ],
+          [
+            2.4499,
+            2.4666
+          ],
+          [
+            1.6935,
+            1.715
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3894,
+        "bounds": [
+          [
+            -0.0775,
+            -0.0299
+          ],
+          [
+            3.0018,
+            3.0185
+          ],
+          [
+            1.6403,
+            1.6618
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3909,
+        "bounds": [
+          [
+            -0.0822,
+            -0.0347
+          ],
+          [
+            3.0293,
+            3.0458
+          ],
+          [
+            1.6343,
+            1.6565
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3924,
+        "bounds": [
+          [
+            -0.0757,
+            -0.0282
+          ],
+          [
+            3.4122,
+            3.429
+          ],
+          [
+            1.5833,
+            1.6045
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3939,
+        "bounds": [
+          [
+            -0.0805,
+            -0.033
+          ],
+          [
+            3.4402,
+            3.4566
+          ],
+          [
+            1.5786,
+            1.6007
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3954,
+        "bounds": [
+          [
+            -0.0747,
+            -0.0272
+          ],
+          [
+            3.9142,
+            3.931
+          ],
+          [
+            1.5694,
+            1.5905
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3969,
+        "bounds": [
+          [
+            -0.0795,
+            -0.0319
+          ],
+          [
+            3.9421,
+            3.9585
+          ],
+          [
+            1.5646,
+            1.5867
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3984,
+        "bounds": [
+          [
+            -0.0747,
+            -0.0272
+          ],
+          [
+            4.3966,
+            4.4134
+          ],
+          [
+            1.5353,
+            1.5564
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 3999,
+        "bounds": [
+          [
+            -0.0795,
+            -0.0319
+          ],
+          [
+            4.4245,
+            4.4409
+          ],
+          [
+            1.5306,
+            1.5526
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4014,
+        "bounds": [
+          [
+            -0.0747,
+            -0.0272
+          ],
+          [
+            4.8013,
+            4.8181
+          ],
+          [
+            1.4727,
+            1.4939
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4029,
+        "bounds": [
+          [
+            -0.0795,
+            -0.0319
+          ],
+          [
+            4.8293,
+            4.8457
+          ],
+          [
+            1.468,
+            1.49
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4044,
+        "bounds": [
+          [
+            -0.094,
+            -0.0464
+          ],
+          [
+            5.2064,
+            5.2232
+          ],
+          [
+            1.3707,
+            1.3919
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4059,
+        "bounds": [
+          [
+            -0.0987,
+            -0.0512
+          ],
+          [
+            5.2344,
+            5.2508
+          ],
+          [
+            1.366,
+            1.3881
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4074,
+        "bounds": [
+          [
+            -0.0991,
+            -0.0516
+          ],
+          [
+            5.6975,
+            5.7141
+          ],
+          [
+            1.1954,
+            1.2171
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4089,
+        "bounds": [
+          [
+            -0.1038,
+            -0.0563
+          ],
+          [
+            5.7245,
+            5.7415
+          ],
+          [
+            1.1886,
+            1.211
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4104,
+        "bounds": [
+          [
+            -0.0991,
+            -0.0516
+          ],
+          [
+            6.1171,
+            6.1338
+          ],
+          [
+            1.0442,
+            1.0659
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4119,
+        "bounds": [
+          [
+            -0.1038,
+            -0.0563
+          ],
+          [
+            6.1441,
+            6.1611
+          ],
+          [
+            1.0374,
+            1.0598
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4134,
+        "bounds": [
+          [
+            -0.2442,
+            -0.2096
+          ],
+          [
+            6.4589,
+            6.474
+          ],
+          [
+            0.9157,
+            0.959
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4149,
+        "bounds": [
+          [
+            -0.2499,
+            -0.2146
+          ],
+          [
+            6.4872,
+            6.5005
+          ],
+          [
+            0.9201,
+            0.9631
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4462,
+        "bounds": [
+          [
+            -0.4929,
+            -0.4495
+          ],
+          [
+            6.0119,
+            6.0254
+          ],
+          [
+            0.9953,
+            1.0278
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4477,
+        "bounds": [
+          [
+            -0.496,
+            -0.4522
+          ],
+          [
+            6.0402,
+            6.0538
+          ],
+          [
+            0.9964,
+            1.0283
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4610,
+        "bounds": [
+          [
+            0.4694,
+            0.5056
+          ],
+          [
+            6.0063,
+            6.0422
+          ],
+          [
+            0.9878,
+            1.0143
+          ]
+        ]
+      },
+      {
+        "vertices": 15,
+        "seed": 4625,
+        "bounds": [
+          [
+            0.4503,
+            0.4855
+          ],
+          [
+            6.0248,
+            6.0615
+          ],
+          [
+            0.991,
+            1.0177
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# Exported from MakeClothes (TM)\n# author Elvaerwyn\n# license CC_by\n# homepage http://www.makehuman.org/\nuuid f1a4e71c-d014-48e8-91cb-798121cf7cda\nbasemesh hm08\ntag shirt\ntag menswear\ntag fashion\ntag traditional\ntag untucked\n\nname mens_shirt_untuck_elvbhp1f\nobj_file mens_shirt_untuck_elvbhp1f.obj\nl_shear_x 10589 3924 1.5797 -1.5797\nl_shear_z 1892 3946 1.3160 -0.6583\nl_shear_y 1524 4370 6.1141 0.3438\nr_shear_x 3924 10589 -1.5797 1.5797\nr_shear_z 1892 3946 1.3160 -0.6583\nr_shear_y 1524 4370 6.1141 0.3438\nz_depth 47\nmax_pole 5\nmaterial mens_shirt_untuck_elvbhp1f.mhmat\n"
+  },
+  {
+    "asset": "male_casualsuit05",
+    "obj": "male_casualsuit05.obj",
+    "vertices": 3195,
+    "polygons": 2998,
+    "triangles": 5996,
+    "face_sizes": {
+      "4": 2998
+    },
+    "groups": {
+      "(default)": 2998
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 1659,
+        "seed": 236,
+        "bounds": [
+          [
+            -5.404,
+            5.404
+          ],
+          [
+            0.5081,
+            6.8644
+          ],
+          [
+            -1.3205,
+            2.5219
+          ]
+        ]
+      },
+      {
+        "vertices": 886,
+        "seed": 1918,
+        "bounds": [
+          [
+            -2.488,
+            2.5397
+          ],
+          [
+            -7.5297,
+            1.9246
+          ],
+          [
+            -1.0615,
+            1.4026
+          ]
+        ]
+      },
+      {
+        "vertices": 373,
+        "seed": 1545,
+        "bounds": [
+          [
+            -1.5818,
+            1.4999
+          ],
+          [
+            0.9687,
+            7.1531
+          ],
+          [
+            -0.4429,
+            1.6649
+          ]
+        ]
+      },
+      {
+        "vertices": 277,
+        "seed": 0,
+        "bounds": [
+          [
+            -1.2883,
+            1.2883
+          ],
+          [
+            4.3811,
+            7.2111
+          ],
+          [
+            -0.7014,
+            1.8317
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# This is a clothes file for MakeHuman\n#\n# This asset was explicitly released as CC0 in september 2020. The license\n# text for CC0 can be found in the root of this repository.\n#\n# The copyright holders at the point of the release to CC0 were:\n#\n# Copyright (C) 2020 Data Collection AB, https://www.datacollection.se\n# Copyright (C) 2020 Joel Palmius\n# Copyright (C) 2020 Jonas Hauquier\n#\n# The primary legal contact for MakeHuman is Data Collection AB.\n#\n# For more information, see homepage at http://www.makehumancommunity.org\n\nuuid 02e8aa01-466f-4eb4-a375-e209cb4a77d8\nbasemesh hm08\ntag MakeHuman\u0432\u201e\u045e\ntag Male\ntag Casual\n\nname male_casualsuit05\nobj_file male_casualsuit05.obj\nx_scale 5399 11998 1.4340\nz_scale 962 5320 2.0001\ny_scale 791 881 2.4098\nz_depth 50\nmaterial male_casualsuit05.mhmat\n"
+  },
+  {
+    "asset": "male_elegantsuit01",
+    "obj": "male_elegantsuit01.obj",
+    "vertices": 7613,
+    "polygons": 7478,
+    "triangles": 14956,
+    "face_sizes": {
+      "4": 7478
+    },
+    "groups": {
+      "(default)": 7478
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 6256,
+        "seed": 1357,
+        "bounds": [
+          [
+            -5.2397,
+            5.2893
+          ],
+          [
+            0.4003,
+            7.2042
+          ],
+          [
+            -1.2193,
+            2.4688
+          ]
+        ]
+      },
+      {
+        "vertices": 1357,
+        "seed": 0,
+        "bounds": [
+          [
+            -2.5514,
+            2.5286
+          ],
+          [
+            -7.567,
+            2.1734
+          ],
+          [
+            -1.0917,
+            1.4892
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# This is a clothes file for MakeHuman\n#\n# This asset was explicitly released as CC0 in september 2020. The license\n# text for CC0 can be found in the root of this repository.\n#\n# The copyright holders at the point of the release to CC0 were:\n#\n# Copyright (C) 2020 Data Collection AB, https://www.datacollection.se\n# Copyright (C) 2020 Joel Palmius\n# Copyright (C) 2020 Jonas Hauquier\n#\n# The primary legal contact for MakeHuman is Data Collection AB.\n#\n# For more information, see homepage at http://www.makehumancommunity.org\n\nuuid 1d2e3843-dda5-40a8-84a0-96666aa681bb\nbasemesh hm08\ntag MakeHuman\u0432\u201e\u045e\ntag Male\ntag Elegant\n\nname male_elegantsuit01\nobj_file male_elegantsuit01.obj\nx_scale 5399 11998 1.4340\nz_scale 962 5320 2.0001\ny_scale 791 881 2.4098\nz_depth 50\nmaterial male_elegantsuit01.mhmat\n"
+  },
+  {
+    "asset": "toigo_male_suit_3",
+    "obj": "suit3.obj",
+    "vertices": 8527,
+    "polygons": 8125,
+    "triangles": 16250,
+    "face_sizes": {
+      "4": 8125
+    },
+    "groups": {
+      "(default)": 8125
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 4256,
+        "seed": 1831,
+        "bounds": [
+          [
+            -5.2566,
+            5.283
+          ],
+          [
+            -0.2703,
+            7.073
+          ],
+          [
+            -1.2653,
+            2.5791
+          ]
+        ]
+      },
+      {
+        "vertices": 2053,
+        "seed": 6268,
+        "bounds": [
+          [
+            -2.5381,
+            2.5381
+          ],
+          [
+            -7.5644,
+            1.8178
+          ],
+          [
+            -1.1048,
+            1.4204
+          ]
+        ]
+      },
+      {
+        "vertices": 766,
+        "seed": 1065,
+        "bounds": [
+          [
+            -0.8381,
+            0.842
+          ],
+          [
+            3.8275,
+            7.3724
+          ],
+          [
+            -0.3531,
+            1.7297
+          ]
+        ]
+      },
+      {
+        "vertices": 675,
+        "seed": 390,
+        "bounds": [
+          [
+            -0.2938,
+            0.2466
+          ],
+          [
+            4.549,
+            6.6988
+          ],
+          [
+            0.8473,
+            1.746
+          ]
+        ]
+      },
+      {
+        "vertices": 96,
+        "seed": 8321,
+        "bounds": [
+          [
+            4.3455,
+            5.1981
+          ],
+          [
+            2.2595,
+            3.0894
+          ],
+          [
+            1.4283,
+            2.4412
+          ]
+        ]
+      },
+      {
+        "vertices": 96,
+        "seed": 8369,
+        "bounds": [
+          [
+            -5.2513,
+            -4.3497
+          ],
+          [
+            2.1977,
+            3.0549
+          ],
+          [
+            1.5376,
+            2.6238
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 0,
+        "bounds": [
+          [
+            5.0585,
+            5.1577
+          ],
+          [
+            2.6723,
+            2.8184
+          ],
+          [
+            1.5605,
+            1.6984
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 65,
+        "bounds": [
+          [
+            5.15,
+            5.2492
+          ],
+          [
+            2.576,
+            2.722
+          ],
+          [
+            1.6871,
+            1.825
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 130,
+        "bounds": [
+          [
+            4.967,
+            5.0662
+          ],
+          [
+            2.7687,
+            2.9147
+          ],
+          [
+            1.4339,
+            1.5718
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 195,
+        "bounds": [
+          [
+            -5.1017,
+            -5.0064
+          ],
+          [
+            2.6622,
+            2.8084
+          ],
+          [
+            1.623,
+            1.7624
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 260,
+        "bounds": [
+          [
+            -5.1862,
+            -5.0909
+          ],
+          [
+            2.5642,
+            2.7103
+          ],
+          [
+            1.7531,
+            1.8925
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 325,
+        "bounds": [
+          [
+            -5.0171,
+            -4.9218
+          ],
+          [
+            2.7602,
+            2.9064
+          ],
+          [
+            1.4928,
+            1.6322
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 5841,
+        "bounds": [
+          [
+            -0.2125,
+            0.0196
+          ],
+          [
+            3.6548,
+            3.8904
+          ],
+          [
+            1.7689,
+            1.8256
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 5906,
+        "bounds": [
+          [
+            -0.2116,
+            0.0071
+          ],
+          [
+            2.8164,
+            3.0352
+          ],
+          [
+            1.7478,
+            1.8032
+          ]
+        ]
+      },
+      {
+        "vertices": 65,
+        "seed": 5971,
+        "bounds": [
+          [
+            -0.2249,
+            0.0124
+          ],
+          [
+            2.0055,
+            2.2421
+          ],
+          [
+            1.6973,
+            1.7593
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# Exported from MakeClothes (TM)\n# author MRT\n# license CC0\n# homepage http://www.makehuman.org/\nuuid 9c398af4-7859-42e2-ab83-96ac50f45966\nbasemesh hm08\n\nname Suit3\nobj_file suit3.obj\nx_scale 5399 11998 1.4340\nz_scale 962 5320 2.0001\ny_scale 791 881 2.4098\nz_depth 50\nmax_pole 7\nmaterial suit3.mhmat\n"
+  },
+  {
+    "asset": "toigo_male_suit_tie_and_jacket",
+    "obj": "jacket_tie_pants.obj",
+    "vertices": 9980,
+    "polygons": 9601,
+    "triangles": 19202,
+    "face_sizes": {
+      "4": 9601
+    },
+    "groups": {
+      "(default)": 9601
+    },
+    "objects_materials": {},
+    "components": [
+      {
+        "vertices": 6425,
+        "seed": 3115,
+        "bounds": [
+          [
+            -5.3061,
+            5.3061
+          ],
+          [
+            -0.1776,
+            7.0839
+          ],
+          [
+            -1.3729,
+            2.5211
+          ]
+        ]
+      },
+      {
+        "vertices": 1129,
+        "seed": 0,
+        "bounds": [
+          [
+            -2.5313,
+            2.529
+          ],
+          [
+            -7.569,
+            2.6265
+          ],
+          [
+            -1.1539,
+            1.4806
+          ]
+        ]
+      },
+      {
+        "vertices": 731,
+        "seed": 1210,
+        "bounds": [
+          [
+            -0.3143,
+            0.3138
+          ],
+          [
+            3.632,
+            6.2534
+          ],
+          [
+            0.9467,
+            1.5803
+          ]
+        ]
+      },
+      {
+        "vertices": 691,
+        "seed": 2286,
+        "bounds": [
+          [
+            -0.9012,
+            0.9041
+          ],
+          [
+            3.8275,
+            7.3675
+          ],
+          [
+            -0.3194,
+            1.5471
+          ]
+        ]
+      },
+      {
+        "vertices": 426,
+        "seed": 1129,
+        "bounds": [
+          [
+            -0.2457,
+            0.2356
+          ],
+          [
+            6.201,
+            6.6705
+          ],
+          [
+            0.8051,
+            1.0437
+          ]
+        ]
+      },
+      {
+        "vertices": 289,
+        "seed": 2977,
+        "bounds": [
+          [
+            -0.2187,
+            -0.0215
+          ],
+          [
+            1.6802,
+            1.8776
+          ],
+          [
+            1.6092,
+            1.6601
+          ]
+        ]
+      },
+      {
+        "vertices": 289,
+        "seed": 3046,
+        "bounds": [
+          [
+            -0.2182,
+            -0.0212
+          ],
+          [
+            2.474,
+            2.672
+          ],
+          [
+            1.6498,
+            1.6992
+          ]
+        ]
+      }
+    ],
+    "mhclo_header": "# Exported from MakeClothes (TM)\n# author MRT\n# license CC0\n# homepage http://www.makehuman.org/\nuuid b53397df-d864-437e-a77c-8d9e774efee9\nbasemesh hm08\ntag pants\n\nname Jacket_Tie_Pants\nobj_file jacket_tie_pants.obj\nx_scale 13868 14308 11.0866\nz_scale 10854 10981 2.3046\ny_scale 881 13137 17.4451\nz_depth 50\nmax_pole 6\nmaterial jacket_tie_pants.mhmat\n"
+  }
+]

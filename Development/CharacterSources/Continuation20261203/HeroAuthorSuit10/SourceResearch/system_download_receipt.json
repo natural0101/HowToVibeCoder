@@ -1,0 +1,51 @@
+{
+  "source": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "network_bytes": 691336,
+  "files": [
+    {
+      "entry": "clothes/male_casualsuit05/male_casualsuit05.mhclo",
+      "bytes": 217422,
+      "sha256": "df41c9fba3da054e35b964706ad2f8d189e65cc00a45f4a34f65235946f647f0"
+    },
+    {
+      "entry": "clothes/male_casualsuit05/male_casualsuit05.thumb",
+      "bytes": 39378,
+      "sha256": "ad39df902cbf63ce390e00bf3ceec495a6f94c3827875f57f669746cccf51ffb"
+    },
+    {
+      "entry": "clothes/male_casualsuit05/male_casualsuit05.mhmat",
+      "bytes": 1396,
+      "sha256": "e29fdf895bfc03ebf49f1fcb784cd41cfd8cf95beba4a0a54bc95c084b9b9528"
+    },
+    {
+      "entry": "clothes/male_casualsuit05/male_casualsuit05.obj",
+      "bytes": 261223,
+      "sha256": "6069dd8b828591c16f74678c235387954775b815b5b77640d24fb7c9541b85c2"
+    },
+    {
+      "entry": "clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+      "bytes": 515810,
+      "sha256": "6e725b0adac1a07173a14e15207d0b0125d5510455ef6dee756b5fa1c51cccef"
+    },
+    {
+      "entry": "clothes/male_elegantsuit01/male_elegantsuit01.thumb",
+      "bytes": 36659,
+      "sha256": "8e3d5053b45c8bf55a8d452ce944ef7128c41bf4318e3f4de6752f25aaf972a3"
+    },
+    {
+      "entry": "clothes/male_elegantsuit01/male_elegantsuit01.mhmat",
+      "bytes": 1293,
+      "sha256": "787bc0744174301c9ac0e33da4669bf37df9ac572ce950989f1bc6e71e938adf"
+    },
+    {
+      "entry": "clothes/male_elegantsuit01/male_elegantsuit01.obj",
+      "bytes": 633330,
+      "sha256": "3f6dfc8c10de6160b1e23aad6b4b201b7651914bf3ea5bc8a8aba03e0c0298ea"
+    },
+    {
+      "entry": "packs/makehuman_system_assets.json",
+      "bytes": 39220,
+      "sha256": "e86f1572432cfd062f372adddba4eb7c2e2e31280e96c29291a970320e0a5df0"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "status": "STAGED_NOT_LIVE_VERIFIED",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\BoundedCampaignInputDriver.cs",
+  "source_sha256": "4c42ef3b52a8682716737743570c88e47949ce75a804de6230de6f431dca66ca",
+  "staged_sha256": "ab338197a5a8ac8d96fdf390a36c48820823a92e3719de71cdaf9ab1acef68e4",
+  "changes": [
+    {
+      "old": "bool suspended, injectedFire, checkpointing;",
+      "new": "bool suspended, injectedFire, checkpointing;\n    bool walkNeedsReplan;"
+    },
+    {
+      "old": "IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt)",
+      "new": "IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt, bool preferSideStep = false)"
+    },
+    {
+      "old": "var destination=candidates.OrderBy(p=>(p-toward).sqrMagnitude).First();",
+      "new": "var forward=toward-start;forward.y=0;forward.Normalize();\n        var right=Vector3.Cross(Vector3.up,forward);\n        // A stalled forward step must not select the same forward corridor again.\n        // Alternate the preferred side; physical capsule/floor/hazard checks still decide safety.\n        var destination=candidates.OrderBy(p=>\n        {\n            if(!preferSideStep)return (p-toward).sqrMagnitude;\n            var delta=p-start;delta.y=0;var direction=delta.normalized;\n            float forwardness=Vector3.Dot(direction,forward);\n            return Mathf.Abs(forwardness)*2f+Mathf.Max(0,forwardness)*2f\n                +Vector3.Dot(direction,right)*(attempt%2==0?.2f:-.2f)\n                +Mathf.Abs(delta.magnitude-.75f)*.5f+(p-toward).sqrMagnitude*.1f;\n        }).First();"
+    },
+    {
+      "old": "IEnumerator WalkPoint(Vector3 destination, float timeout = 15)\n    {\n        float end = Now + timeout, lastProgress = Now; Vector3 anchor = P.transform.position;",
+      "new": "void RecordRouteStall(Vector3 destination)\n    {\n        var cc=P.GetComponent<CharacterController>();float r=cc.radius+.015f;\n        var from=P.transform.position;var delta=destination-from;delta.y=0;\n        var blockers=Physics.CapsuleCastAll(from+Vector3.up*(r+.08f),from+Vector3.up*(cc.height-r),\n            r,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore)\n            .Where(h=>!Own(h.collider)).Select(h=>h.collider.name+\"@\"+h.distance.ToString(\"F2\",CultureInfo.InvariantCulture)).Take(6);\n        var nearby=All<VibeCoderNPC>().Where(n=>n && Vector3.Distance(n.transform.position,from)<1.8f)\n            .Select(n=>n.name+\"@\"+Vector3.Distance(n.transform.position,from).ToString(\"F2\",CultureInfo.InvariantCulture)).Take(6);\n        RecordTactic(\"route stalled from=\"+from+\" toward=\"+destination+\" cc=\"+cc.collisionFlags\n            +\" enabled=\"+P.enabled+\"/\"+cc.enabled+\" cast=[\"+string.Join(\",\",blockers)+\"] nearbyNPC=[\"+string.Join(\",\",nearby)+\"]\");\n        if(report.routeRecoveries<2)Shot(\"route-stall-\"+report.routeRecoveries);\n    }\n    IEnumerator WalkPoint(Vector3 destination, float timeout = 15, bool allowReplan = false)\n    {\n        walkNeedsReplan=false;\n        float end = Now + timeout, lastProgress = Now; Vector3 anchor = P.transform.position;"
+    },
+    {
+      "old": "if (Now - lastProgress > 2.2f) throw new InvalidOperationException(\"Physical route obstructed at \" + P.transform.position + \" toward \" + destination);",
+      "new": "if (allowReplan && (Now-lastProgress>.8f || !Edge(P.transform.position,destination)))\n            {\n                movement=Vector3.zero;fire=false;\n                RecordRouteStall(destination);\n                yield return RecoverRouteBlockage(destination,report.routeRecoveries,true);\n                walkNeedsReplan=true;\n                yield break; // Caller abandons the stale route and plans around the current world.\n            }\n            if (Now - lastProgress > 2.2f) throw new InvalidOperationException(\"Physical route obstructed at \" + P.transform.position + \" toward \" + destination);"
+    },
+    {
+      "old": "                yield return WalkPoint(waypoint);",
+      "new": "                yield return WalkPoint(waypoint,15,true);\n                if(walkNeedsReplan)break;",
+      "count": 2
+    },
+    {
+      "old": "if (scene == previousScene && previousPosition != Vector3.zero && Vector3.Distance(previousPosition, P.transform.position) > 6 && G.CurrentScreen == GameScreen.Playing)",
+      "new": "if ((!report.resumed || report.resumeStateMatched) && scene == previousScene && previousPosition != Vector3.zero && Vector3.Distance(previousPosition, P.transform.position) > 6 && G.CurrentScreen == GameScreen.Playing)"
+    }
+  ],
+  "owning_runtime_modified": false,
+  "original_harness_modified": false,
+  "limits_preserved": "segment25-100s +18s hard deadline; root Editor180s; same bounded navigation retries"
+}

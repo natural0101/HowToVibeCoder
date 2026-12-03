@@ -1,0 +1,14 @@
+{
+  "run": "20261203_074627",
+  "status": "CHECKPOINT_SAVED",
+  "resumeStateMatched": true,
+  "unexpectedDisplacements": 0,
+  "cashBefore": 5,
+  "cashAfter": 295,
+  "floor": 1,
+  "campaignComplete": false,
+  "screenshotViewed": true,
+  "checkpoint_sha256": "897bb22c69fd738715e98242480126b5867c67e693cd70408980bdaa734922e2",
+  "ownerState": "restored_exactly",
+  "performanceNote": "MainMenu initial frames caused maxFrame; not game-performance evidence"
+}

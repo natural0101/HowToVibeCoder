@@ -1,0 +1,55 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "driver_sha256": "ab338197a5a8ac8d96fdf390a36c48820823a92e3719de71cdaf9ab1acef68e4",
+  "proof": {
+    "native_resume_matched": true,
+    "parent_checkpoint_sha256": "c7661c286b74f982030e1c17530944b66f90aa792c156360c9ae54c8409766ac",
+    "parent_start_cash": 0,
+    "parent_start_weapon": "Belt",
+    "earnings": [
+      90,
+      150,
+      150
+    ],
+    "purchases": {
+      "net": 15,
+      "solder": 90,
+      "uzi": 280
+    },
+    "checkpoint_cash": 5,
+    "checkpoint_owned_mask": 31,
+    "loaded_frame": {
+      "frame": "125",
+      "realtime": "1.926",
+      "frame_ms": "239.213",
+      "scene": "-78914",
+      "floor": "1",
+      "screen": "Playing",
+      "x": "2.164",
+      "y": "0.080",
+      "z": "11.303",
+      "hp": "100.00",
+      "cash": "5",
+      "weapon": "MicroUzi",
+      "fire": "0",
+      "keys": "",
+      "boss_hp": "11850.00",
+      "planning": "0"
+    }
+  },
+  "failure": {
+    "replans": 1,
+    "routeRecoveries": 0,
+    "reason": "System.InvalidOperationException: Physical route obstructed at (-2.13, 0.08, 7.85) toward (-2.70, 0.05, 8.10)"
+  },
+  "prepared_without_checkpoint_install": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\dynamic_navigation\\checks\\audit_20261203_074315_724034",
+  "owning_files_written": false,
+  "not_verified": [
+    "live crowd escape",
+    "subsequent F1 navigation",
+    "campaign completion"
+  ],
+  "limits": "2-thread .NET,120s subprocess cap,no Unity launch"
+}
