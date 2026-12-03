@@ -1,0 +1,46 @@
+{
+  "status": "PASS_CPU_ONLY_POSTBOSS_REFILL",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_resume_unchanged": true,
+  "Fight_and_navigation_unchanged_from_accepted_f4_resume": true,
+  "native_automatic_checkpoint_unchanged": true,
+  "native_pause_save_after_refill": true,
+  "real_ineligible_parents_rejected": [
+    {
+      "run": "121658",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    },
+    {
+      "run": "120116",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    },
+    {
+      "run": "113731",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    },
+    {
+      "run": "103329",
+      "reason": "Frozen F4 healing requires exact genuine120841 parent"
+    }
+  ],
+  "preparation_rejects_before_creating_output": true,
+  "positive_parent": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json",
+    "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+    "boss_active": true,
+    "floor": 4,
+    "player_hp": 100.0,
+    "coffee_charges": 3,
+    "position": {
+      "x": 10.026847839355469,
+      "y": 4.309386730194092,
+      "z": -16.916934967041016
+    }
+  },
+  "prepared_manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\manifest.json",
+  "driver_sha256": "7eb1942e4df55a529aca33e299b72b27f7dc90f5b8ecef2ef7b04608678a853d",
+  "helper_sha256": "176e5cdcb3312ce8bc99d9858872d3e2ef3764c9c14e664f8bfcca6a68e48c17",
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

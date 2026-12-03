@@ -1,0 +1,137 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T09:42:10.470164+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/campaign-input-report.json",
+      "sha256": "5d0cdebc259d0e559daaa4f12d726511e11858e3a81ea6b8b6324fbc5a1de363",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\campaign-input-report.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/manifest.json",
+      "sha256": "19d80ec47dd5357a7eceeb08d008b542fc0a8b2340e2cdc9c4759051bea43a8b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\manifest.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/frames.csv",
+      "sha256": "816be8de063127fa9215934a9210f77de4f30be4cfbca2bec6320735032dbd4c",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\frames.csv"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/phase-setup-receipt.json",
+      "sha256": "fcce5978154e7eb701e3aa7f8e0eecf33f65b683b0e899c11dbeb7298d99b21a",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\phase-setup-receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/driver-launch-attempt.json",
+      "sha256": "ad7233c8db6b33690dc5cb42150e4f15540c2c7ba67a5c8b78c33b4984013a19",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\driver-launch-attempt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\open-saved-floor1.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_122357\\read-play-readiness.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/owned_wrapper_receipt.json",
+      "sha256": "6c4ff02c3c0631afe6ecc90a525760143590ad43098fcb3f6be18b14ab54a84b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_123132_753836\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/SCOPED_ACCEPTANCE.json",
+      "sha256": "1e71de1ee7de33fba40285e8f23c464b9cd472b31f54a8186dcf97367af6b1f1",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/GP003_LEDGER_DELTA.json",
+      "sha256": "220e658ca04ff15fc60aa0db23bf551b7030eec14328ef5f92b877655a7fd76f",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/final_resume_audit_121658/SOURCE_AUDIT.json",
+      "sha256": "dbe836951c3383ffda5e2f0b47cad8229d6234a45f7957ab24572347ab3b39d1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\final_resume_audit_121658\\SOURCE_AUDIT.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/final_resume_audit_121658/audit_final_resume_121658.py",
+      "sha256": "5824280368d09a68015afcd318fe157873e745c8d43c033121c100513c913b69",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\audit_final_resume_121658.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/final_resume_audit_121658/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/final_resume_audit_121658/README.md",
+      "sha256": "d41e71f698f61a425cadde596cd63641f43441ecc528b4a8de182144914f2ae6",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/BoundedCampaignInputDriver.cs",
+      "sha256": "7eb1942e4df55a529aca33e299b72b27f7dc90f5b8ecef2ef7b04608678a853d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/checks_receipt.json",
+      "sha256": "90f8c6b08279d5a7177c7edad648a306d35357e81f1581ffd246cdb4dfff121a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/check_staging.py",
+      "sha256": "92cad0c1f8e358a0d5c40d0a83ff6bd701143a1a3b85caae7d92229b1e5a59f4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\check_staging.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/parent_guard.py",
+      "sha256": "d3954928a7afc7548dbeb77ae29d64244169bb444766942374fdfc249c5302bb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\parent_guard.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/prepared_path.txt",
+      "sha256": "27ed2e57cd379ce4ee30f9699088d21f5932e29edcca2529574cab01731964e7",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\prepared_path.txt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/prepare_segment.py",
+      "sha256": "c0e4d63a769cd08cd15612d400eeb2fcc172b75155c610ceb5d2db79175fe3d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\prepare_segment.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/README.md",
+      "sha256": "a89f06fcbc688e82bf387478f1016dc090b349308090e1132449f0b303a9d749",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_120841\\README.md"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_120841/prepare_postboss_f4.py",
+      "sha256": "4f9971879bd5e23c1f761be7b6fe31bc03b3e328611f83b3f4bf51cad3baa958",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_postboss_f4.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_postboss_f4_120841_ready_v5.py",
+      "sha256": "176e5cdcb3312ce8bc99d9858872d3e2ef3764c9c14e664f8bfcca6a68e48c17",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_postboss_f4_120841_ready_v5.py"
+    }
+  ],
+  "git_exact_bytes": true,
+  "scope": "New healing122357 receipt, source audit and CPU-only postboss candidate; excludes frozen historical dirs, saves, screenshots, compiled artifacts and Assets.",
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/receipts/healing_f4_122357/commit_ready_manifest.json",
+  "GP001_closed": false,
+  "GP003_closed": false,
+  "worker_commit": false
+}

@@ -1,0 +1,84 @@
+{
+  "status": "EXPECTED_RESUMPTION_OF_ENTERED_OPEN_EXIT",
+  "source_sha256": {
+    "Assets/Scripts/Runtime/Narrative/LunEmergencyExitPresentation.cs": "8faae76e00562d982215fe4c234c8cd4bd95a64b2aa5f552ad34ea1366a33ce3",
+    "Assets/Scripts/Runtime/Narrative/LunNarrative.cs": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03",
+    "Assets/Scripts/Runtime/Core/GameSaveSystem.cs": "ca33122d082562012bfa318dbaeebfc78ba909644a3dc3fabcbf58eac86bfabd",
+    "Assets/Scripts/Runtime/Floor4/Floor4Director.cs": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4",
+    "Assets/Scripts/Runtime/Floor4/Floor4Station.cs": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667",
+    "Assets/Scenes/Floor4_Security.unity": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+    "Assets/Models/Environment/elevator_lobby_facade_floor4.glb": "2858a8ea1456830a46dd73eaeb89327d452fc1f9f4ad76be60987fd737cbd922"
+  },
+  "parent_checkpoint_sha256": "bc25e3ef2fc79bff8081d67a3acea7c42bb27b55630cd76d5cc5ee64a24483d5",
+  "parent_finished": false,
+  "parent_boss_defeated": true,
+  "parent_verdict": 1,
+  "story_mask": 3315,
+  "exit_opened_bit": 2048,
+  "portal_world_position": [
+    0,
+    0,
+    -23
+  ],
+  "saved_player_portal_local": [
+    0.011812940239906311,
+    0.18999987840652466,
+    -1.2230815887451172
+  ],
+  "inside_authored_exit_zone": true,
+  "prior_run_last_outside_row": {
+    "frame": "1128",
+    "realtime": "58.209",
+    "frame_ms": "50.000",
+    "scene": "-95200",
+    "floor": "4",
+    "screen": "Playing",
+    "x": "-0.374",
+    "y": "0.190",
+    "z": "-23.466",
+    "hp": "74.00",
+    "cash": "7925",
+    "weapon": "MicroUzi",
+    "fire": "0",
+    "keys": "W",
+    "boss_hp": "0.00",
+    "planning": "0"
+  },
+  "prior_run_first_inside_row": {
+    "frame": "1129",
+    "realtime": "58.258",
+    "frame_ms": "49.829",
+    "scene": "-95200",
+    "floor": "4",
+    "screen": "Playing",
+    "x": "-0.297",
+    "y": "0.190",
+    "z": "-23.617",
+    "hp": "74.00",
+    "cash": "7925",
+    "weapon": "MicroUzi",
+    "fire": "0",
+    "keys": "W",
+    "boss_hp": "0.00",
+    "planning": "0"
+  },
+  "prior_run_inside_frames": 37,
+  "flow": [
+    "RestoreProgressJson restores Finished=false and calls ResetAfterLoad",
+    "GameSaveSystem restores authored position and StoryBeatsMask, selects Playing",
+    "LunExit.Update sees saved ExitOpened, reconstructs actual open leaves and sets openElapsed6.3",
+    "Saved player is already inside authored passage zone; passageRequested=true",
+    "Finish calls CompleteFloor: Finished=true, SaveNow, Victory"
+  ],
+  "interpretation": "Expected continuation after an already physically entered exit. Saved ExitOpened skips replay and thanks wait; eligible boss/verdict and passage geometry still gate completion. This is not a new passage in122102 and does not prove final SaveNow bytes or menu buttons.",
+  "after_boss_station_parent_121658_eligible": false,
+  "reason": "First resumed update reaches Victory; station CanInteract requires Playing. Do not edit save bits/position or race movement before completion.",
+  "next_native_route": "From genuine120841 active boss, Fight4 to natural defeat, then station before verdict/exit, optionally nativePauseSave.",
+  "GP001_remaining": [
+    "Final saved Finished=true readback",
+    "Usable final menu/Continue readback",
+    "Exact standalone affected acceptance"
+  ],
+  "no_assets_written": true,
+  "no_unity_launched": true
+}

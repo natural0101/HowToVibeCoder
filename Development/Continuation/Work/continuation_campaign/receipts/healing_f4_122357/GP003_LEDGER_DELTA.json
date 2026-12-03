@@ -1,0 +1,18 @@
+{
+  "finding": "GP-003",
+  "status": "EDITOR_NATIVE_F2_F3_F4_DENIAL_ACCEPTED_REMAINS_OPEN",
+  "original_findings_sha256": "fdf1db9b06c224f88cfd1129aee7b21b91afaa7f78fe0edce2ee6ce9f4ef0961",
+  "accepted_delta": {
+    "F2": "101002: native active-boss E/H/E/E refusal, genuine HP87 and carried3→2",
+    "F3": "114318: native boss start, real HP100→80; E1 unchanged; H80→100/3→2; E2/E3 denied",
+    "F4": "122357: native exposed balcony route, HP100→83; E1 HP83/charges3 unchanged; H83→100/3→2; E2/E3 charges2 unchanged/refusal; bossactive6600, shots0"
+  },
+  "remaining": [
+    "After-boss native station refill regression: separate120841→bossdeath→station candidate prepared123955, not accepted yet",
+    "Affected guard and refill in exact Windows standalone"
+  ],
+  "postboss_parent_121658_rejected": "Saved ExitOpened+inside passage resumes to Victory immediately; station requiresPlaying. See new final_resume_audit_121658.",
+  "main_campaign_parent_unchanged": "121658",
+  "healing_parent": "120841",
+  "blanket_findings_closed": false
+}

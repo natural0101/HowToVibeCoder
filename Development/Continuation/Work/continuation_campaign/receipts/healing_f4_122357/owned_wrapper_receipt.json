@@ -1,0 +1,35 @@
+{
+  "status": "TERMINAL_REPORT",
+  "session": {
+    "pid": 120212,
+    "birth": 1796290264.8004968,
+    "desktop": "VibeReview_40dcc6b31727450ca4137a2cc1822c4b",
+    "age_seconds": 27.959997177124023,
+    "approved_project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+    "snapshot_exists": true
+  },
+  "phase_seconds_requested": 90.0,
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_123132_753836",
+  "owner_state_restore": "Must be verified from live_editor launcher after exit; helper does not restore or claim native exit code.",
+  "phase_seconds_allowed": 90.0,
+  "phase_pid": 124236,
+  "terminal_report_status": "PASS",
+  "graceful_exit": {
+    "requested": true,
+    "watchdog_seconds_unchanged": 180,
+    "errors": [],
+    "auto_tick": {
+      "returncode": 0,
+      "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+      "stderr": ""
+    },
+    "exit_command": {
+      "returncode": 0,
+      "stdout": "true\n",
+      "stderr": ""
+    },
+    "editor_exited": true,
+    "owner_restore": "Read live_editor launcher terminal receipt; this helper does not restore state or claim native exit code."
+  },
+  "session_age_on_return": 67.62697649002075
+}

@@ -1,0 +1,29 @@
+{
+  "status": "NATIVE_F4_ACTIVE_BOSS_STATION_DENIAL_ACCEPTED",
+  "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "health_path": [
+    100,
+    83,
+    83,
+    100
+  ],
+  "charges_path": [
+    3,
+    3,
+    2,
+    2,
+    2
+  ],
+  "E_presses": 3,
+  "refusal_banners": 3,
+  "boss_health": 6600,
+  "boss_remained_active": true,
+  "shots": 0,
+  "checkpoint_created": false,
+  "elapsed_seconds": 21.178711891174316,
+  "root_report": "Root viewed finalPNG0000378; ownedPID120212 native exit0/exactrestore; wrapper20261203_123132_753836. Wrapper receipt itself confirms exited, root separately confirms native exit/restoration.",
+  "precise_obstruction_correction": "Live first hit is front glass rail at(6.93090534,4.29231739,-20.0475). Prior CPU proved a later east rail intersection on the same ray, not first obstruction. Exposed actual ray hits player directly; natural damage follows.",
+  "after_boss_refill": false,
+  "standalone_acceptance": false,
+  "blanket_findings_closed": false
+}
