@@ -1,0 +1,18 @@
+{
+  "status": "TRANSIENT_NORMAL_AB_CAPTURED_REVIEW_PENDING",
+  "views": [
+    "dump_v9_actual_pose.cs"
+  ],
+  "sourceFilesUnchanged": true,
+  "consoleBefore": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "consoleAfter": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "noAssetSaveRequested": true
+}

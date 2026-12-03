@@ -1,0 +1,89 @@
+{
+  "status": "CPU_POSE_PASS",
+  "rows": [
+    {
+      "phase": 1,
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.8946780692203902,
+          "maxSignedNearestMm": 2.0852372108493
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1697918998834211,
+          "maxSignedNearestMm": 1.2876152578087385
+        }
+      }
+    },
+    {
+      "phase": 19,
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.8949503755720798,
+          "maxSignedNearestMm": 2.086348074954003
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1700914164975984,
+          "maxSignedNearestMm": 1.2851913397753378
+        }
+      }
+    },
+    {
+      "phase": 37,
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.8945915944641456,
+          "maxSignedNearestMm": 2.084430932882242
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1697476420522435,
+          "maxSignedNearestMm": 1.2885841300942502
+        }
+      }
+    },
+    {
+      "phase": 55,
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.8941752296086634,
+          "maxSignedNearestMm": 2.083272614981979
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1517773582454538,
+          "maxSignedNearestMm": 1.2910236567691413
+        }
+      }
+    },
+    {
+      "phase": 73,
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.8946780692203902,
+          "maxSignedNearestMm": 2.0852372108493
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1697918998834211,
+          "maxSignedNearestMm": 1.2876152578087385
+        }
+      }
+    },
+    {
+      "phase": "extreme",
+      "collarInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {
+        "hiddenSeam": {
+          "minSignedNearestMm": -1.96697426144965,
+          "maxSignedNearestMm": 1.970219433587772
+        },
+        "outerFall": {
+          "minSignedNearestMm": -1.1697918998834211,
+          "maxSignedNearestMm": 1.273255988053279
+        }
+      }
+    }
+  ]
+}

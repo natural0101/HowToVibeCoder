@@ -1,0 +1,28 @@
+{
+  "status": "V10_PREDICTED_FROM_MEASURED_SKIN_FIELD_NOT_FRESH_UNITY_ACCEPTANCE",
+  "newWeightFieldNullspaceActivation": {
+    "Hand_L": 7.641105249955281e-16,
+    "Hand_R": 1.0125375913477037e-15,
+    "Jacket_Body": 4.4102909465177595e-16,
+    "Jacket_Collar": 3.455716724157129e-16,
+    "Jacket_Sleeve_L": 3.54663728650406e-16,
+    "Jacket_Sleeve_R": 4.4102909465177595e-16,
+    "Shirt_Body": 4.2995968158620847e-16,
+    "Shirt_Cuff_L": 2.0013318348579274e-16,
+    "Shirt_Cuff_R": 7.521818430930793e-17
+  },
+  "rank": 156,
+  "columns": 196,
+  "holdoutAndTrainingMaxErrorMetres": {
+    "Hand_L": 2.840177382415594e-06,
+    "Hand_R": 2.818801705413738e-06,
+    "Jacket_Body": 2.8708034109295365e-06,
+    "Jacket_Collar": 2.63028849737917e-06,
+    "Jacket_Sleeve_L": 3.2751584084431675e-06,
+    "Jacket_Sleeve_R": 3.2794379126472443e-06,
+    "Shirt_Body": 2.9528435042091745e-06,
+    "Shirt_Cuff_L": 1.0812081737875433e-06,
+    "Shirt_Cuff_R": 1.1155004175140673e-06
+  },
+  "predictionBinary": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v10c_predicted_pose.bin"
+}

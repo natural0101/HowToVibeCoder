@@ -1,0 +1,33 @@
+{
+  "status": "CAPTURED_TRANSIENT_V10C_LOD0_PIXELS_REVIEW_PENDING",
+  "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v7b-installed\\v10c_ext_hem_mid.png",
+  "view": "hem_threequarter",
+  "lod": 0,
+  "pose": "idle",
+  "forcedRendererLevelForGeometryReview": true,
+  "naturalLodSwitchAccepted": false,
+  "requestedIdleSeconds": 1.5,
+  "frame": 69,
+  "normalizedTime": 0.5,
+  "clip": "f4_hr_viktoria_Idle",
+  "clipLength": 3.0,
+  "rendererCount": 29,
+  "sharedBones": 49,
+  "triangles": 115634,
+  "height": 1.76742578,
+  "footY": 0.0,
+  "camera": [
+    -13.85153,
+    0.919061363,
+    14.4026241
+  ],
+  "aim": [
+    -12.9996119,
+    0.919061363,
+    14.9991436
+  ],
+  "sourcePaths": [
+    "",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "status": "TRANSIENT_NORMAL_AB_CAPTURED_REVIEW_PENDING",
+  "views": [
+    "capture_window_installed.cs"
+  ],
+  "sourceFilesUnchanged": true,
+  "consoleBefore": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "consoleAfter": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "noAssetSaveRequested": true
+}

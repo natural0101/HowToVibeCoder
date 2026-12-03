@@ -1,0 +1,333 @@
+{
+  "status": "V11D_SOURCE_PRESERVATION_PASS",
+  "all29SourceWeightsFacesMaterialsAndTopologyExactToV10c": true,
+  "unchanged26ModulesExact": true,
+  "shirtCentralFrontAndLowerBodyGeometryExact": true,
+  "shirtTopology": {
+    "vertices": 3171,
+    "faces": 6246,
+    "boundaryEdges": 96,
+    "nonManifoldEdges": 96
+  },
+  "rows": [
+    {
+      "module": "Hand_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_Cuff_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Hand_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_Cuff_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Viktoria_TaperedBrows_CANDIDATE",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "viktoria_MouthCavity",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Viktoria_LowBun_CANDIDATE",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Viktoria_eye_l",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Trousers",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shoe_Upper_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shoe_Sole_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shoe_Upper_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shoe_Sole_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Lapel_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_PocketFlap_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Lapel_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_PocketFlap_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Button_1",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Button_2",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_CollarLeaf_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_CollarLeaf_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Body",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Sleeve_L",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": false,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Sleeve_R",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": false,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_Body",
+      "equal": {
+        "positions": false,
+        "faces": true,
+        "weights": true,
+        "normals": false,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Shirt_CollarStand",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "viktoria_HeadSkin",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    },
+    {
+      "module": "Jacket_Collar",
+      "equal": {
+        "positions": true,
+        "faces": true,
+        "weights": true,
+        "normals": true,
+        "materials": true,
+        "topology": true
+      }
+    }
+  ]
+}

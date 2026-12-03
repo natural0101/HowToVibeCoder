@@ -1,0 +1,5 @@
+{
+  "status": "CPU_BACKING_REJECTED",
+  "reason": "Lower panel band y2.56..2.76 is supported by cabin_upper_shell at z=-4.41, not the upper reveal at -4.36. v1 leaves 52mm air gap. Never installed.",
+  "next": "Sibling v2 shifts housing/display/glyphs 50mm deeper; live acceptance still required."
+}

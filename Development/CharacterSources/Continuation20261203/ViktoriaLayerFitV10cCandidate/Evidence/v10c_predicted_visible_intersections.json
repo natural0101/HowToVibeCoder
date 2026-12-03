@@ -1,0 +1,1557 @@
+[
+  {
+    "view": "cuff",
+    "visibleIntersectionSegments": [],
+    "image": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v7b-installed\\v10c_predicted_cuff_geometry_ids.png",
+    "visibleMeshes": {
+      "Hand_R": 38917,
+      "Jacket_Sleeve_R": 5839,
+      "Shirt_Cuff_R": 15532
+    }
+  },
+  {
+    "view": "collar",
+    "visibleIntersectionSegments": [
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          890.174826788489,
+          628.2175840550942
+        ],
+        "depthGapMm": 0.03126739393211064,
+        "a": 4930,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          890.2583698141248,
+          628.5615011060563
+        ],
+        "depthGapMm": -0.1024052408280518,
+        "a": 4931,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          889.3607746425128,
+          626.1194682744276
+        ],
+        "depthGapMm": 0.13392546061707922,
+        "a": 4932,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          889.819084112586,
+          627.2339103314994
+        ],
+        "depthGapMm": 0.22107051601283345,
+        "a": 4933,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          881.4170249620735,
+          615.4093070477461
+        ],
+        "depthGapMm": 0.04436100270233112,
+        "a": 4938,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          883.4114926738783,
+          617.6076904833902
+        ],
+        "depthGapMm": 1.043617748129444,
+        "a": 4939,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          876.2629414001907,
+          610.0775403822291
+        ],
+        "depthGapMm": 0.26149543279763154,
+        "a": 4940,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          878.8951675637862,
+          612.7691080207254
+        ],
+        "depthGapMm": -0.07392308951004178,
+        "a": 4941,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          869.7490808433191,
+          604.8810425479321
+        ],
+        "depthGapMm": 0.2466522795663284,
+        "a": 4942,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          870.9941071308795,
+          605.8158603630663
+        ],
+        "depthGapMm": -0.1969630665609179,
+        "a": 4943,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          872.3030927358644,
+          606.7719116756557
+        ],
+        "depthGapMm": 0.8608849806804875,
+        "a": 4943,
+        "b": 714
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          874.3185170434277,
+          608.3897813468147
+        ],
+        "depthGapMm": 0.1343926330962253,
+        "a": 4943,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          862.3044530980924,
+          600.031791836491
+        ],
+        "depthGapMm": 0.47048713789699104,
+        "a": 4944,
+        "b": 711
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          866.0582066569942,
+          602.4463545520708
+        ],
+        "depthGapMm": 0.5230932949382705,
+        "a": 4945,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          854.0704319946041,
+          596.5806315794338
+        ],
+        "depthGapMm": 0.7137407751746094,
+        "a": 4946,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          860.3595754439312,
+          599.0351420198092
+        ],
+        "depthGapMm": 0.47716987281087864,
+        "a": 4947,
+        "b": 711
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          856.8500336908967,
+          597.6630855081096
+        ],
+        "depthGapMm": -0.10776911570253844,
+        "a": 4947,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          845.5416647295276,
+          592.6385415563531
+        ],
+        "depthGapMm": 0.2170633725236959,
+        "a": 4948,
+        "b": 1347
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          853.2995489251624,
+          596.2007887753311
+        ],
+        "depthGapMm": 0.4007817398121727,
+        "a": 4949,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          852.2973252926727,
+          595.7270959660465
+        ],
+        "depthGapMm": 0.5616415595112167,
+        "a": 4949,
+        "b": 713
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          847.5875665866781,
+          593.7223329130252
+        ],
+        "depthGapMm": 0.2391883102601522,
+        "a": 4949,
+        "b": 1347
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          850.0556246617413,
+          594.7865100988174
+        ],
+        "depthGapMm": 0.9174553879149894,
+        "a": 4949,
+        "b": 7576
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          836.3275540178171,
+          588.861625885638
+        ],
+        "depthGapMm": 1.0141682811725117,
+        "a": 4950,
+        "b": 1345
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          837.736665937083,
+          589.682874049036
+        ],
+        "depthGapMm": 0.03165569930108081,
+        "a": 4950,
+        "b": 7577
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          844.5303001693844,
+          592.0722113845699
+        ],
+        "depthGapMm": 0.5579053579802817,
+        "a": 4951,
+        "b": 1347
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          843.6697135057084,
+          591.8995565240775
+        ],
+        "depthGapMm": 0.43232977239726633,
+        "a": 4951,
+        "b": 7572
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          838.9066783616178,
+          589.9696253301652
+        ],
+        "depthGapMm": 0.3039578769618023,
+        "a": 4951,
+        "b": 7577
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          841.3564775361548,
+          590.9662251948573
+        ],
+        "depthGapMm": 0.8462136139758547,
+        "a": 4951,
+        "b": 7578
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          831.2958234890215,
+          586.8295460721641
+        ],
+        "depthGapMm": 0.5408684171975819,
+        "a": 4953,
+        "b": 1344
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          834.9740853073695,
+          588.0347591062589
+        ],
+        "depthGapMm": 0.5748136306700236,
+        "a": 4953,
+        "b": 1345
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          828.3734500042434,
+          586.0784578970928
+        ],
+        "depthGapMm": 0.8029471499284568,
+        "a": 4953,
+        "b": 7569
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          834.131759120891,
+          587.683243445693
+        ],
+        "depthGapMm": 0.45895817116137216,
+        "a": 4953,
+        "b": 7573
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          827.1954255680688,
+          585.9535386331884
+        ],
+        "depthGapMm": 0.7625598094582742,
+        "a": 4953,
+        "b": 7574
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          818.5980436298411,
+          584.4550518050174
+        ],
+        "depthGapMm": 0.10453971266977113,
+        "a": 4954,
+        "b": 1343
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          820.9805610798994,
+          585.3667382129864
+        ],
+        "depthGapMm": 0.4250219023200774,
+        "a": 4955,
+        "b": 1343
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          822.9084711302381,
+          585.885993869184
+        ],
+        "depthGapMm": 0.345562327004445,
+        "a": 4955,
+        "b": 1349
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          809.4076056950203,
+          582.1353168337705
+        ],
+        "depthGapMm": 1.474842398662135,
+        "a": 4956,
+        "b": 1355
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          810.8379571903787,
+          582.7336587822251
+        ],
+        "depthGapMm": 1.2356952624686945,
+        "a": 4956,
+        "b": 1358
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          809.8427829294958,
+          582.3239623165475
+        ],
+        "depthGapMm": 1.4333436483023876,
+        "a": 4956,
+        "b": 4394
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          810.4058898105975,
+          582.483187994894
+        ],
+        "depthGapMm": 0.5051702882676867,
+        "a": 4956,
+        "b": 10612
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          814.6828180141493,
+          582.8731599342076
+        ],
+        "depthGapMm": 0.655109599543735,
+        "a": 4957,
+        "b": 7575
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          805.6414802940469,
+          580.2087240002825
+        ],
+        "depthGapMm": 0.18915858797685647,
+        "a": 4959,
+        "b": 1355
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          799.3698891750822,
+          577.2610977893613
+        ],
+        "depthGapMm": 0.5287079127747063,
+        "a": 4961,
+        "b": 7586
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          779.3366225283137,
+          581.4913065231099
+        ],
+        "depthGapMm": 0.3172012097412136,
+        "a": 4970,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          780.0797263521827,
+          581.4634337539648
+        ],
+        "depthGapMm": 1.203529392567737,
+        "a": 4970,
+        "b": 7600
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          781.2930529697232,
+          581.4208424140985
+        ],
+        "depthGapMm": 1.1684828344450393,
+        "a": 4971,
+        "b": 1367
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          780.659801306335,
+          581.4176110603241
+        ],
+        "depthGapMm": 0.5283395246205025,
+        "a": 4971,
+        "b": 7600
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          776.2350652188056,
+          581.0650106420396
+        ],
+        "depthGapMm": 1.1412534735624202,
+        "a": 4972,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          775.6155915009975,
+          581.055122681491
+        ],
+        "depthGapMm": 0.7994185435314938,
+        "a": 4972,
+        "b": 7598
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          777.7926876608808,
+          581.2884307303359
+        ],
+        "depthGapMm": 0.23670477179249527,
+        "a": 4973,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          774.506955254085,
+          581.2953010426844
+        ],
+        "depthGapMm": 1.2604536658198384,
+        "a": 4975,
+        "b": 1369
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          775.101090991792,
+          581.1626385023607
+        ],
+        "depthGapMm": 1.4799883714109452,
+        "a": 4975,
+        "b": 7598
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          889.6391012230399,
+          628.3135645605112
+        ],
+        "depthGapMm": 0.12879098479456896,
+        "a": 5176,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          889.554966314826,
+          627.9696976996728
+        ],
+        "depthGapMm": -0.20071864158577313,
+        "a": 5177,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          889.1882094823752,
+          626.9362724538163
+        ],
+        "depthGapMm": -0.2979280475103874,
+        "a": 5178,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          884.7997272299931,
+          619.4604888791707
+        ],
+        "depthGapMm": 0.14835239060817518,
+        "a": 5183,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          882.9133624302285,
+          617.3234891079821
+        ],
+        "depthGapMm": 0.30782205785118144,
+        "a": 5184,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          880.9390997891124,
+          615.1271266845582
+        ],
+        "depthGapMm": 0.4844128763140665,
+        "a": 5185,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          878.3024943121113,
+          612.3530109903555
+        ],
+        "depthGapMm": 0.04729978544371072,
+        "a": 5186,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          880.5770901248139,
+          614.7413789762852
+        ],
+        "depthGapMm": -0.1711705909275274,
+        "a": 5186,
+        "b": 6969
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          875.7986397152563,
+          609.761769877771
+        ],
+        "depthGapMm": -0.10471476582285533,
+        "a": 5187,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          870.7031187834892,
+          605.656211419053
+        ],
+        "depthGapMm": -0.10690291679316122,
+        "a": 5188,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          872.2872382450793,
+          606.8263139582641
+        ],
+        "depthGapMm": 0.8049567680348257,
+        "a": 5188,
+        "b": 714
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          874.1556980691818,
+          608.3374292942187
+        ],
+        "depthGapMm": 0.11626144868581711,
+        "a": 5188,
+        "b": 715
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          869.3457225470429,
+          604.6396729327623
+        ],
+        "depthGapMm": 0.39154331207824633,
+        "a": 5189,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          865.9413309908385,
+          602.395626875646
+        ],
+        "depthGapMm": 0.20540547468006487,
+        "a": 5190,
+        "b": 710
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          862.6085075419501,
+          600.2482452554652
+        ],
+        "depthGapMm": 0.28801967410929663,
+        "a": 5190,
+        "b": 711
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          861.9146533613684,
+          599.817478247872
+        ],
+        "depthGapMm": -0.16009698665675476,
+        "a": 5191,
+        "b": 711
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          860.2693349548795,
+          598.9916228113049
+        ],
+        "depthGapMm": 0.7639784536317418,
+        "a": 5192,
+        "b": 711
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          856.5572500554089,
+          597.5408768241682
+        ],
+        "depthGapMm": 0.04624575467526704,
+        "a": 5192,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          853.6712190433755,
+          596.4501720058641
+        ],
+        "depthGapMm": 0.07529299513153731,
+        "a": 5193,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          853.149003036749,
+          596.1982940703325
+        ],
+        "depthGapMm": 0.3978695813120492,
+        "a": 5194,
+        "b": 712
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          852.2237629372411,
+          595.7513915324358
+        ],
+        "depthGapMm": 0.5294118859353603,
+        "a": 5194,
+        "b": 713
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          847.2107160121844,
+          593.5644765513442
+        ],
+        "depthGapMm": 0.3324305418719309,
+        "a": 5194,
+        "b": 1347
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          850.0321485265279,
+          594.8218969809211
+        ],
+        "depthGapMm": 0.8742711770266531,
+        "a": 5194,
+        "b": 7576
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          845.0771411608614,
+          592.453559868828
+        ],
+        "depthGapMm": 0.3199912292802809,
+        "a": 5195,
+        "b": 1347
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          844.3864369248176,
+          592.0742215146931
+        ],
+        "depthGapMm": 0.5268491222040206,
+        "a": 5195,
+        "b": 7572
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          846.6443571456566,
+          593.9812405615411
+        ],
+        "depthGapMm": 1.489010412743852,
+        "a": 5195,
+        "b": 10606
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          843.5580327475278,
+          591.918931572868
+        ],
+        "depthGapMm": 0.40049476745451784,
+        "a": 5196,
+        "b": 7572
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          838.6508514162546,
+          589.9437550422632
+        ],
+        "depthGapMm": 0.41759219762016464,
+        "a": 5196,
+        "b": 7577
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          841.276748432512,
+          590.9869657772657
+        ],
+        "depthGapMm": 0.8177055451207282,
+        "a": 5196,
+        "b": 7578
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          836.1637798166499,
+          588.8612771438293
+        ],
+        "depthGapMm": 0.954043995782583,
+        "a": 5197,
+        "b": 1345
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          837.4693939414693,
+          589.673340197381
+        ],
+        "depthGapMm": 0.12062262340417629,
+        "a": 5197,
+        "b": 7577
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          831.2484191428932,
+          586.8402174303444
+        ],
+        "depthGapMm": 0.5144386209353646,
+        "a": 5198,
+        "b": 1344
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          834.8065125290643,
+          588.0197790078807
+        ],
+        "depthGapMm": 0.5258315460623386,
+        "a": 5198,
+        "b": 1345
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          828.3557259452718,
+          586.0828526995383
+        ],
+        "depthGapMm": 0.7924563719277078,
+        "a": 5198,
+        "b": 7569
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          834.0555241419428,
+          587.7032614260925
+        ],
+        "depthGapMm": 0.4142675963997311,
+        "a": 5198,
+        "b": 7573
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          826.9538758595909,
+          585.9824957591318
+        ],
+        "depthGapMm": 0.3020506275772661,
+        "a": 5198,
+        "b": 7574
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          820.4275923152468,
+          585.2847823149378
+        ],
+        "depthGapMm": 0.3679364559160403,
+        "a": 5200,
+        "b": 1343
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          822.8523434095522,
+          585.9942969028468
+        ],
+        "depthGapMm": 0.2134861680603839,
+        "a": 5200,
+        "b": 1349
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          817.836987119987,
+          584.3546129041893
+        ],
+        "depthGapMm": 0.3446158678553912,
+        "a": 5201,
+        "b": 1343
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          816.9581822325657,
+          584.0109293810772
+        ],
+        "depthGapMm": 1.2737581653871066,
+        "a": 5201,
+        "b": 7571
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          816.7569847035088,
+          583.9785135409976
+        ],
+        "depthGapMm": 0.17430070173618528,
+        "a": 5202,
+        "b": 7571
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          814.3346434170041,
+          582.972749324344
+        ],
+        "depthGapMm": 0.46825026993435603,
+        "a": 5202,
+        "b": 7575
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          809.0403673972737,
+          582.2831241982867
+        ],
+        "depthGapMm": 1.2643343080713798,
+        "a": 5203,
+        "b": 1355
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          810.5646388978978,
+          582.906656688336
+        ],
+        "depthGapMm": 1.133670138386278,
+        "a": 5203,
+        "b": 1358
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          809.5272058314254,
+          582.4852268965926
+        ],
+        "depthGapMm": 1.2317482222743426,
+        "a": 5203,
+        "b": 4394
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          810.0213078960974,
+          582.691723819082
+        ],
+        "depthGapMm": 1.3899974943056836,
+        "a": 5203,
+        "b": 7588
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          809.827102211004,
+          582.5629806545035
+        ],
+        "depthGapMm": 0.24479919036246578,
+        "a": 5203,
+        "b": 10612
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          805.0606199979974,
+          580.3508634099728
+        ],
+        "depthGapMm": -0.10082819470003113,
+        "a": 5204,
+        "b": 1355
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          801.6772355321278,
+          578.5544174362946
+        ],
+        "depthGapMm": 0.24260325749247968,
+        "a": 5204,
+        "b": 7584
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          799.9545590165505,
+          577.4721651097722
+        ],
+        "depthGapMm": -0.012062914192534357,
+        "a": 5205,
+        "b": 7586
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          799.1185523413756,
+          577.3311203487572
+        ],
+        "depthGapMm": 0.4190709527750469,
+        "a": 5206,
+        "b": 7586
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          789.5490145222976,
+          580.2680125325682
+        ],
+        "depthGapMm": -0.5557139032992264,
+        "a": 5208,
+        "b": 4397
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          789.7283747889164,
+          580.494614114722
+        ],
+        "depthGapMm": 0.2979467600290331,
+        "a": 5209,
+        "b": 4397
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          781.7086481652583,
+          581.7571524675153
+        ],
+        "depthGapMm": 0.40594687470429935,
+        "a": 5215,
+        "b": 1367
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          780.8482560200562,
+          581.6951867078166
+        ],
+        "depthGapMm": -0.2604596257593794,
+        "a": 5216,
+        "b": 1367
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          780.2154161548743,
+          581.6838395988062
+        ],
+        "depthGapMm": 0.3983024397832269,
+        "a": 5216,
+        "b": 7600
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          778.8864997497453,
+          581.7330206248356
+        ],
+        "depthGapMm": -0.46492062843417337,
+        "a": 5217,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          779.7263939701689,
+          581.7039861405751
+        ],
+        "depthGapMm": -0.26161818826075933,
+        "a": 5217,
+        "b": 7600
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          777.0326828953823,
+          581.5497808003482
+        ],
+        "depthGapMm": 0.059611798273628835,
+        "a": 5218,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          775.4962696948663,
+          581.3485446482724
+        ],
+        "depthGapMm": 0.23159734733324555,
+        "a": 5219,
+        "b": 7597
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          775.0078853273602,
+          581.3580751047657
+        ],
+        "depthGapMm": 0.5429636790102998,
+        "a": 5219,
+        "b": 7598
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          773.814157781252,
+          581.621839831898
+        ],
+        "depthGapMm": -1.188088007862076,
+        "a": 5220,
+        "b": 1369
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          774.4642153785563,
+          581.4724810345349
+        ],
+        "depthGapMm": 0.25828972933505945,
+        "a": 5220,
+        "b": 7598
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          773.5649503252071,
+          581.6298853199999
+        ],
+        "depthGapMm": -0.4850225857012669,
+        "a": 5221,
+        "b": 1369
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          890.0030030295013,
+          628.7436816218785
+        ],
+        "depthGapMm": -0.2648104783991023,
+        "a": 5422,
+        "b": 6967
+      },
+      {
+        "meshes": [
+          "Jacket_Collar",
+          "Jacket_Body"
+        ],
+        "pixel": [
+          890.3104896457386,
+          628.855668207923
+        ],
+        "depthGapMm": -0.22260505161586508,
+        "a": 5423,
+        "b": 6967
+      }
+    ],
+    "image": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v7b-installed\\v10c_predicted_collar_geometry_ids.png",
+    "visibleMeshes": {
+      "Jacket_Body": 11263,
+      "Jacket_Collar": 8250,
+      "Shirt_Body": 521
+    }
+  }
+]

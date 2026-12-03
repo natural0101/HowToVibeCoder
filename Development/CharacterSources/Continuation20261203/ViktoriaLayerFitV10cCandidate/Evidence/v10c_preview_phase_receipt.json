@@ -1,0 +1,20 @@
+{
+  "status": "TRANSIENT_V10C_CAPTURED_REVIEW_PENDING",
+  "views": [
+    "preview_v10c_cuff_threequarter.cs",
+    "preview_v10c_collar_threequarter.cs",
+    "preview_v10c_full_threequarter_left.cs"
+  ],
+  "sourceFilesUnchanged": true,
+  "consoleBefore": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "consoleAfter": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "noAssetSaveRequested": true
+}

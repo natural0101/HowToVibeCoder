@@ -1,0 +1,64 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T10:31:00.050159+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/campaign-input-report.json",
+      "sha256": "ba618109d4cefa0665894c811f69bcc2123a16d72ee671d961a118746c092fa5",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\campaign-input-report.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/manifest.json",
+      "sha256": "1e84b247a4bbe3c9d0195778ce71b9981497c3db740e247e00e064c423fb7335",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\manifest.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/frames.csv",
+      "sha256": "00f9bb9ccd9a29f5c2209583052272750cda8b1ab3e2cce495bd135cac4a750b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\frames.csv"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/phase-setup-receipt.json",
+      "sha256": "c9bc1218b808435e38a50aeac54dfb78b6b9cb656c8c85e2193dd31e22cdc433",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\phase-setup-receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/driver-launch-attempt.json",
+      "sha256": "cdb96adb747e5fa849d6b5f795cf0caeb042fff48ebe375898fda31fe03be307",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\driver-launch-attempt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/lift-departure-read-indicator.json",
+      "sha256": "3d7a71ed55f6c0d36dfaa34c0ac813d008b97fc8b3c1b8b121c9fcef7be35f19",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-departure-read-indicator.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/lift-moving-read-indicator.json",
+      "sha256": "b1bd39baaacf0ca052888d3249bf3be3f4bbbb8ef8690f806d2b3e915ecda3cf",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-moving-read-indicator.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/lift-arrival-read-indicator.json",
+      "sha256": "0050efa20cc78264c45f6cbde58f7b0acd6bfd192555481aaa5f84bcc3ece071",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-arrival-read-indicator.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/owned_wrapper_receipt.json",
+      "sha256": "eba204ed4b78f02954946657a07e6dc5f56b838d374c998a996567603886c637",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_132034_764760\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/SCOPED_REVIEW.json",
+      "sha256": "cb5d2a96095ecf72d9b42d0f154dfe974229b593af8a260f8e4cb6beb337fd16",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/receipts/lift_131837/commit_ready_manifest.json",
+  "scope": "Visibility accepted/design rejected; no PNG/save/compiled bytes, no Assets edit, no blanket finding closure."
+}

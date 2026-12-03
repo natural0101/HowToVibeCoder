@@ -1,0 +1,54 @@
+{
+  "status": "NATIVE_VISIBILITY_PASS_DESIGN_REJECTED",
+  "native_route": "StrictContinue125705 then physical exit interaction F2 to F3",
+  "parent_checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "visibility_accepted": "All three native phases show complete digits/arrow after z=-4.32 placement.",
+  "design_rejected": "Giant default thin TMP text crosses ceiling/wall seam with no physical integrated panel.",
+  "root_report": "Root viewed all six native camera PNGs at 1080/720; owned115108 nativeexit0 and exact state restore. Native exit/restore is root-reported, not inferred from wrapper.",
+  "worker_views": [
+    "lift-departure-1920x1080.png",
+    "lift-moving-1280x720.png"
+  ],
+  "images": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-departure-1920x1080.png",
+      "sha256": "c36bde74ece1f2667131ea2a853f5ee29406dfbc6d59b232b61e8cdd4605a069",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-departure-1280x720.png",
+      "sha256": "f17358d27c7b0e02049892229f95db96b9528fffac6b54226ee62c9175f874c4",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-moving-1920x1080.png",
+      "sha256": "4da645ee86a9687796a4b41581cb38ea6301c65f69942bd70b096e33c0ec8426",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-moving-1280x720.png",
+      "sha256": "56f6e7e7a32f74776c1aa503653c5d984d43ed6776c3c9babb5f83b03bc73a93",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-arrival-1920x1080.png",
+      "sha256": "efe6e763d4227de1bedd9900e90258111b5556f7c30a4e2792935efadb7ee0cd",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\lift-arrival-1280x720.png",
+      "sha256": "7db66fea31cde78522b5bd00a4f191fd5ff41d78555812fe9812d4441a0ee0b3",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "ENV_01_closed": false,
+  "whole_environment_accepted": false,
+  "standalone_accepted": false,
+  "next": "Staging-only compact physical display and existing verified glyph font; fresh root native captures after installation required."
+}

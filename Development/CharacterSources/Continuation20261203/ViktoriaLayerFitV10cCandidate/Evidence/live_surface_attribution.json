@@ -1,0 +1,1737 @@
+{
+  "status": "EXACT_POSED_PIXEL_SURFACE_ATTRIBUTION",
+  "assetWrites": false,
+  "animatorRestored": true,
+  "rows": [
+    {
+      "view": "cuff",
+      "pixel": [
+        864,
+        598
+      ],
+      "hits": [
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 272,
+          "distance": 0.3532652,
+          "point": [
+            -13.3454008,
+            0.9849314,
+            14.9699707
+          ],
+          "normal": [
+            0.0660627037,
+            0.528649747,
+            -0.846265435
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 25,
+          "distance": 0.3555701,
+          "point": [
+            -13.3436432,
+            0.9853799,
+            14.9713917
+          ],
+          "normal": [
+            -0.0147032617,
+            -0.5426207,
+            0.8398492
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 11178,
+          "distance": 0.357616067,
+          "point": [
+            -13.342082,
+            0.985778,
+            14.9726534
+          ],
+          "normal": [
+            -0.354128331,
+            -0.7555247,
+            -0.551158369
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 5996,
+          "distance": 0.358112574,
+          "point": [
+            -13.3417034,
+            0.9858746,
+            14.9729595
+          ],
+          "normal": [
+            -0.0526161939,
+            -0.5871251,
+            0.8077844
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        935,
+        518
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 8847,
+          "distance": 0.3985304,
+          "point": [
+            -13.3028326,
+            1.0159831,
+            14.979063
+          ],
+          "normal": [
+            -0.676533341,
+            0.6596524,
+            -0.327354938
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 350,
+          "distance": 0.402656585,
+          "point": [
+            -13.2996025,
+            1.01701629,
+            14.9814129
+          ],
+          "normal": [
+            0.670117438,
+            -0.6545603,
+            0.349990457
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        1067,
+        537
+      ],
+      "hits": [
+        {
+          "mesh": "Hand_R",
+          "triangle": 4974,
+          "distance": 0.324530751,
+          "point": [
+            -13.3431826,
+            0.99299264,
+            14.9121523
+          ],
+          "normal": [
+            0.121056244,
+            0.6811574,
+            -0.722059548
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Hand_R",
+          "triangle": 4619,
+          "distance": 0.3247651,
+          "point": [
+            -13.3429861,
+            0.9930481,
+            14.9122677
+          ],
+          "normal": [
+            0.3740175,
+            0.5767937,
+            -0.7262368
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 279,
+          "distance": 0.355390877,
+          "point": [
+            -13.3173485,
+            1.00029528,
+            14.927371
+          ],
+          "normal": [
+            -0.816292763,
+            0.008977437,
+            0.57756865
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 207,
+          "distance": 0.357203841,
+          "point": [
+            -13.31583,
+            1.00072432,
+            14.9282656
+          ],
+          "normal": [
+            0.8716375,
+            -0.08244174,
+            -0.4831681
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 5865,
+          "distance": 0.359105229,
+          "point": [
+            -13.3142385,
+            1.00117421,
+            14.929203
+          ],
+          "normal": [
+            -0.4097591,
+            -0.782427669,
+            -0.468939632
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 141,
+          "distance": 0.3596295,
+          "point": [
+            -13.3138,
+            1.00129831,
+            14.9294615
+          ],
+          "normal": [
+            0.856736839,
+            -0.130866662,
+            -0.498874635
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        966,
+        475
+      ],
+      "hits": [
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 239,
+          "distance": 0.310939282,
+          "point": [
+            -13.3695107,
+            1.003217,
+            14.9221516
+          ],
+          "normal": [
+            -0.548747241,
+            -0.5824129,
+            -0.5997263
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 306,
+          "distance": 0.311909854,
+          "point": [
+            -13.3687449,
+            1.00348866,
+            14.9226828
+          ],
+          "normal": [
+            0.49148953,
+            0.628713965,
+            0.6026249
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 8858,
+          "distance": 0.4109061,
+          "point": [
+            -13.2906313,
+            1.031194,
+            14.9768209
+          ],
+          "normal": [
+            -0.881452,
+            0.47224915,
+            -0.0048037963
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 359,
+          "distance": 0.4150814,
+          "point": [
+            -13.2873373,
+            1.03236258,
+            14.979104
+          ],
+          "normal": [
+            0.846234739,
+            -0.531276047,
+            0.0404056571
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 2508,
+          "distance": 0.5929216,
+          "point": [
+            -13.1470108,
+            1.08213341,
+            15.07636
+          ],
+          "normal": [
+            -0.830411434,
+            0.217012256,
+            0.5131496
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 5482,
+          "distance": 0.6000449,
+          "point": [
+            -13.14139,
+            1.084127,
+            15.0802555
+          ],
+          "normal": [
+            0.8218426,
+            -0.194258213,
+            -0.535572946
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        1090,
+        566
+      ],
+      "hits": [
+        {
+          "mesh": "Hand_R",
+          "triangle": 4341,
+          "distance": 0.3119515,
+          "point": [
+            -13.3499689,
+            0.9836798,
+            14.9024172
+          ],
+          "normal": [
+            -0.208343759,
+            0.7373205,
+            -0.642613053
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Hand_R",
+          "triangle": 4907,
+          "distance": 0.323339283,
+          "point": [
+            -13.3402987,
+            0.986143231,
+            14.9079037
+          ],
+          "normal": [
+            0.532289445,
+            0.6792377,
+            -0.505276263
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 56,
+          "distance": 0.337426752,
+          "point": [
+            -13.3283367,
+            0.9891907,
+            14.9146919
+          ],
+          "normal": [
+            -0.137820676,
+            -0.7129095,
+            -0.6875794
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 118,
+          "distance": 0.3388196,
+          "point": [
+            -13.3271542,
+            0.989492,
+            14.9153633
+          ],
+          "normal": [
+            0.161243528,
+            0.7103938,
+            0.6850849
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 279,
+          "distance": 0.341172785,
+          "point": [
+            -13.3251553,
+            0.9900011,
+            14.9164963
+          ],
+          "normal": [
+            -0.816292763,
+            0.008977437,
+            0.57756865
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 208,
+          "distance": 0.3429493,
+          "point": [
+            -13.3236475,
+            0.990385354,
+            14.9173527
+          ],
+          "normal": [
+            0.7523585,
+            0.0757441744,
+            -0.6543849
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        874,
+        607
+      ],
+      "hits": [
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 88,
+          "distance": 0.354085147,
+          "point": [
+            -13.3428545,
+            0.982907653,
+            14.9687624
+          ],
+          "normal": [
+            0.0195870232,
+            0.532096744,
+            -0.846457
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Cuff_R",
+          "triangle": 201,
+          "distance": 0.356250316,
+          "point": [
+            -13.3411913,
+            0.9833156,
+            14.970088
+          ],
+          "normal": [
+            -0.00212776754,
+            -0.550766349,
+            0.8346568
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "cuff",
+      "pixel": [
+        1030,
+        520
+      ],
+      "hits": [
+        {
+          "mesh": "Hand_R",
+          "triangle": 1776,
+          "distance": 0.320009053,
+          "point": [
+            -13.3521156,
+            0.9957943,
+            14.9165325
+          ],
+          "normal": [
+            -0.47766012,
+            0.664724946,
+            -0.574440241
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 8768,
+          "distance": 0.375092745,
+          "point": [
+            -13.3068886,
+            1.00949562,
+            14.9448357
+          ],
+          "normal": [
+            -0.8981036,
+            0.2927059,
+            0.32822746
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 272,
+          "distance": 0.379587471,
+          "point": [
+            -13.3031979,
+            1.01061356,
+            14.9471455
+          ],
+          "normal": [
+            0.9030058,
+            -0.317382544,
+            -0.289566755
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 2407,
+          "distance": 0.5458545,
+          "point": [
+            -13.1666842,
+            1.05197012,
+            15.0325747
+          ],
+          "normal": [
+            -0.9638918,
+            0.266112626,
+            -0.00983719248
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Sleeve_R",
+          "triangle": 5387,
+          "distance": 0.548891544,
+          "point": [
+            -13.16419,
+            1.05272555,
+            15.0341358
+          ],
+          "normal": [
+            0.963500738,
+            -0.265579373,
+            0.03367372
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 16,
+          "distance": 0.5537138,
+          "point": [
+            -13.1602306,
+            1.053925,
+            15.0366135
+          ],
+          "normal": [
+            -0.9660854,
+            0.2568308,
+            -0.0267736241
+          ],
+          "frontFacing": true
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        780,
+        594
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 1288,
+          "distance": 0.5828767,
+          "point": [
+            -13.1014595,
+            1.47045994,
+            15.0204258
+          ],
+          "normal": [
+            -0.08571687,
+            0.9722172,
+            -0.217821851
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 10533,
+          "distance": 0.5902075,
+          "point": [
+            -13.0960388,
+            1.47017837,
+            15.0253525
+          ],
+          "normal": [
+            0.06253784,
+            -0.9943997,
+            0.0851951241
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1356,
+          "distance": 0.604920864,
+          "point": [
+            -13.08516,
+            1.46961343,
+            15.0352421
+          ],
+          "normal": [
+            -0.2698983,
+            0.961807966,
+            -0.0456111729
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2868,
+          "distance": 0.6096428,
+          "point": [
+            -13.0816689,
+            1.46943212,
+            15.0384159
+          ],
+          "normal": [
+            0.2762476,
+            -0.960810542,
+            0.0230290852
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6049,
+          "distance": 0.664399266,
+          "point": [
+            -13.0411806,
+            1.46732926,
+            15.0752211
+          ],
+          "normal": [
+            0.129680678,
+            -0.814464569,
+            -0.565535545
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4481,
+          "distance": 0.669096768,
+          "point": [
+            -13.0377073,
+            1.4671489,
+            15.0783777
+          ],
+          "normal": [
+            -0.118879065,
+            0.8049976,
+            0.5812458
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        790,
+        597
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 1287,
+          "distance": 0.5799659,
+          "point": [
+            -13.10093,
+            1.46932733,
+            15.0154247
+          ],
+          "normal": [
+            -0.109219149,
+            0.9041788,
+            -0.412955076
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 4331,
+          "distance": 0.5855769,
+          "point": [
+            -13.096755,
+            1.46909976,
+            15.019166
+          ],
+          "normal": [
+            0.07689114,
+            -0.962866247,
+            0.258797973
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4485,
+          "distance": 0.598611534,
+          "point": [
+            -13.0870571,
+            1.46857131,
+            15.0278587
+          ],
+          "normal": [
+            -0.291444182,
+            0.9476447,
+            -0.130497873
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6034,
+          "distance": 0.6021162,
+          "point": [
+            -13.08445,
+            1.46842921,
+            15.0301962
+          ],
+          "normal": [
+            0.27758652,
+            -0.9603159,
+            0.0271865837
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2849,
+          "distance": 0.6767349,
+          "point": [
+            -13.02893,
+            1.46540356,
+            15.07996
+          ],
+          "normal": [
+            0.07967212,
+            -0.7997785,
+            -0.5949846
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1317,
+          "distance": 0.680817246,
+          "point": [
+            -13.0258923,
+            1.46523809,
+            15.0826817
+          ],
+          "normal": [
+            -0.06915818,
+            0.835592,
+            0.54498
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        800,
+        600
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 7515,
+          "distance": 0.577977836,
+          "point": [
+            -13.0997553,
+            1.46816719,
+            15.0110388
+          ],
+          "normal": [
+            -0.02058381,
+            0.6952925,
+            -0.718432069
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 10595,
+          "distance": 0.581055641,
+          "point": [
+            -13.0974512,
+            1.46803582,
+            15.0130749
+          ],
+          "normal": [
+            0.09592766,
+            -0.9784407,
+            0.182898015
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4485,
+          "distance": 0.5939584,
+          "point": [
+            -13.0877924,
+            1.467485,
+            15.0216122
+          ],
+          "normal": [
+            -0.291444182,
+            0.9476447,
+            -0.130497873
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6051,
+          "distance": 0.597432256,
+          "point": [
+            -13.0851917,
+            1.46733665,
+            15.0239105
+          ],
+          "normal": [
+            0.295235664,
+            -0.9479676,
+            0.119135804
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6009,
+          "distance": 0.688585341,
+          "point": [
+            -13.0169506,
+            1.463445,
+            15.084218
+          ],
+          "normal": [
+            0.06472975,
+            -0.8406028,
+            -0.5377704
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1316,
+          "distance": 0.692351043,
+          "point": [
+            -13.0141315,
+            1.46328413,
+            15.086709
+          ],
+          "normal": [
+            -0.02603273,
+            0.828092,
+            0.559987366
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        810,
+        601
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 1342,
+          "distance": 0.579575658,
+          "point": [
+            -13.095891,
+            1.46767139,
+            15.0090275
+          ],
+          "normal": [
+            -0.151134968,
+            0.9878873,
+            0.03516969
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 4381,
+          "distance": 0.5818843,
+          "point": [
+            -13.0941515,
+            1.46757114,
+            15.0105419
+          ],
+          "normal": [
+            0.08114735,
+            -0.945360065,
+            0.315767944
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1369,
+          "distance": 0.5931186,
+          "point": [
+            -13.08569,
+            1.46708322,
+            15.0179157
+          ],
+          "normal": [
+            -0.27412954,
+            0.9226215,
+            -0.2713347
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2869,
+          "distance": 0.5959088,
+          "point": [
+            -13.0835876,
+            1.466962,
+            15.0197468
+          ],
+          "normal": [
+            0.275724024,
+            -0.9194542,
+            0.2803216
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 28884,
+          "distance": 0.6415506,
+          "point": [
+            -13.0492086,
+            1.46497965,
+            15.0497017
+          ],
+          "normal": [
+            -0.8591198,
+            0.0008135205,
+            0.5117739
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 29051,
+          "distance": 0.652447,
+          "point": [
+            -13.0410013,
+            1.46450639,
+            15.0568533
+          ],
+          "normal": [
+            -0.401099563,
+            0.000376996119,
+            0.9160344
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        820,
+        604
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 1346,
+          "distance": 0.5757181,
+          "point": [
+            -13.0961914,
+            1.46660268,
+            15.0034
+          ],
+          "normal": [
+            -0.08884293,
+            0.933235049,
+            -0.348108083
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 10605,
+          "distance": 0.579111755,
+          "point": [
+            -13.0936193,
+            1.46644807,
+            15.0056086
+          ],
+          "normal": [
+            0.126183286,
+            -0.9673146,
+            0.219955146
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1347,
+          "distance": 0.590591848,
+          "point": [
+            -13.08492,
+            1.46592474,
+            15.0130816
+          ],
+          "normal": [
+            -0.242508963,
+            0.9037964,
+            -0.352620929
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2840,
+          "distance": 0.5932456,
+          "point": [
+            -13.08291,
+            1.46580386,
+            15.0148087
+          ],
+          "normal": [
+            0.242489681,
+            -0.903713942,
+            0.3528454
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 29100,
+          "distance": 0.6342019,
+          "point": [
+            -13.0518742,
+            1.463937,
+            15.0414686
+          ],
+          "normal": [
+            -0.9877628,
+            0.000586679846,
+            0.155962557
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 28852,
+          "distance": 0.6624627,
+          "point": [
+            -13.0304594,
+            1.462649,
+            15.059865
+          ],
+          "normal": [
+            -0.118751712,
+            7.833524E-05,
+            0.992924
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        830,
+        606
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 6944,
+          "distance": 0.575973034,
+          "point": [
+            -13.0933971,
+            1.46576071,
+            15.0004568
+          ],
+          "normal": [
+            -0.08827235,
+            0.9319629,
+            -0.351643533
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 9908,
+          "distance": 0.578817368,
+          "point": [
+            -13.0912285,
+            1.465627,
+            15.0022926
+          ],
+          "normal": [
+            0.121866383,
+            -0.9230149,
+            0.3649549
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1347,
+          "distance": 0.58994925,
+          "point": [
+            -13.0827436,
+            1.46510351,
+            15.0094795
+          ],
+          "normal": [
+            -0.242508963,
+            0.9037964,
+            -0.352620929
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2840,
+          "distance": 0.592602134,
+          "point": [
+            -13.0807209,
+            1.46497869,
+            15.0111914
+          ],
+          "normal": [
+            0.242489681,
+            -0.903713942,
+            0.3528454
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 28879,
+          "distance": 0.629831553,
+          "point": [
+            -13.0523415,
+            1.46322823,
+            15.0352249
+          ],
+          "normal": [
+            -0.9999369,
+            0.000266768824,
+            -0.0112352455
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2829,
+          "distance": 0.715717852,
+          "point": [
+            -12.9868727,
+            1.45918965,
+            15.0906677
+          ],
+          "normal": [
+            -0.023902595,
+            -0.826502,
+            -0.5624261
+          ],
+          "frontFacing": true
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        840,
+        609
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 689,
+          "distance": 0.5761674,
+          "point": [
+            -13.090682,
+            1.46451461,
+            14.9974375
+          ],
+          "normal": [
+            -0.07136282,
+            0.8452177,
+            -0.5296361
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 3776,
+          "distance": 0.5776674,
+          "point": [
+            -13.0895319,
+            1.46444082,
+            14.9983969
+          ],
+          "normal": [
+            0.121119231,
+            -0.9007784,
+            0.4170471
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4447,
+          "distance": 0.5885563,
+          "point": [
+            -13.0811834,
+            1.46390545,
+            15.0053673
+          ],
+          "normal": [
+            -0.244224474,
+            0.90105325,
+            -0.358409524
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2840,
+          "distance": 0.5911808,
+          "point": [
+            -13.0791712,
+            1.46377635,
+            15.0070467
+          ],
+          "normal": [
+            0.242489681,
+            -0.903713942,
+            0.3528454
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6007,
+          "distance": 0.7252123,
+          "point": [
+            -12.9764042,
+            1.45718634,
+            15.0928373
+          ],
+          "normal": [
+            -0.06279273,
+            -0.8300159,
+            -0.554193735
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1327,
+          "distance": 0.728790462,
+          "point": [
+            -12.97366,
+            1.45701039,
+            15.0951281
+          ],
+          "normal": [
+            0.0608492,
+            0.8378558,
+            0.5424895
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        850,
+        612
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 687,
+          "distance": 0.5742857,
+          "point": [
+            -13.0895882,
+            1.4633745,
+            14.9930744
+          ],
+          "normal": [
+            -0.271764636,
+            0.880654156,
+            -0.388062179
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 9911,
+          "distance": 0.576990843,
+          "point": [
+            -13.0875015,
+            1.46323574,
+            14.994791
+          ],
+          "normal": [
+            0.170577422,
+            -0.9300368,
+            0.325476468
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1340,
+          "distance": 0.588055134,
+          "point": [
+            -13.07897,
+            1.462668,
+            15.0018129
+          ],
+          "normal": [
+            -0.226471364,
+            0.8586958,
+            -0.459730566
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6010,
+          "distance": 0.590425968,
+          "point": [
+            -13.0771418,
+            1.46254623,
+            15.0033169
+          ],
+          "normal": [
+            0.220610216,
+            -0.85807097,
+            0.463729858
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Collar",
+          "triangle": 4910,
+          "distance": 0.5907762,
+          "point": [
+            -13.0768709,
+            1.46252835,
+            15.0035391
+          ],
+          "normal": [
+            -0.82404846,
+            0.5379131,
+            -0.177746251
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Collar",
+          "triangle": 2445,
+          "distance": 0.59246254,
+          "point": [
+            -13.0755711,
+            1.4624418,
+            15.0046091
+          ],
+          "normal": [
+            0.837276,
+            -0.523584962,
+            0.1575683
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        860,
+        614
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 691,
+          "distance": 0.5744436,
+          "point": [
+            -13.0869341,
+            1.46253955,
+            14.9900074
+          ],
+          "normal": [
+            -0.154042616,
+            0.9058877,
+            -0.3945101
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 9912,
+          "distance": 0.5776075,
+          "point": [
+            -13.08448,
+            1.46237266,
+            14.9919977
+          ],
+          "normal": [
+            0.199309349,
+            -0.865374446,
+            0.459785551
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Jacket_Collar",
+          "triangle": 4911,
+          "distance": 0.5882253,
+          "point": [
+            -13.0762453,
+            1.46181262,
+            14.9986763
+          ],
+          "normal": [
+            -0.8120651,
+            0.5486684,
+            -0.19877933
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4435,
+          "distance": 0.588249147,
+          "point": [
+            -13.0762262,
+            1.4618113,
+            14.9986916
+          ],
+          "normal": [
+            -0.244710371,
+            0.860316,
+            -0.4471838
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Collar",
+          "triangle": 2446,
+          "distance": 0.5898964,
+          "point": [
+            -13.0749493,
+            1.4617244,
+            14.9997282
+          ],
+          "normal": [
+            0.8120883,
+            -0.5486469,
+            0.198743939
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6010,
+          "distance": 0.5908324,
+          "point": [
+            -13.0742235,
+            1.461675,
+            15.0003166
+          ],
+          "normal": [
+            0.220610216,
+            -0.85807097,
+            0.463729858
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        810,
+        593
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 7573,
+          "distance": 0.588722169,
+          "point": [
+            -13.0889,
+            1.47059512,
+            15.0151186
+          ],
+          "normal": [
+            -0.102855392,
+            0.911750734,
+            -0.397657365
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 10603,
+          "distance": 0.594418645,
+          "point": [
+            -13.0846081,
+            1.47037983,
+            15.018858
+          ],
+          "normal": [
+            0.173545167,
+            -0.6740471,
+            0.7180129
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4485,
+          "distance": 0.6007947,
+          "point": [
+            -13.0798035,
+            1.47013891,
+            15.0230436
+          ],
+          "normal": [
+            -0.291444182,
+            0.9476447,
+            -0.130497873
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 6051,
+          "distance": 0.6042694,
+          "point": [
+            -13.0771856,
+            1.47000754,
+            15.0253248
+          ],
+          "normal": [
+            0.295235664,
+            -0.9479676,
+            0.119135804
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 28884,
+          "distance": 0.641413,
+          "point": [
+            -13.049202,
+            1.46860385,
+            15.0497084
+          ],
+          "normal": [
+            -0.8591198,
+            0.0008135205,
+            0.5117739
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "viktoria_HeadSkin",
+          "triangle": 29051,
+          "distance": 0.6522927,
+          "point": [
+            -13.0410042,
+            1.4681927,
+            15.05685
+          ],
+          "normal": [
+            -0.401099563,
+            0.000376996119,
+            0.9160344
+          ],
+          "frontFacing": false
+        }
+      ]
+    },
+    {
+      "view": "collar",
+      "pixel": [
+        810,
+        614
+      ],
+      "hits": [
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 654,
+          "distance": 0.564731538,
+          "point": [
+            -13.10726,
+            1.46314454,
+            14.9991217
+          ],
+          "normal": [
+            -0.230825037,
+            0.9293118,
+            -0.28826955
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Jacket_Body",
+          "triangle": 3775,
+          "distance": 0.5675188,
+          "point": [
+            -13.1051607,
+            1.46299791,
+            15.00095
+          ],
+          "normal": [
+            0.1335792,
+            -0.8613919,
+            0.490061849
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 4447,
+          "distance": 0.581715763,
+          "point": [
+            -13.0944719,
+            1.46225131,
+            15.0102634
+          ],
+          "normal": [
+            -0.244224474,
+            0.90105325,
+            -0.358409524
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2840,
+          "distance": 0.5843094,
+          "point": [
+            -13.0925188,
+            1.46211493,
+            15.0119648
+          ],
+          "normal": [
+            0.242489681,
+            -0.903713942,
+            0.3528454
+          ],
+          "frontFacing": false
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 2798,
+          "distance": 0.7130521,
+          "point": [
+            -12.9955873,
+            1.45534444,
+            15.0964231
+          ],
+          "normal": [
+            -0.0116635934,
+            -0.8195169,
+            -0.572936356
+          ],
+          "frontFacing": true
+        },
+        {
+          "mesh": "Shirt_Body",
+          "triangle": 1328,
+          "distance": 0.7167156,
+          "point": [
+            -12.9928293,
+            1.45515168,
+            15.0988264
+          ],
+          "normal": [
+            0.0136256339,
+            0.8264715,
+            0.5628136
+          ],
+          "frontFacing": false
+        }
+      ]
+    }
+  ]
+}

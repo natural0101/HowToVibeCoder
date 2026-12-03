@@ -1,0 +1,86 @@
+{
+  "status": "FAR_LOD_EQUIVALENT_CORRECTION_CANDIDATE_CHECKS_PENDING",
+  "lod": 1,
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_collar_v7b_20261203\\Viktoria_LOD1_Idle.blend",
+  "sourceSha256": "451947a87a721e20228b137eee27f456ba6cb6e183059a5eb84d41b02014ab98",
+  "changedModules": [
+    "Jacket_Body",
+    "Jacket_Collar",
+    "Hand_L",
+    "Hand_R",
+    "Shirt_Cuff_L",
+    "Shirt_Cuff_R"
+  ],
+  "unchanged23SourceMeshSignatures": {
+    "Viktoria_TaperedBrows_CANDIDATE": "6afd523cfef974962c286122c4eed9efcc7d9205b0370dd6c77e964b21ae0396",
+    "viktoria_MouthCavity": "f3c54b7601f4c71b9b3c0d8e4fb60bbcd4d3afec5669bb0f468f8e5d639a02ee",
+    "Viktoria_LowBun_CANDIDATE": "9c49395e1d1e2b1e858c13cab7b6ad38cf49b1e053e3e0c02241a2ec0b61ee0a",
+    "Viktoria_HairCap_Retopology_CANDIDATE": "7a54248af161e04b8ba12dbf3bfc0901b4d93407f2c4d56f3261307c549c604a",
+    "Viktoria_eye_l": "91d295754e7d33b6fb8cb1395d5e1c6094a47573e303c82dd6e5db8442e94fc2",
+    "Trousers": "c249611444faba772b8b6617f6d5c04a46244ce5e8b7274763bbc591f625b89d",
+    "Shoe_Upper_L": "28f687868c2fa023ce84ff871facb82e302460e0907b961a6e32d4cafae4488d",
+    "Shoe_Sole_L": "f96382b48bd4cf82835c0645da867db2eae43c1c05eef5f80fb8f8200addb8b6",
+    "Shoe_Upper_R": "f7ee009e26c04b2d1fe4ba9e2c2d92d6dcbbe573e27569f0dc4eb3c895654eff",
+    "Shoe_Sole_R": "5f5655668e7af95faee7b93bf5b394455393d9c145e0b7f554db8cebd722d946",
+    "Jacket_Lapel_L": "d3fa61d92b4dc59858ab5a351583e2dad16e07ac6bde531c22480b34bf11a706",
+    "Jacket_PocketFlap_L": "30f32adaa2b791e655607ea7600380cd072be55229e3bd906fc4a857c463cf72",
+    "Jacket_Lapel_R": "7906cb852bd706647ab43958baebabcd991e5d3d82f06ad4e4a667e894ddb18b",
+    "Jacket_PocketFlap_R": "f55a01f138e554c66b8f8b162538982665a6cd50752039a7cb70f37a8b91cafd",
+    "Jacket_Button_1": "df61ac35e1220415711e74646e2bd81509949e00b879a6842c9a57f5bde41891",
+    "Jacket_Button_2": "2ac582826c9c69b38edd6f869d3d8c56e3e3ddbae43a3b615528cbb9b007e560",
+    "Shirt_CollarLeaf_L": "8b66cdfc396c65d20646083472a2b7afb130831f855fced85e28569205eb5dea",
+    "Shirt_CollarLeaf_R": "6f62840aaba3e52162e657ea404d934ad221607f0f09e4561d17462302091bb5",
+    "Jacket_Sleeve_L": "b58a7106cf8173c3a52e2bb5cd8a9c754d5a28247d4128f0c0230b9c4035dee2",
+    "Jacket_Sleeve_R": "b01f06a07b345ff7bd5bd8149616c9c040926879ee0b29e82cb4000f90f309c3",
+    "Shirt_Body": "fb4d131c7ef16b08bcf7344764f6779722b706cbff6cb4ce5719d6a2a833c1c5",
+    "Shirt_CollarStand": "22fd68f9978f3252b4c9a6044e622628ab9edc183a42f189326d1962b0bf5ab5",
+    "viktoria_HeadSkin": "b5ad30b95a202546f3a4ed91dff957181159fc7c6bb61769e63cc037a4092956"
+  },
+  "bodyGeometryAndCanonicalWeightsExact": true,
+  "hemCornerNormalsChanged": 467,
+  "hands": [
+    {
+      "module": "Hand_L",
+      "oldVertices": 1264,
+      "addedVertices": 78,
+      "addedFaces": 78,
+      "oldGeometryExact": true,
+      "wristBoundaryVertices": 26,
+      "extensionEndAlongWristMm": -40,
+      "newWeightsFromReferenceAnatomy": true
+    },
+    {
+      "module": "Hand_R",
+      "oldVertices": 1263,
+      "addedVertices": 72,
+      "addedFaces": 72,
+      "oldGeometryExact": true,
+      "wristBoundaryVertices": 24,
+      "extensionEndAlongWristMm": -40,
+      "newWeightsFromReferenceAnatomy": true
+    }
+  ],
+  "cuffs": [
+    {
+      "module": "Shirt_Cuff_L",
+      "movedVertices": 62,
+      "maxRadialMoveMm": 2.7262874849364183,
+      "minimumSleeveInnerRadialClearanceTargetMm": 1.25,
+      "wristEndAfterMinus20mmUntouched": true,
+      "facesAndThicknessShellRetained": true
+    },
+    {
+      "module": "Shirt_Cuff_R",
+      "movedVertices": 61,
+      "maxRadialMoveMm": 2.7553601160869023,
+      "minimumSleeveInnerRadialClearanceTargetMm": 1.25,
+      "wristEndAfterMinus20mmUntouched": true,
+      "facesAndThicknessShellRetained": true
+    }
+  ],
+  "collarTopRollPreserved": true,
+  "collarClosedFacingAndThicknessRetained": true,
+  "materialsRigAndIdleUnchanged": true,
+  "animationTimeSlideToZero": true,
+  "assetWrites": false
+}

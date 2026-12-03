@@ -1,0 +1,14 @@
+{
+  "status": "FROZEN_ELIGIBLE_PARENT_NOT_PREPARED",
+  "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\campaign-input-report.json",
+  "parent_checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "source_guards": {
+    "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+    "Library/PackageCache/com.unity.pipeline@c0af79690db1/Editor/Commands/Capture/CaptureCommands.cs": "d7c81d6316f342885a8bf27323140fd868eb60b49dc3a5ee2f0a906ffab49071"
+  },
+  "driver_sha256": "3c73cbfdc9115121404e28ce44429de3c9e9bafd5310b8d66f4f748dc0b19e4e",
+  "helper_sha256": "705207ea72b65ac2d03d51ad4ec114b42ba994b54718d3cd7a1063a839bc4025",
+  "helper": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_lift_visual_f2_125705_ready_v5.py",
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

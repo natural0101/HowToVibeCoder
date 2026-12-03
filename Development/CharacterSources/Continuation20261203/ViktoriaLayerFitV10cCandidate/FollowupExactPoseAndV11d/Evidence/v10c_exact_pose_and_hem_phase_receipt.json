@@ -1,0 +1,20 @@
+{
+  "status": "V10C_EXACT_POSE_DUMPED_DIAGNOSIS_PENDING",
+  "views": [
+    "preview_v10c_ext_hem_mid.cs",
+    "dump_v10c_extreme_pose.cs",
+    "dump_v10c_idle_mid_pose.cs"
+  ],
+  "sourceFilesUnchanged": true,
+  "consoleBefore": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "consoleAfter": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "noAssetSaveRequested": true
+}

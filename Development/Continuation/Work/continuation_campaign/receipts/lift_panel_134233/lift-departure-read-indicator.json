@@ -1,0 +1,705 @@
+{
+  "status": "READ_ONLY_NATIVE_LIFT_PANEL_V2_CONTRACT_PASS",
+  "frame": 81,
+  "width": 1920,
+  "height": 1080,
+  "projectionContext": "screen/viewport readback uses restored native camera aspect; six PNG captures use explicitly requested 16:9 targets",
+  "text": "02",
+  "labelLocal": [
+    0.0,
+    2.66,
+    -4.374
+  ],
+  "labelRotation": [
+    0.0,
+    1.0,
+    0.0,
+    -4.371139E-08
+  ],
+  "fontSize": 1.4,
+  "rect": [
+    0.64,
+    0.148
+  ],
+  "cameraLocal": [
+    0.0,
+    1.65,
+    -2.05
+  ],
+  "fov": 65.0,
+  "cameraAspect": 1.77777779,
+  "glyphs": [
+    {
+      "character": "0",
+      "local": [
+        [
+          -0.08106978,
+          -0.05262153,
+          0.0
+        ],
+        [
+          -0.08106978,
+          0.0526215248,
+          0.0
+        ],
+        [
+          0.002760075,
+          0.0526215248,
+          0.0
+        ],
+        [
+          0.002760075,
+          -0.05262153,
+          0.0
+        ]
+      ],
+      "panelLocal": [
+        [
+          0.08106978,
+          -0.052621603,
+          0.0339994431
+        ],
+        [
+          0.08106978,
+          0.052621603,
+          0.0339994431
+        ],
+        [
+          -0.002760075,
+          0.052621603,
+          0.0339994431
+        ],
+        [
+          -0.002760075,
+          -0.052621603,
+          0.0339994431
+        ]
+      ],
+      "screen": [
+        [
+          930.431458,
+          889.1835,
+          2.32400131
+        ],
+        [
+          930.431458,
+          927.568665,
+          2.32400131
+        ],
+        [
+          961.0066,
+          927.568665,
+          2.32400131
+        ],
+        [
+          961.0066,
+          889.1835,
+          2.32400131
+        ]
+      ],
+      "viewport": [
+        [
+          0.4845997,
+          0.823318,
+          2.32400131
+        ],
+        [
+          0.4845997,
+          0.8588599,
+          2.32400131
+        ],
+        [
+          0.5005243,
+          0.8588599,
+          2.32400131
+        ],
+        [
+          0.5005243,
+          0.823318,
+          2.32400131
+        ]
+      ]
+    },
+    {
+      "character": "2",
+      "local": [
+        [
+          0.007985778,
+          -0.051503472,
+          0.0
+        ],
+        [
+          0.007985778,
+          0.0526215248,
+          0.0
+        ],
+        [
+          0.08158299,
+          0.0526215248,
+          0.0
+        ],
+        [
+          0.08158299,
+          -0.051503472,
+          0.0
+        ]
+      ],
+      "panelLocal": [
+        [
+          -0.007985778,
+          -0.05150342,
+          0.0339994431
+        ],
+        [
+          -0.007985778,
+          0.052621603,
+          0.0339994431
+        ],
+        [
+          -0.08158299,
+          0.052621603,
+          0.0339994431
+        ],
+        [
+          -0.08158299,
+          -0.05150342,
+          0.0339994431
+        ]
+      ],
+      "screen": [
+        [
+          962.912537,
+          889.5913,
+          2.32400131
+        ],
+        [
+          962.912537,
+          927.568665,
+          2.32400131
+        ],
+        [
+          989.755554,
+          927.568665,
+          2.32400131
+        ],
+        [
+          989.755554,
+          889.5913,
+          2.32400131
+        ]
+      ],
+      "viewport": [
+        [
+          0.501516938,
+          0.82369566,
+          2.32400131
+        ],
+        [
+          0.501516938,
+          0.8588599,
+          2.32400131
+        ],
+        [
+          0.5154977,
+          0.8588599,
+          2.32400131
+        ],
+        [
+          0.5154977,
+          0.82369566,
+          2.32400131
+        ]
+      ]
+    }
+  ],
+  "panel": {
+    "local": [
+      0.0,
+      2.66,
+      -4.408
+    ],
+    "dimensions": [
+      0.72,
+      0.2,
+      0.032
+    ],
+    "center": [
+      0.0,
+      0.0,
+      0.016
+    ],
+    "triangles": 48,
+    "materials": [
+      {
+        "name": "mat_cabin_steel",
+        "instance": 52336,
+        "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+        "baseColor": null,
+        "metallic": null,
+        "smoothness": null
+      },
+      {
+        "name": "mat_cabin_brass",
+        "instance": 52324,
+        "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+        "baseColor": null,
+        "metallic": null,
+        "smoothness": null
+      }
+    ],
+    "backingClearanceGeometricPriorM": 0.002
+  },
+  "face": {
+    "centerRootLocal": [
+      0.0,
+      2.66,
+      -4.37800026
+    ],
+    "size": [
+      0.696,
+      0.176,
+      0.0
+    ],
+    "sharedAuthoredMesh": true,
+    "material": {
+      "name": "mat_cabin_dark",
+      "instance": 52328,
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "baseColor": null,
+      "metallic": null,
+      "smoothness": null
+    }
+  },
+  "font": {
+    "name": "Lift Onest Bold",
+    "family": "Onest",
+    "internalStyle": "Regular",
+    "scale": 1.0,
+    "pointSize": 90.0,
+    "population": "Static",
+    "atlasCount": 1,
+    "atlasSizes": [
+      [
+        512,
+        512
+      ]
+    ],
+    "requiredGlyphs": [
+      {
+        "unicode": 48,
+        "glyphIndex": 357,
+        "metrics": [
+          51.390625,
+          65.15625,
+          4.046875,
+          64.4375,
+          59.40625
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 49,
+        "glyphIndex": 358,
+        "metrics": [
+          25.375,
+          64.34375,
+          1.171875,
+          64.34375,
+          35.09375
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 50,
+        "glyphIndex": 359,
+        "metrics": [
+          44.8125,
+          64.4375,
+          1.890625,
+          64.4375,
+          50.484375
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 51,
+        "glyphIndex": 360,
+        "metrics": [
+          49.234375,
+          65.0625,
+          1.890625,
+          64.4375,
+          55.171875
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 52,
+        "glyphIndex": 361,
+        "metrics": [
+          52.375,
+          63.71875,
+          2.703125,
+          63.71875,
+          57.328125
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 53,
+        "glyphIndex": 362,
+        "metrics": [
+          47.0625,
+          64.4375,
+          4.5,
+          63.71875,
+          55.34375
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 54,
+        "glyphIndex": 363,
+        "metrics": [
+          48.234375,
+          65.15625,
+          4.140625,
+          64.4375,
+          56.15625
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 55,
+        "glyphIndex": 364,
+        "metrics": [
+          45.09375,
+          63.71875,
+          0.0,
+          63.71875,
+          46.078125
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 56,
+        "glyphIndex": 365,
+        "metrics": [
+          48.15625,
+          65.15625,
+          4.046875,
+          64.4375,
+          56.25
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 57,
+        "glyphIndex": 366,
+        "metrics": [
+          48.15625,
+          65.15625,
+          3.78125,
+          64.4375,
+          55.890625
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 8593,
+        "glyphIndex": 474,
+        "metrics": [
+          58.5,
+          61.015625,
+          4.234375,
+          61.015625,
+          66.953125
+        ],
+        "atlasIndex": 0
+      },
+      {
+        "unicode": 32,
+        "glyphIndex": 379,
+        "metrics": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          25.375
+        ],
+        "atlasIndex": 0
+      }
+    ],
+    "sourceFile": null,
+    "sourceNote": "Onest-Bold TTF has static weight700 and internal style Regular. Source SHA guarded externally. Static atlas clears sourceFontFile in Editor."
+  },
+  "anchors": [
+    {
+      "name": "elevator_cabin_interior",
+      "local": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.24,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_cabin_upper_shell",
+      "local": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_lobby_facade",
+      "local": [
+        0.0,
+        0.0,
+        -4.5
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        -4.371139E-08
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_door_leaf",
+      "local": [
+        -1.65447867,
+        1.264,
+        -4.605
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        -4.371139E-08
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_door_leaf",
+      "local": [
+        1.65447867,
+        1.264,
+        -4.605
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        -4.371139E-08
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "prop_elevator_cabin_panel",
+      "local": [
+        1.52,
+        1.38,
+        -4.166
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_door_leaf",
+      "local": [
+        -0.603,
+        1.264,
+        4.5
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "elevator_door_leaf",
+      "local": [
+        0.603,
+        1.264,
+        4.5
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LiftPassengerCamera",
+      "local": [
+        0.0,
+        1.65,
+        -2.05
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        -4.371139E-08
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CabinWarmLight",
+      "local": [
+        -1.45,
+        2.35,
+        -2.8
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CabinWarmLight",
+      "local": [
+        0.0,
+        2.35,
+        -2.8
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CabinWarmLight",
+      "local": [
+        1.45,
+        2.35,
+        -2.8
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CabinFloorDisplay",
+      "local": [
+        0.0,
+        2.66,
+        -4.408
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CabinFloorIndicator",
+      "local": [
+        0.0,
+        2.66,
+        -4.374
+      ],
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        -4.371139E-08
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "colliders": []
+}

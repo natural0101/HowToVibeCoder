@@ -1,0 +1,135 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T10:59:13.414833+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/root_window_primitive_diagnosis.json",
+      "sha256": "f49b88f060c34758cc7648729fd4910397ed5db3cbdf873ac03b7802772c7033",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\root_window_primitive_diagnosis.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/probe_window_primitives.cs",
+      "sha256": "95288be6a2bef21ce767609bcaaf6c5fb5a3c05e6546f5e375301ccc59a39d79",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\probe_window_primitives.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_primitives_phase_receipt.json",
+      "sha256": "871830120ecafaf96915c192632d1355f6458b5c28ff301e762cfd78727a8ebe",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_primitives_phase_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/ray_window_ceiling.py",
+      "sha256": "424a296a270fcfe267b25077f4399f27007c94493451f377eeb24f923e3a481c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\ray_window_ceiling.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_ceiling_ray_receipt.json",
+      "sha256": "f88a629df54db9bba00241d61eebe83da9a53397c2100af22b20e9f301fa260f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_ceiling_ray_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/ray_actual_window_v2.cs",
+      "sha256": "ead6ad8e564843dc71b9a1f6b47fc5e1ec9eed27046d8a60d66763def207f763",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\ray_actual_window_v2.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/actual_window_rays_v2.json",
+      "sha256": "817d3173b13d3c963fb35278fbad6f4f7045af024396bdf9e31007146485bae9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\actual_window_rays_v2.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/actual_window_ray_v2_phase_receipt.json",
+      "sha256": "220ad1981d8fa9b767947be13cafd4d8b2fd5a762196c0020cfdcc81717e826e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\actual_window_ray_v2_phase_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/probe_window_clearance.cs",
+      "sha256": "3eaa490a7c6644c3ee26b36792556c7e64e69fc936c837c2e0248a06ef6f0f77",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\probe_window_clearance.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_phase_receipt.json",
+      "sha256": "a12fdd34fa6e943116b9549bdc9cfb675ec16b462f50a83fd23ed17111188081",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_phase_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/run_window_clearance_phase.py",
+      "sha256": "d2ac65d3f94e7422daf80911c44002cf5329fa840f6684610cc8688f8fec947d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\run_window_clearance_phase.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/run_window_installed_phase.py",
+      "sha256": "d745246b9125f4f3d346761f623ad64a31776fae9aba6405f585aae529017551",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\run_window_installed_phase.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/capture_window_installed.cs",
+      "sha256": "b28b848ab78718f133fe79c7a31eb9a9396c1befe314d651904dd09f32f91143",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\capture_window_installed.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_installed_phase_receipt.json",
+      "sha256": "fd8240ee9498cb970d36406d81c9d0db600b0143b39bd0e540f2ef4ad1e633a5",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_installed_phase_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_v1/installation.json",
+      "sha256": "84a91057b40f84bc7767da148c51cffa3513f16dcaf49c37b95da67a41fcf4c4",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_v1\\installation.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_v1/generate_floor2_cad.py",
+      "sha256": "20efc90e63c4317d103baa303fe65e5c29ca89334a917a1f55aaa37f60a1b630",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_v1\\generate_floor2_cad.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_v1/rollback/generate_floor2_cad.py",
+      "sha256": "6d564abbb380f8aed2781cc575958b5b8d22641864f64d701c7c24873908cd27",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_v1\\rollback\\generate_floor2_cad.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_v1/build_window.py",
+      "sha256": "5be8d476fdd1a3ae2b477e7aa8fd7343fa8e82606a2be1c75d6465ab78720be0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_v1\\build_window.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/window_clearance_v1/run_cpu.py",
+      "sha256": "32a0e41699d62637543310dc40ac6fae8fe621a405d57f6dc8e023968f22f58c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\window_clearance_v1\\run_cpu.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/verify_installed_geometry.py",
+      "sha256": "068d23c59ee5d6dca7966c8ffef93721b19d159042affa896ec92da2d5309bae",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\env03_window_105206\\verify_installed_geometry.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/geometry_verification.json",
+      "sha256": "286868640324506f1ac27c652b8d1222d005515f4cd1b7f0d07ef19ddaeb02ec",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\env03_window_105206\\geometry_verification.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/installed_capture_receipt.json",
+      "sha256": "0b147def191c8547046d62b5a856c9e437f8fabad5c27b292e96547c1c26b12b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-installed\\20261203_105206\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/SCOPED_ACCEPTANCE.json",
+      "sha256": "92a76e4551dd276f371ff2d6f66183502df1e4bf39568b5a90a2a586a8612ab4",
+      "source": "generated scoped acceptance"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/checkpoint_section.json",
+      "sha256": "03b96e5964c8e879d6054edda3ce1a0a80883bbc5303db9ed62ebb77fd99193e",
+      "source": "generated scoped acceptance"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/env03_window_105206/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped acceptance"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/env03_window_105206/commit_ready_manifest.json",
+  "checkpoint_document_modified": "Development/Continuation/CURRENT_CHECKPOINT.md",
+  "scope": "Scripts and JSON source/proof, no PNG/save/blend/GLB bytes; exact root installed transom correction Editor-scoped. Native exit code unknown; exactrestore independently root-verified; standalone and whole ENV03 open."
+}

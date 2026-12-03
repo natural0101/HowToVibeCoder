@@ -1,0 +1,91 @@
+{
+  "status": "V10C_INTERMEDIATE_REJECTED_FOR_INSTALL_COLLAR_EXTREME_TEETH_AND_HEM_PATCHES_OPEN",
+  "createdUtc": "2026-12-03T10:29:18.322710+00:00",
+  "installed": false,
+  "installedVisual": "V7b/Time0",
+  "rootObserved": [
+    "Right and left cuff stripes removed in fresh transient views; skin continuation remains continuous.",
+    "Collar sawtooth seam replaced by a smoother continuous contact curve; tiny pale slits/flecks remain on its lower rim.",
+    "Whole side silhouette coherent in reviewed profile.",
+    "Synthetic wrist flex/extend/twist views show no zebra stripes or broad anatomical hole. Small dark triangular recess at upper-right inner cuff in flex remains a review item; thickness is retained.",
+    "Fresh collarExtreme shows obvious white teeth on the shoulder below the dark collar at screenshot x1173..1268,y603..617. This is stronger than the small resting flecks and remains a visible defect.",
+    "Fresh IdleMid whole silhouette coherent, with dark hem patch visible below pocket at right edge."
+  ],
+  "openIssues": [
+    "Visible white shoulder teeth beneath collar during collarExtreme; identify exact posed primitive and fix geometry/weights. No masking, double-sided materials or removed anatomy.",
+    "Dark angular hem patches below pocket/hand remain visible and unresolved. Do not equate central/right hem-normal improvement with complete hem repair.",
+    "Tiny pale collar slits/flecks remain.",
+    "Small cuff interior recess in flex needs proportionate visual review."
+  ],
+  "verification": [
+    "LOD0 collar five Idle phases plus extreme; cuffs flex/extend30 and twist25; shell manifold and skin weights pass.",
+    "LOD1/2 108 changed-module pose checks pass with zero inverted triangles/invalid skin weights; six cloth shells closed manifold.",
+    "Each far LOD preserves 23 unrelated modules byte-for-byte, canonical body positions/weights, materials, 49-joint skin/binds and animation outputs; time exported0..3."
+  ],
+  "pending": [
+    "Exact posed collar/hem diagnosis and source correction; V10c and its far LODs are intermediate only, do not install.",
+    "Fresh candidate LOD1/2 visual review and transitions",
+    "Final hem/collar assessment",
+    "Root-only installation and installed-state visual/interactions review",
+    "Exact standalone and installer acceptance"
+  ],
+  "reviewedViews": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_cuff_threequarter.png",
+      "sha256": "cf17dc58adc0449f6c7e2823cf45fc50bf8f2a3e8551274dbdb910a4a6b0946f",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_collar_threequarter.png",
+      "sha256": "949310aa48639a622241699476645563f08bbe21cc3092c420da8cbca7f123cc",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_full_threequarter_left.png",
+      "sha256": "16a00ca19f64ad3545060b248554bcfc66c9f7d4dd26bd95d0288a60554e9161",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_left_cuff.png",
+      "sha256": "95bd9ad01c7e787649b04c8fb2e7c0c516bd6d84355a77ea9077202ef9e3cbd2",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_left_collar.png",
+      "sha256": "ab6e3111a8401e64a4abdc359fe6e4f98dc29eb9d2e0d414b3ac2173c822c870",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_profile.png",
+      "sha256": "65a18039b19c712edb4a4868ef51f0d6473c9c23ac38ff336e9e58b41378e9f9",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_cuff_flex.png",
+      "sha256": "9df3a37853ea4b3e6b1f4e7ee0ff7194d1d604da3ebaa1e9a7fe7e466b041d06",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_cuff_extend.png",
+      "sha256": "ca49e589c36519051da35c828da0e9153a82ae86c927bb9ee55f68f750742154",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_cuff_twist.png",
+      "sha256": "673ec80cdfcf3013d5856e13c7be9977f9c0b449a9930ddb1c1117ccd8eb6851",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_collar_extreme.png",
+      "sha256": "2a07acc102a6fef78cf54c0e9a44cf20b74387ca75acf6fcc75a7a89ff4b8ae9",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_idle_mid.png",
+      "sha256": "a8e8a953bffc7699c96449dd2674ea6345ea97a7e25519fd03b3ff01e89ec5b1",
+      "imageArchived": false
+    }
+  ],
+  "sourcePolicy": "Editable blends are self-contained geometry handoff. Scripts are provenance snapshots referencing the original staging layout and retained V7b sources. Historical statuses remain unchanged; this receipt describes current scope.",
+  "cpuPredictionPolicy": "Measured-pose prediction and mesh-ID diagrams diagnose geometry only. Near-visible segment counts use a conservative1.5mm tolerance, not exact visibility proof."
+}

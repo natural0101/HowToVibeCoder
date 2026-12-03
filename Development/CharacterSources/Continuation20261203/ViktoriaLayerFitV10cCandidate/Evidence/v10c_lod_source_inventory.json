@@ -1,0 +1,143 @@
+[
+  {
+    "lod": 0,
+    "modules": {
+      "Jacket_Body": {
+        "vertices": 6523,
+        "faces": 12499,
+        "triangles": 12499,
+        "positionsHash": "a3316e23fcc6e37901ccedb3a9923bfd620cdfd04e13980ea517232444e523aa"
+      },
+      "Jacket_Collar": {
+        "vertices": 2712,
+        "faces": 2710,
+        "triangles": 5420,
+        "positionsHash": "0700bc50a32bb8439978bbc0efe81ec907e1832650d0f7be544231d9928884e4"
+      },
+      "Shirt_Cuff_L": {
+        "vertices": 175,
+        "faces": 350,
+        "triangles": 350,
+        "positionsHash": "dd948a4f909a16b47f3fe6bc2022468de16d8a6bb5136462b92e884fbb2628e9"
+      },
+      "Shirt_Cuff_R": {
+        "vertices": 175,
+        "faces": 350,
+        "triangles": 350,
+        "positionsHash": "dd38782ca4576418692e62a9379d1fbc3e8817fdd532e4765d00be65fd2a3a03"
+      },
+      "Hand_L": {
+        "vertices": 2519,
+        "faces": 5000,
+        "triangles": 5000,
+        "positionsHash": "9135fe236f71b101361f365cf6376bf1f16bf9d46eae14faf94009cc55b4136d"
+      },
+      "Hand_R": {
+        "vertices": 2517,
+        "faces": 4999,
+        "triangles": 4999,
+        "positionsHash": "0093ff905211ba18c713211c3c7525b1a144b0d58cb95dcf4e773917fbd15024"
+      },
+      "REFERENCE_Anatomy": {
+        "vertices": 13380,
+        "faces": 13378,
+        "triangles": 26756,
+        "positionsHash": "aee53401e8589cdc54fdd5dcd53d84b0b2c475774bdc2fc3a6d91c26af8e2c5d"
+      }
+    }
+  },
+  {
+    "lod": 1,
+    "modules": {
+      "Jacket_Body": {
+        "vertices": 3561,
+        "faces": 6729,
+        "triangles": 6729,
+        "positionsHash": "372d2c293b74227ae5e0a19607c069c04dde8851ea7e126b2c021c8f92d526fb"
+      },
+      "Jacket_Collar": {
+        "vertices": 2712,
+        "faces": 2710,
+        "triangles": 5420,
+        "positionsHash": "0700bc50a32bb8439978bbc0efe81ec907e1832650d0f7be544231d9928884e4"
+      },
+      "Shirt_Cuff_L": {
+        "vertices": 125,
+        "faces": 250,
+        "triangles": 250,
+        "positionsHash": "45107792eda4df0759771a9ab3d654fd111555cf48402ad9d9bec6ef00dd12b3"
+      },
+      "Shirt_Cuff_R": {
+        "vertices": 125,
+        "faces": 250,
+        "triangles": 250,
+        "positionsHash": "dce04a2dae3d3ffbd729bb997edf448e64e29883b526d8ae25627be72d1e984d"
+      },
+      "Hand_L": {
+        "vertices": 1264,
+        "faces": 2500,
+        "triangles": 2500,
+        "positionsHash": "f1c9dbdc4d433a55cb9ea3ab41e2b790f66b3bb93a51c32dde5574d28bf2da28"
+      },
+      "Hand_R": {
+        "vertices": 1263,
+        "faces": 2500,
+        "triangles": 2500,
+        "positionsHash": "9118dfe88c179fdff1cb12c83507b48a2ddc6653f4505135e4de77bce82d5ae2"
+      },
+      "REFERENCE_Anatomy": {
+        "vertices": 13380,
+        "faces": 13378,
+        "triangles": 26756,
+        "positionsHash": "aee53401e8589cdc54fdd5dcd53d84b0b2c475774bdc2fc3a6d91c26af8e2c5d"
+      }
+    }
+  },
+  {
+    "lod": 2,
+    "modules": {
+      "Jacket_Body": {
+        "vertices": 1321,
+        "faces": 2403,
+        "triangles": 2403,
+        "positionsHash": "afabf278c5e7b4ec8427c66f40b0d9c156239d2136d62ee7fe58e79d96aee16f"
+      },
+      "Jacket_Collar": {
+        "vertices": 2712,
+        "faces": 2710,
+        "triangles": 5420,
+        "positionsHash": "0700bc50a32bb8439978bbc0efe81ec907e1832650d0f7be544231d9928884e4"
+      },
+      "Shirt_Cuff_L": {
+        "vertices": 75,
+        "faces": 150,
+        "triangles": 150,
+        "positionsHash": "44a60280b841996301102e4e3b5f086a835e2690a15d09b7b1d1dda3c8f5d780"
+      },
+      "Shirt_Cuff_R": {
+        "vertices": 75,
+        "faces": 150,
+        "triangles": 150,
+        "positionsHash": "3ff3b2eacc0a924d58ea264a8b76e4573e8e41790b96094580d95649bca5419b"
+      },
+      "Hand_L": {
+        "vertices": 509,
+        "faces": 1000,
+        "triangles": 1000,
+        "positionsHash": "6cb4383916257b45292aa2c8569498374efd9efa13b815ab707678755dbaf01e"
+      },
+      "Hand_R": {
+        "vertices": 508,
+        "faces": 1000,
+        "triangles": 1000,
+        "positionsHash": "a7a647494e28ab74b3ba8cbe593b69807c45e106b0c732d8f165f4b4cc24acfa"
+      },
+      "REFERENCE_Anatomy": {
+        "vertices": 13380,
+        "faces": 13378,
+        "triangles": 26756,
+        "positionsHash": "aee53401e8589cdc54fdd5dcd53d84b0b2c475774bdc2fc3a6d91c26af8e2c5d"
+      }
+    }
+  }
+]

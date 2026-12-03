@@ -1,0 +1,13 @@
+{
+  "status": "INVALID_WRAPPER_PHASE_REJECTED_BEFORE_CHILD",
+  "requested_seconds": 95,
+  "allowed_range_seconds": [
+    1,
+    90
+  ],
+  "phase_child_started": false,
+  "campaign_run_started": false,
+  "campaign_inference": "None. This wrapper rejection is not a failed campaign attempt and must not be conflated with later successful125705 run.",
+  "root_report": "Owned126716 native exit0/exactrestore; wrapper20261203_131508_285959.",
+  "watchdog_seconds_unchanged": 180
+}

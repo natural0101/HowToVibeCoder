@@ -1,0 +1,1022 @@
+{
+  "status": "ACTUAL_F2_RENDERER_SUBMESH_RAYS_V2",
+  "rows": [
+    {
+      "pixel": [
+        1815.0,
+        80.0,
+        0.0
+      ],
+      "hits": [
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 741,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 6.688787,
+          "point": [
+            -6.21331358,
+            4.34,
+            18.04579
+          ],
+          "vertices": [
+            [
+              -5.905469,
+              4.34,
+              17.94
+            ],
+            [
+              -5.905469,
+              4.34,
+              18.06
+            ],
+            [
+              -7.719531,
+              4.34,
+              18.06
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 177,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": true,
+          "distance": 6.68878746,
+          "point": [
+            -6.213314,
+            4.34,
+            18.04579
+          ],
+          "vertices": [
+            [
+              -6.0199995,
+              4.34,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.34,
+              23.952
+            ],
+            [
+              -25.98,
+              4.34,
+              23.952
+            ]
+          ]
+        },
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 746,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 6.84177732,
+          "point": [
+            -6.35241652,
+            4.39999962,
+            18.0244255
+          ],
+          "vertices": [
+            [
+              -7.719531,
+              4.39999962,
+              17.94
+            ],
+            [
+              -5.905469,
+              4.39999962,
+              18.06
+            ],
+            [
+              -5.905469,
+              4.39999962,
+              17.94
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 182,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": false,
+          "distance": 6.99476862,
+          "point": [
+            -6.491521,
+            4.45999956,
+            18.0030632
+          ],
+          "vertices": [
+            [
+              -25.98,
+              4.46,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              -23.952
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1563,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 175.114517,
+          "point": [
+            -159.350876,
+            70.39311,
+            -5.47234964
+          ],
+          "vertices": [
+            [
+              -159.3129,
+              69.1555557,
+              -5.55379963
+            ],
+            [
+              -159.3129,
+              72.0,
+              -5.55379963
+            ],
+            [
+              -163.858917,
+              72.0,
+              4.195173
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1552,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 179.211823,
+          "point": [
+            -163.076263,
+            71.99999,
+            -6.04447746
+          ],
+          "vertices": [
+            [
+              -169.804825,
+              72.0,
+              -12.14105
+            ],
+            [
+              -163.858917,
+              72.0,
+              4.195173
+            ],
+            [
+              -159.3129,
+              72.0,
+              -5.55379963
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        1824.0,
+        96.0,
+        0.0
+      ],
+      "hits": [
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 741,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 6.939422,
+          "point": [
+            -6.486785,
+            4.34,
+            18.0374546
+          ],
+          "vertices": [
+            [
+              -5.905469,
+              4.34,
+              17.94
+            ],
+            [
+              -5.905469,
+              4.34,
+              18.06
+            ],
+            [
+              -7.719531,
+              4.34,
+              18.06
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 177,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": true,
+          "distance": 6.93942261,
+          "point": [
+            -6.486785,
+            4.34,
+            18.0374546
+          ],
+          "vertices": [
+            [
+              -6.0199995,
+              4.34,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.34,
+              23.952
+            ],
+            [
+              -25.98,
+              4.34,
+              23.952
+            ]
+          ]
+        },
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 747,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 7.098025,
+          "point": [
+            -6.63201046,
+            4.39999962,
+            18.0159054
+          ],
+          "vertices": [
+            [
+              -7.719531,
+              4.39999962,
+              17.94
+            ],
+            [
+              -7.719531,
+              4.39999962,
+              18.06
+            ],
+            [
+              -5.905469,
+              4.39999962,
+              18.06
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 182,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": false,
+          "distance": 7.25662947,
+          "point": [
+            -6.777238,
+            4.46,
+            17.9943542
+          ],
+          "vertices": [
+            [
+              -25.98,
+              4.46,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              -23.952
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 3,
+          "triangle": 223,
+          "material": "Mat_Evo_CrownGlass",
+          "materialSlot": 3,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 175.081467,
+          "point": [
+            -160.447189,
+            67.94838,
+            -4.808072
+          ],
+          "vertices": [
+            [
+              -160.138382,
+              66.4,
+              -5.61414671
+            ],
+            [
+              -160.179642,
+              68.62222,
+              -5.31924152
+            ],
+            [
+              -161.613434,
+              68.62222,
+              -2.24446487
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 4,
+          "triangle": 5,
+          "material": "Mat_Evo_WarmRim",
+          "materialSlot": 4,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 175.922836,
+          "point": [
+            -161.21759,
+            68.26668,
+            -4.92238951
+          ],
+          "vertices": [
+            [
+              -163.858917,
+              68.26667,
+              4.195173
+            ],
+            [
+              -169.804825,
+              68.26667,
+              -12.14105
+            ],
+            [
+              -159.3129,
+              68.26667,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 3,
+          "triangle": 29,
+          "material": "Mat_Evo_CrownGlass",
+          "materialSlot": 3,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 176.862671,
+          "point": [
+            -162.078171,
+            68.6222153,
+            -5.050085
+          ],
+          "vertices": [
+            [
+              -163.945358,
+              68.62222,
+              -8.651377
+            ],
+            [
+              -163.047226,
+              68.62222,
+              0.8303114
+            ],
+            [
+              -160.179642,
+              68.62222,
+              -5.31924152
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 4,
+          "triangle": 12,
+          "material": "Mat_Evo_WarmRim",
+          "materialSlot": 4,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 177.802567,
+          "point": [
+            -162.938782,
+            68.9777756,
+            -5.177789
+          ],
+          "vertices": [
+            [
+              -169.804825,
+              68.97778,
+              -12.14105
+            ],
+            [
+              -163.858917,
+              68.97778,
+              4.195173
+            ],
+            [
+              -159.3129,
+              68.97778,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1545,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 178.2725,
+          "point": [
+            -163.3691,
+            69.1555557,
+            -5.24164
+          ],
+          "vertices": [
+            [
+              -163.858917,
+              69.1555557,
+              4.195173
+            ],
+            [
+              -169.804825,
+              69.1555557,
+              -12.14105
+            ],
+            [
+              -159.3129,
+              69.1555557,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1558,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 185.791489,
+          "point": [
+            -170.253891,
+            72.0,
+            -6.263247
+          ],
+          "vertices": [
+            [
+              -169.804825,
+              72.0,
+              -12.14105
+            ],
+            [
+              -180.195145,
+              72.0,
+              10.1410713
+            ],
+            [
+              -170.446182,
+              72.0,
+              14.6870918
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        1830.0,
+        100.0,
+        0.0
+      ],
+      "hits": [
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 741,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 7.02199554,
+          "point": [
+            -6.578532,
+            4.34,
+            18.0461712
+          ],
+          "vertices": [
+            [
+              -5.905469,
+              4.34,
+              17.94
+            ],
+            [
+              -5.905469,
+              4.34,
+              18.06
+            ],
+            [
+              -7.719531,
+              4.34,
+              18.06
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 177,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": true,
+          "distance": 7.021996,
+          "point": [
+            -6.5785327,
+            4.34,
+            18.0461712
+          ],
+          "vertices": [
+            [
+              -6.0199995,
+              4.34,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.34,
+              23.952
+            ],
+            [
+              -25.98,
+              4.34,
+              23.952
+            ]
+          ]
+        },
+        {
+          "name": "f2_window_bay",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+          "sub": 1,
+          "triangle": 747,
+          "material": "Black anodized frame",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 7.182455,
+          "point": [
+            -6.725812,
+            4.39999962,
+            18.0248165
+          ],
+          "vertices": [
+            [
+              -7.719531,
+              4.39999962,
+              17.94
+            ],
+            [
+              -7.719531,
+              4.39999962,
+              18.06
+            ],
+            [
+              -5.905469,
+              4.39999962,
+              18.06
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 182,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": false,
+          "distance": 7.34291649,
+          "point": [
+            -6.87309361,
+            4.46,
+            18.0034618
+          ],
+          "vertices": [
+            [
+              -25.98,
+              4.46,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              -23.952
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 3,
+          "triangle": 222,
+          "material": "Mat_Evo_CrownGlass",
+          "materialSlot": 3,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 174.951065,
+          "point": [
+            -160.7142,
+            67.1326752,
+            -4.302133
+          ],
+          "vertices": [
+            [
+              -160.138382,
+              66.4,
+              -5.61414671
+            ],
+            [
+              -161.613434,
+              68.62222,
+              -2.24446487
+            ],
+            [
+              -161.529419,
+              66.4,
+              -2.4898212
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 4,
+          "triangle": 5,
+          "material": "Mat_Evo_WarmRim",
+          "materialSlot": 4,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 177.983749,
+          "point": [
+            -163.497787,
+            68.26666,
+            -4.70572853
+          ],
+          "vertices": [
+            [
+              -163.858917,
+              68.26667,
+              4.195173
+            ],
+            [
+              -169.804825,
+              68.26667,
+              -12.14105
+            ],
+            [
+              -159.3129,
+              68.26667,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 3,
+          "triangle": 34,
+          "material": "Mat_Evo_CrownGlass",
+          "materialSlot": 3,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 178.934631,
+          "point": [
+            -164.37056,
+            68.62222,
+            -4.83227348
+          ],
+          "vertices": [
+            [
+              -170.09491,
+              68.62222,
+              -11.51896
+            ],
+            [
+              -164.481018,
+              68.62222,
+              3.90508747
+            ],
+            [
+              -163.945358,
+              68.62222,
+              -8.651377
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 4,
+          "triangle": 12,
+          "material": "Mat_Evo_WarmRim",
+          "materialSlot": 4,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 179.885544,
+          "point": [
+            -165.243378,
+            68.97779,
+            -4.95882273
+          ],
+          "vertices": [
+            [
+              -169.804825,
+              68.97778,
+              -12.14105
+            ],
+            [
+              -163.858917,
+              68.97778,
+              4.195173
+            ],
+            [
+              -159.3129,
+              68.97778,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1545,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": true,
+          "distance": 180.360931,
+          "point": [
+            -165.679718,
+            69.15555,
+            -5.022088
+          ],
+          "vertices": [
+            [
+              -163.858917,
+              69.1555557,
+              4.195173
+            ],
+            [
+              -169.804825,
+              69.1555557,
+              -12.14105
+            ],
+            [
+              -159.3129,
+              69.1555557,
+              -5.55379963
+            ]
+          ]
+        },
+        {
+          "name": "f1_skyline_evolution",
+          "parent": "f1_skyline_evolution",
+          "asset": "Assets/Models/Floor1_AAA/f1_skyline_evolution.glb",
+          "sub": 1,
+          "triangle": 1559,
+          "material": "Mat_Evo_WhiteRibbon",
+          "materialSlot": 1,
+          "firstSub": 0,
+          "staticBatch": false,
+          "frontFacing": false,
+          "distance": 187.967941,
+          "point": [
+            -172.6619,
+            71.99999,
+            -6.034443
+          ],
+          "vertices": [
+            [
+              -180.195145,
+              72.0,
+              10.1410713
+            ],
+            [
+              -169.804825,
+              72.0,
+              -12.14105
+            ],
+            [
+              -186.141052,
+              72.0,
+              -6.195152
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        1820.0,
+        60.0,
+        0.0
+      ],
+      "hits": [
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 179,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": true,
+          "distance": 6.49107838,
+          "point": [
+            -6.0,
+            4.35000134,
+            18.0953865
+          ],
+          "vertices": [
+            [
+              -6.0,
+              4.342,
+              23.952
+            ],
+            [
+              -6.0,
+              4.342,
+              -23.952
+            ],
+            [
+              -6.0,
+              4.458,
+              -23.952
+            ]
+          ]
+        },
+        {
+          "name": "f2_ceiling_plain",
+          "parent": "Floor2_HR_Architecture",
+          "asset": "",
+          "sub": 0,
+          "triangle": 182,
+          "material": "Warm white mineral plaster",
+          "materialSlot": 0,
+          "firstSub": 0,
+          "staticBatch": true,
+          "frontFacing": false,
+          "distance": 6.76249075,
+          "point": [
+            -6.24535,
+            4.46,
+            18.0583954
+          ],
+          "vertices": [
+            [
+              -25.98,
+              4.46,
+              -23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              23.952
+            ],
+            [
+              -6.0199995,
+              4.46,
+              -23.952
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "assetWrites": false
+}

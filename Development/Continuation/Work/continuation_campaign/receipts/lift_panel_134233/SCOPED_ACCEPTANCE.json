@@ -1,0 +1,117 @@
+{
+  "status": "NATIVE_EDITOR_LIFT_PANEL_V2_SCOPED_DESIGN_PASS",
+  "source_sha256": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+  "native_route": "StrictContinue genuine125705 -> ordinary exit interaction -> native Closing/Moving/Opening -> F3 arrival",
+  "parent_checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "new_checkpoint_created": false,
+  "root_visual_review": "Root opened all six fresh1080/720 PNGs: compact panel seated on wall below ceiling, bold digits/arrow legible and centered, no clipping. Scoped Editor design PASS.",
+  "worker_visual_review": "Worker opened fresh moving1920x1080; observed compact physical panel below ceiling with visible centered arrow and03.",
+  "session_outcome": "Root reports owned136140 nativeexit0 and exactrestore; wrapper134413_921723 independently shows graceful exit after terminalPASS, not native exit/restore itself.",
+  "readbacks": [
+    {
+      "phase": "departure",
+      "text": "02",
+      "status": "READ_ONLY_NATIVE_LIFT_PANEL_V2_CONTRACT_PASS",
+      "panel_dimensions": [
+        0.72,
+        0.2,
+        0.032
+      ],
+      "panel_local": [
+        0.0,
+        2.66,
+        -4.408
+      ],
+      "font_name": "Lift Onest Bold",
+      "font_family": "Onest",
+      "font_internal_style": "Regular",
+      "font_size": 1.4,
+      "glyph_count": 2
+    },
+    {
+      "phase": "moving",
+      "text": "↑  03",
+      "status": "READ_ONLY_NATIVE_LIFT_PANEL_V2_CONTRACT_PASS",
+      "panel_dimensions": [
+        0.72,
+        0.2,
+        0.032
+      ],
+      "panel_local": [
+        0.0,
+        2.66,
+        -4.408
+      ],
+      "font_name": "Lift Onest Bold",
+      "font_family": "Onest",
+      "font_internal_style": "Regular",
+      "font_size": 1.4,
+      "glyph_count": 3
+    },
+    {
+      "phase": "arrival",
+      "text": "03",
+      "status": "READ_ONLY_NATIVE_LIFT_PANEL_V2_CONTRACT_PASS",
+      "panel_dimensions": [
+        0.72,
+        0.2,
+        0.032
+      ],
+      "panel_local": [
+        0.0,
+        2.66,
+        -4.408
+      ],
+      "font_name": "Lift Onest Bold",
+      "font_family": "Onest",
+      "font_internal_style": "Regular",
+      "font_size": 1.4,
+      "glyph_count": 2
+    }
+  ],
+  "images": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-departure-1920x1080.png",
+      "sha256": "056c777ffc9337a17d5aab02ebff2916ac2a9d555731f38514aeab9bf99fcd64",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-departure-1280x720.png",
+      "sha256": "478fc7af875df6f9f448914fa0b687ad39fe2cd2a4f4c15200613a461b04f083",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-moving-1920x1080.png",
+      "sha256": "9517df4a897cac805ee7f8af6b4e0bf5aba2c7419d8fffee0fd3351f0e4a6b88",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-moving-1280x720.png",
+      "sha256": "7ded125a8bfedcbd09e01255b4f89529f5b0a973f42fd5cf4f3d232279152236",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-arrival-1920x1080.png",
+      "sha256": "14cccf36bc750ab1cd3ecfbf78884139f834721749622ece3e27a4ba3f2ad8e4",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\lift-arrival-1280x720.png",
+      "sha256": "efae46a0997a2ae9135577e133aa95fbca2a6820e012e60ad280dff111381d78",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "errors": [],
+  "ENV_01_closed": false,
+  "other_ENV_01_signs_open": true,
+  "whole_environment_accepted": false,
+  "standalone_accepted": false,
+  "installer_accepted_for_this_change": false,
+  "supersedes": "131837 visibility-only PASS with design rejection; panel-v1 CPU rejected backing retained as history."
+}

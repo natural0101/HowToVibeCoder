@@ -1,0 +1,129 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T10:20:18.709204+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/campaign-input-report.json",
+      "sha256": "17d9b7d9823617679e3d3d7ff398cc5d3844bf3499f8051e650f7c4135c01713",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\campaign-input-report.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/manifest.json",
+      "sha256": "74acbd29d35377a5698011d7eba849a6d0ca0f2906be0a0a3b43232aa86a488a",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\manifest.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/frames.csv",
+      "sha256": "e0ab34d06c86c2f31d654a0273b0bb5b085bf3794c6ba20f70083e085ca35763",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\frames.csv"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/phase-setup-receipt.json",
+      "sha256": "dfb82bcc29b5b4cfd08d936cda8af5da73723539e7fd7e555fc4317de8503233",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\phase-setup-receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/driver-launch-attempt.json",
+      "sha256": "6dfdc1403ebff23e31fb72c6fb98702577230e55bed93f82d02aba48d16e0f85",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\driver-launch-attempt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\open-saved-floor1.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\read-play-readiness.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/owned_wrapper_receipt.json",
+      "sha256": "74aeff52b511aa6de5185fbf0f8ba7806f18227bf66a1c56c0d6979b2a848d62",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_131600_669618\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/SCOPED_ACCEPTANCE.json",
+      "sha256": "53aa09b3eb418cc4e87819e125200a7288ba41577a53a534dcb05ae32286b501",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/wrapper_budget_rejected_131508/owned_wrapper_receipt.json",
+      "sha256": "c0e7c99e7e4dd4638146c6cee95e57796abda9850fffa8210107b56046f76e45",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_131508_285959\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/wrapper_budget_rejected_131508/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/wrapper_budget_rejected_131508/SCOPED_REJECTION.json",
+      "sha256": "07093e7133c4875efcfdedc9557bf352d773c9e1d52a3c2096d873e7fe435ca4",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/BoundedCampaignInputDriver.cs",
+      "sha256": "3c73cbfdc9115121404e28ce44429de3c9e9bafd5310b8d66f4f748dc0b19e4e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/checks_receipt.json",
+      "sha256": "9a4f6d17bc5d8df19fb48b75ba253d2e190d091f691a6d283352ad206c20eb30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/check_staging.py",
+      "sha256": "3cc5e0e24c9895e3e35c57d1310d3a3a2d3fd3ef6edbd4089e590f7a187cc8df",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\check_staging.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/freeze_receipt.json",
+      "sha256": "a51d9e2b984022f41403777ebeeac93304875bac8aed7bbf18d765647f94af7c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\freeze_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/parent_guard.py",
+      "sha256": "30f75cbe70b16565e87522718792742e5629bbc5cf9808384cca88e90a751f15",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\parent_guard.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/prepare_segment.py",
+      "sha256": "939c836a9b97559d7ea901fca26f51a9f39a6c70be39a8c9e030d05c3a5c3368",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\prepare_segment.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/README.md",
+      "sha256": "d88e7a356baf5ca97013edca42f6c3a5f4123fe2c61d321d1d0d6a239bd36295",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\README.md"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/read_indicator.cs",
+      "sha256": "07459b7f36ddbf9750ef09a993a442d041a9eb6e5c9c05791834452b0ea5ca30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\read_indicator.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/source_guards.json",
+      "sha256": "c94be7ab1e89638826d6fbde8cbf2be5b0006cef4ce401888877d4b8ffc4789a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_f2_125705\\source_guards.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_f2_125705/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_lift_visual_f2_125705_ready_v5.py",
+      "sha256": "705207ea72b65ac2d03d51ad4ec114b42ba994b54718d3cd7a1063a839bc4025",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_lift_visual_f2_125705_ready_v5.py"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/receipts/prelift_f2_125705/commit_ready_manifest.json",
+  "scope": "Successful native prelift parent, separately rejected pre-child wrapper, and frozen CPU-only lift observer. No saves/screenshots/compiled artifacts/Assets modifications or workercommit."
+}

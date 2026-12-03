@@ -1,0 +1,42 @@
+{
+  "status": "TRANSIENT_V10C_SIX_MESH_CANDIDATE_PIXELS_REVIEW_PENDING",
+  "candidateInstalled": false,
+  "originalMeshesRestored": true,
+  "materialsLightingRigAnd23OtherModulesUnchanged": true,
+  "view": "cuff_threequarter",
+  "lod": 0,
+  "pose": "wrist_flex30",
+  "capture": {
+    "status": "CAPTURED_TRANSIENT_V10C_LOD0_PIXELS_REVIEW_PENDING",
+    "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v7b-installed\\v10c_ext_cuff_flex.png",
+    "view": "cuff_threequarter",
+    "lod": 0,
+    "pose": "wrist_flex30",
+    "forcedRendererLevelForGeometryReview": true,
+    "naturalLodSwitchAccepted": false,
+    "requestedIdleSeconds": 0.0,
+    "frame": 76,
+    "normalizedTime": 0.0,
+    "clip": "f4_hr_viktoria_Idle",
+    "clipLength": 3.0,
+    "rendererCount": 29,
+    "sharedBones": 49,
+    "triangles": 115634,
+    "height": 1.76667869,
+    "footY": 0.0,
+    "camera": [
+      -13.6159964,
+      0.9154598,
+      14.7510824
+    ],
+    "aim": [
+      -13.3456764,
+      0.9954598,
+      14.9403629
+    ],
+    "sourcePaths": [
+      "",
+      "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb"
+    ]
+  }
+}

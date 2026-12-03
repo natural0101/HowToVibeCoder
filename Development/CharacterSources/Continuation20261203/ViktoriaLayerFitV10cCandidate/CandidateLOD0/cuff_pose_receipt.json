@@ -1,0 +1,41 @@
+{
+  "status": "CUFF_WRIST_POSES_PASS",
+  "rows": [
+    {
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "status": "PREPARED_NOT_RUN",
+  "created_utc": "2026-12-03T10:18:37.610436+00:00",
+  "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837",
+  "launch": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_131837\\launch.cs",
+  "source_sha256": "b2e3c453d56b879982aa3301d7d117406fa99905411ccacebf0ac027bd1dfa04",
+  "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\campaign-input-report.json",
+  "parent_checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "checkpoint_installed": false,
+  "segment_seconds": 60.0,
+  "hard_driver_deadline_seconds": 78.0,
+  "mutation_audit": "PASS",
+  "exception": "Single guarded initial Btn_Play callback only; Continue, Pause and Save use InputSystem mouse/keyboard events",
+  "editor_launcher": "live_editor.py only,180s unchanged"
+}

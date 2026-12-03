@@ -1,0 +1,40 @@
+{
+  "status": "SCOPED_EDITOR_WINDOW_TRANSOM_CLEARANCE_ACCEPTED",
+  "root_review": "Root viewed all three fresh installed105206 views: native1080,offset1080,720. Installed top-junction defect fixed; no broad environment acceptance.",
+  "worker_review": "Fresh installed_offset1920 opened; top junction continuous, old triangular frame intrusion absent.",
+  "geometry_receipt": "geometry_verification.json",
+  "root_session_pid": 123664,
+  "exit_request": "Root requested Exit(0); process ended. Native exit code was not recovered after compaction and is NOT asserted.",
+  "native_exit_code": null,
+  "owner_restore": "Root independently compared player+editor registry snapshots and every saved byte against qa-session-state.restored.pickle: exactPASS.",
+  "capture_source_unchanged": true,
+  "console_errors_before": 0,
+  "console_errors_after": 0,
+  "images": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-installed\\20261203_105206\\installed_1920.png",
+      "sha256": "2a5bc2ff760728aa08e9ad994972346ae90465280d9290f3efaff9d939d6be99",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-installed\\20261203_105206\\installed_offset_1920.png",
+      "sha256": "5f3902f5345ed47082131ed600f5190322b633fa7972eb33f87a6dcd47872935",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-installed\\20261203_105206\\installed_1280.png",
+      "sha256": "792cacebbc62f30a8049cf87509ccf46ec9fc199b6b8ab065301087cc1a9db50",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "precise_fix": "Only upper transom center4.37->4.36 and height.06->.08: underside4.34->4.32m, fixed20mm separation from ceiling underside4.34m, top4.40 unchanged. Glass geometry/normals/indices and materials exact, lower frame unchanged;940triangles/0nonmanifold.",
+  "installed_generator_sha256": "20efc90e63c4317d103baa303fe65e5c29ca89334a917a1f55aaa37f60a1b630",
+  "installed_glb_sha256": "46a259d56a7daeab9bd3df7b09b5d158cf17f3e09ee000e69a3a18681982ab98",
+  "standalone_accepted": false,
+  "installer_accepted_for_fix": false,
+  "ENV_03_closed": false,
+  "no_png_save_blend_glb_bytes_archived": true
+}

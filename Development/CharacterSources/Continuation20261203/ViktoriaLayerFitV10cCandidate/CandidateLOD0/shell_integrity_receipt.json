@@ -1,0 +1,32 @@
+{
+  "status": "CLOSED_MANIFOLD_CLOTH_SHELLS_AND_SKIN_PASS",
+  "rows": [
+    {
+      "name": "Jacket_Collar",
+      "vertices": 2712,
+      "faces": 2712,
+      "nonManifoldEdges": 0,
+      "looseVertices": 0,
+      "invalidSkinVertices": 0,
+      "nonFiniteVertices": 0
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "vertices": 175,
+      "faces": 350,
+      "nonManifoldEdges": 0,
+      "looseVertices": 0,
+      "invalidSkinVertices": 0,
+      "nonFiniteVertices": 0
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "vertices": 175,
+      "faces": 350,
+      "nonManifoldEdges": 0,
+      "looseVertices": 0,
+      "invalidSkinVertices": 0,
+      "nonFiniteVertices": 0
+    }
+  ]
+}

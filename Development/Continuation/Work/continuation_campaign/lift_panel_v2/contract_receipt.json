@@ -1,0 +1,24 @@
+{
+  "status": "STAGED_CONTRACT_PASS",
+  "created_utc": "2026-12-03T10:37:22.578915+00:00",
+  "source_sha256": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+  "candidate_sha256": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+  "before_source_preserved": true,
+  "TryBegin_Model_unchanged": true,
+  "PlayDoor_through_Cleanup_unchanged": true,
+  "TTF_data_included_and_registry_guid_present": true,
+  "runtime_compile": {
+    "exit_code_observed": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dll_sha256": "6e01a25145440b7ecc6d41950a9ac9c332682295cb7932410ee7915bd6f20e24"
+  },
+  "editor_compile": {
+    "exit_code_observed": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dll_sha256": "aad2d0e7b71fc211b2ca0bbae98eb080f3d226161c304bbd8ff6aaa607af23cf"
+  },
+  "geometry_font_receipt_sha256": "ae383ba7ffe55b8a2be16f2a126dd12267fc91795fa8994a690ab5b2c9a9cf11",
+  "Assets_source_unchanged": true,
+  "live_acceptance": false,
+  "standalone_acceptance": false
+}

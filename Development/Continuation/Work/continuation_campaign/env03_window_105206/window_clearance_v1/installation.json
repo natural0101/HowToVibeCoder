@@ -1,0 +1,22 @@
+{
+  "status": "INSTALLED_LIVE_REVIEW_PENDING",
+  "glassGeometryNormalsIndicesExact": true,
+  "materialsExact": true,
+  "unusedUvRepacked": true,
+  "noTextures": true,
+  "lowerFrameGeometryExact": true,
+  "triangles": 940,
+  "nonManifoldEdges": 0,
+  "entries": [
+    {
+      "target": "BuildTools/generate_floor2_cad.py",
+      "before": "6d564abbb380f8aed2781cc575958b5b8d22641864f64d701c7c24873908cd27",
+      "after": "20efc90e63c4317d103baa303fe65e5c29ca89334a917a1f55aaa37f60a1b630"
+    },
+    {
+      "target": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+      "before": "1a96ca100a0f17c2f2423933b23b8d519d681ec193de08f3e441c13cebe7710a",
+      "after": "46a259d56a7daeab9bd3df7b09b5d158cf17f3e09ee000e69a3a18681982ab98"
+    }
+  ]
+}

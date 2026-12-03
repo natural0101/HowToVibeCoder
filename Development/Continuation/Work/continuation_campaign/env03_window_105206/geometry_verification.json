@@ -1,0 +1,87 @@
+{
+  "status": "INSTALLED_WINDOW_TRANSOM_GEOMETRY_VERIFIED",
+  "created_utc": "2026-12-03T10:56:14.598791+00:00",
+  "source_entries": [
+    {
+      "target": "BuildTools/generate_floor2_cad.py",
+      "before": "6d564abbb380f8aed2781cc575958b5b8d22641864f64d701c7c24873908cd27",
+      "after": "20efc90e63c4317d103baa303fe65e5c29ca89334a917a1f55aaa37f60a1b630"
+    },
+    {
+      "target": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+      "before": "1a96ca100a0f17c2f2423933b23b8d519d681ec193de08f3e441c13cebe7710a",
+      "after": "46a259d56a7daeab9bd3df7b09b5d158cf17f3e09ee000e69a3a18681982ab98"
+    }
+  ],
+  "old_glb_sha256": "1a96ca100a0f17c2f2423933b23b8d519d681ec193de08f3e441c13cebe7710a",
+  "installed_glb_sha256": "46a259d56a7daeab9bd3df7b09b5d158cf17f3e09ee000e69a3a18681982ab98",
+  "glass_positions_normals_indices_exact": true,
+  "materials_exact": true,
+  "no_textures": true,
+  "lower_frame_geometry_normals_exact_rounded_1e6": true,
+  "triangles": 940,
+  "non_manifold_welded_edges": 0,
+  "top_transom_before": {
+    "min_y": 4.340000152587891,
+    "max_y": 4.400000095367432,
+    "unique_y": [
+      4.34,
+      4.340668,
+      4.341317,
+      4.342503,
+      4.342609,
+      4.345,
+      4.394,
+      4.395,
+      4.39687,
+      4.396996,
+      4.397391,
+      4.397497,
+      4.39842,
+      4.398683,
+      4.399199,
+      4.399332,
+      4.4
+    ]
+  },
+  "top_transom_after": {
+    "min_y": 4.320000171661377,
+    "max_y": 4.400000095367432,
+    "unique_y": [
+      4.32,
+      4.320668,
+      4.321317,
+      4.322503,
+      4.322609,
+      4.325,
+      4.394,
+      4.395,
+      4.39687,
+      4.396996,
+      4.397391,
+      4.397497,
+      4.39842,
+      4.398684,
+      4.399199,
+      4.399332,
+      4.4
+    ]
+  },
+  "precise_change": "Generator upper transom center4.37->4.36m and height.06->.08m, preserving top4.40m. Lower plane4.34->4.32m separates by20mm from ceiling soffit4.34m. Bottom transom unchanged.",
+  "source_cause": "Actual renderer ray and primitive isolation identify Black anodized frame underside at coplanar ceiling junction, not glass or static batching.",
+  "source_unchanged_during_root_capture": true,
+  "console_before": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "console_after": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "legacy_phase_status": "TRANSIENT_NORMAL_AB_CAPTURED_REVIEW_PENDING is inherited helper wording; root acceptance recorded separately, never rewritten.",
+  "standalone_accepted": false,
+  "whole_ENV03_closed": false,
+  "worker_Assets_writes": false
+}

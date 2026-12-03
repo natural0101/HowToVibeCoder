@@ -1,0 +1,20 @@
+{
+  "status": "FROZEN_PANEL_V2_OBSERVER_NOT_PREPARED",
+  "created_utc": "2026-12-03T10:42:10.784695+00:00",
+  "source_guards": {
+    "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+    "Library/PackageCache/com.unity.pipeline@c0af79690db1/Editor/Commands/Capture/CaptureCommands.cs": "d7c81d6316f342885a8bf27323140fd868eb60b49dc3a5ee2f0a906ffab49071",
+    "Assets/Fonts/Onest-Bold.ttf": "d19c6d92dffda37ff1d926a3062d62e3fdffffa2187a9ccfed5f0d8a0ac6ad7e",
+    "Assets/Fonts/Onest-Bold.ttf.meta": "cd173db9b9b7cf5c0e74b232fb23e5e87d89ab8b5febe248511b3b750f442565",
+    "Assets/Models/Environment/elevator_lobby_facade.glb": "4a085680b2d0bc38aac7b88c62def48bcb514c8b6c13601fdaab2106f3b5bff1",
+    "Assets/Models/Environment/prop_elevator_cabin_panel.glb": "f916638fbd755d1932a508247a3cbe6a7cc00f04ec6e04bd31ff094db89b1817",
+    "Assets/Models/Environment/elevator_cabin_upper_shell.glb": "3adbfb4c908cb35804e6f26471bc892c5d956a5d2441ea5db3c31cc939f0497f"
+  },
+  "driver_sha256": "286384ebf73a32cd17feea0b01d65070695798e5c58af965ea40b8f2887dff85",
+  "read_indicator_sha256": "69b7d537b2e45de7676a36586b895169c996678191e0efec2d94a2a90bfad7e9",
+  "helper_sha256": "6e78ecf7c86bec1c19a16c335604c8f775fb66ff0dbb9d6e5fc33fe3ced1d3fa",
+  "helper": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_lift_panel_visual_f2_125705_v2_ready_v5.py",
+  "old_driver_sha256": "3c73cbfdc9115121404e28ce44429de3c9e9bafd5310b8d66f4f748dc0b19e4e",
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

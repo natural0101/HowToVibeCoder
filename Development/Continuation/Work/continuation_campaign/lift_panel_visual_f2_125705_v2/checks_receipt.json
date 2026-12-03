@@ -1,0 +1,32 @@
+{
+  "status": "PASS_CPU_FROZEN_NATIVE_LIFT_PANEL_V2_PARENT_125705",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "source_guards": "PASS",
+  "read_indicator_exact_snapshot_body": true,
+  "capture_dimensions": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "native_phases": {
+    "departure": "Closing, time>=0.2",
+    "moving": "Moving,time>=1",
+    "arrival": "Opening,time>=0.25"
+  },
+  "no_time_position_progress_writes": true,
+  "no_gameview_layout_change": true,
+  "live_acceptance": false,
+  "launch_manifest_issued": true,
+  "prepared_manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_134233\\manifest.json",
+  "parent_checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "actual_wrong_parents_rejected": true,
+  "mock_changed_owner_source_rejected": true,
+  "helper_sha256": "6e78ecf7c86bec1c19a16c335604c8f775fb66ff0dbb9d6e5fc33fe3ced1d3fa",
+  "driver_sha256": "286384ebf73a32cd17feea0b01d65070695798e5c58af965ea40b8f2887dff85"
+}

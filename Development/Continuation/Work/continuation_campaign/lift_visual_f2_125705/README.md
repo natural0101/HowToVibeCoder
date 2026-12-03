@@ -1,0 +1,5 @@
+# Frozen native F2→F3 lift indicator review
+
+Exact authored prelift parent is bound in runtime and preparation. Source SHA guards apply before prepare and root phase. Native Continue→ordinary Exit interaction→native ride; no combat, verdict, position, time or progress fixtures. Installed Pipeline renders actual LiftPassengerCamera at1920×1080 and1280×720 during Closing/departure, Moving and Opening/arrival. Six PNG files plus exact read_indicator snapshots. Camera capture source is explicit; screen resolution is separately reported and is not misrepresented as two GameView layouts. Native final floor screenshot is additional context.
+
+Camera capture API saves/restores targetTexture; observer checks camera transform and target restoration. Capture consumes native frames and never holds time. TMP geometry must already exist and match actual phase text; indicatorz must equal−4.32. Root must view all six images and inspect glyph clearance, arrow/digits, materials and framing. No standalone/overallENV01 closure from this Editor-only capture.60segment/78driver/180Editor unchanged. A missing phase or capture fails rather than staging a fixture.

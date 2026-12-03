@@ -1,0 +1,799 @@
+{
+  "status": "FAR_LOD_CHANGED_MODULE_POSE_AND_SHELL_PASS",
+  "rows": [
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 1,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 19,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 37,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 55,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": 73,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "extreme",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 1,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 19,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 37,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 55,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": 73,
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "extreme",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_flex30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_extend30",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Jacket_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Jacket_Collar",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Hand_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Hand_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "phase": "wrist_twist25",
+      "module": "Shirt_Cuff_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    }
+  ],
+  "shells": [
+    {
+      "lod": 1,
+      "name": "Jacket_Collar",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    },
+    {
+      "lod": 1,
+      "name": "Shirt_Cuff_L",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    },
+    {
+      "lod": 1,
+      "name": "Shirt_Cuff_R",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    },
+    {
+      "lod": 2,
+      "name": "Jacket_Collar",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    },
+    {
+      "lod": 2,
+      "name": "Shirt_Cuff_L",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    },
+    {
+      "lod": 2,
+      "name": "Shirt_Cuff_R",
+      "nonManifoldEdges": 0,
+      "looseVertices": 0
+    }
+  ]
+}

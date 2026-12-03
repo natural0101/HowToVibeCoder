@@ -1,0 +1,77 @@
+{
+  "candidateLOD0Only": true,
+  "LOD1And2AreInstalledV7bComparisonNotV10c": true,
+  "maximumViewsPerPhase": 3,
+  "cases": [
+    {
+      "label": "left_cuff",
+      "view": "cuff_threequarter_left",
+      "idleSeconds": 0,
+      "pose": "idle",
+      "lod": 0
+    },
+    {
+      "label": "left_collar",
+      "view": "collar_threequarter_left",
+      "idleSeconds": 0,
+      "pose": "idle",
+      "lod": 0
+    },
+    {
+      "label": "profile",
+      "view": "full_side",
+      "idleSeconds": 0,
+      "pose": "idle",
+      "lod": 0
+    },
+    {
+      "label": "cuff_flex",
+      "view": "cuff_threequarter",
+      "idleSeconds": 0,
+      "pose": "wrist_flex30",
+      "lod": 0
+    },
+    {
+      "label": "cuff_extend",
+      "view": "cuff_threequarter_left",
+      "idleSeconds": 0,
+      "pose": "wrist_extend30",
+      "lod": 0
+    },
+    {
+      "label": "cuff_twist",
+      "view": "cuff_threequarter",
+      "idleSeconds": 0,
+      "pose": "wrist_twist25",
+      "lod": 0
+    },
+    {
+      "label": "collar_extreme",
+      "view": "collar_threequarter",
+      "idleSeconds": 0,
+      "pose": "collar_extreme",
+      "lod": 0
+    },
+    {
+      "label": "idle_mid",
+      "view": "full_threequarter_left",
+      "idleSeconds": 1.5,
+      "pose": "idle",
+      "lod": 0
+    },
+    {
+      "label": "lod1_baseline",
+      "view": "full_threequarter_left",
+      "idleSeconds": 0,
+      "pose": "idle",
+      "lod": 1
+    },
+    {
+      "label": "lod2_baseline",
+      "view": "full_threequarter_left",
+      "idleSeconds": 0,
+      "pose": "idle",
+      "lod": 2
+    }
+  ]
+}

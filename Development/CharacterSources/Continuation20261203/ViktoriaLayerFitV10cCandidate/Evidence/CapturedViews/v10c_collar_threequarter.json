@@ -1,0 +1,32 @@
+{
+  "status": "CAPTURED_TRANSIENT_V10C_OVERLAY_PIXELS_REVIEW_PENDING",
+  "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v7b-installed\\v10c_collar_threequarter.png",
+  "view": "collar_threequarter",
+  "lod": 0,
+  "forcedRendererLevelForGeometryReview": true,
+  "naturalLodSwitchAccepted": false,
+  "requestedIdleSeconds": 0.0,
+  "frame": 99,
+  "normalizedTime": 0.0,
+  "clip": "f4_hr_viktoria_Idle",
+  "clipLength": 3.0,
+  "rendererCount": 29,
+  "sharedBones": 49,
+  "triangles": 115634,
+  "height": 1.76667869,
+  "footY": 0.0,
+  "camera": [
+    -13.53245,
+    1.49284351,
+    14.6286449
+  ],
+  "aim": [
+    -13.000001,
+    1.49284351,
+    15.00147
+  ],
+  "sourcePaths": [
+    "",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb"
+  ]
+}

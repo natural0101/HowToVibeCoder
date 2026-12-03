@@ -1,0 +1,29 @@
+{
+  "status": "NATIVE_F2_PRELIFT_CHECKPOINT_ACCEPTED",
+  "checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1",
+  "parent_checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "saved_state": {
+    "CurrentFloor": 2,
+    "Cash": 3375,
+    "OwnedWeaponsMask": 63,
+    "PlayerHp": 74.0,
+    "CoffeeCharges": 3,
+    "PlayerPos": {
+      "x": -0.7556484341621399,
+      "y": 0.07999992370605469,
+      "z": -18.921472549438477
+    }
+  },
+  "boss_defeated": true,
+  "boss_active": false,
+  "verdict": 1,
+  "finished": false,
+  "native_route": "StrictContinue093303→nativeFight2→VerdictContain→physicalNavigateExit without E→nativePauseSave",
+  "root_report": "Root viewed fresh0000578-native-pause-save.png; owned134340 native exit0/exactrestore; wrapper20261203_131600_669618.",
+  "checkpoint_capture_fix": "Forced checkpoint Shot plus native frame produced actual PNG despite pausedNow throttle; root inspected it.",
+  "lift_visual_parent": "125705",
+  "main_F4_branch_unmodified": true,
+  "lift_indicator_acceptance": false,
+  "standalone_acceptance": false,
+  "blanket_findings_closed": false
+}

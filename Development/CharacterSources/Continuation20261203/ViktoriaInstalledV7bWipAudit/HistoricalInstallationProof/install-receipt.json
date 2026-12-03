@@ -1,0 +1,24 @@
+{
+  "status": "SCOPED_INSTALL_RELOAD_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "result": {
+    "levels": 3,
+    "meshesPerLevel": [
+      29,
+      29,
+      29
+    ],
+    "rigBones": 49,
+    "idleSeconds": 3.0,
+    "uniqueMaterials": 15,
+    "thresholds": [
+      0.18,
+      0.08,
+      0.0
+    ]
+  },
+  "canonicalGuid": "2c3c0d887cba344419b14c874dccde36",
+  "anchorPreserved": true,
+  "collidersStationsPreserved": true,
+  "registryPreserved": true,
+  "backup": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v7b_install_v4\\atomic_20261203_081124_865_install\\transaction_backup"
+}

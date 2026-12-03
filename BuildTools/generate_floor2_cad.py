@@ -41,7 +41,8 @@ def ceiling():
 def glazing():
     box('Laminated glass',(0,0,2.2),(3.86,.025,4.24),clear,.006)
     for x in [-1.97,1.97]:box('Facade mullion',(x,0,2.2),(.06,.13,4.4),black,.006)
-    for z in [.03,4.37]:box('Facade transom',(0,0,z),(3.88,.13,.06),black,.005)
+    # Upper transom underside clears the ceiling soffit at 4.34 m.
+    for z,height in [(.03,.06),(4.36,.08)]:box('Facade transom',(0,0,z),(3.88,.13,height),black,.005)
 
 def slats():
     box('Acoustic backing',(0,.035,1.6),(2,.06,3.2),black,.005)

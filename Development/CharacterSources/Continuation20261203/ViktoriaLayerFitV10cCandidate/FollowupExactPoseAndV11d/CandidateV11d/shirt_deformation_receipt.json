@@ -1,0 +1,35 @@
+{
+  "status": "CPU_POSE_PASS",
+  "rows": [
+    {
+      "phase": 1,
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    },
+    {
+      "phase": 19,
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    },
+    {
+      "phase": 37,
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    },
+    {
+      "phase": 55,
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    },
+    {
+      "phase": 73,
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    },
+    {
+      "phase": "extreme",
+      "shirtInvertedTriangles": 0,
+      "collarRailSignedNearestSurface": {}
+    }
+  ]
+}

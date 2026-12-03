@@ -1,0 +1,22 @@
+{
+  "source_sha256": {
+    "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+    "Library/PackageCache/com.unity.pipeline@c0af79690db1/Editor/Commands/Capture/CaptureCommands.cs": "d7c81d6316f342885a8bf27323140fd868eb60b49dc3a5ee2f0a906ffab49071",
+    "Assets/Fonts/Onest-Bold.ttf": "d19c6d92dffda37ff1d926a3062d62e3fdffffa2187a9ccfed5f0d8a0ac6ad7e",
+    "Assets/Fonts/Onest-Bold.ttf.meta": "cd173db9b9b7cf5c0e74b232fb23e5e87d89ab8b5febe248511b3b750f442565",
+    "Assets/Models/Environment/elevator_lobby_facade.glb": "4a085680b2d0bc38aac7b88c62def48bcb514c8b6c13601fdaab2106f3b5bff1",
+    "Assets/Models/Environment/prop_elevator_cabin_panel.glb": "f916638fbd755d1932a508247a3cbe6a7cc00f04ec6e04bd31ff094db89b1817",
+    "Assets/Models/Environment/elevator_cabin_upper_shell.glb": "3adbfb4c908cb35804e6f26471bc892c5d956a5d2441ea5db3c31cc939f0497f"
+  },
+  "indicator_local_z": -4.374,
+  "read_indicator_sha256": "69b7d537b2e45de7676a36586b895169c996678191e0efec2d94a2a90bfad7e9",
+  "capture_contract": "Installed Pipeline CaptureGameView(width,height,LiftPassengerCamera,path,false,0,camera,false). True requested camera render resolution; targettexture restored; no screen upscale.",
+  "parent": {
+    "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\campaign-input-report.json",
+    "checkpoint_sha256": "5294867d5433eb878e4353f1bafc39477ff5b81d65651f78261f27745b2d59a1"
+  },
+  "launch_manifest_issued": false,
+  "driver_sha256": "286384ebf73a32cd17feea0b01d65070695798e5c58af965ea40b8f2887dff85",
+  "helper_sha256": "6e78ecf7c86bec1c19a16c335604c8f775fb66ff0dbb9d6e5fc33fe3ced1d3fa",
+  "status": "PANEL_V2_INSTALLED_NATIVE_OBSERVER_NOT_RUN"
+}

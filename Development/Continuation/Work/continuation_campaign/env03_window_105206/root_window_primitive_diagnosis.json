@@ -1,0 +1,53 @@
+{
+  "folder": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-primitives\\20261203_094838",
+  "rows": [
+    {
+      "name": "f2_window_bay",
+      "staticBatch": false,
+      "mesh": "Cube",
+      "submeshes": 2,
+      "materials": [
+        {
+          "name": "Architectural glass",
+          "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+          "queue": 3000
+        },
+        {
+          "name": "Black anodized frame",
+          "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+          "queue": 2000
+        }
+      ]
+    },
+    {
+      "name": "f2_window_bay",
+      "staticBatch": false,
+      "mesh": "Cube",
+      "submeshes": 2,
+      "materials": [
+        {
+          "name": "Architectural glass",
+          "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+          "queue": 3000
+        },
+        {
+          "name": "Black anodized frame",
+          "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+          "queue": 2000
+        }
+      ]
+    }
+  ],
+  "restored": true,
+  "assetWrites": false,
+  "status": "FRAME_PRIMITIVE_ISOLATED_NOT_FIXED",
+  "rootViewed": [
+    "baseline.png",
+    "frame_only.png",
+    "glass_only.png"
+  ],
+  "result": "Black upper-right triangular silhouette remains with frame_only, disappears with glass_only. Both live MeshRenderers report staticBatch=false. Shader/geometry/boundary cause remains to isolate; no asset fix accepted.",
+  "nativeExitCode": 0,
+  "ownerRestore": "exact",
+  "unityPid": 117328
+}

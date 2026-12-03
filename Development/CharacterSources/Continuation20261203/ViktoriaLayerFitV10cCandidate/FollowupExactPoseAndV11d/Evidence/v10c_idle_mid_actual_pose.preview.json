@@ -1,0 +1,94 @@
+{
+  "status": "TRANSIENT_V10C_SIX_MESH_CANDIDATE_PIXELS_REVIEW_PENDING",
+  "candidateInstalled": false,
+  "originalMeshesRestored": true,
+  "materialsLightingRigAnd23OtherModulesUnchanged": true,
+  "view": "idle_mid",
+  "lod": 0,
+  "pose": "idle",
+  "capture": {
+    "status": "ACTUAL_V10C_POSED_MESH_DUMP",
+    "output": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_hem_collar_review/v10c_idle_mid_actual_pose.bin",
+    "idleSeconds": 1.5,
+    "pose": "idle",
+    "modules": [
+      {
+        "module": "Hand_L",
+        "vertices": 2876,
+        "triangles": 5216
+      },
+      {
+        "module": "Hand_R",
+        "vertices": 2865,
+        "triangles": 5197
+      },
+      {
+        "module": "Jacket_Body",
+        "vertices": 6884,
+        "triangles": 12499
+      },
+      {
+        "module": "Jacket_Collar",
+        "vertices": 3446,
+        "triangles": 5424
+      },
+      {
+        "module": "Jacket_Lapel_L",
+        "vertices": 266,
+        "triangles": 528
+      },
+      {
+        "module": "Jacket_Lapel_R",
+        "vertices": 266,
+        "triangles": 528
+      },
+      {
+        "module": "Jacket_Sleeve_L",
+        "vertices": 5773,
+        "triangles": 11278
+      },
+      {
+        "module": "Jacket_Sleeve_R",
+        "vertices": 5754,
+        "triangles": 11229
+      },
+      {
+        "module": "Shirt_Body",
+        "vertices": 3171,
+        "triangles": 6246
+      },
+      {
+        "module": "Shirt_CollarLeaf_L",
+        "vertices": 302,
+        "triangles": 600
+      },
+      {
+        "module": "Shirt_CollarLeaf_R",
+        "vertices": 302,
+        "triangles": 600
+      },
+      {
+        "module": "Shirt_CollarStand",
+        "vertices": 175,
+        "triangles": 254
+      },
+      {
+        "module": "Shirt_Cuff_L",
+        "vertices": 175,
+        "triangles": 350
+      },
+      {
+        "module": "Shirt_Cuff_R",
+        "vertices": 175,
+        "triangles": 350
+      },
+      {
+        "module": "Trousers",
+        "vertices": 3218,
+        "triangles": 6000
+      }
+    ],
+    "poseRestored": true,
+    "assetWrites": false
+  }
+}

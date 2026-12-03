@@ -1,0 +1,59 @@
+{
+  "rawWorldSkinMatrixErrors": {
+    "Hand_L": 0.004733820518626309,
+    "Hand_R": 0.0041468581417928516,
+    "Jacket_Body": 0.005637764358743289,
+    "Jacket_Collar": 0.005691307243131832,
+    "Jacket_Lapel_L": 0.005636270467140336,
+    "Jacket_Lapel_R": 0.005633231607885973,
+    "Jacket_Sleeve_L": 0.005510220149451121,
+    "Jacket_Sleeve_R": 0.005468822890688762,
+    "Shirt_Body": 0.005689758806515124,
+    "Shirt_CollarLeaf_L": 0.0056884440569115406,
+    "Shirt_CollarLeaf_R": 0.00568693104435312,
+    "Shirt_CollarStand": 0.0056941602486777305,
+    "Shirt_Cuff_L": 0.004733510730576301,
+    "Shirt_Cuff_R": 0.004133910316333464,
+    "Trousers": 0.004017975348873599
+  },
+  "fitSingleCommonAffine": [
+    [
+      1.0037947799952234,
+      -8.898473534511426e-09,
+      -2.1163934579551644e-07
+    ],
+    [
+      1.183385222674159e-07,
+      1.0037948532190113,
+      -9.674108092383449e-08
+    ],
+    [
+      1.8768795628448515e-07,
+      3.631238042788037e-08,
+      1.003793967621388
+    ],
+    [
+      0.049329286008797116,
+      1.4577212205878088e-05,
+      -0.05691222284078521
+    ]
+  ],
+  "commonAffineHoldoutAndTrainingErrors": {
+    "Hand_L": 2.8188295218735047e-06,
+    "Hand_R": 2.4497927208042198e-06,
+    "Jacket_Body": 3.3965131588203638e-06,
+    "Jacket_Collar": 2.5726178424318007e-06,
+    "Jacket_Lapel_L": 1.9328864250606153e-06,
+    "Jacket_Lapel_R": 2.574424654497703e-06,
+    "Jacket_Sleeve_L": 3.146038961906216e-06,
+    "Jacket_Sleeve_R": 2.9785096346330533e-06,
+    "Shirt_Body": 3.3287443320135473e-06,
+    "Shirt_CollarLeaf_L": 1.3658141437223595e-06,
+    "Shirt_CollarLeaf_R": 1.8050688550670885e-06,
+    "Shirt_CollarStand": 1.3138068635023029e-06,
+    "Shirt_Cuff_L": 1.4222226803751052e-06,
+    "Shirt_Cuff_R": 1.1491345167639327e-06,
+    "Trousers": 2.6893897699332326e-06
+  },
+  "policy": "BakeMesh(false) transformed to world introduces a common scale relative to GPU skinning. Raster uses exact captured bone.localToWorldMatrix*bindpose LBS, verified against BakeMesh with a single common affine and20micrometre holdout bound. Both representations retained; screenshot alignment required."
+}

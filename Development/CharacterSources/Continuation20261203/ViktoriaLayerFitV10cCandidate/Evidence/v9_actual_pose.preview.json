@@ -1,0 +1,60 @@
+{
+  "status": "TRANSIENT_V9_FOUR_MESH_CANDIDATE_PIXELS_REVIEW_PENDING",
+  "candidateInstalled": false,
+  "originalMeshesRestored": true,
+  "materialsLightingRigAnd25OtherModulesUnchanged": true,
+  "view": "actual_pose",
+  "capture": {
+    "status": "ACTUAL_V9_POSED_MESH_DUMP_IDLE0",
+    "output": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_hem_collar_review/v9_actual_pose.bin",
+    "modules": [
+      {
+        "module": "Hand_L",
+        "vertices": 2876,
+        "triangles": 5216
+      },
+      {
+        "module": "Hand_R",
+        "vertices": 2865,
+        "triangles": 5197
+      },
+      {
+        "module": "Jacket_Body",
+        "vertices": 7001,
+        "triangles": 12499
+      },
+      {
+        "module": "Jacket_Collar",
+        "vertices": 3445,
+        "triangles": 5420
+      },
+      {
+        "module": "Jacket_Sleeve_L",
+        "vertices": 5773,
+        "triangles": 11278
+      },
+      {
+        "module": "Jacket_Sleeve_R",
+        "vertices": 5754,
+        "triangles": 11229
+      },
+      {
+        "module": "Shirt_Body",
+        "vertices": 3171,
+        "triangles": 6246
+      },
+      {
+        "module": "Shirt_Cuff_L",
+        "vertices": 175,
+        "triangles": 350
+      },
+      {
+        "module": "Shirt_Cuff_R",
+        "vertices": 175,
+        "triangles": 350
+      }
+    ],
+    "poseRestored": true,
+    "assetWrites": false
+  }
+}

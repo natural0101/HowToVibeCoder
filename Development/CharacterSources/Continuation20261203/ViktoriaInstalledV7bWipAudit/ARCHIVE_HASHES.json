@@ -1,0 +1,13 @@
+{
+  ".gitattributes": "d52819fcfcc346c0c10a630c519d3045b4f9297e92f2de18338775c687c37b25",
+  "audit_installed_wip.py": "0bc3f3c009394c98239d431f1bc2171dc4a15b3556bed4763a745d6593fc2a06",
+  "COPY_MANIFEST.json": "1db17d2219e0de6594bf0266e589b71a0d40198b5ab841817c872d7087c44a83",
+  "HistoricalInstallationProof/anchor-identity.json": "d2064fe0743ee5be1147c1334ca9d0b06106e332dd6cee644a8a210bd9ae94bd",
+  "HistoricalInstallationProof/install-receipt.json": "b152f64b5bb304239f01fe58c446b3c808358520dc198d9309bd48f5c7b5eb0b",
+  "HistoricalInstallationProof/installed-files.json": "abe9dfc90d4247acfe0bfb208b17add4e470d85c37eb9183dcfd07a8810965a5",
+  "HistoricalInstallationProof/root-wrapper-result.json": "60a011e2d9b5df08448cd2ace6248abe95837ca6dff1b8853c8f6e2f49ecb989",
+  "HistoricalSceneAudit/scene_cleanup_proposal.json": "1ddd3fbf248669abb734b0ac51206a88e01bebf1cc77da33d23088507fb2b7ef",
+  "HistoricalSceneAudit/scene_object_diff.json": "6e5b4a8bfc5cde18e0cd565ba861c8591b6dd061a5550ca1d82a1fcd0d5b8ed2",
+  "installed_wip_audit.json": "f708b632aea9a587db4477f66bb077a515bcca1551f69744b6edd23e0c992d51",
+  "README.md": "223363c535812938f2a5f5b324d708c9c6e4337fbe403e8e77bbf3883bad669c"
+}

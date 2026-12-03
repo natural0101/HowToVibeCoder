@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "path": "installed_wip_audit.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_hem_collar_review/installed_wip_audit.json",
+      "sha256": "f708b632aea9a587db4477f66bb077a515bcca1551f69744b6edd23e0c992d51",
+      "bytes": 5041
+    },
+    {
+      "path": "audit_installed_wip.py",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_hem_collar_review/audit_installed_wip.py",
+      "sha256": "0bc3f3c009394c98239d431f1bc2171dc4a15b3556bed4763a745d6593fc2a06",
+      "bytes": 3494
+    },
+    {
+      "path": "HistoricalInstallationProof/install-receipt.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/atomic_20261203_081124_865_install/transaction_backup/install-receipt.json",
+      "sha256": "b152f64b5bb304239f01fe58c446b3c808358520dc198d9309bd48f5c7b5eb0b",
+      "bytes": 628
+    },
+    {
+      "path": "HistoricalInstallationProof/root-wrapper-result.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/atomic_20261203_081124_865_install/transaction_backup/root-wrapper-result.json",
+      "sha256": "60a011e2d9b5df08448cd2ace6248abe95837ca6dff1b8853c8f6e2f49ecb989",
+      "bytes": 244
+    },
+    {
+      "path": "HistoricalInstallationProof/installed-files.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/atomic_20261203_081124_865_install/transaction_backup/installed-files.json",
+      "sha256": "abe9dfc90d4247acfe0bfb208b17add4e470d85c37eb9183dcfd07a8810965a5",
+      "bytes": 1611
+    },
+    {
+      "path": "HistoricalInstallationProof/anchor-identity.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/atomic_20261203_081124_865_install/transaction_backup/anchor-identity.json",
+      "sha256": "d2064fe0743ee5be1147c1334ca9d0b06106e332dd6cee644a8a210bd9ae94bd",
+      "bytes": 343
+    },
+    {
+      "path": "HistoricalSceneAudit/scene_cleanup_proposal.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/scene_cleanup_proposal.json",
+      "sha256": "1ddd3fbf248669abb734b0ac51206a88e01bebf1cc77da33d23088507fb2b7ef",
+      "bytes": 6534
+    },
+    {
+      "path": "HistoricalSceneAudit/scene_object_diff.json",
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v7b_install_v4/scene_object_diff.json",
+      "sha256": "6e5b4a8bfc5cde18e0cd565ba861c8591b6dd061a5550ca1d82a1fcd0d5b8ed2",
+      "bytes": 95214
+    }
+  ]
+}

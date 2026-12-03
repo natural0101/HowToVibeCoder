@@ -1,0 +1,50 @@
+{
+  "status": "EXACT_POSE_DIAGNOSIS_CONFIRMED_V11D_CPU_PASS_ROOT_PIXELS_PENDING",
+  "createdUtc": "2026-12-03T10:55:15.950321+00:00",
+  "parentFrozenManifestSha256": "817ee3b440c1b812b732d076fee87d73030a23d67f2c2d485294b57a10aec962",
+  "parentFrozenFilesUnchanged": true,
+  "installed": false,
+  "rootEvidenceScope": "Root session124632 exact-pose/hem phase: fifteen mesh BakeMesh exports and49 captured skin matrices, zero errors and exact restoration reported. Root and worker viewed hemMid and collarExtreme images.",
+  "diagnosis": {
+    "whiteTeeth": "All372 selected bright tooth pixels match Shirt_Body under captured Unity bone-matrix projection. Rays show the shirt0.7\u20133mm in front of existing Jacket_Body; this is inter-layer protrusion, not an empty collar gap.",
+    "hem": "Dark lower polygon belongs to Jacket_Sleeve_R side-body section. Its lower normals retain44\u201345degree bottom-cap averaging; adjacent Jacket_Body normals were already corrected.",
+    "bakeScale": "BakeMesh(false) followed by TransformPoint differs from GPU bone.localToWorldMatrix*bindpose by one common affine scale~1.0037948. Common-affine training+holdout residual<=3.4micrometres. Captured bone matrices align the projected shirt teeth with actual screenshot pixels; raw BIN is retained."
+  },
+  "candidateV11d": {
+    "shirt": "120 upper lateral vertices moved inward at most3.84294mm against actual coat inner surface with2mm clearance and smooth limits. Original skin weights retained; central shirt front and lower portion untouched.",
+    "hem": "267/275 lower corner normals split on sleeveL/R. Geometry and weights unchanged.",
+    "preservation": "All29 source face lists, weight arrays, material lists and topology counts equal V10c;26 source modules entirely equal. Shirt retains its original96 boundary edges. No anatomy, cloth faces or thickness removed.",
+    "structural": "Twenty modules byte-identical to installed V7b export. Materials,49joint skin/binds and animation outputs exact;0..3second time range.",
+    "checks": "Five Idle phases+Blender extreme and captured exact Unity extreme/Idle checks pass. No inverted triangles/invalid weights in changed modules. Predicted collar crop exposes0Shirt pixels; hem sampled corner-normal max44.90\u21922.41degrees.",
+    "visualStatus": "Prediction only. Root fresh V11d pixels, alternate angles, far LOD propagation, installed/standalone review remain pending."
+  },
+  "rejectedIntermediates": {
+    "V11a": "Moving the collar hidden return covered only part of the shirt protrusion; not proposed for installation.",
+    "V11b": "Superseded before acceptance due to barycentric weight-formula defect.",
+    "V11c": "Correct transfer produced two shirt-triangle inversions in captured Unity extreme pose; rejected. V11d preserves native shirt weights."
+  },
+  "openIssues": [
+    "Original V10c collar teeth and hem patches remain open until fresh V11d root pixels pass.",
+    "V10c far LODs are intermediate and lack V11d shirt/side-hem corrections.",
+    "No whole-model, native LOD-transition, standalone or installer acceptance."
+  ],
+  "reviewedViews": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_collar_extreme.png",
+      "sha256": "2a07acc102a6fef78cf54c0e9a44cf20b74387ca75acf6fcc75a7a89ff4b8ae9",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_hem_mid.png",
+      "sha256": "14dfc9437df21f6f800c9816bed3f97d7fc83a20f9d6aa43b19aa52c7eea6958",
+      "imageArchived": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v10c_ext_idle_mid.png",
+      "sha256": "a8e8a953bffc7699c96449dd2674ea6345ea97a7e25519fd03b3ff01e89ec5b1",
+      "imageArchived": false
+    }
+  ],
+  "assetWrites": false,
+  "pngArchived": false
+}

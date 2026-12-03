@@ -1,0 +1,89 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T10:37:47.645062+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/CampaignLiftTransition.cs",
+      "sha256": "db9b05612313b8bc627507c879a00d36e9c5cb78ee1b2c77201c0faf7e4eca2c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\CampaignLiftTransition.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/CampaignLiftTransition.before.cs.txt",
+      "sha256": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\CampaignLiftTransition.before.cs.txt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/candidate.diff",
+      "sha256": "1296b203a4ebc516f1f62529121a7a28c9d178684af083115a299df2144c3891",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\candidate.diff"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/compile_staged.py",
+      "sha256": "e00d2ef236d3d9da2c7f2a08258958e6c4aa5d45deb284a9b2d8001890f5438a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\compile_staged.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/verify_geometry_font.py",
+      "sha256": "bfb91097beb9a5266d74cf185f7cbb047afc41edcb25f2da8c09d424b3e5c649",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\verify_geometry_font.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/verify_candidate_contract.py",
+      "sha256": "550885b69760ba5022ed179da75bf8c07cc067492b674bedf3a9a2ddd42ef98b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\verify_candidate_contract.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/geometry_font_receipt.json",
+      "sha256": "ae383ba7ffe55b8a2be16f2a126dd12267fc91795fa8994a690ab5b2c9a9cf11",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\geometry_font_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/contract_receipt.json",
+      "sha256": "e99be0dc10ebef559a5b9fcad54b3819fad22510db968fe1113176b9ac56ea14",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\contract_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/README.md",
+      "sha256": "0b720ad71429d692f0a76d54eb38718d91566f772da2da39ebcde7e9574fc97c",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v2\\README.md"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/rejected_v1/CampaignLiftTransition.cs",
+      "sha256": "8fe8c2e72c014eb389e20948248a2e33f6500a839046959b08339b888a4e2c22",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v1\\CampaignLiftTransition.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/rejected_v1/verify_geometry_font.py",
+      "sha256": "b9cb45d4f7b63c75c3ecef0622e64ba4fd07813954cbcb02fd82cbe1e4318b3b",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v1\\verify_geometry_font.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/rejected_v1/REJECTED.json",
+      "sha256": "5297b26eaa8bcc8f7dd939857bd8616f2dc71e315c045abe02256fa612010d39",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_panel_v1\\REJECTED.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/preparation/prepare_lift_panel_v1.py",
+      "sha256": "55f21fd5809c2ca7278632b62ca0ee591672d7b0700fcee746a41b720b93ceae",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_lift_panel_v1.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/preparation/prepare_lift_panel_v2.py",
+      "sha256": "e85609acb3e67fa38e324bcfc1c6cebb9831f954220c7fbf2976b25919446b30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_lift_panel_v2.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/preparation/archive_lift_panel_v2.py",
+      "sha256": "3235036d9c15eefc259d363c20ee424e6c83153df4ea956d88db2e892db9ce5f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\archive_lift_panel_v2.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated byte-preservation rule"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/lift_panel_v2/commit_ready_manifest.json",
+  "scope": "Staged physical lift panel candidate and CPU proof; rejected v1 retained. No Assets edits, media, saves or compiled bytes. No live/standalone or whole ENV-01 acceptance."
+}

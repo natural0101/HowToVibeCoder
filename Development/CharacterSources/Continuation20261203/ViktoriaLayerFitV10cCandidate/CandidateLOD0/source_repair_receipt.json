@@ -1,0 +1,39 @@
+{
+  "status": "GEOMETRY_LAYER_FIT_AND_SEWN_FACING_CANDIDATE_ROOT_PENDING",
+  "cuffs": [
+    {
+      "module": "Shirt_Cuff_L",
+      "movedVertices": 91,
+      "maxRadialMoveMm": 2.510658834896984,
+      "minimumSleeveInnerRadialClearanceTargetMm": 1.25,
+      "wristEndAfterMinus20mmUntouched": true,
+      "facesAndThicknessShellRetained": true
+    },
+    {
+      "module": "Shirt_Cuff_R",
+      "movedVertices": 90,
+      "maxRadialMoveMm": 2.5310786644220373,
+      "minimumSleeveInnerRadialClearanceTargetMm": 1.25,
+      "wristEndAfterMinus20mmUntouched": true,
+      "facesAndThicknessShellRetained": true
+    }
+  ],
+  "collar": {
+    "maxOuterFallMoveMm": 12.66648654937752,
+    "topRollUnchanged": true,
+    "hiddenReturnGeometryUnchanged": true,
+    "seamWeightsAnchoredToBodyVertices": 2486,
+    "outerFallVerticalClearanceMm": 1.3,
+    "fullThicknessShellRetained": true,
+    "lowerFacing": "Closed lower outerFall-to-hiddenSeam facing: outer and inner cloth surfaces plus2endcaps, same vertices/thickness/weights, closed manifold",
+    "oldSeparateRimCapsReplaced": 224,
+    "netAddedTriangles": 4
+  },
+  "v9AnatomicalWristsPreserved": true,
+  "v9UpperBodyNormalsHypothesisRevertedToV8": true,
+  "bodyGeometryUnchanged": true,
+  "materialsUnchanged": true,
+  "moduleCount": 29,
+  "boneCount": 49,
+  "assetWrites": false
+}

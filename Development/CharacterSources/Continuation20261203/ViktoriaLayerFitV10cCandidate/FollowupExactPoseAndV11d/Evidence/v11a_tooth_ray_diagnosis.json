@@ -1,0 +1,672 @@
+[
+  {
+    "candidate": "v10c",
+    "pixel": [
+      1185,
+      607
+    ],
+    "hits": [
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1383,
+        "distance": 0.5439738311865412,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07196166380566475,
+          0.049416508019266524,
+          1.4656706328604032
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 7597,
+        "distance": 0.5469351550840957,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06943216415335395,
+          0.05443751475932606,
+          1.4658001401336997
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2911,
+        "distance": 0.5482306459185413,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06814135996054932,
+          0.05088422655848965,
+          1.465435484589285
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 4405,
+        "distance": 0.5489714033680758,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06757548829434677,
+          0.05443464240392008,
+          1.4656525112891898
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2879,
+        "distance": 0.6057437510117645,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.01664805226103871,
+          0.07530465038459892,
+          1.4626563006585203
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1364,
+        "distance": 0.6116837342554361,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.011330346732451101,
+          0.07788567502462244,
+          1.4623762310253587
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 5583,
+        "distance": 0.6308849818815407,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.005858452559469386,
+          0.08623000054073551,
+          1.461470996276277
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 2554,
+        "distance": 0.6359649485475338,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.010406449395873936,
+          0.08843708847346901,
+          1.4612314524421857
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": "v10c",
+    "pixel": [
+      1214,
+      608
+    ],
+    "hits": [
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4526,
+        "distance": 0.5357486776943325,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07468948814565271,
+          0.03665860330693676,
+          1.466032290893606
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 7585,
+        "distance": 0.5374156966375709,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07311597132737288,
+          0.04200541071491132,
+          1.4668013048612993
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 10615,
+        "distance": 0.5380638896507731,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07253507096478388,
+          0.04127906924861958,
+          1.4666109405630743
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2897,
+        "distance": 0.5391687554992721,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07161249075212556,
+          0.03762471641559283,
+          1.4657683301642883
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 6048,
+        "distance": 0.6375847030083611,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.01727692522532654,
+          0.07764594929761973,
+          1.460814587703478
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4466,
+        "distance": 0.6415312200106323,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.020843175592823608,
+          0.07929006266823495,
+          1.4606264446922752
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 5631,
+        "distance": 0.6603003431820148,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.03780623938270413,
+          0.08712289424564298,
+          1.4597302808809802
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 8779,
+        "distance": 0.6653799930140112,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.04239673388143166,
+          0.08923658813751395,
+          1.459488282384468
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": "v10c",
+    "pixel": [
+      1243,
+      610
+    ],
+    "hits": [
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4514,
+        "distance": 0.532695771184441,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07310675366514438,
+          0.025486034363589115,
+          1.46562129973532
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 10612,
+        "distance": 0.5333661868060661,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.0722201855579316,
+          0.029588261497818014,
+          1.4668038424844623
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2912,
+        "distance": 0.5350425118243787,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07098930367979166,
+          0.02622560221679411,
+          1.4654252951818827
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 1355,
+        "distance": 0.5352166731892162,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07049829609770682,
+          0.031633888654902104,
+          1.466989182468421
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 5203,
+        "distance": 0.5401062663422203,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06616985851934379,
+          0.03166012954507088,
+          1.466158155406781
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 4956,
+        "distance": 0.5404453042042698,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06585922078008184,
+          0.03188526351615272,
+          1.4661584545813653
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 197,
+        "distance": 0.5415721786301497,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06485992524990732,
+          0.031904645970519604,
+          1.4659733935779253
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 2659,
+        "distance": 0.5430264010445174,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.0635471916013008,
+          0.0323791262708317,
+          1.4658560233047935
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 6029,
+        "distance": 0.6617648262415129,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.04445689629878526,
+          0.07579002997033985,
+          1.458868566060226
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1346,
+        "distance": 0.6655211913485458,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.04788744773303763,
+          0.0774174778234909,
+          1.4586917311899508
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": "v11a",
+    "pixel": [
+      1185,
+      607
+    ],
+    "hits": [
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1383,
+        "distance": 0.5439738311865412,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07196166380566475,
+          0.049416508019266524,
+          1.4656706328604032
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 7597,
+        "distance": 0.5469351550840957,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06943216415335395,
+          0.05443751475932606,
+          1.4658001401336997
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2911,
+        "distance": 0.5482306459185413,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06814135996054932,
+          0.05088422655848965,
+          1.465435484589285
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 4973,
+        "distance": 0.54850649666843,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06801377252915279,
+          0.05473270091091176,
+          1.4656957417652967
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 5218,
+        "distance": 0.5485143349532864,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06800690782930995,
+          0.054733694637622676,
+          1.4656946606696808
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 4405,
+        "distance": 0.5489714033680758,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06757548829434677,
+          0.05443464240392008,
+          1.4656525112891898
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 180,
+        "distance": 0.5503431494063148,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.06636099297600734,
+          0.05506017144967403,
+          1.4655598580540043
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 2644,
+        "distance": 0.5523125508428133,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06459600437809848,
+          0.055631032169379716,
+          1.465429832113683
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2879,
+        "distance": 0.6057437510117645,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.01664805226103871,
+          0.07530465038459892,
+          1.4626563006585203
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1364,
+        "distance": 0.6116837342554361,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.011330346732451101,
+          0.07788567502462244,
+          1.4623762310253587
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": "v11a",
+    "pixel": [
+      1214,
+      608
+    ],
+    "hits": [
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4526,
+        "distance": 0.5357486776943325,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07468948814565271,
+          0.03665860330693676,
+          1.466032290893606
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 7585,
+        "distance": 0.5374156966375709,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07311597132737288,
+          0.04200541071491132,
+          1.4668013048612993
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 10615,
+        "distance": 0.5380638896507731,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07253507096478388,
+          0.04127906924861958,
+          1.4666109405630743
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 4963,
+        "distance": 0.5390766390956678,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07162642794897948,
+          0.04138275425216684,
+          1.466499743605806
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 5208,
+        "distance": 0.5391274450115673,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07158089643485083,
+          0.041400717191205604,
+          1.466495928253715
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2897,
+        "distance": 0.5391687554992721,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07161249075212556,
+          0.03762471641559283,
+          1.4657683301642883
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 190,
+        "distance": 0.540771937151859,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07010909380778446,
+          0.04168132359769987,
+          1.466323548785519
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 2655,
+        "distance": 0.5423630720725021,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06868288563567275,
+          0.04222761419041206,
+          1.4662023038505687
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 6048,
+        "distance": 0.6375847030083611,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.01727692522532654,
+          0.07764594929761973,
+          1.460814587703478
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4466,
+        "distance": 0.6415312200106323,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.020843175592823608,
+          0.07929006266823495,
+          1.4606264446922752
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": "v11a",
+    "pixel": [
+      1243,
+      610
+    ],
+    "hits": [
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 4957,
+        "distance": 0.5323162541614558,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07313161717828313,
+          0.030034536355838137,
+          1.4670899044294354
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 5202,
+        "distance": 0.5326885857019497,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07279601967302787,
+          0.030182189302445053,
+          1.467062455989599
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 4514,
+        "distance": 0.532695771184441,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07310675366514438,
+          0.025486034363589115,
+          1.46562129973532
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 10612,
+        "distance": 0.5333661868060661,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.0722201855579316,
+          0.029588261497818014,
+          1.4668038424844623
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 197,
+        "distance": 0.534994749175183,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07074468704749162,
+          0.030622837682888267,
+          1.4667584186001075
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 2912,
+        "distance": 0.5350425118243787,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.07098930367979166,
+          0.02622560221679411,
+          1.4654252951818827
+        ]
+      },
+      {
+        "mesh": "Jacket_Body",
+        "triangle": 1355,
+        "distance": 0.5352166731892162,
+        "frontFacing": true,
+        "sourceBlender": [
+          -0.07049829609770682,
+          0.031633888654902104,
+          1.466989182468421
+        ]
+      },
+      {
+        "mesh": "Jacket_Collar",
+        "triangle": 2660,
+        "distance": 0.5365183012448254,
+        "frontFacing": false,
+        "sourceBlender": [
+          -0.06936961401266944,
+          0.031179602138403307,
+          1.4666436608592954
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 6029,
+        "distance": 0.6617648262415129,
+        "frontFacing": true,
+        "sourceBlender": [
+          0.04445689629878526,
+          0.07579002997033985,
+          1.458868566060226
+        ]
+      },
+      {
+        "mesh": "Shirt_Body",
+        "triangle": 1346,
+        "distance": 0.6655211913485458,
+        "frontFacing": false,
+        "sourceBlender": [
+          0.04788744773303763,
+          0.0774174778234909,
+          1.4586917311899508
+        ]
+      }
+    ]
+  }
+]

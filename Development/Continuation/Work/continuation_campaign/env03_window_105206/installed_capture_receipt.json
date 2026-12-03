@@ -1,0 +1,22 @@
+{
+  "folder": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-window-installed\\20261203_105206",
+  "rows": [
+    {
+      "installedRootCount": 2,
+      "meshes": [
+        {
+          "name": "f2_window_bay",
+          "mesh": "Cube",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb"
+        },
+        {
+          "name": "f2_window_bay",
+          "mesh": "Cube",
+          "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb"
+        }
+      ]
+    }
+  ],
+  "restored": true,
+  "assetWrites": false
+}

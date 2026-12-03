@@ -1,0 +1,44 @@
+{
+  "status": "CAPTURED_UNITY_EXTREME_IDLE_SKIN_AND_HEM_NORMAL_PASS_VISUAL_PENDING",
+  "rows": [
+    {
+      "pose": "extreme",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "pose": "idle_mid",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    },
+    {
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "invalidSkinVertices": 0
+    }
+  ],
+  "hemSampleCornerMaxAngleBeforeDeg": 44.90297023304535,
+  "hemSampleCornerMaxAngleAfterDeg": 2.411634357969646,
+  "predictedExposedShirtPixelsInCollarCrop": 0
+}
