@@ -128,3 +128,11 @@ cloud_chair делает новую отдельную garment revision для n
 ## Кампания достигла третьего этажа
 
 Run100620 прошёл босса F2, выбор результата и настоящий лифт на F3. Сохранение создано через Pause/Save: floor3, cash3375, HP95, SHA4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a. Root просмотрел arrival и save; Exit0, пользовательские данные восстановлены точно. Это следующий campaign parent. Grounding readback доказал опору f2_credenza на высоте1.02 и последующее падение на пол за0.2с. Проверка лечения101002 запускается отдельно от093303 и не меняет campaign parent. F03 табличка при прибытии обрезана сверху; ENV-01 остаётся открыт.
+
+## Проверка 2026-12-03: F4 и диагностика интеграции
+
+Последний успешный campaign parent105110: CurrentFloor4, Cash5375, HP80, Briefedtrue, AuditMask7; checkpoint13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be. Root просмотрел native pause/save; exit0 и exactrestore. До этого104714 победил боссаF3 и прошёл настоящий лифт наF4; редкая recovery-ветка в этом run не исполнялась. Run105708 не запустил driver из-за потери Pipeline connection после Play, checkpoint отсутствует. Parent остаётся105110.
+
+Viktoria installation v1/v2/v3 не принята. Доказаны три разные причины: разные glTFast root wrappers для animated/neutral LOD; смена GlobalObjectId только canonical anchor при Unpack; анимация V7b имеет offset1/24 секунды и конец3.04167 вместо3.0. Worker готовит timing-only исправление. V3 rollback cache unload тоже не завершился: root после закрытия Editor восстановил все12 touched paths из transaction backup; post-exit hash verification PASS, Git содержит только прежнюю Hero-интеграцию и новую точечную правку индикатора.
+
+CabinFloorIndicator source localZ изменён с-4.39 на-4.32 по доказанной геометрией окклюзии фасадом. Пока визуально не принят и не в standalone. Это временный индикатор кабины, не закрытие постоянных ENV-01 табличек. Hero garment новая выкройка остаётся staging, текущая V14 в Assets визуально отклонена. UI installer с подтверждённым SHA d7652e1ab4906b5d89ea0022b3c6c808f8474612ece9c83e1905b3e4bd33cd62 по-прежнему предшествует этим изменениям.

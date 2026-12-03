@@ -1,0 +1,56 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T07:54:53.466675+00:00",
+  "files": [
+    {
+      "path": "campaign-input-report.json",
+      "sha256": "f931d8cb276bdfd0a072685606b6431356f9d78e8bab3c2bad912a92d2cde896",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\campaign-input-report.json"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "83a54d8b10af5bc6c7ca1512bbe1106dc231423085503f6d81b48a5ae7aa314f",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\manifest.json"
+    },
+    {
+      "path": "frames.csv",
+      "sha256": "f0a2f1b04296b4e4afc193cd516240b3a22825a1295dd4ca883f8bbf7972a521",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\frames.csv"
+    },
+    {
+      "path": "phase-setup-receipt.json",
+      "sha256": "3018f5214eab21b55f5c3f76faa40f990c62ea2c7bade6f2168d99b9fcf9c621",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\phase-setup-receipt.json"
+    },
+    {
+      "path": "open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_105110\\open-saved-floor1.cs"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "SCOPED_ACCEPTANCE.json",
+      "sha256": "f3a4c54df4d90b64229e3e42b0b8ab5d0ea202a7b1daabef5beff027998eef47",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "CHECKPOINT_NOTE.md",
+      "sha256": "86b6d050f0c7204f03cb8806b5b612ce52e158cc6421fac2bab976c7c27f9dee",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_successful_campaign_checkpoint": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "excluded": [
+    "save bytes",
+    "PNG",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA state"
+  ],
+  "blanket_findings_closed": false
+}

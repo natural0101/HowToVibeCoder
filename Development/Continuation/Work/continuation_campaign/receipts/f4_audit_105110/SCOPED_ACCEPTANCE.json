@@ -1,0 +1,72 @@
+{
+  "CurrentFloor": 4,
+  "Cash": 5375,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 80.0,
+  "CoffeeCharges": 3,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": 15.679969787597656,
+    "y": 0.07999984920024872,
+    "z": -0.5230097770690918
+  },
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "AuditMask": 7,
+    "EvidenceChoice": 0,
+    "Briefed": true,
+    "LeaksSealed": false,
+    "IdentityVerified": false,
+    "Finished": false,
+    "FrogsDelivered": 0,
+    "KeyMask": 0,
+    "LaserMask": 0,
+    "Verdict": 0,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6600.0,
+      "Landing": 0.0,
+      "Intro": 0.0,
+      "DroneHealth": [
+        650.0,
+        650.0,
+        650.0,
+        650.0
+      ],
+      "Position": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": -22.0
+      },
+      "LandingFrom": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "checkpoint_sha256": "13554ee25b0c69213759bc8695e121f5c0a89b89d8500d87fbb6d5333cc3a5be",
+  "parent_checkpoint_sha256": "ae1d99f7c2d394c93571391ee68bf84dd77d68c335a1e8d0fb0f725eb716f01a",
+  "elapsed": 65.11914825439453,
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0
+  },
+  "root_report": "Root viewed native Pause Save; native exit0; exact owner-state restore.",
+  "checkpoint_bytes_archived": false,
+  "f4_complete": false,
+  "standalone_acceptance": false,
+  "installer_acceptance": false
+}
