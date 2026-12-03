@@ -1,0 +1,86 @@
+[
+  {
+    "file": "office_boucle_chair_LOD0.glb",
+    "triangles": 27956,
+    "height": 0.8740000128746033,
+    "bounds": [
+      [
+        -0.4186195433139801,
+        0.0,
+        -0.38158491253852844
+      ],
+      [
+        0.4186195433139801,
+        0.8740000128746033,
+        0.38158491253852844
+      ]
+    ],
+    "bytes": 2346320,
+    "atlas_size": [
+      2048,
+      2048
+    ],
+    "geometry_changed": "uniform scale and translation only",
+    "own_atlas": true,
+    "metallic": 0,
+    "roughness": 0.88,
+    "sha256": "7131c095713ff23de703f3e1da8676cc2fc7420a4ab0ca8dd7509f81d37101a6",
+    "source_sha256": "f6a479cfe41df48e9476596a4755e3dc061b064c353b95baad966dcc04af921e"
+  },
+  {
+    "file": "office_boucle_chair_LOD1.glb",
+    "triangles": 19499,
+    "height": 0.8739999532699585,
+    "bounds": [
+      [
+        -0.4189099371433258,
+        0.0,
+        -0.3815654516220093
+      ],
+      [
+        0.4189099371433258,
+        0.8739999532699585,
+        0.3815654516220093
+      ]
+    ],
+    "bytes": 1070624,
+    "atlas_size": [
+      1024,
+      1024
+    ],
+    "geometry_changed": "uniform scale and translation only",
+    "own_atlas": true,
+    "metallic": 0,
+    "roughness": 0.88,
+    "sha256": "84ebef3af914d08c93fd4105f70c7e930f6509955208ff6c82475d0a73ad6856",
+    "source_sha256": "9df686f9fb94743ec09f1c59c5dfc0c6ad0c3f2d440d23e06d944d56694280a0"
+  },
+  {
+    "file": "office_boucle_chair_LOD2.glb",
+    "triangles": 11642,
+    "height": 0.8740000128746033,
+    "bounds": [
+      [
+        -0.41975873708724976,
+        0.0,
+        -0.38122034072875977
+      ],
+      [
+        0.41975873708724976,
+        0.8740000128746033,
+        0.38122034072875977
+      ]
+    ],
+    "bytes": 798760,
+    "atlas_size": [
+      1024,
+      1024
+    ],
+    "geometry_changed": "uniform scale and translation only",
+    "own_atlas": true,
+    "metallic": 0,
+    "roughness": 0.88,
+    "sha256": "5439ebe4796f61978bbe3414a5f1a98ba69c15ccb94adb052fbad5f82f16e90e",
+    "source_sha256": "f6f965ddc255a326d57ab500e074ba6cd07fbe1dcae1313cd134a1ac182e8b3e"
+  }
+]

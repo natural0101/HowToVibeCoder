@@ -1,0 +1,50 @@
+{
+  "retainedBodyTrianglesVerified": 217198,
+  "exactPositionUvWeightMatch": true,
+  "skinChecks": [
+    {
+      "mesh": "f4_hr_viktoria_Body",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "Viktoria_eye_l",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "viktoria_HeadSkin",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "Viktoria_LowBun_CANDIDATE",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "viktoria_MouthCavity",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    },
+    {
+      "mesh": "Viktoria_TaperedBrows_CANDIDATE",
+      "unweighted": 0,
+      "invalidWeightSums": 0
+    }
+  ],
+  "finiteIdleFrames": [
+    1,
+    15,
+    30,
+    60
+  ],
+  "rigBones": 22,
+  "action": "Idle",
+  "status": "CPU_PASS_ROOT_VISUAL_REQUIRED"
+}

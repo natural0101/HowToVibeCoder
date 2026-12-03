@@ -1,0 +1,166 @@
+[
+  {
+    "pixel": [
+      337,
+      165
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1937708854675293,
+        "position": [
+          0.18451815843582153,
+          0.10016512870788574,
+          1.340444803237915
+        ],
+        "normalDotRay": -0.812060110270977,
+        "face": 16233,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      341,
+      183
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1907247304916382,
+        "position": [
+          0.18184256553649902,
+          0.09430128335952759,
+          1.3313106298446655
+        ],
+        "normalDotRay": -0.6888593723997474,
+        "face": 16168,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      345,
+      200
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1855711936950684,
+        "position": [
+          0.17784792184829712,
+          0.08715248107910156,
+          1.323355793952942
+        ],
+        "normalDotRay": -0.5764506980776787,
+        "face": 16170,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      365,
+      107
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.053950548171997,
+        "position": [
+          0.1073678731918335,
+          0.0022080540657043457,
+          1.4140210151672363
+        ],
+        "normalDotRay": -0.588827334344387,
+        "face": 5289,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      323,
+      133
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1917256116867065,
+        "position": [
+          0.18136435747146606,
+          0.10849392414093018,
+          1.3588839769363403
+        ],
+        "normalDotRay": -0.907414335757494,
+        "face": 16207,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      350,
+      222
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Shirt",
+        "distance": 1.0078315734863281,
+        "position": [
+          0.05552113056182861,
+          -0.036082446575164795,
+          1.3635289669036865
+        ],
+        "normalDotRay": -0.4276490807533264,
+        "face": 3782,
+        "material": "Mat_Hero_Shirt"
+      },
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1763979196548462,
+        "position": [
+          0.17089271545410156,
+          0.0763053297996521,
+          1.3137997388839722
+        ],
+        "normalDotRay": -0.5205893367528915,
+        "face": 18329,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  },
+  {
+    "pixel": [
+      312,
+      145
+    ],
+    "hits": [
+      {
+        "object": "MODULE_Shirt",
+        "distance": 1.0058168172836304,
+        "position": [
+          0.04816645383834839,
+          -0.012301266193389893,
+          1.4070409536361694
+        ],
+        "normalDotRay": -0.09335627406835556,
+        "face": 3888,
+        "material": "Mat_Hero_Shirt"
+      },
+      {
+        "object": "MODULE_Jacket",
+        "distance": 1.1888582706451416,
+        "position": [
+          0.1734452247619629,
+          0.10973751544952393,
+          1.353041410446167
+        ],
+        "normalDotRay": -0.9028867483139038,
+        "face": 16486,
+        "material": "Mat_Hero_Blazer"
+      }
+    ]
+  }
+]

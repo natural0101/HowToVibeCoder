@@ -4170,7 +4170,7 @@ namespace HowToVibeCoder.UI
                         _pauseSaveFeedbackTimer = 2.2f;
                     }
                 },
-                iconFile: "indie_icon_dot_green.png", fontSize: 22, tiltDeg: 0.6f, align: TextAnchor.MiddleLeft);
+                fontSize: 22, tiltDeg: 0.6f, align: TextAnchor.MiddleLeft);
             _pauseSaveBtnLabel = saveBtn.transform.Find("Label")?.GetComponent<Text>();
 
             y -= 76f;
@@ -4230,11 +4230,11 @@ namespace HowToVibeCoder.UI
                 if (_settingsTabRects[i])
                 {
                     var position = _settingsTabRects[i].anchoredPosition;
-                    position.y = -4f;
+                    position.y = active ? 4f : -4f;
                     _settingsTabRects[i].anchoredPosition = position;
-                    _settingsTabRects[i].sizeDelta = new Vector2(_settingsTabRects[i].sizeDelta.x, 53f);
+                    _settingsTabRects[i].sizeDelta = new Vector2(_settingsTabRects[i].sizeDelta.x, active ? 65f : 53f);
                 }
-                if (_settingsTabLabels[i]) _settingsTabLabels[i].rectTransform.anchoredPosition = Vector2.zero;
+                if (_settingsTabLabels[i]) _settingsTabLabels[i].rectTransform.anchoredPosition = active ? new Vector2(0f, 3f) : new Vector2(0f, 1f);
             }
             if (_settingsTab == SettingsTabVideo) RefreshVideoSettingsUI();
         }
@@ -4283,9 +4283,9 @@ namespace HowToVibeCoder.UI
 
         private void ApplyShellTheme(GameScreen screen)
         {
-            // The main menu keeps its authored coloured buttons, icons and outlines.
-            // Applying the shell palette here would overwrite that canonical artwork.
-            if (screen != GameScreen.Pause && screen != GameScreen.Settings && screen != GameScreen.Wardrobe) return;
+            // Menus share the main-menu artwork; only stateful selectors refresh.
+            // Gameplay HUD is managed separately.
+            if (screen == GameScreen.Playing) return;
             if (!_panels.TryGetValue(screen, out var panel) || !panel) return;
             ShellTheme.Apply(panel, GetIndieBoldFont());
             foreach (var button in panel.GetComponentsInChildren<Button>(true))

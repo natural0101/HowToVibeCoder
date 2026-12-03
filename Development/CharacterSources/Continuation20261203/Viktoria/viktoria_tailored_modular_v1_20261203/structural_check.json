@@ -1,0 +1,286 @@
+{
+  "modules": [
+    {
+      "module": "Hand_L",
+      "vertices": 6529,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 48,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Hand_R",
+      "vertices": 6529,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 48,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Body",
+      "vertices": 9682,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Button_1",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Button_2",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Lapel_L",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Lapel_R",
+      "vertices": 266,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_PocketFlap_L",
+      "vertices": 98,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_PocketFlap_R",
+      "vertices": 98,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Sleeve_L",
+      "vertices": 5556,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Jacket_Sleeve_R",
+      "vertices": 5556,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_Body",
+      "vertices": 10060,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_CollarLeaf_L",
+      "vertices": 350,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_CollarLeaf_R",
+      "vertices": 350,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_CollarStand",
+      "vertices": 768,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_Cuff_L",
+      "vertices": 384,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shirt_Cuff_R",
+      "vertices": 384,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shoe_Sole_L",
+      "vertices": 192,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shoe_Sole_R",
+      "vertices": 192,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shoe_Upper_L",
+      "vertices": 962,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Shoe_Upper_R",
+      "vertices": 962,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Trousers",
+      "vertices": 12150,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "vertices": 6401,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 128,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Viktoria_LowBun_CANDIDATE",
+      "vertices": 1106,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Viktoria_TaperedBrows_CANDIDATE",
+      "vertices": 988,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 0,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "Viktoria_eye_l",
+      "vertices": 5282,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 760,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "viktoria_HeadSkin",
+      "vertices": 70446,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 1936,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    },
+    {
+      "module": "viktoria_MouthCavity",
+      "vertices": 532,
+      "zeroAreaFaces": 0,
+      "internalNonmanifoldEdges": 0,
+      "boundaryEdges": 532,
+      "invalidWeights": 0,
+      "unweighted": 0,
+      "unknownBones": []
+    }
+  ],
+  "pass": true,
+  "status": "STRUCTURE_CHECKED_VISUAL_REQUIRED"
+}

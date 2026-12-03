@@ -1,0 +1,301 @@
+[
+  {
+    "asset": "Assets/Models/Floor4_CAD/f4_room_header.glb",
+    "positiveAreaOverlapPairs": 0,
+    "overlaps": []
+  },
+  {
+    "asset": "Assets/Models/Floor2_CAD/f2_door_portal.glb",
+    "positiveAreaOverlapPairs": 24,
+    "overlaps": [
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 0,
+        "triangleB": 2,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0006142560519403206
+      },
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 0,
+        "triangleB": 3,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.002650970165684649
+      },
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 1,
+        "triangleB": 3,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 1.0796761038961433e-05
+      },
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 2,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 1.4803219939241163e-05
+      },
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 2,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 0.001946705451253035
+      },
+      {
+        "plane": [
+          0,
+          -1.285,
+          -1
+        ],
+        "triangleA": 3,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 0.00021452804335953674
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 0,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0011721323444264797
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 1,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.875759897020714e-06
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 2,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0011382168397264802
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 2,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.391548819853263e-05
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 3,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.437449567433859e-06
+      },
+      {
+        "plane": [
+          2,
+          0.085,
+          1
+        ],
+        "triangleA": 3,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 4.383268306096255e-07
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 0,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0011382168543669913
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 0,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.391549005926642e-05
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 1,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.4374349269228333e-06
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 1,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 4.3832497009788085e-07
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 2,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0011721373331337048
+      },
+      {
+        "plane": [
+          2,
+          -0.085,
+          -1
+        ],
+        "triangleA": 3,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 3.870771190239708e-06
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 0,
+        "triangleB": 2,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.0006142560519403206
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 0,
+        "triangleB": 3,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 0.002650970165684649
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 1,
+        "triangleB": 3,
+        "materialA": "Black anodized frame",
+        "materialB": "Black anodized frame",
+        "areaM2": 1.0796761038961433e-05
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 2,
+        "triangleB": 4,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 1.4803219939241163e-05
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 2,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 0.001946705451253035
+      },
+      {
+        "plane": [
+          0,
+          1.285,
+          1
+        ],
+        "triangleA": 3,
+        "triangleB": 5,
+        "materialA": "Black anodized frame",
+        "materialB": "Warm white mineral plaster",
+        "areaM2": 0.00021452804335953674
+      }
+    ]
+  }
+]

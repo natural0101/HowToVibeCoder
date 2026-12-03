@@ -1,0 +1,46 @@
+{
+  "modules": [
+    {
+      "name": "MODULE_Jacket",
+      "tris": 47312
+    },
+    {
+      "name": "MODULE_Shirt",
+      "tris": 9016
+    },
+    {
+      "name": "MODULE_Tie",
+      "tris": 848
+    },
+    {
+      "name": "MODULE_Hand_L",
+      "tris": 13264
+    },
+    {
+      "name": "MODULE_Hand_R",
+      "tris": 13264
+    },
+    {
+      "name": "MODULE_Trousers",
+      "tris": 22632
+    },
+    {
+      "name": "MODULE_Shoe_L",
+      "tris": 756
+    },
+    {
+      "name": "MODULE_Shoe_R",
+      "tris": 756
+    },
+    {
+      "name": "MODULE_Head",
+      "tris": 21191
+    },
+    {
+      "name": "MODULE_Hair",
+      "tris": 9000
+    }
+  ],
+  "sourceAnatomy": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_rebuild\\anatomy.blend",
+  "rejectedJacketGeometryReused": false
+}

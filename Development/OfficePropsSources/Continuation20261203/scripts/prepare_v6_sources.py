@@ -1,0 +1,10 @@
+from pathlib import Path
+p=Path('office_props_20261203/export_clean_v5.py')
+s=p.read_text().replace('export v5','export v6').replace('clean_atlas_v5','clean_atlas_v6').replace('chair_clean_v5','chair_clean_v6')
+s=s.replace('import torch,o_voxel','import torch,o_voxel,inspect\n# Cap remesh resolution only. Attribute sampling remains on the original voxel grid.\nsource_code=inspect.getsource(o_voxel.postprocess.to_glb)\nold="resolution = grid_size.max().item()"\nassert source_code.count(old)==1\nsource_code=source_code.replace(old,"resolution = min(512, grid_size.max().item())")\nnamespace=dict(o_voxel.postprocess.__dict__);exec(source_code,namespace)\nexport_glb=namespace["to_glb"]')
+s=s.replace("'remesh=False'","'remesh=True resolution=512'").replace('glb=o_voxel.postprocess.to_glb(','glb=export_glb(').replace('remesh=False,verbose=True','remesh=True,remesh_band=1,remesh_project=0,verbose=True').replace("'remesh':False","'remesh':True,'remesh_resolution':512")
+Path('office_props_20261203/export_clean_v6.py').write_text(s)
+s=Path('prepare_clean_v5.py').read_text().replace('v5','v6')
+Path('prepare_clean_v6.py').write_text(s)
+s=Path('prepare_remaining_v5.py').read_text().replace('v5','v6')
+Path('prepare_remaining_v6.py').write_text(s)

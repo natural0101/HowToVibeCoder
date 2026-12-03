@@ -1,0 +1,340 @@
+{
+  "hero_installed": {
+    "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Hero\\Hero90s_Unity.glb",
+    "sha256": "abbfe8f77f0b1e3b11fc9b486f9a7d9eac4efa03e068b06dd5d0e0dc1b13df6a",
+    "bytes": 5713384,
+    "triangles": 107221,
+    "skins": [
+      19
+    ],
+    "animations": [],
+    "checks": [
+      {
+        "name": "Hero90s_Mesh",
+        "skinned": true,
+        "weightedVertices": 63661,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "hero_rest_v6": {
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\rig_rest_v6\\Hero_Fingers.glb",
+    "sha256": "2b84f21b27bf266aba04b51ddcedc26543e651baf12a378ad22af1bcae7754f9",
+    "bytes": 6291512,
+    "triangles": 138039,
+    "skins": [
+      49
+    ],
+    "animations": [],
+    "checks": [
+      {
+        "name": "MODULE_Hair",
+        "skinned": true,
+        "weightedVertices": 4502,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Hand_L",
+        "skinned": true,
+        "weightedVertices": 7116,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Hand_R",
+        "skinned": true,
+        "weightedVertices": 7116,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Head",
+        "skinned": true,
+        "weightedVertices": 11784,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Jacket",
+        "skinned": true,
+        "weightedVertices": 24186,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shirt",
+        "skinned": true,
+        "weightedVertices": 4608,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shoe_L",
+        "skinned": true,
+        "weightedVertices": 390,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shoe_R",
+        "skinned": true,
+        "weightedVertices": 390,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Tie",
+        "skinned": true,
+        "weightedVertices": 428,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Trousers",
+        "skinned": true,
+        "weightedVertices": 11594,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "shotgun_v6": {
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_Rigged.glb",
+    "sha256": "3d15db732c8c04a00eceb8f5aad79b0a38215e7a3338083dcfe7a6d6fbab1857",
+    "bytes": 6983872,
+    "triangles": 152219,
+    "skins": [
+      49
+    ],
+    "animations": [
+      "Shotgun_Equipped_Review"
+    ],
+    "checks": [
+      {
+        "name": "MODULE_Hair",
+        "skinned": true,
+        "weightedVertices": 4502,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Hand_L",
+        "skinned": true,
+        "weightedVertices": 7116,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Hand_R",
+        "skinned": true,
+        "weightedVertices": 7116,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Head",
+        "skinned": true,
+        "weightedVertices": 11784,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Jacket",
+        "skinned": true,
+        "weightedVertices": 24186,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shirt",
+        "skinned": true,
+        "weightedVertices": 4608,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shoe_L",
+        "skinned": true,
+        "weightedVertices": 390,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Shoe_R",
+        "skinned": true,
+        "weightedVertices": 390,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Tie",
+        "skinned": true,
+        "weightedVertices": 428,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "MODULE_Trousers",
+        "skinned": true,
+        "weightedVertices": 11594,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "Shotgun_SawedOff_90s",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "uzi_hands_installed": {
+    "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Weapons\\fps_hands_uzi.glb",
+    "sha256": "0ac54bb48d301d6ade549f6f3217149efde7a35f5c225edd76f8191653c9b7e9",
+    "bytes": 845420,
+    "triangles": 23998,
+    "skins": [],
+    "animations": [],
+    "checks": [
+      {
+        "name": "Left",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "Right",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "uzi_installed": {
+    "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Weapons\\weapon_uzi_90s.glb",
+    "sha256": "63ea01c0ce9d36175ba3d80374a519e155806671168e0628447393cee39e421a",
+    "bytes": 962088,
+    "triangles": 27908,
+    "skins": [],
+    "animations": [],
+    "checks": [
+      {
+        "name": "SMG",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "viktoria_installed": {
+    "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Floor4_Characters\\f4_hr_viktoria.glb",
+    "sha256": "5e31c20d54b97d85dd88ed5385c6f17bc4e032697a8dd94c3d09c933b04b72a6",
+    "bytes": 52759448,
+    "triangles": 233813,
+    "skins": [
+      22
+    ],
+    "animations": [
+      "Idle"
+    ],
+    "checks": [
+      {
+        "name": "f4_hr_viktoria_Body",
+        "skinned": true,
+        "weightedVertices": 251797,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  },
+  "viktoria_v4": {
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\portrait_candidate.glb",
+    "sha256": "86bf89327c9664f346fbe25595c96d0ce7fa436b853de18cfacdac0b7616c56f",
+    "bytes": 6710600,
+    "triangles": 165644,
+    "skins": [],
+    "animations": [],
+    "checks": [
+      {
+        "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "viktoria_HeadSkin",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "Viktoria_LowBun_CANDIDATE",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "viktoria_MouthCavity",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "Viktoria_eye_l",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      },
+      {
+        "name": "Viktoria_TaperedBrows_CANDIDATE",
+        "skinned": false,
+        "weightedVertices": 0,
+        "invalidWeightSums": 0,
+        "unweighted": 0,
+        "crossSideVertices": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "status": "CPU_CANDIDATE_ROOT_VISUAL_REQUIRED",
+  "sourceBody": "MPFB female anatomical quad topology, newly generated",
+  "reusedFusedBody": false,
+  "commonRigBones": 49,
+  "modules": [
+    {
+      "name": "Shirt_Body",
+      "vertices": 10060,
+      "triangles": 20120,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Body",
+      "vertices": 9682,
+      "triangles": 19364,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "vertices": 5556,
+      "triangles": 11112,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Hand_L",
+      "vertices": 6529,
+      "triangles": 13008,
+      "materials": [
+        "Viktoria_Hand_Skin"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "vertices": 384,
+      "triangles": 768,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "vertices": 5556,
+      "triangles": 11112,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Hand_R",
+      "vertices": 6529,
+      "triangles": 13008,
+      "materials": [
+        "Viktoria_Hand_Skin"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "vertices": 384,
+      "triangles": 768,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Lapel_L",
+      "vertices": 266,
+      "triangles": 528,
+      "materials": [
+        "Viktoria_Navy_Lapel"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_PocketFlap_L",
+      "vertices": 98,
+      "triangles": 192,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Lapel_R",
+      "vertices": 266,
+      "triangles": 528,
+      "materials": [
+        "Viktoria_Navy_Lapel"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_PocketFlap_R",
+      "vertices": 98,
+      "triangles": 192,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shirt_CollarStand",
+      "vertices": 768,
+      "triangles": 1536,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shirt_CollarLeaf_L",
+      "vertices": 350,
+      "triangles": 696,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shirt_CollarLeaf_R",
+      "vertices": 350,
+      "triangles": 696,
+      "materials": [
+        "Viktoria_Warm_Ivory_Cotton"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Button_1",
+      "vertices": 266,
+      "triangles": 528,
+      "materials": [
+        "Viktoria_Horn_Buttons"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Jacket_Button_2",
+      "vertices": 266,
+      "triangles": 528,
+      "materials": [
+        "Viktoria_Horn_Buttons"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Trousers",
+      "vertices": 12150,
+      "triangles": 24304,
+      "materials": [
+        "Viktoria_Navy_Wool"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shoe_Upper_L",
+      "vertices": 962,
+      "triangles": 1920,
+      "materials": [
+        "Viktoria_Black_Leather"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shoe_Sole_L",
+      "vertices": 192,
+      "triangles": 380,
+      "materials": [
+        "Viktoria_Rubber_Sole"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shoe_Upper_R",
+      "vertices": 962,
+      "triangles": 1920,
+      "materials": [
+        "Viktoria_Black_Leather"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Shoe_Sole_R",
+      "vertices": 192,
+      "triangles": 380,
+      "materials": [
+        "Viktoria_Rubber_Sole"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Viktoria_TaperedBrows_CANDIDATE",
+      "vertices": 988,
+      "triangles": 1968,
+      "materials": [
+        "Tapered_BrowFibres"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "viktoria_MouthCavity",
+      "vertices": 532,
+      "triangles": 252,
+      "materials": [
+        "viktoria_MouthCavity_Mat"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Viktoria_LowBun_CANDIDATE",
+      "vertices": 1106,
+      "triangles": 2208,
+      "materials": [
+        "LowBun_Chestnut"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "viktoria_HeadSkin",
+      "vertices": 70446,
+      "triangles": 138952,
+      "materials": [
+        "viktoria_HeadSkin_Mat"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+      "vertices": 6401,
+      "triangles": 12672,
+      "materials": [
+        "Hair_SourceColor_Matte"
+      ],
+      "skin": "Armature"
+    },
+    {
+      "name": "Viktoria_eye_l",
+      "vertices": 5282,
+      "triangles": 9792,
+      "materials": [
+        "Sclera",
+        "GrayBrownIris",
+        "Pupil"
+      ],
+      "skin": "Armature"
+    }
+  ],
+  "editableBlend": "Viktoria_Tailored_Modular.blend",
+  "renders": 0
+}

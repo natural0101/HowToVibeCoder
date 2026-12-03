@@ -1,0 +1,725 @@
+{
+  "status": "ROOT_VISUAL_REVIEW_REQUIRED",
+  "sourceBlend": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_ReweightedPose.blend",
+  "contacts": [
+    {
+      "side": "L",
+      "deeper2mm": 0,
+      "groups": {
+        "LeftIndexIntermediate": {
+          "vertices": 366,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftIndexProximal": {
+          "vertices": 365,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftIndexDistal": {
+          "vertices": 439,
+          "within3mm": 44,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftHand": {
+          "vertices": 934,
+          "within3mm": 51,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftMiddleIntermediate": {
+          "vertices": 347,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftMiddleProximal": {
+          "vertices": 343,
+          "within3mm": 3,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftMiddleDistal": {
+          "vertices": 470,
+          "within3mm": 61,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftRingIntermediate": {
+          "vertices": 321,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftRingProximal": {
+          "vertices": 390,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftRingDistal": {
+          "vertices": 446,
+          "within3mm": 30,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftLittleIntermediate": {
+          "vertices": 343,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftLittleProximal": {
+          "vertices": 369,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftLittleDistal": {
+          "vertices": 455,
+          "within3mm": 70,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftThumbIntermediate": {
+          "vertices": 339,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftThumbDistal": {
+          "vertices": 398,
+          "within3mm": 35,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftThumbProximal": {
+          "vertices": 56,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "LeftLowerArm": {
+          "vertices": 272,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        }
+      }
+    },
+    {
+      "side": "R",
+      "deeper2mm": 0,
+      "groups": {
+        "RightIndexIntermediate": {
+          "vertices": 366,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightIndexProximal": {
+          "vertices": 364,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightIndexDistal": {
+          "vertices": 439,
+          "within3mm": 54,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightHand": {
+          "vertices": 937,
+          "within3mm": 10,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightMiddleIntermediate": {
+          "vertices": 347,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightMiddleProximal": {
+          "vertices": 343,
+          "within3mm": 27,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightMiddleDistal": {
+          "vertices": 470,
+          "within3mm": 26,
+          "deeper2mm": 0,
+          "maxDepth": 5.083052019472234e-05
+        },
+        "RightRingIntermediate": {
+          "vertices": 321,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightRingProximal": {
+          "vertices": 390,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightRingDistal": {
+          "vertices": 446,
+          "within3mm": 36,
+          "deeper2mm": 0,
+          "maxDepth": 3.497574289212935e-05
+        },
+        "RightLittleIntermediate": {
+          "vertices": 343,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightLittleProximal": {
+          "vertices": 369,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightLittleDistal": {
+          "vertices": 455,
+          "within3mm": 80,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightThumbIntermediate": {
+          "vertices": 339,
+          "within3mm": 25,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightThumbDistal": {
+          "vertices": 398,
+          "within3mm": 53,
+          "deeper2mm": 0,
+          "maxDepth": 3.599004048737697e-05
+        },
+        "RightThumbProximal": {
+          "vertices": 56,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        },
+        "RightLowerArm": {
+          "vertices": 270,
+          "within3mm": 0,
+          "deeper2mm": 0,
+          "maxDepth": 0.0
+        }
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "name": "Grip_LeftFront",
+      "position": [
+        -0.62,
+        -0.8,
+        1.52
+      ],
+      "target": [
+        -0.04,
+        -0.235,
+        1.27
+      ],
+      "ortho": 0.56
+    },
+    {
+      "name": "Grip_RightFront",
+      "position": [
+        0.57,
+        -0.72,
+        1.48
+      ],
+      "target": [
+        -0.04,
+        -0.235,
+        1.27
+      ],
+      "ortho": 0.56
+    }
+  ],
+  "profileRotationCount": 49,
+  "maxExporterReconstructionErrorRadians": 0.0,
+  "maxRawBasisDifferenceRadians": 0.0,
+  "rotations": [
+    {
+      "bone": "Hips",
+      "rotationDeltaUnity": {
+        "x": 1.4901161193847656e-08,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0000001192092896
+      }
+    },
+    {
+      "bone": "Spine",
+      "rotationDeltaUnity": {
+        "x": 1.4901161193847656e-08,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      }
+    },
+    {
+      "bone": "Chest",
+      "rotationDeltaUnity": {
+        "x": 1.4901161193847656e-08,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 0.9999999403953552
+      }
+    },
+    {
+      "bone": "Neck",
+      "rotationDeltaUnity": {
+        "x": 0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 0.9999999403953552
+      }
+    },
+    {
+      "bone": "Head",
+      "rotationDeltaUnity": {
+        "x": 0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      }
+    },
+    {
+      "bone": "LeftShoulder",
+      "rotationDeltaUnity": {
+        "x": 2.9802322387695312e-08,
+        "y": 5.960464477539063e-08,
+        "z": -0.0,
+        "w": 1.0
+      }
+    },
+    {
+      "bone": "LeftUpperArm",
+      "rotationDeltaUnity": {
+        "x": -0.3283335268497467,
+        "y": 1.4901161193847656e-08,
+        "z": -0.05317173898220062,
+        "w": 0.9430641531944275
+      }
+    },
+    {
+      "bone": "LeftLowerArm",
+      "rotationDeltaUnity": {
+        "x": -0.5367679595947266,
+        "y": -0.06122886389493942,
+        "z": -0.12114199995994568,
+        "w": 0.8327399492263794
+      }
+    },
+    {
+      "bone": "LeftHand",
+      "rotationDeltaUnity": {
+        "x": 0.01514769159257412,
+        "y": 0.8298020362854004,
+        "z": 0.23995158076286316,
+        "w": 0.5036094188690186
+      }
+    },
+    {
+      "bone": "LeftThumbProximal",
+      "rotationDeltaUnity": {
+        "x": 0.7984975576400757,
+        "y": -0.04027599096298218,
+        "z": 0.1604905128479004,
+        "w": 0.5788112878799438
+      }
+    },
+    {
+      "bone": "LeftThumbIntermediate",
+      "rotationDeltaUnity": {
+        "x": -0.40602049231529236,
+        "y": -0.16872043907642365,
+        "z": 0.19602593779563904,
+        "w": 0.8765013813972473
+      }
+    },
+    {
+      "bone": "LeftThumbDistal",
+      "rotationDeltaUnity": {
+        "x": -0.3035290837287903,
+        "y": -0.6441800594329834,
+        "z": 0.07236827164888382,
+        "w": 0.6983301043510437
+      }
+    },
+    {
+      "bone": "LeftIndexProximal",
+      "rotationDeltaUnity": {
+        "x": -0.27298223972320557,
+        "y": 0.28839555382728577,
+        "z": 0.839048445224762,
+        "w": 0.37189579010009766
+      }
+    },
+    {
+      "bone": "LeftIndexIntermediate",
+      "rotationDeltaUnity": {
+        "x": -0.17253419756889343,
+        "y": -0.05106697604060173,
+        "z": 0.0035135599318891764,
+        "w": 0.9836726188659668
+      }
+    },
+    {
+      "bone": "LeftIndexDistal",
+      "rotationDeltaUnity": {
+        "x": 0.4056946933269501,
+        "y": -0.08901668339967728,
+        "z": -0.20829515159130096,
+        "w": 0.8854947090148926
+      }
+    },
+    {
+      "bone": "LeftMiddleProximal",
+      "rotationDeltaUnity": {
+        "x": -0.4612330496311188,
+        "y": -0.13966143131256104,
+        "z": 0.5583788156509399,
+        "w": 0.6752567887306213
+      }
+    },
+    {
+      "bone": "LeftMiddleIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.6051497459411621,
+        "y": 0.009879497811198235,
+        "z": -0.08590128272771835,
+        "w": 0.7914021015167236
+      }
+    },
+    {
+      "bone": "LeftMiddleDistal",
+      "rotationDeltaUnity": {
+        "x": 0.5483971834182739,
+        "y": -0.12505273520946503,
+        "z": -0.19011327624320984,
+        "w": 0.8046609163284302
+      }
+    },
+    {
+      "bone": "LeftRingProximal",
+      "rotationDeltaUnity": {
+        "x": -0.4728800356388092,
+        "y": -0.13142278790473938,
+        "z": 0.4347236454486847,
+        "w": 0.7550681233406067
+      }
+    },
+    {
+      "bone": "LeftRingIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.5827518701553345,
+        "y": 0.007805759087204933,
+        "z": -0.10528602451086044,
+        "w": 0.8057631254196167
+      }
+    },
+    {
+      "bone": "LeftRingDistal",
+      "rotationDeltaUnity": {
+        "x": 0.07815975695848465,
+        "y": -0.3938615918159485,
+        "z": -0.1086767241358757,
+        "w": 0.9093700051307678
+      }
+    },
+    {
+      "bone": "LeftLittleProximal",
+      "rotationDeltaUnity": {
+        "x": -0.5713350176811218,
+        "y": 0.4976637661457062,
+        "z": 0.34111279249191284,
+        "w": 0.5563715100288391
+      }
+    },
+    {
+      "bone": "LeftLittleIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.6017618775367737,
+        "y": 0.09553898125886917,
+        "z": 0.07225270569324493,
+        "w": 0.7896419167518616
+      }
+    },
+    {
+      "bone": "LeftLittleDistal",
+      "rotationDeltaUnity": {
+        "x": -0.02589045837521553,
+        "y": 0.970481812953949,
+        "z": 0.05300954729318619,
+        "w": 0.2338477373123169
+      }
+    },
+    {
+      "bone": "RightShoulder",
+      "rotationDeltaUnity": {
+        "x": 2.9802322387695312e-08,
+        "y": -5.960464477539063e-08,
+        "z": -0.0,
+        "w": 1.0
+      }
+    },
+    {
+      "bone": "RightUpperArm",
+      "rotationDeltaUnity": {
+        "x": 0.011404581367969513,
+        "y": 5.21540641784668e-08,
+        "z": -0.016944602131843567,
+        "w": 0.9997913837432861
+      }
+    },
+    {
+      "bone": "RightLowerArm",
+      "rotationDeltaUnity": {
+        "x": -0.87333083152771,
+        "y": -0.016066012904047966,
+        "z": 0.06182447448372841,
+        "w": 0.482921302318573
+      }
+    },
+    {
+      "bone": "RightHand",
+      "rotationDeltaUnity": {
+        "x": 0.5179929733276367,
+        "y": -0.19542720913887024,
+        "z": -0.2750607430934906,
+        "w": 0.7860235571861267
+      }
+    },
+    {
+      "bone": "RightThumbProximal",
+      "rotationDeltaUnity": {
+        "x": 0.41130998730659485,
+        "y": 0.3645179867744446,
+        "z": -0.05831407383084297,
+        "w": 0.8333969116210938
+      }
+    },
+    {
+      "bone": "RightThumbIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.09393371641635895,
+        "y": 0.17423836886882782,
+        "z": 0.0835544764995575,
+        "w": 0.9766453504562378
+      }
+    },
+    {
+      "bone": "RightThumbDistal",
+      "rotationDeltaUnity": {
+        "x": 0.14905047416687012,
+        "y": 0.8407917618751526,
+        "z": 0.2232280671596527,
+        "w": 0.4701300263404846
+      }
+    },
+    {
+      "bone": "RightIndexProximal",
+      "rotationDeltaUnity": {
+        "x": -0.24066618084907532,
+        "y": -0.07654064893722534,
+        "z": -0.348960816860199,
+        "w": 0.9024676084518433
+      }
+    },
+    {
+      "bone": "RightIndexIntermediate",
+      "rotationDeltaUnity": {
+        "x": -0.10931824892759323,
+        "y": 0.13953840732574463,
+        "z": 0.11046825349330902,
+        "w": 0.9779444932937622
+      }
+    },
+    {
+      "bone": "RightIndexDistal",
+      "rotationDeltaUnity": {
+        "x": -0.09706693142652512,
+        "y": 0.12423262000083923,
+        "z": 0.23020806908607483,
+        "w": 0.9602855443954468
+      }
+    },
+    {
+      "bone": "RightMiddleProximal",
+      "rotationDeltaUnity": {
+        "x": -0.009165436029434204,
+        "y": -0.3097120225429535,
+        "z": -0.3911477327346802,
+        "w": 0.8666013479232788
+      }
+    },
+    {
+      "bone": "RightMiddleIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.29287269711494446,
+        "y": -0.009521672502160072,
+        "z": 0.03843075409531593,
+        "w": 0.9553313851356506
+      }
+    },
+    {
+      "bone": "RightMiddleDistal",
+      "rotationDeltaUnity": {
+        "x": 0.26713868975639343,
+        "y": 0.13398796319961548,
+        "z": 0.11211130023002625,
+        "w": 0.9476893544197083
+      }
+    },
+    {
+      "bone": "RightRingProximal",
+      "rotationDeltaUnity": {
+        "x": 0.10265151411294937,
+        "y": -0.25673630833625793,
+        "z": -0.22914989292621613,
+        "w": 0.933294951915741
+      }
+    },
+    {
+      "bone": "RightRingIntermediate",
+      "rotationDeltaUnity": {
+        "x": 0.1290755271911621,
+        "y": -0.00739580113440752,
+        "z": 0.02026650682091713,
+        "w": 0.9914000630378723
+      }
+    },
+    {
+      "bone": "RightRingDistal",
+      "rotationDeltaUnity": {
+        "x": 0.1608334332704544,
+        "y": 0.3922210931777954,
+        "z": 0.1560092717409134,
+        "w": 0.8921639919281006
+      }
+    },
+    {
+      "bone": "RightLittleProximal",
+      "rotationDeltaUnity": {
+        "x": 0.12340090423822403,
+        "y": -0.3009971082210541,
+        "z": -0.23155230283737183,
+        "w": 0.9168187379837036
+      }
+    },
+    {
+      "bone": "RightLittleIntermediate",
+      "rotationDeltaUnity": {
+        "x": -0.18564052879810333,
+        "y": -0.09591557085514069,
+        "z": -0.007104790303856134,
+        "w": 0.9778993129730225
+      }
+    },
+    {
+      "bone": "RightLittleDistal",
+      "rotationDeltaUnity": {
+        "x": -0.024360984563827515,
+        "y": -0.9043703675270081,
+        "z": -0.3710714280605316,
+        "w": 0.2093488574028015
+      }
+    },
+    {
+      "bone": "LeftUpperLeg",
+      "rotationDeltaUnity": {
+        "x": -1.4901161193847656e-08,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 0.9999998807907104
+      }
+    },
+    {
+      "bone": "LeftLowerLeg",
+      "rotationDeltaUnity": {
+        "x": 7.508788257837296e-09,
+        "y": 1.979060471057892e-09,
+        "z": -0.0,
+        "w": 1.0000001192092896
+      }
+    },
+    {
+      "bone": "LeftFoot",
+      "rotationDeltaUnity": {
+        "x": 0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 0.9999999403953552
+      }
+    },
+    {
+      "bone": "RightUpperLeg",
+      "rotationDeltaUnity": {
+        "x": -1.4901161193847656e-08,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 0.9999998807907104
+      }
+    },
+    {
+      "bone": "RightLowerLeg",
+      "rotationDeltaUnity": {
+        "x": 7.450580596923828e-09,
+        "y": -1.862645149230957e-09,
+        "z": -0.0,
+        "w": 1.0000001192092896
+      }
+    },
+    {
+      "bone": "RightFoot",
+      "rotationDeltaUnity": {
+        "x": -1.1641532182693481e-10,
+        "y": 1.3969838619232178e-09,
+        "z": -3.725290298461914e-09,
+        "w": 0.9999999403953552
+      }
+    }
+  ],
+  "weaponWorldBlender": [
+    [
+      -1.0,
+      -8.742277657347586e-08,
+      0.0,
+      -0.03999999910593033
+    ],
+    [
+      8.742277657347586e-08,
+      -1.0,
+      0.0,
+      -0.1599999964237213
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      1.2999999523162842
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "frozenV3sha256": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315"
+}

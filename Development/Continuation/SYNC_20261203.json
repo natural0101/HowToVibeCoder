@@ -1,0 +1,1959 @@
+{
+  "createdUtc": "2026-12-03T03:39:40.224543+00:00",
+  "files": [
+    {
+      "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder\\scratch\\build_unity_hero_mpfb.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Dependencies/build_unity_hero_mpfb.py",
+      "sha256": "b9d98c3bcde96522cdd8768aa41a10e3b4339ce1e4b1653f40498b015d0022d7",
+      "bytes": 116006,
+      "status": "immutable_anatomical_helper"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\scripts\\run_blender_cpu.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Dependencies/run_blender_cpu.py",
+      "sha256": "28a05d34b4d83beb0addd975e9e1f5f9a8f1c3cec531daf870f679d843ef0ee9",
+      "bytes": 717,
+      "status": "cpu_geometry_runner_2threads_120s"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\HANDOFF_CPU.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/HANDOFF_CPU.md",
+      "sha256": "d60d8d1a7c4b9ec5138bc968883029149a43bdbd7646675672cb96e869205af7",
+      "bytes": 4276,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\HeroModularPreviewRebinder.cs",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/HeroModularPreviewRebinder.cs",
+      "sha256": "3e85d1e5286938e92f56faebdac8665abea7dbf376f98b5dc9ce66e7a504a96b",
+      "bytes": 3462,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\CHARACTER_HANDOFF.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/CHARACTER_HANDOFF.md",
+      "sha256": "d7aad8c665a06919bb3cde6747e800db2abfc5d08ab2c3ca35ed0ec7aefd74c8",
+      "bytes": 3801,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\blend_audit.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/blend_audit.json",
+      "sha256": "a48c635f08032dce2360c654cc90940c2e7ddf735132b5de360e897705ca57d3",
+      "bytes": 30505,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\cloth_ray_diagnostic.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/cloth_ray_diagnostic.json",
+      "sha256": "e72bcc69e2994016822a28a57b64ca823bcd7edeeefdc3c0725756c6424d306d",
+      "bytes": 3552,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\cloth_ray_v7.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/cloth_ray_v7.json",
+      "sha256": "a9cb09bbd38b20751a588c71184638677f8198e834b9780755eab4907a8cfd99",
+      "bytes": 4881,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\glb_audit.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/glb_audit.json",
+      "sha256": "19265bb9bc48bc5cc643bd9a8551c0cfd8e76034bb98dad941132f8ed3dc79f3",
+      "bytes": 9213,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\lapel_pinhole.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/acceptance_20261203/lapel_pinhole.json",
+      "sha256": "da21f1578fb98313f3092e9a8d4b5b856c18701993fe87c6c0caa5515d6ad024",
+      "bytes": 41861,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\after_collar.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/after_collar.json",
+      "sha256": "3949374b9e27638f67165ade5854860e1358bda835b172384df894f5cf8942eb",
+      "bytes": 877,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\audit.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/audit.json",
+      "sha256": "33015d7432d0c18798b29befd2bea79de7c9f041aaf8935f4370153d510bcf09",
+      "bytes": 16152,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\audit.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/audit.py",
+      "sha256": "b682305b191c9911a5308d6a9afeefd683eb284860f9f556ae023ef9d38c7a38",
+      "bytes": 3511,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\audit_continuation.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/audit_continuation.py",
+      "sha256": "93ba6ec4db2e2e2449db4d6e77191864caf210a810da0040f2af977b3aa13fa3",
+      "bytes": 3240,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\audit_glb_continuation.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/audit_glb_continuation.py",
+      "sha256": "816ecd925fce665ecc5f0f0436c43355d233a12e670808a03917496ccd79e039",
+      "bytes": 2855,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\audit_grip.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/audit_grip.py",
+      "sha256": "75135c07c0c07aef873cfea56e4dac34d4c2336c460b03420fd9221d8c301c81",
+      "bytes": 2366,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\before_collar.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/before_collar.json",
+      "sha256": "7238bc1ea6067a0eba8df81f13edb51956c0fa6485289854f60766c8a54320cf",
+      "bytes": 877,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\build.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/build.py",
+      "sha256": "1f9dcbdbd0141c243a6d800078e8fcf0cb9f67b115436ee28b84f0eee57f399f",
+      "bytes": 14525,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\build_fingers.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/build_fingers.py",
+      "sha256": "f189765febcf21dc218151359a723b2ffee1edfb46ade2d4015f4b4615f82d7b",
+      "bytes": 4003,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\build_fingers_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/build_fingers_v6.py",
+      "sha256": "64140ac13d471ff3b7c47996f01d7de0affd145808b7999f3edd5778737fa0d2",
+      "bytes": 4285,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\check_contact_sign.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/check_contact_sign.py",
+      "sha256": "d1e00f1dd0c6760b30befdb04233a78e5c18ca0267b4c27d0a19207d8b6a5aeb",
+      "bytes": 1368,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\collar.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/collar.py",
+      "sha256": "c54ca7947b7489873f0ad0597c87e1df65d999fdf7364fa8b7b6c2304793e48d",
+      "bytes": 4204,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\compare_jacket.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/compare_jacket.py",
+      "sha256": "00bcb763f7ddeaca5951227857338f80b9027892a2551f0a02a57a9119669c04",
+      "bytes": 1276,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\create_sync_manifest.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/create_sync_manifest.py",
+      "sha256": "7abafacf25c91877edd10c2c4711156ee82d3e55db17dd1766ab36caf875d82a",
+      "bytes": 6540,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\diagnose.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/diagnose.py",
+      "sha256": "b4442ec4b9a80892e94eb485dfafe02a60b7184a20c529574f608b86009b5920",
+      "bytes": 574,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\diagnose_cloth.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/diagnose_cloth.py",
+      "sha256": "ee00aa8239821df53a86c02f9abfb915cd43bc25edd1e5f136b96d0a1fe90095",
+      "bytes": 2007,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\diagnose_cloth_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/diagnose_cloth_v7.py",
+      "sha256": "dc53262e43f6c7eeef2dde127d4ca18c6a9fbf7faf02af41889c7fe0b93a3730",
+      "bytes": 2028,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\extract_fingers.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/extract_fingers.py",
+      "sha256": "a3600cca30ee81d2076d42aff603d36ef1fbd7598fd63631f45f2e0266cb92bd",
+      "bytes": 1736,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\finger_anatomy.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/finger_anatomy.json",
+      "sha256": "e4a3dd44edb43879f767769cb2f18db81e58ea1db28cf1eeb708d0be90abdfde",
+      "bytes": 761787,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\fingerprint.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/fingerprint.py",
+      "sha256": "6a4d7a85583c1639bb4976bfdcfaa5cdd75e95a0835275e3a875e1bef42837eb",
+      "bytes": 1022,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\fit_grip.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/fit_grip.py",
+      "sha256": "e9933d21ffc4b7d1daad3799781392021bb378d6e65b04918ca46674665fb80c",
+      "bytes": 6226,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\fix_verify_scope.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/fix_verify_scope.py",
+      "sha256": "151c237dafe60b0b12b082738a910cd8069662a7a19aa55f17a7294f3e6f63a2",
+      "bytes": 452,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\freeze_v3.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/freeze_v3.py",
+      "sha256": "3f3f0512a440eafba91d0e0641f6eb03f831120195b27254a61162951dbee181",
+      "bytes": 1243,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\HANDOFF_CPU.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/HANDOFF_CPU.md",
+      "sha256": "d60d8d1a7c4b9ec5138bc968883029149a43bdbd7646675672cb96e869205af7",
+      "bytes": 4276,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\HeroModularPreviewRebinder.cs",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/HeroModularPreviewRebinder.cs",
+      "sha256": "3e85d1e5286938e92f56faebdac8665abea7dbf376f98b5dc9ce66e7a504a96b",
+      "bytes": 3462,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\Hero_Modular.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/Hero_Modular.blend",
+      "sha256": "5f6681c9e77febd1caaa8d3980277eb4ba926e2391c068a5ba0bd5308097b9d7",
+      "bytes": 7427669,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\Hero_Modular.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/Hero_Modular.glb",
+      "sha256": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315",
+      "bytes": 6281716,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\audit.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/audit.json",
+      "sha256": "33015d7432d0c18798b29befd2bea79de7c9f041aaf8935f4370153d510bcf09",
+      "bytes": 16152,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\build.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/build.py",
+      "sha256": "1f9dcbdbd0141c243a6d800078e8fcf0cb9f67b115436ee28b84f0eee57f399f",
+      "bytes": 14525,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\collar.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/collar.py",
+      "sha256": "c54ca7947b7489873f0ad0597c87e1df65d999fdf7364fa8b7b6c2304793e48d",
+      "bytes": 4204,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\manifest.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/manifest.json",
+      "sha256": "59ee8a0ae845abfc6e794afdb923fdafbc57307ff3ab406162253ceafa15797e",
+      "bytes": 860,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\modules.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/modules.json",
+      "sha256": "a11d486a477d94a708bf011d9ed2e8225bf03585552c40f49fe8bf1797e437bc",
+      "bytes": 832,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\render.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/frozen_v3/render.py",
+      "sha256": "3a6e17ab5697665bd33d63d154c82c9a791a32627bca1159125bd1801f1a06b8",
+      "bytes": 1035,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\HANDOFF.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/HANDOFF.md",
+      "sha256": "a4b35806b8e40281a072a47b80ba1fe9a5feb96d8d53845dee42fb627b0ff330",
+      "bytes": 2321,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\Hero_Shotgun_PosedPreview.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/Hero_Shotgun_PosedPreview.glb",
+      "sha256": "6b07996346b84f76b1fb42914fa39948bbd60482b3b710898642a92dd2b3a8ee",
+      "bytes": 5484600,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\Hero_Shotgun_Review.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/Hero_Shotgun_Review.blend",
+      "sha256": "1c9967a9880360577d0c7a6993c58a076c651b3996cd25946397094bf0431e43",
+      "bytes": 7281156,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\Hero_Shotgun_Rigged.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/Hero_Shotgun_Rigged.glb",
+      "sha256": "7dfc89e3ebb7e1b4cc0635df5a15dd1723ca28fed7040a78a8cf06f399cce58a",
+      "bytes": 6983872,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\Shotgun_Review_Profile.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/Shotgun_Review_Profile.json",
+      "sha256": "ce64e592ce7b623e34ec342048736ac6b69eeaf06f07f355f96ec427db925d87",
+      "bytes": 17505,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\export_roundtrip.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v5/export_roundtrip.json",
+      "sha256": "ca2fd0b82214472aa600dcc731dd434fb4e6e5e88432cbe0b823ff3f14c8c73f",
+      "bytes": 1241,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_PosedPreview.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/Hero_Shotgun_PosedPreview.glb",
+      "sha256": "f3d2bb16012be29a590bf3a5348eabee20db5b5938648a48b813e4093a049adc",
+      "bytes": 5484600,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_Review.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/Hero_Shotgun_Review.blend",
+      "sha256": "0057d563e6cb0ae400416f3ff5353b07108e35c5ff27d80f7b9b17a23ad6aabb",
+      "bytes": 7280337,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_ReweightedPose.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/Hero_Shotgun_ReweightedPose.blend",
+      "sha256": "ce198ebbc6f646bb2a16fedb0ec9d2e6663ed06ce355ef5ae7926ae4d004e168",
+      "bytes": 7280454,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Hero_Shotgun_Rigged.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/Hero_Shotgun_Rigged.glb",
+      "sha256": "3d15db732c8c04a00eceb8f5aad79b0a38215e7a3338083dcfe7a6d6fbab1857",
+      "bytes": 6983872,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\Shotgun_Review_Profile.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/Shotgun_Review_Profile.json",
+      "sha256": "68141f05bee1c3616a32de1bd3475585c1e1815afbd4ca954c9d7f8240206525",
+      "bytes": 17520,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\export_roundtrip.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/export_roundtrip.json",
+      "sha256": "4f2d08953daa9e03c343e2b1be8ed70369130d634ba81059e1967dd3c6939e1e",
+      "bytes": 1241,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v6\\weight_fix.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v6/weight_fix.json",
+      "sha256": "da031d65bb430667e14ac97eb10f077ac391f112e7445f6f6cff12f80e1087da",
+      "bytes": 802,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Fingers_Cloth_v7.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Fingers_Cloth_v7.blend",
+      "sha256": "8a77da32e6db9082ca3f602758f886dc96e406d8316b3c3f348290244c147ff2",
+      "bytes": 6553152,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Fingers_Cloth_v7.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Fingers_Cloth_v7.glb",
+      "sha256": "a7af60efbbbe266762aa4966d65b8e6716eb71d3f5d8ead5c0704d15598b66d2",
+      "bytes": 6291512,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Shotgun_ClothPose.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Shotgun_ClothPose.blend",
+      "sha256": "587fc4301763d6fa89aac104eae179506f1e7502c8bc53e6984a9bfa15541c57",
+      "bytes": 7298297,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Shotgun_PosedPreview.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Shotgun_PosedPreview.glb",
+      "sha256": "4a65dc28e28aeee64be3f504e23f38c2e5986c640c4bb475ef6e8c3e5fbc4740",
+      "bytes": 5484600,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Shotgun_Review.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Shotgun_Review.blend",
+      "sha256": "1dd97f104115fc9715d881fc8aed451860b4b8b6296090cf377d2af466183404",
+      "bytes": 7298178,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Hero_Shotgun_Rigged.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Hero_Shotgun_Rigged.glb",
+      "sha256": "83f083ae4f1095b6613e5aa221603f853aaf144ea8a4246a5492df51fa066cf8",
+      "bytes": 6983868,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\Shotgun_Review_Profile.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/Shotgun_Review_Profile.json",
+      "sha256": "c4c5ad4957ea71e975f58c73beaa64301893e8f32290c5fd0aaebb8c35726dff",
+      "bytes": 17516,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\cloth_repair.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/cloth_repair.json",
+      "sha256": "979b5afae86290b0d08d71cb7f77ce1a5fd1d2a9b887a5dbd5eb06cb56211a31",
+      "bytes": 892,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v7\\export_roundtrip.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v7/export_roundtrip.json",
+      "sha256": "07dcad3b5cac3a8e16e9e5e78c0f74bc7147d105b93f5f33327c52e7d21a1af8",
+      "bytes": 1241,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v8\\Hero_Modular_v8.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v8/Hero_Modular_v8.blend",
+      "sha256": "e81bfe798d12dd15f6841a87a3b940353f48d75f80948712cd1ee88967506d26",
+      "bytes": 6542330,
+      "status": "incomplete_candidate_not_accepted"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v8\\Hero_Modular_v8.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v8/Hero_Modular_v8.glb",
+      "sha256": "3e36d731db2cd437edd6d749f3b9e8c93a49d680bcb95d676dabbfeb0b82e20a",
+      "bytes": 6313788,
+      "status": "incomplete_candidate_not_accepted"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v8\\Hero_Shotgun_ClothPose.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v8/Hero_Shotgun_ClothPose.blend",
+      "sha256": "c47247245bdad0b3d7f0dd3c1f3cbb3206ed7e734ca64c1cfb224d28e6fc4ae3",
+      "bytes": 7285383,
+      "status": "incomplete_candidate_not_accepted"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v8\\notch_repair.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/review_shotgun_v8/notch_repair.json",
+      "sha256": "e8a71e545509335188181e57970a5f14eb42d22c90667a6f72af70dca1ef6b6f",
+      "bytes": 1021,
+      "status": "incomplete_candidate_not_accepted"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\rig_rest_v6\\Hero_Fingers.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/rig_rest_v6/Hero_Fingers.blend",
+      "sha256": "823bab211ae97b046e18c10245f46365e46b82168c4f9cdb9cd16a0599b2698f",
+      "bytes": 8092796,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\rig_rest_v6\\Hero_Fingers.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/rig_rest_v6/Hero_Fingers.glb",
+      "sha256": "2b84f21b27bf266aba04b51ddcedc26543e651baf12a378ad22af1bcae7754f9",
+      "bytes": 6291512,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\rig_rest_v6\\finger_contract.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/grip_candidate/rig_rest_v6/finger_contract.json",
+      "sha256": "1701c8f278ba31f3738216bb4fa34e14cc6a7cba23d2d79869682a6e89ccebe3",
+      "bytes": 1771,
+      "status": "cpu_candidate_uninstalled"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect.py",
+      "sha256": "48074b09941d87124f779b12ffa1cd5058fbc99f6f994dfb6d4700e82a36aa4f",
+      "bytes": 593,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect_assembled_neck.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect_assembled_neck.py",
+      "sha256": "116a79f19ca3b6bed0f6f0a2b202e2ac34605beede2a11106bbe8ade5313136c",
+      "bytes": 426,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect_cross_weights.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect_cross_weights.py",
+      "sha256": "782b82ce085fef200dd383550e0fe0c6206847539961cc51db38857e3ef68407",
+      "bytes": 437,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect_lapel_pinhole.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect_lapel_pinhole.py",
+      "sha256": "fb3167c801f17261f1e2746b224c4cf3599bcb96cedb12f5e96a419077a3d131",
+      "bytes": 1421,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect_neck.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect_neck.py",
+      "sha256": "4d49caf9a33ba51e84870ac379c9fddb2e7bd48458d7f138c0fb560dcaf2808a",
+      "bytes": 604,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\inspect_viktoria_bind.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/inspect_viktoria_bind.py",
+      "sha256": "2a5bf3833006ba9035a6707fd300045ca7a527962ca6bf5ca42ca7ca708e2394",
+      "bytes": 964,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\install_v3.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/install_v3.py",
+      "sha256": "4948d999e0ac9ed1c4e445f83ae90e051374acfeba38a866114960431197e948",
+      "bytes": 1704,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\jacket_comparison.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/jacket_comparison.json",
+      "sha256": "53a0780dd3f5f5541f946396790b4197a1241729874aa8a9073cbd3451a0be70",
+      "bytes": 383,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\modules.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/modules.json",
+      "sha256": "a11d486a477d94a708bf011d9ed2e8225bf03585552c40f49fe8bf1797e437bc",
+      "bytes": 832,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\package_shotgun.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/package_shotgun.py",
+      "sha256": "14a227cad7f350ae7358cfb54bc2ba4cb780bcfa3165573071f9641e42932b28",
+      "bytes": 6171,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\package_shotgun_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/package_shotgun_v6.py",
+      "sha256": "dcdd3a412d1b5749ad2f4701a9f5454c9bef1191f39c4933559cc6028ab3e7b5",
+      "bytes": 6371,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\package_shotgun_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/package_shotgun_v7.py",
+      "sha256": "d4a381822885cc4e82bd814268b3c4d39b7eddbd19c9ec2392acf75499f61fab",
+      "bytes": 6358,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\package_shotgun_v8.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/package_shotgun_v8.py",
+      "sha256": "2e54758f218550947f8175952aad7c11426581ae9e48ced6f8432fa1d7115ff4",
+      "bytes": 6352,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\pose_shotgun.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/pose_shotgun.py",
+      "sha256": "51d72f926c34c3e46b73c8dc9d18355ecb82b6c576f2bdcfc3915b598f42ddb0",
+      "bytes": 6323,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_assembly_render.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_assembly_render.py",
+      "sha256": "b15c1a6147b3ef2961ef12922824565ef859427706a58dbce9b351f6883c7b39",
+      "bytes": 1928,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_modular_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_modular_review.py",
+      "sha256": "a0f0df00c4622b6fa07ba9473653cda499762bcabfc2c1a3b01009be57a5709d",
+      "bytes": 1327,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_revision_renderers.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_revision_renderers.py",
+      "sha256": "2234b13ce85a481bde46b121aabd3f40d111a0a86f6a6f6972d1990a21e2a1cf",
+      "bytes": 843,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_revision_verification.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_revision_verification.py",
+      "sha256": "0fc7e9587deb00d7956203ad0af84f05c2cfb4ab349ff8d92238754d5f81c266",
+      "bytes": 521,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_v6.py",
+      "sha256": "e7c652323449ac7fc0c1a4d37661b981da4714513c9f4c62e618dc3d990f3f00",
+      "bytes": 580,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_verify_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_verify_v6.py",
+      "sha256": "6db191b360bd32c796f003047a4f9b0821c4753b24bdfe7a625aa326c62534f6",
+      "bytes": 192,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_viktoria_v4b.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/prepare_viktoria_v4b.py",
+      "sha256": "bcb61adeddf19e933319f533afe1db22b8ac9f179b36df6edf40358483eee1c1",
+      "bytes": 475,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\record_viktoria_scope.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/record_viktoria_scope.py",
+      "sha256": "dd37a4b7f81126174ea2e502166c069a84b514c9c77fbe45ff270154e13ad8f9",
+      "bytes": 651,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\render.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/render.py",
+      "sha256": "3a6e17ab5697665bd33d63d154c82c9a791a32627bca1159125bd1801f1a06b8",
+      "bytes": 1035,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\repair_cloth_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/repair_cloth_v7.py",
+      "sha256": "943e0082fa10b1d9ba42af30ff97e13d03982a4b0eae7b934781fd15c387106f",
+      "bytes": 4853,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\repair_notch_v8.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/repair_notch_v8.py",
+      "sha256": "4b1e4273dc4cc8c6dc1914cb189816fe960335bd9dd369205eb43f1abbb65800",
+      "bytes": 6106,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\reweight_pose_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/reweight_pose_v6.py",
+      "sha256": "0821ab525172c72bf5a4125ae80961224bac896b5335652af8e06aff9ab93ea5",
+      "bytes": 2530,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_assembled_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_assembled_review.py",
+      "sha256": "5de7b5dc8b701813663cf0c8bec258b757e6614ca5b98f635e3d0befd4500885",
+      "bytes": 2874,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_assembled_review_v4b.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_assembled_review_v4b.py",
+      "sha256": "4d16d64c7e2a34a95dbe7eeb17b348ff0b18c87f52e55dd5a3d9902b6592ae0c",
+      "bytes": 2879,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_collar_v3_review.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_collar_v3_review.json",
+      "sha256": "6136a465a400333f6e4a6ef5e848a84eae78045e7c9aa8d17c2db82dd0571772",
+      "bytes": 446,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_review.py",
+      "sha256": "ba0eb3edd89781ab99f537cdddb192f81c53857f4997ba2418a6b05296c92bc2",
+      "bytes": 2759,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_review_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_review_v7.py",
+      "sha256": "53490abefde839253fa2ac9282bbb280743099a74461c2d6cb7dca270de24cb8",
+      "bytes": 2800,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_tailoring_review.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_tailoring_review.json",
+      "sha256": "146b52882dc4b022a8ac0e1a7e0821379f8fccdfd939f0e5373276ba9c58c79f",
+      "bytes": 350,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\root_viktoria_modular_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/root_viktoria_modular_review.py",
+      "sha256": "24b220ec78e226b58596a9b16adc59ee072d5077b72b794339dedd2be225df05",
+      "bytes": 3171,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_cpu.ps1",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_cpu.ps1",
+      "sha256": "983b5a9357f134d6338e286a7c7b884af2c93759d7bc6eab24a58b3974a4bfdc",
+      "bytes": 1236,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_root_assembled_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_root_assembled_review.py",
+      "sha256": "3d0027b89cb2af88225a20c2199a9f3dec8442047b850c33fac23aa8d0f1b10e",
+      "bytes": 976,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_root_assembled_review_v4b.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_root_assembled_review_v4b.py",
+      "sha256": "3d2616bd7eabddd04cac9debdc23f75edfb207c28d59b1efb7b2267d5f1ed778",
+      "bytes": 980,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_root_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_root_review.py",
+      "sha256": "ce198124e68bf4f8efa51a6c25d998c1515e27daac4c2eafdeda1468faf3148f",
+      "bytes": 982,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_root_review_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_root_review_v7.py",
+      "sha256": "77a4b55927f7fcb2a125dab376c49a953dff7037fc27169491e520e7b7464b2d",
+      "bytes": 994,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_root_viktoria_modular_review.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/run_root_viktoria_modular_review.py",
+      "sha256": "e35790b125f6db9ad40bf6b5f197eaca86d139750e91214d3dad21eef3357966",
+      "bytes": 977,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\scan_grip.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/scan_grip.py",
+      "sha256": "59102259991787a27552a9f9d161ab251ebb6f53885f72ef74671db8cd0aefc0",
+      "bytes": 673,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\verify_grip_export.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/verify_grip_export.py",
+      "sha256": "c57d314183759e3e3a58ecb69821e3dd50356a5cc836dd36aa44aeeb2b8b2db7",
+      "bytes": 1368,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\verify_grip_export_v6.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/verify_grip_export_v6.py",
+      "sha256": "85f03fff1e8afc7aadffef9cb893d000147f37a8b4f7f7125eabea1e37f59726",
+      "bytes": 1382,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\verify_grip_export_v7.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Hero/verify_grip_export_v7.py",
+      "sha256": "e11286d03f88ca9886dbf643fe538ad3f0ebb44d53aac1802438f1aa936fba4c",
+      "bytes": 1382,
+      "status": "source_or_audit"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\REJECTED.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/REJECTED.md",
+      "sha256": "06165739df5a8da714509e651707a39f028baaa919efe06248c5b09472db303d",
+      "bytes": 335,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\assemble.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/assemble.py",
+      "sha256": "5216ab2819de87d03e5e6144624744f4fc43405acce2b863f3a993207676463d",
+      "bytes": 5290,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\assembly_report.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/assembly_report.json",
+      "sha256": "60239417cd6c5efa552c9be4ba955efe8eb3ca7e9bb01ebe43a3296dc2eb6cf6",
+      "bytes": 2726109,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\f4_hr_viktoria_v4.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/f4_hr_viktoria_v4.blend",
+      "sha256": "50523679275fcc8d8dcc9500fc35d35017b52c352cae5fd474bded2e0b8bc2d8",
+      "bytes": 55572784,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\f4_hr_viktoria_v4.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/f4_hr_viktoria_v4.glb",
+      "sha256": "d3f92c5997d24a9c0290a94a107132b6316f8f1c475493670e618bfc3d0b6daa",
+      "bytes": 60244828,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\verification.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/verification.json",
+      "sha256": "89ce4508fa32a7c1e25fd059c790d6850c954a48130c87817c980185026ca00f",
+      "bytes": 1040,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4_20261203\\verify.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4_20261203/verify.py",
+      "sha256": "5438aa7f101dc27d6578c10720821fb62d6212e0de00da34ad8c096577cbdeb0",
+      "bytes": 2307,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\REJECTED.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/REJECTED.md",
+      "sha256": "06165739df5a8da714509e651707a39f028baaa919efe06248c5b09472db303d",
+      "bytes": 335,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\assemble.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/assemble.py",
+      "sha256": "b6a5022c8b37b2b0fb6d3d6fea20c2d18aa328b8b918b26d5adedc40077f00a3",
+      "bytes": 5324,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\assembly_report.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/assembly_report.json",
+      "sha256": "2d77300311f4611f808d6870c7a7b32927a796edf3927b40a7dfdc3fc9e23dd4",
+      "bytes": 2718434,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\f4_hr_viktoria_v4.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/f4_hr_viktoria_v4.blend",
+      "sha256": "091716901334715e0078f5986f1bc30803fab33af57cba97378d8e354adef9c0",
+      "bytes": 55538461,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\f4_hr_viktoria_v4.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/f4_hr_viktoria_v4.glb",
+      "sha256": "527913f1df123366ada163b1c3dfe31a0d8f88020f0fd8099553f929e30432cb",
+      "bytes": 60209524,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\verification.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/verification.json",
+      "sha256": "2da394fe71719543e1f3dfe1a64cd061caeea4f897de79e3ca4c00440d261cd8",
+      "bytes": 1040,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_assembled_v4b_20261203\\verify.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_assembled_v4b_20261203/verify.py",
+      "sha256": "5438aa7f101dc27d6578c10720821fb62d6212e0de00da34ad8c096577cbdeb0",
+      "bytes": 2307,
+      "status": "REJECTED_fused_body"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\HANDOFF.md",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/HANDOFF.md",
+      "sha256": "33a7bfcd058e245b39a7285269fd5685c02202418b0ca3aea7f8f634693bf644",
+      "bytes": 2114,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\edge_curvature_report.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/edge_curvature_report.json",
+      "sha256": "4bc27518e76d1ba65839a210c278c2cc4f62f034fb68b394ed64eb23db64b031",
+      "bytes": 2728,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\hair_cap.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/hair_cap.glb",
+      "sha256": "6c09c9d7640e1c45fcccc1f9b149f851e99198c5561e02885caadc7381c343d6",
+      "bytes": 307812,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\portrait_candidate.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/portrait_candidate.blend",
+      "sha256": "c4e0a168f92f6323c4d83bb469c4de9f9d53a25386c14ea47269ff8fb7b20fdb",
+      "bytes": 6659257,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\portrait_candidate.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/portrait_candidate.glb",
+      "sha256": "86bf89327c9664f346fbe25595c96d0ce7fa436b853de18cfacdac0b7616c56f",
+      "bytes": 6710600,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\structural_check.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_modular_cpu_v4_20261203/structural_check.json",
+      "sha256": "29b56e7e2c7c20f49b6e85ca12991c987f88219a5e72c5c7fe9d839c7d228e67",
+      "bytes": 797,
+      "status": "head_module_root_trial_allowed"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\Viktoria_Tailored_Modular.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/Viktoria_Tailored_Modular.blend",
+      "sha256": "4f88285c611fb1fad0aec53595992b4f3370725a101ad5e7e1de57b313f74e6b",
+      "bytes": 11228694,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\Viktoria_Tailored_Modular.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/Viktoria_Tailored_Modular.glb",
+      "sha256": "f664940fc1dd1fe2d3ab62b2b89c22a21802bf962b978a0bdde10cb6232dc1e6",
+      "bytes": 12498536,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\anatomy.blend",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/anatomy.blend",
+      "sha256": "7036d964b37ce13ecd14e5e259ff11f363ebc3421296b0418f6b23f89f21507b",
+      "bytes": 925884,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\anatomy.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/anatomy.json",
+      "sha256": "1d204c4aacb28402b4fc64bf65f7610bdc3bf6fffda1c5563b13b8991ad83603",
+      "bytes": 106538,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\build_anatomy.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/build_anatomy.py",
+      "sha256": "d4f9779e1014a9ed8919f00b019e1297dd021bd067a2f4e9e01573d24e7e4f31",
+      "bytes": 2504,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\build_modular.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/build_modular.py",
+      "sha256": "f7675b8ca06a5e14621c026c9d688ba80ae936bdf7ad97329f40b5f0af6e5fc7",
+      "bytes": 16447,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\module_manifest.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/module_manifest.json",
+      "sha256": "bc16f79c7852182b059119b791c3d818d1464788e8a103307c54de077dd0790f",
+      "bytes": 5644,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Hand_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Hand_L.glb",
+      "sha256": "019fc8ca1cfb27eea349d1335e3337807f36924349df40f62e55d91292ff8896",
+      "bytes": 458664,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Hand_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Hand_R.glb",
+      "sha256": "570fb831bedab9362a067c31a5a7f4abcd52dc62d51c6b15500f26539ff942cc",
+      "bytes": 458664,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Body.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Body.glb",
+      "sha256": "00b89a7cc830a32c6eda7d69990992afce440ba4afd11d0b12135da7b7f3daad",
+      "bytes": 646836,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Button_1.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Button_1.glb",
+      "sha256": "69c19d3cc54b58057a3b37f50886d8851a06e66efcd85300b9f149fc178026e4",
+      "bytes": 37456,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Button_2.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Button_2.glb",
+      "sha256": "6e284ccf3c441ab724e1441676c73e3856b904a370a7c9169ba3099520a404f7",
+      "bytes": 37452,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Lapel_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Lapel_L.glb",
+      "sha256": "b0d77e1697c33ff425c9c37318534cfb38f945d5d1b93038aa314b032a8170a8",
+      "bytes": 32220,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Lapel_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Lapel_R.glb",
+      "sha256": "f8ea47e0d2360e200bd6bf7aaba4f7498c65b96bc82440e9833ffc212bddc3d6",
+      "bytes": 32220,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_PocketFlap_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_PocketFlap_L.glb",
+      "sha256": "1652461f4d02102f40c4ee634032a4a5f9491bcffaa4c528b5132e57b68f6068",
+      "bytes": 22812,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_PocketFlap_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_PocketFlap_R.glb",
+      "sha256": "47fa40d4864adb3824c20a44bdaa9fe1e92b957580f0e7574b5a782688d43347",
+      "bytes": 22812,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Sleeve_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Sleeve_L.glb",
+      "sha256": "4988fbb91d3544f1de93ab898163676d31152582439f3063e0e326c116982cbf",
+      "bytes": 378400,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Jacket_Sleeve_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Jacket_Sleeve_R.glb",
+      "sha256": "524423eb74d511f3dc13e908d09d047cbb49389b925e83a22c4e71bfb740b60d",
+      "bytes": 378404,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_Body.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_Body.glb",
+      "sha256": "48b241d98cda6ef34020ac3726f955b3c70616c7ed2f3dfa40fd6fa75321f7dd",
+      "bytes": 670412,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_CollarLeaf_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_CollarLeaf_L.glb",
+      "sha256": "19be973fffb1560532c551a309d63754a04000cc441e555b476664a514ced712",
+      "bytes": 36928,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_CollarLeaf_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_CollarLeaf_R.glb",
+      "sha256": "a916dd327573651f4a1359983f33513568fa5c641fc6d4faaa1314cfe65414b1",
+      "bytes": 36920,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_CollarStand.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_CollarStand.glb",
+      "sha256": "73ca6b5834da8944cf51f6b3b951e02d8fffb8e6e92335f4a056fa6a8bd398d6",
+      "bytes": 60356,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_Cuff_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_Cuff_L.glb",
+      "sha256": "b7923ab158851d2c2e7c18ada95078fec4fbaac3a7574ff17166738a2779008e",
+      "bytes": 38840,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shirt_Cuff_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shirt_Cuff_R.glb",
+      "sha256": "0e9606e0f58c38036cbbd09454986db3432fc1d3bc9e809f1c5fbe03e90fbe2c",
+      "bytes": 38844,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shoe_Sole_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shoe_Sole_L.glb",
+      "sha256": "3f42b9992fb40b7c7bfcfb13501db450f3f7e2a9a4de4232cefd29f3d31695d9",
+      "bytes": 28068,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shoe_Sole_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shoe_Sole_R.glb",
+      "sha256": "e1bd1a8180cc901ff2e03bdb2631ece02f7770bd64007552fcdaa57cb5164c69",
+      "bytes": 28076,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shoe_Upper_L.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shoe_Upper_L.glb",
+      "sha256": "84b1027973ab7c8d8b0b4531a068b32bad6d7f657ac06cbadd64a4c036ce0591",
+      "bytes": 71200,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Shoe_Upper_R.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Shoe_Upper_R.glb",
+      "sha256": "3acb37b676b0db581e296d715ec684965fb47b8a1a4e816b287d97c4dee26f55",
+      "bytes": 71204,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Trousers.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Trousers.glb",
+      "sha256": "96a79b1cfd1f629cb006891ee2300b7eb8a02c0d210353074fb438aa418f471b",
+      "bytes": 819480,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Viktoria_HairCap_Retopology_CANDIDATE.glb",
+      "sha256": "cf9244d5f106a0e81c2ac335e59fc98e616e560a1e304d0a15026b15339bef38",
+      "bytes": 452080,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Viktoria_LowBun_CANDIDATE.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Viktoria_LowBun_CANDIDATE.glb",
+      "sha256": "681cb1548b468571d248c1d703118a78be3412532833090cc008d12a0c6d27c8",
+      "bytes": 94364,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Viktoria_TaperedBrows_CANDIDATE.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Viktoria_TaperedBrows_CANDIDATE.glb",
+      "sha256": "c461be9d8071f8772994cbe5af4af3ff925e614a0782f4c3229c2e51f51a96f5",
+      "bytes": 119560,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\Viktoria_eye_l.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/Viktoria_eye_l.glb",
+      "sha256": "bfddf1b8f1f16421269093c6181cce2fb86f730f600aaa84f0fb4525f26f5185",
+      "bytes": 341700,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\viktoria_HeadSkin.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/viktoria_HeadSkin.glb",
+      "sha256": "cb96eb3e04cdbd21471e9f8ba9226da08f660d9ce93b7b36a630b16c0c8e6c47",
+      "bytes": 7469400,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\modules\\viktoria_MouthCavity.glb",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/modules/viktoria_MouthCavity.glb",
+      "sha256": "80539baa2ca840599176bbde6bb5ad6bc82bfcbed06bdf28cdaad168a66baaa4",
+      "bytes": 45284,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\structural_check.json",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/structural_check.json",
+      "sha256": "dfc65ca27749d6bf4a91ea9a6368d93d463aa454664bd96f4af03e23ba0bd7f5",
+      "bytes": 6988,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_tailored_modular_v1_20261203\\verify_and_export_modules.py",
+      "destination": "Development/CharacterSources/Continuation20261203/Viktoria/viktoria_tailored_modular_v1_20261203/verify_and_export_modules.py",
+      "sha256": "91b3775884f751ee0ad98d8b1b51694cbcfe4aad907699ff8316a2b1141497c7",
+      "bytes": 1670,
+      "status": "modular_cpu_candidate_visual_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\acceptance_20261203\\SYNC_MANIFEST.json",
+      "destination": "Development/CharacterSources/Continuation20261203/SYNC_MANIFEST.json",
+      "sha256": "dd3e942f0227c288790acc6e749daf41a109071eced03c82b477d9e66d2f8e26",
+      "bytes": 71551,
+      "status": "source_manifest"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\audit_current.py",
+      "destination": "Development/Continuation/Work/continuation_campaign/audit_current.py",
+      "sha256": "f259c9975d0aa415cf5571f1cc8180fcc014b30b49806c2830d5c4850e406e33",
+      "bytes": 5640,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\BoundedCampaignInputDriver.cs",
+      "destination": "Development/Continuation/Work/continuation_campaign/BoundedCampaignInputDriver.cs",
+      "sha256": "4c42ef3b52a8682716737743570c88e47949ce75a804de6230de6f431dca66ca",
+      "bytes": 63467,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\compile_staged.py",
+      "destination": "Development/Continuation/Work/continuation_campaign/compile_staged.py",
+      "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a",
+      "bytes": 3340,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\current_audit.json",
+      "destination": "Development/Continuation/Work/continuation_campaign/current_audit.json",
+      "sha256": "624d49838ba4124813d294738d90563466d28713ed422863912f02b516bad52e",
+      "bytes": 48465,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\first_native_segment_report.json",
+      "destination": "Development/Continuation/Work/continuation_campaign/first_native_segment_report.json",
+      "sha256": "739faab96dd497c0dda326d30cab809a85e8076ce865afa7f05cb1926c0f435e",
+      "bytes": 4230,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\menu_readonly_audit.md",
+      "destination": "Development/Continuation/Work/continuation_campaign/menu_readonly_audit.md",
+      "sha256": "755de00fcb17ae90e203bf44d949de01643ea681be8b4a8c0b4fa1a28f68a45c",
+      "bytes": 3728,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_bounded.py",
+      "destination": "Development/Continuation/Work/continuation_campaign/prepare_bounded.py",
+      "sha256": "878f287990c0505221ada3555b3bc970f0017a60790aa238a8a9995853bbed5c",
+      "bytes": 13255,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_segment.py",
+      "destination": "Development/Continuation/Work/continuation_campaign/prepare_segment.py",
+      "sha256": "9005adae3721bff11414bc7cdf9d8ccb24d946ea94f6b67e10386e97d229c631",
+      "bytes": 4205,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\README.md",
+      "destination": "Development/Continuation/Work/continuation_campaign/README.md",
+      "sha256": "ef6b7c13031247c53a8b439e5e1a9e05e2b1b230771efbfd9d5dd81f71dd5d94",
+      "bytes": 4752,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\sync_manifest.json",
+      "destination": "Development/Continuation/Work/continuation_campaign/sync_manifest.json",
+      "sha256": "847603d2f46e2e5c5608519f279bb6872453131522b35e3387d56bdeb0fdbd39",
+      "bytes": 7041,
+      "status": "external_qa_not_player_code"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\window_conclusions.md",
+      "destination": "Development/Continuation/Work/continuation_campaign/window_conclusions.md",
+      "sha256": "999874a832d3463b00bd260ecbae2d9f55499ac6916ec5f22cbba1f2a40d4ee9",
+      "bytes": 2394,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\menu_unification\\capture_menus.py",
+      "destination": "Development/Continuation/Work/menu_unification/capture_menus.py",
+      "sha256": "dd4cb2585d91aaed290ac9b5ce98823d77f5705bcc43e035dbeea208c7ecadf3",
+      "bytes": 1912,
+      "status": "external_qa_not_player_code"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\menu_unification\\state.cs",
+      "destination": "Development/Continuation/Work/menu_unification/state.cs",
+      "sha256": "81abd82150b5ea70e79d20280cbaf556ec264214538228f2e13d522986905cb8",
+      "bytes": 271,
+      "status": "external_qa_not_player_code"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\cli.py",
+      "destination": "Development/Continuation/Work/cli.py",
+      "sha256": "f35282e53a8197f96e99ad0df8dd1da847f607b34400ada72c4cbc59f16c2b34",
+      "bytes": 1447,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_f2_window_joints.py",
+      "destination": "Development/Continuation/Work/env03_security/audit_f2_window_joints.py",
+      "sha256": "57412d56d99daa041511ca131b2c92f898df15ca25bb30917cba056328da061f",
+      "bytes": 6815,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\f2_window_joints.json",
+      "destination": "Development/Continuation/Work/env03_security/f2_window_joints.json",
+      "sha256": "551d9a61b8eba0fa62a4e92b9973fefec2c288a127e508c0268e62cb63d361ee",
+      "bytes": 417284,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\continuation_frame_overlap.json",
+      "destination": "Development/Continuation/Work/env03_security/continuation_frame_overlap.json",
+      "sha256": "14cf5f3baca131c911c3d43af6a69c8e74f35e44e627722e5faef717347cbb42",
+      "bytes": 494,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\areas_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/areas_v7.py",
+      "sha256": "6799a446db58e911ced81f1049c80bc9d165da73cdfe644651b3522b0d52dbd5",
+      "bytes": 1488,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\detail_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/detail_v6.py",
+      "sha256": "0170b3f482438ad12c3c37ef7d8e44c00db70be9fd53fd5aab97482a3b576a8c",
+      "bytes": 1442,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\detail_v6_exact.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/detail_v6_exact.py",
+      "sha256": "50f1ef7de8e5b8fc41f947a71a73edf103f759dac8c56b789cf6f8f2d63f2f37",
+      "bytes": 1436,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\detail_v7_exact.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/detail_v7_exact.py",
+      "sha256": "d4ac6854506a6b46e3537c49361b08469b989b3d02943a176a3b7e4978c5f5a0",
+      "bytes": 1436,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\detail_v9_exact.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/detail_v9_exact.py",
+      "sha256": "a3a8e2a15e15ec010705133e478b9cc43d5506f6591008692ed7ecd206f6e3dd",
+      "bytes": 1436,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\inspect_cleanup.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/inspect_cleanup.py",
+      "sha256": "30af4ed0edac67dcd1119780208d1f4d871d997838efb3539e157163538ca88b",
+      "bytes": 181,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\inspect_v5_atlas.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/inspect_v5_atlas.py",
+      "sha256": "96d82cdd7ecf8fc1b619840d568dfe9bf3c91318d08e1d494751808ff6511909",
+      "bytes": 536,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_clean_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_clean_v5.py",
+      "sha256": "62374e4ac9ddfc19327fb85a46a992274a5057f7e2e55f33264381ecc4ad1fd4",
+      "bytes": 4052,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_clean_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_clean_v6.py",
+      "sha256": "8c2105d6a0475a78ea0072bd9dad605cf1c46a45901a69ea5e7a8b5d2e5478fe",
+      "bytes": 4716,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_clean_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_clean_v7.py",
+      "sha256": "fe400cd75b56a731e9be5b23960fafba96395e0e7361292b87c2e8be59338b4b",
+      "bytes": 6284,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_clean_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_clean_v8.py",
+      "sha256": "b56714c579cc60dbe126d81850797be661a364689d5036dcd2d138cb0dbf7122",
+      "bytes": 6892,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_clean_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_clean_v9.py",
+      "sha256": "c10e78cd01c9c0ae8f461dce25df2bb7f8d5a24b508509d7175a26e37e827fb0",
+      "bytes": 7120,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_remaining_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_remaining_v5.py",
+      "sha256": "9975a32cb6899d83c2dc18503aabc3487272960653e5e8b3d9d008088ae68b24",
+      "bytes": 5082,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_remaining_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_remaining_v6.py",
+      "sha256": "fe0b89101355e90c16defa2ac41cbac06de18173f3db54703950c61d7cfe5b28",
+      "bytes": 5082,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_remaining_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_remaining_v7.py",
+      "sha256": "8ba85ba8995eecb98e9645655dde99792fd9ef7bb8d4731bf6a448d84e301999",
+      "bytes": 5082,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_remaining_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_remaining_v8.py",
+      "sha256": "4291972ea7d9436542a30b237fee084fc49fbe3a806289ac23716a4601f2c6e8",
+      "bytes": 5082,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\launch_remaining_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/launch_remaining_v9.py",
+      "sha256": "5b55400195281efb9029c74ed2ee3c55016fd40fdef1b77cc17180bdb3426753",
+      "bytes": 5082,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\package_clean_chair_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/package_clean_chair_v5.py",
+      "sha256": "bba95a7e32edb71a99ab24218eee40a165c6d74dcfb34054f66a6888dc05b031",
+      "bytes": 4110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\package_clean_chair_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/package_clean_chair_v6.py",
+      "sha256": "105b3cb5d234ada89f1f496672fcb892a53b44cad836cd95f908b5b4b633a3bc",
+      "bytes": 4110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\package_clean_chair_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/package_clean_chair_v7.py",
+      "sha256": "0e9a5e5dc36c67b7bf0ab9a76ba3141a0a299c57219850055f11d8103e10bfc2",
+      "bytes": 4110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\package_clean_chair_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/package_clean_chair_v8.py",
+      "sha256": "a72230f06815036821cfdaee14974800596a556a69a292e3e3bb116b6c151a6c",
+      "bytes": 4110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\package_clean_chair_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/package_clean_chair_v9.py",
+      "sha256": "c94277b73f9da08c439eb37cf8d10b4fa4ed92c4ee8ec6f39c0686f47a949ddd",
+      "bytes": 4110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\pause_clean_chair.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/pause_clean_chair.py",
+      "sha256": "b2fdddb5000384e644f17dba27ee4370f634c6ac64c5fbfe02e5468778556fe8",
+      "bytes": 1019,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_clean_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_clean_v5.py",
+      "sha256": "4e45599b4838c1d8d78468054fd84ea2c9c08a5534830d8526f4463a6c2aece0",
+      "bytes": 1271,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_clean_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_clean_v6.py",
+      "sha256": "ff64d994075162082f5c13b08ecc1598545321461e2094548c5d9cbb4bcd9e47",
+      "bytes": 1275,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_clean_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_clean_v7.py",
+      "sha256": "d3a0836beb542fdef8f6ab28a1cdde72e439bcb6c0f0ca51621902f271fcb895",
+      "bytes": 1275,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_clean_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_clean_v8.py",
+      "sha256": "3e721e45f2d57fef5bf58fb929a306bd3b17effc50cc51bb4c1e8087734b0bd9",
+      "bytes": 1275,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_clean_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_clean_v9.py",
+      "sha256": "a0581ab7dd92360704a9b61000e18142484965136aada451a7807e45f1c16369",
+      "bytes": 1275,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_detail_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_detail_v6.py",
+      "sha256": "a3f8a83a4907f138b975aefe9b2fdd3b6de0668991c6327720f686821c6cb276",
+      "bytes": 497,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_remaining_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_remaining_v5.py",
+      "sha256": "92123be37c6bd5b32a46725ac6d3f97d9c5c631f0d77c4a509cf1cdad66615e0",
+      "bytes": 2104,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_remaining_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_remaining_v6.py",
+      "sha256": "f469efe3c67939e4409c5e60750a0bd453df52208e63ad4f64791624af80dac2",
+      "bytes": 2115,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_remaining_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_remaining_v7.py",
+      "sha256": "c7f87e7eaa1fa9f0b658afee0747556c965f2a55ac757f15dec60c14a4c85389",
+      "bytes": 2115,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_remaining_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_remaining_v8.py",
+      "sha256": "222b8b665e24c39e53f4b73164edefce4a7f9f57f3e7449325c5c0f4539c2a29",
+      "bytes": 2115,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_remaining_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_remaining_v9.py",
+      "sha256": "e5ab93bd7d25132aacdfa0a8fc36489d9c002f7ecffe67f1a1ba3e26aeb7eddf",
+      "bytes": 2115,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_topology_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_topology_v6.py",
+      "sha256": "2a85928cb90928f791ffa1e069d8d855beaf626f4f8d8e7022cc34ce4ed566ea",
+      "bytes": 284,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_v6_sources.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_v6_sources.py",
+      "sha256": "ba6b1f1ff02ad20a9f5679e6ceb03ee04f003fa4a1674136384e64c87e8884c8",
+      "bytes": 1253,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_v7_sources.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_v7_sources.py",
+      "sha256": "bb0a0cae3a15e02bcc7625a6542c363c7ae2b03a81d2c88bc633e7fc6a0c4266",
+      "bytes": 1795,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_v8_sources.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_v8_sources.py",
+      "sha256": "eacb133f1672738e956a94bd2e48804afcf773ed2b99d8d2f8e4f89a961a3c5d",
+      "bytes": 897,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\prepare_v9_sources.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/prepare_v9_sources.py",
+      "sha256": "c41abfaaa68c6f37636eb36b35671dbb6512bc190b4d753a958532af256992d5",
+      "bytes": 634,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\status_clean_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/status_clean_v5.py",
+      "sha256": "ff3ba3b6730994a2cee25442ce98f503304be82cab2bd5e208c96a08cfe7656c",
+      "bytes": 667,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\status_clean_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/status_clean_v6.py",
+      "sha256": "f5951a07f889854ad2fa5a20d1c8308987d53c6e892a33da54c28267cde8fc93",
+      "bytes": 669,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\status_clean_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/status_clean_v7.py",
+      "sha256": "ea0db6101d56bd73d745388aae6016d3b1a56b4477537108b0d421440ae18da6",
+      "bytes": 678,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\status_clean_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/status_clean_v8.py",
+      "sha256": "b33e3cad34024e58abae0bac03007c673481b719e35b1b02c2fddbbe691a893f",
+      "bytes": 678,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\status_clean_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/status_clean_v9.py",
+      "sha256": "557030d46daecb29a283790d83fd786e3aef25379f1bea80e4be72117457eab3",
+      "bytes": 678,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v5.py",
+      "sha256": "8123ce159e4e2dd5006b2c99cd418a1af4301ebd85142aa6029d45b02567fa4d",
+      "bytes": 1093,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v6.py",
+      "sha256": "1f4bea46c5debd0c4ade51c06877be3e9ba94a6c3b6a3bf10c0077738321e8af",
+      "bytes": 1095,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v6_lod0.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v6_lod0.py",
+      "sha256": "33b09059fc7a957cb969628e5fe958db9a4ee4c733d767678d5bb1064d21c162",
+      "bytes": 1106,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v7.py",
+      "sha256": "0b07d5fd789d6829d2ce5d9ee3bd5a9a8b372d9ed1704666c8e4f013abbafab7",
+      "bytes": 1105,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v8.py",
+      "sha256": "cbef14683697510720ca3cbf9afc960eef2b6dd24d2edf92f1247915e0538e33",
+      "bytes": 1105,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\topology_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/topology_v9.py",
+      "sha256": "c262e81674f9dde7a7666dddf61d6ba06299c9d9bab6598d1c7c5d595ca667cd",
+      "bytes": 1105,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_clean_chair_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_clean_chair_v5.py",
+      "sha256": "f98005d8abd0faa557f2755621ef0a1d71659bf483311486c5aa3aecf1309ada",
+      "bytes": 3110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_clean_chair_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_clean_chair_v6.py",
+      "sha256": "657c2352989689bc00a22e1e66282e2eeae6ea207763c66afe3242f93f97007e",
+      "bytes": 3110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_clean_chair_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_clean_chair_v7.py",
+      "sha256": "14b81b9b7643c44074fa7f2133225317562fd8e05eb3f704733772721463c8e2",
+      "bytes": 3110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_clean_chair_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_clean_chair_v8.py",
+      "sha256": "31fe8aeb0ca22bc21b5f2be6111c7a0c205fed96575c5f4868ec0292cde2ce68",
+      "bytes": 3110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_clean_chair_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_clean_chair_v9.py",
+      "sha256": "331d1ae65f9164852030ff94366216982823fc52dc568ee8b9575cb1eea4e86e",
+      "bytes": 3110,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\verify_v7_patch.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/verify_v7_patch.py",
+      "sha256": "99042e3c4c0cf9611acce775ffbe055ce251a2d061e6adcb6569a7e6f46f70a8",
+      "bytes": 652,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\export_clean_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/export_clean_v5.py",
+      "sha256": "e1934a9c7bd17dec64403f86cbba89c07ac877d52d6092b3bdca717fa486a56d",
+      "bytes": 2259,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\export_clean_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/export_clean_v6.py",
+      "sha256": "7ebbaf7ab3105f7ab7e0123f85c611ecb00eaeb66df9efbb2a3602c3b2109a3f",
+      "bytes": 2757,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\export_clean_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/export_clean_v7.py",
+      "sha256": "f07203209f496920dd112dce81fb9a63517f1a7306b32866491c6b96adad1a00",
+      "bytes": 3931,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\export_clean_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/export_clean_v8.py",
+      "sha256": "c5244f459169bfef25608e96c43ba6a068c0c2f963ee03898bd1d266de801436",
+      "bytes": 4387,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\export_clean_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/export_clean_v9.py",
+      "sha256": "cdf596405b7fa61a051723c3deb0aabfdb4ea649bd5451aeba420dcce2e10be4",
+      "bytes": 4558,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\inspect_export.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/inspect_export.py",
+      "sha256": "fe64de53a4bf3a1b7b45375444ac288a38a454b9d639bd24681ee964a94b1bcb",
+      "bytes": 318,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\render_clean_v5.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/render_clean_v5.py",
+      "sha256": "a6c37c73cd97b5ee0aa002d6c9fa979b159483c026df6e89508cd85d3312a293",
+      "bytes": 2398,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\render_clean_v6.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/render_clean_v6.py",
+      "sha256": "a872041482f45bc78dd1c09e4468770ccbd6208e7133b7cab852f646cf0c477c",
+      "bytes": 2398,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\render_clean_v7.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/render_clean_v7.py",
+      "sha256": "3a308dd99769b6fa777e0c6d1f9302af8ceff9759d56dab606fe6bf05169aa0f",
+      "bytes": 2398,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\render_clean_v8.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/render_clean_v8.py",
+      "sha256": "73634498e02c25af161bfd5048d98792c6d683daa66f127db15b49f52ff5b4ab",
+      "bytes": 2398,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\render_clean_v9.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/render_clean_v9.py",
+      "sha256": "f1e16c4397c41542129f09e7c6a2122042bdb912c06b51c777e3c8c673141467",
+      "bytes": 2398,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\to_glb_runtime.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/to_glb_runtime.py",
+      "sha256": "ef51a1ba0f2748ffb4c265b47d382cee956f23c6a52d0f3587e6d8beccb7e54a",
+      "bytes": 13770,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\to_glb_v7_patched.py",
+      "destination": "Development/OfficePropsSources/Continuation20261203/scripts/office_props_20261203/to_glb_v7_patched.py",
+      "sha256": "4d80481a2594ff32b36ab3e6f4649e82612c286b18d17335c3cf5807f87c2b8a",
+      "bytes": 14004,
+      "status": "cloud_source_no_autostart"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\cloud_clean_LOD0.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/cloud_clean_LOD0.glb",
+      "sha256": "f6a479cfe41df48e9476596a4755e3dc061b064c353b95baad966dcc04af921e",
+      "bytes": 9821016,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\cloud_clean_LOD1.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/cloud_clean_LOD1.glb",
+      "sha256": "9df686f9fb94743ec09f1c59c5dfc0c6ad0c3f2d440d23e06d944d56694280a0",
+      "bytes": 2947136,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\cloud_clean_LOD2.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/cloud_clean_LOD2.glb",
+      "sha256": "f6f965ddc255a326d57ab500e074ba6cd07fbe1dcae1313cd134a1ac182e8b3e",
+      "bytes": 2670684,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\cloud_topology_exact_LOD0.json",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/cloud_topology_exact_LOD0.json",
+      "sha256": "7e00712ac5f45d718fdd1f6a354648160a62e7c91df55d127394a7eebcb847c2",
+      "bytes": 146,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\FINAL_CHECK.json",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/FINAL_CHECK.json",
+      "sha256": "88c5eba5259f028820125fadc30869ade701e6fc7fe4e4881092e55741fc7b8d",
+      "bytes": 1941,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\final_runtime_readback.json",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/final_runtime_readback.json",
+      "sha256": "a2076b31e72733f62a68c916ed3e3e7f5ec0b4e030b8a0902705ee17df78de56",
+      "bytes": 9355,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\HANDOFF.md",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/HANDOFF.md",
+      "sha256": "ded2190db42cd6e5be4764467e96c9bab3a4d6d8aacbfc08d27c11925f6e3dd2",
+      "bytes": 2992,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\office_boucle_chair_LOD0.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/office_boucle_chair_LOD0.glb",
+      "sha256": "7131c095713ff23de703f3e1da8676cc2fc7420a4ab0ca8dd7509f81d37101a6",
+      "bytes": 2346320,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\office_boucle_chair_LOD1.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/office_boucle_chair_LOD1.glb",
+      "sha256": "84ebef3af914d08c93fd4105f70c7e930f6509955208ff6c82475d0a73ad6856",
+      "bytes": 1070624,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\office_boucle_chair_LOD2.glb",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/office_boucle_chair_LOD2.glb",
+      "sha256": "5439ebe4796f61978bbe3414a5f1a98ba69c15ccb94adb052fbad5f82f16e90e",
+      "bytes": 798760,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\package_report.json",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/package_report.json",
+      "sha256": "6d908a482f5f46138500af04532c24b7abcb292179a3dd0f92da1e6ccce11672",
+      "bytes": 2159,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\office_props_20261203\\clean_atlas_v9\\topology.json",
+      "destination": "Development/OfficePropsSources/Continuation20261203/clean_atlas_v9/topology.json",
+      "sha256": "663201be85482d1b159ad8271c6f0595cd853112df8a38eb15c47a9d85db223b",
+      "bytes": 430,
+      "status": "candidate_not_installed_Unity_review_pending"
+    },
+    {
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203\\campaign-input-report.json",
+      "destination": "Development/Continuation/Evidence/first_native_segment.json",
+      "sha256": "739faab96dd497c0dda326d30cab809a85e8076ce865afa7f05cb1926c0f435e",
+      "bytes": 4230,
+      "status": "F1_partial_native_save_not_full_campaign"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_recovery\\FullCampaignInputDriver.cs",
+      "destination": "Development/Continuation/Work/qa_tactics_recovery/FullCampaignInputDriver.cs",
+      "sha256": "113617ee2d04c58ffea2892f8847ea0f56b4cbc61208f6b81922b1f0f0ab0f59",
+      "bytes": 55928,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_frame_overlap.py",
+      "destination": "Development/Continuation/Work/env03_security/audit_frame_overlap.py",
+      "sha256": "dbe24309eb9b8ac6105eefbdf160a0ff762aa1cb433afc5c2eef9cf3f00b22c2",
+      "bytes": 2911,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_portal_joints.py",
+      "destination": "Development/Continuation/Work/env03_security/audit_portal_joints.py",
+      "sha256": "a2054eefc03f93a4d71c34149ace6c2a5ee66d6f05539a665eae2687fccd4020",
+      "bytes": 1975,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\project_f2_entry.py",
+      "destination": "Development/Continuation/Work/env03_security/project_f2_entry.py",
+      "sha256": "79261a746f63411bdac98c6c57f253f6d370ba896be41ce0c7868c964f11f74e",
+      "bytes": 4294,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_joint_continuation.json",
+      "destination": "Development/Continuation/Work/env03_security/portal_joint_continuation.json",
+      "sha256": "ce7a584dcbbef4244499f0d265d0a74d8e4fae8f8f01357f63aa79b1cf110e97",
+      "bytes": 7025,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\f2_entry_projection.json",
+      "destination": "Development/Continuation/Work/env03_security/f2_entry_projection.json",
+      "sha256": "7ac8d5fd18e061275f50eb8e0517190725c092292a14845fc907c4b20fc0f555",
+      "bytes": 226698,
+      "status": "qa_source_or_partial_diagnosis"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\sync_continuation.py",
+      "destination": "Development/Continuation/Work/sync_continuation.py",
+      "sha256": "01eb005ed233e7ab23f011fc84079f69b759ebbf8f06a3a2ff7e8acb81b70379",
+      "bytes": 3837,
+      "status": "synchronization_source"
+    }
+  ],
+  "totalBytes": 445441933
+}

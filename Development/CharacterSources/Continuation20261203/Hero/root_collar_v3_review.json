@@ -1,0 +1,13 @@
+{
+  "status": "COLLAR_AND_FRONT_AIM_IMPROVED_NOT_FULL_ASSET_ACCEPTANCE",
+  "render": "CPU2threads8samples; tailoring29.8s,aim27.9s",
+  "observed": [
+    "Neck gap closed; white collar blocks removed",
+    "Raised-arm shoulders show no previous tearing in front view",
+    "Hands remain open, do not hold weapon"
+  ],
+  "remaining": [
+    "finger rig and true weapon support poses",
+    "back/walk/wardrobe/standalone acceptance"
+  ]
+}

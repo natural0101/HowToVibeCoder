@@ -1,0 +1,20 @@
+{
+  "version": "v3 frozen before finger work",
+  "assets": [
+    {
+      "staged": "Hero_Modular.glb",
+      "live": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "sha256": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315",
+      "liveSHA": "abbfe8f77f0b1e3b11fc9b486f9a7d9eac4efa03e068b06dd5d0e0dc1b13df6a"
+    },
+    {
+      "staged": "HeroModularPreviewRebinder.cs",
+      "live": "Assets/Scripts/Editor/HeroModularPreviewRebinder.cs",
+      "sha256": "3e85d1e5286938e92f56faebdac8665abea7dbf376f98b5dc9ce66e7a504a96b",
+      "liveSHA": null
+    }
+  ],
+  "mirror": "3D_Handoff_Floor1/04_out_glb_from_3d_chat/Hero/Hero90s_Unity.glb",
+  "audit": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315",
+  "rootVisual": "Root reported fresh tailoring + pose_aim improvement; equipped weapon acceptance pending."
+}

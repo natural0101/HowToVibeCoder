@@ -1,0 +1,71 @@
+[
+  {
+    "file": "office_boucle_chair_LOD0.glb",
+    "bytes": 2346320,
+    "triangles": 27956,
+    "texture": [
+      2048,
+      2048
+    ],
+    "height_m": 0.874,
+    "finite_attributes": true,
+    "normals_uv_indices_preserved": true,
+    "negative_normal_dot_area_fraction": 0.0028302001301199198,
+    "black_atlas_area_fraction_samples": [
+      0.13136091828346252,
+      0.13290190696716309,
+      0.1307181864976883,
+      0.13257205486297607,
+      0.13408242166042328,
+      0.13046656548976898,
+      0.1336924284696579
+    ],
+    "sha256": "7131c095713ff23de703f3e1da8676cc2fc7420a4ab0ca8dd7509f81d37101a6"
+  },
+  {
+    "file": "office_boucle_chair_LOD1.glb",
+    "bytes": 1070624,
+    "triangles": 19499,
+    "texture": [
+      1024,
+      1024
+    ],
+    "height_m": 0.874,
+    "finite_attributes": true,
+    "normals_uv_indices_preserved": true,
+    "negative_normal_dot_area_fraction": 0.003627488622441888,
+    "black_atlas_area_fraction_samples": [
+      0.12359826266765594,
+      0.12322080880403519,
+      0.12479428201913834,
+      0.12435635179281235,
+      0.12283111363649368,
+      0.12606389820575714,
+      0.12410414963960648
+    ],
+    "sha256": "84ebef3af914d08c93fd4105f70c7e930f6509955208ff6c82475d0a73ad6856"
+  },
+  {
+    "file": "office_boucle_chair_LOD2.glb",
+    "bytes": 798760,
+    "triangles": 11642,
+    "texture": [
+      1024,
+      1024
+    ],
+    "height_m": 0.874,
+    "finite_attributes": true,
+    "normals_uv_indices_preserved": true,
+    "negative_normal_dot_area_fraction": 0.004826124757528305,
+    "black_atlas_area_fraction_samples": [
+      0.13036976754665375,
+      0.12968289852142334,
+      0.12883301079273224,
+      0.12919297814369202,
+      0.1314426064491272,
+      0.12665437161922455,
+      0.12887051701545715
+    ],
+    "sha256": "5439ebe4796f61978bbe3414a5f1a98ba69c15ccb94adb052fbad5f82f16e90e"
+  }
+]

@@ -1,0 +1,1150 @@
+{
+  "shotgun": {
+    "file": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\review_shotgun_v5\\Hero_Shotgun_Review.blend",
+    "sha256": "1c9967a9880360577d0c7a6993c58a076c651b3996cd25946397094bf0431e43",
+    "meshes": [
+      {
+        "name": "REF_AnatomicalBody",
+        "vertices": 13380,
+        "bounds": [
+          [
+            -0.42148375511169434,
+            0.42148375511169434
+          ],
+          [
+            -0.19075705111026764,
+            0.1609630137681961
+          ],
+          [
+            0.017999999225139618,
+            1.7051900625228882
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 12223,
+        "maxInfluences": 7,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "3fcf03f08a709246fa72248808aec03a85cfac2f99d2af6bb73daa6abe7ac0b4"
+      },
+      {
+        "name": "MODULE_Shoe_L",
+        "vertices": 390,
+        "bounds": [
+          [
+            0.09601812064647675,
+            0.2104458212852478
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "30c0c0faa9b5bf6d48563e46af430a3a32c4598626897c5fcc6fab02bfba00ab"
+      },
+      {
+        "name": "MODULE_Shoe_R",
+        "vertices": 390,
+        "bounds": [
+          [
+            -0.21044579148292542,
+            -0.09601807594299316
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "aa5c65e989dc40b1e6cdbae38bb792c650aa758ac6632262df9193c098ad2a3c"
+      },
+      {
+        "name": "MODULE_Jacket",
+        "vertices": 23666,
+        "bounds": [
+          [
+            -0.39049726724624634,
+            0.3897664248943329
+          ],
+          [
+            -0.09191858768463135,
+            0.17688210308551788
+          ],
+          [
+            0.8969863653182983,
+            1.4821197986602783
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "ff1cada86ec1f51fe681cfb71303a23e6d8003a56959b61106d6f58b15d26e04"
+      },
+      {
+        "name": "MODULE_Shirt",
+        "vertices": 4608,
+        "bounds": [
+          [
+            -0.39806026220321655,
+            0.39806032180786133
+          ],
+          [
+            -0.10106761008501053,
+            0.08347343653440475
+          ],
+          [
+            0.9269207715988159,
+            1.4850000143051147
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "b111c5df3ab1aeee1a75b0ad9397526d694ce640be7cc831e7a7d771908616f0"
+      },
+      {
+        "name": "MODULE_Tie",
+        "vertices": 428,
+        "bounds": [
+          [
+            -0.02212144061923027,
+            0.022121576592326164
+          ],
+          [
+            -0.08661370724439621,
+            -0.03390340134501457
+          ],
+          [
+            1.1698254346847534,
+            1.4830000400543213
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "af38f83d9e86772cd3ac652354720ce6d2e62ff6c44a981d23469004419ec31c"
+      },
+      {
+        "name": "MODULE_Hand_L",
+        "vertices": 6653,
+        "bounds": [
+          [
+            0.3215404450893402,
+            0.42098531126976013
+          ],
+          [
+            -0.19023621082305908,
+            -0.043653715401887894
+          ],
+          [
+            0.7854974865913391,
+            0.9800100326538086
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "10d68a0d8d632c31badcd9efd132fed1fbf72e715103a84d74efa4cd8cdb2ebb"
+      },
+      {
+        "name": "MODULE_Hand_R",
+        "vertices": 6653,
+        "bounds": [
+          [
+            -0.42098528146743774,
+            -0.3215404450893402
+          ],
+          [
+            -0.19023621082305908,
+            -0.04365372657775879
+          ],
+          [
+            0.7854976058006287,
+            0.9800064563751221
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 8,
+        "restVertexSha256": "6394b98f791558aafb3871d239bff5fe771b308ae3164d2760996d7f5bdac59f"
+      },
+      {
+        "name": "MODULE_Trousers",
+        "vertices": 11314,
+        "bounds": [
+          [
+            -0.19287779927253723,
+            0.1928868144750595
+          ],
+          [
+            -0.05983829125761986,
+            0.16306577622890472
+          ],
+          [
+            0.12954643368721008,
+            1.0337544679641724
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "7d34564e2aa433043822a89e2b7eff411db48112eda74b39e0aaabbc4b9d4e9d"
+      },
+      {
+        "name": "MODULE_Head",
+        "vertices": 11452,
+        "bounds": [
+          [
+            -0.09479717910289764,
+            0.09488630294799805
+          ],
+          [
+            -0.09926967322826385,
+            0.09024443477392197
+          ],
+          [
+            1.4200003147125244,
+            1.6820104122161865
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "fe8f9dd8ef9b56f86d40938b6fd734bbd7cce89f12c682644353dd2c78803ee2"
+      },
+      {
+        "name": "MODULE_Hair",
+        "vertices": 4502,
+        "bounds": [
+          [
+            -0.09699584543704987,
+            0.09538155049085617
+          ],
+          [
+            -0.09685980528593063,
+            0.11162842810153961
+          ],
+          [
+            1.5372090339660645,
+            1.7478833198547363
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 1,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "542debbb7902c448c747c2596cda985f6811a82c9b5b44580e7c9a48d043cf66"
+      },
+      {
+        "name": "Shotgun_SawedOff_90s",
+        "vertices": 7178,
+        "bounds": [
+          [
+            -0.06980000436306,
+            -0.01020000409334898
+          ],
+          [
+            -0.42399999499320984,
+            -0.04399999976158142
+          ],
+          [
+            1.191514492034912,
+            1.3220434188842773
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "9624a1ef6d33bc60bbadfdb99fb7c6456554597ff074849095a7b382d5021053"
+      }
+    ],
+    "rigs": [
+      {
+        "name": "Armature",
+        "bones": 49,
+        "nondeform": [],
+        "action": "Shotgun_Equipped_Review",
+        "maxPoseTranslation": 5.09347459722963e-07,
+        "nonzeroPoseTranslations": {},
+        "maxScaleError": 9.5367431640625e-07
+      }
+    ],
+    "cameras": [
+      {
+        "name": "Grip_LeftFront",
+        "location": [
+          -0.6200000047683716,
+          -0.800000011920929,
+          1.5199999809265137
+        ],
+        "ortho": 0.5600000023841858
+      },
+      {
+        "name": "Grip_RightFront",
+        "location": [
+          0.5699999928474426,
+          -0.7200000286102295,
+          1.4800000190734863
+        ],
+        "ortho": 0.5600000023841858
+      }
+    ]
+  },
+  "finger_rest": {
+    "file": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\grip_candidate\\Hero_Fingers.blend",
+    "sha256": "ebffa67b8fb71273c8964c5eb72af29bb6fbf2fd264102507a61561ba85181b3",
+    "meshes": [
+      {
+        "name": "REF_AnatomicalBody",
+        "vertices": 13380,
+        "bounds": [
+          [
+            -0.42148375511169434,
+            0.42148375511169434
+          ],
+          [
+            -0.19075705111026764,
+            0.1609630137681961
+          ],
+          [
+            0.017999999225139618,
+            1.7051900625228882
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 12223,
+        "maxInfluences": 7,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "3fcf03f08a709246fa72248808aec03a85cfac2f99d2af6bb73daa6abe7ac0b4"
+      },
+      {
+        "name": "MODULE_Shoe_L",
+        "vertices": 390,
+        "bounds": [
+          [
+            0.09601812064647675,
+            0.2104458212852478
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "30c0c0faa9b5bf6d48563e46af430a3a32c4598626897c5fcc6fab02bfba00ab"
+      },
+      {
+        "name": "MODULE_Shoe_R",
+        "vertices": 390,
+        "bounds": [
+          [
+            -0.21044579148292542,
+            -0.09601807594299316
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "aa5c65e989dc40b1e6cdbae38bb792c650aa758ac6632262df9193c098ad2a3c"
+      },
+      {
+        "name": "MODULE_Jacket",
+        "vertices": 23666,
+        "bounds": [
+          [
+            -0.39049726724624634,
+            0.3897664248943329
+          ],
+          [
+            -0.09191858768463135,
+            0.17688210308551788
+          ],
+          [
+            0.8969863653182983,
+            1.4821197986602783
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "ff1cada86ec1f51fe681cfb71303a23e6d8003a56959b61106d6f58b15d26e04"
+      },
+      {
+        "name": "MODULE_Shirt",
+        "vertices": 4608,
+        "bounds": [
+          [
+            -0.39806026220321655,
+            0.39806032180786133
+          ],
+          [
+            -0.10106761008501053,
+            0.08347343653440475
+          ],
+          [
+            0.9269207715988159,
+            1.4850000143051147
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "b111c5df3ab1aeee1a75b0ad9397526d694ce640be7cc831e7a7d771908616f0"
+      },
+      {
+        "name": "MODULE_Tie",
+        "vertices": 428,
+        "bounds": [
+          [
+            -0.02212144061923027,
+            0.022121576592326164
+          ],
+          [
+            -0.08661370724439621,
+            -0.03390340134501457
+          ],
+          [
+            1.1698254346847534,
+            1.4830000400543213
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "af38f83d9e86772cd3ac652354720ce6d2e62ff6c44a981d23469004419ec31c"
+      },
+      {
+        "name": "MODULE_Hand_L",
+        "vertices": 6653,
+        "bounds": [
+          [
+            0.3215404450893402,
+            0.42098531126976013
+          ],
+          [
+            -0.19023621082305908,
+            -0.043653715401887894
+          ],
+          [
+            0.7854974865913391,
+            0.9800100326538086
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "10d68a0d8d632c31badcd9efd132fed1fbf72e715103a84d74efa4cd8cdb2ebb"
+      },
+      {
+        "name": "MODULE_Hand_R",
+        "vertices": 6653,
+        "bounds": [
+          [
+            -0.42098528146743774,
+            -0.3215404450893402
+          ],
+          [
+            -0.19023621082305908,
+            -0.04365372657775879
+          ],
+          [
+            0.7854976058006287,
+            0.9800064563751221
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 8,
+        "restVertexSha256": "6394b98f791558aafb3871d239bff5fe771b308ae3164d2760996d7f5bdac59f"
+      },
+      {
+        "name": "MODULE_Trousers",
+        "vertices": 11314,
+        "bounds": [
+          [
+            -0.19287779927253723,
+            0.1928868144750595
+          ],
+          [
+            -0.05983829125761986,
+            0.16306577622890472
+          ],
+          [
+            0.12954643368721008,
+            1.0337544679641724
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "7d34564e2aa433043822a89e2b7eff411db48112eda74b39e0aaabbc4b9d4e9d"
+      },
+      {
+        "name": "MODULE_Head",
+        "vertices": 11452,
+        "bounds": [
+          [
+            -0.09479717910289764,
+            0.09488630294799805
+          ],
+          [
+            -0.09926967322826385,
+            0.09024443477392197
+          ],
+          [
+            1.4200003147125244,
+            1.6820104122161865
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "fe8f9dd8ef9b56f86d40938b6fd734bbd7cce89f12c682644353dd2c78803ee2"
+      },
+      {
+        "name": "MODULE_Hair",
+        "vertices": 4502,
+        "bounds": [
+          [
+            -0.09699584543704987,
+            0.09538155049085617
+          ],
+          [
+            -0.09685980528593063,
+            0.11162842810153961
+          ],
+          [
+            1.5372090339660645,
+            1.7478833198547363
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 1,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "542debbb7902c448c747c2596cda985f6811a82c9b5b44580e7c9a48d043cf66"
+      }
+    ],
+    "rigs": [
+      {
+        "name": "Armature",
+        "bones": 49,
+        "nondeform": [],
+        "action": null,
+        "maxPoseTranslation": 0.0,
+        "nonzeroPoseTranslations": {},
+        "maxScaleError": 0.0
+      }
+    ],
+    "cameras": []
+  },
+  "frozen_rest": {
+    "file": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\frozen_v3\\Hero_Modular.blend",
+    "sha256": "5f6681c9e77febd1caaa8d3980277eb4ba926e2391c068a5ba0bd5308097b9d7",
+    "meshes": [
+      {
+        "name": "REF_AnatomicalBody",
+        "vertices": 13380,
+        "bounds": [
+          [
+            -0.42148375511169434,
+            0.42148375511169434
+          ],
+          [
+            -0.19075705111026764,
+            0.1609630137681961
+          ],
+          [
+            0.017999999225139618,
+            1.7051900625228882
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 12223,
+        "maxInfluences": 7,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "3fcf03f08a709246fa72248808aec03a85cfac2f99d2af6bb73daa6abe7ac0b4"
+      },
+      {
+        "name": "MODULE_Shoe_L",
+        "vertices": 390,
+        "bounds": [
+          [
+            0.09601812064647675,
+            0.2104458212852478
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "30c0c0faa9b5bf6d48563e46af430a3a32c4598626897c5fcc6fab02bfba00ab"
+      },
+      {
+        "name": "MODULE_Shoe_R",
+        "vertices": 390,
+        "bounds": [
+          [
+            -0.21044579148292542,
+            -0.09601807594299316
+          ],
+          [
+            -0.13251085579395294,
+            0.1258629560470581
+          ],
+          [
+            0.0,
+            0.09552520513534546
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "aa5c65e989dc40b1e6cdbae38bb792c650aa758ac6632262df9193c098ad2a3c"
+      },
+      {
+        "name": "MODULE_Jacket",
+        "vertices": 23666,
+        "bounds": [
+          [
+            -0.39049726724624634,
+            0.3897664248943329
+          ],
+          [
+            -0.09191858768463135,
+            0.17688210308551788
+          ],
+          [
+            0.8969863653182983,
+            1.4821197986602783
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "ff1cada86ec1f51fe681cfb71303a23e6d8003a56959b61106d6f58b15d26e04"
+      },
+      {
+        "name": "MODULE_Shirt",
+        "vertices": 4608,
+        "bounds": [
+          [
+            -0.39806026220321655,
+            0.39806032180786133
+          ],
+          [
+            -0.10106761008501053,
+            0.08347343653440475
+          ],
+          [
+            0.9269207715988159,
+            1.4850000143051147
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "b111c5df3ab1aeee1a75b0ad9397526d694ce640be7cc831e7a7d771908616f0"
+      },
+      {
+        "name": "MODULE_Tie",
+        "vertices": 428,
+        "bounds": [
+          [
+            -0.02212144061923027,
+            0.022121576592326164
+          ],
+          [
+            -0.08661370724439621,
+            -0.03390340134501457
+          ],
+          [
+            1.1698254346847534,
+            1.4830000400543213
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "af38f83d9e86772cd3ac652354720ce6d2e62ff6c44a981d23469004419ec31c"
+      },
+      {
+        "name": "MODULE_Hand_L",
+        "vertices": 6653,
+        "bounds": [
+          [
+            0.3215404450893402,
+            0.42098531126976013
+          ],
+          [
+            -0.19023621082305908,
+            -0.043653715401887894
+          ],
+          [
+            0.7854974865913391,
+            0.9800100326538086
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "10d68a0d8d632c31badcd9efd132fed1fbf72e715103a84d74efa4cd8cdb2ebb"
+      },
+      {
+        "name": "MODULE_Hand_R",
+        "vertices": 6653,
+        "bounds": [
+          [
+            -0.42098528146743774,
+            -0.3215404450893402
+          ],
+          [
+            -0.19023621082305908,
+            -0.04365372657775879
+          ],
+          [
+            0.7854976058006287,
+            0.9800064563751221
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "6394b98f791558aafb3871d239bff5fe771b308ae3164d2760996d7f5bdac59f"
+      },
+      {
+        "name": "MODULE_Trousers",
+        "vertices": 11314,
+        "bounds": [
+          [
+            -0.19287779927253723,
+            0.1928868144750595
+          ],
+          [
+            -0.05983829125761986,
+            0.16306577622890472
+          ],
+          [
+            0.12954643368721008,
+            1.0337544679641724
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 4,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "7d34564e2aa433043822a89e2b7eff411db48112eda74b39e0aaabbc4b9d4e9d"
+      },
+      {
+        "name": "MODULE_Head",
+        "vertices": 11452,
+        "bounds": [
+          [
+            -0.09479717910289764,
+            0.09488630294799805
+          ],
+          [
+            -0.09926967322826385,
+            0.09024443477392197
+          ],
+          [
+            1.4200003147125244,
+            1.6820104122161865
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 2,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "fe8f9dd8ef9b56f86d40938b6fd734bbd7cce89f12c682644353dd2c78803ee2"
+      },
+      {
+        "name": "MODULE_Hair",
+        "vertices": 4502,
+        "bounds": [
+          [
+            -0.09699584543704987,
+            0.09538155049085617
+          ],
+          [
+            -0.09685980528593063,
+            0.11162842810153961
+          ],
+          [
+            1.5372090339660645,
+            1.7478833198547363
+          ]
+        ],
+        "armatureModifiers": [
+          "Armature"
+        ],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 1,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "542debbb7902c448c747c2596cda985f6811a82c9b5b44580e7c9a48d043cf66"
+      }
+    ],
+    "rigs": [
+      {
+        "name": "Armature",
+        "bones": 19,
+        "nondeform": [],
+        "action": null,
+        "maxPoseTranslation": 0.0,
+        "nonzeroPoseTranslations": {},
+        "maxScaleError": 0.0
+      }
+    ],
+    "cameras": []
+  },
+  "viktoria": {
+    "file": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_modular_cpu_v4_20261203\\portrait_candidate.blend",
+    "sha256": "c4e0a168f92f6323c4d83bb469c4de9f9d53a25386c14ea47269ff8fb7b20fdb",
+    "meshes": [
+      {
+        "name": "Viktoria_HairCap_Retopology_CANDIDATE",
+        "vertices": 6401,
+        "bounds": [
+          [
+            -0.239206925034523,
+            0.2503989040851593
+          ],
+          [
+            -0.46044424176216125,
+            0.1693653166294098
+          ],
+          [
+            -0.05915394052863121,
+            0.44955942034721375
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "f2b2fcf57320bc556d08acc45f790e996127464d4354b8b3b925f8c4f3b85578"
+      },
+      {
+        "name": "viktoria_HeadSkin",
+        "vertices": 70246,
+        "bounds": [
+          [
+            -0.24280303716659546,
+            0.24280300736427307
+          ],
+          [
+            -0.4559135437011719,
+            0.1232769787311554
+          ],
+          [
+            -0.429999977350235,
+            0.429999977350235
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "29402b7495cb5293c5e6097060a0fb766dd055390017db1a29d5caa3dcc50655"
+      },
+      {
+        "name": "Viktoria_LowBun_CANDIDATE",
+        "vertices": 1106,
+        "bounds": [
+          [
+            -0.10995028167963028,
+            0.11480004340410233
+          ],
+          [
+            0.07799993455410004,
+            0.21200008690357208
+          ],
+          [
+            -0.12442784011363983,
+            0.05442783609032631
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "0275e951c553c03254b633e3f635c6e9b275facb537951a753fb4494892026fd"
+      },
+      {
+        "name": "viktoria_MouthCavity",
+        "vertices": 532,
+        "bounds": [
+          [
+            -0.06383451819419861,
+            0.06383451074361801
+          ],
+          [
+            -0.3825001120567322,
+            -0.30004867911338806
+          ],
+          [
+            -0.07759346812963486,
+            -0.014542462304234505
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "bd0f5acf41470c1a53f0964a7ca0fb6d7d7c6d35ab9f44e37a0e9ba9af928a66"
+      },
+      {
+        "name": "Viktoria_eye_l",
+        "vertices": 5282,
+        "bounds": [
+          [
+            -0.12873834371566772,
+            0.12873831391334534
+          ],
+          [
+            -0.366342693567276,
+            -0.2730543911457062
+          ],
+          [
+            0.07464753091335297,
+            0.16763636469841003
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "30226e05a1eefea1c07f37109c815e3166a11453e6cddc072495860fa370789c"
+      },
+      {
+        "name": "Viktoria_TaperedBrows_CANDIDATE",
+        "vertices": 988,
+        "bounds": [
+          [
+            -0.1675570160150528,
+            0.1675570160150528
+          ],
+          [
+            -0.39985769987106323,
+            -0.29425135254859924
+          ],
+          [
+            0.15193934738636017,
+            0.16321583092212677
+          ]
+        ],
+        "armatureModifiers": [],
+        "invalidDeformGroups": [],
+        "unweighted": 0,
+        "unnormalized": 0,
+        "maxInfluences": 0,
+        "wrongSideVertices": 0,
+        "restVertexSha256": "24b56fa47b6b2acbdc339bc7b9fe220f3cc0be862ef5ee0538e6c1610968c30b"
+      }
+    ],
+    "rigs": [],
+    "cameras": []
+  },
+  "restGeometryIdentical": true
+}

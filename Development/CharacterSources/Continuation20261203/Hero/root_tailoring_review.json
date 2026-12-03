@@ -1,0 +1,11 @@
+{
+  "status": "REJECTED_NEEDS_COLLAR_REWORK",
+  "render": "CPU2threads8samples29.2seconds; noGPU",
+  "findings": [
+    "Shoulder silhouette improved",
+    "Detached rectangular shirt collar flaps",
+    "Skin gap around tie knot at throat",
+    "White protruding collar blocks"
+  ],
+  "action": "Agent reworking Shirt/Tie only; no install"
+}

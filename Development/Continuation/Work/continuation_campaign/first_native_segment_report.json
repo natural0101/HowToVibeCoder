@@ -1,0 +1,71 @@
+{
+    "utc": "2026-12-03T03:23:03.9050078Z",
+    "status": "CHECKPOINT_SAVED",
+    "failure": "",
+    "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203",
+    "unity": "6000.3.29f1",
+    "stage": "Bounded native Pause and Save",
+    "parentCheckpointSha256": "",
+    "checkpointSha256": "c7661c286b74f982030e1c17530944b66f90aa792c156360c9ae54c8409766ac",
+    "checkpointPath": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203\\genuine-checkpoint.json",
+    "resumed": false,
+    "resumeStateMatched": false,
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 1196,
+    "replans": 24,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 19,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 1,
+    "initialPlayCallbacks": 1,
+    "defensiveShots": 0,
+    "coffeeRefills": 1,
+    "baitUses": 2,
+    "routeRecoveries": 0,
+    "elapsed": 60.06342887878418,
+    "wallElapsed": 60.460636138916019,
+    "pausedSeconds": 0.39720916748046877,
+    "maxFrameMs": 1857.477068901062,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203\\0000001-arrival-1.png",
+        "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203\\0000179-done-1.png",
+        "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_062203\\0001196-native-pause-save.png"
+    ],
+    "banners": [
+        "5.29: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "8.57: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+        "13.59: Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+        "14.45: Двойной эспрессо готов! Здоровье и запас кофе восстановлены.",
+        "15.83: Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+        "19.63: +$90 — Сдано жабычей: 3",
+        "20.99: Куплено: Сачок-ловушка",
+        "26.83: Бесплатный Wi-Fi включён и наживка [G] пополнена! Кадры идут к ЯблоБуку.",
+        "36.73: +$150 — Сдано жабычей: 3",
+        "38.64: Куплено: Паяльник 90-х",
+        "55.56: +$150 — Сдано жабычей: 3",
+        "55.72: Ноутбук с бесплатным Wi-Fi установлен здесь!",
+        "57.56: Куплено: Микро-Узи 90-х"
+    ],
+    "cashAwards": [
+        "19.63: 90 Сдано жабычей: 3",
+        "36.73: 150 Сдано жабычей: 3",
+        "55.56: 150 Сдано жабычей: 3"
+    ],
+    "tactics": [
+        "14.53: coffee station refill hp=100 charges=3",
+        "20.78: purchase item=0 cash=90 hp=100",
+        "21.78: West gate physically open; net=True",
+        "26.93: activated MacBook desk; bait stock=2",
+        "38.43: purchase item=2 cash=225 hp=100",
+        "38.93: equip requested=SolderingIron current=SolderingIron pEnabled=True wEnabled=True introPlaying=False",
+        "39.16: equip key=SolderingIron attempt=1 pEnabled=True wEnabled=True introPlaying=False",
+        "55.81: deployed real G bait; stock=1",
+        "57.36: purchase item=3 cash=285 hp=100"
+    ]
+}

@@ -1,0 +1,55 @@
+{
+  "modules": [
+    {
+      "name": "MODULE_Hair",
+      "vertices": 4502,
+      "maxSurfaceError": 2.4620757699267415e-07
+    },
+    {
+      "name": "MODULE_Hand_L",
+      "vertices": 7116,
+      "maxSurfaceError": 3.0960009098635055e-06
+    },
+    {
+      "name": "MODULE_Hand_R",
+      "vertices": 7116,
+      "maxSurfaceError": 1.475318094890099e-05
+    },
+    {
+      "name": "MODULE_Head",
+      "vertices": 11784,
+      "maxSurfaceError": 2.633124154272082e-07
+    },
+    {
+      "name": "MODULE_Jacket",
+      "vertices": 24186,
+      "maxSurfaceError": 3.451388465691707e-06
+    },
+    {
+      "name": "MODULE_Shirt",
+      "vertices": 4608,
+      "maxSurfaceError": 6.360653515002923e-07
+    },
+    {
+      "name": "MODULE_Shoe_L",
+      "vertices": 390,
+      "maxSurfaceError": 2.3919514546832943e-07
+    },
+    {
+      "name": "MODULE_Shoe_R",
+      "vertices": 390,
+      "maxSurfaceError": 2.7296206894789066e-07
+    },
+    {
+      "name": "MODULE_Tie",
+      "vertices": 428,
+      "maxSurfaceError": 1.8627382303293416e-07
+    },
+    {
+      "name": "MODULE_Trousers",
+      "vertices": 11594,
+      "maxSurfaceError": 1.8738802509687957e-07
+    }
+  ],
+  "pass": true
+}

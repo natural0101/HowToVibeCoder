@@ -1,0 +1,134 @@
+{
+  "scope": "Read-only auditor staging; root owns repository sync and push",
+  "exclusions": [
+    "saves",
+    "screenshots",
+    "compiled binaries",
+    "response files",
+    "cache",
+    "owner preferences"
+  ],
+  "notes": [
+    "First native segment is CHECKPOINT_SAVED on F1; native Continue resume not yet evidenced.",
+    "prepare_bounded.py depends on sibling qa_tactics_recovery baseline source, included for provenance only; do not launch the old unbounded driver.",
+    "Tools retain machine-local paths and Library response-file assumptions; inspect before reuse.",
+    "Historical receipts do not certify latest runtime or visual acceptance.",
+    "FINDINGS_RECONCILIATION.md already exists under Development/Continuation in the repository."
+  ],
+  "files": [
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\audit_current.py",
+      "destination": "Development/Continuation/QA/continuation_campaign/audit_current.py",
+      "bytes": 5640,
+      "sha256": "f259c9975d0aa415cf5571f1cc8180fcc014b30b49806c2830d5c4850e406e33"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\current_audit.json",
+      "destination": "Development/Continuation/QA/continuation_campaign/current_audit.json",
+      "bytes": 48465,
+      "sha256": "624d49838ba4124813d294738d90563466d28713ed422863912f02b516bad52e"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\BoundedCampaignInputDriver.cs",
+      "destination": "Development/Continuation/QA/continuation_campaign/BoundedCampaignInputDriver.cs",
+      "bytes": 63467,
+      "sha256": "4c42ef3b52a8682716737743570c88e47949ce75a804de6230de6f431dca66ca"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_bounded.py",
+      "destination": "Development/Continuation/QA/continuation_campaign/prepare_bounded.py",
+      "bytes": 13255,
+      "sha256": "878f287990c0505221ada3555b3bc970f0017a60790aa238a8a9995853bbed5c"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_segment.py",
+      "destination": "Development/Continuation/QA/continuation_campaign/prepare_segment.py",
+      "bytes": 4205,
+      "sha256": "9005adae3721bff11414bc7cdf9d8ccb24d946ea94f6b67e10386e97d229c631"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\compile_staged.py",
+      "destination": "Development/Continuation/QA/continuation_campaign/compile_staged.py",
+      "bytes": 3340,
+      "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\README.md",
+      "destination": "Development/Continuation/QA/continuation_campaign/README.md",
+      "bytes": 4752,
+      "sha256": "ef6b7c13031247c53a8b439e5e1a9e05e2b1b230771efbfd9d5dd81f71dd5d94"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\first_native_segment_report.json",
+      "destination": "Development/Continuation/QA/continuation_campaign/first_native_segment_report.json",
+      "bytes": 4230,
+      "sha256": "739faab96dd497c0dda326d30cab809a85e8076ce865afa7f05cb1926c0f435e"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\menu_readonly_audit.md",
+      "destination": "Development/Continuation/QA/continuation_campaign/menu_readonly_audit.md",
+      "bytes": 3728,
+      "sha256": "755de00fcb17ae90e203bf44d949de01643ea681be8b4a8c0b4fa1a28f68a45c"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\window_conclusions.md",
+      "destination": "Development/Continuation/QA/continuation_campaign/window_conclusions.md",
+      "bytes": 2394,
+      "sha256": "999874a832d3463b00bd260ecbae2d9f55499ac6916ec5f22cbba1f2a40d4ee9"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_recovery\\FullCampaignInputDriver.cs",
+      "destination": "Development/Continuation/QA/qa_tactics_recovery/FullCampaignInputDriver.cs",
+      "bytes": 55928,
+      "sha256": "113617ee2d04c58ffea2892f8847ea0f56b4cbc61208f6b81922b1f0f0ab0f59"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_f2_window_joints.py",
+      "destination": "Development/Continuation/QA/env03_security/audit_f2_window_joints.py",
+      "bytes": 6815,
+      "sha256": "57412d56d99daa041511ca131b2c92f898df15ca25bb30917cba056328da061f"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_frame_overlap.py",
+      "destination": "Development/Continuation/QA/env03_security/audit_frame_overlap.py",
+      "bytes": 2911,
+      "sha256": "dbe24309eb9b8ac6105eefbdf160a0ff762aa1cb433afc5c2eef9cf3f00b22c2"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\audit_portal_joints.py",
+      "destination": "Development/Continuation/QA/env03_security/audit_portal_joints.py",
+      "bytes": 1975,
+      "sha256": "a2054eefc03f93a4d71c34149ace6c2a5ee66d6f05539a665eae2687fccd4020"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\project_f2_entry.py",
+      "destination": "Development/Continuation/QA/env03_security/project_f2_entry.py",
+      "bytes": 4294,
+      "sha256": "79261a746f63411bdac98c6c57f253f6d370ba896be41ce0c7868c964f11f74e"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\f2_window_joints.json",
+      "destination": "Development/Continuation/QA/env03_security/f2_window_joints.json",
+      "bytes": 417284,
+      "sha256": "551d9a61b8eba0fa62a4e92b9973fefec2c288a127e508c0268e62cb63d361ee"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\continuation_frame_overlap.json",
+      "destination": "Development/Continuation/QA/env03_security/continuation_frame_overlap.json",
+      "bytes": 494,
+      "sha256": "14cf5f3baca131c911c3d43af6a69c8e74f35e44e627722e5faef717347cbb42"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_joint_continuation.json",
+      "destination": "Development/Continuation/QA/env03_security/portal_joint_continuation.json",
+      "bytes": 7025,
+      "sha256": "ce7a584dcbbef4244499f0d265d0a74d8e4fae8f8f01357f63aa79b1cf110e97"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\f2_entry_projection.json",
+      "destination": "Development/Continuation/QA/env03_security/f2_entry_projection.json",
+      "bytes": 226698,
+      "sha256": "7ac8d5fd18e061275f50eb8e0517190725c092292a14845fc907c4b20fc0f555"
+    }
+  ]
+}

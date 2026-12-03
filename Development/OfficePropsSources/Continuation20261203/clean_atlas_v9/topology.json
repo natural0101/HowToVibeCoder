@@ -1,0 +1,20 @@
+[
+  {
+    "level": 0,
+    "welded_boundary_edges": 1184,
+    "welded_nonmanifold_edges": 18,
+    "coincident_weld_precision_m": 1e-06
+  },
+  {
+    "level": 1,
+    "welded_boundary_edges": 994,
+    "welded_nonmanifold_edges": 11,
+    "coincident_weld_precision_m": 1e-06
+  },
+  {
+    "level": 2,
+    "welded_boundary_edges": 749,
+    "welded_nonmanifold_edges": 10,
+    "coincident_weld_precision_m": 1e-06
+  }
+]

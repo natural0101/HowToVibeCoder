@@ -1,0 +1,51 @@
+{
+  "bones": 49,
+  "mapping": {
+    "finger1-1.L": "LeftThumbProximal",
+    "finger1-2.L": "LeftThumbIntermediate",
+    "finger1-3.L": "LeftThumbDistal",
+    "finger2-1.L": "LeftIndexProximal",
+    "finger2-2.L": "LeftIndexIntermediate",
+    "finger2-3.L": "LeftIndexDistal",
+    "finger3-1.L": "LeftMiddleProximal",
+    "finger3-2.L": "LeftMiddleIntermediate",
+    "finger3-3.L": "LeftMiddleDistal",
+    "finger4-1.L": "LeftRingProximal",
+    "finger4-2.L": "LeftRingIntermediate",
+    "finger4-3.L": "LeftRingDistal",
+    "finger5-1.L": "LeftLittleProximal",
+    "finger5-2.L": "LeftLittleIntermediate",
+    "finger5-3.L": "LeftLittleDistal",
+    "finger1-1.R": "RightThumbProximal",
+    "finger1-2.R": "RightThumbIntermediate",
+    "finger1-3.R": "RightThumbDistal",
+    "finger2-1.R": "RightIndexProximal",
+    "finger2-2.R": "RightIndexIntermediate",
+    "finger2-3.R": "RightIndexDistal",
+    "finger3-1.R": "RightMiddleProximal",
+    "finger3-2.R": "RightMiddleIntermediate",
+    "finger3-3.R": "RightMiddleDistal",
+    "finger4-1.R": "RightRingProximal",
+    "finger4-2.R": "RightRingIntermediate",
+    "finger4-3.R": "RightRingDistal",
+    "finger5-1.R": "RightLittleProximal",
+    "finger5-2.R": "RightLittleIntermediate",
+    "finger5-3.R": "RightLittleDistal"
+  },
+  "hands": [
+    {
+      "module": "MODULE_Hand_L",
+      "vertices": 6653,
+      "fingerWeightedVertices": 6117,
+      "maxSourceDistance": 0.001964602619409561
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "vertices": 6653,
+      "fingerWeightedVertices": 6117,
+      "maxSourceDistance": 0.001964606111869216
+    }
+  ],
+  "restGeometryUnchanged": true,
+  "frozenV3": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315"
+}

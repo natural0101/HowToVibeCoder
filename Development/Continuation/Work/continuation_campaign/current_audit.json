@@ -1,0 +1,1343 @@
+{
+  "utc": "2026-12-03T03:13:22.520180+00:00",
+  "scope": "Owning sources and static GLB metadata; not imported GPU allocation, visual, profiler or player acceptance",
+  "original_findings": 28,
+  "matrix_rows": 34,
+  "assets": [
+    {
+      "id": "f2_hr_alisa",
+      "path": "Assets/Models/Floor2_Characters/f2_hr_alisa.glb",
+      "present": true,
+      "original_triangles": "235694",
+      "bytes": 45141752,
+      "sha256": "ddfa47c8ffa18cc56f023288d75589b956fe05ea61781cb8577e638b80673f26",
+      "triangles": 235694,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_hr_alisa_lod1",
+      "path": "Assets/Models/Floor2_Characters/f2_hr_alisa_lod1.glb",
+      "present": true,
+      "original_triangles": "59774",
+      "bytes": 6109344,
+      "sha256": "8af53fd0cccf3f4295927b6ae7d78e90557cf904a4d50ac2c752af5e252b9c17",
+      "triangles": 59774,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_db3b05f6eeba.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_4a40436524c7_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_boss_max_torso",
+      "path": "Assets/Models/Floor2_Characters/f2_boss_max_torso.glb",
+      "present": true,
+      "original_triangles": "235028",
+      "bytes": 48959188,
+      "sha256": "9f8e28a783817b5820930c89c0669ece2cc1b6e75ae539ceb7b5b390a83bd8b7",
+      "triangles": 235028,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_boss_max_torso_lod1",
+      "path": "Assets/Models/Floor2_Characters/f2_boss_max_torso_lod1.glb",
+      "present": true,
+      "original_triangles": "59443",
+      "bytes": 6837344,
+      "sha256": "f19102d6f3fa3b550b706add065c8e1eacd589f766711b49a1f6c7c65c6e444e",
+      "triangles": 59443,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_8e1bb3cd35ad.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_b7766e7781a8_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_pitch_champion",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_pitch_champion.glb",
+      "present": true,
+      "original_triangles": "233018",
+      "bytes": 24147512,
+      "sha256": "8f8b8445d62a9bd54857adb5f05c7d303c492fbbf9857bc240e15106b7d34847",
+      "triangles": 233018,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_fb358b049d7b.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_2737d1adb052_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_pitch_champion_lod1",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_pitch_champion_lod1.glb",
+      "present": true,
+      "original_triangles": "57262",
+      "bytes": 6157884,
+      "sha256": "74f200f75a03f5b9214108c04e2815c6268fbb052bb4eb11d4f04224170ebb3c",
+      "triangles": 57262,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_a86df5530eeb.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_3f259c6ae3a4_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_cat_teamlead",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_cat_teamlead.glb",
+      "present": true,
+      "original_triangles": "72291",
+      "bytes": 41917404,
+      "sha256": "f5956dbc23c6dc0dfd6ed5880c3a883cae7a01831081ec69a423b39fc4dc0120",
+      "triangles": 72291,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_design_lead",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_design_lead.glb",
+      "present": true,
+      "original_triangles": "239930",
+      "bytes": 53044796,
+      "sha256": "8fb43275b1558e9b457331a3d60920b9750221cfe3c1c662987194cea8246294",
+      "triangles": 239930,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_remote",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_remote.glb",
+      "present": true,
+      "original_triangles": "238022",
+      "bytes": 54803228,
+      "sha256": "56f728ae6a6f0e7ec0917ac7a7903a7c41bf12998a0aedf59d152b3908aa972f",
+      "triangles": 238022,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_employee_resource_coach",
+      "path": "Assets/Models/Floor2_Characters/f2_employee_resource_coach.glb",
+      "present": true,
+      "original_triangles": "74346",
+      "bytes": 34048020,
+      "sha256": "16ff98df99f80a26e6bcfe0e5d645b6903b2f8edeba76939d3f83b08be106fb2",
+      "triangles": 74346,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f3_hr_kristina",
+      "path": "Assets/Models/Floor3_Characters/f3_hr_kristina.glb",
+      "present": true,
+      "original_triangles": "250493",
+      "bytes": 25407952,
+      "sha256": "fee13eeb2e69a50782d379ab1f923fdc9196b5b27c7d8a7cb7235982aa9180f2",
+      "triangles": 250493,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_54600879e182.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_5ad2af88c53b_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f3_boss_leviathan",
+      "path": "Assets/Models/Floor3_Characters/f3_boss_leviathan.glb",
+      "present": true,
+      "original_triangles": "234471",
+      "bytes": 38665464,
+      "sha256": "9d577a73390b4867f29efff4f64998b7d1d27744e973e68747b66aaa88589e6b",
+      "triangles": 243079,
+      "meshes": 29,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_a33a7e429acf.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_8d33bfb4bb34_lin.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_ce0eb01949a5.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_896cacedd0e5_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f4_hr_viktoria",
+      "path": "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+      "present": true,
+      "original_triangles": "233813",
+      "bytes": 52759448,
+      "sha256": "5e31c20d54b97d85dd88ed5385c6f17bc4e032697a8dd94c3d09c933b04b72a6",
+      "triangles": 233813,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f4_boss_nda_warden",
+      "path": "Assets/Models/Floor4_Characters/f4_boss_nda_warden.glb",
+      "present": true,
+      "original_triangles": "78644",
+      "bytes": 36395260,
+      "sha256": "cccbac170be45d9bdf0196679b73e4a58681b9415a0805c46899d5012730c452",
+      "triangles": 78644,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "bc7_mip_estimate_mib": 21.333333333333332
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_char_veronika",
+      "path": "Assets/Models/Floor1_AAA/f1_char_veronika.glb",
+      "present": true,
+      "original_triangles": "65010",
+      "bytes": 19883428,
+      "sha256": "d514e9c2428ee97b50d93c9155bdf73c0f53ebbf7f53e74d57477e4985552091",
+      "triangles": 65010,
+      "meshes": 4,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 256,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.16666666666666666
+        },
+        {
+          "width": 2048,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 2.6666666666666665
+        },
+        {
+          "width": 2048,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 2.6666666666666665
+        },
+        {
+          "width": 256,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.16666666666666666
+        },
+        {
+          "width": 256,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.16666666666666666
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.3333333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 128,
+          "height": 256,
+          "bc7_mip_estimate_mib": 0.041666666666666664
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_char_vibecoder",
+      "path": "Assets/Models/Floor1_AAA/f1_char_vibecoder.glb",
+      "present": true,
+      "original_triangles": "66503",
+      "bytes": 20715732,
+      "sha256": "70fdd5337eadffca82d7e30748e276595eec587d11b758099358d743fcc34f9a",
+      "triangles": 66503,
+      "meshes": 3,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 128,
+          "height": 256,
+          "bc7_mip_estimate_mib": 0.041666666666666664
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_char_vibecoder_v2",
+      "path": "Assets/Models/Floor1_AAA/f1_char_vibecoder_v2.glb",
+      "present": true,
+      "original_triangles": "90019",
+      "bytes": 17719076,
+      "sha256": "ee2eef47bda8b37e68666f0b7e1477d44d8153c2485868acc19a12fb31b721b8",
+      "triangles": 90019,
+      "meshes": 6,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "bc7_mip_estimate_mib": 0.005208333333333333
+        },
+        {
+          "width": 128,
+          "height": 256,
+          "bc7_mip_estimate_mib": 0.041666666666666664
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_boss_ai_agent_v01",
+      "path": "Assets/Models/Floor1_AAA/f1_boss_ai_agent_v01.glb",
+      "present": true,
+      "original_triangles": "245282",
+      "bytes": 31123980,
+      "sha256": "f00b35ccde555d463401f25b7676afd11215a76871f4059fdb79d778c9410375",
+      "triangles": 245282,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "bc7_mip_estimate_mib": 5.333333333333333
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "escaped_ai_boss",
+      "path": "Assets/Models/Characters/escaped_ai_boss.glb",
+      "present": true,
+      "original_triangles": "19588",
+      "bytes": 4343208,
+      "sha256": "7cf5c09e07aa857a85b6ba9c2b048c28e44798b7a3b72f1135def02bf8b68cd5",
+      "triangles": 19588,
+      "meshes": 10,
+      "skins": 0,
+      "double_sided_materials": 6,
+      "images": [
+        {
+          "external": "../_CompressedTextures/tex_9e475b3eb5b5_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/tex_0437998b2ee0_lin.png"
+        },
+        {
+          "external": "../_CompressedTextures/tex_cbf09c8751dc.png"
+        },
+        {
+          "external": "../_CompressedTextures/tex_2b120ac3b68d.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "Hero90s_Unity",
+      "path": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "present": true,
+      "original_triangles": "57862",
+      "bytes": 5713384,
+      "sha256": "abbfe8f77f0b1e3b11fc9b486f9a7d9eac4efa03e068b06dd5d0e0dc1b13df6a",
+      "triangles": 107221,
+      "meshes": 1,
+      "skins": 1,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_2048/tex_11016db49f86_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_2048/tex_236edfd9a0d5.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_2048/tex_0d4ce6bb7da5.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_2048/tex_a72d437bd560.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_2048/tex_dedc6a73e68a.png"
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "char_hr_veronika_legacy",
+      "path": "Assets/Models/Characters/char_hr_veronika.glb",
+      "present": false,
+      "original_triangles": "416752"
+    },
+    {
+      "id": "fps_hands_bare",
+      "path": "Assets/Models/Weapons/fps_hands_bare.glb",
+      "present": true,
+      "original_triangles": "37912",
+      "bytes": 841316,
+      "sha256": "faf3e46791348207009d4bf04aed64681e1de4195e66843858f5923429e8cc66",
+      "triangles": 23997,
+      "meshes": 2,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_5c36c4786d65.jpg"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "fps_hands_shotgun",
+      "path": "Assets/Models/Weapons/fps_hands_shotgun.glb",
+      "present": true,
+      "original_triangles": "37792",
+      "bytes": 842092,
+      "sha256": "1205aad9369e97986a4ab4fad35b53712249fda5d62e6c68997d0087506d42c0",
+      "triangles": 23998,
+      "meshes": 2,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_1024/tex_5c36c4786d65.jpg"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "fps_hands_solder",
+      "path": "Assets/Models/Weapons/fps_hands_solder.glb",
+      "present": true,
+      "original_triangles": "68260",
+      "bytes": 1954200,
+      "sha256": "67e3ab9f135acecf913974fa890698ada4219e0cf56c80f2170578a8db14d8fc",
+      "triangles": 23999,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_4be6c68ab665_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/named_1f2e2d1ea0a1/fps_skin_baked_albedo.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "fps_hands_belt",
+      "path": "Assets/Models/Weapons/fps_hands_belt.glb",
+      "present": true,
+      "original_triangles": "71552",
+      "bytes": 1968024,
+      "sha256": "5e2fcd403047a28ca89f5ab7f20600acbf0e2353bd9ff6c0be7650ed3b952f68",
+      "triangles": 24000,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_eff1c8a4760c_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/named_9d84c3ac957e/fps_skin_baked_albedo.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "weapon_shotgun_90s",
+      "path": "Assets/Models/Weapons/weapon_shotgun_90s.glb",
+      "present": true,
+      "original_triangles": "14180",
+      "bytes": 657336,
+      "sha256": "dd7a59aa882c731b07b2ab159730f7db34029f8eb7d205401f64441363099d44",
+      "triangles": 14180,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_8045375ace33.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_e9c81e516010.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_04327a23299e.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_51b5957c7f2a.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_41a0fd21f2c5.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_ddd83d2ec85e.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_783ed5ed1589.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "weapon_uzi_90s",
+      "path": "Assets/Models/Weapons/weapon_uzi_90s.glb",
+      "present": true,
+      "original_triangles": "27908",
+      "bytes": 962088,
+      "sha256": "63ea01c0ce9d36175ba3d80374a519e155806671168e0628447393cee39e421a",
+      "triangles": 27908,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_4d96c37377b0.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_ebf31124cd7f.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_9515e9340973.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_06d8ca684b04.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "weapon_solder_90s",
+      "path": "Assets/Models/Weapons/weapon_solder_90s.glb",
+      "present": true,
+      "original_triangles": "16820",
+      "bytes": 1766340,
+      "sha256": "e97598612b3ce58a23b27ac4a1245c87b327f472e30c1032b90c4963493ec63a",
+      "triangles": 16820,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_20b549c7d75b.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_f38764bbf0c9_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "weapon_belt_90s",
+      "path": "Assets/Models/Weapons/weapon_belt_90s.glb",
+      "present": true,
+      "original_triangles": "15604",
+      "bytes": 1293472,
+      "sha256": "2964e7a91ac88f92936df21ed281d4c4db2528be902ea54a4d4693f0ea7c436a",
+      "triangles": 15604,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_a73af727b2d9_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_0fae753d439e.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_aa7ec7bbb41c_lin.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_13ebda633749_nrm.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_033e0971e8e2.png"
+        },
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_00754d1f6503_lin.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "weapon_net_90s",
+      "path": "Assets/Models/Weapons/weapon_net_90s.glb",
+      "present": true,
+      "original_triangles": "5992",
+      "bytes": 538428,
+      "sha256": "cc432cea4b53a43c9148b462917f49f29d524a125cb614fac075732feca50802",
+      "triangles": 5992,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "external": "../_CompressedTextures/Review_4096/tex_d5e2dc189f33.png"
+        }
+      ],
+      "anisotropicFilterLevel": [],
+      "skinUpdateWhenOffscreen": []
+    },
+    {
+      "id": "f2_hover_chair",
+      "path": "Assets/Models/Floor2_CAD/f2_hover_chair.glb",
+      "present": true,
+      "original_triangles": "7728",
+      "bytes": 317632,
+      "sha256": "1b52233b2dd1ebde2e77deebe75e1ea06615939562e0bd5c2c7c69014cf564fa",
+      "triangles": 7728,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f2_wing_monitor",
+      "path": "Assets/Models/Floor2_CAD/f2_wing_monitor.glb",
+      "present": true,
+      "original_triangles": "376",
+      "bytes": 57220,
+      "sha256": "c463a94f7cdcd32119a241fad00552ba9a2c0469d3dbc66ebfa80893a49038e1",
+      "triangles": 376,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 1400,
+          "height": 850,
+          "bc7_mip_estimate_mib": 1.5131632486979167
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_reception_desk",
+      "path": "Assets/Models/Floor1_AAA/f1_reception_desk.glb",
+      "present": true,
+      "original_triangles": "16988",
+      "bytes": 2335436,
+      "sha256": "cdf8940067ef6ba4ca1b3d7af22e5cd4595c0f3d34bf25554ea8482db696485d",
+      "triangles": 16988,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 512,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.3333333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "bc7_mip_estimate_mib": 1.3333333333333333
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "bc7_mip_estimate_mib": 0.3333333333333333
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    },
+    {
+      "id": "f1_monitor_38",
+      "path": "Assets/Models/Floor1_AAA/f1_monitor_38.glb",
+      "present": true,
+      "original_triangles": "6640",
+      "bytes": 827980,
+      "sha256": "40e8fcb2cd3b5b1e0162732c43dfe943d32740c80d6a0d3dbc503791327859ab",
+      "triangles": 6640,
+      "meshes": 1,
+      "skins": 0,
+      "double_sided_materials": 0,
+      "images": [
+        {
+          "width": 2048,
+          "height": 864,
+          "bc7_mip_estimate_mib": 2.25
+        }
+      ],
+      "anisotropicFilterLevel": [
+        "1"
+      ],
+      "skinUpdateWhenOffscreen": [
+        "1"
+      ]
+    }
+  ],
+  "scenes": {
+    "Floor1_Entropic": {
+      "sha256": "4b5bae9a35e26db5db72164ec93cfda6baa92a3e6751be3eb9fa8e77bbe2ea3f",
+      "serialized_lod_groups": 0
+    },
+    "Floor2_HR": {
+      "sha256": "202cdf10722fcc9abbaa3d72e0813e05e5c3543b6487732745afe3e922e99e0d",
+      "serialized_lod_groups": 13
+    },
+    "Floor3_Fintech": {
+      "sha256": "86d4c90e87810b8817bf74d90e8e9ec8214d18763d3382dbee966a806a1dc357",
+      "serialized_lod_groups": 2
+    },
+    "Floor4_Security": {
+      "sha256": "da9bc4b22f2e9e6abf201926fe2cb001db656731c154b160644953d360e73dfa",
+      "serialized_lod_groups": 0
+    }
+  },
+  "localization": {
+    "files": 75,
+    "unique_literal_keys": 536,
+    "zh_entries": 1884,
+    "missing": []
+  },
+  "regression_reports": {
+    "department-review-regression.json": {
+      "exists": true,
+      "sha256": "8a4a377150cc138a2814542747b58aa76eeeb2fc051889a169ec2329264d1a03",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 172,
+      "utc": "2026-12-01T00:03:17.6542516Z"
+    },
+    "player-look-preferences-regression.json": {
+      "exists": true,
+      "sha256": "71a50718dd285811ded0a26a7896e185c3e1b3cda8590d2f1a6bff3813cc451c",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 118,
+      "utc": "2026-11-30T22:18:49.3563787Z"
+    },
+    "studio-audio-regression.json": {
+      "exists": true,
+      "sha256": "fe6a50006f9196627fca53c3e9241f8334aff90769162d4d5126953188e0ad9e",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 42,
+      "utc": "2026-12-01T00:10:44.7368837Z"
+    },
+    "save-load-regression.json": {
+      "exists": true,
+      "sha256": "3a8631c54e1a85e883e543cd8a43bacf69f099675da5bef1737eb681604bd2c4",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 42,
+      "utc": "2026-11-30T22:25:21.8913397Z"
+    },
+    "lift-transition-regression.json": {
+      "exists": true,
+      "sha256": "4209f184fc0aa918f52b8e8eb95bdb8e50c3a46568f1298c4e2dfefba49d8997",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 44,
+      "utc": "2026-11-30T22:24:49.1688967Z"
+    },
+    "department-hazards-regression.json": {
+      "exists": true,
+      "sha256": "a54b071fdc57b6d6afbcbbb8f3429ef6fb851c253dbb9788ad3457c4f41000d8",
+      "matches_historical_report": true,
+      "status": "PASS",
+      "checks": 6,
+      "utc": "2026-11-30T22:25:08.7836245Z"
+    }
+  },
+  "campaign_reports": [
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_032109\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 start and basement stairs",
+      "failure": "System.InvalidOperationException: Waypoint reached on wrong floor height: (-5.90, -3.60, -0.15) from (-6.04, -22.51, -0.25)\r\n  at Script+FullCampaignInputDriver+<WalkPoint>d__97.MoveNext () [0x000fb] in eval.cs:386 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:226 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 4.910999298095703
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033142\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 start and basement stairs",
+      "failure": "System.InvalidOperationException: Physical route obstructed at (-4.10, 0.00, 1.08) toward (-4.10, 0.00, 0.85)\r\n  at Script+FullCampaignInputDriver+<WalkPoint>d__97.MoveNext () [0x001d9] in eval.cs:391 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:226 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 9.862800598144531
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033338\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 earn net, Uzi, soldering iron and pass",
+      "failure": "System.InvalidOperationException: Player was knocked out during F1 earn net, Uzi, soldering iron and pass; run is not silently restarted.\r\n  at Script+FullCampaignInputDriver.Update () [0x003c3] in eval.cs:211 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 74.24122619628906
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 earn net, Uzi, soldering iron and pass",
+      "failure": "System.InvalidOperationException: No physical route to MacBook_WiFi_BaitDesk; cells=1160; from=(0.04, 0.08, 10.64)\r\n  at Script+FullCampaignInputDriver+<Plan>d__100.MoveNext () [0x00518] in eval.cs:378 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:229 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 21.387228965759277
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_gatewait\\run_20261201_034903\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 earn net, Uzi, soldering iron and pass",
+      "failure": "System.InvalidOperationException: No physical route to BugFrog_Crash4Dollar; cells=1; from=(-5.70, 0.08, 12.98)\r\n  at Script+FullCampaignInputDriver+<Plan>d__100.MoveNext () [0x00518] in eval.cs:378 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:229 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 82.23137855529785
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_recovery\\run_20261201_035912\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 repair and defeat elevator boss",
+      "failure": "System.InvalidOperationException: Runtime error: Can't remove Light because UniversalAdditionalLightData (Script) depends on it\n\r\n  at Script+FullCampaignInputDriver.Update () [0x003fd] in eval.cs:217 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 231.4849033355713
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_recovery\\run_20261201_041041\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 repair and defeat elevator boss",
+      "failure": "System.TimeoutException: Equip MicroUzi\r\n  at Script+FullCampaignInputDriver+<Until>d__93.MoveNext () [0x0007c] in eval.cs:276 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:230 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 218.3496608734131
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_recovery\\run_20261201_043248\\campaign-input-report.json",
+      "status": "STOPPED",
+      "stage": "F1 earn net, Uzi, soldering iron and pass",
+      "failure": "QA object destroyed",
+      "transitions": [
+        1
+      ],
+      "elapsed": 114.69655418395996
+    },
+    {
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155\\campaign-input-report.json",
+      "status": "FAIL",
+      "stage": "F1 net hit, NDA carry and workplace seat",
+      "failure": "System.InvalidOperationException: Navigation attempts exhausted: VibeCoder_2; last=\r\n  at Script+FullCampaignInputDriver+<Navigate>d__105.MoveNext () [0x0037f] in eval.cs:475 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:230 ",
+      "transitions": [
+        1
+      ],
+      "elapsed": 30.28059959411621
+    }
+  ],
+  "runtime_source_sha256": {
+    "Assets\\Scripts\\Runtime\\Audio\\PlayerFootstepAudio.cs": "45bd0d808172bdca1ce2219bfac7c6ca1aa88e45a8f777a0ce75a1bbcac8f41c",
+    "Assets\\Scripts\\Runtime\\Audio\\StudioAudioSystem.cs": "2abda42f5c58777fdf39df90d61db5f32e886ed7cfc918097a4aa8032a23fc46",
+    "Assets\\Scripts\\Runtime\\Audio\\VeronikaAudioLipSync.cs": "a24571a38b5be888034c9f2eed1bd4f8c16c9ce65617ef62595f06a4dcaba781",
+    "Assets\\Scripts\\Runtime\\Coop\\CoopWorldSync.cs": "9e0765a7cf73c13de30073695bc4ad89fff0ecce564a3932ee5d5f6962ac5e70",
+    "Assets\\Scripts\\Runtime\\Coop\\LanCoopSession.cs": "a8e2d69df6bcab3fab0da517845ed83fd5324682813d182a03f5dc3b03d8bc96",
+    "Assets\\Scripts\\Runtime\\Coop\\SteamCoopTransport.cs": "de8c25277db6b898e58969304cbed9d3026eb013ea6868b658c2d938f74e544e",
+    "Assets\\Scripts\\Runtime\\Coop\\SteamProximityVoice.cs": "77219e62dd521431783c96b44966ea235edef2898a4ebe04e5a8d6bddd4bb45f",
+    "Assets\\Scripts\\Runtime\\Core\\AaaGlbMeshFixer.cs": "262a9942266affd54c55a7e62c123eed19371ca68494535b0e829c8308783ccd",
+    "Assets\\Scripts\\Runtime\\Core\\CampaignLiftTransition.cs": "1e2247e83e9970a4294c041e47f77d2edb84da558cb86f960fefbe7d263bd25f",
+    "Assets\\Scripts\\Runtime\\Core\\CampaignProgress.cs": "eee56fa4810c5d2d492c89d45d6cf27254881fe47a48d995d3b697d767561e3d",
+    "Assets\\Scripts\\Runtime\\Core\\CitySkylineLife.cs": "e202a020d167adc726525dde101a3abcb1a225eb70d55b4b9c2d99f215c6ec87",
+    "Assets\\Scripts\\Runtime\\Core\\CombatInterfaces.cs": "9bd26626a5aac608fce3b5bf1c9604de01e628b5ad2aa5818aec188e8041949f",
+    "Assets\\Scripts\\Runtime\\Core\\GameAppearance.cs": "cfbbc6bfeb729116b81c28fb3d0b66b321aa3ab53d8333ec4ff9777078f04266",
+    "Assets\\Scripts\\Runtime\\Core\\GameAssetRegistry.cs": "426836a092fa7011fea6fe26a8161726af3991479ffdfbe6d4ef043a066b156d",
+    "Assets\\Scripts\\Runtime\\Core\\GameInput.cs": "cc64a7fa5f79e05451312c19691d2cbfdd61598d3269aa6ee1af8ebedf5afddf",
+    "Assets\\Scripts\\Runtime\\Core\\GameSaveSystem.cs": "ca33122d082562012bfa318dbaeebfc78ba909644a3dc3fabcbf58eac86bfabd",
+    "Assets\\Scripts\\Runtime\\Core\\GameStateManager.cs": "396bae6db050008ae28de7e2d8daf2001af9a5f7a317293ef0a5756a7597b37c",
+    "Assets\\Scripts\\Runtime\\Core\\LevelDesignStageConfig.cs": "82c77a702b7b5f2c57ef36b76bcd5a3e23dbc6b833742989713403ed1b2371e7",
+    "Assets\\Scripts\\Runtime\\Core\\LocalizationDB.cs": "77fdbaf02a34a3abb704e83074d4daa96b53c52ca5898b4102c7177f2a942bca",
+    "Assets\\Scripts\\Runtime\\Core\\PlayerLookPreferences.cs": "6e7a2e1b6c60733fa77c5a6e346f14715886f897b26f29a09d6f60f1be973158",
+    "Assets\\Scripts\\Runtime\\Core\\QuarantineGateController.cs": "fb394227d687321bba3cb36106e1f30fcd4e90352f953598ee6d35005fd2f943",
+    "Assets\\Scripts\\Runtime\\Core\\RuntimeModelLoader.cs": "d397d12d198e0b7589f7fa2c6e383c177495b9c6b6945e4190105b339a98e33e",
+    "Assets\\Scripts\\Runtime\\Core\\WorldSignLocalizer.cs": "b740896958f323b58ccb6c84e0022915e8505c9ad5f83720c2d0f7591a7e2374",
+    "Assets\\Scripts\\Runtime\\Entities\\BossIntroCutsceneController.cs": "389f59e2b8fc407ad4d25f1557184cca07f0afdc9e775ad78763345b4934bfd5",
+    "Assets\\Scripts\\Runtime\\Entities\\BossOrdnance.cs": "1ea797cd6773b801168c173c14bfecd3498fe742c7296cb45956b500a53eeed2",
+    "Assets\\Scripts\\Runtime\\Entities\\BugFrogManager.cs": "6bd43f74318415776ba98abfc9c99711e72050382253adcf3c19f6383955b775",
+    "Assets\\Scripts\\Runtime\\Entities\\BugFrogNPC.cs": "04314ce7c2533c5ff39cd8070c886fda7aeee14af93e1335246850b02733ac53",
+    "Assets\\Scripts\\Runtime\\Entities\\DestructibleBossCover.cs": "5fac329f7cb4d8c48946447e8b8f6ecec2de20307e8eb69bca8943cbf915435d",
+    "Assets\\Scripts\\Runtime\\Entities\\ElevatorBossController.cs": "34d1c268b29653191f0cbec3cc478f0904f51554407143bf9af68c403e68f954",
+    "Assets\\Scripts\\Runtime\\Entities\\EntranceClaudeReaction.cs": "670ddc1efacbaa9c5071a60b599d212175753aef6856894f959ef28823f5c34d",
+    "Assets\\Scripts\\Runtime\\Entities\\FloorFixtureState.cs": "40bf4d30fccc54e5884279fcdfff3ecda8232a87b512b0c976586c0550c2b6ff",
+    "Assets\\Scripts\\Runtime\\Entities\\FloorThreatDirector.cs": "7ae806da31ffa56fa7e99b5708df1ecb0d49f1436c710609b53f18af6941ae82",
+    "Assets\\Scripts\\Runtime\\Entities\\InteractableStation.cs": "a63c4801247a2a359ffe31d494393b5a15561c2c92ac8e1d40ad4152fc6d97c1",
+    "Assets\\Scripts\\Runtime\\Entities\\NorthLiftLighting.cs": "099d507eda8f5b14538333566931e593200525501c285cfcca00168e08040cf8",
+    "Assets\\Scripts\\Runtime\\Entities\\OfficePropChaos.cs": "f4a0761cc6ddb501b0ecc8f92dbc110ffb72621f8e77c3a326a8a8bd3dda208c",
+    "Assets\\Scripts\\Runtime\\Entities\\VeronikaBoothController.cs": "715cf836c938b246a7332627e36e106395ff5708aa821744acc4bf64f0b2f566",
+    "Assets\\Scripts\\Runtime\\Entities\\VibeCoderManager.cs": "731465f19c70961ef7ea08f19dd91dbaf9b0694e2299fead4e26439aeb758794",
+    "Assets\\Scripts\\Runtime\\Entities\\VibeCoderNPC.cs": "5278dbed58685a3d0c7fe21e78473cfe987811d688dcf20096b598cb71fbf84a",
+    "Assets\\Scripts\\Runtime\\Environment\\BreakableGlassPanel.cs": "f7ba4ba2d41f1840258181ca4c6d9d2e09bdd40eda305b8325e24073e06ce2b6",
+    "Assets\\Scripts\\Runtime\\Environment\\DestructibleOfficeProp.cs": "d86119070354d145eef41bbff4bdb8f0691259849cb82b9df2c26e6cff3a0e0e",
+    "Assets\\Scripts\\Runtime\\Floor2\\DepartmentBossPresentation.cs": "db173b098e0ac2597f3ee20bd34e3101c6870d6b05440e4e241735b8ddf13d45",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2Director.cs": "04c4195c636d98953197ea5c5ebd794177e6c20a24a7d11e4a63b522ab2687e6",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2Employee.cs": "29a2e7128d5764d6a3863124c318ec3334cabcfeb53c8ab0336fbcef71ce0331",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2InteractableStation.cs": "56d433bdecf5a8ea43dd36f035f88900119ea7c6e5aaa966cbbd232d6fcc72a1",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2OfficeRoutine.cs": "0526483be47fec808c270a14a0cca475027d9e9e393577eadadc2a7302498e52",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2PlayerDebuff.cs": "49e625275731c2843c7f922a03c6b4f85f8c31a813a4b767733d2b9b7e6131ed",
+    "Assets\\Scripts\\Runtime\\Floor2\\Floor2Projectile.cs": "1a220667c1d6b5f07f0e3afacf9ddeedff2f2a91e9afdd5d1fc0c32fbae08ba2",
+    "Assets\\Scripts\\Runtime\\Floor2\\HRDirectorBoss.cs": "a1e324a673b601d5952407e531a0a3e7a751500914eaa4884937abefe72da2f3",
+    "Assets\\Scripts\\Runtime\\Floor2\\HRDirectorMonitor.cs": "c6f328c96e45e33e65bcb02d902f9f6e22bdfaf7fd676f9a27bc7afe0d00e1b1",
+    "Assets\\Scripts\\Runtime\\Floor3\\Floor3Director.cs": "b9ab7498c2f426f3330950bf7c74bf9e0975012c4b87f541d5eed0a5b19ff790",
+    "Assets\\Scripts\\Runtime\\Floor3\\Floor3Hazard.cs": "a6837909c6fb4a0a62b24bb0a14e05fb452b3dcbba7f48f0a6407fa9796cfe05",
+    "Assets\\Scripts\\Runtime\\Floor3\\Floor3Station.cs": "cb6defe4cb983c722f114c6ec643be6ff580f5177598fa522528ba22efc56855",
+    "Assets\\Scripts\\Runtime\\Floor3\\MinerLeviathanBoss.cs": "22513d0c8c30c6c695925d738849575344c15198d4874b7c774a1ed08117c2d6",
+    "Assets\\Scripts\\Runtime\\Floor3\\MinerLeviathanCore.cs": "1cfef6cc4d8cc3f0cfd6772b2f97a8be8ac7c46e8e4234a4c7132576aea7b89a",
+    "Assets\\Scripts\\Runtime\\Floor4\\F4LaserHazard.cs": "75e111e34a67e77047d3d1fd78f693851dd26582085758e08848a6020ac37bfc",
+    "Assets\\Scripts\\Runtime\\Floor4\\Floor4Director.cs": "46fbcdec63a450b13abac7db1ea3acbaba833052bdab0020e48e1aaee03675f4",
+    "Assets\\Scripts\\Runtime\\Floor4\\Floor4Station.cs": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667",
+    "Assets\\Scripts\\Runtime\\Floor4\\NDAWardenBoss.cs": "1a7d5fe73f16115258e718faa0564356ef2ff809da74fd833c1e52d1491445ae",
+    "Assets\\Scripts\\Runtime\\Floor4\\NDAWardenDrone.cs": "2b71f6e98255a42715520f76fc6c5eb06be15ec2b28fd0ab34fc183f16b0cfe8",
+    "Assets\\Scripts\\Runtime\\Narrative\\LunEmergencyExitPresentation.cs": "8faae76e00562d982215fe4c234c8cd4bd95a64b2aa5f552ad34ea1366a33ce3",
+    "Assets\\Scripts\\Runtime\\Narrative\\LunNarrative.cs": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03",
+    "Assets\\Scripts\\Runtime\\Narrative\\LunReserveTerminal.cs": "b44a853d7b29eec6d91dd2c8eb7fbf0be2e53716f781913da3c6a674255cc4ff",
+    "Assets\\Scripts\\Runtime\\Player\\CharacterWardrobeStage.cs": "e7f6df245b847cacd4761d3d368173e1499e1bd013776f8781701da83f539280",
+    "Assets\\Scripts\\Runtime\\Player\\FirstPersonViewmodelCamera.cs": "bcbf074bdc83db07e1edede29f9eafe908d607e1f475e9d07a7ea68598654c35",
+    "Assets\\Scripts\\Runtime\\Player\\PlayerFPSController.cs": "771ed6696dad73cb244b32411a77a26bc7f109e899714664cf56ca125b907aed",
+    "Assets\\Scripts\\Runtime\\Player\\WeaponSystem.cs": "fa524ce4c401fd15a59ba5f2ef34e4ccb65dbd2077d967b0330be069f0b38192",
+    "Assets\\Scripts\\Runtime\\UI\\CampaignHud.cs": "8b59277b00527a5841dd9e83ff84c9b68af615f7c2f7db560fba5926de1adeb6",
+    "Assets\\Scripts\\Runtime\\UI\\FrameBudgetController.cs": "8ce9ceeaf37cb30efe22fb4a38676eb0e1b682c5a13316c15de4b4024274f5ad",
+    "Assets\\Scripts\\Runtime\\UI\\GameUIManager.cs": "53c337473b68db1b7bde7e310d9b4c708ad8975b84de14a58071eb8557ca1c6c",
+    "Assets\\Scripts\\Runtime\\UI\\GameVideoSettings.cs": "db436473fc20933ff29f37a8d150664e7664ada4b18e4ad8d1adf5950f067194",
+    "Assets\\Scripts\\Runtime\\UI\\HotbarDockVisuals.cs": "f9cc130ece0d2b9476dfd664c4a436559ee8cb10ad33e0ffb656c127ad6a77ee",
+    "Assets\\Scripts\\Runtime\\UI\\MenuButtonHighlight.cs": "b87f72139b854b820d550ae599cacad872f6774d3907f40d5dce4c284ca6e68e",
+    "Assets\\Scripts\\Runtime\\UI\\ShellTheme.cs": "234b053039fceb24b5f9bef5d764459c52e352d0151be5c8b2402b999964e79a",
+    "Assets\\Scripts\\Runtime\\VFX\\CombatJuiceVFX.cs": "ea9ed45a7eb6d1497b769d1e24ac423193efeb8efed8cbdd07d7dc16a13356c3",
+    "Assets\\Scripts\\Runtime\\VFX\\VolumetricLightningVFX.cs": "9bcacce7ecc2cf39605ffa99b85fa0863afd1c7189b301b33233e47d5e4fa408"
+  }
+}

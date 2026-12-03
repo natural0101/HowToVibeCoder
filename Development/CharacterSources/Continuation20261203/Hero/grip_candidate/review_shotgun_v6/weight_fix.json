@@ -1,0 +1,30 @@
+{
+  "rootCause": "MPFB right-index source vertex 47 included finger3-1.L=0.000600060; original transfer accepted either side",
+  "fix": "Filter source deform groups by anatomical side before normalization and top-four selection",
+  "modules": [
+    {
+      "module": "MODULE_Hand_L",
+      "verticesChanged": [],
+      "maxOldContralateralWeight": 0,
+      "wrongSideVerticesAfter": 0
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "verticesChanged": [
+        47,
+        139,
+        144,
+        2078,
+        2096,
+        2099,
+        3777,
+        5130
+      ],
+      "maxOldContralateralWeight": 0.0005364811513572931,
+      "wrongSideVerticesAfter": 0
+    }
+  ],
+  "restVerticesChanged": 0,
+  "boneOrPoseChanges": 0,
+  "visualStatus": "ROOT_REVIEW_REQUIRED"
+}

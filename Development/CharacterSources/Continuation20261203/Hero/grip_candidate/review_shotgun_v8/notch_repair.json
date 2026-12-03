@@ -1,0 +1,35 @@
+{
+  "cause": "Notch was author-pattern geometry, but detached analytical lapel depth exposed a deep black cavity instead of supported cloth",
+  "fix": "Rebuilt identical notch outline against actual jacket support, 3mm clearance; independent collar/lapels/pockets/buttons/shirt components",
+  "reports": [
+    [
+      {
+        "module": "L",
+        "supportedVertices": 0,
+        "unsupportedVertices": 0,
+        "maxDepthChange": 0.03759649395942688
+      },
+      {
+        "module": "R",
+        "supportedVertices": 0,
+        "unsupportedVertices": 0,
+        "maxDepthChange": 0.021052375435829163
+      }
+    ],
+    [
+      {
+        "module": "L",
+        "supportedVertices": 0,
+        "unsupportedVertices": 0,
+        "maxDepthChange": 0.03759649395942688
+      },
+      {
+        "module": "R",
+        "supportedVertices": 0,
+        "unsupportedVertices": 0,
+        "maxDepthChange": 0.021052375435829163
+      }
+    ]
+  ],
+  "status": "ROOT_VISUAL_REVIEW_REQUIRED"
+}

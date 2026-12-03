@@ -1,0 +1,34 @@
+{
+  "cause": [
+    "Shirt bib too narrow to cover real jacket front opening",
+    "Separate lapels/collar weighted rigid torso despite anatomical moving jacket shell"
+  ],
+  "repairs": [
+    {
+      "shirtUnderlapVertices": 1565,
+      "maxShirtVertexDisplacement": 0.051076658231214524,
+      "panelSkinVertices": 1428,
+      "maxPanelToShellDistance": 0.0328529067337513,
+      "panelComponents": [
+        896,
+        266,
+        266
+      ]
+    },
+    {
+      "shirtUnderlapVertices": 1565,
+      "maxShirtVertexDisplacement": 0.051076658231214524,
+      "panelSkinVertices": 1428,
+      "maxPanelToShellDistance": 0.0328529067337513,
+      "panelComponents": [
+        896,
+        266,
+        266
+      ]
+    }
+  ],
+  "restAndPoseSameSourceFix": true,
+  "status": "ROOT_VISUAL_REVIEW_REQUIRED",
+  "removedFaces": 0,
+  "doubleSidedMaterialsAdded": 0
+}
