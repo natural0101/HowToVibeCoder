@@ -1,0 +1,20 @@
+{
+  "status": "PASS_MANAGED_EXACT_CHECKPOINT_ITERATORS",
+  "cases": [
+    "Old direct native checkpoint pause stall reproduced",
+    "Old automatic flag path succeeds",
+    "New direct checkpoint reaches native save click and readback",
+    "Common checkpoint entry idempotent and deadline not extended",
+    "New automatic checkpoint reaches same save path",
+    "Entry neutralizes QA controls",
+    "Paused UI input allowed during checkpoint only",
+    "Ordinary paused UI guard unchanged",
+    "Paused save stall fails within16s wall despite frozen Now"
+  ],
+  "count": 9,
+  "old_method_sha256": "ed955fdd609eebf97b5374305cc6ccdfbbc9cfa50af92ed3aebfd497cf03a5fa",
+  "new_methods_sha256": "f1a2a0a3e2dbc6fc32b51818ebbbe526ca0c411821a7d96a1f23f95ebbe025e5",
+  "real_disk_game_save_writes": false,
+  "Unity_launched": false,
+  "scope": "Exact old/new checkpoint iterators and exact new wall guard execute with managed input/screen/readback adapters; live Unity still required."
+}

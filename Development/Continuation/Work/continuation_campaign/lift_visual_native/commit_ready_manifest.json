@@ -1,0 +1,117 @@
+{
+  "status": "COMMIT_READY_CPU_PREPARATION_NOT_LIVE_ACCEPTANCE",
+  "created_utc": "2026-12-03T10:04:22.952335+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/BoundedCampaignInputDriver.cs",
+      "sha256": "0e6eafb512fcf1a3472e1cd136d509b67d7dbc53d9eda2c9736b5049ad4dd5c2",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/checks_receipt.json",
+      "sha256": "f2fac65940429ee816ec55789c0dc411b34b8c803923d197432a6b54540257ac",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/check_staging.py",
+      "sha256": "12abf2a3ba73c503aff68c4ea8144cd54413a20f416fd535547e0d1e9343e696",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\check_staging.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/parent_guard.py",
+      "sha256": "e4def645d9eaf3ca800a64a321fc0b4c681ce7234029157e545fddec9f475b38",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\parent_guard.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/prepared_path.txt",
+      "sha256": "4e7ba8e600e470e3f8d4b6ea7555bb4e4994066c2dfc14b5f47c459f85b7dcce",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\prepared_path.txt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/prepare_segment.py",
+      "sha256": "461677adb9f91dc3fd5d84465e0fb2b5b992c2fcc47ba3942e73f57e83578ada",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\prepare_segment.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/README.md",
+      "sha256": "9a1213750159830241ca039d60718f0f0ec833c8fa3377dc0640e9d768a49c0f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prelift_f2_093303\\README.md"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/build_template.py",
+      "sha256": "9e292aeb9248ca7d15c09be49570fb7346926dae7c3e24a0fa6b47aecee414b9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\build_template.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/checks_receipt.json",
+      "sha256": "321c7beb4fa272159552993fa31d748daf03e61d4b851b7523f599f042b0c5f0",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/check_template.py",
+      "sha256": "db14e3322e52ba714198c02499bfe25537db772ec84dfa55682c2e255f71e579",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\check_template.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/freeze_parent.py",
+      "sha256": "f8250cfc45772be698b96308950a07380423e9adb3e1f1f592d095259b855032",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\freeze_parent.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/NativeLiftTemplate.cs",
+      "sha256": "5181fb8553243c805662626a80f1d60b17a4f9c7dd720f3ff632d1405f234a20",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\NativeLiftTemplate.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/NativeLiftVisualObserver.fragment.cs",
+      "sha256": "603e66a13d981f74f62e284af8159e434b3e101993a99668f3a84614d3eb2dcd",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\NativeLiftVisualObserver.fragment.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/parent_rejection_receipt.json",
+      "sha256": "7a1cf82d8e6ed769bb6c5f9b4d46b86932a65ae70bc7781c9eb61907608ac399",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\parent_rejection_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/read_indicator.cs",
+      "sha256": "07459b7f36ddbf9750ef09a993a442d041a9eb6e5c9c05791834452b0ea5ca30",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\read_indicator.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/source_guards.json",
+      "sha256": "b678f76f7761a57a38c2ba2c3fa837c4d607cd5e49ea605bc0fc9288abb99b7f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\lift_visual_native\\source_guards.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/prelift_f2_093303/prepare_f2_prelift.py",
+      "sha256": "10653f9539e645bc459cd6d18b8090718ba4df379eb997568f624b1bc2989832",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_f2_prelift.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_prelift_f2_093303_ready_v5.py",
+      "sha256": "4a051ddc25670a2c6b3808531eb665182a3ac3ee27b8b34edf025800eadec3c3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_prelift_f2_093303_ready_v5.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/lift_visual_native/README.md",
+      "sha256": "56f1fce987120012c9aa8f137341aed6bc581113b67cdee1bd9b8339473169c6",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/lift_visual_native/commit_ready_manifest.json",
+  "eligible_lift_parent_available": false,
+  "lift_launch_manifest_issued": false,
+  "worker_Unity": false,
+  "no_saved_game_or_png_or_compiled_artifacts": true
+}

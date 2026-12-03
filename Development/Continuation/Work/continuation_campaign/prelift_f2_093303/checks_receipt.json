@@ -1,0 +1,47 @@
+{
+  "status": "PASS_CPU_ONLY_F2_PRELIFT",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_resume_unchanged": true,
+  "Fight_and_navigation_unchanged_from_accepted_f4_resume": true,
+  "common_checkpoint_entry_unchanged": true,
+  "native_checkpoint_screenshot_forced": true,
+  "one_native_frame_before_terminal": true,
+  "native_pause_save_before_lift": true,
+  "real_ineligible_parents_rejected": [
+    {
+      "run": "121658",
+      "reason": "Requires exact genuine093303 F2 parent"
+    },
+    {
+      "run": "120841",
+      "reason": "Requires exact genuine093303 F2 parent"
+    },
+    {
+      "run": "103329",
+      "reason": "Requires exact genuine093303 F2 parent"
+    },
+    {
+      "run": "092848",
+      "reason": "Requires exact genuine093303 F2 parent"
+    }
+  ],
+  "preparation_rejects_before_creating_output": true,
+  "positive_parent": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093303\\campaign-input-report.json",
+    "parent_checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+    "floor": 2,
+    "boss_active": true,
+    "player_hp": 87.0,
+    "position": {
+      "x": -1.4345357418060303,
+      "y": 1.0653334856033325,
+      "z": -6.455938339233398
+    }
+  },
+  "prepared_manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_125705\\manifest.json",
+  "driver_sha256": "0e6eafb512fcf1a3472e1cd136d509b67d7dbc53d9eda2c9736b5049ad4dd5c2",
+  "helper_sha256": "4a051ddc25670a2c6b3808531eb665182a3ac3ee27b8b34edf025800eadec3c3",
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

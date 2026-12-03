@@ -1,0 +1,162 @@
+{
+  "status": "STOPPED",
+  "owned_pid": 116196,
+  "manifest": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\manifest.json",
+  "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "parent_verification": {
+    "parent_report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_120841\\campaign-input-report.json",
+    "parent_report_sha256": "1e3e432c9d2ffd59148ec7e609656c891cc9403a95dd9ca0f101dcb8fc6a7155",
+    "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+    "parent_verified": true
+  },
+  "steps": [
+    {
+      "auto_tick": {
+        "returncode": 0,
+        "stdout": "{\"enabled\":true,\"intervalMs\":50,\"persisted\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "open_saved_floor1": {
+        "returncode": 0,
+        "stdout": "\"Saved Floor1 open in Edit Mode; no scene save performed\"\n",
+        "stderr": ""
+      }
+    },
+    {
+      "play": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "launch_driver": {
+        "returncode": 0,
+        "stdout": "\"C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_123955\\\\campaign-input-report.json\"\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "readiness_observations": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 6.264999999999418,
+      "eval_timeout_seconds": 6,
+      "read_only_error": "Command '['unity', 'command', 'script', 'eval', '--file', 'C:\\\\Users\\\\se-20\\\\AppData\\\\Local\\\\Temp\\\\teamon-codex-artifacts\\\\vibecoder-continuation-campaign\\\\20261203_123955\\\\read-play-readiness.cs', '--timeout', '6', '--caller', 'plugin', '--skill', 'unity-cli', '--project-path', 'C:\\\\Users\\\\se-20\\\\.gemini\\\\antigravity\\\\scratch\\\\HowToVibeCoder_Unity', '--pid', '116196', '--format', 'json']' timed out after 6.25 seconds"
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 2.186999999998079,
+      "eval_timeout_seconds": 5,
+      "snapshot": {
+        "pid": 116196,
+        "playing": true,
+        "compiling": false,
+        "updating": false,
+        "frame": 1,
+        "realtime": 8.39513610079365,
+        "scene": "Floor1_Entropic",
+        "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+        "sceneHandle": -7370,
+        "gameInstance": 94822,
+        "playerInstance": 78608,
+        "screen": "MainMenu",
+        "floor": 1,
+        "started": false,
+        "pendingLoad": false,
+        "drivers": 0,
+        "driverObjects": 0
+      }
+    },
+    {
+      "attempt": 3,
+      "elapsed_seconds": 1.1880000000019209,
+      "eval_timeout_seconds": 2,
+      "snapshot": {
+        "pid": 116196,
+        "playing": true,
+        "compiling": false,
+        "updating": false,
+        "frame": 28,
+        "realtime": 9.834814900793653,
+        "scene": "Floor1_Entropic",
+        "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+        "sceneHandle": -7370,
+        "gameInstance": 94822,
+        "playerInstance": 78608,
+        "screen": "MainMenu",
+        "floor": 1,
+        "started": false,
+        "pendingLoad": false,
+        "drivers": 0,
+        "driverObjects": 0
+      }
+    },
+    {
+      "launch_attempt": {
+        "status": "IPC_RETURNED",
+        "pid": 116196,
+        "original_launch_sha256": "8bc3b89e5bbdae50757acc33435d22f5cea000c54667cb2797326bffdf3e3e2a",
+        "guarded_launch_sha256": "718bb80d8391bf7006416883191043c1b57c2bcd5129c2a6e07745b05221d3e4",
+        "mutating_attempts": 1,
+        "retry_allowed": false
+      }
+    },
+    {
+      "launch_outcome": {
+        "status": "IPC_RETURNED",
+        "pid": 116196,
+        "original_launch_sha256": "8bc3b89e5bbdae50757acc33435d22f5cea000c54667cb2797326bffdf3e3e2a",
+        "guarded_launch_sha256": "718bb80d8391bf7006416883191043c1b57c2bcd5129c2a6e07745b05221d3e4",
+        "mutating_attempts": 1,
+        "retry_allowed": false
+      }
+    }
+  ],
+  "readiness": {
+    "status": "READY",
+    "attempts": 3,
+    "previous": {
+      "pid": 116196,
+      "playing": true,
+      "compiling": false,
+      "updating": false,
+      "frame": 1,
+      "realtime": 8.39513610079365,
+      "scene": "Floor1_Entropic",
+      "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+      "sceneHandle": -7370,
+      "gameInstance": 94822,
+      "playerInstance": 78608,
+      "screen": "MainMenu",
+      "floor": 1,
+      "started": false,
+      "pendingLoad": false,
+      "drivers": 0,
+      "driverObjects": 0
+    },
+    "current": {
+      "pid": 116196,
+      "playing": true,
+      "compiling": false,
+      "updating": false,
+      "frame": 28,
+      "realtime": 9.834814900793653,
+      "scene": "Floor1_Entropic",
+      "scenePath": "Assets/Scenes/Floor1_Entropic.unity",
+      "sceneHandle": -7370,
+      "gameInstance": 94822,
+      "playerInstance": 78608,
+      "screen": "MainMenu",
+      "floor": 1,
+      "started": false,
+      "pendingLoad": false,
+      "drivers": 0,
+      "driverObjects": 0
+    },
+    "budget_seconds": 12.0,
+    "read_only": true
+  }
+}

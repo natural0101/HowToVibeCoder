@@ -1,0 +1,14 @@
+{
+  "status": "STAGED_PACKAGE_HASH_VERIFIED",
+  "archiveFiles": 60,
+  "payloadFiles": 7,
+  "changedFiles": 5,
+  "rollbackFiles": 7,
+  "legacyManagedChecks": 668,
+  "rigidManagedChecks": 104,
+  "rootAcceptanceSyntaxPass": true,
+  "assetsWritten": false,
+  "unityStartedByWorker": false,
+  "unityRuntimeAcceptance": false,
+  "standaloneAcceptance": false
+}

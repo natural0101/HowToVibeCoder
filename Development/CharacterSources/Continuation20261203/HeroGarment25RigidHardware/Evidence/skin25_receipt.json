@@ -1,0 +1,60 @@
+{
+  "status": "MAX4_SKIN_SOURCE_PROOF_PENDING_FRESH_ROOT_REVIEW",
+  "changedVertices": {
+    "MODULE_JacketBody": 1203,
+    "MODULE_Lapel_L": 147,
+    "MODULE_Lapel_R": 141,
+    "MODULE_Pocket_L": 178,
+    "MODULE_Pocket_R": 164,
+    "MODULE_ShirtTorso": 649,
+    "MODULE_TieBlade": 956,
+    "MODULE_TieKnot": 375
+  },
+  "consolidations": {
+    "RightShoulder->Chest": 1316,
+    "LeftShoulder->Chest": 1298,
+    "RightUpperLeg->Hips": 479,
+    "LeftUpperLeg->Hips": 720
+  },
+  "poses": [
+    {
+      "pose": "shotgun",
+      "maxSurfaceDisplacementM": 1.210576058124894e-07,
+      "modulesWithChangedPoses": {}
+    },
+    {
+      "pose": "plus45",
+      "maxSurfaceDisplacementM": 2.669762502188819e-07,
+      "modulesWithChangedPoses": {}
+    },
+    {
+      "pose": "minus45",
+      "maxSurfaceDisplacementM": 2.502330485544602e-07,
+      "modulesWithChangedPoses": {}
+    },
+    {
+      "pose": "spine20",
+      "maxSurfaceDisplacementM": 2.897116854075131e-07,
+      "modulesWithChangedPoses": {}
+    },
+    {
+      "pose": "walkLeft",
+      "maxSurfaceDisplacementM": 0.01900092716229916,
+      "modulesWithChangedPoses": {
+        "MODULE_JacketBody": 0.01900092716229916,
+        "MODULE_Pocket_R": 0.008242035755553183,
+        "MODULE_ShirtTorso": 0.016044836038135765
+      }
+    },
+    {
+      "pose": "walkRight",
+      "maxSurfaceDisplacementM": 0.01916568767913956,
+      "modulesWithChangedPoses": {
+        "MODULE_JacketBody": 0.01916568767913956,
+        "MODULE_Pocket_L": 0.0138489709122128,
+        "MODULE_ShirtTorso": 0.01512417975716449
+      }
+    }
+  ],
+  "sourceSha256": "9f09e86ce7540cdaba669d88a04d8836900659bad0a210b6cd75cb7ba04d38aa"
+}

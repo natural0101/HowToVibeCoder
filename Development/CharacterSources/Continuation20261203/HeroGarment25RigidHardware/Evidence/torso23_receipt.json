@@ -1,0 +1,33 @@
+{
+  "status": "STAGED_SOURCE_AND_RIGID_ATTACHMENT_PROTOTYPE_NOT_RUNTIME_READY",
+  "sourceSha256": "d0a8688fe0f777689da6b2dfb21b354aed853f8f9221d62fd52364f791bb7ef1",
+  "field": {
+    "zSmoothstep": [
+      0.95,
+      1.42
+    ],
+    "lateralFade": [
+      0.15,
+      0.24
+    ]
+  },
+  "changedSkinVertices": {
+    "MODULE_JacketBody": 7697,
+    "MODULE_ShirtTorso": 7486,
+    "MODULE_JacketSleeve_L": 542,
+    "MODULE_JacketSleeve_R": 644,
+    "MODULE_ShirtSleeve_L": 1420,
+    "MODULE_ShirtSleeve_R": 1588,
+    "MODULE_Lapel_L": 631,
+    "MODULE_Lapel_R": 650,
+    "MODULE_TieBlade": 1675,
+    "MODULE_TieKnot": 425,
+    "MODULE_BreastPocket": 556,
+    "MODULE_Pocket_L": 185,
+    "MODULE_Pocket_R": 185
+  },
+  "restGeometryUnchangedExceptRigidSeatingButtons7And8": true,
+  "neckHandsCuffsRigUnchanged": true,
+  "rigBones": 49,
+  "modules": 33
+}

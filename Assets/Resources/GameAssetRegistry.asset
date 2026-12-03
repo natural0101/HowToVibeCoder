@@ -1414,3 +1414,5 @@ MonoBehaviour:
     TextAsset: {fileID: 4900000, guid: 0daf17fa20097f548963525cb82312d7, type: 3}
   - Key: Localization_ZH
     TextAsset: {fileID: 4900000, guid: a3b36ded7c842434bb5a2b5b312768ad, type: 3}
+  - Key: hero_shotgun_grip_v16
+    TextAsset: {fileID: 4900000, guid: 9336d93543e02df4f92b81d3d4788669, type: 3}

@@ -1,0 +1,7 @@
+{
+  "pass": true,
+  "scope": "Actual driver compiled/executed with managed Unity API adapter; not engine/runtime acceptance",
+  "seconds": 0.9370000000053551,
+  "stdout": "PASS 104 rigid checks; max shape error 2,682209E-07m, max support error 3,456429E-06m; actual staged code with CPU Unity adapter, not engine acceptance.\n",
+  "stderr": ""
+}

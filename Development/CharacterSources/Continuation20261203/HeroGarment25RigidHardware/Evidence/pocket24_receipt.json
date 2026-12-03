@@ -1,0 +1,13 @@
+{
+  "status": "STAGED_FRESH_ROOT_POCKET_PIXELS_PENDING",
+  "sourceSha256": "9c131444a1579fcee86aa30f825d8d3c03aa081aa7916b0ab0e67eaf7636918b",
+  "scope": "Only MODULE_BreastPocket positions along support normals and barycentric support skin; two connected physical welt pieces, faces, UV and material preserved",
+  "beforeSignedClearanceM": [
+    -0.00801515368220862,
+    0.00770980300148949
+  ],
+  "afterSignedClearanceM": [
+    -0.003644980119133834,
+    0.0019274769583716989
+  ]
+}

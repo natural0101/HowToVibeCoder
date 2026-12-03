@@ -1,0 +1,7 @@
+{
+  "pass": true,
+  "scope": "R5 versus R6 rigid vertex transform and custom split normal rotation; Blender recomputes encoded normal tangent frames on edit",
+  "maxRigidPositionErrorM": 6.019701592734984e-08,
+  "maxNormalRotationVectorError": 3.765014493541159e-05,
+  "maxUnrotatedNormalDifference": 0.1718690549322162
+}

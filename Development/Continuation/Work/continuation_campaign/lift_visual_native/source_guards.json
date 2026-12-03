@@ -1,0 +1,11 @@
+{
+  "source_sha256": {
+    "Assets/Scripts/Runtime/Core/CampaignLiftTransition.cs": "08b6e90ca918f9aec2715035c04b69bc51bc0445c2450b046c8b644871f96006",
+    "Library/PackageCache/com.unity.pipeline@c0af79690db1/Editor/Commands/Capture/CaptureCommands.cs": "d7c81d6316f342885a8bf27323140fd868eb60b49dc3a5ee2f0a906ffab49071"
+  },
+  "indicator_local_z": -4.32,
+  "read_indicator_sha256": "07459b7f36ddbf9750ef09a993a442d041a9eb6e5c9c05791834452b0ea5ca30",
+  "capture_contract": "Installed Pipeline CaptureGameView(width,height,LiftPassengerCamera,path,false,0,camera,false). True requested camera render resolution; targettexture restored; no screen upscale.",
+  "parent": "NO_ELIGIBLE_PARENT_YET",
+  "launch_manifest_issued": false
+}

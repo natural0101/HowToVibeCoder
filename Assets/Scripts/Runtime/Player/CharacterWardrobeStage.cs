@@ -33,6 +33,8 @@ namespace HowToVibeCoder.Player
         private GameObject _activeEyewearInstance;
         private string _mountedHatName;
         private string _mountedEyewearName;
+        private bool _runtimeHeroRefreshAttempted;
+        private GameAppearance _displayedAppearance;
 
         // Slight heroic 3/4 turn toward camera & right panel (Hero natively faces +Z)
         private float _yawDeg = -18f;
@@ -111,6 +113,15 @@ namespace HowToVibeCoder.Player
 
             ConfigureWardrobeCamera();
 
+            // Scene builders serialize a detached preview hierarchy. Resolve the
+            // current registry model once per runtime stage, even when that baked
+            // preview is non-null after an imported hero has been replaced.
+            if (Application.isPlaying && !_runtimeHeroRefreshAttempted)
+            {
+                _runtimeHeroRefreshAttempted = true;
+                RefreshCanonicalHeroFromRegistry();
+            }
+
             if (HeroModelInstance == null)
             {
                 HeroModelInstance = RuntimeModelLoader.TryInstantiateModel("Hero", "Hero90s_Unity", TurntableRoot)
@@ -138,6 +149,52 @@ namespace HowToVibeCoder.Player
             }
 
             ResolveAccessorySockets();
+        }
+
+        /// <summary>
+        /// Replaces only the wardrobe hero from the standalone-safe registry.
+        /// Camera, studio, turntable and live cosmetic instances remain intact.
+        /// Can also refresh a baked scene preview without rebuilding the floor.
+        /// </summary>
+        public bool RefreshCanonicalHeroFromRegistry()
+        {
+            if (TurntableRoot == null) return false;
+            var prefab = GameAssetRegistry.Instance?.GetModel("Hero", "Hero90s_Unity");
+            if (prefab == null || prefab.GetComponentInChildren<Renderer>(true) == null)
+            {
+                Debug.LogWarning("[CharacterWardrobeStage] Canonical hero is unavailable; retaining the existing preview.");
+                return false;
+            }
+
+            var previous = HeroModelInstance;
+            bool wasActive = previous == null || previous.activeSelf;
+            var appearance = (_displayedAppearance ?? GameAppearance.Current).Clone();
+            var replacement = Instantiate(prefab, TurntableRoot);
+            replacement.name = "Hero90s_Unity";
+            replacement.SetActive(false);
+            replacement.transform.localPosition = Vector3.zero;
+            replacement.transform.localRotation = Quaternion.identity;
+            replacement.transform.localScale = Vector3.one;
+            foreach (var c in replacement.GetComponentsInChildren<Collider>(true))
+                DestroyImmediateSafe(c);
+
+            HeroModelInstance = replacement;
+            SocketHat = null;
+            SocketEyewear = null;
+            ResolveAccessorySockets();
+            if (_activeHatInstance != null)
+                _activeHatInstance.transform.SetParent(SocketHat, false);
+            if (_activeEyewearInstance != null)
+                _activeEyewearInstance.transform.SetParent(SocketEyewear, false);
+            RefreshHeroAppearance(appearance);
+
+            if (previous != null)
+            {
+                previous.SetActive(false);
+                DestroyImmediateSafe(previous);
+            }
+            replacement.SetActive(wasActive);
+            return true;
         }
 
         private void BuildTailorSalonArchitecture()
@@ -445,6 +502,7 @@ namespace HowToVibeCoder.Player
         public void RefreshHeroAppearance(GameAppearance appearance)
         {
             if (appearance == null || HeroModelInstance == null) return;
+            _displayedAppearance = appearance.Clone();
             appearance.ApplyMaterialsToCharacter(HeroModelInstance);
             ResolveAccessorySockets();
 

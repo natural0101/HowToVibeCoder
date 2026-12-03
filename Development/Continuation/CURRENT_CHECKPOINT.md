@@ -180,3 +180,14 @@ Viktoria transient V9 owned113836: три свежих кадра просмот
 123955 postboss scopedrefill PASS: nativeFight4 defeated boss, HP83/charges2→stationE100/3. Root refillpixels просмотрен, owned116196 exit0/exactrestore. Общий run STOPPED: direct Checkpoint не включил checkpointing, nativePause остановила QAcoroutine; wrapper90s gracefully exited. Новый checkpoint НЕ создан. Исправляется только QA orchestration; исходный candidate архивирован как исторический, не готовый повторный запуск.
 
 HeroR9 candidate max4weights сохраняет плавныйторс/карман: root fresh+45left просмотрен. Runtime rigid attachments в подготовке, вAssets всё ещё V3. Viktoria actualIdle0 mesh export126580 completed0errors/noAssetwrites/exit0/exactrestore; доказаны пересечения Cuff/Sleeve и Collar/Body, V10 staging исправляет их посадку.
+
+
+## Синхронизация текущей интеграции — 2026-12-03 13:20
+
+Сохраняется development/WIP, не релиз и не полная визуальная приёмка. Hero runtime V4 установлен: модульный neutral-риг, плавные веса торса, три rigid-пуговицы, актуальный гардероб и shotgun pose driver. Root Editor hardware/wardrobe/runtime: 0 ошибок, 504 кадра/12 exit states; проверены палитры, сбросы и сохранность формы пуговиц. Шея и мелкие чёрные линии кармана остаются открытыми визуальными дефектами. Источники и отдельные JSON-доказательства V4 сохранены; standalone их ещё не содержит.
+
+Виктория в Assets — V7b/Time0 с 49 костями и тремя LOD. V10c лишь transient-кандидат: root просмотрел три свежих кадра, пересечения манжеты и зубчатый край воротника значительно исправлены; целиком модель не принята, V10c не установлен. Сцена и GLB после transient-проверок не изменены.
+
+F4 postboss 124825 сохранил настоящий checkpoint после победы и лечения70→100; заряды уже были полными. В123955 отдельно доказано восполнение2→3, но весь run STOPPED без checkpoint. Архивы отражают это различие. Подготовленный F2 prelift и observer1080/720 ещё не исполнялись. Индикатор кабины изменён в исходнике, живая приёмка ожидается.
+
+Перед синхронизацией root повторно проверил Runtime/Editor Roslyn compile (оба exit0), 82 SHA исходников/доказательств/установленного Hero payload и54 SHA новых campaign архивов. Unity/Blender не запущены. Установщик с обновлёнными шрифтами и меню проверялся отдельно; он предшествует нынешним персонажам. Полная актуальная сборка и установщик остаются отдельным обязательным этапом.

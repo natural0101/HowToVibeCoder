@@ -1,0 +1,49 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T09:55:46.353157+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/.gitattributes",
+      "sha256": "d52819fcfcc346c0c10a630c519d3045b4f9297e92f2de18338775c687c37b25"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/campaign-input-report.json",
+      "sha256": "d12ad23527d9aa3286f84ab22b01fa121f31cddc7651347f6b843e0af330a96a"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/driver-launch-attempt.json",
+      "sha256": "68b55eeef887401898078118afc3338f5cb0c973229013d9aae8535b0a654ae4"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/frames.csv",
+      "sha256": "4100683210e6445ee4a17e59fe34816191b7060addc3c9404132a83eaa2da84a"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/GP003_LEDGER_DELTA.json",
+      "sha256": "99238e786dc1bc3eb20d13b1802d7726b9d42efdd80bca1dc867254cccdc21bc"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/manifest.json",
+      "sha256": "eac1f6dc38fea0fec765eb1585ce0d07d9830b851cfd340402a763dd1e3290d7"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/phase-setup-receipt.json",
+      "sha256": "3d9dbcf2154aefd532dda352b49e2dba75591ab5422190ad867e2963ca20a128"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/SCOPED_ACCEPTANCE.json",
+      "sha256": "a715cf47c99c9ce90ac5eeb1b6d2c10c9256a3435b93f33e505f8ff20e3fda18"
+    }
+  ],
+  "git_exact_bytes": true,
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_124825/commit_ready_manifest.json",
+  "no_saves_or_png_archived": true
+}

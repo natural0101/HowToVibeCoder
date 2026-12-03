@@ -1,0 +1,18 @@
+{
+  "status": "PASS_INELIGIBLE_PARENTS_REJECTED",
+  "cases": [
+    {
+      "run": "093303",
+      "rejected_before_output": true
+    },
+    {
+      "run": "103329",
+      "rejected_before_output": true
+    },
+    {
+      "run": "124825",
+      "rejected_before_output": true
+    }
+  ],
+  "eligible_parent_available": false
+}

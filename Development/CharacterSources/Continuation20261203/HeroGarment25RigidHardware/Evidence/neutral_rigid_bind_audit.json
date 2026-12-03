@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "scope": "Exported mesh positions are already neutral bind-local; a MeshRenderer on the original node adds no skin bind offset",
+  "modules": [
+    {
+      "module": "MODULE_Button_7",
+      "neutralBoneSkinMatrixVersusMeshNodeError": 5.682877447510393e-07,
+      "meshNodeIdentityError": 0.0
+    },
+    {
+      "module": "MODULE_Button_8",
+      "neutralBoneSkinMatrixVersusMeshNodeError": 5.682877447510393e-07,
+      "meshNodeIdentityError": 0.0
+    },
+    {
+      "module": "MODULE_Button_9",
+      "neutralBoneSkinMatrixVersusMeshNodeError": 5.682877447510393e-07,
+      "meshNodeIdentityError": 0.0
+    }
+  ]
+}

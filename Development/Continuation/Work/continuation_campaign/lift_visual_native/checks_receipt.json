@@ -1,0 +1,27 @@
+{
+  "status": "PASS_CPU_TEMPLATE_NO_ELIGIBLE_PARENT",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "source_guards": "PASS",
+  "read_indicator_exact_snapshot_body": true,
+  "capture_dimensions": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "native_phases": {
+    "departure": "Closing, time>=0.2",
+    "moving": "Moving,time>=1",
+    "arrival": "Opening,time>=0.25"
+  },
+  "no_time_position_progress_writes": true,
+  "no_gameview_layout_change": true,
+  "live_acceptance": false,
+  "launch_manifest_issued": false,
+  "template_sha256": "5181fb8553243c805662626a80f1d60b17a4f9c7dd720f3ff632d1405f234a20"
+}

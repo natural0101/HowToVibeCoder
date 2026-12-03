@@ -1,0 +1,30 @@
+{
+  "overall_status": "STOPPED_NO_CHECKPOINT",
+  "scoped_postboss_refill": "PASS",
+  "native_boss_defeat": "PASS",
+  "health": [
+    83,
+    100
+  ],
+  "charges": [
+    2,
+    3
+  ],
+  "native_station_E_presses": 1,
+  "boss_inactive_defeated": true,
+  "verdict": 0,
+  "exit_opened": false,
+  "checkpoint_created": false,
+  "root_report": "Root viewed refillPNG0000829; owned116196 native exit0/exactrestore; wrapper20261203_124134_800718.",
+  "pause_diagnosis": {
+    "first_pause_elapsed": 45.492,
+    "paused_seconds": 27.830921173095703,
+    "wall_elapsed": 73.32241821289062,
+    "paused_frames": 558,
+    "cause": "Explicit Checkpoint() after refill lacked checkpointing=true. suspended&&!checkpointing froze its coroutine and UI clicks required checkpointing inPause. AutoCheckpoint had set flag before entry.",
+    "wrapper_timeout": "90s phase limit; graceful exit destroyedQAobject; no hard driver timeout had yet fired."
+  },
+  "fix_candidate": "postboss_station_f4_checkpoint_entry; common idempotent BeginCheckpoint and16s wall timeout, original60/78/180 bounds",
+  "fix_live_accepted": false,
+  "blanket_findings_closed": false
+}

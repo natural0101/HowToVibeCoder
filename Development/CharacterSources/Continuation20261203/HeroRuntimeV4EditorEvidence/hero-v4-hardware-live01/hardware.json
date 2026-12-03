@@ -1,0 +1,12 @@
+{
+  "status": "MACHINE_PASS_ENGINE_BIND_RIGID_LIFECYCLE",
+  "maxNeutralBindError": 1.33293057E-07,
+  "maxShape": 1.09896064E-07,
+  "maxFollow": 1.95719608E-07,
+  "supportVertices": 9,
+  "wholeMeshBakePerFrame": false,
+  "palettes": 8,
+  "lodRoundtrip": true,
+  "disableEnableDestroy": true,
+  "meshBakeScope": "one-time neutral acceptance only"
+}

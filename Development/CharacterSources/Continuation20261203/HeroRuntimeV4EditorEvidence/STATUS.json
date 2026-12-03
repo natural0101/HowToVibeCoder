@@ -1,0 +1,40 @@
+{
+  "status": "HARDWARE_AND_REGISTRY_ENGINE_PASS_VISUAL_RUNTIME_STANDALONE_PENDING",
+  "sourceArchive": "../HeroGarment25RigidHardware",
+  "sourceFileCount": 60,
+  "modelSha256": "90d8c968e0649f833fbf73584e97cd1905c6cef65e10b76c9a0f920ac4ae2041",
+  "observedHardwareReceipt": {
+    "status": "MACHINE_PASS_ENGINE_BIND_RIGID_LIFECYCLE",
+    "maxNeutralBindError": 1.33293057e-07,
+    "maxShape": 1.09896064e-07,
+    "maxFollow": 1.95719608e-07,
+    "supportVertices": 9,
+    "wholeMeshBakePerFrame": false,
+    "palettes": 8,
+    "lodRoundtrip": true,
+    "disableEnableDestroy": true,
+    "meshBakeScope": "one-time neutral acceptance only"
+  },
+  "observedRegistryReceipt": {
+    "status": "SCOPED_REGISTRY_PASS",
+    "guid": "4f062d1f8673e9a4a8a20fb098adbe51",
+    "fileId": 6635245195314443262,
+    "modelEntries": 196,
+    "configEntries": 6
+  },
+  "rootReportedSession": {
+    "pid": 131168,
+    "nativeExit": 0,
+    "exactSaveAndPreferenceRestore": true,
+    "consoleErrors": 0,
+    "provenance": "Root message; separate restoration log not copied by worker"
+  },
+  "notAccepted": [
+    "full visual appearance",
+    "wardrobe visual review",
+    "runtime frame and exit verification",
+    "Windows standalone",
+    "installer"
+  ],
+  "archivePolicy": "No PNGs, user saves, preferences or secrets. Frozen source archive unchanged; subsequent acceptance goes in this separate evidence directory."
+}

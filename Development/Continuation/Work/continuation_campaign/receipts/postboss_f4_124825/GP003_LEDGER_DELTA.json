@@ -1,0 +1,10 @@
+{
+  "finding": "GP-003",
+  "status": "EDITOR_SCOPED_PASS_REMAINS_OPEN",
+  "delta": "124825 independently observes F4 postboss HP70→100; charges3 alreadyfull.123955 retains actual charge2→3 evidence. Native preexit checkpoint now authored; no pausepixel claim.",
+  "remaining": [
+    "F2/F3 after-boss refill where floor-specific regression proof required",
+    "Exact Windows standalone affected guard/refill"
+  ],
+  "blanket_closed": false
+}

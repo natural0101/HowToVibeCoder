@@ -1159,6 +1159,8 @@ namespace HowToVibeCoder.Coop
         public Transform SocketHat;
         public Transform SocketEyewear;
 
+        private HeroWeaponPoseDriver _shotgunPose;
+        private bool _shotgunMountCalibrated;
         private GameObject _heroRoot;
         private GameObject _mountedWeapon;
         private GameObject _mountedHat;
@@ -1265,9 +1267,21 @@ namespace HowToVibeCoder.Coop
                 SocketEyewear = se.transform;
             }
 
+            if (!HeroWeaponPoseDriver.TryCreate(_heroRoot, SocketWeaponR, out _shotgunPose, out string poseError))
+                Debug.LogWarning("[RemotePartnerAvatar] Reviewed shotgun pose unavailable: " + poseError);
+
             CreateNameplate();
             RefreshNameplateText();
         }
+
+        private void OnDisable()
+        {
+            _shotgunPose?.Release();
+        }
+
+        private bool UseReviewedShotgunPose => _shotgunMountCalibrated &&
+            _currentWeapon == WeaponType.SawedOff && !IsDowned && !IsCarriedByLocal &&
+            ActiveEmote == CoopEmoteKind.None;
 
         private void CreateNameplate()
         {
@@ -1330,6 +1344,7 @@ namespace HowToVibeCoder.Coop
         {
             if (IsDowned == downed) return;
             IsDowned = downed;
+            if (downed) _shotgunPose?.Release();
             if (!downed && IsCarriedByLocal)
             {
                 SetCarriedByLocal(false);
@@ -1340,6 +1355,7 @@ namespace HowToVibeCoder.Coop
         public void SetCarriedByLocal(bool carried)
         {
             IsCarriedByLocal = carried;
+            if (carried) _shotgunPose?.Release();
             if (_hitCollider != null)
             {
                 _hitCollider.enabled = !carried;
@@ -1361,6 +1377,7 @@ namespace HowToVibeCoder.Coop
         public void TriggerEmote(CoopEmoteKind emote)
         {
             ActiveEmote = emote;
+            if (emote != CoopEmoteKind.None) _shotgunPose?.Release();
             _emoteTimer = emote == CoopEmoteKind.None ? 0f : 2.8f;
             RefreshNameplateText();
         }
@@ -1452,6 +1469,9 @@ namespace HowToVibeCoder.Coop
 
         private void Update()
         {
+            // Release before the carried-player early return as well as ordinary
+            // weapon/emote transitions. Legacy poses never inherit curled fingers.
+            if (!UseReviewedShotgunPose) _shotgunPose?.Release();
             float rawDt = Time.deltaTime;
             float dt = rawDt > 0.0001f ? rawDt : 0.5f;
             float animClock = Time.time > 0.01f ? Time.time : 0.72f;
@@ -1566,6 +1586,17 @@ namespace HowToVibeCoder.Coop
         private void UpdateArticulatedEmoteAndAim(float dt, float animClock = 0.72f)
         {
             float blend = 1f - Mathf.Exp(-12f * dt);
+            if (_shotgunPose != null && UseReviewedShotgunPose)
+            {
+                // Legacy code owns Spine/Head; return them to their neutral base
+                // before the driver aims their common Chest child. The four old
+                // arm Euler assignments below must not run in this branch.
+                if (SpineBone != null) SpineBone.localRotation = Quaternion.Slerp(SpineBone.localRotation, _spineRestLocalRot, blend);
+                if (HeadBone != null) HeadBone.localRotation = Quaternion.Slerp(HeadBone.localRotation, _headRestLocalRot, blend);
+                _shotgunPose.Apply(true, _targetPitch, blend);
+                return;
+            }
+            _shotgunPose?.Release();
             Quaternion targetRightArm = _currentWeapon == WeaponType.BareHands
                 ? _rightArmRestLocalRot
                 : _rightArmRestLocalRot * Quaternion.Euler(Mathf.Clamp(_targetPitch, -45f, 45f) - 74f, 0f, 0f);
@@ -1674,6 +1705,8 @@ namespace HowToVibeCoder.Coop
 
         private void SwapWeapon(WeaponType wt)
         {
+            _shotgunPose?.Release();
+            _shotgunMountCalibrated = false;
             if (_mountedWeapon != null) Destroy(_mountedWeapon);
             _mountedWeapon = null;
             if (wt == WeaponType.BareHands || SocketWeaponR == null) return;
@@ -1684,11 +1717,19 @@ namespace HowToVibeCoder.Coop
             if (_mountedWeapon != null)
             {
                 foreach (var c in _mountedWeapon.GetComponentsInChildren<Collider>(true)) Destroy(c);
-                _mountedWeapon.transform.localPosition = Vector3.zero;
-                _mountedWeapon.transform.localRotation = (wt == WeaponType.MicroUzi || wt == WeaponType.SawedOff)
-                    ? Quaternion.Euler(0f, 180f, 0f)
-                    : Quaternion.identity;
-                _mountedWeapon.transform.localScale = Vector3.one * (wt == WeaponType.MicroUzi ? 0.78f : 0.88f);
+                if (wt == WeaponType.SawedOff && _shotgunPose != null)
+                {
+                    _shotgunPose.MountShotgun(_mountedWeapon.transform);
+                    _shotgunMountCalibrated = true;
+                }
+                else
+                {
+                    _mountedWeapon.transform.localPosition = Vector3.zero;
+                    _mountedWeapon.transform.localRotation = (wt == WeaponType.MicroUzi || wt == WeaponType.SawedOff)
+                        ? Quaternion.Euler(0f, 180f, 0f)
+                        : Quaternion.identity;
+                    _mountedWeapon.transform.localScale = Vector3.one * (wt == WeaponType.MicroUzi ? 0.78f : 0.88f);
+                }
             }
             else
             {

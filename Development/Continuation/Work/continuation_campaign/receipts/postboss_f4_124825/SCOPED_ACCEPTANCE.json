@@ -1,0 +1,73 @@
+{
+  "status": "NATIVE_POSTBOSS_REFILL_AND_PREEXIT_CHECKPOINT",
+  "checkpoint_sha256": "958987915dcbd35a705f6e938ada53903d545c7f22ee69f4dde89da86185011c",
+  "parent_checkpoint_sha256": "1df66fd2a9c7f6a95e3f2970865d3f0370a73618a6f1783de4443c6fd912aff8",
+  "saved_state": {
+    "CurrentFloor": 4,
+    "Cash": 6125,
+    "OwnedWeaponsMask": 63,
+    "PlayerHp": 100.0,
+    "CoffeeCharges": 3,
+    "PlayerPos": {
+      "x": 16.21135139465332,
+      "y": 0.07999986410140991,
+      "z": -2.7459819316864014
+    },
+    "StoryBeatsMask": 243
+  },
+  "upper_progress": {
+    "FlowVersion": 2,
+    "AuditMask": 7,
+    "EvidenceChoice": 2,
+    "Briefed": true,
+    "LeaksSealed": true,
+    "IdentityVerified": true,
+    "Finished": false,
+    "FrogsDelivered": 0,
+    "KeyMask": 3,
+    "LaserMask": 7,
+    "Verdict": 0,
+    "Boss": {
+      "Active": false,
+      "Defeated": true,
+      "Health": 0.0,
+      "Landing": 0.0,
+      "Intro": 0.0,
+      "DroneHealth": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Position": {
+        "x": 7.109521865844727,
+        "y": 0.0,
+        "z": -9.367060661315918
+      },
+      "LandingFrom": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": -22.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.31748637557029724,
+        "z": 0.0,
+        "w": 0.9482628703117371
+      }
+    }
+  },
+  "health_restoration": [
+    70,
+    100
+  ],
+  "charges_already_full": 3,
+  "charge_refill_observed_this_run": false,
+  "prior_charge_refill_receipt": "123955 native2→3 before subsequent QA checkpoint stall",
+  "checkpoint_entry_fix_live": "PASS: common entry enabled paused native UIclick/readback, genuine authoredcheckpoint created",
+  "root_report": "Root viewed refillPNG0000740; owned130340 native exit0/exactrestore. Root did not view a nativePauseSave PNG because none was captured.",
+  "checkpoint_visual_gap": "Shot throttling used pause-frozen Now within0.3s of done2. Future QA capture must force checkpoint image and allow a native frame; old frozen sources unchanged.",
+  "next_acceptance": "Native resume of this authored pre-verdict/pre-exit checkpoint, then final passage/menu/finalsave checks.",
+  "standalone_acceptance": false,
+  "blanket_findings_closed": false
+}

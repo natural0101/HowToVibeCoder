@@ -1,0 +1,62 @@
+{
+  "status": "STAGED_NOT_VISUALLY_ACCEPTED",
+  "sourceSha256": "947a25452fd901ee84e32d7dce350c6326f0830eb04e25439936c884ea6ac858",
+  "neck": {
+    "triangles": 1980,
+    "minimumUvTriangleArea": 2.4078707631103313e-06,
+    "zeroUvAreaTriangles": 0,
+    "projectionFallbacks": 0,
+    "textureSize": [
+      1024,
+      512
+    ],
+    "sourceHeadGeometryWeightsOriginalFaceUVUnchanged": true,
+    "method": "Cylindrical sides and separate bottom cap; radial adjacent lower-head diffuse reprojection with mirrored vertical surface distance"
+  },
+  "button9": {
+    "translation": [
+      0,
+      -0.009560077369213105,
+      0
+    ],
+    "dimensionsUnchanged": true,
+    "support": "frontmost panel ray, per-vertex barycentric weights"
+  },
+  "pocket": {
+    "geometryUnchanged": true,
+    "support": "nearest rest jacket triangle barycentric skin transfer"
+  },
+  "unchangedModules": [
+    "MODULE_Button_1",
+    "MODULE_Button_2",
+    "MODULE_Button_3",
+    "MODULE_Button_4",
+    "MODULE_Button_5",
+    "MODULE_Button_6",
+    "MODULE_Button_7",
+    "MODULE_Button_8",
+    "MODULE_Hair",
+    "MODULE_Hand_L",
+    "MODULE_Hand_R",
+    "MODULE_JacketBody",
+    "MODULE_JacketCollar",
+    "MODULE_JacketSleeve_L",
+    "MODULE_JacketSleeve_R",
+    "MODULE_Lapel_L",
+    "MODULE_Lapel_R",
+    "MODULE_Pocket_L",
+    "MODULE_Pocket_R",
+    "MODULE_ShirtCollar_Fabric",
+    "MODULE_ShirtCuff_L",
+    "MODULE_ShirtCuff_R",
+    "MODULE_ShirtSleeve_L",
+    "MODULE_ShirtSleeve_R",
+    "MODULE_ShirtTorso",
+    "MODULE_Shoe_L",
+    "MODULE_Shoe_R",
+    "MODULE_TieBlade",
+    "MODULE_TieKnot",
+    "MODULE_Trousers"
+  ],
+  "moduleCount": 33
+}

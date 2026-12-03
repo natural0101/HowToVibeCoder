@@ -1,0 +1,14 @@
+{
+  "finding": "GP-003",
+  "status": "F2_F3_F4_EDITOR_DENIAL_AND_F4_POSTBOSS_REFILL_ACCEPTED_REMAINS_OPEN",
+  "accepted_delta": "123955: genuine natural Warden defeat, actual station E restores HP83→100 and carriedcharges2→3 before verdict/exit. Root viewed refill frame.",
+  "previous_denial_receipt": "receipts/healing_f4_122357/GP003_LEDGER_DELTA.json",
+  "whole_run": "STOPPED in subsequent QA native PauseSave; no new parent checkpoint",
+  "remaining": [
+    "After-boss native refill on F2/F3 where regression acceptance requires floor-specific proof",
+    "Exact Windows standalone affected denial/refill"
+  ],
+  "source_checkpoint_fix": "QA-only candidate, not product fix and not yet live accepted",
+  "main_campaign_parent_unchanged": "121658",
+  "blanket_closed": false
+}

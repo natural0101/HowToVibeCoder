@@ -1,0 +1,61 @@
+{
+  "pass": true,
+  "points": [
+    {
+      "module": "MODULE_Button_7",
+      "exportVertex": 783,
+      "positionErrorM": 0.0,
+      "weightError": 3.716245089435688e-09
+    },
+    {
+      "module": "MODULE_Button_7",
+      "exportVertex": 9164,
+      "positionErrorM": 0.0,
+      "weightError": 4.970881700705476e-08
+    },
+    {
+      "module": "MODULE_Button_7",
+      "exportVertex": 6641,
+      "positionErrorM": 0.0,
+      "weightError": 3.860454622639509e-09
+    },
+    {
+      "module": "MODULE_Button_8",
+      "exportVertex": 6497,
+      "positionErrorM": 0.0,
+      "weightError": 8.999092027117683e-09
+    },
+    {
+      "module": "MODULE_Button_8",
+      "exportVertex": 938,
+      "positionErrorM": 0.0,
+      "weightError": 1.5272542563948832e-08
+    },
+    {
+      "module": "MODULE_Button_8",
+      "exportVertex": 3506,
+      "positionErrorM": 0.0,
+      "weightError": 4.678708009908661e-08
+    },
+    {
+      "module": "MODULE_Button_9",
+      "exportVertex": 6214,
+      "positionErrorM": 0.0,
+      "weightError": 1.651918268841257e-09
+    },
+    {
+      "module": "MODULE_Button_9",
+      "exportVertex": 6216,
+      "positionErrorM": 0.0,
+      "weightError": 6.690596410230398e-09
+    },
+    {
+      "module": "MODULE_Button_9",
+      "exportVertex": 767,
+      "positionErrorM": 0.0,
+      "weightError": 5.110075307346307e-09
+    }
+  ],
+  "source": "Exact exported GLB positions/JOINTS_0/WEIGHTS_0; <=4 normalized weights",
+  "modelSha256": "90d8c968e0649f833fbf73584e97cd1905c6cef65e10b76c9a0f920ac4ae2041"
+}

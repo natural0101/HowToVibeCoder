@@ -1,0 +1,124 @@
+{
+  "status": "COMMIT_READY_NOT_STAGED",
+  "created_utc": "2026-12-03T09:50:05.115626+00:00",
+  "files": [
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/campaign-input-report.json",
+      "sha256": "d4b049062e99b1cee3f66405257dbc5a4cccdf363bdda5a98b2abff487d0d848",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\campaign-input-report.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/manifest.json",
+      "sha256": "36ee1c0e7eca478d85230e0b8a16b86537f0f9f2ecd052ef37b2d91a318aca28",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\manifest.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/frames.csv",
+      "sha256": "9e62065b14578901c6e5f5230235f4c3874cde273239c7b243ae21e21bb169ac",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\frames.csv"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/phase-setup-receipt.json",
+      "sha256": "bf4e936cfa3599f0c0891a16a7d0d170a2e508ea1ad1d481cc972948957f4ef7",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\phase-setup-receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/driver-launch-attempt.json",
+      "sha256": "592bcaa3172d189b40d98879f8407a2f2985e701d27c87833a2330eb35c8b168",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\driver-launch-attempt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\open-saved-floor1.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/read-play-readiness.cs",
+      "sha256": "6dfd698cf4051fae264d4202f14ca4319c1d3cc86705a65bd3b5eed3eba3d040",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_123955\\read-play-readiness.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/owned_wrapper_receipt.json",
+      "sha256": "7f59b1ad92be676e7a9eb9913bba3daf19b047b2e437b4ee15c3a2c271c9e56f",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\acceptance_receipts\\20261203_124134_800718\\receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/SCOPED_ACCEPTANCE_AND_STOP.json",
+      "sha256": "02dfbe235f4f04f611c49936dbffb41b78167252136bade25e9ed012b8eb78fc",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/GP003_LEDGER_DELTA.json",
+      "sha256": "06267894f23dc22ecbe74ec63942daaad2801461e370ccbcaec29995ec9ea5e8",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/BoundedCampaignInputDriver.cs",
+      "sha256": "2dc95ff7b346654ebf4d322caa167f19fa8d3205ff204c1219d7a0be0b8b597a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/checks_receipt.json",
+      "sha256": "da9906204f41467428e54f438a1452676e6bb3b40c00cefff9fe543e47bd2083",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\checks_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/check_staging.py",
+      "sha256": "f13fbff17e8991a8a6cb5bc0e13b4833cba55e33c15f5bae3c6917f6e430db9a",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\check_staging.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/managed_tests_receipt.json",
+      "sha256": "b8544c85a681eeea2093325bb6c2d63399fa12a11b5ae21dfa348969301b3139",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\managed_tests_receipt.json"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/parent_guard.py",
+      "sha256": "d3954928a7afc7548dbeb77ae29d64244169bb444766942374fdfc249c5302bb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\parent_guard.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/prepared_path.txt",
+      "sha256": "e5a12764a3bd27a603c9f292ae93d5a7d6db2cab2ba0dd8482da32601cbe0f42",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\prepared_path.txt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/prepare_segment.py",
+      "sha256": "c0e4d63a769cd08cd15612d400eeb2fcc172b75155c610ceb5d2db79175fe3d6",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\prepare_segment.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/README.md",
+      "sha256": "2e4932d3c7506da7a31978a94261f8d9f31543d796da887bb28f537a568010d9",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\README.md"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/test_checkpoint_entry.py",
+      "sha256": "7dc6c26f503435501efc3c7ff12161ae447f96269240056125b3564916774237",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\postboss_station_f4_checkpoint_entry\\test_checkpoint_entry.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/postboss_station_f4_checkpoint_entry/prepare_checkpoint_entry_f4.py",
+      "sha256": "b7ffdadb8fe755bf7ee4b61f1a25f425fc199c4713a61a34705941272a65a0c3",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\prepare_checkpoint_entry_f4.py"
+    },
+    {
+      "path": "Development/Continuation/Work/continuation_campaign/orchestration/root_qa_helpers/run_postboss_f4_checkpoint_entry_ready_v5.py",
+      "sha256": "1182bdba361beacaca297423d4d78e0e8b1ebf9e3254cf9926821c9ae90878f1",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\root_qa_helpers\\run_postboss_f4_checkpoint_entry_ready_v5.py"
+    }
+  ],
+  "git_exact_bytes": true,
+  "scope": "New123955 scopedrefillPASS/overallSTOPPED and CPU-only checkpoint entry sibling. No frozen history changes, saves, screenshots, compiled artifacts, Assets or workercommit.",
+  "include_manifest_itself": "Development/Continuation/Work/continuation_campaign/receipts/postboss_f4_123955/commit_ready_manifest.json"
+}

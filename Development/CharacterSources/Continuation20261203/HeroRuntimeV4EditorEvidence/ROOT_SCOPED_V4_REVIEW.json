@@ -1,0 +1,23 @@
+{
+  "status": "PARTIAL_RUNTIME_ACCEPTANCE_NECK_POCKET_REOPENED",
+  "rootReported": {
+    "wardrobeSessionPid": 128380,
+    "runtimeSessionPid": 107928,
+    "nativeExits": [
+      0,
+      0
+    ],
+    "consoleErrors": 0,
+    "exactPreferenceSaveRestoration": true,
+    "visualViews": "Root opened neutral front/full, all8palettes and all6runtime images. Torso/buttons/grips scoped pass. Neck stripes/rectangular patch and pocket dotted black lines remain rejected for whole-model acceptance."
+  },
+  "observedRuntimeReceipt": {
+    "realFrameAdvance": 504,
+    "completedExitStates": 12,
+    "consoleErrors": [],
+    "cleanup": true
+  },
+  "fullVisualAccepted": false,
+  "standaloneAccepted": false,
+  "scope": "New diagnosis will not mutate frozen V4 source/runtime manifest."
+}

@@ -1,0 +1,503 @@
+{
+  "status": "RIGID_FRAME_SHAPE_NUMERIC_PASS_VISUAL_AND_RUNTIME_PENDING",
+  "evaluations": 33,
+  "perFrameSupportVertices": 9,
+  "wholeMeshBakeRequired": false,
+  "rows": [
+    {
+      "pitch": -45,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.7110405290310295e-07,
+      "surfaceClearanceRangeM": [
+        0.000998573646441514,
+        0.006323596585730229
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.07077166066194958,
+        "Chest": 0.08723455796442017
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.6116086213235816e-07,
+      "surfaceClearanceRangeM": [
+        0.0008678300565634345,
+        0.006216271849552868
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.03728526422582818,
+        "Chest": 0.14552712603147694
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.587782519621092e-07,
+      "surfaceClearanceRangeM": [
+        0.0006010644692651113,
+        0.006692907316391938
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.009977921102019551,
+        "Chest": 0.21202689846533654
+      }
+    },
+    {
+      "pitch": -30,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.5232796412429066e-07,
+      "surfaceClearanceRangeM": [
+        0.0009623397781979293,
+        0.006296211610674618
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.047810946651372956,
+        "Chest": 0.05905205127536535
+      }
+    },
+    {
+      "pitch": -30,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 0.9999998211860657,
+      "shapeEdgeErrorMaxM": 1.2816539936505791e-07,
+      "surfaceClearanceRangeM": [
+        0.0008459739651440756,
+        0.006192515868580273
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.025079454391548506,
+        "Chest": 0.09856204569440001
+      }
+    },
+    {
+      "pitch": -30,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 0.9999999403953552,
+      "shapeEdgeErrorMaxM": 1.9449989932106716e-07,
+      "surfaceClearanceRangeM": [
+        0.0005593727278210281,
+        0.006686390926461172
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.006658412707510527,
+        "Chest": 0.14349499119524836
+      }
+    },
+    {
+      "pitch": -15,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.6730021598838126e-07,
+      "surfaceClearanceRangeM": [
+        0.000918095620704662,
+        0.006258648068296679
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.024077379229532396,
+        "Chest": 0.02981491314815786
+      }
+    },
+    {
+      "pitch": -15,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.7124388956043894e-07,
+      "surfaceClearanceRangeM": [
+        0.0008159229869306728,
+        0.006159708068707914
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.012570841731925854,
+        "Chest": 0.0497843180535801
+      }
+    },
+    {
+      "pitch": -15,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.7712240663785364e-07,
+      "surfaceClearanceRangeM": [
+        0.0005244675585345249,
+        0.006679570382881472
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.0033261761958322095,
+        "Chest": 0.0724040153065228
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 0.9999999403953552,
+      "shapeEdgeErrorMaxM": 9.847714809406438e-10,
+      "surfaceClearanceRangeM": [
+        0.0008629797091117553,
+        0.006201899739039618
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 1.258113045658075e-07,
+        "Chest": 3.084632598176449e-08
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.000000238418579,
+      "shapeEdgeErrorMaxM": 9.291054862319362e-10,
+      "surfaceClearanceRangeM": [
+        0.0007722847511137942,
+        0.006116389919945675
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 1.1921292747407888e-07,
+        "Chest": 4.471318380593435e-08
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 5.804153767850762e-10,
+      "surfaceClearanceRangeM": [
+        0.0004999850296245612,
+        0.00667423057166161
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 1.2293457984924316e-07,
+        "Chest": 2.4168493722839046e-07
+      }
+    },
+    {
+      "pitch": 15,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 2.0007401309871456e-07,
+      "surfaceClearanceRangeM": [
+        0.0007706848323394411,
+        0.006112542273285726
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.023968418853927406,
+        "Chest": 0.02992391500861208
+      }
+    },
+    {
+      "pitch": 15,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 0.9999997019767761,
+      "shapeEdgeErrorMaxM": 1.5530879935105393e-07,
+      "surfaceClearanceRangeM": [
+        0.0006942861110701415,
+        0.006065858950023539
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.012422480435157014,
+        "Chest": 0.04993931971034054
+      }
+    },
+    {
+      "pitch": 15,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.000000238418579,
+      "shapeEdgeErrorMaxM": 1.9438243775791314e-07,
+      "surfaceClearanceRangeM": [
+        0.0004961530460150243,
+        0.006672463729046285
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.0033513717375891314,
+        "Chest": 0.07240187363702223
+      }
+    },
+    {
+      "pitch": 30,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.7582708365833366e-07,
+      "surfaceClearanceRangeM": [
+        0.000583823942784889,
+        0.006047649276467837
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.04733689810165264,
+        "Chest": 0.05952542760156402
+      }
+    },
+    {
+      "pitch": 30,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.9424686977897836e-07,
+      "surfaceClearanceRangeM": [
+        0.0006164295475628023,
+        0.0060394884767447365
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.024581977525368826,
+        "Chest": 0.09909188778897494
+      }
+    },
+    {
+      "pitch": 30,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.360069853345927e-07,
+      "surfaceClearanceRangeM": [
+        0.0005197063601372065,
+        0.006674295625998639
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.006786655629872002,
+        "Chest": 0.1434505298417375
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 0,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 0.9999998807907104,
+      "shapeEdgeErrorMaxM": 1.6706445954417504e-07,
+      "surfaceClearanceRangeM": [
+        3.8222455650771536e-05,
+        0.006070789307273117
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.06952947040667048,
+        "Chest": 0.08847481684019225
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 0,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 0.9999997615814209,
+      "shapeEdgeErrorMaxM": 1.5857178673459905e-07,
+      "surfaceClearanceRangeM": [
+        0.0006185035999806132,
+        0.006046016103937291
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.03650599543732942,
+        "Chest": 0.1463923792046936
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 0,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 0.9999999403953552,
+      "shapeEdgeErrorMaxM": 1.0422994906500883e-07,
+      "surfaceClearanceRangeM": [
+        0.0005673407058566227,
+        0.006676021785096964
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.010318712005555711,
+        "Chest": 0.21184260597337096
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": -20,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 1.4635882668702707e-07,
+      "surfaceClearanceRangeM": [
+        0.0009897469813040516,
+        0.0065641122819215525
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.003607549950144133,
+        "Chest": 0.0036074161409738975
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": -20,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 0.9999998807907104,
+      "shapeEdgeErrorMaxM": 1.6412817128064368e-07,
+      "surfaceClearanceRangeM": [
+        0.0008444162539831268,
+        0.006174631223984761
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.013912595755197718,
+        "Chest": 0.013912585622528546
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": -20,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.8286563583215856e-07,
+      "surfaceClearanceRangeM": [
+        0.0005544858831854071,
+        0.006754026289854664
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.04183880689361766,
+        "Chest": 0.04183868846447219
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 20,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.5119330133445824e-07,
+      "surfaceClearanceRangeM": [
+        -0.0002076318763784002,
+        0.006019243853870648
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.0035489546272213786,
+        "Chest": 0.0035489201265494243
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 20,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.3418747965652372e-07,
+      "surfaceClearanceRangeM": [
+        0.0006373331630129542,
+        0.00642398303898517
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.013456335208924692,
+        "Chest": 0.013456454054863518
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 20,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 0.9999999403953552,
+      "shapeEdgeErrorMaxM": 1.312404160876482e-07,
+      "surfaceClearanceRangeM": [
+        0.0004722388121081167,
+        0.006615135087486124
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.04227032280864507,
+        "Chest": 0.0422704116272283
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 20,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.284829603365005e-07,
+      "surfaceClearanceRangeM": [
+        -0.00246594664110944,
+        0.006049715708513759
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.06924900037415997,
+        "Chest": 0.08891990491461098
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 20,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.686474901656937e-07,
+      "surfaceClearanceRangeM": [
+        -0.0001533582974744263,
+        0.006045812186130206
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.03723294548160908,
+        "Chest": 0.150308796601756
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 20,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 1.0,
+      "shapeEdgeErrorMaxM": 8.146879757614522e-08,
+      "surfaceClearanceRangeM": [
+        0.0009191770509460184,
+        0.006753051042323932
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.04170791521847299,
+        "Chest": 0.23108558105044255
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": -20,
+      "module": "MODULE_Button_7",
+      "frameDeterminant": 0.9999998807907104,
+      "shapeEdgeErrorMaxM": 1.0364046478612745e-07,
+      "surfaceClearanceRangeM": [
+        0.0010427163000166217,
+        0.006408368990150848
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.06723117434217521,
+        "Chest": 0.09079592673184537
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": -20,
+      "module": "MODULE_Button_8",
+      "frameDeterminant": 1.0000001192092896,
+      "shapeEdgeErrorMaxM": 1.683333394424634e-07,
+      "surfaceClearanceRangeM": [
+        0.0009102901724418189,
+        0.006254082794839633
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.024009653842931578,
+        "Chest": 0.15908658491569463
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": -20,
+      "module": "MODULE_Button_9",
+      "frameDeterminant": 0.9999999403953552,
+      "shapeEdgeErrorMaxM": 1.7424410397306675e-07,
+      "surfaceClearanceRangeM": [
+        0.0006283888765210577,
+        0.006746647552063223
+      ],
+      "singleBoneCenterDriftM": {
+        "Spine": 0.03157193014121679,
+        "Chest": 0.2535197389064429
+      }
+    }
+  ]
+}

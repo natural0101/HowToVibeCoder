@@ -1,0 +1,488 @@
+{
+  "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING",
+  "firstFrame": 55,
+  "lastFrame": 559,
+  "completedExitStates": 12,
+  "realFrameAdvance": 504,
+  "rows": [
+    {
+      "kind": "hierarchy",
+      "label": "remote-neutral",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "pose",
+      "label": "shotgun_neutral",
+      "pitch": 0.0,
+      "frame": 73,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07112332,
+        0.0161108151,
+        0.09639157
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_neutral_left",
+      "frame": 73,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_neutral_right",
+      "frame": 73,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "pose",
+      "label": "shotgun_plus45_yaw73",
+      "pitch": 45.0,
+      "frame": 91,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.0711163953,
+        0.0161261447,
+        0.09639667
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_plus45_yaw73_left",
+      "frame": 91,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_plus45_yaw73_right",
+      "frame": 91,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "pose",
+      "label": "shotgun_minus45_yawminus41",
+      "pitch": -45.0,
+      "frame": 109,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07110977,
+        0.01612826,
+        0.0963794142
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_minus45_yawminus41_left",
+      "frame": 109,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "capture",
+      "name": "shotgun_minus45_yawminus41_right",
+      "frame": 109,
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-BareHands",
+      "pitch": 0.0,
+      "frame": 127,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07112299,
+        0.0161113981,
+        0.09639127
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "BareHands",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 127
+    },
+    {
+      "kind": "reset",
+      "label": "BareHands",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 145
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-CaptureNet",
+      "pitch": 0.0,
+      "frame": 163,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07112946,
+        0.0161122847,
+        0.0963929445
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "CaptureNet",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 163
+    },
+    {
+      "kind": "reset",
+      "label": "CaptureNet",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 181
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Belt",
+      "pitch": 0.0,
+      "frame": 199,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07113888,
+        0.0161131173,
+        0.09639174
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Belt",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 199
+    },
+    {
+      "kind": "reset",
+      "label": "Belt",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 217
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-SolderingIron",
+      "pitch": 0.0,
+      "frame": 235,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07113877,
+        0.0161131471,
+        0.09639172
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "SolderingIron",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 235
+    },
+    {
+      "kind": "reset",
+      "label": "SolderingIron",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 253
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-MicroUzi",
+      "pitch": 0.0,
+      "frame": 271,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.0711389,
+        0.0161130875,
+        0.09639174
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "MicroUzi",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 271
+    },
+    {
+      "kind": "reset",
+      "label": "MicroUzi",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 289
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Downed",
+      "pitch": 0.0,
+      "frame": 307,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07113898,
+        0.0161130726,
+        0.09639177
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Downed",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 307
+    },
+    {
+      "kind": "reset",
+      "label": "Downed",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 325
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Carry",
+      "pitch": 0.0,
+      "frame": 343,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.0711308,
+        0.016130656,
+        0.09637056
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Carry",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 343
+    },
+    {
+      "kind": "reset",
+      "label": "Carry",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 361
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Point",
+      "pitch": 0.0,
+      "frame": 379,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07112985,
+        0.0161150768,
+        0.09640017
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Point",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 379
+    },
+    {
+      "kind": "reset",
+      "label": "Point",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 397
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Facepalm",
+      "pitch": 0.0,
+      "frame": 415,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.0711401552,
+        0.0161131434,
+        0.09639157
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Facepalm",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 415
+    },
+    {
+      "kind": "reset",
+      "label": "Facepalm",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 433
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-ComeHere",
+      "pitch": 0.0,
+      "frame": 451,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07115111,
+        0.0161141418,
+        0.09639022
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "ComeHere",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 451
+    },
+    {
+      "kind": "reset",
+      "label": "ComeHere",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 469
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Dance90s",
+      "pitch": 0.0,
+      "frame": 487,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07114553,
+        0.0161137022,
+        0.09639083
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Dance90s",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 487
+    },
+    {
+      "kind": "reset",
+      "label": "Dance90s",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 505
+    },
+    {
+      "kind": "pose",
+      "label": "rearm-Disable",
+      "pitch": 0.0,
+      "frame": 523,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.0711289,
+        0.0161041133,
+        0.09637509
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "reset",
+      "label": "Disable",
+      "immediate": true,
+      "maxDegrees": 0.0,
+      "frame": 523
+    },
+    {
+      "kind": "reset",
+      "label": "Disable",
+      "immediate": false,
+      "maxDegrees": 0.0,
+      "frame": 541
+    },
+    {
+      "kind": "pose",
+      "label": "final-rearm",
+      "pitch": 0.0,
+      "frame": 559,
+      "armError": 0.0,
+      "chestError": 0.0,
+      "gunInLeft": [
+        0.07112938,
+        0.0161122233,
+        0.0963928849
+      ],
+      "driverActive": true,
+      "drivenBones": 36
+    },
+    {
+      "kind": "hierarchy",
+      "label": "remote-final",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 155.828415,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    }
+  ],
+  "consoleErrors": [],
+  "cleanup": true,
+  "scope": "Real RemotePartnerAvatar local probe; LAN transport and standalone are separate gates"
+}

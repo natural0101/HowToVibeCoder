@@ -1,0 +1,195 @@
+{
+  "poses": [
+    {
+      "pitch": 0,
+      "spine": 0,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.00835747390233688
+        ],
+        "signedRange": [
+          -0.008015048837478389,
+          0.007709817553404719
+        ],
+        "skinSupportErrorMax": 1.2377834115800373e-07
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.0004999925803594198,
+          0.006674237839206075
+        ],
+        "signedRange": [
+          0.0004999925538768935,
+          0.0066742376548063476
+        ],
+        "skinSupportErrorMax": 1.194727518775983e-07
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 0,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.008021180537451572
+        ],
+        "signedRange": [
+          -0.00799770799039834,
+          0.007395874912617728
+        ],
+        "skinSupportErrorMax": 2.0158728555111564e-05
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.0004999925803594198,
+          0.006674237839206075
+        ],
+        "signedRange": [
+          0.0004999925538768935,
+          0.0066742376548063476
+        ],
+        "skinSupportErrorMax": 1.194727518775983e-07
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": 0,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.008022843357324498
+        ],
+        "signedRange": [
+          -0.007356414671448874,
+          0.007444248505635187
+        ],
+        "skinSupportErrorMax": 2.012260915552151e-05
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.0004999925803594198,
+          0.006674237839206075
+        ],
+        "signedRange": [
+          0.0004999925538768935,
+          0.0066742376548063476
+        ],
+        "skinSupportErrorMax": 1.194727518775983e-07
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": 20,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.008357503067148836
+        ],
+        "signedRange": [
+          -0.00801526213035686,
+          0.007709789306318271
+        ],
+        "skinSupportErrorMax": 3.3649983223585866e-07
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.00047486629492105335,
+          0.006569216942210922
+        ],
+        "signedRange": [
+          0.00047291254486481193,
+          0.00650229230086552
+        ],
+        "skinSupportErrorMax": 2.5229653736541556e-05
+      }
+    },
+    {
+      "pitch": 0,
+      "spine": -20,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.008357645298560631
+        ],
+        "signedRange": [
+          -0.00801521858011256,
+          0.007709829544182867
+        ],
+        "skinSupportErrorMax": 3.284374165816409e-07
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.0005109818271512694,
+          0.006599053904417371
+        ],
+        "signedRange": [
+          0.0005106514358885761,
+          0.006590229946596082
+        ],
+        "skinSupportErrorMax": 2.5276368648570217e-05
+      }
+    },
+    {
+      "pitch": 45,
+      "spine": 20,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.00802130912395616
+        ],
+        "signedRange": [
+          -0.007997698266990483,
+          0.0073959368746727705
+        ],
+        "skinSupportErrorMax": 2.0097522708038414e-05
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.00047486629492105335,
+          0.006569216942210922
+        ],
+        "signedRange": [
+          0.00047291254486481193,
+          0.00650229230086552
+        ],
+        "skinSupportErrorMax": 2.5229653736541556e-05
+      }
+    },
+    {
+      "pitch": -45,
+      "spine": -20,
+      "MODULE_BreastPocket": {
+        "distanceRange": [
+          0.0,
+          0.008022795209729592
+        ],
+        "signedRange": [
+          -0.007356419043389906,
+          0.007444210088578984
+        ],
+        "skinSupportErrorMax": 2.0154192136503743e-05
+      },
+      "MODULE_Button_9": {
+        "distanceRange": [
+          0.0005109818271512694,
+          0.006599053904417371
+        ],
+        "signedRange": [
+          0.0005106514358885761,
+          0.006590229946596082
+        ],
+        "skinSupportErrorMax": 2.5276368648570217e-05
+      }
+    }
+  ],
+  "neckUV": {
+    "triangles": 1980,
+    "minimumArea": 2.4078707631103313e-06,
+    "areaSigns": {
+      "negative": 1980
+    },
+    "finite": true
+  },
+  "claimLimit": "Numerical skin/support checks only. Root fresh pixels and imported runtime remain required. Negative pocket distances include original backing geometry; no universal collision-free claim."
+}

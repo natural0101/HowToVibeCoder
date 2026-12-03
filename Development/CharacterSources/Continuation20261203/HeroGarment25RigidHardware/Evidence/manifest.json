@@ -1,0 +1,75 @@
+{
+  "status": "ROOT_TORSO_FIELD_AND_RIGID_ATTACHMENT_PROTOTYPE_REVIEW_PENDING",
+  "sourceFile": "Hero_Garment25_Neutral.blend",
+  "sourceSha256": "9f09e86ce7540cdaba669d88a04d8836900659bad0a210b6cd75cb7ba04d38aa",
+  "clothSelfCrossingsByPose": {
+    "neutral": 0,
+    "to_shotgun_1": 0,
+    "to_shotgun_2": 0,
+    "to_shotgun_3": 0,
+    "to_shotgun_4": 0,
+    "upperarm_left_30": 0,
+    "upperarm_right_30": 0,
+    "elbow_left_90": 0,
+    "elbow_right_90": 0
+  },
+  "cuffJacketCrossingsByPose": {
+    "neutral": 0,
+    "to_shotgun_1": 0,
+    "to_shotgun_2": 0,
+    "to_shotgun_3": 0,
+    "to_shotgun_4": 0,
+    "upperarm_left_30": 0,
+    "upperarm_right_30": 0,
+    "elbow_left_90": 0,
+    "elbow_right_90": 0
+  },
+  "allJacketClothCrossingsByPose": {
+    "neutral": 118,
+    "to_shotgun_1": 118,
+    "to_shotgun_2": 118,
+    "to_shotgun_3": 389,
+    "to_shotgun_4": 688,
+    "upperarm_left_30": 154,
+    "upperarm_right_30": 194,
+    "elbow_left_90": 118,
+    "elbow_right_90": 118
+  },
+  "crossingScopeNote": "Non-cuff internal underlap and elbow intersections remain; raw pairs retained. Whole-model visibility grid reports only exposed cuff hem faces, not proof of all pixels.",
+  "moduleCount": 33,
+  "bones": 49,
+  "triangles": 158056,
+  "rootRenderDimensions": [
+    960,
+    960
+  ],
+  "weaponWorldMatrix": [
+    [
+      -1.0,
+      -8.742277657347586e-08,
+      0.0,
+      -0.03999999910593033
+    ],
+    [
+      8.742277657347586e-08,
+      -1.0,
+      0.0,
+      -0.30000001192092896
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      1.2999999523162842
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "assetsInstalled": false,
+  "inheritedClothEvidence": "Old cloth crossing receipts are historical only: torso and proximal sleeve skin field changed in R7. New pose/intersection checks pending.",
+  "rigidAttachmentPrototype": true
+}

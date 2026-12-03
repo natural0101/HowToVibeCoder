@@ -1,0 +1,17 @@
+{
+  "candidate_manifest.json": "4d7d3fa763e428fea29263075b8f8237725643eda822e39d3bbec863a87b5d22",
+  "README.md": "fbe9ae8450224c95365c5e8cd2184ace3cf392a5517b691898295ecd750660c3",
+  "ROOT_SCOPED_V4_REVIEW.json": "e4466cc99831e73c45527693354091d6b3da9c0a53a5169c99af5dedd46aaa6a",
+  "staging_verification.json": "d0f0cb7d3c417785fd84c70634356307819ffe519d4781af1d009321d9f5fe51",
+  "STATUS.json": "ac4ffdb273afabbba3878220166ce1477eff61d2aaecd4c3902c1548e8daaf0e",
+  "hero-v4-hardware-live01/hardware-cli.json": "49f871c4d3c53b46477b649ff8727c15799203d1b9603763f816d174399ff1d4",
+  "hero-v4-hardware-live01/hardware.json": "e5b62732eb69d389ae2fa539220c7ef8dab6843a1d79429a6d7097014e5391ac",
+  "hero-v4-hardware-live01/registry-before.json": "c4ede9f416b74396be50bb5647b52b27d73eaa36909eb2108b41e508d29f8101",
+  "hero-v4-hardware-live01/registry-cli.json": "49f871c4d3c53b46477b649ff8727c15799203d1b9603763f816d174399ff1d4",
+  "hero-v4-hardware-live01/registry.json": "6ef317ac7699a163104937fc16525df2f1e9ac1b10820d9c4f18f31245fced78",
+  "hero-v4-runtime-live01/runtime-cli.json": "b9f15a307dd6840a6ca07fe2865594715562a918b2f7220e80fc11596d0f065b",
+  "hero-v4-runtime-live01/runtime-start.json": "8354022a1293dde4d4086f5bd0c17b725a0e5a179a096c4502ca3544c44013bd",
+  "hero-v4-runtime-live01/runtime.json": "b218b942e079546b7a2eaeda817cc6f6df8a626ab07980ec96d9019dcf459ce2",
+  "hero-v4-wardrobe-live01/wardrobe-cli.json": "a473e3848a6ad32f3ad7a29202ee1fb7b0df78399b2a23608f50b39e560f9b99",
+  "hero-v4-wardrobe-live01/wardrobe.json": "7d62c72691aee6c36d7d0009a752ddcefdf5b6e5caa22cd10c4a11133bb106da"
+}

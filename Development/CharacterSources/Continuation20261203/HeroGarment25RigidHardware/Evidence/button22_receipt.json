@@ -1,0 +1,11 @@
+{
+  "status": "STAGED_ROOT_FRESH_PIXELS_REQUIRED",
+  "rigidRotationDegrees": 9.858776156492798,
+  "neutralClearanceRange": [
+    0.0005000000308301722,
+    0.006674252557786531
+  ],
+  "supportTriangles": 458,
+  "supportScope": "Local outward-facing front panel only; no back surface ray leakage",
+  "sourceSha256": "b966eab592c6383020f8247ad4c270ec60d96a12b85e0499d1221e81a3e257af"
+}
