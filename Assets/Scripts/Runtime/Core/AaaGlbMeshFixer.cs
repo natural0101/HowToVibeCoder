@@ -29,7 +29,7 @@ namespace HowToVibeCoder.Core
 
             foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                smr.updateWhenOffscreen = true;
+                // Preserve the imported offscreen setting; bounds are checked by ModelReviewImportSettings.
                 if (smr.sharedMesh == null) continue;
                 totalMeshes++;
                 if (EnsureOutwardWinding(smr.sharedMesh, out Mesh fixedMesh))
@@ -189,10 +189,6 @@ namespace HowToVibeCoder.Core
 
             anim.cullingType = AnimationCullingType.AlwaysAnimate;
             anim.playAutomatically = true;
-            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                if (smr != null) smr.updateWhenOffscreen = true;
-            }
 
             AnimationState chosen = FindBestAnimationState(anim, clipKeyword);
             if (chosen == null) return false;
@@ -244,10 +240,6 @@ namespace HowToVibeCoder.Core
 
             anim.cullingType = AnimationCullingType.AlwaysAnimate;
             anim.playAutomatically = true;
-            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                if (smr != null) smr.updateWhenOffscreen = true;
-            }
 
             AnimationState chosen = FindBestAnimationState(anim, clipKeyword);
             if (chosen == null) return false;

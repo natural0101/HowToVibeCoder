@@ -1,0 +1,25 @@
+{
+  "created_utc": "2026-12-01T00:13:48.162704+00:00",
+  "status": "STATIC_READY_LIVE_RUN_REQUIRED",
+  "source_sha256": "6ad8df9f32d7c92a2187bdd76858977b44e1e3ba5fef1e90d8f0eddb18c275b1",
+  "runtime_changes": false,
+  "unity_launched": false,
+  "checks": [
+    "Canonical four scene names match scene builders and lift code",
+    "Btn_Play, CatalogTab_0, CatalogItem_0/2/3/5, Purchase, CloseShop, DossierOpt1 and finale button names match current GameUIManager",
+    "Eyecatch and all eight comic panels advance through Space input; no SetScreen call",
+    "F1 net15 + solder90 + Uzi280 + keycard1000 derive purchases from actual catalog",
+    "F3 GP006: three fuses, power, valves1/2/0, ExchangeFeed confirmation",
+    "F4 GP006: AuditTerminal0/1/2, EvidenceReplay, two BiometricKey, Polygraph, LaserNode0/1/2",
+    "F1 authored stairs and F4 staircase/gallery coordinates checked against current builder geometry",
+    "Neutral pause input and suspended driver deadlines; no Time assignments",
+    "No direct pose/movement/damage/inventory/progression/AI writes; sole guarded initial button exception",
+    "Runtime and Editor Roslyn compile PASS"
+  ],
+  "live_unknowns": [
+    "UI pointer hit testing at current window scale",
+    "Collision navigation against rebuilt GLB geometry",
+    "Combat survival and moving-target tactics",
+    "Input pipeline delivery under current Editor/Player focus state"
+  ]
+}

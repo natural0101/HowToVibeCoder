@@ -1,0 +1,19 @@
+{
+  "name": "f2_employee_design_lead",
+  "kind": "human",
+  "height_m": 1.64,
+  "input_faces": 239930,
+  "gameplay_faces": 239930,
+  "bones": 22,
+  "idle_frames": 73,
+  "fps": 24,
+  "heat_error": null,
+  "vertices_repaired_after_heat": 0,
+  "vertices": 264903,
+  "proxy_vertices_weighted": 33892,
+  "max_influences": 4,
+  "unweighted_final": 0,
+  "boundary_edges_before_weld": 225305,
+  "boundary_edges_after_weld": 225305,
+  "status": "PENDING_VISUAL_REVIEW_OF_REST_AND_JOINT_POSES"
+}

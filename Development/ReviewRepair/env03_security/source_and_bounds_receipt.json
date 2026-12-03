@@ -1,0 +1,341 @@
+{
+  "status": "PASS_CPU_ONLY_PENDING_VISUAL",
+  "assets": [
+    {
+      "asset": "Assets/Models/Floor4_CAD/f4_wall.glb",
+      "before": {
+        "min": [
+          -2,
+          0,
+          -0.10000000149011612
+        ],
+        "max": [
+          2,
+          4.800000190734863,
+          0.19750000536441803
+        ],
+        "triangles": 1128,
+        "primitives": 2,
+        "materials": [
+          {
+            "name": "Gunmetal anodized",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.00802319310605526,
+                0.010960093699395657,
+                0.014443843625485897,
+                1
+              ],
+              "metallicFactor": 0.699999988079071,
+              "roughnessFactor": 0.30000001192092896
+            }
+          },
+          {
+            "name": "Ceramic security cladding",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.6795424818992615,
+                0.7681511640548706,
+                0.8148465752601624,
+                1
+              ],
+              "metallicFactor": 0.05000000074505806,
+              "roughnessFactor": 0.3400000035762787
+            }
+          }
+        ],
+        "sha256": "0b7fdc7be97cfe6c7bdf49d50ca900f95e4cf53bb304712a90f82800b2e5274f"
+      },
+      "after": {
+        "min": [
+          -2,
+          0,
+          -0.10000000894069672
+        ],
+        "max": [
+          2,
+          4.800000190734863,
+          0.19750000536441803
+        ],
+        "triangles": 4104,
+        "primitives": 3,
+        "materials": [
+          {
+            "name": "Gunmetal anodized",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.00802319310605526,
+                0.010960093699395657,
+                0.014443843625485897,
+                1
+              ],
+              "metallicFactor": 0.699999988079071,
+              "roughnessFactor": 0.30000001192092896
+            }
+          },
+          {
+            "name": "Security cassette powdercoat",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.44520118832588196,
+                0.5149176716804504,
+                0.5520114302635193,
+                1
+              ],
+              "metallicFactor": 0.07999999821186066,
+              "roughnessFactor": 0.6000000238418579
+            }
+          },
+          {
+            "name": "Security folded edge metal",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.10461648553609848,
+                0.14126329123973846,
+                0.16826939582824707,
+                1
+              ],
+              "metallicFactor": 0.6499999761581421,
+              "roughnessFactor": 0.41999998688697815
+            }
+          }
+        ],
+        "sha256": "77c6a810b99ff9246433a960056fb6d82556cbffea0ee0308a3ab4454c7fdd62"
+      },
+      "maxBoundsDelta": 7.450580596923828e-09,
+      "exactMaterialMatch": false
+    },
+    {
+      "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+      "before": {
+        "min": [
+          -2,
+          0,
+          -0.06499999761581421
+        ],
+        "max": [
+          2,
+          4.400000095367432,
+          0.06499999761581421
+        ],
+        "triangles": 940,
+        "primitives": 2,
+        "materials": [
+          {
+            "alphaMode": "BLEND",
+            "name": "Architectural glass",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.5457244515419006,
+                0.7304607629776001,
+                0.7304607629776001,
+                0.11999999731779099
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.12999999523162842
+            }
+          },
+          {
+            "name": "Black anodized frame",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.013702083379030228,
+                0.01850022003054619,
+                0.020288562402129173,
+                1
+              ],
+              "metallicFactor": 0.7200000286102295,
+              "roughnessFactor": 0.3499999940395355
+            }
+          }
+        ],
+        "sha256": "1a96ca100a0f17c2f2423933b23b8d519d681ec193de08f3e441c13cebe7710a"
+      },
+      "after": {
+        "min": [
+          -2,
+          0,
+          -0.06499999761581421
+        ],
+        "max": [
+          2,
+          4.400000095367432,
+          0.06499999761581421
+        ],
+        "triangles": 940,
+        "primitives": 2,
+        "materials": [
+          {
+            "alphaMode": "BLEND",
+            "name": "Architectural glass",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.5457244515419006,
+                0.7304607629776001,
+                0.7304607629776001,
+                0.11999999731779099
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.12999999523162842
+            }
+          },
+          {
+            "name": "Black anodized frame",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.013702083379030228,
+                0.01850022003054619,
+                0.020288562402129173,
+                1
+              ],
+              "metallicFactor": 0.7200000286102295,
+              "roughnessFactor": 0.3499999940395355
+            }
+          }
+        ],
+        "sha256": "eaab64cf0b583cbcbb6aa3c019bf0e6790ab1d6bfc4b3895d5396e4c750128f9"
+      },
+      "maxBoundsDelta": 0,
+      "exactMaterialMatch": true
+    },
+    {
+      "asset": "Assets/Models/Floor3_CAD/f3_server_cage.glb",
+      "before": {
+        "min": [
+          -1.5,
+          0,
+          -0.06499999761581421
+        ],
+        "max": [
+          1.5,
+          3,
+          0.07800000160932541
+        ],
+        "triangles": 1316,
+        "primitives": 3,
+        "materials": [
+          {
+            "alphaMode": "BLEND",
+            "name": "Laminated safety glass",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.4910208582878113,
+                0.6938717365264893,
+                0.7529422044754028,
+                0.10000000149011612
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.10000000149011612
+            }
+          },
+          {
+            "name": "Gunmetal anodized",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.00802319310605526,
+                0.010960093699395657,
+                0.014443843625485897,
+                1
+              ],
+              "metallicFactor": 0.699999988079071,
+              "roughnessFactor": 0.30000001192092896
+            }
+          },
+          {
+            "emissiveFactor": [
+              0.0903911156534531,
+              0.9788947677996237,
+              1
+            ],
+            "extensions": {
+              "KHR_materials_emissive_strength": {
+                "emissiveStrength": 1.3825871137738375
+              }
+            },
+            "name": "Cryogenic status",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.05951123684644699,
+                0.6444796919822693,
+                0.6583748459815979,
+                1
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.23999999463558197
+            }
+          }
+        ],
+        "sha256": "da5beb305543c8395b7e18f129d41b2770de1b769dbb9443f93b053dc05209ad"
+      },
+      "after": {
+        "min": [
+          -1.5,
+          0,
+          -0.06499999761581421
+        ],
+        "max": [
+          1.5,
+          3,
+          0.07800000160932541
+        ],
+        "triangles": 1316,
+        "primitives": 3,
+        "materials": [
+          {
+            "alphaMode": "BLEND",
+            "name": "Laminated safety glass",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.4910208582878113,
+                0.6938717365264893,
+                0.7529422044754028,
+                0.10000000149011612
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.10000000149011612
+            }
+          },
+          {
+            "name": "Gunmetal anodized",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.00802319310605526,
+                0.010960093699395657,
+                0.014443843625485897,
+                1
+              ],
+              "metallicFactor": 0.699999988079071,
+              "roughnessFactor": 0.30000001192092896
+            }
+          },
+          {
+            "emissiveFactor": [
+              0.0903911156534531,
+              0.9788947677996237,
+              1
+            ],
+            "extensions": {
+              "KHR_materials_emissive_strength": {
+                "emissiveStrength": 1.3825871137738375
+              }
+            },
+            "name": "Cryogenic status",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.05951123684644699,
+                0.6444796919822693,
+                0.6583748459815979,
+                1
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.23999999463558197
+            }
+          }
+        ],
+        "sha256": "a7c22aeed13b321ca805f111f62a66987d2af74854f42c512fb17141623ff9fc"
+      },
+      "maxBoundsDelta": 0.0,
+      "exactMaterialMatch": true
+    }
+  ]
+}

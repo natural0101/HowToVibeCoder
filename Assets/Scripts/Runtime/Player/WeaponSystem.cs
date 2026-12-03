@@ -39,6 +39,7 @@ namespace HowToVibeCoder.Player
         private readonly Dictionary<WeaponType, bool> _slotUsesGlbHands = new Dictionary<WeaponType, bool>();
         private Transform _solderTipAnchor;
         private VolumetricLightningVFX _solderIdleArc;
+        private FirstPersonViewmodelCamera _viewmodelPresentation;
 
         private float _attackCooldown;
         private float _reloadTimer;
@@ -76,11 +77,13 @@ namespace HowToVibeCoder.Player
             EnsureViewmodelAnchor();
             ViewmodelAnchor.gameObject.SetActive(false);
             BuildAllViewmodels();
+            EnsureViewmodelPresentation();
             GameAppearance.OnAppearanceChanged += HandleAppearanceChanged;
         }
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             foreach (var material in _skinMaterials)
             {
                 if (Application.isPlaying) Destroy(material);
@@ -98,6 +101,7 @@ namespace HowToVibeCoder.Player
 
         private void Start()
         {
+            EnsureViewmodelPresentation();
             var gsm = GameStateManager.Instance;
             if (gsm != null)
             {
@@ -114,6 +118,13 @@ namespace HowToVibeCoder.Player
         {
             if (screen == GameScreen.Playing) UpdateViewmodelPose(0f);
             ViewmodelAnchor.gameObject.SetActive(screen == GameScreen.Playing);
+        }
+
+        private void EnsureViewmodelPresentation()
+        {
+            if (!Player || !Player.PlayerCamera || !ViewmodelAnchor) return;
+            if (!_viewmodelPresentation) _viewmodelPresentation = gameObject.AddComponent<FirstPersonViewmodelCamera>();
+            _viewmodelPresentation.Initialize(Player.PlayerCamera, ViewmodelAnchor, transform);
         }
 
         private void EnsureViewmodelAnchor()
@@ -189,6 +200,19 @@ namespace HowToVibeCoder.Player
                 Vector3 grip = uzi ? new Vector3(.180f, -.177f, .659f) : new Vector3(.157f, -.15f, .59f);
                 slot.transform.localRotation = Quaternion.Euler(-5f, uzi ? -27f : -24f, -6f);
                 slot.transform.localPosition = grip - slot.transform.localRotation * grip + Vector3.up * .025f;
+            }
+
+            // Keep the low-ready silhouette clear of the centered inventory at both supported aspect ratios.
+            if (hasGlbHands)
+            {
+                if (type == WeaponType.MicroUzi) slot.transform.localPosition += Vector3.right * .10f;
+                else if (type == WeaponType.SawedOff) slot.transform.localPosition += Vector3.right * .19f;
+                else if (type == WeaponType.CaptureNet)
+                {
+                    slot.transform.localPosition += Vector3.right * .035f;
+                    var freeHand = handsObj.transform.Find("Left");
+                    if (freeHand) freeHand.localPosition += Vector3.left * .10f;
+                }
             }
 
             if (type == WeaponType.Belt && hasGlbHands)

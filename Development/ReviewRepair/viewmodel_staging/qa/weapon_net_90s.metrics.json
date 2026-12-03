@@ -1,0 +1,129 @@
+{
+  "asset_id": "weapon_net_90s",
+  "rel_path": "weapon_net_90s.glb",
+  "file_size_bytes": 538336,
+  "sha256": "2a4fa9cf43985488abb3d7d05a2e4912f07aa4c457f45f0ab11aae3183938a04",
+  "triangles": 5992,
+  "vertices": 3982,
+  "submeshes": 9,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "MopHandle",
+      "triangles": 5992,
+      "vertices": 3982,
+      "submeshes": 9,
+      "uv_layers": 2,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1904,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 9,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "AnodizedMopAluminum",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Cobalt PVC tape",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "GalvanizedHoopWire",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "MopPlasticCap",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "NeonBugMeshThread",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "NetCanvasCollar",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Tape lap",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Turned hardwood",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "WovenNylonNet",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 1,
+  "textures": [
+    {
+      "name": "tex_d5e2dc189f33",
+      "width": 512,
+      "height": 512,
+      "channels": 4,
+      "vram_uncompressed_mb": 1.33,
+      "vram_bc7_mb": 0.33
+    }
+  ],
+  "vram_uncompressed_mb": 1.33,
+  "vram_bc7_mb": 0.33,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 1904,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.1264,
+    -0.3494,
+    -0.0849
+  ],
+  "bounds_blender_max": [
+    0.0964,
+    0.065,
+    0.2635
+  ],
+  "size_unity_xyz": [
+    0.2228,
+    0.3484,
+    0.4145
+  ],
+  "min_y_unity": -0.08488,
+  "height_m": 0.3484,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.015,
+    -0.0849,
+    0.1422
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\weapon_net_90s_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

@@ -1,0 +1,16 @@
+{
+  "floor1": {
+    "ok": true,
+    "result": true,
+    "seconds": 30.61
+  },
+  "floor2": {
+    "ok": true,
+    "result": true,
+    "seconds": 3.95
+  },
+  "floor3": {
+    "ok": false,
+    "error": "\nerror: RUNTIME_EXCEPTION: Runtime Error. InvalidOperationException: Functional fitout overlaps reserved geometry/approaches. See Logs/environment-density/floor3.json: f3_trading_terminal_0 intrudes into 1.10m station approach at (-22.00, 0.00, -0.50)\n  at HowToVibeCoder.Editor.DepartmentEnvironmentFitoutBuilder.Build (System.Int32 floor, UnityEngine.Transform parent) [0x002c4] in C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs:49 \n  at HowToVibeCoder.Editor.UpperFloorSceneBuilder.BuildFloor3 () [0x00010] in C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorSceneBuilder.cs:35 \n  at Script+<<Initialize>>d__0.MoveNext () [0x00007] in eval.cs:1 \n  at Unity.Pipeline.Compilation.EvalCodeCompiler.Run (Unity.Pipeline.Compilation.CompilationResult compilation, System.Boolean dryRun, System.Diagnostics.Stopwatch stopwatch, Unity.Pipeline.Telemetry.EvalAnalyticsDetails details) [0x00117] in .\\Library\\PackageCache\\com.unity.pipeline@c0af79690db1\\Runtime\\Compilation\\EvalCodeCompiler.cs:129 \n"
+  }
+}

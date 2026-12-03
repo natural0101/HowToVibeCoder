@@ -1,0 +1,1520 @@
+[
+  {
+    "ru": "Steam P2P (Друзья)",
+    "en": "Steam P2P (Friends)",
+    "where": [
+      "LanCoopSession.cs:107"
+    ]
+  },
+  {
+    "ru": "Соло",
+    "en": "Solo",
+    "where": [
+      "LanCoopSession.cs:113"
+    ]
+  },
+  {
+    "ru": "Steam P2P лобби ({0}/{1})",
+    "en": "Steam P2P lobby ({0}/{1})",
+    "where": [
+      "LanCoopSession.cs:314"
+    ]
+  },
+  {
+    "ru": "Соло-смена",
+    "en": "Solo shift",
+    "where": [
+      "LanCoopSession.cs:327"
+    ]
+  },
+  {
+    "ru": "Комната Steam P2P + LAN открыта (до 3 игроков)",
+    "en": "Steam P2P + LAN room open (up to 3 players)",
+    "where": [
+      "LanCoopSession.cs:357"
+    ]
+  },
+  {
+    "ru": "Хост LAN запущен (порт {0})",
+    "en": "Hosting LAN session (port {0})",
+    "where": [
+      "LanCoopSession.cs:358"
+    ]
+  },
+  {
+    "ru": "Steam не запущен — пригласи друзей по LAN / IP",
+    "en": "Steam not running — invite friends via LAN / IP",
+    "where": [
+      "LanCoopSession.cs:376"
+    ]
+  },
+  {
+    "ru": "Напарник #{0}",
+    "en": "Partner #{0}",
+    "where": [
+      "LanCoopSession.cs:517",
+      "LanCoopSession.cs:1196"
+    ]
+  },
+  {
+    "ru": "Игрок",
+    "en": "Player",
+    "where": [
+      "LanCoopSession.cs:715"
+    ]
+  },
+  {
+    "ru": "Эй! Ты чё ремнём по своим лупишь?!",
+    "en": "Hey! Why are you whipping your own partner?!",
+    "where": [
+      "LanCoopSession.cs:965"
+    ]
+  },
+  {
+    "ru": "Ай! Паяльник убери, я свой!",
+    "en": "Ow! Watch that soldering iron, I'm on your side!",
+    "where": [
+      "LanCoopSession.cs:968"
+    ]
+  },
+  {
+    "ru": "Осторожнее! Своих не бей!",
+    "en": "Watch it! Friendly fire!",
+    "where": [
+      "LanCoopSession.cs:971"
+    ]
+  },
+  {
+    "ru": "Напарник {0} УПАЛ! [E] Поднять / [R] Донести до Вероники!",
+    "en": "Partner {0} is DOWN! [E] Revive / [R] Carry to Veronika!",
+    "where": [
+      "LanCoopSession.cs:1015"
+    ]
+  },
+  {
+    "ru": "[E] Поднять {0} / [R] Взять на плечо",
+    "en": "[E] Revive {0} / [R] Shoulder Carry",
+    "where": [
+      "LanCoopSession.cs:1387"
+    ]
+  },
+  {
+    "ru": "Напарник {0} поднят на ноги!",
+    "en": "Partner {0} revived!",
+    "where": [
+      "LanCoopSession.cs:1400"
+    ]
+  },
+  {
+    "ru": "НА ПЛЕЧЕ: {0}",
+    "en": "CARRYING: {0}",
+    "where": [
+      "LanCoopSession.cs:1649"
+    ]
+  },
+  {
+    "ru": "{0}\n★ УПАЛ! [E] ПОДНЯТЬ / [R] НЕСТИ",
+    "en": "{0}\n★ DOWN! [E] REVIVE / [R] CARRY",
+    "where": [
+      "LanCoopSession.cs:1656"
+    ]
+  },
+  {
+    "ru": "\n→ СМОТРИ ТУДА!",
+    "en": "\n→ LOOK THERE!",
+    "where": [
+      "LanCoopSession.cs:1667"
+    ]
+  },
+  {
+    "ru": "\n× РУКАЛИЦО...",
+    "en": "\n× FACEPALM...",
+    "where": [
+      "LanCoopSession.cs:1668"
+    ]
+  },
+  {
+    "ru": "\n★ ВСЕ КО МНЕ!",
+    "en": "\n★ COME HERE!",
+    "where": [
+      "LanCoopSession.cs:1669"
+    ]
+  },
+  {
+    "ru": "\n♪ ДИСКО 90-Х!",
+    "en": "\n♪ 90s DANCE!",
+    "where": [
+      "LanCoopSession.cs:1670"
+    ]
+  },
+  {
+    "ru": "Кабина лифта недоступна. Смена осталась на текущем этаже.",
+    "en": "Lift cabin unavailable. Your shift remains on this floor.",
+    "where": [
+      "CampaignLiftTransition.cs:70"
+    ]
+  },
+  {
+    "ru": "Поездка отменена. Смена осталась на этаже отправления.",
+    "en": "Journey cancelled. Your shift remains on the departure floor.",
+    "where": [
+      "CampaignLiftTransition.cs:238"
+    ]
+  },
+  {
+    "ru": "Поездка прервана. Сохранение отправления доступно через «Загрузить».",
+    "en": "Journey interrupted. The departure checkpoint is available through Load.",
+    "where": [
+      "CampaignLiftTransition.cs:239"
+    ]
+  },
+  {
+    "ru": "Лифт не обслуживает этот маршрут.",
+    "en": "The lift does not serve this route.",
+    "where": [
+      "GameSaveSystem.cs:139"
+    ]
+  },
+  {
+    "ru": "Сначала заверши отдел и подпиши акт.",
+    "en": "Complete the department and sign its report first.",
+    "where": [
+      "GameSaveSystem.cs:143"
+    ]
+  },
+  {
+    "ru": "Этаж {0} отсутствует в этой сборке.",
+    "en": "Floor {0} is not included in this build.",
+    "where": [
+      "GameSaveSystem.cs:145"
+    ]
+  },
+  {
+    "ru": "Не удалось сохранить смену перед поездкой.",
+    "en": "Could not save your shift before departure.",
+    "where": [
+      "GameSaveSystem.cs:159"
+    ]
+  },
+  {
+    "ru": "Поездка прервана. Сохранение перед отправлением осталось доступно.",
+    "en": "Travel interrupted. Your departure checkpoint is still available.",
+    "where": [
+      "GameSaveSystem.cs:178"
+    ]
+  },
+  {
+    "ru": "Сохранение загружено.",
+    "en": "Save loaded.",
+    "where": [
+      "GameSaveSystem.cs:289"
+    ]
+  },
+  {
+    "ru": "Этаж загружен, но сохранение прибытия не записалось. Сохрани смену ещё раз.",
+    "en": "Floor loaded, but the arrival checkpoint could not be written. Save your shift again.",
+    "where": [
+      "GameSaveSystem.cs:293"
+    ]
+  },
+  {
+    "ru": "Герой: Пропуск СБ в кармане! Осталось взять Паяльник за $90 — и вскрываем Техчасть.",
+    "en": "Hero: Security Pass in pocket! Grab the $90 Soldering Iron and we're breaking into Tech Section.",
+    "where": [
+      "GameStateManager.cs:763"
+    ]
+  },
+  {
+    "ru": "Сдано жабычей: {0}",
+    "en": "Bug-frogs deposited: {0}",
+    "where": [
+      "GameStateManager.cs:819"
+    ]
+  },
+  {
+    "ru": "Герой: Неплохой навар с жабычей! Хватаю Сачок за $15 — или сразу иду трясти вайб-кодеров в опенспейсе.",
+    "en": "Hero: Solid cash from those bug-frogs! Time to grab the $15 Net or hunt Vibe Coders in the open space.",
+    "where": [
+      "GameStateManager.cs:820"
+    ]
+  },
+  {
+    "ru": "Герой: В банку его, под замок! +$1500 премии — лифт наш, едем на 2-й этаж!",
+    "en": "Hero: Sealed in the vault! +$1500 bonus — lift is ours, heading up to Floor 2!",
+    "where": [
+      "GameStateManager.cs:849"
+    ]
+  },
+  {
+    "ru": "Герой: Отпустил железного — зато СБ обнулил и +$900 накинул. Посмотрим, где всплывёт на 2-м этаже!",
+    "en": "Hero: Let the tin can loose — wiped security alert and pocketed +$900. See you on Floor 2!",
+    "where": [
+      "GameStateManager.cs:857"
+    ]
+  },
+  {
+    "ru": "Кэш-жабыч ($25)",
+    "en": "Cache-Frog ($25)",
+    "where": [
+      "BugFrogNPC.cs:242"
+    ]
+  },
+  {
+    "ru": "Краш-жабыч 500 ($40 — Сачок!)",
+    "en": "Crash-Frog 500 ($40 — Net!)",
+    "where": [
+      "BugFrogNPC.cs:243"
+    ]
+  },
+  {
+    "ru": "Золотой Хотфикс-жабыч ($65 — Сачок!)",
+    "en": "Golden Hotfix-Frog ($65 — Net!)",
+    "where": [
+      "BugFrogNPC.cs:244"
+    ]
+  },
+  {
+    "ru": "Жабыч-баг ($15)",
+    "en": "Bug-Frog ($15)",
+    "where": [
+      "BugFrogNPC.cs:245"
+    ]
+  },
+  {
+    "ru": "СБРОС КЭША! ПРЫГАЙ!",
+    "en": "CACHE FLUSH! JUMP!",
+    "where": [
+      "ElevatorBossController.cs:1124"
+    ]
+  },
+  {
+    "ru": "ТАРАН! В СТОРОНУ!",
+    "en": "CHARGE! DODGE!",
+    "where": [
+      "ElevatorBossController.cs:1188"
+    ]
+  },
+  {
+    "ru": "Щит пробит. Запас эспрессо пополнен [H]",
+    "en": "Shield down. Espresso refilled [H]",
+    "where": [
+      "ElevatorBossController.cs:1464"
+    ]
+  },
+  {
+    "ru": "ГУРУ ТАБСОРА: Я СОБРАЛ СЕРВИС ЗА 2 ЧАСА НА ПРОМПТАХ! СЧЁТ ЗА ОБЛАКО — $50,000!",
+    "en": "TABSOR GURU: I BUILT A SERVICE IN 2 HOURS WITH PROMPTS! MY CLOUD BILL IS $50,000!",
+    "where": [
+      "FloorThreatDirector.cs:142"
+    ]
+  },
+  {
+    "ru": "[E] Щиток Северного лифта (нужен Паяльник 90-х)",
+    "en": "[E] North Elevator Panel (need 90s Soldering Iron)",
+    "where": [
+      "InteractableStation.cs:126"
+    ]
+  },
+  {
+    "ru": "[E] Щиток Северного лифта (нужен Пропуск СБ)",
+    "en": "[E] North Elevator Panel (need Security Keycard)",
+    "where": [
+      "InteractableStation.cs:128"
+    ]
+  },
+  {
+    "ru": "[E] Подняться на этаж 2",
+    "en": "[E] Ride to floor 2",
+    "where": [
+      "InteractableStation.cs:131"
+    ]
+  },
+  {
+    "ru": "Щиток Северного лифта уже перепаян!",
+    "en": "North Elevator panel is already repaired!",
+    "where": [
+      "InteractableStation.cs:210"
+    ]
+  },
+  {
+    "ru": "Нужна Ключ-карта СБ ($1000 у Вероники или с Гуру)!",
+    "en": "Need the Security Keycard ($1000 at Veronika's or from the Guru)!",
+    "where": [
+      "InteractableStation.cs:220"
+    ]
+  },
+  {
+    "ru": "СРОЧНЫЙ ДЕЙЛИК",
+    "en": "URGENT DAILY",
+    "where": [
+      "VibeCoderNPC.cs:2153"
+    ]
+  },
+  {
+    "ru": "МАКС СПРИНТ-МАСТЕР",
+    "en": "MAX, THE SPRINT MASTER",
+    "where": [
+      "Floor2Director.cs:29"
+    ]
+  },
+  {
+    "ru": "ФАЗА {0}",
+    "en": "PHASE {0}",
+    "where": [
+      "Floor2Director.cs:34",
+      "Floor3Director.cs:41",
+      "Floor4Director.cs:38",
+      "Floor3Director.cs:41",
+      "Floor4Director.cs:36"
+    ]
+  },
+  {
+    "ru": "Этаж пройден. Лифт готов к следующему отделу.",
+    "en": "Floor complete. The lift is ready for the next department.",
+    "where": [
+      "Floor2Director.cs:50"
+    ]
+  },
+  {
+    "ru": "Подпиши акт у питч-арены: остановить созвоны или оставить запись.",
+    "en": "Sign the arena report: stop the calls or preserve the recording.",
+    "where": [
+      "Floor2Director.cs:52"
+    ]
+  },
+  {
+    "ru": "Акт подписан. Войди в северный лифт.",
+    "en": "Report signed. Enter the north lift.",
+    "where": [
+      "Floor2Director.cs:53",
+      "Floor3Director.cs:29",
+      "Floor3Director.cs:27"
+    ]
+  },
+  {
+    "ru": "Поговори с Алисой у входа в отдел.",
+    "en": "Talk to Alice at the department entrance.",
+    "where": [
+      "Floor2Director.cs:55"
+    ]
+  },
+  {
+    "ru": "Три узла восстановлены. Запусти ретро-созвон на питч-арене.",
+    "en": "Three systems restored. Start the retrospective in the pitch arena.",
+    "where": [
+      "Floor2Director.cs:56"
+    ]
+  },
+  {
+    "ru": "Онбординг: жабычи {0}/3",
+    "en": "Onboarding: bug-frogs {0}/3",
+    "where": [
+      "Floor2Director.cs:58"
+    ]
+  },
+  {
+    "ru": "Архив: дела {0}/3",
+    "en": "Archive: records {0}/3",
+    "where": [
+      "Floor2Director.cs:59"
+    ]
+  },
+  {
+    "ru": "Подтверди собеседование",
+    "en": "Confirm the interview",
+    "where": [
+      "Floor2Director.cs:61"
+    ]
+  },
+  {
+    "ru": "Раскрой удалёнщика кольцевой лампой",
+    "en": "Expose the remote worker with a ring light",
+    "where": [
+      "Floor2Director.cs:62"
+    ]
+  },
+  {
+    "ru": "Алиса: Макс запер лифт на вечное ретро. Разбери жабычей онбординга, верни три дела в архив и проведи собеседование. Порядок выбирай сам.",
+    "en": "Alice: Max locked the lift in an endless retrospective. Clear onboarding's bug-frogs, recover three records and finish the interview. Any order works.",
+    "where": [
+      "Floor2Director.cs:104"
+    ]
+  },
+  {
+    "ru": "Поймай жабычей сачком и принеси к стойке онбординга.",
+    "en": "Catch bug-frogs with the net and bring them to onboarding.",
+    "where": [
+      "Floor2Director.cs:113"
+    ]
+  },
+  {
+    "ru": "Партия принята. Нужно ещё жабычей.",
+    "en": "Batch accepted. Bring the remaining bug-frogs.",
+    "where": [
+      "Floor2Director.cs:118"
+    ]
+  },
+  {
+    "ru": "Кандидат оформлен. Дело сохранено в планшете.",
+    "en": "Candidate processed. Their record is saved on your tablet.",
+    "where": [
+      "Floor2Director.cs:127"
+    ]
+  },
+  {
+    "ru": "Нужны дела коуча, чемпиона питчей и лида дизайн-системы.",
+    "en": "Recover the coach, pitch champion and design lead records.",
+    "where": [
+      "Floor2Director.cs:131"
+    ]
+  },
+  {
+    "ru": "Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.",
+    "en": "Use a ring light to reveal the remote worker, then process them.",
+    "where": [
+      "Floor2Director.cs:136"
+    ]
+  },
+  {
+    "ru": "Кадровый узел восстановлен",
+    "en": "Department system restored",
+    "where": [
+      "Floor2Director.cs:144"
+    ]
+  },
+  {
+    "ru": "Доступ к питч-арене открыт. Макс ждёт обязательное ретро.",
+    "en": "Pitch arena access granted. Max awaits the mandatory retrospective.",
+    "where": [
+      "Floor2Director.cs:146"
+    ]
+  },
+  {
+    "ru": "Сначала восстанови три кадровых узла.",
+    "en": "Restore the three department systems first.",
+    "where": [
+      "Floor2Director.cs:151"
+    ]
+  },
+  {
+    "ru": "Созвон окончен. Подпиши акт у северного лифта.",
+    "en": "Meeting ended. Sign the report by the north lift.",
+    "where": [
+      "Floor2Director.cs:158"
+    ]
+  },
+  {
+    "ru": "Сначала заверши бой с Максом, затем подпиши акт.",
+    "en": "Defeat Max before signing the report.",
+    "where": [
+      "Floor2Director.cs:162"
+    ]
+  },
+  {
+    "ru": "Акт уже подписан. Северный лифт открыт.",
+    "en": "The report is already signed. The north lift is open.",
+    "where": [
+      "Floor2Director.cs:163"
+    ]
+  },
+  {
+    "ru": "Акт продуктового отдела",
+    "en": "Product department report",
+    "where": [
+      "Floor2Director.cs:167"
+    ]
+  },
+  {
+    "ru": "Акт подписан. Северный лифт разблокирован.",
+    "en": "Report signed. North lift unlocked.",
+    "where": [
+      "Floor2Director.cs:168"
+    ]
+  },
+  {
+    "ru": "Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.",
+    "en": "The lift requires a signed report. Finish the fight and choose an arena verdict.",
+    "where": [
+      "Floor2Director.cs:173"
+    ]
+  },
+  {
+    "ru": "Этаж 2 пройден. Дизайн, продукт и кофейный коучинг — закрыто.",
+    "en": "Floor 2 complete. Design, product and coffee coaching — cleared.",
+    "where": [
+      "Floor2Director.cs:176"
+    ]
+  },
+  {
+    "ru": "Ресурс-коуч",
+    "en": "Resource coach",
+    "where": [
+      "Floor2Employee.cs:31"
+    ]
+  },
+  {
+    "ru": "Чемпион питчей",
+    "en": "Pitch champion",
+    "where": [
+      "Floor2Employee.cs:32"
+    ]
+  },
+  {
+    "ru": "Лид дизайн-системы",
+    "en": "Design system lead",
+    "where": [
+      "Floor2Employee.cs:33"
+    ]
+  },
+  {
+    "ru": "Кот-тимлид",
+    "en": "Team lead cat",
+    "where": [
+      "Floor2Employee.cs:34"
+    ]
+  },
+  {
+    "ru": "Удалёнщик без камеры",
+    "en": "Camera-off remote worker",
+    "where": [
+      "Floor2Employee.cs:35"
+    ]
+  },
+  {
+    "ru": "ЛОВИ ПОДАЧУ!",
+    "en": "CATCH THIS!",
+    "where": [
+      "Floor2Employee.cs:81"
+    ]
+  },
+  {
+    "ru": "БЫСТРЫЙ ВОПРОС!",
+    "en": "QUICK QUESTION!",
+    "where": [
+      "Floor2Employee.cs:81"
+    ]
+  },
+  {
+    "ru": "Камера выключена. Наведи кольцевую лампу!",
+    "en": "Camera is off. Aim a ring light!",
+    "where": [
+      "Floor2Employee.cs:111"
+    ]
+  },
+  {
+    "ru": "{0}: готов к оформлению [E].",
+    "en": "{0}: ready to process [E].",
+    "where": [
+      "Floor2Employee.cs:126"
+    ]
+  },
+  {
+    "ru": "[E] Оформить: {0}",
+    "en": "[E] Process: {0}",
+    "where": [
+      "Floor2Employee.cs:129"
+    ]
+  },
+  {
+    "ru": "[E] Алиса: план отдела",
+    "en": "[E] Alice: department briefing",
+    "where": [
+      "Floor2InteractableStation.cs:34",
+      "Floor2InteractableStation.cs:35"
+    ]
+  },
+  {
+    "ru": "[E] Сдать жабычей онбординга",
+    "en": "[E] Submit onboarding bug-frogs",
+    "where": [
+      "Floor2InteractableStation.cs:35",
+      "Floor2InteractableStation.cs:36"
+    ]
+  },
+  {
+    "ru": "[E] Вернуть три дела в архив",
+    "en": "[E] Restore three candidate records",
+    "where": [
+      "Floor2InteractableStation.cs:36",
+      "Floor2InteractableStation.cs:37"
+    ]
+  },
+  {
+    "ru": "[E] Подтвердить собеседование",
+    "en": "[E] Confirm the interview",
+    "where": [
+      "Floor2InteractableStation.cs:37",
+      "Floor2InteractableStation.cs:38"
+    ]
+  },
+  {
+    "ru": "[E] Матча: здоровье и запас кофе",
+    "en": "[E] Matcha: restore health and coffee",
+    "where": [
+      "Floor2InteractableStation.cs:38",
+      "Floor2InteractableStation.cs:39"
+    ]
+  },
+  {
+    "ru": "[E] Открыть еду и пополнить приманку",
+    "en": "[E] Open food and replenish bait",
+    "where": [
+      "Floor2InteractableStation.cs:39",
+      "Floor2InteractableStation.cs:40"
+    ]
+  },
+  {
+    "ru": "[E] Разогреть рыбу: отвлечь коуча",
+    "en": "[E] Reheat fish: distract the coach",
+    "where": [
+      "Floor2InteractableStation.cs:40",
+      "Floor2InteractableStation.cs:41"
+    ]
+  },
+  {
+    "ru": "[E] Перебить серию чемпиона",
+    "en": "[E] Break the champion's streak",
+    "where": [
+      "Floor2InteractableStation.cs:41",
+      "Floor2InteractableStation.cs:42"
+    ]
+  },
+  {
+    "ru": "[E] Набросить плед на ближайшего",
+    "en": "[E] Wrap the nearest employee",
+    "where": [
+      "Floor2InteractableStation.cs:42",
+      "Floor2InteractableStation.cs:43"
+    ]
+  },
+  {
+    "ru": "[E] Навести лампу и включить вспышку",
+    "en": "[E] Aim the light and flash",
+    "where": [
+      "Floor2InteractableStation.cs:43",
+      "Floor2InteractableStation.cs:44"
+    ]
+  },
+  {
+    "ru": "[E] Начать обязательное ретро",
+    "en": "[E] Start mandatory retrospective",
+    "where": [
+      "Floor2InteractableStation.cs:44",
+      "Floor2InteractableStation.cs:45"
+    ]
+  },
+  {
+    "ru": "[E] Акт: отменить бесконечные созвоны",
+    "en": "[E] Report: cancel endless calls",
+    "where": [
+      "Floor2InteractableStation.cs:45",
+      "Floor2InteractableStation.cs:46"
+    ]
+  },
+  {
+    "ru": "[E] Акт: сохранить запись для совета",
+    "en": "[E] Report: preserve recording for the board",
+    "where": [
+      "Floor2InteractableStation.cs:46",
+      "Floor2InteractableStation.cs:47"
+    ]
+  },
+  {
+    "ru": "[E] Завершить этаж и вызвать лифт",
+    "en": "[E] Complete floor and call the lift",
+    "where": [
+      "Floor2InteractableStation.cs:47",
+      "Floor2InteractableStation.cs:48"
+    ]
+  },
+  {
+    "ru": "Запас станции закрыт на время боя. Используй кофе, который уже взял.",
+    "en": "Station supplies are locked during combat. Use the coffee you already carry.",
+    "where": [
+      "Floor2InteractableStation.cs:67",
+      "Floor3Station.cs:44",
+      "Floor4Station.cs:41",
+      "Floor2InteractableStation.cs:71",
+      "Floor3Station.cs:48",
+      "Floor4Station.cs:49"
+    ]
+  },
+  {
+    "ru": "КРЕСЛО НА ПОЛУ! БЕЙ В КОРПУС МАКСА!",
+    "en": "CHAIR GROUNDED! HIT MAX'S BODY!",
+    "where": [
+      "HRDirectorBoss.cs:26"
+    ]
+  },
+  {
+    "ru": "СБЕЙ МОНИТОРЫ-КРЫЛЬЯ: {0}/3. ЛАМПА ОСЛАБЛЯЕТ ЗАЩИТУ.",
+    "en": "BREAK THE MONITOR WINGS: {0}/3. RING LIGHTS WEAKEN THEM.",
+    "where": [
+      "HRDirectorBoss.cs:27"
+    ]
+  },
+  {
+    "ru": "МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!",
+    "en": "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!",
+    "where": [
+      "HRDirectorBoss.cs:66"
+    ]
+  },
+  {
+    "ru": "СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!",
+    "en": "FORTY-MINUTE CALL! LEAVE THE LASER!",
+    "where": [
+      "HRDirectorBoss.cs:106"
+    ]
+  },
+  {
+    "ru": "ЛАМПА ПЕРЕГРУЖЕНА! МОНИТОРЫ УЯЗВИМЫ!",
+    "en": "CAMERA OVEREXPOSED! MONITORS VULNERABLE!",
+    "where": [
+      "HRDirectorBoss.cs:156"
+    ]
+  },
+  {
+    "ru": "Этаж 3 закрыт. Лифт готов.",
+    "en": "Floor 3 cleared. Lift ready.",
+    "where": [
+      "Floor3Director.cs:28",
+      "Floor3Director.cs:26"
+    ]
+  },
+  {
+    "ru": "Кристина ждёт расчёт и акт у северного лифта.",
+    "en": "Kristina awaits settlement and the report by the north lift.",
+    "where": [
+      "Floor3Director.cs:29",
+      "Floor3Director.cs:27"
+    ]
+  },
+  {
+    "ru": "Найди Кристину у биржевого терминала.",
+    "en": "Find Kristina by the exchange terminal.",
+    "where": [
+      "Floor3Director.cs:31",
+      "Floor3Director.cs:29"
+    ]
+  },
+  {
+    "ru": "Питание, данные и охлаждение готовы. Запусти ферму.",
+    "en": "Power, data and cooling are ready. Start the farm.",
+    "where": [
+      "Floor3Director.cs:32",
+      "Floor3Director.cs:30"
+    ]
+  },
+  {
+    "ru": "Биржевая линия: {0}/3 жабыча   Предохранители: {1}/3   Охлаждение: {2}/3",
+    "en": "Exchange feed: {0}/3 bug-frogs   Fuses: {1}/3   Cooling: {2}/3",
+    "where": [
+      "Floor3Director.cs:33"
+    ]
+  },
+  {
+    "ru": "МАЙНЕР-ЛЕВИАФАН",
+    "en": "MINER LEVIATHAN",
+    "where": [
+      "Floor3Director.cs:36",
+      "Floor3Director.cs:36"
+    ]
+  },
+  {
+    "ru": "Кристина: Ферма съела бюджет и застряла на перегреве. Почини биржевую линию жабычами, верни три предохранителя и открой три ветки охлаждения. Курс живой — расчёт выбираешь сам.",
+    "en": "Kristina: The farm ate our budget and overheated. Repair the feed with bug-frogs, recover three fuses and open the three cooling loops. The token rate is live — you choose when to settle.",
+    "where": [
+      "Floor3Director.cs:70"
+    ]
+  },
+  {
+    "ru": "Биржевой линии нужны три жабыча.",
+    "en": "The exchange feed needs three bug-frogs.",
+    "where": [
+      "Floor3Director.cs:77"
+    ]
+  },
+  {
+    "ru": "Принято жабычей: {0}/3.",
+    "en": "Bug-frogs accepted: {0}/3.",
+    "where": [
+      "Floor3Director.cs:81",
+      "Floor4Director.cs:76"
+    ]
+  },
+  {
+    "ru": "Не хватает GPU-предохранителей: ищи их у серверных клеток.",
+    "en": "GPU fuses are missing. Search the server cages.",
+    "where": [
+      "Floor3Director.cs:91",
+      "Floor3Director.cs:85"
+    ]
+  },
+  {
+    "ru": "Паяльник лежит у сервисной стойки.",
+    "en": "A soldering iron is available at the service counter.",
+    "where": [
+      "Floor3Director.cs:92",
+      "Floor3Director.cs:86"
+    ]
+  },
+  {
+    "ru": "Нужны питание, биржевая линия и три ветки охлаждения.",
+    "en": "Restore power, the exchange feed and all three cooling loops.",
+    "where": [
+      "Floor3Director.cs:103",
+      "Floor3Director.cs:111"
+    ]
+  },
+  {
+    "ru": "Ферма остыла. Забери расчёт у Кристины и подпиши акт.",
+    "en": "Farm cooled down. Settle with Kristina and sign the report.",
+    "where": [
+      "Floor3Director.cs:106",
+      "Floor3Director.cs:114"
+    ]
+  },
+  {
+    "ru": "Сначала победи босса отдела, затем подпиши акт.",
+    "en": "Defeat the department boss before signing the report.",
+    "where": [
+      "Floor3Director.cs:109",
+      "Floor4Director.cs:103",
+      "Floor3Director.cs:117",
+      "Floor4Director.cs:104"
+    ]
+  },
+  {
+    "ru": "Акт уже подписан. Пройди к северному лифту.",
+    "en": "The report is already signed. Head to the north lift.",
+    "where": [
+      "Floor3Director.cs:110",
+      "Floor4Director.cs:104",
+      "Floor3Director.cs:118",
+      "Floor4Director.cs:105"
+    ]
+  },
+  {
+    "ru": "Расчёт финтех-отдела",
+    "en": "Fintech department settlement",
+    "where": [
+      "Floor3Director.cs:114",
+      "Floor3Director.cs:122"
+    ]
+  },
+  {
+    "ru": "Для лифта нужен подписанный расчёт. Победи Левиафана и вернись к расчётным стойкам.",
+    "en": "The lift requires a signed settlement. Defeat the Leviathan and return to the settlement desks.",
+    "where": [
+      "Floor3Director.cs:118",
+      "Floor3Director.cs:126"
+    ]
+  },
+  {
+    "ru": "Контур фермы восстановлен",
+    "en": "Farm circuit restored",
+    "where": [
+      "Floor3Director.cs:123",
+      "Floor3Director.cs:131"
+    ]
+  },
+  {
+    "ru": "[E] Кристина: состояние GPU-фермы",
+    "en": "[E] Kristina: GPU farm status",
+    "where": [
+      "Floor3Station.cs:20",
+      "Floor3Station.cs:21"
+    ]
+  },
+  {
+    "ru": "[E] Сдать жабычей в биржевую линию",
+    "en": "[E] Submit bug-frogs to the exchange feed",
+    "where": [
+      "Floor3Station.cs:21"
+    ]
+  },
+  {
+    "ru": "[E] Забрать GPU-предохранитель",
+    "en": "[E] Take GPU fuse",
+    "where": [
+      "Floor3Station.cs:22",
+      "Floor3Station.cs:23"
+    ]
+  },
+  {
+    "ru": "[E] Восстановить питание фермы",
+    "en": "[E] Restore farm power",
+    "where": [
+      "Floor3Station.cs:23",
+      "Floor3Station.cs:24"
+    ]
+  },
+  {
+    "ru": "[E] Открыть криоклапан",
+    "en": "[E] Open cryo valve",
+    "where": [
+      "Floor3Station.cs:24"
+    ]
+  },
+  {
+    "ru": "[E] Энергетик: здоровье и кофе",
+    "en": "[E] Energy drink: health and coffee",
+    "where": [
+      "Floor3Station.cs:25",
+      "Floor3Station.cs:26"
+    ]
+  },
+  {
+    "ru": "[E] Взять сервисный паяльник",
+    "en": "[E] Take service soldering iron",
+    "where": [
+      "Floor3Station.cs:26",
+      "Floor4Station.cs:23",
+      "Floor3Station.cs:27",
+      "Floor4Station.cs:26"
+    ]
+  },
+  {
+    "ru": "[E] Запустить ферму",
+    "en": "[E] Start the farm",
+    "where": [
+      "Floor3Station.cs:27",
+      "Floor3Station.cs:28"
+    ]
+  },
+  {
+    "ru": "[E] Зафиксировать расчёт: $1400",
+    "en": "[E] Settle at fixed rate: $1400",
+    "where": [
+      "Floor3Station.cs:28",
+      "Floor3Station.cs:29"
+    ]
+  },
+  {
+    "ru": "[E] Рыночный расчёт: ×{0:0.00}",
+    "en": "[E] Market settlement: ×{0:0.00}",
+    "where": [
+      "Floor3Station.cs:29",
+      "Floor3Station.cs:30"
+    ]
+  },
+  {
+    "ru": "[E] Лифт в отдел кибербезопасности",
+    "en": "[E] Lift to Cybersecurity",
+    "where": [
+      "Floor3Station.cs:30",
+      "Floor3Station.cs:31"
+    ]
+  },
+  {
+    "ru": "БРОНЯ ЗАМЁРЗЛА! БЕЙ В СИНЕЕ ЯДРО!",
+    "en": "ARMOR FROZEN! STRIKE THE BLUE CORE!",
+    "where": [
+      "MinerLeviathanBoss.cs:22"
+    ]
+  },
+  {
+    "ru": "КУЛЕРЫ КРАСНЫЕ! ОТКРОЙ КРИОКЛАПАН!",
+    "en": "FANS ARE RED! OPEN A CRYO VALVE!",
+    "where": [
+      "MinerLeviathanBoss.cs:23"
+    ]
+  },
+  {
+    "ru": "ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.",
+    "en": "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.",
+    "where": [
+      "MinerLeviathanBoss.cs:24"
+    ]
+  },
+  {
+    "ru": "ОХЛАЖДЕНИЕ ОТКЛЮЧЕНО. МАЙНЕР-ЛЕВИАФАН ПОДНИМАЕТСЯ ИЗ ШАХТЫ!",
+    "en": "COOLING OFFLINE. THE MINER LEVIATHAN IS RISING FROM THE SHAFT!",
+    "where": [
+      "MinerLeviathanBoss.cs:57"
+    ]
+  },
+  {
+    "ru": "КАБЕЛИ! ПРЫГАЙ!",
+    "en": "CABLE SWEEP! JUMP!",
+    "where": [
+      "MinerLeviathanBoss.cs:100"
+    ]
+  },
+  {
+    "ru": "СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!",
+    "en": "POWER SURGE! DODGE!",
+    "where": [
+      "MinerLeviathanBoss.cs:100"
+    ]
+  },
+  {
+    "ru": "Этаж 4 закрыт. Акт сохранён.",
+    "en": "Floor 4 cleared. Report recorded.",
+    "where": [
+      "Floor4Director.cs:26",
+      "Floor4Director.cs:23"
+    ]
+  },
+  {
+    "ru": "Вернись к Виктории: выбери судьбу архива NDA и подпиши акт.",
+    "en": "Return to Viktoria: decide the NDA archive's fate and sign the report.",
+    "where": [
+      "Floor4Director.cs:27",
+      "Floor4Director.cs:24"
+    ]
+  },
+  {
+    "ru": "Акт подписан. Забери пропуск у северного лифта.",
+    "en": "Report signed. Collect the pass by the north lift.",
+    "where": [
+      "Floor4Director.cs:27",
+      "Floor4Director.cs:24"
+    ]
+  },
+  {
+    "ru": "Найди Викторию у биометрического шлюза.",
+    "en": "Find Viktoria by the biometric checkpoint.",
+    "where": [
+      "Floor4Director.cs:29",
+      "Floor4Director.cs:26"
+    ]
+  },
+  {
+    "ru": "Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.",
+    "en": "Leaks sealed, identity verified, network disabled. Open the NDA archive.",
+    "where": [
+      "Floor4Director.cs:30",
+      "Floor4Director.cs:27"
+    ]
+  },
+  {
+    "ru": "Утечки: {0}/3   Биоключи: {1}/2   Лазерные узлы: {2}/3",
+    "en": "Leaks: {0}/3   Biometric keys: {1}/2   Laser nodes: {2}/3",
+    "where": [
+      "Floor4Director.cs:31"
+    ]
+  },
+  {
+    "ru": "ХРАНИТЕЛЬ NDA",
+    "en": "NDA WARDEN",
+    "where": [
+      "Floor4Director.cs:33",
+      "Floor4Director.cs:31"
+    ]
+  },
+  {
+    "ru": "Виктория: Хранитель заблокировал архив. Закрой три утечки жабычами, собери два биоключа для полиграфа и обесточь три лазерных узла. В архиве сначала разбей его камеры.",
+    "en": "Viktoria: The Warden locked the archive. Seal three leaks with bug-frogs, find two biometric keys for the polygraph and cut three laser nodes. Inside, destroy his cameras first.",
+    "where": [
+      "Floor4Director.cs:65"
+    ]
+  },
+  {
+    "ru": "Перехвати жабычей сачком и вернись к шлюзу утечек.",
+    "en": "Capture bug-frogs with the net and return to the leak gateway.",
+    "where": [
+      "Floor4Director.cs:72"
+    ]
+  },
+  {
+    "ru": "Полиграф ждёт оба биоключа. Они у удалённых терминалов.",
+    "en": "The polygraph needs both biometric keys from the remote terminals.",
+    "where": [
+      "Floor4Director.cs:86",
+      "Floor4Director.cs:87"
+    ]
+  },
+  {
+    "ru": "Полиграф: ложь не обнаружена. Допуск в архив подтверждён.",
+    "en": "Polygraph: no deception detected. Archive clearance confirmed.",
+    "where": [
+      "Floor4Director.cs:87",
+      "Floor4Director.cs:88"
+    ]
+  },
+  {
+    "ru": "Архив закрыт: заверши утечки, полиграф и лазерную сеть.",
+    "en": "Archive locked: finish the leaks, polygraph and laser network.",
+    "where": [
+      "Floor4Director.cs:97",
+      "Floor4Director.cs:98"
+    ]
+  },
+  {
+    "ru": "Хранитель обезврежен. Виктория ждёт решение по архиву и акт.",
+    "en": "Warden neutralized. Viktoria awaits the archive decision and report.",
+    "where": [
+      "Floor4Director.cs:100",
+      "Floor4Director.cs:101"
+    ]
+  },
+  {
+    "ru": "Акт отдела безопасности",
+    "en": "Security department report",
+    "where": [
+      "Floor4Director.cs:106",
+      "Floor4Director.cs:107"
+    ]
+  },
+  {
+    "ru": "Архив опечатан. Ключи переданы Виктории.",
+    "en": "Archive sealed. Keys handed to Viktoria.",
+    "where": [
+      "Floor4Director.cs:107",
+      "Floor4Director.cs:108"
+    ]
+  },
+  {
+    "ru": "Архив открыт для внутреннего аудита. Решение внесено в акт.",
+    "en": "Archive opened for internal audit. Decision entered in the report.",
+    "where": [
+      "Floor4Director.cs:107",
+      "Floor4Director.cs:108"
+    ]
+  },
+  {
+    "ru": "Сначала обезвредь Хранителя и подпиши акт архива у Виктории.",
+    "en": "Defeat the Warden and sign Viktoria's archive report first.",
+    "where": [
+      "Floor4Director.cs:113",
+      "Floor4Director.cs:114"
+    ]
+  },
+  {
+    "ru": "Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "en": "ENTROPIC tower completed. Final report saved.",
+    "where": [
+      "Floor4Director.cs:120",
+      "Floor4Director.cs:121"
+    ]
+  },
+  {
+    "ru": "Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
+    "en": "ENTROPIC tower completed. The report could not be saved — check save access.",
+    "where": [
+      "Floor4Director.cs:120",
+      "Floor4Director.cs:121"
+    ]
+  },
+  {
+    "ru": "Контур защиты восстановлен",
+    "en": "Security circuit restored",
+    "where": [
+      "Floor4Director.cs:125",
+      "Floor4Director.cs:126"
+    ]
+  },
+  {
+    "ru": "[E] Виктория: допуск в архив NDA",
+    "en": "[E] Viktoria: NDA archive clearance",
+    "where": [
+      "Floor4Station.cs:17",
+      "Floor4Station.cs:20"
+    ]
+  },
+  {
+    "ru": "[E] Закрыть утечки жабычами",
+    "en": "[E] Seal leaks with bug-frogs",
+    "where": [
+      "Floor4Station.cs:18"
+    ]
+  },
+  {
+    "ru": "[E] Забрать биометрический ключ",
+    "en": "[E] Take biometric key",
+    "where": [
+      "Floor4Station.cs:19",
+      "Floor4Station.cs:22"
+    ]
+  },
+  {
+    "ru": "[E] Пройти полиграф",
+    "en": "[E] Complete the polygraph",
+    "where": [
+      "Floor4Station.cs:20",
+      "Floor4Station.cs:23"
+    ]
+  },
+  {
+    "ru": "[E] Обесточить лазерный узел",
+    "en": "[E] Disconnect laser node",
+    "where": [
+      "Floor4Station.cs:21",
+      "Floor4Station.cs:24"
+    ]
+  },
+  {
+    "ru": "[E] Медстанция: здоровье и кофе",
+    "en": "[E] Medical station: health and coffee",
+    "where": [
+      "Floor4Station.cs:22",
+      "Floor4Station.cs:25"
+    ]
+  },
+  {
+    "ru": "[E] Открыть архив NDA",
+    "en": "[E] Open NDA archive",
+    "where": [
+      "Floor4Station.cs:24",
+      "Floor4Station.cs:27"
+    ]
+  },
+  {
+    "ru": "[E] Опечатать архив и подписать акт",
+    "en": "[E] Seal the archive and sign the report",
+    "where": [
+      "Floor4Station.cs:25",
+      "Floor4Station.cs:28"
+    ]
+  },
+  {
+    "ru": "[E] Передать архив на внутренний аудит",
+    "en": "[E] Release archive for internal audit",
+    "where": [
+      "Floor4Station.cs:26",
+      "Floor4Station.cs:29"
+    ]
+  },
+  {
+    "ru": "[E] Забрать пропуск: завершить этаж 4",
+    "en": "[E] Collect pass: complete floor 4",
+    "where": [
+      "Floor4Station.cs:27",
+      "Floor4Station.cs:30"
+    ]
+  },
+  {
+    "ru": "ЧЕТЫРЕ КАМЕРЫ ДЕРЖАТ ЩИТ. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!",
+    "en": "FOUR CAMERAS HOLD THE SHIELD. USE THE BALCONY AND DESTROY THEM!",
+    "where": [
+      "NDAWardenBoss.cs:22"
+    ]
+  },
+  {
+    "ru": "КАМЕРЫ ОСЛЕПЛИ. ХРАНИТЕЛЬ СПУСКАЕТСЯ!",
+    "en": "CAMERAS BLINDED. THE WARDEN IS DESCENDING!",
+    "where": [
+      "NDAWardenBoss.cs:23"
+    ]
+  },
+  {
+    "ru": "ПРОТОКОЛ ЛИКВИДАЦИИ! УКЛОНИСЬ ОТ РЫВКА И БЕЙ В ПАУЗЕ!",
+    "en": "PURGE PROTOCOL! DODGE THE CHARGE AND STRIKE DURING RECOVERY!",
+    "where": [
+      "NDAWardenBoss.cs:24"
+    ]
+  },
+  {
+    "ru": "ЩИТ СНЯТ. ПЕРЕПРЫГНИ УДАР И АТАКУЙ ХРАНИТЕЛЯ!",
+    "en": "SHIELD DOWN. JUMP THE SLAM AND ATTACK THE WARDEN!",
+    "where": [
+      "NDAWardenBoss.cs:25"
+    ]
+  },
+  {
+    "ru": "ДОПУСК ОТОЗВАН. ХРАНИТЕЛЬ NDA АКТИВИРОВАЛ ЧЕТЫРЕ КАМЕРЫ!",
+    "en": "CLEARANCE REVOKED. THE NDA WARDEN HAS ACTIVATED FOUR CAMERAS!",
+    "where": [
+      "NDAWardenBoss.cs:59"
+    ]
+  },
+  {
+    "ru": "КАМЕРЫ НАВОДЯТСЯ!",
+    "en": "CAMERAS LOCKING ON!",
+    "where": [
+      "NDAWardenBoss.cs:103"
+    ]
+  },
+  {
+    "ru": "РЫВОК! В СТОРОНУ!",
+    "en": "CHARGE! DODGE!",
+    "where": [
+      "NDAWardenBoss.cs:103"
+    ]
+  },
+  {
+    "ru": "УДАР NDA! ПРЫГАЙ!",
+    "en": "NDA SLAM! JUMP!",
+    "where": [
+      "NDAWardenBoss.cs:103"
+    ]
+  },
+  {
+    "ru": "Вероника откачала напарника {0} на ресепшене!",
+    "en": "Veronika patched up {0} at HR Medical!",
+    "where": [
+      "PlayerFPSController.cs:466"
+    ]
+  },
+  {
+    "ru": "Напарник опущен на пол [R].",
+    "en": "Partner set down [R].",
+    "where": [
+      "PlayerFPSController.cs:512"
+    ]
+  },
+  {
+    "ru": "Тащи {0} к Веронике (автоподъём) или нажми [R] опустить!",
+    "en": "Carry {0} to Veronika (auto-revive) or press [R] to drop!",
+    "where": [
+      "PlayerFPSController.cs:521"
+    ]
+  },
+  {
+    "ru": "Жест [F1]: Туда!",
+    "en": "Emote [F1]: Pointing ahead!",
+    "where": [
+      "PlayerFPSController.cs:830"
+    ]
+  },
+  {
+    "ru": "Жест [F2]: Рукалицо...",
+    "en": "Emote [F2]: Facepalm...",
+    "where": [
+      "PlayerFPSController.cs:831"
+    ]
+  },
+  {
+    "ru": "Жест [F3]: Все ко мне!",
+    "en": "Emote [F3]: Come here!",
+    "where": [
+      "PlayerFPSController.cs:832"
+    ]
+  },
+  {
+    "ru": "Жест [F4]: Танцы 90-х!",
+    "en": "Emote [F4]: 90s Dance!",
+    "where": [
+      "PlayerFPSController.cs:833"
+    ]
+  },
+  {
+    "ru": "Напарник поднял тебя! (+65 HP)",
+    "en": "Partner revived you! (+65 HP)",
+    "where": [
+      "PlayerFPSController.cs:854"
+    ]
+  },
+  {
+    "ru": "ТЫ УПАЛ! Ползи к напарнику — [E] поднять или [R] донести до Вероники!",
+    "en": "YOU'RE DOWN! Crawl to your partner — [E] Revive or [R] Carry to Veronika!",
+    "where": [
+      "PlayerFPSController.cs:936"
+    ]
+  },
+  {
+    "ru": "Дружественный шлепок по {0}!",
+    "en": "Comedy friendly-fire on {0}!",
+    "where": [
+      "WeaponSystem.cs:1111"
+    ]
+  },
+  {
+    "ru": "ТРЕВОГА СБ: {0:0}%",
+    "en": "SECURITY ALERT: {0:0}%",
+    "where": [
+      "GameUIManager.cs:1949"
+    ]
+  },
+  {
+    "ru": "ДО МЕДПУНКТА HR: {0:0.0} С",
+    "en": "TIME UNTIL HR MEDICAL: {0:0.0}s",
+    "where": [
+      "GameUIManager.cs:2337"
+    ]
+  },
+  {
+    "ru": "Открыто: {0} / {1} — новые скины выпадают в HR-крутилке у Вероники",
+    "en": "Unlocked: {0} / {1} — win more skins in Veronika's HR Wheel",
+    "where": [
+      "GameUIManager.cs:2815"
+    ]
+  },
+  {
+    "ru": "МЕГА-КРУТ — БАШКУ СНЕСЛО!",
+    "en": "MEGA SPIN — MIND BLOWN!",
+    "where": [
+      "GameUIManager.cs:3697"
+    ]
+  },
+  {
+    "ru": "НОВЫЙ СКИН ИЗ HR-КРУТИЛКИ!",
+    "en": "NEW HR WHEEL SKIN!",
+    "where": [
+      "GameUIManager.cs:3698"
+    ]
+  },
+  {
+    "ru": "Пайка контакта #{0}...",
+    "en": "Soldering pin #{0}...",
+    "where": [
+      "GameUIManager.cs:3873"
+    ]
+  },
+  {
+    "ru": "Спаяно {0}/4 контактов — припаяй остальные!",
+    "en": "Soldered {0}/4 pins — solder the rest!",
+    "where": [
+      "GameUIManager.cs:3997"
+    ]
+  },
+  {
+    "ru": "ЭТАЖ {0}",
+    "en": "FLOOR {0}",
+    "where": [
+      "GameUIManager.cs:4279"
+    ]
+  },
+  {
+    "ru": "НА {0}-Й ЭТАЖ",
+    "en": "TO FLOOR {0}",
+    "where": [
+      "GameUIManager.cs:5559"
+    ]
+  },
+  {
+    "ru": "ЭТАЖ {0} ЗАКРЫТ",
+    "en": "FLOOR {0} CLEARED",
+    "where": [
+      "GameUIManager.cs:5563"
+    ]
+  },
+  {
+    "ru": "АКТ ЭТАЖА {0}",
+    "en": "FLOOR {0} REPORT",
+    "where": [
+      "GameUIManager.cs:5564"
+    ]
+  },
+  {
+    "ru": "Результат смены сохранён.",
+    "en": "Shift result recorded.",
+    "where": [
+      "GameUIManager.cs:5567"
+    ]
+  },
+  {
+    "ru": "Северный лифт открыт. Отдел кадров ждёт наверху.",
+    "en": "North lift unlocked. HR awaits upstairs.",
+    "where": [
+      "GameUIManager.cs:5568"
+    ]
+  },
+  {
+    "ru": "АКТ ПОДПИСАН — РЕЗУЛЬТАТ СМЕНЫ СОХРАНЁН",
+    "en": "REPORT SIGNED — SHIFT RESULT RECORDED",
+    "where": [
+      "GameUIManager.cs:5587"
+    ]
+  },
+  {
+    "ru": "Привели в чувство в холле.\nУдержание за инцидент: ${0}.\nСнаряжение и пропуски сохранены.",
+    "en": "Revived in the main lobby.\nIncident fine: ${0}.\nGear and keycards preserved.",
+    "where": [
+      "GameUIManager.cs:5612",
+      "GameUIManager.cs:5642"
+    ]
+  }
+]

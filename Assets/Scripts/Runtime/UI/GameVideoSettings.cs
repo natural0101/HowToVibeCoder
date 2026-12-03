@@ -12,7 +12,7 @@ namespace HowToVibeCoder.UI
 
         public static void ApplySaved()
         {
-            ApplyQuality(QualityLevel);
+            ApplyQuality(FrameBudgetController.AgentReview ? 1 : QualityLevel);
             QualitySettings.vSyncCount = Mathf.Clamp(PlayerPrefs.GetInt("HTVC_VSync", 1), 0, 1);
             if (!Application.isEditor && (PlayerPrefs.HasKey("HTVC_ResW") || PlayerPrefs.HasKey("HTVC_Fullscreen")))
                 ApplyDisplay();

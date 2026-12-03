@@ -1,0 +1,1 @@
+return HowToVibeCoder.Editor.EnvironmentReviewValidator.Capture("C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-environment/interior-fill-v4/Floor4_Security-mechanical.json");

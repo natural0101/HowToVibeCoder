@@ -1,0 +1,1 @@
+HowToVibeCoder.Core.LocalizationDB.SetLanguage("ru"); HowToVibeCoder.Core.GameStateManager.Instance.SetScreen(HowToVibeCoder.Core.GameScreen.Playing); return new {frame=UnityEngine.Time.frameCount, scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name};

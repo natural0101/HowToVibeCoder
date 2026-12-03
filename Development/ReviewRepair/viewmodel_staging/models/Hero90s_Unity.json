@@ -1,0 +1,10 @@
+{
+  "name": "Hero90s_Unity",
+  "source": "Assets\\Models\\Hero\\Hero90s_Unity.glb",
+  "sourceSHA": "27c195dc4b2947fd286a2707801265c1cff54fa01fd12c2bbd13633a5225beae",
+  "sha256": "4cc8beabc6fcddd236867a2ceec2c670206a7dbc8028c4807e1b9fa7983d224a",
+  "bytes": 9296336,
+  "weightsChanged": 4892,
+  "triangles": 57862,
+  "singleSided": true
+}

@@ -1,0 +1,34 @@
+{
+    "utc": "2026-12-01T00:21:11.5935213Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: Waypoint reached on wrong floor height: (-5.90, -3.60, -0.15) from (-6.04, -22.51, -0.25)\r\n  at Script+FullCampaignInputDriver+<WalkPoint>d__97.MoveNext () [0x000fb] in eval.cs:386 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:226 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_032109",
+    "unity": "6000.3.29f1",
+    "stage": "F1 start and basement stairs",
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 276,
+    "replans": 0,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 0,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "elapsed": 4.910999298095703,
+    "wallElapsed": 4.91099739074707,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 1780.1295518875122,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_032109\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_032109\\0000276-fail.png"
+    ],
+    "banners": [
+        "4.31: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице."
+    ],
+    "cashAwards": []
+}

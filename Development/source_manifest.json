@@ -1,0 +1,4350 @@
+[
+  {
+    "path": "Development/ReviewRepair/acceptance_audit.before-20261203-native.json",
+    "sha256": "581e2d016a7c578b49aadd3ef49c6ffeaffc6411af1b09737d76608aba5f0696"
+  },
+  {
+    "path": "Development/ReviewRepair/acceptance_audit.json",
+    "sha256": "2c78abf8daa5785dda7a10b70ac73f73bf4223fe6c44ed49938bd066e0b13a30"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture-f3.cs",
+    "sha256": "711da6877c850f8dbbfffdd32291f1f2143776f27e8e332d24eeddf87f926eb8"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture-f4.cs",
+    "sha256": "7b6e1810e924d0ecdc9701536122dc98b2b1f796772947811c66014b2b9774dc"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-gate-state.cs",
+    "sha256": "27296c9e03c0fc42ff3ae26275bf91fd826f668a8747920ab5d577b6bc8028ae"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-geometry-text.cs",
+    "sha256": "80098cedcd0142606b155f832c84f71674264d319f8bc7bccf47a8899b3d0204"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-geometry.cs",
+    "sha256": "eb7633881b3121a7920340f48ba63d4a3e92c4c17290a0741879afdd067ec8c3"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-registry.cs",
+    "sha256": "8f4a48fd37b7420708fc04b401a85a7df9185be35e2e49819a155ef27eb549c1"
+  },
+  {
+    "path": "Development/ReviewRepair/bait-target-colliders.cs",
+    "sha256": "130486321d3f5aaddc51af54227e7dce43c53e18190d391215a14255609b039e"
+  },
+  {
+    "path": "Development/ReviewRepair/bootstrap.py",
+    "sha256": "1c78bd73a1ab2a9baebf6789079266375c818becdda6223bc10e4116526fd1de"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds-contract-preview.cs",
+    "sha256": "9e98b29c8a6e0d1467912ae4c38b737fc0b109484533dd2c2ec73d74cfaa2cf8"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds-coordinate-preview.cs",
+    "sha256": "9e98b29c8a6e0d1467912ae4c38b737fc0b109484533dd2c2ec73d74cfaa2cf8"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/capture-coffee.cs",
+    "sha256": "4b9e7f974de3bb2821c8f6c552584d6f0ed9511ad2a7da8f41610de17fdcc9e8"
+  },
+  {
+    "path": "Development/ReviewRepair/capture-warden-key.cs",
+    "sha256": "c068045e0362b097fb2d38fb9ba9453d61e5fd2c9a2c20c08a620ec36d2f8d4b"
+  },
+  {
+    "path": "Development/ReviewRepair/capture-warden-material.cs",
+    "sha256": "3763632562533c6c642f39860e19ce45d9084555a3a1144b88f4b55b5f59e91c"
+  },
+  {
+    "path": "Development/ReviewRepair/capture-warden-reflection.cs",
+    "sha256": "90f222566ff775f4b9f573da7f89b80863e0d7901caea44d2423bbf0f86e804a"
+  },
+  {
+    "path": "Development/ReviewRepair/capture-warden.cs",
+    "sha256": "884185dbf8589664d8a4859c885a3df568c9f268b6c02795479809333b75685b"
+  },
+  {
+    "path": "Development/ReviewRepair/capture_environment.py",
+    "sha256": "eceae739097a539354172968d3b3900feb86553c35f01b172bf29c8b1972d36f"
+  },
+  {
+    "path": "Development/ReviewRepair/capture_lun.cs",
+    "sha256": "ae68fc7147e0e0fc3ab1bc1d8123726000aee950efd7370303cf4f3556a1c1b1"
+  },
+  {
+    "path": "Development/ReviewRepair/capture_signage.cs",
+    "sha256": "dd48ca2b0710896fa5e409bba770b47bc05826c61c1c9eeb4d7ec02df81cff9b"
+  },
+  {
+    "path": "Development/ReviewRepair/capture_signage_after.cs",
+    "sha256": "5aa6b9d799caf4e42c427d6d79a2bc8e6891b8dabebb7ebff266924f53cc0bb3"
+  },
+  {
+    "path": "Development/ReviewRepair/capture_simple_hud.py",
+    "sha256": "8c8d3c4126e21ffde4e8f0e2ac5a0dbfd48cad92186bb88c32f5083bfca0bd7d"
+  },
+  {
+    "path": "Development/ReviewRepair/cli.py",
+    "sha256": "c0feedad96d27ffb78b3f28aa201658b8351f8b57092f067c0e5309310904b3a"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee-before.cs",
+    "sha256": "665acb1e2126de6c6bfcade0251bd55a0512b134affefd6ca757bbef72cb23f3"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee-f2-capture.cs",
+    "sha256": "fb9c58610a335c2f1f3016b9ac7e20858adb3275ebabbb38bb650d0ee8efe45a"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee-live-capture.cs",
+    "sha256": "ddbd650552f4c3e7577dd8dc5347e0e9cd7e27a8e4ad10394cb37c82fc76a55e"
+  },
+  {
+    "path": "Development/ReviewRepair/CONTINUATION.md",
+    "sha256": "526de966e1464b97a8dfe6a466c43447a17b0dfca629e2e575065c923207f13d"
+  },
+  {
+    "path": "Development/ReviewRepair/department-depth-integrated.json",
+    "sha256": "a02608e8be6dace7232cabd0c99a6bc8f81023f858d8f7a9864c8488bbf4f739"
+  },
+  {
+    "path": "Development/ReviewRepair/editor-before.json",
+    "sha256": "0366429535795bd312c0178f4035fba48cf1b2f0c7dfd18af32e3c461c90ea52"
+  },
+  {
+    "path": "Development/ReviewRepair/env-capture-2.cs",
+    "sha256": "9c2c9246814819747ae76c9fac53fc686b85c8c261b28a708425ee98543cb496"
+  },
+  {
+    "path": "Development/ReviewRepair/env-capture-3.cs",
+    "sha256": "151aa5c228686717880c5ffdb00a214892ad089c667af522de66468d21e7723f"
+  },
+  {
+    "path": "Development/ReviewRepair/env-capture-4.cs",
+    "sha256": "cd933922015cb5a71e5b7d5befc64535e24c227311c296235217c623ea5dd2ae"
+  },
+  {
+    "path": "Development/ReviewRepair/env-live.cs",
+    "sha256": "dedff4b6bec702008ea19d8971beefb7bb1d3b2984246be2b6eab0ae17fdace1"
+  },
+  {
+    "path": "Development/ReviewRepair/env-load.cs",
+    "sha256": "86c39afae2597d9225746f2102b86c806dbc0c66eed3f28c34867ae052fdedf7"
+  },
+  {
+    "path": "Development/ReviewRepair/env-locales-2.cs",
+    "sha256": "6b17a4bb6b1326b0a03ef3f8dc8ab1873ca262917395a49b271124aacfcb1c9c"
+  },
+  {
+    "path": "Development/ReviewRepair/env-locales-3.cs",
+    "sha256": "6b17a4bb6b1326b0a03ef3f8dc8ab1873ca262917395a49b271124aacfcb1c9c"
+  },
+  {
+    "path": "Development/ReviewRepair/env-locales-4.cs",
+    "sha256": "6b17a4bb6b1326b0a03ef3f8dc8ab1873ca262917395a49b271124aacfcb1c9c"
+  },
+  {
+    "path": "Development/ReviewRepair/env-mechanical-2.cs",
+    "sha256": "27364bca6d44d7bdf432a22b7a42db906934e37b9ed78924e57f996beaf0b6d2"
+  },
+  {
+    "path": "Development/ReviewRepair/env-mechanical-3.cs",
+    "sha256": "03d6401ac757d08e8acee31dbaeae7e3f524a68ca57737d5e30375142ee1d140"
+  },
+  {
+    "path": "Development/ReviewRepair/env-mechanical-4.cs",
+    "sha256": "e458630d08eab91330e04e1143037f653d3395cd7ecb2eb9f7551e2da0670bc7"
+  },
+  {
+    "path": "Development/ReviewRepair/f4-fill-v5.cs",
+    "sha256": "8022bfbc3c9bfbeaf85682763905bf356a9c6646f0bd2a43f87043d2fe782aa4"
+  },
+  {
+    "path": "Development/ReviewRepair/FirstPersonViewmodelCamera.cs",
+    "sha256": "7dde4f7e678f47b288580c8d237ef4111f1983c3ed484ef1832120d66d8d1226"
+  },
+  {
+    "path": "Development/ReviewRepair/fix_build_and_shadow.py",
+    "sha256": "3a0fe3765beb2441282ad7a1b30a1360f46e0a445ee67340ba69274244a5ba5f"
+  },
+  {
+    "path": "Development/ReviewRepair/fps-current.cs",
+    "sha256": "e0fa83bf9bd01073db6cc4d8a11cb4718ededf46eb2014db70b15287f6044b57"
+  },
+  {
+    "path": "Development/ReviewRepair/fps-framing-candidate.cs",
+    "sha256": "806e1eb2b6cb0ac35d3ce5b2f11aea966df11c8c9abf36a5abb7c69167554b78"
+  },
+  {
+    "path": "Development/ReviewRepair/fps-framing-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/fps-slot-nodes.cs",
+    "sha256": "f0a762bd678623ef79f8b04f67390cfc74e7d23f897999185fc168b85a827f90"
+  },
+  {
+    "path": "Development/ReviewRepair/fps_capture.py",
+    "sha256": "4289f7e609f5d33eb0a3b778bdab129c67a3c615bd34d04b9e5ff4c2515ac68e"
+  },
+  {
+    "path": "Development/ReviewRepair/fps_capture_candidate.py",
+    "sha256": "9954121695367c1131110554075ea236a9a46d3f968ae6298ab3be0e8266a479"
+  },
+  {
+    "path": "Development/ReviewRepair/fps_capture_final.py",
+    "sha256": "e7cf78c393567fb44889d263c41691507c2dd50072cbcfcc13e397aa157216e9"
+  },
+  {
+    "path": "Development/ReviewRepair/gameplay_pause_handoff.md",
+    "sha256": "3abcefb87a7a9d16d31777221198c6ed112edae06bc85f1d9669ffab4cbca0e8"
+  },
+  {
+    "path": "Development/ReviewRepair/gameplay_wave1.py",
+    "sha256": "3ce941adb0371553a70b87e2b9f824b9ac8224a9cf55c6ed7ac2b95da90119f1"
+  },
+  {
+    "path": "Development/ReviewRepair/gatewait-open-f1.cs",
+    "sha256": "7c5bdb0ce2f6c5c5a45e39b3f74b530c9f8983535602b7befda2f67f647255cc"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-authored-fit.cs",
+    "sha256": "21950c0c447fb3bbbbc5e8056db34d83cc6cf5e89aff37765fe2949ca0804baa"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-before-setup.cs",
+    "sha256": "5a009b1a05c6ea10da34fcfa31679e1cac53ca82909095d250f0e1c85158b3fb"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-compose.cs",
+    "sha256": "6655344ba6ccc816aa069873ce42849f70ca0819a777c580c5f5cd064d4c21a4"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-final-source-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-frame.cs",
+    "sha256": "15b7734ed4e2f43af081bcf64c8683de84833ad68083e32b267dfacc27b77438"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-import-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-input.cs",
+    "sha256": "25613293a66c7657c8494c76274ebf5b24a0f22b1b79344d855309d904811df8"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-open.cs",
+    "sha256": "7c5bdb0ce2f6c5c5a45e39b3f74b530c9f8983535602b7befda2f67f647255cc"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-registry.cs",
+    "sha256": "8f4a48fd37b7420708fc04b401a85a7df9185be35e2e49819a155ef27eb549c1"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-textures.cs",
+    "sha256": "f43816e9931e5177cf067e5b03673114c5b3de6a58cd192fbb2495d00cf8c703"
+  },
+  {
+    "path": "Development/ReviewRepair/grip-transforms.cs",
+    "sha256": "63a3568d6ccbe7d0649ba1e435045f0d60cc2d2ea6dd7a2aa8e910893b152ea4"
+  },
+  {
+    "path": "Development/ReviewRepair/hero-source-scene.cs",
+    "sha256": "256a040fc58e58c7648d4dbf3221cf8e945355f7231395d416840954d59d83ac"
+  },
+  {
+    "path": "Development/ReviewRepair/hud-fixture.cs",
+    "sha256": "0457aa090b6001fc48bae88b87da5d5c7d6683baac78a36cd645cdedb201c47d"
+  },
+  {
+    "path": "Development/ReviewRepair/hud-inspect.cs",
+    "sha256": "18c332776cbfead995c158c58a0435625b94065612716c8221430518ee2a61c4"
+  },
+  {
+    "path": "Development/ReviewRepair/import-audit-assets.cs",
+    "sha256": "cd8d02c395ae41b4481a0c25859203e5d17a25fd45baf87d89071bafb8f1ceb2"
+  },
+  {
+    "path": "Development/ReviewRepair/import-lod45.cs",
+    "sha256": "b1c2f65d84f40eb16abe153d919a0611c272789cfb28ee1c5a477d152060e7f0"
+  },
+  {
+    "path": "Development/ReviewRepair/import-preview.cs",
+    "sha256": "9e98b29c8a6e0d1467912ae4c38b737fc0b109484533dd2c2ec73d74cfaa2cf8"
+  },
+  {
+    "path": "Development/ReviewRepair/import_model_batch.py",
+    "sha256": "be9877497254c82916ea5d92aeedb5491d60fa0b790e0349d45907affffbc0b2"
+  },
+  {
+    "path": "Development/ReviewRepair/input-open-f1.cs",
+    "sha256": "7c5bdb0ce2f6c5c5a45e39b3f74b530c9f8983535602b7befda2f67f647255cc"
+  },
+  {
+    "path": "Development/ReviewRepair/inspect-gameview-api.cs",
+    "sha256": "e23b61322f5fa763c90fcf650430378b5f8e23e956f6965d754237c3d52d4aa2"
+  },
+  {
+    "path": "Development/ReviewRepair/integrate_depth.py",
+    "sha256": "4e99cf04ceda52f4625f11471dc7d0d831f9ece9950fd76e3d30fd0e5e5de54a"
+  },
+  {
+    "path": "Development/ReviewRepair/interior_fill_v4_acceptance.json",
+    "sha256": "13ba101dcff68e93d3aa175c3fbfad06872342fc9fb86d2c594dfd710531ce89"
+  },
+  {
+    "path": "Development/ReviewRepair/launch-recovery.cs",
+    "sha256": "9a1e4ed9264b924a6bdfaf56c30f6f20561ac958f3f6d6d31e455c09921b841d"
+  },
+  {
+    "path": "Development/ReviewRepair/live-editor-process.json",
+    "sha256": "c64636a47ab1ba06713eb99017cc1d36d2deea42a3bf8f1f4bf2b3478cb66727"
+  },
+  {
+    "path": "Development/ReviewRepair/live-failure-state.cs",
+    "sha256": "5559c9cef04ce0175d0142c9dff8dd243276cfed6ee20f3a0622bd00f98c1cb6"
+  },
+  {
+    "path": "Development/ReviewRepair/live_editor.py",
+    "sha256": "7be0bf0bee0b7c61d93cd5e4c48235e1cf60fc8d8909e108f896275ec24f662d"
+  },
+  {
+    "path": "Development/ReviewRepair/office-fill-capture.cs",
+    "sha256": "27ca010e918f45f7c857b098dfc70e36bbc823236af80e2de23bf3d8860c449f"
+  },
+  {
+    "path": "Development/ReviewRepair/office-fill-v3.cs",
+    "sha256": "f9f8ebc3145c448fdf11d1776331c453d54e9f25d3744c0e15cf1792580ba128"
+  },
+  {
+    "path": "Development/ReviewRepair/optimize-ready-textures.cs",
+    "sha256": "53a41733df0ee489aeebd558edd0a63f17f388a18cf6a809adea272ad61432e1"
+  },
+  {
+    "path": "Development/ReviewRepair/optimized-assets-audit.cs",
+    "sha256": "cd8d02c395ae41b4481a0c25859203e5d17a25fd45baf87d89071bafb8f1ceb2"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance-regression.cs",
+    "sha256": "d1d447ee6326d117621372a3604712bb3a7edf3296f4b8819c114427a024fef8"
+  },
+  {
+    "path": "Development/ReviewRepair/OWNER_STEERING_20261203.md",
+    "sha256": "2950fc2fd38f0a69914b606fcdd6a1ce9a7434de1c5ac46410fa99352462f0ae"
+  },
+  {
+    "path": "Development/ReviewRepair/package_fps_proof.py",
+    "sha256": "b9c622ce59de52b532cb39b0a4ec5e12af42ca8d56f399b4aec1c5a45e200f5a"
+  },
+  {
+    "path": "Development/ReviewRepair/PAUSED_20261201.md",
+    "sha256": "15cf75b2642813fb45ba33abebd98834281a3c90dd66373bfd1a2dfded57e957"
+  },
+  {
+    "path": "Development/ReviewRepair/probe-diagnostic-capture.cs",
+    "sha256": "186f10359e36b104490a0e8704c892fadbf8411905cd6dfd9ce0d5903403ff8d"
+  },
+  {
+    "path": "Development/ReviewRepair/probe-diagnostic.cs",
+    "sha256": "bf0960d44f00e66eb5f33a0747d9ee199f185e68a9f432c065ba7a7c6acedfa6"
+  },
+  {
+    "path": "Development/ReviewRepair/probe_diagnostic.py",
+    "sha256": "0d7c72e57a3ad6c71b0f749948f51bc7e5bb7c209580585a9492f3b98ccc7a81"
+  },
+  {
+    "path": "Development/ReviewRepair/ready-f3.cs",
+    "sha256": "711da6877c850f8dbbfffdd32291f1f2143776f27e8e332d24eeddf87f926eb8"
+  },
+  {
+    "path": "Development/ReviewRepair/ready-f4.cs",
+    "sha256": "7b6e1810e924d0ecdc9701536122dc98b2b1f796772947811c66014b2b9774dc"
+  },
+  {
+    "path": "Development/ReviewRepair/ready-import-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/ready-registry.cs",
+    "sha256": "8f4a48fd37b7420708fc04b401a85a7df9185be35e2e49819a155ef27eb549c1"
+  },
+  {
+    "path": "Development/ReviewRepair/rebuild-floor1.cs",
+    "sha256": "b7a41254db944c98ab6358615714dcf0d9a266d95e45786ad3addc57f0571f1e"
+  },
+  {
+    "path": "Development/ReviewRepair/rebuild-floor2.cs",
+    "sha256": "efbf737a45385a819d6ec4099ba59e82e12983b9b665624f7b5f7e4dbaac1552"
+  },
+  {
+    "path": "Development/ReviewRepair/rebuild-floor3.cs",
+    "sha256": "711da6877c850f8dbbfffdd32291f1f2143776f27e8e332d24eeddf87f926eb8"
+  },
+  {
+    "path": "Development/ReviewRepair/rebuild-report.json",
+    "sha256": "61775d2d0a8fe38ab7c109bb98aadfabeed2efde119fcb6ed37cb7b14a24348a"
+  },
+  {
+    "path": "Development/ReviewRepair/rebuild_review_scenes.py",
+    "sha256": "4ab67d9e0976f5b272f3e994176c6a4a5a8e02f9eb6afab13fcdff956a76f289"
+  },
+  {
+    "path": "Development/ReviewRepair/refresh_shadow_scenes.cs",
+    "sha256": "1616a4e0a4f786b3cf3bd0e70bc25a3f8ceb501d9b7109ac36082474fd50c0ea"
+  },
+  {
+    "path": "Development/ReviewRepair/refresh_sign_design.py",
+    "sha256": "74f7a5b54719070710d1b191f08c8e6d6270ad0146f99f342c9559e5d4664655"
+  },
+  {
+    "path": "Development/ReviewRepair/repair-coffee-station.cs",
+    "sha256": "657e65254b6187c5a37b3e213b5ea8a4f66842a0b7c182eea45b32138661fc5e"
+  },
+  {
+    "path": "Development/ReviewRepair/replace_coffee_scene.cs",
+    "sha256": "bfde25c2e33036549cd7b323756318fccc5311d222e0c4e5f8ef850944cf9161"
+  },
+  {
+    "path": "Development/ReviewRepair/route-start-blockers.cs",
+    "sha256": "0d71eb565ca575f108d66de05331eeaed13cf6b26fc6b97abe5f2f38513daa0a"
+  },
+  {
+    "path": "Development/ReviewRepair/scoped-texture-probe-audit.cs",
+    "sha256": "cd8d02c395ae41b4481a0c25859203e5d17a25fd45baf87d89071bafb8f1ceb2"
+  },
+  {
+    "path": "Development/ReviewRepair/scoped-texture-probe.cs",
+    "sha256": "3377dcfbc754bf9b8881636134fe84ce881fb47c2b22ea2e321eec44af51188c"
+  },
+  {
+    "path": "Development/ReviewRepair/scoped-texture-refresh.cs",
+    "sha256": "2f6a1477bcc34a30e0bc450402ff04f15be5248edee76ab032d5dbab892b0351"
+  },
+  {
+    "path": "Development/ReviewRepair/scoped_texture_patch.py",
+    "sha256": "111090fe1a0c49a7c32e320a161dd14ed1e8729f3cd920b53100f634f8f89a5b"
+  },
+  {
+    "path": "Development/ReviewRepair/signs_portal_v3_acceptance.json",
+    "sha256": "bd425332d5ff2d278b4cfb549acbc9ba1fe54ccba916c32c13189ee09943b454"
+  },
+  {
+    "path": "Development/ReviewRepair/simplify_hud.py",
+    "sha256": "dbb07a3fc3fa1ca132d448077280c5b5bf1df59911ee4853a8ded6e86cb7a357"
+  },
+  {
+    "path": "Development/ReviewRepair/stage_department_depth.py",
+    "sha256": "813d2b638b0112f790e931d818a1dbad80e87e448d0d4acbca3c97b7a3d4b6cc"
+  },
+  {
+    "path": "Development/ReviewRepair/stop-owner-pause.cs",
+    "sha256": "bbe70cf01e25147400364ed9049d736104715f827012a864c99e5dcd075a35db"
+  },
+  {
+    "path": "Development/ReviewRepair/style_secondary_ui.py",
+    "sha256": "27e3cea380f286c5b051bf0a00692941872b65d4740d96c6a6224c9748cb526d"
+  },
+  {
+    "path": "Development/ReviewRepair/try_office_fill.py",
+    "sha256": "f77a56f24875b462de0c491b18b5df891882941dc08189f02297869f5a931cbc"
+  },
+  {
+    "path": "Development/ReviewRepair/ui-state.cs",
+    "sha256": "248901a1fb021731866c5bedb89286d2768805371e0039c2ecd6dab6e3ea63be"
+  },
+  {
+    "path": "Development/ReviewRepair/ui_capture.py",
+    "sha256": "0470cd5305e27189fc901c84c316352cd4aaaf09eca51047f1e3dc4b6da38c4a"
+  },
+  {
+    "path": "Development/ReviewRepair/write_interior_v4_review.py",
+    "sha256": "cd1010df090a84b1e4a33b503783fb24c4c840cbe24e61d200b1e78541f51306"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/apply_architecture.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/patches.json",
+    "sha256": "14c23470a9c970dabeef4e62d9585ababdde07896ab52b3c2343a56eed782c73"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/README.md",
+    "sha256": "624d781ce86eeae7fbd89f118924696f7c4609ba37f9e4cd3476a1b2a84dbde8"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/all_pairs.json",
+    "sha256": "f1088be788273dc8553837a94cec2661c3cfe0f25a2a0728440417df5af61ccb"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/apply_manifest.py",
+    "sha256": "4503a8efd4e4d7cede50512163f291f7f7677a67a67fa8d4daeb4b096c3bd256"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/audio_asset_report.json",
+    "sha256": "463420eed9c9286ec10b0b1abf1e1a877b8b2048d5ed1e6de8b2670b69c02e7e"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/audit_live_keys.py",
+    "sha256": "1ca5b4fa433702af70d915a5613bfbea3b07ea8b462a2ae70f34d87e905aa580"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/audit_locales.py",
+    "sha256": "55af56eb7bbb9203d492290f5f5c915be9a36321e6e5fdb57d1f4fdec0c88f6a"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/BreakableGlassPanel.cs",
+    "sha256": "f7ba4ba2d41f1840258181ca4c6d9d2e09bdd40eda305b8325e24073e06ce2b6"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/build_adjacent.py",
+    "sha256": "39c54d846bc7adc9e0b8d688bc2f4bb4630867359704f3a6811ac6292fb98e62"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/build_audio.py",
+    "sha256": "7c1fa2ad7f889a207e472fea23dfb21d2d958a56d975613a6fa0158f2e40a1a1"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/build_audio_assets.py",
+    "sha256": "843980e116be4237880d7bf2954b72dcae667319a9158a2cba539297334b30f6"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/build_locales.py",
+    "sha256": "28547e1be75af538cfff8c03dc427d9ae5290680a4e329712e33069bbde377be"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/dynamic_missing_zh.json",
+    "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/extract_localization.py",
+    "sha256": "2529ab7dbdd33ee2a8a77a49fb129a438b182693b5afbffc2627e64089d292e6"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/fetch_kenney.py",
+    "sha256": "5d1b0b6d2f0cf902313f4092d57c4caf4a9b0afbdc5d8c8adeb5ac415269560a"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/find_foley.py",
+    "sha256": "521e42e9f3e969f38964fc91bd1eca66d72c6dcf3a14c06980ecfc1fbd4ca730"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/Floor1_GameplayData.json",
+    "sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/gameplay_text_changes.json",
+    "sha256": "581f55e44d979d3dd6c32ad41bdc0357014365cc671237af00f280f365ff7359"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/inline_zh.json",
+    "sha256": "8620e0265a0677d8fb7138152ca9eaf88dabb4e812c81cd70f7428df77d3d7cb"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/live_key_audit.json",
+    "sha256": "6e2a15a9ae7818036ba4c918e9903b7ce868df1d10ff04707415182092470fe8"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/localization_audit.json",
+    "sha256": "2a9ff155c04ed7447c19c60742e2fdd41e9b25255a18ef593fd25deb1818d642"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/Localization_RU_EN.json",
+    "sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/Localization_ZH.json",
+    "sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/make_manifest.py",
+    "sha256": "a5f4c23d776c0e54624dca618fe68d9e040a67080a82f4a4e40dba55ba360eed"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/manifest.json",
+    "sha256": "241703b9a8d8d714705fd9847f31d61669f2e1e5bef8012d7ae91b4e9e4abfbf"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/missing_zh.json",
+    "sha256": "301dc76dbd2b7370fbec304a35f3d676f6d65d17404097656e12ef4069df454b"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/README.md",
+    "sha256": "aad2ea7289e2ae8fd89c4655f168433b8f985783c4385f775b5268b776d1c1be"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/StudioAudioSystem.cs",
+    "sha256": "2abda42f5c58777fdf39df90d61db5f32e886ed7cfc918097a4aa8032a23fc46"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/WorldSignLocalizer.cs",
+    "sha256": "b740896958f323b58ccb6c84e0022915e8505c9ad5f83720c2d0f7591a7e2374"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/apply_bait.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/patches.json",
+    "sha256": "4682b26310ccd09cba8ac11589fce896e987c80c757441f0908d0ce3dd768b36"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/README.md",
+    "sha256": "7a684a4520da5ab74b975d50eb3ef25866ca9af3cd89d1ed29bfd41a55f409a5"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_clip_contract/apply_clip_contract.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_clip_contract/patches.json",
+    "sha256": "2d6755623df76ccebee9aad485058ccbd9005bd69a7f1d1ce10468e06cbce199"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates/apply_bounds.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates/patches.json",
+    "sha256": "5c89f6901498b148960b363d802084487eea5823b5a12447a9e9754233af9b98"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates_fast/apply_fast_bounds.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates_fast/patches.json",
+    "sha256": "5238c9208a63bf9436b11a1dd790511d666a648fbd489df0b3379428c64f78e5"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/audit.json",
+    "sha256": "59d3f5ea330e6c353272c3d779b544212c64f685dc883c196422728f3342694c"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/audit_countertop.json",
+    "sha256": "28df544afe6d19008ef0e7b62610c8115f35533a3b2d050addf1279dc55ba512"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/audit_countertop.py",
+    "sha256": "abf7aabfc94d67785efd3fbf840bb83d6b6f8fe59d65a10c9404663be142c3cb"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/audit_export.json",
+    "sha256": "3626cbae0881c9c934ced08484ff03f2f19cb0fde18049279516365d1465796c"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/audit_export.py",
+    "sha256": "ef43ecc2b939d9f3cc068d25853c3ab9e2e419ece571c03ad7ac79508dee3997"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/build.py",
+    "sha256": "f4bfd5054f79b9c3a63a6834acbb53110ae36e9b5a40d6465a84604adf897eab"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/build_countertop.py",
+    "sha256": "3595e482d09ab3d21bae8dfcbdaef9511c1087707cb6622a359646983638c6c4"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/coords.py",
+    "sha256": "a77d5f5c9e49e8c32e4d5b70e2a96c04c911acf797435350bea9a55d6a37e3d6"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/HANDOFF_20261203.md",
+    "sha256": "642bab6ac6155a3f5d6b5dfc5b519eca7a26b1d3c5c624eaf63286c92bc7af56"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/HANDOFF_COUNTERTOP.md",
+    "sha256": "6d075e27576105717c313c207fbc38fbe284a06dbd9edf3b2a0582aa7ccfc3e4"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/install.py",
+    "sha256": "4675e53035f5ac5612d0d2ba215bbc5f70bc0fd10788a1a62a16e9d9d962d3d0"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/install_countertop.py",
+    "sha256": "22c62d0d628221becc96b0d7bc6c8fdd8233e6f9251da49253c81e66bb64cccf"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/manifest.json",
+    "sha256": "d6cde92cb857f98a11e6bcfca4926fb732a89509c1d71cb221c85242c1daad00"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/manifest_countertop.json",
+    "sha256": "6de5f6af80f639494e2a24ae4f1c86e469220dbdf0ce0fea964bcf8fb6b03175"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/package.py",
+    "sha256": "6f8b335f47cf89e6bb7889ee290b58686731d086fdc7d31f29b1281e41512dd3"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/package_countertop.py",
+    "sha256": "efa154712b1d61dd87944418fa370f6d14a5f0e1375634326242f6c7a04a49af"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/render.py",
+    "sha256": "80beeffbf864e6c1c281122799c67eca21e944a6d2e6234baae4f57262bd0139"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/render_countertop.py",
+    "sha256": "8f27eaec5052fc19fb5657e50d2b3b4ccbdd34d56da35c880d0c752575cedaf2"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_automatic/root_integration_review.json",
+    "sha256": "b6c024b6064222df654375385a4406c683f89476cf8ed2d0f4c9b185e7647b33"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/audit.json",
+    "sha256": "ec40086ae045f72ee4ec84cac9753f9027cbd52041583851efafb5a00a150e8b"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/build.py",
+    "sha256": "a1138fb9c3beff3921a22d95cf5d9298af9220aa1875a8cc3eabac82b11a2a07"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/HANDOFF.md",
+    "sha256": "60097c6b752c500463d20cb73d3c81d071b39d60c6ab52066bc69500080f70f5"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/install.py",
+    "sha256": "3b164e7b5d92ab42ddff765668b81015a370dfa9b4b7e084fa57a46f6bf2c3e6"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/manifest.json",
+    "sha256": "93eeb9769974d8bb3bb645d5c6b26640d64e50f03646d825c86366f2c7e09a14"
+  },
+  {
+    "path": "Development/ReviewRepair/coffee_materials/render.py",
+    "sha256": "290a6a1d6c88df6ab16ef7d0690d13b94f0349d6bd238592d9cfaf6551d4ac98"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/applied-glass.json",
+    "sha256": "b6710398fbb29633e23dcf0b2bc105dceaa8d8673bba1988f0a7a4e5321a3d0c"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/audit_frame_overlap.py",
+    "sha256": "dbe24309eb9b8ac6105eefbdf160a0ff762aa1cb433afc5c2eef9cf3f00b22c2"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/audit_portal_joints.py",
+    "sha256": "a2054eefc03f93a4d71c34149ace6c2a5ee66d6f05539a665eae2687fccd4020"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/audit_scene_instances.py",
+    "sha256": "deebcadb8399bee6de179f30ba792eb778f1d8a19416c43e26460c02ca2a0e07"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/audit_wall_faces.py",
+    "sha256": "51d52cb86cfc8f93d2ed13d31d274822f84e78a956c8fc2961d3545ccbeaba7a"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/build_cpu_modules.py",
+    "sha256": "3076b408579e438022f8b0be08b00e0bcf8d2fd9688bcfad61f5fcce224eec36"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/build_cpu_portals.py",
+    "sha256": "986d22b764407c23d1a225968a7c9dfee77e0578e263d61b4b30d4a4d3ca4cb6"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/capture-after.cs",
+    "sha256": "c953e2774e9f73242c0c43808192325cbb14d3bef202a8d8461e0cb9aea1370b"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/capture-before.cs",
+    "sha256": "3fc8df3606712dc82778c6ffdd30f213e30b068e4c9d850c0ff152b619f31dc0"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/capture-no-shadows.cs",
+    "sha256": "6f8a68a36cc8daa0472c3876e42b156ad34dda71fb908d92120ea4e3ed1a4330"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/compare_source_rebuild.py",
+    "sha256": "1a5579577509a363812e82e2d02e7edad1ef43319f03fc997078ef7553357464"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/compile_preview.py",
+    "sha256": "76e775d5fb0ff6f122a1782ddda96c337bec4eeeb9712b137c9922c3cd131753"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/cpu_geometry_receipt.json",
+    "sha256": "58dd9546f27dcff89db9de26deefe8a4f02c686cd67e2b1c0037692cb662a392"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/f2_entry_projection.json",
+    "sha256": "7ac8d5fd18e061275f50eb8e0517190725c092292a14845fc907c4b20fc0f555"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/F2_PROJECTION_AND_WALL_PREVIEW.md",
+    "sha256": "886d73da0faa49b166d367edf79fdb255660dbf455e0cf55fd5dae77993a2c8f"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/frame_overlap_after.json",
+    "sha256": "14cf5f3baca131c911c3d43af6a69c8e74f35e44e627722e5faef717347cbb42"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/frame_overlap_audit.json",
+    "sha256": "1c1993c41a6e195011e427a9794cbb3e4e76e269e87d75f29824864e7b1c639c"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/generate_floor2_cad.py",
+    "sha256": "6d564abbb380f8aed2781cc575958b5b8d22641864f64d701c7c24873908cd27"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/generate_upper_floors_cad.py",
+    "sha256": "0e72feee95202e93bb239f26093db2b948645763f05d2a7b56b880816ff8cad5"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_cpu_receipt.json",
+    "sha256": "fd1cd820e1785c77b4e70f11ac3042687fa263561d2effdd43b0850976613400"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_joint_after.json",
+    "sha256": "d90fcddd5db2c5e58510f0825dd35dfa0ea0ec4a4c7797a2f29caa98f690d772"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_joint_before.json",
+    "sha256": "5fc8fe59744798e84bf7b0cee390b273bf9e49a64a2fdad4094d349cb4908045"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/prepare_portal_manifest.py",
+    "sha256": "235daaecdb0476b1c322ca71659e47fd2ca2168917f8fe48295fb3e1e3280ff9"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/prepare_source_patches.py",
+    "sha256": "6b29d213a0b5a6ba80cc7450c46239961768d95faa0081077c11ce0ee4d08254"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/preview_one_wall.cs",
+    "sha256": "9a3b7606412474eb32a78b30fddcc358584fa1045889a62531cb80e57125369e"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/project_f2_entry.py",
+    "sha256": "79261a746f63411bdac98c6c57f253f6d370ba896be41ce0c7868c964f11f74e"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/READY.md",
+    "sha256": "38bf926d6d29a7a75ce4be78216ca4b7d67b015246f04df28cfee19bde836eae"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/root_live_review.json",
+    "sha256": "9748f5c04edf6c2b384fb52c6ac8fd795871a6da6f4a54d44f5454f952513ac2"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/run_cpu_build.py",
+    "sha256": "ea2b546d1a608cb9325b6cc65045d148c017a9681d7535e92bf995d9e36679ac"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/scene_instance_audit.json",
+    "sha256": "7639ac874045787be10df31c9ffdb29d621b82ce0df99731a66a6dfe03e29ea5"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/shared_material_isolation_receipt.json",
+    "sha256": "c8e27656fcd53a70754dda39f764558ceb5605646f89e52b2f4a4d6bef401385"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/source_and_bounds_receipt.json",
+    "sha256": "75d70a083f0b6317d9292f7f76b688e81f470e209cd82e5cc9675c1881e2a092"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/source_patches.json",
+    "sha256": "5a4bd46b2682c0fa4e57532c85a934630d892dac81ebc66a55d738f2c3bbea80"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/source_rebuild_comparison.json",
+    "sha256": "6349684103960302258ae3d5869e86a1c562db93eff89d9102dfedd306ac5c28"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/source_rebuild_receipt.json",
+    "sha256": "0043ceb7d459404490b15cf9f6e4374f91504da818d9ec183d3a29f89d7ebed9"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/verify_source_rebuild.py",
+    "sha256": "275baafd7168cd00983d64a71ed6b4e6f06353d2cdece40bb86a3021dd09109d"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/wall_face_audit.json",
+    "sha256": "45e6a6d9414a3a1206d68f71b99e70231d1e3af1620e6c4735644190367b668e"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/wall_preview_manifest.json",
+    "sha256": "22c5d65211b98819f456c7eb44933e9f3cd3070f2192d4a1e6eafd09d3f520f9"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/apply_manifest.py",
+    "sha256": "75cbecb025e0d98416d3090df1b08595341bbc63f9308de35c9a3e22ea484828"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/manifest.json",
+    "sha256": "0ffe1f2746cf7a39615f62f8195350a3d4137a7fb3a74b86263b437fbec165ec"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/prepare_manifest.py",
+    "sha256": "6dc74c36b6c4c7ef53da471d810607e79c67c72284fdca88ca905035e7240555"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/prepare_stage.py",
+    "sha256": "90be551350691a566a2bf5a2932e72d9a344cd68fe23cdc9ab5deb68ead515a0"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/README.md",
+    "sha256": "9838d7f8aa35b14be5049fd5592add2bcaab727ac01886d57e9b810819ca03e2"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/apply.py",
+    "sha256": "d9fd76e3ec39d9b577da7fc1117f33e1b8ebae2a4776436374f39cd49959fcfb"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/Floor2SceneBuilder.Fitout.cs",
+    "sha256": "d523d30b8e976b8a1a449555d7f547bf1f936a0087b374ddc7a90679a5f32b67"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/patches.json",
+    "sha256": "4ecbb1a93419e86b68117777079c2311359e442508b77e6b01ee3ee5dc739416"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/source_receipt.json",
+    "sha256": "fb743f94700f2b56ab4a72c8a7afb5bd95dd554478a1a1716f54cbdda08f2b30"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/build_grip.py",
+    "sha256": "3359a30717a848ed4540527d60405257dcccd6e432ff54d74e1b02e94eaaa350"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/capture_shotgun.py",
+    "sha256": "12a30295028f818a84a446a27825abafc84bb581c35ecf68f8769ce632fa727e"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/contact-audit.json",
+    "sha256": "2ad93648f15953e6213ebf9e2ec27f7a1c5758fb2d1360b96a0b0f829860bd65"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/contact_audit.py",
+    "sha256": "586fed4175acbcd8065db51982e17834d9f2de517457880dfbf3ee3e6e7efcf3"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/fps-current.cs",
+    "sha256": "e0fa83bf9bd01073db6cc4d8a11cb4718ededf46eb2014db70b15287f6044b57"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/import-record.json",
+    "sha256": "f8cda1552bdfd331040ed093a2ed961a16d921932deffe91c8cacc99b2f701be"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/inspect_pose.py",
+    "sha256": "dd63a0cfa39c967d76fb8e4454cd71b4ddf3242d80b143c89feb3840b8e7f69b"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/live_weapon_input.cs",
+    "sha256": "25613293a66c7657c8494c76274ebf5b24a0f22b1b79344d855309d904811df8"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/optimize.py",
+    "sha256": "34cdfb56c85205f0f640c234e1b6babb5128007aea005a02ab759aedca6155fc"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/pose-metrics.json",
+    "sha256": "3fd76df34697eb6913a59f829541bd3e01a4640af08a6524fd94c488958706f4"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/render.py",
+    "sha256": "cdb80a5fa01d8845c929c4b0e18f75c606800ca672d9099360f0243b3690372a"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/source-integration.json",
+    "sha256": "305a55ba41fe531db4b918768a88eac2dbdb875e131f96ff9b90f2b2968b2486"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/verify_source.py",
+    "sha256": "e6a0130bef87fa81d42b42caead86b3178870154d33c23ec301cab1f12538a7f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/after_collar.json",
+    "sha256": "3949374b9e27638f67165ade5854860e1358bda835b172384df894f5cf8942eb"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/audit.json",
+    "sha256": "33015d7432d0c18798b29befd2bea79de7c9f041aaf8935f4370153d510bcf09"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/audit.py",
+    "sha256": "b682305b191c9911a5308d6a9afeefd683eb284860f9f556ae023ef9d38c7a38"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/before_collar.json",
+    "sha256": "7238bc1ea6067a0eba8df81f13edb51956c0fa6485289854f60766c8a54320cf"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/build.py",
+    "sha256": "1f9dcbdbd0141c243a6d800078e8fcf0cb9f67b115436ee28b84f0eee57f399f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/build_fingers.py",
+    "sha256": "0eef69deba72f2315a321060960f470ef9d5e1d4fe39888126d088b33be23b17"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/collar.py",
+    "sha256": "c54ca7947b7489873f0ad0597c87e1df65d999fdf7364fa8b7b6c2304793e48d"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/compare_jacket.py",
+    "sha256": "00bcb763f7ddeaca5951227857338f80b9027892a2551f0a02a57a9119669c04"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/diagnose.py",
+    "sha256": "b4442ec4b9a80892e94eb485dfafe02a60b7184a20c529574f608b86009b5920"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/extract_fingers.py",
+    "sha256": "a3600cca30ee81d2076d42aff603d36ef1fbd7598fd63631f45f2e0266cb92bd"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/fingerprint.py",
+    "sha256": "6a4d7a85583c1639bb4976bfdcfaa5cdd75e95a0835275e3a875e1bef42837eb"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/finger_anatomy.json",
+    "sha256": "e4a3dd44edb43879f767769cb2f18db81e58ea1db28cf1eeb708d0be90abdfde"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/freeze_v3.py",
+    "sha256": "3f3f0512a440eafba91d0e0641f6eb03f831120195b27254a61162951dbee181"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/HANDOFF_CPU.md",
+    "sha256": "d60d8d1a7c4b9ec5138bc968883029149a43bdbd7646675672cb96e869205af7"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/HeroModularPreviewRebinder.cs",
+    "sha256": "3e85d1e5286938e92f56faebdac8665abea7dbf376f98b5dc9ce66e7a504a96b"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/inspect.py",
+    "sha256": "48074b09941d87124f779b12ffa1cd5058fbc99f6f994dfb6d4700e82a36aa4f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/inspect_neck.py",
+    "sha256": "4d49caf9a33ba51e84870ac379c9fddb2e7bd48458d7f138c0fb560dcaf2808a"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/install_v3.py",
+    "sha256": "4948d999e0ac9ed1c4e445f83ae90e051374acfeba38a866114960431197e948"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/jacket_comparison.json",
+    "sha256": "53a0780dd3f5f5541f946396790b4197a1241729874aa8a9073cbd3451a0be70"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/modules.json",
+    "sha256": "a11d486a477d94a708bf011d9ed2e8225bf03585552c40f49fe8bf1797e437bc"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/pose_shotgun.py",
+    "sha256": "32ba4fe0f97117494d4d5908eb29d61c02ee07fd0ef5a379b2be8d4fe4d92c2b"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/render.py",
+    "sha256": "3a6e17ab5697665bd33d63d154c82c9a791a32627bca1159125bd1801f1a06b8"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/root_collar_v3_review.json",
+    "sha256": "6136a465a400333f6e4a6ef5e848a84eae78045e7c9aa8d17c2db82dd0571772"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/root_tailoring_review.json",
+    "sha256": "146b52882dc4b022a8ac0e1a7e0821379f8fccdfd939f0e5373276ba9c58c79f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/audit.json",
+    "sha256": "0d02c1d722cd70eddc110c9b51294da99a77b89a44609d114e579a8c20d133d3"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/audit.py",
+    "sha256": "76c96c7b19eb2ea5f34b2f2ff94035638577f51e70d221578f35303947cfe556"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/base.json",
+    "sha256": "23eeb3a3b1433efdc609f281c732c77638050b164ebad89a376622bb3e6891b2"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/bootstrap.py",
+    "sha256": "174fbfda8297d1cf3f0f724d56b22a90bf7a23aed3207f3287c8b07646c71ce1"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/build.py",
+    "sha256": "6a787cecfc50fad803b12f262b7cce07c90abae4046e43bc0b766a4f9a3ee644"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/coat_topology.py",
+    "sha256": "c7de6939632f1f75b0bb018f9a572a3355ac00226d2db4ee607e3610ade94d16"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/HANDOFF_20261203.md",
+    "sha256": "bfc0643c853805f63f749841933a7a045a3525a9728565ac10f87afd554a98af"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/heat_candidate.py",
+    "sha256": "96529ef3bad8b81908293615829e8c0d6a3c5ebd5543bb1ca2a940e14fd10d4c"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/install.py",
+    "sha256": "3b164e7b5d92ab42ddff765668b81015a370dfa9b4b7e084fa57a46f6bf2c3e6"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/manifest.json",
+    "sha256": "17a5dc147a39d8a3296b98aa93fe5b32445f0725512b9d0c3be1a85152f1d934"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/neck_audit.py",
+    "sha256": "736874837aad1be75430b34b5565d20640fd78d806a784f122ca3095f37efa3e"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/neck_surface.py",
+    "sha256": "ab3652e37023c3d6aec1d507e86362c13f9c332919c200432446a604bfd2adaa"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/PAUSED_HANDOFF.md",
+    "sha256": "7bd833d83f6749f059ee16710ecddf59eaad74e42e5a59abafbe1b312c1a4cbd"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/render.py",
+    "sha256": "c1d9b860250fdf693633a660191ae958e71cc04117df3c5f7c073e39b6e69a07"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/seam_audit.py",
+    "sha256": "2e8bc84732b9a86a24c3c43e05feeee1f2ab9ecc70ecdfe0f8fab97ebda8ac23"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_rebuild/source.py",
+    "sha256": "27c7331a2ce19c92cd163f231be8e9f7c12bcd8988a1e719adbac052b975393a"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/apply_lighting.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/patches.json",
+    "sha256": "7301f21781e7759e6e0d5def50d4594a71e3eb14b207de59e44efac329e043b4"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/README.md",
+    "sha256": "5296802b9694b05e8b44024272e8b99daa105f7bf8169f16609a123d37e830c6"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/apply_lighting.py",
+    "sha256": "d8649fec38899589f7c4507b989d1311ece6965daf123537ddcd683806eff365"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/DepartmentWallMaterialBuilder.cs",
+    "sha256": "13a49a2fa093bd2ba18569dea92dc29aa919c95fc7d498bd2f6594362369b41f"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/independent_environment_acceptance.json",
+    "sha256": "2c1c1a650644fde131a57f9fa8f28eb4b2bf9288aba936c0187f7324d6ad89a2"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/patches.json",
+    "sha256": "ae864a54b3f546d6f3bb3b76a735c40ea08275f8ca50a142d8361b2a86b7d87d"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/README.md",
+    "sha256": "88eed8fe5c20d3b44d08e17f037ee226d2bfa321bd771b129489168eb26ddce4"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/source_material_receipts.json",
+    "sha256": "4fe053217174c4a773bb6d28ea3cd80a65f63d4b32ff8f3fa2d5032823cddacb"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/applied_receipt.json",
+    "sha256": "c652c8ab6a29b9b29be26a8c8648cf713094558ed4fe39e9990fb4850ee2784b"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/apply_integration.py",
+    "sha256": "fcd874cf9f3959fb9bab2e13bea3a7700de949e09f89ed0446a63f11eda68a7a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/apply_portrait_aspect.py",
+    "sha256": "276d540cdb789577b60c73ffdbded388a45a698e6a3e0d86f4170de46a1f1932"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dialogue_ru_en_zh.json",
+    "sha256": "0f4e45becf2cdbbab784cd20328b0e3bed0ba94bf2938c0ebc0ce423d95c347d"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/FIXTURE_README.md",
+    "sha256": "4af58a9b63bb87f1f8d0098a7580cc12d903cd72497ac6fd058ca4a476357b1f"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/integration_patches.json",
+    "sha256": "ca69be65a2894f970e5ca44cf30e552f1c2589aef13593eb5667b26efed91c32"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/INTEGRATION_PLAN.md",
+    "sha256": "aa24ef4016e9188ee1e83cbf41156d4f7847c75e987bde2e10d68723e0cd37bc"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/integration_source_receipts.json",
+    "sha256": "8e00d2fa0183e144eeeabe34b63bed4b2a197839d3b938342ff75266cae8126d"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/launch-fixture.cs",
+    "sha256": "20087014bb96c48cf9b2a88245d4407f1059a60502b160a6a88f09cdc25b7aeb"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/launch-native-passage.cs",
+    "sha256": "f232ee76b3d23d72b09311480143794a5c2ce49023276edd9b046c05eaec330a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/LunEmergencyExitPresentation.cs",
+    "sha256": "2a0470dfd224d25b7045413e5f12bc7e0bfd612b19fd302c56f0f132757d10fc"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/LunNarrative.cs",
+    "sha256": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/LunReserveTerminal.cs",
+    "sha256": "8ea1cefe938ee435b5411031c15702f60a6962f0e0ed5f921b0a70d87e6e047a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/LunSceneBuilder.cs",
+    "sha256": "c4e05d484db4f3da62228c35e4adaca06bdd0038a4955e75bda559dfa422ec84"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/portrait_aspect_patch.json",
+    "sha256": "5d1fff69842075aa9b402851a7495d3df6fbbff111395b30284df32a0c4c17f5"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/portrait_aspect_receipt.json",
+    "sha256": "52f3f0d46e79c6888aed4cb0aa2659423e20de3f26af69bd8469668a6195ad31"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/prepare_dooropen_patch.py",
+    "sha256": "fef2fda607bd49cf220ef76a3b1cbacbe2068f7f3b6f9c2519912db43fd87b10"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/prepare_dooropen_phase_patch.py",
+    "sha256": "b1d5da88a4fdf1effcc85169b82ced7b0fa11e1ead9290b4f213579a0d6be13f"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/prepare_objective_patch.py",
+    "sha256": "e128d9212ee1309b3d1e11c7e6121561d3d4a6e203a4b37b229a4604f406d3e7"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/READY_INTEGRATION.md",
+    "sha256": "0219d7556135b3503ba627084ad77090092f2221c88049808c8520fc51599954"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/ready_receipt.json",
+    "sha256": "8d28638d54769ec168cf561b80571119c1d5bca5568854b9bddc09ba25d5e4e5"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/source_receipts.json",
+    "sha256": "e93e71994666ccb7d29245af9ada26d8a00c84fbf9bdd22de993020f8b965d3e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/fix_lod_target.py",
+    "sha256": "8a33f1a2c1070db0d644b3510186d8788aa96a62e932a1c12197b7053375c425"
+  },
+  {
+    "path": "Development/ReviewRepair/models/gpu_status.py",
+    "sha256": "c9e541aa3bb363467d4991dcc93e0ebbd4f37d6303725f41ac6949dbc5ec139f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/human_anatomy.json",
+    "sha256": "3b19030540d775cb34d581fae917b6788cf75ad98f026f9b623eccd0fcb6b68e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/inspect_cache.py",
+    "sha256": "11084af5e1d7383174c186224e963d19cc56cade20ecf61760e7b8135d3739ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/launch_head_l4.py",
+    "sha256": "cd06e831ef0f428affa641f7f11f10938f94aa3dd2a8e43f015a4718806a3e83"
+  },
+  {
+    "path": "Development/ReviewRepair/models/launch_l4.py",
+    "sha256": "88f9283025259158d1fe2b132f104bf80e6beba0785fe0d4cad3da474d630a9e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/launch_lods.py",
+    "sha256": "0fc0d120d289104b180559f75cf49782d05718106ff8359853a20e533b7529d4"
+  },
+  {
+    "path": "Development/ReviewRepair/models/mount.py",
+    "sha256": "e0b271ccd962fa6a16ca23b9b5f1b8b4b807c1370e96fd66214a5903bc6b34f8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/PAUSED_HANDOFF.md",
+    "sha256": "07689d478ded9df087d6abe68955c630144265d599319105817ce3b84d6ae7c9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/pause_owned_gpu.py",
+    "sha256": "0734f485d6b24d3952bc64baaccdf5227a02d33f9ec4aed2600a76baa0921fb5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/preserve_colab_pause.py",
+    "sha256": "7c3aacdc76b11b242356f49ccce0aa58ef0800f6baff95a771ef8f85d27e008b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/release_colab_pause.py",
+    "sha256": "e68a4b3067bb1a9a11be4be5d1cf1acc27aea4611e8751f630326cacbac82b13"
+  },
+  {
+    "path": "Development/ReviewRepair/models/restore_l4.py",
+    "sha256": "cc5f35e1b16813c1d917c079c4421183783e6ee1abcac1e18698c7cbfd03371e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/run_review_lod_decoded.py",
+    "sha256": "56e5f6d328149399724c81b191319b69412dc0ff8007e366709e4b53b396535d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/upload_designer_head.py",
+    "sha256": "5a7e4dd09efa9b4b0625487ab2e391c218fb9d7e442ddc0ffc4c97628cc16fde"
+  },
+  {
+    "path": "Development/ReviewRepair/models/upload_head.py",
+    "sha256": "4818aa72b831ae4ae3c063744a642a5e91b4110f5e9627ce41b13d07b9f8c015"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/AaaGlbMeshFixer.cs",
+    "sha256": "262a9942266affd54c55a7e62c123eed19371ca68494535b0e829c8308783ccd"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/apply_manifest.py",
+    "sha256": "75cbecb025e0d98416d3090df1b08595341bbc63f9308de35c9a3e22ea484828"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/manifest.json",
+    "sha256": "4e6508f24a0bdf152eb4ca52d4ced7148736cec387d5457bf95097510137652d"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/prepare_manifest.py",
+    "sha256": "cba74e024fb1c8bd060d4e8304144822fc74b5cfe9e019f7b19a2a32961a3c4b"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/prepare_model_stage.py",
+    "sha256": "50f1e244e1a769760b77a944b5ffaf8f029b124bfdded3a82eb50c3ee48d86a5"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/README.md",
+    "sha256": "fd2a0eb5644f930f75b7073652f5882d22300f2ce7eae31c2fa62d0ca5954fe6"
+  },
+  {
+    "path": "Development/ReviewRepair/native_lod_bounds_policy/apply_native_lod_policy.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/native_lod_bounds_policy/patches.json",
+    "sha256": "bf833a9b1b5d1adae3c9392f0f234065a048382c25fb1550d1451eb849f01dbe"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/apply_ordnance.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/BossOrdnance.cs",
+    "sha256": "ec56b78077c079e63e93ead51cbb754e324e58396fa0284495ef422f3bf600c7"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/lifecycle-regression.cs",
+    "sha256": "d1d447ee6326d117621372a3604712bb3a7edf3296f4b8819c114427a024fef8"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/patches.json",
+    "sha256": "ae857a1e29f16bf4f78990a6c4bbf5eac49e80fe9bb5d414e0e8a9f012732a99"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/README.md",
+    "sha256": "11f892743ed6fcda03b08c2083a4141a034dd73b03c779bb73caaf9b83d48147"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/analyze_input_run.py",
+    "sha256": "3fb5818ed63d53a5db7cf8af121fe16f8ac4b521a97e21519edcefe6210e719e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/FullCampaignInputDriver.cs",
+    "sha256": "3d84fa7aed6f0d4de0c7c5a5a01ce085dd5e12ae4b668af813be86957196b402"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/launch-full-run.cs",
+    "sha256": "c6c4fbc9a7a5da69527bdad01372d408c5e8a318d28f60d88d4cc3a6048fd64b"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/preflight_report.json",
+    "sha256": "5e6408c72269963d2ecc0225bdd10de75678c5ae7db8fdd33bdf4cf8cfe359c6"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/prepare_input_run.py",
+    "sha256": "9f82c89ea80a88cf874c6205142ac6f7689b8a2d5ab76c97c5cb3e91c5afd204"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/README.md",
+    "sha256": "6ab0939562ddf7fc95a63f69ec0f20fec77d41be5d2067c73e0cae76224a095f"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/status.cs",
+    "sha256": "c1a661086a80f06c57fbf4e7ff94466c45279af3434589fcc2622a8365435906"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/stop.cs",
+    "sha256": "beed10f011ffcab3bad1fa9950015902b0bc44b4dfe0da137419850496a3c773"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/update_preflight_docs.py",
+    "sha256": "0e90a1c0687d866122f625bc905af6f76a6c92666475e51b036dfd8567058e1e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/analyze_input_run.py",
+    "sha256": "3fb5818ed63d53a5db7cf8af121fe16f8ac4b521a97e21519edcefe6210e719e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/FullCampaignInputDriver.cs",
+    "sha256": "7f9507ec279c878ae8522cb76f6fbc00c06173ee9db666849de4ffaca807117a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/launch-full-run.cs",
+    "sha256": "12866ba9f886d6b5b92716f222e0863df07fdd5af5f11858c0a011b543ed599c"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/prepare_input_run.py",
+    "sha256": "9f82c89ea80a88cf874c6205142ac6f7689b8a2d5ab76c97c5cb3e91c5afd204"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/status.cs",
+    "sha256": "c1a661086a80f06c57fbf4e7ff94466c45279af3434589fcc2622a8365435906"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/stop.cs",
+    "sha256": "beed10f011ffcab3bad1fa9950015902b0bc44b4dfe0da137419850496a3c773"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/analyze_input_run.py",
+    "sha256": "3fb5818ed63d53a5db7cf8af121fe16f8ac4b521a97e21519edcefe6210e719e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/FullCampaignInputDriver.cs",
+    "sha256": "d7652a1154243d0b6b43c4b27301e858bfb94240b29b0484dbb2cd71f09e69be"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/launch-full-run.cs",
+    "sha256": "606fe59cdce6f646e9c6c6012555d8b83c8f0646cd9ae99377955dac346355d8"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/prepare_input_run.py",
+    "sha256": "9f82c89ea80a88cf874c6205142ac6f7689b8a2d5ab76c97c5cb3e91c5afd204"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/prepare_tactics.py",
+    "sha256": "c74d5bccdaecd38b1c4e8315f4b1f4ae4448007d7160bc6b4fdb9f9d0e1a5302"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/README.md",
+    "sha256": "5723fd15f487d27dc08b7d4bfc187ad826c3aa5a3680eb2f9b2913332a1ef70f"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/status.cs",
+    "sha256": "c1a661086a80f06c57fbf4e7ff94466c45279af3434589fcc2622a8365435906"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/stop.cs",
+    "sha256": "beed10f011ffcab3bad1fa9950015902b0bc44b4dfe0da137419850496a3c773"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/analyze_input_run.py",
+    "sha256": "3fb5818ed63d53a5db7cf8af121fe16f8ac4b521a97e21519edcefe6210e719e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/FullCampaignInputDriver.cs",
+    "sha256": "66a550a76d869d66be7959dd4061babfdad0679e34a08a98c1d3f44235a5bb8a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/launch-full-run.cs",
+    "sha256": "257607218f2c21b138d1ce66eb48a6d57fffe9fbdce76cc15df8da75a8d552c4"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/prepare_input_run.py",
+    "sha256": "9f82c89ea80a88cf874c6205142ac6f7689b8a2d5ab76c97c5cb3e91c5afd204"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/README.md",
+    "sha256": "a53523898bf622713fe4792d29ccfb91f7182922989f9e7768682ee7366317b0"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/status.cs",
+    "sha256": "c1a661086a80f06c57fbf4e7ff94466c45279af3434589fcc2622a8365435906"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/stop.cs",
+    "sha256": "beed10f011ffcab3bad1fa9950015902b0bc44b4dfe0da137419850496a3c773"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/analyze_input_run.py",
+    "sha256": "3fb5818ed63d53a5db7cf8af121fe16f8ac4b521a97e21519edcefe6210e719e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/FullCampaignInputDriver.cs",
+    "sha256": "113617ee2d04c58ffea2892f8847ea0f56b4cbc61208f6b81922b1f0f0ab0f59"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/launch-full-run.cs",
+    "sha256": "237767c16285fea3e2bf9b1fec262c4fe1942fdd9beecc24b8101688a385f5b9"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/prepare_input_run.py",
+    "sha256": "9f82c89ea80a88cf874c6205142ac6f7689b8a2d5ab76c97c5cb3e91c5afd204"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/status.cs",
+    "sha256": "c1a661086a80f06c57fbf4e7ff94466c45279af3434589fcc2622a8365435906"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/stop.cs",
+    "sha256": "beed10f011ffcab3bad1fa9950015902b0bc44b4dfe0da137419850496a3c773"
+  },
+  {
+    "path": "Development/ReviewRepair/release_checkpoint_audit/audit_release_checkpoint.py",
+    "sha256": "a21a10b163e576674459c3b731c2235b8d51cec73b9d19bba06c6ef818b46ae0"
+  },
+  {
+    "path": "Development/ReviewRepair/release_checkpoint_audit/README.md",
+    "sha256": "9ec9e8015f5d3441f1c51eb7a658abc09ca1da6a6e527e72715fed0f788cd8ac"
+  },
+  {
+    "path": "Development/ReviewRepair/release_checkpoint_audit/watch_genuine_saves.py",
+    "sha256": "5279f8180e093c6c1894d0b1f894f29a089b4f0cab1d066596b13a1a8ef846ee"
+  },
+  {
+    "path": "Development/ReviewRepair/resource_budget/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/resource_budget/gpu-live-samples.json",
+    "sha256": "4a48d431225e73b96bd719aab8efda7fb97e9e11bfeb3629996b5f50712e5aa2"
+  },
+  {
+    "path": "Development/ReviewRepair/resource_budget/live_editor.before.py",
+    "sha256": "e5a19fe67f6d28c3cede336e476caad3d27424e338103b66e1d2c8f1f6ee75f8"
+  },
+  {
+    "path": "Development/ReviewRepair/resource_budget/README.md",
+    "sha256": "99878e005819a1c9001398d156ba0b209a43378331990a19198e8049de052de5"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/apply_catalog.py",
+    "sha256": "2c1dd024452d05e160e7c6e64c969c0105b358a06ef71436450dcbe2103e0cea"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/new-files.json",
+    "sha256": "27817967c1638a7d11da3559c7939b1d3cf091e8710bd03b53c7064de30f32ff"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/patches.json",
+    "sha256": "be95e963ec6e5bf0bdc9b904ac99514491ecfaa856cbd4154dd605983c36506a"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/README.md",
+    "sha256": "b72d5bc289cc7455257c5e2d38e59e6aebda58f6bcab06dd1038166a16f53d0e"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/apply_lighting.py",
+    "sha256": "1a25b3b9c564eb2e8fc555a2a0caa5a665fe78c9f4d0f26f6d40025b83f73dee"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/patches.json",
+    "sha256": "d83885a917f525ac6390f06afa4df36120c6d27fe38ac7dedbff2c2e53f5b1d9"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/prepare_lighting.py",
+    "sha256": "dd65e545f8f5fd18051e4223634fd563f98a5828ff429581f9e296894a4131f8"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/README.md",
+    "sha256": "b7d23730bfce10e55592b8d7fc3dd858f744bc55ada5602e19b7c57b91bc135c"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/archive_audit.py",
+    "sha256": "943e0665215ec45bbafdb0eaeec22629df9c049659cab3d818222b5a07312531"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/archive_manifest.json",
+    "sha256": "00f3aac1e78998b352da8479fdbfed34ab33480438a6466d0b9664d2c2354638"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/archive_unused.py",
+    "sha256": "c96f860fa7648ce9326b6505679ba6851419026e23187bbee0c8e45919d733e1"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/audit_stage.py",
+    "sha256": "6886e4906c47a928277efaf4ba21a1cd34528789ad10a7c49d7a39ffeaaee3a0"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/closeups.py",
+    "sha256": "10d81fc28c2b94c0d0160ced4fc4985f15ac7d68dad7da6c3efe321dc32c2ba6"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/HANDOFF.md",
+    "sha256": "d98878aad9109414dc78151430a80b0c9576daebd27be14f50626585b0e77c81"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/hero_components.json",
+    "sha256": "7a2fbab01fa0184a6aa741018a942ff39bf6cbc7aaf64e06426c54a7f9607812"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/hero_components.py",
+    "sha256": "b366dd90ad52907c706a938aeb361a28fc847f9d83756919000323b1a9ddc4d4"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/hero_stretch.json",
+    "sha256": "c3927e08d499daf1f3a9d1e881be00fe2e576b268c8e7cdc61e94645c705d9bf"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/hero_stretch.py",
+    "sha256": "9ddea96441b1c4363bf5da08dcbb38c45e948ed3761e3dba25f723c3afbb4dd1"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/inspect.py",
+    "sha256": "b8d10c8fe349a79c108e03d554f5bbdbcaaed4f119fdb6f83d4a5b0393a309d5"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/inspection.json",
+    "sha256": "6394331e938d5e00626489efe4e25503be20d37aa8786786422dbff173e85392"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/install.py",
+    "sha256": "95f051a1fe006ef2c9a4689dc9f1534c174d1d38cce3ca4a3556715d3844da68"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/manifest.json",
+    "sha256": "4fa643e9d72e2335e5262dd7aa7c1aec12fc7e9a5e1b0dd61dd6fdddf7e4045c"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/optimize.py",
+    "sha256": "9103e1905bf94e88d4d99b648cf9e934933064aeb335c800064e377bab711cdd"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/prepare.py",
+    "sha256": "8a1dd79efe57a7cbb2feb52e258333c63fead8e0cf843448f41e29c899158219"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/regenerate_shotgun.py",
+    "sha256": "6aa282695f41224233f3877495aa641cf7124b532014e25653799a2d94c17672"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/repair_hero.py",
+    "sha256": "2ebc58e14865c46f4a19c7e5c0cdca4e0cab91f69968cf0f29763eacd02424b6"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/repair_hero_first_candidate.py",
+    "sha256": "866abc80df6f25bab06d06db15f7fb9d37e599bc974ebe63a724ed18add0e568"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/all.replacements.json",
+    "sha256": "3649173aa0b6091168db03e35692d644f11f3e5dd468b4c37359b897cc440f4c"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/build_cad.py",
+    "sha256": "581564808a87b744d87d203ddafbf0793c9112e86afca0edcbf309ce78f121f3"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/environment.replacements.json",
+    "sha256": "ffa6379acc4bacfe975607e17d88d4a93fb461dbb1f9d6c08b92829b5886626d"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/EnvironmentReviewValidator.cs",
+    "sha256": "e9b36af9789c49484fb32f815243f01561cd2b5df1e20398544196aa23ffecb4"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/HANDOFF.md",
+    "sha256": "19fb225a8070822d200ae4384f0bf6df8bcae10b2a01436c0c36722ea615f88f"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/install_visual_stage.py",
+    "sha256": "f785fcbb9704e445dface11c01f632eccd3466fe6ec448ad2e56496952c9b751"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/lighting.replacements.json",
+    "sha256": "70437dd8001b2a6c3f8f8793604bd077f6b466fcb6895f4c00994964b4a188e9"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/localize_screen_art.py",
+    "sha256": "850d6deb902fe0f312aa78c1b998b95f3edaa5316172f438ee1787847963795f"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/make_screen_art.py",
+    "sha256": "c2f6cf314ea6d1606acd7582f6f50fe768994269f98bdd0e6e8c816eea914c4d"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/manifest.json",
+    "sha256": "1446cb9e51379891213526644d00143980a526b8c13d70c8b5c2bd52f5afb971"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/prepare_package.py",
+    "sha256": "050252c897e5e0ae1a8a26b77b623f8cc5484052911c103a62084e5e15a20b87"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/SceneShadowBudget.cs",
+    "sha256": "b688a826b4e82fbee2518f7a2572a31246ad116aed14078ba4e8a8b0a336172f"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/signs.replacements.json",
+    "sha256": "6f3bcc83ea0c49ad690f5f99a10b2b52d707dd8ad4e68cc46c8b4dce9ffd3ef3"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/stage_environment.py",
+    "sha256": "6110ca8f098283bdbf0bea4487340e9145acb81efb9e1929fd1169cacd87b98c"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/stage_lighting.py",
+    "sha256": "f6a37324e3f8f21fc6ec7db363db66913933a409897169577940696adc047540"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/stage_patches.py",
+    "sha256": "03fcee930498f06015c96a5d916ba35d9793bf5bd365fe65d918bc6f2b5a2564"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/wardrobe_shadow.replacements.json",
+    "sha256": "13c5bd6af22daabe58f2dd37a4ac1ace170236d4d7605ec0488bb1519182f8cf"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "bdfa7da6d96867f498f869c2131b47bcedf4fe68ce26b33ab301c6cf92a1499c"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "fe2fe809a15d6e5fdfc1b73dd19faf51c7a6ca79d385ea49150f6fca4e196126"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/compile/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "bdfa7da6d96867f498f869c2131b47bcedf4fe68ce26b33ab301c6cf92a1499c"
+  },
+  {
+    "path": "Development/ReviewRepair/architecture_depth/compile/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "fe2fe809a15d6e5fdfc1b73dd19faf51c7a6ca79d385ea49150f6fca4e196126"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/Audio/THIRD_PARTY_AUDIO.md",
+    "sha256": "83ce04907ee855dbaf213bcacd5c7b6e1e3da47cebe39f573be460af2e2ddaac"
+  },
+  {
+    "path": "Development/ReviewRepair/audio_localization/Editor/StudioAudioRegressionValidator.cs",
+    "sha256": "b73bcf5e7b2eeee4cf89576091119a3e51c789f1d4923bf5cf487525569f231d"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/compile/PlayerFPSController.cs",
+    "sha256": "33990f00e69bdd98bf1afc3320b1740184e49c76f18a5ddce0341420d6730ea9"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/Editor/GameAssetRegistryBuilder.cs",
+    "sha256": "56b0683de5f5c7c2db54d2800ae702be08dbadeebf8a3bec851f70f3cd02f7ae"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/Runtime/PlayerFPSController.cs",
+    "sha256": "33990f00e69bdd98bf1afc3320b1740184e49c76f18a5ddce0341420d6730ea9"
+  },
+  {
+    "path": "Development/ReviewRepair/bait_cad/compile/Editor/GameAssetRegistryBuilder.cs",
+    "sha256": "56b0683de5f5c7c2db54d2800ae702be08dbadeebf8a3bec851f70f3cd02f7ae"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_clip_contract/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_clip_contract/Editor/ModelReviewImportSettings.cs",
+    "sha256": "3f5d5815a9814b32addaf87c0f600a4f91d002cfa5e04c1ed5e7c68b60ccadfe"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_clip_contract/compile/Editor/ModelReviewImportSettings.cs",
+    "sha256": "3f5d5815a9814b32addaf87c0f600a4f91d002cfa5e04c1ed5e7c68b60ccadfe"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates/Editor/ModelReviewImportSettings.cs",
+    "sha256": "9f752f71bdd8cf70d0f41cc68f93b583cda67384a666c15d10b8fdeea8b09cd3"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates/compile/Editor/ModelReviewImportSettings.cs",
+    "sha256": "9f752f71bdd8cf70d0f41cc68f93b583cda67384a666c15d10b8fdeea8b09cd3"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates_fast/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates_fast/Editor/ModelReviewImportSettings.cs",
+    "sha256": "5c01d9e5d8ae3b2e1a6cdf8b6c1ac659bb132ec12a038cdcd4a7a851665b9243"
+  },
+  {
+    "path": "Development/ReviewRepair/bounds_coordinates_fast/compile/Editor/ModelReviewImportSettings.cs",
+    "sha256": "5c01d9e5d8ae3b2e1a6cdf8b6c1ac659bb132ec12a038cdcd4a7a851665b9243"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_fix/applied_f4.json",
+    "sha256": "b1bce15ae51ae8eaae2cc2c1a0f68d96195843db68a7799f2ef7a918a2eca453"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_fix/capture-fixed.cs",
+    "sha256": "1541bd37c2a8fd0b7270c1a158b665c75e60f2ff48a28f16b36386d79cdf5799"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_fix/capture-offset.cs",
+    "sha256": "8e157c50c96f9328c89fc201156da84aa109f5f07dfee272f079cc935dc3e5ce"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_fix/manifest.json",
+    "sha256": "c063dd0b02382cf1c44cb16fb16d19597ed3826175ed8f9215b6f1c0528f4602"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/portal_fix/root_live_f4_acceptance.json",
+    "sha256": "ea23cd6b9aeb92db7cfb810347f6d29f33f099b98230bc67da96c23b80d40e35"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/preview_compile/PreviewWallCompileOnly.cs",
+    "sha256": "bce08d682ee7a9b572c5db6a5c0ba02d51e2654bffa678fa80bb39722fad1d37"
+  },
+  {
+    "path": "Development/ReviewRepair/env03_security/preview_compile/receipt.json",
+    "sha256": "0fa52c56109c494077c7a622ba8f4eb28ce667f69f3d2035a597b4d4e8734af7"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "f15703d53398daeccbd06c46c0a2adad3e12c4b977aa0ef0febcec06051da27f"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/Floor2SceneBuilder.cs",
+    "sha256": "161caa1277dd2f171a4c398c36fdcaee7742a977ed9415623960bec2d9ab320d"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/Floor2SceneBuilder.Lighting.cs",
+    "sha256": "ce259c5d1aeb17dbd7a0c87c7150aabcc3dc3ef31cf4e51ebb1cd25b4a0508ab"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/Floor2SceneBuilder.Lounge.cs",
+    "sha256": "2e14cbc3172ee085248ccc574c2686439d616b7125f835cf181aaedf1b4f8c06"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/UpperFloorSceneBuilder.cs",
+    "sha256": "f4e5d82472bebd8bfa7ae3c30556f1b725cbf0f0b7bce910e83a055e540e2b47"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "c362758df1ad7bcae8f047add9d2680e3222c2015eb32717403db948f32f3eaf"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/upgrade_clearance_fix/apply_fix.py",
+    "sha256": "e6bda9871f2304b858fbefbe4e5d84fa6b02386915c9e34374e90365e14e67e3"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/upgrade_clearance_fix/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/upgrade_clearance_fix/patch.json",
+    "sha256": "f9e00805b6797a93d7180b54ddb8e88cbe0bc0344b7cfb917efdbab20363adfe"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/upgrade_clearance_fix/prepare_fix.py",
+    "sha256": "23024e5c888f882f1b2ab601968a0f6b0d2e593e7a03113d7a334fdedf29a968"
+  },
+  {
+    "path": "Development/ReviewRepair/environment_density/upgrade_clearance_fix/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "ed5b5bcde6f75b11631c9a3284396f27be0bdafa2ca8b4ed9fd43e6f3792acbb"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/f2_portal_ceiling/compile/Editor/Floor2SceneBuilder.Fitout.cs",
+    "sha256": "d523d30b8e976b8a1a449555d7f547bf1f936a0087b374ddc7a90679a5f32b67"
+  },
+  {
+    "path": "Development/ReviewRepair/grips/models/fps_hands_shotgun.json",
+    "sha256": "3c3c140d74fa6fae331c5ae65605d4673738c41a9755bcf05683e7cfa8bdb7e5"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/audit.json",
+    "sha256": "33015d7432d0c18798b29befd2bea79de7c9f041aaf8935f4370153d510bcf09"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/build.py",
+    "sha256": "1f9dcbdbd0141c243a6d800078e8fcf0cb9f67b115436ee28b84f0eee57f399f"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/collar.py",
+    "sha256": "c54ca7947b7489873f0ad0597c87e1df65d999fdf7364fa8b7b6c2304793e48d"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/HANDOFF_CPU.md",
+    "sha256": "d60d8d1a7c4b9ec5138bc968883029149a43bdbd7646675672cb96e869205af7"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/HeroModularPreviewRebinder.cs",
+    "sha256": "3e85d1e5286938e92f56faebdac8665abea7dbf376f98b5dc9ce66e7a504a96b"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/manifest.json",
+    "sha256": "59ee8a0ae845abfc6e794afdb923fdafbc57307ff3ab406162253ceafa15797e"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/modules.json",
+    "sha256": "a11d486a477d94a708bf011d9ed2e8225bf03585552c40f49fe8bf1797e437bc"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/frozen_v3/render.py",
+    "sha256": "3a6e17ab5697665bd33d63d154c82c9a791a32627bca1159125bd1801f1a06b8"
+  },
+  {
+    "path": "Development/ReviewRepair/hero_modular/grip_candidate/finger_contract.json",
+    "sha256": "1701c8f278ba31f3738216bb4fa34e14cc6a7cba23d2d79869682a6e89ccebe3"
+  },
+  {
+    "path": "Development/ReviewRepair/hud_simplification/before/GameUIManager.cs",
+    "sha256": "b48ae56eedfa83baf75d36dd950ccb118bbb280b1cb5d44cdf45c4ec3c05ce07"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/compile/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "a9ee7939ae4e2ec5c0aaba6a76b23715645cf8222c0aa6ce06e749b10cfdcae0"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/compile/Editor/Floor2SceneBuilder.Lighting.cs",
+    "sha256": "ca57f6529ca6240fd688a0b947c666badf893503f084117a433d60a0542ed748"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability/compile/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "9bf2dcfc15506d0cca60479716c9c0e6b040e62c098530fe7957f69439121cda"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "69af063544de793a53abcd9dcbbf8d2b663bf269e8844b11f7388f4148c581a6"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/Editor/DepartmentWallMaterialBuilder.cs",
+    "sha256": "13a49a2fa093bd2ba18569dea92dc29aa919c95fc7d498bd2f6594362369b41f"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/Editor/Floor2SceneBuilder.Lighting.cs",
+    "sha256": "48ec49fbffd26c96e47cc2309d31080e4ffd85e99ef03e55886d2bf0934497ab"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/Editor/UpperFloorSceneBuilder.cs",
+    "sha256": "b570a16f3b283d15519e6520965388a697224c8175afc95d3c3f2c55ebbc7ae9"
+  },
+  {
+    "path": "Development/ReviewRepair/lighting_readability_v2/compile/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "9bf2dcfc15506d0cca60479716c9c0e6b040e62c098530fe7957f69439121cda"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Floor3Director.cs",
+    "sha256": "b9ab7498c2f426f3330950bf7c74bf9e0975012c4b87f541d5eed0a5b19ff790"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Floor4Director.cs",
+    "sha256": "17dbc2c9b2cd695bd5cd7593e7c0dbaf216ba0880a0cc98e1e90e08769ab03a7"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Floor4Station.cs",
+    "sha256": "f48f1e090c606510b954c82ff6b76ce2d52468436adc2dcf6b7062ec1004e667"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/LunEmergencyExitPresentation.cs",
+    "sha256": "2a0470dfd224d25b7045413e5f12bc7e0bfd612b19fd302c56f0f132757d10fc"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/LunNarrative.cs",
+    "sha256": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/LunReserveTerminal.cs",
+    "sha256": "8ea1cefe938ee435b5411031c15702f60a6962f0e0ed5f921b0a70d87e6e047a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/applied_receipt.json",
+    "sha256": "947d7230ef268115dd49c2993237fecbbd26c77a3383695f2e8dc1942e0a3335"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/apply.py",
+    "sha256": "e7d005555e2aada79508deae38c6319aa47967f1ebba962883f7886012b488b3"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/dry_run.json",
+    "sha256": "423d31f090fce8df181a438c040be3d42175f54bc3fb567ec10d384cf206b9c5"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/LunEmergencyExitPresentation.cs",
+    "sha256": "c5efce042b2d3ceab4c4e02b8aaca540f3f3d4e55c4d3b9e13cbcd50d3e147e5"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/patch.json",
+    "sha256": "960f475c6f47e7ce92f1e986d94a48123e75a8912a2706aaa70a1b375abcd613"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/READY.md",
+    "sha256": "8e7f5ba792f954faf6bdcede5cc4d31849e3ef1d1dbc355253f6d0e3e455c5e4"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/applied_receipt.json",
+    "sha256": "b44680c620e8683f056b88a0d0939258ff2674d8c61f527ff28fa3d1ecc86b80"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/apply.py",
+    "sha256": "e7d005555e2aada79508deae38c6319aa47967f1ebba962883f7886012b488b3"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/dry_run.json",
+    "sha256": "5fade7431766a3fd612971ce77c342e1def8815285bef0092ac20d80a2a1d111"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/LunEmergencyExitPresentation.cs",
+    "sha256": "4f0380d5edf95c2925d6fdad36787b405eef89361e162dc9e690825cac03eea9"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/patch.json",
+    "sha256": "8882c0c2c718f9e56552cdac368d2079090a6fd2c961e0123963ff2df38f4d1e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_compile/LunEmergencyExitPresentation.cs",
+    "sha256": "4f0380d5edf95c2925d6fdad36787b405eef89361e162dc9e690825cac03eea9"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_compile/LunNarrativeFixture.cs",
+    "sha256": "319ada614a39538e305a90394f7e77e434f11d956f0c4835922acebb96e50973"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_run_20261203/checks.json",
+    "sha256": "2907257d4f48a570ded27d2a9da824e610ecac3c600e11b546fde06dd499e039"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_run_20261203/report.json",
+    "sha256": "0876ca4a2eaac3481c54f124c93c97d9ef9ba98e202b8d77b44c3f4657d3666e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_run_20261203_v2/report.json",
+    "sha256": "716c88219bf94c6fb7d4dea5843f7d4c326c2ba98ec632d4263770943bea35e9"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_run_20261203_v3/report.json",
+    "sha256": "da4fb2d6d7f0fcd67d19532c5e32236c47b19bdc58dfcd4be1d25e45ae22730f"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/native_compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/native_compile/LunEmergencyExitPresentation.cs",
+    "sha256": "4f0380d5edf95c2925d6fdad36787b405eef89361e162dc9e690825cac03eea9"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/native_compile/LunNativePassageDriver.cs",
+    "sha256": "6dbda66a083f717969a37998bb56fd68a63996058a2c861fe0926c237961062e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/native_passage_20261203/report.json",
+    "sha256": "07d2dbc0d4d2df6acf7245f9f00a3e678abe80d530d7b881fc0580720b88651e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/applied_receipt.json",
+    "sha256": "90e117b9e797048fbdf3a53739914a8c519a911bc0c32d51ee8335f0e1073e23"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/apply.py",
+    "sha256": "77891e98ba1739ea7aa49d25eadaa9ea384b02f400052b105e2852ba4386607c"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/dry_run.json",
+    "sha256": "6e10206fc21b06683d28af7581392dfc3114e929ba405b03f2f46f36f2b1364e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/Floor4Director.cs",
+    "sha256": "dd1aa0140ac0547f2cdec2ef8b409925117192063fe945adf53e267d4251c472"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/patch.json",
+    "sha256": "d05c157d8acb3ba3a55d6c4b3efe942c5ba5432758cdd2bccf218ae8db734275"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Editor/Floor2SceneBuilder.cs",
+    "sha256": "762c87ac81c839139593e7aa463598a2d284835d60d2ece67bafbf5c360bb71e"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Editor/LunSceneBuilder.cs",
+    "sha256": "373603dbdb873cb2549d801c7df6b5c150ef0bb6d98cfc391dad7f50e0d2de7c"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/compile/Editor/UpperFloorSceneBuilder.cs",
+    "sha256": "a8a5d3fc92d8898461f0540ad690278aef5c1c9872e79e09ed429b97b1bc0819"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_patch/compile/LunEmergencyExitPresentation.cs",
+    "sha256": "c5efce042b2d3ceab4c4e02b8aaca540f3f3d4e55c4d3b9e13cbcd50d3e147e5"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/dooropen_phase_patch/compile/LunEmergencyExitPresentation.cs",
+    "sha256": "4f0380d5edf95c2925d6fdad36787b405eef89361e162dc9e690825cac03eea9"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/fixture_compile/Editor/LunSceneBuilder.cs",
+    "sha256": "c4e05d484db4f3da62228c35e4adaca06bdd0038a4955e75bda559dfa422ec84"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/lun_narrative_staging/objective_patch/compile/Floor4Director.cs",
+    "sha256": "dd1aa0140ac0547f2cdec2ef8b409925117192063fe945adf53e267d4251c472"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/articulate_cat.py",
+    "sha256": "edc5f7f046d37ed964063d127891b41d607128ad00012f5714bda2cd93741a1e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/assemble_leviathan_lod.py",
+    "sha256": "57c355c97e4c774ec68b7cc44d014c264abbf0f8f63c5029b45b7ae85e44df45"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/assemble_viktoria_head.py",
+    "sha256": "68c3e4d555587a1913f79e604239b39bdad62213da4a27c86cdc51cd5bef21d4"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/assemble_viktoria_mpfb.py",
+    "sha256": "f5b525663471b8c7798086ac970670bbb6fe6e844716879b5f5430eb1458bfd3"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/audit_neck.py",
+    "sha256": "6453018a08e3452c22bbba6ee57140351c35cb4124b3ab3a465c4926f8f77256"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/audit_one.py",
+    "sha256": "f7c54b283979961e4db544d23d1871acad3b4838ca53a0427869e20826c5ba21"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/audit_portrait.py",
+    "sha256": "1703463cc3839c71ac1db7ec967e9cf59c4df6d22b9791f26538d5af9aa91517"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/audit_reference.py",
+    "sha256": "5e770c752e76c120aabeee96a00974d407e9997b6811ff00af43123eb896e574"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/build_viktoria_mpfb.py",
+    "sha256": "f04bfdcaf9dbb534e0d92f9c17c8ea39e9463e22b0c82d031a7f957fe0dde290"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/cat_spatial_skin.py",
+    "sha256": "c891e6025f913e2fd161cbfb572515e843c26a058e12da97d9c552722ba5714b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/chain_cat_arms.py",
+    "sha256": "9e0b595c2887284cf07adf6e18af8631079490a7762aa24b1ba305e6ad4099a6"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/check_cpu_modules.py",
+    "sha256": "b450f32a07b261c793549619fd9bffb896a7aa87e953b733125b9f0b66b15ac2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/clean_coach_face.py",
+    "sha256": "d6fee2f88f40e1104f8e71e7ba34e398b76618ceb9811b4c5beec61e297fb4eb"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/clean_existing_eyelid_script.py",
+    "sha256": "555c422bd82e52177c9edeea3862f8d3779ce666024287202ede74ba2e4a5715"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/correct_cat_anatomy.py",
+    "sha256": "d5658d5e96f7879a61eaeef821aec548a0b52955a25a76b5428de0c62a85c1dc"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/correct_coach_anatomy.py",
+    "sha256": "4b6216384d28e3f124cbdca91b256edb8c57c064397d91f2e478b053eee14d46"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/cpu_lod.py",
+    "sha256": "749e892d6ea9355ed2ca480c7315ec3c2ef21c86b7cb56950de288a919b6b629"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/diagnose_regions.py",
+    "sha256": "0dffcb6bf8d53a297db2c8d73a15d89f0bb18eb8eae9fecbd16828290aae6374"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/diagnose_shadow.py",
+    "sha256": "38a46e269467f930e0906345e5792dd7771ff5945b567910a63bf4df696e0cf8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/inspect_cat_components.py",
+    "sha256": "5ca48c72bd4fb0957233e375ca88a7fee8f61b097e3cbc724f7ff8175ddf8a10"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/inspect_coach_color.py",
+    "sha256": "87da2eccef9d0f651e59d8d06ed533619cdc386ffedf9d9448d842a46582eff1"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/inspect_head_material.py",
+    "sha256": "129281f3f8bc8a514a1113a73d4e51fc664609cdd3eadbf7611d45c6abe451ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/inspect_viktoria_modules_cpu.py",
+    "sha256": "60259941d7057cd2bb7677de7e9e48dd8b23e6ebfb1b05a2c8d8661368120559"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/make_lod_launch.py",
+    "sha256": "56fd21ed039785b0d7836a879ae91ed95316da3e432eef0fbc823ef362abdc0a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/match_leviathan_palette.py",
+    "sha256": "f444f9bb0541dedefa95abc568cd7e51af69b7256fab178cdc7994e70b1f0e6c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/measure_cat_anatomy.py",
+    "sha256": "d8a05b8fd11beb533e16b3391cf69dab10e0caaa6443191e6128c27b13fa0582"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/measure_head_eyes.py",
+    "sha256": "4e6e1f146092fc9c09981680a9d86c7892ff11355f64894b3caef4de4ef083b9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/measure_human_anatomy.py",
+    "sha256": "85c491ea494cc707b9b6ff7e80f820fc6dd65f502d933f2f30412bbcf6d5a075"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/normalize_leviathan_lod.py",
+    "sha256": "a3463916ee20bf064ae758c8f6a9e34d691ad59704a6c284d256b9c1bc8fd6e6"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/optimize_asset.py",
+    "sha256": "47c6162a53ae435fd4e25e7c9ecc2df9ffb5d00e766b91f33767b6aa57276b2e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_anatomy_cloth.py",
+    "sha256": "e31698c5a850cc1a63b0af24c9a8f6bd00d6e6a1cdc19aca63fc61c1768660b9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_anatomy_green.py",
+    "sha256": "a037c1964259455431d01a299108a49bdc302ef1b07a192a9aa98389eb0b6bca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_cloth.py",
+    "sha256": "c572f9ac28592fb3c8f640e0abc4542437b4fa972e6295345c34f0405a7edeab"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_green.py",
+    "sha256": "fd4f2901513fc5fa38d89244d7680d9a44e50637d4d3d0b53717ff2b38545756"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_green_exact.py",
+    "sha256": "fa62d5538a760dbd9d4fbb57d86a5e60107b8294cca0d022aa10af565943a778"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_green_full.py",
+    "sha256": "274910cd863e27fec310a0da32af76898dfa815ce32d1e1153bc816a35b47efd"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/pin_cat_green_wide.py",
+    "sha256": "068e4d75a5dc7b6c51fc4ac32067abe7d689aee04666432d6a4531d4b0f7222f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/prepare_viktoria_cpu.py",
+    "sha256": "e5a3ada186f28ef74e92f9e94e74b394ca283c7b18637dda289640563578d780"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/project_outer_eyelid_script.py",
+    "sha256": "59c28e1d62ab672077a9169d13f8966dbbb36e29421d3658f3370daa40d3fdd9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_cat_sleeves.py",
+    "sha256": "2c7247e22c18caa5bff4b1d43faa978a7fa5009b1b88e8aa828ee57b3c7dcb13"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_cat_sleeves_anatomy.py",
+    "sha256": "9e299a6c6c85ac1f77506cc9739b38fab48940a66d58144b7df83703043b6a0b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_design_trousers.py",
+    "sha256": "c626396378803a96805c6fe8a03eb042d2ad679cd647567c966b6e11b016f801"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_head_eyes.py",
+    "sha256": "44bf813c7ce1fa0cd9fa60ecd56549ea939550f9f74e1e935151487ff3259fc6"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_spherical_eyes.py",
+    "sha256": "2cb7ab3f6654e7cd3fc3fc7c0905ac3feb6946b7ef8a409da662ff997aaab60d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_spherical_eyes_v13.py",
+    "sha256": "83f9333f1683792d3a9322eae56d523f3c378626e20de8ffd1807c00b0c10baa"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_spherical_eyes_v4.py",
+    "sha256": "97111142e53392ea377171a2a07f3a2dd5823972864d304638e26f862daba791"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_spherical_eyes_v5.py",
+    "sha256": "9bc0ff74a7c41a7d8ce72f48bbd4fe3f3ee94cf0727f2aa19ffa28184d08ca1e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rebuild_spherical_eyes_v8.py",
+    "sha256": "38caea0692a40ce5c28591d0dda08b80a183a5260054cbd2b81c70557af55fca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/refine_face.py",
+    "sha256": "403db4429e34ec51920dc772757d16a4023da3acec880f569d4ba5266e4fb38c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/refine_viktoria_modules_cpu.py",
+    "sha256": "5610275d909a868807d850da6aca2cfc371a2761a061adc537ca2e8949ec6c11"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/reheat_existing.py",
+    "sha256": "faaaf2f80e6d67e7e993b5595f8ddf75d7b352002284969042faed9d8059b46e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/remap_cat_clavicle.py",
+    "sha256": "2dc8dbd6a26776bba22049723ad79fe85d03c937c8dfce4767b96395eb7062ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/render_coach_coords.py",
+    "sha256": "c864e42292a5a1ca0de4f2927c6802f116b57afb7d475235b92106f5fd214ac0"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/render_face_diagnostic.py",
+    "sha256": "6ec840565bd5affc450be6d9ca8934efb578a1bb36d1cb7ac1849df06bd3fccf"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/render_joints.py",
+    "sha256": "73e9802d819c608607609af7a39a20090b89a1fe90115ccfee2e66d1fb9ec815"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/repair_batch1.py",
+    "sha256": "cd33c2120ca03dcf07899ede5585ae6cc4c65ef237c900a6e7fd60b23f0b2bc9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/repair_leviathan.py",
+    "sha256": "e638cacaeaa9343a6accc9e635570c5d18b33b3d13283f62a4f55cf4ff87392d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/repair_torso.py",
+    "sha256": "808883705d9f36e96235f95464ed734edc01433579a7546a2d3d0458fb352c17"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/restore_kristina_eyes.py",
+    "sha256": "df5c0755b3347ae241212d699287ecb43d84634e7252a8d7b01d6e28cd2b62de"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/retopologize_bake.py",
+    "sha256": "9b6117845e3d58a09277bda94ae5d12d16e3bfbd783615706efe36e358417493"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/rig_character_volume.py",
+    "sha256": "1dcbf6b61206d646f01770b7e3a6cb3e39f8b9913c798f1ae837172b723bdbdd"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/run_blender_cpu.py",
+    "sha256": "28a05d34b4d83beb0addd975e9e1f5f9a8f1c3cec531daf870f679d843ef0ee9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/separate_cat_cloth.py",
+    "sha256": "ce51dd44cdb44c2bbf52711674c00ac6660ac4968dbd43bd7db84cb2db88bb9c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/smooth_cat_weights.py",
+    "sha256": "4a5537bcc0941c450b0f28ac6158c06c1b95daa9c87cc77694b5ce343c72c465"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/smooth_existing_lid_script.py",
+    "sha256": "d603622492c5c041968ae1b355ef33985cedb85dcbcc4e06552180009124ee7a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/transfer_native_lod.py",
+    "sha256": "508580a89e57dc0a43db1052685576821d953aae124fb26f16a444cbdb7bd902"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/update_eyelid_script.py",
+    "sha256": "37218c2e453efb17fddd5a1a71a245f0f8d53afcfa6ee74ff4b117101ab66a89"
+  },
+  {
+    "path": "Development/ReviewRepair/models/scripts/vertex_lod.py",
+    "sha256": "bc4e9e3cf814086bda5cf99fc1ab737cf0f44e54d3eaaf7d5638d89f40fb247a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/cat_anatomy/anatomy_correction.json",
+    "sha256": "40fd94b2a10b22763ef6a3079821965a808a3a8e2244006312ac439a1141d3e8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/coach_anatomy/anatomy.json",
+    "sha256": "b1ec9e843e9fe7d96b2a088e283337090d26af8eb8a556ef8147fc6638ea2133"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/design_volume/rig_inspection.json",
+    "sha256": "e80a5a9112ba69bae6b4be2d15f42f656eb47093e5b33b8b8baefb0cce5982a0"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_boss_max_torso_lod1/f2_boss_max_torso_lod1.optimization.json",
+    "sha256": "1f489403cbc3c3a5f79612bd17158fab14b64dbe999536e8d61971cf2bea9462"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_employee_cat_teamlead/repair_metrics.json",
+    "sha256": "b0a0067aeec90cef8da773223766e94349a9bf038fb89f4f5314e62d9818dbac"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_employee_design_lead/repair_metrics.json",
+    "sha256": "a14e7eb1287eaea18534799a4023eb1882455e3760d9bfc400c445efafdd330a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_employee_pitch_champion/f2_employee_pitch_champion.optimization.json",
+    "sha256": "5f3fcb1ba182a0f89e8c509b4d2a5627819ba64ae69ef2be791e2ca097215471"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_employee_pitch_champion_lod1/f2_employee_pitch_champion_lod1.optimization.json",
+    "sha256": "9fde8de7a057dd010ddaaff8544a181f3a4635714a3be62e36a3c151929d76a0"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f2_hr_alisa_lod1/f2_hr_alisa_lod1.optimization.json",
+    "sha256": "5c2a44c2f4f4620ea75856492e56db05ab6ff0012300c35e280a82bcfab0b583"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f3_boss_leviathan/repair_metrics.json",
+    "sha256": "9052588e5721c4d23450cdd2e3299929819ae8fc4b5406b8d63454c857e25727"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f3_hr_kristina/f3_hr_kristina.optimization.json",
+    "sha256": "6c692a7dca6648849c76e99184efd69cf6f048e60d12c5a470573a3c4594aada"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/f3_hr_kristina_lod1/f3_hr_kristina_lod1.optimization.json",
+    "sha256": "17118964e1daadaabb62fded621cd54c1cdadda5636b0351db5e438cebed8419"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/meshopt_final/f3_hr_kristina_aggressive.optimization.json",
+    "sha256": "299b132026baa8ed82c8e09509556d8d42f87aaaffe1f430fe0569cc91e0d440"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/meshopt_final/f3_hr_kristina_lod1.optimization.json",
+    "sha256": "230644b61438bc92718f350dd672470f73ef4efc4c8c33749a77fbcb86f396b5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/cpu_geometry_report.json",
+    "sha256": "f3b6701f88c8791e90f7c655818feecf0fac713c363e662f48b8fdb6972f3607"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/HANDOFF.md",
+    "sha256": "11e136e169bb8caa56417e8d394c6abb28c04d766b0eb93d6ba27a9f716d6a6c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/module_geometry_inspection.json",
+    "sha256": "7c8219fb0d27cec1587e2c4e12dc278c8ee396fccdca8b6279bce9188385b45f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/ray_diagnostic.json",
+    "sha256": "9807c2637635d7fd7c6a26934afa703951b1860ba6157e83781079ced83aeab9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/root_cpu_portrait.py",
+    "sha256": "246e689750fe3a1c5767ecb7ac8592ea4c30d82b424b28b9875d7e746599177e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/structural_check.json",
+    "sha256": "bc95f9958f5c968781f5cd0bae4bda3817bc8f41c5d83e1a4d57f5d8afaec3a5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/HANDOFF.md",
+    "sha256": "e7193ec8b802a3bc768280d7650282e415b04c72b2a03f36ee1445a2b350cf4d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/repair_report.json",
+    "sha256": "9bd368095caf222078346a9e8eca2a6a15abf557d6bba04f9a595f7ae0e40800"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_v2_20261203/structural_check.json",
+    "sha256": "acc52e289b69bce7e97ba369558240886ea78e07efb94aca879814050cde7e23"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_mpfb/recipe.json",
+    "sha256": "a6bad2a4ca3992a409b0c3900c6ded5641759ddbd0203d980772e140b9078434"
+  },
+  {
+    "path": "Development/ReviewRepair/models/candidates/viktoria_modular_cpu_20261203/sources/recipe.json",
+    "sha256": "a6bad2a4ca3992a409b0c3900c6ded5641759ddbd0203d980772e140b9078434"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/after/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "f2536239686015f4b019ac0c71c923e0abd2b79cb99e350d0e1d3a0e8c4fe125"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/after/f2_employee_design_lead_metrics.json",
+    "sha256": "d61bfe7b2f2a304e1c331017187129fe878c60b560a3582ba375d8ef947be819"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/before/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "21f32a128ce444e198c77da4fdb6fb226f5b3489dce109d798d1a186ade0ba70"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/before/f2_employee_design_lead_metrics.json",
+    "sha256": "0126c0bcf6e740eef88e4330e648f411b676794dec6f0cbe8da12611f060e8bf"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_anatomy_final/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "804137805a04351b2dc199207ae9153bfbebd57413b4e32fe7cd433970f0d8cf"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_anatomy_green/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "4d7b3b39bda9dc2b1b19eee868d608712ad8ff1ba5fc254145ab3c6bb461743d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_anatomy_heat/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "6a5a107a4a0ea211849c89480a264747649ea55d5cd588117628b42732bf8461"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_articulated/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "482a98f276a75a97a97b826446d8b6f07938b89706669117df51ac7c9fa11564"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_chain/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "b1a052c2a0f325b0253453afaf3b84a588f0aebb0c79870034ce21d2e171ba5a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_clavicle/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "b1f59cdf21d5ee95db47374348ed6095be09872e3a0561b0c1955b308cc8bb6a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_green/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "e40ae620b3b98e591420fcbf2dc3da28f93df418ff5b5b9acfa3c40d9606f48b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_sleeves/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "3f86a72eefad81b9145ddd5756bc0314ea49a86d154fad6bbe19d32445c8fc18"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_sleeves_v2/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "0b12423952367885a854f79f6613cd45b0448d345d3cd31ec0076ec16bca886c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_smooth/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "21912d7ae5b844610da8fdb98443344d2a1478b8453bfbd19f07e602c7e84e69"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v2/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "ae72db707755b1881072ab6cb24600d2b5a1b3b61989b392ed47b0e41f05d980"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v3/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "dfdcbd6ec325c92a5188ded7d3134abe09912dfdd58bb81278a1eea3c422ae6a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v4/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "8648686417974e06b93ddbca9b29557acd2976964caab94641fa5b5fdd203938"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v5/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "5e0b3ade0b9e2f42e6a5066ee9778d050c5c54f2388b9d0acd1660bc144b81ab"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v6/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "72740b8193bd0e4033b2d30f2b61c92c3897da9e6e13400791ab668e69049134"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cat_v7/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "5b6d974fc2356e943eeb078d2f54d42954cc96dc017f9410872efc9486f993c4"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/coach_face_final/f2_employee_resource_coach_metrics.json",
+    "sha256": "8b113079aa41b1a80eb626d5817eace9afe200255bf411e46de9da90096057ad"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/cpu_kristina/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "d6b044fbe3bab0e0a404b7bb6fb47575f26009b7bbd10f9dcbd89d5dae1e6f64"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/face/f4_hr_viktoria_metrics.json",
+    "sha256": "75450748e03b5041ced36005c71bf60a592f65f39c75cb1292d1678b7a78dfb8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/face_v2/f4_hr_viktoria_metrics.json",
+    "sha256": "fe74baa046ea63c7d6aa30dc44edaf8fd6b9a408bb15a97cfb23187fe7590122"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/face_v3/f4_hr_viktoria_metrics.json",
+    "sha256": "41bbcf7a4657c0de7c32b77604bc29b5b17f2270c31ed865dec0cfd3f190c199"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/face_v4/f4_hr_viktoria_metrics.json",
+    "sha256": "22faeef9ad83b385bcc945be023f4f53495ab9b1dca9e8bf9abc35914ed014d6"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/face_v5/f4_hr_viktoria_metrics.json",
+    "sha256": "e94d3738e5b5eda037010ca61039c910c510af09e2dcbc05bd84457f0c4a298f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/leviathan/f3_boss_leviathan_metrics.json",
+    "sha256": "577f6d9d3695517e220a5a3fc6b32a360f73b3ff258fad9dee9ca29a5bcbc6eb"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/leviathan_v2/f3_boss_leviathan_metrics.json",
+    "sha256": "7656dedc24cdc238b2a1aa1dfdcf69239eecaa297b4ce5bf32db8de3e3731ad3"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/meshopt_kristina/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "a113ec0287a0707de3705f96756693923e841143fc129bb67db0be09894a8c62"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/meshopt_kristina_aggressive/f3_hr_kristina_aggressive_metrics.json",
+    "sha256": "f325dbe1c84002ba8dbad5c108e1625932742be37dce9115d3a1abd6be8bbebb"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_design/f2_employee_design_lead_lod1_metrics.json",
+    "sha256": "d5a3867878f421754217b1aa563afaa46c1455653445047b490756d39cc62e39"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_kristina/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "cb504c73355a8170c362682e0a393e16e2473ad3f59578e2bfdd521d18513f34"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_kristina_final/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "64c4f38229a4f497aa18af7a10f3babb1746194e5da8a1e2d7d72728f97ede3b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_kristina_final_v2/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "7c82c3e23328217fd0b2bcdeab8d7ae3c62d63443bfb5f6e1b75808beb02df93"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_leviathan/f3_boss_leviathan_lod1_metrics.json",
+    "sha256": "7efca25c87c0868f481654d690af6ed36492c765e0c349988933f5088385931f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_leviathan_final/f3_boss_leviathan_lod1_metrics.json",
+    "sha256": "485ce4ee65dfc1d150b190da4064709c8d3b4e2e935320018fe4ad34ebc163b2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/native_viktoria/f4_hr_viktoria_lod1_metrics.json",
+    "sha256": "1d84e2c77d11cf56454d93b31e1f5610e66c589a108f273db370135bc1beb9bc"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f2_boss_max_torso_lod1_metrics.json",
+    "sha256": "7962ba65dc6517d6fac5df0734f0e9764f8000b11492f696a93dc0b0949ad31a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f2_employee_pitch_champion_lod1_metrics.json",
+    "sha256": "7730843441b276f5ba3149046ea62eb0a06112dda2bbc81e417192707b2b0a98"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f2_employee_pitch_champion_metrics.json",
+    "sha256": "2c2ca086f7e9b9c176c71bc8c437dda7edd2876401b3f6011d751e4257ebe1b4"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f2_hr_alisa_lod1_metrics.json",
+    "sha256": "6fa099ea90fade878e9c3ccdb888fdf5628c1c640b882d71deb4e562bbe9e1ab"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "42f20f43c8585f138cb4ea4c0eab8e3d7f46418d273d47338cb89626be525920"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/optimized/f3_hr_kristina_metrics.json",
+    "sha256": "a5b15f2696b97baae5bf2d285d98afcbd462fae9f47010de4651e8da58b1bfea"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/reheat/f2_boss_max_torso_metrics.json",
+    "sha256": "2a52426f061d61e037b3db4f85fccf7ffe33ea4b40b4b48005faa81751bad0fe"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/reheat/f2_employee_remote_metrics.json",
+    "sha256": "2ec3465fb018de71067bdf0ebf43cfbc360898ea2cb2149b39b9db8b50fbd984"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/reheat/f2_employee_resource_coach_metrics.json",
+    "sha256": "4256f6d1a7f954c2441f0ffcbdfdc243ea881aa2aceb39fa876d192759825c66"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/reheat/f4_boss_nda_warden_metrics.json",
+    "sha256": "be77ecc1d197dd207ffb72d98fb6851ad9380c2fb9f37c3a7339db62a94eeb91"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_green_exact/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "33711772231b04cf8fc3ab62cb93124f33c0f10e96ee630ca14b6fa64da3deaf"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_green_full/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "cab31dbf96bd9b3f668d5127a1dfaa75c30078c3d7d022e2fbfa34b04982c6c8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_green_wide/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "e6d64b422c6eec9b70d52a10d9ce7155e251b645ad47423644b8c01bad528aef"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_separate/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "ebbca4ee39fa97b10cda94c60f6e9cb375612a274cd1b77d950d0b98be0268ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_sleeves/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "c4596935e488587d4045551ee3415a5a62b652ce824b50a4b74b3334329f8c8a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_cat_spatial/f2_employee_cat_teamlead_metrics.json",
+    "sha256": "45ad1444d935b1b8ea779f65326395549945f634e6f3e6d6ffbeae4297e2781a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_coach_anatomy/f2_employee_resource_coach_metrics.json",
+    "sha256": "4c73ef45ac8b733c0dadfe338cc0883e72e43704228af47c8b7b54fbf05bf0ab"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_assembled/f4_hr_viktoria_metrics.json",
+    "sha256": "bdbe57537197f54cd52d0ddbee0814c9560f899ef2ab56db5df11daf683acc47"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_assembled_v2/f4_hr_viktoria_metrics.json",
+    "sha256": "c972c91d6a58c21a339d72bfa53b9a52322869ac4fdc4ddf81c5f75ce4a34675"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_assembled_v3/f4_hr_viktoria_metrics.json",
+    "sha256": "dc7cf8667db031cae1f404d5201305ffdfa4466084b9e205a2e07d563de9348b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_eyes/viktoria_head_eyes_metrics.json",
+    "sha256": "3d9ba073aa3c26f1c684e02375d9c8bc9d96c6209990e5895fb9ee8190f6602c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_eyes_v2/viktoria_head_eyes_metrics.json",
+    "sha256": "31ba2fe21f15c42b93da48abdf52348f704da4fba9293aca04184d1dfc48c719"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_eyes_v3/viktoria_head_eyes_metrics.json",
+    "sha256": "a11a59e72048107b3800335b6ab968ffb7c907bd6101b0ff8c8b97fe1447d136"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_eyes_v4/viktoria_head_eyes_metrics.json",
+    "sha256": "cb65bc075907664c0c12c7289506c94926ba7c48dd5805519a40670751ba3871"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_head45/repair_viktoria_head45_metrics.json",
+    "sha256": "e19f5ae05d0a25f28d74ba736c7efccb087fcb5d6fd3c1bb66d75772419ca6cb"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_head_matte/viktoria_head_matte_metrics.json",
+    "sha256": "7ac05a4fb86bee184853765b874cf098436c5e1e5bc44fd1f43184ce82092a9a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_lod/f4_hr_viktoria_lod1_metrics.json",
+    "sha256": "0feb0e209866e7aed87e07df75efa2ebe796a75025af52510798caf960e9844d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_assembled/f4_hr_viktoria_metrics.json",
+    "sha256": "a9e5c77f012139912898084d5d40f5e5729631dad72e6a5a37598be2b05467f2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_assembled_v2/f4_hr_viktoria_metrics.json",
+    "sha256": "f93a7ea31f0f90c5d9dc5e8b00f0afb2f2ec72a726f6ea0349d8ba630d66c831"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_assembled_v3/f4_hr_viktoria_metrics.json",
+    "sha256": "5df4c225fbc43fecff3a8f8c8d034eb283c4e51f54a4b053babf22ae95b41bc7"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_neck/angles.json",
+    "sha256": "97cd1c604eab1331b8623cf582c5beccc4d96934ae77b1d0ade3ff0980496639"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_neck_v2/angles.json",
+    "sha256": "97cd1c604eab1331b8623cf582c5beccc4d96934ae77b1d0ade3ff0980496639"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_v1/viktoria_mpfb_metrics.json",
+    "sha256": "10c3f75c7153ee8d72e2296091837f5e927d8cdc4fcae98bc484e1d083d9cd23"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_v2/viktoria_mpfb_metrics.json",
+    "sha256": "c8761631a46d0a110c80a507f6752e5b259b264d1f315dfe1556e8341bfc333e"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_v3/viktoria_mpfb_metrics.json",
+    "sha256": "f3be513b27e4469cec6fd929d3749069f608e208668f3d14fb4163f616a494d9"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_mpfb_v4/viktoria_mpfb_metrics.json",
+    "sha256": "283ca48ae018a070d7ba14906772bd937376bee685589d52bafdf7cfdce5029d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical/viktoria_spherical_eyes_metrics.json",
+    "sha256": "8d77211834613d250dd6c19390bef9f81ef4bd9846c0bdfc0113b5740a92f68f"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v10/viktoria_spherical_eyes_metrics.json",
+    "sha256": "103a6ce2843689360ee47e49d5bec4cd4a7c77be9ae2121469733c47297b2057"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v11/viktoria_spherical_eyes_metrics.json",
+    "sha256": "0e967c1856dcb7c5943986e3cb46acba534bf58c68a38e72d531977189e2242d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v12/viktoria_spherical_eyes_metrics.json",
+    "sha256": "797b5ac7722eced4cc6b5fab524dbf30319fb3d533b40c9c22be1df4bb54723d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v13/viktoria_spherical_eyes_metrics.json",
+    "sha256": "9921191c687bc62dd25707a2f27a9b9d16a3d3b761a7e674b91b65e39d6803e5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v14/viktoria_spherical_eyes_metrics.json",
+    "sha256": "c78a633a9e85a995d0fde1709d6f0e994ae7e9ed8eb6d133622349968ebf8593"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v2/viktoria_spherical_eyes_metrics.json",
+    "sha256": "68fc9c4dca424d4fb07025914678304ff5bab9390e083af8270ad316986ebada"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v3/viktoria_spherical_eyes_metrics.json",
+    "sha256": "7320ad60937902fd1fe0a63ef75b088a0976f7bfdcf0828f72a1cfa9756b39c2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v4/viktoria_spherical_eyes_metrics.json",
+    "sha256": "8f961a5e92f2e071779487477c23bc788d19c8fefa4f42f5d6a921bb26d28bd2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v5/viktoria_spherical_eyes_metrics.json",
+    "sha256": "9282c31dad602a8f37e0eba8139c8e7c5349688767cdd48d8f600d4e0f62a226"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v6/viktoria_spherical_eyes_metrics.json",
+    "sha256": "2741cb75c116d91302137bf12aa2e2800fe3f41379e2710278bfdc499d6691b7"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v7/viktoria_spherical_eyes_metrics.json",
+    "sha256": "4d6c1c4f4861e3ed9db248daec0d771a711271e1f27c6cd44b76681599864d55"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v7b/viktoria_spherical_eyes_metrics.json",
+    "sha256": "50a4619d512124bfb2ea4c34f6fb3a9119aac4aee255e110d446c8175e2c10ca"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v8/viktoria_spherical_eyes_metrics.json",
+    "sha256": "2810f89a1443f15035e93df7b41f7a4b19e912c53edb67702b42c7adec73bff2"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/resume_viktoria_spherical_v9/viktoria_spherical_eyes_metrics.json",
+    "sha256": "22f2e2916838e946206667bc1746c26dbb8866a89cfe535abfb0218125bb9956"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/shadow_diagnostic/metrics.json",
+    "sha256": "6f892baa3f84ca1fb2d5f3fbcb87201e5059b888ccca31bb270c3ed46935064c"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/torso/f2_boss_max_torso_metrics.json",
+    "sha256": "949b71d20b1c28f4535c3405e25a94dad8eca7db28694c1c1ce608a096706234"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/torso/f2_employee_remote_metrics.json",
+    "sha256": "af6e31d1b3290b4f00dc92383b2ee58e34bc7a561c880e0a3403ff698c907a95"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/torso/f2_employee_resource_coach_metrics.json",
+    "sha256": "e13d5605695efcbb61d4d21e9ad6b1d78d457b576040bab18cc425c856560d7d"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/torso/f4_boss_nda_warden_metrics.json",
+    "sha256": "ca21a6193196e796f84703ef1be49dfd97abc7afc6189f540aa4920e0de137c8"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/trousers/f2_employee_design_lead_metrics.json",
+    "sha256": "021bafbab719456a4f5a30035984188ee11178f51dd385d4f3a699966ab082c7"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/vertex_kristina/f3_hr_kristina_lod1_metrics.json",
+    "sha256": "849203fde7c6309bce28c35ad7796c3f1e71f3b4143e0c1b0202db23ade67202"
+  },
+  {
+    "path": "Development/ReviewRepair/models/evidence/volume/f2_employee_design_lead_metrics.json",
+    "sha256": "5ef84ef26a75873a1463a18ab959bcbad54589174bc0c0949bb2407dc7ca7148"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch1_cat/import_manifest.json",
+    "sha256": "811563ee5a27812b4810f667656957cbbcf5f3e2f130491bb0368ca84f6bfd8b"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch1_cat/metrics.json",
+    "sha256": "f2536239686015f4b019ac0c71c923e0abd2b79cb99e350d0e1d3a0e8c4fe125"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/f2_boss_max_torso_lod1_metrics.json",
+    "sha256": "7962ba65dc6517d6fac5df0734f0e9764f8000b11492f696a93dc0b0949ad31a"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/f2_employee_pitch_champion_lod1_metrics.json",
+    "sha256": "7730843441b276f5ba3149046ea62eb0a06112dda2bbc81e417192707b2b0a98"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/f2_employee_pitch_champion_metrics.json",
+    "sha256": "2c2ca086f7e9b9c176c71bc8c437dda7edd2876401b3f6011d751e4257ebe1b4"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/f2_hr_alisa_lod1_metrics.json",
+    "sha256": "6fa099ea90fade878e9c3ccdb888fdf5628c1c640b882d71deb4e562bbe9e1ab"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/f3_hr_kristina_metrics.json",
+    "sha256": "a5b15f2696b97baae5bf2d285d98afcbd462fae9f47010de4651e8da58b1bfea"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch2_vram/import_manifest.json",
+    "sha256": "5de407d130866abbe35cc10df0772a3c05db5c3b87fdb015584998a95b2082da"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch3_leviathan/import_manifest.json",
+    "sha256": "2a1136a72721c5dd25b5afe0bd5658afb292cd97210bd23811e007e2ebcdd5cd"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch4_lod_face/import_lod_only.json",
+    "sha256": "36e181781830047c47259dd0bd22e0b94cd32054cddbe14b263e20608b0c79a5"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch4_lod_face/import_manifest.json",
+    "sha256": "fe5556ca7bcb334ebf7fe38eeadb92d2deb86965288fbd8c70f4e8b785959d77"
+  },
+  {
+    "path": "Development/ReviewRepair/models/handoff/batch5_leviathan_lod/import_manifest.json",
+    "sha256": "58c923400e4dc58725a0855302d19b8e5aacb2cf01024f2dce6d87f56947b3f2"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/Editor/Floor1AAAUpgradeIngestor.cs",
+    "sha256": "bda00440b57baab3b919ce227d7872e01f4e98fa620f892f4796a6a7d0474464"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/Editor/ModelReviewImportSettings.cs",
+    "sha256": "527fdebd75e70b921764a3517dd2c5862afb40dadd1e1eb2becaa71c9624de6d"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/Editor/ModelReviewValidator.cs",
+    "sha256": "7784296eb3334163f2ff0c9be758f2e3f4305216660bc1405f7f5add6558baaf"
+  },
+  {
+    "path": "Development/ReviewRepair/model_audit/Editor/ModelReviewValidator.Matrix.cs",
+    "sha256": "54179141eddb8add306ef65af9ab2c5b2e833b2daffdc18aebec4305142eec42"
+  },
+  {
+    "path": "Development/ReviewRepair/native_lod_bounds_policy/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/native_lod_bounds_policy/compile/Editor/CharacterAnimationBuilder.NativeLod.cs",
+    "sha256": "d16dcbf5673a0be08d6d4380b0f880f2c3527ae19f6bdaa097972d00b635bfd4"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/compile/BossOrdnance.cs",
+    "sha256": "ec56b78077c079e63e93ead51cbb754e324e58396fa0284495ef422f3bf600c7"
+  },
+  {
+    "path": "Development/ReviewRepair/ordnance_light/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/compile/FullCampaignInputDriver.cs",
+    "sha256": "6ad8df9f32d7c92a2187bdd76858977b44e1e3ba5fef1e90d8f0eddb18c275b1"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_025652/driver-manifest.json",
+    "sha256": "01cc18b3167cacb3f2dd84ce0a39c07facf35eed2681c8e909f9ce20a6df6d9b"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_025806/driver-manifest.json",
+    "sha256": "57d62e7a38b15111236bd2c19679d718d738f8f9712777f9ec7adcbe532cd35c"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_031333/driver-manifest.json",
+    "sha256": "8a209df9e66f1c5d2bea1496e27d3235e64dd73c9c8b854f07007f06470ee0e6"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_032109/campaign-input-report.json",
+    "sha256": "32016fd0be9011e0637c6290fac89db738cba274712af54bd0979d40679dceea"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_032109/driver-manifest.json",
+    "sha256": "ccde0a901d95e75f72b5d38bb802a0a3157308d78dbd3c8d62ec1f85801cbb12"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_033142/campaign-input-report.json",
+    "sha256": "48f9f65f74a4f1cd3a833dfd0405f0c99017d6ff26e0ee54aaf743de672f0219"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_033142/driver-manifest.json",
+    "sha256": "4b581e06a10e966333d09422e1503fd7f15e0144f84007d73c767a9024db144e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_033338/campaign-input-report.json",
+    "sha256": "e5908ac81170f203f71e8af31d0a7275334d28a2f2782730c6441ebe4ff03a99"
+  },
+  {
+    "path": "Development/ReviewRepair/qa/run_20261201_033338/driver-manifest.json",
+    "sha256": "8eea0e370ee8c56701869ffc4c16808798739d34ea37c84c39fc82e0133e76f5"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/compile/FullCampaignInputDriver.cs",
+    "sha256": "7f9507ec279c878ae8522cb76f6fbc00c06173ee9db666849de4ffaca807117a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/run_20261201_042155/campaign-input-report.json",
+    "sha256": "607a4bc93279de76257f19ebfe6d510a7b3732dd76719772fcb5414f49d5e91e"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/run_20261201_042155/driver-manifest.json",
+    "sha256": "e5482d90bcc5f984163394124d26dab6f4dce730a653dba70415b5072e3aec2b"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_carry_seat/run_20261201_043449/driver-manifest.json",
+    "sha256": "77cc7caa0ccc61f83a86b8751c97b3f8727df77f4197d7217a4fc8df52472526"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/compile/FullCampaignInputDriver.cs",
+    "sha256": "d7652a1154243d0b6b43c4b27301e858bfb94240b29b0484dbb2cd71f09e69be"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/run_20261201_034424/campaign-input-report.json",
+    "sha256": "da2f3b23f2d5c1811e1f1193c90fc4b1c0162cd1c2bd8df0badd96544cd4c0c6"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics/run_20261201_034424/driver-manifest.json",
+    "sha256": "37e8cfb4909cda185ae6c45ecf71e8de6610b02b853c283caef6c438f16f31ec"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/compile/FullCampaignInputDriver.cs",
+    "sha256": "66a550a76d869d66be7959dd4061babfdad0679e34a08a98c1d3f44235a5bb8a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/run_20261201_034903/campaign-input-report.json",
+    "sha256": "ed0960b80b0b2a2fa1109f768a6f325fbdeb26fe488ba41e427fa903dcb58946"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/run_20261201_034903/driver-manifest.json",
+    "sha256": "b18297fecc054d9fedec9b22c3e72a2a3c1ac2b7008a604038611119337c5a60"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_gatewait/run_20261201_034903/genuine-checkpoints/manifest.json",
+    "sha256": "cd652ddbefafd4b60954ca7166f7bb041ebfdaf33ac3539301bd5c65c20d08e8"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/compile/FullCampaignInputDriver.cs",
+    "sha256": "113617ee2d04c58ffea2892f8847ea0f56b4cbc61208f6b81922b1f0f0ab0f59"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_035912/campaign-input-report.json",
+    "sha256": "0517646a7ee7dcd9dbe547508c157d189370b730a7ac3268bfee11121e3ea1ff"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_035912/driver-manifest.json",
+    "sha256": "cdd16e199a077560076b9665278fa4c97e91fd028b13ea2743787a8e63e42b3d"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_041041/campaign-input-report.json",
+    "sha256": "90e03db83fdc0a414171f4ee55cfffd6042900c654b2170d51670a4b42630080"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_041041/driver-manifest.json",
+    "sha256": "5b7f876a225f7f6db47e39a8512fd0f04739f6fce8885b151d79d98ca2fe9986"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_043248/campaign-input-report.json",
+    "sha256": "6b5400279348acd87c5fe765e03b40a9272c7f958f96f8eb6115449f703d67bc"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_043248/driver-manifest.json",
+    "sha256": "773b38e005b906b9c309310eeb02e538041829b1409c91fcbff2679aa6954346"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_035912/genuine-checkpoints/manifest.json",
+    "sha256": "e416810d1e275fd002351bba8ae438585bb512188b6b66953abee9649491b632"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_041041/genuine-checkpoints/manifest.json",
+    "sha256": "05949f388a9e83fe77a597cca4a7eb2dd25a0de1b94694cebbd57c684e1af5f4"
+  },
+  {
+    "path": "Development/ReviewRepair/qa_tactics_recovery/run_20261201_043248/genuine-checkpoints/manifest.json",
+    "sha256": "e7168fbb476d10d050b252de274c561972557a7599202b309eeae4a80fbf5786"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/compile_staged.py",
+    "sha256": "bb2ce851158474e566adeba5d41d96fdbb3879ecbb604b8e18dc114017a9436a"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/ReviewedSkinBoundsCatalog.cs",
+    "sha256": "0c148ac70e3de31eaa08d621a6c334473951ee9e7661c9962b9e2501ae53bfd2"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/RuntimeModelLoader.cs",
+    "sha256": "c4e8071d715f6c9e4222a1c0313f6a5b131d770a59cab7a4b8e15c44632e2861"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Editor/CharacterAnimationBuilder.cs",
+    "sha256": "5d493b347ae3f34cb621e2394616b15b3d323c787f0549f100a2f9ee4bad7cad"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Editor/CharacterAnimationBuilder.NativeLod.cs",
+    "sha256": "e6903fb3867e96ed3e2c2d9612e1dcb98240a94efe5c2db212c813a4747d7b1b"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Editor/Floor1AAAUpgradeIngestor.cs",
+    "sha256": "a7167619bb98e549c9b330dea53f5fbff28167e81842e567da00d2bad8f32703"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Editor/ModelReviewImportSettings.cs",
+    "sha256": "2a440645d4e90b78637058e58646982ed0a3418fa5d9de8aa1dcab723a1ce08c"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Editor/ReviewedSkinBoundsBuildGuard.cs",
+    "sha256": "eb4a94ec8db1a8581695f72032170be90aa463db152d04dbc281c8d5938e3b3e"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Runtime/ReviewedSkinBoundsCatalog.cs",
+    "sha256": "0c148ac70e3de31eaa08d621a6c334473951ee9e7661c9962b9e2501ae53bfd2"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/Runtime/RuntimeModelLoader.cs",
+    "sha256": "c4e8071d715f6c9e4222a1c0313f6a5b131d770a59cab7a4b8e15c44632e2861"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/Editor/CharacterAnimationBuilder.cs",
+    "sha256": "5d493b347ae3f34cb621e2394616b15b3d323c787f0549f100a2f9ee4bad7cad"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/Editor/CharacterAnimationBuilder.NativeLod.cs",
+    "sha256": "e6903fb3867e96ed3e2c2d9612e1dcb98240a94efe5c2db212c813a4747d7b1b"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/Editor/Floor1AAAUpgradeIngestor.cs",
+    "sha256": "a7167619bb98e549c9b330dea53f5fbff28167e81842e567da00d2bad8f32703"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/Editor/ModelReviewImportSettings.cs",
+    "sha256": "2a440645d4e90b78637058e58646982ed0a3418fa5d9de8aa1dcab723a1ce08c"
+  },
+  {
+    "path": "Development/ReviewRepair/reviewed_bounds_catalog/compile/Editor/ReviewedSkinBoundsBuildGuard.cs",
+    "sha256": "eb4a94ec8db1a8581695f72032170be90aa463db152d04dbc281c8d5938e3b3e"
+  },
+  {
+    "path": "Development/ReviewRepair/signage_cassette/20261203_004525/Floor1SceneBuilder.Parity.cs",
+    "sha256": "f66e7d48441f157db564a710b5e6c25d315a5f61fc3a164e4e226aff5d6a4043"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+    "sha256": "51a082726496f5ecd54dfd61b61c083e8ccb0c96f7f05e58b9fd59162365a3e3"
+  },
+  {
+    "path": "Development/ReviewRepair/task_lighting/Editor/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "05cddd0b3b3316687131b684033e349eacf78e1d54890170efc7c9efef25350d"
+  },
+  {
+    "path": "Development/ReviewRepair/ui_secondary/before/GameUIManager.cs",
+    "sha256": "3fe9de220025105e9d31a7772c655f640c71a62cc71cff272b6f3caf00d00f4c"
+  },
+  {
+    "path": "Development/ReviewRepair/ui_secondary/before/ShellTheme.cs",
+    "sha256": "0d4f7437acef87a6b3cdf30ba86cb1adef8a957f57982652f2d2b67261a4b244"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_bare.json",
+    "sha256": "db714a96299cb0bd2a8bae0bf521e8078435f23afba59e20a5d5e5482f83e5d6"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_belt.json",
+    "sha256": "ad49105d9f723c4fad64b45eac91e706c4ad2740ee4e75761ec98034dacfb3f4"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_cs2.json",
+    "sha256": "16f5acd6205426464e5c510b943ca5094ff1ae1a1040735f854d3ba86f133d69"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_flipoff.json",
+    "sha256": "e0c33036445b2b57ec3455cbdecef7972e13de5635682d076cf9a96df8899043"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_net.json",
+    "sha256": "d458435d84c6d1ae63dbabbeffaf4d5216ffa3897201c4ed204efec5788d7463"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_shotgun.json",
+    "sha256": "e79c06d1dcc99058ff44dbfc804faf7b6b6f42a24e9b036605d44e61eea01c5a"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_solder.json",
+    "sha256": "1aa29ddd371fb33bce87e055a9b7954bd34088fe46a55256cac024bc1bf29b67"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_hands_uzi.json",
+    "sha256": "a19f21c6afe415f089356db168e81602fcecc84ff66786c144d4fef4ec31c1a9"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_left_bolt.json",
+    "sha256": "78b35d97bd2bac39909badcf238ea7f0c2c9173c286db19ec923c60e9a186ccc"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_left_mag.json",
+    "sha256": "7d101301ea1d2aed2696dc2194e4d3a380ed1bbbf3f8b661c09213993cd354c9"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/fps_left_shells.json",
+    "sha256": "bd4c80fcb0bc4e15a44db455953bbe303f85682c8e6d535d5c7d5da0f59964f6"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/Hero90s_Unity.json",
+    "sha256": "eb41abc2e304fb1d2f2888df61e7e2ae01a77bc654c7ba6e916f336c270ab3fa"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/weapon_belt_90s.json",
+    "sha256": "a3636fd5e9f4010329e98da03415c345ed17b24537c7f22c6fcf431ccd781037"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/weapon_net_90s.json",
+    "sha256": "6189a2684a6b95612a6b0b267ba153749c53c466fd5abd2c1dcb84c54430482a"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/weapon_shotgun_90s.json",
+    "sha256": "9bb8cc41323723683062b9155f8bdad80b33290bd79275ad25a0fef06b1a4677"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/weapon_solder_90s.json",
+    "sha256": "1b6f7da705c0befd8848b9955909d858f9a25aea36b89aa762d9c20bb3ec5600"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/models/weapon_uzi_90s.json",
+    "sha256": "9cadb16a4567835e356333b12a374a3f646cfd4f67acdde7b2610dfdbc7db119"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_bare.metrics.json",
+    "sha256": "396d0a1378acf3abcd85a1e6cf90c3627679aa7f97e6dbf218ed7919cd608792"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_belt.metrics.json",
+    "sha256": "3c053087f5c85c94e97ad7e1a35aed87329eb715852266e793f9507d462dc0f1"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_cs2.metrics.json",
+    "sha256": "6923a81aa2e29592c627a302e1066b141ab847ab4d6caefac07707eb17e99254"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_flipoff.metrics.json",
+    "sha256": "81bb8c1aa492353d3a314ee462e07d72dcc6da3c82acf862a3db16e185abae2c"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_net.metrics.json",
+    "sha256": "aea09e41e0898afa7a07b73d57279b06fbf2c90beb43626c75c09daf9e183603"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_shotgun.metrics.json",
+    "sha256": "8a385eadd211a298b92579cc8e8525bdd3a9b2ccad2ad5cc14bd4691c54e6e31"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_solder.metrics.json",
+    "sha256": "f35d55084dc7df02bf52ae51437bfe3f3186d7ccf2e854f265f2e1eea04bed9c"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_hands_uzi.metrics.json",
+    "sha256": "f28db3ad576e7cbc5881cccdcb4ac0262e7377b821319c911c496071a981110c"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_left_bolt.metrics.json",
+    "sha256": "06ba23d90dbe07ff5a5fedfe6627fdefda1f28568d9e8d9e408522b7f51f9da0"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_left_mag.metrics.json",
+    "sha256": "ef601cf0cc96324183f7afc43f2de336c529eff5a2008890de20c6f8a87d12ba"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/fps_left_shells.metrics.json",
+    "sha256": "57023c8e31410cb39ace62398c78b9a473f1fc389e98a3c72a6c076b0edf77af"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/Hero90s_Unity.metrics.json",
+    "sha256": "a1ca2364fbe4bda4dff331dfc41908b6f1c8918cde67e5fa619733b774dcd7ec"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/weapon_belt_90s.metrics.json",
+    "sha256": "06467c8feb818064532899910f7a21bcea8333336552e444451dfa5aca46fa31"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/weapon_net_90s.metrics.json",
+    "sha256": "379efd9b0268aefe529fa3f18606c6f57d1d480d286f2d3fdcdddca41a957a97"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/weapon_shotgun_90s.metrics.json",
+    "sha256": "24d38839e91b8d48942cbac6ca4959592f5729b52cb5f4411d8bdc634255798e"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/weapon_solder_90s.metrics.json",
+    "sha256": "99b654075dfea07359cd5b5df75d9bae860ef7a5270ab3b572c5b80af0fd83b7"
+  },
+  {
+    "path": "Development/ReviewRepair/viewmodel_staging/qa/weapon_uzi_90s.metrics.json",
+    "sha256": "fdd3e991aae3079686426de8bf38bd1b4f16201b5bc56d029c35ca2e20a4cae0"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/CharacterWardrobeStage.cs",
+    "sha256": "29363e2339c78ee33685485decce7c267999ec0ca556c42f72912dd9d922e012"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/Floor1SceneBuilder.cs",
+    "sha256": "6d9228a2421b6a0534ed4c0bbdef7c0b67374f4b0b52ee09820e8c57935ede19"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/Floor1SceneBuilder.Parity.cs",
+    "sha256": "d1d6b4048a7ba3818ebab46374465acddda3324b432c1afa6da33042584e4590"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/Floor2SceneBuilder.cs",
+    "sha256": "e25676c55363b7ec399031bc6496a9c7a95bbf0451877bc6fdcf2680d2ea1dca"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/Floor2SceneBuilder.Fitout.cs",
+    "sha256": "45beebfc922036d6438e5f0bc0479995b1f4919d8f1cda185073d7174741ecb2"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/Floor2SceneBuilder.Lighting.cs",
+    "sha256": "77676b14aace92bda77495d46bc90631356e7a8470291f07ca33b7bd44e0918c"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/OfficeSignageBuilder.cs",
+    "sha256": "6f188047c1b3ce1f9c7c5bd04cdee416071ae543822144d4b11e4b0a818c8293"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/UpperFloorSceneBuilder.cs",
+    "sha256": "158d7e57549939e852f79018e75875a9669dec7f0898d90dbb31c0cb2464e2d4"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/edited/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "0dce18e3f1e30b3039cb0f432355dc0ca2e34e5731c288346330d3581ede0b15"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/audit_terminal_0.json",
+    "sha256": "676ab270480bd3a1563a4b11011a014551f967b3c98d48945103be2faa05d9be"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/audit_terminal_1.json",
+    "sha256": "e6ec709089e908af6de5d9dd5ef238e78424abf734403ef28fd89581bb396342"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/audit_terminal_2.json",
+    "sha256": "2125fa7848229bd46390b4e2df93b1fcb6af66fa6e5b639b34935bc9e6df41ee"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f1_noc_display.json",
+    "sha256": "8ec067616859467669e01b592495779045997ecfc96235c71e0b44164cc820df"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f2_product_board.json",
+    "sha256": "730e4b2128b92a8727ea80fd295d4989d60f32c0cf6cb3297e404f37232b671d"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f2_retro_terminal.json",
+    "sha256": "d3c3736dcebfd08cbb4b05da9be5cfee69863a82beece41e865bdcb3880a28c1"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f3_reactor_core.json",
+    "sha256": "b6cf11d6a789fde0923714b4fd13a1e792f739d58a54278f3896a9f77736d7b6"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f3_trading_terminal_0.json",
+    "sha256": "a5a6a6d9613a6ff8fef2e0d748d9780e5193a1dbaad8a152d25b1088496d3da4"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f3_trading_terminal_1.json",
+    "sha256": "a09da7318c662726cd59c9a33ec11b44ab639c937f65d928e8168a52d93d3509"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f3_valve_sign_bracket.json",
+    "sha256": "0d8a41790292f7b0e61b858d6dc40864735e25cd9b5cc625f44a2d8a2c6174f9"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f4_archive_cabinet.json",
+    "sha256": "de158ba2f63f9918595beebe922143bdd4785cbb21ff62c1e91878063ddb6f4f"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f4_contract_lectern.json",
+    "sha256": "1453bc9080da18431ddfa691603c00ce3887645e0f2f6c2bc547a370ce6cf192"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f4_evidence_bench.json",
+    "sha256": "2b2e040652b0eae44e3ec5551c100280ccbd7db7e0f6b99f0d2234569844f521"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f4_polygraph.json",
+    "sha256": "6bb8feba478c81206a7958592b4a63118473d5ef9b6d998831bbb15801558559"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/f4_room_header.json",
+    "sha256": "77a43282003f0fb5d81688666f2960191d676210f041d6d47af11dc9719817f7"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/models/upgrade_terminal.json",
+    "sha256": "37364bf355884f472516362d235f4a458da508b5c22606c7ca9a1b2e8056b0b0"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/CharacterWardrobeStage.cs",
+    "sha256": "a19b637e541573bf8b0f14e586790b69b7a12f96eefff2b238acedfb0d5682c7"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/Floor1SceneBuilder.cs",
+    "sha256": "415a0ebbb89ef4656ab62dba73d4a1b8a551d4081defa4acd574baf0022d8625"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/Floor1SceneBuilder.Parity.cs",
+    "sha256": "0c3fa90b538e0d2fe0bf286e60d0be9baa011e5ffbe870c66eae6b764a79823e"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/Floor2SceneBuilder.cs",
+    "sha256": "cba86b721b09754c2ea395bb1946c86d88890d419ecccdc301442b1e6db13aa3"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/Floor2SceneBuilder.Fitout.cs",
+    "sha256": "2124422cb4ba5fc5caf04febb3c251d962fcf04fbf802e0997dcab3d001211d3"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/Floor2SceneBuilder.Lighting.cs",
+    "sha256": "495330ed99e79ab4b5c44d9823109a71186809a47df4a8159e20d1c024525239"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/OfficeSignageBuilder.cs",
+    "sha256": "d1bb2ef48934b249b11d00ed4e317c02a35308e7d0f5827ab0ecd569ed6d883e"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/UpperFloorSceneBuilder.cs",
+    "sha256": "2be8fef0cc28452a5acfcb10f786d795c80c3eb8e49784c1c16263d412fc8c1e"
+  },
+  {
+    "path": "Development/ReviewRepair/visual_staging/source_snapshot/UpperFloorTaskLightingBuilder.cs",
+    "sha256": "2377457802af4cf1c4e42db2ca7046479b74d847aeb60caaccd6cc37725a3388"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/build_unity_hero_mpfb.py",
+    "sha256": "b9d98c3bcde96522cdd8768aa41a10e3b4339ce1e4b1653f40498b015d0022d7"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/build_elevator_aaa.py",
+    "sha256": "966d0b89961cec8c0b21bb3681a667c93eaf9c9a262cf14609501dbdca87c5df"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/compose_qc.py",
+    "sha256": "8362665ecde6632a26ab6de9cd69dbae9474b1646e6e559b931bf761cda68207"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/elevator_door_leaf_aaa.glb",
+    "sha256": "5c686330e99fa74732f40e628d29ff839d476581892582062ed50b512c67278e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/elevator_floor_medallion_aaa.glb",
+    "sha256": "0f866b7800dc720be67067b11ef4e0048c9d1ad483172c691d8989d94e473ce2"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/elevator_lobby_facade_aaa.glb",
+    "sha256": "0ca9fe7b00a187b740e0182abb3c500fac6e8de233252af7d3c24d2b12f62a38"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/generate_textures.py",
+    "sha256": "11aed4b391be1a62dc95a6d8cf46ee940be5b1096896c1c3eddd6bb6d302e810"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/amber_glass_albedo.png",
+    "sha256": "b0e1a54c57dd9c50e82d64ce20de1c9ed168b565a70621783edb1071ef5853ce"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/amber_glass_emissive.png",
+    "sha256": "01cd3b023b34d99bc935416f36b2cc278340e2e641b009d553e5cbb28dafb231"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/amber_glass_normal.png",
+    "sha256": "02c11f4ed5dabfc138132d24c74e5620dab9ea5d6d467d219de15351039fa7b8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/amber_glass_roughness.png",
+    "sha256": "f0be5d76b60053bc470405f8f153def5a9bda164c552f2e12aabbe9c09f9df61"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/brass_albedo.png",
+    "sha256": "7674456353cfbc9296008f30f035ea9f3f29abe7f92c13e90e89f12c71a61b80"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/brass_normal.png",
+    "sha256": "4ebecf5ec255f41af52135a55c89b293b4728729df112b9fbf9da7c592c5cac3"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/brass_roughness.png",
+    "sha256": "60a9fbc867eb3010ffdd5acefa48adad1eb6d947335bc92823860ecfe809ebc5"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_albedo.png",
+    "sha256": "bda1713af1e2c1185e3e73a9403822b8c0a8c4e73714b6e7f9dba12d22c7b76f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_dk_albedo.png",
+    "sha256": "a042b51281b7186de645d7f4c77ae4b4e1b3340306e1f4b23a2641cc6df517f5"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_dk_normal.png",
+    "sha256": "fda7a33b61980c6264a4f4d279697fe49c33a93477d3445055b614912996864f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_dk_roughness.png",
+    "sha256": "da033c8f37f0f8051ed4783a169201ac236dbf045899f0624836c0132c018989"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_normal.png",
+    "sha256": "445f2b275607d060ad318cf31a0caba37b106aa151b1d9d65cf87238d17b77d7"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/bronze_roughness.png",
+    "sha256": "abcf7035376d1ff14155113a1ac632f5d99f0100294cca10817caab68fc7cdda"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/burgundy_albedo.png",
+    "sha256": "80b3afe67f75576694e9c0cd66ef802e856184fad794ee5d4ebe28cb9e694737"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/burgundy_normal.png",
+    "sha256": "9f4a3185e2febcf6fe0e840eb8a44b4c6b14cbd58799945aadc37b41882d899b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/burgundy_roughness.png",
+    "sha256": "63aa937f30dc64fc315da9c3bba0fd3a6a33e8ec8752e0ec1e8ea1fda04f94ce"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/dial_albedo.png",
+    "sha256": "fa424502b1003019cea80ac00703809baf29d4bc75f6ab698491cf1e83b1ae1c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/dial_emissive.png",
+    "sha256": "e5cd9cd677595f6b22087394a455a9d489b2a43aff3224d9565c6ab9c93ef5aa"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/dial_roughness.png",
+    "sha256": "ad77b71d0cd377dabdbfe3f0b7d60a32912145712a18e4130328609a1229d450"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/gunmetal_albedo.png",
+    "sha256": "efa26fccb3ba40acff24051f70f55556b9ec663cdaa6d11b0e538269d0ac7d92"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/gunmetal_normal.png",
+    "sha256": "a30ff365dd0ec5eec2d8813189017e89624137f8c6da2a82f23398ae4a7d2a5c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/gunmetal_roughness.png",
+    "sha256": "0ee5d8225c7f1e2e516ccd9604eb1b585907deff39cbc666d1365ffacda9104f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/marquee_albedo.png",
+    "sha256": "d9ff6348904dd1cf5f50276984d6df682820c9749c182e9b0aeb7cb7581976bc"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/marquee_emissive.png",
+    "sha256": "cb64ff3850ef155e7948a3225a6b6ebbfacb490d6a317133b016b2cc93794f16"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/marquee_roughness.png",
+    "sha256": "71ac737bb98e51e42090a9d9307a28d20f84afd62e48c49404ea79f1f3504dfa"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/obsidian_albedo.png",
+    "sha256": "71f29692d1676e081c80770ade95e5168f9e35f7fab854f6d0d94517e8d13635"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/obsidian_normal.png",
+    "sha256": "de355ac026de643f464a375642116c44bf493c964eab9bf1a3d46802c6a9a443"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/obsidian_roughness.png",
+    "sha256": "445205c772eb095462e47894291dfa65759cee482f4ef1e1c23005b444b4683b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/travertine_albedo.png",
+    "sha256": "1877753e0d1d5c8d4a4c42109df5697b76612ad0fe3c434a52d9a0e6901722ad"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/travertine_normal.png",
+    "sha256": "df9791ea345970b47c91415a6d7bab03bb893d434bc4331bcbc0320018e9b356"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/travertine_roughness.png",
+    "sha256": "a8e604c2a38fe9c0ddf384f8db93feadad49e1dfab71798a86d86222ef70264e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/walnut_albedo.png",
+    "sha256": "9b3de61600a1d1ebcd74b1049b218093ab0ad39e9f8c222dc2c5810493340418"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/walnut_normal.png",
+    "sha256": "b880453973c4e092304ed366ed8202311c3da4decb2c50741b70f830e882d79f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/elevator_aaa/textures/walnut_roughness.png",
+    "sha256": "9159e91d46cba00f85e6becb4744c74c1cc4a55497eaf11ea3fb120d8be5244e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Hero90s_Remastered.glb",
+    "sha256": "9c9d641e647377d43e211a9b451606431720c72a8e43d2d0ebab52709a145dde"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Blazer.png",
+    "sha256": "cb3a1b75c4374880fe19ece377a8146848b4d8f84aaf57230c524288250fd69e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Hair.png",
+    "sha256": "994f259c807e1503902624573fed0ca3938f052380902587d09a24f28fa8b668"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Hair_Normal.png",
+    "sha256": "571f2d5f869901c4acef933ce71f8ca53606ae9ac1eb026f73e25faebed361b8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Iris.png",
+    "sha256": "dedc6a73e68a462976e6eb5cbd5f3eca0ee10a3c6fe856fec3c2c4384b5c5e9c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Lapel.png",
+    "sha256": "954ed0706f51e45f12c7e64c95f23cb4a6ff50b32f5caaa0d22ec571e5fc717e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Sclera.png",
+    "sha256": "a72d437bd560585c7e7959209740a1e288b5d370d2f784b9b0412166d6ee045b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Shirt.png",
+    "sha256": "afb5f2e11ef534088fc74415eb3fd29a1034aa294f2498d95506aca908bf92a9"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Shoes.png",
+    "sha256": "4237b26dc69399502605b1b5d43d08a2fb1be0d1af6bfad568b111bb88af9cad"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Skin.png",
+    "sha256": "230007ffff9d9d2ef89481aca63411b0711cf521f8c12dd7083987a44b53e5a3"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Skin_Normal.png",
+    "sha256": "bbc96a20ddcc6c74de9b8e14653d6344dc2306a7e37079871a4ae302864188d9"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Suit_Normal.png",
+    "sha256": "f51cca508cc879ece5e7d1fc377d4b7ce36c2465b49ab9af64f083b20d91bf50"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/Tex_Hero_Trousers.png",
+    "sha256": "db0f1ae362cc24f9b0d1a9ef3a12a8bccdb2fe2d7126f014053267b4230b15ac"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/hero_remastered_meta.json",
+    "sha256": "89ef9b56dbe6cb3ea600969b1fff46504cd75b8241ce8ff78dc76bb9cb95caa8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/remaster_hero90s.py",
+    "sha256": "7c4543d19c2706971229720997a6c3406da8631a6a26e07f66b604e31f550c90"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/gen3d/render_remaster_qc.py",
+    "sha256": "5d8b0ca1110aaf9666dc7115678c9b79320e260d0fe7cbc9644ca397a65ab2ab"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/belt_aaa_meta.json",
+    "sha256": "14f8c08e9dcac6759a31783d1b6aec49beb4c2148e6a7b232b0b371e53beb8b4"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/build_belt_aaa.py",
+    "sha256": "0e15cf4bcdaa73550e4354d13b20b7b043870500edb3787c1042909fa46805b0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/build_hands_aaa.py",
+    "sha256": "edbd9f19a0c086b81919f5c3fd5715bbb46899e77fc8abd31457b0da09c13f21"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/diag_4views.py",
+    "sha256": "84d0fac6276f97e8879c7d73ac6f27b4712e4f4d068666cc5037dc1200843124"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/diag_orig.py",
+    "sha256": "b2860b2249c607e3b56cae0c354087452045777bdb9ff98936ecf80f0d644b0a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/diag_orig_belt_hand_noslot.png",
+    "sha256": "d4d0858dc5cc5b19ed13f08cd99c564156f62101c99ea035ffd232ac1f8fc442"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/diag_orig_solder_belt.png",
+    "sha256": "2504fd1750be86cceaca04ba90816271fbfda22bc5d3235762e94d27b0dff0b8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/fps_hands_belt_aaa.glb",
+    "sha256": "6ef693891f49e3200339be47183351d6c6f979810b2c5c414439cbddb703dad1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/gen_textures.py",
+    "sha256": "6988a090e9b7c7038ea3dc3bd4ebb74e664d7ca0c615d8333211d8ff8b01698f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/inspect_detail.py",
+    "sha256": "4e311ea71071440f1f5d7c0d7b4deebe06339e5171a353bfb4f3478a371b491b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/inspect_hand_parts.py",
+    "sha256": "5610b1b03da99cd8a79fe88127a530277abe06378d2c3e287676b3a492084825"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/inspect_hand_rig.py",
+    "sha256": "29270e4dc2667790f86708ea7b216f8f47925b8fb82ec1d5dd54c9abc7c071b0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/inspect_orig.json",
+    "sha256": "b6f0cad0926e4dafe67288372ff1d314acf301a671ca259ca37707a5fe728e36"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/inspect_orig.py",
+    "sha256": "ae19d9aa3c796653f6d4fa97e9c237a477b42493350452671d47eef412763b9b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/map_fist.py",
+    "sha256": "d171e33b6532b84e345f5fc16cf04f7a8ebfa31de403d980143a32c20cb4a876"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/orig_v_minusX_backhand.png",
+    "sha256": "3981569bd06c0f6accdef2b29957ab0a5bb47c4449332bd48ade4364a36e412d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/orig_v_minusZ_palm.png",
+    "sha256": "e551e7edf189ffbb829c19bc75fcf9aa3688611d7fb2e1144351bd1d2e394e0b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/orig_v_plusX_fingers.png",
+    "sha256": "f19afea99ffd8e401c02fd2c5c1d9ba3dd273a7b8fd35388bb2fab3811edf9b8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/orig_v_plusZ_dorsal.png",
+    "sha256": "9ccfb975fe6c0a54129564f9d65422759cf0405591ae6b472dd3ee59134dfb76"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/qc_panel1_fps.png",
+    "sha256": "a020ac23351456f68c6d46b24e65d4e14d927c1abe22722b6fd188d5da2f1be0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/qc_panel2_backhand.png",
+    "sha256": "71c80e1bc1403a9f0a939bd240d9a36470eb7c3ac840756826b3f2cd0d2759d8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/qc_panel3_buckle_macro.png",
+    "sha256": "dfea1c0f22bc3d185a6bae8848d6f61adc844df1b023ecf0d392385d14f8d59d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_brass_albedo.png",
+    "sha256": "a3922f4cf61b407d5890ae836a9a100661da4f06a0f4382f1ea93cc0b70256d1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_brass_normal.png",
+    "sha256": "7cf9276605227ecf53db3b788d95d0ad3bd45b574fef2266ca8553233ef678d1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_brass_orm.png",
+    "sha256": "8d47934a3ca3535be0fb730cfa3c6fc8854c5d2ad1cbc0277a19112ba7b73aa5"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_leather_albedo.png",
+    "sha256": "e90665f6bcb5666c5508517a946ea54e7f77906767020211aa339783af8b949d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_leather_normal.png",
+    "sha256": "c3f2af9433928932271a39b0aedd157ef8e532907e10350d8284f11507cca4ec"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/belt_leather_orm.png",
+    "sha256": "63fe34e046f2df2c796290bfab44736013d82577fa5b615bd4fdf19dbd8eabcb"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/blazer_wool_albedo.png",
+    "sha256": "77504151c1adb4415e7400c23555465f81d1f9b4d2775532c6b2f0bdea7fc06e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/blazer_wool_normal.png",
+    "sha256": "867c865a6d456cf87bfa16eee8522e5f31c9f48b3a729d84fa5bb9734a9c4d60"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/blazer_wool_orm.png",
+    "sha256": "ad87b11cb421b8bfc49b048a221bd554e8a7c2c0a06de81858edc8c1205f3b75"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/fps_skin_albedo.png",
+    "sha256": "8f29d767dd3159801e55136fb5ce565a2fb7f0a35b1c8bce9e382621e45373e4"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/fps_skin_baked_albedo.png",
+    "sha256": "644e132769c70275e7ec32d5c6edd49139de776d10041e3dd8005ba84d61c409"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/fps_skin_normal.png",
+    "sha256": "4ec1e4fe2c86cc2eed3ce72a6b1ecd0011b5d095ab6aeaeffc5d4b50ae15556b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/fps_skin_orm.png",
+    "sha256": "ddb978c0cfbd3e7d2c20eed3efb5807e1a3ed012935d059ba5937edd5136cb2e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/shirt_cotton_albedo.png",
+    "sha256": "dd3faf0ebd45ac7fe30e102731d704266d8e03f4d4575038238be1ab4311ccbc"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/shirt_cotton_normal.png",
+    "sha256": "6685725dea364f8cd6fad010bc38c72a8cec8fa1885812cdc45dee267dbc6c58"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/textures/shirt_cotton_orm.png",
+    "sha256": "f26af3869387b674eb5b222fbd959f00350d99116f5af41e10e7fdf853b999af"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/belt/weapon_belt_90s_aaa.glb",
+    "sha256": "1fd6abb0d61c7ef27213a4361d944c1ee0250132b55ae212d528c58c3e231c36"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/build_tech_door_aaa.py",
+    "sha256": "47532af764893cc36fb7c363e5517f20440ee22056bd346be047beed899c10a5"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/compose_door_qc.py",
+    "sha256": "ad2ae0e4777bff9d92de509fdac96b29613d1af39012f24aae5b8ccd06ac300f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/door_aaa_meta.json",
+    "sha256": "f0b2276c3836d4f9f95c5c8c9aa232fd09c4516b3fe9197de8d03c8a8999414f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/generate_door_textures.py",
+    "sha256": "9e197f6ec9abbb47f3b2aab4a23e7009ad935f1c60a6cdd763e3eef2fcf464ab"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/tech_door_aaa.glb",
+    "sha256": "4db7ac67c611944337e7b6d4084e6479f0a18f5fd00116aa9f1103370e9a34db"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_brass_albedo.png",
+    "sha256": "c65f51b945262f7af9a136ced9b1525949cf5cdf175065e5cb3e3c4363bb24b6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_brass_metallic.png",
+    "sha256": "7697f2265f94db9ddb9e47cc48ae4330b430a4db6bb70b667637292907333e1e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_brass_normal.png",
+    "sha256": "ad7afae7b116c7871153c86df4c10529800d18bef836beb70ee705e328ee674c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_brass_orm.png",
+    "sha256": "90debe46c9fa04cbd03c5fc7bbfb92e095572f410fc89b4f587a6f8a1706acf7"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_brass_roughness.png",
+    "sha256": "d774a27caa10298b53a42ca8833ed85f8d0e0c1cb297faa746149a17d1b66606"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_steel_albedo.png",
+    "sha256": "62979157a2c325c79e692414791f90196e8a58c56ea07b5e32c35f669c1e131c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_steel_metallic.png",
+    "sha256": "877bfbb16f104be60ec7456e2cfab470c351a394f5d971b3e4160fc5e0ccc773"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_steel_normal.png",
+    "sha256": "d4e40db1a98f935fee7b6e45444a5c93414b20e8b7326d851041efc5a845b4ec"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_steel_orm.png",
+    "sha256": "48a8267f63b2a053a1f0bd186a7ada15bfa07a49b5de9f33fc66e1de98f71216"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/brushed_steel_roughness.png",
+    "sha256": "9bb5eecdfa53c1dc4251de83a6a2861363e28517a9ee6b11d2be6bba97498572"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_bronze_albedo.png",
+    "sha256": "8a201e4b0725dc6b8eaf39d2e52c1fb1b081e0903219b2d5fdfed70be70ea888"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_bronze_metallic.png",
+    "sha256": "b06b8630a410db129bf87e3427502c986c9af28662359c7b7021ced626fa44c4"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_bronze_normal.png",
+    "sha256": "2df125b7c4507621b09b5165a7c605b2d964d3ca06bb58ac61e8aaa0654c8fe2"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_bronze_orm.png",
+    "sha256": "ff781194fea672a2dfd509c305c1e528f36faa99047732a65aa13b8764a6fde1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_bronze_roughness.png",
+    "sha256": "7d036dcc057e50fcf4589c43b22739aeed2de2d5f010fbeb9029ebe0e09ac0f0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_walnut_albedo.png",
+    "sha256": "bcc246934c1743c91427a1aad495b3b2de93254dcd25e4f6230283f25dd67342"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_walnut_normal.png",
+    "sha256": "1336fc16b4a50c59a70269d746ef8460e1c21c4bbe454796e18ec7dcbd39fb7b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_walnut_orm.png",
+    "sha256": "e38854b45023e619cd723d5404fe4961c888fb29f65712587f5a9276315b2ec4"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/dark_walnut_roughness.png",
+    "sha256": "470d848de12b28ff92aab68b3f6aee710baaee17c14aaa34ef8719f6d82114d6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/gunmetal_albedo.png",
+    "sha256": "df71818d7971ea7e0f47ff14ead55ce3c610bd6f9b5832102fc7a752db155931"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/gunmetal_metallic.png",
+    "sha256": "d1fd95873b1a7eb57f2be0624d329916b2ed9d4491dde8f542cf02fcfb984af6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/gunmetal_normal.png",
+    "sha256": "5b6d1eeb70182252a2a31fc1185bc82112f14a0627b1ad07346339a28d83f32b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/gunmetal_orm.png",
+    "sha256": "7915b03f2f34491fc114e09391a14bb821a0d0017426f2f011a676201b272291"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/gunmetal_roughness.png",
+    "sha256": "50a1a8eccf4e951bf374f56143f8356c0dbc9e214ac65f200db9756fa0b6503a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/kickplate_steel_albedo.png",
+    "sha256": "66a049e05d764c19877bbf4634465409d7e2b4b0e5e86b16fca1f75bab4ca3a1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/kickplate_steel_metallic.png",
+    "sha256": "36ad1fa572fc0ed2054695bb674f8b8fe1cecb646a33b011da4c1fa7b80216f4"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/kickplate_steel_normal.png",
+    "sha256": "99ace083a39c329d563a9318dce70fbd42e43f7a79a04b605839375e6f925291"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/kickplate_steel_orm.png",
+    "sha256": "1dc64fa6d69149c551578b23e632fcdead4809f779e006ac832e99e8d0fd6665"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/kickplate_steel_roughness.png",
+    "sha256": "875be08451984797e0496490b1774f50ba913f840f9921d641685de405688c77"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/reader_face_albedo.png",
+    "sha256": "311fbc3667dbefd60aebff25f195b42b679eaf8e679ee2dd6fba262e921566b2"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/reader_face_emissive.png",
+    "sha256": "b85556a45d7262ffa75d29a6ee6a14c656a2b8f69150e2892b60e7704d2551b0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/reader_face_orm.png",
+    "sha256": "f5eed285793ef62b9f64d49e678cea6125a316fe8db03f4970b1ba7c77c97913"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/reader_face_roughness.png",
+    "sha256": "324d581266b4a72d58ce1bd920412a9b87c90a71a6ce31b29183fc972f502d6c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/rubber_albedo.png",
+    "sha256": "e8b206dfc886783a175705660809252f28c84535a6302ad3e53f9447dbb97d6c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/rubber_normal.png",
+    "sha256": "2cf565234d0a7d18e5b41f5b451de8560c6b3b6e797dcfc8fb9a19b850cf962b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/rubber_orm.png",
+    "sha256": "877703e09461e1d81aa1b510cb39f98e2728b131d27b77cbe22088d4b41c2e26"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/rubber_roughness.png",
+    "sha256": "b0e0dff30acf441c8e519dc16beba9231296f3bee3ef636f2da9a7dc09e44682"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/wired_glass_albedo.png",
+    "sha256": "c6440abe3f2bb0c9ebe15dd992758ff5398224582f1af0b489e9d85a796432f0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/wired_glass_emissive.png",
+    "sha256": "135237d7c465760c1c7a228739d7f34d1fb005ea8737ba0af61a6dbf58515e2c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/wired_glass_normal.png",
+    "sha256": "0b0f6f5243d6988f43dc6a535975b375fde02680ebac46faa1bde1fd8b1aa6fb"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/wired_glass_orm.png",
+    "sha256": "842a4867c970506ba1e129ba8dd41588fd3cf1d0dbb690b0c9b1b869d2db793a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/door/textures/wired_glass_roughness.png",
+    "sha256": "80b9a95fcc72e04218f5a85f6b7aa0e50e29428b8b6ed9aa2fb90076462c6b39"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/build_reception_aaa.py",
+    "sha256": "98053748239968487ba3b9717df23436fb1162e0d6d6f32dbe3340a470ee54de"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/compose_qc.py",
+    "sha256": "c0f678eeceb9043f474c72fa615a4eca4423d3677e8864a7e685ef37fce52d69"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/generate_textures.py",
+    "sha256": "35e8ebc056899fe2be79c8f84b0eb27db94755fe8ee24050866e9a69dfb75840"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/reception_aaa_meta.json",
+    "sha256": "c8c7b058f3be49d943959580b7065cd1287f0cb1b0e7d1ee5a845d54e50b08e1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/reception_counter_aaa.glb",
+    "sha256": "77653306aa3307d6d5205d5bc253c6fbde5e2bc1cc42884fdc48439319c9e59e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_albedo.png",
+    "sha256": "f29e9f6c7e2e526b6c50999fdc541db31be0c46a5f128ed2b80a1b1d1a6a3767"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_bright_albedo.png",
+    "sha256": "8415147f3035527abb6c4d26d442ceb41857c5fb8755f997ed311726624de2cd"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_bright_normal.png",
+    "sha256": "6295b2d393d939066796717fcfa576def9ce8de0b324e3edde23f308a64974de"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_bright_roughness.png",
+    "sha256": "bcaa7741b20299b9f2c1524f81e330c74d6d4632b6c169ff684787e19902a821"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_normal.png",
+    "sha256": "bd6120a754378ae4bddd50616acb365df06c3857fa3e27f9e715181d8b99d357"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/brass_roughness.png",
+    "sha256": "9d136c5214142be087cd9e3e27ecd7093af4046d3bbe2383e6a5f82c80baf8e0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/bronze_dk_albedo.png",
+    "sha256": "0f17e3e55bf00086d40075a57752fbce859af74f874ffbc1b01995f021065322"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/bronze_dk_normal.png",
+    "sha256": "26ffa04e3cfed37e6f7c0b64fe338df63314dbbb1324d90fbda0f9cf2b81c8bd"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/bronze_dk_roughness.png",
+    "sha256": "0f5ac08942a0258eb0119fbef557ae54a2c658179897df4c3c65756e4b1b93ec"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/ebony_albedo.png",
+    "sha256": "a579d1081207886c14486e8267c4181e1bb48c18cd5a1bde87f11b38a2a7a664"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/ebony_normal.png",
+    "sha256": "a47ac7e91b03ad7a364bc4769190b00e1d2d2733aef9c0ae0e23aaa75da1a5cc"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/ebony_roughness.png",
+    "sha256": "2123194d149ab0b14c512b80b769fcc4303639296f8aca38446c92bf8f0def1b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/emerald_glass_albedo.png",
+    "sha256": "23d8d7a82d1a57753aea20240303bf304a4d13836bc55c54da2c763def19875a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/emerald_glass_emissive.png",
+    "sha256": "3799bcf3c82cd80d92e3ec15918743b0d094022cae50bbdc3d6dfb674220612d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/emerald_glass_normal.png",
+    "sha256": "f8443c094e9e88c8e7cd54d3d82c71100a3814f41e60acea6ac259ffec699ee6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/emerald_glass_roughness.png",
+    "sha256": "8640ab3895fc8eb55acb9bba0bb17e563e76c15a6659769edfd17afa44444ae0"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/leather_albedo.png",
+    "sha256": "e64fbdf81a0c165ed814daca32e213c9a5905d0dae1cde8283fd98772706e712"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/leather_normal.png",
+    "sha256": "d9d4a111c1e54ddefa99a61061f4a3396242ad85b70bdff135e300da3dc464f6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/leather_roughness.png",
+    "sha256": "3d247d6eb7ebf6d1d1e13ab0cd49cfb3cd24f2f76f0f5c50d60af5c98253d34f"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/manila_albedo.png",
+    "sha256": "52c19f53989b4766f9d8f34011e658d3508bbbbe41b26ede3934d719fc5b5583"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/manila_normal.png",
+    "sha256": "5fb860ef7ec3db0eba38deb9c9fcf18de44971d5fc8c4e3c9f5f787a8e5e94d3"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/manila_roughness.png",
+    "sha256": "6a4a61d94da857e715869cbc55ca32a09b14e4cc4e45fb82055da05306e41d8e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/nameplate_albedo.png",
+    "sha256": "b259702365facf2fe66ab9a32b485adfd5c72834cabccd8166dc990efa830f01"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/nameplate_emissive.png",
+    "sha256": "fdb2450a21299b210924f50f2c19a3868b1762aba485aea2b88b96ea8d8fa960"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/nameplate_normal.png",
+    "sha256": "a6541e23e66b8afd6ff491dc564c728c801ece54f793c8c0330753d542a57df3"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/nameplate_roughness.png",
+    "sha256": "ae263607ad6378d5ca631e83e498c97138b08ca479101ae2664aa03aac357d1d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/obsidian_albedo.png",
+    "sha256": "51537608aa22578ec305751949907cd9ddb656778ffd76a52a0398a057296947"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/obsidian_normal.png",
+    "sha256": "4c6bd57e9465e045d6bf0f03188feead683c3362bbf376dbfc1f704275eb89ef"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/obsidian_roughness.png",
+    "sha256": "a4680673601083befe8a48f1d5ed5a8da81fed5880e9b2cab6bb29cca8492c2a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/walnut_albedo.png",
+    "sha256": "76706ef4129745cec2b07e4be1ac94bcf9d5f4a1d3396c3a09745bdd24eb59b1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/walnut_normal.png",
+    "sha256": "5abe63f8c0d7def636874ce641802031d8ee33af8325d752c354d13742ed3506"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/props_aaa/reception/textures/walnut_roughness.png",
+    "sha256": "ba10f18d5875a4afc5cbe33fa5d107fc657ad0075849571e4ff282e071b5a588"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/render_unity_hero_mpfb_qc.py",
+    "sha256": "8ffa7a075202a7067a80562d549d6564be13e12799982c180a95a7c8204b3728"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/analyze_seams.py",
+    "sha256": "1b07f639d87aea8053eb738c825a81ab0a35c173dbb4e2c6a20b1784d2f7c64a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/base_3q.png",
+    "sha256": "4d1941258278bd4ee19a83ef049a1326c8fa6a2d91ed95018cfa86cad267e66a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/base_front.png",
+    "sha256": "bfe2c46b0c8f6c928d7f679a93c92635b9f23fd52745c428ccb48e8580571ddb"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/base_side.png",
+    "sha256": "568ad6bcbff07e016080943cdd4673c20c61c654f2955af82909959f6c54715b"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/char_hr_veronika_body_orig.glb",
+    "sha256": "802efc00f3537ebcf7765c0d7b81276ff8784b921e5a1d8afc7137c8cec5037a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/char_hr_veronika_body_updated.glb",
+    "sha256": "d35df57bfe59092f37fac04391bede28e7dded91881d5af48fa78c3fae0f4e4e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/char_hr_veronika_body_v2.glb",
+    "sha256": "afdec254972f4760e9bf7ca46a5ddd0a9f8e8e2fe511e2c2bba08761b1236963"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/compose_qc_sheet.py",
+    "sha256": "fdfd91302e5a7e56b654a1463056b8005a575d959b966f197b106cf836b80f71"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/compose_qc_sheet_v2.py",
+    "sha256": "dd9f23127fa2493b28487212fca957659149745058bdf5c844ff0e3e3bbf26cf"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/debug_side_before_after.png",
+    "sha256": "b30d92ffe1ef81e9915ceda52bde5cdaf79cd09544666ac81b3dca4cb772e6bb"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/inspect_veronika.py",
+    "sha256": "7259a92089e06c40fdb97696a83ec36aadd934384a409d2d808bf673658f878a"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_after_3q.png",
+    "sha256": "2c052c3f40d54caf5a872aa92eb80827b568004dd9d3607179e79939d9675aea"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_after_front.png",
+    "sha256": "df437ba8a31da3d33107c746b073bcc0cb6e4866387b190638f32bc7d6218db1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_after_side.png",
+    "sha256": "13ea27a2af7635b57393abc231072d35e2bbc4d6599ee1bb1a7d44554a63d562"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_before_front.png",
+    "sha256": "46a5c659226b94b65d5976334364fcd5da04b75960c8453dba3a6515de4fdfa6"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_before_side.png",
+    "sha256": "7fcae99f2a20c36377e16596b65f4bcb95820bd3ed9d8d35af4af6a94e3e882d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_closeup_necklace.png",
+    "sha256": "07a51da077c314e6290956f91655de2126d8ed6bb456408ed2337bc2dafe4f1d"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_closeup_seams.png",
+    "sha256": "4e6a07534088d3e2c3f4a0d07564c1ce673349dc2d20d61aea66c6f9fee32efa"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_after_3q.png",
+    "sha256": "3cfb5f8c437cd15cefb16b235cd91698b29e67c4a54c262ef9008f0fd06d337c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_after_front.png",
+    "sha256": "1e4a9e0857dd6ac218874692e96314d1efc35b7de6fe91cae76eb65cea217ecc"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_after_side.png",
+    "sha256": "6d51de45105de287dc06940ee90cfcd0cffdfb11e2c6d1dfca7e5360c9cfffaa"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_before_front.png",
+    "sha256": "7452ff2be69cb0f3e2477948dd65cabec222f5ae4f37af62e225491f4d0e982c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_before_side.png",
+    "sha256": "df6a78155cd8568beae3e1060b66c4633a82e5e8e40a9326e58118b244dc039e"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_closeup_arm_clr.png",
+    "sha256": "e825f015453dbec0632037098b76332693320ed282c6ccd16939787fe27584a1"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/qc_v2_closeup_cleavage.png",
+    "sha256": "ae01035c9e24ed604ffbc7568ea01a414caae8b42659d3283f642fc2aaa49955"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/render_orig_baseline.py",
+    "sha256": "0c4c0152c54d0a13a17057d1e0c941b04edba6d24e9ce71e3336feb5f350e2b8"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/render_veronika_qc.py",
+    "sha256": "efb0edb6ac1845677e9e4c94f8aa6d9cd12c93e4e97bde27bd52d0646f298d95"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/render_veronika_qc_v2.py",
+    "sha256": "71f2aa808956ecb7631940a6112f1e7eb9d67e0faff9bcd69831b9cf28dd5960"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/sculpt_veronika_bust.py",
+    "sha256": "f2f458e044a80a5cd0fac216bef53c707201cc8f6582e9435c5298d0f452cb0c"
+  },
+  {
+    "path": "Development/LegacyAssetSources/scratch/veronika_bust/sculpt_veronika_bust_v2.py",
+    "sha256": "4b9af57ab450243f62becacd3928b5ee1168f76190866cb1ee5e11ed1b8e6928"
+  },
+  {
+    "path": "Development/LegacyAssetSources/generate_anatomy.py",
+    "sha256": "267f22268fd2bac4bd337c332f29c5d17694800d6b763c72a1f749d63fac82fe"
+  }
+]

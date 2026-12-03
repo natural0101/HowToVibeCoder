@@ -1,0 +1,119 @@
+{
+  "asset_id": "f2_boss_max_torso",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\reheat\\f2_boss_max_torso.glb",
+  "file_size_bytes": 25627080,
+  "sha256": "ec6b3b6dcd925a2343345c6be0a3747a46ca81fcfa328bd7c3e5cdabc039e3c4",
+  "triangles": 235028,
+  "vertices": 244555,
+  "submeshes": 1,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "f2_boss_max_torso_Body",
+      "triangles": 235028,
+      "vertices": 244555,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 14,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 201014,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 1,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    },
+    {
+      "name": "Image_1",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    }
+  ],
+  "vram_uncompressed_mb": 42.67,
+  "vram_bc7_mb": 10.67,
+  "bone_count": 14,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 201014,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.5227,
+    -0.1836,
+    0.0
+  ],
+  "bounds_blender_max": [
+    0.5227,
+    0.1836,
+    1.2
+  ],
+  "size_unity_xyz": [
+    1.0454,
+    1.2,
+    0.3672
+  ],
+  "min_y_unity": 0.0,
+  "height_m": 1.2,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\reheat\\f2_boss_max_torso_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\reheat\\f2_boss_max_torso_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": []
+}

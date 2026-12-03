@@ -1,0 +1,37 @@
+{
+  "weapon_glb": "weapon_belt_90s_aaa.glb",
+  "hands_glb": "fps_hands_belt_aaa.glb",
+  "weapon_tris": 15604,
+  "weapon_verts": 7922,
+  "clipping_verts_vs_aaa_hand": 0,
+  "min_clearance_mm_vs_aaa_hand": 1.89,
+  "clipping_verts_vs_orig_solder_hand": 0,
+  "min_clearance_mm_vs_orig_solder_hand": 1.95,
+  "unity_weaponsystem_compatibility": {
+    "drop_in_compatible": true,
+    "note": "WeaponSystem.cs line 117 currently loads 'fps_hands_solder' for WeaponType.Belt with lines 142-152 slot transform. fps_hands_belt_aaa.glb matches that exact pose & pivot, so switching line 117 to 'fps_hands_belt' requires ZERO transform changes; weapon_belt_90s_aaa.glb also has 0 clipping against original fps_hands_solder.glb.",
+    "weapon_local_position": [
+      0.18,
+      -0.15,
+      0.62
+    ],
+    "weapon_local_rotation_euler": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "weapon_local_scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "slot_local_rotation_formula": "AngleAxis(-12.6, Z) * AngleAxis(27.5, Y) * AngleAxis(-67.6, X)",
+    "slot_local_position_formula": "(0.34, 0.045, 0.655) - slotRot * (0.18, -0.15, 0.62)",
+    "viewmodel_anchor_rest_pos": [
+      0.0,
+      -0.107,
+      -0.175
+    ]
+  },
+  "gameappearance_note": "GameAppearance.cs ApplyMaterialsToFpsHands overrides baseColorTexture on 'fps_skin' with whiteTexture + SkinColor tint while preserving our fine skin normal map and smooth sculpted mesh; 'crimson'/'lapel' use neutral grayscale wool twill albedo * OutfitColor tint so all 8 blazer outfits work natively."
+}

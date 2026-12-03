@@ -1,0 +1,10 @@
+{
+  "name": "fps_left_shells",
+  "source": "Assets\\Models\\Weapons\\fps_left_shells.glb",
+  "sourceSHA": "b1c0d055cf9203e775e9691b8cc62c6b9e71725e2e5a00a0b211290158ac151f",
+  "sha256": "55c25f722e69920d72d90dcf7189fe460e396a0abf095342a7c3c335d4ed8f6d",
+  "bytes": 841744,
+  "triangles": 23999,
+  "images": 1,
+  "singleSided": true
+}

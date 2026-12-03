@@ -1,0 +1,92 @@
+[
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "            BuildInteriorLightingRefinement();",
+    "new": "            BuildInteriorLightingRefinement();\n            SceneShadowBudget.Apply(2);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "            UpperFloorTaskLightingBuilder.Build(_floor);",
+    "new": "            UpperFloorTaskLightingBuilder.Build(_floor);\n            SceneShadowBudget.Apply(_floor);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.cs",
+    "old": "            PrepareStaticLighting(archRoot, propsRoot, bossWallObj);",
+    "new": "            PrepareStaticLighting(archRoot, propsRoot, bossWallObj);\n            SceneShadowBudget.Apply(1);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "Floor2_Daylight",
+    "new": "Floor2_Sunset",
+    "count": 2
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "sun.intensity=1.2f;sun.color=new Color(1,.98f,.95f)",
+    "new": "sun.intensity=1.35f;sun.color=new Color32(255,182,116,255)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "Quaternion.Euler(32,128,0)",
+    "new": "Quaternion.Euler(14,114,0)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Lighting.cs",
+    "old": "new Color(.66f,.69f,.73f)",
+    "new": "new Color32(108,112,120,255)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Lighting.cs",
+    "old": "new Color(.43f,.45f,.44f)",
+    "new": "new Color32(146,124,102,255)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Lighting.cs",
+    "old": "new Color(.26f,.24f,.20f)",
+    "new": "new Color32(66,58,52,255)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Lighting.cs",
+    "old": "Floor2_Daylight",
+    "new": "Floor2_Sunset",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "            RenderSettings.fog=false;",
+    "new": "            RenderSettings.fog=false;\n            RenderSettings.skybox=AssetDatabase.LoadAssetAtPath<Material>(\"Assets/Materials/Generated/MoscowTwilightSky.mat\");\n            if(!RenderSettings.skybox)throw new System.InvalidOperationException(\"Moscow twilight sky material missing\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorTaskLightingBuilder.cs",
+    "old": "                Spot(root,\"KristinaBriefingKey\"",
+    "new": "                foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})\n                    Spot(root,\"CoolingServiceTask\",new Vector3(x,4.35f,-19.5f),new Vector3(x,1f,-21),\n                        new Color(.82f,.90f,.93f),11,7,75,false);\n                Spot(root,\"KristinaBriefingKey\"",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorTaskLightingBuilder.cs",
+    "old": "                // Existing omnidirectional fill was aimed mostly at the nearby white ceiling.",
+    "new": "                foreach(float x in new[]{16f,20f,24f})\n                    Spot(root,\"ArchiveServiceTask\",new Vector3(x,6.6f,-13),new Vector3(x,1f,-13),\n                        new Color(.96f,.95f,.89f),28,10,75,false);\n                Spot(root,\"SecurityIntakeTask\",new Vector3(-20,5.5f,19),new Vector3(-20,.7f,20),\n                    new Color(1f,.91f,.77f),18,8,75,false);\n                // Existing omnidirectional fill was aimed mostly at the nearby white ceiling.",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.cs",
+    "old": "                kycBarricade.AddComponent<EntranceClaudeReaction>();",
+    "new": "                kycBarricade.AddComponent<EntranceClaudeReaction>();\n                SceneShadowBudget.TuneKycHologram(kycBarricade);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.cs",
+    "old": "new Color(0.22f, 0.85f, 1.0f), 3.2f, 5.5f, scaleForScene: false",
+    "new": "new Color(0.22f, 0.85f, 1.0f), 1.5f, 5.5f, scaleForScene: false",
+    "count": 1
+  }
+]

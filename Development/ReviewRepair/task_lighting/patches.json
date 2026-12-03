@@ -1,0 +1,62 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "using UnityEditor;",
+    "new": "using UnityEditor;\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Object = UnityEngine.Object;"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "            var root=new GameObject(\"Floor\"+floor+\"_LocalTaskLighting\").transform;",
+    "new": "            var root=new GameObject(\"Floor\"+floor+\"_LocalTaskLighting\").transform;\n            ReadActualDiffusers();"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{13f,7f,1f})\n                    Spot(root,\"TradingTask\",new Vector3(x,4.45f,z),new Vector3(x,.75f,z),\n                        new Color(1,.94f,.84f),20,8,80,true);",
+    "new": "                foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{13f,7f,1f})\n                {\n                    var target=new Vector3(x,.82f,z-.8f);\n                    // Outer keys sit below the actual luminous strip. The middle three are softer cross-fill;\n                    // keep their X=-15 identity for the root-owned four-map shadow budget.\n                    var origin=x==-15f ? new Vector3(x,4.56f,z-.8f) : DiffuserBelow(target,4,5);\n                    Spot(root,\"TradingTask\",origin,target,new Color(1,.95f,.86f),x==-15f?20:28,7,62,true);\n                }"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Vector3(-6.5f,3.7f,13.2f),new Vector3(-8,1.35f,16),\n                    new Color(.90f,.95f,1),12,5.5f,55,true",
+    "new": "new Vector3(-6.5f,2.9f,13.4f),new Vector3(-8,1.58f,16),\n                    new Color(.90f,.95f,1),24,5.2f,48,true"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                foreach(float x in new[]{16f,20f,24f})\n                    Spot(root,\"ArchiveServiceTask\",new Vector3(x,3.22f,-13),new Vector3(x,1f,-13),\n                        new Color(.96f,.95f,.89f),7,5.5f,90,false);",
+    "new": "                // Cabinet normals face +Z. Aim from the aisle in front, not down behind each cabinet bank.\n                foreach(float x in new[]{16f,20f,24f})foreach(float rowZ in new[]{-9f,-17.5f})\n                {\n                    var target=new Vector3(x,1.28f,rowZ+.37f);\n                    Spot(root,\"ArchiveCabinetTask\",DiffuserBelow(new Vector3(x,0,rowZ+1.5f),3,4),target,\n                        new Color(.91f,.96f,1),14,5.5f,78,false);\n                }\n                foreach(float x in new[]{17f,22f})\n                {\n                    var target=new Vector3(x,.96f,-13);\n                    Spot(root,\"ArchiveServiceTask\",DiffuserBelow(target,3,4),target,\n                        new Color(1,.96f,.87f),12,5.5f,68,false);\n                }\n                Spot(root,\"ArchiveCeilingReturn\",new Vector3(20,1.3f,-13),new Vector3(20,3.4f,-13),\n                    new Color(.92f,.96f,1),1.6f,3.5f,110,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(1f,.91f,.77f),18,8,75,false",
+    "new": "new Color(1f,.91f,.77f),28,8,75,false"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "if(light.name==\"CeilingLight\")light.intensity=6;",
+    "new": "if(light.name==\"CeilingLight\")light.intensity=3;"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                Spot(root,\"PolygraphTask\",new Vector3(-20,3.13f,-6.8f),new Vector3(-20,.75f,-7),\n                    new Color(.93f,.96f,1),7,5.5f,92,true);",
+    "new": "                foreach(float x in new[]{-20f,-16f})\n                {\n                    var target=new Vector3(x,.86f,-7);\n                    Spot(root,\"PolygraphTask\",DiffuserBelow(target,3,4),target,\n                        new Color(.93f,.96f,1),16,5.5f,70,false);\n                }\n                // Small local return from the light tabletops; no global ambient/exposure lift.\n                Spot(root,\"PolygraphCeilingReturn\",new Vector3(-18.5f,1.4f,-7.2f),new Vector3(-18.5f,3.3f,-7.2f),\n                    new Color(.93f,.96f,1),1.2f,3,115,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Vector3(-11.5f,3.7f,12.2f),new Vector3(-13,1.35f,15),\n                    new Color(.90f,.95f,1),10,5.5f,55,true",
+    "new": "new Vector3(-11.5f,2.95f,12.4f),new Vector3(-13,1.60f,15),\n                    new Color(.90f,.95f,1),22,5.2f,48,true"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                foreach(int side in new[]{-1,1})foreach(float z in new[]{12f,-6f})\n                    Spot(root,\"SecurityWorkstation\",new Vector3(side*14,z<0?3.15f:6.8f,z),new Vector3(side*16,.75f,z),\n                        new Color(.90f,.96f,1),z<0?7:32,z<0?6:11,90,true);",
+    "new": "                foreach(int side in new[]{-1,1})\n                    Spot(root,\"SecurityWorkstation\",new Vector3(side*14,6.8f,12),new Vector3(side*16,.75f,12),\n                        new Color(.90f,.96f,1),32,11,90,true);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "        static void Spot(Transform parent",
+    "new": "        static readonly List<Bounds> diffusers=new();\n        static void ReadActualDiffusers()\n        {\n            diffusers.Clear();\n            foreach(var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))\n            {\n                var filter=renderer.GetComponent<MeshFilter>();if(!filter || !filter.sharedMesh)continue;\n                var mesh=filter.sharedMesh;var materials=renderer.sharedMaterials;\n                for(int slot=0;slot<Mathf.Min(materials.Length,mesh.subMeshCount);slot++)\n                {\n                    if(!materials[slot] || materials[slot].name!=\"Recessed linear diffuser\")continue;\n                    var local=mesh.GetSubMesh(slot).bounds;bool first=true;Bounds world=default;\n                    for(int i=0;i<8;i++)\n                    {\n                        var p=renderer.transform.TransformPoint(new Vector3((i&1)==0?local.min.x:local.max.x,(i&2)==0?local.min.y:local.max.y,(i&4)==0?local.min.z:local.max.z));\n                        if(first){world=new Bounds(p,Vector3.zero);first=false;}else world.Encapsulate(p);\n                    }\n                    if(world.size.y>.06f || Mathf.Max(world.size.x,world.size.z)<1f)\n                        throw new InvalidOperationException(\"Imported diffuser submesh bounds are not a thin luminous strip: \"+renderer.name+\" \"+world);\n                    diffusers.Add(world);\n                }\n            }\n            if(diffusers.Count==0)throw new InvalidOperationException(\"No actual ceiling diffuser submeshes found\");\n            Debug.Log(\"TASK_LIGHTING actualDiffusers=\"+diffusers.Count+\" origins=80mm below imported luminous face; exposure unchanged\");\n        }\n        static Vector3 DiffuserBelow(Vector3 target,float minimumHeight,float maximumHeight)\n        {\n            var candidates=diffusers.Where(b=>b.center.y>minimumHeight && b.center.y<maximumHeight)\n                .OrderBy(b=>new Vector2(b.center.x-target.x,b.center.z-target.z).sqrMagnitude).ToArray();\n            if(candidates.Length==0)throw new InvalidOperationException(\"No real fixture at required room height near \"+target);\n            var bounds=candidates[0];\n            if(new Vector2(bounds.center.x-target.x,bounds.center.z-target.z).magnitude>4f)\n                throw new InvalidOperationException(\"Task surface is more than 4m from a real fixture: \"+target);\n            return new Vector3(bounds.center.x,bounds.min.y-.08f,bounds.center.z);\n        }\n        static void Spot(Transform parent"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "CeilingTile(asset,parent,new Vector3(x,3.45f,z),z==-12);",
+    "new": "CeilingTile(asset,parent,new Vector3(x,3.45f,z),true);"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/meshopt/f3_hr_kristina_aggressive.glb",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\meshopt_final\\f3_hr_kristina_aggressive.glb",
+  "before_triangles": 48787,
+  "after_triangles": 48787,
+  "images": [
+    {
+      "name": "Image_0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "unweighted": 0
+}

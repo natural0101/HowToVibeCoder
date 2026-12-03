@@ -1,0 +1,640 @@
+{
+  "sha256": "e8394b12cccb13df030bece051916834e434f1ff99ae3743e1982a7e2ec71315",
+  "bytes": 6281716,
+  "bones": 19,
+  "skins": 1,
+  "skinTargets": [
+    0
+  ],
+  "modules": [
+    {
+      "name": "MODULE_Hair",
+      "vertices": 4502,
+      "triangles": 9000,
+      "maxInfluences": 1,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Hair.001"
+      ]
+    },
+    {
+      "name": "MODULE_Hand_L",
+      "vertices": 7116,
+      "triangles": 13264,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Hands"
+      ]
+    },
+    {
+      "name": "MODULE_Hand_R",
+      "vertices": 7116,
+      "triangles": 13264,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Hands"
+      ]
+    },
+    {
+      "name": "MODULE_Head",
+      "vertices": 11784,
+      "triangles": 21191,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Skin.001",
+        "Mat_Hero_Skin_Neck.001",
+        "Mat_Hero_Sclera.001",
+        "Mat_Hero_Iris.001",
+        "Mat_Hero_Pupil.001",
+        "Mat_Hero_Catchlight.001",
+        "Mat_Hero_Brows.001"
+      ]
+    },
+    {
+      "name": "MODULE_Jacket",
+      "vertices": 24186,
+      "triangles": 47312,
+      "maxInfluences": 4,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Blazer",
+        "Mat_Hero_Lapel",
+        "Mat_Hero_Gold"
+      ]
+    },
+    {
+      "name": "MODULE_Shirt",
+      "vertices": 4608,
+      "triangles": 9016,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Shirt"
+      ]
+    },
+    {
+      "name": "MODULE_Shoe_L",
+      "vertices": 390,
+      "triangles": 756,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Shoes"
+      ]
+    },
+    {
+      "name": "MODULE_Shoe_R",
+      "vertices": 390,
+      "triangles": 756,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Shoes"
+      ]
+    },
+    {
+      "name": "MODULE_Tie",
+      "vertices": 428,
+      "triangles": 848,
+      "maxInfluences": 2,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Tie"
+      ]
+    },
+    {
+      "name": "MODULE_Trousers",
+      "vertices": 11594,
+      "triangles": 22632,
+      "maxInfluences": 4,
+      "invalidVertices": 0,
+      "materialNames": [
+        "Mat_Hero_Trousers"
+      ]
+    }
+  ],
+  "poses": {
+    "rest": {
+      "MODULE_Hair": {
+        "bounds": [
+          [
+            -0.09699584543704987,
+            -0.09685981273651123,
+            1.537208914756775
+          ],
+          [
+            0.09538155049085617,
+            0.11162842065095901,
+            1.7478832006454468
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Hand_L": {
+        "bounds": [
+          [
+            0.3215404152870178,
+            -0.19023621082305908,
+            0.7854973077774048
+          ],
+          [
+            0.42098528146743774,
+            -0.04365372657775879,
+            0.9800097346305847
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Hand_R": {
+        "bounds": [
+          [
+            -0.4209851622581482,
+            -0.1902361512184143,
+            0.78549724817276
+          ],
+          [
+            -0.32154038548469543,
+            -0.04365373030304909,
+            0.9800063967704773
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Head": {
+        "bounds": [
+          [
+            -0.09479717910289764,
+            -0.09926968067884445,
+            1.4200001955032349
+          ],
+          [
+            0.09488630294799805,
+            0.09024442732334137,
+            1.682010293006897
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Jacket": {
+        "bounds": [
+          [
+            -0.3904971480369568,
+            -0.09191863238811493,
+            0.8969862461090088
+          ],
+          [
+            0.38976624608039856,
+            0.17688211798667908,
+            1.4821195602416992
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Shirt": {
+        "bounds": [
+          [
+            -0.398060142993927,
+            -0.10106762498617172,
+            0.9269203543663025
+          ],
+          [
+            0.3980602025985718,
+            0.08347339183092117,
+            1.4849997758865356
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Shoe_L": {
+        "bounds": [
+          [
+            0.09601817280054092,
+            -0.13251115381717682,
+            1.2732112963931286e-07
+          ],
+          [
+            0.2104458510875702,
+            0.1258627325296402,
+            0.09552536904811859
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Shoe_R": {
+        "bounds": [
+          [
+            -0.2104458063840866,
+            -0.13251107931137085,
+            7.374129040726984e-08
+          ],
+          [
+            -0.09601812064647675,
+            0.1258627474308014,
+            0.0955253392457962
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Tie": {
+        "bounds": [
+          [
+            -0.02212144061923027,
+            -0.08661375194787979,
+            1.1698253154754639
+          ],
+          [
+            0.022121576592326164,
+            -0.03390343859791756,
+            1.4829998016357422
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Trousers": {
+        "bounds": [
+          [
+            -0.19287781417369843,
+            -0.05983832851052284,
+            0.12954658269882202
+          ],
+          [
+            0.19288679957389832,
+            0.16306576132774353,
+            1.0337544679641724
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      }
+    },
+    "aim": {
+      "MODULE_Hair": {
+        "bounds": [
+          [
+            -0.09699584543704987,
+            -0.09685981273651123,
+            1.537208914756775
+          ],
+          [
+            0.09538155049085617,
+            0.11162842065095901,
+            1.7478832006454468
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Hand_L": {
+        "bounds": [
+          [
+            0.32154038548469543,
+            -0.502642035484314,
+            1.316759705543518
+          ],
+          [
+            0.42098522186279297,
+            -0.3027077317237854,
+            1.4525806903839111
+          ]
+        ],
+        "maxEdgeStretch": 1.0002677836386928,
+        "maxStretchEdgesOver5mm": 1.0000214452134126,
+        "maxEdgeLengthIncreaseM": 1.5171768988353485e-07
+      },
+      "MODULE_Hand_R": {
+        "bounds": [
+          [
+            -0.4209851920604706,
+            -0.5026422739028931,
+            1.316759705543518
+          ],
+          [
+            -0.32154038548469543,
+            -0.3027012348175049,
+            1.4525806903839111
+          ]
+        ],
+        "maxEdgeStretch": 1.0002965813824907,
+        "maxStretchEdgesOver5mm": 1.0000267068406241,
+        "maxEdgeLengthIncreaseM": 1.7731254065879443e-07
+      },
+      "MODULE_Head": {
+        "bounds": [
+          [
+            -0.09479717910289764,
+            -0.09926968067884445,
+            1.4200001955032349
+          ],
+          [
+            0.09488630294799805,
+            0.09024442732334137,
+            1.682010293006897
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Jacket": {
+        "bounds": [
+          [
+            -0.3904971182346344,
+            -0.33806324005126953,
+            0.8969862461090088
+          ],
+          [
+            0.38976627588272095,
+            0.17688211798667908,
+            1.4821195602416992
+          ]
+        ],
+        "maxEdgeStretch": 8.867334736354227,
+        "maxStretchEdgesOver5mm": 2.041184525274286,
+        "maxEdgeLengthIncreaseM": 0.010793655249756846
+      },
+      "MODULE_Shirt": {
+        "bounds": [
+          [
+            -0.3980601131916046,
+            -0.3536737561225891,
+            1.0999270677566528
+          ],
+          [
+            0.3980602025985718,
+            0.08347339183092117,
+            1.4849997758865356
+          ]
+        ],
+        "maxEdgeStretch": 1.0000403628109567,
+        "maxStretchEdgesOver5mm": 1.0000049514927698,
+        "maxEdgeLengthIncreaseM": 1.6367164908017567e-07
+      },
+      "MODULE_Shoe_L": {
+        "bounds": [
+          [
+            0.09601817280054092,
+            -0.13251115381717682,
+            1.2732112963931286e-07
+          ],
+          [
+            0.2104458510875702,
+            0.1258627325296402,
+            0.09552536904811859
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Shoe_R": {
+        "bounds": [
+          [
+            -0.2104458063840866,
+            -0.13251107931137085,
+            7.374129040726984e-08
+          ],
+          [
+            -0.09601812064647675,
+            0.1258627474308014,
+            0.0955253392457962
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Tie": {
+        "bounds": [
+          [
+            -0.02212144061923027,
+            -0.08661375194787979,
+            1.1698253154754639
+          ],
+          [
+            0.022121576592326164,
+            -0.03390343859791756,
+            1.4829998016357422
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Trousers": {
+        "bounds": [
+          [
+            -0.19287781417369843,
+            -0.05983832851052284,
+            0.12954658269882202
+          ],
+          [
+            0.19288679957389832,
+            0.16306576132774353,
+            1.0337544679641724
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      }
+    },
+    "walk": {
+      "MODULE_Hair": {
+        "bounds": [
+          [
+            -0.09699584543704987,
+            -0.09685981273651123,
+            1.537208914756775
+          ],
+          [
+            0.09538155049085617,
+            0.11162842065095901,
+            1.7478832006454468
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Hand_L": {
+        "bounds": [
+          [
+            0.3215404152870178,
+            -0.19023621082305908,
+            0.7854973077774048
+          ],
+          [
+            0.42098528146743774,
+            -0.04365372657775879,
+            0.9800097346305847
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Hand_R": {
+        "bounds": [
+          [
+            -0.4209851622581482,
+            -0.1902361512184143,
+            0.78549724817276
+          ],
+          [
+            -0.32154038548469543,
+            -0.04365373030304909,
+            0.9800063967704773
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Head": {
+        "bounds": [
+          [
+            -0.09479717910289764,
+            -0.09926968067884445,
+            1.4200001955032349
+          ],
+          [
+            0.09488630294799805,
+            0.09024442732334137,
+            1.682010293006897
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Jacket": {
+        "bounds": [
+          [
+            -0.3904971480369568,
+            -0.09191863238811493,
+            0.8696185350418091
+          ],
+          [
+            0.38976624608039856,
+            0.1751592457294464,
+            1.4821195602416992
+          ]
+        ],
+        "maxEdgeStretch": 2.1589347058200086,
+        "maxStretchEdgesOver5mm": 1.980378393716692,
+        "maxEdgeLengthIncreaseM": 0.005204697508519086
+      },
+      "MODULE_Shirt": {
+        "bounds": [
+          [
+            -0.398060142993927,
+            -0.10106762498617172,
+            0.9269203543663025
+          ],
+          [
+            0.3980602025985718,
+            0.08347339183092117,
+            1.4849997758865356
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Shoe_L": {
+        "bounds": [
+          [
+            0.09601811319589615,
+            0.058325543999671936,
+            0.0007093921303749084
+          ],
+          [
+            0.21044579148292542,
+            0.31677868962287903,
+            0.11374536156654358
+          ]
+        ],
+        "maxEdgeStretch": 1.0000117808050972,
+        "maxStretchEdgesOver5mm": 1.0000015053316353,
+        "maxEdgeLengthIncreaseM": 3.2606897501508136e-08
+      },
+      "MODULE_Shoe_R": {
+        "bounds": [
+          [
+            -0.2104458212852478,
+            -0.3439953923225403,
+            0.030687222257256508
+          ],
+          [
+            -0.09601813554763794,
+            -0.08054067194461823,
+            0.1328749805688858
+          ]
+        ],
+        "maxEdgeStretch": 1.0000070485711854,
+        "maxStretchEdgesOver5mm": 1.000002246057208,
+        "maxEdgeLengthIncreaseM": 3.474593398243575e-08
+      },
+      "MODULE_Tie": {
+        "bounds": [
+          [
+            -0.02212144061923027,
+            -0.08661375194787979,
+            1.1698253154754639
+          ],
+          [
+            0.022121576592326164,
+            -0.03390343859791756,
+            1.4829998016357422
+          ]
+        ],
+        "maxEdgeStretch": 1.0,
+        "maxStretchEdgesOver5mm": 1.0,
+        "maxEdgeLengthIncreaseM": 0.0
+      },
+      "MODULE_Trousers": {
+        "bounds": [
+          [
+            -0.19287781417369843,
+            -0.17851269245147705,
+            0.1448417454957962
+          ],
+          [
+            0.19288676977157593,
+            0.2945096492767334,
+            1.0346592664718628
+          ]
+        ],
+        "maxEdgeStretch": 8.725675147777359,
+        "maxStretchEdgesOver5mm": 1.3784641537194184,
+        "maxEdgeLengthIncreaseM": 0.003724872143970312
+      }
+    }
+  },
+  "rendered": false,
+  "triangles": 138039,
+  "passSkinContract": true
+}

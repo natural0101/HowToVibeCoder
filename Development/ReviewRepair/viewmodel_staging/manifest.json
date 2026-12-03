@@ -1,0 +1,513 @@
+{
+  "status": "STAGED_ONLY",
+  "assets": [
+    {
+      "name": "fps_hands_bare",
+      "source": "Assets\\Models\\Weapons\\fps_hands_bare.glb",
+      "sourceSHA": "243c5ff313fc0b763c8e4295a964ccc3806b27b82c3183a2be49fa10bc8913ff",
+      "sha256": "3704b48c0cbc0b6d6b9a7e243c83a3db81479f0f0700ca0089d537e426dd29cd",
+      "bytes": 841220,
+      "triangles": 23997,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_hands_bare.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_belt",
+      "source": "Assets\\Models\\Weapons\\fps_hands_belt.glb",
+      "sourceSHA": "412d6096d6e9ed4e8a61952d6df441a371a93b5b3b3a8a901539cfe8163c5b92",
+      "sha256": "0f3cfa4a1e8c71a288eb2db3a21d981d238577afc22f6f4caa17fa77d186a482",
+      "bytes": 1967876,
+      "triangles": 24000,
+      "images": 2,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "FPS_detail_normal",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fps_skin_baked_albedo",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "bc7MipBytes": 1747680,
+      "rgba32MipBytes": 6990504,
+      "stagedModel": "models\\fps_hands_belt.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_cs2",
+      "source": "Assets\\Models\\Weapons\\fps_hands_cs2.glb",
+      "sourceSHA": "597118f6f8b23245b0efcabda72809f126150710043e4fde8af890886e05a838",
+      "sha256": "67d18912ee491eaa34feb518bce68584b5f9e57fba39f8a68b48b9a37b883c54",
+      "bytes": 443516,
+      "triangles": 23997,
+      "images": 0,
+      "singleSided": true,
+      "textures": [],
+      "bc7MipBytes": 0,
+      "rgba32MipBytes": 0,
+      "stagedModel": "models\\fps_hands_cs2.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_flipoff",
+      "source": "Assets\\Models\\Weapons\\fps_hands_flipoff.glb",
+      "sourceSHA": "4c4ce13fd3358921c22cb0533d2d99e14dfb12f854a09f5efc601ea8e3a0d07d",
+      "sha256": "fdba018f2054f2a5372d5937112b35de8f9fa8002cc2cb27c96dd71477561833",
+      "bytes": 841216,
+      "triangles": 23998,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_hands_flipoff.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_net",
+      "source": "Assets\\Models\\Weapons\\fps_hands_net.glb",
+      "sourceSHA": "44c8fd6023d26422341e76326f229efd33de64ef6f6f8e31b0636e0e3636591a",
+      "sha256": "87e20feb5e969e3c1d74e841f628d8e0ef2cc28d08b2796941987d501d45ca26",
+      "bytes": 839412,
+      "triangles": 23998,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_hands_net.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_shotgun",
+      "source": "Assets\\Models\\Weapons\\fps_hands_shotgun.glb",
+      "sourceSHA": "7fc230f7cb7ad09093295288e7da42143cdbd971363bdcb5cc4ba0dd05077036",
+      "sha256": "eb0025c28b7734c3247678e161fe77309a8acf1a794ee5f8aa99ffade5035849",
+      "bytes": 842128,
+      "triangles": 23999,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "hands",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_hands_shotgun.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_solder",
+      "source": "Assets\\Models\\Weapons\\fps_hands_solder.glb",
+      "sourceSHA": "245a9aa6ab612dc0288f73de8551dcd0db45740b60009e2b426787d7fa8e1017",
+      "sha256": "09a5211667e9ed5eb6a657cc8c848958fd88eb7679c16722bbe51e31fbdaddfc",
+      "bytes": 1954052,
+      "triangles": 23999,
+      "images": 2,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "FPS_detail_normal",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "fps_skin_baked_albedo",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "bc7MipBytes": 1747680,
+      "rgba32MipBytes": 6990504,
+      "stagedModel": "models\\fps_hands_solder.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_hands_uzi",
+      "source": "Assets\\Models\\Weapons\\fps_hands_uzi.glb",
+      "sourceSHA": "46bca294121c3065d23abb75603d7c827c609116d502f945ccb4b317f3110e3d",
+      "sha256": "94f36c3c7add580475e5bd95de62380de8f4db517ee08c70a44699dfe39a3f63",
+      "bytes": 845312,
+      "triangles": 23998,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_hands_uzi.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_left_bolt",
+      "source": "Assets\\Models\\Weapons\\fps_left_bolt.glb",
+      "sourceSHA": "f8ff24be0a32e1694b56e5001dae2bd1521d815929509bc427422a33907d84cc",
+      "sha256": "9ed3d2517dd6c82f27b1c878440a7921ba33b46e9fbba5dc060b3b943b43a38b",
+      "bytes": 842564,
+      "triangles": 23998,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_left_bolt.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_left_mag",
+      "source": "Assets\\Models\\Weapons\\fps_left_mag.glb",
+      "sourceSHA": "3a7a152016b3dae965aed3884bf3f7f49cb7e692754fc453677aea23233eed41",
+      "sha256": "adfe6ea1219acc8d9a377f0860fe6d76261ada70b2495414fcb32a818338a68c",
+      "bytes": 840436,
+      "triangles": 23997,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_left_mag.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "fps_left_shells",
+      "source": "Assets\\Models\\Weapons\\fps_left_shells.glb",
+      "sourceSHA": "b1c0d055cf9203e775e9691b8cc62c6b9e71725e2e5a00a0b211290158ac151f",
+      "sha256": "55c25f722e69920d72d90dcf7189fe460e396a0abf095342a7c3c335d4ed8f6d",
+      "bytes": 841744,
+      "triangles": 23999,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_5c36c4786d65",
+          "width": 928,
+          "height": 400
+        }
+      ],
+      "bc7MipBytes": 495488,
+      "rgba32MipBytes": 1979628,
+      "stagedModel": "models\\fps_left_shells.glb",
+      "meshCount": 2,
+      "boneCount": 0
+    },
+    {
+      "name": "Hero90s_Unity",
+      "source": "Assets\\Models\\Hero\\Hero90s_Unity.glb",
+      "sourceSHA": "27c195dc4b2947fd286a2707801265c1cff54fa01fd12c2bbd13633a5225beae",
+      "sha256": "4cc8beabc6fcddd236867a2ceec2c670206a7dbc8028c4807e1b9fa7983d224a",
+      "bytes": 9296336,
+      "weightsChanged": 4892,
+      "triangles": 57862,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_f51cca508cc8_nrm",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_cb3a1b75c437",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_954ed0706f51",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_bbc96a20ddcc_nrm",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_230007ffff9d",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_afb5f2e11ef5",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_db0f1ae362cc",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_4237b26dc693",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_571f2d5f8699_nrm",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_994f259c807e",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "tex_a72d437bd560",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_dedc6a73e68a",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "bc7MipBytes": 14418240,
+      "rgba32MipBytes": 57671664,
+      "stagedModel": "models\\Hero90s_Unity.glb",
+      "meshCount": 1,
+      "boneCount": 19
+    },
+    {
+      "name": "weapon_belt_90s",
+      "source": "Assets\\Models\\Weapons\\weapon_belt_90s.glb",
+      "sourceSHA": "e7aa084bb7f6ffde401104086b29c187011da6a53bec1b3ea7525b9ffbade9b2",
+      "sha256": "6da6cd7b9961bbafa195e4a2d82a46e1fd5f4426f62a260b80ca22214642aee4",
+      "bytes": 1293160,
+      "triangles": 15604,
+      "images": 6,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_c3f2af943392_nrm",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_e90665f6bcb5",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "tex_63fe34e046f2_lin",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_7cf927660522_nrm",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_a3922f4cf61b",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "tex_8d47934a3ca3_lin",
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "bc7MipBytes": 1048736,
+      "rgba32MipBytes": 4194296,
+      "stagedModel": "models\\weapon_belt_90s.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "weapon_net_90s",
+      "source": "Assets\\Models\\Weapons\\weapon_net_90s.glb",
+      "sourceSHA": "bf78c1d583ca68d3631c2427270d6fd96ac150cf645a7f4719bb16da293c7e94",
+      "sha256": "2a4fa9cf43985488abb3d7d05a2e4912f07aa4c457f45f0ab11aae3183938a04",
+      "bytes": 538336,
+      "triangles": 5992,
+      "images": 1,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_d5e2dc189f33",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "bc7MipBytes": 349552,
+      "rgba32MipBytes": 1398100,
+      "stagedModel": "models\\weapon_net_90s.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "weapon_shotgun_90s",
+      "source": "Assets\\Models\\Weapons\\weapon_shotgun_90s.glb",
+      "sourceSHA": "d396db352a53f9b29e03882d7ca04c5e8e95059ae457d037f52d3e9d3c127695",
+      "sha256": "983d07b5a09ed24ac26beb1c3ac73f30b2c3107e7af0438bf3d1cf32345d7023",
+      "bytes": 656980,
+      "triangles": 14180,
+      "images": 7,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_8045375ace33",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_e9c81e516010",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_04327a23299e",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_51b5957c7f2a",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_41a0fd21f2c5",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_ddd83d2ec85e",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_783ed5ed1589",
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "bc7MipBytes": 611856,
+      "rgba32MipBytes": 2446668,
+      "stagedModel": "models\\weapon_shotgun_90s.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "weapon_solder_90s",
+      "source": "Assets\\Models\\Weapons\\weapon_solder_90s.glb",
+      "sourceSHA": "15e4b06c7325eb72c684156a3b50a5abcbcf503d99a80a23bfe17a6c034fa7d9",
+      "sha256": "dd972ff939e4b761e5948cb679eaa475c372ec316d849273b214c2ec3eca8029",
+      "bytes": 1766192,
+      "triangles": 16820,
+      "images": 2,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "tex_20b549c7d75b",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "tex_f38764bbf0c9_lin",
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "bc7MipBytes": 699104,
+      "rgba32MipBytes": 2796200,
+      "stagedModel": "models\\weapon_solder_90s.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    },
+    {
+      "name": "weapon_uzi_90s",
+      "source": "Assets\\Models\\Weapons\\weapon_uzi_90s.glb",
+      "sourceSHA": "ac8db83a962608e08855dde4816bab6c78dfed94e6ea492d2b002fa43c137350",
+      "sha256": "7384ae4248b45e1f01f623f4d0c660fd1d3e7f0356a84d22d9dee3ed2f91984c",
+      "bytes": 961876,
+      "triangles": 27908,
+      "images": 4,
+      "singleSided": true,
+      "textures": [
+        {
+          "name": "uzi_blued_receiver",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_ebf31124cd7f",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_9515e9340973",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "name": "tex_06d8ca684b04",
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "bc7MipBytes": 349632,
+      "rgba32MipBytes": 1398096,
+      "stagedModel": "models\\weapon_uzi_90s.glb",
+      "meshCount": 1,
+      "boneCount": 0
+    }
+  ]
+}

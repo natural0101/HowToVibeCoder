@@ -1,0 +1,21 @@
+{
+  "name": "f3_trading_terminal_0",
+  "triangles": 32816,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 11,
+  "boundsBlender": [
+    [
+      -1.399999976158142,
+      -0.42500001192092896,
+      0.0
+    ],
+    [
+      1.399999976158142,
+      0.42500001192092896,
+      1.505000114440918
+    ]
+  ],
+  "sha256": "8dd5bbd163ea01db7de506325e87d232f6a4c1ac05f9dc05a6315b3a44d21b35",
+  "bytes": 1978604
+}

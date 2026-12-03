@@ -1,0 +1,120 @@
+{
+  "created_utc": "2026-12-01T00:08:51.181218+00:00",
+  "project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+  "status": "READY_FOR_ROOT_REVIEW",
+  "errors": [],
+  "entries": [
+    {
+      "source": "StudioAudioSystem.cs",
+      "target": "Assets/Scripts/Runtime/Audio/StudioAudioSystem.cs",
+      "source_sha256": "2abda42f5c58777fdf39df90d61db5f32e886ed7cfc918097a4aa8032a23fc46",
+      "expected_target_sha256": "0d80aacc39404fb471a4ee5f95d833f33f96410095cde4aa2c975bc835c77108",
+      "backup": "backup/tree/Assets/Scripts/Runtime/Audio/StudioAudioSystem.cs"
+    },
+    {
+      "source": "BreakableGlassPanel.cs",
+      "target": "Assets/Scripts/Runtime/Environment/BreakableGlassPanel.cs",
+      "source_sha256": "f7ba4ba2d41f1840258181ca4c6d9d2e09bdd40eda305b8325e24073e06ce2b6",
+      "expected_target_sha256": "68bd6dd9788b85784915536f598b5112510113b22dc823c7b4743733a0bd4aac",
+      "backup": "backup/tree/Assets/Scripts/Runtime/Environment/BreakableGlassPanel.cs"
+    },
+    {
+      "source": "WorldSignLocalizer.cs",
+      "target": "Assets/Scripts/Runtime/Core/WorldSignLocalizer.cs",
+      "source_sha256": "b740896958f323b58ccb6c84e0022915e8505c9ad5f83720c2d0f7591a7e2374",
+      "expected_target_sha256": "a52613b5beda8ed1118a15e399723e4ecf3b142a05b94628d98f3d51cd16e0bf",
+      "backup": "backup/tree/Assets/Scripts/Runtime/Core/WorldSignLocalizer.cs"
+    },
+    {
+      "source": "Editor/StudioAudioRegressionValidator.cs",
+      "target": "Assets/Scripts/Editor/StudioAudioRegressionValidator.cs",
+      "source_sha256": "b73bcf5e7b2eeee4cf89576091119a3e51c789f1d4923bf5cf487525569f231d",
+      "expected_target_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "Audio/THIRD_PARTY_AUDIO.md",
+      "target": "Assets/Audio/THIRD_PARTY_AUDIO.md",
+      "source_sha256": "83ce04907ee855dbaf213bcacd5c7b6e1e3da47cebe39f573be460af2e2ddaac",
+      "expected_target_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "Localization_ZH.json",
+      "target": "Assets/StreamingAssets/Config/Localization_ZH.json",
+      "source_sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12",
+      "expected_target_sha256": "d2f3133ff79ef97c7b69c4a6ce068649fd5bb742dad0ecb7c3fedbd75f8ec1ee",
+      "backup": "backup/tree/Assets/StreamingAssets/Config/Localization_ZH.json"
+    },
+    {
+      "source": "Localization_ZH.json",
+      "target": "Assets/Config/Localization_ZH.json",
+      "source_sha256": "7fdf1e4edab4cd7fffb9eae46db62787b92537a721fc5a092b59a1a86e724c12",
+      "expected_target_sha256": "d2f3133ff79ef97c7b69c4a6ce068649fd5bb742dad0ecb7c3fedbd75f8ec1ee",
+      "backup": "backup/tree/Assets/Config/Localization_ZH.json"
+    },
+    {
+      "source": "Localization_RU_EN.json",
+      "target": "Assets/StreamingAssets/Config/Localization_RU_EN.json",
+      "source_sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164",
+      "expected_target_sha256": "44bd528fa1bd204f0d9249b27cec973a9a6e123d7391543f3b2067da76d0dc59",
+      "backup": "backup/tree/Assets/StreamingAssets/Config/Localization_RU_EN.json"
+    },
+    {
+      "source": "Localization_RU_EN.json",
+      "target": "Assets/Config/Localization_RU_EN.json",
+      "source_sha256": "6619fd8df2691200bef8626d7e11c9610896c409f3a522c30cc9690d22b0f164",
+      "expected_target_sha256": "44bd528fa1bd204f0d9249b27cec973a9a6e123d7391543f3b2067da76d0dc59",
+      "backup": "backup/tree/Assets/Config/Localization_RU_EN.json"
+    },
+    {
+      "source": "Floor1_GameplayData.json",
+      "target": "Assets/StreamingAssets/Config/Floor1_GameplayData.json",
+      "source_sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93",
+      "expected_target_sha256": "8b2d024e546520d45f5478038c58cf2366f768898d322a4d4c9fe4ddc09671e1",
+      "backup": "backup/tree/Assets/StreamingAssets/Config/Floor1_GameplayData.json"
+    },
+    {
+      "source": "Floor1_GameplayData.json",
+      "target": "Assets/Config/Floor1_GameplayData.json",
+      "source_sha256": "165771d936f0e349c633f1f60ee75178f611e70a36eebb5fdccc0ed120795e93",
+      "expected_target_sha256": "8b2d024e546520d45f5478038c58cf2366f768898d322a4d4c9fe4ddc09671e1",
+      "backup": "backup/tree/Assets/Config/Floor1_GameplayData.json"
+    },
+    {
+      "source": "Audio/SFX/department_design_ambient.wav",
+      "target": "Assets/Audio/SFX/department_design_ambient.wav",
+      "source_sha256": "7e9bfaca4f5fbbccbe674e577405df1c3e827c166c524a751de0c166db41d679",
+      "expected_target_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "Audio/SFX/department_gpu_ambient.wav",
+      "target": "Assets/Audio/SFX/department_gpu_ambient.wav",
+      "source_sha256": "f794d6e9ff35fd17622c83ae62551d509b4150a0ecd91b3660da47071fff34f7",
+      "expected_target_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "Audio/SFX/department_security_ambient.wav",
+      "target": "Assets/Audio/SFX/department_security_ambient.wav",
+      "source_sha256": "1d5f4f3188a8529b618fbb19e7b847eba6904f4bb3b175dbd5f5c6e83cc1e7b4",
+      "expected_target_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "Audio/SFX/glass_break.wav",
+      "target": "Assets/Audio/SFX/glass_break.wav",
+      "source_sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3",
+      "expected_target_sha256": null,
+      "backup": null
+    }
+  ],
+  "requires": [
+    "Import new WAV and 30 localized bitmap PNG assets",
+    "Rebuild GameAssetRegistry after Config and assets are imported",
+    "Rebuild all affected scenes after applying visual and GP006 changes",
+    "Run audio validator with DSP enabled, no -quit/no -noaudio",
+    "Run qa_signage_ru_en_zh.csx separately in all four floors, inspect screenshots"
+  ]
+}

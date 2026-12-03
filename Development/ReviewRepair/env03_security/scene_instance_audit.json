@@ -1,0 +1,186 @@
+{
+  "scene": "Floor4_Security",
+  "instances": [
+    {
+      "name": "f3_server_cage",
+      "prefabInstance": "!u!1001 &336918917",
+      "guid": "60d0113087430974084c3f8e4db3d216",
+      "position": [
+        -22.0,
+        0.0,
+        -8.5
+      ],
+      "rotation": [
+        -0.0,
+        0.7071068,
+        -0.0,
+        0.7071068
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 60d0113087430974084c3f8e4db3d216, type: 3}"
+    },
+    {
+      "name": "f4_room_header",
+      "prefabInstance": "!u!1001 &436001387",
+      "guid": "099046c1937370f4d8fb635f387f27c0",
+      "position": [
+        -15.0,
+        0.0,
+        -4.0
+      ],
+      "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 099046c1937370f4d8fb635f387f27c0, type: 3}"
+    },
+    {
+      "name": "f3_server_cage",
+      "prefabInstance": "!u!1001 &700062021",
+      "guid": "60d0113087430974084c3f8e4db3d216",
+      "position": [
+        -22.0,
+        0.0,
+        -5.5
+      ],
+      "rotation": [
+        -0.0,
+        0.7071068,
+        -0.0,
+        0.7071068
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 60d0113087430974084c3f8e4db3d216, type: 3}"
+    },
+    {
+      "name": "f3_server_cage",
+      "prefabInstance": "!u!1001 &910834801",
+      "guid": "60d0113087430974084c3f8e4db3d216",
+      "position": [
+        -17.0,
+        0.0,
+        -10.0
+      ],
+      "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 60d0113087430974084c3f8e4db3d216, type: 3}"
+    },
+    {
+      "name": "f3_server_cage",
+      "prefabInstance": "!u!1001 &1338207180",
+      "guid": "60d0113087430974084c3f8e4db3d216",
+      "position": [
+        -20.0,
+        0.0,
+        -10.0
+      ],
+      "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 60d0113087430974084c3f8e4db3d216, type: 3}"
+    },
+    {
+      "name": "f3_server_cage",
+      "prefabInstance": "!u!1001 &1540888219",
+      "guid": "60d0113087430974084c3f8e4db3d216",
+      "position": [
+        -14.0,
+        0.0,
+        -10.0
+      ],
+      "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "meshOrMaterialOverrides": [],
+      "sourcePrefab": "{fileID: -4161369568681901532, guid: 60d0113087430974084c3f8e4db3d216, type: 3}"
+    }
+  ],
+  "cagePairPositiveAabbOverlaps": [],
+  "caveat": "Prefab references follow imported asset by GUID; actual live sharedMesh instance still requires root readback.",
+  "defectiveHeaderSideFaceWorldCorners": [
+    [
+      -13.72,
+      2.51,
+      -4.06
+    ],
+    [
+      -13.72,
+      2.51,
+      -3.94
+    ],
+    [
+      -13.72,
+      2.74,
+      -4.06
+    ],
+    [
+      -13.72,
+      2.74,
+      -3.94
+    ]
+  ],
+  "projectedPixels": [
+    [
+      1280.1999471089928,
+      143.03741572339703
+    ],
+    [
+      1341.4809165946858,
+      129.3457112592048
+    ],
+    [
+      1281.340949321946,
+      38.36209019325031
+    ],
+    [
+      1342.889386147889,
+      20.839121992488572
+    ]
+  ],
+  "proof": "The nearby screen-right post is the standalone room header, not a cage instance. Header outer side faces coincide at x=-13.72 over y2.51..2.74."
+}

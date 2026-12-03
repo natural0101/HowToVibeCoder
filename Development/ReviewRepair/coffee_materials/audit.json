@@ -1,0 +1,272 @@
+{
+  "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder\\assets\\models\\prop_coffee_machine.glb",
+  "sourceSha256": "9ec3aa7f6f4f6969c01ac45d5e53a8270f0dd197afd30bc3048fc0d726df0d59",
+  "stagedSha256": "937111823ee10fed64babcd98bfb5b03a3ae27f0a1216dc2a2ad003ece80f8d2",
+  "bytes": 1817560,
+  "geometryByteIdentical": true,
+  "nodesByteIdentical": true,
+  "triangles": 49630,
+  "materials": [
+    {
+      "name": "MatteObsidian",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.68,
+        "baseColorFactor": [
+          0.025,
+          0.03,
+          0.035,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "PolishedBrass",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0.88,
+        "roughnessFactor": 0.38,
+        "baseColorFactor": [
+          0.6,
+          0.39,
+          0.15,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "DarkWalnut",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.62,
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 0
+        }
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "DarkMarble",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.44,
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 1
+        }
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "MirrorChrome",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0.95,
+        "roughnessFactor": 0.28,
+        "baseColorFactor": [
+          0.65,
+          0.68,
+          0.7,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "BurgundyEnamel",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.46,
+        "baseColorFactor": [
+          0.22,
+          0.018,
+          0.03,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "BrushedSteel",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0.9,
+        "roughnessFactor": 0.4,
+        "baseColorFactor": [
+          0.53,
+          0.56,
+          0.58,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "WarmGlow",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.42,
+        "baseColorFactor": [
+          0.62,
+          0.35,
+          0.08,
+          1
+        ]
+      },
+      "doubleSided": false,
+      "emissiveFactor": [
+        0.18,
+        0.075,
+        0.018
+      ]
+    },
+    {
+      "name": "BrandPlaque",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0.65,
+        "roughnessFactor": 0.43,
+        "baseColorFactor": [
+          0.52,
+          0.34,
+          0.13,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "GaugeDial",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.58,
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 2
+        }
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "RubyJewel",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.34,
+        "baseColorFactor": [
+          0.3,
+          0.012,
+          0.008,
+          1
+        ]
+      },
+      "doubleSided": false,
+      "emissiveFactor": [
+        0.11,
+        0.008,
+        0.004
+      ]
+    },
+    {
+      "name": "CreamPorcelain",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.32,
+        "baseColorFactor": [
+          0.82,
+          0.77,
+          0.65,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "PorcelainStripe",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.4,
+        "baseColorFactor": [
+          0.24,
+          0.05,
+          0.035,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "EspressoCrema",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.42,
+        "baseColorFactor": [
+          0.24,
+          0.105,
+          0.032,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "RoastedBeans",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.52,
+        "baseColorFactor": [
+          0.038,
+          0.017,
+          0.007,
+          1
+        ]
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "SmokedHopper",
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "roughnessFactor": 0.45,
+        "baseColorFactor": [
+          0.1,
+          0.075,
+          0.05,
+          1
+        ]
+      },
+      "doubleSided": false
+    }
+  ],
+  "images": [
+    {
+      "name": "CoffeeUnity_DarkWalnut",
+      "mimeType": "image/png",
+      "bufferView": 80
+    },
+    {
+      "name": "CoffeeUnity_DarkMarble",
+      "mimeType": "image/png",
+      "bufferView": 81
+    },
+    {
+      "name": "CoffeeUnity_GaugeDial",
+      "mimeType": "image/png",
+      "bufferView": 82
+    }
+  ],
+  "status": "PASS_STATIC"
+}

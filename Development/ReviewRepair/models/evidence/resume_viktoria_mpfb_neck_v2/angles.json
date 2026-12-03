@@ -1,0 +1,36 @@
+{
+  "head_local_degrees": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      45,
+      0
+    ],
+    [
+      0,
+      -45,
+      0
+    ],
+    [
+      25,
+      0,
+      0
+    ],
+    [
+      -25,
+      0,
+      0
+    ],
+    [
+      20,
+      35,
+      0
+    ]
+  ],
+  "neck_multiplier": 0.25,
+  "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_mpfb_assembled/f4_hr_viktoria.glb"
+}

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,6 +16,12 @@ namespace HowToVibeCoder.Core
         private const string SaveFileName = "htvc_floor1_save.json";
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
         private static SaveData _pendingLoad;
+        private static bool _saveAfterArrival;
+        private static SaveData _travelDeparture;
+        public static string TravelFailureReason { get; private set; }
+        public static bool IsTravelPending => _pendingLoad != null && _saveAfterArrival;
+        public static event Action<int> OnTravelArrived;
+        public static void CancelPendingLoad() { _pendingLoad = null; _saveAfterArrival = false; _travelDeparture = null; }
 
         [Serializable]
         private sealed class SaveData
@@ -42,6 +49,8 @@ namespace HowToVibeCoder.Core
             public FloorThreatDirector.SavedThreats Threats;
             public VibeCoderManager.SavedCoder[] Coders;
             public InteractableStation.SavedStation[] Stations;
+            public Floor2Director.Snapshot Floor2;
+            public string UpperFloorProgress;
         }
 
         public static bool HasSaveFile()
@@ -60,7 +69,7 @@ namespace HowToVibeCoder.Core
                 var weapon = WeaponSystem.Instance;
                 var data = new SaveData
                 {
-                    Version = 2, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
+                    Version = 4, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
                     Cash = gsm.Cash, OwnedWeaponsMask = gsm.OwnedWeaponsMask, UpgradesMask = gsm.OwnedUpgradesMask,
                     WeaponSkinMasks = (int[])gsm.WeaponSkinMasks.Clone(), EquippedWeaponSkins = (int[])gsm.EquippedWeaponSkins.Clone(),
                     HasElevatorKeycard = gsm.HasElevatorKeycard, ElevatorRepaired = gsm.ElevatorRepaired,
@@ -80,7 +89,10 @@ namespace HowToVibeCoder.Core
                     Language = LocalizationDB.CurrentLanguage, LastTarotVerdict = gsm.LastTarotVerdict,
                     FreeWifiBaitActive = gsm.FreeWifiBaitActive, FreeWifiBaitTimer = gsm.FreeWifiBaitTimer,
                     ActiveBaitPosition = gsm.ActiveBaitPosition, Contracts = gsm.CaptureContracts(),
-                    Boss = ElevatorBossController.Instance?.CaptureState(), Threats = FloorThreatDirector.Instance?.CaptureState(),
+                    Boss = ElevatorBossController.Instance ? ElevatorBossController.Instance.CaptureState() : null,
+                    Threats = FloorThreatDirector.Instance ? FloorThreatDirector.Instance.CaptureState() : null,
+                    Floor2 = Floor2Director.Instance ? Floor2Director.Instance.CaptureState() : null,
+                    UpperFloorProgress = CampaignProgress.Active?.CaptureProgressJson(),
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
@@ -101,10 +113,11 @@ namespace HowToVibeCoder.Core
             try
             {
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.Version > 2) return false;
+                if (data == null || data.Version > 4) return false;
                 string scene = string.IsNullOrEmpty(data.SceneName) ? "Floor1_Entropic" : data.SceneName;
                 if (!Application.CanStreamedLevelBeLoaded(scene)) return false;
                 _pendingLoad = data;
+                _saveAfterArrival = false;
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(scene);
                 return true;
@@ -117,12 +130,80 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        public static bool CanTravelToFloor(int nextFloor, out string reason)
+        {
+            reason = null;
+            var gsm = GameStateManager.Instance;
+            string scene = nextFloor switch { 2 => "Floor2_HR", 3 => "Floor3_Fintech", 4 => "Floor4_Security", _ => null };
+            if (!gsm || scene == null || nextFloor != gsm.CurrentFloor + 1)
+                reason = LocalizationDB.T("Лифт не обслуживает этот маршрут.", "The lift does not serve this route.");
+            else if ((gsm.CurrentFloor == 1 && (!gsm.IsFloor2Unlocked || gsm.Verdict == AgentVerdict.Pending)) ||
+                (gsm.CurrentFloor == 2 && (!Floor2Director.Instance || Floor2Director.Instance.Verdict == 0)) ||
+                (gsm.CurrentFloor == 3 && (!HowToVibeCoder.Floor3.Floor3Director.Instance || HowToVibeCoder.Floor3.Floor3Director.Instance.Verdict == 0)))
+                reason = LocalizationDB.T("Сначала заверши отдел и подпиши акт.", "Complete the department and sign its report first.");
+            else if (!Application.CanStreamedLevelBeLoaded(scene))
+                reason = LocalizationDB.FormatT("Этаж {0} отсутствует в этой сборке.", "Floor {0} is not included in this build.", nextFloor);
+            return reason == null;
+        }
+
+        /// <summary>Called once while the physical lift doors are closed. Arrival commits the new floor.</summary>
+        public static bool QueueTravelToFloor(int nextFloor)
+        {
+            if (IsTravelPending) return false;
+            TravelFailureReason = null;
+            if (!CanTravelToFloor(nextFloor, out string reason)) return TravelFailed(reason);
+            var gsm = GameStateManager.Instance;
+            string scene = nextFloor switch { 2 => "Floor2_HR", 3 => "Floor3_Fintech", 4 => "Floor4_Security", _ => null };
+            try
+            {
+                if (!SaveNow()) return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure."));
+                _travelDeparture = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
+                data.CurrentFloor = nextFloor; data.SceneName = scene;
+                data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
+                data.Contracts = null; data.Floor2 = null; data.UpperFloorProgress = null;
+                data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
+                data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
+                data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
+                data.PlayerPos = new Vector3(0f, .05f, 20f); data.PlayerYaw = 180f; data.PlayerPitch = 0f;
+                _pendingLoad = data; _saveAfterArrival = true;
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(scene);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                CancelPendingLoad();
+                Debug.LogWarning($"[GameSaveSystem] Travel failed: {ex.Message}");
+                return TravelFailed(LocalizationDB.T("Поездка прервана. Сохранение перед отправлением осталось доступно.", "Travel interrupted. Your departure checkpoint is still available."));
+            }
+        }
+
+        public static bool RestoreTravelDeparture()
+        {
+            var departure = _travelDeparture;
+            if (departure == null || !Application.CanStreamedLevelBeLoaded(departure.SceneName)) return false;
+            _travelDeparture = null; _pendingLoad = departure; _saveAfterArrival = false;
+            Time.timeScale = 1;
+            try { SceneManager.LoadScene(departure.SceneName); return true; }
+            catch (Exception ex) { _pendingLoad = null; Debug.LogWarning("[GameSaveSystem] Departure restore failed: " + ex.Message); return false; }
+        }
+
+        private static bool TravelFailed(string reason)
+        {
+            TravelFailureReason = reason;
+            GameStateManager.Instance?.RequestBanner(reason, 4f);
+            return false;
+        }
+
         // Invoked after scene Start callbacks, never while old scene objects still exist.
         public static bool ApplyPendingLoad()
         {
             var data = _pendingLoad;
             if (data == null) return false;
+            bool commitArrival = _saveAfterArrival;
             _pendingLoad = null;
+            _saveAfterArrival = false;
             var gsm = GameStateManager.Instance;
             bool modern = data.Version >= 2;
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
@@ -158,8 +239,8 @@ namespace HowToVibeCoder.Core
             gsm.ActiveBaitPosition = data.ActiveBaitPosition;
             gsm.RestoreContracts(data.Contracts);
             gsm.HasStartedShift = true;
-            FloorThreatDirector.Instance?.RestoreState(data.Threats);
-            VibeCoderManager.Instance?.RestorePopulation(data.Coders);
+            if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.RestoreState(data.Threats);
+            if (VibeCoderManager.Instance) VibeCoderManager.Instance.RestorePopulation(data.Coders);
             var stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
             if (data.Stations != null)
                 foreach (var station in stations)
@@ -168,14 +249,18 @@ namespace HowToVibeCoder.Core
                     if (saved != null) station.RestoreState(saved);
                 }
             else RestoreLegacySeats(stations, gsm.SeatedCodersCount);
-            ElevatorBossController.Instance?.RestoreState(data.Boss);
+            if (ElevatorBossController.Instance) ElevatorBossController.Instance.RestoreState(data.Boss);
+            if (Floor2Director.Instance) Floor2Director.Instance.RestoreState(data.Floor2);
+            if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
+                CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
             foreach (var gate in UnityEngine.Object.FindObjectsByType<QuarantineGateController>(FindObjectsSortMode.None))
                 gate.ApplyImmediate(gate.Unlocked(gsm));
             var player = PlayerFPSController.Instance;
             if (player)
             {
                 Vector3 position = data.PlayerPos;
-                if (!Finite(position.x) || !Finite(position.y) || !Finite(position.z)) position = PlayerFPSController.LobbyRespawn;
+                if (!Finite(position.x) || !Finite(position.y) || !Finite(position.z))
+                    position = CampaignProgress.Active?.RespawnPosition ?? (Floor2Director.Instance ? Floor2Director.Instance.EntryPosition : PlayerFPSController.LobbyRespawn);
                 // Ground hall and stairs are below Y=0; retain their real saved elevation.
                 position.x = Mathf.Clamp(position.x, -37f, 37f);
                 position.z = Mathf.Clamp(position.z, -37f, 37f);
@@ -192,12 +277,22 @@ namespace HowToVibeCoder.Core
                     modern ? data.ShotgunAmmo : WeaponSystem.SawedOffMaxAmmo, data.SolderingHeat);
             }
             Physics.SyncTransforms();
-            GameScreen screen = gsm.IsFloor2Unlocked && (gsm.Verdict != AgentVerdict.Pending || !modern)
+            GameScreen screen = gsm.CurrentFloor == 4 && CampaignProgress.Active?.FloorFinished == true ? GameScreen.Victory
+                : gsm.CurrentFloor > 1 ? GameScreen.Playing : gsm.IsFloor2Unlocked && (gsm.Verdict != AgentVerdict.Pending || !modern)
                 ? GameScreen.Victory : (gsm.BossDefeated || gsm.BossEscapedPursuit ? GameScreen.EscapeDossier : GameScreen.Playing);
             gsm.SetScreen(screen, true);
-            StudioAudioSystem.Instance?.PlayMusic(ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive
+            bool bossActive = (ElevatorBossController.Instance && ElevatorBossController.Instance.IsActive) ||
+                (Floor2Director.Instance && Floor2Director.Instance.BossActive) ||
+                (gsm.CurrentFloor >= 3 && CampaignHud.Source != null && CampaignHud.Source.BossActive);
+            StudioAudioSystem.Instance?.PlayMusic(bossActive
                 ? MusicTrack.BossFight : MusicTrack.Office90s);
             gsm.RequestBanner(LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
+            if (commitArrival)
+            {
+                if (SaveNow()) { _travelDeparture = null; OnTravelArrived?.Invoke(gsm.CurrentFloor); }
+                else TravelFailed(LocalizationDB.T("Этаж загружен, но сохранение прибытия не записалось. Сохрани смену ещё раз.",
+                    "Floor loaded, but the arrival checkpoint could not be written. Save your shift again."));
+            }
             return true;
         }
 

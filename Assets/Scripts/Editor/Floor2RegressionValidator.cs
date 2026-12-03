@@ -1,0 +1,119 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor2;
+using HowToVibeCoder.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>Floor 2 gameplay/save subsystem regression. Does not certify visual art or navigation.</summary>
+    public static class Floor2RegressionValidator
+    {
+        [Serializable] private sealed class Report { public string utc, status = "RUNNING", failure; public int passed, exceptions; public List<string> checks = new(), errors = new(); }
+        private static Report report;
+        private static BatchPlayModeLoop loop;
+        private static GameStateManager G => GameStateManager.Instance;
+        private static PlayerFPSController P => PlayerFPSController.Instance;
+        private static Floor2Director D => Floor2Director.Instance;
+        private static HRDirectorBoss B => D.Boss;
+        private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
+        private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); report.checks.Add(message); report.passed++; }
+        private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, EgoBreakMultiplier = 1.8f, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
+        private static Floor2Employee Employee(Floor2EmployeeRole role) => Object.FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).First(n => n.Role == role);
+        private static Floor2InteractableStation Station(Floor2StationKind kind) => Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None).First(s => s.Kind == kind);
+        private static void OnLog(string message, string stack, LogType type)
+        { if (type == LogType.Exception) report.exceptions++; if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack); }
+        private static void Reload()
+        {
+            Check(GameSaveSystem.SaveNow(), "Atomic save succeeds"); int previous = G.GetInstanceID();
+            Check(GameSaveSystem.LoadNow(), "Save accepted for load"); Frames(6); Check(G.GetInstanceID() != previous, "Load recreates Floor 2 scene");
+        }
+        public static async void Run()
+        {
+            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            report = new Report { utc = DateTime.UtcNow.ToString("o") };
+            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+            var originals = new Dictionary<string, byte[]>();
+            foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
+                using (loop = new BatchPlayModeLoop())
+                {
+                    loop.Enter(); Frames(6);
+                    Check(D && B && G.CurrentFloor == 2 && ReferenceEquals(CampaignHud.Source, D), "Floor 2 connects gameplay director, boss and HUD");
+                    Check(G.HasWeapon(WeaponType.CaptureNet), "Required capture net is available without a resource dead-end");
+                    Check(P.transform.position.y > -.5f && P.transform.position.z > 15, "Floor 2 begins at the department entrance");
+                    Check(!D.BeginBoss() && !D.ChooseVerdict(1) && !D.CompleteFloor(), "Incomplete floor blocks boss, verdict and finish");
+                    Check(!GameSaveSystem.CanTravelToFloor(3, out _), "Unsigned Floor 2 cannot travel");
+                    Station(Floor2StationKind.Briefing).Interact(P.gameObject); Check(D.Briefed && G.BaitStock >= 2, "Alice briefing supplies renewable-loop bait");
+                    for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
+                    { foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject); Frames(1); }
+                    Check(G.PocketFrogCount >= 3, "Live renewable bug-frogs are catchable");
+                    Station(Floor2StationKind.Intake).Interact(P.gameObject); Check(D.FrogsDelivered == 3 && (D.CompletedNodes & 1) != 0, "Onboarding consumes three captured bug-frogs");
+                    int cash = G.Cash; D.SubmitFrogs(); Check(G.Cash == cash, "Onboarding cannot pay twice");
+                    Check(!D.SubmitArchive() && !D.SubmitInterview(), "Archive and interview require their own employee evidence");
+                    var coach = Employee(Floor2EmployeeRole.OfficeManager); coach.ApplyCounter(Floor2Counter.Fish, coach.transform.position); coach.ApplyDamage(Hit(200)); coach.Interact(P.gameObject);
+                    Check(D.RecordCount == 1 && coach.Resolved && coach.Health >= 1, "Counter and nonlethal processing recover first employee record");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(D.RecordCount == 1 && Employee(Floor2EmployeeRole.OfficeManager).Resolved && D.FrogsDelivered == 3, "Employee state and partial objectives survive load");
+                    var champion = Employee(Floor2EmployeeRole.FoosballChampion); champion.ApplyCounter(Floor2Counter.Match, champion.transform.position); champion.ApplyDamage(Hit(200)); champion.Interact(P.gameObject);
+                    var lead = Employee(Floor2EmployeeRole.PajamaSenior); lead.ApplyCounter(Floor2Counter.Blanket, lead.transform.position); lead.ApplyDamage(Hit(200)); lead.Interact(P.gameObject);
+                    Check(D.RecordCount == 3 && D.SubmitArchive(), "Three distinct employees unlock archive");
+                    var remote = Employee(Floor2EmployeeRole.CameraOffRemote); float ego = remote.Ego;
+                    Check(!remote.ApplyDamage(Hit(300)) && remote.Ego == ego, "Camera-off remote worker resists unrevealed attacks");
+                    remote.ApplyCounter(Floor2Counter.Light, remote.transform.position); Check(!remote.CameraHidden, "Ring-light counter reveals remote worker");
+                    remote.ApplyDamage(Hit(300)); remote.Interact(P.gameObject); Check(D.InterviewVerified && D.SubmitInterview(), "Revealed remote worker completes interview branch");
+                    var cat = Employee(Floor2EmployeeRole.CatTeamLead);
+                    for (int i = 0; i < 3; i++) cat.LureTo(cat.transform.position, 12);
+                    cat.Interact(P.gameObject); Check(D.CatRecruited, "Optional cat can be recruited through bait counter");
+                    Check(D.ReadyForDirector, "All three independent nodes unlock director");
+                    P.Health = 15; G.CoffeeCharges = 0; Station(Floor2StationKind.Coffee).Interact(P.gameObject);
+                    Check(P.Health == P.MaxHealth && G.CoffeeCharges == G.MaxCoffeeCharges, "Matcha refills health and coffee without cash");
+                    G.BaitStock = 0; Station(Floor2StationKind.FoodBait).Interact(P.gameObject); Check(G.BaitStock >= 3, "Bait supply is renewable");
+                    cash = G.Cash; D.SubmitArchive(); D.SubmitInterview(); Check(G.Cash == cash, "Completed branches remain idempotent");
+                    G.SetScreen(GameScreen.Pause); Reload(); Check(D.ReadyForDirector && D.CatRecruited && G.Cash == cash, "All nodes and optional cat survive load");
+                    Check(D.BeginBoss(), "Completed nodes launch Sprint Master"); Frames(70);
+                    float hp = B.Health; Check(!B.ApplyDamage(Hit(500)) && B.Health == hp, "Three monitors shield boss body");
+                    B.DamageMonitor(0, Hit(100)); float monitor = B.MonitorHealth[0];
+                    G.SetScreen(GameScreen.Pause); Reload(); Check(B.Active && Mathf.Abs(B.MonitorHealth[0] - monitor) < .1f && B.Health == hp, "Active boss and individual monitor damage survive load");
+                    B.Flash(6); B.DamageMonitor(1, Hit(100)); Check(Mathf.Abs(B.MonitorHealth[1] - (HRDirectorBoss.MonitorMaxHealth - 180)) < .1f, "Lamp exposure amplifies monitor damage");
+                    P.TakeDamage(10000, B.transform.position); Check(G.CurrentScreen == GameScreen.Knockout && !B.Active && D.ReadyForDirector, "Knockout resets encounter but preserves solved nodes");
+                    P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, D.EntryPosition) < .5f && P.Health == P.MaxHealth, "Knockout returns to department checkpoint with health");
+                    Check(B.MonitorHealth.All(value => value == HRDirectorBoss.MonitorMaxHealth), "Retry restores all three monitor wings");
+                    D.BeginBoss(); Frames(70);
+                    B.DamageMonitor(0, Hit(10000)); Frames(2); Check(B.Phase == 2, "First monitor loss enters phase two");
+                    B.DamageMonitor(1, Hit(10000)); Frames(2); Check(B.Phase == 3, "Second monitor loss enters phase three");
+                    B.DamageMonitor(2, Hit(10000)); Frames(2); Check(B.CoreExposed && G.CoffeeCharges == G.MaxCoffeeCharges, "All wings destroyed exposes body and replenishes coffee");
+                    B.ApplyDamage(Hit(100000)); Check(B.Defeated && !B.Active, "Exposed Sprint Master can be defeated");
+                    Check(D.ChooseVerdict(2), "Physical verdict unlocks completed report"); cash = G.Cash; Check(!D.ChooseVerdict(1) && G.Cash == cash, "Verdict reward cannot be duplicated");
+                    Check(D.CompleteFloor(), "Signed report completes Floor 2"); G.SetScreen(GameScreen.Pause); Reload();
+                    Check(D.Finished && D.Verdict == 2 && B.Defeated && G.Cash == cash, "Completed Floor 2 and its reward survive load");
+                    Check(!GameSaveSystem.CanTravelToFloor(4, out _), "Lift rejects skipping directly from Floor 2 to Floor 4");
+                    G.StartNewShift(true); Frames(6); Check(G.CurrentFloor == 1 && !Floor2Director.Instance && P.transform.position.y < -3, "New game after Floor 2 returns to clean Floor 1 basement");
+                }
+                Check(report.errors.Count == 0 && report.exceptions == 0, "No runtime errors or exceptions"); report.status = "PASS";
+            }
+            catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+                foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
+                string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
+                File.WriteAllText(Path.Combine(logDir, "floor2-regression.json"), JsonUtility.ToJson(report, true));
+                Debug.Log($"[Floor2Regression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");
+                EditorApplication.Exit(report.status == "PASS" ? 0 : 1);
+            }
+        }
+    }
+}
+#endif

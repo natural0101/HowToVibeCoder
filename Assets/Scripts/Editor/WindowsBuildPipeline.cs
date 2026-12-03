@@ -29,6 +29,17 @@ namespace HowToVibeCoder.Editor
                 Floor1SceneBuilder.BuildAll();
             }
 
+            var campaignScenes = new[]
+            {
+                Floor1SceneBuilder.ScenePath,
+                Floor2SceneBuilder.ScenePath,
+                "Assets/Scenes/Floor3_Fintech.unity",
+                "Assets/Scenes/Floor4_Security.unity"
+            };
+            foreach (string scene in campaignScenes)
+                if (!File.Exists(scene)) throw new BuildFailedException("Missing campaign scene: " + scene);
+            EditorBuildSettings.scenes = campaignScenes.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+
             SyncStreamingAssetsRuntimeData();
             ConfigurePlayerSettings();
 
@@ -42,7 +53,7 @@ namespace HowToVibeCoder.Editor
 
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { Floor1SceneBuilder.ScenePath },
+                scenes = campaignScenes,
                 locationPathName = outputPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.CleanBuildCache | BuildOptions.DetailedBuildReport

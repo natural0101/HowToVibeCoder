@@ -1,0 +1,135 @@
+{
+  "asset_id": "weapon_uzi_90s",
+  "rel_path": "weapon_uzi_90s.glb",
+  "file_size_bytes": 961876,
+  "sha256": "7384ae4248b45e1f01f623f4d0c660fd1d3e7f0356a84d22d9dee3ed2f91984c",
+  "triangles": 27908,
+  "vertices": 14217,
+  "submeshes": 6,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "SMG",
+      "triangles": 27908,
+      "vertices": 14217,
+      "submeshes": 6,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 12,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 6,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "BrassBolt",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "GunMetal",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "MachinedSteel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "PolymerGrip",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "SelectorRed",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "SelectorWhite",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 4,
+  "textures": [
+    {
+      "name": "tex_06d8ca684b04",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_9515e9340973",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_ebf31124cd7f",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "uzi_blued_receiver",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    }
+  ],
+  "vram_uncompressed_mb": 1.33,
+  "vram_bc7_mb": 0.33,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 12,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.0295,
+    -0.1665,
+    -0.2457
+  ],
+  "bounds_blender_max": [
+    0.0295,
+    0.267,
+    0.0685
+  ],
+  "size_unity_xyz": [
+    0.059,
+    0.3142,
+    0.4335
+  ],
+  "min_y_unity": -0.24575,
+  "height_m": 0.3142,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    -0.2457,
+    -0.0502
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\weapon_uzi_90s_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

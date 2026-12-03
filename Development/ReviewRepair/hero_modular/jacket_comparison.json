@@ -1,0 +1,28 @@
+{
+  "co": {
+    "equal": true,
+    "maxDelta": 0.0
+  },
+  "normal": {
+    "equal": false,
+    "maxDelta": 1.1920928955078125e-07
+  },
+  "weights": {
+    "equal": true
+  },
+  "faces": {
+    "equal": false
+  },
+  "faceSets": {
+    "equal": true
+  },
+  "mats": {
+    "equal": true
+  },
+  "uvs": {
+    "equal": false
+  },
+  "uvFaces": {
+    "equal": true
+  }
+}

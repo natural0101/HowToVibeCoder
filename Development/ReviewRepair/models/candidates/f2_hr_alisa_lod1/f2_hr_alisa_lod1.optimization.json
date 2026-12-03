@@ -1,0 +1,23 @@
+{
+  "source": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Floor2_Characters\\f2_hr_alisa_lod1.glb",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\f2_hr_alisa_lod1\\f2_hr_alisa_lod1.glb",
+  "before_triangles": 59774,
+  "after_triangles": 59774,
+  "images": [
+    {
+      "name": "Image_0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "unweighted": 0
+}

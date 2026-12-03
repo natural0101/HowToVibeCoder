@@ -1,0 +1,44 @@
+{
+  "project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+  "created_utc": "2026-12-01T00:24:07.175400+00:00",
+  "status": "READY_FOR_ROOT_REVIEW",
+  "entries": [
+    {
+      "source": "Editor/DepartmentEnvironmentFitoutBuilder.cs",
+      "target": "Assets/Scripts/Editor/DepartmentEnvironmentFitoutBuilder.cs",
+      "source_sha256": "f15703d53398daeccbd06c46c0a2adad3e12c4b977aa0ef0febcec06051da27f",
+      "expected_target_sha256": null
+    },
+    {
+      "source": "Editor/Floor2SceneBuilder.cs",
+      "target": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+      "source_sha256": "161caa1277dd2f171a4c398c36fdcaee7742a977ed9415623960bec2d9ab320d",
+      "expected_target_sha256": "dc1c5a57af26c1a1d2b390e56c0c21b493862517f3e893a8bea1e1c999f9692c"
+    },
+    {
+      "source": "Editor/Floor2SceneBuilder.Lighting.cs",
+      "target": "Assets/Scripts/Editor/Floor2SceneBuilder.Lighting.cs",
+      "source_sha256": "ce259c5d1aeb17dbd7a0c87c7150aabcc3dc3ef31cf4e51ebb1cd25b4a0508ab",
+      "expected_target_sha256": "439c8ac9b18ebee2469a3f0ea502f3f6787e16afa6d9eceeb349c2278877bfe9"
+    },
+    {
+      "source": "Editor/Floor2SceneBuilder.Lounge.cs",
+      "target": "Assets/Scripts/Editor/Floor2SceneBuilder.Lounge.cs",
+      "source_sha256": "2e14cbc3172ee085248ccc574c2686439d616b7125f835cf181aaedf1b4f8c06",
+      "expected_target_sha256": "3f30c3f95fae2ddf94154415784aa1e744c5583d66de4ebad7ca1f29d886ebd8"
+    },
+    {
+      "source": "Editor/UpperFloorSceneBuilder.cs",
+      "target": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+      "source_sha256": "f4e5d82472bebd8bfa7ae3c30556f1b725cbf0f0b7bce910e83a055e540e2b47",
+      "expected_target_sha256": "bce8249a7480852cfa4ac5f949d8ad04a16695f35c9be152a94480b172d80e69"
+    },
+    {
+      "source": "Editor/UpperFloorTaskLightingBuilder.cs",
+      "target": "Assets/Scripts/Editor/UpperFloorTaskLightingBuilder.cs",
+      "source_sha256": "c362758df1ad7bcae8f047add9d2680e3222c2015eb32717403db948f32f3eaf",
+      "expected_target_sha256": "cd544b1ea887bd40124ea4323443405797f17918e498a95d1c2b7b722768666f"
+    }
+  ],
+  "errors": []
+}

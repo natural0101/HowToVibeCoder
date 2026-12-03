@@ -1,0 +1,50 @@
+{
+    "utc": "2026-12-01T00:33:45.2484972Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: Player was knocked out during F1 earn net, Uzi, soldering iron and pass; run is not silently restarted.\r\n  at Script+FullCampaignInputDriver.Update () [0x003c3] in eval.cs:211 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033338",
+    "unity": "6000.3.29f1",
+    "stage": "F1 earn net, Uzi, soldering iron and pass",
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 5351,
+    "replans": 34,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 19,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "elapsed": 74.24122619628906,
+    "wallElapsed": 74.24122428894043,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 3769.029140472412,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033338\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033338\\0000460-done-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033338\\0005351-fail.png"
+    ],
+    "banners": [
+        "4.39: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "7.49: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+        "11.49: Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+        "12.86: Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+        "18.61: +$100 — Сдано жабычей: 3",
+        "19.01: Куплено: Сачок-ловушка",
+        "34.75: +$120 — Сдано жабычей: 3",
+        "40.32: Эспрессо зарядил +35 HP",
+        "48.09: Эспрессо зарядил +35 HP",
+        "52.65: +$100 — Сдано жабычей: 3",
+        "69.28: +$120 — Сдано жабычей: 3"
+    ],
+    "cashAwards": [
+        "18.61: 100 Сдано жабычей: 3",
+        "34.75: 120 Сдано жабычей: 3",
+        "52.65: 100 Сдано жабычей: 3",
+        "69.28: 120 Сдано жабычей: 3"
+    ]
+}

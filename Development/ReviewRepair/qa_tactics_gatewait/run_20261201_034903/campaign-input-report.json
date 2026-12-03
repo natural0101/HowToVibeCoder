@@ -1,0 +1,67 @@
+{
+    "utc": "2026-12-01T00:53:04.3799832Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: No physical route to BugFrog_Crash4Dollar; cells=1; from=(-5.70, 0.08, 12.98)\r\n  at Script+FullCampaignInputDriver+<Plan>d__100.MoveNext () [0x00518] in eval.cs:378 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:229 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_gatewait\\run_20261201_034903",
+    "unity": "6000.3.29f1",
+    "stage": "F1 earn net, Uzi, soldering iron and pass",
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 4987,
+    "replans": 31,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 24,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "defensiveShots": 0,
+    "coffeeRefills": 1,
+    "baitUses": 3,
+    "elapsed": 82.23137855529785,
+    "wallElapsed": 82.23137664794922,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 2148.0348110198975,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_gatewait\\run_20261201_034903\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_gatewait\\run_20261201_034903\\0000445-done-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics_gatewait\\run_20261201_034903\\0004987-fail.png"
+    ],
+    "banners": [
+        "4.28: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "7.38: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+        "11.38: Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+        "11.82: Двойной эспрессо готов! Здоровье и запас кофе восстановлены.",
+        "13.09: Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+        "18.48: +$100 — Сдано жабычей: 3",
+        "18.88: Куплено: Сачок-ловушка",
+        "23.63: Бесплатный Wi-Fi включён и наживка [G] пополнена! Кадры идут к ЯблоБуку.",
+        "35.04: +$175 — Сдано жабычей: 3",
+        "36.17: Куплено: Паяльник 90-х",
+        "51.30: +$125 — Сдано жабычей: 3",
+        "51.38: Ноутбук с бесплатным Wi-Fi установлен здесь!",
+        "52.01: Куплено: Микро-Узи 90-х",
+        "67.81: +$100 — Сдано жабычей: 3",
+        "80.19: Ноутбук с бесплатным Wi-Fi установлен здесь!"
+    ],
+    "cashAwards": [
+        "18.48: 100 Сдано жабычей: 3",
+        "35.04: 175 Сдано жабычей: 3",
+        "51.30: 125 Сдано жабычей: 3",
+        "67.81: 100 Сдано жабычей: 3"
+    ],
+    "tactics": [
+        "11.85: coffee station refill hp=100 charges=3",
+        "18.83: purchase item=0 cash=100 hp=90",
+        "19.68: West gate physically open; net=True",
+        "23.66: activated MacBook desk; bait stock=2",
+        "36.10: purchase item=2 cash=260 hp=90",
+        "51.42: deployed real G bait; stock=1",
+        "51.97: purchase item=3 cash=295 hp=90",
+        "80.22: deployed real G bait; stock=0"
+    ]
+}

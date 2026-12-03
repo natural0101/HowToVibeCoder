@@ -1,0 +1,62 @@
+[
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "find": "DepartmentEnvironmentFitoutBuilder.Build(2,_props);BuildSystems();",
+    "replace": "DepartmentEnvironmentFitoutBuilder.Build(2,_props);LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor3/Floor3Director.cs",
+    "find": "PowerOnline = true; Reward(); CoolingInstructions();",
+    "replace": "PowerOnline = true; Reward(); CoolingInstructions();\n            HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();"
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "find": "        static int _floor;",
+    "replace": "        static int _floor;\n        static HowToVibeCoder.Narrative.LunEmergencyExitPresentation _lunExit;"
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "find": "AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);_floor=floor;",
+    "replace": "AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);_floor=floor;_lunExit=null;"
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "find": "UpperLiftCabinBuilder.Attach(entry);UpperLiftCabinBuilder.Attach(exit);",
+    "replace": "UpperLiftCabinBuilder.Attach(entry);\n            var exitCabin=UpperLiftCabinBuilder.Attach(exit);\n            if(_floor==4)_lunExit=LunSceneBuilder.AttachExit(exit,exitCabin);"
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "find": "S4(Floor4StationKind.Exit,\"ExitStation\",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));",
+    "replace": "var exitStation=S4(Floor4StationKind.Exit,\"ExitStation\",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));\n            exitStation.ExitPresentation=_lunExit;"
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "find": "d.EntryAnchor=GameObject.Find(\"F4_Entry\").transform;d.Boss=boss;",
+    "replace": "d.EntryAnchor=GameObject.Find(\"F4_Entry\").transform;d.Boss=boss;\n            d.ExitPresentation=_lunExit;if(_lunExit)_lunExit.Director=d;"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor4/Floor4Station.cs",
+    "find": "        public int Index;",
+    "replace": "        public int Index;\n        public HowToVibeCoder.Narrative.LunEmergencyExitPresentation ExitPresentation;"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor4/Floor4Station.cs",
+    "find": "            Floor4StationKind.UpgradeTerminal =>",
+    "replace": "            Floor4StationKind.Exit when ExitPresentation && ExitPresentation.isActiveAndEnabled => ExitPresentation.Prompt,\n            Floor4StationKind.UpgradeTerminal =>"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor4/Floor4Station.cs",
+    "find": "case Floor4StationKind.Exit: d.CompleteFloor(); break;",
+    "replace": "case Floor4StationKind.Exit:\n                    if (ExitPresentation && ExitPresentation.isActiveAndEnabled) ExitPresentation.RequestExit(d);\n                    else d.CompleteFloor();\n                    break;"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor4/Floor4Director.cs",
+    "find": "        public NDAWardenBoss Boss;",
+    "replace": "        public NDAWardenBoss Boss;\n        public HowToVibeCoder.Narrative.LunEmergencyExitPresentation ExitPresentation;"
+  },
+  {
+    "file": "Assets/Scripts/Runtime/Floor4/Floor4Director.cs",
+    "find": "            if (Boss) Boss.RestoreState(data.Boss);",
+    "replace": "            if (Boss) Boss.RestoreState(data.Boss);\n            if (ExitPresentation) ExitPresentation.ResetAfterLoad();"
+  }
+]

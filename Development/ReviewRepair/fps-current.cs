@@ -1,0 +1,1 @@
+using UnityEngine;var wall=GameObject.Find("ReviewTemporaryWall");if(wall)Object.DestroyImmediate(wall);HowToVibeCoder.Player.PlayerFPSController.Instance.enabled=true;Time.timeScale=1;return Time.frameCount;

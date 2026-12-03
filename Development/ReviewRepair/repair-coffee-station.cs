@@ -1,0 +1,18 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using HowToVibeCoder.Entities;
+var parent=GameObject.Find("Floor1_Props_And_Stations").transform;
+var old=GameObject.Find("prop_coffee_machine");
+if(!old || old.transform.parent!=parent)throw new System.Exception("Expected orphan coffee object missing");
+var asset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_coffee_machine.glb");
+if(!asset || asset.GetComponentsInChildren<MeshFilter>(true).Length==0)throw new System.Exception("Coffee prefab invalid");
+var fresh=(GameObject)PrefabUtility.InstantiatePrefab(asset,parent);
+fresh.name="Coffee_Machine_Station";
+fresh.transform.SetPositionAndRotation(new Vector3(2.96f,0,12.22f),Quaternion.Euler(0,-35,0));
+fresh.transform.localScale=Vector3.one;
+var col=fresh.AddComponent<BoxCollider>();col.center=new Vector3(0,.695f,0);col.size=new Vector3(.85f,1.39f,.68f);
+var station=fresh.AddComponent<InteractableStation>();station.Kind=StationKind.CoffeeMachine;
+Object.DestroyImmediate(old);
+EditorSceneManager.MarkSceneDirty(fresh.scene);EditorSceneManager.SaveScene(fresh.scene);
+return new {fresh.name,meshes=fresh.GetComponentsInChildren<MeshFilter>().Length,kind=station.Kind.ToString()};

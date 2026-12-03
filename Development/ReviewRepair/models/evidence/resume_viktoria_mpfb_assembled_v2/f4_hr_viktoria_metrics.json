@@ -1,0 +1,255 @@
+{
+  "asset_id": "f4_hr_viktoria",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_mpfb_assembled\\f4_hr_viktoria.glb",
+  "file_size_bytes": 35959324,
+  "sha256": "4405a86fa2d595ef44b0ab7fc3f3459f80b05a44397c7f438e6e1648fbfb297e",
+  "triangles": 407188,
+  "vertices": 334507,
+  "submeshes": 8,
+  "mesh_count": 6,
+  "meshes": [
+    {
+      "name": "f4_hr_viktoria_Body",
+      "triangles": 217800,
+      "vertices": 237439,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 200184,
+      "loose_verts": 0
+    },
+    {
+      "name": "viktoria_BrowsLashes",
+      "triangles": 1320,
+      "vertices": 770,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 208,
+      "loose_verts": 0
+    },
+    {
+      "name": "Viktoria_eye_l",
+      "triangles": 9792,
+      "vertices": 5282,
+      "submeshes": 3,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 760,
+      "loose_verts": 0
+    },
+    {
+      "name": "viktoria_HeadSkin",
+      "triangles": 138952,
+      "vertices": 70445,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1934,
+      "loose_verts": 0
+    },
+    {
+      "name": "viktoria_MouthCavity",
+      "triangles": 252,
+      "vertices": 532,
+      "submeshes": 1,
+      "uv_layers": 0,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 532,
+      "loose_verts": 0
+    },
+    {
+      "name": "Viktoria_SweptHair",
+      "triangles": 39072,
+      "vertices": 20039,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1004,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 8,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "GrayBrownIris",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Pupil",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Sclera",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "viktoria_BrowsLashes_Mat",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Viktoria_ChestnutHair",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "viktoria_HeadSkin_Mat",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "viktoria_MouthCavity_Mat",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 4,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    },
+    {
+      "name": "Image_1",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    },
+    {
+      "name": "viktoria_BrowsLashes_Mat_Tex",
+      "width": 64,
+      "height": 64,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.02,
+      "vram_bc7_mb": 0.01
+    },
+    {
+      "name": "viktoria_skin",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    }
+  ],
+  "vram_uncompressed_mb": 64.02,
+  "vram_bc7_mb": 16.0,
+  "bone_count": 22,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 204622,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.3614,
+    -0.1572,
+    0.0
+  ],
+  "bounds_blender_max": [
+    0.3614,
+    0.1568,
+    1.7552
+  ],
+  "size_unity_xyz": [
+    0.7228,
+    1.7552,
+    0.314
+  ],
+  "min_y_unity": 0.0,
+  "height_m": 1.7552,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    0.0,
+    0.0002
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_viktoria_mpfb_assembled_v2\\f4_hr_viktoria_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_viktoria_mpfb_assembled_v2\\f4_hr_viktoria_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

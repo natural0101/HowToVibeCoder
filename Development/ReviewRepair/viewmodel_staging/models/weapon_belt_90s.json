@@ -1,0 +1,10 @@
+{
+  "name": "weapon_belt_90s",
+  "source": "Assets\\Models\\Weapons\\weapon_belt_90s.glb",
+  "sourceSHA": "e7aa084bb7f6ffde401104086b29c187011da6a53bec1b3ea7525b9ffbade9b2",
+  "sha256": "6da6cd7b9961bbafa195e4a2d82a46e1fd5f4426f62a260b80ca22214642aee4",
+  "bytes": 1293160,
+  "triangles": 15604,
+  "images": 6,
+  "singleSided": true
+}

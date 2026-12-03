@@ -1,0 +1,8 @@
+[
+  {
+    "file": "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+    "old": "CreateStudioLight(\"StudioLight_Key\", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.91f, 0.80f), 5.9f, 8f, true);",
+    "new": "CreateStudioLight(\"StudioLight_Key\", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.91f, 0.80f), 5.9f, 8f, false);",
+    "count": 1
+  }
+]

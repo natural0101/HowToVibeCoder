@@ -1,0 +1,77 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "static Material TradingSoffit(Material source)",
+    "new": "static Material TradingSoffit(Material source,bool security=false)"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "const string path=folder+\"/TradingAcousticSoffit.asset\";",
+    "new": "string path=folder+(security?\"/SecurityAcousticSoffit.asset\":\"/TradingAcousticSoffit.asset\");"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "name=\"Trading acoustic graphite\"",
+    "new": "name=security?\"Security acoustic grey\":\"Trading acoustic graphite\""
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "material.SetColor(property,new Color(.075f,.088f,.10f,1).gamma);",
+    "new": "material.SetColor(property,(security?new Color(.25f,.28f,.30f,1):new Color(.22f,.25f,.28f,1)).gamma);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "if(asset.StartsWith(\"Floor3_\",StringComparison.Ordinal))",
+    "new": "if(asset.StartsWith(\"Floor3_\",StringComparison.Ordinal) || asset.StartsWith(\"Floor4_\",StringComparison.Ordinal))"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": ".First(m=>m && m.name==\"Matte graphite soffit\");\n                var graphite=TradingSoffit(source);",
+    "new": ".First(m=>m && (m.name==\"Matte graphite soffit\" || m.name==\"Matte security soffit\"));\n                var graphite=TradingSoffit(source,asset.StartsWith(\"Floor4_\",StringComparison.Ordinal));"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "m && m.name==\"Matte graphite soffit\" ? graphite : m",
+    "new": "m && (m.name==\"Matte graphite soffit\" || m.name==\"Matte security soffit\") ? graphite : m"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "if(!lamp){soffit=graphite;go.transform.position+=Vector3.down*.075f;}",
+    "new": "if(!lamp){soffit=graphite;if(asset.StartsWith(\"Floor3_\",StringComparison.Ordinal))go.transform.position+=Vector3.down*.075f;}"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.86f,.91f,1),2.6f,5.4f,112,false);",
+    "new": "new Color(.86f,.91f,1),10f,5.4f,112,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(1,.90f,.76f),8,5.5f,84,false);",
+    "new": "new Color(1,.90f,.76f),14,5.5f,84,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.92f,.96f,1),1.6f,3.5f,110,false);",
+    "new": "new Color(.92f,.96f,1),4.8f,3.5f,110,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.93f,.96f,1),1.2f,3,115,false);",
+    "new": "new Color(.93f,.96f,1),4f,3,115,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "new Color32(132,128,119,255)",
+    "new": "new Color32(112,108,100,255)"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "light.type=LightType.Spot;light.spotAngle=110;light.innerSpotAngle=75;",
+    "new": "light.type=LightType.Spot;light.spotAngle=92;light.innerSpotAngle=62;"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "light.range=9;light.intensity=8f;",
+    "new": "light.range=9;light.intensity=14f;"
+  }
+]

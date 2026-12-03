@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Player
     /// - CharacterController WASD, Sprint, Crouch, Jump, Gravity
     /// - Smooth MouseLook with configurable sensitivity & recoil spring
     /// - Procedural walk/sprint head bob, landing dip, camera trauma shake, real Time.timeScale hitstop, directional hit arc
-    /// - Center-screen [E] interaction raycast + [H] Coffee, [F] Drop Coder, [G] Wi-Fi Bait, [X] Radio, [C] CO2, [P] Pager.
+    /// - Center-screen [E] interaction raycast + [H] Coffee, [F] Drop Coder, [G] Wi-Fi Bait, [C] CO2, [P] Pager.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerFPSController : MonoBehaviour
@@ -100,7 +100,6 @@ namespace HowToVibeCoder.Player
         private float _co2Cooldown;
         private float _knockoutTimer;
         private GameObject _deployedBaitProp;
-        private Transform _baitRingTransform;
         private Light _baitLight;
         public bool DamageSlowed => _damageSlowTimer > 0;
         // Start on Ground Floor (Y=-3.80m) inside the wrecked street entry hall — climb the tech stairs up to Floor 1!
@@ -110,7 +109,10 @@ namespace HowToVibeCoder.Player
         public void TeleportToEntranceSpawn()
         {
             if (_cc != null) _cc.enabled = false;
-            transform.SetPositionAndRotation(LobbyRespawn, Quaternion.Euler(0f, 84f, 0f));
+            var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
+            var upperFloor = CampaignProgress.Active;
+            transform.SetPositionAndRotation(upperFloor?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
+                Quaternion.Euler(0f, upperFloor != null || floor2 ? 180f : 84f, 0f));
             _pitch = 0f;
             if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.identity;
             if (_cc != null) _cc.enabled = true;
@@ -147,8 +149,10 @@ namespace HowToVibeCoder.Player
             _cc = GetComponent<CharacterController>();
             _currentEyeY = StandEyeY;
 
-            MouseSensitivity = PlayerPrefs.GetFloat("HTVC_MouseSens", 2.0f);
-            FieldOfView = PlayerPrefs.GetFloat("HTVC_FOV", 74f);
+            // Corrupt/old prefs must never produce a degenerate camera projection or
+            // unusable mouse input. Fall back in memory; keep the user's stored values.
+            MouseSensitivity = PlayerLookPreferences.ReadSensitivity();
+            FieldOfView = PlayerLookPreferences.ReadFov();
 
             if (CameraPivot == null)
             {
@@ -175,6 +179,8 @@ namespace HowToVibeCoder.Player
         {
             CancelHitstop();
         }
+
+        private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void Update()
         {
@@ -668,37 +674,16 @@ namespace HowToVibeCoder.Player
             {
                 _deployedBaitProp = new GameObject("DeployedWifiBaitProp");
 
-                // Sleek dark aluminum laptop base
-                var baseMesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                baseMesh.name = "LaptopBase";
-                baseMesh.transform.SetParent(_deployedBaitProp.transform, false);
-                baseMesh.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-                baseMesh.transform.localScale = new Vector3(0.36f, 0.022f, 0.25f);
-                Destroy(baseMesh.GetComponent<Collider>());
-                baseMesh.GetComponent<Renderer>().sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
-                    new Color32(42, 46, 54, 255), 0.72f, 0.75f);
-
-                // Glowing cyan Free Wi-Fi laptop screen
-                var screen = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                screen.name = "LaptopScreen";
-                screen.transform.SetParent(_deployedBaitProp.transform, false);
-                screen.transform.localPosition = new Vector3(0f, 0.13f, -0.11f);
-                screen.transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
-                screen.transform.localScale = new Vector3(0.35f, 0.22f, 0.016f);
-                Destroy(screen.GetComponent<Collider>());
-                screen.GetComponent<Renderer>().sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
-                    new Color32(30, 210, 255, 255), 0.15f, 0.88f, new Color(0.25f, 2.4f, 3.2f));
-
-                // Pulsing glowing Wi-Fi floor ring
-                var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                ring.name = "WifiSignalRing";
-                ring.transform.SetParent(_deployedBaitProp.transform, false);
-                ring.transform.localPosition = new Vector3(0f, 0.008f, 0f);
-                ring.transform.localScale = new Vector3(1.55f, 0.004f, 1.55f);
-                Destroy(ring.GetComponent<Collider>());
-                ring.GetComponent<Renderer>().sharedMaterial = RuntimeModelLoader.CreateUrpLitMaterial(
-                    new Color32(45, 225, 255, 255), 0.1f, 0.9f, new Color(0.18f, 1.85f, 2.5f));
-                _baitRingTransform = ring.transform;
+                // Reuse authored CAD with embedded display; no primitive proxy or emissive floor disk.
+                var laptop = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "f2_laptop", _deployedBaitProp.transform);
+                if (laptop == null)
+                    Debug.LogError("Wi-Fi bait CAD missing from GameAssetRegistry: Floor2_CAD/f2_laptop");
+                else
+                {
+                    laptop.name = "WifiBaitLaptopCAD";
+                    laptop.transform.localPosition = Vector3.up * .006f;
+                    foreach (var collider in laptop.GetComponentsInChildren<Collider>()) Destroy(collider);
+                }
 
                 var lightGo = new GameObject("WifiBeaconLight");
                 lightGo.transform.SetParent(_deployedBaitProp.transform, false);
@@ -706,8 +691,8 @@ namespace HowToVibeCoder.Player
                 _baitLight = lightGo.AddComponent<Light>();
                 _baitLight.type = LightType.Point;
                 _baitLight.color = new Color(0.25f, 0.90f, 1.0f);
-                _baitLight.range = 4.2f;
-                _baitLight.intensity = 1.6f;
+                _baitLight.range = 1.2f;
+                _baitLight.intensity = .22f;
                 _baitLight.shadows = LightShadows.None;
             }
 
@@ -726,15 +711,8 @@ namespace HowToVibeCoder.Player
             }
 
             if (!_deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(true);
-            float pulse = 1f + 0.14f * Mathf.Sin(Time.time * 5.2f);
-            if (_baitRingTransform != null)
-            {
-                _baitRingTransform.localScale = new Vector3(1.55f * pulse, 0.004f, 1.55f * pulse);
-            }
             if (_baitLight != null)
-            {
-                _baitLight.intensity = 1.45f + 0.55f * Mathf.Sin(Time.time * 6.0f);
-            }
+                _baitLight.intensity = .20f + .035f * Mathf.Sin(Time.time * 3f);
         }
 
         public void AddRecoil(float pitchKick, float yawKick)
@@ -848,6 +826,12 @@ namespace HowToVibeCoder.Player
                 3.0f);
         }
 
+        public void ApplySurfaceDrift(Vector3 velocityDelta)
+        {
+            velocityDelta.y = 0f;
+            _externalImpulseVel = Vector3.ClampMagnitude(_externalImpulseVel + velocityDelta, 6f);
+        }
+
         public void ApplyComedyKnockback(Vector3 impulse, string jokeLine)
         {
             _externalImpulseVel += impulse;
@@ -934,9 +918,11 @@ namespace HowToVibeCoder.Player
             gsm.LastKnockoutFine = fine;
             gsm.TrySpendCash(fine);
             gsm.FailDefense();
-            FloorThreatDirector.Instance.ClearRaid();
+            if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.ClearRaid();
             gsm.SecurityLevel = Mathf.Max(0, gsm.SecurityLevel - 30);
-            ElevatorBossController.Instance.ResetAfterKnockout();
+            if (ElevatorBossController.Instance) ElevatorBossController.Instance.ResetAfterKnockout();
+            if (HowToVibeCoder.Floor2.Floor2Director.Instance) HowToVibeCoder.Floor2.Floor2Director.Instance.HandleKnockout();
+            CampaignProgress.Active?.HandleKnockout();
             _knockoutTimer = 2.5f;
             gsm.SetScreen(GameScreen.Knockout);
         }
@@ -967,7 +953,8 @@ namespace HowToVibeCoder.Player
             gsm.CoffeeCharges = 2;
             _damageSlowTimer = 0f;
             _cc.enabled = false;
-            transform.position = LobbyRespawn;
+            var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
+            transform.position = CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn);
             _cc.enabled = true;
             gsm.SetScreen(GameScreen.Playing);
             gsm.RequestBanner(LocalizationDB.T("Медпункт HR: снаряжение при тебе. Смена продолжается.", "HR Medical: your gear is intact. Shift continues."));
@@ -975,14 +962,12 @@ namespace HowToVibeCoder.Player
 
         public void SetSensitivity(float sens)
         {
-            MouseSensitivity = Mathf.Clamp(sens, 0.3f, 8f);
-            PlayerPrefs.SetFloat("HTVC_MouseSens", MouseSensitivity);
+            MouseSensitivity = PlayerLookPreferences.StoreSensitivity(sens);
         }
 
         public void SetFov(float fov)
         {
-            FieldOfView = Mathf.Clamp(fov, 60f, 105f);
-            PlayerPrefs.SetFloat("HTVC_FOV", FieldOfView);
+            FieldOfView = PlayerLookPreferences.StoreFov(fov);
             if (PlayerCamera != null) PlayerCamera.fieldOfView = FieldOfView;
         }
     }

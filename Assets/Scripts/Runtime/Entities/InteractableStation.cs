@@ -85,6 +85,8 @@ namespace HowToVibeCoder.Entities
             {
                 var boss = ElevatorBossController.Instance;
                 var player = Player.PlayerFPSController.Instance;
+                if (gsm.IsFloor2Unlocked && gsm.Verdict != AgentVerdict.Pending)
+                    return player && InsideNorthCabin(player.transform.position) && !CampaignLiftTransition.IsActive;
                 bool escapeReady = boss != null && (boss.IsDefeated ||
                     boss.State == ElevatorBossState.StunnedWallCrash ||
                     (boss.IsInCombat && boss.Hp <= boss.MaxHp * 0.35f));
@@ -125,7 +127,9 @@ namespace HowToVibeCoder.Entities
                         : (gsm != null && !gsm.HasElevatorKeycard
                             ? LocalizationDB.T("[E] Щиток Северного лифта (нужен Пропуск СБ)", "[E] North Elevator Panel (need Security Keycard)")
                             : LocalizationDB.T("[E] Перепаять щиток Северного лифта", "[E] Solder North Elevator Panel"))),
-                StationKind.NorthElevatorCabinEscape => LocalizationDB.T("[E] Захлопнуть двери — ПРОРЫВ НА 2-Й ЭТАЖ!", "[E] Slam Doors — BREAKOUT TO FLOOR 2!"),
+                StationKind.NorthElevatorCabinEscape => gsm != null && gsm.Verdict != AgentVerdict.Pending
+                    ? LocalizationDB.T("[E] Подняться на этаж 2", "[E] Ride to floor 2")
+                    : LocalizationDB.T("[E] Захлопнуть двери — ПРОРЫВ НА 2-Й ЭТАЖ!", "[E] Slam Doors — BREAKOUT TO FLOOR 2!"),
                 _ => "[E]"
             };
         }
@@ -220,7 +224,8 @@ namespace HowToVibeCoder.Entities
                     break;
 
                 case StationKind.NorthElevatorCabinEscape:
-                    ElevatorBossController.Instance?.TriggerCleverElevatorEscape();
+                    if (gsm.Verdict != AgentVerdict.Pending) CampaignLiftTransition.TryBegin(2);
+                    else ElevatorBossController.Instance?.TriggerCleverElevatorEscape();
                     break;
             }
         }

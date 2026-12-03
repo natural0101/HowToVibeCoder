@@ -1,0 +1,455 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.UI;
+using HowToVibeCoder.VFX;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>Two separate authored offices: a nocturnal GPU trading floor and a two-storey security bunker.</summary>
+    public static class UpperFloorSceneBuilder
+    {
+        public const string Floor3Path="Assets/Scenes/Floor3_Fintech.unity";
+        public const string Floor4Path="Assets/Scenes/Floor4_Security.unity";
+        static int _floor;
+        static Transform _root,_props;
+        static TMP_FontAsset _font;
+        static Material _signMetal;
+        static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
+
+        [MenuItem("HowToVibeCoder/Build Floor 3 Fintech Scene")]
+        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();Systems();Lighting();Save(Floor3Path);}
+        [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
+        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();Systems();Lighting();Save(Floor4Path);}
+
+        static void Begin(int floor)
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);_floor=floor;
+            foreach(var name in floor==3?new[]{"f3_gpu_rack","f3_floor","f3_wall","f3_valve_body","f3_valve_wheel"}:new[]{"f4_floor","f4_wall","f4_staircase","f4_camera_drone"})
+                if(!AssetDatabase.LoadAssetAtPath<GameObject>(Cad+name+".glb"))throw new FileNotFoundException(Cad+name);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+            _root=new GameObject("Floor"+floor+"_Architecture").transform;_props=new GameObject("Floor"+floor+"_Props").transform;
+            _font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
+            if(!_font)throw new FileNotFoundException("Onest plate font");
+            _signMetal=RuntimeModelLoader.CreateUrpLitMaterial(new Color32(171,186,192,255),.72f,.30f);
+            if(!AssetDatabase.IsValidFolder("Assets/Materials/UpperFloors"))AssetDatabase.CreateFolder("Assets/Materials","UpperFloors");
+            const string signPath="Assets/Materials/UpperFloors/UpperFloorSignSatin.asset";
+            var stored=AssetDatabase.LoadAssetAtPath<Material>(signPath);
+            if(stored){UnityEngine.Object.DestroyImmediate(_signMetal);_signMetal=stored;}else AssetDatabase.CreateAsset(_signMetal,signPath);
+            Anchor("F"+floor+"_Entry",new Vector3(0,0,20));Anchor("F"+floor+"_Exit",new Vector3(0,0,-22));
+        }
+
+        static Transform Anchor(string name,Vector3 position,Transform parent=null)
+        {
+            var t=new GameObject(name).transform;t.SetParent(parent?parent:_props,false);t.position=position;return t;
+        }
+        static GameObject Place(string id,Vector3 pos,float yaw=0,Vector3? scale=null,bool collision=false,Transform parent=null,string folder=null)
+        {
+            string path=(folder??Cad)+id+".glb";var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if(!prefab)throw new FileNotFoundException(path);
+            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.name=id;go.transform.SetParent(parent?parent:_props,false);
+            go.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));go.transform.localScale=scale??Vector3.one;
+            if(collision)BoundsCollider(go);return go;
+        }
+        static void BoundsCollider(GameObject go)
+        {
+            bool first=true;Bounds b=default;
+            foreach(var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                if(!mf.sharedMesh)continue;var m=mf.sharedMesh.bounds;
+                for(int i=0;i<8;i++)
+                {
+                    var p=new Vector3((i&1)==0?m.min.x:m.max.x,(i&2)==0?m.min.y:m.max.y,(i&4)==0?m.min.z:m.max.z);
+                    p=go.transform.InverseTransformPoint(mf.transform.TransformPoint(p));
+                    if(first){b=new Bounds(p,Vector3.zero);first=false;}else b.Encapsulate(p);
+                }
+            }
+            if(first)return;var c=go.AddComponent<BoxCollider>();c.center=b.center;c.size=b.size;
+        }
+        static BoxCollider Physics(string name,Vector3 center,Vector3 size,Transform parent=null,bool trigger=false)
+        {
+            var t=Anchor(name,center,parent);var c=t.gameObject.AddComponent<BoxCollider>();c.size=size;c.isTrigger=trigger;return c;
+        }
+        static GameObject Character(string name,Vector3 pos,float yaw,float height,Transform parent=null)
+        {
+            string folder="Assets/Models/Floor"+_floor+"_Characters/";
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(folder+name+".glb");
+            if(!prefab){Debug.LogWarning("[Floor"+_floor+"] Unique character art still required: "+name);return null;}
+            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.name=name;go.transform.SetParent(parent?parent:_props,false);go.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
+            CharacterAnimationBuilder.AttachLoopingIdle(go,folder+name+".glb");
+            CharacterAnimationBuilder.FitActualGeometry(go,pos,height);
+            CharacterAnimationBuilder.AttachNativeLod(go,folder+name+".glb");
+            return go;
+        }
+        static void Label(string name,string text,Vector3 pos,float yaw=0,float width=1.8f,float height=.23f)
+        {
+            OfficeSignageBuilder.Plate(_props,name,text,pos,Quaternion.Euler(0,yaw,0),width,height,
+                new Color32(171,186,192,255),new Color32(18,30,38,255));
+        }
+        static void DeskLabel(string name,string text,Vector3 tablePoint,float yaw,float width,float height)
+        {
+            OfficeSignageBuilder.DeskStand(_props,name,text,tablePoint,yaw,width,height,
+                new Color32(171,186,192,255),new Color32(18,30,38,255));
+        }
+        static void CommonPortals()
+        {
+            Place("f"+_floor+"_wall_closure",Vector3.zero,parent:_root);
+            var entry=Place("elevator_lobby_facade_floor"+_floor,new Vector3(0,0,22.7f),180,parent:_root,folder:"Assets/Models/Environment/");
+            var exit=Place("elevator_lobby_facade_floor"+_floor,new Vector3(0,0,-23),0,parent:_root,folder:"Assets/Models/Environment/");
+            UpperLiftCabinBuilder.Attach(entry);UpperLiftCabinBuilder.Attach(exit);
+            foreach(var portal in new[]{entry,exit})foreach(var r in portal.GetComponentsInChildren<Renderer>())
+                if(r.name.IndexOf("marquee",StringComparison.OrdinalIgnoreCase)>=0)r.enabled=false;
+            Label("F"+_floor+"_Title",_floor==3?"03  КРИПТО И GPU-ФЕРМА":"04  БЕЗОПАСНОСТЬ И NDA",
+                entry.transform.TransformPoint(new Vector3(0,3.20f,.742f)),0,2.50f,.32f);
+            Label("F"+_floor+"_LiftLabel","ЛИФТОВОЙ ХОЛЛ",exit.transform.TransformPoint(new Vector3(0,3.20f,.742f)),180,2.50f,.32f);
+        }
+        static Material MaterialAsset(string name,Material value)
+        {
+            string path="Assets/Materials/UpperFloors/"+name+".asset";var old=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(old){UnityEngine.Object.DestroyImmediate(value);return old;}
+            AssetDatabase.CreateAsset(value,path);return value;
+        }
+
+        static void Architecture3()
+        {
+            for(int x=-25;x<=25;x+=2)for(int z=-23;z<=23;z+=2)
+            {
+                if(Mathf.Abs(x)<4 && z>=-19 && z<=-13)continue;
+                Place("f3_floor",new Vector3(x,0,z),parent:_root);
+            }
+            Physics("WestFloor",new Vector3(-15,-.1f,0),new Vector3(22,.2f,48));
+            Physics("EastFloor",new Vector3(15,-.1f,0),new Vector3(22,.2f,48));
+            Physics("SouthFloor",new Vector3(0,-.1f,6),new Vector3(8,.2f,36));
+            Physics("NorthFloor",new Vector3(0,-.1f,-22),new Vector3(8,.2f,4));
+            // The dark shaft is visible below a physical structural glass cover; no invisible walkable bridge.
+            Place("f3_floor",new Vector3(0,-2.5f,-16),scale:new Vector3(4,1,4),parent:_root);
+            Physics("ShaftFloor",new Vector3(0,-2.6f,-16),new Vector3(8,.2f,8));
+            var lid=Anchor("F3_ShaftCover",new Vector3(0,0,-16),_root);
+            for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)
+            {
+                var pane=Place("f3_server_cage",new Vector3(x*2,-.03f,-16+z*2),0,new Vector3(4f/3,4f/3,1),parent:lid);
+                pane.transform.rotation=Quaternion.Euler(90,0,0);pane.transform.position+=Vector3.back*2;
+            }
+            var cover=lid.gameObject.AddComponent<BoxCollider>();cover.center=new Vector3(0,-.06f,0);cover.size=new Vector3(8,.12f,8);
+            Place("f3_pit_rim",new Vector3(0,.01f,-16),parent:_root);
+            for(int x=-24;x<=24;x+=4)foreach(int side in new[]{-1,1})
+            {
+                if(Mathf.Abs(x)>4)Place("f3_wall",new Vector3(x,0,side*24),side<0?0:180,collision:true,parent:_root);
+                else if(x!=0)Place("f3_wall",new Vector3(Mathf.Sign(x)*5.2f,0,side*24),side<0?0:180,new Vector3(.4f,1,1),true,_root);
+            }
+            for(int z=-22;z<=22;z+=4)
+            {
+                Place("f3_wall",new Vector3(-26,0,z),90,collision:true,parent:_root);
+                Place("f2_window_bay",new Vector3(26,0,z),90,new Vector3(1,1.1f,1),true,_root,"Assets/Models/Floor2_CAD/");
+            }
+            for(int x=-24;x<=24;x+=4)for(int z=-22;z<=22;z+=4)Place("f3_service_ceiling",new Vector3(x,4.8f,z),parent:_root);
+            // Trading side: staggered multi-monitor desks and clear 3 m aisles.
+            foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{13f,7f,1f})
+            {
+                Place(((int)(x+z)&1)==0?"f3_trading_terminal_0":"f3_trading_terminal_1",new Vector3(x,0,z),0,collision:true);
+                Place("f1_ergo_chair",new Vector3(x,0,z+1.1f),180,new Vector3(.9f,.9f,.9f),true,folder:"Assets/Models/Floor1_AAA/");
+            }
+            // GPU cages: physically separated rows, amber rack fans and copper trunks.
+            foreach(float x in new[]{11f,15f,19f,23f})foreach(float z in new[]{11f,5f,-1f,-7f})
+                Place("f3_gpu_rack",new Vector3(x,0,z),0,collision:true);
+            foreach(float x in new[]{9f,25f})foreach(float z in new[]{11f,8f,2f,-1f,-7f})Place("f3_server_cage",new Vector3(x,0,z),90,collision:true);
+            foreach(float x in new[]{10.5f,13.5f,16.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,14),0,collision:true);
+            foreach(float x in new[]{10.5f,13.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,-10),0,collision:true);
+            for(int z=-20;z<=12;z+=4)foreach(int side in new[]{-1,1})Place("f3_copper_trunk",new Vector3(side*7,0,z),0,parent:_root);
+            foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})Place("f3_coolant_tank",new Vector3(x,0,-18),0,collision:true);
+            for(int i=0;i<4;i++)Place("f3_gpu_rack",new Vector3(-2.8f+i*1.85f,-2.4f,-17),0);
+            // Service equipment follows the rear wall, preserving the arena and valve approaches.
+            foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})
+            {
+                Place("f3_power_cabinet",new Vector3(x,0,-23.45f),0,collision:true);
+                Place("f3_copper_trunk",new Vector3(x,0,-22.6f),180,parent:_root);
+            }
+            foreach(float x in new[]{-22f,-18f,-14f})
+            {
+                Place("f4_archive_cabinet",new Vector3(x,0,22.95f),180,collision:true,folder:"Assets/Models/Floor4_CAD/");
+            }
+            var city=Anchor("F3_NightMoscowCity",Vector3.zero,_root);
+            for(int i=0;i<7;i++)
+            {
+                string model=i==3?"f1_skyline_evolution.glb":"f1_skyline_glass_tower.glb";
+                var tower=Floor1AAAUpgradeIngestor.TryInstantiateNormalized(model,city,145f+i%3*16f,i*17f);
+                if(tower){tower.transform.position=new Vector3(150+i%2*35,-90,-100+i*33);tower.transform.localScale=Vector3.Scale(tower.transform.localScale,new Vector3(.65f,1,.65f));}
+            }
+            CommonPortals();
+            OfficeSignageBuilder.Suspended(_props,"F3_Trading","БИРЖЕВАЯ ЛИНИЯ",new Vector3(-15,2.8f,15.2f),180,2.2f,.23f,4.745f,
+                new Color32(171,186,192,255),new Color32(18,30,38,255));
+            Label("F3_Server","ВЫЧИСЛИТЕЛЬНЫЙ КОНТУР",new Vector3(17,2.7f,14.016f),180,2.4f);
+            Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
+        }
+
+        static Floor3Station S3(Floor3StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)
+        {
+            var s=Anchor("F3_"+name,p).gameObject.AddComponent<Floor3Station>();s.Kind=kind;s.Index=index;
+            var c=s.gameObject.AddComponent<BoxCollider>();c.size=size??new Vector3(.85f,1.5f,.7f);c.center=Vector3.up*c.size.y*.5f;c.isTrigger=true;return s;
+        }
+        static void Gameplay3()
+        {
+            Character("f3_hr_kristina",new Vector3(-8,0,16),180,1.74f);
+            S3(Floor3StationKind.Briefing,"Briefing",new Vector3(-8,0,15));
+            Place("f3_trading_terminal_1",new Vector3(-8,0,14),0,collision:true);
+            S3(Floor3StationKind.ExchangeFeed,"ExchangeFeed",new Vector3(-8,0,12.9f));
+            var fuses=new[]{new Vector3(-17,0,9),new Vector3(15,0,4),new Vector3(-18,0,-7)};
+            for(int i=0;i<3;i++)
+            {
+                Place("f3_power_cabinet",fuses[i]+Vector3.back*.3f,collision:true);
+                var s=S3(Floor3StationKind.GpuFuse,"Fuse_"+i,fuses[i],i);
+                Place("f3_gpu_fuse",fuses[i]+Vector3.up*1.15f,0,new Vector3(2,2,2),parent:s.transform);
+            }
+            Place("f3_power_cabinet",new Vector3(5,0,8),180,collision:true);S3(Floor3StationKind.PowerPanel,"PowerPanel",new Vector3(5,0,7.5f));
+            var valves=new[]{new Vector3(-5,0,-12),new Vector3(5,0,-12),new Vector3(0,0,-20)};
+            for(int i=0;i<3;i++)
+            {
+                var p=valves[i];var s=S3(Floor3StationKind.CryoValve,"CryoValve_"+i,p,i,new Vector3(1.4f,1.4f,.7f));
+                Place("f3_valve_body",p,0,collision:true);
+                var handle=Place("f3_valve_wheel",p+new Vector3(0,1,.28f),0,parent:s.transform);s.ValveHandle=handle.transform;
+                Place("f3_valve_sign_bracket",p,0,folder:"Assets/Models/Floor3_CAD/");
+                Label("F3_ValveLabel"+i,"КЛАПАН "+new[]{"I","II","III"}[i],p+new Vector3(1f,.65f,.133f),180,.38f,.12f);
+                Hazard3(Floor3HazardKind.CryoMist,i,p+new Vector3(0,.1f,1.3f),new Vector3(3,.3f,2.5f));
+            }
+            Hazard3(Floor3HazardKind.LiveCable,0,new Vector3(12,.1f,8),new Vector3(3,.3f,1));
+            Hazard3(Floor3HazardKind.LiveCable,1,new Vector3(-12,.1f,-5),new Vector3(3,.3f,1));
+            Place("f3_trading_terminal_0",new Vector3(0,0,-7),0,collision:true);S3(Floor3StationKind.BossStart,"BossStart",new Vector3(0,0,-6));
+            Place("upgrade_terminal",new Vector3(-22,0,-1),0,collision:true,folder:"Assets/Models/Upper_CAD/");
+            S3(Floor3StationKind.UpgradeTerminal,"UpgradeTerminal",new Vector3(-22,0,-.5f));
+            Supply3(new Vector3(-22,0,-4),Floor3StationKind.Coffee,"КОФЕ / ПЕРЕРЫВ");
+            Supply3(new Vector3(-22,0,-9),Floor3StationKind.ToolSupply,"ПАЯЛЬНИК / СЕРВИС");
+            foreach(int side in new[]{-1,1})
+            {
+                var p=new Vector3(side*3,0,-22);Place("f4_contract_lectern",p,180,collision:true,folder:"Assets/Models/Floor4_CAD/");
+                S3(side<0?Floor3StationKind.SettlementFixed:Floor3StationKind.SettlementMarket,"Settlement_"+side,p);
+                DeskLabel("F3_SettlementLabel"+side,side<0?"ФИКСИРОВАННЫЙ РАСЧЁТ":"РЫНОЧНЫЙ РАСЧЁТ",p+new Vector3(0,1.11f,.15f),180,.68f,.15f);
+            }
+            S3(Floor3StationKind.Exit,"ExitStation",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));
+            var boss=Anchor("F3_MinerLeviathan",new Vector3(0,0,-15)).gameObject.AddComponent<MinerLeviathanBoss>();
+            boss.ShaftCover=GameObject.Find("F3_ShaftCover").transform;
+            var visual=Anchor("LeviathanVisual",boss.transform.position,boss.transform);boss.VisualRoot=visual;
+            Character("f3_boss_leviathan",boss.transform.position,0,3.4f,visual);
+            boss.CoreAnchor=Anchor("LeviathanCore",boss.transform.position+new Vector3(0,1.9f,1.1f),visual);
+            var core=Place("f3_reactor_core",boss.CoreAnchor.position,0,parent:boss.CoreAnchor);boss.CoreRenderer=core.GetComponentInChildren<Renderer>();
+            boss.CableTips=new Transform[4];for(int i=0;i<4;i++){float a=(45+i*90)*Mathf.Deg2Rad;boss.CableTips[i]=Anchor("CableTip_"+i,boss.transform.position+new Vector3(Mathf.Cos(a)*1.6f,1.4f,Mathf.Sin(a)*1.6f),visual);}
+            var director=new GameObject("F3_Gameplay").AddComponent<Floor3Director>();director.EntryAnchor=GameObject.Find("F3_Entry").transform;director.Boss=boss;
+        }
+        static void Supply3(Vector3 p,Floor3StationKind kind,string caption)
+        {
+            Place("f1_desk_empty",p,collision:true,folder:"Assets/Models/Floor1_AAA/");S3(kind,"Supply_"+kind,p+Vector3.forward*.6f);
+            Place("intake_folders",p+Vector3.up*.76f,folder:"Assets/Models/Floor1_AAA/Arch_Detail/");DeskLabel("F3_Supply"+kind,caption,p+new Vector3(0,.76f,.25f),180,.90f,.14f);
+        }
+        static void Hazard3(Floor3HazardKind kind,int branch,Vector3 center,Vector3 size)
+        {
+            var area=Physics("F3_Hazard_"+kind+branch,center,size,trigger:true);var h=area.gameObject.AddComponent<Floor3Hazard>();h.Kind=kind;h.BranchIndex=branch;h.Area=area;
+            h.ArcStart=Anchor("CableStart",center+Vector3.left*1.4f,area.transform);h.ArcEnd=Anchor("CableEnd",center+Vector3.right*1.4f,area.transform);
+            if(kind==Floor3HazardKind.LiveCable)Place("f3_live_cable",new Vector3(center.x,0,center.z),parent:area.transform);
+            if(kind==Floor3HazardKind.CryoMist)
+            {
+                var ps=new GameObject("CryogenicMist").AddComponent<ParticleSystem>();ps.transform.SetParent(area.transform,false);
+                var main=ps.main;main.startLifetime=3;main.startSpeed=.18f;main.startSize=1.3f;main.startColor=new Color(.30f,.75f,.8f,.17f);main.maxParticles=30;main.simulationSpace=ParticleSystemSimulationSpace.World;
+                var emission=ps.emission;emission.rateOverTime=6;var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(size.x,.05f,size.z);
+                var shader=Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if(!shader)throw new InvalidOperationException("URP particle shader missing");
+                var material=new Material(shader);material.SetFloat("_Surface",1);material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);material.SetFloat("_ZWrite",0);material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");material.renderQueue=3000;
+                material.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/fx_smoke_puff.png"));
+                ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=MaterialAsset("UpperCryoMist",material);
+                h.Mist=ps;
+            }
+        }
+
+        static void Architecture4()
+        {
+            for(int x=-24;x<=24;x+=4)for(int z=-22;z<=22;z+=4)Place("f4_floor",new Vector3(x,0,z),scale:new Vector3(2,1,2),parent:_root);
+            Physics("ContinuousSecurityFloor",new Vector3(0,-.08f,0),new Vector3(52,.16f,48));
+            for(int x=-24;x<=24;x+=4)foreach(int side in new[]{-1,1})
+            {
+                if(Mathf.Abs(x)>4)Place("f4_wall",new Vector3(x,0,side*24),side<0?0:180,scale:new Vector3(1,1.5f,1),collision:true,parent:_root);
+                else if(x!=0)Place("f4_wall",new Vector3(Mathf.Sign(x)*5.2f,0,side*24),side<0?0:180,new Vector3(.4f,1.5f,1),true,_root);
+                else Place("f4_wall",new Vector3(0,4.8f,side*24),side<0?0:180,scale:new Vector3(2.2f,.5f,1),collision:true,parent:_root);
+            }
+            for(int z=-22;z<=22;z+=4)foreach(int side in new[]{-1,1})Place("f4_wall",new Vector3(side*26,0,z),side<0?90:270,new Vector3(1,1.5f,1),true,_root);
+            for(int x=-24;x<=24;x+=4)for(int z=-20;z<=20;z+=4)Place("f4_service_ceiling",new Vector3(x,7.2f,z),parent:_root);
+            // Controlled entry and two side corridors, with four-metre thresholds.
+            foreach(float z in new[]{16f,8f,0f,-8f})Place("f4_portal_rib",new Vector3(0,0,z),parent:_root);
+            foreach(float x in new[]{-7f,7f})foreach(float z in new[]{18f,14f,6f,2f,-6f})Place("f4_wall",new Vector3(x,0,z),90,collision:true,parent:_root);
+            // Two independent stairs climb toward the balcony. Every tread receives its own physical contact surface.
+            foreach(int side in new[]{-1,1})
+            {
+                var at=new Vector3(side*11,0,-9);Place("f4_staircase",at,0,parent:_root);
+                for(int i=0;i<20;i++)Physics("BalconyStairTread",at+new Vector3(0,.08f+i*.16f,-i*.27f),new Vector3(2.2f,.12f,.27f));
+                Place("f4_floor",new Vector3(side*11,3.2f,-14.75f),0,new Vector3(1.1f,1,.5f),parent:_root);
+                Physics("BalconyLanding",new Vector3(side*11,3.10f,-14.75f),new Vector3(2.2f,.2f,1f));
+                for(int z=-16;z>=-22;z-=2)
+                {
+                    Place("f4_floor",new Vector3(side*10,3.2f,z),0,new Vector3(2,1,1),parent:_root);
+                    Physics("BalconyDeck",new Vector3(side*10,3.10f,z),new Vector3(4,.2f,2));
+                }
+                for(int z=-16;z>=-22;z-=3)
+                {
+                    // Leave the rear connection open between each side gallery and the crosswalk.
+                    if(z>-22)Place("f4_glass_rail",new Vector3(side*8,3.2f,z),90,collision:true,parent:_root);
+                    Place("f4_glass_rail",new Vector3(side*12,3.2f,z),90,collision:true,parent:_root);
+                }
+            }
+            for(int x=-7;x<=7;x+=2)
+            {
+                Place("f4_floor",new Vector3(x,3.2f,-22),0,new Vector3(1,1,2),parent:_root);
+                Physics("BalconyRearDeck",new Vector3(x,3.1f,-22),new Vector3(2,.2f,4));
+            }
+            for(int x=-6;x<=6;x+=3)Place("f4_glass_rail",new Vector3(x,3.2f,-20),0,collision:true,parent:_root);
+            // Glass polygraph suite, law archive and operator desks are distinct side rooms.
+            foreach(float x in new[]{-20f,-17f,-14f})Place("f3_server_cage",new Vector3(x,0,-10),0,collision:true,parent:_root,folder:"Assets/Models/Floor3_CAD/");
+            foreach(float z in new[]{-8.5f,-5.5f})Place("f3_server_cage",new Vector3(-22,0,z),90,collision:true,parent:_root,folder:"Assets/Models/Floor3_CAD/");
+            foreach(float x in new[]{-20f,-16f})
+            {
+                Place("f4_polygraph",new Vector3(x,0,-7),0,collision:true);
+                Place("f1_ergo_chair",new Vector3(x,0,-5.85f),180,new Vector3(.9f,.9f,.9f),true,folder:"Assets/Models/Floor1_AAA/");
+            }
+            foreach(float x in new[]{15f,19f,23f})foreach(float z in new[]{12f,6f})
+            {
+                var desk=Floor1AAAUpgradeIngestor.TryBuildAtomicWorkstation(_props,true,(int)x+(int)z,true);if(desk){desk.transform.position=new Vector3(x,0,z);foreach(Transform c in desk.transform)if(c.name.Contains("desk_empty")||c.name.Contains("ergo_chair"))BoundsCollider(c.gameObject);}
+            }
+            foreach(float x in new[]{15f,18f,21f,24f})Place("f4_archive_cabinet",new Vector3(x,0,-9),0,collision:true);
+            foreach(float x in new[]{15f,18f,21f,24f})Place("f4_archive_cabinet",new Vector3(x,0,-17.5f),0,collision:true);
+            foreach(float x in new[]{17f,22f})Place("f4_evidence_bench",new Vector3(x,0,-13),0,collision:true);
+            // Intake lounge and acoustic joinery turn the security foyer into a used workplace.
+            foreach(float x in new[]{-22f,-19f})
+            {
+                Place("f2_lounge_sofa",new Vector3(x,0,20.7f),180,collision:true,folder:"Assets/Models/Floor2_CAD/");
+                Place("f4_archive_cabinet",new Vector3(x,0,23.2f),180,collision:true);
+            }
+            Place("f2_low_table",new Vector3(-20.5f,0,18.9f),0,collision:true,folder:"Assets/Models/Floor2_CAD/");
+            foreach(float x in new[]{-23f,-21f,-19f,-17f,-15f,-13f})Place("f2_oak_slat_panel",new Vector3(x,0,23.82f),180,parent:_root,folder:"Assets/Models/Floor2_CAD/");
+            foreach(float x in new[]{-18f,0f,18f})foreach(float z in new[]{17f,5f,-8f,-21f})Place("f4_security_camera",new Vector3(x,4.1f,z),x<0?45:x>0?-45:180,parent:_root);
+            CommonPortals();
+            Place("f4_room_header",new Vector3(-15,0,-4),0,parent:_root);
+            Label("F4_Polygraph","ПОЛИГРАФ / КОМПЛАЕНС",new Vector3(-15,2.65f,-3.891f),180,1.8f);
+            Label("F4_Archive","АРХИВ СОГЛАШЕНИЙ",new Vector3(25.896f,2.85f,-9),90,2.2f);
+            Label("F4_Balcony","НАБЛЮДЕНИЕ / ВЕРХНИЙ ЯРУС",new Vector3(0,4.45f,-23.896f),180,2.8f);
+        }
+        static Floor4Station S4(Floor4StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)
+        {
+            var s=Anchor("F4_"+name,p).gameObject.AddComponent<Floor4Station>();s.Kind=kind;s.Index=index;
+            var c=s.gameObject.AddComponent<BoxCollider>();c.size=size??new Vector3(.85f,1.6f,.7f);c.center=Vector3.up*c.size.y*.5f;c.isTrigger=true;return s;
+        }
+        static void Gameplay4()
+        {
+            Character("f4_hr_viktoria",new Vector3(-13,0,15),180,1.76f);
+            Place("f4_contract_lectern",new Vector3(-13,0,13.6f),180,collision:true);
+            S4(Floor4StationKind.Briefing,"Briefing",new Vector3(-13,0,14.6f));
+            Place("f4_contract_lectern",new Vector3(-14.4f,0,12.7f),0,collision:true);
+            Place("f4_contract_lectern",new Vector3(-11.6f,0,12.7f),0,collision:true);
+            S4(Floor4StationKind.LeakIntake,"LeakIntake",new Vector3(-14.4f,0,12.7f));
+            S4(Floor4StationKind.EvidenceReplay,"EvidenceReplay",new Vector3(-11.6f,0,12.7f));
+            DeskLabel("F4_PersonalKeys","ЛИЧНЫЕ КЛЮЧИ",new Vector3(-14.4f,1.11f,12.89f),180,.63f,.12f);
+            DeskLabel("F4_ServiceReplay","СЕРВИСНЫЙ ТОКЕН",new Vector3(-11.6f,1.11f,12.89f),180,.63f,.12f);
+            var auditPositions=new[]{new Vector3(-22.8f,0,-5.3f),new Vector3(21.3f,0,6),new Vector3(15,0,-4)};
+            for(int i=0;i<auditPositions.Length;i++)
+            {
+                var at=auditPositions[i];Place("audit_terminal_"+i,at,0,collision:true,folder:"Assets/Models/Upper_CAD/");
+                S4(Floor4StationKind.AuditTerminal,"AuditTerminal_"+i,at+Vector3.forward*.5f,i);
+            }
+            var keys=new[]{new Vector3(-13,0,10),new Vector3(13,0,-4)};
+            for(int i=0;i<2;i++){Place("f4_biometric_reader",keys[i],180,collision:true);S4(Floor4StationKind.BiometricKey,"Biometric_"+i,keys[i]+Vector3.forward*.3f,i);}
+            S4(Floor4StationKind.Polygraph,"Polygraph",new Vector3(-15,0,-7));
+            Vector3[] lasers={new Vector3(-7,0,8),new Vector3(7,0,2),new Vector3(0,0,-8)};
+            for(int i=0;i<3;i++)
+            {
+                var p=lasers[i];Place("f4_laser_emitter",p+Vector3.left*2,90,collision:true);Place("f4_laser_emitter",p+Vector3.right*2,270,collision:true);
+                Place("f4_biometric_reader",p+new Vector3(-2.4f,0,1.2f),180,collision:true);S4(Floor4StationKind.LaserNode,"LaserNode_"+i,p+new Vector3(-2.4f,0,1.5f),i);
+                for(int j=0;j<3;j++)
+                {
+                    var h=Anchor("F4_LaserBeam_"+i+"_"+j,p).gameObject.AddComponent<F4LaserHazard>();h.Index=i;
+                    h.BeamStart=Anchor("BeamStart",p+new Vector3(-2,.4f+j*.55f,0),h.transform);h.BeamEnd=Anchor("BeamEnd",p+new Vector3(2,.4f+j*.55f,0),h.transform);
+                    var line=h.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=line.endWidth=.025f;line.useWorldSpace=true;
+                    line.sharedMaterial=MaterialAsset("SecurityLaser",RuntimeModelLoader.CreateUrpLitMaterial(new Color(1,.04f,.02f),0,.1f,new Color(5,.1f,.02f)));h.Line=line;
+                }
+            }
+            Place("f4_contract_lectern",new Vector3(0,0,-6),180,collision:true);S4(Floor4StationKind.BossStart,"BossStart",new Vector3(0,0,-5.5f));
+            foreach(int side in new[]{-1,1})
+            {
+                var p=new Vector3(side*4,0,-22);Place("f4_contract_lectern",p,180,collision:true);
+                S4(side<0?Floor4StationKind.VerdictSeal:Floor4StationKind.VerdictPublish,"Verdict_"+side,p);
+                DeskLabel("F4_VerdictLabel"+side,side<0?"ЗАПЕЧАТАТЬ ДЕЛО":"ОПУБЛИКОВАТЬ УЛИКИ",p+new Vector3(0,1.11f,.15f),180,.68f,.15f);
+            }
+            Place("f1_desk_empty",new Vector3(20,0,-3),collision:true,folder:"Assets/Models/Floor1_AAA/");
+            S4(Floor4StationKind.Coffee,"Coffee",new Vector3(19.5f,0,-2.3f));S4(Floor4StationKind.ToolSupply,"ToolSupply",new Vector3(20.5f,0,-2.3f));
+            DeskLabel("F4_SupplyCoffee","КОФЕ / ПЕРЕРЫВ",new Vector3(19.5f,.76f,-2.75f),180,.64f,.14f);
+            DeskLabel("F4_SupplyToolSupply","ПАЯЛЬНИК / СЕРВИС",new Vector3(20.5f,.76f,-2.75f),180,.64f,.14f);
+            Place("upgrade_terminal",new Vector3(22,0,-3),0,collision:true,folder:"Assets/Models/Upper_CAD/");
+            S4(Floor4StationKind.UpgradeTerminal,"UpgradeTerminal",new Vector3(22,0,-2.5f));
+            S4(Floor4StationKind.Exit,"ExitStation",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));
+            var boss=Anchor("F4_NDAWarden",new Vector3(0,0,-15)).gameObject.AddComponent<NDAWardenBoss>();
+            boss.GroundAnchor=Anchor("F4_WardenGround",new Vector3(0,0,-15));boss.UpperAnchor=Anchor("F4_WardenUpper",new Vector3(0,3.2f,-22));
+            var visual=Anchor("WardenVisual",boss.transform.position,boss.transform);boss.VisualRoot=visual;Character("f4_boss_nda_warden",boss.transform.position,0,3.2f,visual);
+            boss.DroneAnchors=new Transform[4];Vector3[] drones={new Vector3(-9,4.3f,-16),new Vector3(9,4.3f,-16),new Vector3(-5,4.3f,-22),new Vector3(5,4.3f,-22)};
+            for(int i=0;i<4;i++)
+            {
+                var t=Anchor("F4_WardenDrone_"+i,drones[i]);Place("f4_camera_drone",drones[i],180,new Vector3(1.1f,1.1f,1.1f),parent:t);var c=t.gameObject.AddComponent<SphereCollider>();c.radius=.6f;boss.DroneAnchors[i]=t;
+            }
+            var d=new GameObject("F4_Gameplay").AddComponent<Floor4Director>();d.EntryAnchor=GameObject.Find("F4_Entry").transform;d.Boss=boss;
+        }
+
+        static void Systems()
+        {
+            var systems=new GameObject("GameSystems");systems.AddComponent<GameStateManager>();systems.AddComponent<StudioAudioSystem>();systems.AddComponent<CombatJuiceVFX>();systems.AddComponent<LanCoopSession>();systems.AddComponent<WorldSignLocalizer>();
+            var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Onest-SemiBold.ttf");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/RussoOne-Regular.ttf");
+            var player=new GameObject("Player_FPS");player.tag="Player";player.transform.SetPositionAndRotation(new Vector3(0,.05f,20),Quaternion.Euler(0,180,0));
+            var cc=player.AddComponent<CharacterController>();cc.height=1.82f;cc.radius=.4f;cc.center=Vector3.up*.91f;cc.stepOffset=.32f;
+            var pivot=new GameObject("CameraPivot").transform;pivot.SetParent(player.transform,false);pivot.localPosition=Vector3.up*1.66f;
+            var cam=new GameObject("MainCamera").AddComponent<Camera>();cam.tag="MainCamera";cam.transform.SetParent(pivot,false);cam.nearClipPlane=.08f;cam.farClipPlane=400;cam.fieldOfView=74;cam.gameObject.AddComponent<AudioListener>();
+            var urp=cam.gameObject.AddComponent<UniversalAdditionalCameraData>();urp.renderPostProcessing=true;urp.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            var fps=player.AddComponent<PlayerFPSController>();fps.PlayerCamera=cam;fps.CameraPivot=pivot;player.AddComponent<WeaponSystem>().Player=fps;
+        }
+        static void Lighting()
+        {
+            bool night=_floor==3;RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=night?new Color(.20f,.24f,.27f):new Color(.40f,.43f,.46f);RenderSettings.ambientEquatorColor=night?new Color(.12f,.16f,.18f):new Color(.27f,.29f,.31f);RenderSettings.ambientGroundColor=new Color(.06f,.07f,.09f);RenderSettings.ambientIntensity=1;
+            RenderSettings.fog=night;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.025f,.055f,.07f);RenderSettings.fogDensity=.008f;
+            var sun=new GameObject(night?"NightCityMoon":"SecurityAmbient").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=night?.28f:.65f;sun.color=night?new Color(.60f,.76f,1):new Color(.82f,.88f,.94f);sun.shadows=LightShadows.Soft;sun.transform.rotation=Quaternion.Euler(30,120,0);RenderSettings.sun=sun;
+            for(int x=-20;x<=20;x+=10)for(int z=-20;z<=20;z+=10)
+            {
+                var light=new GameObject("CeilingLight").AddComponent<Light>();light.transform.position=new Vector3(x,night?4.1f:6.4f,z);light.type=LightType.Point;light.color=night?new Color(.38f,.76f,.85f):new Color(.90f,.94f,1);light.intensity=night?5:12;light.range=13;light.shadows=LightShadows.None;
+            }
+            if(night)foreach(float x in new[]{11f,19f})foreach(float z in new[]{9f,-3f})
+            {
+                var l=new GameObject("RackAmberHeat").AddComponent<Light>();l.transform.position=new Vector3(x,1.4f,z);l.type=LightType.Point;l.color=new Color(1,.33f,.08f);l.intensity=1.8f;l.range=5;
+            }
+            var volume=new GameObject("Floor"+_floor+"_Grade").AddComponent<Volume>();volume.isGlobal=true;
+            string path="Assets/Settings/Floor"+_floor+"_PostProcessProfile.asset";var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if(!profile)
+            {
+                profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,path);var tone=profile.Add<Tonemapping>(true);tone.mode.Override(TonemappingMode.ACES);AssetDatabase.AddObjectToAsset(tone,profile);
+                var color=profile.Add<ColorAdjustments>(true);color.postExposure.Override(night?.1f:.2f);color.contrast.Override(night?12:5);AssetDatabase.AddObjectToAsset(color,profile);
+                var bloom=profile.Add<Bloom>(true);bloom.intensity.Override(night?.22f:.10f);bloom.threshold.Override(1.1f);AssetDatabase.AddObjectToAsset(bloom,profile);
+            }
+            volume.sharedProfile=profile;
+            UpperFloorTaskLightingBuilder.Build(_floor);
+            SceneShadowBudget.Apply(_floor);
+            var probes=new GameObject("Floor"+_floor+"_LightProbes").AddComponent<LightProbeGroup>();var points=new List<Vector3>();for(int x=-20;x<=20;x+=8)for(int z=-20;z<=20;z+=8)foreach(float y in new[]{.5f,2,4.5f})points.Add(new Vector3(x,y,z));probes.probePositions=points.ToArray();
+        }
+        static void Save(string path)
+        {
+            var scene=EditorSceneManager.GetActiveScene();
+            foreach(var root in scene.GetRootGameObjects())foreach(var r in root.GetComponentsInChildren<Renderer>(true))foreach(var m in r.sharedMaterials)if(!m || !m.shader || !m.shader.isSupported)throw new InvalidOperationException("Missing shader on "+r.name);
+            Directory.CreateDirectory("Assets/Scenes");EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene,path))throw new IOException("Save failed: "+path);
+            var scenes=EditorBuildSettings.scenes.ToList();if(!scenes.Any(s=>s.path==path))scenes.Add(new EditorBuildSettingsScene(path,true));EditorBuildSettings.scenes=scenes.ToArray();GameAssetRegistryBuilder.RebuildRegistry();AssetDatabase.SaveAssets();
+            Debug.Log("[Floor"+_floor+"] Distinct scene architecture and runtime stations built. Unique character art and live traversal remain acceptance requirements.");
+        }
+    }
+}
+#endif

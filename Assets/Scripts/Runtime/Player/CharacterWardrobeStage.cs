@@ -102,7 +102,7 @@ namespace HowToVibeCoder.Player
 
             if (transform.Find("StudioLight_Key") == null)
             {
-                CreateStudioLight("StudioLight_Key", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.91f, 0.80f), 5.9f, 8f, true);
+                CreateStudioLight("StudioLight_Key", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.91f, 0.80f), 5.9f, 8f, false);
                 CreateStudioLight("StudioLight_Fill", new Vector3(-2.55f, 2.05f, 2.25f), new Color(0.74f, 0.85f, 1.0f), 5.6f, 11f, false);
                 CreateStudioLight("StudioLight_Rim", new Vector3(-0.95f, 2.55f, -1.55f), new Color(1.0f, 0.82f, 0.50f), 11.5f, 8.5f, false);
                 CreateStudioLight("StudioLight_FloorBounce", new Vector3(0.20f, 0.28f, 1.40f), new Color(0.96f, 0.74f, 0.54f), 2.8f, 5.5f, false);

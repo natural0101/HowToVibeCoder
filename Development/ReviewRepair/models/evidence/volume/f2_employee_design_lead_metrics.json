@@ -1,0 +1,145 @@
+{
+  "asset_id": "f2_employee_design_lead",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\design_volume\\f2_employee_design_lead.glb",
+  "file_size_bytes": 53044796,
+  "sha256": "e972049ad7f72450e12d9ddb626fc76115fc355b3720648c48ead0a985af602c",
+  "triangles": 240010,
+  "vertices": 265407,
+  "submeshes": 2,
+  "mesh_count": 2,
+  "meshes": [
+    {
+      "name": "f2_employee_design_lead_Body",
+      "triangles": 239930,
+      "vertices": 265365,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 225308,
+      "loose_verts": 0
+    },
+    {
+      "name": "Icosphere",
+      "triangles": 80,
+      "vertices": 42,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 1,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 4096,
+      "height": 4096,
+      "channels": 4,
+      "vram_uncompressed_mb": 85.33,
+      "vram_bc7_mb": 21.33
+    },
+    {
+      "name": "Image_1",
+      "width": 4096,
+      "height": 4096,
+      "channels": 4,
+      "vram_uncompressed_mb": 85.33,
+      "vram_bc7_mb": 21.33
+    }
+  ],
+  "vram_uncompressed_mb": 170.66,
+  "vram_bc7_mb": 42.67,
+  "bone_count": 22,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 225308,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.9511,
+    -1.0,
+    -1.0
+  ],
+  "bounds_blender_max": [
+    0.9511,
+    1.0,
+    1.64
+  ],
+  "size_unity_xyz": [
+    1.9021,
+    2.64,
+    2.0
+  ],
+  "min_y_unity": -1.0,
+  "height_m": 2.64,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    -1.0,
+    -0.0
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\volume\\f2_employee_design_lead_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\volume\\f2_employee_design_lead_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

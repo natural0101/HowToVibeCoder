@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_cs2",
+  "source": "Assets\\Models\\Weapons\\fps_hands_cs2.glb",
+  "sourceSHA": "597118f6f8b23245b0efcabda72809f126150710043e4fde8af890886e05a838",
+  "sha256": "67d18912ee491eaa34feb518bce68584b5f9e57fba39f8a68b48b9a37b883c54",
+  "bytes": 443516,
+  "triangles": 23997,
+  "images": 0,
+  "singleSided": true
+}

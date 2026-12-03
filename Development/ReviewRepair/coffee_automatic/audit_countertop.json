@@ -1,0 +1,39 @@
+{
+  "sha256": "0e34925351c8cc552056dc02b31e24fad18001a4c0798deff643536f15a81272",
+  "bytes": 1260544,
+  "meshes": 1,
+  "triangles": 46348,
+  "materialPrimitives": 10,
+  "materials": 10,
+  "embeddedImages": 0,
+  "externalUris": [],
+  "doubleSidedMaterials": [],
+  "alphaMaterials": [
+    "Auto_SmokedHopper",
+    "Auto_HopperLid"
+  ],
+  "boundsBlenderZUp": [
+    [
+      -0.2540000081062317,
+      -0.2854999899864197,
+      0.0
+    ],
+    [
+      0.2554999887943268,
+      0.22749999165534973,
+      0.4934999346733093
+    ]
+  ],
+  "finite": true,
+  "topology": [
+    {
+      "mesh": "CoffeeAutomaticCountertop",
+      "verticesAfterSeamWeld": 23272,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "wireEdges": 0,
+      "badEdgeMaterials": []
+    }
+  ],
+  "passStructure": true
+}

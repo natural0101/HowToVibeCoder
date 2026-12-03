@@ -1,0 +1,257 @@
+{
+  "asset_id": "f2_employee_cat_teamlead",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\cat_articulated\\f2_employee_cat_teamlead.glb",
+  "file_size_bytes": 14925260,
+  "sha256": "1d8ee2a8caa65ee575c03876587d2543f28e0e9680fb735142f08783f8c40fb5",
+  "triangles": 75171,
+  "vertices": 57611,
+  "submeshes": 10,
+  "mesh_count": 10,
+  "meshes": [
+    {
+      "name": "Articulated_LeftHand",
+      "triangles": 81,
+      "vertices": 102,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 93,
+      "loose_verts": 0
+    },
+    {
+      "name": "Articulated_LeftLowerArm",
+      "triangles": 2295,
+      "vertices": 1827,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1227,
+      "loose_verts": 0
+    },
+    {
+      "name": "Articulated_LeftUpperArm",
+      "triangles": 2918,
+      "vertices": 2207,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1342,
+      "loose_verts": 0
+    },
+    {
+      "name": "Articulated_RightLowerArm",
+      "triangles": 1531,
+      "vertices": 1254,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 875,
+      "loose_verts": 0
+    },
+    {
+      "name": "Articulated_RightUpperArm",
+      "triangles": 3073,
+      "vertices": 2403,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 1527,
+      "loose_verts": 0
+    },
+    {
+      "name": "f2_employee_cat_teamlead_Body",
+      "triangles": 62393,
+      "vertices": 48126,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 29951,
+      "loose_verts": 0
+    },
+    {
+      "name": "LeftLowerArmJoint",
+      "triangles": 720,
+      "vertices": 423,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 124,
+      "loose_verts": 0
+    },
+    {
+      "name": "LeftHandJoint",
+      "triangles": 720,
+      "vertices": 423,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 124,
+      "loose_verts": 0
+    },
+    {
+      "name": "RightLowerArmJoint",
+      "triangles": 720,
+      "vertices": 423,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 124,
+      "loose_verts": 0
+    },
+    {
+      "name": "RightHandJoint",
+      "triangles": 720,
+      "vertices": 423,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 24,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 124,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 2,
+  "double_sided_materials": 1,
+  "materials": [
+    {
+      "name": "FurJoint",
+      "double_sided": true,
+      "backface_culling": false,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    },
+    {
+      "name": "Image_1",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    }
+  ],
+  "vram_uncompressed_mb": 42.67,
+  "vram_bc7_mb": 10.67,
+  "bone_count": 24,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes",
+    "Tail",
+    "TailTip"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 35511,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.47,
+    -0.314,
+    -0.0
+  ],
+  "bounds_blender_max": [
+    0.47,
+    0.314,
+    1.1
+  ],
+  "size_unity_xyz": [
+    0.9399,
+    1.1,
+    0.6281
+  ],
+  "min_y_unity": -0.0,
+  "height_m": 1.1,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0,
+    -0.0,
+    -0.0
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\cat_articulated\\f2_employee_cat_teamlead_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\cat_articulated\\f2_employee_cat_teamlead_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_shotgun",
+  "source": "Assets\\Models\\Weapons\\fps_hands_shotgun.glb",
+  "sourceSHA": "7fc230f7cb7ad09093295288e7da42143cdbd971363bdcb5cc4ba0dd05077036",
+  "sha256": "eb0025c28b7734c3247678e161fe77309a8acf1a794ee5f8aa99ffade5035849",
+  "bytes": 842128,
+  "triangles": 23999,
+  "images": 1,
+  "singleSided": true
+}

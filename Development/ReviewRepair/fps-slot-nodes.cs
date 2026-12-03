@@ -1,0 +1,2 @@
+using UnityEngine;using System.Linq;using HowToVibeCoder.Player;
+return string.Join("\n",WeaponSystem.Instance.ViewmodelAnchor.GetComponentsInChildren<Transform>(true).Where(t=>t.name.Contains("Slot")||t.name=="Left"||t.name.Contains("fps_hands")).Select(t=>t.parent.name+"/"+t.name+" pos="+t.localPosition));

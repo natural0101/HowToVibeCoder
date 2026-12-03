@@ -1,0 +1,10 @@
+{
+  "name": "weapon_shotgun_90s",
+  "source": "Assets\\Models\\Weapons\\weapon_shotgun_90s.glb",
+  "sourceSHA": "d396db352a53f9b29e03882d7ca04c5e8e95059ae457d037f52d3e9d3c127695",
+  "sha256": "983d07b5a09ed24ac26beb1c3ac73f30b2c3107e7af0438bf3d1cf32345d7023",
+  "bytes": 656980,
+  "triangles": 14180,
+  "images": 7,
+  "singleSided": true
+}

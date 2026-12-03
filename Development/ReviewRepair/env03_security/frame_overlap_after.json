@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "Assets/Models/Floor2_CAD/f2_window_bay.glb",
+    "sha256": "1a96ca100a0f17c2f2423933b23b8d519d681ec193de08f3e441c13cebe7710a",
+    "coplanarFrameTriangles": 16,
+    "positiveAreaOverlapPairs": 0,
+    "overlaps": []
+  },
+  {
+    "asset": "Assets/Models/Floor3_CAD/f3_server_cage.glb",
+    "sha256": "da5beb305543c8395b7e18f129d41b2770de1b769dbb9443f93b053dc05209ad",
+    "coplanarFrameTriangles": 16,
+    "positiveAreaOverlapPairs": 0,
+    "overlaps": []
+  }
+]

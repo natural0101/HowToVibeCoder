@@ -1,0 +1,46 @@
+[
+  {
+    "source": "Assets\\Models\\Floor1_AAA\\f1_char_veronika_pre_hairv2.glb",
+    "sha256": "1537990cdba7918bb52646dc4ba3cf9dbb4d940664c98a66d9813a584c145ae0",
+    "bytes": 14216460,
+    "guid": "0032ebf5d41966b41b5f17bb09e3d654",
+    "hits": [
+      "Assets\\Resources\\GameAssetRegistry.asset"
+    ],
+    "activeReferences": [],
+    "canArchive": true
+  },
+  {
+    "source": "Assets\\Models\\Floor1_AAA\\f1_char_vibecoder_pre_hairv2.glb",
+    "sha256": "ccc3cfbb2852bd7f3e7bf7931121fd079f0ea2414949c5a52c67748299b00783",
+    "bytes": 14325596,
+    "guid": "8cdd1ed312304924d811bfee1a72851d",
+    "hits": [
+      "Assets\\Resources\\GameAssetRegistry.asset"
+    ],
+    "activeReferences": [],
+    "canArchive": true
+  },
+  {
+    "source": "Assets\\Models\\Floor1_AAA\\f1_char_vibecoder_v2_pre_hairv2.glb",
+    "sha256": "23abf2892dae7e162a601cf4d3898f8203ff1264215aaa32863e237e08b1d65b",
+    "bytes": 12702852,
+    "guid": "323a89a837e63ad4eb52427f684fd023",
+    "hits": [
+      "Assets\\Resources\\GameAssetRegistry.asset"
+    ],
+    "activeReferences": [],
+    "canArchive": true
+  },
+  {
+    "source": "Assets\\Models\\Characters\\char_hr_veronika.glb",
+    "sha256": "011f3c717614e40b9d6122360f8ca24c8f9438d891e209a484641c377d0595c8",
+    "bytes": 27396032,
+    "guid": "9e9836f2989a18646b6915bfde10925a",
+    "hits": [
+      "Assets\\Scripts\\Editor\\ModelReviewValidator.Matrix.cs"
+    ],
+    "activeReferences": [],
+    "canArchive": true
+  }
+]

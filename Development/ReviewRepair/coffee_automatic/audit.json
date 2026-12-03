@@ -1,0 +1,18 @@
+{
+  "sourceCabinet": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\coffee_materials\\prop_coffee_machine.glb",
+  "stagedSha256": "a91ce594ca754b0a1e82fb11898f4fa375600091f59b9edc47a47352ed351c53",
+  "triangles": 57900,
+  "bounds": [
+    [
+      -0.4399999976158142,
+      -0.3634999692440033,
+      0.0
+    ],
+    [
+      0.4399999976158142,
+      0.3199999928474426,
+      1.3839999437332153
+    ]
+  ],
+  "design": "Integrated bean-to-cup grinder, drink selectors, dual adjustable nozzle, grounds drawer, drip tray. No portafilters or steam levers."
+}

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.VFX;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
@@ -242,7 +243,7 @@ namespace HowToVibeCoder.Editor
                     if (!addSign) return;
                     float angle=yaw+180;
                     var sign=ArchPlate(root.transform,"tech_section_gate","ТЕХ. ЧАСТЬ\nДОСТУП СБ",
-                        center+Quaternion.Euler(0,angle,0)*Vector3.back*.12f,angle,1.35f,.46f,mats);
+                        center+Quaternion.Euler(0,angle,0)*Vector3.back*.155f,angle,.72f,.22f,mats);
                     sign.transform.SetParent(pane.transform,true);
                 }
 
@@ -300,6 +301,16 @@ namespace HowToVibeCoder.Editor
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
             if (!scene.IsValid()) throw new InvalidOperationException("Failed to open " + ScenePath);
 
+            ApplySprint2Layout(scene);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new System.IO.IOException("Failed to save " + ScenePath);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Both a complete build and an in-place refresh must include the same entrance geometry.
+        private static void ApplySprint2Layout(UnityEngine.SceneManagement.Scene scene)
+        {
             var propsRoot = GameObject.Find("Floor1_Props_And_Stations");
             if (propsRoot == null) throw new InvalidOperationException("Missing Floor1_Props_And_Stations");
 
@@ -381,10 +392,7 @@ namespace HowToVibeCoder.Editor
                 else otherCount++;
             }
 
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
-            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath))
-                throw new System.IO.IOException("Failed to save " + ScenePath);
-            AssetDatabase.SaveAssets();
+            SceneShadowBudget.Apply(1);
 
             Debug.Log($"[Sprint2Scene] DONE (no rebake) — NorthTechGates={northCount}, WestEastGates={otherCount}, KYCAtEntrance={(kyc != null ? kyc.transform.position.ToString() : "MISSING")}, RegistryRebuilt=True");
         }
@@ -554,7 +562,7 @@ namespace HowToVibeCoder.Editor
                 Piece("StairEnclosureSkirt",x,.08f,2.70f,.04f,.16f,4.4f,graphite);
             Piece("EnclosureRearSkirt",-5,.08f,5.02f,3.96f,.16f,.04f,graphite);
             Piece("DividerSkirt",-4.10f,.08f,.46f,2,.16f,.04f,graphite);
-            ArchPlate(root,"StairDirectory","<size=150%>↑ 01</size>\nЛЕСТНИЦА",new Vector3(-4.48f,gy+1.63f,.413f),0,.70f,.55f,mats);
+            ArchPlate(root,"StairDirectory","<size=150%>↑ 01</size>\nЛЕСТНИЦА",new Vector3(-4.68f,gy+1.72f,.413f),0,.52f,.45f,mats);
             PlaceStageProp(root,"fire_cabinet_pk",new Vector3(-3.64f,gy+.80f,.47f),180);
             Piece("ManualAlarm",-3.22f,1.38f,.44f,.11f,.14f,.08f,alarmRed);
             Material walnut=mats["dark_walnut"];
@@ -580,8 +588,8 @@ namespace HowToVibeCoder.Editor
             Piece("BadgeReader",-9.22f,1.04f,-3.35f,.20f,.12f,.16f,graphite);
             Piece("BadgeReaderLED",-9.22f,1.106f,-3.35f,.11f,.008f,.024f,coldLedMat);
             foreach(float x in new[]{-6.63f,-6.21f})
-                Tube("ExitDropRod",new Vector3(x,gy+2.99f,.20f),new Vector3(x,gy+3.38f,.20f),.015f,steel);
-            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-6.42f,gy+2.89f,.19f),0,.55f,.20f,mats);
+                Tube("ExitDropRod",new Vector3(x,gy+3.01f,-.08f),new Vector3(x,gy+3.46f,-.08f),.015f,steel);
+            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-6.42f,gy+2.91f,-.09f),0,.55f,.20f,mats);
             foreach(float x in new[]{-6.59f,-6.29f}) Piece("TrayRail",x,3.14f,2.18f,.027f,.068f,2.95f,graphite);
             for(int i=0;i<10;i++) Piece("TrayRung",-6.44f,3.12f,.78f+.30f*i,.30f,.022f,.035f,graphite);
             CreatePointLight(root,"StreetGlazingFill",new Vector3(-9.55f,gy+2.42f,2.63f),new Color(.42f,.62f,1),4,5.2f);
@@ -715,7 +723,7 @@ namespace HowToVibeCoder.Editor
             CreatePointLight(root,"LandingWash",new Vector3(-5.3f,-.42f,4.20f),new Color(1,.84f,.67f),2.5f,5f);
             foreach(float x in new[]{-6.63f,-5.29f})
                 Tube("PlaqueStud",new Vector3(x,-.56f,4.76f),new Vector3(x,-.56f,4.73f),.035f,steel);
-            ArchPlate(root,"stair_mid_sign","ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» ↗",new Vector3(-5.96f,-.56f,4.70f),0,1.56f,.28f,mats);
+            ArchPlate(root,"stair_mid_sign","ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →",new Vector3(-5.96f,-.56f,4.70f),0,1.56f,.28f,mats);
 
             // 4. Floor 1 Stairwell Safety Guardrail & Concrete Exit Portal Frame around X=[-6.8..-3.2], Z=[0.6..4.8]
             // Guardrails protect South (Z=4.8), West (X=-6.8), and East-South (X=-3.2, Z=2.2..4.8), leaving wide open exit X=-3.2, Z=0.6..2.2 into Floor 1 Foyer!
@@ -727,7 +735,7 @@ namespace HowToVibeCoder.Editor
             CreateBoxMesh(root, "Floor1_StairGuard_RailTopE", new Vector3(-3.18f, 1.14f, 3.45f), new Vector3(0.16f, 0.06f, 2.86f), steel, false);
             // Open steel fire door tucked flat along East guardrail (zero sightline obstruction!) + clean Floor 1 exit sign
             CreateBoxMesh(root, "Floor1_FireDoorLeaf", new Vector3(-3.08f, 1.15f, 2.75f), new Vector3(0.06f, 2.30f, 1.02f), steel, false);
-            var f1ExitSign = BuildSign(root, "floor1_stair_exit", "ЭТАЖ 1 • ВХОД В ОФИС", new Vector3(-3.10f, 2.55f, 1.40f), 90f, 1.95f, 0.30f, mats);
+            var f1ExitSign = BuildSign(root, "floor1_stair_exit", "ЭТАЖ 1 / ВХОД В ОФИС", new Vector3(-3.10f, 2.55f, 1.40f), 90f, 1.95f, 0.30f, mats);
             var feBg = f1ExitSign.GetComponent<Image>(); if (feBg != null) feBg.color = new Color32(16, 68, 40, 250);
             var feTxt = f1ExitSign.GetComponentInChildren<Text>(); if (feTxt != null) feTxt.color = new Color32(238, 255, 244, 255);
         }
@@ -817,13 +825,10 @@ namespace HowToVibeCoder.Editor
             CreateBoxMesh(root, "OfficeDoor_SkudLed", new Vector3(2.18f, 1.35f, zLine - 0.19f), new Vector3(0.08f, 0.022f, 0.015f), skudGreen, false);
 
             // 3. Sleek 2026 Corporate Minimalist Wall Sign «ЭНТРОПИК» + Flanking Architectural Vertical Wall Sconces!
-            const float signW = 3.25f;
-            const float signH = 0.56f;
+            const float signW = 2.45f;
+            const float signH = 0.32f;
             Vector3 signPos = new Vector3(0f, 3.42f, zLine - 0.165f);
-            CreateBoxMesh(root, "CorporateSign_MattePlate", signPos, new Vector3(signW + 0.14f, signH + 0.10f, 0.045f), graphite, false);
-            var warmAmberBar = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(236, 128, 42, 255), 0.35f, 0.65f, new Color(1.45f, 0.62f, 0.14f));
-            CreateBoxMesh(root, "CorporateSign_OrangeBar", signPos + new Vector3(0f, -(signH * 0.5f + 0.055f), -0.01f), new Vector3(signW + 0.14f, 0.032f, 0.04f), warmAmberBar, false);
-            var sign = BuildSign(root, "arch_entropic_office", "ЭНТРОПИК • ОФИС", signPos + new Vector3(0f, 0f, -0.032f), 0f, signW, signH, mats);
+            var sign = BuildSign(root, "arch_entropic_office", "ЭНТРОПИК", signPos, 0f, signW, signH, mats);
             var bg = sign.GetComponent<Image>();
             if (bg != null) bg.color = new Color32(20, 22, 28, 255);
             var txt = sign.GetComponentInChildren<Text>();
@@ -854,16 +859,12 @@ namespace HowToVibeCoder.Editor
                 anchor.SetParent(plaques, false);
                 anchor.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
 
-                var backing = CreateBoxMesh(anchor, "Backing", pos, new Vector3(width + .22f, height + .14f, .10f), mats["dark_walnut"], false);
-                backing.transform.rotation = anchor.rotation;
-                var bezel = CreateBoxMesh(anchor, "BrassBezel", pos, new Vector3(width + .12f, height + .06f, .12f), mats["letter_brass"], false);
-                bezel.transform.rotation = anchor.rotation;
-
                 int[] sides = doubleSided ? new[] { 0, 180 } : new[] { 0 };
                 foreach (int s in sides)
                 {
                     float faceYaw = yaw + s;
-                    Vector3 facePos = pos + Quaternion.Euler(0f, faceYaw, 0f) * Vector3.back * .068f;
+                    float mountDepth = key=="arch_entropic_office_w" || key=="arch_entropic_office_e" ? .128f : .124f;
+                    Vector3 facePos = pos + Quaternion.Euler(0f, faceYaw, 0f) * Vector3.back * mountDepth;
                     ArchPlate(anchor,key,caption,facePos,faceYaw,width,height,mats);
                 }
             }
@@ -874,10 +875,10 @@ namespace HowToVibeCoder.Editor
                 "WestOfficeWingPlaque",
                 "arch_entropic_office_w",
                 "ОФИС «ЭНТРОПИК»",
-                new Vector3(-9.48f, 3.55f, 5.20f),
+                new Vector3(-9.60f, 3.55f, 9.02f),
                 -90f,
-                3.20f,
-                0.38f,
+                1.65f,
+                0.27f,
                 true,
                 new Color32(42, 26, 20, 248),
                 new Color32(252, 214, 134, 255));
@@ -885,10 +886,10 @@ namespace HowToVibeCoder.Editor
                 "EastOfficeWingPlaque",
                 "arch_entropic_office_e",
                 "ОФИС «ЭНТРОПИК»",
-                new Vector3(9.48f, 3.55f, 5.20f),
+                new Vector3(9.60f, 3.55f, 9.02f),
                 90f,
-                3.20f,
-                0.38f,
+                1.65f,
+                0.27f,
                 true,
                 new Color32(42, 26, 20, 248),
                 new Color32(252, 214, 134, 255));
@@ -899,11 +900,11 @@ namespace HowToVibeCoder.Editor
                 ArchPlaque(
                     side < 0 ? "NorthServerNocArchPlaque_W" : "NorthTechSectionArchPlaque_E",
                     side < 0 ? "arch_server_noc" : "arch_tech_section",
-                    side < 0 ? "СЕРВЕРНАЯ • NOC" : "ТЕХНИЧЕСКАЯ ЧАСТЬ",
-                    new Vector3(side * 7.05f, 3.62f, -7.12f),
+                    side < 0 ? "СЕРВЕРНАЯ / NOC" : "ТЕХНИЧЕСКАЯ ЧАСТЬ",
+                    new Vector3(side * 7.05f, 3.28f, -7.4f),
                     180f,
-                    3.05f,
-                    0.44f,
+                    1.9f,
+                    0.14f,
                     true,
                     new Color32(64, 18, 22, 252),
                     new Color32(255, 224, 160, 255));
@@ -1033,11 +1034,8 @@ namespace HowToVibeCoder.Editor
             wash.useColorTemperature = true;
             wash.colorTemperature = 2800;
             Piece("WalnutFascia", 0, 2.91f, .63f, 3.34f, .34f, 1.41f, "dark_walnut");
-            Piece("HeaderBrassBezel", 0, 2.91f, 1.348f, 2.87f, .345f, .055f, "letter_brass");
             var header = BuildSign(kiosk, "buffet", "ЭНТРОПИК БУФЕТ 24/7",
-                kiosk.TransformPoint(new Vector3(0, 2.91f, 1.379f)), -90, 2.80f, .30f, mats);
-            header.GetComponent<Image>().color = new Color32(245, 214, 160, 255);
-            header.GetComponentInChildren<Text>().color = new Color32(46, 28, 20, 255);
+                kiosk.TransformPoint(new Vector3(0, 2.91f, 1.339f)), -90, 2.40f, .25f, mats);
             Piece("CrownLip", 0, 3.11f, .66f, 3.51f, .075f, 1.57f, "architectural_bronze");
             Piece("CrownStep", 0, 3.19f, .63f, 3.28f, .09f, 1.39f, "walnut_wood_slat");
             Piece("CrownFillet", 0, 3.25f, .63f, 3.12f, .035f, 1.26f, "letter_brass");
@@ -1087,7 +1085,7 @@ namespace HowToVibeCoder.Editor
             var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture").transform;
             var counter=sanctuary.Find("f1_reception_desk");
             var nameplate=sanctuary.Find("HRNameplate");
-            if(counter && nameplate) nameplate.position=counter.position+new Vector3(.23f,1.030f,-.377f);
+            if(counter && nameplate) ConfigureReceptionNameplate(nameplate,counter);
             var cup=sanctuary.Find("porcelain_cup");
             if(counter && cup) cup.position=counter.position+new Vector3(1.20f,.95f*1.12f/1.10f,-.16f);
             var ledger=sanctuary.Find("spiral_ledger");
@@ -1174,13 +1172,20 @@ namespace HowToVibeCoder.Editor
         {
             const string path="Assets/Fonts/Onest-Plate.asset";
             var font=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(path);
-            if(font) return font;
+            if(font)
+            {
+                if(!font.HasCharacter('→'))
+                {
+                    font.TryAddCharacters("→");EditorUtility.SetDirty(font);AssetDatabase.SaveAssets();
+                }
+                return font;
+            }
             font=TMPro.TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Onest-SemiBold.ttf"));
             font.name="Onest Plate";
             AssetDatabase.CreateAsset(font,path);
             AssetDatabase.AddObjectToAsset(font.material,font);
             AssetDatabase.AddObjectToAsset(font.atlasTexture,font);
-            font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ↑ /—«»");
+            font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ↑→ /—«»");
             EditorUtility.SetDirty(font); AssetDatabase.SaveAssets();
             return font;
         }
@@ -1189,34 +1194,173 @@ namespace HowToVibeCoder.Editor
         {
             var q=Quaternion.Euler(0,yaw,0);
             var assembly=new GameObject(name);
-            assembly.transform.SetParent(parent,false);
-            assembly.transform.position=face;
+            // Start in world metres, with axes aligned to the face. A sliding pane parent has
+            // nonuniform mesh scale; preserving the world transform prevents giant door plates.
+            assembly.transform.SetPositionAndRotation(face,q);
+            assembly.transform.SetParent(parent,true);
             parent=assembly.transform;
-            void Layer(string part,float x,float y,float z,float width,float height,float depth,Material mat)
+            // Folded enamel cassette on a concealed rail: physical edge, no luminous border.
+            bool identity=name.StartsWith("arch_entropic_office");
+            if(identity)
             {
-                var piece=CreateBoxMesh(parent,name+part,face+q*new Vector3(x,y,z),new Vector3(width,height,depth),mat,false);
-                piece.transform.rotation=q;
+                var carrier=PlaceModel(parent,"plaque_bezel",face+q*Vector3.back*.005f,0,"Floor1_AAA/Arch_Detail");
+                carrier.name=name+"FoldedBronzeReturn";carrier.transform.rotation=q;
+                carrier.transform.localScale=new Vector3(w,h/.40f,.020f/.032f);
+                var edge=SaveGeneratedMat("SignBrushedBronzeReturn",RuntimeModelLoader.CreateUrpLitMaterial(new Color32(155,132,91,255),.72f,.32f));
+                foreach(var renderer in carrier.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=edge;
             }
-            Layer("StandOff",0,0,.038f,w*.86f,h*.77f,.055f,mats["dark_walnut"]);
-            Layer("Bezel",0,0,.010f,w,h,.032f,mats["letter_brass"]);
-            Layer("Inset",0,0,-.009f,w-.021f,h-.021f,.012f,name=="ExitBlade"?mats["banker_green"]:mats["smoked_walnut"]);
-            if(name=="StairDirectory") Layer("Divider",0,-.064f,-.020f,w-.15f,.007f,.005f,mats["letter_brass"]);
-            foreach(int x in new[]{-1,1}) foreach(int y in new[]{-1,1})
-                Layer("Fastener",x*(w/2-.028f),y*(h/2-.028f),-.019f,.012f,.012f,.009f,mats["brushed_steel"]);
+            var plate=PlaceModel(parent,"plaque_bezel",face,0,"Floor1_AAA/Arch_Detail");
+            plate.name=name+"SatinPlate";
+            plate.transform.SetPositionAndRotation(face+q*Vector3.back*(identity?.017f:0),q);
+            plate.transform.localScale=new Vector3(w-(identity?.008f:0),(h-(identity?.008f:0))/.40f,(identity?.003f:.006f)/.032f);
+            if(name=="tech_section_gate")
+            {
+                // A machined bridge is bolted to the central mullion, clear of the glass.
+                var mount=PlaceModel(parent,"plaque_bezel",face+q*Vector3.forward*.022f,0,"Floor1_AAA/Arch_Detail");
+                mount.name="GateMullionMount";mount.transform.rotation=q;
+                mount.transform.localScale=new Vector3(w+.06f,(h+.06f)/.40f,.04f/.032f);
+                foreach(var renderer in mount.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=mats["architectural_bronze"];
+            }
+            bool exit=name=="ExitBlade";
+            var surface=SaveGeneratedMat(exit?"SignSafetyGreen":identity?"SignIdentityEnamel":"SignSatinChampagne",
+                RuntimeModelLoader.CreateUrpLitMaterial(exit?new Color32(16,75,48,255):identity?new Color32(35,47,45,255):new Color32(192,174,139,255),identity?.05f:exit?.05f:.64f,identity?.36f:.27f));
+            foreach(var renderer in plate.GetComponentsInChildren<Renderer>())
+            {
+                var slots=renderer.sharedMaterials;
+                for(int i=0;i<slots.Length;i++)slots[i]=surface;
+                renderer.sharedMaterials=slots;
+            }
+            if(!identity) foreach(int x in new[]{-1,1}) foreach(int y in new[]{-1,1})
+            {
+                var screw=PlaceModel(parent,"plaque_pin",face+q*new Vector3(x*(w/2-.018f),y*(h/2-.018f),-.004f),0,"Floor1_AAA/Arch_Detail");
+                screw.name=name+"Fastener";
+                screw.transform.rotation=q*Quaternion.Euler(0,180,0);
+                screw.transform.localScale=Vector3.one*.45f;
+            }
             var text=new GameObject(name+"Inscription",typeof(RectTransform)).AddComponent<TMPro.TextMeshPro>();
             text.transform.SetParent(parent,false);
-            text.transform.SetPositionAndRotation(face+q*Vector3.back*.023f,q);
-            text.rectTransform.sizeDelta=new Vector2(w-.095f,h-.044f);
-            text.font=PlateFont();text.text=caption;text.alignment=TMPro.TextAlignmentOptions.Center;
-            text.characterSpacing=6;text.enableAutoSizing=true;text.fontSizeMin=.1f;text.fontSizeMax=9;
-            text.color=new Color32(255,226,174,255);
+            text.transform.SetPositionAndRotation(face+q*Vector3.back*(identity?.019f:.004f),q);
+            text.rectTransform.sizeDelta=new Vector2(w-.075f,h-.035f);
+            text.font=PlateFont();text.text=CleanOfficeCaption(caption);text.alignment=TMPro.TextAlignmentOptions.Center;
+            text.characterSpacing=2;text.enableAutoSizing=true;text.fontSizeMin=.1f;text.fontSizeMax=9;
+            text.color=(exit||identity)?new Color32(245,238,214,255):new Color32(37,39,35,255);
             text.ForceMeshUpdate();
             return assembly;
         }
 
+        static void ConfigureReceptionNameplate(Transform nameplate,Transform counter)
+        {
+            nameplate.SetPositionAndRotation(counter.position+new Vector3(.23f,1.030f,-.377f),Quaternion.Euler(15,0,0));
+            var parent=nameplate.parent;
+            foreach(string part in new[]{"HRNameplateDeskBase","HRNameplateRearSupport"})
+            {
+                var existing=parent.Find(part);
+                if(existing)UnityEngine.Object.DestroyImmediate(existing.gameObject);
+            }
+            var metal=SaveGeneratedMat("SignStandSatinMetal",RuntimeModelLoader.CreateUrpLitMaterial(new Color32(149,139,117,255),.75f,.30f));
+            var basePlate=PlaceModel(parent,"plaque_bezel",counter.position+new Vector3(.23f,.967f,-.35f),0,"Floor1_AAA/Arch_Detail");
+            basePlate.name="HRNameplateDeskBase";basePlate.transform.rotation=Quaternion.Euler(90,0,0);
+            basePlate.transform.localScale=new Vector3(.53f,.13f/.4f,.006f/.032f);
+            var rear=PlaceModel(parent,"plaque_bezel",counter.position+new Vector3(.23f,1.026f,-.316f),0,"Floor1_AAA/Arch_Detail");
+            rear.name="HRNameplateRearSupport";rear.transform.rotation=Quaternion.Euler(-28,0,0);
+            rear.transform.localScale=new Vector3(.48f,.13f/.4f,.004f/.032f);
+            foreach(var model in new[]{basePlate,rear})foreach(var r in model.GetComponentsInChildren<Renderer>())r.sharedMaterial=metal;
+        }
+
+        static string CleanOfficeCaption(string caption)
+        {
+            if(caption=="ЭНТРОПИК • ОФИС" || caption=="ЭНТРОПИК / ОФИС")return "ЭНТРОПИК";
+            return caption.Replace(" • "," / ").Replace(" · "," / ").Replace("↗","→");
+        }
+
+        [MenuItem("HowToVibeCoder/Refresh Office Signage Only")]
+        public static void ApplyOfficeSignageRefresh()
+        {
+            var scene=EditorSceneManager.OpenScene(ScenePath);
+            var mats=CreateArchitecturalMaterials();
+            var records=new List<(GameObject Old,Transform Parent,string Name,string Caption,Vector3 Face,float Yaw,float Width,float Height)>();
+            foreach(var text in UnityEngine.Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
+            {
+                if(!text.name.EndsWith("Inscription") || !text.transform.parent)continue;
+                var old=text.transform.parent;
+                bool thin=old.Find(old.name+"SatinPlate")!=null;
+                var size=text.rectTransform.sizeDelta;
+                float w=size.x+(thin ? .075f : .095f),h=size.y+(thin ? .035f : .044f);
+                if(old.name=="arch_entropic_office"){w=2.45f;h=.32f;}
+                if(old.name=="arch_entropic_office_w" || old.name=="arch_entropic_office_e"){w=1.65f;h=.27f;}
+                if(old.name=="arch_server_noc" || old.name=="arch_tech_section"){w=1.9f;h=.14f;}
+                if(old.name=="tech_section_gate"){w=.72f;h=.22f;}
+                if(old.name.StartsWith("decal_door_") || old.name=="meeting" || old.name=="coworking"){w=1.30f;h=.23f;}
+                var face=text.transform.position+text.transform.forward*(old.Find(old.name+"FoldedBronzeReturn") ? .019f : thin ? .004f : .023f);
+                if(old.name=="arch_server_noc" || old.name=="arch_tech_section")
+                {
+                    float side=old.name=="arch_server_noc" ? -1f : 1f;
+                    face=new Vector3(side*7.05f,3.28f,-7.4f)-text.transform.forward*.124f;
+                }
+                if(old.name=="tech_section_gate")face=old.parent.position-text.transform.forward*.155f;
+                if(old.name=="arch_entropic_office_w" || old.name=="arch_entropic_office_e")
+                {
+                    float side=old.name.EndsWith("_e") ? 1f : -1f;
+                    face=new Vector3(side*9.60f,3.55f,9.02f)-text.transform.forward*.128f;
+                }
+                if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
+                if(old.name=="ExitBlade")face=new Vector3(-6.42f,-3.8f+2.91f,-.09f);
+                records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,text.transform.eulerAngles.y,w,h));
+            }
+            foreach(var record in records)
+            {
+                UnityEngine.Object.DestroyImmediate(record.Old);
+                ArchPlate(record.Parent,record.Name,record.Caption,record.Face,record.Yaw,record.Width,record.Height,mats);
+            }
+            foreach(var node in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                bool obsolete=node.name=="CorporateSign_MattePlate" || node.name=="CorporateSign_OrangeBar";
+                bool framed=(node.name=="Backing" || node.name=="BrassBezel") && node.parent && node.parent.parent && node.parent.parent.name=="Floor1_ZoneArchPlaques";
+                if(obsolete || framed)UnityEngine.Object.DestroyImmediate(node.gameObject);
+            }
+            foreach(var rod in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if(rod.name=="ExitDropRod")
+                {
+                    var p=rod.position;p.z=-.08f;p.y=-3.8f+(3.01f+3.46f)*.5f;rod.position=p;
+                    var scale=rod.localScale;scale.y=.225f;rod.localScale=scale;
+                }
+            var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture");
+            if(sanctuary)
+            {
+                var legacy=sanctuary.transform.Find("decal_arcana_banner");
+                if(legacy)UnityEngine.Object.DestroyImmediate(legacy.gameObject);
+                var department=sanctuary.transform.Find("HRDepartmentPlate");
+                if(department)UnityEngine.Object.DestroyImmediate(department.gameObject);
+                ArchPlate(sanctuary.transform,"HRDepartmentPlate","ОТДЕЛ КАДРОВ",new Vector3(0,3.10f,15.19f),0,1.72f,.28f,mats);
+                var counter=sanctuary.transform.Find("f1_reception_desk");
+                var nameplate=sanctuary.transform.Find("HRNameplate");
+                if(counter && nameplate)ConfigureReceptionNameplate(nameplate,counter);
+            }
+            var hall=GameObject.Find("Floor1_GroundHallAndTechStairs");
+            if(hall)foreach(Transform child in hall.transform)
+                if(child.name=="ExitDropRod")
+                {
+                    child.position=new Vector3(child.position.x,-3.8f+3.355f,.20f);
+                    var scale=child.localScale;scale.y=.105f;child.localScale=scale;
+                }
+            foreach(var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if(canvas.name!="buffet" || canvas.renderMode!=RenderMode.WorldSpace)continue;
+                var mount=canvas.transform.parent;
+                var bezel=mount.Find("HeaderBrassBezel");
+                if(bezel)UnityEngine.Object.DestroyImmediate(bezel.gameObject);
+                UnityEngine.Object.DestroyImmediate(canvas.gameObject);
+                ArchPlate(mount,"buffet","ЭНТРОПИК БУФЕТ 24/7",mount.TransformPoint(new Vector3(0,2.91f,1.339f)),-90,2.40f,.25f,mats);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OfficeSignage] Refreshed "+records.Count+" physical signs; architecture preserved.");
+        }
+
         static GameObject BuildSign(Transform parent,string key,string caption,Vector3 pos,float yaw,float width,float height,Dictionary<string,Material> mats)
         {
-            if (key.StartsWith("arch_") || key=="floor1_stair_exit") return ArchPlate(parent,key,caption,pos,yaw,width,height,mats);
+            if (key.StartsWith("arch_") || key=="floor1_stair_exit" || key=="buffet") return ArchPlate(parent,key,caption,pos,yaw,width,height,mats);
             var canvas=new GameObject(key,typeof(RectTransform),typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode=RenderMode.WorldSpace;
             var rt=(RectTransform)canvas.transform;

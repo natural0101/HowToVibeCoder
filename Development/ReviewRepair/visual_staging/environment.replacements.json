@@ -1,0 +1,128 @@
+[
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.cs",
+    "old": "        internal static void InstallLoreScreen(Transform parent, string design, Vector3 position, float yaw, float width, float height)\n        {\n            string path = $\"{MaterialsDir}/screen_{design}.mat\";\n            var material = AssetDatabase.LoadAssetAtPath<Material>(path);\n            if (!material)\n            {\n                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($\"Assets/Textures/UI/MonitorScreens/screen_{design}.png\");\n                if (!texture) throw new InvalidOperationException($\"Missing monitor artwork {design}\");\n                material = new Material(Shader.Find(\"Universal Render Pipeline/Unlit\"));\n                material.SetTexture(\"_BaseMap\", texture);\n                AssetDatabase.CreateAsset(material, path);\n            }\n            var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);\n            screen.name = \"Display_\" + design;\n            UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());\n            screen.transform.SetParent(parent, false);\n            screen.transform.localPosition = position;\n            screen.transform.localRotation = Quaternion.Euler(0, yaw, 0);\n            screen.transform.localScale = new Vector3(width, height, 1f);\n            screen.GetComponent<MeshRenderer>().sharedMaterial = material;\n        }\n\n",
+    "new": "        internal static void InstallLoreScreen(Transform parent, string design, Vector3 position, float yaw, float width, float height)\n        {\n            if(design!=\"noc_server_telemetry\")throw new InvalidOperationException(\"No manufactured monitor for \"+design);\n            var screen=TryInstantiateEditorGlb(\"Assets/Models/Floor1_AAA/f1_noc_display.glb\",parent);\n            if(!screen)throw new FileNotFoundException(\"Missing recessed NOC monitor CAD\");\n            screen.name=\"Display_\"+design;\n            screen.transform.localPosition=position;\n            // CAD LCD faces +Z after glTFast conversion; the rack front faces -Z.\n            screen.transform.localRotation=Quaternion.Euler(0,yaw+180,0);\n            screen.transform.localScale=Vector3.one;\n        }\n\n",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Fitout.cs",
+    "old": "            BuildCity();BuildFitout();BuildLoungeMeetingZone();",
+    "new": "            BuildCity();BuildFitout();BuildLoungeMeetingZone();\n            // Reception is actively used: paperwork and a real desk lamp sit on the counter.\n            Place(\"intake_folders\",new Vector3(-12.72f,1.095f,9.58f),20,folder:\"Assets/Models/Floor1_AAA/Arch_Detail/\");\n            Place(\"f1_cad_desk_lamp\",new Vector3(-11.25f,1.095f,9.85f),0,folder:\"Assets/Models/Floor1_AAA/Arch_Detail/\");\n            foreach(int side in new[]{-1,1})Place(\"f2_product_board\",new Vector3(side*6.2f,0,-21.7f),0,collision:true);\n            Place(\"upgrade_terminal\",new Vector3(-18,0,6.5f),0,collision:true,folder:\"Assets/Models/Upper_CAD/\");\n            Station(Floor2StationKind.UpgradeTerminal,\"UpgradeTerminal\",new Vector3(-18,0,7.0f),new Vector3(.65f,1.6f,.5f));",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Fitout.cs",
+    "old": "using UnityEngine;",
+    "new": "using UnityEngine;\nusing HowToVibeCoder.Floor2;",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Place(\"f3_trading_terminal\",new Vector3(x,0,z),0,collision:true);",
+    "new": "Place(((int)(x+z)&1)==0?\"f3_trading_terminal_0\":\"f3_trading_terminal_1\",new Vector3(x,0,z),0,collision:true);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Place(\"f3_trading_terminal\",new Vector3(-8,0,14),180,collision:true);",
+    "new": "Place(\"f3_trading_terminal_1\",new Vector3(-8,0,14),0,collision:true);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Place(\"f3_trading_terminal\",new Vector3(0,0,-7),180,collision:true);",
+    "new": "Place(\"f3_trading_terminal_0\",new Vector3(0,0,-7),0,collision:true);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "\"КРИОКЛАПАН 0\"+(i+1)",
+    "new": "\"КЛАПАН \"+new[]{\"I\",\"II\",\"III\"}[i]",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "            for(int i=0;i<4;i++)Place(\"f3_gpu_rack\",new Vector3(-2.8f+i*1.85f,-2.4f,-17),0);",
+    "new": "            for(int i=0;i<4;i++)Place(\"f3_gpu_rack\",new Vector3(-2.8f+i*1.85f,-2.4f,-17),0);\n            // Service equipment follows the rear wall, preserving the arena and valve approaches.\n            foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})\n            {\n                Place(\"f3_power_cabinet\",new Vector3(x,0,-23.45f),0,collision:true);\n                Place(\"f3_copper_trunk\",new Vector3(x,0,-22.6f),0,parent:_root);\n            }\n            foreach(float x in new[]{-22f,-18f,-14f})\n            {\n                Place(\"f4_archive_cabinet\",new Vector3(x,0,22.95f),180,collision:true,folder:\"Assets/Models/Floor4_CAD/\");\n            }",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "            Supply3(new Vector3(-22,0,-4),Floor3StationKind.Coffee,\"КОФЕ / ПЕРЕРЫВ\");",
+    "new": "            Place(\"upgrade_terminal\",new Vector3(-22,0,-1),0,collision:true,folder:\"Assets/Models/Upper_CAD/\");\n            S3(Floor3StationKind.UpgradeTerminal,\"UpgradeTerminal\",new Vector3(-22,0,-.5f));\n            Supply3(new Vector3(-22,0,-4),Floor3StationKind.Coffee,\"КОФЕ / ПЕРЕРЫВ\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Place(\"f4_polygraph\",new Vector3(x,0,-7),180,collision:true);",
+    "new": "Place(\"f4_polygraph\",new Vector3(x,0,-7),0,collision:true);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "new Vector3(x,0,-8),0,new Vector3(.9f,.9f,.9f)",
+    "new": "new Vector3(x,0,-5.85f),180,new Vector3(.9f,.9f,.9f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "foreach(float x in new[]{15f,18f,21f,24f})Place(\"f2_archive_cabinet\",new Vector3(x,0,-9),180,collision:true,folder:\"Assets/Models/Floor2_CAD/\");",
+    "new": "foreach(float x in new[]{15f,18f,21f,24f})Place(\"f4_archive_cabinet\",new Vector3(x,0,-9),0,collision:true);\n            foreach(float x in new[]{15f,18f,21f,24f})Place(\"f4_archive_cabinet\",new Vector3(x,0,-17.5f),0,collision:true);\n            foreach(float x in new[]{17f,22f})Place(\"f4_evidence_bench\",new Vector3(x,0,-13),0,collision:true);\n            // Intake lounge and acoustic joinery turn the security foyer into a used workplace.\n            foreach(float x in new[]{-22f,-19f})\n            {\n                Place(\"f2_lounge_sofa\",new Vector3(x,0,20.7f),180,collision:true,folder:\"Assets/Models/Floor2_CAD/\");\n                Place(\"f4_archive_cabinet\",new Vector3(x,0,23.2f),180,collision:true);\n            }\n            Place(\"f2_low_table\",new Vector3(-20.5f,0,18.9f),0,collision:true,folder:\"Assets/Models/Floor2_CAD/\");\n            foreach(float x in new[]{-23f,-21f,-19f,-17f,-15f,-13f})Place(\"f2_oak_slat_panel\",new Vector3(x,0,23.82f),180,parent:_root,folder:\"Assets/Models/Floor2_CAD/\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "            S4(Floor4StationKind.LeakIntake,\"LeakIntake\",new Vector3(-13,0,12.7f));",
+    "new": "            Place(\"f4_contract_lectern\",new Vector3(-14.4f,0,12.7f),0,collision:true);\n            Place(\"f4_contract_lectern\",new Vector3(-11.6f,0,12.7f),0,collision:true);\n            S4(Floor4StationKind.LeakIntake,\"LeakIntake\",new Vector3(-14.4f,0,12.7f));\n            S4(Floor4StationKind.EvidenceReplay,\"EvidenceReplay\",new Vector3(-11.6f,0,12.7f));\n            DeskLabel(\"F4_PersonalKeys\",\"ЛИЧНЫЕ КЛЮЧИ\",new Vector3(-14.4f,1.11f,12.89f),180,.63f,.12f);\n            DeskLabel(\"F4_ServiceReplay\",\"СЕРВИСНЫЙ ТОКЕН\",new Vector3(-11.6f,1.11f,12.89f),180,.63f,.12f);\n            var auditPositions=new[]{new Vector3(-22.8f,0,-5.3f),new Vector3(21.3f,0,6),new Vector3(15,0,-4)};\n            for(int i=0;i<auditPositions.Length;i++)\n            {\n                var at=auditPositions[i];Place(\"upgrade_terminal\",at,0,collision:true,folder:\"Assets/Models/Upper_CAD/\");\n                S4(Floor4StationKind.AuditTerminal,\"AuditTerminal_\"+i,at+Vector3.forward*.5f,i);\n                Label(\"F4_AuditLabel_\"+i,\"АУДИТ / 0\"+(i+1),at+new Vector3(0,1.76f,.07f),180,.56f,.12f);\n            }",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "            S4(Floor4StationKind.Exit,\"ExitStation\",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));",
+    "new": "            Place(\"upgrade_terminal\",new Vector3(22,0,-3),0,collision:true,folder:\"Assets/Models/Upper_CAD/\");\n            S4(Floor4StationKind.UpgradeTerminal,\"UpgradeTerminal\",new Vector3(22,0,-2.5f));\n            S4(Floor4StationKind.Exit,\"ExitStation\",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "night?new Color(.12f,.21f,.28f):new Color(.39f,.48f,.55f)",
+    "new": "night?new Color(.20f,.24f,.27f):new Color(.40f,.43f,.46f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "night?new Color(.06f,.12f,.15f):new Color(.26f,.32f,.38f)",
+    "new": "night?new Color(.12f,.16f,.18f):new Color(.27f,.29f,.31f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "sun.color=new Color(.60f,.76f,1)",
+    "new": "sun.color=night?new Color(.60f,.76f,1):new Color(.82f,.88f,.94f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "new Color(.80f,.91f,1);light.intensity",
+    "new": "new Color(.90f,.94f,1);light.intensity",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "var at=auditPositions[i];Place(\"upgrade_terminal\",at,0,collision:true,folder:\"Assets/Models/Upper_CAD/\");",
+    "new": "var at=auditPositions[i];Place(\"audit_terminal_\"+i,at,0,collision:true,folder:\"Assets/Models/Upper_CAD/\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "                Label(\"F4_AuditLabel_\"+i,\"АУДИТ / 0\"+(i+1),at+new Vector3(0,1.76f,.07f),180,.56f,.12f);\n",
+    "new": "",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Place(\"f3_copper_trunk\",new Vector3(x,0,-22.6f),0,parent:_root);",
+    "new": "Place(\"f3_copper_trunk\",new Vector3(x,0,-22.6f),180,parent:_root);",
+    "count": 1
+  }
+]

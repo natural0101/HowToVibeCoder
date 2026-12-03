@@ -1,0 +1,5 @@
+{
+  "file": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\LunSceneBuilder.cs",
+  "find": "            material.SetTexture(\"_BaseMap\",portrait);material.SetColor(\"_BaseColor\",Color.white);",
+  "replace": "            material.SetTexture(\"_BaseMap\",portrait);material.SetColor(\"_BaseColor\",Color.white);\n            // Actual CAD screen is .303m x .203m (bevel included), UV0 covers [0,1].\n            // Center crop the wider image, preserving the dragon's proportions on the physical display.\n            const float screenAspect=.303f/.203f;\n            float sourceAspect=(float)portrait.width/portrait.height;\n            var scale=sourceAspect>screenAspect?new Vector2(screenAspect/sourceAspect,1):new Vector2(1,sourceAspect/screenAspect);\n            material.SetTextureScale(\"_BaseMap\",scale);\n            material.SetTextureOffset(\"_BaseMap\",(Vector2.one-scale)*.5f);"
+}

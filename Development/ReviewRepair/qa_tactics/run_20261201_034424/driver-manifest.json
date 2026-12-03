@@ -1,0 +1,13 @@
+{
+  "prepared_utc": "2026-12-01T00:44:24.826832+00:00",
+  "source_sha256": "906621b92fa34b54c2990a30a5b566dcf3c755496f4420d864885464694d871c",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\FullCampaignInputDriver.cs",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424",
+  "depth_flow": true,
+  "static_mutation_audit": "PASS",
+  "launch_script": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\launch-full-run.cs",
+  "status_script": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\status.cs",
+  "stop_script": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\stop.cs",
+  "gameplay_callback_exception": "Only initial Btn_Play.onClick.Invoke; all subsequent UI clicks use MouseState.",
+  "runtime_execution": "NOT_RUN"
+}

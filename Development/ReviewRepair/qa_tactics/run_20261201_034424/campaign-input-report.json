@@ -1,0 +1,50 @@
+{
+    "utc": "2026-12-01T00:46:23.1880692Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: No physical route to MacBook_WiFi_BaitDesk; cells=1160; from=(0.04, 0.08, 10.64)\r\n  at Script+FullCampaignInputDriver+<Plan>d__100.MoveNext () [0x00518] in eval.cs:378 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:229 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424",
+    "unity": "6000.3.29f1",
+    "stage": "F1 earn net, Uzi, soldering iron and pass",
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 1512,
+    "replans": 16,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 7,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "defensiveShots": 0,
+    "coffeeRefills": 1,
+    "baitUses": 0,
+    "elapsed": 21.387228965759279,
+    "wallElapsed": 21.387227058410646,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 1617.2022819519043,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424\\0000505-done-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_tactics\\run_20261201_034424\\0001512-fail.png"
+    ],
+    "banners": [
+        "4.15: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "7.24: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+        "11.20: Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+        "11.63: Двойной эспрессо готов! Здоровье и запас кофе восстановлены.",
+        "12.80: Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+        "20.88: +$110 — Сдано жабычей: 3",
+        "21.26: Куплено: Сачок-ловушка"
+    ],
+    "cashAwards": [
+        "20.88: 110 Сдано жабычей: 3"
+    ],
+    "tactics": [
+        "11.65: coffee station refill hp=100 charges=3",
+        "21.22: purchase item=0 cash=110 hp=100"
+    ]
+}

@@ -1,0 +1,5 @@
+{
+  "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Narrative\\LunEmergencyExitPresentation.cs",
+  "old": "public bool DoorOpen => ReferencesValid",
+  "new": "public bool DoorOpen => (phase==Phase.Open || phase==Phase.Complete) && ReferencesValid"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "f4_contract_lectern",
+  "triangles": 2888,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 8,
+  "boundsBlender": [
+    [
+      -0.3799999952316284,
+      -0.2750000059604645,
+      0.0
+    ],
+    [
+      0.3799999952316284,
+      0.2750000059604645,
+      1.150999903678894
+    ]
+  ],
+  "sha256": "4f105e021d8db7e965ba7992ad111fa1d060ef7d80aa4a2757501fb57a0f6c57",
+  "bytes": 218752
+}

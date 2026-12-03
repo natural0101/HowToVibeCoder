@@ -1,0 +1,28 @@
+{
+  "package": "batch3_leviathan",
+  "status": "ready_for_unity_qa",
+  "findings": [
+    "MOD-05",
+    "MOD-08 partial VRAM"
+  ],
+  "assets": [
+    {
+      "name": "f3_boss_leviathan",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch3_leviathan\\f3_boss_leviathan.glb",
+      "unity_relative_path": "Assets/Models/Floor3_Characters/f3_boss_leviathan.glb",
+      "sha256": "bcc4c157a984f6b239dca890899ea1200cc1b7268f834ab6441a35231bd4a3e3",
+      "triangles": 243079,
+      "unweighted_vertices": 0,
+      "non_manifold_edges": 0,
+      "max_influences": 1,
+      "vram_bc7_mb": 21.33,
+      "notes": "8 faceted sphere placeholders replaced with beveled housing/cap/hex bolt rigid joints; 4 nonmanifold edges split; textures 2K; rig and Idle retained. LOD pending, not part of this package."
+    }
+  ],
+  "evidence": {
+    "deform": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\leviathan_v2\\f3_boss_leviathan_deform.png",
+    "turnaround": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\leviathan_v2\\f3_boss_leviathan_turnaround.png",
+    "joint_before": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-model-repair\\leviathan\\before_joint.png",
+    "joint_after": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-model-repair\\leviathan\\after_joint.png"
+  }
+}

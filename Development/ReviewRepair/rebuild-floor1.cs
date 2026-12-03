@@ -1,0 +1,1 @@
+HowToVibeCoder.Editor.Floor1SceneBuilder.BuildAll(true); HowToVibeCoder.Editor.SceneFixesUtility.ApplyAllSceneFixes(); if(!UnityEngine.GameObject.Find("Floor1_GroundHallAndTechStairs") || !UnityEngine.GameObject.Find("Floor1_SplitFloorWithStairwell")) throw new System.Exception("F1 entrance layout missing"); return true;

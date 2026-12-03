@@ -1,0 +1,7 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Entities\\BossOrdnance.cs",
+    "old": "            var flash=go.AddComponent<Light>();\n            flash.range=6; flash.color=new Color(1,.38f,.09f); flash.intensity=6;\n            if(Application.isPlaying) {Object.Destroy(flash,.11f); Object.Destroy(go,1.4f);}",
+    "new": "            // URP may attach UniversalAdditionalLightData, which requires Light.\n            // Own the short flash on a child so its dependent components die together;\n            // the smoke/fragment parent keeps its independent 1.4-second lifetime.\n            var flashRoot=new GameObject(\"Ignition flash\");flashRoot.transform.SetParent(go.transform,false);\n            var flash=flashRoot.AddComponent<Light>();\n            flash.range=6; flash.color=new Color(1,.38f,.09f); flash.intensity=6;\n            if(Application.isPlaying) {Object.Destroy(flashRoot,.11f); Object.Destroy(go,1.4f);}"
+  }
+]

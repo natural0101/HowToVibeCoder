@@ -1,0 +1,82 @@
+{
+  "status": "STRUCTURE_CHECKED_NOT_VISUALLY_REVIEWED",
+  "files": [
+    {
+      "file": "hair_assembled_candidate.glb",
+      "sha256": "18e6565d740ba88c07a9cc5231eb7f9d2c1ca5665601aa51aaf78c8c039ccdf0",
+      "bytes": 355148,
+      "meshes": 2,
+      "vertices_with_material_splits": 7496,
+      "triangles": 14624,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "hair_cap_retopology_candidate.glb",
+      "sha256": "2947667efaacdfa0518f3f80c41493dbf272fda524cf0fdbd8b1d12f0079ddec",
+      "bytes": 301664,
+      "meshes": 1,
+      "vertices_with_material_splits": 6273,
+      "triangles": 12416,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "hair_low_bun_candidate.glb",
+      "sha256": "6ccf5bfa1f5df08bf7028ed8939036c01660088c0852581fa77efcb544fc6fad",
+      "bytes": 53724,
+      "meshes": 1,
+      "vertices_with_material_splits": 1223,
+      "triangles": 2208,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "portrait_candidate.glb",
+      "sha256": "fab027e07cc0643a6656c64e7a3c9e38cd4ba1ffd8e9b72b2d7883c5e84856ca",
+      "bytes": 6693460,
+      "meshes": 6,
+      "vertices_with_material_splits": 84350,
+      "triangles": 164740,
+      "embedded_images": 2,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "source_hair_reference.glb",
+      "sha256": "d653c691b93b6ec47839143dd0c50b41872a26772859b3a3f555f1696d50a9e0",
+      "bytes": 10059716,
+      "meshes": 1,
+      "vertices_with_material_splits": 29371,
+      "triangles": 32376,
+      "embedded_images": 2,
+      "finite_positions": true,
+      "valid_indices": true
+    }
+  ],
+  "preserved_modules": [
+    {
+      "file": "brows.glb",
+      "matches_current_source": true
+    },
+    {
+      "file": "eyes.glb",
+      "matches_current_source": true
+    },
+    {
+      "file": "hair.glb",
+      "matches_current_source": true
+    },
+    {
+      "file": "head_skin.glb",
+      "matches_current_source": true
+    },
+    {
+      "file": "mouth_inner.glb",
+      "matches_current_source": true
+    }
+  ]
+}

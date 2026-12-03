@@ -1,0 +1,35 @@
+{
+    "utc": "2026-12-01T00:31:49.2906243Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: Physical route obstructed at (-4.10, 0.00, 1.08) toward (-4.10, 0.00, 0.85)\r\n  at Script+FullCampaignInputDriver+<WalkPoint>d__97.MoveNext () [0x001d9] in eval.cs:391 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:226 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033142",
+    "unity": "6000.3.29f1",
+    "stage": "F1 start and basement stairs",
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "depthFlow": true,
+    "frames": 596,
+    "replans": 0,
+    "shots": 0,
+    "fireFrames": 0,
+    "interactions": 0,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "elapsed": 9.862800598144532,
+    "wallElapsed": 9.86279821395874,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 3333.760976791382,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033142\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_033142\\0000596-fail.png"
+    ],
+    "banners": [
+        "4.31: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "7.38: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен."
+    ],
+    "cashAwards": []
+}

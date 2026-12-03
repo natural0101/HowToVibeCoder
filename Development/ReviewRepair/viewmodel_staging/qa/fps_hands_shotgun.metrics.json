@@ -1,0 +1,148 @@
+{
+  "asset_id": "fps_hands_shotgun",
+  "rel_path": "fps_hands_shotgun.glb",
+  "file_size_bytes": 842128,
+  "sha256": "eb0025c28b7734c3247678e161fe77309a8acf1a794ee5f8aa99ffade5035849",
+  "triangles": 23999,
+  "vertices": 12885,
+  "submeshes": 17,
+  "mesh_count": 2,
+  "meshes": [
+    {
+      "name": "Left",
+      "triangles": 12913,
+      "vertices": 6955,
+      "submeshes": 9,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 893,
+      "loose_verts": 0
+    },
+    {
+      "name": "Right",
+      "triangles": 11086,
+      "vertices": 5930,
+      "submeshes": 8,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 710,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 10,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "button",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "crimson",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "dial",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "fps_skin",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "gold",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "ivory",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "lapel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "nail",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "onyx",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "steel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 1,
+  "textures": [
+    {
+      "name": "hands",
+      "width": 928,
+      "height": 400,
+      "channels": 4,
+      "vram_uncompressed_mb": 1.89,
+      "vram_bc7_mb": 0.47
+    }
+  ],
+  "vram_uncompressed_mb": 1.89,
+  "vram_bc7_mb": 0.47,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 1603,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.4863,
+    -0.8981,
+    -0.5223
+  ],
+  "bounds_blender_max": [
+    0.4135,
+    -0.1326,
+    -0.1015
+  ],
+  "size_unity_xyz": [
+    0.8997,
+    0.4208,
+    0.7655
+  ],
+  "min_y_unity": -0.52229,
+  "height_m": 0.4208,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0364,
+    -0.5223,
+    0.5153
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\fps_hands_shotgun_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

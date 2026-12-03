@@ -32,7 +32,7 @@ namespace HowToVibeCoder.Entities
             public Vector3 Position;
             public Quaternion Rotation;
             public float Health, Ego;
-            public bool Shiny, Guru, Enforcer;
+            public bool Shiny, Guru, Enforcer, BossRogue;
         }
 
         public static SavedCoder[] CapturePopulation()
@@ -45,7 +45,7 @@ namespace HowToVibeCoder.Entities
                 saved[i] = new SavedCoder { SpeciesIndex = npc.SpeciesIndex, State = npc.State,
                     Position = npc.transform.position, Rotation = npc.transform.rotation,
                     Health = npc.Health, Ego = npc.Ego, Shiny = npc.IsShiny,
-                    Guru = npc.IsGuru, Enforcer = npc.IsEnforcer };
+                    Guru = npc.IsGuru, Enforcer = npc.IsEnforcer, BossRogue = npc.name == "RogueCoder" };
             }
             return saved;
         }
@@ -63,7 +63,7 @@ namespace HowToVibeCoder.Entities
             if (saved == null) return;
             foreach (var data in saved)
             {
-                var npc = new GameObject("VibeCoder_Restored").AddComponent<VibeCoderNPC>();
+                var npc = new GameObject(data.BossRogue ? "RogueCoder" : "VibeCoder_Restored").AddComponent<VibeCoderNPC>();
                 npc.Initialize(data.SpeciesIndex, data.Position, data.Guru, data.Enforcer, data.Shiny);
                 npc.transform.SetPositionAndRotation(data.Position, data.Rotation);
                 npc.Health = Mathf.Clamp(data.Health, 1f, npc.MaxHealth);
@@ -78,7 +78,8 @@ namespace HowToVibeCoder.Entities
                     foreach (var collider in npc.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
                 }
                 else npc.State = data.State == CoderAIState.Carried ? CoderAIState.Subdued : data.State;
-                if (!data.Guru && !data.Enforcer && npc.State != CoderAIState.SeatedAtDesk) _active.Add(npc);
+                if (!data.Guru && !data.Enforcer && !data.BossRogue && npc.State != CoderAIState.SeatedAtDesk) _active.Add(npc);
+                if (data.BossRogue && ElevatorBossController.Instance) ElevatorBossController.Instance.RegisterRestoredRogue(npc);
                 FloorThreatDirector.Instance?.RegisterRestoredActor(npc);
             }
             _spawnedCount = saved.Length;
@@ -104,6 +105,8 @@ namespace HowToVibeCoder.Entities
             }
             Instance = this;
         }
+
+        private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void Update()
         {

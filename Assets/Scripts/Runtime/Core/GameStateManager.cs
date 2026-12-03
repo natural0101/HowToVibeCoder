@@ -465,11 +465,14 @@ namespace HowToVibeCoder.Core
             {
                 bool skipIntro = _newShiftAfterReload.Value;
                 _newShiftAfterReload = null;
+                HasStartedShift = false;
                 StartNewShift(skipIntro);
                 yield break;
             }
             SetScreen(CurrentScreen, true);
         }
+
+        private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void Update()
         {
@@ -666,11 +669,12 @@ namespace HowToVibeCoder.Core
 
         public void StartNewShift(bool skipIntroComic = false)
         {
-            if (HasStartedShift)
+            if (HasStartedShift || CurrentFloor != 1)
             {
+                GameSaveSystem.CancelPendingLoad();
                 _newShiftAfterReload = skipIntroComic;
                 Time.timeScale = 1f;
-                UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Floor1_Entropic");
                 return;
             }
             HasStartedShift = true;
@@ -867,6 +871,7 @@ namespace HowToVibeCoder.Core
 
         public string GetCurrentObjectiveText()
         {
+            if (CurrentFloor > 1 && CampaignHud.Source != null) return CampaignHud.Source.ObjectiveText;
             if (IsFloor2Unlocked)
                 return LocalizationDB.T("2-й этаж разблокирован — смена закрыта", "Floor 2 unlocked — shift complete", "2 楼已解锁——班次完成");
             if (BossDefeated)

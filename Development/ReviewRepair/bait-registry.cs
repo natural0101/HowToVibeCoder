@@ -1,0 +1,1 @@
+HowToVibeCoder.Editor.GameAssetRegistryBuilder.RebuildRegistry(); return true;

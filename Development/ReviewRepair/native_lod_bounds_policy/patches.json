@@ -1,0 +1,7 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\CharacterAnimationBuilder.NativeLod.cs",
+    "old": "                    plan.skin.updateWhenOffscreen = false;",
+    "new": "                    // Preserve the imported bounds-audited policy. Native bone remap alone does not\n                    // prove that localBounds contain every actual controller pose."
+  }
+]

@@ -1,0 +1,974 @@
+using HowToVibeCoder.Entities;
+using System;
+using System.Collections;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace HowToVibeCoder.Player
+{
+    /// <summary>
+    /// Smooth Unity 6 FPS Controller:
+    /// - CharacterController WASD, Sprint, Crouch, Jump, Gravity
+    /// - Smooth MouseLook with configurable sensitivity & recoil spring
+    /// - Procedural walk/sprint head bob, landing dip, camera trauma shake, real Time.timeScale hitstop, directional hit arc
+    /// - Center-screen [E] interaction raycast + [H] Coffee, [F] Drop Coder, [G] Wi-Fi Bait, [C] CO2, [P] Pager.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class PlayerFPSController : MonoBehaviour
+    {
+        public static PlayerFPSController Instance { get; private set; }
+
+        [Header("References")]
+        public Camera PlayerCamera;
+        public Transform CameraPivot;
+
+        [Header("Movement")]
+        public float WalkSpeed = 3.4f;
+        public float SprintSpeed = 6.4f;
+        public float CrouchSpeed = 2.0f;
+        public float JumpHeight = 1.25f;
+        public float Gravity = -22f;
+        public float StandHeight = 1.82f;
+        public float CrouchHeight = 1.18f;
+        public float StandEyeY = 1.66f;
+        public float CrouchEyeY = 1.02f;
+
+        [Header("Look & Feel")]
+        public float MouseSensitivity = 2.0f;
+        public float FieldOfView = 74f;
+        public float InteractDistance = 3.6f;
+
+        [Header("Vitals")]
+        public float MaxHealth = 100f;
+        public float Health = 100f;
+        public float MaxStamina = 100f;
+        public float Stamina = 100f;
+
+        public IInteractable CurrentInteractable { get; private set; }
+        public string CurrentPromptText { get; private set; } = string.Empty;
+        public float LastDamageAngleDeg { get; private set; }
+        public float DamageIndicatorAlpha { get; private set; }
+        public bool IsCrouching { get; private set; }
+        public bool IsSprinting { get; private set; }
+        public float HorizontalSpeed { get; private set; }
+        public bool IsGrounded => _cc != null && _cc.isGrounded;
+        public float CurrentYaw => transform.eulerAngles.y;
+        public float CurrentPitch => _pitch;
+
+        // Viral Co-op state (Downed / Revive / Shoulder Carry)
+        public bool IsDowned { get; private set; }
+        public float DownedBleedoutTimer { get; private set; }
+        public RemotePartnerAvatar CarriedPartner { get; private set; }
+
+        private const float DownedEyeY = 0.62f;
+        private const float DownedCapsuleHeight = 0.92f;
+        private const float DownedCrawlSpeed = 1.4f;
+        private const float DownedBleedoutDuration = 30f;
+
+        private Vector3 _externalImpulseVel;
+        private float _comedyRollTilt;
+        private float _carryPartnerSyncTimer;
+        private float _emoteCooldown;
+        private bool _carriedByRemotePartner;
+        private Vector3 _remoteCarrierShoulderPos;
+
+        private CharacterController _cc;
+        private float _pitch;
+        private float _verticalVel;
+        private float _bobPhase;
+        private float _currentEyeY;
+        private bool _wasGrounded = true;
+        private float _airTime;
+        private float _landDipOffset;
+        private float _landDipVelocity;
+
+        // Recoil spring, camera shake, FOV kick & real Time.timeScale hitstop
+        private Vector2 _recoilOffset;
+        private Vector2 _recoilVelocity;
+        private float _shakeTrauma;
+        private float _fovKick;
+        private Coroutine _hitstopRoutine;
+        private float _damageSlowTimer;
+        private readonly float _damageSlowDuration = 0.25f;
+        private bool _sprintExhausted;
+        private float _co2Cooldown;
+        private float _knockoutTimer;
+        private GameObject _deployedBaitProp;
+        private Light _baitLight;
+        public bool DamageSlowed => _damageSlowTimer > 0;
+        // Start on Ground Floor (Y=-3.80m) inside the wrecked street entry hall — climb the tech stairs up to Floor 1!
+        public static readonly Vector3 LobbyRespawn = new Vector3(-8.40f, -3.75f, -2.00f);
+        public static readonly Vector3 Floor1FoyerPoint = new Vector3(-2.10f, 0.05f, 1.85f);
+
+        public void TeleportToEntranceSpawn()
+        {
+            if (_cc != null) _cc.enabled = false;
+            var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
+            var upperFloor = CampaignProgress.Active;
+            transform.SetPositionAndRotation(upperFloor?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
+                Quaternion.Euler(0f, upperFloor != null || floor2 ? 180f : 84f, 0f));
+            _pitch = 0f;
+            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.identity;
+            if (_cc != null) _cc.enabled = true;
+        }
+
+        public void RestoreSavedPose(Vector3 position, float yaw, float pitch, float health, float stamina)
+        {
+            CancelHitstop();
+            _verticalVel = 0f;
+            _externalImpulseVel = Vector3.zero;
+            _damageSlowTimer = 0f;
+            _recoilOffset = _recoilVelocity = Vector2.zero;
+            _shakeTrauma = _fovKick = 0f;
+            IsDowned = false;
+            if (_cc != null) _cc.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            _pitch = Mathf.Clamp(pitch, -82f, 82f);
+            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            if (_cc != null) _cc.enabled = true;
+            Health = Mathf.Clamp(health, 1f, MaxHealth);
+            Stamina = Mathf.Clamp(stamina, 0f, MaxStamina);
+        }
+
+        public event Action<float> OnPlayerDamaged;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            _cc = GetComponent<CharacterController>();
+            _currentEyeY = StandEyeY;
+
+            // Corrupt/old prefs must never produce a degenerate camera projection or
+            // unusable mouse input. Fall back in memory; keep the user's stored values.
+            MouseSensitivity = PlayerLookPreferences.ReadSensitivity();
+            FieldOfView = PlayerLookPreferences.ReadFov();
+
+            if (CameraPivot == null)
+            {
+                var pivotGo = new GameObject("CameraPivot");
+                pivotGo.transform.SetParent(transform, false);
+                pivotGo.transform.localPosition = new Vector3(0f, StandEyeY, 0f);
+                CameraPivot = pivotGo.transform;
+            }
+            if (PlayerCamera == null)
+            {
+                PlayerCamera = GetComponentInChildren<Camera>();
+            }
+        }
+
+        private void Start()
+        {
+            if (PlayerCamera != null)
+            {
+                PlayerCamera.fieldOfView = FieldOfView;
+            }
+        }
+
+        private void OnDisable()
+        {
+            CancelHitstop();
+        }
+
+        private void OnDestroy() { if (Instance == this) Instance = null; }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+
+            if (gsm.CurrentScreen == GameScreen.Knockout)
+            {
+                _knockoutTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+                if (_knockoutTimer <= 0 || GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0))
+                    RecoverAtReception(gsm);
+                return;
+            }
+            if (gsm.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                if (gsm.CurrentScreen == GameScreen.Playing)
+                {
+                    CancelHitstop();
+                    gsm.SetScreen(GameScreen.Pause);
+                    return;
+                }
+                if (gsm.CurrentScreen == GameScreen.Pause)
+                {
+                    gsm.SetScreen(GameScreen.Playing);
+                    return;
+                }
+            }
+
+            if (gsm.CurrentScreen != GameScreen.Playing)
+            {
+                CurrentInteractable = null;
+                CurrentPromptText = string.Empty;
+                return;
+            }
+
+            float dt = Time.deltaTime;
+            _co2Cooldown = Mathf.Max(0f, _co2Cooldown - dt);
+            _emoteCooldown = Mathf.Max(0f, _emoteCooldown - dt);
+            DamageIndicatorAlpha = Mathf.Max(0f, DamageIndicatorAlpha - dt * 1.45f);
+
+            if (IsDowned)
+            {
+                DownedBleedoutTimer = Mathf.Max(0f, DownedBleedoutTimer - dt);
+                if (DownedBleedoutTimer <= 0f)
+                {
+                    IsDowned = false;
+                    _carriedByRemotePartner = false;
+                    SteamProximityVoice.Instance?.SetLocalKnockedOut(false);
+                    LanCoopSession.Instance?.NotifyLocalDowned(false);
+                    TriggerKnockout(gsm);
+                    return;
+                }
+            }
+
+            HandleMouseLook(dt);
+            HandleMovement(dt);
+            HandleCameraEffects(dt);
+            HandleInteractionRaycast();
+            HandleCarriedPartner(dt, gsm);
+            HandleUtilityHotkeys(gsm);
+            UpdateDeployedBaitVisual(gsm);
+        }
+
+        private void HandleMouseLook(float dt)
+        {
+            Vector2 delta = GameInput.MouseDelta * MouseSensitivity;
+            transform.Rotate(Vector3.up, delta.x);
+            _pitch = Mathf.Clamp(_pitch - delta.y, -82f, 82f);
+
+            // Spring-damper recoil recovery
+            const float stiffness = 140f;
+            const float damping = 18f;
+            Vector2 force = -stiffness * _recoilOffset - damping * _recoilVelocity;
+            _recoilVelocity += force * dt;
+            _recoilOffset += _recoilVelocity * dt;
+        }
+
+        private void HandleMovement(float dt)
+        {
+            if (IsDowned && _carriedByRemotePartner)
+            {
+                _verticalVel = 0f;
+                _externalImpulseVel = Vector3.zero;
+                HorizontalSpeed = 0f;
+                Vector3 nextPos = Vector3.Lerp(transform.position, _remoteCarrierShoulderPos, 1f - Mathf.Exp(-14f * dt));
+                nextPos.x = Mathf.Clamp(nextPos.x, -37.2f, 37.2f);
+                nextPos.z = Mathf.Clamp(nextPos.z, -37.2f, 37.2f);
+                _cc.enabled = false;
+                transform.position = nextPos;
+                _cc.enabled = true;
+                return;
+            }
+
+            Vector2 input = GameInput.MoveAxis;
+            bool crouchHeld = !IsDowned && GameInput.GetKey(KeyCode.LeftControl);
+            IsCrouching = crouchHeld;
+
+            bool shiftHeld = !IsDowned && (GameInput.GetKey(KeyCode.LeftShift) || GameInput.GetKey(KeyCode.RightShift));
+            if (Stamina <= 0f) _sprintExhausted = true;
+            if (!shiftHeld || Stamina >= MaxStamina * 0.25f) _sprintExhausted = false;
+            bool wantsSprint = shiftHeld && input.y > 0.1f && !IsCrouching && !_sprintExhausted && Stamina > 0f;
+            var gsm = GameStateManager.Instance;
+            bool carryingCoder = gsm != null && gsm.CarriedCoder != null && !gsm.HasUpgrade(Sidegrade.CarryHarness);
+            bool carryingAny = carryingCoder || CarriedPartner != null;
+            IsSprinting = wantsSprint && !carryingAny && !IsDowned;
+
+            if (IsSprinting)
+            {
+                Stamina = Mathf.Max(0f, Stamina - 22f * dt);
+            }
+            else
+            {
+                Stamina = Mathf.Min(MaxStamina, Stamina + 18f * dt);
+            }
+
+            float speed = IsDowned
+                ? DownedCrawlSpeed
+                : (IsCrouching ? CrouchSpeed : (IsSprinting ? SprintSpeed : WalkSpeed));
+            if (!IsDowned && carryingAny) speed *= 0.78f;
+            speed *= Mathf.Lerp(1f, 0.85f, Mathf.Clamp01(_damageSlowTimer / _damageSlowDuration));
+            _damageSlowTimer = Mathf.Max(0f, _damageSlowTimer - dt);
+
+            Vector3 moveDir = (transform.right * input.x + transform.forward * input.y);
+            if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
+
+            if (_cc.isGrounded)
+            {
+                if (_verticalVel < 0f) _verticalVel = -2.5f;
+                if (!IsDowned && GameInput.GetKeyDown(KeyCode.Space) && !IsCrouching)
+                {
+                    _verticalVel = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                    Stamina = Mathf.Max(0f, Stamina - 10f);
+                }
+            }
+
+            _verticalVel += Gravity * dt;
+
+            // Smooth crouch / downed height transition
+            float targetHeight = IsDowned ? DownedCapsuleHeight : (IsCrouching ? CrouchHeight : StandHeight);
+            _cc.height = Mathf.Lerp(_cc.height, targetHeight, 1f - Mathf.Exp(-14f * dt));
+            _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
+
+            bool groundedBefore = _wasGrounded;
+            Vector3 horizontalImpulse = new Vector3(_externalImpulseVel.x, 0f, _externalImpulseVel.z);
+            Vector3 velocity = moveDir * speed + horizontalImpulse + Vector3.up * _verticalVel;
+            _cc.Move(velocity * dt);
+            _externalImpulseVel = Vector3.Lerp(_externalImpulseVel, Vector3.zero, 1f - Mathf.Exp(-6.5f * dt));
+
+            bool groundedNow = _cc.isGrounded;
+            if (!groundedNow)
+            {
+                _airTime += dt;
+            }
+            else
+            {
+                if (!groundedBefore && _airTime > 0.10f)
+                {
+                    _landDipVelocity -= Mathf.Clamp(_airTime * 3.0f, 0.42f, 1.25f);
+                }
+                _airTime = 0f;
+            }
+            _wasGrounded = groundedNow;
+
+            // Clamp inside Floor 1 skyscraper bounds (-37.2 .. 37.2)
+            Vector3 p = transform.position;
+            p.x = Mathf.Clamp(p.x, -37.2f, 37.2f);
+            p.z = Mathf.Clamp(p.z, -37.2f, 37.2f);
+            transform.position = p;
+
+            // Head bob timer
+            HorizontalSpeed = new Vector3(moveDir.x * speed, 0f, moveDir.z * speed).magnitude;
+            if (_cc.isGrounded && HorizontalSpeed > 0.35f)
+            {
+                _bobPhase += dt * (IsSprinting ? 13.5f : 9.2f);
+            }
+            else
+            {
+                _bobPhase = Mathf.Lerp(_bobPhase, 0f, dt * 6f);
+            }
+        }
+
+        private void HandleCameraEffects(float dt)
+        {
+            if (CameraPivot == null) return;
+
+            float targetEye = IsDowned ? DownedEyeY : (IsCrouching ? CrouchEyeY : StandEyeY);
+            _currentEyeY = Mathf.Lerp(_currentEyeY, targetEye, 1f - Mathf.Exp(-12f * dt));
+
+            // Spring-damper camera landing dip
+            const float dipStiffness = 180f;
+            const float dipDamping = 18f;
+            float dipForce = -dipStiffness * _landDipOffset - dipDamping * _landDipVelocity;
+            _landDipVelocity += dipForce * dt;
+            _landDipOffset = Mathf.Clamp(_landDipOffset + _landDipVelocity * dt, -0.14f, 0.04f);
+
+            float bobAmp = IsDowned ? 0.014f : (IsSprinting ? 0.052f : 0.030f);
+            float bobY = Mathf.Sin(_bobPhase) * bobAmp;
+            float bobX = Mathf.Cos(_bobPhase * 0.5f) * bobAmp * 0.5f;
+
+            _shakeTrauma = Mathf.Max(0f, _shakeTrauma - dt * 2.1f);
+            float shakeSq = _shakeTrauma * _shakeTrauma;
+            float shakePitch = (Mathf.PerlinNoise(Time.time * 28f, 1.1f) * 2f - 1f) * 3.8f * shakeSq;
+            float shakeYaw = (Mathf.PerlinNoise(2.3f, Time.time * 28f) * 2f - 1f) * 3.2f * shakeSq;
+            float shakeRoll = (Mathf.PerlinNoise(Time.time * 24f, 7.7f) * 2f - 1f) * 2.4f * shakeSq;
+
+            _comedyRollTilt = Mathf.Lerp(_comedyRollTilt, 0f, 1f - Mathf.Exp(-8f * dt));
+            float downedRoll = IsDowned ? 9.5f : 0f;
+
+            CameraPivot.localPosition = new Vector3(bobX, _currentEyeY + bobY + _landDipOffset, 0f);
+            float finalPitch = Mathf.Clamp(_pitch - _recoilOffset.y + shakePitch, -86f, 86f);
+            CameraPivot.localRotation = Quaternion.Euler(finalPitch, _recoilOffset.x + shakeYaw, shakeRoll + _comedyRollTilt + downedRoll);
+
+            _fovKick = Mathf.Lerp(_fovKick, 0f, 1f - Mathf.Exp(-14f * dt));
+            if (PlayerCamera != null)
+            {
+                float targetFov = FieldOfView + (IsSprinting ? 5.5f : 0f) + _fovKick;
+                PlayerCamera.fieldOfView = Mathf.Lerp(PlayerCamera.fieldOfView, targetFov, 1f - Mathf.Exp(-10f * dt));
+            }
+        }
+
+        private readonly RaycastHit[] _sightHits = new RaycastHit[64];
+
+        public bool WorldRay(Ray ray, float range, out RaycastHit nearest, QueryTriggerInteraction triggers = QueryTriggerInteraction.Collide)
+        {
+            // Looking down from the rounded shoulder of the controller can hit the
+            // player's own capsule before a frog or a floor panel.
+            int count = Physics.RaycastNonAlloc(ray,_sightHits,range,~0,triggers);
+            nearest = default;
+            float closest = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = _sightHits[i];
+                if (hit.transform.IsChildOf(transform) || hit.distance >= closest) continue;
+                nearest = hit;
+                closest = hit.distance;
+            }
+            return closest < float.PositiveInfinity;
+        }
+
+        private void HandleInteractionRaycast()
+        {
+            CurrentInteractable = null;
+            CurrentPromptText = string.Empty;
+            if (PlayerCamera == null) return;
+
+            Ray ray = new Ray(PlayerCamera.transform.position, PlayerCamera.transform.forward);
+            if (WorldRay(ray, InteractDistance, out RaycastHit hit))
+            {
+                var interactable = hit.collider.GetComponentInParent<IInteractable>();
+                if (interactable != null && interactable.CanInteract())
+                {
+                    CurrentInteractable = interactable;
+                    CurrentPromptText = interactable.GetPromptText();
+                    if (GameInput.GetKeyDown(KeyCode.E))
+                    {
+                        interactable.Interact(gameObject);
+                    }
+                }
+            }
+        }
+
+        private void HandleCarriedPartner(float dt, GameStateManager gsm)
+        {
+            if (CarriedPartner == null) return;
+
+            if (!CarriedPartner.IsDowned || IsDowned)
+            {
+                ReleaseCarriedPartner(true);
+                return;
+            }
+
+            // Auto-revive when carried within 3.5m of HR Veronika / Medical Reception
+            var veronika = VeronikaBoothController.Instance;
+            if (veronika != null && Vector3.Distance(transform.position, veronika.transform.position) <= 3.5f)
+            {
+                var rescued = CarriedPartner;
+                rescued.SetDownedState(false);
+                ReleaseCarriedPartner(false);
+                LanCoopSession.Instance?.BroadcastReviveAction(rescued.PlayerId, true);
+                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f, 1.15f);
+                gsm?.RequestBanner(
+                    LocalizationDB.FormatT(
+                        "Вероника откачала напарника {0} на ресепшене!",
+                        "Veronika patched up {0} at HR Medical!",
+                        rescued.DisplayName),
+                    3.2f);
+                return;
+            }
+
+            _carryPartnerSyncTimer -= dt;
+            if (_carryPartnerSyncTimer <= 0f)
+            {
+                _carryPartnerSyncTimer = 0.08f;
+                Vector3 shoulderPos = transform.position + transform.right * 0.45f + Vector3.up * 0.85f;
+                LanCoopSession.Instance?.BroadcastPartnerCarry(CarriedPartner.PlayerId, true, shoulderPos);
+            }
+        }
+
+        public void ReleaseCarriedPartner(bool notifyRemote = true)
+        {
+            if (CarriedPartner == null) return;
+            var partner = CarriedPartner;
+            CarriedPartner = null;
+            partner.SetCarriedByLocal(false);
+            if (notifyRemote)
+            {
+                Vector3 dropPos = transform.position + transform.forward * 1.1f;
+                dropPos.y = 0.02f;
+                LanCoopSession.Instance?.BroadcastPartnerCarry(partner.PlayerId, false, dropPos);
+            }
+        }
+
+        public void SetCarriedByRemotePartner(bool carried, Vector3 shoulderPos)
+        {
+            _carriedByRemotePartner = carried && IsDowned;
+            _remoteCarrierShoulderPos = shoulderPos;
+        }
+
+        private void HandleUtilityHotkeys(GameStateManager gsm)
+        {
+            // [R] Shoulder-Carry Downed Teammate (or put down)
+            if (GameInput.GetKeyDown(KeyCode.R) && !IsDowned)
+            {
+                if (CarriedPartner != null)
+                {
+                    ReleaseCarriedPartner(true);
+                    StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.72f, 0.92f);
+                    gsm.RequestBanner(LocalizationDB.T("Напарник опущен на пол [R].", "Partner set down [R]."), 2.0f);
+                }
+                else if (gsm.CarriedCoder == null && CurrentInteractable is RemotePartnerAvatar downedPartner && downedPartner.IsDowned)
+                {
+                    CarriedPartner = downedPartner;
+                    downedPartner.SetCarriedByLocal(true);
+                    _carryPartnerSyncTimer = 0f;
+                    StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.82f, 0.86f);
+                    gsm.RequestBanner(
+                        LocalizationDB.FormatT(
+                            "Тащи {0} к Веронике (автоподъём) или нажми [R] опустить!",
+                            "Carry {0} to Veronika (auto-revive) or press [R] to drop!",
+                            downedPartner.DisplayName),
+                        3.2f);
+                }
+            }
+
+            // Quick Co-op Emotes: [F1] Point, [F2] Facepalm, [F3] Come Here, [F4] 90s Dance
+            if (!IsDowned && _emoteCooldown <= 0f)
+            {
+                CoopEmoteKind emote = CoopEmoteKind.None;
+                if (GameInput.GetKeyDown(KeyCode.F1)) emote = CoopEmoteKind.Point;
+                else if (GameInput.GetKeyDown(KeyCode.F2)) emote = CoopEmoteKind.Facepalm;
+                else if (GameInput.GetKeyDown(KeyCode.F3)) emote = CoopEmoteKind.ComeHere;
+                else if (IsF4PressedThisFrame()) emote = CoopEmoteKind.Dance90s;
+
+                if (emote != CoopEmoteKind.None)
+                {
+                    TriggerLocalEmote(emote, gsm);
+                }
+            }
+
+            if (IsDowned) return;
+
+            // [H] Drink Espresso Coffee (+35 HP, +40 Stamina)
+            if (GameInput.GetKeyDown(KeyCode.H))
+            {
+                if (gsm.CoffeeCharges > 0 && Health < MaxHealth)
+                {
+                    gsm.CoffeeCharges--;
+                    Health = Mathf.Min(MaxHealth, Health + 35f);
+                    Stamina = Mathf.Min(MaxStamina, Stamina + 40f);
+                    StudioAudioSystem.Instance?.PlaySfx("coffee_sip", 0.9f);
+                    gsm.RequestBanner(LocalizationDB.T("Эспрессо зарядил +35 HP", "Espresso restored +35 HP"), 2.0f);
+                }
+                else if (gsm.CoffeeCharges <= 0)
+                {
+                    gsm.RequestBanner(LocalizationDB.T("Кофе кончился — завари у кофемашины", "Out of coffee — brew more at the coffee machine"), 2.2f);
+                }
+            }
+
+            // [F] Throw / Pass Carried Subdued Coder in an arc
+            if (GameInput.GetKeyDown(KeyCode.F) && gsm.CarriedCoder is VibeCoderNPC carried)
+            {
+                Camera cam = PlayerCamera != null ? PlayerCamera : Camera.main;
+                Vector3 camFwd = cam != null ? cam.transform.forward : transform.forward;
+                Vector3 eyePos = cam != null ? cam.transform.position : (transform.position + Vector3.up * 1.45f);
+
+                float spawnDist = 0.85f;
+                if (Physics.Raycast(eyePos, camFwd, out RaycastHit wallHit, 1.2f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (!wallHit.transform.IsChildOf(transform))
+                        spawnDist = Mathf.Max(0.35f, wallHit.distance - 0.30f);
+                }
+
+                Vector3 throwOrigin = eyePos + camFwd * spawnDist;
+                Vector3 throwVelocity = camFwd * 10.5f + Vector3.up * 4.2f;
+
+                gsm.CarriedCoder = null;
+                carried.LaunchThrown(throwOrigin, throwVelocity);
+                LanCoopSession.Instance?.BroadcastCoderThrow(carried.NetId, throwOrigin, throwVelocity);
+                WeaponSystem.Instance?.RestoreWeaponAfterCarry();
+                StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.85f, 1.32f);
+                StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.55f, 1.25f);
+                AddRecoil(1.1f, 0f);
+                AddFovKick(1.4f);
+                gsm.RequestBanner(
+                    LocalizationDB.T("Бросок кадра! Напарник, лови!", "Coder tossed! Catch, partner!", "投出程序员！队友接住！"),
+                    2.4f);
+            }
+
+            // [G] Deploy Free Wi-Fi Bait at player's forward floor position
+            if (GameInput.GetKeyDown(KeyCode.G))
+            {
+                if (gsm.BaitStock > 0)
+                {
+                    Vector3 flatFwd = transform.forward;
+                    flatFwd.y = 0f;
+                    if (flatFwd.sqrMagnitude < 0.001f) flatFwd = Vector3.forward;
+                    flatFwd.Normalize();
+
+                    float placeDist = 1.4f;
+                    if (Physics.Raycast(transform.position + Vector3.up * 0.8f, flatFwd, out RaycastHit wallHit, 1.65f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        if (!wallHit.transform.IsChildOf(transform))
+                            placeDist = Mathf.Max(0.55f, wallHit.distance - 0.30f);
+                    }
+
+                    Vector3 baitPos = transform.position + flatFwd * placeDist;
+                    baitPos.y = 0f;
+
+                    gsm.BaitStock--;
+                    gsm.ActiveBaitPosition = baitPos;
+                    gsm.FreeWifiBaitActive = true;
+                    gsm.FreeWifiBaitTimer = 35f;
+                    SpawnOrMoveDeployedBaitProp(baitPos);
+                    StudioAudioSystem.Instance?.PlaySfx("bait_deploy", 0.9f);
+                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.65f, 1.25f);
+                    gsm.RequestBanner(LocalizationDB.T("Ноутбук с бесплатным Wi-Fi установлен здесь!", "Free Wi-Fi laptop bait deployed here!", "免费 Wi-Fi 诱饵笔记本已部署在此！"), 2.8f);
+                }
+                else
+                {
+                    gsm.RequestBanner(LocalizationDB.T("Нет наживки — пополни на столе ЯблоБука или у Вероники", "No bait — refill at the MacBook desk or Veronika", "没有诱饵——在笔记本桌或维罗妮卡处补充"), 2.2f);
+                }
+            }
+
+            // [C] Portable CO2 Cryo-Blast (requires Sidegrade.PortableCo2 — Q belongs 100% to weapon quick-toggle!)
+            if (GameInput.GetKeyDown(KeyCode.C) && gsm.HasUpgrade(Sidegrade.PortableCo2) && _co2Cooldown <= 0f)
+            {
+                _co2Cooldown = 12f;
+                gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 25f);
+                gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 8f);
+                if (WeaponSystem.Instance != null) WeaponSystem.Instance.SolderingHeat = 0f;
+
+                Vector3 blastCenter = transform.position + transform.forward * 2.0f + Vector3.up * 1.0f;
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(blastCenter, transform.forward, 28, new Color(0.78f, 0.96f, 1f));
+                StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.72f, 1.45f);
+
+                Collider[] cols = Physics.OverlapSphere(blastCenter, 3.6f);
+                for (int i = 0; i < cols.Length; i++)
+                {
+                    var npc = cols[i].GetComponentInParent<VibeCoderNPC>();
+                    if (npc == null || npc.State == CoderAIState.Carried || npc.State == CoderAIState.SeatedAtDesk) continue;
+                    Vector3 pushDir = (npc.transform.position - transform.position).normalized;
+                    npc.ApplyDamage(new DamageInfo
+                    {
+                        Amount = 14f,
+                        EgoBreakMultiplier = 2.0f,
+                        ArmorPiercing = 0.5f,
+                        Kind = DamageKind.Electric,
+                        HitPoint = npc.transform.position + Vector3.up,
+                        HitDirection = pushDir,
+                        Instigator = gameObject
+                    });
+                }
+
+                AddCameraShake(0.18f);
+                gsm.RequestBanner(LocalizationDB.T("Крио-импульс CO2 выпущен!", "CO2 cryo blast deployed!", "CO2 冰雾脉冲已释放！"), 2.2f);
+            }
+
+            // [P] Pager upgrade (-35 Security)
+            if (GameInput.GetKeyDown(KeyCode.P) && gsm.HasUpgrade(Sidegrade.Pager) && FloorThreatDirector.Instance.RaidCount > 0)
+            {
+                FloorThreatDirector.Instance.ClearRaid();
+                gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 35f);
+                StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f);
+                gsm.RequestBanner(LocalizationDB.T("Пейджер Крыши: внимание СБ снижено на 35!", "Roof Pager: Security heat reduced by 35!"), 2.6f);
+            }
+        }
+
+        private void SpawnOrMoveDeployedBaitProp(Vector3 worldPos)
+        {
+            if (_deployedBaitProp == null)
+            {
+                _deployedBaitProp = new GameObject("DeployedWifiBaitProp");
+
+                // Reuse authored CAD with embedded display; no primitive proxy or emissive floor disk.
+                var laptop = RuntimeModelLoader.TryInstantiateModel("Floor2_CAD", "f2_laptop", _deployedBaitProp.transform);
+                if (laptop == null)
+                    Debug.LogError("Wi-Fi bait CAD missing from GameAssetRegistry: Floor2_CAD/f2_laptop");
+                else
+                {
+                    laptop.name = "WifiBaitLaptopCAD";
+                    laptop.transform.localPosition = Vector3.up * .006f;
+                    foreach (var collider in laptop.GetComponentsInChildren<Collider>()) Destroy(collider);
+                }
+
+                var lightGo = new GameObject("WifiBeaconLight");
+                lightGo.transform.SetParent(_deployedBaitProp.transform, false);
+                lightGo.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+                _baitLight = lightGo.AddComponent<Light>();
+                _baitLight.type = LightType.Point;
+                _baitLight.color = new Color(0.25f, 0.90f, 1.0f);
+                _baitLight.range = 1.2f;
+                _baitLight.intensity = .22f;
+                _baitLight.shadows = LightShadows.None;
+            }
+
+            _deployedBaitProp.transform.position = worldPos;
+            _deployedBaitProp.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f);
+            _deployedBaitProp.SetActive(true);
+        }
+
+        private void UpdateDeployedBaitVisual(GameStateManager gsm)
+        {
+            if (_deployedBaitProp == null) return;
+            if (!gsm.FreeWifiBaitActive)
+            {
+                if (_deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(false);
+                return;
+            }
+
+            if (!_deployedBaitProp.activeSelf) _deployedBaitProp.SetActive(true);
+            if (_baitLight != null)
+                _baitLight.intensity = .20f + .035f * Mathf.Sin(Time.time * 3f);
+        }
+
+        public void AddRecoil(float pitchKick, float yawKick)
+        {
+            _recoilVelocity += new Vector2(yawKick * 6f, pitchKick * 10f);
+        }
+
+        public void AddCameraShake(float trauma)
+        {
+            _shakeTrauma = Mathf.Clamp01(_shakeTrauma + trauma);
+        }
+
+        public void AddFovKick(float kick)
+        {
+            _fovKick = Mathf.Clamp(_fovKick + kick, -4f, 9f);
+        }
+
+        public void TriggerHitstop(float seconds)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            float dur = Mathf.Clamp(seconds, 0.025f, 0.055f);
+            if (_hitstopRoutine != null) StopCoroutine(_hitstopRoutine);
+            _hitstopRoutine = StartCoroutine(HitstopCoroutine(dur));
+        }
+
+        private IEnumerator HitstopCoroutine(float duration)
+        {
+            Time.timeScale = 0.06f;
+            yield return new WaitForSecondsRealtime(duration);
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CurrentScreen == GameScreen.Playing)
+            {
+                Time.timeScale = 1f;
+            }
+            _hitstopRoutine = null;
+        }
+
+        private void CancelHitstop()
+        {
+            if (_hitstopRoutine != null)
+            {
+                StopCoroutine(_hitstopRoutine);
+                _hitstopRoutine = null;
+            }
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CurrentScreen == GameScreen.Playing)
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        private static bool IsF4PressedThisFrame()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            return kb != null && kb.f4Key.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.F4);
+#endif
+        }
+
+        private void TriggerLocalEmote(CoopEmoteKind emote, GameStateManager gsm)
+        {
+            _emoteCooldown = 0.45f;
+            LanCoopSession.Instance?.BroadcastEmote(emote);
+
+            string sfx = emote switch
+            {
+                CoopEmoteKind.Dance90s => "slot_win_fanfare",
+                CoopEmoteKind.ComeHere => "radio_chirp",
+                CoopEmoteKind.Facepalm => "land_thud",
+                _ => "case_tick"
+            };
+            float pitch = emote switch
+            {
+                CoopEmoteKind.Facepalm => 0.75f,
+                CoopEmoteKind.ComeHere => 1.2f,
+                CoopEmoteKind.Dance90s => 1.15f,
+                _ => 1.05f
+            };
+            StudioAudioSystem.Instance?.PlaySfx(sfx, 0.72f, pitch);
+
+            string banner = emote switch
+            {
+                CoopEmoteKind.Point => LocalizationDB.T("Жест [F1]: Туда!", "Emote [F1]: Pointing ahead!"),
+                CoopEmoteKind.Facepalm => LocalizationDB.T("Жест [F2]: Рукалицо...", "Emote [F2]: Facepalm..."),
+                CoopEmoteKind.ComeHere => LocalizationDB.T("Жест [F3]: Все ко мне!", "Emote [F3]: Come here!"),
+                CoopEmoteKind.Dance90s => LocalizationDB.T("Жест [F4]: Танцы 90-х!", "Emote [F4]: 90s Dance!"),
+                _ => string.Empty
+            };
+            if (!string.IsNullOrEmpty(banner))
+            {
+                gsm?.RequestBanner(banner, 2.0f);
+            }
+        }
+
+        public void ReviveFromDowned()
+        {
+            if (!IsDowned) return;
+            IsDowned = false;
+            DownedBleedoutTimer = 0f;
+            _carriedByRemotePartner = false;
+            Health = MaxHealth * 0.65f;
+            Stamina = MaxStamina * 0.75f;
+            SteamProximityVoice.Instance?.SetLocalKnockedOut(false);
+            LanCoopSession.Instance?.NotifyLocalDowned(false);
+            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.15f);
+            GameStateManager.Instance?.RequestBanner(
+                LocalizationDB.T("Напарник поднял тебя! (+65 HP)", "Partner revived you! (+65 HP)"),
+                3.0f);
+        }
+
+        public void ApplySurfaceDrift(Vector3 velocityDelta)
+        {
+            velocityDelta.y = 0f;
+            _externalImpulseVel = Vector3.ClampMagnitude(_externalImpulseVel + velocityDelta, 6f);
+        }
+
+        public void ApplyComedyKnockback(Vector3 impulse, string jokeLine)
+        {
+            _externalImpulseVel += impulse;
+            if (impulse.y > 0.5f && _cc != null && _cc.isGrounded)
+            {
+                _verticalVel = Mathf.Max(_verticalVel, Mathf.Clamp(impulse.y, 2.2f, 5.5f));
+            }
+            _comedyRollTilt = UnityEngine.Random.value < 0.5f ? -14f : 14f;
+            AddCameraShake(0.32f);
+            AddFovKick(3.2f);
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.88f, 1.15f);
+            if (!string.IsNullOrEmpty(jokeLine))
+            {
+                GameStateManager.Instance?.RequestBanner(jokeLine, 3.0f);
+            }
+        }
+
+        public void TakeDamage(float amount, Vector3 sourceWorldPos)
+        {
+            if (amount <= 0f || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            if (IsDowned) return;
+
+            _damageSlowTimer = _damageSlowDuration;
+            DamageIndicatorAlpha = 1f;
+            Health = Mathf.Max(0f, Health - amount);
+            AddCameraShake(Mathf.Clamp01(amount / 45f));
+
+            Vector3 toSource = sourceWorldPos - transform.position;
+            toSource.y = 0f;
+            if (toSource.sqrMagnitude > 0.001f)
+            {
+                Vector3 local = transform.InverseTransformDirection(toSource.normalized);
+                LastDamageAngleDeg = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+            }
+
+            OnPlayerDamaged?.Invoke(amount);
+
+            if (Health <= 0f)
+            {
+                var gsm = GameStateManager.Instance;
+                bool coopAlive = LanCoopSession.Instance != null && LanCoopSession.Instance.ConnectedPlayerCount > 1;
+                if (coopAlive)
+                {
+                    EnterDownedState(gsm);
+                }
+                else
+                {
+                    TriggerKnockout(gsm);
+                }
+            }
+        }
+
+        private void EnterDownedState(GameStateManager gsm)
+        {
+            CancelHitstop();
+            IsDowned = true;
+            DownedBleedoutTimer = DownedBleedoutDuration;
+            _carriedByRemotePartner = false;
+            ReleaseCarriedPartner(true);
+
+            if (gsm != null && gsm.CarriedCoder is VibeCoderNPC carried)
+            {
+                Vector3 dropPos = transform.position + transform.forward * 0.8f;
+                dropPos.y = 0.01f;
+                gsm.CarriedCoder = null;
+                carried.DropFromCarry(dropPos);
+            }
+
+            SteamProximityVoice.Instance?.SetLocalKnockedOut(true);
+            LanCoopSession.Instance?.NotifyLocalDowned(true);
+            StudioAudioSystem.Instance?.PlaySfx("land_thud", 0.95f, 0.72f);
+            gsm?.RequestBanner(
+                LocalizationDB.T(
+                    "ТЫ УПАЛ! Ползи к напарнику — [E] поднять или [R] донести до Вероники!",
+                    "YOU'RE DOWN! Crawl to your partner — [E] Revive or [R] Carry to Veronika!"),
+                4.2f);
+        }
+
+        private void TriggerKnockout(GameStateManager gsm)
+        {
+            CancelHitstop();
+            ReleaseCarriedPartner(true);
+            int fine = Mathf.Min(gsm.Cash, 50);
+            gsm.LastKnockoutFine = fine;
+            gsm.TrySpendCash(fine);
+            gsm.FailDefense();
+            if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.ClearRaid();
+            gsm.SecurityLevel = Mathf.Max(0, gsm.SecurityLevel - 30);
+            if (ElevatorBossController.Instance) ElevatorBossController.Instance.ResetAfterKnockout();
+            if (HowToVibeCoder.Floor2.Floor2Director.Instance) HowToVibeCoder.Floor2.Floor2Director.Instance.HandleKnockout();
+            CampaignProgress.Active?.HandleKnockout();
+            _knockoutTimer = 2.5f;
+            gsm.SetScreen(GameScreen.Knockout);
+        }
+
+        public void RecoverFromKnockout()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CurrentScreen == GameScreen.Knockout)
+            {
+                RecoverAtReception(gsm);
+            }
+        }
+
+        public void RecoverAtReception(GameStateManager gsm)
+        {
+            if (gsm == null) return;
+            CancelHitstop();
+            IsDowned = false;
+            DownedBleedoutTimer = 0f;
+            _carriedByRemotePartner = false;
+            _externalImpulseVel = Vector3.zero;
+            ReleaseCarriedPartner(true);
+            SteamProximityVoice.Instance?.SetLocalKnockedOut(false);
+            LanCoopSession.Instance?.NotifyLocalDowned(false);
+
+            Health = MaxHealth;
+            Stamina = MaxStamina;
+            gsm.CoffeeCharges = 2;
+            _damageSlowTimer = 0f;
+            _cc.enabled = false;
+            var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
+            transform.position = CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn);
+            _cc.enabled = true;
+            gsm.SetScreen(GameScreen.Playing);
+            gsm.RequestBanner(LocalizationDB.T("Медпункт HR: снаряжение при тебе. Смена продолжается.", "HR Medical: your gear is intact. Shift continues."));
+        }
+
+        public void SetSensitivity(float sens)
+        {
+            MouseSensitivity = PlayerLookPreferences.StoreSensitivity(sens);
+        }
+
+        public void SetFov(float fov)
+        {
+            FieldOfView = PlayerLookPreferences.StoreFov(fov);
+            if (PlayerCamera != null) PlayerCamera.fieldOfView = FieldOfView;
+        }
+    }
+}

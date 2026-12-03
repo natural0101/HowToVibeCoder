@@ -122,9 +122,12 @@ namespace HowToVibeCoder.Editor
             studioVolume.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/Wardrobe_StudioProfile.asset");
             stage.WardrobeCamera.GetUniversalAdditionalCameraData().volumeLayerMask = 1 << studioVolume.gameObject.layer;
 
+            ApplySprint2Layout(scene);
+
             // 9. Reflection Probes & Light Probe Group
             BuildProbes(archRoot.transform, layout);
             PrepareStaticLighting(archRoot, propsRoot, bossWallObj);
+            SceneShadowBudget.Apply(1);
             ConfigureBakeSettings();
 
             // 10. Guarantee 0 missing script warnings across entire scene
@@ -713,7 +716,7 @@ namespace HowToVibeCoder.Editor
                         new Vector3(2.40f, .06f, .38f), mats["architectural_bronze"], false);
                     string key = i == 0 ? "decal_door_tech" : i == 1 ? "decal_door_service" : rd.kind;
                     ArchPlate(parent, key, rd.plaqueRu, dp + new Vector3(0, 3.025f, rd.exitSignZ * .17f),
-                        rd.exitSignZ < 0 ? 0 : 180, 1.92f, .35f, mats);
+                        rd.exitSignZ < 0 ? 0 : 180, 1.30f, .23f, mats);
                     if (i >= 2) CreateBoxMesh(parent, $"TechDoorExitSign_{i}", dp + new Vector3(0, 3.38f, rd.exitSignZ * .15f), new Vector3(.46f, .16f, .08f), mats["banker_green"], false);
 
                     var lightGo = new GameObject($"TechDoorCorridorLight_{i}");
@@ -1192,7 +1195,8 @@ namespace HowToVibeCoder.Editor
                 kycCol.center = new Vector3(0f, 1.15f, 0f);
                 kycCol.size = new Vector3(3.4f, 2.3f, 1.85f);
                 kycBarricade.AddComponent<EntranceClaudeReaction>();
-                CreatePointLight(kycBarricade.transform, "KYC_HologramGlow", new Vector3(0f, 2.25f, 0.35f), new Color(0.22f, 0.85f, 1.0f), 3.2f, 5.5f, scaleForScene: false);
+                SceneShadowBudget.TuneKycHologram(kycBarricade);
+                CreatePointLight(kycBarricade.transform, "KYC_HologramGlow", new Vector3(0f, 2.25f, 0.35f), new Color(0.22f, 0.85f, 1.0f), 1.5f, 5.5f, scaleForScene: false);
                 if (LevelDesignStageConfig.HideAllCharacters)
                 {
                     kycBarricade.SetActive(false);
@@ -1327,24 +1331,14 @@ namespace HowToVibeCoder.Editor
 
         internal static void InstallLoreScreen(Transform parent, string design, Vector3 position, float yaw, float width, float height)
         {
-            string path = $"{MaterialsDir}/screen_{design}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!material)
-            {
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/UI/MonitorScreens/screen_{design}.png");
-                if (!texture) throw new InvalidOperationException($"Missing monitor artwork {design}");
-                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                material.SetTexture("_BaseMap", texture);
-                AssetDatabase.CreateAsset(material, path);
-            }
-            var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            screen.name = "Display_" + design;
-            UnityEngine.Object.DestroyImmediate(screen.GetComponent<Collider>());
-            screen.transform.SetParent(parent, false);
-            screen.transform.localPosition = position;
-            screen.transform.localRotation = Quaternion.Euler(0, yaw, 0);
-            screen.transform.localScale = new Vector3(width, height, 1f);
-            screen.GetComponent<MeshRenderer>().sharedMaterial = material;
+            if(design!="noc_server_telemetry")throw new InvalidOperationException("No manufactured monitor for "+design);
+            var screen=TryInstantiateEditorGlb("Assets/Models/Floor1_AAA/f1_noc_display.glb",parent);
+            if(!screen)throw new FileNotFoundException("Missing recessed NOC monitor CAD");
+            screen.name="Display_"+design;
+            screen.transform.localPosition=position;
+            // CAD LCD faces +Z after glTFast conversion; the rack front faces -Z.
+            screen.transform.localRotation=Quaternion.Euler(0,yaw+180,0);
+            screen.transform.localScale=Vector3.one;
         }
 
         private static void SpawnStationLandmark(Transform parent, string name, string glbBase, Vector3 pos, float yaw, Vector3 size, Material fallbackMat, StationKind? stationKind)
@@ -1630,7 +1624,7 @@ namespace HowToVibeCoder.Editor
             var sanc = new GameObject("HR_Veronika_SanctuaryArchitecture");
             CreateBoxMesh(sanc.transform, "ArcanaWalnutNiche", new Vector3(0, 3.47f, 15.40f),
                 new Vector3(3.00f, 2.04f, .09f), mats["dark_walnut"], false);
-            BuildSign(sanc.transform, "decal_arcana_banner", "ARCANA", new Vector3(0,3.39f,15.19f), 0, 1.83f, 1.83f, mats);
+            ArchPlate(sanc.transform,"HRDepartmentPlate","ОТДЕЛ КАДРОВ",new Vector3(0,3.10f,15.19f),0,1.72f,.28f,mats);
 
             var counter = PlaceModel(sanc.transform, "reception_counter_aaa", b, 180f);
             if (Floor1AAAUpgradeIngestor.HasAaaAsset("f1_reception_desk.glb"))

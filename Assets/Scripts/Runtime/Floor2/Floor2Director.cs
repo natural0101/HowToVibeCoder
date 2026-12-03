@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    public sealed class Floor2Director : MonoBehaviour, ICampaignHudSource
+    {
+        public static Floor2Director Instance { get; private set; }
+        public Transform EntryAnchor;
+        public HRDirectorBoss Boss;
+        public bool Briefed, Finished;
+        public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
+        public bool InterviewVerified, CatRecruited;
+        public float Elapsed;
+        public event Action OnCompleted;
+        private float _frogSpawnTimer;
+        private int _frogSpawnIndex;
+        private readonly List<BugFrogNPC> _frogs = new();
+        public bool ReadyForDirector => (CompletedNodes & 7) == 7;
+        public Vector3 EntryPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0f, .05f, 20f);
+        public string ObjectiveText => Objective;
+        public bool BossActive => Boss && Boss.Active;
+        public string BossTitle => LocalizationDB.T("МАКС СПРИНТ-МАСТЕР", "MAX, THE SPRINT MASTER");
+        public float BossHp => Boss ? Boss.Health : 0f;
+        public float BossMaxHp => Boss ? Boss.MaxHealth : 1f;
+        public float BossShield => Boss ? Boss.MonitorHealth.Sum() : 0f;
+        public float BossMaxShield => HRDirectorBoss.MonitorMaxHealth * 3f;
+        public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
+        public string BossHint => Boss ? Boss.Hint : "";
+        private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs, bool interview, string language) _objectiveKey;
+        private string _objectiveCache;
+        public string Objective
+        {
+            get
+            {
+                if (BossActive) return Boss.Hint;
+                var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords, FrogsDelivered, InterviewVerified, LocalizationDB.CurrentLanguage);
+                if (_objectiveCache == null || !_objectiveKey.Equals(key)) { _objectiveKey = key; _objectiveCache = BuildObjective(); }
+                return _objectiveCache;
+            }
+        }
+        private string BuildObjective()
+        {
+                if (Finished) return LocalizationDB.T("Этаж пройден. Лифт готов к следующему отделу.", "Floor complete. The lift is ready for the next department.");
+                if (Boss && Boss.Defeated) return Verdict == 0
+                    ? LocalizationDB.T("Подпиши акт у питч-арены: остановить созвоны или оставить запись.", "Sign the arena report: stop the calls or preserve the recording.")
+                    : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift.");
+                if (BossActive) return Boss.Hint;
+                if (!Briefed) return LocalizationDB.T("Поговори с Алисой у входа в отдел.", "Talk to Alice at the department entrance.");
+                if (ReadyForDirector) return LocalizationDB.T("Три узла восстановлены. Запусти ретро-созвон на питч-арене.", "Three systems restored. Start the retrospective in the pitch arena.");
+                var tasks = new List<string>();
+                if ((CompletedNodes & 1) == 0) tasks.Add(LocalizationDB.FormatT("Онбординг: жабычи {0}/3", "Onboarding: bug-frogs {0}/3", FrogsDelivered));
+                if ((CompletedNodes & 2) == 0) tasks.Add(LocalizationDB.FormatT("Архив: дела {0}/3", "Archive: records {0}/3", RecordCount));
+                if ((CompletedNodes & 4) == 0) tasks.Add(InterviewVerified
+                    ? LocalizationDB.T("Подтверди собеседование", "Confirm the interview")
+                    : LocalizationDB.T("Раскрой удалёнщика кольцевой лампой", "Expose the remote worker with a ring light"));
+                return string.Join("   ", tasks);
+        }
+        public int RecordCount => ((EmployeeRecords & 1) != 0 ? 1 : 0) + ((EmployeeRecords & 2) != 0 ? 1 : 0) + ((EmployeeRecords & 4) != 0 ? 1 : 0);
+
+        private void Awake() { Instance = this; CampaignHud.Source = this; }
+        private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; }
+        private void Start() => ConfigureScene();
+        public void ConfigureScene()
+        {
+            EntryAnchor ??= GameObject.Find("F2_Entry")?.transform;
+            if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
+            var gsm = GameStateManager.Instance;
+            if (!gsm) return;
+            gsm.CurrentFloor = 2;
+            gsm.HasStartedShift = true;
+            // Every required verb has an unlimited, reachable source. Existing paid upgrades stay intact.
+            gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.BareHands) | (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.CaptureNet);
+            if (gsm.CurrentScreen == GameScreen.MainMenu) gsm.SetScreen(GameScreen.Playing);
+        }
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (!gsm || gsm.CurrentScreen != GameScreen.Playing || Finished) return;
+            Elapsed += Time.deltaTime;
+            _frogs.RemoveAll(frog => !frog);
+            _frogSpawnTimer -= Time.deltaTime;
+            if (_frogSpawnTimer <= 0f && _frogs.Count < 3)
+            {
+                _frogSpawnTimer = 4f;
+                Vector3[] nests = { new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f) };
+                var frog = new GameObject("F2_JabaFrog").AddComponent<BugFrogNPC>();
+                frog.Initialize((_frogSpawnIndex++ % 3) == 2 ? BugFrogTier.Crash4Dollar : BugFrogTier.Syntax2Dollar,
+                    nests[(_frogSpawnIndex - 1) % nests.Length]);
+                _frogs.Add(frog);
+            }
+        }
+        public void Briefing()
+        {
+            Briefed = true;
+            var gsm = GameStateManager.Instance;
+            gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
+            gsm.RequestBanner(LocalizationDB.T(
+                "Алиса: Макс запер лифт на вечное ретро. Разбери жабычей онбординга, верни три дела в архив и проведи собеседование. Порядок выбирай сам.",
+                "Alice: Max locked the lift in an endless retrospective. Clear onboarding's bug-frogs, recover three records and finish the interview. Any order works."), 7f);
+        }
+        public bool SubmitFrogs()
+        {
+            if ((CompletedNodes & 1) != 0) return false;
+            var gsm = GameStateManager.Instance;
+            int take = Mathf.Min(3 - FrogsDelivered, gsm.PocketFrogCount);
+            if (take <= 0) { Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding."); return false; }
+            int value = Mathf.RoundToInt(gsm.PocketFrogValue * (take / (float)gsm.PocketFrogCount));
+            gsm.PocketFrogCount -= take; gsm.PocketFrogValue = Mathf.Max(0, gsm.PocketFrogValue - value);
+            FrogsDelivered += take;
+            if (FrogsDelivered >= 3) CompleteNode(0);
+            else Banner("Партия принята. Нужно ещё жабычей.", "Batch accepted. Bring the remaining bug-frogs.");
+            return true;
+        }
+        public void RegisterEmployee(Floor2EmployeeRole role)
+        {
+            int index = (int)role;
+            if (index < 3) EmployeeRecords |= 1 << index;
+            if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
+            if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
+            Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.");
+        }
+        public bool SubmitArchive()
+        {
+            if (RecordCount < 3) { Banner("Нужны дела коуча, чемпиона питчей и лида дизайн-системы.", "Recover the coach, pitch champion and design lead records."); return false; }
+            return CompleteNode(1);
+        }
+        public bool SubmitInterview()
+        {
+            if (!InterviewVerified) { Banner("Включи кольцевую лампу, раскрой удалёнщика и заверши оформление.", "Use a ring light to reveal the remote worker, then process them."); return false; }
+            return CompleteNode(2);
+        }
+        public bool CompleteNode(int node)
+        {
+            int bit = 1 << node;
+            if (node < 0 || node > 2 || (CompletedNodes & bit) != 0) return false;
+            CompletedNodes |= bit;
+            GameStateManager.Instance.AddCash(200, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
+            if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
+            return true;
+        }
+        public bool BeginBoss()
+        {
+            if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first."); return false; }
+            if (!Boss || Boss.Defeated) return false;
+            Boss.BeginEncounter(); return true;
+        }
+        public void BossCompleted()
+        {
+            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+            Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.");
+        }
+        public bool ChooseVerdict(int choice)
+        {
+            if (!Boss || !Boss.Defeated) { Banner("Сначала заверши бой с Максом, затем подпиши акт.", "Defeat Max before signing the report."); return false; }
+            if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open."); return false; }
+            if (choice != 1 && choice != 2) return false;
+            Verdict = choice;
+            GameStateManager.Instance.AddCash(choice == 1 ? 1200 : 900,
+                LocalizationDB.T("Акт продуктового отдела", "Product department report"));
+            Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.");
+            return true;
+        }
+        public bool CompleteFloor()
+        {
+            if (Verdict == 0) { Banner("Для лифта нужен подписанный акт. Заверши бой и выбери решение у арены.", "The lift requires a signed report. Finish the fight and choose an arena verdict."); return false; }
+            if (Finished) return false;
+            Finished = true;
+            Banner("Этаж 2 пройден. Дизайн, продукт и кофейный коучинг — закрыто.", "Floor 2 complete. Design, product and coffee coaching — cleared.");
+            OnCompleted?.Invoke(); return true;
+        }
+        public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
+        private static void Banner(string ru, string en) => GameStateManager.Instance?.RequestBanner(LocalizationDB.T(ru, en), 4.5f);
+
+        [Serializable] public sealed class Snapshot
+        {
+            public bool Briefed, Finished, InterviewVerified, CatRecruited;
+            public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
+            public float Elapsed;
+            public HRDirectorBoss.Snapshot Boss;
+            public Floor2Employee.Snapshot[] Employees;
+        }
+        public Snapshot CaptureState() => new Snapshot { Briefed = Briefed, Finished = Finished,
+            InterviewVerified = InterviewVerified, CatRecruited = CatRecruited, CompletedNodes = CompletedNodes,
+            EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
+            Boss = Boss?.CaptureState(), Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray() };
+        public void RestoreState(Snapshot saved)
+        {
+            if (saved == null) return;
+            Briefed = saved.Briefed; Finished = saved.Finished; InterviewVerified = saved.InterviewVerified;
+            CatRecruited = saved.CatRecruited; CompletedNodes = saved.CompletedNodes & 7;
+            EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
+            Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
+            if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
+            Boss?.RestoreState(saved.Boss);
+            foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
+            {
+                var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e.Role == employee.Role);
+                if (state != null) employee.RestoreState(state);
+            }
+        }
+    }
+}

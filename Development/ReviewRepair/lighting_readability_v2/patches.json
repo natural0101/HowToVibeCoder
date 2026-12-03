@@ -1,0 +1,57 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.86f,.91f,1),2.6f,5.4f,112,false);",
+    "new": "new Color(.86f,.91f,1),10f,5.4f,112,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(1,.90f,.76f),8,5.5f,84,false);",
+    "new": "new Color(1,.90f,.76f),14,5.5f,84,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.92f,.96f,1),1.6f,3.5f,110,false);",
+    "new": "new Color(.92f,.96f,1),4.8f,3.5f,110,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "new Color(.93f,.96f,1),1.2f,3,115,false);",
+    "new": "new Color(.93f,.96f,1),4f,3,115,false);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "new Color32(132,128,119,255)",
+    "new": "new Color32(112,108,100,255)"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "light.type=LightType.Spot;light.spotAngle=110;light.innerSpotAngle=75;",
+    "new": "light.type=LightType.Spot;light.spotAngle=92;light.innerSpotAngle=62;"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "light.range=9;light.intensity=8f;",
+    "new": "light.range=9;light.intensity=14f;"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "material.SetColor(property,new Color(.075f,.088f,.10f,1).gamma);",
+    "new": "material.SetColor(property,new Color(.22f,.25f,.28f,1).gamma);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "light.transform.position=new Vector3(light.transform.position.x,3.8f,light.transform.position.z);",
+    "new": "light.transform.position=new Vector3(light.transform.position.x,2.6f,light.transform.position.z);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\Floor2SceneBuilder.Lighting.cs",
+    "old": "// Soft return light reaches the underside of the actual ceiling.",
+    "new": "// Broad indirect return: keep the proxy away from the ceiling to avoid isolated white discs."
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorSceneBuilder.cs",
+    "old": "if(collision)BoundsCollider(go);return go;",
+    "new": "if(id==\"f3_wall\" || id==\"f4_wall\") DepartmentWallMaterialBuilder.Apply(go,id);\n            if(collision)BoundsCollider(go);return go;"
+  }
+]

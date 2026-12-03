@@ -1,0 +1,213 @@
+{
+  "status": "CPU_PROVEN_GEOMETRY_PENDING_LIVE_AB",
+  "sourcePatches": [
+    {
+      "scope": "f4",
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\visual_staging\\build_cad.py",
+      "old": "for x in (-1.25,1.25):box('Suite entry upright',(x,0,1.37),(.06,.12,2.74),steel,.008)",
+      "new": "for x in (-1.25,1.25):box('Suite entry upright',(x,0,1.255),(.06,.12,2.51),steel,.008)",
+      "sourceSha256": "7e84f3b1d78ae1b8d6dd1bd48c576bff9c9db53ea4b7f3504855c72e3155821b"
+    },
+    {
+      "scope": "f2",
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\BuildTools\\generate_floor2_fitout.py",
+      "old": "for x in [-1.25,1.25]:box('Door portal jamb',(x,0,1.6),(.07,.17,3.2),black,.007)",
+      "new": "for x in [-1.25,1.25]:box('Door portal jamb',(x,0,1.5825),(.07,.17,3.165),black,.007)",
+      "sourceSha256": "4bd55614b8d86fa4aaa61c94c240513dc3d11d6322a280cecba609e74743c327"
+    },
+    {
+      "scope": "f2",
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\BuildTools\\generate_floor2_fitout.py",
+      "old": "box('Door transom infill',(0,0,3.8),(2.57,.16,1.2),white,.012)",
+      "new": "box('Door transom infill',(0,0,3.8175),(2.57,.16,1.165),white,.012)",
+      "sourceSha256": "4bd55614b8d86fa4aaa61c94c240513dc3d11d6322a280cecba609e74743c327"
+    }
+  ],
+  "assets": [
+    {
+      "scope": "f4",
+      "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Floor4_CAD\\f4_room_header.glb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_fix\\Assets\\Models\\Floor4_CAD\\f4_room_header.glb",
+      "before": {
+        "min": [
+          -1.2799999713897705,
+          0,
+          -0.10000000149011612
+        ],
+        "max": [
+          1.2799999713897705,
+          2.7960000038146973,
+          0.11499999463558197
+        ],
+        "triangles": 752,
+        "primitives": 2,
+        "materials": [
+          {
+            "name": "Brushed stainless",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.33716362714767456,
+                0.3613067865371704,
+                0.3762621283531189,
+                1
+              ],
+              "metallicFactor": 0.8500000238418579,
+              "roughnessFactor": 0.27000001072883606
+            }
+          },
+          {
+            "name": "Graphite anodized alloy",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.024157632142305374,
+                0.028426039963960648,
+                0.03189603239297867,
+                1
+              ],
+              "metallicFactor": 0.6499999761581421,
+              "roughnessFactor": 0.3199999928474426
+            }
+          }
+        ],
+        "sha256": "2287272e31db487e619fcf79fe81fe8671806972beb864cf72b98cb1b4a86b18"
+      },
+      "after": {
+        "min": [
+          -1.2799999713897705,
+          0,
+          -0.10000000149011612
+        ],
+        "max": [
+          1.2799999713897705,
+          2.7960000038146973,
+          0.11499999463558197
+        ],
+        "triangles": 752,
+        "primitives": 2,
+        "materials": [
+          {
+            "name": "Brushed stainless",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.33716362714767456,
+                0.3613067865371704,
+                0.3762621283531189,
+                1
+              ],
+              "metallicFactor": 0.8500000238418579,
+              "roughnessFactor": 0.27000001072883606
+            }
+          },
+          {
+            "name": "Graphite anodized alloy",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.024157632142305374,
+                0.028426039963960648,
+                0.03189603239297867,
+                1
+              ],
+              "metallicFactor": 0.6499999761581421,
+              "roughnessFactor": 0.3199999928474426
+            }
+          }
+        ],
+        "sha256": "3305beae4ee91acd8fa51f8580e1541c2e478dca091cba4c2750d765b7e7363a"
+      },
+      "maxBoundsDelta": 0.0
+    },
+    {
+      "scope": "f2",
+      "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Floor2_CAD\\f2_door_portal.glb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_fix\\Assets\\Models\\Floor2_CAD\\f2_door_portal.glb",
+      "before": {
+        "min": [
+          -1.284999966621399,
+          0,
+          -0.08500000089406967
+        ],
+        "max": [
+          1.2850000858306885,
+          4.399999618530273,
+          0.08500000089406967
+        ],
+        "triangles": 752,
+        "primitives": 2,
+        "materials": [
+          {
+            "name": "Black anodized frame",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.013702083379030228,
+                0.01850022003054619,
+                0.020288562402129173,
+                1
+              ],
+              "metallicFactor": 0.7200000286102295,
+              "roughnessFactor": 0.3499999940395355
+            }
+          },
+          {
+            "name": "Warm white mineral plaster",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.7991027235984802,
+                0.7991027235984802,
+                0.7011018991470337,
+                1
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.7400000095367432
+            }
+          }
+        ],
+        "sha256": "318aec7be65dfbcea291298fd30b31a4f50b087ee15d52acd653c0ce505c586f"
+      },
+      "after": {
+        "min": [
+          -1.284999966621399,
+          0,
+          -0.08500000089406967
+        ],
+        "max": [
+          1.2850000858306885,
+          4.400000095367432,
+          0.08500000089406967
+        ],
+        "triangles": 752,
+        "primitives": 2,
+        "materials": [
+          {
+            "name": "Black anodized frame",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.013702083379030228,
+                0.01850022003054619,
+                0.020288562402129173,
+                1
+              ],
+              "metallicFactor": 0.7200000286102295,
+              "roughnessFactor": 0.3499999940395355
+            }
+          },
+          {
+            "name": "Warm white mineral plaster",
+            "pbrMetallicRoughness": {
+              "baseColorFactor": [
+                0.7991027235984802,
+                0.7991027235984802,
+                0.7011018991470337,
+                1
+              ],
+              "metallicFactor": 0,
+              "roughnessFactor": 0.7400000095367432
+            }
+          }
+        ],
+        "sha256": "5bd13b2ee322058136a1fadefdd46fe365063403f92bb0382c7e11f615f6e592"
+      },
+      "maxBoundsDelta": 4.76837158203125e-07
+    }
+  ],
+  "interpretation": "F4 screen triangle is exactly projected onto the overlapping room-header side faces. F2 portal overlap independently proved, but not yet identified as its screenshot defect."
+}

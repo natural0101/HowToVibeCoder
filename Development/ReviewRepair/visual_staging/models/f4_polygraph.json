@@ -1,0 +1,21 @@
+{
+  "name": "f4_polygraph",
+  "triangles": 13248,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 8,
+  "boundsBlender": [
+    [
+      -0.824999988079071,
+      -0.36000001430511475,
+      0.0
+    ],
+    [
+      0.824999988079071,
+      0.36000001430511475,
+      1.2999999523162842
+    ]
+  ],
+  "sha256": "433443c6622f92d48b54f2c43f1d2cfd2d49c0d83c4a4cd149b3ef48e9dfe5d3",
+  "bytes": 731836
+}

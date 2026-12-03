@@ -1,0 +1,14 @@
+{
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\Assets\\Models\\ReviewCandidates\\f4_wall_cassette_preview.glb",
+  "targetAssetPath": "Assets/Models/ReviewCandidates/f4_wall_cassette_preview.glb",
+  "sha256": "77c6a810b99ff9246433a960056fb6d82556cbffea0ee0308a3ab4454c7fdd62",
+  "script": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\preview_one_wall.cs",
+  "targetInstanceWorldPosition": [
+    -7,
+    0,
+    14
+  ],
+  "sourceOnly": true,
+  "executed": false,
+  "productionAssetReplaced": false
+}

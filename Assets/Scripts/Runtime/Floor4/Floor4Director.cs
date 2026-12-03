@@ -1,0 +1,144 @@
+using System;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor4
+{
+    public sealed class Floor4Director : MonoBehaviour, ICampaignHudSource, ICampaignProgress
+    {
+        public static Floor4Director Instance { get; private set; }
+        public Transform EntryAnchor;
+        public NDAWardenBoss Boss;
+        public HowToVibeCoder.Narrative.LunEmergencyExitPresentation ExitPresentation;
+        public bool Briefed, LeaksSealed, IdentityVerified, Finished;
+        public int FrogsDelivered, KeyMask, LaserMask, Verdict;
+        public event Action OnCompleted;
+        public int AuditMask, EvidenceChoice;
+        public int AuditCount => (AuditMask & 1) + ((AuditMask >> 1) & 1) + ((AuditMask >> 2) & 1);
+        public int FloorIndex => 4;
+        public bool FloorFinished => Finished;
+        public Vector3 RespawnPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0, .05f, 20);
+        public bool ReadyForBoss => LeaksSealed && IdentityVerified && (LaserMask & 7) == 7;
+        public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 4 закрыт. Акт сохранён.", "Floor 4 cleared. Report recorded.")
+            : Boss && Boss.Defeated ? (Verdict == 0 ? LocalizationDB.T("Вернись к Виктории: выбери судьбу архива NDA и подпиши акт.", "Return to Viktoria: decide the NDA archive's fate and sign the report.") : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
+            : BossActive ? Boss.Hint
+            : !Briefed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
+            : ReadyForBoss ? LocalizationDB.T("Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.", "Leaks sealed, identity verified, network disabled. Open the NDA archive.")
+             : !LeaksSealed ? string.Format(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
+            : string.Format(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1));
+        public bool BossActive => Boss && Boss.Active;
+        public string BossTitle => LocalizationDB.T("ХРАНИТЕЛЬ NDA", "NDA WARDEN");
+        public float BossHp => Boss ? Boss.Health : 0;
+        public float BossMaxHp => Boss ? Boss.MaxHealth : 1;
+        public float BossShield => Boss ? Boss.RemainingDroneHealth : 0;
+        public float BossMaxShield => Boss ? Boss.DroneMaxHealth * 4 : 1;
+        public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
+        public string BossHint => Boss ? Boss.Hint : "";
+        private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
+        private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; if (ReferenceEquals(CampaignProgress.Active, this)) CampaignProgress.Active = null; }
+        private void Start()
+        {
+            if (!EntryAnchor) EntryAnchor = GameObject.Find("F4_Entry")?.transform;
+            if (!Boss) Boss = FindFirstObjectByType<NDAWardenBoss>();
+            var g = GameStateManager.Instance;
+            if (!g) return;
+            g.CurrentFloor = 4; g.HasStartedShift = true;
+            g.OwnedWeaponsMask |= (1 << (int)WeaponType.Belt) | (1 << (int)WeaponType.CaptureNet) | (1 << (int)WeaponType.SolderingIron);
+            if (g.CurrentScreen == GameScreen.MainMenu) g.SetScreen(GameScreen.Playing);
+        }
+        public void Briefing()
+        {
+            Briefed = true;
+            Banner("Виктория: Сверь журналы трёх удалённых терминалов и выбери причину утечки на стойке аудита. Два биоключа откроют полиграф; три лазерных узла — путь к архиву. В бою сначала разбей камеры Хранителя.",
+                "Viktoria: Compare logs from three remote terminals and identify the leak at the audit desk. Two biometric keys unlock the polygraph; three laser nodes clear the archive route. In combat, destroy the Warden's cameras first.",
+                "维多利亚：核对三个远程终端的日志，在审计台判断泄漏原因。两枚生物密钥用于测谎仪，关闭三个激光节点可通往档案室。战斗时先摧毁守卫的摄像头。");
+        }
+        public void ReadAuditTerminal(int index)
+        {
+            if (index < 0 || index > 2) return;
+            AuditMask |= 1 << index;
+            switch (index)
+            {
+                case 0: Banner("Журнал 1/3: личные биоключи сотрудников не покидали сейф. Входы подписаны исправно.", "Log 1/3: employee biometric keys never left the safe. Personal sign-ins have valid signatures.", "日志 1/3：员工生物密钥从未离开保险柜。个人登录签名有效。"); break;
+                case 1: Banner("Журнал 2/3: один сервисный токен запросил архив с двух узлов в одну секунду.", "Log 2/3: the same service token requested the archive from two nodes in the same second.", "日志 2/3：同一服务令牌在同一秒从两个节点请求访问档案。"); break;
+                case 2: Banner("Журнал 3/3: повторный запрос принят без нового одноразового кода. Сервисный токен можно воспроизвести.", "Log 3/3: a repeated request was accepted without a new one-time code. The service token can be replayed.", "日志 3/3：重复请求未使用新的一次性验证码也被接受。服务令牌可被重放。"); break;
+            }
+        }
+        // Preserve the legacy scene entry point while replacing the repeated frog objective.
+        public void SubmitFrogs() => ChooseEvidence(1);
+        public void ChooseEvidence(int choice)
+        {
+            if (LeaksSealed) { Banner("Причина установлена. Сервисный токен отозван, утечка закрыта.", "Cause confirmed. Service token revoked; leak sealed.", "原因已确认。服务令牌已撤销，泄漏已封堵。"); return; }
+            if (AuditMask != 7) { Banner("Сначала прочитай все три журнала удалённых терминалов.", "Read all three remote-terminal logs first.", "请先阅读三个远程终端的日志。"); return; }
+            if (choice != 2)
+            { Banner("Личные ключи не покидали сейф. Сравни время запросов и проверку одноразового кода.", "Personal keys never left the safe. Compare request times and the one-time-code check.", "个人密钥从未离开保险柜。请比较请求时间和一次性验证码检查。"); return; }
+            EvidenceChoice = choice; LeaksSealed = true; Reward();
+            Banner("Верно: повтор сервисного токена. Токен отозван, для каждого запроса включён одноразовый код.", "Correct: service-token replay. The token is revoked and each request now requires a one-time code.", "正确：服务令牌重放。令牌已撤销，每次请求现在都需要一次性验证码。");
+        }
+        public bool CollectKey(int index)
+        {
+            if (index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
+            KeyMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick"); return true;
+        }
+        public void VerifyIdentity()
+        {
+            if (IdentityVerified) return;
+            if ((KeyMask & 3) != 3) { Banner("Полиграф ждёт оба биоключа. Они у удалённых терминалов.", "The polygraph needs both biometric keys from the remote terminals."); return; }
+            IdentityVerified = true; Reward(); Banner("Полиграф: ложь не обнаружена. Допуск в архив подтверждён.", "Polygraph: no deception detected. Archive clearance confirmed.");
+        }
+        public void DisableLaser(int index)
+        {
+            if (index < 0 || index > 2) return;
+            int before = LaserMask; LaserMask |= 1 << index;
+            if (before != 7 && LaserMask == 7) Reward();
+        }
+        public void BeginBoss()
+        {
+            if (!ReadyForBoss) { Banner("Архив закрыт: заверши утечки, полиграф и лазерную сеть.", "Archive locked: finish the leaks, polygraph and laser network."); return; }
+            if (Boss) Boss.BeginEncounter();
+        }
+        public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Хранитель обезврежен. Виктория ждёт решение по архиву и акт.", "Warden neutralized. Viktoria awaits the archive decision and report."); }
+        public void SignVerdict(int choice)
+        {
+            if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
+            if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
+            if (choice < 1 || choice > 2) return;
+            Verdict = choice; GameStateManager.Instance.AddCash(1800, LocalizationDB.T("Акт отдела безопасности", "Security department report"));
+            Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
+                choice == 1 ? "Archive sealed. Keys handed to Viktoria." : "Archive opened for internal audit. Decision entered in the report.");
+        }
+        public void CompleteFloor()
+        {
+            if (!Boss || !Boss.Defeated || Verdict == 0)
+            { Banner("Сначала обезвредь Хранителя и подпиши акт архива у Виктории.", "Defeat the Warden and sign Viktoria's archive report first."); return; }
+            var g = GameStateManager.Instance;
+            if (!g) return;
+            bool firstCompletion = !Finished;
+            Finished = true;
+            bool saved = GameSaveSystem.SaveNow();
+            g.SetScreen(GameScreen.Victory);
+            Banner(saved ? "Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён." : "Башня «ЭНТРОПИК» пройдена. Не удалось сохранить акт — проверь доступ к сохранениям.",
+                saved ? "ENTROPIC tower completed. Final report saved." : "ENTROPIC tower completed. The report could not be saved — check save access.");
+            if (firstCompletion) OnCompleted?.Invoke();
+        }
+        public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
+        private static void Reward() => GameStateManager.Instance.AddCash(250, LocalizationDB.T("Контур защиты восстановлен", "Security circuit restored"));
+        private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
+        [Serializable] private sealed class Save { public int FlowVersion, AuditMask, EvidenceChoice; public bool Briefed, LeaksSealed, IdentityVerified, Finished; public int FrogsDelivered, KeyMask, LaserMask, Verdict; public NDAWardenBoss.Snapshot Boss; }
+        public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, AuditMask = AuditMask, EvidenceChoice = EvidenceChoice, Briefed = Briefed, LeaksSealed = LeaksSealed, IdentityVerified = IdentityVerified, Finished = Finished,
+            FrogsDelivered = FrogsDelivered, KeyMask = KeyMask, LaserMask = LaserMask, Verdict = Verdict, Boss = Boss ? Boss.CaptureState() : null });
+        public void RestoreProgressJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return; var data = JsonUtility.FromJson<Save>(json);
+            Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified; Finished = data.Finished;
+            FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7; Verdict = data.Verdict;
+            AuditMask = data.FlowVersion >= 2 ? data.AuditMask & 7 : LeaksSealed ? 7 : (1 << FrogsDelivered) - 1;
+            EvidenceChoice = data.FlowVersion >= 2 ? data.EvidenceChoice : LeaksSealed ? 2 : 0;
+            if (Boss) Boss.RestoreState(data.Boss);
+            if (ExitPresentation) ExitPresentation.ResetAfterLoad();
+            foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
+        }
+    }
+}

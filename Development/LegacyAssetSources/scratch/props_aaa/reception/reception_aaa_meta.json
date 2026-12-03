@@ -1,0 +1,90 @@
+{
+  "asset": "reception_counter_aaa.glb",
+  "stats": {
+    "file": "reception_counter_aaa.glb",
+    "size_mb": 14.51,
+    "triangles": 26292,
+    "embedded_images": 32,
+    "gltf_bounds": {
+      "x": [
+        -2.105,
+        2.105
+      ],
+      "y": [
+        0.0,
+        1.4268
+      ],
+      "z": [
+        -0.845,
+        0.559
+      ]
+    }
+  },
+  "clearance_mm": {
+    "tarot_table_gap_mm": 22.1,
+    "veronika_body_gap_mm": 731.0,
+    "reception_inner_min_abs_x": 0.885,
+    "tarot_table_max_abs_x": 0.8629
+  },
+  "unity_placement": {
+    "recommended_parent": "HR_Veronika_SanctuaryArchitecture",
+    "world_position": [
+      0.0,
+      0.0,
+      14.48
+    ],
+    "world_rotation_euler": [
+      0.0,
+      180.0,
+      0.0
+    ],
+    "world_scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "alternative_parent": "HR_Veronika_TarotBooth",
+    "alternative_local_position": [
+      0.0,
+      -0.025,
+      0.0
+    ],
+    "alternative_local_rotation_euler": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "alternative_local_scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "replaces_in_Floor1SceneBuilder": [
+      "ReceptionWingBody_-1 / 1",
+      "ReceptionWingKick_-1 / 1",
+      "ReceptionWingTop_-1 / 1",
+      "WingFlute_-1_* / 1_*",
+      "ReceptionReturn_-1 / 1",
+      "ReceptionReturnTop_-1 / 1",
+      "TarotCollar_-1 / 1",
+      "TarotCollarRim_-1 / 1",
+      "BuildBankerLamp (BankerLampBase, BankerLampStem, BankerLampShade)"
+    ],
+    "keep_point_light": {
+      "name": "BankerLampPool",
+      "world_position": [
+        1.76,
+        1.24,
+        14.2
+      ],
+      "color_rgb": [
+        0.85,
+        1.0,
+        0.78
+      ],
+      "intensity": 1.65,
+      "range": 1.75,
+      "temperature_k": 2900
+    }
+  }
+}

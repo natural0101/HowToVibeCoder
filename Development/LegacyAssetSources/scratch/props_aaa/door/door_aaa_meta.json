@@ -1,0 +1,33 @@
+{
+  "asset": "tech_door_aaa.glb",
+  "style": "1998 Moscow-City Art-Deco Executive / Technical Double-Door Assembly (Prey Talos I / BioShock / Control)",
+  "triangles": 24302,
+  "meshes": 12,
+  "materials": 12,
+  "embedded_images": 28,
+  "file_size_mb": 37.42,
+  "origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "origin_description": "Bottom-center on floor at threshold center",
+  "forward_axis_gltf": "+Z",
+  "up_axis_gltf": "+Y",
+  "clear_opening_m": {
+    "width": 1.85,
+    "height": 2.7
+  },
+  "bounds_gltf_m": {
+    "x_min": -1.16,
+    "x_max": 1.16,
+    "width": 2.32,
+    "y_min": 0.0,
+    "y_max": 2.82,
+    "height": 2.82,
+    "z_min": -0.168,
+    "z_max": 0.2065,
+    "depth": 0.3745
+  },
+  "unity_drop_in_notes": "Drop-in replacement for TechDoor_i + TechDoorFrame* + TechDoorHandle + DoorWalnutJamb in Floor1SceneBuilder.cs. Height 2.820m clears BuildSign bottom at Y=2.825m (DoorWalnutFrieze + DoorSteppedCap + BuildSign remain cleanly above). Both front (+Z) and back (-Z) faces are fully finished with walnut fluting, wired vision lites, kickplates & sculpted brass levers; hero front (+Z in glTF) includes overhead hydraulic closer arm & frame-mounted 1998 Security Keycard Reader with green/amber LEDs. Orient so hero front faces room corridor matching rd.exitSignZ."
+}

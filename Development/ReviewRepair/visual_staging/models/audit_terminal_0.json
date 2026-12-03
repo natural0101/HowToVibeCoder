@@ -1,0 +1,21 @@
+{
+  "name": "audit_terminal_0",
+  "triangles": 6332,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 6,
+  "boundsBlender": [
+    [
+      -0.3050000071525574,
+      -0.23000000417232513,
+      0.0
+    ],
+    [
+      0.3050000071525574,
+      0.23000000417232513,
+      1.5899999141693115
+    ]
+  ],
+  "sha256": "e68e3038ef7e766e7d8a2e663280eb0f506b40320326b4f1d52f4de5eda653ae",
+  "bytes": 405752
+}

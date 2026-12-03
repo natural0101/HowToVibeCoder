@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_bare",
+  "source": "Assets\\Models\\Weapons\\fps_hands_bare.glb",
+  "sourceSHA": "243c5ff313fc0b763c8e4295a964ccc3806b27b82c3183a2be49fa10bc8913ff",
+  "sha256": "3704b48c0cbc0b6d6b9a7e243c83a3db81479f0f0700ca0089d537e426dd29cd",
+  "bytes": 841220,
+  "triangles": 23997,
+  "images": 1,
+  "singleSided": true
+}

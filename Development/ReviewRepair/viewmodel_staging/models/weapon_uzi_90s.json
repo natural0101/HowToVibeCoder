@@ -1,0 +1,10 @@
+{
+  "name": "weapon_uzi_90s",
+  "source": "Assets\\Models\\Weapons\\weapon_uzi_90s.glb",
+  "sourceSHA": "ac8db83a962608e08855dde4816bab6c78dfed94e6ea492d2b002fa43c137350",
+  "sha256": "7384ae4248b45e1f01f623f4d0c660fd1d3e7f0356a84d22d9dee3ed2f91984c",
+  "bytes": 961876,
+  "triangles": 27908,
+  "images": 4,
+  "singleSided": true
+}

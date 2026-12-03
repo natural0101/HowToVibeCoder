@@ -1,0 +1,6 @@
+{
+  "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Narrative\\LunEmergencyExitPresentation.cs",
+  "old": "        public bool DoorOpen => phase==Phase.Open || phase==Phase.Complete;",
+  "new": "        // Report actual leaf geometry, including after completion/load; fallback is not an open door.\n        public bool DoorOpen => ReferencesValid\n            && Vector3.Distance(LeftLeaf.localPosition,LeftClosed+Vector3.left*Travel)<=.005f\n            && Vector3.Distance(RightLeaf.localPosition,RightClosed+Vector3.right*Travel)<=.005f;",
+  "sourceSha256": "b2328d4467d69451001af247f1c6aeaff643a32f107ad76c680a9b9fa47f738a"
+}

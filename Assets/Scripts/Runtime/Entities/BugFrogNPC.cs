@@ -34,10 +34,15 @@ namespace HowToVibeCoder.Entities
         private float _hopElapsed;
         private const float HopDuration = 0.46f;
         private bool _caught;
+        private Vector3 _spawnAnchor;
+        private bool _departmentWander;
+        private static readonly RaycastHit[] HopHits = new RaycastHit[24];
 
         public void Initialize(BugFrogTier tier, Vector3 spawnPos)
         {
             Tier = tier;
+            _spawnAnchor = spawnPos;
+            _departmentWander = GameStateManager.Instance && GameStateManager.Instance.CurrentFloor > 1;
             transform.position = new Vector3(spawnPos.x, 0.01f, spawnPos.z);
 
             Color32 tint;
@@ -194,9 +199,26 @@ namespace HowToVibeCoder.Entities
             float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
             float dist = UnityEngine.Random.Range(1.2f, 2.6f);
             Vector3 target = _hopStart + new Vector3(Mathf.Cos(angle) * dist, 0f, Mathf.Sin(angle) * dist);
-            // Keep frogs lively in the South Lobby Atrium
-            target.x = Mathf.Clamp(target.x, -8.2f, 8.2f);
-            target.z = Mathf.Clamp(target.z, 2.2f, 13.4f);
+            if (_departmentWander)
+            {
+                // Later departments have different room plans: stay near this physical nest.
+                target.x = Mathf.Clamp(target.x, _spawnAnchor.x - 3.2f, _spawnAnchor.x + 3.2f);
+                target.z = Mathf.Clamp(target.z, _spawnAnchor.z - 3.2f, _spawnAnchor.z + 3.2f);
+                Vector3 travel = target - _hopStart; travel.y = 0;
+                if (travel.sqrMagnitude > .0001f)
+                {
+                    int count = Physics.SphereCastNonAlloc(_hopStart + Vector3.up * .4f, .26f,
+                        travel.normalized, HopHits, travel.magnitude, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < count; i++)
+                        if (HopHits[i].collider && !HopHits[i].transform.IsChildOf(transform)) { target = _hopStart; break; }
+                }
+            }
+            else
+            {
+                // Preserve the established Floor 1 atrium route.
+                target.x = Mathf.Clamp(target.x, -8.2f, 8.2f);
+                target.z = Mathf.Clamp(target.z, 2.2f, 13.4f);
+            }
             target.y = 0.01f;
             if (Physics.CheckSphere(target + Vector3.up*.39f,.30f,~0,QueryTriggerInteraction.Ignore))
                 target = _hopStart;

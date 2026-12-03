@@ -1,0 +1,20 @@
+{
+  "assets": [
+    {
+      "name": "prop_coffee_machine",
+      "stagedModel": "prop_coffee_machine.glb",
+      "source": "Assets/Models/Environment/prop_coffee_machine.glb",
+      "mirror": "3D_Handoff_Floor1/04_out_glb_from_3d_chat/Environment/prop_coffee_machine.glb",
+      "sha256": "a91ce594ca754b0a1e82fb11898f4fa375600091f59b9edc47a47352ed351c53",
+      "sourceSHA": "cd83811a79926f0df5a4cff768553e1bbd3b11f75b09a1c8a093c43880bc21dc"
+    }
+  ],
+  "sourceFiles": {
+    "build.py": "f4bfd5054f79b9c3a63a6834acbb53110ae36e9b5a40d6465a84604adf897eab",
+    "audit_export.py": "ef43ecc2b939d9f3cc068d25853c3ab9e2e419ece571c03ad7ac79508dee3997",
+    "render.py": "80beeffbf864e6c1c281122799c67eca21e944a6d2e6234baae4f57262bd0139",
+    "install.py": "4675e53035f5ac5612d0d2ba215bbc5f70bc0fd10788a1a62a16e9d9d962d3d0"
+  },
+  "staticAudit": "audit_export.json",
+  "liveAcceptance": "Root-owned Unity scene, alpha materials, interaction and floor placement check still required."
+}

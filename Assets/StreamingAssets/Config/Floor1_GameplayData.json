@@ -731,8 +731,8 @@
       "salePrice": 1,
       "hopDistance": 0.85,
       "hopHeight": 0.42,
-      "hintRu": "Ловится голыми руками [E]. Сдай в Баг-трекер за $1.",
-      "hintEn": "Catch by hand [E]. Deposit at the Bug Tracker for $1.",
+      "hintRu": "Ловится голыми руками [E]. Сдай в Баг-трекер за $15.",
+      "hintEn": "Catch by hand [E]. Deposit at the Bug Tracker for $15.",
       "bioRu": "Сервисный микробот Петровича 1998 года на чистом Jabba. Выпрыгивает из серверной, когда вайбкодеры забывают закрыть цикл.",
       "bioEn": "Petrovich's 1998 service bot runs on pure Jabba. Leaps out of the rack when coders forget to close a loop."
     },
@@ -801,8 +801,8 @@
       "salePrice": 4,
       "hopDistance": 2.15,
       "hopHeight": 0.78,
-      "hintRu": "Выскальзывает из голых рук — нужен Сачок за $3 в Арсенале [U].",
-      "hintEn": "Too slippery for bare hands. Buy a $3 net at the arsenal [U].",
+      "hintRu": "Выскальзывает из голых рук — нужен Сачок за $15 в Арсенале [U].",
+      "hintEn": "Too slippery for bare hands. Buy a $15 net at the arsenal [U].",
       "bioRu": "Боевой баг-отладчик после пятничного релиза. Роняет сборку и обжигает ладони без сачка.",
       "bioEn": "A combat debugger from a Friday release. Crashes builds and burns bare hands."
     },
@@ -836,10 +836,10 @@
       "salePrice": 8,
       "hopDistance": 1.65,
       "hopHeight": 0.68,
-      "hintRu": "Редкий гость у серверных стоек — сдай за $8. Нужен Сачок ($3).",
-      "hintEn": "Rare rack visitor worth $8. Requires the $3 net.",
-      "bioRu": "Легендарная отладочная жаба с позолоченной платой из старого сейфа «ЭНТРОПИК». Терминал платит $8 без вопросов.",
-      "bioEn": "A legendary debugging frog with a gold board from Entropy's old safe. The terminal pays $8, no questions asked."
+      "hintRu": "Редкий гость у серверных стоек — сдай за $65. Нужен Сачок ($15).",
+      "hintEn": "Rare rack visitor worth $65. Requires the $15 net.",
+      "bioRu": "Легендарная отладочная жаба с позолоченной платой из старого сейфа «ЭНТРОПИК». Терминал платит $65 без вопросов.",
+      "bioEn": "A legendary debugging frog with a gold board from ENTROPIC's old safe. The terminal pays $65, no questions asked."
     },
     {
       "id": "meetup",

@@ -1,0 +1,1 @@
+HowToVibeCoder.Editor.GlbTextureOptimizer.OptimizeSelected(new[]{"Assets/Models/Weapons/fps_hands_shotgun.glb"},1024); return true;

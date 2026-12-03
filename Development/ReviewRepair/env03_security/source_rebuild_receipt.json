@@ -1,0 +1,27 @@
+[
+  {
+    "asset": "f4_wall",
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\source_rebuild\\Assets\\Models\\Floor4_CAD\\f4_wall.glb",
+    "bytes": 196780,
+    "sha256": "77c6a810b99ff9246433a960056fb6d82556cbffea0ee0308a3ab4454c7fdd62",
+    "triangles": 4104,
+    "nonManifoldEdges": 0,
+    "uvLayers": 1,
+    "blenderBoundsMin": [
+      -2.0,
+      -0.19750000536441803,
+      0.0
+    ],
+    "blenderBoundsMax": [
+      2.0,
+      0.10000000894069672,
+      4.800000190734863
+    ],
+    "materials": [
+      "Gunmetal anodized",
+      "Security cassette powdercoat",
+      "Security folded edge metal"
+    ],
+    "backfaceCulling": true
+  }
+]

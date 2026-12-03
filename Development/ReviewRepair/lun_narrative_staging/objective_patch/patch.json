@@ -1,0 +1,5 @@
+{
+  "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Runtime\\Floor4\\Floor4Director.cs",
+  "old": "LocalizationDB.T(\"Акт подписан. Забери пропуск у северного лифта.\", \"Report signed. Collect the pass by the north lift.\")",
+  "new": "LocalizationDB.T(\"Акт подписан. Открой аварийный выход у северного лифта.\", \"Report signed. Open the emergency exit by the north lift.\", \"报告已签署。打开北侧电梯旁的紧急出口。\")"
+}

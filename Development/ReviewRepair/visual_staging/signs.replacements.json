@@ -1,0 +1,164 @@
+[
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "center+Vector3.right*.65f+Quaternion.Euler(0,angle,0)*Vector3.back*.054f",
+    "new": "center+Quaternion.Euler(0,angle,0)*Vector3.back*.155f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "new Vector3(-9.60f, 3.55f, 8.48f)",
+    "new": "new Vector3(-9.60f, 3.55f, 9.02f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "new Vector3(9.60f, 3.55f, 8.48f)",
+    "new": "new Vector3(9.60f, 3.55f, 9.02f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "                2.20f,\n                0.27f,",
+    "new": "                1.65f,\n                0.27f,",
+    "count": 2
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "side * 7.05f - 1.3f",
+    "new": "side * 7.05f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "new Vector3(x,gy+3.25f,.20f),new Vector3(x,gy+3.46f,.20f)",
+    "new": "new Vector3(x,gy+3.01f,-.08f),new Vector3(x,gy+3.46f,-.08f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "new Vector3(-6.42f,gy+3.15f,.19f)",
+    "new": "new Vector3(-6.42f,gy+2.91f,-.09f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "ОФИС «ЭНТРОПИК» ↗",
+    "new": "ОФИС «ЭНТРОПИК» →",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "ABCDEFGHIJKLMNOPQRSTUVWXYZ↑ /—«»",
+    "new": "ABCDEFGHIJKLMNOPQRSTUVWXYZ↑→ /—«»",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "return caption.Replace(\" • \",\" / \").Replace(\" · \",\" / \");",
+    "new": "return caption.Replace(\" • \",\" / \").Replace(\" · \",\" / \").Replace(\"↗\",\"→\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "{w=2.20f;h=.27f;}",
+    "new": "{w=1.65f;h=.27f;}",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "side*7.05f-1.3f",
+    "new": "side*7.05f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "old.parent.position+Vector3.right*.65f-text.transform.forward*.054f",
+    "new": "old.parent.position-text.transform.forward*.155f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "side*9.60f,3.55f,8.48f",
+    "new": "side*9.60f,3.55f,9.02f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "new Vector3(-6.42f,-3.8f+3.15f,.19f)",
+    "new": "new Vector3(-6.42f,-3.8f+2.91f,-.09f)",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "            bool exit=name==\"ExitBlade\";",
+    "new": "            if(name==\"tech_section_gate\")\n            {\n                // A machined bridge is bolted to the central mullion, clear of the glass.\n                var mount=PlaceModel(parent,\"plaque_bezel\",face+q*Vector3.forward*.022f,0,\"Floor1_AAA/Arch_Detail\");\n                mount.name=\"GateMullionMount\";mount.transform.rotation=q;\n                mount.transform.localScale=new Vector3(w+.06f,(h+.06f)/.40f,.04f/.032f);\n                foreach(var renderer in mount.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=mats[\"architectural_bronze\"];\n            }\n            bool exit=name==\"ExitBlade\";",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "            var sanctuary=GameObject.Find(\"HR_Veronika_SanctuaryArchitecture\");",
+    "new": "            foreach(var rod in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))\n                if(rod.name==\"ExitDropRod\")\n                {\n                    var p=rod.position;p.z=-.08f;p.y=-3.8f+(3.01f+3.46f)*.5f;rod.position=p;\n                    var scale=rod.localScale;scale.y=.225f;rod.localScale=scale;\n                }\n            var sanctuary=GameObject.Find(\"HR_Veronika_SanctuaryArchitecture\");",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.Fitout.cs",
+    "old": "new Vector3(0,3.20f,.742f)),0,2.50f,.32f",
+    "new": "new Vector3(0,3.20f,.84f)),0,2.15f,.28f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "Place(\"f2_laptop\",new Vector3(0,1.025f,-7),0);",
+    "new": "Place(\"f2_retro_terminal\",new Vector3(-.48f,1.025f,-7.10f),0);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "new Vector3(0,1.025f,-6.8f),180,.70f,.10f",
+    "new": "new Vector3(.43f,1.025f,-6.78f),180,.76f,.16f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Label(\"F3_ValveLabel\"+i,\"КРИОКЛАПАН 0\"+(i+1),p+new Vector3(0,.65f,.059f),180,.96f,.14f);",
+    "new": "Place(\"f3_valve_sign_bracket\",p,0,folder:\"Assets/Models/Floor3_CAD/\");\n                Label(\"F3_ValveLabel\"+i,\"КРИОКЛАПАН 0\"+(i+1),p+new Vector3(1f,.65f,.133f),180,.38f,.12f);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "Label(\"F4_Polygraph\",\"ПОЛИГРАФ / КОМПЛАЕНС\",new Vector3(-6.896f,1.75f,-5.3f),270,1.8f);",
+    "new": "Place(\"f4_room_header\",new Vector3(-15,0,-4),0,parent:_root);\n            Label(\"F4_Polygraph\",\"ПОЛИГРАФ / КОМПЛАЕНС\",new Vector3(-15,2.65f,-3.891f),180,1.8f);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "new Vector3(25.896f,1.75f,-9),90,2.2f",
+    "new": "new Vector3(25.896f,2.85f,-9),90,2.2f",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/UpperFloorSceneBuilder.cs",
+    "old": "S4(Floor4StationKind.Coffee,\"Coffee\",new Vector3(19.5f,0,-2.3f));S4(Floor4StationKind.ToolSupply,\"ToolSupply\",new Vector3(20.5f,0,-2.3f));",
+    "new": "S4(Floor4StationKind.Coffee,\"Coffee\",new Vector3(19.5f,0,-2.3f));S4(Floor4StationKind.ToolSupply,\"ToolSupply\",new Vector3(20.5f,0,-2.3f));\n            DeskLabel(\"F4_SupplyCoffee\",\"КОФЕ / ПЕРЕРЫВ\",new Vector3(19.5f,.76f,-2.75f),180,.64f,.14f);\n            DeskLabel(\"F4_SupplyToolSupply\",\"ПАЯЛЬНИК / СЕРВИС\",new Vector3(20.5f,.76f,-2.75f),180,.64f,.14f);",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/OfficeSignageBuilder.cs",
+    "old": "        internal static Transform DeskStand(",
+    "new": "        internal static Transform StandoffPlate(Transform parent,string name,string caption,Vector3 face,Quaternion rotation,float width,float height,Color32 surface,Color32 ink)\n        {\n            var root=Plate(parent,name,caption,face,rotation,width,height,surface,ink);\n            Part(root,name+\"MachinedStandoff\",new Vector3(0,0,.052f),Quaternion.identity,\n                new Vector3(width-.08f,height-.04f,.104f),Finish(surface));\n            return root;\n        }\n\n        internal static Transform DeskStand(",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor2SceneBuilder.cs",
+    "old": "            else if(name.StartsWith(\"F2_Verdict\"))",
+    "new": "            else if(name==\"F2_EntranceTitle\")\n                OfficeSignageBuilder.StandoffPlate(_props,name,caption,face,Quaternion.Euler(0,yaw,0),width,height,surface,ink);\n            else if(name.StartsWith(\"F2_Verdict\"))",
+    "count": 1
+  },
+  {
+    "file": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "old": "            if(font) return font;",
+    "new": "            if(font)\n            {\n                if(!font.HasCharacter('→'))\n                {\n                    font.TryAddCharacters(\"→\");EditorUtility.SetDirty(font);AssetDatabase.SaveAssets();\n                }\n                return font;\n            }",
+    "count": 1
+  }
+]

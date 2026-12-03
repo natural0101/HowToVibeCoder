@@ -1,0 +1,87 @@
+{
+  "status": "UNREVIEWED_CPU_ONLY",
+  "source_portrait_sha256": "fab027e07cc0643a6656c64e7a3c9e38cd4ba1ffd8e9b72b2d7883c5e84856ca",
+  "head_geometry_sha256_before": "29402b7495cb5293c5e6097060a0fb766dd055390017db1a29d5caa3dcc50655",
+  "head_geometry_sha256_after": "29402b7495cb5293c5e6097060a0fb766dd055390017db1a29d5caa3dcc50655",
+  "head_topology_unchanged": true,
+  "hair_columns_trimmed": 63,
+  "hairline_vertices_seated": 896,
+  "ear_region_vertex_conflicts": 0,
+  "hair": {
+    "vertices": 6401,
+    "faces": 6400,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "internal_nonmanifold_edges": 0,
+    "boundary_edges": 128
+  },
+  "brows": {
+    "vertices": 988,
+    "faces": 1008,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "internal_nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  "brow_taper": [
+    {
+      "side": -1,
+      "inner_half_height": 0.00028,
+      "outer_half_height": 0.00028,
+      "max_half_height": 0.00468,
+      "samples": 40
+    },
+    {
+      "side": 1,
+      "inner_half_height": 0.00028,
+      "outer_half_height": 0.00028,
+      "max_half_height": 0.00468,
+      "samples": 40
+    }
+  ],
+  "eyes": [
+    {
+      "side": -1,
+      "original_center": [
+        -0.08224381506443024,
+        -0.31804895401000977,
+        0.1211419478058815
+      ],
+      "new_center": [
+        -0.08224381506443024,
+        -0.31954896450042725,
+        0.1211419478058815
+      ],
+      "radius_scale": 1.045,
+      "iris_radius_scale": 0.7,
+      "pupil_radius_scale": 0.75,
+      "iris_raise": 0.0038
+    },
+    {
+      "side": 1,
+      "original_center": [
+        0.08224378526210785,
+        -0.31804895401000977,
+        0.1211419478058815
+      ],
+      "new_center": [
+        0.08224378526210785,
+        -0.31954896450042725,
+        0.1211419478058815
+      ],
+      "radius_scale": 1.045,
+      "iris_radius_scale": 0.7,
+      "pupil_radius_scale": 0.75,
+      "iris_raise": 0.0038
+    }
+  ],
+  "renders": 0,
+  "bakes": 0,
+  "threads": 2,
+  "visual_review_required": [
+    "Left temple gap and seated rim",
+    "Ear clearance from both sides",
+    "Brow taper and volume",
+    "Eye corners and lower iris clearance"
+  ]
+}

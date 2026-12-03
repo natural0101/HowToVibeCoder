@@ -101,6 +101,9 @@ namespace HowToVibeCoder.Editor
                     G.CarriedCoder = null;
                     foreach (var npc in Object.FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None).Where(n => n.State == CoderAIState.Carried))
                         npc.DropFromCarry(new Vector3(-15, 0, 7));
+                    // Match PlayerFPSController's normal throw path before choosing another weapon.
+                    W.RestoreWeaponAfterCarry();
+                    Frames(2);
 
                     G.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron) | (1 << (int)WeaponType.MicroUzi);
                     G.HasElevatorKeycard = true;
@@ -112,11 +115,14 @@ namespace HowToVibeCoder.Editor
                     B.ApplyDamage(new DamageInfo { Amount = 600f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     B.ApplyDamage(new DamageInfo { Amount = 4500f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     float hp = B.Hp, shield = B.ShieldHp;
+                    Check(W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 17,
+                        $"Pre-save weapon is MicroUzi with 17 rounds (actual {W.EquippedWeapon}/{W.UziAmmo})");
                     G.SetScreen(GameScreen.Pause); Reload();
                     Check(B.IsInCombat && B.Phase == 2 && Mathf.Abs(B.Hp - hp) < .1f && Mathf.Abs(B.ShieldHp - shield) < .1f,
                         "Boss phase, health and shield survived load");
                     Check(G.ElevatorRepaired && !B.DestructibleArenaWall.activeSelf, "Repaired arena is open after load");
-                    Check(W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 17, "Selected weapon and magazine survived");
+                    Check(W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 17,
+                        $"Selected weapon and magazine survived (actual {W.EquippedWeapon}/{W.UziAmmo})");
                     B.ApplyDamage(new DamageInfo { Amount = 100000f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     B.ApplyDamage(new DamageInfo { Amount = 100000f, Kind = DamageKind.Bullet, HitPoint = B.transform.position + Vector3.up, HitDirection = Vector3.forward });
                     for (int i = 0; i < 100 && !B.IsDefeated; i++) Frames(1);

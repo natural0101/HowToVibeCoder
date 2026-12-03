@@ -1,0 +1,398 @@
+{
+  "weapon_belt_90s.glb": {
+    "file": "weapon_belt_90s.glb",
+    "objects": [
+      {
+        "name": "WeaponBelt90s",
+        "type": "MESH",
+        "parent": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "verts": 8734,
+        "polys": 8044,
+        "tris": 8044,
+        "mats": [
+          "PebbledEspressoLeather",
+          "AntiqueBrushedBrass90s"
+        ],
+        "world_bbox_min": [
+          -0.05523,
+          -0.07079,
+          -0.09998
+        ],
+        "world_bbox_max": [
+          0.03801,
+          0.19054,
+          0.03951
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "AntiqueBrushedBrass90s",
+        "nodes": [
+          "IMG:belt_brass_albedo(512x512)",
+          "IMG:belt_brass_normal(512x512)"
+        ],
+        "base_color": "LINKED:Image Texture",
+        "metallic": 0.88,
+        "roughness": 0.31
+      },
+      {
+        "name": "PebbledEspressoLeather",
+        "nodes": [
+          "IMG:belt_leather_albedo_deep(1024x1024)",
+          "IMG:belt_leather_normal(1024x1024)"
+        ],
+        "base_color": "LINKED:Image Texture",
+        "metallic": 0.0,
+        "roughness": 0.58
+      }
+    ]
+  },
+  "fps_hands_belt.glb": {
+    "file": "fps_hands_belt.glb",
+    "objects": [
+      {
+        "name": "Left",
+        "type": "MESH",
+        "parent": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "verts": 10809,
+        "polys": 20282,
+        "tris": 20282,
+        "mats": [
+          "fps_skin",
+          "nail",
+          "ivory",
+          "crimson",
+          "lapel",
+          "button",
+          "gold",
+          "steel",
+          "dial"
+        ],
+        "world_bbox_min": [
+          0.11223,
+          -0.74864,
+          -0.62447
+        ],
+        "world_bbox_max": [
+          0.40429,
+          -0.56292,
+          -0.11768
+        ]
+      },
+      {
+        "name": "Right",
+        "type": "MESH",
+        "parent": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "verts": 9365,
+        "polys": 17630,
+        "tris": 17630,
+        "mats": [
+          "fps_skin",
+          "nail",
+          "ivory",
+          "crimson",
+          "lapel",
+          "button",
+          "gold",
+          "onyx"
+        ],
+        "world_bbox_min": [
+          -0.40511,
+          -0.73179,
+          -0.61507
+        ],
+        "world_bbox_max": [
+          -0.1175,
+          -0.5095,
+          -0.10937
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "button",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "crimson",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "dial",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "fps_skin",
+        "nodes": [
+          "IMG:hands(928x400)"
+        ],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "gold",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.24
+      },
+      {
+        "name": "ivory",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "lapel",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "nail",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "onyx",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.24
+      },
+      {
+        "name": "steel",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      }
+    ]
+  },
+  "fps_hands_solder.glb": {
+    "file": "fps_hands_solder.glb",
+    "objects": [
+      {
+        "name": "Left",
+        "type": "MESH",
+        "parent": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "verts": 10839,
+        "polys": 20322,
+        "tris": 20322,
+        "mats": [
+          "fps_skin",
+          "nail",
+          "ivory",
+          "crimson",
+          "lapel",
+          "button",
+          "gold",
+          "steel",
+          "dial"
+        ],
+        "world_bbox_min": [
+          0.14276,
+          -0.74289,
+          -0.56167
+        ],
+        "world_bbox_max": [
+          0.46365,
+          -0.28185,
+          -0.12402
+        ]
+      },
+      {
+        "name": "Right",
+        "type": "MESH",
+        "parent": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_euler_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "verts": 9365,
+        "polys": 17630,
+        "tris": 17630,
+        "mats": [
+          "fps_skin",
+          "nail",
+          "ivory",
+          "crimson",
+          "lapel",
+          "button",
+          "gold",
+          "onyx"
+        ],
+        "world_bbox_min": [
+          -0.64932,
+          -0.66469,
+          -0.38117
+        ],
+        "world_bbox_max": [
+          -0.15349,
+          -0.2264,
+          -0.11371
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "button",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "crimson",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "dial",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "fps_skin",
+        "nodes": [
+          "IMG:hands(928x400)"
+        ],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "gold",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.24
+      },
+      {
+        "name": "ivory",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "lapel",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "nail",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      },
+      {
+        "name": "onyx",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.24
+      },
+      {
+        "name": "steel",
+        "nodes": [],
+        "base_color": "LINKED:Mix",
+        "metallic": 0.0,
+        "roughness": 0.78
+      }
+    ]
+  }
+}

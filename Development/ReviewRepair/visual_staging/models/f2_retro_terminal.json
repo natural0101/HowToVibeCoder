@@ -1,0 +1,21 @@
+{
+  "name": "f2_retro_terminal",
+  "triangles": 5772,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 6,
+  "boundsBlender": [
+    [
+      -0.30000001192092896,
+      -0.13500000536441803,
+      0.0
+    ],
+    [
+      0.30000001192092896,
+      0.13500000536441803,
+      0.48500001430511475
+    ]
+  ],
+  "sha256": "b46ae81a8fecbb467ea4fec392aac7de04e08f3692f203a22b2220e11752fd09",
+  "bytes": 354124
+}

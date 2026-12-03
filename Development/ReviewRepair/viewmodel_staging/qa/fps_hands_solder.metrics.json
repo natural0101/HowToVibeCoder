@@ -1,0 +1,131 @@
+{
+  "asset_id": "fps_hands_solder",
+  "rel_path": "fps_hands_solder.glb",
+  "file_size_bytes": 1954052,
+  "sha256": "09a5211667e9ed5eb6a657cc8c848958fd88eb7679c16722bbe51e31fbdaddfc",
+  "triangles": 23999,
+  "vertices": 15387,
+  "submeshes": 8,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "Right",
+      "triangles": 23999,
+      "vertices": 15387,
+      "submeshes": 8,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 6169,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 8,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "button",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "crimson",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "fps_skin",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "gold",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "ivory",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "lapel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "nail",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "onyx",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "FPS_detail_normal",
+      "width": 512,
+      "height": 512,
+      "channels": 4,
+      "vram_uncompressed_mb": 1.33,
+      "vram_bc7_mb": 0.33
+    },
+    {
+      "name": "fps_skin_baked_albedo",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "vram_uncompressed_mb": 5.33,
+      "vram_bc7_mb": 1.33
+    }
+  ],
+  "vram_uncompressed_mb": 6.67,
+  "vram_bc7_mb": 1.67,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 6169,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.5533,
+    -0.5821,
+    -0.2016
+  ],
+  "bounds_blender_max": [
+    -0.1486,
+    -0.1345,
+    -0.0095
+  ],
+  "size_unity_xyz": [
+    0.4047,
+    0.1921,
+    0.4475
+  ],
+  "min_y_unity": -0.20155,
+  "height_m": 0.1921,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.351,
+    -0.2016,
+    0.3583
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\fps_hands_solder_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "f2_employee_cat_teamlead",
+  "height": 1.1000000879022735,
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\cat_anatomy_cloth\\f2_employee_cat_teamlead.glb",
+  "tail_vertices": 1598,
+  "vest_vertices": 0,
+  "tail_leg_weight_sum": 0,
+  "removed_whisker_fragment_faces": 28,
+  "split_nonmanifold_edges": 0,
+  "triangles": 72263,
+  "unweighted": 0,
+  "texture_sizes": [
+    [
+      2048,
+      2048
+    ],
+    [
+      2048,
+      2048
+    ]
+  ]
+}

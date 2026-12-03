@@ -1,0 +1,44 @@
+{
+  "status": "EDITOR_PARTIAL_NOT_STANDALONE_ACCEPTED",
+  "floor1": {
+    "scene_station_restored": true,
+    "position": [
+      2.96,
+      0,
+      12.22
+    ],
+    "rotation_y": -35,
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "interaction_fixture": {
+      "health_after": 100,
+      "coffee_after": 3,
+      "restored": true
+    },
+    "image_review": "New automatic with hopper, cup and no manual portafilter; scene render viewed"
+  },
+  "floor2": {
+    "countertop_imported": true,
+    "scene_rebuilt": true,
+    "position": [
+      -22,
+      1.02,
+      17.5
+    ],
+    "overlapping_matcha_removed": true,
+    "image_review": "Correct countertop placement, too dark at counter; temporary spotlight proof was discarded on Play stop"
+  },
+  "remaining": [
+    "F2 task illumination from an authored physical fixture",
+    "genuine input interaction",
+    "fresh standalone verification"
+  ],
+  "backups": [
+    "Floor1.before-station-repair.unity.txt",
+    "Floor2.before-countertop.unity.txt",
+    "Floor2.before-matcha.cs.txt"
+  ]
+}

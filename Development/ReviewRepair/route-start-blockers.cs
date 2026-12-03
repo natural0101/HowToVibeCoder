@@ -1,0 +1,3 @@
+using UnityEngine;using System.Linq;using HowToVibeCoder.Player;
+var p=PlayerFPSController.Instance;var cc=p.GetComponent<CharacterController>();var foot=new Vector3(-5.70f,.08f,12.98f);float r=cc.radius+.03f;
+return "Actual="+p.transform.position+" radius="+cc.radius+" height="+cc.height+" center="+cc.center+"\n"+string.Join("\n",Physics.OverlapCapsule(foot+Vector3.up*(r+.08f),foot+Vector3.up*(cc.height-r),r,~0,QueryTriggerInteraction.Ignore).Select(c=>c.name+" own="+c.transform.IsChildOf(p.transform)+" "+c.bounds));

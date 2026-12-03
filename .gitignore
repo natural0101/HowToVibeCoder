@@ -39,3 +39,9 @@ sysinfo.txt
 *.unitypackage
 *.app
 crashlytics-build.properties
+
+# Local recovery snapshots and Python caches
+AssetArchive/
+__pycache__/
+*.pyc
+*.pickle

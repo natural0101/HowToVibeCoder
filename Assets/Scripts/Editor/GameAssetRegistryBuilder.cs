@@ -25,6 +25,7 @@ namespace HowToVibeCoder.Editor
             "Cosmetics",
             "Weapons",
             "Environment",
+            "Floor2_CAD",
             "Floor1_AAA"
         };
 
@@ -148,6 +149,9 @@ namespace HowToVibeCoder.Editor
         private static bool IsRuntimeModelIncluded(string subFolder, string baseName)
         {
             if (string.IsNullOrEmpty(baseName)) return false;
+            // Portable Wi-Fi bait is runtime-spawned. Other Floor2 CAD stays scene-baked.
+            if (string.Equals(subFolder, "Floor2_CAD", StringComparison.OrdinalIgnoreCase))
+                return string.Equals(baseName, "f2_laptop", StringComparison.OrdinalIgnoreCase);
 
             if (string.Equals(subFolder, "Hero", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(subFolder, "Cosmetics", StringComparison.OrdinalIgnoreCase)
@@ -170,7 +174,12 @@ namespace HowToVibeCoder.Editor
 
             if (string.Equals(subFolder, "Environment", StringComparison.OrdinalIgnoreCase))
             {
-                return string.Equals(baseName, "prop_token_missile", StringComparison.OrdinalIgnoreCase)
+                return string.Equals(baseName, "elevator_cabin_interior", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "elevator_cabin_upper_shell", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "elevator_lobby_facade", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "elevator_door_leaf", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_elevator_cabin_panel", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(baseName, "prop_token_missile", StringComparison.OrdinalIgnoreCase)
                     || string.Equals(baseName, "prop_frog_jaba", StringComparison.OrdinalIgnoreCase)
                     || baseName.StartsWith("proj_", StringComparison.OrdinalIgnoreCase);
             }

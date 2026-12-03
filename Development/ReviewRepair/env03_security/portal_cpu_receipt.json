@@ -1,0 +1,50 @@
+[
+  {
+    "asset": "f4_room_header",
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_fix\\Assets\\Models\\Floor4_CAD\\f4_room_header.glb",
+    "bytes": 43020,
+    "sha256": "3305beae4ee91acd8fa51f8580e1541c2e478dca091cba4c2750d765b7e7363a",
+    "triangles": 752,
+    "nonManifoldEdges": 0,
+    "uvLayers": 1,
+    "blenderBoundsMin": [
+      -1.2799999713897705,
+      -0.11499999463558197,
+      0.0
+    ],
+    "blenderBoundsMax": [
+      1.2799999713897705,
+      0.10000000149011612,
+      2.7960000038146973
+    ],
+    "materials": [
+      "Brushed stainless",
+      "Graphite anodized alloy"
+    ],
+    "backfaceCulling": true
+  },
+  {
+    "asset": "f2_door_portal",
+    "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\portal_fix\\Assets\\Models\\Floor2_CAD\\f2_door_portal.glb",
+    "bytes": 41852,
+    "sha256": "5bd13b2ee322058136a1fadefdd46fe365063403f92bb0382c7e11f615f6e592",
+    "triangles": 752,
+    "nonManifoldEdges": 0,
+    "uvLayers": 1,
+    "blenderBoundsMin": [
+      -1.284999966621399,
+      -0.08500000089406967,
+      0.0
+    ],
+    "blenderBoundsMax": [
+      1.2850000858306885,
+      0.08500000089406967,
+      4.400000095367432
+    ],
+    "materials": [
+      "Black anodized frame",
+      "Warm white mineral plaster"
+    ],
+    "backfaceCulling": true
+  }
+]

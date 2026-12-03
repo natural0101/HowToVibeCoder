@@ -1,0 +1,550 @@
+{
+  "status": "PARTIAL_IMPROVEMENT_NOT_VISUAL_RELEASE_ACCEPTANCE",
+  "review": "All24 before +24 after personally viewed at1920x1080",
+  "closed": [
+    "ARCH-F2-01 ceiling clips elevator dial",
+    "L-F2-01 detached bright ceiling discs"
+  ],
+  "still_open": [
+    "CAP-01 invalid above-roof layout capture",
+    "L-F3-01 black walls",
+    "L-F3-02 dark ceiling spans with new isolated pools",
+    "L-F4-01 dark partition backs partial",
+    "L-F4-03 Warden precombat silhouette"
+  ],
+  "additional": [
+    "F3 distant LIFT HALL signage contrast regression",
+    "F4 archive/polygraph brighter ceiling blobs",
+    "F3 full upper elevator crown intersects4.8m ceiling while dial itself clears"
+  ],
+  "frames": [
+    {
+      "frame": "Floor2_HR\\f2_alisa.png",
+      "observation": "Потолочные белые пятна слева/справа убраны; стойка и имя читаются, тёмная табличка почти без изменения.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_alisa.png",
+        "sha256": "f7fe5a26fc085427f788e31329e95e32a57fffd3c5536311a0bf30c426bf27b3",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_alisa.png",
+        "sha256": "ccd4dd317f620225e05ba894a2e191e163f37e1b2f4ed9332105e206a9dc1149",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_arena.png",
+      "observation": "Два белых диска на потолке стали мягким слабым градиентом; выходные часы теперь полные. Апертурное кольцо сохранено.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_arena.png",
+        "sha256": "5193c1b84434be8c7ce451498c5f9352a481ffe01225609099d4ff0e102ab3f6",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_arena.png",
+        "sha256": "dad50775c33e823cf22f860bfc05efc0f5fd1ab5dd0cef47f00abe9a357e1fe1",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_entry.png",
+      "observation": "Стены, мебель и проход сохранены; потолочные диски исчезли. Поверхности комнат ещё плоские по свету.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_entry.png",
+        "sha256": "1bf1edd0eafa1f12f9bea0fb86dc9a8b4021f62009037554266c62a2444eef04",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_entry.png",
+        "sha256": "f688b63c2148edc2f3a1e5131a8291d5b90fbbc2f90b02e6e926eef478ce2123",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_intake.png",
+      "observation": "Убраны потолочные белые пятна; поднятый лифтовый фасад виден справа. Тексты стойки мелки с дальней камеры, как прежде.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_intake.png",
+        "sha256": "95f6bc5f0beae68a7626f3c12c6a853087afc337bc1c24d1f60b867b9465fa43",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_intake.png",
+        "sha256": "d2fd446e4c6b24006b59e1f7eebb2a4ca0b52ad0cd668f461b551c0f08035b19",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_interview.png",
+      "observation": "Потолочный яркий овал слева исчез; существующий laptop и мебель сохранены. NPC в другом месте — динамика, не регрессия.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_interview.png",
+        "sha256": "e13b63831cafc454a49c971d8a23a28a690c6fa7cc612747eb30e6875095666d",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_interview.png",
+        "sha256": "62f142715a0e18918f93c6e42ad002d8dffb4ea919a843a92c011d15c7258230",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_layout.png",
+      "observation": "Обе серии снимают крышу сверху. Кадр не доказывает планировку интерьера; CAP-01 OPEN.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_layout.png",
+        "sha256": "d7789505ba62d24f0aa2e2134a4f15d4000cd760cdc27a47550223a521df6e72",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_layout.png",
+        "sha256": "c5cc016551faca69b4cdbbabe3945aa678221ca629b436cf2c0bb661d84777f0",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_lounge.png",
+      "observation": "Яркий отвязанный диск над кабинетом заменён слабым мягким градиентом; на полу стал заметнее task pool.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_lounge.png",
+        "sha256": "a016145afa8eae4f205ab1aeb1e6238abb4d89b6a12e253cfe29cf8814aff8a6",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_lounge.png",
+        "sha256": "d399a39a1dfffcb84c498069e655edffb1f9e4da52b1425b16818ea9f635f266",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_retro_sign.png",
+      "observation": "Настольная табличка получила тёплый тон/объёмный низ; строки читаются. Монитор сохранён. Полные часы выхода теперь видимы.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_retro_sign.png",
+        "sha256": "e3532b1639fb5881883e2b979ef9682f90adcd9858d73c58f7e78b33659076b4",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_retro_sign.png",
+        "sha256": "a8b36779663dac859e5f63d70cc2565d1cc4508ef1a18d097c2bd3d6579e3061",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_title.png",
+      "observation": "Циферблат и верхние панели полностью видны; потолок больше не срезает фасад. ARCH-F2-01 CLOSED_VISUAL.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_title.png",
+        "sha256": "64242042d4d8a4b2087fd5c133a77d02ea36905f041d29a3cb8d10dc4c11bdf6",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_title.png",
+        "sha256": "cb0f83a05635c5b91ed954f9074651818a1b06a5f01b21a237b81bb5c174fbb0",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor2_HR\\f2_verdict.png",
+      "observation": "Настольная табличка тёплее; пол/стол/проём без новой видимой проблемы.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor2_HR\\f2_verdict.png",
+        "sha256": "d85bdb3c27574add02cfea7acbf371d44d7effeec197365e486046ff4229ccab",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor2_HR\\f2_verdict.png",
+        "sha256": "bf95c6f998db101966c59dae049f45cd3a6ec65f4720cf3442d4c03b674f4ab6",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_arena.png",
+      "observation": "Стены и клапанные подписи всё ещё почти чёрные. ЛИФТОВОЙ ХОЛЛ темнее/хуже различим, чем before. Потолок над ареной без достаточного изменения.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_arena.png",
+        "sha256": "d70a26291d4637ea8760e51fd93b267a277c1ca9831fefff8d48094ffb3389ad",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_arena.png",
+        "sha256": "1d2580362ecd9e25152afbd70349c836e1a9fe08ead15a767a3f73e58384cc21",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_cryo.png",
+      "observation": "Локальный свет над КРИОКОНТУР шире, но основные стены почти чёрные; швы теряются. L-F3-01 OPEN.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_cryo.png",
+        "sha256": "4bc78713ee925da06075ec3e991fb0d5b2fd66f0df2ff104f3deb66a37625a9e",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_cryo.png",
+        "sha256": "aa961d96ba062d12335628695ecd75773e72349a67ae85e5f414b1029db3cab2",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_entry.png",
+      "observation": "Потолочные лампы обросли отдельными светлыми островками; общий потолок/дальняя стена остаются чёрными. L-F3-02 PARTIAL.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_entry.png",
+        "sha256": "5727a3a948611e2a5b6f4c7fd1a31b81dcde48ff2a522b0c9a43f1a776ec5944",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_entry.png",
+        "sha256": "68c4c6f0d172c5c64c87edb35efb0b9e425c5430d4e2081db371548be47dd3c8",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_kristina.png",
+      "observation": "Лицо/костюм сохранены; стена за персонажем почти чёрная, архитектура не читается. Изменение wall material не решило свет.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_kristina.png",
+        "sha256": "82a21fdf09e131e3109f619bf4d199f7f55d8ba704a8b8b69e91c32af73604fa",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_kristina.png",
+        "sha256": "4fb8bdc8c3cebe813cc28f6ef98fcbd3f5536db0b481fd99920157a91589aeeb",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_servers.png",
+      "observation": "Серверные стойки/табличка/трубы сохранены; потолочные панели всё ещё тёмные. ЛИФТОВОЙ ХОЛЛ дальнего портала потерял контраст.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_servers.png",
+        "sha256": "77e5d342781854ebd8a9a232a8e0c237ef9eac1a6863336b5fb61913cd5e1d88",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_servers.png",
+        "sha256": "46b5ca8489ff2bed81b34e60a75068c529a806a214c83f5833447f5af82085a6",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_title.png",
+      "observation": "Текст видим, материал таблички слегка темнее. Большой белый hotspot под табличкой остался. Верх фасада пересечён низким потолком, но сами часы целы (старый отдельный дефект).",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_title.png",
+        "sha256": "433c7de212d15ae4a91756e6d48cb100228cf8f7b63e41ab08d8ffb61729f9bb",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_title.png",
+        "sha256": "49f36fbde5640c4e2857a7738a23d64a5684ee46266222f6f19138e64b49b35c",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor3_Fintech\\f3_trading.png",
+      "observation": "Периферия/экраны сохранены; на потолке теперь локальные световые островки, между ними всё тёмное, дальняя стена почти чёрная.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor3_Fintech\\f3_trading.png",
+        "sha256": "1e8830cadd7732f6b81f499bee9f67a880960bc32626ad465be88fa42b4a6e58",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor3_Fintech\\f3_trading.png",
+        "sha256": "751a08abd0e0bae59f049ef23eb62d9dcad0680d93c38b325cfe7a2329842348",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_archive.png",
+      "observation": "Шкафы сохранены, низ стен чуть яснее; центральное белое пятно на потолке стало ярче/шире, выглядит отвязанным от светильника.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_archive.png",
+        "sha256": "02032955e8ee5109802bb16f44adb0653bfce7c71dd9722b37b2f35753d32a6f",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_archive.png",
+        "sha256": "838818f35e3c1b19f3e6444c58eed660d4faf32815d81f0e93105baf65fe6600",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_arena.png",
+      "observation": "Хранитель остаётся чёрным силуэтом на балконе; кадр до боя, не доказательство боевой читаемости. L-F4-03 OPEN.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_arena.png",
+        "sha256": "54aacaf2539ae2571ed88b41e8aa37f02e211d2a117054df8f10235b2d3bb04f",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_arena.png",
+        "sha256": "51148fad576389a6ce73e774b67641e7e7d256f197cd4caa083245d2e11629f3",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_balcony.png",
+      "observation": "Задники перегородок уже не абсолютные чёрные вырезы, но плоские и темнее основного материала. L-F4-01 PARTIAL.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_balcony.png",
+        "sha256": "28fe865ddbbda01371e5aff4dd1ce003c1c944ac825511d51a37b84e38ef7758",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_balcony.png",
+        "sha256": "5043e6c384de548401b34bc5aefe6076f156f5f20da381b23457ea42c4eb126f",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_entry.png",
+      "observation": "Ближайшая слева backface чуть светлее, still near-black; контуры читаются. Общая сцена остаётся малоконтрастным серым залом.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_entry.png",
+        "sha256": "5a491124324b56552cc0c1a4708237eba09d01d4258ccad047b61229fd1f9da0",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_entry.png",
+        "sha256": "29b3c2d88d4c4412cf51db25d981506a1b41ef61d99198e909bdebf5ac36e5ef",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_polygraph.png",
+      "observation": "Мониторы/мебель сохранены; белое пятно на потолке стало сильнее. Верхняя передняя рама имеет старую тёмную треугольную помеху; требует отдельного ближнего ракурса.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_polygraph.png",
+        "sha256": "474fee1e0eef21b025ed17216d50353f865f91ec07bc44bd25d5fd8a40a92565",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_polygraph.png",
+        "sha256": "3a0b4cc6b93a021466841c8c8ff0adc0f2d1b990ea78b33e8f1f018ccdd93fb0",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_title.png",
+      "observation": "Заголовок читаем, корпус имеет объём; панель остаётся тёмной. Родной потолок не затемнён новой заменой.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_title.png",
+        "sha256": "0173fb5d532af9b9aaae63d8d6e20c1f626c903b917b89dae799df8a05efd0b3",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_title.png",
+        "sha256": "2012e9a1df4e2f20b1daaa724dcb918d95671e322f135bd274c6925697545169",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    },
+    {
+      "frame": "Floor4_Security\\f4_viktoria.png",
+      "observation": "Лицо/lectern/документ сохранены. Задняя правая перегородка чуть различимее; большого улучшения освещения нет.",
+      "reviewed_before": true,
+      "reviewed_after": true,
+      "before": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\before-lighting-v2\\Floor4_Security\\f4_viktoria.png",
+        "sha256": "5e7815e521e74255cb334df1d3ebb553781a2033b24d6097f090175173c1ac4c",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      "after": {
+        "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\signs-portal-v3\\Floor4_Security\\f4_viktoria.png",
+        "sha256": "7b0ae3669ca9a0b9ef7d3dedc2d4d245cfdd3f695f412b5296a7bc1ec5f387fd",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    }
+  ]
+}

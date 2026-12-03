@@ -1,0 +1,197 @@
+{
+  "asset_id": "f4_hr_viktoria_lod1",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_head_lod\\f4_hr_viktoria_lod1.glb",
+  "file_size_bytes": 8358968,
+  "sha256": "2b76d4a2d7c43dec392176dd77e4ec25d2a3697630fd74c1b520aaeb82862e11",
+  "triangles": 59201,
+  "vertices": 69069,
+  "submeshes": 4,
+  "mesh_count": 4,
+  "meshes": [
+    {
+      "name": "f4_hr_viktoria_lod1_Body",
+      "triangles": 50303,
+      "vertices": 58893,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 50273,
+      "loose_verts": 0
+    },
+    {
+      "name": "geometry_0",
+      "triangles": 7499,
+      "vertices": 9318,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 2,
+      "non_manifold_edges": 0,
+      "boundary_edges": 9227,
+      "loose_verts": 0
+    },
+    {
+      "name": "RebuiltEye-1",
+      "triangles": 699,
+      "vertices": 428,
+      "submeshes": 1,
+      "uv_layers": 0,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 157,
+      "loose_verts": 0
+    },
+    {
+      "name": "RebuiltEye1",
+      "triangles": 700,
+      "vertices": 430,
+      "submeshes": 1,
+      "uv_layers": 0,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 1,
+      "non_manifold_edges": 0,
+      "boundary_edges": 160,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 4,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Material_0.001",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "NaturalEye-1",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "NaturalEye1",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 3,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "vram_uncompressed_mb": 5.33,
+      "vram_bc7_mb": 1.33
+    },
+    {
+      "name": "Image_0.001",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "vram_uncompressed_mb": 5.33,
+      "vram_bc7_mb": 1.33
+    },
+    {
+      "name": "Image_1",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "vram_uncompressed_mb": 5.33,
+      "vram_bc7_mb": 1.33
+    }
+  ],
+  "vram_uncompressed_mb": 16.0,
+  "vram_bc7_mb": 4.0,
+  "bone_count": 22,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 59817,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.3569,
+    -0.1606,
+    0.0
+  ],
+  "bounds_blender_max": [
+    0.3569,
+    0.1558,
+    1.7602
+  ],
+  "size_unity_xyz": [
+    0.7137,
+    1.7602,
+    0.3165
+  ],
+  "min_y_unity": 0.0,
+  "height_m": 1.7602,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    0.0,
+    0.0024
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_viktoria_lod\\f4_hr_viktoria_lod1_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_viktoria_lod\\f4_hr_viktoria_lod1_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

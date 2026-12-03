@@ -1,0 +1,56 @@
+{
+    "utc": "2026-12-01T01:32:30.4609299Z",
+    "status": "FAIL",
+    "failure": "System.InvalidOperationException: Navigation attempts exhausted: VibeCoder_2; last=\r\n  at Script+FullCampaignInputDriver+<Navigate>d__105.MoveNext () [0x0037f] in eval.cs:475 \r\n  at Script+FullCampaignInputDriver.Update () [0x00507] in eval.cs:230 ",
+    "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155",
+    "unity": "6000.3.29f1",
+    "stage": "F1 net hit, NDA carry and workplace seat",
+    "method": "Focused F1 native Keyboard/Mouse net hit, NDA carry and workplace seat; fresh earned resources; no gameplay mutation",
+    "depthFlow": true,
+    "frames": 1627,
+    "replans": 25,
+    "shots": 2,
+    "fireFrames": 0,
+    "interactions": 9,
+    "unexpectedDisplacements": 0,
+    "pauseCount": 0,
+    "initialPlayCallbacks": 1,
+    "defensiveShots": 2,
+    "coffeeRefills": 1,
+    "baitUses": 1,
+    "routeRecoveries": 0,
+    "elapsed": 30.28059959411621,
+    "wallElapsed": 30.280597686767579,
+    "pausedSeconds": 0.0,
+    "maxFrameMs": 2687.187671661377,
+    "floorTransitions": [
+        1
+    ],
+    "errors": [],
+    "screenshots": [
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155\\0000001-arrival-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155\\0000434-done-1.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155\\0001383-done-2.png",
+        "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa_carry_seat\\run_20261201_042155\\0001627-fail.png"
+    ],
+    "banners": [
+        "4.37: Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
+        "7.46: Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
+        "11.47: Герой: Слышь, барышня, там у входа два рыжих квадрата бастуют, а лифт внизу вообще разнесли. Чё у вас тут творится?",
+        "11.95: Двойной эспрессо готов! Здоровье и запас кофе восстановлены.",
+        "13.54: Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
+        "19.19: +$110 — Сдано жабычей: 3",
+        "20.03: Куплено: Сачок-ловушка",
+        "24.82: Бесплатный Wi-Fi включён и наживка [G] пополнена! Кадры идут к ЯблоБуку."
+    ],
+    "cashAwards": [
+        "19.19: 110 Сдано жабычей: 3"
+    ],
+    "tactics": [
+        "11.99: coffee station refill hp=100 charges=3",
+        "19.99: purchase item=0 cash=110 hp=100",
+        "24.90: real bait lured VibeCoder_2 ego=100",
+        "26.61: real net hit ego=60,4",
+        "27.14: real net hit ego=20,8"
+    ]
+}

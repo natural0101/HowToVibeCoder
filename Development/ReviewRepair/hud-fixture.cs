@@ -1,0 +1,1 @@
+using UnityEngine;using HowToVibeCoder.Core;using HowToVibeCoder.Player; var g=GameStateManager.Instance;var p=PlayerFPSController.Instance;p.Health=100;p.Stamina=100;return Time.frameCount;

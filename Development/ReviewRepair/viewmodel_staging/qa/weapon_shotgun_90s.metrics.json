@@ -1,0 +1,165 @@
+{
+  "asset_id": "weapon_shotgun_90s",
+  "rel_path": "weapon_shotgun_90s.glb",
+  "file_size_bytes": 656980,
+  "sha256": "983d07b5a09ed24ac26beb1c3ac73f30b2c3107e7af0438bf3d1cf32345d7023",
+  "triangles": 14180,
+  "vertices": 7178,
+  "submeshes": 7,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "Shotgun_SawedOff_90s",
+      "triangles": 14180,
+      "vertices": 7178,
+      "submeshes": 7,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 7,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "BluedSteel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "BoreBlack",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "BrassBead",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "DarkSteelTrim",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "DarkWalnut",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "RawCutSteel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "ReceiverSteel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 7,
+  "textures": [
+    {
+      "name": "tex_04327a23299e",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_41a0fd21f2c5",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_51b5957c7f2a",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_783ed5ed1589",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_8045375ace33",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_ddd83d2ec85e",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    },
+    {
+      "name": "tex_e9c81e516010",
+      "width": 256,
+      "height": 256,
+      "channels": 4,
+      "vram_uncompressed_mb": 0.33,
+      "vram_bc7_mb": 0.08
+    }
+  ],
+  "vram_uncompressed_mb": 2.33,
+  "vram_bc7_mb": 0.58,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.0298,
+    -0.116,
+    -0.1085
+  ],
+  "bounds_blender_max": [
+    0.0298,
+    0.264,
+    0.022
+  ],
+  "size_unity_xyz": [
+    0.0596,
+    0.1305,
+    0.38
+  ],
+  "min_y_unity": -0.10849,
+  "height_m": 0.1305,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    -0.1085,
+    -0.074
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\weapon_shotgun_90s_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

@@ -1,0 +1,18 @@
+{
+  "status": "STAGED_COMPILED_NOT_NATIVE_VERIFIED",
+  "checks": {
+    "guarded_dry_run": "PASS",
+    "runtime_roslyn": "PASS",
+    "editor_roslyn": "PASS",
+    "unity_native": "NOT_RUN",
+    "portrait_visual": "ROOT_PENDING"
+  },
+  "sha256": {
+    "LunNarrative.cs": "5a368401e9d6e3661208441a3e901531ac14ae7a3cec08d1da0d35583264ca03",
+    "LunReserveTerminal.cs": "8ea1cefe938ee435b5411031c15702f60a6962f0e0ed5f921b0a70d87e6e047a",
+    "LunEmergencyExitPresentation.cs": "2a0470dfd224d25b7045413e5f12bc7e0bfd612b19fd302c56f0f132757d10fc",
+    "LunSceneBuilder.cs": "373603dbdb873cb2549d801c7df6b5c150ef0bb6d98cfc391dad7f50e0d2de7c",
+    "integration_patches.json": "ca69be65a2894f970e5ca44cf30e552f1c2589aef13593eb5667b26efed91c32",
+    "apply_integration.py": "fcd874cf9f3959fb9bab2e13bea3a7700de949e09f89ed0446a63f11eda68a7a"
+  }
+}

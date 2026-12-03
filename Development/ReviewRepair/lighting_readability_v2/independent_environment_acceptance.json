@@ -1,0 +1,372 @@
+{
+  "utc": "2026-12-02T21:44:13.943756+00:00",
+  "scope": "Read-only image/source review. No Unity/Player launched. Candidate staging only.",
+  "baseline": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth",
+  "findings": [
+    {
+      "id": "L-F3-01",
+      "priority": "P1",
+      "frames": [
+        "Floor3_Fintech/f3_entry.png",
+        "Floor3_Fintech/f3_trading.png",
+        "Floor3_Fintech/f3_cryo.png"
+      ],
+      "defect": "Graphite wall panels merge into a near-black field; wall/ceiling junction and panel borders are lost outside tiny signage/acoustic pools.",
+      "cause": "f3_wall Graphite basalt linear albedo .024/.031/.036; material-limited return.",
+      "change": "Scoped f3_wall material clone .10/.13/.15 linear,roughness .62; ceiling override .22/.25/.28 and existing returns10.",
+      "acceptance": [
+        "At unchanged camera/FOV/exposure, trace wall-to-ceiling junction across cryo room and distinguish consecutive wall panel borders outside sign hotspot.",
+        "Trading desks/screens remain local highlights; no new grey fog or raised exposure."
+      ]
+    },
+    {
+      "id": "L-F3-02",
+      "priority": "P1",
+      "frames": [
+        "Floor3_Fintech/f3_trading.png",
+        "Floor3_Fintech/f3_servers.png"
+      ],
+      "defect": "Plain acoustic spans and fixture recesses collapse together; ventilation grille detail disappears.",
+      "cause": "Current ceiling override .075/.088/.10 linear and weak return2.6.",
+      "change": "F3-only higher reflectance + same six return sources10; no extra lights.",
+      "acceptance": [
+        "In same trading/server frames, plain spans, black recesses, diffuser strips and vent grilles remain four distinguishable elements.",
+        "No clipped white patch on ceiling; fixture recess stays darker than surrounding acoustic panel."
+      ]
+    },
+    {
+      "id": "L-F4-01",
+      "priority": "P1",
+      "frames": [
+        "Floor4_Security/f4_entry.png",
+        "Floor4_Security/f4_balcony.png"
+      ],
+      "defect": "Reverse sides of freestanding security partitions are almost black featureless rectangles against otherwise readable ceramic walls.",
+      "cause": "f4_wall structural backing uses Gunmetal anodized linear.008/.011/.014,metallic.70; ceramic panels only on front.",
+      "change": "Scoped f4_wall backing clone .14/.16/.18 linear,metallic.20,roughness.62. No global gunmetal replacement.",
+      "acceptance": [
+        "Partition back and thickness read as a solid matte structure from entry and balcony, not a missing-texture black cutout.",
+        "Ceramic fronts, portal cyan strips, cameras, signs, guns and other gunmetal assets retain original materials."
+      ]
+    },
+    {
+      "id": "L-F4-02",
+      "priority": "P1",
+      "frames": [
+        "Floor4_Security/f4_archive.png",
+        "Floor4_Security/f4_polygraph.png"
+      ],
+      "defect": "Old proposed F4 material override would reduce native light ceiling reflectance by about3x.",
+      "cause": "Old candidate .25/.28/.30 vs native .680/.768/.815; verified from actual GLB JSON.",
+      "change": "V2 does not replace F4 soffit at all; only existing archive/polygraph return intensities4.8/4.",
+      "acceptance": [
+        "Built F4 soffit still uses native material; native GLB hash unchanged.",
+        "Archive cabinet numerals/handles and polygraph controls remain readable; ceiling does not get darker than baseline."
+      ]
+    },
+    {
+      "id": "L-F2-01",
+      "priority": "P2",
+      "frames": [
+        "Floor2_HR/f2_arena.png",
+        "Floor2_HR/f2_lounge.png",
+        "Floor2_HR/f2_interview.png"
+      ],
+      "defect": "Small isolated white round hotspots appear on plain ceiling away from any visible luminaire.",
+      "cause": "Point-fill proxies atY3.8 sit only.6m beneath slabY4.4.",
+      "change": "Same point fills atY2.6,intensity.35; no geometry/new lights. Existing keys narrowed92deg/intensity14, equator fill112/108/100.",
+      "acceptance": [
+        "Same arena/lounge/interview views show broad ceiling return without the two detached white discs.",
+        "Reception/employee faces do not become silhouettes after fill reduction; wood and pale floor retain visible texture."
+      ]
+    },
+    {
+      "id": "CAP-01",
+      "priority": "P2",
+      "frames": [
+        "Floor2_HR/f2_layout.png"
+      ],
+      "defect": "Layout capture is above opaque ceiling and contains almost only the ceiling top; it certifies no interior layout.",
+      "cause": "Legacy overview capture is above new ceiling geometry.",
+      "change": "Root should replace with interior-height wide overview from corridor or use an explicitly labelled diagnostic cutaway separate from player evidence.",
+      "acceptance": [
+        "Final evidence contains a real interior view; no f2_layout roof image counted as visual coverage."
+      ]
+    },
+    {
+      "id": "ARCH-F2-01",
+      "priority": "P2",
+      "frames": [
+        "Floor2_HR/f2_title.png"
+      ],
+      "defect": "Ceiling edge intersects top of elevator arch/clock casing; title text itself currently visible.",
+      "cause": "F2 slabY4.4 meets inherited taller elevator facade.",
+      "change": "Reported only; outside light/material-only scope. Root decides local architectural clearance patch.",
+      "acceptance": [
+        "Clock casing and ceiling have a deliberate junction with no cut-off arc or geometry intersection; sign text remains unobscured."
+      ]
+    },
+    {
+      "id": "L-F4-03",
+      "priority": "P2",
+      "frames": [
+        "Floor4_Security/f4_arena.png"
+      ],
+      "defect": "Precombat Warden is a nearly black silhouette against grey elevator backdrop; clothing/silhouette accents not readable.",
+      "cause": "No central boss key in current local task lighting; current BalconyContact keysX±9 cover side galleries only.",
+      "change": "Reported only pending actual combat/cinematic capture. Do not blanket brighten; consider a scoped normal local boss key after gameplay evidence.",
+      "acceptance": [
+        "During actual landing/telegraph, torso pose and attack silhouette are recognizable before damage; background preserves contrast."
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_alisa.png",
+      "sha256": "7586d1bf71616a984f9e16c2ec343c960a1b1e98c5971a39fc88c96fb40e0d00",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.941009+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_arena.png",
+      "sha256": "fa9a56bfe50316ec9bfd1be13b107dfefedd7a6edaf2f7187a88222836a3251f",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.700456+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_entry.png",
+      "sha256": "1920bb67c5ff15d0ca32beea4c68972934ecc6f7367f5bbed88f6fc11c540902",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.356643+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_intake.png",
+      "sha256": "75af4c7caaa65d5ca0c3620592787392b3277608f9006cc73e81dc092a8cd9c1",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.447255+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_interview.png",
+      "sha256": "0cd2990955df29a823879b88a60ddd5d2b6bb2d175e67bf7f322d792fc3bf02f",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.624678+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_layout.png",
+      "sha256": "5cafc5a60b53de64b2837e22bef4a5e6379d6726cb65eb0a0df303cfbf8cf733",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.771627+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_lounge.png",
+      "sha256": "dcc610cf8db98e1cdf9dcefaf8f9a48e6da9a59b1ec462ee8d566c91988e019b",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.536647+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_retro_sign.png",
+      "sha256": "c95d9f0e8f225482487b99c80c2c5e0def2c60b865fe98a15d8da03dafaec134",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:27.027468+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_title.png",
+      "sha256": "7e412805f5b70f0b3b2965831ba6f3be2a2fb93180e807cc0c1165aae7b50ceb",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:26.852076+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor2_HR\\f2_verdict.png",
+      "sha256": "fd8d0d83d33e7f4a7c4eda4060d0156097245582a1e2cadf3b999c3319a1abee",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:27.112920+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_arena.png",
+      "sha256": "3ccaa2968d8e3deda450e0cfd9b45d6a9ad0bc3da36e9e11bef698371d8073a5",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.817964+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_cryo.png",
+      "sha256": "c9c4651070c8f2fbcd568f0374afb6732b8275e2ad3770b6178965fd8e4dedcd",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.758646+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_entry.png",
+      "sha256": "79a45d8f3cd9420baba18a0c2732139d90f296f20697b6456461ced164880e9a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.570807+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_kristina.png",
+      "sha256": "8c16e3b5d39d8375765a2672180f1e943464ca77139332dc28ffc7354910d42b",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.947581+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_servers.png",
+      "sha256": "a790c111588d507bb2750e3e535379e2068a7f0fb5a4700fbf0d987c1aca9628",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.706142+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_title.png",
+      "sha256": "19111d92d33f8b87e27846e816edcdb7ce04fb9ade62914e5cb7ce67cb856495",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.890402+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor3_Fintech\\f3_trading.png",
+      "sha256": "532f49df867c3cf69c18fa753be050fc727beae8672c283021386888b09c1f78",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:34.639954+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_archive.png",
+      "sha256": "4186767c578bd6f9834509b451e20700d1f0c1107d5a2cea394b47d61d1ebdda",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.481119+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_arena.png",
+      "sha256": "2f2102be6f18f05988506ebc94e222f68be73470abb37ea4f936e8a2094bf025",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.608224+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_balcony.png",
+      "sha256": "65aa9e1a0857c8a2f7c0fdf69964091e52baf792bf894c095d59d1406527035a",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.547759+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_entry.png",
+      "sha256": "405dc59617076a43fb398be488fbf0738b80f6cf1f9edd9c6c5e6bd8de08e37f",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.339159+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_polygraph.png",
+      "sha256": "6b61d1fa74107ef33d5974678c37ff71ab083767b852da4c3371d96daf533a65",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.402987+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_title.png",
+      "sha256": "d25c9410bfb0202f84038df63e208f7b3592e7c04259c3750e616e501773c909",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.697116+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\architecture-depth\\Floor4_Security\\f4_viktoria.png",
+      "sha256": "76260c27292b6df0cee4c97338c3620c6535f638ed5ec9b05028fa6a2d2951df",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mtime_utc": "2026-12-01T01:21:42.760673+00:00",
+      "status": "BASELINE_20261201_NOT_FRESH_RELEASE"
+    }
+  ],
+  "prior_acceptance_preserve": [
+    "F2 retro screen now explicit CAD monitor and separate desk stand; no old unlabelled slab.",
+    "F3 varied trading screens and desk peripherals visible.",
+    "F4 polygraph/evidence desk now has shaped CAD and recessed screens; no old bare white blocks.",
+    "F2–F4 title plates visible in closeups; world occlusion/locale coverage remains root-owned."
+  ],
+  "acceptance_method": "Fresh actual1920x1080 same poses/FOV/exposure; inspect exact defect frames. Numeric global brightness and subjective4/5 scores cannot close findings. Confirm no material geometry/mesh/collider changes, no shadowmap count increase, no light warnings. Current captures are Dec1 baseline only."
+}

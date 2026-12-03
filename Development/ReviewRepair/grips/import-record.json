@@ -1,0 +1,22 @@
+{
+  "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Models\\Weapons\\fps_hands_shotgun.glb",
+  "before": "7ba526755eb86af5002e775e51e9fcdc764f697217ac9ed91e235e8515ff2e80",
+  "after": "b4d0be684b45c10db2964c77f0b32192131faaeffef4037f8ed9c6029d2ee9f6",
+  "triangles": 23998,
+  "measuredContact": [
+    {
+      "mesh": "Left",
+      "skinVertices": 4066,
+      "within3mm": 15,
+      "inside4tenthsTo20mm": 0,
+      "worst": []
+    },
+    {
+      "mesh": "Right",
+      "skinVertices": 4277,
+      "within3mm": 122,
+      "inside4tenthsTo20mm": 0,
+      "worst": []
+    }
+  ]
+}

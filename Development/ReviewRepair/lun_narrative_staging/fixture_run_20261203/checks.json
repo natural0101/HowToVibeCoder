@@ -1,0 +1,1052 @@
+[
+  {
+    "name": "scene_Floor2_HR",
+    "result": "PASS",
+    "detail": "Explicit scene-load fixture",
+    "floor": 2,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_exists_separate",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_first_intro",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_cooldown",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_no_reward",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "localized_intro_ru",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "localized_intro_en",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "localized_intro_zh",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_cooldown_expired",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_menu_block",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "terminal_repeat",
+    "result": "PASS",
+    "detail": "",
+    "floor": 2,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "scene_Floor3_Fintech",
+    "result": "PASS",
+    "detail": "Explicit scene-load fixture",
+    "floor": 3,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "floor3_director",
+    "result": "PASS",
+    "detail": "",
+    "floor": 3,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "power_prerequisites_preserved",
+    "result": "PASS",
+    "detail": "",
+    "floor": 3,
+    "cash": 0,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "power_hint_after_success",
+    "result": "PASS",
+    "detail": "",
+    "floor": 3,
+    "cash": 200,
+    "bits": 768,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "power_hint_once",
+    "result": "PASS",
+    "detail": "",
+    "floor": 3,
+    "cash": 200,
+    "bits": 768,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "power_unknown_no_hint",
+    "result": "PASS",
+    "detail": "",
+    "floor": 3,
+    "cash": 200,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "scene_Floor4_Security",
+    "result": "PASS",
+    "detail": "Explicit scene-load fixture",
+    "floor": 4,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "explicit_exit_refs",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "exit_blocks_live_boss",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "exit_blocks_missing_verdict",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "verdict1_reward_once",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 256,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "key_spam_debounce",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "door_mid_motion",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.6532654,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.6532654,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "door_pause_stationary",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.7035319,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.7035319,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "door_real_geometry_open",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3328,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "normal_exit_once",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3328,
+    "completions": 1,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "victory_repeat_no_completion",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3328,
+    "completions": 1,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "finished_load_requested",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3328,
+    "completions": 1,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "finished_load_victory",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3328,
+    "completions": 1,
+    "finished": true,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "scene_Floor4_Security",
+    "result": "PASS",
+    "detail": "Explicit scene-load fixture",
+    "floor": 4,
+    "cash": 0,
+    "bits": 0,
+    "completions": 1,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "verdict2_reward_once",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "skipped_f2_unknown_intro",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 1024,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "explicit_skip_open_and_complete",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 11800,
+    "bits": 3072,
+    "completions": 1,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "mid_dialogue_save",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "mid_dialogue_load_requested",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "mid_dialogue_load_unfinished",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 1280,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "saved_denial_not_gate",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3328,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "open_save",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3328,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "open_load_requested",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3328,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "open_load_reconstructs",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3328,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "open_load_completes",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3328,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "missing_leaf_fallback",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 0,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "disabled_presenter_fallback",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 0,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "missing_presenter_fallback",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 0,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "missing_director_ref_recovered",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 1024,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": -0.603,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.603,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "recovered_director_exit",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 3072,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 1.95300007,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "watchdog_original_completion",
+    "result": "PASS",
+    "detail": "",
+    "floor": 4,
+    "cash": 10000,
+    "bits": 1024,
+    "completions": 0,
+    "finished": true,
+    "doorOpen": true,
+    "left": {
+      "x": -0.7433883,
+      "y": 1.264,
+      "z": -4.605
+    },
+    "right": {
+      "x": 0.7433883,
+      "y": 1.264,
+      "z": -4.605
+    }
+  },
+  {
+    "name": "new_game_resets_lun",
+    "result": "PASS",
+    "detail": "Real StartNewShift reload; no fixture clear at this step",
+    "floor": 1,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  {
+    "name": "no_unity_errors",
+    "result": "PASS",
+    "detail": "",
+    "floor": 1,
+    "cash": 0,
+    "bits": 0,
+    "completions": 0,
+    "finished": false,
+    "doorOpen": false,
+    "left": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "right": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  }
+]

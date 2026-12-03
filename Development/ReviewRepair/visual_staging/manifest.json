@@ -1,0 +1,610 @@
+{
+  "status": "STAGED_ONLY",
+  "dependencies": [
+    "GP006 department_depth runtime",
+    "boss_reactor_material runtime",
+    "audio_localization WorldSignLocalizer with bitmap_rules.txt"
+  ],
+  "replacements": "all.replacements.json",
+  "files": [
+    {
+      "source": "models\\f1_noc_display.glb",
+      "target": "Assets/Models/Floor1_AAA/f1_noc_display.glb",
+      "sha256": "a7f3792c564371e83bd48d194f40174d3def049ce377403f12da907073de401a"
+    },
+    {
+      "source": "models\\f1_noc_display.glb",
+      "target": "3D_Handoff_Floor1/04_out_glb_from_3d_chat/f1_noc_display.glb",
+      "sha256": "a7f3792c564371e83bd48d194f40174d3def049ce377403f12da907073de401a"
+    },
+    {
+      "source": "models\\f2_retro_terminal.glb",
+      "target": "Assets/Models/Floor2_CAD/f2_retro_terminal.glb",
+      "sha256": "b46ae81a8fecbb467ea4fec392aac7de04e08f3692f203a22b2220e11752fd09"
+    },
+    {
+      "source": "models\\f2_product_board.glb",
+      "target": "Assets/Models/Floor2_CAD/f2_product_board.glb",
+      "sha256": "9eb84097cc9c5bb6b9612f5bbb07ccb71b616833bc501ef2787ac0c63fbb32c4"
+    },
+    {
+      "source": "models\\f3_valve_sign_bracket.glb",
+      "target": "Assets/Models/Floor3_CAD/f3_valve_sign_bracket.glb",
+      "sha256": "e5e7b892b5171a1229a97291bd6716ecf0a6d64c7cf6a7e294f35ff78dd43d0d"
+    },
+    {
+      "source": "models\\f3_reactor_core.glb",
+      "target": "Assets/Models/Floor3_CAD/f3_reactor_core.glb",
+      "sha256": "d6ccadad5e28beb98061288e61cbead0128f117684854e2f78781f0b304d85ed"
+    },
+    {
+      "source": "models\\f3_trading_terminal_0.glb",
+      "target": "Assets/Models/Floor3_CAD/f3_trading_terminal_0.glb",
+      "sha256": "8dd5bbd163ea01db7de506325e87d232f6a4c1ac05f9dc05a6315b3a44d21b35"
+    },
+    {
+      "source": "models\\f3_trading_terminal_1.glb",
+      "target": "Assets/Models/Floor3_CAD/f3_trading_terminal_1.glb",
+      "sha256": "3f8a250f16fbdda0959b193f154de82ee88a14a652ae529f2d7d50e1b7024aff"
+    },
+    {
+      "source": "models\\f4_polygraph.glb",
+      "target": "Assets/Models/Floor4_CAD/f4_polygraph.glb",
+      "sha256": "433443c6622f92d48b54f2c43f1d2cfd2d49c0d83c4a4cd149b3ef48e9dfe5d3"
+    },
+    {
+      "source": "models\\f4_room_header.glb",
+      "target": "Assets/Models/Floor4_CAD/f4_room_header.glb",
+      "sha256": "2287272e31db487e619fcf79fe81fe8671806972beb864cf72b98cb1b4a86b18"
+    },
+    {
+      "source": "models\\f4_contract_lectern.glb",
+      "target": "Assets/Models/Floor4_CAD/f4_contract_lectern.glb",
+      "sha256": "4f105e021d8db7e965ba7992ad111fa1d060ef7d80aa4a2757501fb57a0f6c57"
+    },
+    {
+      "source": "models\\f4_archive_cabinet.glb",
+      "target": "Assets/Models/Floor4_CAD/f4_archive_cabinet.glb",
+      "sha256": "d063dbe8b5fac0d3aa27fd4d36e2f50ceacc00f412a7280d4d34fc28cf2ca188"
+    },
+    {
+      "source": "models\\f4_evidence_bench.glb",
+      "target": "Assets/Models/Floor4_CAD/f4_evidence_bench.glb",
+      "sha256": "48f2f60d3555087662e3bf422b8f7eefd2473b07f58f18034000e6bb6ca79f7f"
+    },
+    {
+      "source": "models\\upgrade_terminal.glb",
+      "target": "Assets/Models/Upper_CAD/upgrade_terminal.glb",
+      "sha256": "395859795b94b3bf0d2d2e710a3f67310784224eb5a03a32c217cca210bd5ad6"
+    },
+    {
+      "source": "models\\audit_terminal_0.glb",
+      "target": "Assets/Models/Upper_CAD/audit_terminal_0.glb",
+      "sha256": "e68e3038ef7e766e7d8a2e663280eb0f506b40320326b4f1d52f4de5eda653ae"
+    },
+    {
+      "source": "models\\audit_terminal_1.glb",
+      "target": "Assets/Models/Upper_CAD/audit_terminal_1.glb",
+      "sha256": "2b827adb71c1a74ec70a9b8d3b0479aab5e6de026fdc6e718e4bf5525c3cb959"
+    },
+    {
+      "source": "models\\audit_terminal_2.glb",
+      "target": "Assets/Models/Upper_CAD/audit_terminal_2.glb",
+      "sha256": "1950092b058c956822430a0fd685dee6e0030ff39ab052e2f92107cd3249a511"
+    },
+    {
+      "source": "SceneShadowBudget.cs",
+      "target": "Assets/Scripts/Editor/SceneShadowBudget.cs",
+      "sha256": "b688a826b4e82fbee2518f7a2572a31246ad116aed14078ba4e8a8b0a336172f"
+    },
+    {
+      "source": "EnvironmentReviewValidator.cs",
+      "target": "Assets/Scripts/Editor/EnvironmentReviewValidator.cs",
+      "sha256": "e9b36af9789c49484fb32f815243f01561cd2b5df1e20398544196aa23ffecb4"
+    },
+    {
+      "source": "localized\\en\\agreement.png",
+      "target": "Assets/Art/Decals/review_agreement_en.png",
+      "sha256": "cce3e44e1bad2ac8d61953e786d1662a14cbf6fdfee6564d675cfc1a000c2571"
+    },
+    {
+      "source": "localized\\en\\audit_0.png",
+      "target": "Assets/Art/Decals/review_audit_0_en.png",
+      "sha256": "04b7b96b186e900e20da8fbd1d904527a6fdba5d6d497f368b64d3fa09fa493f"
+    },
+    {
+      "source": "localized\\en\\audit_1.png",
+      "target": "Assets/Art/Decals/review_audit_1_en.png",
+      "sha256": "ec3e30f18dc6c45c3f6c68763fd5e259278cdcc02809a646e20daec303000e50"
+    },
+    {
+      "source": "localized\\en\\audit_2.png",
+      "target": "Assets/Art/Decals/review_audit_2_en.png",
+      "sha256": "d40640539362744120cfca1bbc8a623f83b3f6ece28f20447d475a9e35abc68f"
+    },
+    {
+      "source": "localized\\en\\market_0.png",
+      "target": "Assets/Art/Decals/review_market_0_en.png",
+      "sha256": "c194b9796be515520233adefa1f760866c7365bd626dbc16d74afb962659e85c"
+    },
+    {
+      "source": "localized\\en\\market_1.png",
+      "target": "Assets/Art/Decals/review_market_1_en.png",
+      "sha256": "87d224d1dc98122e68e6adeee062bbc8f547268f35af087cad2961574fb7f789"
+    },
+    {
+      "source": "localized\\en\\market_2.png",
+      "target": "Assets/Art/Decals/review_market_2_en.png",
+      "sha256": "b56458ad97910510e1df117a87bfba9a9310347e83ad33c88cd8cf58cb1db2c7"
+    },
+    {
+      "source": "localized\\en\\market_3.png",
+      "target": "Assets/Art/Decals/review_market_3_en.png",
+      "sha256": "854fd5c822fca1285ad1f2db4b0f15a7ae23fc85abab9f9359174feba11f741c"
+    },
+    {
+      "source": "localized\\en\\market_4.png",
+      "target": "Assets/Art/Decals/review_market_4_en.png",
+      "sha256": "68106c882861123f414191909621e8353540a7e0f6a035f03e9535ad1a5bd47a"
+    },
+    {
+      "source": "localized\\en\\market_5.png",
+      "target": "Assets/Art/Decals/review_market_5_en.png",
+      "sha256": "1b45a578522a5f00cf450dc9b3c71fec3bc8cfca5fd6b5004d2cb7e879a9b792"
+    },
+    {
+      "source": "localized\\en\\noc.png",
+      "target": "Assets/Art/Decals/review_noc_en.png",
+      "sha256": "4aca17a90f2d752d1ce4ad5a0768df66fa19bf8126eafb7283fdc41946b32580"
+    },
+    {
+      "source": "localized\\en\\polygraph.png",
+      "target": "Assets/Art/Decals/review_polygraph_en.png",
+      "sha256": "964d50a10268b6cc627f4f12c0334078fa6c9f6c4c0d9be7edc4a576de3d9114"
+    },
+    {
+      "source": "localized\\en\\product_board.png",
+      "target": "Assets/Art/Decals/review_product_board_en.png",
+      "sha256": "af66092fd8b5307ff8edc26a04de821bd4ee90d7704e4623e9725015623a0a4c"
+    },
+    {
+      "source": "localized\\en\\retro.png",
+      "target": "Assets/Art/Decals/review_retro_en.png",
+      "sha256": "5c360ff976d27b00389894149037d84721877c80e855bdc3d27a9fcfea8ae7ad"
+    },
+    {
+      "source": "localized\\en\\upgrade.png",
+      "target": "Assets/Art/Decals/review_upgrade_en.png",
+      "sha256": "37566f688b91210c009064558f88d5e6a825a3d52eaae4b8217a260ded364a85"
+    },
+    {
+      "source": "localized\\zh\\agreement.png",
+      "target": "Assets/Art/Decals/review_agreement_zh.png",
+      "sha256": "f99fa0e46a48030074f79820da1031fcaeb25c9fea7b2f7b33abbbfe17e2ac67"
+    },
+    {
+      "source": "localized\\zh\\audit_0.png",
+      "target": "Assets/Art/Decals/review_audit_0_zh.png",
+      "sha256": "904e2a30aaacac7427923de54f505e09ff6cb5bba3d8a4b6300710a5f6fe2bb2"
+    },
+    {
+      "source": "localized\\zh\\audit_1.png",
+      "target": "Assets/Art/Decals/review_audit_1_zh.png",
+      "sha256": "16e3d6fdee623bfc7c2f41fff93518af8c4e2cfd11aa0da5db944800a8d5e822"
+    },
+    {
+      "source": "localized\\zh\\audit_2.png",
+      "target": "Assets/Art/Decals/review_audit_2_zh.png",
+      "sha256": "c62c1b67d6fa00a6e779de02bd9f277a79827ed4ff4cd6c04721dc002839f13e"
+    },
+    {
+      "source": "localized\\zh\\market_0.png",
+      "target": "Assets/Art/Decals/review_market_0_zh.png",
+      "sha256": "540f5ab63d5f97c6aa7d752cb99571ed1fb1e561c8b0ffb6b4ec7e345f80709c"
+    },
+    {
+      "source": "localized\\zh\\market_1.png",
+      "target": "Assets/Art/Decals/review_market_1_zh.png",
+      "sha256": "ffb06c5f51f67c7f26dd3e55274716cf7ee19ecc1e58769fea26e3b0243daf1d"
+    },
+    {
+      "source": "localized\\zh\\market_2.png",
+      "target": "Assets/Art/Decals/review_market_2_zh.png",
+      "sha256": "b37036a49f2bb5254484f51cc8a9bd43e8fa2cb820b9a05d6a2e5f19d772fd2e"
+    },
+    {
+      "source": "localized\\zh\\market_3.png",
+      "target": "Assets/Art/Decals/review_market_3_zh.png",
+      "sha256": "6d4fd864d01297a7aa9fb042f851defb37e5f32cbce199251393c75e5202f7b0"
+    },
+    {
+      "source": "localized\\zh\\market_4.png",
+      "target": "Assets/Art/Decals/review_market_4_zh.png",
+      "sha256": "c66f6ff79ec009924bbfca4306707a122b8eb465c88a19c56937f446c900c3e0"
+    },
+    {
+      "source": "localized\\zh\\market_5.png",
+      "target": "Assets/Art/Decals/review_market_5_zh.png",
+      "sha256": "9ad1a119812aa3a2fefde36b1ea4764bfa7c2891cc29d00b7b0b11f97a7bbeb7"
+    },
+    {
+      "source": "localized\\zh\\noc.png",
+      "target": "Assets/Art/Decals/review_noc_zh.png",
+      "sha256": "5c36ec6f7c8f41017ec2c289449af319a057442edc31b79053e25bef882b9091"
+    },
+    {
+      "source": "localized\\zh\\polygraph.png",
+      "target": "Assets/Art/Decals/review_polygraph_zh.png",
+      "sha256": "88eb2903d67334079c61d446631ced32a4090f2cb0315f79c6be55743576ca4c"
+    },
+    {
+      "source": "localized\\zh\\product_board.png",
+      "target": "Assets/Art/Decals/review_product_board_zh.png",
+      "sha256": "081ec2ed48b406723a7beca60d317dacf6378b81da9936583fcf435877236ae1"
+    },
+    {
+      "source": "localized\\zh\\retro.png",
+      "target": "Assets/Art/Decals/review_retro_zh.png",
+      "sha256": "de8774748050c8f6fcaa5711de4a719d39ac32e30f7a6f8482d1e2fda75452da"
+    },
+    {
+      "source": "localized\\zh\\upgrade.png",
+      "target": "Assets/Art/Decals/review_upgrade_zh.png",
+      "sha256": "2f158aadd94e8180d72ec0c7479235fa2f2140a0dbcfad467447d233c96d6aab"
+    }
+  ],
+  "models": [
+    {
+      "name": "f1_noc_display",
+      "triangles": 6084,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.4089999794960022,
+          -0.03849999979138374,
+          -0.1899999976158142
+        ],
+        [
+          0.4089999794960022,
+          0.0625,
+          0.1899999976158142
+        ]
+      ],
+      "sha256": "a7f3792c564371e83bd48d194f40174d3def049ce377403f12da907073de401a",
+      "bytes": 342260,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f1_noc_display.png"
+    },
+    {
+      "name": "f2_retro_terminal",
+      "triangles": 5772,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.30000001192092896,
+          -0.13500000536441803,
+          0.0
+        ],
+        [
+          0.30000001192092896,
+          0.13500000536441803,
+          0.48500001430511475
+        ]
+      ],
+      "sha256": "b46ae81a8fecbb467ea4fec392aac7de04e08f3692f203a22b2220e11752fd09",
+      "bytes": 354124,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f2_retro_terminal.png"
+    },
+    {
+      "name": "f2_product_board",
+      "triangles": 2836,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.800000011920929,
+          -0.22500000894069672,
+          0.001000046730041504
+        ],
+        [
+          0.800000011920929,
+          0.32500001788139343,
+          1.9200000762939453
+        ]
+      ],
+      "sha256": "9eb84097cc9c5bb6b9612f5bbb07ccb71b616833bc501ef2787ac0c63fbb32c4",
+      "bytes": 177756,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f2_product_board.png"
+    },
+    {
+      "name": "f3_valve_sign_bracket",
+      "triangles": 1388,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 2,
+      "boundsBlender": [
+        [
+          -1.1949999332427979,
+          -0.125,
+          0.0
+        ],
+        [
+          -0.8050000071525574,
+          0.11999999731779099,
+          0.7199999690055847
+        ]
+      ],
+      "sha256": "e5e7b892b5171a1229a97291bd6716ecf0a6d64c7cf6a7e294f35ff78dd43d0d",
+      "bytes": 56500,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f3_valve_sign_bracket.png"
+    },
+    {
+      "name": "f3_reactor_core",
+      "triangles": 22764,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 4,
+      "boundsBlender": [
+        [
+          -0.47279754281044006,
+          -0.15000002086162567,
+          -0.47279754281044006
+        ],
+        [
+          0.47279754281044006,
+          0.14500001072883606,
+          0.47279754281044006
+        ]
+      ],
+      "sha256": "d6ccadad5e28beb98061288e61cbead0128f117684854e2f78781f0b304d85ed",
+      "bytes": 648408,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f3_reactor_core.png"
+    },
+    {
+      "name": "f3_trading_terminal_0",
+      "triangles": 32816,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 11,
+      "boundsBlender": [
+        [
+          -1.399999976158142,
+          -0.42500001192092896,
+          0.0
+        ],
+        [
+          1.399999976158142,
+          0.42500001192092896,
+          1.505000114440918
+        ]
+      ],
+      "sha256": "8dd5bbd163ea01db7de506325e87d232f6a4c1ac05f9dc05a6315b3a44d21b35",
+      "bytes": 1978604,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f3_trading_terminal_0.png"
+    },
+    {
+      "name": "f3_trading_terminal_1",
+      "triangles": 32816,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 11,
+      "boundsBlender": [
+        [
+          -1.399999976158142,
+          -0.42500001192092896,
+          0.0
+        ],
+        [
+          1.399999976158142,
+          0.42500001192092896,
+          1.505000114440918
+        ]
+      ],
+      "sha256": "3f8a250f16fbdda0959b193f154de82ee88a14a652ae529f2d7d50e1b7024aff",
+      "bytes": 1975260,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f3_trading_terminal_1.png"
+    },
+    {
+      "name": "f4_polygraph",
+      "triangles": 13248,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 8,
+      "boundsBlender": [
+        [
+          -0.824999988079071,
+          -0.36000001430511475,
+          0.0
+        ],
+        [
+          0.824999988079071,
+          0.36000001430511475,
+          1.2999999523162842
+        ]
+      ],
+      "sha256": "433443c6622f92d48b54f2c43f1d2cfd2d49c0d83c4a4cd149b3ef48e9dfe5d3",
+      "bytes": 731836,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f4_polygraph.png"
+    },
+    {
+      "name": "f4_room_header",
+      "triangles": 752,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 2,
+      "boundsBlender": [
+        [
+          -1.2799999713897705,
+          -0.11499999463558197,
+          0.0
+        ],
+        [
+          1.2799999713897705,
+          0.10000000149011612,
+          2.7960000038146973
+        ]
+      ],
+      "sha256": "2287272e31db487e619fcf79fe81fe8671806972beb864cf72b98cb1b4a86b18",
+      "bytes": 43276,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f4_room_header.png"
+    },
+    {
+      "name": "f4_contract_lectern",
+      "triangles": 2888,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 8,
+      "boundsBlender": [
+        [
+          -0.3799999952316284,
+          -0.2750000059604645,
+          0.0
+        ],
+        [
+          0.3799999952316284,
+          0.2750000059604645,
+          1.150999903678894
+        ]
+      ],
+      "sha256": "4f105e021d8db7e965ba7992ad111fa1d060ef7d80aa4a2757501fb57a0f6c57",
+      "bytes": 218752,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f4_contract_lectern.png"
+    },
+    {
+      "name": "f4_archive_cabinet",
+      "triangles": 8540,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 5,
+      "boundsBlender": [
+        [
+          -0.5074999928474426,
+          -0.3694414794445038,
+          0.0
+        ],
+        [
+          0.5074999928474426,
+          0.2849999964237213,
+          2.0999999046325684
+        ]
+      ],
+      "sha256": "d063dbe8b5fac0d3aa27fd4d36e2f50ceacc00f412a7280d4d34fc28cf2ca188",
+      "bytes": 464700,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f4_archive_cabinet.png"
+    },
+    {
+      "name": "f4_evidence_bench",
+      "triangles": 9212,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 7,
+      "boundsBlender": [
+        [
+          -0.8999999761581421,
+          -0.36000001430511475,
+          0.0
+        ],
+        [
+          0.8999999761581421,
+          0.36000001430511475,
+          0.9850000143051147
+        ]
+      ],
+      "sha256": "48f2f60d3555087662e3bf422b8f7eefd2473b07f58f18034000e6bb6ca79f7f",
+      "bytes": 488220,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\f4_evidence_bench.png"
+    },
+    {
+      "name": "upgrade_terminal",
+      "triangles": 6332,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.3050000071525574,
+          -0.23000000417232513,
+          0.0
+        ],
+        [
+          0.3050000071525574,
+          0.23000000417232513,
+          1.5899999141693115
+        ]
+      ],
+      "sha256": "395859795b94b3bf0d2d2e710a3f67310784224eb5a03a32c217cca210bd5ad6",
+      "bytes": 411844,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\upgrade_terminal.png"
+    },
+    {
+      "name": "audit_terminal_0",
+      "triangles": 6332,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.3050000071525574,
+          -0.23000000417232513,
+          0.0
+        ],
+        [
+          0.3050000071525574,
+          0.23000000417232513,
+          1.5899999141693115
+        ]
+      ],
+      "sha256": "e68e3038ef7e766e7d8a2e663280eb0f506b40320326b4f1d52f4de5eda653ae",
+      "bytes": 405752,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\audit_terminal_0.png"
+    },
+    {
+      "name": "audit_terminal_1",
+      "triangles": 6332,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.3050000071525574,
+          -0.23000000417232513,
+          0.0
+        ],
+        [
+          0.3050000071525574,
+          0.23000000417232513,
+          1.5899999141693115
+        ]
+      ],
+      "sha256": "2b827adb71c1a74ec70a9b8d3b0479aab5e6de026fdc6e718e4bf5525c3cb959",
+      "bytes": 403748,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\audit_terminal_1.png"
+    },
+    {
+      "name": "audit_terminal_2",
+      "triangles": 6332,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "materials": 6,
+      "boundsBlender": [
+        [
+          -0.3050000071525574,
+          -0.23000000417232513,
+          0.0
+        ],
+        [
+          0.3050000071525574,
+          0.23000000417232513,
+          1.5899999141693115
+        ]
+      ],
+      "sha256": "1950092b058c956822430a0fd685dee6e0030ff39ab052e2f92107cd3249a511",
+      "bytes": 406300,
+      "inspectionImage": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-cad\\audit_terminal_2.png"
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+using System;
+using System.Linq;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    public sealed class HRDirectorBoss : MonoBehaviour, IDamageable
+    {
+        public const float MonitorMaxHealth = 900f;
+        private const float CeilingParkHeight = 5.1f;
+        public Transform VisualRoot, FrontCamera, CeilingHatch;
+        public Transform[] MonitorAnchors = new Transform[3];
+        public GameObject ProjectilePrefab;
+        public float MaxHealth = 5400f, Health = 5400f;
+        public float[] MonitorHealth = { MonitorMaxHealth, MonitorMaxHealth, MonitorMaxHealth };
+        public bool Active { get; private set; }
+        public bool Defeated { get; private set; }
+        public int Phase => MonitorsRemaining >= 3 ? 1 : MonitorsRemaining == 2 ? 2 : 3;
+        public int MonitorsRemaining => MonitorHealth.Count(value => value > 0);
+        public bool CoreExposed => MonitorsRemaining == 0;
+        public string Hint => CoreExposed
+            ? LocalizationDB.T("КРЕСЛО НА ПОЛУ! БЕЙ В КОРПУС МАКСА!", "CHAIR GROUNDED! HIT MAX'S BODY!")
+            : LocalizationDB.FormatT("СБЕЙ МОНИТОРЫ-КРЫЛЬЯ: {0}/3. ЛАМПА ОСЛАБЛЯЕТ ЗАЩИТУ.", "BREAK THE MONITOR WINGS: {0}/3. RING LIGHTS WEAKEN THEM.", 3 - MonitorsRemaining);
+        private float _intro, _attackTimer, _windup, _flash, _hintTime;
+        private Vector3 _center, _visualRest, _lockedAim, _hatchRest;
+        private LineRenderer _laser;
+        private Collider _bodyCollider;
+        private int _attackIndex;
+        private bool _initialized;
+        private DepartmentBossPresentation _presentation;
+        private void Start() => Initialize();
+        private void Initialize()
+        {
+            if (_initialized) return;
+            _initialized = true; _center = transform.position;
+            if (VisualRoot) _visualRest = VisualRoot.localPosition;
+            if (CeilingHatch) _hatchRest = CeilingHatch.localPosition;
+            if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 2.4f; c.radius = .65f; c.center = Vector3.up * 1.2f; }
+            _bodyCollider = GetComponent<Collider>();
+            for (int i = 0; i < Mathf.Min(3, MonitorAnchors.Length); i++)
+            {
+                var anchor = MonitorAnchors[i];
+                if (!anchor) continue;
+                var monitor = anchor.GetComponent<HRDirectorMonitor>() ?? anchor.gameObject.AddComponent<HRDirectorMonitor>();
+                monitor.Owner = this; monitor.Index = i;
+                if (!anchor.GetComponent<Collider>()) { var col = anchor.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(.82f, .56f, .2f); }
+            }
+            var laserObject = new GameObject("F2_LaserPointer");
+            laserObject.transform.SetParent(transform, false);
+            _laser = laserObject.AddComponent<LineRenderer>();
+            _laser.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4f, .06f, .04f));
+            _laser.positionCount = 2; _laser.startWidth = .018f; _laser.endWidth = .008f; _laser.enabled = false;
+            _presentation = new DepartmentBossPresentation(transform, VisualRoot);
+            if (CeilingHatch && !Active && !Defeated) Park();
+        }
+        public void BeginEncounter()
+        {
+            if (Active || Defeated) return;
+            Initialize(); _presentation.Restore(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
+            AnimateEntrance();
+            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!", "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!"), 5f);
+        }
+        private void Update()
+        {
+            if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
+            var gsm = GameStateManager.Instance;
+            if (!gsm || gsm.CurrentScreen != GameScreen.Playing || !Active || Defeated) return;
+            float dt = Time.deltaTime;
+            _hintTime -= dt; _flash = Mathf.Max(0, _flash - dt);
+            if (_intro > 0)
+            {
+                _intro = Mathf.Max(0, _intro - dt);
+                AnimateEntrance();
+                return;
+            }
+            var player = PlayerFPSController.Instance;
+            if (!player) return;
+            Vector3 delta = player.transform.position - transform.position; delta.y = 0;
+            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * (_flash > 0 ? .4f : 2f));
+            if (!CoreExposed && _flash <= 0)
+            {
+                Vector3 target = _center + new Vector3(Mathf.Sin(Time.time * .4f) * 4f, 0, Mathf.Cos(Time.time * .4f) * 2.5f);
+                Floor2Movement.Move(transform, Vector3.ClampMagnitude(target - transform.position, dt * 2.5f), .8f, 2.5f);
+            }
+            if (VisualRoot) VisualRoot.localPosition = _visualRest + Vector3.up * (CoreExposed ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
+            if (_windup > 0)
+            {
+                _windup -= dt;
+                _laser.enabled = true;
+                _laser.SetPosition(0, FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f);
+                _laser.SetPosition(1, _lockedAim);
+                if (_windup <= 0) FireAttack();
+                return;
+            }
+            if ((_attackTimer -= dt) <= 0)
+            {
+                _windup = Phase == 3 ? .85f : 1.15f;
+                _lockedAim = player.transform.position + Vector3.up;
+                StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
+                if (Phase == 3 && _attackIndex % 3 == 2)
+                    GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
+            }
+        }
+        private void FireAttack()
+        {
+            _laser.enabled = false;
+            Vector3 origin = FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f;
+            Vector3 direction = (_lockedAim - origin).normalized;
+            if (Phase >= 2 && _attackIndex % 2 == 1)
+            {
+                if (Physics.Raycast(origin, direction, out var hit, 30f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var player = hit.collider.GetComponentInParent<PlayerFPSController>();
+                    if (player)
+                    {
+                        player.TakeDamage(14f, origin);
+                        if (Phase == 3) (player.GetComponent<Floor2PlayerDebuff>() ?? player.gameObject.AddComponent<Floor2PlayerDebuff>()).Slow(2.5f);
+                    }
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 10, new Color(1f, .2f, .05f));
+                }
+                CombatJuiceVFX.Instance?.SpawnBulletTracer(origin, _lockedAim, .055f, .16f);
+            }
+            else
+                for (int i = 0; i < Phase + 1; i++)
+                    Floor2Projectile.Launch(origin + transform.right * (i - Phase * .5f) * .3f,
+                        Quaternion.Euler(0, (i - Phase * .5f) * 6f, 0) * direction, 12f, 13f, gameObject, ProjectilePrefab);
+            _attackIndex++; _attackTimer = CoreExposed ? 3f : Phase == 3 ? 2f : 2.8f;
+        }
+        private void AnimateEntrance()
+        {
+            float elapsed = 3.2f - _intro;
+            float descent = Mathf.Clamp01((elapsed - .5f) / 2.2f);
+            if (VisualRoot)
+            {
+                VisualRoot.gameObject.SetActive(!CeilingHatch || elapsed >= .5f);
+                VisualRoot.localPosition = _visualRest + Vector3.up * ((1 - descent) * (CeilingHatch ? CeilingParkHeight : 2.2f));
+            }
+            if (CeilingHatch)
+            {
+                float open = elapsed < .5f ? Mathf.SmoothStep(0, 1, elapsed / .5f) : elapsed < 2.7f ? 1 : Mathf.SmoothStep(1, 0, (elapsed - 2.7f) / .5f);
+                CeilingHatch.localPosition = _hatchRest + Vector3.right * (open * 4.5f);
+            }
+            if (_bodyCollider) _bodyCollider.enabled = _intro <= 0;
+        }
+        public void Flash(float duration)
+        {
+            if (!Active || Defeated) return;
+            float bonus = Floor2Director.Instance && Floor2Director.Instance.CatRecruited ? 1.5f : 1f;
+            _flash = Mathf.Max(_flash, duration * bonus); _windup = 0; if (_laser) _laser.enabled = false;
+            _attackTimer = Mathf.Max(_attackTimer, 2f);
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ЛАМПА ПЕРЕГРУЖЕНА! МОНИТОРЫ УЯЗВИМЫ!", "CAMERA OVEREXPOSED! MONITORS VULNERABLE!"), 2f);
+        }
+        public bool DamageMonitor(int index, DamageInfo info)
+        {
+            if (!Active || Defeated || _intro > 0 || index < 0 || index >= 3 || MonitorHealth[index] <= 0) return false;
+            MonitorHealth[index] = Mathf.Max(0, MonitorHealth[index] - info.Amount * (_flash > 0 ? 1.8f : 1f));
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
+            if (MonitorHealth[index] == 0)
+            {
+                if (index < MonitorAnchors.Length && MonitorAnchors[index]) MonitorAnchors[index].gameObject.SetActive(false);
+                StudioAudioSystem.Instance?.PlaySfx("glass_break", .85f);
+                PlayerFPSController.Instance?.AddCameraShake(.18f);
+                PlayerFPSController.Instance?.TriggerHitstop(.04f);
+                GameStateManager.Instance?.RequestBanner(Hint, 3f);
+                if (CoreExposed)
+                {
+                    _windup = 0; _attackTimer = 4f;
+                    if (_laser) _laser.enabled = false;
+                    GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
+                    CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 4f, .5f);
+                }
+            }
+            return true;
+        }
+        public bool ApplyDamage(DamageInfo info)
+        {
+            if (!Active || Defeated || _intro > 0) return false;
+            if (!CoreExposed)
+            {
+                if (_hintTime <= 0) { _hintTime = 3f; GameStateManager.Instance?.RequestBanner(Hint, 2.5f); }
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 6, Color.cyan);
+                return false;
+            }
+            Health = Mathf.Max(0, Health - info.Amount);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 7, new Color(1f, .6f, .25f));
+            if (Health <= 0)
+            {
+                Defeated = true; Active = false; if (_laser) _laser.enabled = false;
+                _presentation.PowerDown();
+                Floor2Director.Instance?.BossCompleted();
+            }
+            return true;
+        }
+        private void Park()
+        {
+            if (VisualRoot) { VisualRoot.localPosition = _visualRest + Vector3.up * CeilingParkHeight; VisualRoot.gameObject.SetActive(false); }
+            _presentation.SetColliders(false);
+        }
+        public void ResetEncounter()
+        {
+            Initialize(); _presentation.Restore();
+            Active = false; Defeated = false; Health = MaxHealth;
+            for (int i = 0; i < 3; i++) { MonitorHealth[i] = MonitorMaxHealth; if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(true); }
+            _intro = _windup = _flash = 0;
+            if (_laser) _laser.enabled = false;
+            transform.position = _center;
+            if (VisualRoot) VisualRoot.localPosition = _visualRest + (CeilingHatch ? Vector3.up * CeilingParkHeight : Vector3.zero);
+            if (CeilingHatch) CeilingHatch.localPosition = _hatchRest;
+            if (CeilingHatch) Park();
+            else if (_bodyCollider) _bodyCollider.enabled = true;
+            foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+        }
+        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Intro; public float[] Monitors; public Vector3 Position; public Quaternion Rotation; }
+        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Intro = _intro, Monitors = (float[])MonitorHealth.Clone(), Position = transform.position, Rotation = transform.rotation };
+        public void RestoreState(Snapshot saved)
+        {
+            if (saved == null) return;
+            Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
+            for (int i = 0; i < 3; i++)
+            {
+                MonitorHealth[i] = saved.Monitors != null && i < saved.Monitors.Length ? Mathf.Clamp(saved.Monitors[i], 0, MonitorMaxHealth) : MonitorMaxHealth;
+                if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(MonitorHealth[i] > 0);
+            }
+            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f; _windup = 0f;
+            _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
+            if (Defeated) { _intro = 0; _presentation.PowerDown(true); }
+            else if (_intro > 0) AnimateEntrance();
+            else { bool parked = CeilingHatch && !Active && !Defeated; if (VisualRoot) VisualRoot.localPosition = _visualRest + (parked ? Vector3.up * CeilingParkHeight : Vector3.zero); if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; if (_bodyCollider) _bodyCollider.enabled = !parked; if (parked) Park(); }
+        }
+    }
+}
+

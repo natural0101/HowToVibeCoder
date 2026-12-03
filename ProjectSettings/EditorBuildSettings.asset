@@ -9,8 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/Floor1_Entropic.unity
     guid: fa4c43a67fa5cf647937b9e7849aefe4
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Floor2_HR.unity
+    guid: d05782de835e11a4799f6d636ef979d5
+  - enabled: 1
+    path: Assets/Scenes/Floor3_Fintech.unity
+    guid: 698fff5b1a2c13a488cc0b212af23dfe
+  - enabled: 1
+    path: Assets/Scenes/Floor4_Security.unity
+    guid: 188b9fd60f305b940ad02fae70253a8a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

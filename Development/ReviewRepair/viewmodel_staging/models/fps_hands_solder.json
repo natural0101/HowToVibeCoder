@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_solder",
+  "source": "Assets\\Models\\Weapons\\fps_hands_solder.glb",
+  "sourceSHA": "245a9aa6ab612dc0288f73de8551dcd0db45740b60009e2b426787d7fa8e1017",
+  "sha256": "09a5211667e9ed5eb6a657cc8c848958fd88eb7679c16722bbe51e31fbdaddfc",
+  "bytes": 1954052,
+  "triangles": 23999,
+  "images": 2,
+  "singleSided": true
+}

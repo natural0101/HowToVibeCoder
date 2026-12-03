@@ -1,0 +1,50 @@
+{
+  "status": "STRUCTURE_CHECKED_NOT_VISUALLY_REVIEWED",
+  "files": [
+    {
+      "file": "brows.glb",
+      "sha256": "1d338f7724cfbf1592c1bff0f6e0b1e0e451f1eebeaf7e46a366a5bf6b4c4d7d",
+      "bytes": 83556,
+      "meshes": 1,
+      "vertices_with_material_splits": 988,
+      "triangles": 1968,
+      "embedded_images": 1,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "eyes.glb",
+      "sha256": "ab49862e8cd48fbee5ddf416d76437bd17ebdd230b2b012839742ebace79e59c",
+      "bytes": 219216,
+      "meshes": 1,
+      "vertices_with_material_splits": 5282,
+      "triangles": 9792,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "hair_cap.glb",
+      "sha256": "218a0e3a67d8f12adc4b254e8d18e94bc082d0d676eebd5dd374919fbafdcb14",
+      "bytes": 307808,
+      "meshes": 1,
+      "vertices_with_material_splits": 6401,
+      "triangles": 12672,
+      "embedded_images": 0,
+      "finite_positions": true,
+      "valid_indices": true
+    },
+    {
+      "file": "portrait_candidate.glb",
+      "sha256": "9aff3cabbc3e1056bd9241b96c1d433eec807bcc155f85bfaf01849c6cf84067",
+      "bytes": 6710596,
+      "meshes": 6,
+      "vertices_with_material_splits": 84700,
+      "triangles": 165644,
+      "embedded_images": 2,
+      "finite_positions": true,
+      "valid_indices": true
+    }
+  ],
+  "preserved_modules": []
+}

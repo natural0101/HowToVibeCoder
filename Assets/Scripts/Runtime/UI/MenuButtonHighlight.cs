@@ -33,6 +33,24 @@ namespace HowToVibeCoder.UI
 
         private bool IsInteractable => btn == null || btn.interactable;
 
+        public void ConfigureCalm(Color bg, Color fg)
+        {
+            indieJuiceMode = false;
+            background = bg;
+            foreground = fg;
+            hoverBg = bg.a < .01f ? new Color(0.75f, 0.64f, 0.43f, .14f) : Color.Lerp(bg, ShellTheme.Brass, .22f);
+            hoverFg = fg;
+            hoverShiftX = 0f;
+            rt = GetComponent<RectTransform>();
+            if (rt) { rt.localRotation = Quaternion.identity; rt.localScale = Vector3.one; }
+            img = GetComponent<Image>();
+            label = GetComponentInChildren<Text>();
+            btn = GetComponent<Button>();
+            if (btn) btn.transition = Selectable.Transition.None;
+            if (img) img.color = background;
+            if (label) label.color = foreground;
+        }
+
         public void Configure(Color bg, Color fg, bool frameless = false)
         {
             indieJuiceMode = false;

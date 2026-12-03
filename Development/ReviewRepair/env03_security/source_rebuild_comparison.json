@@ -1,0 +1,8 @@
+{
+  "status": "PASS_NUMERICAL_EQUIVALENCE",
+  "jsonSemanticEqual": true,
+  "positionNormalIndexBuffersExact": true,
+  "uvDifferingValues": 0,
+  "uvMaxDelta": 0.0,
+  "note": "Fresh independent native source reproduction. No rendering; byte identity not claimed."
+}

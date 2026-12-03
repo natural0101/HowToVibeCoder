@@ -73,10 +73,50 @@ namespace HowToVibeCoder.Editor
         // STEP A: GLB TEXTURE EXTRACTION + SHA-256 DEDUP + GPU COMPRESSION
         // =========================================================================
 
+        // Explicit scope keeps unrelated model materials and texture import settings untouched.
+        public static void OptimizeSelected(string[] assetPaths, int maxTextureSize = 4096)
+        {
+            if (Application.isPlaying) throw new InvalidOperationException("Stop Play Mode before importing textures.");
+            if (assetPaths == null || assetPaths.Length == 0) throw new ArgumentException("Supply exact GLB asset paths.");
+            if (maxTextureSize < 64 || maxTextureSize > 16384 || (maxTextureSize & (maxTextureSize - 1)) != 0)
+                throw new ArgumentOutOfRangeException(nameof(maxTextureSize));
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string input in assetPaths)
+            {
+                string path = input?.Replace('\\', '/');
+                if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/Models/", StringComparison.Ordinal)
+                    || path.Contains("..") || !path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)
+                    || !File.Exists(Path.Combine(projectRoot, path)))
+                    throw new ArgumentException("Invalid scoped GLB path: " + input);
+                unique.Add(path);
+            }
+            string backupRoot = Path.Combine(projectRoot, "AssetArchive", "TextureReview_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fffffff"));
+            foreach (string path in unique)
+                foreach (string suffix in new[] { "", ".meta" })
+                {
+                    string original = Path.Combine(projectRoot, path + suffix);
+                    if (!File.Exists(original)) continue;
+                    string backup = Path.Combine(backupRoot, path + suffix);
+                    Directory.CreateDirectory(Path.GetDirectoryName(backup));
+                    File.Copy(original, backup, false);
+                }
+            string textureRoot = CompressedTexturesRoot + "/Review_" + maxTextureSize;
+            EnsureFolderHierarchy(textureRoot);
+            var selected = new string[unique.Count]; unique.CopyTo(selected);
+            OptimizeGlbTextures(selected, textureRoot, maxTextureSize, true);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
         private static void OptimizeAllGlbTextures()
         {
+            OptimizeGlbTextures(FindAllGlbAssets(), CompressedTexturesRoot, 0, false);
+        }
+
+        private static void OptimizeGlbTextures(string[] glbAssetPaths, string textureRoot, int maxTextureSize, bool scoped)
+        {
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            string[] glbAssetPaths = FindAllGlbAssets();
             if (glbAssetPaths.Length == 0)
             {
                 Debug.LogWarning("[GlbTextureOptimizer] No .glb files found under Assets/Models.");
@@ -153,7 +193,7 @@ namespace HowToVibeCoder.Editor
 
                     string ext = DetectImageExtension(mimeType, imgBytes);
                     string hash12 = ComputeSha256Hex12(imgBytes);
-                    string targetAssetPath = BuildExtractedTexturePath(origName, hash12, role, ext);
+                    string targetAssetPath = BuildExtractedTexturePath(origName, hash12, role, ext, textureRoot);
                     string targetAbsPath = Path.GetFullPath(Path.Combine(projectRoot, targetAssetPath));
 
                     if (!File.Exists(targetAbsPath))
@@ -211,7 +251,7 @@ namespace HowToVibeCoder.Editor
             {
                 foreach (var kv in desiredRolesByPath)
                 {
-                    if (ConfigureCompressedTextureImporter(kv.Key, kv.Value))
+                    if (ConfigureCompressedTextureImporter(kv.Key, kv.Value, maxTextureSize, scoped))
                     {
                         importerPathsToReimport.Add(kv.Key);
                         configuredImporters++;
@@ -231,7 +271,7 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[GlbTextureOptimizer] Configured GPU compression on {configuredImporters}/{desiredRolesByPath.Count} unique extracted textures.");
 
             // 3. Probe ScriptedImporter.AddRemap on the first GLB and verify whether GltfImporter honors it.
-            bool addRemapWorks = ProbeAddRemapSupport(plans[0]);
+            bool addRemapWorks = !scoped && ProbeAddRemapSupport(plans[0]);
 
             if (addRemapWorks)
             {
@@ -248,7 +288,7 @@ namespace HowToVibeCoder.Editor
                     "(expected for glTFast ScriptedImporter). Switching to glTFast native external URI references...");
 
                 // Clean up probe remap on plans[0] before rewriting GLBs.
-                ClearProbeRemap(plans[0].AssetPath);
+                if (!scoped) ClearProbeRemap(plans[0].AssetPath);
 
                 int rewrittenCount = 0;
                 for (int i = 0; i < plans.Count; i++)
@@ -503,7 +543,7 @@ namespace HowToVibeCoder.Editor
             return true;
         }
 
-        private static bool ConfigureCompressedTextureImporter(string assetPath, TextureRole role)
+        private static bool ConfigureCompressedTextureImporter(string assetPath, TextureRole role, int maxTextureSize, bool forceBc7)
         {
             var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)
@@ -518,8 +558,8 @@ namespace HowToVibeCoder.Editor
             // so R=X and G=Y stay intact without DXT5nm swizzling!
             TextureImporterType desiredType = TextureImporterType.Default;
             bool desiredSrgb = role == TextureRole.Color;
-            int desiredMaxSize = role == TextureRole.LinearData ? 512 : 1024;
-            TextureImporterCompression desiredCompression = role == TextureRole.Normal
+            int desiredMaxSize = maxTextureSize > 0 ? maxTextureSize : (role == TextureRole.LinearData ? 512 : 1024);
+            TextureImporterCompression desiredCompression = forceBc7 || role == TextureRole.Normal
                 ? TextureImporterCompression.CompressedHQ
                 : TextureImporterCompression.Compressed;
 
@@ -533,6 +573,19 @@ namespace HowToVibeCoder.Editor
             if (importer.crunchedCompression) { importer.crunchedCompression = false; dirty = true; }
             if (importer.isReadable) { importer.isReadable = false; dirty = true; }
             if (importer.alphaSource != TextureImporterAlphaSource.FromInput) { importer.alphaSource = TextureImporterAlphaSource.FromInput; dirty = true; }
+
+            if (forceBc7)
+            {
+                if (importer.anisoLevel < 4) { importer.anisoLevel = 4; dirty = true; }
+                var windows = importer.GetPlatformTextureSettings("Standalone");
+                if (!windows.overridden || windows.format != TextureImporterFormat.BC7 || windows.maxTextureSize != desiredMaxSize)
+                {
+                    windows.name = "Standalone"; windows.overridden = true;
+                    windows.format = TextureImporterFormat.BC7; windows.maxTextureSize = desiredMaxSize;
+                    windows.compressionQuality = 100; windows.crunchedCompression = false;
+                    importer.SetPlatformTextureSettings(windows); dirty = true;
+                }
+            }
 
             if (dirty)
             {
@@ -811,18 +864,18 @@ namespace HowToVibeCoder.Editor
             return TextureRole.Color;
         }
 
-        private static string BuildExtractedTexturePath(string originalName, string hash12, TextureRole role, string ext)
+        private static string BuildExtractedTexturePath(string originalName, string hash12, TextureRole role, string ext, string textureRoot)
         {
             // Preserve exact Unity Texture2D.name == "fps_skin_baked_albedo" checked by GameAppearance.cs!
             if (string.Equals(originalName, "fps_skin_baked_albedo", StringComparison.Ordinal))
             {
-                string namedFolder = $"{CompressedTexturesRoot}/named_{hash12}";
+                string namedFolder = $"{textureRoot}/named_{hash12}";
                 EnsureFolderHierarchy(namedFolder);
                 return $"{namedFolder}/fps_skin_baked_albedo{ext}";
             }
 
             string roleSuffix = role == TextureRole.Normal ? "_nrm" : (role == TextureRole.LinearData ? "_lin" : string.Empty);
-            return $"{CompressedTexturesRoot}/tex_{hash12}{roleSuffix}{ext}";
+            return $"{textureRoot}/tex_{hash12}{roleSuffix}{ext}";
         }
 
         private static string DetectImageExtension(string mimeType, byte[] data)

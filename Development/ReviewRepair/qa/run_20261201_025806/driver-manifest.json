@@ -1,0 +1,10 @@
+{
+  "prepared_utc": "2026-11-30T23:58:06.079116+00:00",
+  "source_sha256": "bb8993c689b91467fb4b600b014f8c2a5a389482b8bf45c6f3c31ab4ac93b3d9",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\FullCampaignInputDriver.cs",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\qa\\run_20261201_025806",
+  "depth_flow": true,
+  "static_mutation_audit": "PASS",
+  "gameplay_callback_exception": "Only initial Btn_Play.onClick.Invoke; all subsequent UI clicks use MouseState.",
+  "runtime_execution": "NOT_RUN"
+}

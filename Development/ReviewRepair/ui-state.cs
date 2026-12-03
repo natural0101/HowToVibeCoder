@@ -1,0 +1,1 @@
+using System.Linq; using UnityEngine; using UnityEngine.UI; using HowToVibeCoder.Core; using HowToVibeCoder.UI; var g=GameStateManager.Instance; var ui=GameUIManager.Instance; g.SetScreen(GameScreen.MainMenu,true); return Time.frameCount;

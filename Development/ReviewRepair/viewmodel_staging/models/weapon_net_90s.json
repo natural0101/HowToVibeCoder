@@ -1,0 +1,10 @@
+{
+  "name": "weapon_net_90s",
+  "source": "Assets\\Models\\Weapons\\weapon_net_90s.glb",
+  "sourceSHA": "bf78c1d583ca68d3631c2427270d6fd96ac150cf645a7f4719bb16da293c7e94",
+  "sha256": "2a4fa9cf43985488abb3d7d05a2e4912f07aa4c457f45f0ab11aae3183938a04",
+  "bytes": 538336,
+  "triangles": 5992,
+  "images": 1,
+  "singleSided": true
+}

@@ -1,0 +1,132 @@
+{
+  "asset_id": "f2_employee_resource_coach",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\coach_anatomy_heat\\f2_employee_resource_coach.glb",
+  "file_size_bytes": 14462596,
+  "sha256": "cedefb4fc1679ff9e9d87bb920370323c4523a19ead7f5345676858af5b79949",
+  "triangles": 74346,
+  "vertices": 70467,
+  "submeshes": 1,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "f2_employee_resource_coach_Body",
+      "triangles": 74346,
+      "vertices": 70467,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 54314,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 1,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    },
+    {
+      "name": "Image_1",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    }
+  ],
+  "vram_uncompressed_mb": 42.67,
+  "vram_bc7_mb": 10.67,
+  "bone_count": 22,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 54314,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.4319,
+    -0.1807,
+    -0.0
+  ],
+  "bounds_blender_max": [
+    0.4319,
+    0.1807,
+    1.88
+  ],
+  "size_unity_xyz": [
+    0.8637,
+    1.88,
+    0.3614
+  ],
+  "min_y_unity": -0.0,
+  "height_m": 1.88,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0,
+    -0.0,
+    0.0
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_coach_anatomy\\f2_employee_resource_coach_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_coach_anatomy\\f2_employee_resource_coach_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

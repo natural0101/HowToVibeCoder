@@ -1,0 +1,15 @@
+{
+  "package": "batch1_cat",
+  "status": "withdrawn_pending_vest_repair",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch1_cat\\f2_employee_cat_teamlead.glb",
+  "unity_relative_path": "Assets/Models/Floor2_Characters/f2_employee_cat_teamlead.glb",
+  "sha256": "cc55b8d9c951c8d649d3cae090196a093cc4461764df1d5c67c84a67379a26ae",
+  "fixed": [
+    "tail_leg_weights_zero",
+    "vest_arm_leak_removed",
+    "floating_whiskers_removed",
+    "nonmanifold_zero",
+    "texture_2k"
+  ],
+  "evidence_note": "Exact original reviewer upper/lower/combined poses. Blender custom-shape Icosphere excluded from metrics/camera bounds. Before and after use identical corrected framing."
+}

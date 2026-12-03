@@ -1,0 +1,10 @@
+{
+  "name": "fps_left_mag",
+  "source": "Assets\\Models\\Weapons\\fps_left_mag.glb",
+  "sourceSHA": "3a7a152016b3dae965aed3884bf3f7f49cb7e692754fc453677aea23233eed41",
+  "sha256": "adfe6ea1219acc8d9a377f0860fe6d76261ada70b2495414fcb32a818338a68c",
+  "bytes": 840436,
+  "triangles": 23997,
+  "images": 1,
+  "singleSided": true
+}

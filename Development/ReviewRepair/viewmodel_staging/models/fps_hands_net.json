@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_net",
+  "source": "Assets\\Models\\Weapons\\fps_hands_net.glb",
+  "sourceSHA": "44c8fd6023d26422341e76326f229efd33de64ef6f6f8e31b0636e0e3636591a",
+  "sha256": "87e20feb5e969e3c1d74e841f628d8e0ef2cc28d08b2796941987d501d45ca26",
+  "bytes": 839412,
+  "triangles": 23998,
+  "images": 1,
+  "singleSided": true
+}

@@ -1,0 +1,33 @@
+{
+  "status": "UNREVIEWED_CPU_GEOMETRY_ONLY",
+  "renders_run": 0,
+  "gpu_used": false,
+  "threads": 2,
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\colab\\downloads\\review\\repair_viktoria_head45.glb",
+  "source_sha256": "f59f7c90f2d2045919ac69ef28c6fb8839011fb3e7fa54772422da2bdb5164b7",
+  "head_source_sha256": "40b5ac472bed41efd63ffc8576b1dbaea65938ad12377dac462d4158eb737636",
+  "hair_source_faces": 32376,
+  "retopo_topology": {
+    "vertices": 6273,
+    "quads": 6144,
+    "triangles": 128,
+    "boundary_edges": 128,
+    "loose_vertices": 0,
+    "nonmanifold_internal_edges": 0,
+    "zero_area_faces": 0
+  },
+  "ray_misses": 0,
+  "scalp_vertices_pushed_out": 1605,
+  "boundary_angles_minmax": [
+    1.2364303797468355,
+    2.482
+  ],
+  "limitations": [
+    "Needs visual portrait/profile review",
+    "Fine source hair texture reduced to vertex color",
+    "Retopology upper-bun clamp needs visual silhouette review",
+    "Bun is separate replacement candidate",
+    "No costume, rig or Unity changes",
+    "Third-party Hair01 excluded because embedded license conflicts with catalog"
+  ]
+}

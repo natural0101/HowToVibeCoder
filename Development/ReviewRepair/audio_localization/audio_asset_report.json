@@ -1,0 +1,42 @@
+[
+  {
+    "file": "department_design_ambient.wav",
+    "sha256": "7e9bfaca4f5fbbccbe674e577405df1c3e827c166c524a751de0c166db41d679",
+    "seconds": 20.0,
+    "channels": 1,
+    "sampleRate": 44100,
+    "peak": 0.239166259765625,
+    "rms": 0.03487472049306999,
+    "clippedSamples": 0
+  },
+  {
+    "file": "department_gpu_ambient.wav",
+    "sha256": "f794d6e9ff35fd17622c83ae62551d509b4150a0ecd91b3660da47071fff34f7",
+    "seconds": 20.0,
+    "channels": 1,
+    "sampleRate": 44100,
+    "peak": 0.17724609375,
+    "rms": 0.03791867161193573,
+    "clippedSamples": 0
+  },
+  {
+    "file": "department_security_ambient.wav",
+    "sha256": "1d5f4f3188a8529b618fbb19e7b847eba6904f4bb3b175dbd5f5c6e83cc1e7b4",
+    "seconds": 20.0,
+    "channels": 1,
+    "sampleRate": 44100,
+    "peak": 0.11920166015625,
+    "rms": 0.013762325013395455,
+    "clippedSamples": 0
+  },
+  {
+    "file": "glass_break.wav",
+    "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3",
+    "seconds": 1.308843537414966,
+    "channels": 2,
+    "sampleRate": 44100,
+    "peak": 1.0,
+    "rms": 0.08077333704068437,
+    "clippedSamples": 23
+  }
+]

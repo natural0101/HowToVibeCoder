@@ -1,0 +1,69 @@
+{
+  "status": "PASS_STATIC",
+  "sha256": "5beeacb404f9d6cddf81804440d4020911320c31ce2182aef61b0efecebe3a09",
+  "bytes": 5712972,
+  "triangles": 107221,
+  "meshCount": 1,
+  "boneCount": 19,
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ],
+  "materials": [
+    "Mat_Hero_Skin",
+    "Mat_Hero_Hands",
+    "Mat_Hero_Trousers",
+    "Mat_Hero_Shoes",
+    "Mat_Hero_Gold",
+    "Mat_Hero_Shirt",
+    "Mat_Hero_Blazer",
+    "Mat_Hero_Lapel",
+    "Mat_Hero_Tie",
+    "Mat_Hero_Skin_Neck",
+    "Mat_Hero_Hair",
+    "Mat_Hero_Sclera",
+    "Mat_Hero_Iris",
+    "Mat_Hero_Pupil",
+    "Mat_Hero_Catchlight",
+    "Mat_Hero_Brows"
+  ],
+  "sockets": [
+    "Socket_Eyewear",
+    "Socket_Hat",
+    "Socket_Weapon_R"
+  ],
+  "unweighted": 0,
+  "invalidWeights": 0,
+  "maxInfluences": 4,
+  "boundsBlender": [
+    [
+      -0.42763638496398926,
+      -0.19023041427135468,
+      -1.224573935587614e-07
+    ],
+    [
+      0.4209854304790497,
+      0.17714549601078033,
+      1.7478833198547363
+    ]
+  ],
+  "failures": [],
+  "limitations": "Static exported/reimported mesh verification. Root owns actual Unity shader, wardrobe, coop animation, accessory and compression acceptance."
+}

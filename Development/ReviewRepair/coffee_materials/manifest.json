@@ -1,0 +1,11 @@
+{
+  "assets": [
+    {
+      "name": "prop_coffee_machine",
+      "stagedModel": "prop_coffee_machine.glb",
+      "source": "Assets/Models/Environment/prop_coffee_machine.glb",
+      "sha256": "937111823ee10fed64babcd98bfb5b03a3ae27f0a1216dc2a2ad003ece80f8d2",
+      "sourceSHA": "cd83811a79926f0df5a4cff768553e1bbd3b11f75b09a1c8a093c43880bc21dc"
+    }
+  ]
+}

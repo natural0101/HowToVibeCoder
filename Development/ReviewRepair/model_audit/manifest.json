@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-01T00:20:06.547140+00:00",
+  "project": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity",
+  "status": "READY_FOR_ROOT_REVIEW",
+  "entries": [
+    {
+      "source": "AaaGlbMeshFixer.cs",
+      "target": "Assets/Scripts/Runtime/Core/AaaGlbMeshFixer.cs",
+      "source_sha256": "262a9942266affd54c55a7e62c123eed19371ca68494535b0e829c8308783ccd",
+      "expected_target_sha256": "f943d6abf037d71223a134653e0f0ddcb79a7b5d6e9f2bab39fedf788c9f563c"
+    },
+    {
+      "source": "Editor/Floor1AAAUpgradeIngestor.cs",
+      "target": "Assets/Scripts/Editor/Floor1AAAUpgradeIngestor.cs",
+      "source_sha256": "bda00440b57baab3b919ce227d7872e01f4e98fa620f892f4796a6a7d0474464",
+      "expected_target_sha256": "d4ba499b644d1956f30cc2923f0388030a3a5ca7101f538679e227c0f8d1b495"
+    },
+    {
+      "source": "Editor/ModelReviewValidator.cs",
+      "target": "Assets/Scripts/Editor/ModelReviewValidator.cs",
+      "source_sha256": "7784296eb3334163f2ff0c9be758f2e3f4305216660bc1405f7f5add6558baaf",
+      "expected_target_sha256": null
+    },
+    {
+      "source": "Editor/ModelReviewValidator.Matrix.cs",
+      "target": "Assets/Scripts/Editor/ModelReviewValidator.Matrix.cs",
+      "source_sha256": "54179141eddb8add306ef65af9ab2c5b2e833b2daffdc18aebec4305142eec42",
+      "expected_target_sha256": null
+    },
+    {
+      "source": "Editor/ModelReviewImportSettings.cs",
+      "target": "Assets/Scripts/Editor/ModelReviewImportSettings.cs",
+      "source_sha256": "527fdebd75e70b921764a3517dd2c5862afb40dadd1e1eb2becaa71c9624de6d",
+      "expected_target_sha256": null
+    }
+  ],
+  "errors": []
+}

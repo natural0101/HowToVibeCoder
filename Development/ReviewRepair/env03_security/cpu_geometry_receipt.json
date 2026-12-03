@@ -1,0 +1,80 @@
+{
+  "method": "BACKGROUND_CPU_GEOMETRY_NO_RENDER",
+  "threads": 2,
+  "assets": [
+    {
+      "asset": "f4_wall",
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\Assets\\Models\\Floor4_CAD\\f4_wall.glb",
+      "bytes": 196780,
+      "sha256": "77c6a810b99ff9246433a960056fb6d82556cbffea0ee0308a3ab4454c7fdd62",
+      "triangles": 4104,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "blenderBoundsMin": [
+        -2.0,
+        -0.19750000536441803,
+        0.0
+      ],
+      "blenderBoundsMax": [
+        2.0,
+        0.10000000894069672,
+        4.800000190734863
+      ],
+      "materials": [
+        "Gunmetal anodized",
+        "Security cassette powdercoat",
+        "Security folded edge metal"
+      ],
+      "backfaceCulling": true
+    },
+    {
+      "asset": "f2_window_bay",
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\Assets\\Models\\Floor2_CAD\\f2_window_bay.glb",
+      "bytes": 56712,
+      "sha256": "eaab64cf0b583cbcbb6aa3c019bf0e6790ab1d6bfc4b3895d5396e4c750128f9",
+      "triangles": 940,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "blenderBoundsMin": [
+        -2.0,
+        -0.06499999761581421,
+        0.0
+      ],
+      "blenderBoundsMax": [
+        2.0,
+        0.06499999761581421,
+        4.400000095367432
+      ],
+      "materials": [
+        "Architectural glass",
+        "Black anodized frame"
+      ],
+      "backfaceCulling": true
+    },
+    {
+      "asset": "f3_server_cage",
+      "path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\env03_security\\Assets\\Models\\Floor3_CAD\\f3_server_cage.glb",
+      "bytes": 78068,
+      "sha256": "a7c22aeed13b321ca805f111f62a66987d2af74854f42c512fb17141623ff9fc",
+      "triangles": 1316,
+      "nonManifoldEdges": 0,
+      "uvLayers": 1,
+      "blenderBoundsMin": [
+        -1.5,
+        -0.07800000160932541,
+        0.0
+      ],
+      "blenderBoundsMax": [
+        1.5,
+        0.06499999761581421,
+        3.0
+      ],
+      "materials": [
+        "Laminated safety glass",
+        "Gunmetal anodized",
+        "Cryogenic status"
+      ],
+      "backfaceCulling": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace HowToVibeCoder.Player
+{
+    /// <summary>Keeps hand framing independent of world FOV and lowers the weapon near solid surfaces.</summary>
+    [DefaultExecutionOrder(1000)]
+    public sealed class FirstPersonViewmodelCamera : MonoBehaviour
+    {
+        public const string LayerName = "Viewmodel";
+        public const float ViewmodelFov = 74f;
+        public Camera OverlayCamera { get; private set; }
+        public float ObstructionWeight { get; private set; }
+        readonly RaycastHit[] _hits = new RaycastHit[24];
+        readonly Collider[] _overlaps = new Collider[24];
+        Camera _world;
+        Transform _anchor, _presentation, _owner;
+        UniversalAdditionalCameraData _worldData;
+        int _layerMask, _originalLayerBit;
+
+        public void Initialize(Camera world, Transform anchor, Transform owner)
+        {
+            if (OverlayCamera || !world || !anchor) return;
+            int layer = LayerMask.NameToLayer(LayerName);
+            if (layer < 0) throw new InvalidOperationException("The Viewmodel layer must be configured before building the player.");
+            _world = world; _anchor = anchor; _owner = owner; _layerMask = 1 << layer;
+            _originalLayerBit = world.cullingMask & _layerMask;
+            _worldData = world.GetUniversalAdditionalCameraData();
+            var cameraObject = new GameObject("FirstPersonOverlayCamera");
+            cameraObject.transform.SetParent(world.transform, false);
+            OverlayCamera = cameraObject.AddComponent<Camera>();
+            OverlayCamera.fieldOfView = ViewmodelFov;
+            OverlayCamera.nearClipPlane = .01f;
+            OverlayCamera.farClipPlane = 5f;
+            OverlayCamera.clearFlags = CameraClearFlags.Depth;
+            OverlayCamera.cullingMask = _layerMask;
+            OverlayCamera.allowHDR = world.allowHDR;
+            OverlayCamera.allowMSAA = world.allowMSAA;
+            OverlayCamera.useOcclusionCulling = false;
+            var data = OverlayCamera.GetUniversalAdditionalCameraData();
+            data.renderType = CameraRenderType.Overlay;
+            data.renderShadows = false;
+            data.renderPostProcessing = false;
+            _worldData.cameraStack.Add(OverlayCamera);
+            world.cullingMask &= ~_layerMask;
+            _presentation = new GameObject("ViewmodelWallAvoidance").transform;
+            _presentation.SetParent(world.transform, false);
+            anchor.SetParent(_presentation, false);
+            foreach (Transform child in anchor.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
+            UpdatePresentation(0f);
+        }
+
+        bool IsWorldSurface(Collider collider) => collider && !collider.transform.IsChildOf(_owner);
+        float FindObstruction()
+        {
+            var origin = _world.transform.position;
+            var forward = _world.transform.forward;
+            int mask = Physics.DefaultRaycastLayers & ~_layerMask;
+            int overlaps = Physics.OverlapSphereNonAlloc(origin + forward * .10f, .10f, _overlaps, mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < overlaps; i++) if (IsWorldSurface(_overlaps[i])) return 1f;
+            int count = Physics.SphereCastNonAlloc(origin, .09f, forward, _hits, .65f, mask, QueryTriggerInteraction.Ignore);
+            float nearest = .65f;
+            for (int i = 0; i < count; i++) if (IsWorldSurface(_hits[i].collider)) nearest = Mathf.Min(nearest, _hits[i].distance);
+            return Mathf.Clamp01((.65f - nearest) / .55f);
+        }
+
+        void LateUpdate() => UpdatePresentation(Time.unscaledDeltaTime);
+        void UpdatePresentation(float dt)
+        {
+            if (!_world || !_anchor || !OverlayCamera) return;
+            bool visible = _world.enabled && _anchor.gameObject.activeInHierarchy;
+            OverlayCamera.enabled = visible;
+            OverlayCamera.rect = _world.rect;
+            OverlayCamera.targetDisplay = _world.targetDisplay;
+            OverlayCamera.fieldOfView = ViewmodelFov;
+            float target = visible ? FindObstruction() : 0f;
+            ObstructionWeight = dt > 0 ? Mathf.Lerp(ObstructionWeight, target, 1f - Mathf.Exp(-18f * dt)) : target;
+            // Pivot about the grip instead of swinging the entire forearm around the camera.
+            var grip = new Vector3(.18f, -.15f, .62f);
+            var rotation = Quaternion.Euler(12f * ObstructionWeight, -20f * ObstructionWeight, 6f * ObstructionWeight);
+            _presentation.localRotation = rotation;
+            _presentation.localPosition = grip - rotation * grip + new Vector3(-.03f, -.025f, -.12f) * ObstructionWeight;
+        }
+
+        void OnDisable() { if (OverlayCamera) OverlayCamera.enabled = false; }
+        void OnDestroy()
+        {
+            if (_worldData && OverlayCamera) _worldData.cameraStack.Remove(OverlayCamera);
+            if (_world) _world.cullingMask = (_world.cullingMask & ~_layerMask) | _originalLayerBit;
+            if (OverlayCamera) Destroy(OverlayCamera.gameObject);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "f3_valve_sign_bracket",
+  "triangles": 1388,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 2,
+  "boundsBlender": [
+    [
+      -1.1949999332427979,
+      -0.125,
+      0.0
+    ],
+    [
+      -0.8050000071525574,
+      0.11999999731779099,
+      0.7199999690055847
+    ]
+  ],
+  "sha256": "e5e7b892b5171a1229a97291bd6716ecf0a6d64c7cf6a7e294f35ff78dd43d0d",
+  "bytes": 56500
+}

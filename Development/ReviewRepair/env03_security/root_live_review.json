@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL_NOT_VISUALLY_CLOSED",
+  "installed": [
+    "f2_window_bay.glb",
+    "f3_server_cage.glb"
+  ],
+  "source_patch": "Only two glass frame butt-joint patches applied; wall untouched",
+  "live_review": "F4 polygraph exact camera before/after: dark triangle at nearest upper frame remains. Disabling all light shadows leaves triangle unchanged. Internal frame overlap was real but not sufficient cause.",
+  "evidence": [
+    "glass-before-budget/Floor4_Security/f4_polygraph.png",
+    "glass-after-budget/Floor4_Security/f4_polygraph.png",
+    "glass-no-shadows/Floor4_Security/f4_polygraph.png"
+  ],
+  "console_errors": 0,
+  "resource_policy": "QA20FPS,medium,180s watchdog; owned Editor exited and prefs/save restored",
+  "next": "Inspect overlapping neighboring instance posts/corner placement and actual scene mesh binding; agent assigned"
+}

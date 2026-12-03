@@ -1,0 +1,32 @@
+[
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "            // A real service edge against the west wall; no new obstacle in fuse/upgrade routes.",
+    "new": "            // CAD acoustic wall lining gives the trading perimeter a readable human-scale lower band.\n            foreach(float z in new[]{17f,15f,9f,7f,1f,-1f})\n                Place(\"Floor2_CAD/f2_oak_slat_panel\",new Vector3(-25.80f,0,z),90,false);\n            // A real service edge against the west wall; no new obstacle in fuse/upgrade routes."
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "            // Polygraph storage is behind the examination desks, clear of the audit console and reader.",
+    "new": "            // Acoustic lining belongs to the examination suite; leave the archive lighting/materials intact.\n            foreach(float z in new[]{-10f,-8f,-6f,-4f})\n                Place(\"Floor2_CAD/f2_oak_slat_panel\",new Vector3(-25.80f,0,z),90,false);\n            // Polygraph storage is behind the examination desks, clear of the audit console and reader."
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "            if(!lamp)\n            {\n                go.transform.localScale=new Vector3(2,1,2);",
+    "new": "            if(asset.StartsWith(\"Floor3_\",StringComparison.Ordinal))\n            {\n                // Separate grey acoustic spans from dark metal fixture recesses without adding lamps.\n                var source=soffit ? soffit : go.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials)\n                    .First(m=>m && m.name==\"Matte graphite soffit\");\n                var graphite=TradingSoffit(source);\n                foreach(var renderer in go.GetComponentsInChildren<Renderer>(true))\n                    renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>m && m.name==\"Matte graphite soffit\" ? graphite : m).ToArray();\n                if(!lamp){soffit=graphite;go.transform.position+=Vector3.down*.075f;}\n            }\n            if(!lamp)\n            {\n                go.transform.localScale=new Vector3(2,1,2);"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\DepartmentEnvironmentFitoutBuilder.cs",
+    "old": "        static void CeilingTile(string asset,Transform parent,Vector3 position,bool lamp)",
+    "new": "        static Material TradingSoffit(Material source)\n        {\n            const string folder=\"Assets/Materials/UpperFloors\";\n            const string path=folder+\"/TradingAcousticSoffit.asset\";\n            if(!AssetDatabase.IsValidFolder(folder))AssetDatabase.CreateFolder(\"Assets/Materials\",\"UpperFloors\");\n            var material=AssetDatabase.LoadAssetAtPath<Material>(path);\n            if(!material){material=new Material(source){name=\"Trading acoustic graphite\"};AssetDatabase.CreateAsset(material,path);}\n            string property=material.HasProperty(\"baseColorFactor\")?\"baseColorFactor\":material.HasProperty(\"_BaseColor\")?\"_BaseColor\":null;\n            if(property==null)throw new InvalidOperationException(\"Soffit shader has no verified base-color property\");\n            // glTF PBR input is linear. Existing graphite is only .024/.031/.036 linear.\n            material.SetColor(property,new Color(.075f,.088f,.10f,1).gamma);\n            EditorUtility.SetDirty(material);return material;\n        }\n        static void CeilingTile(string asset,Transform parent,Vector3 position,bool lamp)"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})",
+    "new": "                // Low-energy return from the light trading tabletops reveals ceiling depth at night.\n                foreach(float x in new[]{-20f,-10f})foreach(float z in new[]{12.2f,6.2f,.2f})\n                    Spot(root,\"TradingCeilingReturn\",new Vector3(x,1.05f,z),new Vector3(x,4.6f,z),\n                        new Color(.86f,.91f,1),2.6f,5.4f,112,false);\n                foreach(float z in new[]{15f,7f,-1f})\n                    Spot(root,\"TradingAcousticWall\",new Vector3(-23.6f,3.8f,z),new Vector3(-25.75f,1.6f,z),\n                        new Color(1,.90f,.76f),8,5.5f,84,false);\n                foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})"
+  },
+  {
+    "target": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Assets\\Scripts\\Editor\\UpperFloorTaskLightingBuilder.cs",
+    "old": "                Spot(root,\"PolygraphCeilingReturn\",",
+    "new": "                foreach(float z in new[]{-8f,-4f})\n                    Spot(root,\"PolygraphAcousticWall\",new Vector3(-23.3f,3.05f,z),new Vector3(-25.75f,1.45f,z),\n                        new Color(1,.93f,.83f),6,4.6f,85,false);\n                Spot(root,\"PolygraphCeilingReturn\","
+  }
+]

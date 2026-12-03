@@ -1,0 +1,153 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>Subsystem regression using actual scenes, gameplay APIs and scene reloads. Not a visual/navigation acceptance test.</summary>
+    public static class UpperFloorsRegressionValidator
+    {
+        [Serializable] private sealed class Report { public string utc, status = "RUNNING", failure; public int passed, exceptions; public List<string> checks = new(), errors = new(); }
+        private static Report report;
+        private static BatchPlayModeLoop loop;
+        private static GameStateManager G => GameStateManager.Instance;
+        private static PlayerFPSController P => PlayerFPSController.Instance;
+        private static Floor3Director F3 => Floor3Director.Instance;
+        private static Floor4Director F4 => Floor4Director.Instance;
+        private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
+        private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
+        private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); report.checks.Add(message); report.passed++; }
+        private static void OnLog(string message, string stack, LogType type)
+        {
+            if (type == LogType.Exception) report.exceptions++;
+            if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack);
+        }
+        private static void Reload()
+        {
+            Check(GameSaveSystem.SaveNow(), "Atomic save succeeds");
+            int previous = G.GetInstanceID();
+            Check(GameSaveSystem.LoadNow(), "Load accepts current save"); Frames(6);
+            Check(G.GetInstanceID() != previous, "Load recreates the scene");
+        }
+        private static void CatchThree()
+        {
+            for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
+            {
+                foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject);
+                Frames(1);
+            }
+            Check(G.PocketFrogCount >= 3, "Renewable live bug-frogs can be captured");
+        }
+        private static Floor3Station Station3(Floor3StationKind kind, int index = 0) => Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
+        private static Floor4Station Station4(Floor4StationKind kind, int index = 0) => Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
+        public static async void Run()
+        {
+            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            report = new Report { utc = DateTime.UtcNow.ToString("o") };
+            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+            var originals = new Dictionary<string, byte[]>();
+            foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor3_Fintech.unity");
+                using (loop = new BatchPlayModeLoop())
+                {
+                    loop.Enter(); Frames(6);
+                    Check(G.CurrentFloor == 3 && F3 && F3.Boss && ReferenceEquals(CampaignProgress.Active, F3), "Floor 3 scene connects director, boss and campaign progress");
+                    Check(P.transform.position.y > -.5f && P.transform.position.z > 15, "Floor 3 starts at its entrance, not the basement");
+                    F3.BeginBoss(); Check(!F3.Boss.Active, "Incomplete farm cannot start boss");
+                    Check(!GameSaveSystem.QueueTravelToFloor(4), "Unfinished floor 3 cannot travel to floor 4");
+                    Station3(Floor3StationKind.Briefing).Interact(P.gameObject);
+                    for (int i = 0; i < 3; i++) Station3(Floor3StationKind.GpuFuse, i).Interact(P.gameObject);
+                    Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
+                    foreach (int i in new[] { 1, 2, 0 }) Station3(Floor3StationKind.CryoValve, i).Interact(P.gameObject);
+                    Station3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject);
+                    Check(F3.FeedOnline, "Exchange confirms the synchronized power and cooling circuits");
+                    Check(F3.ReadyForBoss, "Three independent farm objectives unlock encounter");
+                    int cash = G.Cash; F3.SubmitFrogs(); F3.RepairPower(); F3.RegisterCooling(2);
+                    Check(G.Cash == cash, "Repeated farm nodes cannot pay twice");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F3.ReadyForBoss && F3.FuseMask == 7 && G.Cash == cash, "Farm objectives and cash survive reload");
+                    Check(!Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).Any(s => s.Kind == Floor3StationKind.GpuFuse), "Collected GPU fuses stay consumed");
+                    P.Health = 21; G.CoffeeCharges = 0; Station3(Floor3StationKind.Coffee).Interact(P.gameObject);
+                    Check(P.Health == P.MaxHealth && G.CoffeeCharges == G.MaxCoffeeCharges, "Farm supplies restore health and coffee without money");
+                    F3.BeginBoss(); Frames(75);
+                    float hp = F3.Boss.Health; F3.Boss.ApplyDamage(Hit(300));
+                    Check(F3.Boss.Health == hp && !F3.Boss.VentCryo(Vector3.zero), "Cold armor blocks damage and premature cryo");
+                    for (int frame = 0; frame < 360 && F3.Boss.Heat < 75; frame++) Frames(1);
+                    Check(F3.Boss.Heat >= 75 && F3.Boss.VentCryo(new Vector3(-5, 0, -12)), "Natural overheating allows cryo opening");
+                    F3.Boss.DamageCore(Hit(100)); hp = F3.Boss.Health;
+                    Check(Mathf.Abs(hp - (F3.Boss.MaxHealth - 300)) < .1f, "Exposed core applies its weak-point multiplier");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F3.Boss.Active && F3.Boss.CoreExposed && Mathf.Abs(F3.Boss.Health - hp) < .1f, "Active Leviathan health and cryo exposure survive reload");
+                    P.TakeDamage(10000, F3.Boss.transform.position);
+                    Check(G.CurrentScreen == GameScreen.Knockout && !F3.Boss.Active && F3.ReadyForBoss, "Leviathan knockout resets encounter but preserves solved nodes");
+                    P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, F3.RespawnPosition) < .5f, "Floor 3 knockout returns to its own checkpoint");
+                    F3.BeginBoss(); Frames(75);
+                    for (int frame = 0; frame < 360 && F3.Boss.Heat < 75; frame++) Frames(1);
+                    Check(F3.Boss.VentCryo(Vector3.zero), "Leviathan retry remains winnable");
+                    F3.Boss.DamageCore(Hit(100000)); Check(F3.Boss.Defeated, "Leviathan defeat unlocks settlement");
+                    F3.Settle(1); cash = G.Cash; F3.Settle(2); Check(G.Cash == cash && F3.Verdict == 1, "Settlement choice pays exactly once");
+                    F3.CompleteFloor(); G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F3.Finished && F3.Verdict == 1 && G.Cash == cash, "Completed floor 3 and settlement survive reload");
+                    Check(GameSaveSystem.QueueTravelToFloor(4), "Signed floor 3 permits real travel to floor 4"); Frames(8);
+                    Check(G.CurrentFloor == 4 && F4 && F4.Boss && ReferenceEquals(CampaignProgress.Active, F4) && G.Cash == cash, "Floor 4 arrival carries cash and selects correct campaign director");
+                    Check(!F4.ReadyForBoss && F4.Verdict == 0, "New floor does not inherit old encounter progress");
+                    F4.BeginBoss(); Check(!F4.Boss.Active, "Incomplete security objectives block Warden");
+                    Station4(Floor4StationKind.Briefing).Interact(P.gameObject);
+                    Station4(Floor4StationKind.BiometricKey, 0).Interact(P.gameObject); F4.VerifyIdentity();
+                    Check(!F4.IdentityVerified, "One biometric key cannot pass polygraph");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F4.KeyMask == 1 && !Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).Any(s => s.Kind == Floor4StationKind.BiometricKey && s.Index == 0), "Partial biometric progress and consumed key survive");
+                    Station4(Floor4StationKind.BiometricKey, 1).Interact(P.gameObject); Station4(Floor4StationKind.Polygraph).Interact(P.gameObject);
+                    for (int i = 0; i < 3; i++) Station4(Floor4StationKind.AuditTerminal, i).Interact(P.gameObject);
+                    Station4(Floor4StationKind.EvidenceReplay).Interact(P.gameObject);
+                    for (int i = 0; i < 3; i++) Station4(Floor4StationKind.LaserNode, i).Interact(P.gameObject);
+                    Check(F4.ReadyForBoss && F4.LaserMask == 7, "Security nodes unlock archive and disable laser network");
+                    cash = G.Cash; F4.VerifyIdentity(); F4.SubmitFrogs(); F4.DisableLaser(2); Check(G.Cash == cash, "Security nodes cannot pay twice");
+                    F4.BeginBoss(); Frames(65);
+                    hp = F4.Boss.Health; F4.Boss.ApplyDamage(Hit(300)); Check(F4.Boss.Health == hp, "Camera shield blocks body damage");
+                    F4.Boss.DamageDrone(0, Hit(123)); float droneHp = F4.Boss.RemainingDroneHealth;
+                    G.SetScreen(GameScreen.Pause); Reload(); Check(Mathf.Abs(F4.Boss.RemainingDroneHealth - droneHp) < .1f && F4.Boss.Active, "Active Warden and individual drone damage survive");
+                    P.TakeDamage(10000, F4.Boss.transform.position);
+                    Check(G.CurrentScreen == GameScreen.Knockout && !F4.Boss.Active && F4.ReadyForBoss, "Warden knockout resets fight but preserves objectives");
+                    P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, F4.RespawnPosition) < .5f, "Floor 4 knockout returns to security checkpoint");
+                    Check(F4.Boss.RemainingDroneHealth == F4.Boss.DroneMaxHealth * 4, "Retry restores all four cameras");
+                    F4.BeginBoss(); Frames(65); for (int i = 0; i < 4; i++) F4.Boss.DamageDrone(i, Hit(10000)); Frames(45);
+                    Check(F4.Boss.Grounded && F4.Boss.Phase == 2, "Destroying four cameras brings Warden to lower arena");
+                    F4.Boss.ApplyDamage(Hit(2000)); Check(F4.Boss.Phase == 3, "Low health enters charge phase");
+                    F4.Boss.ApplyDamage(Hit(100000)); Check(F4.Boss.Defeated, "Ground combat can defeat Warden");
+                    F4.SignVerdict(2); cash = G.Cash; F4.SignVerdict(1); Check(G.Cash == cash && F4.Verdict == 2, "Security verdict is idempotent");
+                    F4.CompleteFloor(); G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F4.Finished && F4.Verdict == 2 && F4.Boss.Defeated && G.Cash == cash, "Completed floor 4 persists with its verdict and reward");
+                    Check(!GameSaveSystem.QueueTravelToFloor(5), "Unbuilt floor 5 is not entered");
+                    G.StartNewShift(true); Frames(6); Check(G.CurrentFloor == 1 && CampaignProgress.Active == null && P.transform.position.y < -3, "New game after floor 4 returns cleanly to floor 1 basement");
+                }
+                Check(report.errors.Count == 0 && report.exceptions == 0, "No runtime errors or exceptions"); report.status = "PASS";
+            }
+            catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+                foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
+                string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
+                File.WriteAllText(Path.Combine(logDir, "upper-floors-regression.json"), JsonUtility.ToJson(report, true));
+                Debug.Log($"[UpperFloorsRegression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");
+                EditorApplication.Exit(report.status == "PASS" ? 0 : 1);
+            }
+        }
+    }
+}
+#endif

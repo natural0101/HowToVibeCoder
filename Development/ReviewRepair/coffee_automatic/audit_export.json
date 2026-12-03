@@ -1,0 +1,39 @@
+{
+  "sha256": "a91ce594ca754b0a1e82fb11898f4fa375600091f59b9edc47a47352ed351c53",
+  "bytes": 1958448,
+  "meshes": 1,
+  "triangles": 57900,
+  "materialPrimitives": 14,
+  "materials": 14,
+  "embeddedImages": 1,
+  "externalUris": [],
+  "doubleSidedMaterials": [],
+  "alphaMaterials": [
+    "Auto_SmokedHopper",
+    "Auto_HopperLid"
+  ],
+  "boundsBlenderZUp": [
+    [
+      -0.4399999976158142,
+      -0.3634999692440033,
+      0.0
+    ],
+    [
+      0.4399999976158142,
+      0.3199999928474426,
+      1.3839999437332153
+    ]
+  ],
+  "finite": true,
+  "topology": [
+    {
+      "mesh": "OfficeBeanToCupStation",
+      "verticesAfterSeamWeld": 29202,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "wireEdges": 0,
+      "badEdgeMaterials": []
+    }
+  ],
+  "passStructure": true
+}

@@ -71,12 +71,14 @@ namespace HowToVibeCoder.UI
         private Sprite _solderGlowSprite;
 
         // HUD elements (clean 2026 Indie Playing HUD)
-        private Text _hudHpText;
         private RectTransform _hudHpFill;
-        private Text _hudStaminaText;
         private RectTransform _hudStaminaFill;
-        private Text _hudCoffeeText;
-        private Text _hudBaitText;
+        private CanvasGroup _hudStaminaGroup;
+        private Text _hudConsumableHint;
+        private float _hudStaminaVisibleFor;
+        private float _hudBaitVisibleFor;
+        private int _hudSeenBaitStock = -1;
+        private WeaponType _hudSeenWeapon = WeaponType.BareHands;
         private GameObject _hudFrogBadgeObj;
         private Text _hudFrogBadgeText;
         private Text _hudCashText;
@@ -119,6 +121,8 @@ namespace HowToVibeCoder.UI
         private CanvasGroup _bossBarGroup;
         private Text _bossTitleText;
         private Text _bossWhisperText;
+        private Text _campaignBossHint;
+        private object _lastBossHudSource;
         private GameObject _bossWhisperPill;
         private RectTransform _bossHpFill;
         private RectTransform _bossHpGhost;
@@ -144,7 +148,7 @@ namespace HowToVibeCoder.UI
 
         private static readonly (string Ru, string En, string Zh)[] ComicCaptions =
         {
-            ("1998 -> 2026. Ты владел долей в заводе электроники. Вернулся за своим —\nа на месте цеха стоит стеклянная башня «Энтропик», где смузи-вайбкодеры пилят ИИ.",
+            ("1998 -> 2026. Ты владел долей в заводе электроники. Вернулся за своим —\nа на месте цеха стоит стеклянная башня «ЭНТРОПИК», где смузи-вайбкодеры пилят ИИ.",
              "1998 -> 2026. You co-owned a Soviet electronics factory. Came back for your stake —\nfound a glass Moscow-City AI tower \"Entropic\" run by smoothie-drinking vibe coders.",
              "1998 -> 2026。当年你入股的电子厂，如今地皮上拔起玻璃摩天楼“熵控大厦”，\n满屋喝着果昔的氛围程序员正对着屏幕猛搓 AI。"),
             ("Ночью фаундер сбежал с кассой в Дубай, оставив за главного ИИ-директора «Нулевой Промпт».\nСтойка B12 полыхнула — но в шумодавах никто даже не обернулся.",
@@ -165,12 +169,12 @@ namespace HowToVibeCoder.UI
             ("Вероника платит живой наличкой за каждого кодера, сданного в HR — и запускает под столом\nазартную HR-крутилку, от которой реально крутит башку и сыпятся редкие стволы.",
              "Veronika pays cold cash for every coder you drag to HR — and spins her underground\nHR Wheel under the desk that makes your head spin and drops rare iron.",
              "每扛一名程序员交给 HR，维罗妮卡就现结美钞——还顺手转动桌下的\nHR 幸运大转盘，转到头晕眼花，爆出稀有装备。"),
-            ("Ноль в кассе. Техчасть на замке. Один кожаный ремень из девяносто восьмого.\nПервый этаж башни «Энтропик» — пора забирать свою долю по старинке.",
+            ("Ноль в кассе. Техчасть на замке. Один кожаный ремень из девяносто восьмого.\nПервый этаж башни «ЭНТРОПИК» — пора забирать свою долю по старинке.",
              "Zero cash. Tech Section locked. One leather belt from '98.\nFloor 1 of Entropic Tower — time to collect your share the old-fashioned way.",
              "账上归零，技术区上锁，手里只有一条98年的真皮老皮带。\n熵控大厦一层——是时候按老规矩拿回你的股份了。")
         };
 
-        // Wardrobe dynamic elements (2026 Indie Cardstock + Look / Weapon Skins tabs)
+        // Wardrobe dynamic elements (enamel shell with appearance swatches).
         private int _wardrobeTab;
         private int _wardrobeSkinWeaponIdx = 1; // default Belt (WeaponOrder[1])
         private readonly GameObject[] _wardrobeTabPages = new GameObject[2];
@@ -283,12 +287,20 @@ namespace HowToVibeCoder.UI
         private InputField _coopIpInput;
         private Text _pauseTimeCellText;
         private Text _pauseCashCellText;
+        private Text _pauseFloorCellText;
+        private Text _objectiveTitleText;
+        private Text _victoryStampText;
+        private Text _victoryCaptionText;
+        private Text _victoryCaptionSubText;
+        private Text _victoryArchiveText;
+        private Text _victoryContinueText;
         private int _settingsTab;
         private readonly GameObject[] _settingsTabPages = new GameObject[SettingsTabCount];
         private readonly Image[] _settingsTabBgs = new Image[SettingsTabCount];
         private readonly RectTransform[] _settingsTabRects = new RectTransform[SettingsTabCount];
         private readonly Text[] _settingsTabLabels = new Text[SettingsTabCount];
         private readonly Image[] _videoResBtnBgs = new Image[3];
+        private readonly Image[] _videoQualityBtnBgs = new Image[3];
         private Image _videoFullscreenBtnBg;
         private Text _videoFullscreenBtnLbl;
         private Image _videoVsyncBtnBg;
@@ -332,7 +344,7 @@ namespace HowToVibeCoder.UI
         private void Start()
         {
             LocalizationDB.EnsureInitialized();
-            QualitySettings.vSyncCount = PlayerPrefs.GetInt("HTVC_VSync", 1);
+            GameVideoSettings.ApplySaved();
             _latinBodyFont = BodyFont != null ? BodyFont : RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf");
             _latinDisplayFont = DisplayFont != null ? DisplayFont : RuntimeModelLoader.LoadFontOrBuiltin("Unbounded-Bold.ttf");
             RefreshActiveFonts();
@@ -485,7 +497,7 @@ namespace HowToVibeCoder.UI
                     camera.fieldOfView = PlayerFPSController.Instance.FieldOfView;
                 }
                 var boss = ElevatorBossController.Instance;
-                StudioAudioSystem.Instance?.PlayMusic(boss != null && boss.IsInCombat ? MusicTrack.BossFight : MusicTrack.Office90s);
+                StudioAudioSystem.Instance?.PlayMusic((CampaignHud.Source?.BossActive ?? false) || (boss != null && boss.IsInCombat) ? MusicTrack.BossFight : MusicTrack.Office90s);
             }
             else if (screen == GameScreen.Wardrobe)
             {
@@ -530,6 +542,7 @@ namespace HowToVibeCoder.UI
             {
                 RefreshKnockoutScreen();
             }
+            ApplyShellTheme(screen);
         }
 
         private void Update()
@@ -537,7 +550,7 @@ namespace HowToVibeCoder.UI
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
-            if (_bannerTimer > 0f)
+            if (_bannerTimer > 0f && gsm.CurrentScreen == GameScreen.Playing)
             {
                 _bannerTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
                 if (_bannerTimer <= 0f)
@@ -654,7 +667,7 @@ namespace HowToVibeCoder.UI
             _menuOrbitAngle += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
             float t = .5f - .5f * Mathf.Cos(_menuOrbitAngle * Mathf.PI / 22f);
             var cam = player.PlayerCamera;
-            // Clear of south elevator core (Z>=1.90) and stairwell (X>=-2.50): clean travertine behind top-left logo, full «ЭНТРОПИК • ОФИС» + both Claudes on the right!
+            // Clear of south elevator core (Z>=1.90) and stairwell (X>=-2.50): clean travertine behind top-left logo, full «ЭНТРОПИК — ОФИС» + both Claudes on the right!
             cam.transform.position = Vector3.Lerp(new Vector3(-2.35f, 1.78f, 1.90f), new Vector3(-2.05f, 1.80f, 2.05f), t);
             cam.transform.LookAt(Vector3.Lerp(new Vector3(-0.65f, 1.62f, 5.10f), new Vector3(-0.35f, 1.62f, 5.10f), t));
             cam.fieldOfView = 64f;
@@ -881,7 +894,7 @@ namespace HowToVibeCoder.UI
             tagGo.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.5f);
             tagGo.GetComponent<Image>().raycastTarget = false;
             CreateIndieText(tagGo.transform, "FloorTagText",
-                LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC"),
+                LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC", "第1层：熵控"),
                 19, IndieWhite, new Vector2(-3f, 3f), new Vector2(288f, 34f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
@@ -965,7 +978,11 @@ namespace HowToVibeCoder.UI
             if (_shiftModeModal != null)
             {
                 _shiftModeModal.SetActive(visible);
-                if (visible) _shiftModeModal.transform.SetAsLastSibling();
+                if (visible)
+                {
+                    _shiftModeModal.transform.SetAsLastSibling();
+                    ShellTheme.Apply(_shiftModeModal, GetIndieBoldFont());
+                }
             }
         }
 
@@ -1003,9 +1020,9 @@ namespace HowToVibeCoder.UI
                 31, IndieInk, new Vector2(38f, -34f), new Vector2(704f, 44f), TextAnchor.MiddleLeft, heavy: true);
 
             CreateIndieText(card.transform, "ModeSub",
-                LocalizationDB.T("Этаж 1 • Башня «Энтропик» — одиночный рейд или кооператив с друзьями",
-                                 "Floor 1 • Entropic Tower — solo shift or co-op with friends",
-                                 "第1层 • 熵控大厦 — 单人挑战或好友联机合作"),
+                LocalizationDB.T("Этаж 1 — Башня «ЭНТРОПИК» — одиночный рейд или кооператив с друзьями",
+                                 "Floor 1 — Entropic Tower — solo shift or co-op with friends",
+                                 "第1层 — 熵控大厦 — 单人挑战或好友联机合作"),
                 16, IndieMuted, new Vector2(38f, -80f), new Vector2(716f, 28f), TextAnchor.MiddleLeft, heavy: false);
 
             // ---- LEFT CARD: SOLO (1 PLAYER) ----
@@ -1054,7 +1071,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(22f, -20f), new Vector2(266f, 36f), Vector2.up, Vector2.up, Vector2.up);
             coopPill.GetComponent<Image>().raycastTarget = false;
             CreateIndieText(coopPill.transform, "Lbl",
-                LocalizationDB.T("ДО 3 ИГРОКОВ • STEAM / LAN", "UP TO 3 PLAYERS • STEAM / LAN", "最多3人 • STEAM / LAN"),
+                LocalizationDB.T("ДО 3 ИГРОКОВ — STEAM / LAN", "UP TO 3 PLAYERS — STEAM / LAN", "最多3人 — STEAM / LAN"),
                 13, IndieEmerald, new Vector2(-2f, 2f), new Vector2(252f, 24f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
 
             CreateIndieText(coopCard.transform, "CoopTitle",
@@ -1264,7 +1281,7 @@ namespace HowToVibeCoder.UI
             chapterPill.GetComponent<Image>().raycastTarget = false;
             chapterPill.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.0f);
             CreateIndieText(chapterPill.transform, "ChapterLbl",
-                LocalizationDB.T("ДЕЛО №01 • ЭТАЖ 1", "CASE #01 • FLOOR 1", "档案 #01 • 第1层"),
+                LocalizationDB.T("ДЕЛО №01 — ЭТАЖ 1", "CASE #01 — FLOOR 1", "档案 #01 — 第1层"),
                 15, IndieInk, new Vector2(-2f, 2f), new Vector2(248f, 26f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
@@ -1432,7 +1449,7 @@ namespace HowToVibeCoder.UI
             _hitmarkerImg.rectTransform.sizeDelta = new Vector2(36f, 36f);
             _hitmarkerImg.rectTransform.localRotation = Quaternion.identity;
 
-            // Bottom-left: Vitals bars, Coffee/Bait/Frog badge, Emerald Cash pill + popup, Radio/Drop hints
+            // Bottom-left: cash and health; stamina and consumables appear contextually.
             BuildMinimalBottomLeftHud(root.transform);
 
             // Bottom-right weapon + ammo readout
@@ -1453,7 +1470,7 @@ namespace HowToVibeCoder.UI
             objShadow.effectDistance = new Vector2(4f, -5f);
 
             // Clean top-left Objective Card (no side color strip)
-            CreateIndieText(objCard.transform, "ObjTitle",
+            _objectiveTitleText = CreateIndieText(objCard.transform, "ObjTitle",
                 LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ", "REACH FLOOR 2", "突破至第2层"),
                 16, IndieAmber, new Vector2(16f, -8f), new Vector2(404f, 24f), TextAnchor.MiddleLeft, heavy: true);
 
@@ -1570,90 +1587,57 @@ namespace HowToVibeCoder.UI
 
         private void BuildMinimalBottomLeftHud(Transform parent)
         {
-            // ROW 1 (y=26): Heart + 120x12 Crimson HP Bar + Number | Bolt + 120x12 Amber Stamina Bar + Number
-            var vitalsRow = new GameObject("HudVitalsRow");
-            vitalsRow.transform.SetParent(parent, false);
-            var vitalsRt = vitalsRow.AddComponent<RectTransform>();
-            vitalsRt.anchorMin = vitalsRt.anchorMax = vitalsRt.pivot = Vector2.zero;
-            vitalsRt.anchoredPosition = new Vector2(30f, 24f);
-            vitalsRt.sizeDelta = new Vector2(560f, 36f);
+            // Money and health stay visible; secondary information appears when it is useful.
+            RectTransform Group(string name, Vector2 position, Vector2 size)
+            {
+                var go = new GameObject(name, typeof(RectTransform));
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(parent, false);
+                rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+                rt.anchoredPosition = position;
+                rt.sizeDelta = size;
+                return rt;
+            }
+            var vitals = Group("HudVitalsRow", new Vector2(30f, 30f), new Vector2(162f, 24f));
+            var layout = vitals.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.spacing = 10f;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            CreateHudIcon(vitals, "IconHeart", _heartSprite, new Color32(236, 62, 72, 255), 20f, 20f);
+            _hudHpFill = CreateHudMeterBar(vitals, "HpBar", 128f, 8f, new Color32(218, 42, 54, 255));
 
-            var vhlg = vitalsRow.AddComponent<HorizontalLayoutGroup>();
-            vhlg.childAlignment = TextAnchor.MiddleLeft;
-            vhlg.spacing = 8f;
-            vhlg.childControlWidth = false;
-            vhlg.childControlHeight = false;
-            vhlg.childForceExpandWidth = false;
-            vhlg.childForceExpandHeight = false;
+            var stamina = Group("HudStaminaRow", new Vector2(60f, 22f), new Vector2(128f, 4f));
+            _hudStaminaGroup = stamina.gameObject.AddComponent<CanvasGroup>();
+            _hudStaminaGroup.blocksRaycasts = _hudStaminaGroup.interactable = false;
+            _hudStaminaGroup.alpha = 0f;
+            _hudStaminaFill = CreateHudMeterBar(stamina, "StaminaBar", 128f, 4f, IndieAmber);
 
-            CreateHudIcon(vitalsRow.transform, "IconHeart", _heartSprite, new Color32(236, 62, 72, 255), 26f, 26f);
-            _hudHpFill = CreateHudMeterBar(vitalsRow.transform, "HpBar", 120f, 12f, new Color32(218, 42, 54, 255));
-            _hudHpText = CreateHudRowValue(vitalsRow.transform, "HudHpVal", "100", 52f, IndieCream, 23);
+            var cash = Group("HudCashReadout", new Vector2(28f, 60f), new Vector2(142f, 30f));
+            _hudCashText = CreateIndieText(cash, "Cash", "$0", 26, IndieEmerald,
+                new Vector2(2f, 0f), new Vector2(140f, 30f), TextAnchor.MiddleLeft,
+                new Vector2(0f, .5f), new Vector2(0f, .5f), heavy: true);
+            _hudCashText.raycastTarget = false;
 
-            CreateHudSpacer(vitalsRow.transform, 14f);
-
-            CreateHudIcon(vitalsRow.transform, "IconBolt", _boltSprite, IndieAmber, 24f, 26f);
-            _hudStaminaFill = CreateHudMeterBar(vitalsRow.transform, "StaminaBar", 120f, 12f, IndieAmber);
-            _hudStaminaText = CreateHudRowValue(vitalsRow.transform, "HudStaminaVal", "100", 52f, IndieCream, 23);
-
-            // ROW 2 (y=66): [H] Coffee ×N | [G] Bait ×N | Conditional Emerald Jaba-Frog Pocket Badge
-            var utilRow = new GameObject("HudUtilRow");
-            utilRow.transform.SetParent(parent, false);
-            var utilRt = utilRow.AddComponent<RectTransform>();
-            utilRt.anchorMin = utilRt.anchorMax = utilRt.pivot = Vector2.zero;
-            utilRt.anchoredPosition = new Vector2(30f, 66f);
-            utilRt.sizeDelta = new Vector2(640f, 34f);
-
-            var uhlg = utilRow.AddComponent<HorizontalLayoutGroup>();
-            uhlg.childAlignment = TextAnchor.MiddleLeft;
-            uhlg.spacing = 7f;
-            uhlg.childControlWidth = false;
-            uhlg.childControlHeight = false;
-            uhlg.childForceExpandWidth = false;
-            uhlg.childForceExpandHeight = false;
-
-            CreateKeycapBadge(utilRow.transform, "H", 26f, 26f);
-            CreateHudIcon(utilRow.transform, "IconCoffee", _coffeeSprite, IndieCream, 22f, 22f);
-            _hudCoffeeText = CreateHudRowValue(utilRow.transform, "HudCoffeeVal", "×2", 42f, IndieCream, 20);
-
-            CreateHudSpacer(utilRow.transform, 10f);
-
-            CreateKeycapBadge(utilRow.transform, "G", 26f, 26f);
-            _hudBaitText = CreateHudRowValue(utilRow.transform, "HudBaitVal",
-                LocalizationDB.T("Наживка", "Bait", "诱饵") + " ×1", 136f, IndieCream, 19);
-
-            CreateHudSpacer(utilRow.transform, 8f);
-
-            // Compact green Jaba-Frog pocket badge (ONLY visible when gsm.PocketFrogCount > 0)
-            _hudFrogBadgeObj = CreateBox(utilRow.transform, "FrogPocketBadge", Vector2.zero, new Vector2(128f, 28f),
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(22, 62, 34, 236));
-            _hudFrogBadgeObj.GetComponent<Image>().raycastTarget = false;
-            var frogOut = _hudFrogBadgeObj.AddComponent<Outline>();
-            frogOut.effectColor = IndieInk;
-            frogOut.effectDistance = new Vector2(1.8f, -1.8f);
-            var frogHlg = _hudFrogBadgeObj.AddComponent<HorizontalLayoutGroup>();
-            frogHlg.childAlignment = TextAnchor.MiddleCenter;
-            frogHlg.padding = new RectOffset(8, 8, 2, 2);
-            frogHlg.spacing = 5f;
-            frogHlg.childControlWidth = false;
-            frogHlg.childControlHeight = false;
-            frogHlg.childForceExpandWidth = false;
-            frogHlg.childForceExpandHeight = false;
-            CreateHudIcon(_hudFrogBadgeObj.transform, "FrogIcon", _frogBadgeSprite, IndieEmerald, 18f, 18f);
-            _hudFrogBadgeText = CreateHudRowValue(_hudFrogBadgeObj.transform, "FrogCount",
-                LocalizationDB.T("Жабы", "Frogs", "毒蛙") + " ×0", 88f, IndieEmerald, 16);
+            var frogs = Group("FrogPocketBadge", new Vector2(174f, 60f), new Vector2(70f, 30f));
+            _hudFrogBadgeObj = frogs.gameObject;
+            var frogLayout = frogs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            frogLayout.childAlignment = TextAnchor.MiddleLeft;
+            frogLayout.spacing = 6f;
+            frogLayout.childControlWidth = frogLayout.childControlHeight = false;
+            frogLayout.childForceExpandWidth = frogLayout.childForceExpandHeight = false;
+            CreateHudIcon(frogs, "FrogIcon", _frogBadgeSprite, IndieEmerald, 20f, 20f);
+            _hudFrogBadgeText = CreateHudRowValue(frogs, "FrogCount", "0", 40f, IndieEmerald, 22);
             _hudFrogBadgeObj.SetActive(false);
 
-            // ROW 3 (y=108): Emerald $Cash Pill + Animated +$XX Gain Pop-Up
-            var cashPill = CreateIndieSliced(parent, "HudCashPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(28f, 108f), new Vector2(174f, 48f), Vector2.zero, Vector2.zero, Vector2.zero);
-            cashPill.GetComponent<Image>().raycastTarget = false;
-            _hudCashText = CreateIndieText(cashPill.transform, "Cash", "$0", 28, IndieEmerald,
-                new Vector2(16f, 2f), new Vector2(146f, 38f), TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            _hudConsumableHint = CreateIndieText(parent, "HudConsumableHint", "", 18, IndieCream,
+                new Vector2(30f, 104f), new Vector2(350f, 26f), TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.zero, heavy: false);
+            _hudConsumableHint.raycastTarget = false;
+            _hudConsumableHint.gameObject.SetActive(false);
 
-            _hudCashPopupText = CreateIndieText(parent, "CashGainPopup", "", 24, IndieEmerald,
-                new Vector2(210f, 118f), new Vector2(180f, 36f), TextAnchor.MiddleLeft,
+            _hudCashPopupText = CreateIndieText(parent, "CashGainPopup", "", 22, IndieEmerald,
+                new Vector2(250f, 60f), new Vector2(180f, 30f), TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.zero, heavy: true);
             _hudCashPopupRect = _hudCashPopupText.rectTransform;
             _hudCashPopupText.gameObject.SetActive(false);
@@ -1663,7 +1647,7 @@ namespace HowToVibeCoder.UI
             hintRow.transform.SetParent(parent, false);
             var hrt = hintRow.AddComponent<RectTransform>();
             hrt.anchorMin = hrt.anchorMax = hrt.pivot = Vector2.zero;
-            hrt.anchoredPosition = new Vector2(30f, 164f);
+            hrt.anchoredPosition = new Vector2(30f, 138f);
             hrt.sizeDelta = new Vector2(520f, 30f);
             var hhlg = hintRow.AddComponent<HorizontalLayoutGroup>();
             hhlg.childAlignment = TextAnchor.MiddleLeft;
@@ -1839,31 +1823,35 @@ namespace HowToVibeCoder.UI
 
             var threats = FloorThreatDirector.Instance;
             var guru = threats != null ? threats.Guru : null;
-            bool combat = (ElevatorBossController.Instance?.IsInCombat ?? false) || (threats?.RaidCount ?? 0) > 0 ||
+            bool combat = (CampaignHud.Source?.BossActive ?? false) || (ElevatorBossController.Instance?.IsInCombat ?? false) || (threats?.RaidCount ?? 0) > 0 ||
                 (guru != null && guru.State == CoderAIState.Combat && player.transform.position.x <= -9.6f);
             var coders = VibeCoderManager.Instance?.ActiveCoders;
             for (int i = 0; !combat && coders != null && i < coders.Count; i++)
                 combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
             if (_objectiveCard != null && _objectiveCard.activeSelf == combat) _objectiveCard.SetActive(!combat);
             float dt = GameStateManager.UnscaledStep;
-            int hp = Mathf.RoundToInt(player.Health);
-            int st = Mathf.RoundToInt(player.Stamina);
             float hpRatio = Mathf.Clamp01(player.Health / Mathf.Max(1f, player.MaxHealth));
             float stRatio = Mathf.Clamp01(player.Stamina / Mathf.Max(1f, player.MaxStamina));
-            string baitWord = LocalizationDB.T("Наживка", "Bait", "诱饵");
+            if (_hudHpFill) _hudHpFill.sizeDelta = new Vector2(128f * hpRatio, 8f);
+            if (_hudStaminaFill) _hudStaminaFill.sizeDelta = new Vector2(128f * stRatio, 4f);
+            _hudStaminaVisibleFor = stRatio < .995f ? 1f : Mathf.Max(0f, _hudStaminaVisibleFor - dt);
+            if (_hudStaminaGroup) _hudStaminaGroup.alpha = Mathf.Clamp01(_hudStaminaVisibleFor / .25f);
 
-            if (_hudHpText != null)
+            var selectedWeapon = ws ? ws.EquippedWeapon : WeaponType.BareHands;
+            if ((_hudSeenBaitStock >= 0 && _hudSeenBaitStock != gsm.BaitStock)
+                || (selectedWeapon == WeaponType.CaptureNet && _hudSeenWeapon != selectedWeapon))
+                _hudBaitVisibleFor = 2.5f;
+            else _hudBaitVisibleFor = Mathf.Max(0f, _hudBaitVisibleFor - dt);
+            _hudSeenBaitStock = gsm.BaitStock;
+            _hudSeenWeapon = selectedWeapon;
+            if (_hudConsumableHint)
             {
-                _hudHpText.text = hp.ToString();
-                _hudHpText.color = hp <= 35 ? new Color32(255, 92, 98, 255) : IndieCream;
+                bool needsCoffee = hpRatio < .7f && gsm.CoffeeCharges > 0;
+                bool showBait = !combat && _hudBaitVisibleFor > 0f;
+                _hudConsumableHint.gameObject.SetActive(needsCoffee || showBait);
+                if (needsCoffee) _hudConsumableHint.text = "H  " + LocalizationDB.T("Кофе", "Coffee", "咖啡") + "  " + gsm.CoffeeCharges;
+                else if (showBait) _hudConsumableHint.text = "G  " + LocalizationDB.T("Наживка", "Bait", "诱饵") + "  " + gsm.BaitStock;
             }
-            if (_hudHpFill != null) _hudHpFill.sizeDelta = new Vector2(120f * hpRatio, 12f);
-
-            if (_hudStaminaText != null) _hudStaminaText.text = st.ToString();
-            if (_hudStaminaFill != null) _hudStaminaFill.sizeDelta = new Vector2(120f * stRatio, 12f);
-
-            if (_hudCoffeeText != null) _hudCoffeeText.text = $"×{gsm.CoffeeCharges}";
-            if (_hudBaitText != null) _hudBaitText.text = $"{baitWord} ×{gsm.BaitStock}";
 
             // Jaba-Frog pocket badge (visible ONLY when PocketFrogCount > 0)
             if (_hudFrogBadgeObj != null)
@@ -1872,7 +1860,7 @@ namespace HowToVibeCoder.UI
                 _hudFrogBadgeObj.SetActive(hasFrogs);
                 if (hasFrogs && _hudFrogBadgeText != null)
                 {
-                    _hudFrogBadgeText.text = $"{LocalizationDB.T("Жабы", "Frogs", "毒蛙")} ×{gsm.PocketFrogCount}";
+                    _hudFrogBadgeText.text = gsm.PocketFrogCount.ToString();
                 }
             }
 
@@ -1898,7 +1886,7 @@ namespace HowToVibeCoder.UI
                 _cashPopupTimer -= dt;
                 float norm = 1f - Mathf.Clamp01(_cashPopupTimer / 1.35f);
                 float easeOut = 1f - (1f - norm) * (1f - norm);
-                _hudCashPopupRect.anchoredPosition = new Vector2(210f, 118f + easeOut * 44f);
+                _hudCashPopupRect.anchoredPosition = new Vector2(250f, 60f + easeOut * 18f);
                 float popScale = norm < 0.14f ? Mathf.Lerp(0.75f, 1.18f, norm / 0.14f) : Mathf.Lerp(1.18f, 1f, Mathf.Clamp01((norm - 0.14f) / 0.22f));
                 _hudCashPopupRect.localScale = Vector3.one * popScale;
                 float alpha = norm < 0.65f ? 1f : 1f - ((norm - 0.65f) / 0.35f);
@@ -1910,6 +1898,17 @@ namespace HowToVibeCoder.UI
             if (_hudObjectiveText != null)
             {
                 _hudObjectiveText.text = GetCleanObjectiveCardText(gsm);
+                bool upperFloor = gsm.CurrentFloor > 1;
+                if (_objectiveTitleText) _objectiveTitleText.text = upperFloor ? FloorLabel() : LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ", "REACH FLOOR 2", "突破至第2层");
+                if (_objectiveCard)
+                {
+                    var equipment = _objectiveCard.transform.Find("EquipmentRow");
+                    if (equipment) equipment.gameObject.SetActive(!upperFloor);
+                    var divider = _objectiveCard.transform.Find("ObjDivider");
+                    if (divider) divider.gameObject.SetActive(!upperFloor);
+                }
+                _hudObjectiveText.rectTransform.anchoredPosition = new Vector2(18f, upperFloor ? -38f : -65f);
+                _hudObjectiveText.rectTransform.sizeDelta = new Vector2(404f, upperFloor ? 72f : 46f);
             }
 
             if (_hudMetersPill != null && _meters != null)
@@ -2022,8 +2021,9 @@ namespace HowToVibeCoder.UI
         private static string GetCleanObjectiveCardText(GameStateManager gsm)
         {
             if (gsm == null) return string.Empty;
+            if (gsm.CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? FloorLabel();
             if (gsm.IsFloor2Unlocked)
-                return LocalizationDB.T("2-й этаж открыт — смена закрыта!", "Floor 2 unlocked — shift complete!", "第2层已解锁——班次完成！");
+                return LocalizationDB.T("Войди в северный лифт — отдел кадров ждёт наверху.", "Enter the north lift — HR awaits upstairs.", "进入北翼电梯——楼上是人事部。");
             if (gsm.BossDefeated || gsm.BossEscapedPursuit)
                 return LocalizationDB.T("Подпиши акт утилизации у Северного лифта", "Sign the decommissioning act at North Elevator", "在北翼电梯签署销毁协议");
             var boss = ElevatorBossController.Instance;
@@ -2353,49 +2353,64 @@ namespace HowToVibeCoder.UI
 
         private void UpdateBossBar()
         {
-            var boss = ElevatorBossController.Instance;
-            if (boss == null || _bossBarGroup == null) return;
-
-            float fade = boss.HudOpacity;
+            if (_bossBarGroup == null) return;
+            var campaign = GameStateManager.Instance != null && GameStateManager.Instance.CurrentFloor > 1 ? CampaignHud.Source : null;
+            var boss = campaign == null ? ElevatorBossController.Instance : null;
+            if (campaign == null && boss == null) { _bossBarGroup.alpha = 0f; return; }
+            object source = (object)campaign ?? boss;
+            float hp = campaign != null ? campaign.BossHp : boss.Hp;
+            float maxHp = Mathf.Max(1f, campaign != null ? campaign.BossMaxHp : boss.MaxHp);
+            float curHp = Mathf.Clamp(hp, 0f, maxHp);
+            float fade = campaign != null
+                ? Mathf.MoveTowards(_bossBarGroup.alpha, campaign.BossActive ? 1f : 0f, GameStateManager.UnscaledStep * 5f)
+                : boss.HudOpacity;
+            if (!ReferenceEquals(source, _lastBossHudSource))
+            { _bossGhostHp = curHp; _bossLastHp = curHp; _bossGhostHold = 0f; _lastBossHudSource = source; }
             _bossBarGroup.alpha = fade;
-            if (fade <= 0.01f)
+            if (_bossTitleText)
             {
-                _bossGhostHp = boss.Hp;
-                _bossLastHp = boss.Hp;
-                return;
+                _bossTitleText.text = campaign != null ? campaign.BossTitle : LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1");
+                _bossTitleText.resizeTextForBestFit = campaign != null;
+                _bossTitleText.resizeTextMinSize = 18;
+                _bossTitleText.resizeTextMaxSize = 26;
+                _bossTitleText.rectTransform.sizeDelta = new Vector2(campaign != null ? 592f : 460f, 34f);
             }
-
+            if (_campaignBossHint == null && _bossBarRoot != null)
+            {
+                _campaignBossHint = CreateText(_bossBarRoot.transform, "CampaignBossHint", "", 18, ColIvory,
+                    new Vector2(0f, -69f), new Vector2(820f, 48f), TextAnchor.UpperCenter, false);
+                _campaignBossHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _campaignBossHint.verticalOverflow = VerticalWrapMode.Truncate;
+                _campaignBossHint.resizeTextForBestFit = true;
+                _campaignBossHint.resizeTextMinSize = 15;
+                _campaignBossHint.resizeTextMaxSize = 18;
+                AddTextShadow(_campaignBossHint);
+            }
+            if (_campaignBossHint)
+            {
+                _campaignBossHint.text = campaign?.BossHint ?? string.Empty;
+                _campaignBossHint.gameObject.SetActive(campaign != null && fade > .01f && !string.IsNullOrEmpty(campaign.BossHint));
+            }
+            if (fade <= .01f) { _bossGhostHp = curHp; _bossLastHp = curHp; return; }
             float dt = Time.deltaTime;
-            float maxHp = Mathf.Max(1f, boss.MaxHp);
-            float curHp = Mathf.Clamp(boss.Hp, 0f, maxHp);
-
-            if (curHp < _bossLastHp - 0.1f) _bossGhostHold = 0.28f;
+            if (curHp < _bossLastHp - .1f) _bossGhostHold = .28f;
             _bossLastHp = curHp;
-
             if (_bossGhostHold > 0f) _bossGhostHold -= dt;
-            else if (_bossGhostHp > curHp) _bossGhostHp = Mathf.MoveTowards(_bossGhostHp, curHp, maxHp * 0.35f * dt);
+            else if (_bossGhostHp > curHp) _bossGhostHp = Mathf.MoveTowards(_bossGhostHp, curHp, maxHp * .35f * dt);
             else _bossGhostHp = curHp;
-
             const float fullW = 820f;
-            _bossHpFill.sizeDelta = new Vector2(fullW * (curHp / maxHp), 10f);
+            _bossHpFill.sizeDelta = new Vector2(fullW * curHp / maxHp, 10f);
             _bossHpGhost.sizeDelta = new Vector2(fullW * Mathf.Clamp01(_bossGhostHp / maxHp), 10f);
-
-            bool showShield = boss.State != ElevatorBossState.Dying && boss.ShieldHp > 0.1f;
+            float shield = campaign != null ? campaign.BossShield : boss.ShieldHp;
+            float maxShield = campaign != null ? campaign.BossMaxShield : ElevatorBossController.ShieldCapacity;
+            bool showShield = shield > .1f && (campaign != null || boss.State != ElevatorBossState.Dying);
             _bossShieldRow.SetActive(showShield);
-            if (showShield)
-            {
-                _bossShieldFill.sizeDelta = new Vector2(fullW * Mathf.Clamp01(boss.ShieldHp / ElevatorBossController.ShieldCapacity), 4f);
-            }
-
-            if (boss.State == ElevatorBossState.Dying)
-                _bossWhisperText.text = LocalizationDB.T("КРИТИЧЕСКИЙ ПЕРЕГРЕВ", "CORE MELTDOWN");
-            else if (boss.State == ElevatorBossState.StunnedWallCrash)
-                _bossWhisperText.text = LocalizationDB.T("ПЕРЕГРЕВ — БЕЙ!", "OVERHEATED — STRIKE!");
-            else if (showShield)
-                _bossWhisperText.text = LocalizationDB.T("ЭНЕРГОЩИТ", "ENERGY SHIELD");
-            else
-                _bossWhisperText.text = string.Empty;
-            if (_bossWhisperPill != null) _bossWhisperPill.SetActive(!string.IsNullOrEmpty(_bossWhisperText.text));
+            if (showShield) _bossShieldFill.sizeDelta = new Vector2(fullW * Mathf.Clamp01(shield / Mathf.Max(1f, maxShield)), 4f);
+            if (campaign != null) _bossWhisperText.text = campaign.BossPhaseText;
+            else if (boss.State == ElevatorBossState.Dying) _bossWhisperText.text = LocalizationDB.T("КРИТИЧЕСКИЙ ПЕРЕГРЕВ", "CORE MELTDOWN");
+            else if (boss.State == ElevatorBossState.StunnedWallCrash) _bossWhisperText.text = LocalizationDB.T("ПЕРЕГРЕВ — БЕЙ!", "OVERHEATED — STRIKE!");
+            else _bossWhisperText.text = showShield ? LocalizationDB.T("ЭНЕРГОЩИТ", "ENERGY SHIELD") : string.Empty;
+            if (_bossWhisperPill) _bossWhisperPill.SetActive(!string.IsNullOrEmpty(_bossWhisperText.text));
         }
 
         // ============================================================
@@ -2687,6 +2702,19 @@ namespace HowToVibeCoder.UI
             RefreshWardrobeUI();
         }
 
+        private void RefreshWardrobeShell()
+        {
+            if (!_panels.TryGetValue(GameScreen.Wardrobe, out var panel) || !panel) return;
+            ShellTheme.Apply(panel, GetIndieBoldFont());
+            for (int i = 0; i < _wardrobeTabBgs.Length; i++)
+                if (_wardrobeTabBgs[i]) ShellTheme.SetButton(_wardrobeTabBgs[i].GetComponent<Button>(), i == _wardrobeTab);
+            if (_wardrobeWeaponPillsRoot)
+                for (int i = 0; i < _wardrobeWeaponPillsRoot.childCount; i++)
+                    ShellTheme.SetButton(_wardrobeWeaponPillsRoot.GetChild(i).GetComponent<Button>(), i == _wardrobeSkinWeaponIdx);
+            foreach (var image in panel.GetComponentsInChildren<Image>(true))
+                if (image.name == "EquippedBadge") image.color = new Color32(38, 89, 62, 255);
+        }
+
         private void SelectWardrobeTab(int tabIndex)
         {
             _wardrobeTab = Mathf.Clamp(tabIndex, 0, 1);
@@ -2723,6 +2751,7 @@ namespace HowToVibeCoder.UI
             {
                 RebuildWardrobeWeaponSkinsUI();
             }
+            RefreshWardrobeShell();
         }
 
         private void RebuildWardrobeWeaponSkinsUI()
@@ -2830,7 +2859,7 @@ namespace HowToVibeCoder.UI
                 wIcon.texture = GetCachedWeaponTexture(weaponIconRow);
                 wIcon.color = isUnlocked
                     ? (skinId == 0 ? Color.white : Color.Lerp(Color.white, swatchCol, 0.55f))
-                    : new Color(0.25f, 0.23f, 0.22f, 0.55f);
+                    : new Color(0.68f, 0.65f, 0.60f, 0.68f);
                 wIcon.raycastTarget = false;
                 var wRt = wIcon.rectTransform;
                 wRt.anchorMin = wRt.anchorMax = wRt.pivot = Vector2.up;
@@ -2905,6 +2934,7 @@ namespace HowToVibeCoder.UI
             int totalRows = Mathf.CeilToInt(ordered.Count / (float)cols);
             float contentHeight = Mathf.Max(580f, 16f + totalRows * (cardH + gapY));
             ((RectTransform)_wardrobeSkinsGridRoot).sizeDelta = new Vector2(0f, contentHeight);
+            RefreshWardrobeShell();
         }
 
         private void RefreshWardrobeUI()
@@ -3267,7 +3297,7 @@ namespace HowToVibeCoder.UI
 
             bool canBuy = !owned && game.Cash >= price;
             string buyLabel = owned
-                ? LocalizationDB.T("КУПЛЕНО ✓", "OWNED ✓", "已拥有 ✓")
+                ? LocalizationDB.T("КУПЛЕНО", "OWNED", "已拥有")
                 : $"{LocalizationDB.T("КУПИТЬ", "BUY", "购买")}   ${price}";
             string buySprite = owned ? "indie_btn_ink.png" : (canBuy ? "indie_btn_green.png" : "indie_btn_ink.png");
             Color buyTextCol = owned ? IndieEmerald : (canBuy ? IndieInk : new Color32(210, 148, 142, 255));
@@ -3851,7 +3881,7 @@ namespace HowToVibeCoder.UI
                 return;
             }
 
-            // Finish pause after 4th emerald ✓ completes so player sees the full soldered board!
+            // Finish pause after 4th emerald completes so player sees the full soldered board!
             if (_solderCompleteDelay > 0f)
             {
                 _solderCompleteDelay -= dt;
@@ -3918,11 +3948,11 @@ namespace HowToVibeCoder.UI
                     _solderedWires[donePin] = true;
                     _activeSolderPin = -1;
 
-                    // Pad turns bright emerald ✓ with permanent warm molten-gold halo
+                    // Pad turns bright emerald with permanent warm molten-gold halo
                     if (_solderWireBgs[donePin] != null) _solderWireBgs[donePin].color = new Color32(42, 206, 102, 255);
                     if (_solderWireLabels[donePin] != null)
                     {
-                        _solderWireLabels[donePin].text = "✓";
+                        _solderWireLabels[donePin].text = "OK";
                         _solderWireLabels[donePin].color = IndieInk;
                     }
                     if (_solderWireGlows[donePin] != null)
@@ -4088,7 +4118,7 @@ namespace HowToVibeCoder.UI
             var pillFloor = CreateIndieSliced(metaRow.transform, "PillFloor", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
                 new Vector2(0f, 0f), new Vector2(198f, 44f), Vector2.up, Vector2.up, Vector2.up);
             pillFloor.GetComponent<Image>().raycastTarget = false;
-            CreateIndieText(pillFloor.transform, "Lbl", LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC"),
+            _pauseFloorCellText = CreateIndieText(pillFloor.transform, "Lbl", FloorLabel(),
                 15, IndieCream, new Vector2(-2f, 2f), new Vector2(182f, 30f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
@@ -4126,7 +4156,7 @@ namespace HowToVibeCoder.UI
                     StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, ok ? 1.08f : 0.75f);
                     if (ok && _pauseSaveBtnLabel != null)
                     {
-                        _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНЕНО ✓", "SAVED ✓", "已保存 ✓");
+                        _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНЕНО", "SAVED", "已保存");
                         _pauseSaveFeedbackTimer = 2.2f;
                     }
                 },
@@ -4169,6 +4199,7 @@ namespace HowToVibeCoder.UI
             int mins = Mathf.FloorToInt(shiftSec / 60f);
             int secs = Mathf.FloorToInt(shiftSec % 60f);
             int cash = gsm != null ? gsm.Cash : 0;
+            if (_pauseFloorCellText) _pauseFloorCellText.text = FloorLabel();
             if (_pauseTimeCellText != null)
                 _pauseTimeCellText.text = LocalizationDB.Format("СМЕНА {0:00}:{1:00}", mins, secs);
             if (_pauseCashCellText != null)
@@ -4181,42 +4212,21 @@ namespace HowToVibeCoder.UI
         public void SelectSettingsTab(int tabIndex)
         {
             _settingsTab = Mathf.Clamp(tabIndex, 0, SettingsTabCount - 1);
-            var spActive = GetIndieSprite("indie_tab_active.png", new Vector4(26, 24, 26, 26));
-            var spInactive = GetIndieSprite("indie_tab_inactive.png", new Vector4(26, 18, 26, 26));
-
             for (int i = 0; i < SettingsTabCount; i++)
             {
                 bool active = i == _settingsTab;
-                if (_settingsTabPages[i] != null) _settingsTabPages[i].SetActive(active);
-                if (_settingsTabBgs[i] != null)
+                if (_settingsTabPages[i]) _settingsTabPages[i].SetActive(active);
+                if (_settingsTabBgs[i]) ShellTheme.SetButton(_settingsTabBgs[i].GetComponent<Button>(), active);
+                if (_settingsTabRects[i])
                 {
-                    _settingsTabBgs[i].sprite = active ? spActive : spInactive;
-                    _settingsTabBgs[i].color = Color.white;
+                    var position = _settingsTabRects[i].anchoredPosition;
+                    position.y = -4f;
+                    _settingsTabRects[i].anchoredPosition = position;
+                    _settingsTabRects[i].sizeDelta = new Vector2(_settingsTabRects[i].sizeDelta.x, 53f);
                 }
-                if (_settingsTabRects[i] != null)
-                {
-                    var p = _settingsTabRects[i].anchoredPosition;
-                    var s = _settingsTabRects[i].sizeDelta;
-                    // Board visible top ink border sits at y = -52..-57 (due to 6px AA bleed at top of board at y=-46).
-                    // Inactive square-bottom tab sits flush at y=-4, h=53 (bottom=-57).
-                    // Active open-bottom tab rises to y=+4, h=65 (bottom=-61), fusing cleanly into BOARD!
-                    p.y = active ? 4f : -4f;
-                    s.y = active ? 65f : 53f;
-                    _settingsTabRects[i].anchoredPosition = p;
-                    _settingsTabRects[i].sizeDelta = s;
-                    if (active) _settingsTabRects[i].SetAsLastSibling();
-                }
-                if (_settingsTabLabels[i] != null)
-                {
-                    _settingsTabLabels[i].color = active ? IndieInk : IndieMuted;
-                    _settingsTabLabels[i].rectTransform.anchoredPosition = active ? new Vector2(0f, 3f) : new Vector2(0f, 1f);
-                }
+                if (_settingsTabLabels[i]) _settingsTabLabels[i].rectTransform.anchoredPosition = Vector2.zero;
             }
-
-            if (_settingsTab == SettingsTabVideo)
-            {
-                RefreshVideoSettingsUI();
-            }
+            if (_settingsTab == SettingsTabVideo) RefreshVideoSettingsUI();
         }
 
         private void CloseSettingsReturn()
@@ -4238,51 +4248,45 @@ namespace HowToVibeCoder.UI
 
         private void RefreshVideoSettingsUI()
         {
-            var spAmber = GetIndieSprite("indie_btn_amber.png", new Vector4(28, 38, 34, 28));
-            var spCream = GetIndieSprite("indie_btn_cream.png", new Vector4(28, 36, 32, 28));
-
-            int curW = PlayerPrefs.GetInt("HTVC_ResW", Screen.width);
-            int curH = PlayerPrefs.GetInt("HTVC_ResH", Screen.height);
-            int activeIdx = -1;
+            int width = PlayerPrefs.GetInt("HTVC_ResW", Screen.width);
+            int height = PlayerPrefs.GetInt("HTVC_ResH", Screen.height);
+            int active = -1;
             for (int i = 0; i < VideoResolutions.Length; i++)
-            {
-                if (curW == VideoResolutions[i].x && curH == VideoResolutions[i].y)
-                {
-                    activeIdx = i;
-                    break;
-                }
-            }
-            if (activeIdx < 0)
-            {
-                // Highlight closest preset (defaults to 1920x1080 when running in non-standard window/batch size)
-                int bestDiff = int.MaxValue;
-                activeIdx = 0;
-                for (int i = 0; i < VideoResolutions.Length; i++)
-                {
-                    int diff = Mathf.Abs(curW - VideoResolutions[i].x) + Mathf.Abs(curH - VideoResolutions[i].y);
-                    if (diff < bestDiff) { bestDiff = diff; activeIdx = i; }
-                }
-            }
-            for (int i = 0; i < VideoResolutions.Length; i++)
-            {
-                if (_videoResBtnBgs[i] == null) continue;
-                _videoResBtnBgs[i].sprite = (i == activeIdx) ? spAmber : spCream;
-            }
+                if (width == VideoResolutions[i].x && height == VideoResolutions[i].y) active = i;
+            for (int i = 0; i < _videoResBtnBgs.Length; i++)
+                if (_videoResBtnBgs[i]) ShellTheme.SetButton(_videoResBtnBgs[i].GetComponent<Button>(), i == active);
+            for (int i = 0; i < _videoQualityBtnBgs.Length; i++)
+                if (_videoQualityBtnBgs[i]) ShellTheme.SetButton(_videoQualityBtnBgs[i].GetComponent<Button>(), i == GameVideoSettings.QualityLevel);
+            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) != 0;
+            if (_videoFullscreenBtnBg) ShellTheme.SetButton(_videoFullscreenBtnBg.GetComponent<Button>(), fullscreen);
+            if (_videoFullscreenBtnLbl) _videoFullscreenBtnLbl.text = fullscreen ? LocalizationDB.T("ВКЛ", "ON", "开") : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+            bool vsync = PlayerPrefs.GetInt("HTVC_VSync", 1) != 0;
+            if (_videoVsyncBtnBg) ShellTheme.SetButton(_videoVsyncBtnBg.GetComponent<Button>(), vsync);
+            if (_videoVsyncBtnLbl) _videoVsyncBtnLbl.text = vsync ? LocalizationDB.T("ВКЛ", "ON", "开") : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+        }
 
-            if (_videoFullscreenBtnBg != null)
-                _videoFullscreenBtnBg.sprite = Screen.fullScreen ? spAmber : spCream;
-            if (_videoFullscreenBtnLbl != null)
-                _videoFullscreenBtnLbl.text = Screen.fullScreen
-                    ? LocalizationDB.T("ВКЛ", "ON", "开")
-                    : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+        private static string FloorLabel()
+        {
+            int floor = GameStateManager.Instance != null ? Mathf.Max(1, GameStateManager.Instance.CurrentFloor) : 1;
+            return LocalizationDB.FormatT("ЭТАЖ {0}", "FLOOR {0}", floor);
+        }
 
-            bool vsyncOn = QualitySettings.vSyncCount > 0;
-            if (_videoVsyncBtnBg != null)
-                _videoVsyncBtnBg.sprite = vsyncOn ? spAmber : spCream;
-            if (_videoVsyncBtnLbl != null)
-                _videoVsyncBtnLbl.text = vsyncOn
-                    ? LocalizationDB.T("ВКЛ", "ON", "开")
-                    : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+        private void ApplyShellTheme(GameScreen screen)
+        {
+            // The main menu keeps its authored coloured buttons, icons and outlines.
+            // Applying the shell palette here would overwrite that canonical artwork.
+            if (screen != GameScreen.Pause && screen != GameScreen.Settings && screen != GameScreen.Wardrobe) return;
+            if (!_panels.TryGetValue(screen, out var panel) || !panel) return;
+            ShellTheme.Apply(panel, GetIndieBoldFont());
+            foreach (var button in panel.GetComponentsInChildren<Button>(true))
+            {
+                string prefix = button.name.StartsWith("LangSticker_", StringComparison.Ordinal) ? "LangSticker_" :
+                    button.name.StartsWith("SettingsLang_", StringComparison.Ordinal) ? "SettingsLang_" : null;
+                if (prefix != null) ShellTheme.SetButton(button,
+                    string.Equals(button.name.Substring(prefix.Length), LocalizationDB.CurrentLanguage, StringComparison.OrdinalIgnoreCase));
+            }
+            if (screen == GameScreen.Settings) { SelectSettingsTab(_settingsTab); RefreshVideoSettingsUI(); }
+            if (screen == GameScreen.Wardrobe) RefreshWardrobeShell();
         }
 
         private void CreateIndieSectionHeader(Transform parent, string name, string iconFile, string title, Vector2 pos)
@@ -4408,10 +4412,10 @@ namespace HowToVibeCoder.UI
                     "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
                     new Vector2(276f + r * 196f, -24f), new Vector2(184f, 58f), () =>
                     {
-                        Screen.SetResolution(res.x, res.y, Screen.fullScreen);
                         PlayerPrefs.SetInt("HTVC_ResW", res.x);
                         PlayerPrefs.SetInt("HTVC_ResH", res.y);
                         PlayerPrefs.Save();
+                        GameVideoSettings.ApplyDisplay();
                         RefreshVideoSettingsUI();
                     }, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
                 _videoResBtnBgs[r] = resBtn.GetComponent<Image>();
@@ -4426,10 +4430,10 @@ namespace HowToVibeCoder.UI
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(276f, -116f), new Vector2(184f, 58f), () =>
                 {
-                    bool next = !Screen.fullScreen;
-                    Screen.fullScreen = next;
+                    bool next = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) == 0;
                     PlayerPrefs.SetInt("HTVC_Fullscreen", next ? 1 : 0);
                     PlayerPrefs.Save();
+                    GameVideoSettings.ApplyDisplay();
                     RefreshVideoSettingsUI();
                 }, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
             _videoFullscreenBtnBg = fsBtn.GetComponent<Image>();
@@ -4444,7 +4448,7 @@ namespace HowToVibeCoder.UI
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(668f, -116f), new Vector2(184f, 58f), () =>
                 {
-                    int nextVsync = QualitySettings.vSyncCount > 0 ? 0 : 1;
+                    int nextVsync = PlayerPrefs.GetInt("HTVC_VSync", 1) != 0 ? 0 : 1;
                     QualitySettings.vSyncCount = nextVsync;
                     PlayerPrefs.SetInt("HTVC_VSync", nextVsync);
                     PlayerPrefs.Save();
@@ -4453,27 +4457,44 @@ namespace HowToVibeCoder.UI
             _videoVsyncBtnBg = vsBtn.GetComponent<Image>();
             _videoVsyncBtnLbl = vsBtn.transform.Find("Label")?.GetComponent<Text>();
 
-            // 4. FOV Slider (60° - 95°, updates Camera.main + PlayerFPSController + PlayerPrefs)
-            float curFov = PlayerFPSController.Instance != null
-                ? PlayerFPSController.Instance.FieldOfView
-                : PlayerPrefs.GetFloat("HTVC_FOV", 74f);
+            // Same finite preference contract as the player, also when the menu has no player.
+            float curFov = PlayerLookPreferences.ReadFov();
             CreateIndieSliderRow(videoCard.transform,
                 LocalizationDB.T("Угол обзора (FOV)", "Field of View (FOV)", "视野角度 (FOV)"),
-                -222f, Mathf.Clamp(curFov, 60f, 95f), 60f, 95f, false,
+                -222f, curFov, PlayerLookPreferences.MinimumFov, PlayerLookPreferences.MaximumFov, false,
                 v =>
                 {
                     float rounded = Mathf.Round(v);
-                    PlayerPrefs.SetFloat("HTVC_FOV", rounded);
-                    PlayerPrefs.Save();
                     if (PlayerFPSController.Instance != null) PlayerFPSController.Instance.SetFov(rounded);
-                    if (Camera.main != null) Camera.main.fieldOfView = rounded;
+                    else PlayerLookPreferences.StoreFov(rounded);
                 }, isDegrees: true);
+
+            CreateIndieText(videoCard.transform, "QualityLbl",
+                LocalizationDB.T("Качество", "Quality", "画质"),
+                21, IndieInk, new Vector2(26f, -318f), new Vector2(240f, 40f), TextAnchor.MiddleLeft, heavy: true);
+            string[] qualityLabels = {
+                LocalizationDB.T("БЫСТРЕЕ", "FASTER", "流畅"),
+                LocalizationDB.T("БАЛАНС", "BALANCED", "均衡"),
+                LocalizationDB.T("ДЕТАЛЬНЕЕ", "DETAILED", "精细")
+            };
+            for (int i = 0; i < qualityLabels.Length; i++)
+            {
+                int quality = i;
+                var button = CreateIndieStickerButton(videoCard.transform, $"QualityBtn_{i}", qualityLabels[i],
+                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(276f + i * 196f, -310f), new Vector2(184f, 58f), () =>
+                    {
+                        GameVideoSettings.SelectQuality(quality);
+                        RefreshVideoSettingsUI();
+                    }, fontSize: 16, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                _videoQualityBtnBgs[i] = button.GetComponent<Image>();
+            }
 
             CreateIndieText(videoCard.transform, "VideoTip",
                 LocalizationDB.T("Изменения дисплея и FOV применяются мгновенно и сохраняются.",
                                  "Display and FOV changes apply immediately and save automatically.",
                                  "画面与视野设置会立即生效并自动保存。"),
-                16, IndieMuted, new Vector2(26f, -334f), new Vector2(830f, 44f), TextAnchor.MiddleLeft, heavy: false);
+                16, IndieMuted, new Vector2(26f, -394f), new Vector2(830f, 44f), TextAnchor.MiddleLeft, heavy: false);
 
             // ---- TAB 2: LANGUAGE & CONTROLS ----
             var pageLang = CreateBox(board.transform, "Page_LangControls", new Vector2(36f, -26f), new Vector2(886f, 562f),
@@ -4497,8 +4518,12 @@ namespace HowToVibeCoder.UI
                 new Vector2(0f, -138f), new Vector2(886f, 102f), Vector2.up, Vector2.up, Vector2.up);
             mouseCard.GetComponent<Image>().raycastTarget = false;
             CreateIndieSliderRow(mouseCard.transform, LocalizationDB.T("Чувствительность мыши", "Mouse Sensitivity"), -17f,
-                PlayerFPSController.Instance != null ? PlayerFPSController.Instance.MouseSensitivity : 2f, 0.4f, 6f, true,
-                v => PlayerFPSController.Instance?.SetSensitivity(v));
+                PlayerLookPreferences.ReadSensitivity(), PlayerLookPreferences.MinimumSensitivity, PlayerLookPreferences.MaximumSensitivity, true,
+                v =>
+                {
+                    if (PlayerFPSController.Instance != null) PlayerFPSController.Instance.SetSensitivity(v);
+                    else PlayerLookPreferences.StoreSensitivity(v);
+                });
 
             CreateIndieSectionHeader(pageLang.transform, "KeysHdr", "indie_icon_keys.png",
                 LocalizationDB.T("КЛАВИШИ УПРАВЛЕНИЯ", "CONTROLS"), new Vector2(2f, -252f));
@@ -4516,7 +4541,7 @@ namespace HowToVibeCoder.UI
                 ("G",    LocalizationDB.T("Поставить наживку", "Drop Bait")),
                 ("H",    LocalizationDB.T("Выпить эспрессо", "Drink Espresso")),
                 ("1–5 / Q", LocalizationDB.T("Смена оружия", "Switch Weapon")),
-                ("X / ESC", LocalizationDB.T("Рация / Пауза", "Radio / Pause", "对讲机 / 暂停"))
+                ("ESC", LocalizationDB.T("Пауза", "Pause", "暂停"))
             };
             for (int b = 0; b < binds.Length; b++)
             {
@@ -4854,9 +4879,9 @@ namespace HowToVibeCoder.UI
 
             var controlsHint = CreateIndieText(card.transform, "LobbyControlsHint",
                 LocalizationDB.T(
-                    "[V] Голос • [E] Поднять напарника • [R] Нести\n[F] Бросить кадра • [F1–F4] Эмоции 90-х",
-                    "[V] Voice • [E] Revive Teammate • [R] Carry\n[F] Throw Coder • [F1–F4] 90s Emotes",
-                    "[V] 语音 • [E] 扶起队友 • [R] 扛起\n[F] 投掷程序员 • [F1–F4] 90年代动作"),
+                    "[V] Голос — [E] Поднять напарника — [R] Нести\n[F] Бросить кадра — [F1–F4] Эмоции 90-х",
+                    "[V] Voice — [E] Revive Teammate — [R] Carry\n[F] Throw Coder — [F1–F4] 90s Emotes",
+                    "[V] 语音 — [E] 扶起队友 — [R] 扛起\n[F] 投掷程序员 — [F1–F4] 90年代动作"),
                 14, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
             controlsHint.horizontalOverflow = HorizontalWrapMode.Wrap;
             controlsHint.lineSpacing = 1.18f;
@@ -5050,8 +5075,8 @@ namespace HowToVibeCoder.UI
                 else
                 {
                     _lobbySlotSubTexts[slotIndex].text = isHost
-                        ? LocalizationDB.T("Лидер смены • Может запустить этаж", "Shift leader • Controls shift start", "房主 • 可启动班次")
-                        : LocalizationDB.T("Подключён к смене • Микрофон [V]", "Connected to shift • Mic [V]", "已连接至班次 • 语音 [V]");
+                        ? LocalizationDB.T("Лидер смены — Может запустить этаж", "Shift leader — Controls shift start", "房主 — 可启动班次")
+                        : LocalizationDB.T("Подключён к смене — Микрофон [V]", "Connected to shift — Mic [V]", "已连接至班次 — 语音 [V]");
                     _lobbySlotSubTexts[slotIndex].color = IndieMuted;
                 }
             }
@@ -5065,7 +5090,7 @@ namespace HowToVibeCoder.UI
                         : new Color32(22, 124, 58, 255);
                     _lobbySlotReadyTexts[slotIndex].text = isDowned
                         ? LocalizationDB.T("РАНЕН", "DOWNED", "倒地")
-                        : LocalizationDB.T("ГОТОВ ✓", "READY ✓", "就绪 ✓");
+                        : LocalizationDB.T("ГОТОВ", "READY", "就绪");
                     _lobbySlotReadyTexts[slotIndex].color = IndieWhite;
                 }
                 else
@@ -5339,8 +5364,8 @@ namespace HowToVibeCoder.UI
             var archiveTag = CreateIndieSliced(leftCol.transform, "PosterArchiveTag", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
                 new Vector2(20f, -16f), new Vector2(288f, 36f), Vector2.up, Vector2.up, Vector2.up);
             archiveTag.GetComponent<Image>().raycastTarget = false;
-            CreateIndieText(archiveTag.transform, "Lbl",
-                LocalizationDB.T("КАДР ФИНАЛА • ЭТАЖ 1 → 2", "FINALE POSTER • FLOOR 1 → 2", "通关海报 • 第1层 → 第2层"),
+            _victoryArchiveText = CreateIndieText(archiveTag.transform, "Lbl",
+                LocalizationDB.T("КАДР ФИНАЛА — ЭТАЖ 1 → 2", "FINALE POSTER — FLOOR 1 → 2", "通关海报 — 第1层 → 第2层"),
                 14, IndieAmber, new Vector2(-2f, 2f), new Vector2(272f, 24f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
 
             // Crisp dark-ink poster frame (580 x 334, exact 16:9 fit via AspectRatioFitter)
@@ -5375,14 +5400,14 @@ namespace HowToVibeCoder.UI
                 new Vector2(20f, -412f), new Vector2(580f, 108f), Vector2.up, Vector2.up, Vector2.up);
             captionPlate.GetComponent<Image>().raycastTarget = false;
 
-            var captionTitle = CreateIndieText(captionPlate.transform, "PosterCaption",
-                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ • БАШНЯ «ЭНТРОПИК»", "BREAKOUT TO FLOOR 2 • ENTROPIC TOWER", "突破至第2层 • 熵控大厦"),
+            var captionTitle = _victoryCaptionText = CreateIndieText(captionPlate.transform, "PosterCaption",
+                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ — БАШНЯ «ЭНТРОПИК»", "BREAKOUT TO FLOOR 2 — ENTROPIC TOWER", "突破至第2层 — 熵控大厦"),
                 18, IndieInk, new Vector2(16f, -16f), new Vector2(548f, 34f), TextAnchor.MiddleCenter, heavy: true);
             captionTitle.resizeTextForBestFit = true;
             captionTitle.resizeTextMinSize = 14;
             captionTitle.resizeTextMaxSize = 18;
 
-            var captionSub = CreateIndieText(captionPlate.transform, "PosterCaptionSub",
+            var captionSub = _victoryCaptionSubText = CreateIndieText(captionPlate.transform, "PosterCaptionSub",
                 LocalizationDB.T("Северный лифт запущен — впереди 2-й этаж и директор по кадрам.",
                                  "North Elevator engaged — Floor 2 and the HR Director await.",
                                  "北翼电梯已启动——前方是第2层与人事总监。"),
@@ -5402,7 +5427,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(0f, 0f), new Vector2(452f, 64f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
             stampPill.GetComponent<Image>().raycastTarget = false;
             stampPill.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.3f);
-            var stampLbl = CreateIndieText(stampPill.transform, "StampLbl",
+            var stampLbl = _victoryStampText = CreateIndieText(stampPill.transform, "StampLbl",
                 LocalizationDB.T("ЭТАЖ 1 ЗАЧИЩЕН!", "FLOOR 1 CLEARED!", "第1层已清空！"),
                 28, IndieWhite, new Vector2(-2f, 3f), new Vector2(424f, 44f),
                 TextAnchor.MiddleCenter, mid, mid, heavy: true);
@@ -5411,7 +5436,7 @@ namespace HowToVibeCoder.UI
             stampLbl.resizeTextMaxSize = 28;
 
             _victoryVerdictSub = CreateIndieText(rightCol.transform, "VictorySub",
-                LocalizationDB.T("КВИТАНЦИЯ СМЕНЫ • БАШНЯ «ЭНТРОПИК»", "SHIFT RECEIPT • ENTROPIC TOWER", "班次结算单 • 熵控大厦"),
+                LocalizationDB.T("КВИТАНЦИЯ СМЕНЫ — БАШНЯ «ЭНТРОПИК»", "SHIFT RECEIPT — ENTROPIC TOWER", "班次结算单 — 熵控大厦"),
                 14, IndieMuted, new Vector2(0f, -72f), new Vector2(456f, 40f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
             _victoryVerdictSub.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -5434,12 +5459,13 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("СИЯЮЩИЕ КАДРЫ", "SHINY DROPS", "闪光稀有掉落"), "0", IndieAmber, -202f, 424f);
 
             // Two chunky Indie buttons cleanly stacked at bottom of Right Column
-            CreateIndieStickerButton(rightCol.transform, "Btn_VictoryFreeRoam",
-                LocalizationDB.T("ПРОДОЛЖИТЬ ЭТАЖ", "FREE ROAM", "继续探索"),
+            var continueButton = CreateIndieStickerButton(rightCol.transform, "Btn_VictoryFreeRoam",
+                LocalizationDB.T("НА 2-Й ЭТАЖ", "TO FLOOR 2", "前往第2层"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(0f, -408f), new Vector2(460f, 62f),
-                () => GameStateManager.Instance?.SetScreen(GameScreen.Playing),
+                ContinueCampaignFromVictory,
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+            _victoryContinueText = continueButton.GetComponentInChildren<Text>();
 
             CreateIndieStickerButton(rightCol.transform, "Btn_VictoryMainMenu",
                 LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单"),
@@ -5447,6 +5473,14 @@ namespace HowToVibeCoder.UI
                 new Vector2(0f, -478f), new Vector2(460f, 62f),
                 () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
                 iconFile: "indie_icon_exit.png", fontSize: 20, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
+        }
+
+        private void ContinueCampaignFromVictory()
+        {
+            var gsm = GameStateManager.Instance;
+            if (!gsm) return;
+            if (gsm.CurrentFloor >= 4) { gsm.StartNewShift(false); return; }
+            CampaignLiftTransition.TryBegin(gsm.CurrentFloor + 1);
         }
 
         private void LoadVictoryPosterTexture()
@@ -5513,7 +5547,38 @@ namespace HowToVibeCoder.UI
             if (_victoryCodersValue != null) _victoryCodersValue.text = (gsm.TotalCodersSoldToHr + gsm.SeatedCodersCount).ToString();
             if (_victoryShinyValue != null) _victoryShinyValue.text = gsm.ShinyCodersCaught.ToString();
 
-            if (_victoryVerdictSub != null)
+            int floor = Mathf.Max(1, gsm.CurrentFloor);
+            if (_victoryContinueText) _victoryContinueText.text = floor < 4
+                ? LocalizationDB.FormatT("НА {0}-Й ЭТАЖ", "TO FLOOR {0}", floor + 1)
+                : LocalizationDB.T("НОВАЯ ИГРА", "NEW GAME", "新游戏");
+            if (_victoryStampText) _victoryStampText.text = floor >= 4
+                ? LocalizationDB.T("БАШНЯ ПРОЙДЕНА!", "TOWER COMPLETE!", "大厦已通关！")
+                : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
+            if (_victoryArchiveText) _victoryArchiveText.text = LocalizationDB.FormatT("АКТ ЭТАЖА {0}", "FLOOR {0} REPORT", floor);
+            if (_victoryCaptionText) _victoryCaptionText.text = LocalizationDB.T("БАШНЯ «ЭНТРОПИК»", "ENTROPIC TOWER");
+            if (_victoryCaptionSubText) _victoryCaptionSubText.text = floor > 1
+                ? CampaignHud.Source?.ObjectiveText ?? LocalizationDB.T("Результат смены сохранён.", "Shift result recorded.")
+                : LocalizationDB.T("Северный лифт открыт. Отдел кадров ждёт наверху.", "North lift unlocked. HR awaits upstairs.");
+            // Upper floors use a compact receipt; the first floor keeps its ending illustration.
+            if (_panels.TryGetValue(GameScreen.Victory, out var victoryPanel))
+            {
+                var card = victoryPanel.transform.Find("VictoryReceiptCard") as RectTransform;
+                if (card)
+                {
+                    card.sizeDelta = new Vector2(floor == 1 ? 1160f : 524f, 680f);
+                    var posterColumn = card.Find("VictoryPosterColumn");
+                    if (posterColumn) posterColumn.gameObject.SetActive(floor == 1);
+                    var receiptColumn = card.Find("VictoryRightColumn") as RectTransform;
+                    if (receiptColumn) receiptColumn.anchoredPosition = new Vector2(floor == 1 ? 668f : 32f, -68f);
+                }
+            }
+            if (_victoryVerdictSub != null && floor >= 4)
+                _victoryVerdictSub.text = HowToVibeCoder.Floor4.Floor4Director.Instance?.Verdict == 1
+                    ? LocalizationDB.T("АРХИВ ОПЕЧАТАН.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE SEALED.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已封存。\n四层全部完成，最终报告已签署。")
+                    : LocalizationDB.T("АРХИВ ОТКРЫТ ДЛЯ АУДИТА.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE OPENED FOR AUDIT.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已开放内部审计。\n四层全部完成，最终报告已签署。");
+            else if (_victoryVerdictSub != null && floor > 1)
+                _victoryVerdictSub.text = LocalizationDB.T("АКТ ПОДПИСАН — РЕЗУЛЬТАТ СМЕНЫ СОХРАНЁН", "REPORT SIGNED — SHIFT RESULT RECORDED");
+            else if (_victoryVerdictSub != null)
             {
                 _victoryVerdictSub.text = gsm.Verdict == AgentVerdict.Contained
                     ? LocalizationDB.T("ПРОТОКОЛ КОНТЕЙНИРОВАНИЯ (+$1500) — 2-Й ЭТАЖ ОТКРЫТ", "CONTAINMENT PROTOCOL (+$1500) — FLOOR 2 UNLOCKED", "收容协议 (+$1500) — 第2层已解锁")
@@ -6284,3 +6349,4 @@ namespace HowToVibeCoder.UI
         }
     }
 }
+

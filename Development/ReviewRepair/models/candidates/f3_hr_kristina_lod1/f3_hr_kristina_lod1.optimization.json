@@ -1,0 +1,23 @@
+{
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\f3_hr_kristina\\f3_hr_kristina.glb",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\f3_hr_kristina_lod1\\f3_hr_kristina_lod1.glb",
+  "before_triangles": 250493,
+  "after_triangles": 58290,
+  "images": [
+    {
+      "name": "Image_0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "unweighted": 0
+}

@@ -1,0 +1,21 @@
+{
+  "name": "upgrade_terminal",
+  "triangles": 6332,
+  "nonManifoldEdges": 0,
+  "uvLayers": 1,
+  "materials": 6,
+  "boundsBlender": [
+    [
+      -0.3050000071525574,
+      -0.23000000417232513,
+      0.0
+    ],
+    [
+      0.3050000071525574,
+      0.23000000417232513,
+      1.5899999141693115
+    ]
+  ],
+  "sha256": "395859795b94b3bf0d2d2e710a3f67310784224eb5a03a32c217cca210bd5ad6",
+  "bytes": 411844
+}

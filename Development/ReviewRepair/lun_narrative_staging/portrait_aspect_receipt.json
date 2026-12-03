@@ -1,0 +1,16 @@
+{
+  "texture": [
+    1672,
+    941
+  ],
+  "screen_width_m": 0.303,
+  "screen_height_along_plane_m": 0.203,
+  "screen_aspect": 1.4926108374384235,
+  "source_uv_min_max": [
+    0,
+    1
+  ],
+  "scaleX": 0.8400399509746151,
+  "offsetX": 0.07998002451269243,
+  "method": "center crop UV region of wider texture; no bitmap editing"
+}

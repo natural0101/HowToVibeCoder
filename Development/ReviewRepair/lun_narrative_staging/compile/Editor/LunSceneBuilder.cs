@@ -1,0 +1,68 @@
+#if UNITY_EDITOR
+using System;
+using System.Linq;
+using HowToVibeCoder.Narrative;
+using UnityEditor;
+using UnityEngine;
+
+namespace HowToVibeCoder.Editor
+{
+    public static class LunSceneBuilder
+    {
+        public const string PortraitPath="Assets/Textures/Narrative/lun-portrait.png";
+        public static void BuildReserveTerminal(Transform parent)
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_CAD/f2_laptop.glb");
+            if (!prefab) { Debug.LogWarning("[Lun] Optional terminal CAD missing; finale remains available."); return; }
+            var terminal=(GameObject)PrefabUtility.InstantiatePrefab(prefab,parent);
+            terminal.name="F2_LunTerminal";
+            // Separate left section of the real reception countertop (top=1.09m).
+            // Does not reuse the interview laptop or its station.
+            terminal.transform.SetPositionAndRotation(new Vector3(-13.25f,1.095f,9.82f),Quaternion.Euler(0,180,0));
+            foreach(var c in terminal.GetComponentsInChildren<Collider>()) c.enabled=false;
+            var interaction=terminal.AddComponent<BoxCollider>();
+            interaction.isTrigger=true;interaction.center=new Vector3(0,.14f,-.015f);
+            interaction.size=new Vector3(.38f,.30f,.29f);
+            terminal.AddComponent<LunReserveTerminal>();
+            ApplyPortrait(terminal);
+        }
+        public static void ApplyPortrait(GameObject terminal)
+        {
+            var portrait=AssetDatabase.LoadAssetAtPath<Texture2D>(PortraitPath);
+            if (!portrait) { Debug.LogWarning("[Lun] Portrait pending: "+PortraitPath); return; }
+            const string folder="Assets/Materials/Narrative";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Materials","Narrative");
+            const string path=folder+"/LunTerminalScreen.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                var shader=Shader.Find("Universal Render Pipeline/Unlit");
+                if (!shader) throw new InvalidOperationException("Lun screen: URP Unlit shader missing");
+                material=new Material(shader){name="Lun terminal portrait"};AssetDatabase.CreateAsset(material,path);
+            }
+            material.SetTexture("_BaseMap",portrait);material.SetColor("_BaseColor",Color.white);
+            int replaced=0;
+            foreach(var renderer in terminal.GetComponentsInChildren<Renderer>(true))
+            {
+                var materials=renderer.sharedMaterials;
+                for(int i=0;i<materials.Length;i++)
+                    if(materials[i] && materials[i].name=="Remote laptop embedded display") { materials[i]=material;replaced++; }
+                renderer.sharedMaterials=materials;
+            }
+            if(replaced==0) throw new InvalidOperationException("Lun CAD embedded display material missing");
+            EditorUtility.SetDirty(material);
+        }
+        public static LunEmergencyExitPresentation AttachExit(GameObject portal,GameObject cabin)
+        {
+            var leaves=cabin.GetComponentsInChildren<BoxCollider>(true)
+                .Where(c=>c.name=="ClosedLandingDoorCollider").Select(c=>c.transform.parent)
+                .OrderBy(t=>t.localPosition.x).ToArray();
+            if(leaves.Length!=2) throw new InvalidOperationException("Lun exit needs exactly two landing leaves on explicit exit cabin");
+            var presenter=portal.AddComponent<LunEmergencyExitPresentation>();
+            presenter.Portal=portal.transform;presenter.LeftLeaf=leaves[0];presenter.RightLeaf=leaves[1];
+            presenter.LeftClosed=leaves[0].localPosition;presenter.RightClosed=leaves[1].localPosition;
+            return presenter;
+        }
+    }
+}
+#endif

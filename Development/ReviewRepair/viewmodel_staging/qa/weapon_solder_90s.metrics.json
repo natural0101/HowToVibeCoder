@@ -1,0 +1,155 @@
+{
+  "asset_id": "weapon_solder_90s",
+  "rel_path": "weapon_solder_90s.glb",
+  "file_size_bytes": 1766192,
+  "sha256": "dd972ff939e4b761e5948cb679eaa475c372ec316d849273b214c2ec3eca8029",
+  "triangles": 16820,
+  "vertices": 26916,
+  "submeshes": 12,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "EPSN-40",
+      "triangles": 16820,
+      "vertices": 26916,
+      "submeshes": 12,
+      "uv_layers": 2,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 26062,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 12,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Black phenolic",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Brushed nickel steel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Clamp brass",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Cobalt PVC tape",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Forged copper",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Heat-darkened steel",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Incandescent nichrome",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Oxidised copper",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "POS-61",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Tape lap",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Turned hardwood",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "Violet temper oxide",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 2,
+  "textures": [
+    {
+      "name": "tex_20b549c7d75b",
+      "width": 512,
+      "height": 512,
+      "channels": 4,
+      "vram_uncompressed_mb": 1.33,
+      "vram_bc7_mb": 0.33
+    },
+    {
+      "name": "tex_f38764bbf0c9_lin",
+      "width": 512,
+      "height": 512,
+      "channels": 4,
+      "vram_uncompressed_mb": 1.33,
+      "vram_bc7_mb": 0.33
+    }
+  ],
+  "vram_uncompressed_mb": 2.67,
+  "vram_bc7_mb": 0.67,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 26062,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.0195,
+    -0.238,
+    -0.0195
+  ],
+  "bounds_blender_max": [
+    0.0195,
+    0.099,
+    0.0195
+  ],
+  "size_unity_xyz": [
+    0.039,
+    0.039,
+    0.337
+  ],
+  "min_y_unity": -0.0195,
+  "height_m": 0.039,
+  "pivot_offset_from_bottom_center_unity": [
+    0.0,
+    -0.0195,
+    0.0695
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\weapon_solder_90s_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

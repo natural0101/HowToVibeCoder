@@ -1,0 +1,1141 @@
+{
+  "status": "PASS",
+  "method": "PUBLIC_API_FIXTURE_NOT_GENUINE_INPUT",
+  "failure": null,
+  "stage": "no_unity_errors",
+  "output": "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/fixture_run_20261203_v3",
+  "startedUtc": "2026-12-02T22:42:58.2036965Z",
+  "saveFilesRestored": true,
+  "languageRestored": true,
+  "checks": [
+    {
+      "name": "scene_Floor2_HR",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 2,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_exists_separate",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_first_intro",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_cooldown",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_no_reward",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_ru",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_en",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_zh",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_cooldown_expired",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_menu_block",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_repeat",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "scene_Floor3_Fintech",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 3,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "floor3_director",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_prerequisites_preserved",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_hint_after_success",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 768,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_hint_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 768,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_unknown_no_hint",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "scene_Floor4_Security",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 4,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "explicit_exit_refs",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "reset_reports_closed_geometry",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "exit_blocks_live_boss",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "exit_blocks_missing_verdict",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "verdict1_reward_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "key_spam_debounce",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_mid_motion",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.6535244,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.6535244,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_pause_stationary",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.703960538,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.703960538,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_real_geometry_open",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3328,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "normal_exit_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3328,
+      "completions": 1,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "victory_repeat_no_completion",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3328,
+      "completions": 1,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "finished_load_requested",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3328,
+      "completions": 1,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "finished_load_victory",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3328,
+      "completions": 1,
+      "finished": true,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "scene_Floor4_Security",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 4,
+      "cash": 0,
+      "bits": 0,
+      "completions": 1,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "verdict2_reward_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "skipped_f2_unknown_intro",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1024,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "explicit_skip_open_and_complete",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 3072,
+      "completions": 1,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "mid_dialogue_save",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "mid_dialogue_load_requested",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "mid_dialogue_load_unfinished",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "saved_denial_not_gate",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3328,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "open_save",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3328,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "open_load_requested",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3328,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "open_load_reconstructs",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3328,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "open_load_completes",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3328,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "missing_leaf_fallback",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "disabled_presenter_fallback",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "missing_presenter_fallback",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "missing_director_ref_recovered",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 1024,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "recovered_director_exit",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 3072,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": true,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "watchdog_original_completion",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 1024,
+      "completions": 0,
+      "finished": true,
+      "doorOpen": false,
+      "left": {
+        "x": -0.7433986,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.7433986,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "new_game_resets_lun",
+      "result": "PASS",
+      "detail": "Real StartNewShift reload; no fixture clear at this step",
+      "floor": 1,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "no_unity_errors",
+      "result": "PASS",
+      "detail": "",
+      "floor": 1,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    }
+  ],
+  "banners": [
+    "Floor2_HR | ru | Лун: Привет. Я Лун. На этом терминале меня оставили в резерве.",
+    "Floor2_HR | ru | Герой: А ты тоже отправишь меня оформлять заявку?",
+    "Floor2_HR | ru | Лун: Сначала разберёмся, что сломалось. Я останусь на связи.",
+    "Floor2_HR | ru | Лун: Привет. Я Лун. На этом терминале меня оставили в резерве.",
+    "Floor2_HR | ru | Герой: А ты тоже отправишь меня оформлять заявку?",
+    "Floor2_HR | ru | Лун: Сначала разберёмся, что сломалось. Я останусь на связи.",
+    "Floor2_HR | en | Long: Hello. I’m Long. They left me on standby at this terminal.",
+    "Floor2_HR | en | Hero: Are you going to make me file a support ticket too?",
+    "Floor2_HR | en | Long: Let’s find out what broke first. I’ll stay with you.",
+    "Floor2_HR | zh | 龙：你好，我叫龙。他们把我留在这台终端上待命。",
+    "Floor2_HR | zh | 主角：你也要让我先提交工单吗？",
+    "Floor2_HR | zh | 龙：先看看哪里出了问题。我会一直在线。",
+    "Floor2_HR | ru | Лун: Я здесь. Рассказывай.",
+    "Floor3_Fintech | ru | Не хватает GPU-предохранителей: ищи их у серверных клеток.",
+    "Floor3_Fintech | ru | +$200 — Контур фермы восстановлен",
+    "Floor3_Fintech | ru | Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
+    "Floor3_Fintech | ru | Лун: Вижу схему охлаждения: обратка, насос, серверы. Это II, III, I. Клапаны у тебя под рукой.",
+    "Floor3_Fintech | ru | Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
+    "Floor4_Security | ru | Сначала обезвредь Хранителя и подпиши акт архива у Виктории.",
+    "Floor4_Security | ru | Сначала обезвредь Хранителя и подпиши акт архива у Виктории.",
+    "Floor4_Security | ru | +$1800 — Акт отдела безопасности",
+    "Floor4_Security | ru | Архив опечатан. Ключи переданы Виктории.",
+    "Floor4_Security | ru | Акт уже подписан. Пройди к северному лифту.",
+    "Floor4_Security | ru | Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+    "Floor4_Security | ru | Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь.",
+    "Floor4_Security | ru | Лун: Открыто. Иди. Я подержу.",
+    "Floor4_Security | ru | Герой: Спасибо, Лун. Без тебя бы застрял.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Сохранение загружено.",
+    "Floor4_Security | ru | +$1800 — Акт отдела безопасности",
+    "Floor4_Security | ru | Архив открыт для внутреннего аудита. Решение внесено в акт.",
+    "Floor4_Security | ru | Акт уже подписан. Пройди к северному лифту.",
+    "Floor4_Security | ru | Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+    "Floor4_Security | ru | Лун: Я резервный помощник. Зови меня Лун. Ты снял блокировку — я подам питание на дверь.",
+    "Floor4_Security | ru | Лун: Открыто. Иди. Я подержу.",
+    "Floor4_Security | ru | Герой: Спасибо, Лун. Без тебя бы застрял.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+    "Floor4_Security | ru | Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь.",
+    "Floor4_Security | ru | Сохранение загружено.",
+    "Floor4_Security | ru | Лун: Открыто. Иди. Я подержу.",
+    "Floor4_Security | ru | Герой: Спасибо, Лун. Без тебя бы застрял.",
+    "Floor4_Security | ru | Сохранение загружено.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Лун: Открыто. Иди. Я подержу.",
+    "Floor4_Security | ru | Герой: Спасибо, Лун. Без тебя бы застрял.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён.",
+    "Floor4_Security | ru | Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён."
+  ],
+  "errors": [],
+  "screenshots": [
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/fixture_run_20261203_v3\\door_mid_fixture.png",
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/fixture_run_20261203_v3\\door_open_fixture.png"
+  ]
+}

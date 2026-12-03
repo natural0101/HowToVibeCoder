@@ -1,0 +1,12 @@
+{
+  "status": "EDITOR_VISUAL_PASS_STANDALONE_PENDING",
+  "scope": "f4_room_header only",
+  "observed": "Original jagged dark triangle eliminated in exact polygraph viewpoint and offset x+.15,z-.1. No lighting changes. Clean junction visible in both fresh1920x1080 images.",
+  "images": [
+    "header-fixed-budget/Floor4_Security/f4_polygraph.png",
+    "header-fixed-offset/Floor4_Security/f4_polygraph.png"
+  ],
+  "consoleErrors": 0,
+  "shutdown": "nativeExitCode0; exact prefs/save restored",
+  "remaining": "fresh standalone check; F2 separate diagnosis; full ENV03 still open"
+}

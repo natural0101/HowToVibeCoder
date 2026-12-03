@@ -48,6 +48,9 @@ namespace HowToVibeCoder.Core
         private readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         private TMPro.TMP_FontAsset _chinesePlateFont;
         private bool _scanned;
+        // Only localized slots need mutable materials. Keep ordinary meshes shared.
+        private readonly Dictionary<Material, Material> _localizedMaterialCopies = new Dictionary<Material, Material>();
+        private readonly Dictionary<Renderer, Material[]> _originalSignBindings = new Dictionary<Renderer, Material[]>();
 
         private static readonly string[] LocalizedDecalKeys =
         {
@@ -61,6 +64,29 @@ namespace HowToVibeCoder.Core
 
         private static readonly (string MatchToken, string BaseKey, bool OriginalIsEn)[] GlbSignRules =
         {
+            ("Printed agreement", "review_agreement", false),
+            ("LCD audit_0.png", "review_audit_0", false),
+            ("LCD audit_1.png", "review_audit_1", false),
+            ("LCD audit_2.png", "review_audit_2", false),
+            ("LCD market_0.png", "review_market_0", false),
+            ("LCD market_1.png", "review_market_1", false),
+            ("LCD market_2.png", "review_market_2", false),
+            ("LCD market_3.png", "review_market_3", false),
+            ("LCD market_4.png", "review_market_4", false),
+            ("LCD market_5.png", "review_market_5", false),
+            ("LCD noc.png", "review_noc", false),
+            ("LCD polygraph.png", "review_polygraph", false),
+            ("Sprint workboard", "review_product_board", false),
+            ("LCD retro.png", "review_retro", false),
+            ("LCD upgrade.png", "review_upgrade", false),
+            ("ControlPanelScreen", "xerox_panel", false),
+            ("PrintedPassSheet", "xerox_printed_pass", false),
+            ("BugTerm_DisplayScreen", "bug_terminal_screen", false),
+            ("VendMarquee", "vending_marquee", false),
+            ("VendPlaque", "vending_plaque", false),
+            ("VendLedDisp", "vending_lcd", false),
+            ("VendPushFlap", "vending_push", false),
+            ("VendPayment", "vending_payment", false),
             ("Holo_KYC_Text",   "kyc_holo_text",        false),
             ("holo_kyc_text",   "kyc_holo_text",        false),
             ("Barricade_Front", "kyc_barricade_front",  false),
@@ -77,7 +103,36 @@ namespace HowToVibeCoder.Core
 
         private static readonly Dictionary<string, (string En, string Zh)> WorldTextOverrides = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
+            { "02  ДИЗАЙН И ПРОДУКТ", ("02  DESIGN AND PRODUCT", "02  设计与产品") },
+            { "АРХИВ КАНДИДАТОВ", ("CANDIDATE ARCHIVE", "候选人档案") },
+            { "СОБЕСЕДОВАНИЯ", ("INTERVIEWS", "面试区") },
+            { "ПИТЧ-АРЕНА", ("PITCH ARENA", "提案区") },
+            { "МАТЧА И ПАУЗА", ("MATCHA BREAK", "抹茶休息区") },
+            { "АЛИСА / РЕСУРС-КОУЧ", ("ALISA / WELLNESS COACH", "阿丽莎 / 身心教练") },
+            { "ОБЯЗАТЕЛЬНОЕ РЕТРО / 18:00", ("MANDATORY RETRO / 18:00", "强制复盘 / 18:00") },
+            { "ОТМЕНИТЬ СОЗВОНЫ", ("CANCEL CALLS", "取消会议") },
+            { "СОХРАНИТЬ ЗАПИСЬ", ("KEEP RECORDING", "保留录音") },
+            { "03  КРИПТО И GPU-ФЕРМА", ("03  CRYPTO AND GPU FARM", "03  加密金融与GPU集群") },
+            { "БИРЖЕВАЯ ЛИНИЯ", ("EXCHANGE FEED", "交易数据线") },
+            { "ВЫЧИСЛИТЕЛЬНЫЙ КОНТУР", ("COMPUTE ARRAY", "计算阵列") },
+            { "КРИОКОНТУР / СЕРВИС", ("CRYO LOOP / SERVICE", "低温回路 / 维护") },
+            { "КРИОКЛАПАН 01", ("CRYO VALVE 01", "低温阀门01") },
+            { "КРИОКЛАПАН 02", ("CRYO VALVE 02", "低温阀门02") },
+            { "КРИОКЛАПАН 03", ("CRYO VALVE 03", "低温阀门03") },
+            { "КОФЕ / ПЕРЕРЫВ", ("COFFEE BREAK", "咖啡休息") },
+            { "ПАЯЛЬНИК / СЕРВИС", ("SOLDERING / SERVICE", "焊接工具 / 维护") },
+            { "ФИКСИРОВАННЫЙ РАСЧЁТ", ("FIXED SETTLEMENT", "固定结算") },
+            { "РЫНОЧНЫЙ РАСЧЁТ", ("MARKET SETTLEMENT", "市价结算") },
+            { "04  БЕЗОПАСНОСТЬ И NDA", ("04  SECURITY AND NDA", "04  安保与保密协议") },
+            { "ПОЛИГРАФ / КОМПЛАЕНС", ("POLYGRAPH / COMPLIANCE", "测谎 / 合规") },
+            { "АРХИВ СОГЛАШЕНИЙ", ("AGREEMENT ARCHIVE", "协议档案") },
+            { "НАБЛЮДЕНИЕ / ВЕРХНИЙ ЯРУС", ("SURVEILLANCE / UPPER LEVEL", "监控 / 上层") },
+            { "ЗАПЕЧАТАТЬ ДЕЛО", ("SEAL THE CASE", "封存案件") },
+            { "ОПУБЛИКОВАТЬ УЛИКИ", ("PUBLISH EVIDENCE", "公开证据") },
             { "ВЫХОД", ("EXIT", "出口") },
+            { "ЭНТРОПИК", ("ENTROPIC", "熵能") },
+            { "ЭТАЖ 1 / ВХОД В ОФИС", ("FLOOR 1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
+            { "СЕРВЕРНАЯ / NOC", ("SERVER ROOM / NOC", "服务器机房 / NOC") },
             { "ЛЕСТНИЦА", ("STAIRS", "楼梯") },
             { "<size=150%>↑ 01</size>\nЛЕСТНИЦА", ("<size=150%>↑ 01</size>\nSTAIRS", "<size=150%>↑ 01</size>\n楼梯") },
             { "РЕМОНТ", ("REPAIR", "检修") },
@@ -86,17 +141,18 @@ namespace HowToVibeCoder.Core
             { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» ↗", ("FLOOR 1   /   ENTROPIC OFFICE ↗", "1楼   /   熵能办公区 ↗") },
             { "HR: ТАРО", ("HR: TAROT", "人事：塔罗") },
             { "ЭНТРОПИК БУФЕТ 24/7", ("ENTROPIC BUFFET 24/7", "熵能24小时食堂") },
-            { "ТЕХНИЧЕСКАЯ ЧАСТЬ • ДОСТУП СБ", ("TECHNICAL SECTION • SEC PASS", "技术区 • 安保门禁") },
+            { "ТЕХНИЧЕСКАЯ ЧАСТЬ • ДОСТУП СБ", ("TECHNICAL SECTION / SEC PASS", "技术区 / 安保门禁") },
             { "ДОСТУП В ТЕХ. ЧАСТЬ ОТКРЫТ", ("TECH SECTION UNLOCKED", "技术区已解锁") },
             { "ТЕХНИЧЕСКАЯ ЧАСТЬ", ("TECHNICAL SECTION", "技术区") },
             { "ОФИС «ЭНТРОПИК»", ("«ENTROPIC» OFFICE", "「熵能」办公区") },
-            { "ЗАКРЫТО: КАРАНТИН", ("TECHNICAL SECTION • SEC PASS", "技术区 • 安保门禁") },
+            { "ЗАКРЫТО: КАРАНТИН", ("TECHNICAL SECTION / SEC PASS", "技术区 / 安保门禁") },
             { "КАРАНТИН СНЯТ", ("TECH SECTION UNLOCKED", "技术区已解锁") },
             { "СЕРВЕРНАЯ", ("SERVER ROOM", "服务器机房") },
             { "ТЕХ. ПОМЕЩЕНИЕ", ("TECH ROOM", "技术机房") },
             { "СЛУЖЕБНЫЙ ВХОД", ("STAFF ONLY", "员工通道") },
             { "ОТДЕЛ КАДРОВ", ("HR DEPARTMENT", "人事部门") },
             { "ПЕРЕГОВОРНАЯ", ("MEETING ROOM", "会议室") },
+            { "КОВОРКИНГ", ("COWORKING", "共享办公区") },
             { "КАБИНЕТ ДИРЕКТОРА", ("CEO OFFICE", "总裁办公室") },
             { "ЛИФТОВОЙ ХОЛЛ", ("ELEVATOR LOBBY", "电梯厅") },
             { "ОХРАНА", ("SECURITY", "安保室") },
@@ -139,6 +195,26 @@ namespace HowToVibeCoder.Core
         private void OnDisable()
         {
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void OnDestroy()
+        {
+            // Component removal must not leave renderers pointing at destroyed copies.
+            var owned = new HashSet<Material>(_localizedMaterialCopies.Values);
+            foreach (var binding in _originalSignBindings)
+            {
+                if (!binding.Key) continue;
+                var current = binding.Key.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < current.Length && i < binding.Value.Length; i++)
+                    if (current[i] && owned.Contains(current[i]))
+                    { current[i] = binding.Value[i]; changed = true; }
+                if (changed) binding.Key.sharedMaterials = current;
+            }
+            _originalSignBindings.Clear();
+            foreach (var material in owned)
+                if (material) { if (Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
+            _localizedMaterialCopies.Clear();
         }
 
         public void InitializeAndApply()
@@ -225,12 +301,23 @@ namespace HowToVibeCoder.Core
             {
                 var rend = renderers[r];
                 if (rend == null) continue;
-                Material[] mats = Application.isPlaying ? rend.materials : rend.sharedMaterials;
+                // Renderer.materials instantiates EVERY slot, even on unrelated props.
+                Material[] mats = rend.sharedMaterials;
+                bool bindingsChanged = false;
                 if (mats == null) continue;
                 for (int m = 0; m < mats.Length; m++)
                 {
                     var mat = mats[m];
-                    if (mat == null || seenMats.Contains(mat)) continue;
+                    if (mat == null) continue;
+                    if (Application.isPlaying && _localizedMaterialCopies.TryGetValue(mat, out var existingCopy))
+                    {
+                        if (!_originalSignBindings.ContainsKey(rend))
+                            _originalSignBindings.Add(rend, (Material[])mats.Clone());
+                        mats[m] = existingCopy;
+                        bindingsChanged = true;
+                        continue;
+                    }
+                    if (seenMats.Contains(mat)) continue;
                     Texture baseTex = GetMainTex(mat);
                     string matName = mat.name ?? "";
                     string texName = baseTex != null ? (baseTex.name ?? "") : "";
@@ -240,6 +327,16 @@ namespace HowToVibeCoder.Core
                         if (matName.IndexOf(rule.MatchToken, StringComparison.OrdinalIgnoreCase) >= 0 ||
                             texName.IndexOf(rule.MatchToken, StringComparison.OrdinalIgnoreCase) >= 0)
                         {
+                            if (Application.isPlaying)
+                            {
+                                if (!_originalSignBindings.ContainsKey(rend))
+                                    _originalSignBindings.Add(rend, (Material[])mats.Clone());
+                                var copy = new Material(mat) { name = mat.name + " (Localized)" };
+                                _localizedMaterialCopies.Add(mat, copy);
+                                mats[m] = copy;
+                                mat = copy;
+                                bindingsChanged = true;
+                            }
                             seenMats.Add(mat);
                             var basePropNames = new List<string>();
                             var baseTexList = new List<Texture>();
@@ -279,6 +376,7 @@ namespace HowToVibeCoder.Core
                         }
                     }
                 }
+                if (bindingsChanged) rend.sharedMaterials = mats;
             }
         }
 
@@ -361,7 +459,7 @@ namespace HowToVibeCoder.Core
             if (!isEn && !isZh) return origRu;
             if (WorldTextOverrides.TryGetValue(origRu, out var pair))
                 return isZh ? pair.Zh : pair.En;
-            return LocalizationDB.T(origRu, origRu);
+            return LocalizationDB.Tr(origRu);
         }
 
         private static Texture GetMainTex(Material mat)

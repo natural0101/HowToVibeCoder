@@ -1,0 +1,81 @@
+{
+  "asset_id": "viktoria_head_matte",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_head_matte\\viktoria_head_matte.glb",
+  "file_size_bytes": 7806872,
+  "sha256": "103ce8144bc9665b795febc09917d50119594033bfaf2d00ed3647b2e1478233",
+  "triangles": 42403,
+  "vertices": 36972,
+  "submeshes": 1,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "geometry_0",
+      "triangles": 42403,
+      "vertices": 36972,
+      "submeshes": 1,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 26783,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 1,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "Material_0",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 1,
+  "textures": [
+    {
+      "name": "Image_0",
+      "width": 2048,
+      "height": 2048,
+      "channels": 4,
+      "vram_uncompressed_mb": 21.33,
+      "vram_bc7_mb": 5.33
+    }
+  ],
+  "vram_uncompressed_mb": 21.33,
+  "vram_bc7_mb": 5.33,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 26783,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.3722,
+    -0.4028,
+    -0.5009
+  ],
+  "bounds_blender_max": [
+    0.3709,
+    0.4044,
+    0.4996
+  ],
+  "size_unity_xyz": [
+    0.743,
+    1.0004,
+    0.8072
+  ],
+  "min_y_unity": -0.50088,
+  "height_m": 1.0004,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0006,
+    -0.5009,
+    -0.0008
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\resume_viktoria_head_matte\\viktoria_head_matte_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

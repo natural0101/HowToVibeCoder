@@ -1,0 +1,1 @@
+return HowToVibeCoder.Editor.ModelReviewValidator.CaptureAssets();

@@ -1,0 +1,124 @@
+{
+  "kind": "hero_geometric_rebuild_candidate",
+  "acceptance": "Blender multiview checked; Unity wardrobe/accessories/weapon grip pending root",
+  "assets": [
+    {
+      "name": "Hero90s_Unity",
+      "stagedModel": "Hero90s_Unity.glb",
+      "source": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "sha256": "5beeacb404f9d6cddf81804440d4020911320c31ce2182aef61b0efecebe3a09",
+      "sourceSHA": "4cc8beabc6fcddd236867a2ceec2c670206a7dbc8028c4807e1b9fa7983d224a"
+    }
+  ],
+  "audit": {
+    "status": "PASS_STATIC",
+    "sha256": "5beeacb404f9d6cddf81804440d4020911320c31ce2182aef61b0efecebe3a09",
+    "bytes": 5712972,
+    "triangles": 107221,
+    "meshCount": 1,
+    "boneCount": 19,
+    "bones": [
+      "Hips",
+      "Spine",
+      "Chest",
+      "Neck",
+      "Head",
+      "LeftShoulder",
+      "LeftUpperArm",
+      "LeftLowerArm",
+      "LeftHand",
+      "RightShoulder",
+      "RightUpperArm",
+      "RightLowerArm",
+      "RightHand",
+      "LeftUpperLeg",
+      "LeftLowerLeg",
+      "LeftFoot",
+      "RightUpperLeg",
+      "RightLowerLeg",
+      "RightFoot"
+    ],
+    "materials": [
+      "Mat_Hero_Skin",
+      "Mat_Hero_Hands",
+      "Mat_Hero_Trousers",
+      "Mat_Hero_Shoes",
+      "Mat_Hero_Gold",
+      "Mat_Hero_Shirt",
+      "Mat_Hero_Blazer",
+      "Mat_Hero_Lapel",
+      "Mat_Hero_Tie",
+      "Mat_Hero_Skin_Neck",
+      "Mat_Hero_Hair",
+      "Mat_Hero_Sclera",
+      "Mat_Hero_Iris",
+      "Mat_Hero_Pupil",
+      "Mat_Hero_Catchlight",
+      "Mat_Hero_Brows"
+    ],
+    "sockets": [
+      "Socket_Eyewear",
+      "Socket_Hat",
+      "Socket_Weapon_R"
+    ],
+    "unweighted": 0,
+    "invalidWeights": 0,
+    "maxInfluences": 4,
+    "boundsBlender": [
+      [
+        -0.42763638496398926,
+        -0.19023041427135468,
+        -1.224573935587614e-07
+      ],
+      [
+        0.4209854304790497,
+        0.17714549601078033,
+        1.7478833198547363
+      ]
+    ],
+    "failures": [],
+    "limitations": "Static exported/reimported mesh verification. Root owns actual Unity shader, wardrobe, coop animation, accessory and compression acceptance."
+  },
+  "sourceFiles": {
+    "build.py": "6a787cecfc50fad803b12f262b7cce07c90abae4046e43bc0b766a4f9a3ee644",
+    "coat_topology.py": "c7de6939632f1f75b0bb018f9a572a3355ac00226d2db4ee607e3610ade94d16",
+    "neck_surface.py": "ab3652e37023c3d6aec1d507e86362c13f9c332919c200432446a604bfd2adaa",
+    "source.py": "27c7331a2ce19c92cd163f231be8e9f7c12bcd8988a1e719adbac052b975393a",
+    "bootstrap.py": "174fbfda8297d1cf3f0f724d56b22a90bf7a23aed3207f3287c8b07646c71ce1",
+    "anatomy.blend": "b7f9c66f06332ae845c338fe0e7cb9fd4f0fcaa65d008f85a09875f1ca6c6a8c",
+    "base.json": "23eeb3a3b1433efdc609f281c732c77638050b164ebad89a376622bb3e6891b2"
+  },
+  "images": [
+    {
+      "bufferView": 6,
+      "mimeType": "image/png",
+      "name": "tex_bbc96a20ddcc_nrm_NeckClean"
+    },
+    {
+      "bufferView": 7,
+      "mimeType": "image/png",
+      "name": "tex_230007ffff9d_NeckClean"
+    },
+    {
+      "bufferView": 20,
+      "mimeType": "image/png",
+      "name": "Hero_Tailoring_Neutral_Weave"
+    },
+    {
+      "bufferView": 75,
+      "mimeType": "image/png",
+      "name": "tex_a72d437bd560"
+    },
+    {
+      "bufferView": 82,
+      "mimeType": "image/png",
+      "name": "tex_dedc6a73e68a"
+    }
+  ],
+  "backups": "backup_20261203",
+  "limitations": [
+    "19-bone rig retained; anatomical bind placement differs from old melted garment",
+    "Hands retain 19-bone contract without finger articulation; equipped weapon acceptance belongs to Unity",
+    "Blender studio lighting is not actual scene lighting"
+  ]
+}

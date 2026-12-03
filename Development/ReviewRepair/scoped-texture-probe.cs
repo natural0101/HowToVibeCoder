@@ -1,0 +1,1 @@
+HowToVibeCoder.Editor.GlbTextureOptimizer.OptimizeSelected(new[] {"Assets/Models/Weapons/fps_hands_belt.glb"}); return true;

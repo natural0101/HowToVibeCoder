@@ -1,0 +1,115 @@
+{
+  "asset_id": "f3_hr_kristina_lod1",
+  "rel_path": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\vertex_lod\\f3_hr_kristina_lod1.glb",
+  "file_size_bytes": 3949752,
+  "sha256": "99efe62cd3b801973f892d392051dc682e7b5fe76c8c4b5588307bf20f1ba13a",
+  "triangles": 54789,
+  "vertices": 64010,
+  "submeshes": 1,
+  "mesh_count": 1,
+  "meshes": [
+    {
+      "name": "f3_hr_kristina_Body",
+      "triangles": 54789,
+      "vertices": 64010,
+      "submeshes": 1,
+      "uv_layers": 0,
+      "vertex_groups": 22,
+      "unweighted_vertices": 0,
+      "max_influences": 4,
+      "non_manifold_edges": 0,
+      "boundary_edges": 66163,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 1,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "f3_hr_kristina_lod1_VertexAlbedo",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 0,
+  "textures": [],
+  "vram_uncompressed_mb": 0.0,
+  "vram_bc7_mb": 0.0,
+  "bone_count": 22,
+  "bones": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "non_manifold_edges": 0,
+  "boundary_edges": 66163,
+  "animations": [
+    {
+      "name": "Idle",
+      "frame_start": 1.0,
+      "frame_end": 73.0
+    }
+  ],
+  "bounds_blender_min": [
+    -0.4346,
+    -0.1323,
+    -0.0014
+  ],
+  "bounds_blender_max": [
+    0.4332,
+    0.1285,
+    1.741
+  ],
+  "size_unity_xyz": [
+    0.8679,
+    1.7424,
+    0.2608
+  ],
+  "min_y_unity": -0.00137,
+  "height_m": 1.7424,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0007,
+    -0.0014,
+    0.0019
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\vertex_kristina\\f3_hr_kristina_lod1_turnaround.png",
+  "deform_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\evidence\\vertex_kristina\\f3_hr_kristina_lod1_deform.png",
+  "deform_bones_upper": [
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand"
+  ],
+  "deform_bones_lower": [
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "RightUpperLeg",
+    "RightLowerLeg"
+  ]
+}

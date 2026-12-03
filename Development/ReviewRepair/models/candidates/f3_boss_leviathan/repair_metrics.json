@@ -1,0 +1,77 @@
+{
+  "replaced_bearings": [
+    {
+      "name": "LowerLeftBearing0",
+      "bone": "LowerLeftLowerArm",
+      "center": [
+        0.9300854802131653,
+        -0.3200000524520874,
+        1.150504231452942
+      ]
+    },
+    {
+      "name": "LowerLeftBearing1",
+      "bone": "LowerLeftClaw",
+      "center": [
+        1.1930643320083618,
+        -0.3200000524520874,
+        0.7128304243087769
+      ]
+    },
+    {
+      "name": "LowerRightBearing0",
+      "bone": "LowerRightLowerArm",
+      "center": [
+        -0.9300867319107056,
+        -0.3200000524520874,
+        1.150504231452942
+      ]
+    },
+    {
+      "name": "LowerRightBearing1",
+      "bone": "LowerRightClaw",
+      "center": [
+        -1.1930636167526245,
+        -0.3200000524520874,
+        0.7128304243087769
+      ]
+    },
+    {
+      "name": "UpperLeftBearing0",
+      "bone": "UpperLeftLowerArm",
+      "center": [
+        1.211367130279541,
+        0.04999995976686478,
+        1.8294719457626343
+      ]
+    },
+    {
+      "name": "UpperLeftBearing1",
+      "bone": "UpperLeftClaw",
+      "center": [
+        1.4171757698059082,
+        0.04999995976686478,
+        1.1960742473602295
+      ]
+    },
+    {
+      "name": "UpperRightBearing0",
+      "bone": "UpperRightLowerArm",
+      "center": [
+        -1.211365818977356,
+        0.04999995976686478,
+        1.8294719457626343
+      ]
+    },
+    {
+      "name": "UpperRightBearing1",
+      "bone": "UpperRightClaw",
+      "center": [
+        -1.4171727895736694,
+        0.04999995976686478,
+        1.1960742473602295
+      ]
+    }
+  ],
+  "split_nonmanifold": 4
+}

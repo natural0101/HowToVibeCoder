@@ -1,0 +1,6584 @@
+{
+  "status": "PASS",
+  "method": "LOCAL_INPUTSYSTEM_PASSAGE_AFTER_EXPLICIT_FIXTURE_SETUP_NOT_CAMPAIGN",
+  "stage": "no_runtime_errors",
+  "failure": null,
+  "setupComplete": true,
+  "saveFilesRestored": true,
+  "languageRestored": true,
+  "inputSettingsRestored": true,
+  "checks": [
+    {
+      "name": "fixture_objects",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 1.4040103,
+        "stage": "fixture_objects",
+        "input": "None",
+        "setupComplete": false,
+        "frame": 69,
+        "screen": "Playing",
+        "bits": 0,
+        "position": {
+          "x": 0.0,
+          "y": 0.05,
+          "z": 20.0
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": null,
+        "prompt": "",
+        "doorOpen": false,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -0.603,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 0.603,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "native_initial_closed",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 1.67427635,
+        "stage": "native_initial_closed",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 157,
+        "screen": "Playing",
+        "bits": 256,
+        "position": {
+          "x": 0.0,
+          "y": 0.05,
+          "z": -20.0
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": "Floor4Station",
+        "prompt": "[E] Открыть аварийный выход",
+        "doorOpen": false,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -0.603,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 0.603,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "closed_door_blocks_controller",
+      "result": "PASS",
+      "detail": "Held W1.65s against closed leaf; compare final450ms displacement",
+      "observation": {
+        "time": 3.44833326,
+        "stage": "closed_door_blocks_controller",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 714,
+        "screen": "Playing",
+        "bits": 256,
+        "position": {
+          "x": -2.06623127E-07,
+          "y": 0.07999991,
+          "z": -22.3635025
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": null,
+        "prompt": "",
+        "doorOpen": false,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -0.603,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 0.603,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "native_ray_selects_exit",
+      "result": "PASS",
+      "detail": "Read-only CurrentInteractable; no direct Interact call",
+      "observation": {
+        "time": 4.13393259,
+        "stage": "native_ray_selects_exit",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 924,
+        "screen": "Playing",
+        "bits": 256,
+        "position": {
+          "x": -6.822163E-08,
+          "y": 0.07999979,
+          "z": -20.78038
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": "Floor4Station",
+        "prompt": "[E] Открыть аварийный выход",
+        "doorOpen": false,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -0.603,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 0.603,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "single_e_begins_no_skip",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 4.256889,
+        "stage": "single_e_begins_no_skip",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 956,
+        "screen": "Playing",
+        "bits": 1280,
+        "position": {
+          "x": -6.822163E-08,
+          "y": 0.07999979,
+          "z": -20.78038
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": "Floor4Station",
+        "prompt": "[E] Пропустить разговор и выйти",
+        "doorOpen": false,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -0.603,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 0.603,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "open_geometry_and_story",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 16.0496082,
+        "stage": "open_geometry_and_story",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 4524,
+        "screen": "Playing",
+        "bits": 3328,
+        "position": {
+          "x": -6.822163E-08,
+          "y": 0.07999979,
+          "z": -20.78038
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": "Floor4Station",
+        "prompt": "[E] Выйти из башни",
+        "doorOpen": true,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "controller_inside_cabin",
+      "result": "PASS",
+      "detail": "Only W moved the controller across the door; no E after opening",
+      "observation": {
+        "time": 17.2932186,
+        "stage": "controller_inside_cabin",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 4946,
+        "screen": "Playing",
+        "bits": 3328,
+        "position": {
+          "x": -3.3748168E-07,
+          "y": 0.189999864,
+          "z": -23.86037
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": null,
+        "prompt": "",
+        "doorOpen": true,
+        "finished": false,
+        "completions": 0,
+        "left": {
+          "x": -1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "native_passage_completes_once",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 22.3639412,
+        "stage": "native_passage_completes_once",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 6441,
+        "screen": "Victory",
+        "bits": 3328,
+        "position": {
+          "x": -3.3748168E-07,
+          "y": 0.189999864,
+          "z": -23.86037
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": null,
+        "prompt": "",
+        "doorOpen": true,
+        "finished": true,
+        "completions": 1,
+        "left": {
+          "x": -1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    },
+    {
+      "name": "no_runtime_errors",
+      "result": "PASS",
+      "detail": "",
+      "observation": {
+        "time": 22.4374714,
+        "stage": "no_runtime_errors",
+        "input": "None",
+        "setupComplete": true,
+        "frame": 6443,
+        "screen": "Victory",
+        "bits": 3328,
+        "position": {
+          "x": -3.3748168E-07,
+          "y": 0.189999864,
+          "z": -23.86037
+        },
+        "yaw": 180.0,
+        "grounded": true,
+        "interactable": null,
+        "prompt": "",
+        "doorOpen": true,
+        "finished": true,
+        "completions": 1,
+        "left": {
+          "x": -1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        },
+        "right": {
+          "x": 1.95300007,
+          "y": 1.264,
+          "z": -4.605
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "time": 1.42188454,
+      "stage": "native_input_boundary",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 69,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": 0.0,
+        "y": 0.05,
+        "z": -20.0
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.42887592,
+      "stage": "native_input_boundary",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 70,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": 0.0,
+        "y": 0.05,
+        "z": -20.0
+      },
+      "yaw": 180.0,
+      "grounded": false,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.52946091,
+      "stage": "native_input_boundary",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 103,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": 0.0,
+        "y": 0.05,
+        "z": -20.0
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.63025141,
+      "stage": "native_input_boundary",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 140,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": 0.0,
+        "y": 0.05,
+        "z": -20.0
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.78847647,
+      "stage": "native_initial_closed",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 158,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": 0.0,
+        "y": 0.05,
+        "z": -20.0
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.88864851,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 192,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.80030914E-08,
+        "y": 0.07999979,
+        "z": -20.3203163
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 1.992723,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 229,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -5.83924056E-08,
+        "y": 0.07999991,
+        "z": -20.66793
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.09458685,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 264,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -8.921593E-08,
+        "y": 0.07999985,
+        "z": -21.0205173
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.19607782,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 301,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.19196706E-07,
+        "y": 0.07999991,
+        "z": -21.3634548
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.29608774,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 338,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.48897783E-07,
+        "y": 0.07999991,
+        "z": -21.7032013
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.398398,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 371,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.7925808E-07,
+        "y": 0.07999985,
+        "z": -22.05048
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.4988904,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 409,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999985,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.599402,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 445,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999985,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.70034933,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 480,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.80152464,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 514,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 2.90332174,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 538,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999985,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.00852346,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 567,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.10944319,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 598,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999985,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.21146536,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 633,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.31216478,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 666,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.41429472,
+      "stage": "native_initial_closed",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 702,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999991,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.51719046,
+      "stage": "closed_door_blocks_controller",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 716,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -2.06623127E-07,
+        "y": 0.07999973,
+        "z": -22.3635025
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.61854887,
+      "stage": "back_away_with_s",
+      "input": "S",
+      "setupComplete": true,
+      "frame": 750,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.77270834E-07,
+        "y": 0.07999985,
+        "z": -22.02776
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.71985865,
+      "stage": "back_away_with_s",
+      "input": "S",
+      "setupComplete": true,
+      "frame": 782,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.47119891E-07,
+        "y": 0.07999991,
+        "z": -21.6828671
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.821155,
+      "stage": "back_away_with_s",
+      "input": "S",
+      "setupComplete": true,
+      "frame": 819,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -1.17350865E-07,
+        "y": 0.07999985,
+        "z": -21.3423481
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 3.92244959,
+      "stage": "back_away_with_s",
+      "input": "S",
+      "setupComplete": true,
+      "frame": 855,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -8.703181E-08,
+        "y": 0.07999991,
+        "z": -20.9955387
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.02338839,
+      "stage": "back_away_with_s",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 889,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.12448263,
+      "stage": "back_away_with_s",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 921,
+      "screen": "Playing",
+      "bits": 256,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Открыть аварийный выход",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.225967,
+      "stage": "native_ray_selects_exit",
+      "input": "E",
+      "setupComplete": true,
+      "frame": 946,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.326575,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 973,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.428536,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1010,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.528868,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1047,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.631598,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1076,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.732805,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1114,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.83369875,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1153,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 4.93606424,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1188,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.05039549,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1217,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.153829,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1251,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.256415,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1281,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.357839,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1309,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.45850229,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1340,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.56122732,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1378,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.66256666,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1411,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.76485872,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1445,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.86794138,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1477,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 5.967982,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1512,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.0700345,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1541,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.17115736,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1574,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.273684,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1606,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.374414,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1638,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.47609854,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1665,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.578239,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1697,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.67891741,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1731,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.77923441,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1766,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.880113,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1799,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 6.98224974,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1835,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.082599,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1865,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.182607,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1898,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.284387,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1930,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.388865,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1959,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.491119,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 1993,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.591909,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2025,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.69215345,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2059,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.79317236,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2096,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.895662,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2127,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 7.99745131,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2162,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.098906,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2193,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.20179,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2230,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.304039,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2261,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.404818,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2292,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.508341,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2323,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.608543,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2347,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.709852,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2384,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.810932,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2422,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 8.912489,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2452,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.014235,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2489,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.115074,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2519,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.216316,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2555,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.317081,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2586,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.417141,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2623,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.518854,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2653,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.619459,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2690,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.720514,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2719,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.822632,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2757,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 9.925095,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2786,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.02561,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2824,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.1263313,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2853,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.22826,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2894,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.3285313,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2921,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.4288311,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2962,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.53022,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 2988,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.6306477,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3029,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.7330894,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3055,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.8345165,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3097,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 10.9360237,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3122,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.0369549,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3164,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.1390381,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3189,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.2406921,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3233,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.3432121,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3257,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.4443855,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3300,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.5452385,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3325,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.647337,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3366,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.7488861,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3393,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.8497715,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3432,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 11.950964,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3461,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.0527458,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3496,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.1545277,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3528,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.2558384,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3564,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.637167,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3566,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.8486271,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3584,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 12.95195,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3610,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.2042332,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3627,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.3067226,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3653,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.4107761,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3678,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.5122776,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3706,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.6128788,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3737,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.7137508,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3769,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.8148346,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3794,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 13.91493,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3832,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.0175285,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3863,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.1181927,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3895,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.6080576,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.6080576,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.219202,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3928,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.631576538,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.631576538,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.3210316,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3959,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.671822846,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.671822846,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.4222584,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 3990,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.7287034,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.7287034,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.52466,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4023,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.7979841,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.7979841,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.6264458,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4055,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.8782581,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.8782581,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.72777,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4088,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -0.966167569,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.966167569,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.83029,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4120,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.062689,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.062689,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 14.9315567,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4155,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.16257191,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.16257191,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.03207,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4188,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.26369214,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.26369214,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.1330357,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4220,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.36564922,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.36564922,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.2335949,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4253,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.46659565,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.46659565,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.3350086,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4293,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.56309724,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.56309724,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.4521923,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4328,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.644057,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.644057,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.5532589,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4368,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.747761,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.747761,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.6551418,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4396,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.81862593,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.81862593,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.7575455,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4437,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.876879,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.876879,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.8589993,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4464,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.91909432,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.91909432,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 15.9602089,
+      "stage": "wait_physical_open",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4499,
+      "screen": "Playing",
+      "bits": 1280,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Пропустить разговор и выйти",
+      "doorOpen": false,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.94581723,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.94581723,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.1309547,
+      "stage": "open_geometry_and_story",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4525,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -6.822163E-08,
+        "y": 0.07999979,
+        "z": -20.78038
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Выйти из башни",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.2313766,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4553,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -9.59052144E-08,
+        "y": 0.07999991,
+        "z": -21.0970459
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Выйти из башни",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.332901,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4591,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -1.26031779E-07,
+        "y": 0.07999991,
+        "z": -21.4416561
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": "Floor4Station",
+      "prompt": "[E] Выйти из башни",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.4341965,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4622,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -1.55978938E-07,
+        "y": 0.07999991,
+        "z": -21.784214
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.534893,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4656,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -1.86253828E-07,
+        "y": 0.07999973,
+        "z": -22.130518
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.6359444,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4698,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -2.16248139E-07,
+        "y": 0.07999991,
+        "z": -22.4736042
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.7364044,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4733,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -2.461901E-07,
+        "y": 0.1669238,
+        "z": -22.816103
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.8371735,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4776,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -2.761532E-07,
+        "y": 0.189999983,
+        "z": -23.158844
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 16.9392128,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4810,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.06179118E-07,
+        "y": 0.189999864,
+        "z": -23.5023041
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.0413742,
+      "stage": "walk_through_open_door",
+      "input": "W",
+      "setupComplete": true,
+      "frame": 4847,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.36751555E-07,
+        "y": 0.189999864,
+        "z": -23.8520184
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.1438923,
+      "stage": "walk_through_open_door",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4884,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.2438965,
+      "stage": "walk_through_open_door",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4926,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.3655319,
+      "stage": "controller_inside_cabin",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4947,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.46614,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 4973,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.5678635,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5011,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.6691456,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5054,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.7703018,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5089,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.8707733,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5131,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 17.9717979,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5160,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.072052,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5191,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.1751671,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5216,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.2763882,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5243,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.3773861,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5279,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.4793587,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5315,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.5798512,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5353,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.68086,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5387,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.7940845,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5401,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.8956337,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5419,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 18.99624,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5439,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.0979156,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5466,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.2002716,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5496,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.3019543,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5524,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.4043789,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5553,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.5045185,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5581,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.6048317,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5603,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.7051373,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5631,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.80583,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5660,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 19.9064045,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5694,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.0073566,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5725,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.1077518,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5755,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.2092762,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5790,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.3096161,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5828,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.4125061,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5859,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.5174541,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5890,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.617815,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5918,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.7203369,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5935,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.8228054,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5956,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 20.9240875,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 5983,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.0245667,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6014,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.1248379,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6043,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.22588,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6071,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.3278046,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6101,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.4294624,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6134,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.5316944,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6173,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.6328735,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6208,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.7332287,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6248,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.8351288,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6287,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 21.9352341,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6325,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 22.0359573,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6352,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 22.1378536,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6375,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 22.2401047,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6404,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "time": 22.3418884,
+      "stage": "thanks_then_victory",
+      "input": "None",
+      "setupComplete": true,
+      "frame": 6439,
+      "screen": "Playing",
+      "bits": 3328,
+      "position": {
+        "x": -3.3748168E-07,
+        "y": 0.189999864,
+        "z": -23.86037
+      },
+      "yaw": 180.0,
+      "grounded": true,
+      "interactable": null,
+      "prompt": "",
+      "doorOpen": true,
+      "finished": false,
+      "completions": 0,
+      "left": {
+        "x": -1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.95300007,
+        "y": 1.264,
+        "z": -4.605
+      }
+    }
+  ],
+  "banners": [
+    "Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+    "Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь.",
+    "Лун: Открыто. Иди. Я подержу.",
+    "Герой: Спасибо, Лун. Без тебя бы застрял.",
+    "Башня «ЭНТРОПИК» пройдена. Итоговый акт сохранён."
+  ],
+  "errors": [],
+  "screenshots": [
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/native_passage_20261203\\closed_before_input.png",
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/native_passage_20261203\\closed_contact_native.png",
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/native_passage_20261203\\open_before_passage_native.png",
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/native_passage_20261203\\inside_cabin_native.png",
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/native_passage_20261203\\victory_native_passage.png"
+  ]
+}

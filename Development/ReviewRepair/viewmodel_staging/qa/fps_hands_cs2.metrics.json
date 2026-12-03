@@ -1,0 +1,109 @@
+{
+  "asset_id": "fps_hands_cs2",
+  "rel_path": "fps_hands_cs2.glb",
+  "file_size_bytes": 443516,
+  "sha256": "67d18912ee491eaa34feb518bce68584b5f9e57fba39f8a68b48b9a37b883c54",
+  "triangles": 23997,
+  "vertices": 12228,
+  "submeshes": 8,
+  "mesh_count": 2,
+  "meshes": [
+    {
+      "name": "Left",
+      "triangles": 11649,
+      "vertices": 5937,
+      "submeshes": 3,
+      "uv_layers": 0,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 223,
+      "loose_verts": 0
+    },
+    {
+      "name": "Right",
+      "triangles": 12348,
+      "vertices": 6291,
+      "submeshes": 5,
+      "uv_layers": 0,
+      "vertex_groups": 0,
+      "unweighted_vertices": 0,
+      "max_influences": 0,
+      "non_manifold_edges": 0,
+      "boundary_edges": 224,
+      "loose_verts": 0
+    }
+  ],
+  "material_count": 5,
+  "double_sided_materials": 0,
+  "materials": [
+    {
+      "name": "crimson",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "gold",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "ivory",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "onyx",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    },
+    {
+      "name": "skin",
+      "double_sided": false,
+      "backface_culling": true,
+      "surface_render_method": "DITHERED"
+    }
+  ],
+  "texture_count": 0,
+  "textures": [],
+  "vram_uncompressed_mb": 0.0,
+  "vram_bc7_mb": 0.0,
+  "bone_count": 0,
+  "bones": [],
+  "unweighted_vertices": 0,
+  "max_influences": 0,
+  "non_manifold_edges": 0,
+  "boundary_edges": 447,
+  "animations": [],
+  "bounds_blender_min": [
+    -0.3965,
+    -0.7945,
+    -0.4234
+  ],
+  "bounds_blender_max": [
+    0.2848,
+    -0.2103,
+    -0.1084
+  ],
+  "size_unity_xyz": [
+    0.6813,
+    0.315,
+    0.5842
+  ],
+  "min_y_unity": -0.42338,
+  "height_m": 0.315,
+  "pivot_offset_from_bottom_center_unity": [
+    -0.0558,
+    -0.4234,
+    0.5024
+  ],
+  "turnaround_render": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\viewmodel_staging\\qa\\fps_hands_cs2_turnaround.png",
+  "deform_render": null,
+  "deform_bones_upper": [],
+  "deform_bones_lower": []
+}

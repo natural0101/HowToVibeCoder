@@ -656,6 +656,7 @@ namespace HowToVibeCoder.Entities
         }
 
         private readonly List<VibeCoderNPC> _rogues = new();
+        public void RegisterRestoredRogue(VibeCoderNPC actor) { if (actor && !_rogues.Contains(actor)) _rogues.Add(actor); }
         private bool _cutsceneStartedForCommission;
 
         [Serializable]
@@ -899,6 +900,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnEnable() => UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AlignRenderedFeet;
         private void OnDisable() => UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
+        private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void AlignRenderedFeet(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera) => AlignSoles();
 

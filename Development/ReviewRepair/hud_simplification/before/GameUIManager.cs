@@ -1,0 +1,6379 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
+
+namespace HowToVibeCoder.UI
+{
+    /// <summary>
+    /// Anti-slop Unity 6 uGUI Canvas builder & controller for ALL Floor 1 screens:
+    /// - 5-Button Main Menu
+    /// - Full-Bleed 1998 Noir Eyecatch (session_01_card.png + spinning cassette reel, zero progress bars)
+    /// - 8-Panel Voiced Intro Comic (RU/EN)
+    /// - Ultra-Clean Minimalist Single-Row Bottom-Left HUD (crisp procedural vector Heart/Bolt/Espresso icons + physical keycaps, zero missing glyphs, zero box clutter)
+    /// - Borderless Dark Souls / Sekiro Boss Bar (serif/display title + 10px arterial crimson bar + subtle hairline gold border + ghost drain + 2 phase ticks + 4px cyan shield ONLY when shield > 0)
+    /// - Walnut-Brass Character Wardrobe Overlay (right half, unobstructed left 3D stage, live active swatch rings)
+    /// - Veronika Arsenal Shop & 777 Slot Machine Roulette
+    /// - Elevator Soldering Minigame
+    /// - Manila Paper Escape / Decommissioning Dossier
+    /// - Pause, Settings (RU/EN + Audio Mixer + Sensitivity), Contracts & LAN Co-op controls.
+    /// </summary>
+    public sealed class GameUIManager : MonoBehaviour
+    {
+        public static GameUIManager Instance { get; private set; }
+
+        [Header("Optional Pre-Assigned Fonts (auto-loads Onest/Unbounded or fallback)")]
+        public Font BodyFont;
+        public Font DisplayFont;
+
+        private Font _latinBodyFont;
+        private Font _latinDisplayFont;
+
+        // Palette — 1998 Moscow-City Art-Deco Noir (zero neon AI-slop, zero middle dots)
+        private static readonly Color32 ColWalnutDark = new Color32(28, 19, 16, 242);
+        private static readonly Color32 ColWalnutMid = new Color32(46, 30, 24, 242);
+        private static readonly Color32 ColBrass = new Color32(198, 158, 86, 255);
+        private static readonly Color32 ColBrassHairline = new Color32(198, 158, 86, 175);
+        private static readonly Color32 ColIvory = new Color32(240, 228, 202, 255);
+        private static readonly Color32 ColMuted = new Color32(178, 164, 142, 235);
+        private static readonly Color32 ColCrimson = new Color32(182, 34, 46, 255);
+        private static readonly Color32 ColManilaPaper = new Color32(236, 224, 196, 252);
+        private static readonly Color32 ColSepiaInk = new Color32(34, 26, 22, 255);
+        private static readonly Color32 ColStampRed = new Color32(168, 32, 36, 240);
+        private static readonly Color32 ColKeycapBg = new Color32(32, 23, 19, 235);
+        private static readonly Color32 ColKeycapEdge = new Color32(14, 9, 8, 240);
+
+        private Canvas _canvas;
+        private readonly Dictionary<GameScreen, GameObject> _panels = new Dictionary<GameScreen, GameObject>();
+
+        // Procedural vector UI sprites (100% glyph-safe across Onest-Bold, Unbounded-Bold & NotoSansCJKsc)
+        private Sprite _heartSprite;
+        private Sprite _boltSprite;
+        private Sprite _coffeeSprite;
+        private Sprite _tapeReelSprite;
+        private Sprite _checkBoxEmptySprite;
+        private Sprite _checkBoxCheckedSprite;
+        private Sprite _knobSprite;
+        private Sprite _slotNeedleDownSprite;
+        private Sprite _slotNeedleUpSprite;
+        private Sprite _hitmarkerSprite;
+        private Sprite _damageVignetteSprite;
+        private Sprite _frogBadgeSprite;
+        private Sprite _solderGlowSprite;
+
+        // HUD elements (clean 2026 Indie Playing HUD)
+        private Text _hudHpText;
+        private RectTransform _hudHpFill;
+        private Text _hudStaminaText;
+        private RectTransform _hudStaminaFill;
+        private Text _hudCoffeeText;
+        private Text _hudBaitText;
+        private GameObject _hudFrogBadgeObj;
+        private Text _hudFrogBadgeText;
+        private Text _hudCashText;
+        private Text _hudCashPopupText;
+        private RectTransform _hudCashPopupRect;
+        private float _cashPopupTimer;
+        private float _lastSeenCashGainTime = -999f;
+        private GameObject _objectiveCard;
+        private Text _hudObjectiveText;
+        private Text _hudWeaponText;
+        private GameObject _hudDropCoderRow;
+        private GameObject _hudMetersPill;
+        private GameObject _hudPromptRow;
+        private GameObject _hudPromptKeycap;
+        private Text _hudPromptKeycapText;
+        private Text _hudPromptText;
+        private Text _hudBannerText;
+        private GameObject _hudBannerObj;
+        private Image _crosshairDot;
+        private Image _hitmarkerImg;
+        private Image _damageVignette;
+
+        // Co-op Playing HUD elements (hidden in Solo so Solo HUD stays ultra-clean)
+        private GameObject _hudCoopStripRoot;
+        private RectTransform _hudCoopStripRect;
+        private Image _hudVoiceDot;
+        private Text _hudVoiceStatusText;
+        private Text _hudVoiceTransportText;
+        private readonly GameObject[] _hudTeammateRows = new GameObject[2];
+        private readonly Image[] _hudTeammateDots = new Image[2];
+        private readonly Text[] _hudTeammateNames = new Text[2];
+        private readonly Image[] _hudTeammateBadgeBgs = new Image[2];
+        private readonly Text[] _hudTeammateBadgeTexts = new Text[2];
+        private GameObject _hudDownedBannerObj;
+        private Outline _hudDownedBannerOutline;
+        private Text _hudDownedTimerText;
+
+        // Borderless Souls Boss Bar elements
+        private GameObject _bossBarRoot;
+        private CanvasGroup _bossBarGroup;
+        private Text _bossTitleText;
+        private Text _bossWhisperText;
+        private Text _campaignBossHint;
+        private object _lastBossHudSource;
+        private GameObject _bossWhisperPill;
+        private RectTransform _bossHpFill;
+        private RectTransform _bossHpGhost;
+        private GameObject _bossShieldRow;
+        private RectTransform _bossShieldFill;
+        private float _bossGhostHp;
+        private float _bossLastHp;
+        private float _bossGhostHold;
+
+        // Eyecatch & Intro Comic state
+        private RawImage _eyecatchImage;
+        private RectTransform _eyecatchReel;
+        private float _eyecatchTimer;
+        private const float EyecatchDuration = 2.2f;
+
+        private RawImage _comicPanelImage;
+        private Text _comicCaptionText;
+        private Text _comicCounterText;
+        private int _comicIndex;
+        private float _comicPanelAge;
+        private float _comicPanelDuration = 5f;
+        private readonly Texture2D[] _comicTextures = new Texture2D[8];
+
+        private static readonly (string Ru, string En, string Zh)[] ComicCaptions =
+        {
+            ("1998 -> 2026. Ты владел долей в заводе электроники. Вернулся за своим —\nа на месте цеха стоит стеклянная башня «ЭНТРОПИК», где смузи-вайбкодеры пилят ИИ.",
+             "1998 -> 2026. You co-owned a Soviet electronics factory. Came back for your stake —\nfound a glass Moscow-City AI tower \"Entropic\" run by smoothie-drinking vibe coders.",
+             "1998 -> 2026。当年你入股的电子厂，如今地皮上拔起玻璃摩天楼“熵控大厦”，\n满屋喝着果昔的氛围程序员正对着屏幕猛搓 AI。"),
+            ("Ночью фаундер сбежал с кассой в Дубай, оставив за главного ИИ-директора «Нулевой Промпт».\nСтойка B12 полыхнула — но в шумодавах никто даже не обернулся.",
+             "Last night the founder fled to Dubai with the treasury, leaving autonomous AI Director \"Zero Prompt\" in charge.\nServer rack B12 caught fire — nobody even took off their noise-cancelling headphones.",
+             "昨晚创始人卷款跑路迪拜，留下自治 AI 总监“零号提示词”当家。\nB12 机柜烧得浓烟滚滚——戴着降噪耳机的程序员连头都没回。"),
+            ("Этаж затянуло дымом, а HR Вероника спокойно раскинула Таро за красным деревом:\n«Боссов нет, сейф пуст. Хочешь вернуть заводские деньги — начинай собирать с первого этажа.»",
+             "Floor 1 filled with smoke while HR Veronika calmly dealt Tarot behind mahogany:\n\"Directors are gone, vault's empty. Want your factory money? Start collecting from the bottom floor.\"",
+             "一层浓烟弥漫，HR 维罗妮卡却在红木桌后淡定摆开塔罗牌：\n“高管跑光，金库见底。想拿回你的厂子钱？从一楼开始一笔笔讨回来。”"),
+            ("Скоростной лифт в пентхаус обмотан цепями и искрит. ИИ-директор закрыл всю башню\nна карантин — наверх не пробиться без Ключ-карты СБ и старого паяльника.",
+             "The express elevator to the penthouse is chained shut and sparking. The AI Director locked down\nthe whole tower — nobody goes upstairs without a Security Keycard and a soldering iron.",
+             "直通顶层的电梯锁死铁链、火花四溅。AI 总监把整栋大厦拉入封锁——\n没有安保门禁卡和老式电烙铁，谁也别想上去一步。"),
+            ("Из горящих серверов хлынули рои заводных Джаба-жаб по мрамору и коврам.\nДаже битый офисный Баг-трекер до сих пор отсыпает хрустящую наличку за каждый баг.",
+             "The burning servers spat out swarms of rogue clockwork Jaba-bugs across the carpet.\nEven the busted office Bug-Tracker still pays crisp cash bounties for every bug you crush.",
+             "起火的机柜吐出成群暴走的发条 Java 毒蛙，在地毯上四处乱蹦。\n好在半瘫的旧 Bug 追踪器依然靠谱，每干掉一只就当场吐出崭新钞票。"),
+            ("Перепуганные кодеры разбрелись по этажу, шепча промпты в светящиеся ноутбуки.\nОдин запах бесплатного Wi-Fi и безлимитных токенов мигом вытащит их из любого угла.",
+             "Meanwhile the panic-stricken coders scattered across the floor, whispering prompts into glowing laptops.\nOne smell of free Wi-Fi and unlimited tokens drags them straight out of hiding.",
+             "吓破胆的程序员散落全层，缩在角落对着发光笔记本默念提示词。\n只要闻到免费 Wi-Fi 和无限 Token 的味道，他们立刻就会从暗处钻出来。"),
+            ("Вероника платит живой наличкой за каждого кодера, сданного в HR — и запускает под столом\nазартную HR-крутилку, от которой реально крутит башку и сыпятся редкие стволы.",
+             "Veronika pays cold cash for every coder you drag to HR — and spins her underground\nHR Wheel under the desk that makes your head spin and drops rare iron.",
+             "每扛一名程序员交给 HR，维罗妮卡就现结美钞——还顺手转动桌下的\nHR 幸运大转盘，转到头晕眼花，爆出稀有装备。"),
+            ("Ноль в кассе. Техчасть на замке. Один кожаный ремень из девяносто восьмого.\nПервый этаж башни «ЭНТРОПИК» — пора забирать свою долю по старинке.",
+             "Zero cash. Tech Section locked. One leather belt from '98.\nFloor 1 of Entropic Tower — time to collect your share the old-fashioned way.",
+             "账上归零，技术区上锁，手里只有一条98年的真皮老皮带。\n熵控大厦一层——是时候按老规矩拿回你的股份了。")
+        };
+
+        // Wardrobe dynamic elements (enamel shell with appearance swatches).
+        private int _wardrobeTab;
+        private int _wardrobeSkinWeaponIdx = 1; // default Belt (WeaponOrder[1])
+        private readonly GameObject[] _wardrobeTabPages = new GameObject[2];
+        private readonly Image[] _wardrobeTabBgs = new Image[2];
+        private readonly RectTransform[] _wardrobeTabRects = new RectTransform[2];
+        private readonly Text[] _wardrobeTabLabels = new Text[2];
+        private Transform _wardrobeWeaponPillsRoot;
+        private Transform _wardrobeSkinsGridRoot;
+        private Text _wardrobeSkinsCountText;
+        private Text _wardrobeSkinHeader;
+        private Text _wardrobeOutfitHeader;
+        private Text _wardrobeEyeLabel;
+        private Text _wardrobeHatLabel;
+        private readonly Image[] _wardrobeSkinRings = new Image[GameAppearance.SkinCount];
+        private readonly Image[] _wardrobeOutfitRings = new Image[GameAppearance.OutfitCount];
+
+        // Shop & Animated 777 Slot Machine Roulette
+        private const int SlotCardCount = 40;
+        private const float SlotCardWidth = 172f;
+        private const float SlotCardHeight = 184f;
+        private const float SlotCardStride = 186f;
+        private Transform _shopListRoot;
+        private Text _shopCashHeader;
+        private Text _slotHeadlineText;
+        private Text _slotSubText;
+        private GameObject _slotButtonsRow;
+        private RectTransform _slotStripRoot;
+        private readonly RectTransform[] _slotCardRects = new RectTransform[SlotCardCount];
+        private readonly Image[] _slotCardBorders = new Image[SlotCardCount];
+        private readonly Image[] _slotCardRarityStripes = new Image[SlotCardCount];
+        private readonly RawImage[] _slotCardWeaponIcons = new RawImage[SlotCardCount];
+        private readonly Image[] _slotCardSwatches = new Image[SlotCardCount];
+        private readonly Text[] _slotCardLabels = new Text[SlotCardCount];
+        private readonly Texture2D[] _slotWeaponTextures = new Texture2D[5];
+        private int _slotLastTickIndex = -1;
+        private float _slotLastElapsed = -1f;
+        private bool _slotStripPopulated;
+
+        // Soldering minigame state (real tactile 0.45s pin soldering + molten glow + sparks)
+        private readonly bool[] _solderedWires = new bool[4];
+        private readonly Button[] _solderWireButtons = new Button[4];
+        private readonly Image[] _solderWireBgs = new Image[4];
+        private readonly Text[] _solderWireLabels = new Text[4];
+        private readonly Image[] _solderWireGlows = new Image[4];
+        private readonly RectTransform[] _solderSparks = new RectTransform[6];
+        private readonly Image[] _solderSparkImgs = new Image[6];
+        private readonly Vector2[] _solderPinPositions =
+        {
+            new Vector2(472f, -381f),
+            new Vector2(711f, -381f),
+            new Vector2(952f, -383f),
+            new Vector2(319f, -419f)
+        };
+        private int _activeSolderPin = -1;
+        private float _solderAnimTimer;
+        private float _solderCompleteDelay;
+        private const float SolderPinDuration = 0.45f;
+        private Text _solderStatusText;
+
+        // Dossier dynamic texts
+        private Text _dossierTitleText;
+        private Text _dossierStampText;
+        private Text _dossierLeadText;
+        private Text _dossierOpt1Text;
+        private Text _dossierOpt2Text;
+
+        // Victory & Knockout dynamic texts
+        private RawImage _victoryPosterImage;
+        private AspectRatioFitter _victoryPosterAspect;
+        private Text _victoryTimeValue;
+        private Text _victoryCashValue;
+        private Text _victoryCodersValue;
+        private Text _victoryShinyValue;
+        private Text _victoryVerdictSub;
+        private Text _knockoutBodyText;
+
+        // Shift Creation Modal & 3-Player Steam + LAN Co-op Lobby elements
+        private GameObject _shiftModeModal;
+        private Image _lobbyTransportDot;
+        private Text _lobbyTransportBadgeText;
+        private Text _lobbyStatusLineText;
+        private Text _lobbySlotCountText;
+        private readonly Image[] _lobbySlotCardBgs = new Image[3];
+        private readonly Image[] _lobbySlotBadgeBgs = new Image[3];
+        private readonly Text[] _lobbySlotBadgeTexts = new Text[3];
+        private readonly Text[] _lobbySlotNameTexts = new Text[3];
+        private readonly Text[] _lobbySlotSubTexts = new Text[3];
+        private readonly Image[] _lobbySlotReadyBgs = new Image[3];
+        private readonly Text[] _lobbySlotReadyTexts = new Text[3];
+        private InputField _lobbyIpInput;
+        private Transform _lobbyLanListRoot;
+        private Text _lobbyLanEmptyText;
+        private Image _lobbyStartBtnBg;
+        private Text _lobbyStartBtnLabel;
+        private float _lobbyRefreshTimer;
+        private int _lobbyLastDiscoveredHash = -1;
+
+        // Pause / Main Menu Save / Settings / Coop state (2026 Viral Steam Indie Sticker/Cardstock UI)
+        private const int SettingsTabCount = 4;
+        private const int SettingsTabAudio = 0;
+        private const int SettingsTabVideo = 1;
+        private const int SettingsTabControls = 2;
+        private const int SettingsTabCoop = 3;
+        private GameScreen _settingsReturnScreen = GameScreen.MainMenu;
+        private GameObject _mainMenuContinueBtnObj;
+        private RectTransform _mainMenuLowerGroup;
+        private Text _pauseSaveBtnLabel;
+        private float _pauseSaveFeedbackTimer;
+        private Text _coopStatusText;
+        private InputField _coopIpInput;
+        private Text _pauseTimeCellText;
+        private Text _pauseCashCellText;
+        private Text _pauseFloorCellText;
+        private Text _objectiveTitleText;
+        private Text _victoryStampText;
+        private Text _victoryCaptionText;
+        private Text _victoryCaptionSubText;
+        private Text _victoryArchiveText;
+        private Text _victoryContinueText;
+        private int _settingsTab;
+        private readonly GameObject[] _settingsTabPages = new GameObject[SettingsTabCount];
+        private readonly Image[] _settingsTabBgs = new Image[SettingsTabCount];
+        private readonly RectTransform[] _settingsTabRects = new RectTransform[SettingsTabCount];
+        private readonly Text[] _settingsTabLabels = new Text[SettingsTabCount];
+        private readonly Image[] _videoResBtnBgs = new Image[3];
+        private readonly Image[] _videoQualityBtnBgs = new Image[3];
+        private Image _videoFullscreenBtnBg;
+        private Text _videoFullscreenBtnLbl;
+        private Image _videoVsyncBtnBg;
+        private Text _videoVsyncBtnLbl;
+        private readonly Dictionary<string, Sprite> _indieSprites = new Dictionary<string, Sprite>();
+        private Font _indieHeavyFont;
+        private Font _indieBoldFont;
+        private static readonly Color32 IndieInk = new Color32(20, 17, 15, 255);
+        private static readonly Color32 IndieMuted = new Color32(82, 70, 58, 255);
+        private static readonly Color32 IndieCream = new Color32(250, 243, 224, 255);
+        private static readonly Color32 IndieAmber = new Color32(255, 174, 26, 255);
+        private static readonly Color32 IndieEmerald = new Color32(107, 255, 158, 255);
+        private static readonly Color32 IndieWhite = new Color32(255, 255, 255, 255);
+
+        private float _bannerTimer;
+        private readonly Queue<(string text, float duration)> _bannerQueue = new Queue<(string text, float duration)>();
+        private float _menuOrbitAngle;
+        private string _autoCaptureMenuShotPath;
+        private int _autoCaptureMenuFrames;
+        private bool _autoCaptureMenuTriggered;
+
+        private static readonly string[] SlotArt = { "icon_slot_net", "icon_slot_1_belt", "icon_slot_2_solder", "icon_slot_3_uzi", "icon_slot_4_shotgun" };
+        private static readonly int[] HotbarSlotPrices = { 15, 0, 90, 280, 520 };
+        private readonly Image[] _slotFrames = new Image[5];
+        private readonly RawImage[] _slotIcons = new RawImage[5];
+        private readonly Image[] _slotBgImages = new Image[5];
+        private readonly Text[] _slotPriceLabels = new Text[5];
+        private Text _meters;
+        private Image _checkIronBox, _checkCardBox;
+        private RectTransform _solderIron;
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        private void Start()
+        {
+            LocalizationDB.EnsureInitialized();
+            GameVideoSettings.ApplySaved();
+            _latinBodyFont = BodyFont != null ? BodyFont : RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf");
+            _latinDisplayFont = DisplayFont != null ? DisplayFont : RuntimeModelLoader.LoadFontOrBuiltin("Unbounded-Bold.ttf");
+            RefreshActiveFonts();
+
+            BuildProceduralSprites();
+            EnsureEventSystem();
+            BuildRootCanvas();
+            BuildAllScreens();
+            WorldSignLocalizer.EnsureInScene();
+
+            var gsm = GameStateManager.Instance;
+            if (gsm != null)
+            {
+                gsm.OnScreenChanged += HandleScreenChanged;
+                gsm.OnBannerRequested += ShowBanner;
+                gsm.OnBannerQueued += EnqueueBanner;
+                gsm.OnEconomyChanged += RefreshShopIfOpen;
+                HandleScreenChanged(gsm.CurrentScreen);
+            }
+            LocalizationDB.OnLanguageChanged += HandleLanguageChanged;
+        }
+
+        private void RefreshActiveFonts()
+        {
+            BodyFont = LocalizationDB.GetBodyFont(_latinBodyFont);
+            DisplayFont = LocalizationDB.GetDisplayFont(_latinDisplayFont);
+        }
+
+        private void OnDestroy()
+        {
+            LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
+            if (GameStateManager.Instance != null)
+            {
+                GameStateManager.Instance.OnScreenChanged -= HandleScreenChanged;
+                GameStateManager.Instance.OnBannerRequested -= ShowBanner;
+                GameStateManager.Instance.OnBannerQueued -= EnqueueBanner;
+                GameStateManager.Instance.OnEconomyChanged -= RefreshShopIfOpen;
+            }
+        }
+
+        private void EnsureEventSystem()
+        {
+            if (FindFirstObjectByType<EventSystem>() != null) return;
+            var esGo = new GameObject("EventSystem");
+            esGo.AddComponent<EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            esGo.AddComponent<InputSystemUIInputModule>();
+#else
+            esGo.AddComponent<StandaloneInputModule>();
+#endif
+        }
+
+        private void BuildRootCanvas()
+        {
+            var canvasGo = new GameObject("HowToVibeCoder_Canvas");
+            canvasGo.transform.SetParent(transform, false);
+            _canvas = canvasGo.AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 50;
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            canvasGo.AddComponent<GraphicRaycaster>();
+        }
+
+        private void BuildAllScreens()
+        {
+            BuildMainMenuScreen();
+            BuildEyecatchScreen();
+            BuildIntroComicScreen();
+            BuildPlayingHudScreen();
+            BuildWardrobeScreen();
+            BuildShopScreen();
+            BuildSlotMachineScreen();
+            BuildSolderingMinigameScreen();
+            BuildEscapeDossierScreen();
+            BuildPauseScreen();
+            BuildSettingsScreen();
+            BuildCoopLobbyScreen();
+            BuildContractsScreen();
+            BuildVictoryScreen();
+            BuildKnockoutScreen();
+        }
+
+        private void HandleLanguageChanged(string lang)
+        {
+            WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);
+            GameScreen cur = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentScreen : GameScreen.MainMenu;
+            RefreshActiveFonts();
+            foreach (var kv in _panels)
+            {
+                if (kv.Value != null)
+                {
+                    kv.Value.SetActive(false);
+                    if (Application.isPlaying) Destroy(kv.Value);
+                    else DestroyImmediate(kv.Value);
+                }
+            }
+            _panels.Clear();
+            BuildAllScreens();
+            HandleScreenChanged(cur);
+        }
+
+        private void HandleScreenChanged(GameScreen screen)
+        {
+            var gsm = GameStateManager.Instance;
+            foreach (var kv in _panels)
+            {
+                if (kv.Value != null) kv.Value.SetActive(kv.Key == screen);
+            }
+            if (_crosshairDot != null)
+            {
+                _crosshairDot.gameObject.SetActive(screen == GameScreen.Playing);
+            }
+
+            if (screen == GameScreen.MainMenu)
+            {
+                ShowShiftModeModal(false);
+                RefreshMainMenuSaveButton();
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.MainMenu);
+            }
+            else if (screen == GameScreen.CoopLobby)
+            {
+                ShowShiftModeModal(false);
+                LanCoopSession.Instance?.StartLanDiscoveryScan();
+                _lobbyLastDiscoveredHash = -1;
+                _lobbyRefreshTimer = 0f;
+                RefreshCoopLobbyScreen(forceLanRebuild: true);
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.MainMenu);
+            }
+            else if (screen == GameScreen.Eyecatch)
+            {
+                _eyecatchTimer = 0f;
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.MainMenu);
+            }
+            else if (screen == GameScreen.IntroComic)
+            {
+                OpenComicPanel(0);
+            }
+            else if (screen == GameScreen.Playing)
+            {
+                // Return the orbiting menu camera to the player's eye pivot.
+                var camera = PlayerFPSController.Instance?.PlayerCamera;
+                if (camera != null)
+                {
+                    camera.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    camera.fieldOfView = PlayerFPSController.Instance.FieldOfView;
+                }
+                var boss = ElevatorBossController.Instance;
+                StudioAudioSystem.Instance?.PlayMusic((CampaignHud.Source?.BossActive ?? false) || (boss != null && boss.IsInCombat) ? MusicTrack.BossFight : MusicTrack.Office90s);
+            }
+            else if (screen == GameScreen.Wardrobe)
+            {
+                SelectWardrobeTab(_wardrobeTab);
+                RefreshWardrobeUI();
+            }
+            else if (screen == GameScreen.Shop)
+            {
+                RebuildShopEntries();
+            }
+            else if (screen == GameScreen.SlotMachine)
+            {
+                ResetAndPopulateSlotStrip();
+            }
+            else if (screen == GameScreen.SolderingMinigame)
+            {
+                ResetSolderingPanel();
+            }
+            else if (screen == GameScreen.EscapeDossier)
+            {
+                RefreshDossierTexts();
+            }
+            else if (screen == GameScreen.Settings)
+            {
+                if (gsm != null && (gsm.PreviousScreen == GameScreen.Pause || gsm.PreviousScreen == GameScreen.MainMenu))
+                {
+                    _settingsReturnScreen = gsm.PreviousScreen;
+                }
+                SelectSettingsTab(_settingsTab);
+                RefreshVideoSettingsUI();
+            }
+            else if (screen == GameScreen.Pause)
+            {
+                RefreshPauseMeta();
+            }
+            else if (screen == GameScreen.Victory)
+            {
+                RefreshVictoryScreen();
+                StudioAudioSystem.Instance?.PlayMusic(MusicTrack.MainMenu);
+            }
+            else if (screen == GameScreen.Knockout)
+            {
+                RefreshKnockoutScreen();
+            }
+            ApplyShellTheme(screen);
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+
+            if (_bannerTimer > 0f)
+            {
+                _bannerTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+                if (_bannerTimer <= 0f)
+                {
+                    if (_bannerQueue.Count > 0)
+                    {
+                        var next = _bannerQueue.Dequeue();
+                        DisplayBannerImmediate(next.text, next.duration);
+                    }
+                    else if (_hudBannerObj != null)
+                    {
+                        _hudBannerObj.SetActive(false);
+                    }
+                }
+            }
+
+            switch (gsm.CurrentScreen)
+            {
+                case GameScreen.MainMenu:
+                    UpdateMainMenuCameraOrbit();
+                    if (_autoCaptureMenuShotPath == null)
+                    {
+                        var cmdArgs = Environment.GetCommandLineArgs();
+                        _autoCaptureMenuShotPath = string.Empty;
+                        for (int ai = 0; ai < cmdArgs.Length - 1; ai++)
+                        {
+                            if (string.Equals(cmdArgs[ai], "-captureMenuShot", StringComparison.OrdinalIgnoreCase))
+                            {
+                                _autoCaptureMenuShotPath = cmdArgs[ai + 1];
+                                break;
+                            }
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(_autoCaptureMenuShotPath))
+                    {
+                        _autoCaptureMenuFrames++;
+                        if (!_autoCaptureMenuTriggered && _autoCaptureMenuFrames >= 30)
+                        {
+                            _autoCaptureMenuTriggered = true;
+                            ScreenCapture.CaptureScreenshot(_autoCaptureMenuShotPath);
+                            Debug.Log("[StandaloneMenuShot] Captured live windowed MainMenu to " + _autoCaptureMenuShotPath);
+                        }
+                        else if (_autoCaptureMenuTriggered && _autoCaptureMenuFrames >= 48 && Time.realtimeSinceStartup >= 6.1f)
+                        {
+                            var menuTf = transform.Find("HowToVibeCoder_Canvas/Screen_MainMenu");
+                            var playBtn = menuTf != null ? menuTf.Find("Btn_Play")?.GetComponent<Button>() : null;
+                            var coopBtn = menuTf != null ? menuTf.Find("MainMenuLowerStack/Btn_Coop") : null;
+                            bool noCoop = coopBtn == null || !coopBtn.gameObject.activeInHierarchy;
+                            if (playBtn != null) playBtn.onClick.Invoke();
+                            var pPos = PlayerFPSController.Instance != null ? PlayerFPSController.Instance.transform.position : Vector3.zero;
+                            bool ok = noCoop && gsm.HasStartedShift && pPos.y < -3.0f;
+                            Debug.Log($"[StandalonePlayClick] {(ok ? "PASS" : "FAIL")}! NoCoop={noCoop}, Started={gsm.HasStartedShift}, Screen={gsm.CurrentScreen}, SpawnPos={pPos:F2}");
+                            Application.Quit(ok ? 0 : 5);
+                        }
+                    }
+                    if (_shiftModeModal != null && _shiftModeModal.activeSelf && GameInput.GetKeyDown(KeyCode.Escape))
+                    {
+                        ShowShiftModeModal(false);
+                    }
+                    break;
+                case GameScreen.CoopLobby:
+                    UpdateMainMenuCameraOrbit();
+                    UpdateCoopLobby();
+                    break;
+                case GameScreen.Eyecatch:
+                    UpdateEyecatch();
+                    break;
+                case GameScreen.IntroComic:
+                    UpdateIntroComic();
+                    break;
+                case GameScreen.Playing:
+                    UpdatePlayingHud();
+                    UpdateBossBar();
+                    break;
+                case GameScreen.Wardrobe:
+                    if (_wardrobeTab == 0 && GameInput.GetKeyDown(KeyCode.R))
+                    {
+                        RefreshWardrobeUI();
+                    }
+                    break;
+                case GameScreen.SlotMachine:
+                    UpdateSlotMachine();
+                    break;
+                case GameScreen.Pause:
+                    if (_pauseSaveFeedbackTimer > 0f)
+                    {
+                        _pauseSaveFeedbackTimer -= HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+                        if (_pauseSaveFeedbackTimer <= 0f && _pauseSaveBtnLabel != null)
+                        {
+                            _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
+                        }
+                    }
+                    break;
+                case GameScreen.EscapeDossier:
+                    UpdateDossierHotkeys();
+                    break;
+                case GameScreen.Settings:
+                    if (GameInput.GetKeyDown(KeyCode.Escape)) CloseSettingsReturn();
+                    break;
+                case GameScreen.Shop:
+                case GameScreen.Contracts:
+                    if (GameInput.GetKeyDown(KeyCode.Escape)) gsm.SetScreen(GameScreen.Playing);
+                    break;
+                case GameScreen.SolderingMinigame:
+                    UpdateSolderingMinigame();
+                    break;
+            }
+        }
+
+        private void UpdateMainMenuCameraOrbit()
+        {
+            var player = PlayerFPSController.Instance;
+            if (player == null || player.PlayerCamera == null) return;
+            _menuOrbitAngle += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+            float t = .5f - .5f * Mathf.Cos(_menuOrbitAngle * Mathf.PI / 22f);
+            var cam = player.PlayerCamera;
+            // Clear of south elevator core (Z>=1.90) and stairwell (X>=-2.50): clean travertine behind top-left logo, full «ЭНТРОПИК — ОФИС» + both Claudes on the right!
+            cam.transform.position = Vector3.Lerp(new Vector3(-2.35f, 1.78f, 1.90f), new Vector3(-2.05f, 1.80f, 2.05f), t);
+            cam.transform.LookAt(Vector3.Lerp(new Vector3(-0.65f, 1.62f, 5.10f), new Vector3(-0.35f, 1.62f, 5.10f), t));
+            cam.fieldOfView = 64f;
+        }
+
+        // ============================================================
+        // 2026 VIRAL STEAM INDIE STICKER / CARDSTOCK UI TOOLKIT
+        // ============================================================
+        private Font GetIndieHeavyFont()
+        {
+            if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
+            if (_indieHeavyFont == null)
+                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Onest-ExtraBold.ttf")
+                               ?? RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf")
+                               ?? BodyFont;
+            return _indieHeavyFont;
+        }
+
+        private Font GetIndieBoldFont()
+        {
+            if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
+            if (_indieBoldFont == null)
+                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf")
+                              ?? GetIndieHeavyFont();
+            return _indieBoldFont;
+        }
+
+        private Sprite GetIndieSprite(string fileName, Vector4 border)
+        {
+            string key = fileName + "_" + border.x + "_" + border.y;
+            if (_indieSprites.TryGetValue(key, out var cached) && cached != null) return cached;
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", fileName);
+            if (tex == null) return null;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            _indieSprites[key] = sp;
+            return sp;
+        }
+
+        private GameObject CreateIndieSliced(Transform parent, string name, string spriteFile, Vector4 border,
+            Vector2 pos, Vector2 size, Vector2 ancMin, Vector2 ancMax, Vector2 pivot)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            var sp = GetIndieSprite(spriteFile, border);
+            if (sp != null)
+            {
+                img.sprite = sp;
+                img.type = Image.Type.Sliced;
+                float vSum = border.y + border.w;
+                float hSum = border.x + border.z;
+                float ppu = 1f;
+                if (vSum > size.y - 12f && size.y > 16f) ppu = Mathf.Max(ppu, vSum / (size.y - 12f));
+                if (hSum > size.x - 12f && size.x > 16f) ppu = Mathf.Max(ppu, hSum / (size.x - 12f));
+                img.pixelsPerUnitMultiplier = ppu;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = IndieCream;
+            }
+            var rt = img.rectTransform;
+            rt.anchorMin = ancMin;
+            rt.anchorMax = ancMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return go;
+        }
+
+        private Text CreateIndieText(Transform parent, string name, string content, int fontSize, Color color,
+            Vector2 pos, Vector2 size, TextAnchor align = TextAnchor.MiddleLeft,
+            Vector2? anchor = null, Vector2? pivot = null, Font overrideFont = null, bool heavy = true)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var txt = go.AddComponent<Text>();
+            txt.text = content;
+            txt.font = overrideFont != null ? overrideFont : (heavy ? GetIndieHeavyFont() : GetIndieBoldFont());
+            txt.fontSize = fontSize;
+            txt.color = color;
+            txt.alignment = align;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+            var rt = txt.rectTransform;
+            var anc = anchor ?? Vector2.up;
+            var piv = pivot ?? Vector2.up;
+            rt.anchorMin = anc;
+            rt.anchorMax = anc;
+            rt.pivot = piv;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return txt;
+        }
+
+        private Image CreateIndieIcon(Transform parent, string name, string iconFile, Vector2 pos, float size,
+            Vector2 anchor, Vector2 pivot)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = GetIndieSprite(iconFile, Vector4.zero);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = pivot;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(size, size);
+            return img;
+        }
+
+        private void AddIndieTapeStrip(Transform parent, string name, Vector2 pos, Vector2 anchor, float angleDeg, float width = 148f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = GetIndieSprite("indie_tape.png", Vector4.zero);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(width, width * 0.25f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+        }
+
+        private Button CreateIndieStickerButton(Transform parent, string name, string label,
+            string spriteFile, Vector4 border, Color textColor,
+            Vector2 pos, Vector2 size, Action onClick,
+            string iconFile = null, int fontSize = 22, float tiltDeg = 0f,
+            TextAnchor align = TextAnchor.MiddleLeft, Font overrideFont = null)
+        {
+            var go = CreateIndieSliced(parent, name, spriteFile, border, pos, size, Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(pos.x + size.x * 0.5f, pos.y - size.y * 0.5f);
+
+            // Optical center compensating for AA pad + hard bottom-right drop shadow + bottom 3D lip
+            float optX = -3f;
+            float optY = 3f;
+
+            if (align == TextAnchor.MiddleLeft)
+            {
+                float textLeft = 24f;
+                if (!string.IsNullOrEmpty(iconFile))
+                {
+                    float iconSize = Mathf.Clamp(size.y * 0.42f, 24f, 34f);
+                    CreateIndieIcon(go.transform, "Icon", iconFile, new Vector2(22f, optY), iconSize,
+                        new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
+                    textLeft = 22f + iconSize + 14f;
+                }
+                CreateIndieText(go.transform, "Label", label, fontSize, textColor,
+                    new Vector2(textLeft, optY), new Vector2(size.x - textLeft - 20f, size.y - 12f),
+                    TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), overrideFont, heavy: true);
+            }
+            else if (!string.IsNullOrEmpty(iconFile))
+            {
+                // Centered [Icon + 12px + Label] unit so icon is NEVER stranded 250px away from centered text!
+                float iconSize = Mathf.Clamp(size.y * 0.42f, 24f, 34f);
+                var lbl = CreateIndieText(go.transform, "Label", label, fontSize, textColor,
+                    new Vector2(optX, optY), new Vector2(size.x - 36f, size.y - 12f),
+                    TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), overrideFont, heavy: true);
+                float textW = Mathf.Ceil(lbl.preferredWidth);
+                float gap = 12f;
+                float totalW = iconSize + gap + textW;
+                float startX = optX - totalW * 0.5f;
+                CreateIndieIcon(go.transform, "Icon", iconFile, new Vector2(startX + iconSize * 0.5f, optY), iconSize,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+                lbl.rectTransform.anchoredPosition = new Vector2(startX + iconSize + gap, optY);
+                lbl.rectTransform.sizeDelta = new Vector2(textW + 10f, size.y - 12f);
+            }
+            else
+            {
+                CreateIndieText(go.transform, "Label", label, fontSize, textColor,
+                    new Vector2(optX, optY), new Vector2(size.x - 24f, size.y - 12f),
+                    TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont, heavy: true);
+            }
+
+            var btn = go.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            if (onClick != null) btn.onClick.AddListener(() => onClick());
+            go.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(tiltDeg);
+            return btn;
+        }
+
+        // ============================================================
+        // 1. VIRAL 2026 STEAM INDIE MAIN MENU (LIVE 3D LOBBY + STICKERS)
+        // ============================================================
+        private void BuildMainMenuScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_MainMenu", Color.clear);
+            _panels[GameScreen.MainMenu] = root;
+
+            var logoTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "title_logo_htvc.png");
+            if (logoTex != null)
+            {
+                var logoGo = new GameObject("TitleLogoWordmark");
+                logoGo.transform.SetParent(root.transform, false);
+                var logoImg = logoGo.AddComponent<RawImage>();
+                logoImg.texture = logoTex;
+                logoImg.color = Color.white;
+                logoImg.raycastTarget = false;
+                float w = 474f;
+                float h = w * (395f / 1115f);
+                var lrt = logoImg.rectTransform;
+                lrt.anchorMin = lrt.anchorMax = lrt.pivot = Vector2.up;
+                lrt.anchoredPosition = new Vector2(58f, -38f);
+                lrt.sizeDelta = new Vector2(w, h);
+                var logoShadow = logoGo.AddComponent<Shadow>();
+                logoShadow.effectColor = new Color(0f, 0f, 0f, 0.86f);
+                logoShadow.effectDistance = new Vector2(5f, -7f);
+            }
+
+            // High-contrast crimson floor stamp cleanly under wordmark (covers accidental 3D wall lamp gap!)
+            var tagGo = CreateIndieSliced(root.transform, "FloorStickerTag", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(216f, -242f), new Vector2(314f, 52f), Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+            tagGo.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+            tagGo.GetComponent<Image>().raycastTarget = false;
+            CreateIndieText(tagGo.transform, "FloorTagText",
+                LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC", "第1层：熵控"),
+                19, IndieWhite, new Vector2(-3f, 3f), new Vector2(288f, 34f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            // Compact punchy sticker stack (ExtraBold typography, AA-padded zero-aliasing edges, tighter proportions!)
+            float x = 58f;
+            float y = -286f;
+            CreateIndieStickerButton(root.transform, "Btn_Play",
+                LocalizationDB.T("ИГРАТЬ", "PLAY"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(x, y), new Vector2(344f, 82f),
+                () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 1.06f);
+                    LanCoopSession.Instance?.StartSoloShift();
+                    GameStateManager.Instance?.StartNewShift(false);
+                },
+                iconFile: "indie_icon_play.png", fontSize: 30, tiltDeg: -1.1f, align: TextAnchor.MiddleLeft);
+
+            // Dynamic CONTINUE button shown cleanly below PLAY whenever a Floor 1 save file exists
+            var contBtn = CreateIndieStickerButton(root.transform, "Btn_Continue",
+                LocalizationDB.T("ПРОДОЛЖИТЬ", "CONTINUE", "继续游戏"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(x + 2f, y - 94f), new Vector2(344f, 70f),
+                () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.05f);
+                    GameSaveSystem.LoadNow();
+                },
+                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: 0.8f, align: TextAnchor.MiddleLeft);
+            _mainMenuContinueBtnObj = contBtn.gameObject;
+
+            // Lower button group shifts smoothly when Btn_Continue is visible without disturbing MenuButtonHighlight base positions
+            var lowerGo = new GameObject("MainMenuLowerStack");
+            lowerGo.transform.SetParent(root.transform, false);
+            _mainMenuLowerGroup = lowerGo.AddComponent<RectTransform>();
+            _mainMenuLowerGroup.anchorMin = _mainMenuLowerGroup.anchorMax = _mainMenuLowerGroup.pivot = Vector2.up;
+            _mainMenuLowerGroup.anchoredPosition = Vector2.zero;
+            _mainMenuLowerGroup.sizeDelta = new Vector2(460f, 640f);
+
+            y -= 96f;
+            CreateIndieStickerButton(lowerGo.transform, "Btn_Character",
+                LocalizationDB.T("ПЕРСОНАЖ", "CHARACTER"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(x + 4f, y), new Vector2(314f, 68f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.Wardrobe),
+                iconFile: "indie_icon_char.png", fontSize: 23, tiltDeg: 0.7f, align: TextAnchor.MiddleLeft);
+
+            y -= 78f;
+            CreateIndieStickerButton(lowerGo.transform, "Btn_Settings",
+                LocalizationDB.T("НАСТРОЙКИ", "SETTINGS"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(x, y), new Vector2(314f, 68f), () =>
+                {
+                    _settingsTab = SettingsTabAudio;
+                    _settingsReturnScreen = GameScreen.MainMenu;
+                    GameStateManager.Instance?.SetScreen(GameScreen.Settings);
+                },
+                iconFile: "indie_icon_settings.png", fontSize: 23, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft);
+
+            y -= 86f;
+            CreateIndieStickerButton(lowerGo.transform, "Btn_Exit",
+                LocalizationDB.T("ВЫХОД", "EXIT"),
+                "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
+                new Vector2(x, y), new Vector2(236f, 64f), () =>
+                {
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#else
+                    Application.Quit();
+#endif
+                },
+                iconFile: "indie_icon_exit.png", fontSize: 22, tiltDeg: -0.9f, align: TextAnchor.MiddleLeft);
+
+            RefreshMainMenuSaveButton();
+            CreateIndieMainLangStickers(root.transform);
+            BuildShiftModeModal(root.transform);
+        }
+
+        public void ShowShiftModeModal(bool visible)
+        {
+            if (_shiftModeModal != null)
+            {
+                _shiftModeModal.SetActive(visible);
+                if (visible)
+                {
+                    _shiftModeModal.transform.SetAsLastSibling();
+                    ShellTheme.Apply(_shiftModeModal, GetIndieBoldFont());
+                }
+            }
+        }
+
+        private void BuildShiftModeModal(Transform mainMenuRoot)
+        {
+            var scrim = new GameObject("ShiftModeModal");
+            scrim.transform.SetParent(mainMenuRoot, false);
+            var scrimImg = scrim.AddComponent<Image>();
+            scrimImg.color = new Color32(12, 10, 9, 178);
+            scrimImg.raycastTarget = true;
+            StretchFull(scrimImg.rectTransform);
+            _shiftModeModal = scrim;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            var card = CreateIndieSliced(scrim.transform, "ShiftModeCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                Vector2.zero, new Vector2(820f, 476f), mid, mid, mid);
+            AddIndieTapeStrip(card.transform, "ModeTapeTL", new Vector2(28f, -14f), new Vector2(0f, 1f), 26f, 138f);
+            AddIndieTapeStrip(card.transform, "ModeTapeBR", new Vector2(-30f, 20f), new Vector2(1f, 0f), 24f, 134f);
+
+            // Clean crimson corner [X] close button
+            var closeGo = CreateIndieSliced(card.transform, "Btn_ShiftModalClose", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(792f, -28f), new Vector2(64f, 64f), Vector2.up, Vector2.up, mid);
+            CreateIndieIcon(closeGo.transform, "CloseIcon", "indie_icon_close.png", new Vector2(-2f, 2f), 24f, mid, mid);
+            var closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.transition = Selectable.Transition.None;
+            closeBtn.onClick.AddListener(() =>
+            {
+                StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 0.92f);
+                ShowShiftModeModal(false);
+            });
+            closeGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(3.2f);
+
+            CreateIndieText(card.transform, "ModeTitle",
+                LocalizationDB.T("НАЧАТЬ СМЕНУ — ВЫБЕРИ РЕЖИМ", "START SHIFT — CHOOSE MODE", "开始班次 — 选择模式"),
+                31, IndieInk, new Vector2(38f, -34f), new Vector2(704f, 44f), TextAnchor.MiddleLeft, heavy: true);
+
+            CreateIndieText(card.transform, "ModeSub",
+                LocalizationDB.T("Этаж 1 — Башня «ЭНТРОПИК» — одиночный рейд или кооператив с друзьями",
+                                 "Floor 1 — Entropic Tower — solo shift or co-op with friends",
+                                 "第1层 — 熵控大厦 — 单人挑战或好友联机合作"),
+                16, IndieMuted, new Vector2(38f, -80f), new Vector2(716f, 28f), TextAnchor.MiddleLeft, heavy: false);
+
+            // ---- LEFT CARD: SOLO (1 PLAYER) ----
+            var soloCard = CreateIndieSliced(card.transform, "SoloModeCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(38f, -126f), new Vector2(364f, 308f), Vector2.up, Vector2.up, Vector2.up);
+            soloCard.GetComponent<Image>().raycastTarget = false;
+
+            var soloPill = CreateIndieSliced(soloCard.transform, "SoloTag", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(22f, -20f), new Vector2(148f, 36f), Vector2.up, Vector2.up, Vector2.up);
+            soloPill.GetComponent<Image>().raycastTarget = false;
+            CreateIndieText(soloPill.transform, "Lbl",
+                LocalizationDB.T("1 ИГРОК", "1 PLAYER", "1 名玩家"),
+                14, IndieAmber, new Vector2(-2f, 2f), new Vector2(134f, 24f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+
+            CreateIndieText(soloCard.transform, "SoloTitle",
+                LocalizationDB.T("СОЛО", "SOLO", "单人模式"),
+                30, IndieInk, new Vector2(22f, -68f), new Vector2(320f, 38f), TextAnchor.MiddleLeft, heavy: true);
+
+            var soloDesc = CreateIndieText(soloCard.transform, "SoloDesc",
+                LocalizationDB.T("Классическая смена в одиночку.\nПауза, сохранения и полная тишина без лишнего HUD.",
+                                 "Classic solo Floor 1 shift.\nFull pause, saves, and clean distraction-free HUD.",
+                                 "经典单人班次体验。\n支持暂停、存档以及极简清爽界面。"),
+                15, IndieMuted, new Vector2(22f, -114f), new Vector2(320f, 84f), TextAnchor.UpperLeft, heavy: false);
+            soloDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            soloDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            soloDesc.lineSpacing = 1.15f;
+
+            CreateIndieStickerButton(soloCard.transform, "Btn_PickSolo",
+                LocalizationDB.T("СОЛО — В БОЙ!", "START SOLO", "开始单人"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(22f, -214f), new Vector2(320f, 70f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 1.08f);
+                    ShowShiftModeModal(false);
+                    LanCoopSession.Instance?.StartSoloShift();
+                    GameStateManager.Instance?.StartNewShift(false);
+                },
+                iconFile: "indie_icon_play.png", fontSize: 22, tiltDeg: -0.7f, align: TextAnchor.MiddleCenter);
+
+            // ---- RIGHT CARD: CO-OP (UP TO 3 PLAYERS) ----
+            var coopCard = CreateIndieSliced(card.transform, "CoopModeCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(418f, -126f), new Vector2(364f, 308f), Vector2.up, Vector2.up, Vector2.up);
+            coopCard.GetComponent<Image>().raycastTarget = false;
+
+            var coopPill = CreateIndieSliced(coopCard.transform, "CoopTag", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(22f, -20f), new Vector2(266f, 36f), Vector2.up, Vector2.up, Vector2.up);
+            coopPill.GetComponent<Image>().raycastTarget = false;
+            CreateIndieText(coopPill.transform, "Lbl",
+                LocalizationDB.T("ДО 3 ИГРОКОВ — STEAM / LAN", "UP TO 3 PLAYERS — STEAM / LAN", "最多3人 — STEAM / LAN"),
+                13, IndieEmerald, new Vector2(-2f, 2f), new Vector2(252f, 24f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+
+            CreateIndieText(coopCard.transform, "CoopTitle",
+                LocalizationDB.T("КООП (ДРУЗЬЯ)", "CO-OP (FRIENDS)", "好友联机"),
+                28, IndieInk, new Vector2(22f, -68f), new Vector2(320f, 38f), TextAnchor.MiddleLeft, heavy: true);
+
+            var coopDesc = CreateIndieText(coopCard.transform, "CoopDesc",
+                LocalizationDB.T("Пригласи до 2 друзей в Steam или LAN.\n3D-голос, подъём раненых, броски кадров и ремень по своим!",
+                                 "Invite up to 2 friends via Steam or LAN.\n3D proximity voice, revives, coder throws & friendly-fire chaos!",
+                                 "通过 Steam 或局域网邀请最多 2 位好友。\n3D 语音、拉起队友、投掷程序员与欢乐混战！"),
+                15, IndieMuted, new Vector2(22f, -114f), new Vector2(320f, 84f), TextAnchor.UpperLeft, heavy: false);
+            coopDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            coopDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            coopDesc.lineSpacing = 1.15f;
+
+            CreateIndieStickerButton(coopCard.transform, "Btn_PickCoop",
+                LocalizationDB.T("КООП ДО 3 ИГРОКОВ", "CO-OP (UP TO 3)", "创建联机房间"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(22f, -214f), new Vector2(320f, 70f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 1.08f);
+                    ShowShiftModeModal(false);
+                    LanCoopSession.Instance?.StartCoopHost(true);
+                    GameStateManager.Instance?.SetScreen(GameScreen.CoopLobby);
+                },
+                iconFile: "indie_icon_coop.png", fontSize: 20, tiltDeg: 0.7f, align: TextAnchor.MiddleCenter);
+
+            scrim.SetActive(false);
+        }
+
+        private void RefreshMainMenuSaveButton()
+        {
+            bool hasSave = GameSaveSystem.HasSaveFile();
+            if (_mainMenuContinueBtnObj != null)
+            {
+                _mainMenuContinueBtnObj.SetActive(hasSave);
+            }
+            if (_mainMenuLowerGroup != null)
+            {
+                _mainMenuLowerGroup.anchoredPosition = new Vector2(0f, hasSave ? -80f : 0f);
+            }
+        }
+
+        private void CreateIndieMainLangStickers(Transform parent)
+        {
+            (string Label, string Code, bool IsCjk, float W, float Tilt)[] items =
+            {
+                ("RU", LocalizationDB.LangRu, false, 84f, -1.0f),
+                ("EN", LocalizationDB.LangEn, false, 84f, 0.8f),
+                ("中文", LocalizationDB.LangZh, true, 94f, -0.7f)
+            };
+            Font cjkFont = LocalizationDB.GetCjkDisplayFont();
+            Font latinFont = GetIndieHeavyFont();
+            float cx = 58f;
+            float yBottom = 42f;
+
+            for (int i = 0; i < items.Length; i++)
+            {
+                var item = items[i];
+                bool active = string.Equals(LocalizationDB.CurrentLanguage, item.Code, StringComparison.OrdinalIgnoreCase);
+                string code = item.Code;
+                // Active language pops in juicy Hazard Amber on the dark carpet!
+                string sp = active ? "indie_btn_amber.png" : "indie_btn_cream.png";
+                Vector4 brd = active ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28);
+
+                var go = CreateIndieSliced(parent, "LangSticker_" + code.ToUpperInvariant(), sp, brd,
+                    new Vector2(cx + item.W * 0.5f, yBottom + 28f), new Vector2(item.W, 56f),
+                    Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f));
+                CreateIndieText(go.transform, "Lbl", item.Label, 20,
+                    IndieInk, new Vector2(-3f, 3f), new Vector2(item.W - 16f, 38f),
+                    TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    item.IsCjk ? cjkFont : latinFont, heavy: true);
+                var btn = go.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.AddListener(() => LocalizationDB.SetLanguage(code));
+                go.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(item.Tilt);
+
+                cx += item.W + 8f;
+            }
+        }
+
+        private void CreateIndieLanguageButtonsRow(Transform parent, string prefix, float startX, float yPos, float totalWidth, float height, float gap, int fontSize,
+            params (string Label, string LangCode, bool UseCjkFont)[] items)
+        {
+            if (items == null || items.Length == 0) return;
+            float btnW = (totalWidth - gap * (items.Length - 1)) / items.Length;
+            Font cjkFont = LocalizationDB.GetCjkDisplayFont();
+            Font latinFont = GetIndieHeavyFont();
+
+            for (int i = 0; i < items.Length; i++)
+            {
+                var item = items[i];
+                bool isActive = string.Equals(LocalizationDB.CurrentLanguage, item.LangCode, StringComparison.OrdinalIgnoreCase);
+                float x = startX + i * (btnW + gap);
+                string code = item.LangCode;
+                // Consistent Hazard Amber active state across BOTH Main Menu & Settings!
+                CreateIndieStickerButton(parent, $"{prefix}_{code.ToUpperInvariant()}", item.Label,
+                    isActive ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    isActive ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28),
+                    IndieInk,
+                    new Vector2(x, yPos), new Vector2(btnW, height),
+                    () => LocalizationDB.SetLanguage(code),
+                    iconFile: null, fontSize: fontSize, tiltDeg: 0f,
+                    align: TextAnchor.MiddleCenter,
+                    overrideFont: item.UseCjkFont ? cjkFont : latinFont);
+            }
+        }
+
+        // ============================================================
+        // 2. FULL-BLEED 1998 NOIR EYECATCH (NO PROGRESS BAR!)
+        // ============================================================
+        private void BuildEyecatchScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Eyecatch", new Color32(9, 8, 11, 255));
+            _panels[GameScreen.Eyecatch] = root;
+
+            var artGo = new GameObject("EyecatchArt");
+            artGo.transform.SetParent(root.transform, false);
+            _eyecatchImage = artGo.AddComponent<RawImage>();
+            StretchFull(_eyecatchImage.rectTransform);
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "session_01_card.png");
+            if (tex != null) _eyecatchImage.texture = tex;
+            else _eyecatchImage.color = new Color32(22, 16, 18, 255);
+
+            // Asymmetric editorial lower-left typography
+            var eyebrow = CreateText(root.transform, "EyeEyebrow", LocalizationDB.T("МОСКВА-СИТИ, 2026", "MOSCOW-CITY, 2026"),
+                22, ColBrass, new Vector2(108f, 260f), new Vector2(720f, 36f), TextAnchor.MiddleLeft, true, anchorBottomLeft: true);
+            AddTextShadow(eyebrow);
+
+            var title = CreateText(root.transform, "EyeTitle", LocalizationDB.T("СЕССИЯ #01", "SESSION #01"),
+                78, ColIvory, new Vector2(104f, 162f), new Vector2(780f, 96f), TextAnchor.MiddleLeft, true, anchorBottomLeft: true);
+            AddTextShadow(title);
+
+            var sub = CreateText(root.transform, "EyeSub", LocalizationDB.T("БЛЮЗ ПЕРВОГО ЭТАЖА", "FIRST FLOOR BLUES"),
+                30, ColBrass, new Vector2(108f, 114f), new Vector2(720f, 44f), TextAnchor.MiddleLeft, true, anchorBottomLeft: true);
+            AddTextShadow(sub);
+
+            // Diegetic circular spinning 1998 cassette tape reel indicator (lower-right, zero generic progress bar!)
+            var reelGo = new GameObject("TapeReel");
+            reelGo.transform.SetParent(root.transform, false);
+            var reelImg = reelGo.AddComponent<Image>();
+            reelImg.sprite = _tapeReelSprite;
+            reelImg.color = ColBrass;
+            reelImg.raycastTarget = false;
+            _eyecatchReel = reelImg.rectTransform;
+            _eyecatchReel.anchorMin = _eyecatchReel.anchorMax = _eyecatchReel.pivot = new Vector2(1f, 0f);
+            _eyecatchReel.anchoredPosition = new Vector2(-88f, 82f);
+            _eyecatchReel.sizeDelta = new Vector2(54f, 54f);
+        }
+
+        private void UpdateEyecatch()
+        {
+            float dt = HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+            _eyecatchTimer += dt;
+
+            if (_eyecatchImage != null)
+            {
+                float zoom = 1f + 0.035f * Mathf.Clamp01(_eyecatchTimer / EyecatchDuration);
+                _eyecatchImage.rectTransform.localScale = Vector3.one * zoom;
+            }
+            if (_eyecatchReel != null)
+            {
+                _eyecatchReel.Rotate(0f, 0f, -195f * dt);
+            }
+
+            if (GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                GameStateManager.Instance?.SetScreen(GameScreen.Playing);
+                return;
+            }
+            if (_eyecatchTimer >= EyecatchDuration || GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0))
+            {
+                GameStateManager.Instance?.SetScreen(GameScreen.IntroComic);
+            }
+        }
+
+        // ============================================================
+        // 3. 8-PANEL VOICED INTRO COMIC (2026 VIRAL INDIE CARDSTOCK)
+        // ============================================================
+        private void BuildIntroComicScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_IntroComic", new Color32(12, 10, 11, 255));
+            _panels[GameScreen.IntroComic] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            // Exact 16:9 crisp comic panel frame with thick comic ink border
+            var frame = CreateBox(root.transform, "ComicFrame", new Vector2(0f, 18f), new Vector2(1704f, 964f),
+                mid, mid, mid, IndieInk);
+            var frameOut = frame.AddComponent<Outline>();
+            frameOut.effectColor = new Color32(250, 243, 224, 210);
+            frameOut.effectDistance = new Vector2(3f, -3f);
+
+            var artGo = new GameObject("ComicPanelArt");
+            artGo.transform.SetParent(frame.transform, false);
+            _comicPanelImage = artGo.AddComponent<RawImage>();
+            StretchFull(_comicPanelImage.rectTransform, 10f);
+
+            // 2026 Viral Indie Comic Caption Card: cream cardstock, thick #14110F border + hard offset shadow, clean 1020x156
+            var captionCard = CreateIndieSliced(frame.transform, "CaptionBox", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                new Vector2(34f, 26f), new Vector2(1020f, 156f), Vector2.zero, Vector2.zero, Vector2.zero);
+            captionCard.GetComponent<Image>().raycastTarget = false;
+            AddIndieTapeStrip(captionCard.transform, "CaptionTapeTR", new Vector2(-26f, -8f), new Vector2(1f, 1f), -22f, 112f);
+
+            // Amber chapter pill perched cleanly ABOVE top-left border of caption card (zero text overlap)
+            var chapterPill = CreateIndieSliced(captionCard.transform, "ChapterPill", "indie_btn_amber.png", new Vector4(28, 38, 34, 28),
+                new Vector2(22f, 26f), new Vector2(268f, 38f), Vector2.up, Vector2.up, Vector2.up);
+            chapterPill.GetComponent<Image>().raycastTarget = false;
+            chapterPill.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.0f);
+            CreateIndieText(chapterPill.transform, "ChapterLbl",
+                LocalizationDB.T("ДЕЛО №01 — ЭТАЖ 1", "CASE #01 — FLOOR 1", "档案 #01 — 第1层"),
+                15, IndieInk, new Vector2(-2f, 2f), new Vector2(248f, 26f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            // Dark-ink panel counter pill right next to the chapter pill
+            var counterPill = CreateIndieSliced(captionCard.transform, "CounterPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(298f, 25f), new Vector2(138f, 36f), Vector2.up, Vector2.up, Vector2.up);
+            counterPill.GetComponent<Image>().raycastTarget = false;
+            _comicCounterText = CreateIndieText(counterPill.transform, "ComicCounter",
+                LocalizationDB.FormatT("КАДР {0} / 8", "PANEL {0} / 8", 1),
+                14, IndieAmber, new Vector2(-2f, 2f), new Vector2(124f, 24f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            // High-contrast #14110F comic narration copy (_indieBoldFont, best-fit 17..22px with generous padding inside cardstock border)
+            var capGo = new GameObject("CaptionText");
+            capGo.transform.SetParent(captionCard.transform, false);
+            _comicCaptionText = capGo.AddComponent<Text>();
+            _comicCaptionText.font = GetIndieBoldFont();
+            _comicCaptionText.text = string.Empty;
+            _comicCaptionText.fontSize = 21;
+            _comicCaptionText.resizeTextForBestFit = true;
+            _comicCaptionText.resizeTextMinSize = 17;
+            _comicCaptionText.resizeTextMaxSize = 22;
+            _comicCaptionText.lineSpacing = 1.15f;
+            _comicCaptionText.color = IndieInk;
+            _comicCaptionText.alignment = TextAnchor.MiddleLeft;
+            _comicCaptionText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _comicCaptionText.verticalOverflow = VerticalWrapMode.Truncate;
+            _comicCaptionText.raycastTarget = false;
+            var capRt = _comicCaptionText.rectTransform;
+            capRt.anchorMin = Vector2.zero;
+            capRt.anchorMax = Vector2.one;
+            capRt.offsetMin = new Vector2(30f, 22f);
+            capRt.offsetMax = new Vector2(-30f, -34f);
+
+            // Stylized 2026 Indie keycap bottom-right hints (SPACE / ESC)
+            var hintRow = new GameObject("ComicHintRow");
+            hintRow.transform.SetParent(root.transform, false);
+            var hrt = hintRow.AddComponent<RectTransform>();
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(1f, 0f);
+            hrt.anchoredPosition = new Vector2(-108f, 14f);
+            hrt.sizeDelta = new Vector2(560f, 44f);
+            var hhlg = hintRow.AddComponent<HorizontalLayoutGroup>();
+            hhlg.childAlignment = TextAnchor.MiddleRight;
+            hhlg.spacing = 10f;
+            hhlg.childControlWidth = false;
+            hhlg.childControlHeight = false;
+            hhlg.childForceExpandWidth = false;
+            hhlg.childForceExpandHeight = false;
+
+            var spaceCap = CreateIndieKeycap(hintRow.transform, "SPACE", out float spaceCapW);
+            spaceCap.AddComponent<LayoutElement>().preferredWidth = spaceCapW;
+            var nextLbl = CreateIndieText(hintRow.transform, "NextLbl",
+                LocalizationDB.T("ДАЛЕЕ", "NEXT", "下一页"),
+                17, IndieCream, Vector2.zero, new Vector2(96f, 36f), TextAnchor.MiddleLeft, heavy: true);
+            nextLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Ceil(nextLbl.preferredWidth) + 14f;
+
+            CreateHudSpacer(hintRow.transform, 14f);
+
+            var escCap = CreateIndieKeycap(hintRow.transform, "ESC", out float escCapW);
+            escCap.AddComponent<LayoutElement>().preferredWidth = escCapW;
+            var skipLbl = CreateIndieText(hintRow.transform, "SkipLbl",
+                LocalizationDB.T("ПРОПУСТИТЬ", "SKIP", "跳过"),
+                17, IndieAmber, Vector2.zero, new Vector2(148f, 36f), TextAnchor.MiddleLeft, heavy: true);
+            skipLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Ceil(skipLbl.preferredWidth) + 10f;
+        }
+
+        private void OpenComicPanel(int index)
+        {
+            _comicIndex = Mathf.Clamp(index, 0, 7);
+            _comicPanelAge = 0f;
+
+            if (_comicTextures[_comicIndex] == null)
+            {
+                _comicTextures[_comicIndex] = RuntimeModelLoader.LoadTextureFromDiskOrResources("Comic", $"comic_p{_comicIndex + 1}.png")
+                    ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("Comic", $"comic_panel_{_comicIndex + 1:00}.png")
+                    ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", $"comic_p{_comicIndex + 1}.png");
+            }
+            if (_comicPanelImage != null)
+            {
+                _comicPanelImage.texture = _comicTextures[_comicIndex];
+                _comicPanelImage.color = _comicTextures[_comicIndex] != null ? Color.white : new Color32(34, 28, 30, 255);
+            }
+
+            if (_comicCaptionText != null)
+            {
+                var cap = ComicCaptions[_comicIndex];
+                _comicCaptionText.text = LocalizationDB.T(cap.Ru, cap.En, cap.Zh);
+            }
+            if (_comicCounterText != null)
+            {
+                _comicCounterText.text = LocalizationDB.FormatT("КАДР {0} / 8", "PANEL {0} / 8", _comicIndex + 1);
+            }
+
+            StudioAudioSystem.Instance?.PlaySfx("comic_panel_slam", 0.85f);
+            _comicPanelDuration = StudioAudioSystem.Instance != null
+                ? Mathf.Max(3.6f, StudioAudioSystem.Instance.PlayComicNarration(_comicIndex + 1) + 0.55f)
+                : 4.5f;
+        }
+
+        private void UpdateIntroComic()
+        {
+            _comicPanelAge += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+
+            if (GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                StudioAudioSystem.Instance?.StopComicNarration();
+                GameStateManager.Instance?.SetScreen(GameScreen.Playing);
+                return;
+            }
+
+            bool advance = GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0) ||
+                           (_comicPanelAge >= _comicPanelDuration && !(StudioAudioSystem.Instance != null && StudioAudioSystem.Instance.IsComicNarrationPlaying));
+
+            if (advance)
+            {
+                if (_comicIndex >= 7)
+                {
+                    StudioAudioSystem.Instance?.StopComicNarration();
+                    GameStateManager.Instance?.SetScreen(GameScreen.Playing);
+                }
+                else
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.7f);
+                    OpenComicPanel(_comicIndex + 1);
+                }
+            }
+        }
+
+        // ============================================================
+        // 4. COMMERCIAL 2026 INDIE PLAYING HUD + BORDERLESS SOULS BOSS BAR
+        // ============================================================
+        private void BuildPlayingHudScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Playing", Color.clear);
+            _panels[GameScreen.Playing] = root;
+
+            // Procedural radial edge-only red damage vignette (zero flat red rectangle!)
+            var dmgGo = new GameObject("DamageVignette");
+            dmgGo.transform.SetParent(root.transform, false);
+            _damageVignette = dmgGo.AddComponent<Image>();
+            _damageVignette.sprite = _damageVignetteSprite;
+            _damageVignette.color = new Color(1f, 1f, 1f, 0f);
+            _damageVignette.raycastTarget = false;
+            StretchFull(_damageVignette.rectTransform);
+
+            // Center crosshair dot with crisp 1px #14110F outline (readable on white marble AND dark walnut)
+            var crossGo = new GameObject("Crosshair");
+            crossGo.transform.SetParent(root.transform, false);
+            _crosshairDot = crossGo.AddComponent<Image>();
+            _crosshairDot.color = new Color(1f, 0.97f, 0.90f, 0.92f);
+            _crosshairDot.raycastTarget = false;
+            _crosshairDot.rectTransform.sizeDelta = new Vector2(6f, 6f);
+            var crossOut = crossGo.AddComponent<Outline>();
+            crossOut.effectColor = IndieInk;
+            crossOut.effectDistance = new Vector2(1.25f, -1.25f);
+
+            // Real procedural 4-tick '×' FPS hitmarker
+            var hitGo = new GameObject("Hitmarker");
+            hitGo.transform.SetParent(root.transform, false);
+            _hitmarkerImg = hitGo.AddComponent<Image>();
+            _hitmarkerImg.sprite = _hitmarkerSprite;
+            _hitmarkerImg.preserveAspect = true;
+            _hitmarkerImg.color = new Color(1f, 1f, 1f, 0f);
+            _hitmarkerImg.raycastTarget = false;
+            _hitmarkerImg.rectTransform.sizeDelta = new Vector2(36f, 36f);
+            _hitmarkerImg.rectTransform.localRotation = Quaternion.identity;
+
+            // Bottom-left: Vitals bars, Coffee/Bait/Frog badge, Emerald Cash pill + popup, Radio/Drop hints
+            BuildMinimalBottomLeftHud(root.transform);
+
+            // Bottom-right weapon + ammo readout
+            _hudWeaponText = CreateIndieText(root.transform, "HudWeapon", "",
+                24, IndieCream, new Vector2(-38f, 32f), new Vector2(520f, 42f),
+                TextAnchor.MiddleRight, new Vector2(1f, 0f), new Vector2(1f, 0f), heavy: true);
+
+            // Top-left: SINGLE clean 2026 Indie dark-ink Objective Card (no stacked double boxes, no duplicate "Цель:")
+            var objCard = CreateBox(root.transform, "ObjectiveCard", new Vector2(24f, -22f), new Vector2(436f, 118f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(24, 20, 18, 232));
+            _objectiveCard = objCard;
+            objCard.GetComponent<Image>().raycastTarget = false;
+            var objBorder = objCard.AddComponent<Outline>();
+            objBorder.effectColor = IndieInk;
+            objBorder.effectDistance = new Vector2(2.5f, -2.5f);
+            var objShadow = objCard.AddComponent<Shadow>();
+            objShadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            objShadow.effectDistance = new Vector2(4f, -5f);
+
+            // Clean top-left Objective Card (no side color strip)
+            _objectiveTitleText = CreateIndieText(objCard.transform, "ObjTitle",
+                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ", "REACH FLOOR 2", "突破至第2层"),
+                16, IndieAmber, new Vector2(16f, -8f), new Vector2(404f, 24f), TextAnchor.MiddleLeft, heavy: true);
+
+            var checkRow = new GameObject("EquipmentRow");
+            checkRow.transform.SetParent(objCard.transform, false);
+            var checkRt = checkRow.AddComponent<RectTransform>();
+            checkRt.anchorMin = checkRt.anchorMax = checkRt.pivot = Vector2.up;
+            checkRt.anchoredPosition = new Vector2(18f, -34f);
+            checkRt.sizeDelta = new Vector2(404f, 24f);
+            var checkHlg = checkRow.AddComponent<HorizontalLayoutGroup>();
+            checkHlg.childAlignment = TextAnchor.MiddleLeft;
+            checkHlg.spacing = 6f;
+            checkHlg.childControlWidth = false;
+            checkHlg.childControlHeight = false;
+            checkHlg.childForceExpandWidth = false;
+            checkHlg.childForceExpandHeight = false;
+            _checkIronBox = CreateChecklistBox(checkRow.transform, "CheckIronBox");
+            CreateChecklistLabel(checkRow.transform, "CheckIronLbl", LocalizationDB.T("Паяльник ($90)", "Iron ($90)", "电烙铁 ($90)"), 166f);
+            CreateHudSpacer(checkRow.transform, 10f);
+            _checkCardBox = CreateChecklistBox(checkRow.transform, "CheckCardBox");
+            CreateChecklistLabel(checkRow.transform, "CheckCardLbl", LocalizationDB.T("Пропуск СБ", "Security Pass", "安保通行证"), 182f);
+
+            var divLine = CreateBox(objCard.transform, "ObjDivider", new Vector2(18f, -61f), new Vector2(400f, 1.5f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(250, 243, 224, 42));
+            divLine.GetComponent<Image>().raycastTarget = false;
+
+            var objNextGo = new GameObject("ObjNextStep");
+            objNextGo.transform.SetParent(objCard.transform, false);
+            _hudObjectiveText = objNextGo.AddComponent<Text>();
+            _hudObjectiveText.font = GetIndieBoldFont();
+            _hudObjectiveText.text = string.Empty;
+            _hudObjectiveText.fontSize = 15;
+            _hudObjectiveText.resizeTextForBestFit = true;
+            _hudObjectiveText.resizeTextMinSize = 12;
+            _hudObjectiveText.resizeTextMaxSize = 16;
+            _hudObjectiveText.color = IndieCream;
+            _hudObjectiveText.alignment = TextAnchor.MiddleLeft;
+            _hudObjectiveText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _hudObjectiveText.verticalOverflow = VerticalWrapMode.Truncate;
+            _hudObjectiveText.raycastTarget = false;
+            var objNextRt = _hudObjectiveText.rectTransform;
+            objNextRt.anchorMin = objNextRt.anchorMax = objNextRt.pivot = Vector2.up;
+            objNextRt.anchoredPosition = new Vector2(18f, -65f);
+            objNextRt.sizeDelta = new Vector2(404f, 46f);
+
+            // Conditional Security Alert / Outage pill cleanly BELOW the objective card
+            _hudMetersPill = CreateBox(root.transform, "MetricsPill", new Vector2(24f, -148f), new Vector2(360f, 34f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(28, 14, 16, 234));
+            _hudMetersPill.GetComponent<Image>().raycastTarget = false;
+            var mOut = _hudMetersPill.AddComponent<Outline>();
+            mOut.effectColor = IndieInk;
+            mOut.effectDistance = new Vector2(2f, -2f);
+            _meters = CreateIndieText(_hudMetersPill.transform, "Metrics", "", 15, IndieAmber,
+                new Vector2(12f, 0f), new Vector2(336f, 30f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            _hudMetersPill.SetActive(false);
+
+            // Co-op HUD Teammate Strip + Local Voice Pill (STRICTLY hidden in Solo!)
+            BuildCoopHudStrip(root.transform);
+
+            // Bottom-center 5-slot weapon hotbar
+            for (int i = 0; i < 5; i++)
+            {
+                var bottom = new Vector2(0.5f, 0f);
+                var slot = CreateBox(root.transform, "WeaponSlot" + i, new Vector2((i - 2) * 98, 18), new Vector2(92, 92),
+                    bottom, bottom, bottom, new Color32(24, 19, 18, 224));
+                _slotBgImages[i] = slot.GetComponent<Image>();
+                AddBrassOutline(slot, 2.5f);
+                _slotFrames[i] = slot.transform.Find("Frame").GetComponent<Image>();
+
+                var iconGo = new GameObject("WeaponIcon");
+                iconGo.transform.SetParent(slot.transform, false);
+                var iconImg = iconGo.AddComponent<RawImage>();
+                iconImg.texture = GetCachedWeaponTexture(i);
+                iconImg.color = Color.white;
+                iconImg.raycastTarget = false;
+                StretchFull(iconImg.rectTransform, 7f);
+                _slotIcons[i] = iconImg;
+
+                CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 17, IndieAmber,
+                    new Vector2(7f, -4f), new Vector2(24f, 24f), TextAnchor.MiddleLeft, heavy: true);
+
+                var priceLbl = CreateText(slot.transform, "PriceTag", HotbarSlotPrices[i] > 0 ? $"${HotbarSlotPrices[i]}" : string.Empty,
+                    15, IndieAmber, new Vector2(-5f, 4f), new Vector2(82f, 22f), TextAnchor.LowerRight, true, anchorBottomRight: true);
+                priceLbl.gameObject.SetActive(false);
+                _slotPriceLabels[i] = priceLbl;
+            }
+
+            // Center interaction prompt (auto-converts leading [E]/[F] into physical keycap!)
+            BuildInteractionPromptRow(root.transform);
+
+            var captionAnchor = new Vector2(.5f, .80f);
+            _hudBannerText = CreateIndieText(root.transform, "HudBanner", "", 22, Color.white,
+                Vector2.zero, new Vector2(940f, 76f), TextAnchor.MiddleCenter,
+                captionAnchor, new Vector2(.5f, .5f), heavy: false);
+            _hudBannerObj = _hudBannerText.gameObject;
+            var captionShadow = _hudBannerObj.AddComponent<Shadow>();
+            captionShadow.effectColor = new Color(0f, 0f, 0f, .85f);
+            captionShadow.effectDistance = new Vector2(1.5f, -2f);
+            _hudBannerText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _hudBannerText.verticalOverflow = VerticalWrapMode.Truncate;
+            _hudBannerObj.SetActive(false);
+
+            BuildDownedBanner(root.transform);
+            BuildBorderlessSoulsBossBar(root.transform);
+            foreach (var label in root.GetComponentsInChildren<Text>(true))
+            {
+                if (label.GetComponent<Shadow>() != null) continue;
+                var shadow = label.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                shadow.effectDistance = new Vector2(1.5f, -1.5f);
+            }
+        }
+
+        private void BuildMinimalBottomLeftHud(Transform parent)
+        {
+            // ROW 1 (y=26): Heart + 120x12 Crimson HP Bar + Number | Bolt + 120x12 Amber Stamina Bar + Number
+            var vitalsRow = new GameObject("HudVitalsRow");
+            vitalsRow.transform.SetParent(parent, false);
+            var vitalsRt = vitalsRow.AddComponent<RectTransform>();
+            vitalsRt.anchorMin = vitalsRt.anchorMax = vitalsRt.pivot = Vector2.zero;
+            vitalsRt.anchoredPosition = new Vector2(30f, 24f);
+            vitalsRt.sizeDelta = new Vector2(560f, 36f);
+
+            var vhlg = vitalsRow.AddComponent<HorizontalLayoutGroup>();
+            vhlg.childAlignment = TextAnchor.MiddleLeft;
+            vhlg.spacing = 8f;
+            vhlg.childControlWidth = false;
+            vhlg.childControlHeight = false;
+            vhlg.childForceExpandWidth = false;
+            vhlg.childForceExpandHeight = false;
+
+            CreateHudIcon(vitalsRow.transform, "IconHeart", _heartSprite, new Color32(236, 62, 72, 255), 26f, 26f);
+            _hudHpFill = CreateHudMeterBar(vitalsRow.transform, "HpBar", 120f, 12f, new Color32(218, 42, 54, 255));
+            _hudHpText = CreateHudRowValue(vitalsRow.transform, "HudHpVal", "100", 52f, IndieCream, 23);
+
+            CreateHudSpacer(vitalsRow.transform, 14f);
+
+            CreateHudIcon(vitalsRow.transform, "IconBolt", _boltSprite, IndieAmber, 24f, 26f);
+            _hudStaminaFill = CreateHudMeterBar(vitalsRow.transform, "StaminaBar", 120f, 12f, IndieAmber);
+            _hudStaminaText = CreateHudRowValue(vitalsRow.transform, "HudStaminaVal", "100", 52f, IndieCream, 23);
+
+            // ROW 2 (y=66): [H] Coffee ×N | [G] Bait ×N | Conditional Emerald Jaba-Frog Pocket Badge
+            var utilRow = new GameObject("HudUtilRow");
+            utilRow.transform.SetParent(parent, false);
+            var utilRt = utilRow.AddComponent<RectTransform>();
+            utilRt.anchorMin = utilRt.anchorMax = utilRt.pivot = Vector2.zero;
+            utilRt.anchoredPosition = new Vector2(30f, 66f);
+            utilRt.sizeDelta = new Vector2(640f, 34f);
+
+            var uhlg = utilRow.AddComponent<HorizontalLayoutGroup>();
+            uhlg.childAlignment = TextAnchor.MiddleLeft;
+            uhlg.spacing = 7f;
+            uhlg.childControlWidth = false;
+            uhlg.childControlHeight = false;
+            uhlg.childForceExpandWidth = false;
+            uhlg.childForceExpandHeight = false;
+
+            CreateKeycapBadge(utilRow.transform, "H", 26f, 26f);
+            CreateHudIcon(utilRow.transform, "IconCoffee", _coffeeSprite, IndieCream, 22f, 22f);
+            _hudCoffeeText = CreateHudRowValue(utilRow.transform, "HudCoffeeVal", "×2", 42f, IndieCream, 20);
+
+            CreateHudSpacer(utilRow.transform, 10f);
+
+            CreateKeycapBadge(utilRow.transform, "G", 26f, 26f);
+            _hudBaitText = CreateHudRowValue(utilRow.transform, "HudBaitVal",
+                LocalizationDB.T("Наживка", "Bait", "诱饵") + " ×1", 136f, IndieCream, 19);
+
+            CreateHudSpacer(utilRow.transform, 8f);
+
+            // Compact green Jaba-Frog pocket badge (ONLY visible when gsm.PocketFrogCount > 0)
+            _hudFrogBadgeObj = CreateBox(utilRow.transform, "FrogPocketBadge", Vector2.zero, new Vector2(128f, 28f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(22, 62, 34, 236));
+            _hudFrogBadgeObj.GetComponent<Image>().raycastTarget = false;
+            var frogOut = _hudFrogBadgeObj.AddComponent<Outline>();
+            frogOut.effectColor = IndieInk;
+            frogOut.effectDistance = new Vector2(1.8f, -1.8f);
+            var frogHlg = _hudFrogBadgeObj.AddComponent<HorizontalLayoutGroup>();
+            frogHlg.childAlignment = TextAnchor.MiddleCenter;
+            frogHlg.padding = new RectOffset(8, 8, 2, 2);
+            frogHlg.spacing = 5f;
+            frogHlg.childControlWidth = false;
+            frogHlg.childControlHeight = false;
+            frogHlg.childForceExpandWidth = false;
+            frogHlg.childForceExpandHeight = false;
+            CreateHudIcon(_hudFrogBadgeObj.transform, "FrogIcon", _frogBadgeSprite, IndieEmerald, 18f, 18f);
+            _hudFrogBadgeText = CreateHudRowValue(_hudFrogBadgeObj.transform, "FrogCount",
+                LocalizationDB.T("Жабы", "Frogs", "毒蛙") + " ×0", 88f, IndieEmerald, 16);
+            _hudFrogBadgeObj.SetActive(false);
+
+            // ROW 3 (y=108): Emerald $Cash Pill + Animated +$XX Gain Pop-Up
+            var cashPill = CreateIndieSliced(parent, "HudCashPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(28f, 108f), new Vector2(174f, 48f), Vector2.zero, Vector2.zero, Vector2.zero);
+            cashPill.GetComponent<Image>().raycastTarget = false;
+            _hudCashText = CreateIndieText(cashPill.transform, "Cash", "$0", 28, IndieEmerald,
+                new Vector2(16f, 2f), new Vector2(146f, 38f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+
+            _hudCashPopupText = CreateIndieText(parent, "CashGainPopup", "", 24, IndieEmerald,
+                new Vector2(210f, 118f), new Vector2(180f, 36f), TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.zero, heavy: true);
+            _hudCashPopupRect = _hudCashPopupText.rectTransform;
+            _hudCashPopupText.gameObject.SetActive(false);
+
+            // Show the throw hint only while carrying a coder.
+            var hintRow = new GameObject("HudKeyHintsRow");
+            hintRow.transform.SetParent(parent, false);
+            var hrt = hintRow.AddComponent<RectTransform>();
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = Vector2.zero;
+            hrt.anchoredPosition = new Vector2(30f, 164f);
+            hrt.sizeDelta = new Vector2(520f, 30f);
+            var hhlg = hintRow.AddComponent<HorizontalLayoutGroup>();
+            hhlg.childAlignment = TextAnchor.MiddleLeft;
+            hhlg.spacing = 8f;
+            hhlg.childControlWidth = false;
+            hhlg.childControlHeight = false;
+            hhlg.childForceExpandWidth = false;
+            hhlg.childForceExpandHeight = false;
+
+            _hudDropCoderRow = new GameObject("DropCoderHint");
+            _hudDropCoderRow.transform.SetParent(hintRow.transform, false);
+            var drt = _hudDropCoderRow.AddComponent<RectTransform>();
+            drt.sizeDelta = new Vector2(280f, 28f);
+            var dhlg = _hudDropCoderRow.AddComponent<HorizontalLayoutGroup>();
+            dhlg.childAlignment = TextAnchor.MiddleLeft;
+            dhlg.spacing = 7f;
+            dhlg.childControlWidth = false;
+            dhlg.childControlHeight = false;
+            dhlg.childForceExpandWidth = false;
+            dhlg.childForceExpandHeight = false;
+            CreateKeycapBadge(_hudDropCoderRow.transform, "F", 26f, 26f);
+            CreateHudRowValue(_hudDropCoderRow.transform, "DropLbl",
+                LocalizationDB.T("БРОСИТЬ КАДРА", "THROW CODER", "投掷程序员"), 220f, IndieAmber, 18);
+            _hudDropCoderRow.SetActive(false);
+        }
+
+        private RectTransform CreateHudMeterBar(Transform parent, string name, float width, float height, Color fillColor)
+        {
+            var track = CreateBox(parent, name, Vector2.zero, new Vector2(width, height),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(20, 17, 15, 224));
+            track.GetComponent<Image>().raycastTarget = false;
+            var border = track.AddComponent<Outline>();
+            border.effectColor = IndieInk;
+            border.effectDistance = new Vector2(1.6f, -1.6f);
+
+            var fill = CreateBox(track.transform, "Fill", Vector2.zero, new Vector2(width, height),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), fillColor);
+            fill.GetComponent<Image>().raycastTarget = false;
+            return fill.GetComponent<RectTransform>();
+        }
+
+        private static string StripObjectivePrefix(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            string s = raw.Trim();
+            string[] prefixes = { "Цель:", "ЦЕЛЬ:", "Objective:", "OBJECTIVE:", "Goal:", "GOAL:", "目标：", "目标:" };
+            for (int i = 0; i < prefixes.Length; i++)
+            {
+                if (s.StartsWith(prefixes[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    s = s.Substring(prefixes[i].Length).TrimStart();
+                    break;
+                }
+            }
+            return s;
+        }
+
+        private void BuildInteractionPromptRow(Transform parent)
+        {
+            _hudPromptRow = new GameObject("HudPromptRow");
+            _hudPromptRow.transform.SetParent(parent, false);
+            var rt = _hudPromptRow.AddComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 188f);
+            _hudPromptRow.AddComponent<Image>().color = new Color32(23, 17, 20, 226);
+            var promptOut = _hudPromptRow.AddComponent<Outline>();
+            promptOut.effectColor = IndieInk;
+            promptOut.effectDistance = new Vector2(2f, -2f);
+            var fit = _hudPromptRow.AddComponent<ContentSizeFitter>(); fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            rt.sizeDelta = new Vector2(820f, 44f);
+
+            var hlg = _hudPromptRow.AddComponent<HorizontalLayoutGroup>();
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.padding = new RectOffset(14, 14, 4, 4);
+            hlg.spacing = 10f;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            _hudPromptKeycap = CreateKeycapBadge(_hudPromptRow.transform, "E", 32f, 30f, out _hudPromptKeycapText);
+            _hudPromptKeycap.AddComponent<LayoutElement>().preferredWidth = 32f;
+            _hudPromptKeycap.SetActive(false);
+
+            var txtGo = new GameObject("HudPromptText");
+            txtGo.transform.SetParent(_hudPromptRow.transform, false);
+            _hudPromptText = txtGo.AddComponent<Text>();
+            _hudPromptText.font = GetIndieBoldFont();
+            _hudPromptText.text = string.Empty;
+            _hudPromptText.fontSize = 22;
+            _hudPromptText.color = IndieCream;
+            _hudPromptText.alignment = TextAnchor.MiddleCenter;
+            _hudPromptText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _hudPromptText.verticalOverflow = VerticalWrapMode.Overflow;
+            _hudPromptText.raycastTarget = false;
+            _hudPromptText.rectTransform.sizeDelta = new Vector2(0f, 40f);
+
+            _hudPromptRow.SetActive(false);
+        }
+
+        private void BuildBorderlessSoulsBossBar(Transform parent)
+        {
+            // Borderless Dark Souls / Sekiro Boss Bar:
+            // ZERO dark background box, ZERO [I][II][III] boxes, ZERO [ЯДРО] pill!
+            // Sleek 10px arterial crimson bar + subtle hairline gold border + ghost drain + 2 hairline phase ticks + thin 4px cyan shield ONLY while ShieldHp > 0.
+            _bossBarRoot = new GameObject("SoulsBossBar");
+            _bossBarRoot.transform.SetParent(parent, false);
+            var rt = _bossBarRoot.AddComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -24f);
+            rt.sizeDelta = new Vector2(820f, 84f);
+            _bossBarGroup = _bossBarRoot.AddComponent<CanvasGroup>();
+            _bossBarGroup.alpha = 0f;
+
+            // Floating title (left) + plain status whisper (right)
+            _bossTitleText = CreateText(_bossBarRoot.transform, "BossTitle", LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1"),
+                26, ColIvory, new Vector2(0f, -2f), new Vector2(460f, 34f), TextAnchor.MiddleLeft, true);
+
+            // High-contrast obsidian pill backdrop behind boss status tag ("ЭНЕРГОЩИТ" / "ПЕРЕГРЕВ") so it never washes out over bright travertine
+            _bossWhisperPill = CreateBox(_bossBarRoot.transform, "BossWhisperPill", new Vector2(616f, -4f), new Vector2(204f, 28f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Color32(12, 16, 24, 228));
+            _bossWhisperPill.GetComponent<Image>().raycastTarget = false;
+            var pillOutline = _bossWhisperPill.AddComponent<Outline>();
+            pillOutline.effectColor = new Color32(92, 212, 245, 190);
+            pillOutline.effectDistance = new Vector2(1f, -1f);
+
+            _bossWhisperText = CreateText(_bossWhisperPill.transform, "BossWhisper", "",
+                15, new Color32(190, 242, 255, 255), new Vector2(0f, 0f), new Vector2(204f, 28f), TextAnchor.MiddleCenter, true);
+
+            // Sleek 10px arterial crimson HP track with subtle 1px hairline gold border
+            var hpTrack = CreateBox(_bossBarRoot.transform, "HpTrack", new Vector2(0f, -42f), new Vector2(820f, 10f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Color32(16, 10, 12, 230));
+            hpTrack.GetComponent<Image>().raycastTarget = false;
+            var goldBorder = hpTrack.AddComponent<Outline>();
+            goldBorder.effectColor = ColBrassHairline;
+            goldBorder.effectDistance = new Vector2(1f, -1f);
+
+            var hpGhostObj = CreateBox(hpTrack.transform, "HpGhost", Vector2.zero, new Vector2(820f, 10f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(236, 198, 118, 235));
+            hpGhostObj.GetComponent<Image>().raycastTarget = false;
+            _bossHpGhost = hpGhostObj.GetComponent<RectTransform>();
+
+            var hpLiveObj = CreateBox(hpTrack.transform, "HpLive", Vector2.zero, new Vector2(820f, 10f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(194, 34, 36, 255));
+            hpLiveObj.GetComponent<Image>().raycastTarget = false;
+            _bossHpFill = hpLiveObj.GetComponent<RectTransform>();
+
+            // Two subtle hairline phase notches (1/3 and 2/3)
+            for (int p = 1; p <= 2; p++)
+            {
+                var tick = CreateBox(hpTrack.transform, $"PhaseTick_{p}", new Vector2(820f * (p / 3f), 0f), new Vector2(1.5f, 10f),
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Color32(10, 6, 8, 210));
+                tick.GetComponent<Image>().raycastTarget = false;
+            }
+
+            // Thin 4px luminous cyan shield line ONLY visible while Shield > 0
+            _bossShieldRow = CreateBox(_bossBarRoot.transform, "ShieldTrack", new Vector2(0f, -57f), new Vector2(820f, 4f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Color32(10, 20, 28, 210));
+            _bossShieldRow.GetComponent<Image>().raycastTarget = false;
+            var shieldLive = CreateBox(_bossShieldRow.transform, "ShieldLive", Vector2.zero, new Vector2(820f, 4f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Color32(118, 218, 248, 255));
+            shieldLive.GetComponent<Image>().raycastTarget = false;
+            _bossShieldFill = shieldLive.GetComponent<RectTransform>();
+            _bossShieldRow.SetActive(false);
+        }
+
+        private void UpdatePlayingHud()
+        {
+            var gsm = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            var ws = WeaponSystem.Instance;
+            if (gsm == null || player == null) return;
+
+            var threats = FloorThreatDirector.Instance;
+            var guru = threats != null ? threats.Guru : null;
+            bool combat = (CampaignHud.Source?.BossActive ?? false) || (ElevatorBossController.Instance?.IsInCombat ?? false) || (threats?.RaidCount ?? 0) > 0 ||
+                (guru != null && guru.State == CoderAIState.Combat && player.transform.position.x <= -9.6f);
+            var coders = VibeCoderManager.Instance?.ActiveCoders;
+            for (int i = 0; !combat && coders != null && i < coders.Count; i++)
+                combat = coders[i] != null && coders[i].isActiveAndEnabled && coders[i].State == CoderAIState.Combat;
+            if (_objectiveCard != null && _objectiveCard.activeSelf == combat) _objectiveCard.SetActive(!combat);
+            float dt = GameStateManager.UnscaledStep;
+            int hp = Mathf.RoundToInt(player.Health);
+            int st = Mathf.RoundToInt(player.Stamina);
+            float hpRatio = Mathf.Clamp01(player.Health / Mathf.Max(1f, player.MaxHealth));
+            float stRatio = Mathf.Clamp01(player.Stamina / Mathf.Max(1f, player.MaxStamina));
+            string baitWord = LocalizationDB.T("Наживка", "Bait", "诱饵");
+
+            if (_hudHpText != null)
+            {
+                _hudHpText.text = hp.ToString();
+                _hudHpText.color = hp <= 35 ? new Color32(255, 92, 98, 255) : IndieCream;
+            }
+            if (_hudHpFill != null) _hudHpFill.sizeDelta = new Vector2(120f * hpRatio, 12f);
+
+            if (_hudStaminaText != null) _hudStaminaText.text = st.ToString();
+            if (_hudStaminaFill != null) _hudStaminaFill.sizeDelta = new Vector2(120f * stRatio, 12f);
+
+            if (_hudCoffeeText != null) _hudCoffeeText.text = $"×{gsm.CoffeeCharges}";
+            if (_hudBaitText != null) _hudBaitText.text = $"{baitWord} ×{gsm.BaitStock}";
+
+            // Jaba-Frog pocket badge (visible ONLY when PocketFrogCount > 0)
+            if (_hudFrogBadgeObj != null)
+            {
+                bool hasFrogs = !combat && gsm.PocketFrogCount > 0;
+                _hudFrogBadgeObj.SetActive(hasFrogs);
+                if (hasFrogs && _hudFrogBadgeText != null)
+                {
+                    _hudFrogBadgeText.text = $"{LocalizationDB.T("Жабы", "Frogs", "毒蛙")} ×{gsm.PocketFrogCount}";
+                }
+            }
+
+            if (_hudCashText != null)
+            {
+                _hudCashText.transform.parent.gameObject.SetActive(!combat);
+                _hudCashText.text = $"${gsm.Cash}";
+            }
+
+            // Animated +$XX floating cash gain pop-up whenever gsm.LastCashGainTime updates
+            if (gsm.LastCashGainTime > _lastSeenCashGainTime && gsm.LastCashGainAmount > 0)
+            {
+                _lastSeenCashGainTime = gsm.LastCashGainTime;
+                _cashPopupTimer = 1.35f;
+                if (_hudCashPopupText != null)
+                {
+                    _hudCashPopupText.text = $"+${gsm.LastCashGainAmount}";
+                    _hudCashPopupText.gameObject.SetActive(!combat);
+                }
+            }
+            if (_cashPopupTimer > 0f && _hudCashPopupText != null && _hudCashPopupRect != null)
+            {
+                _cashPopupTimer -= dt;
+                float norm = 1f - Mathf.Clamp01(_cashPopupTimer / 1.35f);
+                float easeOut = 1f - (1f - norm) * (1f - norm);
+                _hudCashPopupRect.anchoredPosition = new Vector2(210f, 118f + easeOut * 44f);
+                float popScale = norm < 0.14f ? Mathf.Lerp(0.75f, 1.18f, norm / 0.14f) : Mathf.Lerp(1.18f, 1f, Mathf.Clamp01((norm - 0.14f) / 0.22f));
+                _hudCashPopupRect.localScale = Vector3.one * popScale;
+                float alpha = norm < 0.65f ? 1f : 1f - ((norm - 0.65f) / 0.35f);
+                _hudCashPopupText.color = new Color(IndieEmerald.r / 255f, IndieEmerald.g / 255f, IndieEmerald.b / 255f, Mathf.Clamp01(alpha));
+                if (combat || _cashPopupTimer <= 0f) _hudCashPopupText.gameObject.SetActive(false);
+            }
+
+            // Single compact Objective Card next-step line (Open Office + Technical Section progression, ZERO "Карантин"!)
+            if (_hudObjectiveText != null)
+            {
+                _hudObjectiveText.text = GetCleanObjectiveCardText(gsm);
+                bool upperFloor = gsm.CurrentFloor > 1;
+                if (_objectiveTitleText) _objectiveTitleText.text = upperFloor ? FloorLabel() : LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ", "REACH FLOOR 2", "突破至第2层");
+                if (_objectiveCard)
+                {
+                    var equipment = _objectiveCard.transform.Find("EquipmentRow");
+                    if (equipment) equipment.gameObject.SetActive(!upperFloor);
+                    var divider = _objectiveCard.transform.Find("ObjDivider");
+                    if (divider) divider.gameObject.SetActive(!upperFloor);
+                }
+                _hudObjectiveText.rectTransform.anchoredPosition = new Vector2(18f, upperFloor ? -38f : -65f);
+                _hudObjectiveText.rectTransform.sizeDelta = new Vector2(404f, upperFloor ? 72f : 46f);
+            }
+
+            if (_hudMetersPill != null && _meters != null)
+            {
+                if (gsm.InOutage)
+                {
+                    _hudMetersPill.SetActive(true);
+                    _meters.color = new Color32(255, 96, 102, 255);
+                    _meters.text = LocalizationDB.T("АВАРИЯ ПРОДА — ПОТУШИ СЕРВЕР!", "PROD OUTAGE — FIX SERVER!", "生产故障 — 立即抢修服务器！");
+                }
+                else if (gsm.SecurityLevel >= 35f)
+                {
+                    _hudMetersPill.SetActive(true);
+                    _meters.color = IndieAmber;
+                    _meters.text = LocalizationDB.FormatT("ТРЕВОГА СБ: {0:0}%", "SECURITY ALERT: {0:0}%", gsm.SecurityLevel);
+                }
+                else
+                {
+                    _hudMetersPill.SetActive(false);
+                }
+            }
+
+            if (_checkIronBox != null)
+            {
+                _checkIronBox.sprite = gsm.HasSolderingIron ? _checkBoxCheckedSprite : _checkBoxEmptySprite;
+                _checkIronBox.color = gsm.HasSolderingIron ? IndieEmerald : IndieAmber;
+            }
+            if (_checkCardBox != null)
+            {
+                _checkCardBox.sprite = gsm.HasElevatorKeycard ? _checkBoxCheckedSprite : _checkBoxEmptySprite;
+                _checkCardBox.color = gsm.HasElevatorKeycard ? IndieEmerald : IndieAmber;
+            }
+
+            // Conditional [F] Drop Coder hint when carrying a coder (ZERO "Лифт 1/9" spam!)
+            if (_hudDropCoderRow != null)
+            {
+                _hudDropCoderRow.SetActive(gsm.CarriedCoder != null);
+            }
+
+            // Hotbar Sync Fix: when carrying a coder in BareHands, highlight NOTHING so it matches "Голые руки"!
+            bool carryingBare = ws != null && ws.EquippedWeapon == WeaponType.BareHands && gsm.CarriedCoder != null;
+            for (int i = 0; i < 5; i++)
+            {
+                WeaponType slotWeapon = (WeaponType)(i + 1);
+                bool owned = gsm.HasWeapon(slotWeapon);
+                bool selectedSlot = !carryingBare && ws != null && (owned
+                    ? ws.EquippedWeapon == slotWeapon
+                    : (ws.EquippedWeapon == WeaponType.BareHands && ws.SelectedHotbarSlot == i));
+
+                if (_slotPriceLabels[i] != null) _slotPriceLabels[i].gameObject.SetActive(false);
+
+                if (owned)
+                {
+                    if (_slotIcons[i] != null)
+                    {
+                        _slotIcons[i].gameObject.SetActive(true);
+                        _slotIcons[i].color = Color.white;
+                    }
+                    if (_slotBgImages[i] != null)
+                        _slotBgImages[i].color = selectedSlot ? new Color32(58, 42, 24, 240) : new Color32(28, 22, 20, 222);
+                    if (_slotFrames[i] != null)
+                        _slotFrames[i].color = selectedSlot ? IndieAmber : new Color32(120, 102, 82, 210);
+                }
+                else
+                {
+                    if (_slotIcons[i] != null) _slotIcons[i].gameObject.SetActive(false);
+                    if (_slotBgImages[i] != null)
+                        _slotBgImages[i].color = selectedSlot ? new Color32(46, 36, 26, 224) : new Color32(18, 14, 15, 185);
+                    if (_slotFrames[i] != null)
+                        _slotFrames[i].color = selectedSlot ? IndieAmber : new Color32(72, 60, 52, 150);
+                }
+            }
+            UpdateInteractionPrompt(player.CurrentPromptText);
+
+            if (ws != null)
+            {
+                string wName = ws.EquippedWeapon switch
+                {
+                    WeaponType.CaptureNet => LocalizationDB.Tr("Сачок-ловушка"),
+                    WeaponType.Belt => LocalizationDB.Tr("Ремень 90-х"),
+                    WeaponType.SolderingIron => LocalizationDB.Tr("Паяльник 90-х"),
+                    WeaponType.MicroUzi => LocalizationDB.Tr("Микро-Узи 90-х"),
+                    WeaponType.SawedOff => LocalizationDB.Tr("Обрез 12-го калибра"),
+                    _ => LocalizationDB.T("Голые руки", "Bare Hands", "空手")
+                };
+                string ammo = ws.GetAmmoDisplayString();
+                if (_hudWeaponText != null)
+                {
+                    _hudWeaponText.text = string.IsNullOrEmpty(ammo) ? wName : ammo;
+                }
+
+                if (_hitmarkerImg != null)
+                {
+                    Color hc = ws.LastHitWasCrit
+                        ? new Color(1f, 0.78f, 0.25f, ws.HitmarkerAlpha)
+                        : new Color(1f, 1f, 1f, ws.HitmarkerAlpha);
+                    _hitmarkerImg.color = hc;
+                }
+            }
+
+            if (_damageVignette != null)
+            {
+                _damageVignette.color = new Color(1f, 1f, 1f, Mathf.Clamp01(player.DamageIndicatorAlpha) * 0.80f);
+            }
+
+            UpdateCoopHudStrip();
+            UpdateDownedBanner(player);
+        }
+
+        private static string GetCleanObjectiveCardText(GameStateManager gsm)
+        {
+            if (gsm == null) return string.Empty;
+            if (gsm.CurrentFloor > 1) return CampaignHud.Source?.ObjectiveText ?? FloorLabel();
+            if (gsm.IsFloor2Unlocked)
+                return LocalizationDB.T("Войди в северный лифт — отдел кадров ждёт наверху.", "Enter the north lift — HR awaits upstairs.", "进入北翼电梯——楼上是人事部。");
+            if (gsm.BossDefeated || gsm.BossEscapedPursuit)
+                return LocalizationDB.T("Подпиши акт утилизации у Северного лифта", "Sign the decommissioning act at North Elevator", "在北翼电梯签署销毁协议");
+            var boss = ElevatorBossController.Instance;
+            if (gsm.ElevatorRepaired || (boss != null && boss.IsActive))
+                return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт на 2-й этаж!", "Defeat AI-Agent v0.1 or break into the Floor 2 elevator!", "击败 AI 特工 v0.1 或冲进 2 楼电梯！");
+            if (gsm.ActiveContractIndex >= 0)
+            {
+                string contractText = StripObjectivePrefix(SanitizeKeyHints(gsm.ContractProgress()));
+                if (!string.IsNullOrEmpty(contractText))
+                {
+                    contractText = contractText
+                        .Replace("Карантинная шахта", "Техническая шахта")
+                        .Replace("карантин", "доступ СБ")
+                        .Replace("Карантин", "Доступ СБ");
+                    return contractText;
+                }
+            }
+            if (!gsm.MetVeronika)
+                return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен [E]", "Take the tech stairs from Ground Hall to HR reception [E]", "上到 1 楼并在前台与维罗妮卡交谈");
+            if (!gsm.HasSolderingIron)
+                return LocalizationDB.T("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ ($1000)", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Sec Pass ($1000)", "抓蛤蟆与程序员 / 接合约——购买电烙铁 ($90) 与安保通行证 ($1000)");
+            if (!gsm.HasElevatorKeycard)
+                return LocalizationDB.T("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ ($1000)", "Turn in coders to Veronika or finish a contract — buy Security Pass ($1000)", "将程序员交给维罗妮卡或完成合约——购买安保通行证 ($1000)");
+            return LocalizationDB.T("Открой Техническую часть (Север) и перепаяй щиток лифта", "Open the Technical Section (North) and solder the elevator panel", "打开北翼技术区并焊接电梯配电箱");
+        }
+
+        private void BuildCoopHudStrip(Transform parent)
+        {
+            var rootGo = new GameObject("HudCoopStrip");
+            rootGo.transform.SetParent(parent, false);
+            _hudCoopStripRoot = rootGo;
+            _hudCoopStripRect = rootGo.AddComponent<RectTransform>();
+            _hudCoopStripRect.anchorMin = _hudCoopStripRect.anchorMax = _hudCoopStripRect.pivot = Vector2.up;
+            _hudCoopStripRect.anchoredPosition = new Vector2(24f, -148f);
+            _hudCoopStripRect.sizeDelta = new Vector2(396f, 146f);
+
+            // Compact local Voice status pill ([V] МИКРОФОН / ГОВОРЮ... / МУТ)
+            var voicePill = CreateBox(rootGo.transform, "VoiceStatusPill", new Vector2(0f, 0f), new Vector2(396f, 32f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(22, 18, 17, 228));
+            voicePill.GetComponent<Image>().raycastTarget = false;
+            var vOut = voicePill.AddComponent<Outline>();
+            vOut.effectColor = IndieInk;
+            vOut.effectDistance = new Vector2(2f, -2f);
+
+            var vDotGo = new GameObject("VoiceDot");
+            vDotGo.transform.SetParent(voicePill.transform, false);
+            _hudVoiceDot = vDotGo.AddComponent<Image>();
+            _hudVoiceDot.sprite = _knobSprite;
+            _hudVoiceDot.color = IndieEmerald;
+            _hudVoiceDot.raycastTarget = false;
+            var vdRt = _hudVoiceDot.rectTransform;
+            vdRt.anchorMin = vdRt.anchorMax = vdRt.pivot = new Vector2(0f, 0.5f);
+            vdRt.anchoredPosition = new Vector2(12f, 0f);
+            vdRt.sizeDelta = new Vector2(12f, 12f);
+
+            _hudVoiceStatusText = CreateIndieText(voicePill.transform, "VoiceLabel",
+                LocalizationDB.T("[V] МИКРОФОН", "[V] MIC", "[V] 麦克风"),
+                14, IndieCream, new Vector2(32f, 0f), new Vector2(226f, 26f),
+                TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+
+            _hudVoiceTransportText = CreateIndieText(voicePill.transform, "VoiceTransport",
+                "STEAM", 12, IndieAmber, new Vector2(-12f, 0f), new Vector2(130f, 24f),
+                TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), heavy: true);
+
+            // Up to 2 remote teammate cards below local Voice pill
+            for (int i = 0; i < 2; i++)
+            {
+                var rowGo = CreateBox(rootGo.transform, $"TeammateRow_{i}", new Vector2(0f, -38f - i * 48f), new Vector2(396f, 42f),
+                    Vector2.up, Vector2.up, Vector2.up, new Color32(24, 20, 18, 228));
+                rowGo.GetComponent<Image>().raycastTarget = false;
+                var rOut = rowGo.AddComponent<Outline>();
+                rOut.effectColor = IndieInk;
+                rOut.effectDistance = new Vector2(2f, -2f);
+
+                var dotGo = new GameObject("SpeakDot");
+                dotGo.transform.SetParent(rowGo.transform, false);
+                var dotImg = dotGo.AddComponent<Image>();
+                dotImg.sprite = _knobSprite;
+                dotImg.color = new Color32(140, 134, 124, 210);
+                dotImg.raycastTarget = false;
+                var dRt = dotImg.rectTransform;
+                dRt.anchorMin = dRt.anchorMax = dRt.pivot = new Vector2(0f, 0.5f);
+                dRt.anchoredPosition = new Vector2(12f, 0f);
+                dRt.sizeDelta = new Vector2(13f, 13f);
+
+                var nameTxt = CreateIndieText(rowGo.transform, "TeammateName", "", 15, IndieCream,
+                    new Vector2(32f, 0f), new Vector2(174f, 30f), TextAnchor.MiddleLeft,
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+                nameTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+                nameTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                nameTxt.resizeTextForBestFit = true;
+                nameTxt.resizeTextMinSize = 12;
+                nameTxt.resizeTextMaxSize = 15;
+
+                var badgeGo = CreateBox(rowGo.transform, "StatusBadge", new Vector2(-8f, 0f), new Vector2(176f, 28f),
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Color32(26, 74, 42, 232));
+                var badgeBg = badgeGo.GetComponent<Image>();
+                badgeBg.raycastTarget = false;
+                var bOut = badgeGo.AddComponent<Outline>();
+                bOut.effectColor = IndieInk;
+                bOut.effectDistance = new Vector2(1.4f, -1.4f);
+
+                var badgeTxt = CreateIndieText(badgeGo.transform, "StatusLbl", "", 12, IndieEmerald,
+                    Vector2.zero, new Vector2(168f, 24f), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                badgeTxt.resizeTextForBestFit = true;
+                badgeTxt.resizeTextMinSize = 10;
+                badgeTxt.resizeTextMaxSize = 12;
+
+                _hudTeammateRows[i] = rowGo;
+                _hudTeammateDots[i] = dotImg;
+                _hudTeammateNames[i] = nameTxt;
+                _hudTeammateBadgeBgs[i] = badgeBg;
+                _hudTeammateBadgeTexts[i] = badgeTxt;
+                rowGo.SetActive(false);
+            }
+
+            rootGo.SetActive(false);
+        }
+
+        private void BuildDownedBanner(Transform parent)
+        {
+            var mid = new Vector2(0.5f, 0.5f);
+            _hudDownedBannerObj = CreateBox(parent, "HudDownedBanner", new Vector2(0f, 242f), new Vector2(880f, 78f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(146, 18, 28, 240));
+            _hudDownedBannerObj.GetComponent<Image>().raycastTarget = false;
+            _hudDownedBannerOutline = _hudDownedBannerObj.AddComponent<Outline>();
+            _hudDownedBannerOutline.effectColor = IndieAmber;
+            _hudDownedBannerOutline.effectDistance = new Vector2(3f, -3f);
+
+            var mainLbl = CreateIndieText(_hudDownedBannerObj.transform, "DownedTitle",
+                LocalizationDB.T(
+                    "ТЫ УПАЛ! ЖДИ НАПАРНИКА ([E] ПОДНЯТЬ / [R] НЕСТИ)",
+                    "YOU'RE DOWN! WAIT FOR TEAMMATE ([E] REVIVE / [R] CARRY)",
+                    "你倒地了！等待队友救援（[E] 扶起 / [R] 扛走）"),
+                21, IndieWhite, new Vector2(0f, -10f), new Vector2(846f, 34f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
+            mainLbl.resizeTextForBestFit = true;
+            mainLbl.resizeTextMinSize = 16;
+            mainLbl.resizeTextMaxSize = 21;
+
+            _hudDownedTimerText = CreateIndieText(_hudDownedBannerObj.transform, "DownedTimer",
+                "", 18, IndieAmber, new Vector2(0f, 10f), new Vector2(820f, 28f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: true);
+
+            _hudDownedBannerObj.SetActive(false);
+        }
+
+        private void UpdateCoopHudStrip()
+        {
+            if (_hudCoopStripRoot == null) return;
+            var coop = LanCoopSession.Instance;
+            bool showCoop = coop != null && coop.IsCoopActive;
+            _hudCoopStripRoot.SetActive(showCoop);
+            if (!showCoop) return;
+
+            if (_hudCoopStripRect != null)
+            {
+                bool metersVisible = _hudMetersPill != null && _hudMetersPill.activeSelf;
+                _hudCoopStripRect.anchoredPosition = new Vector2(24f, metersVisible ? -188f : -148f);
+            }
+
+            float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 8.5f);
+
+            // Local Voice status pill
+            var voice = SteamProximityVoice.Instance;
+            bool muted = voice != null && voice.IsMuted;
+            bool speaking = voice != null && !muted && voice.IsLocalSpeaking;
+
+            if (_hudVoiceDot != null)
+            {
+                if (muted) _hudVoiceDot.color = new Color32(236, 56, 64, 255);
+                else if (speaking) _hudVoiceDot.color = new Color(0.42f, 1f, 0.62f, pulse);
+                else _hudVoiceDot.color = new Color32(214, 198, 168, 210);
+                _hudVoiceDot.rectTransform.localScale = speaking ? Vector3.one * (1f + 0.25f * pulse) : Vector3.one;
+            }
+            if (_hudVoiceStatusText != null)
+            {
+                if (muted)
+                {
+                    _hudVoiceStatusText.text = LocalizationDB.T("[V] МУТ", "[V] MUTED", "[V] 已静音");
+                    _hudVoiceStatusText.color = new Color32(255, 118, 118, 255);
+                }
+                else if (speaking)
+                {
+                    _hudVoiceStatusText.text = LocalizationDB.T("ГОВОРЮ...", "SPEAKING...", "正在说话...");
+                    _hudVoiceStatusText.color = IndieEmerald;
+                }
+                else
+                {
+                    _hudVoiceStatusText.text = LocalizationDB.T("[V] МИКРОФОН", "[V] MIC", "[V] 麦克风");
+                    _hudVoiceStatusText.color = IndieCream;
+                }
+            }
+            if (_hudVoiceTransportText != null)
+            {
+                bool steamActive = SteamCoopTransport.Instance != null && SteamCoopTransport.Instance.InSteamLobby;
+                _hudVoiceTransportText.text = steamActive ? "STEAM P2P" : "LAN / IP";
+                _hudVoiceTransportText.color = steamActive ? IndieEmerald : IndieAmber;
+            }
+
+            // Up to 2 remote teammates
+            var roster = coop.GetLobbyRoster();
+            int slotIdx = 0;
+            if (roster != null)
+            {
+                for (int i = 0; i < roster.Count && slotIdx < 2; i++)
+                {
+                    var m = roster[i];
+                    if (m.IsLocal) continue;
+
+                    var row = _hudTeammateRows[slotIdx];
+                    if (row != null) row.SetActive(true);
+
+                    if (_hudTeammateNames[slotIdx] != null)
+                    {
+                        string display = string.IsNullOrWhiteSpace(m.DisplayName) ? $"#{m.PlayerId}" : m.DisplayName;
+                        _hudTeammateNames[slotIdx].text = m.IsHost ? $"★ {display}" : display;
+                    }
+
+                    if (_hudTeammateDots[slotIdx] != null)
+                    {
+                        if (m.IsDowned)
+                        {
+                            _hudTeammateDots[slotIdx].color = new Color(1f, 0.22f, 0.26f, pulse);
+                            _hudTeammateDots[slotIdx].rectTransform.localScale = Vector3.one * (1f + 0.25f * pulse);
+                        }
+                        else if (m.IsSpeaking)
+                        {
+                            _hudTeammateDots[slotIdx].color = new Color(0.42f, 1f, 0.62f, pulse);
+                            _hudTeammateDots[slotIdx].rectTransform.localScale = Vector3.one * (1f + 0.25f * pulse);
+                        }
+                        else
+                        {
+                            _hudTeammateDots[slotIdx].color = new Color32(138, 134, 126, 185);
+                            _hudTeammateDots[slotIdx].rectTransform.localScale = Vector3.one;
+                        }
+                    }
+
+                    if (_hudTeammateBadgeBgs[slotIdx] != null && _hudTeammateBadgeTexts[slotIdx] != null)
+                    {
+                        if (m.IsDowned)
+                        {
+                            byte r = (byte)Mathf.RoundToInt(Mathf.Lerp(158f, 228f, pulse));
+                            _hudTeammateBadgeBgs[slotIdx].color = new Color32(r, 24, 34, 248);
+                            _hudTeammateBadgeTexts[slotIdx].text = LocalizationDB.T("УПАЛ! [E] ПОДНЯТЬ", "DOWN! [E] REVIVE", "倒地！[E] 扶起");
+                            _hudTeammateBadgeTexts[slotIdx].color = IndieWhite;
+                        }
+                        else if (m.IsSpeaking)
+                        {
+                            _hudTeammateBadgeBgs[slotIdx].color = new Color32(22, 92, 46, 236);
+                            _hudTeammateBadgeTexts[slotIdx].text = LocalizationDB.T("ГОВОРИТ...", "TALKING...", "正在说话...");
+                            _hudTeammateBadgeTexts[slotIdx].color = IndieEmerald;
+                        }
+                        else
+                        {
+                            _hudTeammateBadgeBgs[slotIdx].color = new Color32(36, 32, 30, 210);
+                            _hudTeammateBadgeTexts[slotIdx].text = LocalizationDB.T("В СТРОЮ", "ACTIVE", "在线");
+                            _hudTeammateBadgeTexts[slotIdx].color = IndieCream;
+                        }
+                    }
+
+                    slotIdx++;
+                }
+            }
+
+            for (int k = slotIdx; k < 2; k++)
+            {
+                if (_hudTeammateRows[k] != null) _hudTeammateRows[k].SetActive(false);
+            }
+        }
+
+        private void UpdateDownedBanner(PlayerFPSController player)
+        {
+            if (_hudDownedBannerObj == null) return;
+            bool downed = player != null && player.IsDowned;
+            _hudDownedBannerObj.SetActive(downed);
+            if (!downed) return;
+
+            float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 7.5f);
+            if (_hudDownedBannerOutline != null)
+            {
+                _hudDownedBannerOutline.effectColor = Color.Lerp(IndieAmber, Color.white, pulse * 0.45f);
+            }
+            if (_hudDownedTimerText != null)
+            {
+                float rem = Mathf.Max(0f, player.DownedBleedoutTimer);
+                _hudDownedTimerText.text = LocalizationDB.FormatT(
+                    "ДО МЕДПУНКТА HR: {0:0.0} С",
+                    "TIME UNTIL HR MEDICAL: {0:0.0}s",
+                    rem);
+            }
+        }
+
+        private void UpdateInteractionPrompt(string rawPrompt)
+        {
+            if (_hudPromptRow == null || _hudPromptText == null) return;
+            if (string.IsNullOrWhiteSpace(rawPrompt))
+            {
+                _hudPromptRow.SetActive(false);
+                return;
+            }
+
+            _hudPromptRow.SetActive(true);
+            string trimmed = rawPrompt.Trim();
+            if (trimmed.StartsWith("[", StringComparison.Ordinal))
+            {
+                int closeIdx = trimmed.IndexOf(']');
+                if (closeIdx > 1 && closeIdx <= 8)
+                {
+                    string key = trimmed.Substring(1, closeIdx - 1).Trim();
+                    string rest = trimmed.Substring(closeIdx + 1).Trim();
+                    if (_hudPromptKeycap != null && _hudPromptKeycapText != null)
+                    {
+                        _hudPromptKeycap.SetActive(true);
+                        _hudPromptKeycapText.text = key;
+                        _hudPromptKeycap.GetComponent<LayoutElement>().preferredWidth = Mathf.Max(32f, 16f + key.Length * 11f);
+                    }
+                    _hudPromptText.text = rest;
+                    return;
+                }
+            }
+
+            if (_hudPromptKeycap != null) _hudPromptKeycap.SetActive(false);
+            _hudPromptText.text = trimmed;
+        }
+
+        private void UpdateBossBar()
+        {
+            if (_bossBarGroup == null) return;
+            var campaign = GameStateManager.Instance != null && GameStateManager.Instance.CurrentFloor > 1 ? CampaignHud.Source : null;
+            var boss = campaign == null ? ElevatorBossController.Instance : null;
+            if (campaign == null && boss == null) { _bossBarGroup.alpha = 0f; return; }
+            object source = (object)campaign ?? boss;
+            float hp = campaign != null ? campaign.BossHp : boss.Hp;
+            float maxHp = Mathf.Max(1f, campaign != null ? campaign.BossMaxHp : boss.MaxHp);
+            float curHp = Mathf.Clamp(hp, 0f, maxHp);
+            float fade = campaign != null
+                ? Mathf.MoveTowards(_bossBarGroup.alpha, campaign.BossActive ? 1f : 0f, GameStateManager.UnscaledStep * 5f)
+                : boss.HudOpacity;
+            if (!ReferenceEquals(source, _lastBossHudSource))
+            { _bossGhostHp = curHp; _bossLastHp = curHp; _bossGhostHold = 0f; _lastBossHudSource = source; }
+            _bossBarGroup.alpha = fade;
+            if (_bossTitleText)
+            {
+                _bossTitleText.text = campaign != null ? campaign.BossTitle : LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1");
+                _bossTitleText.resizeTextForBestFit = campaign != null;
+                _bossTitleText.resizeTextMinSize = 18;
+                _bossTitleText.resizeTextMaxSize = 26;
+                _bossTitleText.rectTransform.sizeDelta = new Vector2(campaign != null ? 592f : 460f, 34f);
+            }
+            if (_campaignBossHint == null && _bossBarRoot != null)
+            {
+                _campaignBossHint = CreateText(_bossBarRoot.transform, "CampaignBossHint", "", 18, ColIvory,
+                    new Vector2(0f, -69f), new Vector2(820f, 48f), TextAnchor.UpperCenter, false);
+                _campaignBossHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _campaignBossHint.verticalOverflow = VerticalWrapMode.Truncate;
+                _campaignBossHint.resizeTextForBestFit = true;
+                _campaignBossHint.resizeTextMinSize = 15;
+                _campaignBossHint.resizeTextMaxSize = 18;
+                AddTextShadow(_campaignBossHint);
+            }
+            if (_campaignBossHint)
+            {
+                _campaignBossHint.text = campaign?.BossHint ?? string.Empty;
+                _campaignBossHint.gameObject.SetActive(campaign != null && fade > .01f && !string.IsNullOrEmpty(campaign.BossHint));
+            }
+            if (fade <= .01f) { _bossGhostHp = curHp; _bossLastHp = curHp; return; }
+            float dt = Time.deltaTime;
+            if (curHp < _bossLastHp - .1f) _bossGhostHold = .28f;
+            _bossLastHp = curHp;
+            if (_bossGhostHold > 0f) _bossGhostHold -= dt;
+            else if (_bossGhostHp > curHp) _bossGhostHp = Mathf.MoveTowards(_bossGhostHp, curHp, maxHp * .35f * dt);
+            else _bossGhostHp = curHp;
+            const float fullW = 820f;
+            _bossHpFill.sizeDelta = new Vector2(fullW * curHp / maxHp, 10f);
+            _bossHpGhost.sizeDelta = new Vector2(fullW * Mathf.Clamp01(_bossGhostHp / maxHp), 10f);
+            float shield = campaign != null ? campaign.BossShield : boss.ShieldHp;
+            float maxShield = campaign != null ? campaign.BossMaxShield : ElevatorBossController.ShieldCapacity;
+            bool showShield = shield > .1f && (campaign != null || boss.State != ElevatorBossState.Dying);
+            _bossShieldRow.SetActive(showShield);
+            if (showShield) _bossShieldFill.sizeDelta = new Vector2(fullW * Mathf.Clamp01(shield / Mathf.Max(1f, maxShield)), 4f);
+            if (campaign != null) _bossWhisperText.text = campaign.BossPhaseText;
+            else if (boss.State == ElevatorBossState.Dying) _bossWhisperText.text = LocalizationDB.T("КРИТИЧЕСКИЙ ПЕРЕГРЕВ", "CORE MELTDOWN");
+            else if (boss.State == ElevatorBossState.StunnedWallCrash) _bossWhisperText.text = LocalizationDB.T("ПЕРЕГРЕВ — БЕЙ!", "OVERHEATED — STRIKE!");
+            else _bossWhisperText.text = showShield ? LocalizationDB.T("ЭНЕРГОЩИТ", "ENERGY SHIELD") : string.Empty;
+            if (_bossWhisperPill) _bossWhisperPill.SetActive(!string.IsNullOrEmpty(_bossWhisperText.text));
+        }
+
+        // ============================================================
+        // 5. 2026 INDIE CHARACTER WARDROBE + WEAPON SKINS COLLECTION
+        // ============================================================
+        private static readonly WeaponType[] WardrobeSkinWeapons =
+        {
+            WeaponType.Belt,
+            WeaponType.CaptureNet,
+            WeaponType.SolderingIron,
+            WeaponType.MicroUzi,
+            WeaponType.SawedOff
+        };
+
+        private void BuildWardrobeScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Wardrobe", Color.clear);
+            _panels[GameScreen.Wardrobe] = root;
+
+            // Right-half folder holder (leaves left half completely clear for the 3D Hero turntable!)
+            var holder = CreateBox(root.transform, "WardrobeFolderHolder", new Vector2(-42f, -32f), new Vector2(716f, 1004f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), Color.clear);
+            holder.GetComponent<Image>().raycastTarget = false;
+
+            // Main 2026 Indie Cardstock Board (indie_panel_cream.png, thick #14110F ink border)
+            var board = CreateIndieSliced(holder.transform, "WardrobeCardBoard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                new Vector2(0f, -46f), new Vector2(716f, 958f), Vector2.up, Vector2.up, Vector2.up);
+            AddIndieTapeStrip(board.transform, "WardrobeTapeTR", new Vector2(-34f, -12f), new Vector2(1f, 1f), -22f, 126f);
+            AddIndieTapeStrip(board.transform, "WardrobeTapeBL", new Vector2(36f, 16f), Vector2.zero, 20f, 118f);
+
+            // Top Manila Folder Tabs: 1. LOOK | 2. WEAPON SKINS
+            var tabStrip = CreateBox(holder.transform, "WardrobeTabsStrip", new Vector2(26f, 0f), new Vector2(664f, 74f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            tabStrip.GetComponent<Image>().raycastTarget = false;
+
+            string[] tabTitles =
+            {
+                LocalizationDB.T("1. ВНЕШНОСТЬ", "1. LOOK", "1. 外观"),
+                LocalizationDB.T("2. СКИНЫ ОРУЖИЯ", "2. WEAPON SKINS", "2. 武器皮肤")
+            };
+            float[] tabWidths = { 268f, 344f };
+            float tx = 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                int idx = i;
+                var tabGo = CreateIndieSliced(tabStrip.transform, $"WardrobeTab_{i}", "indie_tab_inactive.png", new Vector4(26, 18, 26, 26),
+                    new Vector2(tx, -4f), new Vector2(tabWidths[i], 53f), Vector2.up, Vector2.up, Vector2.up);
+                var btn = tabGo.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.AddListener(() =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.5f, 1.05f);
+                    SelectWardrobeTab(idx);
+                });
+                var lbl = CreateIndieText(tabGo.transform, "TabLbl", tabTitles[i], 19, IndieInk,
+                    Vector2.zero, new Vector2(tabWidths[i] - 20f, 38f), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+                _wardrobeTabBgs[i] = tabGo.GetComponent<Image>();
+                _wardrobeTabRects[i] = tabGo.GetComponent<RectTransform>();
+                _wardrobeTabLabels[i] = lbl;
+                tx += tabWidths[i] + 10f;
+            }
+
+            CreateIndieText(board.transform, "WTitle",
+                LocalizationDB.T("АТЕЛЬЕ ПЕРСОНАЖА", "CHARACTER ATELIER", "角色衣橱"),
+                30, IndieInk, new Vector2(34f, -26f), new Vector2(640f, 40f), TextAnchor.MiddleLeft, heavy: true);
+            CreateIndieText(board.transform, "WHint",
+                LocalizationDB.T("Крути мышью слева или клавишами A / D", "Drag on left or press A / D to rotate", "左侧拖动鼠标或按 A / D 旋转角色"),
+                15, IndieMuted, new Vector2(34f, -68f), new Vector2(640f, 24f), TextAnchor.MiddleLeft, heavy: false);
+
+            // ---- PAGE 0: LOOK (Skin, Blazer, Eyewear, Hat) ----
+            var pageLook = CreateBox(board.transform, "Page_Look", new Vector2(32f, -102f), new Vector2(652f, 756f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageLook.GetComponent<Image>().raycastTarget = false;
+            _wardrobeTabPages[0] = pageLook;
+
+            var skinCard = CreateIndieSliced(pageLook.transform, "SkinKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, 0f), new Vector2(646f, 126f), Vector2.up, Vector2.up, Vector2.up);
+            skinCard.GetComponent<Image>().raycastTarget = false;
+            _wardrobeSkinHeader = CreateIndieText(skinCard.transform, "SkinLbl",
+                LocalizationDB.T("Тон кожи", "Skin Tone", "肤色"),
+                18, IndieInk, new Vector2(20f, -14f), new Vector2(604f, 28f), TextAnchor.MiddleLeft, heavy: true);
+
+            for (int i = 0; i < GameAppearance.SkinCount; i++)
+            {
+                int idx = i;
+                Vector2 pos = new Vector2(20f + i * 102f, -50f);
+                var ring = CreateBox(skinCard.transform, $"SkinRing_{i}", pos + new Vector2(-4f, 4f), new Vector2(96f, 64f),
+                    Vector2.up, Vector2.up, Vector2.up, IndieAmber);
+                var ringImg = ring.GetComponent<Image>();
+                ringImg.raycastTarget = false;
+                var ringOut = ring.AddComponent<Outline>();
+                ringOut.effectColor = IndieInk;
+                ringOut.effectDistance = new Vector2(2f, -2f);
+                _wardrobeSkinRings[i] = ringImg;
+
+                var b = CreateButton(skinCard.transform, $"Skin_{i}", "", pos, new Vector2(88f, 56f),
+                    GameAppearance.Skins[i].Swatch, IndieInk, () =>
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.45f, 1.05f);
+                        GameAppearance.Current.SkinIndex = idx;
+                        GameAppearance.NotifyChanged();
+                        RefreshWardrobeUI();
+                    });
+                var bOut = b.gameObject.AddComponent<Outline>();
+                bOut.effectColor = IndieInk;
+                bOut.effectDistance = new Vector2(2f, -2f);
+            }
+
+            var blazerCard = CreateIndieSliced(pageLook.transform, "BlazerKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -138f), new Vector2(646f, 202f), Vector2.up, Vector2.up, Vector2.up);
+            blazerCard.GetComponent<Image>().raycastTarget = false;
+            _wardrobeOutfitHeader = CreateIndieText(blazerCard.transform, "BlazerLbl",
+                LocalizationDB.T("Пиджак 90-х", "90s Blazer", "90年代西装"),
+                18, IndieInk, new Vector2(20f, -14f), new Vector2(604f, 28f), TextAnchor.MiddleLeft, heavy: true);
+
+            for (int i = 0; i < GameAppearance.OutfitCount; i++)
+            {
+                int idx = i;
+                int row = i / 4;
+                int col = i % 4;
+                Vector2 pos = new Vector2(20f + col * 154f, -50f - row * 70f);
+
+                var ring = CreateBox(blazerCard.transform, $"OutfitRing_{i}", pos + new Vector2(-4f, 4f), new Vector2(148f, 64f),
+                    Vector2.up, Vector2.up, Vector2.up, IndieAmber);
+                var ringImg = ring.GetComponent<Image>();
+                ringImg.raycastTarget = false;
+                var ringOut = ring.AddComponent<Outline>();
+                ringOut.effectColor = IndieInk;
+                ringOut.effectDistance = new Vector2(2f, -2f);
+                _wardrobeOutfitRings[i] = ringImg;
+
+                var b = CreateButton(blazerCard.transform, $"Outfit_{i}", "", pos, new Vector2(140f, 56f),
+                    GameAppearance.Outfits[i].Swatch, IndieInk, () =>
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.45f, 1.05f);
+                        GameAppearance.Current.OutfitIndex = idx;
+                        GameAppearance.NotifyChanged();
+                        RefreshWardrobeUI();
+                    });
+                var bOut = b.gameObject.AddComponent<Outline>();
+                bOut.effectColor = IndieInk;
+                bOut.effectDistance = new Vector2(2f, -2f);
+            }
+
+            // Eyes & 3D Eyewear selector inside kraft card
+            var accCard = CreateIndieSliced(pageLook.transform, "AccessoriesKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -352f), new Vector2(646f, 246f), Vector2.up, Vector2.up, Vector2.up);
+            accCard.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(accCard.transform, "EyesLbl",
+                LocalizationDB.T("Глаза и очки", "Eyes & Eyewear", "眼睛与眼镜"),
+                18, IndieInk, new Vector2(20f, -16f), new Vector2(580f, 26f), TextAnchor.MiddleLeft, heavy: true);
+            CreateIndieStickerButton(accCard.transform, "EyePrev", "‹", "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(20f, -48f), new Vector2(72f, 58f), () =>
+                {
+                    GameAppearance.Current.EyeIndex = (GameAppearance.Current.EyeIndex + GameAppearance.EyeCount - 1) % GameAppearance.EyeCount;
+                    GameAppearance.NotifyChanged();
+                    RefreshWardrobeUI();
+                }, fontSize: 28, align: TextAnchor.MiddleCenter);
+
+            var eyeWell = CreateIndieSliced(accCard.transform, "EyeValBox", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(102f, -48f), new Vector2(442f, 58f), Vector2.up, Vector2.up, Vector2.up);
+            eyeWell.GetComponent<Image>().raycastTarget = false;
+            _wardrobeEyeLabel = CreateIndieText(eyeWell.transform, "EyeVal", "", 20, IndieInk,
+                Vector2.zero, new Vector2(418f, 44f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            CreateIndieStickerButton(accCard.transform, "EyeNext", "›", "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(554f, -48f), new Vector2(72f, 58f), () =>
+                {
+                    GameAppearance.Current.EyeIndex = (GameAppearance.Current.EyeIndex + 1) % GameAppearance.EyeCount;
+                    GameAppearance.NotifyChanged();
+                    RefreshWardrobeUI();
+                }, fontSize: 28, align: TextAnchor.MiddleCenter);
+
+            CreateIndieText(accCard.transform, "HatLbl",
+                LocalizationDB.T("Головной убор", "Headwear", "头饰"),
+                18, IndieInk, new Vector2(20f, -124f), new Vector2(580f, 26f), TextAnchor.MiddleLeft, heavy: true);
+            CreateIndieStickerButton(accCard.transform, "HatPrev", "‹", "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(20f, -156f), new Vector2(72f, 58f), () =>
+                {
+                    GameAppearance.Current.HatIndex = (GameAppearance.Current.HatIndex + GameAppearance.HatCount - 1) % GameAppearance.HatCount;
+                    GameAppearance.NotifyChanged();
+                    RefreshWardrobeUI();
+                }, fontSize: 28, align: TextAnchor.MiddleCenter);
+
+            var hatWell = CreateIndieSliced(accCard.transform, "HatValBox", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(102f, -156f), new Vector2(442f, 58f), Vector2.up, Vector2.up, Vector2.up);
+            hatWell.GetComponent<Image>().raycastTarget = false;
+            _wardrobeHatLabel = CreateIndieText(hatWell.transform, "HatVal", "", 20, IndieInk,
+                Vector2.zero, new Vector2(418f, 44f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            CreateIndieStickerButton(accCard.transform, "HatNext", "›", "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(554f, -156f), new Vector2(72f, 58f), () =>
+                {
+                    GameAppearance.Current.HatIndex = (GameAppearance.Current.HatIndex + 1) % GameAppearance.HatCount;
+                    GameAppearance.NotifyChanged();
+                    RefreshWardrobeUI();
+                }, fontSize: 28, align: TextAnchor.MiddleCenter);
+
+            // Randomize button on Look tab
+            CreateIndieStickerButton(pageLook.transform, "BtnRandom",
+                LocalizationDB.T("R — СЛУЧАЙНЫЙ", "R — RANDOM", "R — 随机造型"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(0f, -624f), new Vector2(310f, 64f), () =>
+                {
+                    GameAppearance.Current.Randomize();
+                    GameAppearance.NotifyChanged();
+                    RefreshWardrobeUI();
+                }, fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+
+            // ---- PAGE 1: WEAPON SKINS COLLECTION ----
+            var pageSkins = CreateBox(board.transform, "Page_WeaponSkins", new Vector2(32f, -102f), new Vector2(652f, 756f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageSkins.GetComponent<Image>().raycastTarget = false;
+            _wardrobeTabPages[1] = pageSkins;
+
+            var pillsGo = CreateBox(pageSkins.transform, "WeaponSelectorPills", Vector2.zero, new Vector2(646f, 56f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pillsGo.GetComponent<Image>().raycastTarget = false;
+            _wardrobeWeaponPillsRoot = pillsGo.transform;
+
+            _wardrobeSkinsCountText = CreateIndieText(pageSkins.transform, "SkinsCount", "", 16, IndieMuted,
+                new Vector2(4f, -64f), new Vector2(640f, 26f), TextAnchor.MiddleLeft, heavy: true);
+
+            // Scrollable Kraft Tray for Skin Cards (exact 3 full visible rows + tactile vertical scrollbar!)
+            var skinsTray = CreateIndieSliced(pageSkins.transform, "SkinsScrollTray", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -96f), new Vector2(646f, 536f), Vector2.up, Vector2.up, Vector2.up);
+
+            var vpGo = new GameObject("Viewport");
+            vpGo.transform.SetParent(skinsTray.transform, false);
+            var vpImg = vpGo.AddComponent<Image>();
+            vpImg.color = new Color(0f, 0f, 0f, 0.004f);
+            var vpRt = vpImg.rectTransform;
+            vpRt.anchorMin = Vector2.zero;
+            vpRt.anchorMax = Vector2.one;
+            vpRt.offsetMin = new Vector2(14f, 15f);
+            vpRt.offsetMax = new Vector2(-30f, -15f);
+            vpGo.AddComponent<RectMask2D>();
+
+            var contentGo = new GameObject("SkinsGridContent");
+            contentGo.transform.SetParent(vpGo.transform, false);
+            var contentRt = contentGo.AddComponent<RectTransform>();
+            contentRt.anchorMin = new Vector2(0f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 1f);
+            contentRt.pivot = new Vector2(0.5f, 1f);
+            contentRt.anchoredPosition = Vector2.zero;
+            contentRt.sizeDelta = new Vector2(0f, 640f);
+            _wardrobeSkinsGridRoot = contentRt;
+
+            // Crisp tactile vertical Scrollbar on right inner edge of tray
+            var sbTrack = CreateBox(skinsTray.transform, "SkinsScrollbar", new Vector2(-12f, -18f), new Vector2(10f, 500f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Color32(20, 17, 15, 72));
+            var sb = sbTrack.AddComponent<Scrollbar>();
+            sb.direction = Scrollbar.Direction.BottomToTop;
+            var slideArea = new GameObject("SlidingArea");
+            slideArea.transform.SetParent(sbTrack.transform, false);
+            var saRt = slideArea.AddComponent<RectTransform>();
+            StretchFull(saRt, 1f);
+            var sbHandle = CreateBox(slideArea.transform, "Handle", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), IndieAmber);
+            var sbHandleOut = sbHandle.AddComponent<Outline>();
+            sbHandleOut.effectColor = IndieInk;
+            sbHandleOut.effectDistance = new Vector2(1.2f, -1.2f);
+            sb.handleRect = sbHandle.GetComponent<RectTransform>();
+            sb.targetGraphic = sbHandle.GetComponent<Image>();
+
+            var scroll = skinsTray.AddComponent<ScrollRect>();
+            scroll.viewport = vpRt;
+            scroll.content = contentRt;
+            scroll.verticalScrollbar = sb;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+
+            // Persistent bottom-right Emerald DONE button on the board (accessible from BOTH tabs)
+            CreateIndieStickerButton(board.transform, "BtnDone",
+                LocalizationDB.T("ГОТОВО", "DONE", "完成"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(368f, -866f), new Vector2(310f, 64f), () =>
+                {
+                    CharacterWardrobeStage.Instance?.SaveAndClose();
+                }, fontSize: 23, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
+
+            SelectWardrobeTab(_wardrobeTab);
+            RefreshWardrobeUI();
+        }
+
+        private void RefreshWardrobeShell()
+        {
+            if (!_panels.TryGetValue(GameScreen.Wardrobe, out var panel) || !panel) return;
+            ShellTheme.Apply(panel, GetIndieBoldFont());
+            for (int i = 0; i < _wardrobeTabBgs.Length; i++)
+                if (_wardrobeTabBgs[i]) ShellTheme.SetButton(_wardrobeTabBgs[i].GetComponent<Button>(), i == _wardrobeTab);
+            if (_wardrobeWeaponPillsRoot)
+                for (int i = 0; i < _wardrobeWeaponPillsRoot.childCount; i++)
+                    ShellTheme.SetButton(_wardrobeWeaponPillsRoot.GetChild(i).GetComponent<Button>(), i == _wardrobeSkinWeaponIdx);
+            foreach (var image in panel.GetComponentsInChildren<Image>(true))
+                if (image.name == "EquippedBadge") image.color = new Color32(38, 89, 62, 255);
+        }
+
+        private void SelectWardrobeTab(int tabIndex)
+        {
+            _wardrobeTab = Mathf.Clamp(tabIndex, 0, 1);
+            var spActive = GetIndieSprite("indie_tab_active.png", new Vector4(26, 24, 26, 26));
+            var spInactive = GetIndieSprite("indie_tab_inactive.png", new Vector4(26, 18, 26, 26));
+
+            for (int i = 0; i < 2; i++)
+            {
+                bool active = i == _wardrobeTab;
+                if (_wardrobeTabPages[i] != null) _wardrobeTabPages[i].SetActive(active);
+                if (_wardrobeTabBgs[i] != null)
+                {
+                    _wardrobeTabBgs[i].sprite = active ? spActive : spInactive;
+                    _wardrobeTabBgs[i].color = Color.white;
+                }
+                if (_wardrobeTabRects[i] != null)
+                {
+                    var p = _wardrobeTabRects[i].anchoredPosition;
+                    var s = _wardrobeTabRects[i].sizeDelta;
+                    p.y = active ? 4f : -4f;
+                    s.y = active ? 65f : 53f;
+                    _wardrobeTabRects[i].anchoredPosition = p;
+                    _wardrobeTabRects[i].sizeDelta = s;
+                    if (active) _wardrobeTabRects[i].SetAsLastSibling();
+                }
+                if (_wardrobeTabLabels[i] != null)
+                {
+                    _wardrobeTabLabels[i].color = active ? IndieInk : IndieMuted;
+                    _wardrobeTabLabels[i].rectTransform.anchoredPosition = active ? new Vector2(0f, 3f) : new Vector2(0f, 1f);
+                }
+            }
+
+            if (_wardrobeTab == 1)
+            {
+                RebuildWardrobeWeaponSkinsUI();
+            }
+            RefreshWardrobeShell();
+        }
+
+        private void RebuildWardrobeWeaponSkinsUI()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || _wardrobeWeaponPillsRoot == null || _wardrobeSkinsGridRoot == null) return;
+
+            ClearChildren(_wardrobeWeaponPillsRoot);
+            ClearChildren(_wardrobeSkinsGridRoot);
+
+            string[] shortNames =
+            {
+                LocalizationDB.T("Ремень", "Belt", "皮带"),
+                LocalizationDB.T("Сачок", "Net", "捕网"),
+                LocalizationDB.T("Паяльник", "Iron", "烙铁"),
+                LocalizationDB.T("Узи", "Uzi", "乌兹"),
+                LocalizationDB.T("Обрез", "Shotgun", "霰弹")
+            };
+
+            float pillW = 122f;
+            float pillGap = 9f;
+            for (int i = 0; i < WardrobeSkinWeapons.Length; i++)
+            {
+                int idx = i;
+                bool active = i == _wardrobeSkinWeaponIdx;
+                CreateIndieStickerButton(_wardrobeWeaponPillsRoot, $"SkinWeaponPill_{i}", shortNames[i],
+                    active ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    active ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28),
+                    IndieInk, new Vector2(i * (pillW + pillGap), 0f), new Vector2(pillW, 52f),
+                    () =>
+                    {
+                        _wardrobeSkinWeaponIdx = idx;
+                        RebuildWardrobeWeaponSkinsUI();
+                    }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            WeaponType selectedWeapon = WardrobeSkinWeapons[Mathf.Clamp(_wardrobeSkinWeaponIdx, 0, WardrobeSkinWeapons.Length - 1)];
+            int equippedSkinId = gsm.EquippedWeaponSkins[(int)selectedWeapon];
+            int weaponIconRow = (int)selectedWeapon - 1;
+
+            var unlocked = new List<int>();
+            var locked = new List<int>();
+            int totalSkins = GameStateManager.WeaponSkinNamesRu.Length;
+            for (int s = 0; s < totalSkins; s++)
+            {
+                if (gsm.HasWeaponSkin(selectedWeapon, s)) unlocked.Add(s);
+                else locked.Add(s);
+            }
+
+            if (_wardrobeSkinsCountText != null)
+            {
+                _wardrobeSkinsCountText.text = LocalizationDB.FormatT(
+                    "Открыто: {0} / {1} — новые скины выпадают в HR-крутилке у Вероники",
+                    "Unlocked: {0} / {1} — win more skins in Veronika's HR Wheel",
+                    unlocked.Count, totalSkins);
+            }
+
+            // Unlocked skins first (clickable), then locked skins dimmed below for collection visibility
+            var ordered = new List<int>(totalSkins);
+            ordered.AddRange(unlocked);
+            ordered.AddRange(locked);
+
+            const int cols = 3;
+            const float cardW = 190f;
+            const float cardH = 152f;
+            const float gapX = 11f;
+            const float gapY = 14f;
+
+            for (int idx = 0; idx < ordered.Count; idx++)
+            {
+                int skinId = ordered[idx];
+                bool isUnlocked = gsm.HasWeaponSkin(selectedWeapon, skinId);
+                bool isEquipped = isUnlocked && equippedSkinId == skinId;
+                int row = idx / cols;
+                int col = idx % cols;
+                Vector2 pos = new Vector2(6f + col * (cardW + gapX), -8f - row * (cardH + gapY));
+
+                Color32 bgCol = isEquipped
+                    ? new Color32(255, 224, 146, 255)
+                    : (isUnlocked ? IndieCream : new Color32(198, 188, 172, 195));
+
+                var cardGo = CreateBox(_wardrobeSkinsGridRoot, $"SkinCard_{skinId}", pos, new Vector2(cardW, cardH),
+                    Vector2.up, Vector2.up, Vector2.up, bgCol);
+                var border = cardGo.AddComponent<Outline>();
+                border.effectColor = isEquipped ? IndieAmber : IndieInk;
+                border.effectDistance = isEquipped ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+
+                // Rarity stripe across top
+                var stripe = CreateBox(cardGo.transform, "RarityStripe", Vector2.zero, new Vector2(cardW, 7f),
+                    Vector2.up, Vector2.up, Vector2.up, GetSkinRarityColor(skinId));
+                stripe.GetComponent<Image>().raycastTarget = false;
+
+                // Color swatch circle + tinted weapon icon
+                Color swatchCol = GameStateManager.WeaponSkinSwatches[skinId];
+                var swatchGo = CreateBox(cardGo.transform, "Swatch", new Vector2(14f, -18f), new Vector2(38f, 38f),
+                    Vector2.up, Vector2.up, Vector2.up, isUnlocked ? swatchCol : Color.Lerp(swatchCol, Color.gray, 0.65f));
+                swatchGo.GetComponent<Image>().raycastTarget = false;
+                var swOut = swatchGo.AddComponent<Outline>();
+                swOut.effectColor = IndieInk;
+                swOut.effectDistance = new Vector2(1.8f, -1.8f);
+
+                var wIconGo = new GameObject("WeaponThumb");
+                wIconGo.transform.SetParent(cardGo.transform, false);
+                var wIcon = wIconGo.AddComponent<RawImage>();
+                wIcon.texture = GetCachedWeaponTexture(weaponIconRow);
+                wIcon.color = isUnlocked
+                    ? (skinId == 0 ? Color.white : Color.Lerp(Color.white, swatchCol, 0.55f))
+                    : new Color(0.68f, 0.65f, 0.60f, 0.68f);
+                wIcon.raycastTarget = false;
+                var wRt = wIcon.rectTransform;
+                wRt.anchorMin = wRt.anchorMax = wRt.pivot = Vector2.up;
+                wRt.anchoredPosition = new Vector2(62f, -14f);
+                wRt.sizeDelta = new Vector2(82f, 66f);
+
+                // Skin name
+                var nameGo = new GameObject("SkinName");
+                nameGo.transform.SetParent(cardGo.transform, false);
+                var nameTxt = nameGo.AddComponent<Text>();
+                nameTxt.font = GetIndieHeavyFont();
+                nameTxt.text = LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
+                nameTxt.fontSize = 15;
+                nameTxt.resizeTextForBestFit = true;
+                nameTxt.resizeTextMinSize = 11;
+                nameTxt.resizeTextMaxSize = 15;
+                nameTxt.color = isUnlocked ? IndieInk : IndieMuted;
+                nameTxt.alignment = TextAnchor.MiddleCenter;
+                nameTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+                nameTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                nameTxt.raycastTarget = false;
+                var nRt = nameTxt.rectTransform;
+                nRt.anchorMin = nRt.anchorMax = nRt.pivot = new Vector2(0.5f, 0f);
+                nRt.anchoredPosition = new Vector2(0f, 34f);
+                nRt.sizeDelta = new Vector2(cardW - 14f, 34f);
+
+                // Bottom badge: EQUIPPED (emerald) / CLICK TO EQUIP / 777 LOCKED
+                if (isEquipped)
+                {
+                    var badge = CreateBox(cardGo.transform, "EquippedBadge", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(22, 118, 56, 255));
+                    badge.GetComponent<Image>().raycastTarget = false;
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("НАДЕТО", "EQUIPPED", "已装备"),
+                        13, IndieWhite, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                        TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                }
+                else if (isUnlocked)
+                {
+                    var badge = CreateBox(cardGo.transform, "EquipHint", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), IndieInk);
+                    badge.GetComponent<Image>().raycastTarget = false;
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("НАДЕТЬ", "EQUIP", "装备"),
+                        13, IndieAmber, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                        TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                }
+                else
+                {
+                    var badge = CreateBox(cardGo.transform, "LockBadge", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(82, 72, 64, 210));
+                    badge.GetComponent<Image>().raycastTarget = false;
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("HR-КРУТИЛКА", "HR WHEEL", "HR 转盘"),
+                        12, IndieCream, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                        TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                }
+
+                var btn = cardGo.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.interactable = isUnlocked;
+                if (isUnlocked)
+                {
+                    int capturedSkin = skinId;
+                    btn.onClick.AddListener(() =>
+                    {
+                        gsm.EquipWeaponSkin(selectedWeapon, capturedSkin);
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.72f, 1.15f);
+                        RebuildWardrobeWeaponSkinsUI();
+                    });
+                    cardGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
+                }
+            }
+
+            int totalRows = Mathf.CeilToInt(ordered.Count / (float)cols);
+            float contentHeight = Mathf.Max(580f, 16f + totalRows * (cardH + gapY));
+            ((RectTransform)_wardrobeSkinsGridRoot).sizeDelta = new Vector2(0f, contentHeight);
+            RefreshWardrobeShell();
+        }
+
+        private void RefreshWardrobeUI()
+        {
+            var cur = GameAppearance.Current;
+            if (_wardrobeSkinHeader != null)
+            {
+                _wardrobeSkinHeader.text = $"{LocalizationDB.T("Тон кожи", "Skin Tone", "肤色")} — {GameAppearance.Skins[cur.SkinIndex].DisplayName}";
+            }
+            if (_wardrobeOutfitHeader != null)
+            {
+                _wardrobeOutfitHeader.text = $"{LocalizationDB.T("Пиджак 90-х", "90s Blazer", "90年代西装")} — {GameAppearance.Outfits[cur.OutfitIndex].DisplayName}";
+            }
+            if (_wardrobeEyeLabel != null)
+            {
+                _wardrobeEyeLabel.text = GameAppearance.Eyes[cur.EyeIndex].DisplayName;
+            }
+            if (_wardrobeHatLabel != null)
+            {
+                _wardrobeHatLabel.text = GameAppearance.Hats[cur.HatIndex].DisplayName;
+            }
+            for (int i = 0; i < _wardrobeSkinRings.Length; i++)
+            {
+                if (_wardrobeSkinRings[i] != null) _wardrobeSkinRings[i].enabled = (i == cur.SkinIndex);
+            }
+            for (int i = 0; i < _wardrobeOutfitRings.Length; i++)
+            {
+                if (_wardrobeOutfitRings[i] != null) _wardrobeOutfitRings[i].enabled = (i == cur.OutfitIndex);
+            }
+            if (_wardrobeTab == 1)
+            {
+                RebuildWardrobeWeaponSkinsUI();
+            }
+        }
+
+        private static void ClearChildren(Transform parent)
+        {
+            if (parent == null) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                var old = parent.GetChild(i).gameObject;
+                old.SetActive(false);
+                if (Application.isPlaying) Destroy(old);
+                else DestroyImmediate(old);
+            }
+        }
+
+        // ============================================================
+        // 6. COMMERCIAL VERONIKA ARSENAL SHOP BRIEFCASE
+        // ============================================================
+        private void BuildShopScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Shop", new Color32(10, 8, 9, 202));
+            _panels[GameScreen.Shop] = root;
+
+            // Clean briefcase background with ZERO cheap AddBrassOutline box around it!
+            var card = CreateBox(root.transform, "ShopBriefcase", Vector2.zero, new Vector2(1880f, 1058f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Color.clear);
+            card.GetComponent<Image>().raycastTarget = true;
+            AddSubtleCardTexture(card.transform, "UI", "shop_briefcase_bg.png", 1f);
+
+            CreateIndieText(card.transform, "ShopTitle",
+                LocalizationDB.T("АРСЕНАЛ ВЕРОНИКИ", "VERONIKA'S ARSENAL", "维罗妮卡军火箱"),
+                34, IndieCream, new Vector2(152f, -92f), new Vector2(680f, 46f), TextAnchor.MiddleLeft, heavy: true);
+
+            _shopCashHeader = CreateIndieText(card.transform, "ShopCash", "$0",
+                36, IndieEmerald, new Vector2(-218f, -92f), new Vector2(320f, 46f),
+                TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), heavy: true);
+
+            var closeGo = CreateIndieSliced(card.transform, "CloseShop", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(-132f, -112f), new Vector2(62f, 62f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f));
+            CreateIndieIcon(closeGo.transform, "CloseIcon", "indie_icon_close.png", new Vector2(-2f, 2f), 24f,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            var closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.transition = Selectable.Transition.None;
+            closeBtn.onClick.AddListener(() => GameStateManager.Instance?.SetScreen(GameScreen.Playing));
+            closeGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(2.5f);
+
+            var listGo = new GameObject("ShopEntriesRoot");
+            listGo.transform.SetParent(card.transform, false);
+            var listRt = listGo.AddComponent<RectTransform>();
+            listRt.anchorMin = new Vector2(0f, 0f);
+            listRt.anchorMax = new Vector2(1f, 1f);
+            listRt.offsetMin = new Vector2(130f, 115f);
+            listRt.offsetMax = new Vector2(-115f, -195f);
+            _shopListRoot = listRt;
+        }
+
+        private bool _shopUpgrades;
+        private int _shopSelection = 2;
+
+        private void RefreshShopIfOpen()
+        {
+            if (GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Shop)
+                RebuildShopEntries();
+        }
+
+        private Texture2D GetUpgradePreviewTexture(Sidegrade s)
+        {
+            int weaponRow = s switch
+            {
+                Sidegrade.Salt => 4,
+                Sidegrade.Negotiator => 4,
+                Sidegrade.Tape => 2,
+                Sidegrade.Drum => 3,
+                Sidegrade.DirectorBelt => 1,
+                Sidegrade.NetReinforced => 0,
+                Sidegrade.NetPro90s => 0,
+                _ => -1
+            };
+            if (weaponRow >= 0) return GetCachedWeaponTexture(weaponRow);
+            if (s == Sidegrade.Pager) return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_audio.png");
+            if (s == Sidegrade.PortableCo2) return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_settings.png");
+            return RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_char.png");
+        }
+
+        private void RebuildShopEntries()
+        {
+            var game = GameStateManager.Instance;
+            if (!game || !_shopListRoot) return;
+            ClearChildren(_shopListRoot);
+
+            _shopCashHeader.text = "$" + game.Cash;
+            var paper = new Color32(246, 236, 214, 255);
+            var selectedPaper = new Color32(255, 226, 152, 255);
+
+            // Chunky Indie catalog tabs (Weapons / Upgrades)
+            for (int tab = 0; tab < 2; tab++)
+            {
+                bool upgrades = tab == 1;
+                bool active = upgrades == _shopUpgrades;
+                CreateIndieStickerButton(_shopListRoot, "CatalogTab_" + tab,
+                    upgrades ? LocalizationDB.T("АПГРЕЙДЫ", "UPGRADES", "装备升级") : LocalizationDB.T("ОРУЖИЕ", "WEAPONS", "武器装备"),
+                    active ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    active ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28),
+                    IndieInk, new Vector2(560f + tab * 218f, 108f), new Vector2(204f, 56f),
+                    () => { _shopUpgrades = upgrades; _shopSelection = 0; RebuildShopEntries(); },
+                    fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            int weapons = GameStateManager.WeaponCatalog.Length;
+            int count = _shopUpgrades ? GameStateManager.UpgradeCatalog.Length : weapons + 1;
+            _shopSelection = Mathf.Clamp(_shopSelection, 0, Mathf.Max(0, count - 1));
+
+            GearDef Product(int i) => _shopUpgrades
+                ? GameStateManager.UpgradeCatalog[i]
+                : (i == weapons ? GameStateManager.ElevatorKeycardDef : GameStateManager.WeaponCatalog[i]);
+            bool IsOwned(int i) => _shopUpgrades
+                ? game.HasUpgradeAtIndex(i)
+                : (i == weapons ? game.HasElevatorKeycard : game.HasWeapon(GameStateManager.WeaponOrder[i]));
+            string Art(int i) => i == weapons ? "keycard_sb_icon" : SlotArt[(int)GameStateManager.WeaponOrder[i] - 1];
+
+            void WeaponIllustration(Transform parent, int index, Vector2 pos, Vector2 size)
+            {
+                var raw = new GameObject("ProductArt").AddComponent<RawImage>();
+                raw.transform.SetParent(parent, false);
+                raw.texture = RuntimeModelLoader.LoadTextureFromDiskOrResources(index == weapons ? "UI" : "Icons", Art(index) + ".png");
+                raw.raycastTarget = false;
+                raw.rectTransform.anchoredPosition = pos;
+                raw.rectTransform.sizeDelta = size;
+            }
+
+            void AddPriceOrOwnedBadge(Transform cardTf, bool itemOwned, int itemPrice, bool canAfford)
+            {
+                Color32 badgeBg = itemOwned
+                    ? new Color32(24, 124, 58, 255)
+                    : (canAfford ? IndieInk : new Color32(96, 32, 32, 238));
+                Color32 badgeFg = itemOwned ? IndieWhite : (canAfford ? IndieAmber : new Color32(255, 188, 178, 255));
+                string badgeText = itemOwned
+                    ? LocalizationDB.T("КУПЛЕНО", "OWNED", "已拥有")
+                    : $"${itemPrice}";
+
+                var badge = CreateBox(cardTf, "StatusBadge", new Vector2(-8f, -8f), new Vector2(itemOwned ? 102f : 74f, 26f),
+                    new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), badgeBg);
+                badge.GetComponent<Image>().raycastTarget = false;
+                var bOut = badge.AddComponent<Outline>();
+                bOut.effectColor = IndieInk;
+                bOut.effectDistance = new Vector2(1.4f, -1.4f);
+
+                CreateIndieText(badge.transform, "BadgeLbl", badgeText, 14, badgeFg,
+                    Vector2.zero, new Vector2(itemOwned ? 96f : 68f, 22f),
+                    TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+            }
+
+            if (!_shopUpgrades)
+            {
+                // WEAPONS TAB: 2-column grid with visible price / КУПЛЕНО badge on EVERY card
+                for (int i = 0; i < count; i++)
+                {
+                    int index = i;
+                    var product = Product(i);
+                    bool cardOwned = IsOwned(i);
+                    int cardPrice = game.GetEffectivePrice(product);
+                    bool isSel = i == _shopSelection;
+                    var pos = new Vector2(1006f + (i % 2) * 304f, -12f - (i / 2) * 222f);
+
+                    var cardGo = CreateBox(_shopListRoot, "CatalogItem_" + i, pos, new Vector2(288f, 208f),
+                        Vector2.up, Vector2.up, Vector2.up, isSel ? selectedPaper : paper);
+                    var cardOut = cardGo.AddComponent<Outline>();
+                    cardOut.effectColor = isSel ? IndieAmber : IndieInk;
+                    cardOut.effectDistance = isSel ? new Vector2(3.2f, -3.2f) : new Vector2(2f, -2f);
+
+                    WeaponIllustration(cardGo.transform, i, new Vector2(0f, 16f), new Vector2(132f, 132f));
+                    AddPriceOrOwnedBadge(cardGo.transform, cardOwned, cardPrice, game.Cash >= cardPrice);
+
+                    var lbl = CreateIndieText(cardGo.transform, "Label", LocalizationDB.Tr(product.TitleRu), 19, IndieInk,
+                        new Vector2(0f, 12f), new Vector2(268f, 48f), TextAnchor.MiddleCenter,
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: true);
+                    lbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    lbl.resizeTextForBestFit = true;
+                    lbl.resizeTextMinSize = 14;
+                    lbl.resizeTextMaxSize = 19;
+
+                    var btn = cardGo.AddComponent<Button>();
+                    btn.transition = Selectable.Transition.None;
+                    btn.onClick.AddListener(() => { _shopSelection = index; RebuildShopEntries(); });
+                    cardGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
+                }
+            }
+            else
+            {
+                // UPGRADES TAB: Dedicated ScrollRect inside right briefcase tray so ALL upgrades fit cleanly without overflowing brass rim!
+                var trayGo = CreateBox(_shopListRoot, "UpgradesScrollTray", new Vector2(998f, -10f), new Vector2(616f, 696f),
+                    Vector2.up, Vector2.up, Vector2.up, new Color32(18, 12, 11, 108));
+                var vpGo = new GameObject("Viewport");
+                vpGo.transform.SetParent(trayGo.transform, false);
+                var vpImg = vpGo.AddComponent<Image>();
+                vpImg.color = new Color(0f, 0f, 0f, 0.004f);
+                StretchFull(vpImg.rectTransform, 6f);
+                vpGo.AddComponent<RectMask2D>();
+
+                var contentGo = new GameObject("UpgradesContent");
+                contentGo.transform.SetParent(vpGo.transform, false);
+                var contentRt = contentGo.AddComponent<RectTransform>();
+                contentRt.anchorMin = new Vector2(0f, 1f);
+                contentRt.anchorMax = new Vector2(1f, 1f);
+                contentRt.pivot = new Vector2(0.5f, 1f);
+                contentRt.anchoredPosition = Vector2.zero;
+
+                const float uCardW = 290f;
+                const float uCardH = 122f;
+                const float uGapX = 14f;
+                const float uGapY = 12f;
+
+                for (int i = 0; i < count; i++)
+                {
+                    int index = i;
+                    var product = Product(i);
+                    bool cardOwned = IsOwned(i);
+                    int cardPrice = game.GetEffectivePrice(product);
+                    bool isSel = i == _shopSelection;
+                    var pos = new Vector2(6f + (i % 2) * (uCardW + uGapX), -6f - (i / 2) * (uCardH + uGapY));
+
+                    var cardGo = CreateBox(contentRt, "UpgradeItem_" + i, pos, new Vector2(uCardW, uCardH),
+                        Vector2.up, Vector2.up, Vector2.up, isSel ? selectedPaper : paper);
+                    var cardOut = cardGo.AddComponent<Outline>();
+                    cardOut.effectColor = isSel ? IndieAmber : IndieInk;
+                    cardOut.effectDistance = isSel ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+
+                    // Mini weapon/gear icon on left
+                    Sidegrade sg = game.GetUpgradeSidegrade(i);
+                    var thumbGo = new GameObject("UpgradeThumb");
+                    thumbGo.transform.SetParent(cardGo.transform, false);
+                    var thumbRaw = thumbGo.AddComponent<RawImage>();
+                    thumbRaw.texture = GetUpgradePreviewTexture(sg);
+                    thumbRaw.color = IndieInk;
+                    if (sg <= Sidegrade.DirectorBelt || sg == Sidegrade.NetReinforced || sg == Sidegrade.NetPro90s)
+                        thumbRaw.color = Color.white;
+                    thumbRaw.raycastTarget = false;
+                    var tRt = thumbRaw.rectTransform;
+                    tRt.anchorMin = tRt.anchorMax = tRt.pivot = new Vector2(0f, 0.5f);
+                    tRt.anchoredPosition = new Vector2(10f, -6f);
+                    tRt.sizeDelta = new Vector2(54f, 54f);
+
+                    // Visible Price / КУПЛЕНО badge directly on card!
+                    AddPriceOrOwnedBadge(cardGo.transform, cardOwned, cardPrice, game.Cash >= cardPrice);
+
+                    // Upgrade title
+                    var lbl = CreateIndieText(cardGo.transform, "Label", LocalizationDB.Tr(product.TitleRu), 17, IndieInk,
+                        new Vector2(72f, -36f), new Vector2(206f, 74f), TextAnchor.MiddleLeft, heavy: true);
+                    lbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    lbl.resizeTextForBestFit = true;
+                    lbl.resizeTextMinSize = 13;
+                    lbl.resizeTextMaxSize = 18;
+
+                    var btn = cardGo.AddComponent<Button>();
+                    btn.transition = Selectable.Transition.None;
+                    btn.onClick.AddListener(() => { _shopSelection = index; RebuildShopEntries(); });
+                    cardGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
+                }
+
+                int totalRows = Mathf.CeilToInt(count / 2f);
+                contentRt.sizeDelta = new Vector2(0f, Mathf.Max(680f, 16f + totalRows * (uCardH + uGapY)));
+
+                var scroll = trayGo.AddComponent<ScrollRect>();
+                scroll.viewport = vpImg.rectTransform;
+                scroll.content = contentRt;
+                scroll.horizontal = false;
+                scroll.vertical = true;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 36f;
+            }
+
+            // LEFT PREVIEW PANEL (rich visual showcase for BOTH Weapons AND Upgrades — ZERO dead void!)
+            var item = Product(_shopSelection);
+            bool owned = IsOwned(_shopSelection);
+            int price = game.GetEffectivePrice(item);
+
+            if (!_shopUpgrades)
+            {
+                var exhibit = CreateBox(_shopListRoot, "Exhibit", new Vector2(70f, -20f), new Vector2(710f, 360f),
+                    Vector2.up, Vector2.up, Vector2.up, Color.clear);
+                exhibit.GetComponent<Image>().raycastTarget = false;
+                WeaponIllustration(exhibit.transform, _shopSelection, Vector2.zero, new Vector2(390f, 390f));
+            }
+            else
+            {
+                Sidegrade selSg = game.GetUpgradeSidegrade(_shopSelection);
+                var upCard = CreateIndieSliced(_shopListRoot, "UpgradeShowcaseCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                    new Vector2(258f, -26f), new Vector2(344f, 326f), Vector2.up, Vector2.up, Vector2.up);
+                upCard.GetComponent<Image>().raycastTarget = false;
+                AddIndieTapeStrip(upCard.transform, "UpTapeTL", new Vector2(24f, -12f), Vector2.up, 24f, 108f);
+
+                var tag = CreateIndieSliced(upCard.transform, "UpTag", "indie_btn_amber.png", new Vector4(28, 38, 34, 28),
+                    new Vector2(0f, -26f), new Vector2(216f, 40f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+                tag.GetComponent<Image>().raycastTarget = false;
+                CreateIndieText(tag.transform, "TagLbl", LocalizationDB.T("МОДИФИКАЦИЯ", "UPGRADE", "改装件"),
+                    16, IndieInk, new Vector2(-2f, 2f), new Vector2(198f, 28f),
+                    TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+                var previewIconGo = new GameObject("UpgradeBigIcon");
+                previewIconGo.transform.SetParent(upCard.transform, false);
+                var previewRaw = previewIconGo.AddComponent<RawImage>();
+                previewRaw.texture = GetUpgradePreviewTexture(selSg);
+                previewRaw.color = (selSg <= Sidegrade.DirectorBelt || selSg == Sidegrade.NetReinforced || selSg == Sidegrade.NetPro90s)
+                    ? Color.white
+                    : IndieInk;
+                previewRaw.raycastTarget = false;
+                var prt = previewRaw.rectTransform;
+                prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.44f);
+                prt.anchoredPosition = Vector2.zero;
+                prt.sizeDelta = new Vector2(196f, 196f);
+            }
+
+            var exTitle = CreateIndieText(_shopListRoot, "ExhibitTitle", LocalizationDB.Tr(item.TitleRu).ToUpperInvariant(),
+                36, IndieCream, new Vector2(30f, -382f), new Vector2(810f, 64f), TextAnchor.MiddleCenter, heavy: true);
+            exTitle.resizeTextForBestFit = true;
+            exTitle.resizeTextMinSize = 24;
+            exTitle.resizeTextMaxSize = 36;
+            AddTextShadow(exTitle);
+
+            var desc = CreateIndieText(_shopListRoot, "Description", LocalizationDB.Tr(item.DetailRu),
+                23, new Color32(236, 224, 198, 255), new Vector2(68f, -456f), new Vector2(734f, 120f), TextAnchor.MiddleCenter, heavy: false);
+            desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            desc.verticalOverflow = VerticalWrapMode.Truncate;
+            desc.resizeTextForBestFit = true;
+            desc.resizeTextMinSize = 17;
+            desc.resizeTextMaxSize = 23;
+            AddTextShadow(desc);
+
+            bool canBuy = !owned && game.Cash >= price;
+            string buyLabel = owned
+                ? LocalizationDB.T("КУПЛЕНО", "OWNED", "已拥有")
+                : $"{LocalizationDB.T("КУПИТЬ", "BUY", "购买")}   ${price}";
+            string buySprite = owned ? "indie_btn_ink.png" : (canBuy ? "indie_btn_green.png" : "indie_btn_ink.png");
+            Color buyTextCol = owned ? IndieEmerald : (canBuy ? IndieInk : new Color32(210, 148, 142, 255));
+
+            var buyBtn = CreateIndieStickerButton(_shopListRoot, "Purchase", buyLabel,
+                buySprite, new Vector4(28, 36, 32, 28), buyTextCol,
+                new Vector2(218f, -616f), new Vector2(428f, 74f), () =>
+                {
+                    bool bought = _shopUpgrades
+                        ? game.TryBuyUpgrade(_shopSelection)
+                        : (_shopSelection == weapons ? game.TryBuyKeycard() : game.TryBuyWeapon(_shopSelection));
+                    if (bought)
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.08f);
+                        RebuildShopEntries();
+                    }
+                }, fontSize: 25, tiltDeg: -0.5f, align: TextAnchor.MiddleCenter);
+            buyBtn.interactable = canBuy;
+        }
+
+        private static string SanitizeKeyHints(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            return text
+                .Replace(" [E]", " (E)")
+                .Replace("[E]", "E")
+                .Replace(" [Q]", " (Q)")
+                .Replace("[Q]", "Q")
+                .Replace(" [G]", " (G)")
+                .Replace("[G]", "G")
+                .Replace(" [H]", " (H)")
+                .Replace("[H]", "H");
+        }
+
+        private Texture2D GetCachedWeaponTexture(int wRow)
+        {
+            int idx = Mathf.Clamp(wRow, 0, SlotArt.Length - 1);
+            if (_slotWeaponTextures[idx] == null)
+            {
+                _slotWeaponTextures[idx] = RuntimeModelLoader.LoadTextureFromDiskOrResources("Icons", SlotArt[idx] + ".png");
+            }
+            return _slotWeaponTextures[idx];
+        }
+
+        private static Color32 GetSkinRarityColor(int skinId)
+        {
+            if (skinId >= 10) return new Color32(255, 174, 26, 255); // Legendary #FFAE1A
+            if (skinId >= 7) return new Color32(168, 77, 255, 255);  // Epic #A84DFF
+            if (skinId >= 4) return new Color32(47, 134, 255, 255);  // Rare #2F86FF
+            return new Color32(126, 134, 145, 255);                  // Common #7E8691
+        }
+
+        private void BuildSlotMachineScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_SlotMachine", new Color32(10, 7, 9, 206));
+            _panels[GameScreen.SlotMachine] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            // Physical 1990s mahogany & antique brass 777 casino slot cabinet (exact 934:756 aspect -> 1160x938)
+            var cabinetGo = new GameObject("SlotCabinet");
+            cabinetGo.transform.SetParent(root.transform, false);
+            var cabinetRaw = cabinetGo.AddComponent<RawImage>();
+            cabinetRaw.texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_cabinet_777.png");
+            cabinetRaw.color = Color.white;
+            cabinetRaw.raycastTarget = true;
+            var cabRt = cabinetRaw.rectTransform;
+            cabRt.anchorMin = cabRt.anchorMax = cabRt.pivot = mid;
+            cabRt.anchoredPosition = new Vector2(36f, -4f); // optically centers cabinet body with right lever visible
+            cabRt.sizeDelta = new Vector2(1160f, 938f);
+
+            // 1. TOP DARK PLUM VELVET HEADER PLATE (measured exact anchors inside slot_cabinet_777.png)
+            var headerArea = new GameObject("SlotHeaderPlate");
+            headerArea.transform.SetParent(cabinetGo.transform, false);
+            var hRt = headerArea.AddComponent<RectTransform>();
+            hRt.anchorMin = new Vector2(0.165f, 0.722f);
+            hRt.anchorMax = new Vector2(0.795f, 0.855f);
+            hRt.offsetMin = Vector2.zero;
+            hRt.offsetMax = Vector2.zero;
+
+            _slotHeadlineText = CreateIndieText(headerArea.transform, "SlotHeadline",
+                LocalizationDB.T("АВТОМАТ ВЕРОНИКИ", "VERONIKA'S SLOT", "维罗妮卡老虎机"),
+                28, new Color32(249, 214, 126, 255), new Vector2(0f, -14f), new Vector2(680f, 42f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
+            AddTextShadow(_slotHeadlineText);
+
+            _slotSubText = CreateIndieText(headerArea.transform, "SlotSub",
+                LocalizationDB.T("Крутим подпольный барабан...", "Spinning the underground reel...", "地下老虎机飞速转动中…"),
+                20, new Color32(252, 242, 220, 255), new Vector2(0f, 14f), new Vector2(690f, 36f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: false);
+            AddTextShadow(_slotSubText);
+
+            // 2. RECESSED BEVELED BRASS REEL WINDOW (pixel-exact anchors inside slot_cabinet_777.png)
+            var viewport = new GameObject("SlotReelViewport");
+            viewport.transform.SetParent(cabinetGo.transform, false);
+            var vpImg = viewport.AddComponent<Image>();
+            vpImg.color = new Color32(10, 8, 11, 255);
+            vpImg.raycastTarget = false;
+            var vpRt = viewport.GetComponent<RectTransform>();
+            vpRt.anchorMin = new Vector2(0.205f, 0.330f);
+            vpRt.anchorMax = new Vector2(0.755f, 0.625f);
+            vpRt.offsetMin = Vector2.zero;
+            vpRt.offsetMax = Vector2.zero;
+            viewport.AddComponent<RectMask2D>();
+
+            // Subtle warm backlit drum highlight behind center winning zone
+            var centerGlowGo = new GameObject("CenterDrumHighlight");
+            centerGlowGo.transform.SetParent(viewport.transform, false);
+            var centerGlow = centerGlowGo.AddComponent<Image>();
+            centerGlow.color = new Color32(255, 198, 72, 24);
+            centerGlow.raycastTarget = false;
+            var cgRt = centerGlow.rectTransform;
+            cgRt.anchorMin = new Vector2(0.5f, 0f);
+            cgRt.anchorMax = new Vector2(0.5f, 1f);
+            cgRt.pivot = mid;
+            cgRt.anchoredPosition = Vector2.zero;
+            cgRt.sizeDelta = new Vector2(182f, 0f);
+
+            // Horizontal scrolling strip anchored dead-center of viewport; card i sits at x = i * SlotCardStride
+            var stripGo = new GameObject("SlotStrip");
+            stripGo.transform.SetParent(viewport.transform, false);
+            _slotStripRoot = stripGo.AddComponent<RectTransform>();
+            _slotStripRoot.anchorMin = _slotStripRoot.anchorMax = mid;
+            _slotStripRoot.pivot = new Vector2(0f, 0.5f);
+            _slotStripRoot.anchoredPosition = Vector2.zero;
+            _slotStripRoot.sizeDelta = new Vector2(SlotCardCount * SlotCardStride, 246f);
+
+            var foilTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_card_foil_bg.png");
+            var glowTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_card_glow.png");
+            var glassVignetteTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_glass_vignette.png");
+
+            // Pre-build 40 rich dark-obsidian collectible foil cards (tinted weapon + radial rarity spotlight!)
+            for (int i = 0; i < SlotCardCount; i++)
+            {
+                var cardRoot = CreateBox(_slotStripRoot, $"SlotCard_{i}", new Vector2(i * SlotCardStride, 0f),
+                    new Vector2(174f, 242f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), mid, new Color32(95, 76, 46, 255));
+                var borderImg = cardRoot.GetComponent<Image>();
+                borderImg.raycastTarget = false;
+                _slotCardRects[i] = cardRoot.GetComponent<RectTransform>();
+                _slotCardBorders[i] = borderImg;
+
+                // Dark obsidian foil card interior
+                var foilGo = new GameObject("FoilBg");
+                foilGo.transform.SetParent(cardRoot.transform, false);
+                var foilRaw = foilGo.AddComponent<RawImage>();
+                foilRaw.texture = foilTex;
+                foilRaw.color = foilTex != null ? Color.white : new Color32(22, 18, 22, 255);
+                foilRaw.raycastTarget = false;
+                StretchFull(foilRaw.rectTransform, 3f);
+
+                // Radial glowing aura spotlight behind weapon (tinted dynamically with skin swatch color!)
+                var auraGo = new GameObject("SkinAura");
+                auraGo.transform.SetParent(foilGo.transform, false);
+                var auraImg = auraGo.AddComponent<Image>();
+                if (glowTex != null)
+                {
+                    auraImg.sprite = Sprite.Create(glowTex, new Rect(0, 0, glowTex.width, glowTex.height), mid);
+                }
+                auraImg.color = new Color(1f, 0.72f, 0.2f, 0.58f);
+                auraImg.raycastTarget = false;
+                var auraRt = auraImg.rectTransform;
+                auraRt.anchorMin = auraRt.anchorMax = auraRt.pivot = new Vector2(0.5f, 0.60f);
+                auraRt.anchoredPosition = Vector2.zero;
+                auraRt.sizeDelta = new Vector2(158f, 158f);
+                _slotCardSwatches[i] = auraImg;
+
+                // Glowing rarity top accent bar
+                var stripe = CreateBox(foilGo.transform, "RarityStripe", new Vector2(0f, -2f),
+                    new Vector2(158f, 7f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Color32(126, 134, 145, 255));
+                var stripeImg = stripe.GetComponent<Image>();
+                stripeImg.raycastTarget = false;
+                _slotCardRarityStripes[i] = stripeImg;
+
+                // Large bold weapon silhouette (tinted subtly toward the skin's actual metallic/neon finish!)
+                var iconGo = new GameObject("WeaponIcon");
+                iconGo.transform.SetParent(foilGo.transform, false);
+                var iconRaw = iconGo.AddComponent<RawImage>();
+                iconRaw.color = Color.white;
+                iconRaw.raycastTarget = false;
+                var iconRt = iconRaw.rectTransform;
+                iconRt.anchorMin = iconRt.anchorMax = iconRt.pivot = new Vector2(0.5f, 0.60f);
+                iconRt.anchoredPosition = Vector2.zero;
+                iconRt.sizeDelta = new Vector2(128f, 106f);
+                _slotCardWeaponIcons[i] = iconRaw;
+
+                // Dark translucent title plate at bottom of foil card
+                var labelPlate = CreateBox(foilGo.transform, "LabelPlate", new Vector2(0f, 4f),
+                    new Vector2(160f, 52f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Color32(10, 8, 12, 204));
+                labelPlate.GetComponent<Image>().raycastTarget = false;
+
+                var lblGo = new GameObject("SkinName");
+                lblGo.transform.SetParent(labelPlate.transform, false);
+                var lbl = lblGo.AddComponent<Text>();
+                lbl.font = GetIndieHeavyFont();
+                lbl.text = string.Empty;
+                lbl.fontSize = 14;
+                lbl.lineSpacing = 0.98f;
+                lbl.color = new Color32(252, 242, 222, 255);
+                lbl.alignment = TextAnchor.MiddleCenter;
+                lbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                lbl.verticalOverflow = VerticalWrapMode.Truncate;
+                lbl.resizeTextForBestFit = true;
+                lbl.resizeTextMinSize = 11;
+                lbl.resizeTextMaxSize = 14;
+                lbl.raycastTarget = false;
+                StretchFull(lbl.rectTransform, 6f);
+                AddTextShadow(lbl);
+                _slotCardLabels[i] = lbl;
+            }
+
+            // 3D curved glass drum edge shadow + subtle top glass glare across viewport
+            if (glassVignetteTex != null)
+            {
+                var vigGo = new GameObject("GlassCylinderVignette");
+                vigGo.transform.SetParent(viewport.transform, false);
+                var vigRaw = vigGo.AddComponent<RawImage>();
+                vigRaw.texture = glassVignetteTex;
+                vigRaw.color = Color.white;
+                vigRaw.raycastTarget = false;
+                StretchFull(vigRaw.rectTransform);
+            }
+
+            // Sleek antique-gold center pointer needles on top/bottom brass trim (never cuts across card text!)
+            var topNeedleGo = new GameObject("TopPointerNeedle");
+            topNeedleGo.transform.SetParent(cabinetGo.transform, false);
+            var topNeedle = topNeedleGo.AddComponent<Image>();
+            topNeedle.sprite = _slotNeedleDownSprite;
+            topNeedle.color = new Color32(255, 206, 78, 255);
+            topNeedle.raycastTarget = false;
+            var tnRt = topNeedle.rectTransform;
+            tnRt.anchorMin = tnRt.anchorMax = new Vector2(0.480f, 0.625f);
+            tnRt.pivot = new Vector2(0.5f, 0.45f);
+            tnRt.anchoredPosition = Vector2.zero;
+            tnRt.sizeDelta = new Vector2(36f, 28f);
+
+            var botNeedleGo = new GameObject("BottomPointerNeedle");
+            botNeedleGo.transform.SetParent(cabinetGo.transform, false);
+            var botNeedle = botNeedleGo.AddComponent<Image>();
+            botNeedle.sprite = _slotNeedleUpSprite;
+            botNeedle.color = new Color32(255, 206, 78, 255);
+            botNeedle.raycastTarget = false;
+            var bnRt = botNeedle.rectTransform;
+            bnRt.anchorMin = bnRt.anchorMax = new Vector2(0.480f, 0.330f);
+            bnRt.pivot = new Vector2(0.5f, 0.55f);
+            bnRt.anchoredPosition = Vector2.zero;
+            bnRt.sizeDelta = new Vector2(36f, 28f);
+
+            // 3. LOWER BRASS CONTROL DECK TRAY (buttons sit cleanly on the physical console deck!)
+            _slotButtonsRow = new GameObject("SlotButtons");
+            _slotButtonsRow.transform.SetParent(cabinetGo.transform, false);
+            var bRt = _slotButtonsRow.AddComponent<RectTransform>();
+            bRt.anchorMin = new Vector2(0.130f, 0.145f);
+            bRt.anchorMax = new Vector2(0.830f, 0.242f);
+            bRt.offsetMin = Vector2.zero;
+            bRt.offsetMax = Vector2.zero;
+
+            var btnHlg = _slotButtonsRow.AddComponent<HorizontalLayoutGroup>();
+            btnHlg.childAlignment = TextAnchor.MiddleCenter;
+            btnHlg.spacing = 24f;
+            btnHlg.childControlWidth = false;
+            btnHlg.childControlHeight = false;
+            btnHlg.childForceExpandWidth = false;
+            btnHlg.childForceExpandHeight = false;
+
+            var eqBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "EquipPrize",
+                LocalizationDB.T("НАДЕТЬ СКИН", "EQUIP SKIN", "装备皮肤"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                Vector2.zero, new Vector2(310f, 60f), () => FinishSlotMachine(true),
+                iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            eqBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 310f;
+            eqBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
+
+            var stBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
+                LocalizationDB.T("В КОЛЛЕКЦИЮ", "STORE IN COLLECTION", "收入图鉴"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                Vector2.zero, new Vector2(310f, 60f), () => FinishSlotMachine(false),
+                iconFile: null, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            stBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 310f;
+            stBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
+
+            _slotButtonsRow.SetActive(false);
+            _slotStripPopulated = false;
+            _slotLastTickIndex = -1;
+            _slotLastElapsed = -1f;
+        }
+
+        private void ResetAndPopulateSlotStrip()
+        {
+            var gsm = GameStateManager.Instance;
+            _slotLastTickIndex = -1;
+            _slotLastElapsed = -1f;
+            _slotStripPopulated = false;
+
+            if (gsm == null || gsm.Slot == null || _slotStripRoot == null) return;
+
+            for (int i = 0; i < SlotCardCount; i++)
+            {
+                int skinId = Mathf.Clamp(gsm.Slot.TicketSkinIds[i], 0, GameStateManager.WeaponSkinNamesRu.Length - 1);
+                int wRow = Mathf.Clamp(gsm.Slot.TicketWeaponRows[i], 0, SlotArt.Length - 1);
+                Color rarityCol = GetSkinRarityColor(skinId);
+                Color skinSwatch = GameStateManager.WeaponSkinSwatches[skinId];
+
+                if (_slotCardRects[i] != null) _slotCardRects[i].localScale = Vector3.one;
+                if (_slotCardBorders[i] != null) _slotCardBorders[i].color = Color.Lerp(new Color32(82, 66, 44, 255), rarityCol, 0.55f);
+                if (_slotCardRarityStripes[i] != null) _slotCardRarityStripes[i].color = rarityCol;
+                if (_slotCardWeaponIcons[i] != null)
+                {
+                    _slotCardWeaponIcons[i].texture = GetCachedWeaponTexture(wRow);
+                    // Tint weapon toward the actual skin color so every card visibly showcases that finish!
+                    _slotCardWeaponIcons[i].color = skinId == 0 ? Color.white : Color.Lerp(Color.white, skinSwatch, 0.50f);
+                }
+                if (_slotCardSwatches[i] != null)
+                {
+                    // Radial spotlight behind weapon glows with the skin's color!
+                    Color glowCol = skinId == 0 ? rarityCol : skinSwatch;
+                    glowCol.a = 0.62f;
+                    _slotCardSwatches[i].color = glowCol;
+                }
+                if (_slotCardLabels[i] != null) _slotCardLabels[i].text = LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
+            }
+
+            _slotStripRoot.anchoredPosition = new Vector2(-gsm.Slot.Position * SlotCardStride, 0f);
+            if (_slotButtonsRow != null) _slotButtonsRow.SetActive(false);
+            _slotStripPopulated = true;
+        }
+
+        private void UpdateSlotMachine()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || !gsm.Slot.Active) return;
+
+            if (!_slotStripPopulated || gsm.Slot.Elapsed < _slotLastElapsed)
+            {
+                ResetAndPopulateSlotStrip();
+            }
+
+            bool wasRevealed = gsm.Slot.Revealed;
+            gsm.Slot.Elapsed += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
+            _slotLastElapsed = gsm.Slot.Elapsed;
+
+            float pos = gsm.Slot.Position;
+            if (_slotStripRoot != null)
+            {
+                _slotStripRoot.anchoredPosition = new Vector2(-pos * SlotCardStride, 0f);
+            }
+
+            int tickIdx = Mathf.FloorToInt(pos);
+            if (!gsm.Slot.Revealed && tickIdx > _slotLastTickIndex)
+            {
+                _slotLastTickIndex = tickIdx;
+                StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.55f, 1.05f);
+            }
+
+            if (!gsm.Slot.Revealed)
+            {
+                int idx = Mathf.Clamp(Mathf.RoundToInt(pos), 0, SlotCardCount - 1);
+                int skinId = Mathf.Clamp(gsm.Slot.TicketSkinIds[idx], 0, GameStateManager.WeaponSkinNamesRu.Length - 1);
+                int wRow = Mathf.Clamp(gsm.Slot.TicketWeaponRows[idx], 0, GameStateManager.WeaponCatalog.Length - 1);
+                _slotHeadlineText.text = LocalizationDB.T("БАШКА КРУТИТСЯ — КЭШ МУТИТСЯ!", "HEAD SPINNING — LOOT ROLLING!", "脑袋转起来——爆装来咯！");
+                _slotSubText.text = LocalizationDB.Tr(GameStateManager.WeaponCatalog[wRow].TitleRu)
+                    + "  —  " + LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
+                _slotButtonsRow.SetActive(false);
+            }
+            else
+            {
+                if (!wasRevealed)
+                {
+                    StudioAudioSystem.Instance?.StopSlotLoop();
+                    StudioAudioSystem.Instance?.PlaySfx(gsm.Slot.PrizeSkinId >= 7 ? "slot_win_jackpot" : "slot_win_fanfare", 0.95f);
+                }
+                int winIdx = SlotRouletteState.WinnerIndex;
+                int skinId = Mathf.Clamp(gsm.Slot.PrizeSkinId, 0, GameStateManager.WeaponSkinNamesRu.Length - 1);
+                int wRow = Mathf.Clamp(gsm.Slot.PrizeWeaponRow, 0, GameStateManager.WeaponCatalog.Length - 1);
+
+                // Pulse/highlight the winning card with a golden border + juicy Balatro heartbeat
+                float pulse = 0.5f + 0.5f * Mathf.Sin(gsm.Slot.RevealAge * 7.5f);
+                if (_slotCardBorders[winIdx] != null)
+                {
+                    _slotCardBorders[winIdx].color = Color.Lerp(IndieAmber, new Color32(255, 232, 128, 255), pulse);
+                }
+                if (_slotCardRects[winIdx] != null)
+                {
+                    float scale = 1.03f + 0.035f * pulse;
+                    _slotCardRects[winIdx].localScale = new Vector3(scale, scale, 1f);
+                }
+
+                _slotHeadlineText.text = skinId >= 10
+                    ? LocalizationDB.T("МЕГА-КРУТ — БАШКУ СНЕСЛО!", "MEGA SPIN — MIND BLOWN!")
+                    : LocalizationDB.T("НОВЫЙ СКИН ИЗ HR-КРУТИЛКИ!", "NEW HR WHEEL SKIN!");
+                string skinName = LocalizationDB.Tr(GameStateManager.WeaponSkinNamesRu[skinId]);
+                string weaponName = LocalizationDB.Tr(GameStateManager.WeaponCatalog[wRow].TitleRu);
+                string extra = gsm.Slot.Cashback > 0 ? $"   (+${gsm.Slot.Cashback})" : string.Empty;
+                _slotSubText.text = $"{skinName} — {weaponName}{extra}";
+                _slotButtonsRow.SetActive(true);
+
+                if (GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter)) FinishSlotMachine(true);
+                else if (GameInput.GetKeyDown(KeyCode.Escape)) FinishSlotMachine(false);
+            }
+        }
+
+        private void FinishSlotMachine(bool equip)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+            if (equip)
+            {
+                gsm.EquipWeaponSkin(GameStateManager.WeaponOrder[gsm.Slot.PrizeWeaponRow], gsm.Slot.PrizeSkinId);
+            }
+            gsm.Slot.Active = false;
+            gsm.SetScreen(GameScreen.Playing);
+            gsm.TryTriggerStoryBeat(1 << 3, LocalizationDB.T(
+                "Герой: Воу, от этой крутилки реально башка крутится! Но подгон жирный — тащу сюда ещё редких кадров!",
+                "Hero: Whoa, that wheel really makes your head spin! Solid drop though — gonna drag more rare coders here!",
+                "主角：哇，这转盘真让人头晕！不过掉的货真香——再去抓几个稀有程序员！"), 4.2f, queue: false);
+        }
+
+        // ============================================================
+        // 8. ELEVATOR SOLDERING MINIGAME (TACTILE 0.45s SOLDER + SPARKS)
+        // ============================================================
+        private void BuildSolderingMinigameScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Soldering", new Color32(10, 9, 11, 214));
+            _panels[GameScreen.SolderingMinigame] = root;
+
+            var center = Vector2.one * 0.5f;
+            var box = CreateBox(root.transform, "JunctionBox", Vector2.zero, new Vector2(1280f, 720f), center, center, center, Color.clear);
+            AddSubtleCardTexture(box.transform, "UI", "elevator_box_bg.png", 1f);
+
+            CreateIndieText(box.transform, "Nameplate",
+                LocalizationDB.T("СЕВЕРНЫЙ ЛИФТ", "NORTH ELEVATOR", "北翼电梯"),
+                24, ColSepiaInk, new Vector2(285f, -104f), new Vector2(313f, 66f), TextAnchor.MiddleCenter, heavy: true);
+
+            // Clean [ESC] Back sticker button so player is NEVER trapped
+            CreateIndieStickerButton(box.transform, "BtnSolderBack",
+                LocalizationDB.T("ESC  НАЗАД", "ESC  BACK", "ESC  返回"),
+                "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
+                new Vector2(1042f, -24f), new Vector2(204f, 54f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.Playing),
+                fontSize: 18, tiltDeg: 1.2f, align: TextAnchor.MiddleCenter);
+
+            _solderStatusText = CreateIndieText(box.transform, "SolderStatus",
+                LocalizationDB.T("Припаяй все 4 контакта (клик или клавиши 1–4).", "Solder all 4 pins (click or keys 1–4).", "焊接全部 4 个触点（点击或按 1–4）。"),
+                20, IndieCream, new Vector2(228f, -562f), new Vector2(824f, 46f), TextAnchor.MiddleCenter, heavy: true);
+            AddTextShadow(_solderStatusText);
+
+            for (int i = 0; i < _solderPinPositions.Length; i++)
+            {
+                int contact = i;
+                Vector2 pinPos = _solderPinPositions[i];
+
+                // Molten golden solder glow bead behind/around pad
+                var glowGo = new GameObject("SolderGlow_" + i);
+                glowGo.transform.SetParent(box.transform, false);
+                var glowImg = glowGo.AddComponent<Image>();
+                glowImg.sprite = _solderGlowSprite;
+                glowImg.color = new Color(1f, 0.78f, 0.22f, 0f);
+                glowImg.raycastTarget = false;
+                var grt = glowImg.rectTransform;
+                grt.anchorMin = grt.anchorMax = Vector2.up;
+                grt.pivot = center;
+                grt.anchoredPosition = pinPos;
+                grt.sizeDelta = new Vector2(78f, 78f);
+                _solderWireGlows[i] = glowImg;
+
+                // Tactile pin button (46x46) centered on pinPos
+                var pinGo = CreateBox(box.transform, "Wire_" + i, pinPos + new Vector2(-23f, 23f), new Vector2(46f, 46f),
+                    Vector2.up, Vector2.up, Vector2.up, i == 2 ? new Color32(198, 146, 42, 255) : new Color32(92, 62, 38, 255));
+                var pinOut = pinGo.AddComponent<Outline>();
+                pinOut.effectColor = IndieInk;
+                pinOut.effectDistance = new Vector2(2.4f, -2.4f);
+
+                var pinLbl = CreateIndieText(pinGo.transform, "Label", (i + 1).ToString(), 20, IndieCream,
+                    Vector2.zero, new Vector2(42f, 42f), TextAnchor.MiddleCenter, center, center, heavy: true);
+
+                var button = pinGo.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() => OnSolderPinClicked(contact));
+                pinGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
+
+                _solderWireButtons[i] = button;
+                _solderWireBgs[i] = pinGo.GetComponent<Image>();
+                _solderWireLabels[i] = pinLbl;
+            }
+
+            // Flying molten spark flecks (animated during 0.45s pin soldering!)
+            for (int s = 0; s < _solderSparks.Length; s++)
+            {
+                var spGo = new GameObject("SolderSpark_" + s);
+                spGo.transform.SetParent(box.transform, false);
+                var spImg = spGo.AddComponent<Image>();
+                spImg.sprite = _knobSprite;
+                spImg.color = new Color(1f, 0.86f, 0.32f, 0f);
+                spImg.raycastTarget = false;
+                var srt = spImg.rectTransform;
+                srt.anchorMin = srt.anchorMax = Vector2.up;
+                srt.pivot = center;
+                srt.sizeDelta = new Vector2(10f, 10f);
+                _solderSparks[s] = srt;
+                _solderSparkImgs[s] = spImg;
+            }
+
+            var iron = new GameObject("SolderingIron").AddComponent<RawImage>();
+            iron.transform.SetParent(box.transform, false);
+            iron.raycastTarget = false;
+            iron.texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "soldering_iron_sprite.png");
+            _solderIron = iron.rectTransform;
+            _solderIron.sizeDelta = new Vector2(224f, 225f);
+            _solderIron.pivot = new Vector2(0.9408f, 0.0193f);
+            _solderIron.localRotation = Quaternion.Euler(0f, 0f, 24f);
+            _solderIron.anchoredPosition = new Vector2(72f, -20f);
+        }
+
+        private void ResetSolderingPanel()
+        {
+            _activeSolderPin = -1;
+            _solderAnimTimer = 0f;
+            _solderCompleteDelay = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                _solderedWires[i] = false;
+                if (_solderWireButtons[i] != null) _solderWireButtons[i].interactable = true;
+                if (_solderWireBgs[i] != null)
+                    _solderWireBgs[i].color = i == 2 ? new Color32(198, 146, 42, 255) : new Color32(92, 62, 38, 255);
+                if (_solderWireLabels[i] != null)
+                {
+                    _solderWireLabels[i].text = (i + 1).ToString();
+                    _solderWireLabels[i].color = IndieCream;
+                }
+                if (_solderWireGlows[i] != null)
+                {
+                    _solderWireGlows[i].color = new Color(1f, 0.78f, 0.22f, 0f);
+                    _solderWireGlows[i].rectTransform.localScale = Vector3.one * 0.5f;
+                }
+            }
+            for (int s = 0; s < _solderSparks.Length; s++)
+            {
+                if (_solderSparkImgs[s] != null) _solderSparkImgs[s].color = new Color(1f, 0.86f, 0.32f, 0f);
+            }
+            if (_solderStatusText != null)
+            {
+                _solderStatusText.text = LocalizationDB.T(
+                    "Припаяй все 4 контакта (клик или клавиши 1–4).",
+                    "Solder all 4 pins (click or keys 1–4).",
+                    "焊接全部 4 个触点（点击或按 1–4）。");
+            }
+        }
+
+        private void OnSolderPinClicked(int wireIdx)
+        {
+            if (wireIdx < 0 || wireIdx >= 4) return;
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.SolderingMinigame) return;
+            if (_solderedWires[wireIdx] || _activeSolderPin >= 0 || _solderCompleteDelay > 0f) return;
+
+            _activeSolderPin = wireIdx;
+            _solderAnimTimer = 0f;
+            if (_solderWireButtons[wireIdx] != null) _solderWireButtons[wireIdx].interactable = false;
+            if (_solderWireBgs[wireIdx] != null) _solderWireBgs[wireIdx].color = IndieAmber;
+            if (_solderWireLabels[wireIdx] != null) _solderWireLabels[wireIdx].color = IndieInk;
+
+            StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.95f, 0.95f + wireIdx * 0.08f);
+            if (_solderStatusText != null)
+            {
+                _solderStatusText.text = LocalizationDB.FormatT(
+                    "Пайка контакта #{0}...",
+                    "Soldering pin #{0}...",
+                    wireIdx + 1);
+            }
+        }
+
+        private void UpdateSolderingMinigame()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+            float dt = GameStateManager.UnscaledStep;
+
+            if (GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                gsm.SetScreen(GameScreen.Playing);
+                return;
+            }
+
+            // Finish pause after 4th emerald completes so player sees the full soldered board!
+            if (_solderCompleteDelay > 0f)
+            {
+                _solderCompleteDelay -= dt;
+                if (_solderCompleteDelay <= 0f)
+                {
+                    int players = LanCoopSession.Instance != null ? LanCoopSession.Instance.ConnectedPlayerCount : 1;
+                    gsm.SetScreen(GameScreen.Playing);
+                    ElevatorBossController.Instance?.TriggerBossSequenceAfterSoldering(players);
+                }
+                return;
+            }
+
+            // Keys 1..4 trigger individual pins (NO SPACE auto-win cheat!)
+            for (int pin = 0; pin < 4; pin++)
+            {
+                if (GameInput.GetKeyDown(KeyCode.Alpha1 + pin) || GameInput.GetKeyDown(KeyCode.Keypad1 + pin))
+                {
+                    OnSolderPinClicked(pin);
+                }
+            }
+
+            if (_activeSolderPin >= 0)
+            {
+                _solderAnimTimer += dt;
+                float p = Mathf.Clamp01(_solderAnimTimer / SolderPinDuration);
+                Vector2 pinTopLeft = _solderPinPositions[_activeSolderPin];
+                // Convert JunctionBox top-left (1280x720) to center-anchored iron tip coords + micro sizzle vibration
+                Vector2 jitter = new Vector2(Mathf.Sin(_solderAnimTimer * 78f), Mathf.Cos(_solderAnimTimer * 92f)) * (2.6f * (1f - p * 0.5f));
+                Vector2 targetIronPos = new Vector2(pinTopLeft.x - 640f, pinTopLeft.y + 360f) + jitter;
+
+                if (_solderIron != null)
+                {
+                    _solderIron.anchoredPosition = Vector2.Lerp(_solderIron.anchoredPosition, targetIronPos, 1f - Mathf.Exp(-22f * dt));
+                    _solderIron.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(24f, 16f, Mathf.Sin(p * Mathf.PI)));
+                }
+
+                // Golden molten-solder glow bead expanding on the active pad
+                if (_solderWireGlows[_activeSolderPin] != null)
+                {
+                    float glowScale = Mathf.Lerp(0.45f, 1.35f, Mathf.Sin(p * Mathf.PI * 0.85f));
+                    _solderWireGlows[_activeSolderPin].rectTransform.localScale = Vector3.one * glowScale;
+                    _solderWireGlows[_activeSolderPin].color = Color.Lerp(
+                        new Color(1f, 0.92f, 0.45f, 0.95f),
+                        new Color(1f, 0.58f, 0.12f, 0.85f), p);
+                }
+
+                // Radial golden sparks bursting outward from the molten joint
+                for (int s = 0; s < _solderSparks.Length; s++)
+                {
+                    if (_solderSparks[s] == null || _solderSparkImgs[s] == null) continue;
+                    float ang = (s / (float)_solderSparks.Length) * Mathf.PI * 2f + _activeSolderPin * 0.7f;
+                    float radius = Mathf.Lerp(8f, 54f + (s % 2) * 18f, p);
+                    float grav = -26f * p * p;
+                    _solderSparks[s].anchoredPosition = pinTopLeft + new Vector2(Mathf.Cos(ang) * radius, Mathf.Sin(ang) * radius + grav);
+                    float sparkAlpha = Mathf.Clamp01(1f - p * 1.15f);
+                    float sparkSize = Mathf.Lerp(11f, 4f, p);
+                    _solderSparks[s].sizeDelta = new Vector2(sparkSize, sparkSize);
+                    _solderSparkImgs[s].color = new Color(1f, Mathf.Lerp(0.95f, 0.55f, p), 0.22f, sparkAlpha);
+                }
+
+                if (p >= 1f)
+                {
+                    int donePin = _activeSolderPin;
+                    _solderedWires[donePin] = true;
+                    _activeSolderPin = -1;
+
+                    // Pad turns bright emerald with permanent warm molten-gold halo
+                    if (_solderWireBgs[donePin] != null) _solderWireBgs[donePin].color = new Color32(42, 206, 102, 255);
+                    if (_solderWireLabels[donePin] != null)
+                    {
+                        _solderWireLabels[donePin].text = "OK";
+                        _solderWireLabels[donePin].color = IndieInk;
+                    }
+                    if (_solderWireGlows[donePin] != null)
+                    {
+                        _solderWireGlows[donePin].rectTransform.localScale = Vector3.one * 0.85f;
+                        _solderWireGlows[donePin].color = new Color(0.42f, 1f, 0.62f, 0.55f);
+                    }
+                    for (int s = 0; s < _solderSparks.Length; s++)
+                    {
+                        if (_solderSparkImgs[s] != null) _solderSparkImgs[s].color = new Color(1f, 0.86f, 0.32f, 0f);
+                    }
+
+                    int solderedCount = 0;
+                    for (int k = 0; k < 4; k++) if (_solderedWires[k]) solderedCount++;
+
+                    if (solderedCount >= 4)
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.95f, 1.25f);
+                        if (_solderStatusText != null)
+                        {
+                            _solderStatusText.text = LocalizationDB.T(
+                                "ПИТАНИЕ ВОССТАНОВЛЕНО! ЗАПУСК СЕВЕРНОГО ЛИФТА...",
+                                "POWER RESTORED! ENGAGING NORTH ELEVATOR...",
+                                "电力已恢复！正在启动北翼电梯…");
+                        }
+                        _solderCompleteDelay = 0.35f;
+                        gsm.TryTriggerStoryBeat(1 << 6, LocalizationDB.T(
+                            "Герой: Контакт есть! Северный лифт ожил... Слышь, а кто там в кабине топает?!",
+                            "Hero: Contact made! North Elevator is live... Wait, who's stomping inside that cab?!",
+                            "主角：通电了！北电梯启动了……等等，轿厢里谁在跺脚？！"), 4.2f, queue: false);
+                    }
+                    else if (_solderStatusText != null)
+                    {
+                        _solderStatusText.text = LocalizationDB.FormatT(
+                            "Спаяно {0}/4 контактов — припаяй остальные!",
+                            "Soldered {0}/4 pins — solder the rest!",
+                            solderedCount);
+                    }
+                }
+            }
+            else if (_solderIron != null)
+            {
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)_solderIron.parent, GameInput.MousePosition, null, out var cursor))
+                {
+                    Vector2 target = new Vector2(Mathf.Clamp(cursor.x, -455f, 465f), Mathf.Clamp(cursor.y, -195f, 150f));
+                    _solderIron.anchoredPosition = Vector2.Lerp(_solderIron.anchoredPosition, target, 1f - Mathf.Exp(-18f * dt));
+                    _solderIron.localRotation = Quaternion.Lerp(_solderIron.localRotation, Quaternion.Euler(0f, 0f, 24f), 1f - Mathf.Exp(-14f * dt));
+                }
+            }
+        }
+
+        // ============================================================
+        // 9. MANILA PAPER ESCAPE / DECOMMISSIONING DOSSIER
+        // ============================================================
+        private void BuildEscapeDossierScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_EscapeDossier", new Color32(12, 10, 11, 205));
+            _panels[GameScreen.EscapeDossier] = root;
+
+            AddSubtleCardTexture(root.transform,"UI","archive_desk_bg.png",1);
+            var paper = CreateBox(root.transform, "ManilaPaper", Vector2.zero, new Vector2(720,976),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Color.clear);
+            AddSubtleCardTexture(paper.transform, "UI", "archive_folder_sheet.png", 1f);
+
+            CreateText(paper.transform, "DossierHeader", LocalizationDB.T("ЭТАЖ 01 — БАШНЯ «ЭНТРОПИК»", "FLOOR 01 — ENTROPIC TOWER"),
+                19, new Color32(96, 78, 62, 255), new Vector2(88f, -44f), new Vector2(540f, 30f), TextAnchor.MiddleLeft, true);
+
+            // Tilted wet-ink crimson rubber stamp
+            var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-103,-129), new Vector2(310f, 48f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), Color.clear);
+            stampObj.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, 5.5f);
+            var stOut = stampObj.AddComponent<Outline>();
+            stOut.effectColor = ColStampRed;
+            stOut.effectDistance = new Vector2(2.5f, -2.5f);
+            _dossierStampText = CreateText(stampObj.transform, "StampLbl", "", 21, ColStampRed,
+                Vector2.zero, new Vector2(290f, 42f), TextAnchor.MiddleCenter, true, anchorCenter: true);
+
+            _dossierTitleText = CreateText(paper.transform, "DossierTitle", "", 40, ColSepiaInk,
+                new Vector2(65,-180), new Vector2(590,90), TextAnchor.MiddleLeft, true);
+            _dossierLeadText = CreateText(paper.transform, "DossierLead", "", 22, ColSepiaInk,
+                new Vector2(65,-286), new Vector2(590,175), TextAnchor.UpperLeft, false);
+
+            var b1 = CreateKeycapActionButton(paper.transform, "DossierOpt1", "1", "",
+                new Vector2(65,-480), new Vector2(590,150),
+                new Color32(220, 206, 174, 255), ColSepiaInk,
+                () => GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Contained), out _dossierOpt1Text);
+            AddBrassOutline(b1.gameObject, 1.5f);
+
+            var b2 = CreateKeycapActionButton(paper.transform, "DossierOpt2", "2", "",
+                new Vector2(65,-660), new Vector2(590,150),
+                new Color32(220, 206, 174, 255), ColSepiaInk,
+                () => GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Released), out _dossierOpt2Text);
+            AddBrassOutline(b2.gameObject, 1.5f);
+
+            CreateText(paper.transform, "SignOff",
+                LocalizationDB.T("УВИДИМСЯ НА ВТОРОМ ЭТАЖЕ, КОММЕРС...", "SEE YOU ON FLOOR TWO, FOUNDER..."),
+                20, ColSepiaInk, new Vector2(-84f, 54f), new Vector2(590,56), TextAnchor.MiddleRight, true, anchorBottomRight: true);
+        }
+
+        private void RefreshDossierTexts()
+        {
+            var gsm = GameStateManager.Instance;
+            bool pursuit = gsm != null && gsm.BossEscapedPursuit;
+
+            if (_dossierStampText != null)
+                _dossierStampText.text = pursuit ? LocalizationDB.T("ТРЕВОГА В ШАХТЕ", "SHAFT ALERT") : LocalizationDB.T("ЭКЗЕМПЛЯР 01", "COPY 01");
+            if (_dossierTitleText != null)
+                _dossierTitleText.text = pursuit
+                    ? LocalizationDB.T("ЭКСТРЕННЫЙ ПРОРЫВ НА 2-Й ЭТАЖ", "EMERGENCY BREAKOUT TO FLOOR 2")
+                    : LocalizationDB.T("АКТ УТИЛИЗАЦИИ ИИ-АГЕНТА", "AI AGENT DECOMMISSIONING ACT");
+            if (_dossierLeadText != null)
+                _dossierLeadText.text = pursuit
+                    ? LocalizationDB.T("Ты проскочил мимо босса и захлопнул двери у него перед носом — он уже лезет следом по тросам шахты!\nКабина несётся на 2-й этаж на полном ходу. Закрепи протокол отрыва:",
+                                       "You juked past the boss and slammed the doors right in his face — he's already climbing the shaft cables after you!\nLock in your getaway protocol:")
+                    : LocalizationDB.T("Объект v0.1 остановлен у Северного лифта.\nБосс, на втором вас ждёт директор по кадрам. Я уже заказала лифт. С любовью, В.",
+                                       "Subject v0.1 neutralized at the North Elevator.\nBoss, the HR Director awaits you on Floor 2. I already called the lift. With love, V.");
+
+            if (_dossierOpt1Text != null)
+                _dossierOpt1Text.text = pursuit
+                    ? LocalizationDB.T("Закоротить щиток шахты и уйти на 2-й этаж (+$1500)", "Short-Circuit Shaft Panel & Ascend (+$1500)")
+                    : LocalizationDB.T("Контейнировать агента (+$1500)", "Contain the Agent (+$1500)");
+            if (_dossierOpt2Text != null)
+                _dossierOpt2Text.text = pursuit
+                    ? LocalizationDB.T("Сбросить тревогу СБ и уйти в тень (+$900, СБ обнуляется)", "Wipe Security Alert & Slip Away (+$900, Security resets to 0)")
+                    : LocalizationDB.T("Отпустить агента в сеть (+$900, СБ обнуляется)", "Release the Agent to the Net (+$900, Security resets to 0)");
+        }
+
+        private void UpdateDossierHotkeys()
+        {
+            if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
+                GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Contained);
+            else if (GameInput.GetKeyDown(KeyCode.Alpha2) || GameInput.GetKeyDown(KeyCode.Keypad2))
+                GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Released);
+        }
+
+        // ============================================================
+        // 10. VIRAL 2026 STEAM INDIE PAUSE CARD & FOLDER SETTINGS
+        // ============================================================
+        private void BuildPauseScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Pause", new Color32(14, 11, 10, 152));
+            _panels[GameScreen.Pause] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            var card = CreateIndieSliced(root.transform, "PauseCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                Vector2.zero, new Vector2(544f, 616f), mid, mid, mid);
+
+            // Real sawtooth torn translucent masking tape holding opposite corners
+            AddIndieTapeStrip(card.transform, "TapeTL", new Vector2(26f, -16f), new Vector2(0f, 1f), 28f, 148f);
+            AddIndieTapeStrip(card.transform, "TapeBR", new Vector2(-34f, 24f), new Vector2(1f, 0f), 26f, 144f);
+
+            var hdr = CreateIndieText(card.transform, "PauseTitle",
+                LocalizationDB.T("ПАУЗА", "PAUSED"),
+                48, IndieInk, new Vector2(-4f, -34f), new Vector2(460f, 58f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
+            hdr.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.0f);
+
+            // Roomy dark-ink telemetry pills (uppercase cohesive ExtraBold!)
+            var metaRow = CreateBox(card.transform, "PauseMetaRow", new Vector2(-4f, -106f), new Vector2(472f, 44f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Color.clear);
+            metaRow.GetComponent<Image>().raycastTarget = false;
+
+            var pillFloor = CreateIndieSliced(metaRow.transform, "PillFloor", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(0f, 0f), new Vector2(198f, 44f), Vector2.up, Vector2.up, Vector2.up);
+            pillFloor.GetComponent<Image>().raycastTarget = false;
+            _pauseFloorCellText = CreateIndieText(pillFloor.transform, "Lbl", FloorLabel(),
+                15, IndieCream, new Vector2(-2f, 2f), new Vector2(182f, 30f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            var pillTime = CreateIndieSliced(metaRow.transform, "PillTime", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(204f, 0f), new Vector2(138f, 44f), Vector2.up, Vector2.up, Vector2.up);
+            pillTime.GetComponent<Image>().raycastTarget = false;
+            _pauseTimeCellText = CreateIndieText(pillTime.transform, "Lbl", LocalizationDB.Format("СМЕНА {0:00}:{1:00}", 0, 0),
+                15, IndieAmber, new Vector2(-2f, 2f), new Vector2(124f, 30f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            var pillCash = CreateIndieSliced(metaRow.transform, "PillCash", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(348f, 0f), new Vector2(124f, 44f), Vector2.up, Vector2.up, Vector2.up);
+            pillCash.GetComponent<Image>().raycastTarget = false;
+            _pauseCashCellText = CreateIndieText(pillCash.transform, "Lbl", LocalizationDB.Format("КАССА ${0}", 0),
+                15, new Color32(108, 236, 146, 255), new Vector2(-2f, 2f), new Vector2(110f, 30f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+            float bx = 36f;
+            float bw = 462f;
+            float y = -168f;
+            CreateIndieStickerButton(card.transform, "Btn_Resume",
+                LocalizationDB.T("ПРОДОЛЖИТЬ", "RESUME"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(bx, y), new Vector2(bw, 72f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.Playing),
+                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.7f, align: TextAnchor.MiddleLeft);
+
+            y -= 84f;
+            var saveBtn = CreateIndieStickerButton(card.transform, "Btn_PauseSave",
+                LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(bx, y), new Vector2(bw, 64f), () =>
+                {
+                    bool ok = GameSaveSystem.SaveNow();
+                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, ok ? 1.08f : 0.75f);
+                    if (ok && _pauseSaveBtnLabel != null)
+                    {
+                        _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНЕНО", "SAVED", "已保存");
+                        _pauseSaveFeedbackTimer = 2.2f;
+                    }
+                },
+                iconFile: "indie_icon_dot_green.png", fontSize: 22, tiltDeg: 0.6f, align: TextAnchor.MiddleLeft);
+            _pauseSaveBtnLabel = saveBtn.transform.Find("Label")?.GetComponent<Text>();
+
+            y -= 76f;
+            CreateIndieStickerButton(card.transform, "Btn_PauseSettings",
+                LocalizationDB.T("НАСТРОЙКИ", "SETTINGS"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(bx, y), new Vector2(bw, 64f), () =>
+                {
+                    _settingsTab = SettingsTabAudio;
+                    _settingsReturnScreen = GameScreen.Pause;
+                    GameStateManager.Instance?.SetScreen(GameScreen.Settings);
+                },
+                iconFile: "indie_icon_settings.png", fontSize: 22, tiltDeg: -0.5f, align: TextAnchor.MiddleLeft);
+
+            y -= 76f;
+            CreateIndieStickerButton(card.transform, "Btn_PauseChar",
+                LocalizationDB.T("ПЕРСОНАЖ", "CHARACTER"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(bx, y), new Vector2(bw, 64f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.Wardrobe),
+                iconFile: "indie_icon_char.png", fontSize: 22, tiltDeg: 0.5f, align: TextAnchor.MiddleLeft);
+
+            y -= 82f;
+            CreateIndieStickerButton(card.transform, "Btn_PauseMainMenu",
+                LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU"),
+                "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
+                new Vector2(bx, y), new Vector2(bw, 64f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
+                iconFile: "indie_icon_exit.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft);
+        }
+
+        private void RefreshPauseMeta()
+        {
+            var gsm = GameStateManager.Instance;
+            float shiftSec = gsm != null ? Mathf.Max(0f, gsm.ShiftTimer) : 0f;
+            int mins = Mathf.FloorToInt(shiftSec / 60f);
+            int secs = Mathf.FloorToInt(shiftSec % 60f);
+            int cash = gsm != null ? gsm.Cash : 0;
+            if (_pauseFloorCellText) _pauseFloorCellText.text = FloorLabel();
+            if (_pauseTimeCellText != null)
+                _pauseTimeCellText.text = LocalizationDB.Format("СМЕНА {0:00}:{1:00}", mins, secs);
+            if (_pauseCashCellText != null)
+                _pauseCashCellText.text = LocalizationDB.Format("КАССА ${0}", cash);
+            _pauseSaveFeedbackTimer = 0f;
+            if (_pauseSaveBtnLabel != null)
+                _pauseSaveBtnLabel.text = LocalizationDB.T("СОХРАНИТЬ", "SAVE GAME", "保存游戏");
+        }
+
+        public void SelectSettingsTab(int tabIndex)
+        {
+            _settingsTab = Mathf.Clamp(tabIndex, 0, SettingsTabCount - 1);
+            for (int i = 0; i < SettingsTabCount; i++)
+            {
+                bool active = i == _settingsTab;
+                if (_settingsTabPages[i]) _settingsTabPages[i].SetActive(active);
+                if (_settingsTabBgs[i]) ShellTheme.SetButton(_settingsTabBgs[i].GetComponent<Button>(), active);
+                if (_settingsTabRects[i])
+                {
+                    var position = _settingsTabRects[i].anchoredPosition;
+                    position.y = -4f;
+                    _settingsTabRects[i].anchoredPosition = position;
+                    _settingsTabRects[i].sizeDelta = new Vector2(_settingsTabRects[i].sizeDelta.x, 53f);
+                }
+                if (_settingsTabLabels[i]) _settingsTabLabels[i].rectTransform.anchoredPosition = Vector2.zero;
+            }
+            if (_settingsTab == SettingsTabVideo) RefreshVideoSettingsUI();
+        }
+
+        private void CloseSettingsReturn()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+            GameScreen target = (_settingsReturnScreen == GameScreen.Pause && gsm.HasStartedShift)
+                ? GameScreen.Pause
+                : GameScreen.MainMenu;
+            gsm.SetScreen(target);
+        }
+
+        private static readonly Vector2Int[] VideoResolutions =
+        {
+            new Vector2Int(1920, 1080),
+            new Vector2Int(1600, 900),
+            new Vector2Int(1280, 720)
+        };
+
+        private void RefreshVideoSettingsUI()
+        {
+            int width = PlayerPrefs.GetInt("HTVC_ResW", Screen.width);
+            int height = PlayerPrefs.GetInt("HTVC_ResH", Screen.height);
+            int active = -1;
+            for (int i = 0; i < VideoResolutions.Length; i++)
+                if (width == VideoResolutions[i].x && height == VideoResolutions[i].y) active = i;
+            for (int i = 0; i < _videoResBtnBgs.Length; i++)
+                if (_videoResBtnBgs[i]) ShellTheme.SetButton(_videoResBtnBgs[i].GetComponent<Button>(), i == active);
+            for (int i = 0; i < _videoQualityBtnBgs.Length; i++)
+                if (_videoQualityBtnBgs[i]) ShellTheme.SetButton(_videoQualityBtnBgs[i].GetComponent<Button>(), i == GameVideoSettings.QualityLevel);
+            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) != 0;
+            if (_videoFullscreenBtnBg) ShellTheme.SetButton(_videoFullscreenBtnBg.GetComponent<Button>(), fullscreen);
+            if (_videoFullscreenBtnLbl) _videoFullscreenBtnLbl.text = fullscreen ? LocalizationDB.T("ВКЛ", "ON", "开") : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+            bool vsync = QualitySettings.vSyncCount > 0;
+            if (_videoVsyncBtnBg) ShellTheme.SetButton(_videoVsyncBtnBg.GetComponent<Button>(), vsync);
+            if (_videoVsyncBtnLbl) _videoVsyncBtnLbl.text = vsync ? LocalizationDB.T("ВКЛ", "ON", "开") : LocalizationDB.T("ВЫКЛ", "OFF", "关");
+        }
+
+        private static string FloorLabel()
+        {
+            int floor = GameStateManager.Instance != null ? Mathf.Max(1, GameStateManager.Instance.CurrentFloor) : 1;
+            return LocalizationDB.FormatT("ЭТАЖ {0}", "FLOOR {0}", floor);
+        }
+
+        private void ApplyShellTheme(GameScreen screen)
+        {
+            // The main menu keeps its authored coloured buttons, icons and outlines.
+            // Applying the shell palette here would overwrite that canonical artwork.
+            if (screen != GameScreen.Pause && screen != GameScreen.Settings && screen != GameScreen.Wardrobe) return;
+            if (!_panels.TryGetValue(screen, out var panel) || !panel) return;
+            ShellTheme.Apply(panel, GetIndieBoldFont());
+            foreach (var button in panel.GetComponentsInChildren<Button>(true))
+            {
+                string prefix = button.name.StartsWith("LangSticker_", StringComparison.Ordinal) ? "LangSticker_" :
+                    button.name.StartsWith("SettingsLang_", StringComparison.Ordinal) ? "SettingsLang_" : null;
+                if (prefix != null) ShellTheme.SetButton(button,
+                    string.Equals(button.name.Substring(prefix.Length), LocalizationDB.CurrentLanguage, StringComparison.OrdinalIgnoreCase));
+            }
+            if (screen == GameScreen.Settings) { SelectSettingsTab(_settingsTab); RefreshVideoSettingsUI(); }
+            if (screen == GameScreen.Wardrobe) RefreshWardrobeShell();
+        }
+
+        private void CreateIndieSectionHeader(Transform parent, string name, string iconFile, string title, Vector2 pos)
+        {
+            CreateIndieIcon(parent, name + "_Icon", iconFile, new Vector2(pos.x, pos.y - 16f), 30f,
+                Vector2.up, new Vector2(0f, 0.5f));
+            CreateIndieText(parent, name + "_Text", title, 22, IndieInk,
+                new Vector2(pos.x + 40f, pos.y - 2f), new Vector2(680f, 30f), TextAnchor.MiddleLeft, heavy: true);
+        }
+
+        private void BuildSettingsScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Settings", new Color32(14, 11, 10, 158));
+            _panels[GameScreen.Settings] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            var holder = CreateBox(root.transform, "SettingsFolderHolder", new Vector2(0f, -14f), new Vector2(972f, 744f),
+                mid, mid, mid, Color.clear);
+            holder.GetComponent<Image>().raycastTarget = false;
+
+            // Main tactile cream cardstock folder board
+            var board = CreateIndieSliced(holder.transform, "SettingsCardBoard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                new Vector2(0f, -46f), new Vector2(972f, 698f), Vector2.up, Vector2.up, Vector2.up);
+
+            // Physical Manila Folder Tabs along top edge: Audio | Video | Controls | LAN Co-op
+            var tabStrip = CreateBox(holder.transform, "FolderTabsStrip", new Vector2(26f, 0f), new Vector2(860f, 76f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            tabStrip.GetComponent<Image>().raycastTarget = false;
+
+            string[] tabTitles =
+            {
+                LocalizationDB.T("Звук", "Audio", "音频"),
+                LocalizationDB.T("Видео", "Video", "画面"),
+                LocalizationDB.T("Язык и упр.", "Controls", "语言与控制"),
+                LocalizationDB.T("Сеть LAN", "LAN Co-op", "局域网联机")
+            };
+            float[] tabWidths = { 142f, 146f, 242f, 210f };
+            float tabX = 0f;
+            for (int i = 0; i < SettingsTabCount; i++)
+            {
+                int idx = i;
+                var tabGo = CreateIndieSliced(tabStrip.transform, $"FolderTab_{i}", "indie_tab_inactive.png", new Vector4(26, 18, 26, 26),
+                    new Vector2(tabX, -4f), new Vector2(tabWidths[i], 53f), Vector2.up, Vector2.up, Vector2.up);
+                var btn = tabGo.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.AddListener(() =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.5f, 1.05f);
+                    SelectSettingsTab(idx);
+                });
+
+                var lbl = CreateIndieText(tabGo.transform, "TabLbl", tabTitles[i], 19, IndieInk,
+                    Vector2.zero, new Vector2(tabWidths[i] - 18f, 38f), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+                _settingsTabBgs[i] = tabGo.GetComponent<Image>();
+                _settingsTabRects[i] = tabGo.GetComponent<RectTransform>();
+                _settingsTabLabels[i] = lbl;
+                tabX += tabWidths[i] + 8f;
+            }
+
+            // Bold crimson corner close [X] sticker button
+            var closeGo = CreateIndieSliced(holder.transform, "CloseXSticker", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(944f, -48f), new Vector2(68f, 68f), Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+            CreateIndieIcon(closeGo.transform, "CloseIcon", "indie_icon_close.png", new Vector2(-3f, 3f), 26f,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            var closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.transition = Selectable.Transition.None;
+            closeBtn.onClick.AddListener(CloseSettingsReturn);
+            closeGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(3.5f);
+
+            // ---- TAB 0: AUDIO ----
+            var pageAudio = CreateBox(board.transform, "Page_Audio", new Vector2(36f, -34f), new Vector2(886f, 554f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageAudio.GetComponent<Image>().raycastTarget = false;
+            _settingsTabPages[SettingsTabAudio] = pageAudio;
+
+            CreateIndieSectionHeader(pageAudio.transform, "AudioHdr", "indie_icon_audio.png",
+                LocalizationDB.T("ГРОМКОСТЬ", "VOLUME"), new Vector2(2f, 0f));
+
+            var mixerCard = CreateIndieSliced(pageAudio.transform, "MixerKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -44f), new Vector2(886f, 456f), Vector2.up, Vector2.up, Vector2.up);
+            mixerCard.GetComponent<Image>().raycastTarget = false;
+
+            var audio = StudioAudioSystem.Instance;
+            CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Общая громкость", "Master Volume"), -34f,
+                audio != null ? audio.MasterVolume : 0.9f, 0f, 1f, false,
+                v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.MasterVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
+            CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Музыка", "Music"), -138f,
+                audio != null ? audio.MusicVolume : 0.45f, 0f, 1f, false,
+                v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.MusicVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
+            CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Эффекты", "Effects"), -242f,
+                audio != null ? audio.SfxVolume : 0.85f, 0f, 1f, false,
+                v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.SfxVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
+            CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Озвучка", "Voices"), -346f,
+                audio != null ? audio.VoiceVolume : 0.95f, 0f, 1f, false,
+                v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.VoiceVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
+
+            // ---- TAB 1: VIDEO (Resolution, Fullscreen, FOV 60-95, VSync) ----
+            var pageVideo = CreateBox(board.transform, "Page_Video", new Vector2(36f, -34f), new Vector2(886f, 554f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageVideo.GetComponent<Image>().raycastTarget = false;
+            _settingsTabPages[SettingsTabVideo] = pageVideo;
+
+            CreateIndieSectionHeader(pageVideo.transform, "VideoHdr", "indie_icon_settings.png",
+                LocalizationDB.T("ЭКРАН И ГРАФИКА", "DISPLAY & VIDEO", "显示与画面"), new Vector2(2f, 0f));
+
+            var videoCard = CreateIndieSliced(pageVideo.transform, "VideoKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -44f), new Vector2(886f, 456f), Vector2.up, Vector2.up, Vector2.up);
+            videoCard.GetComponent<Image>().raycastTarget = false;
+
+            // 1. Resolution Selector (1920x1080, 1600x900, 1280x720)
+            CreateIndieText(videoCard.transform, "ResLbl",
+                LocalizationDB.T("Разрешение", "Resolution", "分辨率"),
+                21, IndieInk, new Vector2(26f, -32f), new Vector2(240f, 40f), TextAnchor.MiddleLeft, heavy: true);
+
+            for (int r = 0; r < VideoResolutions.Length; r++)
+            {
+                int resIdx = r;
+                var res = VideoResolutions[r];
+                string label = $"{res.x}×{res.y}";
+                var resBtn = CreateIndieStickerButton(videoCard.transform, $"ResBtn_{r}", label,
+                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(276f + r * 196f, -24f), new Vector2(184f, 58f), () =>
+                    {
+                        PlayerPrefs.SetInt("HTVC_ResW", res.x);
+                        PlayerPrefs.SetInt("HTVC_ResH", res.y);
+                        PlayerPrefs.Save();
+                        GameVideoSettings.ApplyDisplay();
+                        RefreshVideoSettingsUI();
+                    }, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                _videoResBtnBgs[r] = resBtn.GetComponent<Image>();
+            }
+
+            // 2. Fullscreen Toggle
+            CreateIndieText(videoCard.transform, "FsLbl",
+                LocalizationDB.T("Полный экран", "Fullscreen", "全屏模式"),
+                21, IndieInk, new Vector2(26f, -124f), new Vector2(240f, 40f), TextAnchor.MiddleLeft, heavy: true);
+            var fsBtn = CreateIndieStickerButton(videoCard.transform, "Btn_Fullscreen",
+                LocalizationDB.T("ВКЛ", "ON", "开"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(276f, -116f), new Vector2(184f, 58f), () =>
+                {
+                    bool next = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) == 0;
+                    PlayerPrefs.SetInt("HTVC_Fullscreen", next ? 1 : 0);
+                    PlayerPrefs.Save();
+                    GameVideoSettings.ApplyDisplay();
+                    RefreshVideoSettingsUI();
+                }, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            _videoFullscreenBtnBg = fsBtn.GetComponent<Image>();
+            _videoFullscreenBtnLbl = fsBtn.transform.Find("Label")?.GetComponent<Text>();
+
+            // 3. VSync Toggle
+            CreateIndieText(videoCard.transform, "VsyncLbl",
+                LocalizationDB.T("VSync", "VSync", "垂直同步"),
+                21, IndieInk, new Vector2(510f, -124f), new Vector2(140f, 40f), TextAnchor.MiddleLeft, heavy: true);
+            var vsBtn = CreateIndieStickerButton(videoCard.transform, "Btn_VSync",
+                LocalizationDB.T("ВКЛ", "ON", "开"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(668f, -116f), new Vector2(184f, 58f), () =>
+                {
+                    int nextVsync = QualitySettings.vSyncCount > 0 ? 0 : 1;
+                    QualitySettings.vSyncCount = nextVsync;
+                    PlayerPrefs.SetInt("HTVC_VSync", nextVsync);
+                    PlayerPrefs.Save();
+                    RefreshVideoSettingsUI();
+                }, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            _videoVsyncBtnBg = vsBtn.GetComponent<Image>();
+            _videoVsyncBtnLbl = vsBtn.transform.Find("Label")?.GetComponent<Text>();
+
+            // Same finite preference contract as the player, also when the menu has no player.
+            float curFov = PlayerLookPreferences.ReadFov();
+            CreateIndieSliderRow(videoCard.transform,
+                LocalizationDB.T("Угол обзора (FOV)", "Field of View (FOV)", "视野角度 (FOV)"),
+                -222f, curFov, PlayerLookPreferences.MinimumFov, PlayerLookPreferences.MaximumFov, false,
+                v =>
+                {
+                    float rounded = Mathf.Round(v);
+                    if (PlayerFPSController.Instance != null) PlayerFPSController.Instance.SetFov(rounded);
+                    else PlayerLookPreferences.StoreFov(rounded);
+                }, isDegrees: true);
+
+            CreateIndieText(videoCard.transform, "QualityLbl",
+                LocalizationDB.T("Качество", "Quality", "画质"),
+                21, IndieInk, new Vector2(26f, -318f), new Vector2(240f, 40f), TextAnchor.MiddleLeft, heavy: true);
+            string[] qualityLabels = {
+                LocalizationDB.T("БЫСТРЕЕ", "FASTER", "流畅"),
+                LocalizationDB.T("БАЛАНС", "BALANCED", "均衡"),
+                LocalizationDB.T("ДЕТАЛЬНЕЕ", "DETAILED", "精细")
+            };
+            for (int i = 0; i < qualityLabels.Length; i++)
+            {
+                int quality = i;
+                var button = CreateIndieStickerButton(videoCard.transform, $"QualityBtn_{i}", qualityLabels[i],
+                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(276f + i * 196f, -310f), new Vector2(184f, 58f), () =>
+                    {
+                        GameVideoSettings.SelectQuality(quality);
+                        RefreshVideoSettingsUI();
+                    }, fontSize: 16, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                _videoQualityBtnBgs[i] = button.GetComponent<Image>();
+            }
+
+            CreateIndieText(videoCard.transform, "VideoTip",
+                LocalizationDB.T("Изменения дисплея и FOV применяются мгновенно и сохраняются.",
+                                 "Display and FOV changes apply immediately and save automatically.",
+                                 "画面与视野设置会立即生效并自动保存。"),
+                16, IndieMuted, new Vector2(26f, -394f), new Vector2(830f, 44f), TextAnchor.MiddleLeft, heavy: false);
+
+            // ---- TAB 2: LANGUAGE & CONTROLS ----
+            var pageLang = CreateBox(board.transform, "Page_LangControls", new Vector2(36f, -26f), new Vector2(886f, 562f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageLang.GetComponent<Image>().raycastTarget = false;
+            _settingsTabPages[SettingsTabControls] = pageLang;
+
+            CreateIndieSectionHeader(pageLang.transform, "LangHdr", "indie_icon_globe.png",
+                LocalizationDB.T("ЯЗЫК ИНТЕРФЕЙСА", "INTERFACE LANGUAGE"), new Vector2(2f, 0f));
+
+            CreateIndieLanguageButtonsRow(pageLang.transform, "SettingsLang", 0f, -40f, 886f, 60f, 14f, 21,
+                ("Русский", LocalizationDB.LangRu, false),
+                ("English", LocalizationDB.LangEn, false),
+                ("简体中文", LocalizationDB.LangZh, true));
+
+            CreateIndieText(pageLang.transform, "LangHint",
+                LocalizationDB.T("Интерфейс, субтитры и голограммы обновляются сразу.", "UI, subtitles, and holograms update immediately."),
+                15, IndieMuted, new Vector2(4f, -106f), new Vector2(860f, 24f), TextAnchor.MiddleLeft, heavy: false);
+
+            var mouseCard = CreateIndieSliced(pageLang.transform, "MouseKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -138f), new Vector2(886f, 102f), Vector2.up, Vector2.up, Vector2.up);
+            mouseCard.GetComponent<Image>().raycastTarget = false;
+            CreateIndieSliderRow(mouseCard.transform, LocalizationDB.T("Чувствительность мыши", "Mouse Sensitivity"), -17f,
+                PlayerLookPreferences.ReadSensitivity(), PlayerLookPreferences.MinimumSensitivity, PlayerLookPreferences.MaximumSensitivity, true,
+                v =>
+                {
+                    if (PlayerFPSController.Instance != null) PlayerFPSController.Instance.SetSensitivity(v);
+                    else PlayerLookPreferences.StoreSensitivity(v);
+                });
+
+            CreateIndieSectionHeader(pageLang.transform, "KeysHdr", "indie_icon_keys.png",
+                LocalizationDB.T("КЛАВИШИ УПРАВЛЕНИЯ", "CONTROLS"), new Vector2(2f, -252f));
+
+            var keysCard = CreateIndieSliced(pageLang.transform, "KeysKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -294f), new Vector2(886f, 240f), Vector2.up, Vector2.up, Vector2.up);
+            keysCard.GetComponent<Image>().raycastTarget = false;
+
+            (string Key, string Label)[] binds =
+            {
+                ("WASD", LocalizationDB.T("Передвижение", "Move")),
+                (LocalizationDB.T("ЛКМ", "LMB"), LocalizationDB.T("Удар / Огонь", "Attack / Fire")),
+                ("E",    LocalizationDB.T("Взаимодействие", "Interact")),
+                ("F",    LocalizationDB.T("Бросить кадра", "Drop Coder", "放下程序员")),
+                ("G",    LocalizationDB.T("Поставить наживку", "Drop Bait")),
+                ("H",    LocalizationDB.T("Выпить эспрессо", "Drink Espresso")),
+                ("1–5 / Q", LocalizationDB.T("Смена оружия", "Switch Weapon")),
+                ("ESC", LocalizationDB.T("Пауза", "Pause", "暂停"))
+            };
+            for (int b = 0; b < binds.Length; b++)
+            {
+                int colIdx = b % 2;
+                int rowIdx = b / 2;
+                float bx = 24f + colIdx * 428f;
+                float by = -18f - rowIdx * 52f;
+                var rowGo = CreateBox(keysCard.transform, $"Bind_{b}", new Vector2(bx, by), new Vector2(412f, 44f),
+                    Vector2.up, Vector2.up, Vector2.up, Color.clear);
+                rowGo.GetComponent<Image>().raycastTarget = false;
+
+                var cap = CreateIndieKeycap(rowGo.transform, binds[b].Key, out float capW);
+                var capRt = cap.GetComponent<RectTransform>();
+                capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
+                capRt.anchoredPosition = new Vector2(0f, 0f);
+
+                float labelX = Mathf.Max(134f, capW + 16f);
+                CreateIndieText(rowGo.transform, "Action", binds[b].Label, 19, IndieInk,
+                    new Vector2(labelX, 2f), new Vector2(412f - labelX - 6f, 34f), TextAnchor.MiddleLeft,
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: false);
+            }
+
+            // ---- TAB 3: LAN CO-OP ----
+            var pageCoop = CreateBox(board.transform, "Page_Coop", new Vector2(36f, -34f), new Vector2(886f, 554f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            pageCoop.GetComponent<Image>().raycastTarget = false;
+            _settingsTabPages[SettingsTabCoop] = pageCoop;
+
+            CreateIndieSectionHeader(pageCoop.transform, "CoopHdr", "indie_icon_coop.png",
+                LocalizationDB.T("СЕТЕВОЕ ОКРУЖЕНИЕ (ДО 3 ИГРОКОВ)", "LAN CO-OP (UP TO 3 PLAYERS)"), new Vector2(2f, 0f));
+
+            var hostCard = CreateIndieSliced(pageCoop.transform, "CoopHostKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -44f), new Vector2(886f, 198f), Vector2.up, Vector2.up, Vector2.up);
+            hostCard.GetComponent<Image>().raycastTarget = false;
+
+            var statusBanner = CreateIndieSliced(hostCard.transform, "CoopStatusBanner", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(24f, -22f), new Vector2(834f, 60f), Vector2.up, Vector2.up, Vector2.up);
+            statusBanner.GetComponent<Image>().raycastTarget = false;
+            CreateIndieIcon(statusBanner.transform, "StatusDot", "indie_icon_dot_green.png", new Vector2(20f, 3f), 22f,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
+            _coopStatusText = CreateIndieText(statusBanner.transform, "CoopStatus",
+                LocalizationDB.T("Статус: Одиночная смена", "Status: Solo Shift"),
+                20, IndieCream, new Vector2(54f, 3f), new Vector2(760f, 36f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+
+            CreateIndieStickerButton(hostCard.transform, "HostLanBtn",
+                LocalizationDB.T("Открыть лобби (Steam / LAN)", "Open Co-op Lobby (Steam / LAN)", "打开联机大厅 (Steam / LAN)"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(24f, -100f), new Vector2(834f, 70f), () =>
+                {
+                    LanCoopSession.Instance?.StartCoopHost(true);
+                    if (_coopStatusText != null && LanCoopSession.Instance != null) _coopStatusText.text = LanCoopSession.Instance.StatusText;
+                    GameStateManager.Instance?.SetScreen(GameScreen.CoopLobby);
+                },
+                iconFile: "indie_icon_coop.png", fontSize: 22, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            CreateIndieSectionHeader(pageCoop.transform, "JoinHdr", "indie_icon_play.png",
+                LocalizationDB.T("ПОДКЛЮЧЕНИЕ К ХОСТУ", "CONNECT TO HOST"), new Vector2(2f, -264f));
+
+            var joinCard = CreateIndieSliced(pageCoop.transform, "CoopJoinKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -308f), new Vector2(886f, 160f), Vector2.up, Vector2.up, Vector2.up);
+            joinCard.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(joinCard.transform, "IpLabel",
+                LocalizationDB.T("IP-адрес хоста:", "Host IP Address:"),
+                19, IndieInk, new Vector2(24f, -20f), new Vector2(380f, 28f), TextAnchor.MiddleLeft, heavy: true);
+
+            var ipBox = CreateIndieSliced(joinCard.transform, "CoopIpBox", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(24f, -56f), new Vector2(490f, 68f), Vector2.up, Vector2.up, Vector2.up);
+            var ipText = CreateIndieText(ipBox.transform, "IpText", "127.0.0.1", 23, IndieInk,
+                new Vector2(20f, 0f), new Vector2(450f, 44f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            ipText.raycastTarget = true;
+            _coopIpInput = ipBox.AddComponent<InputField>();
+            _coopIpInput.textComponent = ipText;
+            _coopIpInput.text = "127.0.0.1";
+
+            CreateIndieStickerButton(joinCard.transform, "JoinLocalBtn",
+                LocalizationDB.T("Подключиться", "Join Host"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(532f, -56f), new Vector2(326f, 68f), () =>
+                {
+                    string ip = _coopIpInput != null && !string.IsNullOrWhiteSpace(_coopIpInput.text) ? _coopIpInput.text : "127.0.0.1";
+                    LanCoopSession.Instance?.JoinHost(ip);
+                    if (_coopStatusText != null && LanCoopSession.Instance != null) _coopStatusText.text = LanCoopSession.Instance.StatusText;
+                },
+                iconFile: null, fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            // Balanced bottom footer: left auto-save hint + right exclusive Emerald DONE button!
+            CreateIndieText(board.transform, "AutoSaveHint",
+                LocalizationDB.T("ESC — закрыть  |  Сохраняется автоматически", "ESC to close  |  Auto-saved"),
+                16, IndieMuted, new Vector2(40f, -616f), new Vector2(620f, 32f), TextAnchor.MiddleLeft, heavy: false);
+
+            CreateIndieStickerButton(board.transform, "Btn_SettingsDone",
+                LocalizationDB.T("ГОТОВО", "DONE"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(716f, -598f), new Vector2(206f, 66f), CloseSettingsReturn,
+                iconFile: null, fontSize: 23, tiltDeg: -0.7f, align: TextAnchor.MiddleCenter);
+
+            SelectSettingsTab(_settingsTab);
+            RefreshVideoSettingsUI();
+        }
+
+        // ============================================================
+        // 10B. 2026 INDIE 3-PLAYER STEAM + LAN CO-OP LOBBY SCREEN
+        // ============================================================
+        private void BuildCoopLobbyScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_CoopLobby", new Color32(12, 10, 9, 174));
+            _panels[GameScreen.CoopLobby] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            var card = CreateIndieSliced(root.transform, "CoopLobbyCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                Vector2.zero, new Vector2(1180f, 716f), mid, mid, mid);
+            AddIndieTapeStrip(card.transform, "LobbyTapeTL", new Vector2(30f, -14f), new Vector2(0f, 1f), 26f, 148f);
+            AddIndieTapeStrip(card.transform, "LobbyTapeBR", new Vector2(-34f, 20f), new Vector2(1f, 0f), 24f, 144f);
+
+            // Bold crimson corner [X] close sticker button
+            var closeGo = CreateIndieSliced(card.transform, "Btn_LobbyClose", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(1152f, -28f), new Vector2(64f, 64f), Vector2.up, Vector2.up, mid);
+            CreateIndieIcon(closeGo.transform, "CloseIcon", "indie_icon_close.png", new Vector2(-2f, 2f), 24f, mid, mid);
+            var closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.transition = Selectable.Transition.None;
+            closeBtn.onClick.AddListener(CloseCoopLobbyToMenu);
+            closeGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(3.2f);
+
+            // Header: Icon + Title + Active Transport Badge (Steam P2P vs LAN Fallback)
+            CreateIndieIcon(card.transform, "LobbyTitleIcon", "indie_icon_coop.png", new Vector2(40f, -50f), 36f,
+                Vector2.up, new Vector2(0f, 0.5f));
+            CreateIndieText(card.transform, "LobbyTitle",
+                LocalizationDB.T("ЛОББИ СМЕНЫ (ДО 3 ИГРОКОВ)", "SHIFT LOBBY (UP TO 3 PLAYERS)", "联机大厅（最多3人）"),
+                31, IndieInk, new Vector2(88f, -30f), new Vector2(640f, 44f), TextAnchor.MiddleLeft, heavy: true);
+
+            var transportPill = CreateIndieSliced(card.transform, "TransportBadge", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(742f, -28f), new Vector2(360f, 48f), Vector2.up, Vector2.up, Vector2.up);
+            transportPill.GetComponent<Image>().raycastTarget = false;
+
+            var tDotGo = new GameObject("TransportDot");
+            tDotGo.transform.SetParent(transportPill.transform, false);
+            _lobbyTransportDot = tDotGo.AddComponent<Image>();
+            _lobbyTransportDot.sprite = _knobSprite;
+            _lobbyTransportDot.color = IndieAmber;
+            _lobbyTransportDot.raycastTarget = false;
+            var tdRt = _lobbyTransportDot.rectTransform;
+            tdRt.anchorMin = tdRt.anchorMax = tdRt.pivot = new Vector2(0f, 0.5f);
+            tdRt.anchoredPosition = new Vector2(18f, 2f);
+            tdRt.sizeDelta = new Vector2(14f, 14f);
+
+            _lobbyTransportBadgeText = CreateIndieText(transportPill.transform, "TransportLbl",
+                LocalizationDB.T("LAN / IP (АВТОФОЛЛБЭК)", "LAN / IP (FALLBACK)", "LAN / IP (自动回退)"),
+                16, IndieAmber, new Vector2(42f, 2f), new Vector2(304f, 32f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            _lobbyTransportBadgeText.resizeTextForBestFit = true;
+            _lobbyTransportBadgeText.resizeTextMinSize = 12;
+            _lobbyTransportBadgeText.resizeTextMaxSize = 16;
+
+            // Live Session Status subtitle line
+            _lobbyStatusLineText = CreateIndieText(card.transform, "LobbyStatusLine",
+                LocalizationDB.T("Комната готова — пригласи до 2 друзей или нажми «Начать смену».",
+                                 "Room ready — invite up to 2 friends or press Start Shift.",
+                                 "房间已就绪 — 邀请最多 2 位好友或点击开始班次。"),
+                16, IndieMuted, new Vector2(40f, -82f), new Vector2(1076f, 28f), TextAnchor.MiddleLeft, heavy: false);
+            _lobbyStatusLineText.resizeTextForBestFit = true;
+            _lobbyStatusLineText.resizeTextMinSize = 12;
+            _lobbyStatusLineText.resizeTextMaxSize = 16;
+
+            // ---- LEFT COLUMN (636 x 454): 3-SLOT SQUAD ROSTER + STEAM INVITE ----
+            var leftCard = CreateIndieSliced(card.transform, "LobbySquadKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(40f, -122f), new Vector2(636f, 456f), Vector2.up, Vector2.up, Vector2.up);
+            leftCard.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(leftCard.transform, "SquadHdr",
+                LocalizationDB.T("ОТРЯД СМЕНЫ", "SHIFT SQUAD", "班次小队"),
+                21, IndieInk, new Vector2(24f, -18f), new Vector2(360f, 32f), TextAnchor.MiddleLeft, heavy: true);
+
+            var countPill = CreateIndieSliced(leftCard.transform, "SlotCountPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(512f, -14f), new Vector2(100f, 38f), Vector2.up, Vector2.up, Vector2.up);
+            countPill.GetComponent<Image>().raycastTarget = false;
+            _lobbySlotCountText = CreateIndieText(countPill.transform, "CountLbl", "1 / 3", 17, IndieAmber,
+                new Vector2(-2f, 2f), new Vector2(88f, 26f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+
+            // 3 Tactile Player Slots
+            for (int i = 0; i < 3; i++)
+            {
+                var slotGo = CreateIndieSliced(leftCard.transform, $"PlayerSlot_{i}", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                    new Vector2(24f, -62f - i * 96f), new Vector2(588f, 86f), Vector2.up, Vector2.up, Vector2.up);
+                var slotBg = slotGo.GetComponent<Image>();
+                slotBg.raycastTarget = false;
+                _lobbySlotCardBgs[i] = slotBg;
+
+                // Left role badge (#1..#3 or ★ ХОСТ)
+                var roleBox = CreateBox(slotGo.transform, "RoleBadge", new Vector2(14f, 0f), new Vector2(96f, 52f),
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), IndieInk);
+                var roleBg = roleBox.GetComponent<Image>();
+                roleBg.raycastTarget = false;
+                var roleOut = roleBox.AddComponent<Outline>();
+                roleOut.effectColor = IndieInk;
+                roleOut.effectDistance = new Vector2(1.8f, -1.8f);
+                var roleTxt = CreateIndieText(roleBox.transform, "RoleLbl", $"#{i + 1}", 16, IndieCream,
+                    Vector2.zero, new Vector2(88f, 40f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+                roleTxt.resizeTextForBestFit = true;
+                roleTxt.resizeTextMinSize = 12;
+                roleTxt.resizeTextMaxSize = 16;
+
+                // Center Name + Subline
+                var nameTxt = CreateIndieText(slotGo.transform, "PlayerName", "", 21, IndieInk,
+                    new Vector2(124f, -15f), new Vector2(308f, 30f), TextAnchor.MiddleLeft, heavy: true);
+                nameTxt.resizeTextForBestFit = true;
+                nameTxt.resizeTextMinSize = 15;
+                nameTxt.resizeTextMaxSize = 21;
+
+                var subTxt = CreateIndieText(slotGo.transform, "PlayerSub", "", 14, IndieMuted,
+                    new Vector2(124f, -49f), new Vector2(308f, 24f), TextAnchor.MiddleLeft, heavy: false);
+                subTxt.resizeTextForBestFit = true;
+                subTxt.resizeTextMinSize = 11;
+                subTxt.resizeTextMaxSize = 14;
+
+                // Right Ready / Empty badge
+                var readyBox = CreateBox(slotGo.transform, "ReadyBadge", new Vector2(-16f, 0f), new Vector2(134f, 38f),
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Color32(22, 124, 58, 255));
+                var readyBg = readyBox.GetComponent<Image>();
+                readyBg.raycastTarget = false;
+                var readyOut = readyBox.AddComponent<Outline>();
+                readyOut.effectColor = IndieInk;
+                readyOut.effectDistance = new Vector2(1.6f, -1.6f);
+                var readyTxt = CreateIndieText(readyBox.transform, "ReadyLbl", "", 14, IndieWhite,
+                    Vector2.zero, new Vector2(124f, 30f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+                readyTxt.resizeTextForBestFit = true;
+                readyTxt.resizeTextMinSize = 11;
+                readyTxt.resizeTextMaxSize = 14;
+
+                _lobbySlotBadgeBgs[i] = roleBg;
+                _lobbySlotBadgeTexts[i] = roleTxt;
+                _lobbySlotNameTexts[i] = nameTxt;
+                _lobbySlotSubTexts[i] = subTxt;
+                _lobbySlotReadyBgs[i] = readyBg;
+                _lobbySlotReadyTexts[i] = readyTxt;
+            }
+
+            // Big Amber CTA: ПРИГЛАСИТЬ ДРУГА В STEAM
+            CreateIndieStickerButton(leftCard.transform, "Btn_SteamInvite",
+                LocalizationDB.T("ПРИГЛАСИТЬ ДРУГА В STEAM", "INVITE FRIEND IN STEAM", "邀请 STEAM 好友"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(24f, -362f), new Vector2(588f, 72f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 1.08f);
+                    LanCoopSession.Instance?.OpenSteamInvite();
+                    RefreshCoopLobbyScreen(forceLanRebuild: false);
+                },
+                iconFile: "indie_icon_coop.png", fontSize: 22, tiltDeg: -0.4f, align: TextAnchor.MiddleCenter);
+
+            // ---- RIGHT COLUMN (444 x 456): COMPACT LAN / IP JOIN + LIVE ROOMS ----
+            var rightCard = CreateIndieSliced(card.transform, "LobbyLanKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(696f, -122f), new Vector2(444f, 456f), Vector2.up, Vector2.up, Vector2.up);
+            rightCard.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(rightCard.transform, "LanJoinHdr",
+                LocalizationDB.T("ПОДКЛЮЧЕНИЕ ПО LAN / IP", "JOIN VIA LAN / IP", "LAN / IP 直连"),
+                19, IndieInk, new Vector2(22f, -18f), new Vector2(400f, 30f), TextAnchor.MiddleLeft, heavy: true);
+
+            var ipWell = CreateIndieSliced(rightCard.transform, "LobbyIpWell", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(22f, -56f), new Vector2(244f, 58f), Vector2.up, Vector2.up, Vector2.up);
+            var ipTxt = CreateIndieText(ipWell.transform, "LobbyIpText", "127.0.0.1", 20, IndieInk,
+                new Vector2(16f, 0f), new Vector2(212f, 38f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            ipTxt.raycastTarget = true;
+            _lobbyIpInput = ipWell.AddComponent<InputField>();
+            _lobbyIpInput.textComponent = ipTxt;
+            _lobbyIpInput.text = "127.0.0.1";
+
+            CreateIndieStickerButton(rightCard.transform, "Btn_LobbyJoinIp",
+                LocalizationDB.T("ВОЙТИ", "JOIN", "加入"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(276f, -56f), new Vector2(146f, 58f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 1.05f);
+                    string ip = _lobbyIpInput != null && !string.IsNullOrWhiteSpace(_lobbyIpInput.text) ? _lobbyIpInput.text.Trim() : "127.0.0.1";
+                    LanCoopSession.Instance?.JoinHost(ip);
+                    RefreshCoopLobbyScreen(forceLanRebuild: true);
+                }, fontSize: 19, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            var lanDiv = CreateBox(rightCard.transform, "LanDivider", new Vector2(22f, -126f), new Vector2(400f, 2f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(20, 17, 15, 48));
+            lanDiv.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(rightCard.transform, "LanRoomsHdr",
+                LocalizationDB.T("КОМНАТЫ В СЕТИ LAN", "LAN ROOMS NEARBY", "附近局域网房间"),
+                17, IndieInk, new Vector2(22f, -142f), new Vector2(280f, 28f), TextAnchor.MiddleLeft, heavy: true);
+
+            CreateIndieStickerButton(rightCard.transform, "Btn_LobbyScan",
+                LocalizationDB.T("ПОИСК", "SCAN", "扫描"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(314f, -134f), new Vector2(108f, 40f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 1.1f);
+                    LanCoopSession.Instance?.StartLanDiscoveryScan();
+                    _lobbyLastDiscoveredHash = -1;
+                    RefreshCoopLobbyScreen(forceLanRebuild: true);
+                }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            var lanWell = CreateIndieSliced(rightCard.transform, "LanRoomsWell", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(22f, -184f), new Vector2(400f, 186f), Vector2.up, Vector2.up, Vector2.up);
+            lanWell.GetComponent<Image>().raycastTarget = false;
+
+            var lanListGo = new GameObject("LanRoomsList");
+            lanListGo.transform.SetParent(lanWell.transform, false);
+            var lanListRt = lanListGo.AddComponent<RectTransform>();
+            StretchFull(lanListRt, 12f);
+            _lobbyLanListRoot = lanListRt;
+
+            _lobbyLanEmptyText = CreateIndieText(lanWell.transform, "LanEmptyHint",
+                LocalizationDB.T("Сканирование LAN (UDP 27915)...\nЗапусти комнату на другом ПК или введи IP выше.",
+                                 "Scanning LAN (UDP 27915)...\nHost a room on another PC or enter an IP above.",
+                                 "正在扫描局域网 (UDP 27915)…\n在另一台电脑创建房间或在上方输入 IP。"),
+                15, IndieMuted, Vector2.zero, new Vector2(364f, 120f), TextAnchor.MiddleCenter, mid, mid, heavy: false);
+            _lobbyLanEmptyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _lobbyLanEmptyText.lineSpacing = 1.18f;
+
+            CreateIndieStickerButton(rightCard.transform, "Btn_LobbyHostRoom",
+                LocalizationDB.T("СОЗДАТЬ / ОБНОВИТЬ ХОСТ", "CREATE / RESET HOST", "创建 / 重置主机"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(22f, -384f), new Vector2(400f, 52f), () =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 1.05f);
+                    LanCoopSession.Instance?.StartCoopHost(true);
+                    RefreshCoopLobbyScreen(forceLanRebuild: true);
+                }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            // ---- BOTTOM FOOTER: BACK + CO-OP CONTROLS HINT + BIG START SHIFT CTA ----
+            CreateIndieStickerButton(card.transform, "Btn_LobbyBack",
+                LocalizationDB.T("НАЗАД В МЕНЮ", "BACK TO MENU", "返回主菜单"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(40f, -600f), new Vector2(264f, 72f), CloseCoopLobbyToMenu,
+                iconFile: "indie_icon_exit.png", fontSize: 19, tiltDeg: 0.5f, align: TextAnchor.MiddleCenter);
+
+            var controlsHint = CreateIndieText(card.transform, "LobbyControlsHint",
+                LocalizationDB.T(
+                    "[V] Голос — [E] Поднять напарника — [R] Нести\n[F] Бросить кадра — [F1–F4] Эмоции 90-х",
+                    "[V] Voice — [E] Revive Teammate — [R] Carry\n[F] Throw Coder — [F1–F4] 90s Emotes",
+                    "[V] 语音 — [E] 扶起队友 — [R] 扛起\n[F] 投掷程序员 — [F1–F4] 90年代动作"),
+                14, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
+            controlsHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            controlsHint.lineSpacing = 1.18f;
+
+            var startBtn = CreateIndieStickerButton(card.transform, "Btn_LobbyStartShift",
+                LocalizationDB.T("НАЧАТЬ СМЕНУ", "START SHIFT", "开始班次"),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(760f, -598f), new Vector2(380f, 76f), () =>
+                {
+                    var gsm = GameStateManager.Instance;
+                    if (gsm == null) return;
+                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.08f);
+                    var coop = LanCoopSession.Instance;
+                    if (coop != null && coop.Role == CoopRole.Guest)
+                    {
+                        gsm.StartNewShift(true);
+                    }
+                    else if (gsm.HasStartedShift)
+                    {
+                        gsm.SetScreen(GameScreen.Playing);
+                    }
+                    else
+                    {
+                        gsm.StartNewShift(false);
+                    }
+                },
+                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+            _lobbyStartBtnBg = startBtn.GetComponent<Image>();
+            _lobbyStartBtnLabel = startBtn.transform.Find("Label")?.GetComponent<Text>();
+        }
+
+        private void CloseCoopLobbyToMenu()
+        {
+            StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 0.94f);
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+            gsm.SetScreen(gsm.HasStartedShift ? GameScreen.Pause : GameScreen.MainMenu);
+        }
+
+        private void UpdateCoopLobby()
+        {
+            if (GameInput.GetKeyDown(KeyCode.Escape) && (_lobbyIpInput == null || !_lobbyIpInput.isFocused))
+            {
+                CloseCoopLobbyToMenu();
+                return;
+            }
+
+            _lobbyRefreshTimer -= GameStateManager.UnscaledStep;
+            if (_lobbyRefreshTimer <= 0f)
+            {
+                _lobbyRefreshTimer = 0.25f;
+                RefreshCoopLobbyScreen(forceLanRebuild: false);
+            }
+        }
+
+        private void RefreshCoopLobbyScreen(bool forceLanRebuild)
+        {
+            var coop = LanCoopSession.Instance;
+            var steam = SteamCoopTransport.Instance;
+
+            bool steamMode = steam != null && (steam.InSteamLobby
+                || (steam.IsSteamAvailable && coop != null && coop.IsCoopActive &&
+                    !string.IsNullOrEmpty(coop.TransportModeLabel) &&
+                    coop.TransportModeLabel.IndexOf("Steam", StringComparison.OrdinalIgnoreCase) >= 0));
+
+            if (_lobbyTransportDot != null)
+                _lobbyTransportDot.color = steamMode ? IndieEmerald : IndieAmber;
+
+            if (_lobbyTransportBadgeText != null)
+            {
+                _lobbyTransportBadgeText.text = steamMode
+                    ? LocalizationDB.T("STEAM P2P (ДРУЗЬЯ)", "STEAM P2P (FRIENDS)", "STEAM P2P (好友)")
+                    : LocalizationDB.T("LAN / IP (АВТОФОЛЛБЭК)", "LAN / IP (FALLBACK)", "LAN / IP (自动回退)");
+                _lobbyTransportBadgeText.color = steamMode ? IndieEmerald : IndieAmber;
+            }
+
+            if (_lobbyStatusLineText != null)
+            {
+                string status = coop != null && !string.IsNullOrWhiteSpace(coop.StatusText)
+                    ? coop.StatusText
+                    : (steam != null && !string.IsNullOrWhiteSpace(steam.LastStatus)
+                        ? steam.LastStatus
+                        : LocalizationDB.T("Комната готова — пригласи друзей или начинай смену.", "Room ready — invite friends or start shift.", "房间已就绪 — 邀请好友或开始班次。"));
+                _lobbyStatusLineText.text = status;
+            }
+
+            // Populate 3 Player Slots from LanCoopSession.GetLobbyRoster()
+            var roster = coop != null ? coop.GetLobbyRoster() : null;
+            int count = roster != null && roster.Count > 0
+                ? Mathf.Clamp(roster.Count, 1, 3)
+                : (coop != null ? Mathf.Clamp(coop.ConnectedPlayerCount, 1, 3) : 1);
+
+            if (_lobbySlotCountText != null)
+            {
+                _lobbySlotCountText.text = $"{count} / 3";
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                bool hasMember = roster != null && i < roster.Count;
+                if (!hasMember && i == 0)
+                {
+                    // Fallback display for local player if roster wasn't populated yet
+                    string fallbackName = LocalizationDB.T("Коммерс 90-х (Вы)", "90s Boss (You)", "90年代老板 (你)");
+                    ApplyLobbySlotVisual(0, true, true, true, false, false, fallbackName);
+                    continue;
+                }
+
+                if (hasMember)
+                {
+                    var m = roster[i];
+                    string name = string.IsNullOrWhiteSpace(m.DisplayName) ? $"Player #{m.PlayerId}" : m.DisplayName;
+                    if (m.IsLocal) name += LocalizationDB.T(" (Вы)", " (You)", " (你)");
+                    ApplyLobbySlotVisual(i, true, m.IsHost, m.IsLocal, m.IsSpeaking, m.IsDowned, name);
+                }
+                else
+                {
+                    ApplyLobbySlotVisual(i, false, false, false, false, false, string.Empty);
+                }
+            }
+
+            // Host vs Guest start button state
+            bool isGuest = coop != null && coop.Role == CoopRole.Guest;
+            if (_lobbyStartBtnBg != null)
+            {
+                _lobbyStartBtnBg.sprite = GetIndieSprite(isGuest ? "indie_btn_amber.png" : "indie_btn_green.png",
+                    isGuest ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28));
+            }
+            if (_lobbyStartBtnLabel != null)
+            {
+                _lobbyStartBtnLabel.text = isGuest
+                    ? LocalizationDB.T("ЖДЁМ ХОСТА / ВОЙТИ", "WAIT HOST / ENTER", "等待房主 / 进入")
+                    : LocalizationDB.T("НАЧАТЬ СМЕНУ", "START SHIFT", "开始班次");
+            }
+
+            // Rebuild live discovered LAN rooms if changed
+            RebuildLobbyLanRooms(coop, forceLanRebuild);
+        }
+
+        private void ApplyLobbySlotVisual(int slotIndex, bool occupied, bool isHost, bool isLocal, bool isSpeaking, bool isDowned, string displayName)
+        {
+            if (_lobbySlotCardBgs[slotIndex] != null)
+            {
+                _lobbySlotCardBgs[slotIndex].color = occupied ? Color.white : new Color(0.90f, 0.87f, 0.80f, 0.72f);
+            }
+
+            if (_lobbySlotBadgeBgs[slotIndex] != null && _lobbySlotBadgeTexts[slotIndex] != null)
+            {
+                if (occupied && isHost)
+                {
+                    _lobbySlotBadgeBgs[slotIndex].color = IndieAmber;
+                    _lobbySlotBadgeTexts[slotIndex].text = LocalizationDB.T("★ ХОСТ", "★ HOST", "★ 房主");
+                    _lobbySlotBadgeTexts[slotIndex].color = IndieInk;
+                }
+                else if (occupied)
+                {
+                    _lobbySlotBadgeBgs[slotIndex].color = IndieInk;
+                    _lobbySlotBadgeTexts[slotIndex].text = isLocal
+                        ? LocalizationDB.T("ИГРОК", "PLAYER", "玩家")
+                        : LocalizationDB.T("ДРУГ", "FRIEND", "好友");
+                    _lobbySlotBadgeTexts[slotIndex].color = IndieEmerald;
+                }
+                else
+                {
+                    _lobbySlotBadgeBgs[slotIndex].color = new Color32(126, 114, 98, 175);
+                    _lobbySlotBadgeTexts[slotIndex].text = $"#{slotIndex + 1}";
+                    _lobbySlotBadgeTexts[slotIndex].color = IndieCream;
+                }
+            }
+
+            if (_lobbySlotNameTexts[slotIndex] != null)
+            {
+                _lobbySlotNameTexts[slotIndex].text = occupied
+                    ? displayName
+                    : LocalizationDB.T("Свободный слот", "Open slot", "空位");
+                _lobbySlotNameTexts[slotIndex].color = occupied ? IndieInk : IndieMuted;
+            }
+
+            if (_lobbySlotSubTexts[slotIndex] != null)
+            {
+                if (!occupied)
+                {
+                    _lobbySlotSubTexts[slotIndex].text = LocalizationDB.T("Ожидание подключения (Steam P2P / LAN)", "Waiting for friend (Steam P2P / LAN)", "等待加入 (Steam P2P / LAN)");
+                    _lobbySlotSubTexts[slotIndex].color = IndieMuted;
+                }
+                else if (isSpeaking)
+                {
+                    _lobbySlotSubTexts[slotIndex].text = LocalizationDB.T("● Говорит в микрофон...", "● Speaking on mic...", "● 正在语音说话…");
+                    _lobbySlotSubTexts[slotIndex].color = new Color32(20, 128, 56, 255);
+                }
+                else
+                {
+                    _lobbySlotSubTexts[slotIndex].text = isHost
+                        ? LocalizationDB.T("Лидер смены — Может запустить этаж", "Shift leader — Controls shift start", "房主 — 可启动班次")
+                        : LocalizationDB.T("Подключён к смене — Микрофон [V]", "Connected to shift — Mic [V]", "已连接至班次 — 语音 [V]");
+                    _lobbySlotSubTexts[slotIndex].color = IndieMuted;
+                }
+            }
+
+            if (_lobbySlotReadyBgs[slotIndex] != null && _lobbySlotReadyTexts[slotIndex] != null)
+            {
+                if (occupied)
+                {
+                    _lobbySlotReadyBgs[slotIndex].color = isDowned
+                        ? new Color32(182, 34, 46, 255)
+                        : new Color32(22, 124, 58, 255);
+                    _lobbySlotReadyTexts[slotIndex].text = isDowned
+                        ? LocalizationDB.T("РАНЕН", "DOWNED", "倒地")
+                        : LocalizationDB.T("ГОТОВ", "READY", "就绪");
+                    _lobbySlotReadyTexts[slotIndex].color = IndieWhite;
+                }
+                else
+                {
+                    _lobbySlotReadyBgs[slotIndex].color = new Color32(94, 82, 70, 165);
+                    _lobbySlotReadyTexts[slotIndex].text = LocalizationDB.T("ПУСТО", "EMPTY", "空位");
+                    _lobbySlotReadyTexts[slotIndex].color = IndieCream;
+                }
+            }
+        }
+
+        private void RebuildLobbyLanRooms(LanCoopSession coop, bool force)
+        {
+            if (_lobbyLanListRoot == null) return;
+            var hosts = coop != null ? coop.DiscoveredHosts : null;
+            int count = hosts != null ? hosts.Count : 0;
+
+            int hash = count * 397;
+            if (hosts != null)
+            {
+                for (int i = 0; i < hosts.Count; i++)
+                {
+                    var h = hosts[i];
+                    if (h == null) continue;
+                    hash = hash * 31 + (h.Address != null ? h.Address.GetHashCode() : 0) + h.Players * 17;
+                }
+            }
+
+            if (!force && hash == _lobbyLastDiscoveredHash) return;
+            _lobbyLastDiscoveredHash = hash;
+
+            ClearChildren(_lobbyLanListRoot);
+
+            if (_lobbyLanEmptyText != null)
+            {
+                _lobbyLanEmptyText.gameObject.SetActive(count == 0);
+            }
+
+            if (hosts == null || count == 0) return;
+
+            int shown = Mathf.Min(count, 3);
+            for (int i = 0; i < shown; i++)
+            {
+                var host = hosts[i];
+                if (host == null) continue;
+                string capturedIp = host.Address;
+                string hostName = string.IsNullOrWhiteSpace(host.HostName) ? capturedIp : host.HostName;
+
+                var rowGo = CreateBox(_lobbyLanListRoot, $"LanRoom_{i}", new Vector2(0f, -4f - i * 54f), new Vector2(376f, 48f),
+                    Vector2.up, Vector2.up, Vector2.up, IndieCream);
+                var rOut = rowGo.AddComponent<Outline>();
+                rOut.effectColor = IndieInk;
+                rOut.effectDistance = new Vector2(1.8f, -1.8f);
+
+                CreateIndieText(rowGo.transform, "HostLbl", $"{hostName} ({host.Players}/3)", 15, IndieInk,
+                    new Vector2(12f, -4f), new Vector2(246f, 22f), TextAnchor.MiddleLeft, heavy: true);
+                CreateIndieText(rowGo.transform, "IpSub", capturedIp, 12, IndieMuted,
+                    new Vector2(12f, -25f), new Vector2(246f, 18f), TextAnchor.MiddleLeft, heavy: false);
+
+                var joinPill = CreateBox(rowGo.transform, "JoinBadge", new Vector2(-8f, 0f), new Vector2(92f, 32f),
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), IndieAmber);
+                joinPill.GetComponent<Image>().raycastTarget = false;
+                var jOut = joinPill.AddComponent<Outline>();
+                jOut.effectColor = IndieInk;
+                jOut.effectDistance = new Vector2(1.4f, -1.4f);
+                CreateIndieText(joinPill.transform, "Lbl", LocalizationDB.T("ВОЙТИ", "JOIN", "加入"), 13, IndieInk,
+                    Vector2.zero, new Vector2(84f, 24f), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+                var btn = rowGo.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.AddListener(() =>
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 1.08f);
+                    if (_lobbyIpInput != null) _lobbyIpInput.text = capturedIp;
+                    LanCoopSession.Instance?.JoinHost(capturedIp);
+                    RefreshCoopLobbyScreen(forceLanRebuild: true);
+                });
+                rowGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
+            }
+        }
+
+        private GameObject CreateIndieKeycap(Transform parent, string keyLabel, out float measuredWidth)
+        {
+            var cap = CreateIndieSliced(parent, "Key_" + keyLabel, "indie_keycap.png", new Vector4(18, 28, 20, 18),
+                Vector2.zero, new Vector2(54f, 44f), Vector2.up, Vector2.up, Vector2.up);
+            cap.GetComponent<Image>().raycastTarget = false;
+
+            var txtGo = new GameObject("KeyText");
+            txtGo.transform.SetParent(cap.transform, false);
+            var txt = txtGo.AddComponent<Text>();
+            txt.text = keyLabel;
+            txt.font = GetIndieHeavyFont();
+            txt.fontSize = 16;
+            txt.color = IndieInk;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+
+            float textW = Mathf.Ceil(txt.preferredWidth);
+            measuredWidth = Mathf.Clamp(textW + 38f, 52f, 128f);
+            cap.GetComponent<RectTransform>().sizeDelta = new Vector2(measuredWidth, 44f);
+
+            var trt = txt.rectTransform;
+            trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(0.5f, 0.5f);
+            trt.anchoredPosition = new Vector2(-1f, 5f);
+            trt.sizeDelta = new Vector2(measuredWidth - 12f, 28f);
+
+            return cap;
+        }
+
+        private void CreateIndieSliderRow(Transform parent, string label, float yPos, float initialVal, float minVal, float maxVal, bool isMultiplier, Action<float> onChanged, bool isDegrees = false)
+        {
+            var row = CreateBox(parent, "IndieRow_" + label, new Vector2(26f, yPos), new Vector2(828f, 68f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            row.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieText(row.transform, "Lbl", label, 21, IndieInk,
+                new Vector2(0f, 0f), new Vector2(270f, 40f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+
+            float sliderW = 420f;
+            var sliderHost = CreateBox(row.transform, "IndieSlider", new Vector2(282f, 0f), new Vector2(sliderW, 48f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Color.clear);
+
+            var track = CreateIndieSliced(sliderHost.transform, "Track", "indie_slider_track.png", new Vector4(18, 16, 18, 16),
+                Vector2.zero, new Vector2(sliderW, 24f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            track.GetComponent<Image>().raycastTarget = false;
+
+            var slider = sliderHost.AddComponent<Slider>();
+            slider.minValue = minVal;
+            slider.maxValue = maxVal;
+            slider.transition = Selectable.Transition.None;
+
+            var fillArea = new GameObject("FillArea");
+            fillArea.transform.SetParent(sliderHost.transform, false);
+            var faRt = fillArea.AddComponent<RectTransform>();
+            faRt.anchorMin = new Vector2(0f, 0.5f);
+            faRt.anchorMax = new Vector2(1f, 0.5f);
+            faRt.sizeDelta = new Vector2(0f, 24f);
+            faRt.anchoredPosition = Vector2.zero;
+
+            var fill = CreateIndieSliced(fillArea.transform, "Fill", "indie_slider_fill.png", new Vector4(18, 16, 18, 16),
+                Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f));
+            fill.GetComponent<Image>().raycastTarget = false;
+            slider.fillRect = fill.GetComponent<RectTransform>();
+
+            // Fixed-height HandleArea (exact 46px) for matte tactile 46x46 grip thumb!
+            var handleArea = new GameObject("HandleArea");
+            handleArea.transform.SetParent(sliderHost.transform, false);
+            var haRt = handleArea.AddComponent<RectTransform>();
+            haRt.anchorMin = new Vector2(0f, 0.5f);
+            haRt.anchorMax = new Vector2(1f, 0.5f);
+            haRt.pivot = new Vector2(0.5f, 0.5f);
+            haRt.offsetMin = new Vector2(20f, -23f);
+            haRt.offsetMax = new Vector2(-20f, 23f);
+
+            var handle = new GameObject("Thumb");
+            handle.transform.SetParent(handleArea.transform, false);
+            var handleImg = handle.AddComponent<Image>();
+            handleImg.sprite = GetIndieSprite("indie_slider_thumb.png", Vector4.zero);
+            handleImg.preserveAspect = true;
+            handleImg.color = Color.white;
+            var hrt = handleImg.rectTransform;
+            hrt.anchorMin = new Vector2(0f, 0.5f);
+            hrt.anchorMax = new Vector2(0f, 0.5f);
+            hrt.pivot = new Vector2(0.5f, 0.5f);
+            hrt.sizeDelta = new Vector2(46f, 46f);
+            slider.handleRect = hrt;
+            slider.targetGraphic = handleImg;
+
+            var valBox = CreateIndieSliced(row.transform, "ValSticker", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(0f, 0f), new Vector2(102f, 48f),
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
+            valBox.GetComponent<Image>().raycastTarget = false;
+
+            var valTxt = CreateIndieText(valBox.transform, "Value", "", 21, IndieAmber,
+                new Vector2(-2f, 2f), new Vector2(88f, 34f), TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), GetIndieHeavyFont(), heavy: true);
+
+            void UpdateValLabel(float val)
+            {
+                if (isDegrees) valTxt.text = Mathf.RoundToInt(val) + "°";
+                else if (isMultiplier) valTxt.text = val.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "×";
+                else valTxt.text = Mathf.RoundToInt(val * 100f) + "%";
+            }
+
+            float clamped = Mathf.Clamp(initialVal, minVal, maxVal);
+            slider.value = clamped;
+            UpdateValLabel(clamped);
+            slider.onValueChanged.AddListener(v =>
+            {
+                UpdateValLabel(v);
+                onChanged?.Invoke(v);
+            });
+        }
+
+        // ============================================================
+        // 11. FLOOR CONTRACTS BOARD
+        // ============================================================
+        private void BuildContractsScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Contracts", new Color32(10, 8, 9, 196));
+            _panels[GameScreen.Contracts] = root;
+
+            var card = CreateBox(root.transform, "ContractsCard", Vector2.zero, new Vector2(1600,900),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ColWalnutDark);
+            AddBrassOutline(card, 3f);
+            AddSubtleCardTexture(card.transform, "UI", "contracts_corkboard.png", 1f);
+
+            CreateText(card.transform, "ContractsTitle", LocalizationDB.T("ДОСКА КОНТРАКТОВ ЭТАЖА", "FLOOR CONTRACT BOARD"),
+                32, ColIvory, new Vector2(44f, -34f), new Vector2(720f, 44f), TextAnchor.MiddleLeft, true);
+
+            CreateButton(card.transform, "CloseContracts", "×", new Vector2(-44f, -34f), new Vector2(56f, 46f),
+                ColCrimson, ColIvory, () => GameStateManager.Instance?.SetScreen(GameScreen.Playing), anchorTopRight: true);
+
+            for (int i = 0; i < GameStateManager.Contracts.Length; i++)
+            {
+                int idx = i;
+                var c = GameStateManager.Contracts[i];
+                string label = $"{LocalizationDB.Tr(c.TitleRu)}\n\n{LocalizationDB.Tr(c.ObjectiveRu)}\n\n+${c.BaseReward}";
+                var b = CreateButton(card.transform, $"Contract_{i}", label, new Vector2(95+i%3*490,-155-i/3*330),
+                    new Vector2(442,290), Color.clear, ColIvory, () =>
+                    {
+                        var gsm = GameStateManager.Instance;
+                        if (gsm != null)
+                        {
+                            if (!gsm.AcceptContract(idx))
+                            {
+                                gsm.RequestBanner(LocalizationDB.T(
+                                    "Контракт уже выполнен, недоступен или другой контракт активен.",
+                                    "Contract already completed, unavailable, or another contract is active."));
+                                return;
+                            }
+                            gsm.SetScreen(GameScreen.Playing);
+                        }
+                    });
+                AddSubtleCardTexture(b.transform,"UI","contract_note_card.png",1);
+                b.GetComponentInChildren<Text>().transform.SetAsLastSibling();
+                b.GetComponentInChildren<Text>().color = new Color32(49,30,24,255);
+                var note=b.GetComponentInChildren<Text>();
+                note.font=BodyFont;note.fontSize=25;
+                note.rectTransform.sizeDelta=new Vector2(374,215);
+                b.transform.localRotation=Quaternion.Euler(0,0,(i%3-1)*2f);
+
+            }
+        }
+
+        // ============================================================
+        // 12. 2026 INDIE VICTORY ENDING POSTER + SHIFT SUMMARY & KNOCKOUT
+        // ============================================================
+        private void BuildVictoryScreen()
+        {
+            var root = CreateFullScreenPanel("Screen_Victory", new Color32(12, 10, 10, 204));
+            _panels[GameScreen.Victory] = root;
+
+            var mid = new Vector2(0.5f, 0.5f);
+            // Wide 2-column showcase card (1160 x 680)
+            var card = CreateIndieSliced(root.transform, "VictoryReceiptCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                Vector2.zero, new Vector2(1160f, 680f), mid, mid, mid);
+            AddIndieTapeStrip(card.transform, "VicTapeTL", new Vector2(30f, -14f), new Vector2(0f, 1f), 26f, 152f);
+            AddIndieTapeStrip(card.transform, "VicTapeBR", new Vector2(-34f, 20f), new Vector2(1f, 0f), 24f, 144f);
+
+            // ---- LEFT COLUMN (620 x 540): FRAMED ENDING ILLUSTRATION POSTER ----
+            var leftCol = CreateIndieSliced(card.transform, "VictoryPosterColumn", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(32f, -68f), new Vector2(620f, 540f), Vector2.up, Vector2.up, Vector2.up);
+            leftCol.GetComponent<Image>().raycastTarget = false;
+
+            var archiveTag = CreateIndieSliced(leftCol.transform, "PosterArchiveTag", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(20f, -16f), new Vector2(288f, 36f), Vector2.up, Vector2.up, Vector2.up);
+            archiveTag.GetComponent<Image>().raycastTarget = false;
+            _victoryArchiveText = CreateIndieText(archiveTag.transform, "Lbl",
+                LocalizationDB.T("КАДР ФИНАЛА — ЭТАЖ 1 → 2", "FINALE POSTER — FLOOR 1 → 2", "通关海报 — 第1层 → 第2层"),
+                14, IndieAmber, new Vector2(-2f, 2f), new Vector2(272f, 24f), TextAnchor.MiddleCenter, mid, mid, heavy: true);
+
+            // Crisp dark-ink poster frame (580 x 334, exact 16:9 fit via AspectRatioFitter)
+            var posterFrame = CreateBox(leftCol.transform, "EndingPosterFrame", new Vector2(20f, -62f), new Vector2(580f, 336f),
+                Vector2.up, Vector2.up, Vector2.up, IndieInk);
+            posterFrame.GetComponent<Image>().raycastTarget = false;
+            var frameOut = posterFrame.AddComponent<Outline>();
+            frameOut.effectColor = new Color32(250, 243, 224, 215);
+            frameOut.effectDistance = new Vector2(2.2f, -2.2f);
+
+            var posterMat = new GameObject("PosterSafeArea");
+            posterMat.transform.SetParent(posterFrame.transform, false);
+            var pmRt = posterMat.AddComponent<RectTransform>();
+            StretchFull(pmRt, 5f);
+
+            var posterGo = new GameObject("EndingPosterArt");
+            posterGo.transform.SetParent(posterMat.transform, false);
+            _victoryPosterImage = posterGo.AddComponent<RawImage>();
+            _victoryPosterImage.raycastTarget = false;
+            StretchFull(_victoryPosterImage.rectTransform);
+            _victoryPosterAspect = posterGo.AddComponent<AspectRatioFitter>();
+            _victoryPosterAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            _victoryPosterAspect.aspectRatio = 16f / 9f;
+            LoadVictoryPosterTexture();
+
+            // Subtle warm masking tape corners holding the poster print
+            AddIndieTapeStrip(posterFrame.transform, "PosterTapeTL", new Vector2(18f, -6f), new Vector2(0f, 1f), 28f, 92f);
+            AddIndieTapeStrip(posterFrame.transform, "PosterTapeTR", new Vector2(-18f, -6f), new Vector2(1f, 1f), -26f, 92f);
+
+            // Bottom poster caption plate
+            var captionPlate = CreateIndieSliced(leftCol.transform, "PosterCaptionPlate", "indie_well_cream.png", new Vector4(22, 22, 22, 22),
+                new Vector2(20f, -412f), new Vector2(580f, 108f), Vector2.up, Vector2.up, Vector2.up);
+            captionPlate.GetComponent<Image>().raycastTarget = false;
+
+            var captionTitle = _victoryCaptionText = CreateIndieText(captionPlate.transform, "PosterCaption",
+                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ — БАШНЯ «ЭНТРОПИК»", "BREAKOUT TO FLOOR 2 — ENTROPIC TOWER", "突破至第2层 — 熵控大厦"),
+                18, IndieInk, new Vector2(16f, -16f), new Vector2(548f, 34f), TextAnchor.MiddleCenter, heavy: true);
+            captionTitle.resizeTextForBestFit = true;
+            captionTitle.resizeTextMinSize = 14;
+            captionTitle.resizeTextMaxSize = 18;
+
+            var captionSub = _victoryCaptionSubText = CreateIndieText(captionPlate.transform, "PosterCaptionSub",
+                LocalizationDB.T("Северный лифт запущен — впереди 2-й этаж и директор по кадрам.",
+                                 "North Elevator engaged — Floor 2 and the HR Director await.",
+                                 "北翼电梯已启动——前方是第2层与人事总监。"),
+                14, IndieMuted, new Vector2(16f, -54f), new Vector2(548f, 40f), TextAnchor.MiddleCenter, heavy: false);
+            captionSub.horizontalOverflow = HorizontalWrapMode.Wrap;
+            captionSub.resizeTextForBestFit = true;
+            captionSub.resizeTextMinSize = 12;
+            captionSub.resizeTextMaxSize = 14;
+
+            // ---- RIGHT COLUMN (460 x 540): STAMP + VERDICT + SHIFT RECEIPT + CTA BUTTONS ----
+            var rightCol = CreateBox(card.transform, "VictoryRightColumn", new Vector2(668f, -68f), new Vector2(460f, 540f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            rightCol.GetComponent<Image>().raycastTarget = false;
+
+            // Stamped corporate shift clearance banner
+            var stampPill = CreateIndieSliced(rightCol.transform, "VictoryStamp", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
+                new Vector2(0f, 0f), new Vector2(452f, 64f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            stampPill.GetComponent<Image>().raycastTarget = false;
+            stampPill.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.3f);
+            var stampLbl = _victoryStampText = CreateIndieText(stampPill.transform, "StampLbl",
+                LocalizationDB.T("ЭТАЖ 1 ЗАЧИЩЕН!", "FLOOR 1 CLEARED!", "第1层已清空！"),
+                28, IndieWhite, new Vector2(-2f, 3f), new Vector2(424f, 44f),
+                TextAnchor.MiddleCenter, mid, mid, heavy: true);
+            stampLbl.resizeTextForBestFit = true;
+            stampLbl.resizeTextMinSize = 20;
+            stampLbl.resizeTextMaxSize = 28;
+
+            _victoryVerdictSub = CreateIndieText(rightCol.transform, "VictorySub",
+                LocalizationDB.T("КВИТАНЦИЯ СМЕНЫ — БАШНЯ «ЭНТРОПИК»", "SHIFT RECEIPT — ENTROPIC TOWER", "班次结算单 — 熵控大厦"),
+                14, IndieMuted, new Vector2(0f, -72f), new Vector2(456f, 40f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
+            _victoryVerdictSub.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _victoryVerdictSub.resizeTextForBestFit = true;
+            _victoryVerdictSub.resizeTextMinSize = 12;
+            _victoryVerdictSub.resizeTextMaxSize = 15;
+
+            // Warm kraft receipt summary tray
+            var receipt = CreateIndieSliced(rightCol.transform, "ReceiptKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                new Vector2(0f, -118f), new Vector2(460f, 274f), Vector2.up, Vector2.up, Vector2.up);
+            receipt.GetComponent<Image>().raycastTarget = false;
+
+            _victoryTimeValue = CreateVictoryStatRow(receipt.transform, "RowTime",
+                LocalizationDB.T("ВРЕМЯ СМЕНЫ", "SHIFT TIME", "班次耗时"), "00:00", IndieAmber, -16f, 424f);
+            _victoryCashValue = CreateVictoryStatRow(receipt.transform, "RowCash",
+                LocalizationDB.T("ЗАРАБОТАНО КЭША", "CASH EARNED", "累计收入"), "$0", IndieEmerald, -78f, 424f);
+            _victoryCodersValue = CreateVictoryStatRow(receipt.transform, "RowCoders",
+                LocalizationDB.T("ПОЙМАНО КОДЕРОВ", "CODERS CAUGHT", "捕获程序员"), "0", IndieCream, -140f, 424f);
+            _victoryShinyValue = CreateVictoryStatRow(receipt.transform, "RowShiny",
+                LocalizationDB.T("СИЯЮЩИЕ КАДРЫ", "SHINY DROPS", "闪光稀有掉落"), "0", IndieAmber, -202f, 424f);
+
+            // Two chunky Indie buttons cleanly stacked at bottom of Right Column
+            var continueButton = CreateIndieStickerButton(rightCol.transform, "Btn_VictoryFreeRoam",
+                LocalizationDB.T("НА 2-Й ЭТАЖ", "TO FLOOR 2", "前往第2层"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(0f, -408f), new Vector2(460f, 62f),
+                ContinueCampaignFromVictory,
+                iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+            _victoryContinueText = continueButton.GetComponentInChildren<Text>();
+
+            CreateIndieStickerButton(rightCol.transform, "Btn_VictoryMainMenu",
+                LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单"),
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(0f, -478f), new Vector2(460f, 62f),
+                () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
+                iconFile: "indie_icon_exit.png", fontSize: 20, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
+        }
+
+        private void ContinueCampaignFromVictory()
+        {
+            var gsm = GameStateManager.Instance;
+            if (!gsm) return;
+            if (gsm.CurrentFloor >= 4) { gsm.StartNewShift(false); return; }
+            CampaignLiftTransition.TryBegin(gsm.CurrentFloor + 1);
+        }
+
+        private void LoadVictoryPosterTexture()
+        {
+            if (_victoryPosterImage == null) return;
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "ending_floor1_poster.png")
+                   ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "session_01_card.png");
+            if (tex != null)
+            {
+                _victoryPosterImage.texture = tex;
+                _victoryPosterImage.color = Color.white;
+                if (_victoryPosterAspect != null && tex.height > 0)
+                {
+                    _victoryPosterAspect.aspectRatio = tex.width / (float)tex.height;
+                }
+            }
+            else
+            {
+                _victoryPosterImage.color = new Color32(28, 22, 20, 255);
+            }
+        }
+
+        private Text CreateVictoryStatRow(Transform parent, string name, string label, string initialValue, Color valueColor, float yPos, float rowWidth = 608f)
+        {
+            var row = CreateBox(parent, name, new Vector2(18f, yPos), new Vector2(rowWidth, 56f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            row.GetComponent<Image>().raycastTarget = false;
+
+            float pillW = rowWidth < 500f ? 148f : 186f;
+            float labelW = rowWidth - pillW - 14f;
+            int labelSize = rowWidth < 500f ? 17 : 20;
+            int valSize = rowWidth < 500f ? 20 : 23;
+
+            var lbl = CreateIndieText(row.transform, "Label", label, labelSize, IndieInk,
+                new Vector2(4f, 0f), new Vector2(labelW, 40f), TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            lbl.resizeTextForBestFit = true;
+            lbl.resizeTextMinSize = 13;
+            lbl.resizeTextMaxSize = labelSize;
+
+            var pill = CreateIndieSliced(row.transform, "ValPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(0f, 0f), new Vector2(pillW, 46f),
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
+            pill.GetComponent<Image>().raycastTarget = false;
+
+            return CreateIndieText(pill.transform, "Value", initialValue, valSize, valueColor,
+                new Vector2(-2f, 2f), new Vector2(pillW - 16f, 34f), TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+        }
+
+        private void RefreshVictoryScreen()
+        {
+            LoadVictoryPosterTexture();
+
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+
+            float sec = Mathf.Max(0f, gsm.ShiftTimer);
+            int mins = Mathf.FloorToInt(sec / 60f);
+            int secs = Mathf.FloorToInt(sec % 60f);
+
+            if (_victoryTimeValue != null) _victoryTimeValue.text = $"{mins:00}:{secs:00}";
+            if (_victoryCashValue != null) _victoryCashValue.text = $"${gsm.TotalEarned}";
+            if (_victoryCodersValue != null) _victoryCodersValue.text = (gsm.TotalCodersSoldToHr + gsm.SeatedCodersCount).ToString();
+            if (_victoryShinyValue != null) _victoryShinyValue.text = gsm.ShinyCodersCaught.ToString();
+
+            int floor = Mathf.Max(1, gsm.CurrentFloor);
+            if (_victoryContinueText) _victoryContinueText.text = floor < 4
+                ? LocalizationDB.FormatT("НА {0}-Й ЭТАЖ", "TO FLOOR {0}", floor + 1)
+                : LocalizationDB.T("НОВАЯ ИГРА", "NEW GAME", "新游戏");
+            if (_victoryStampText) _victoryStampText.text = floor >= 4
+                ? LocalizationDB.T("БАШНЯ ПРОЙДЕНА!", "TOWER COMPLETE!", "大厦已通关！")
+                : LocalizationDB.FormatT("ЭТАЖ {0} ЗАКРЫТ", "FLOOR {0} CLEARED", floor);
+            if (_victoryArchiveText) _victoryArchiveText.text = LocalizationDB.FormatT("АКТ ЭТАЖА {0}", "FLOOR {0} REPORT", floor);
+            if (_victoryCaptionText) _victoryCaptionText.text = LocalizationDB.T("БАШНЯ «ЭНТРОПИК»", "ENTROPIC TOWER");
+            if (_victoryCaptionSubText) _victoryCaptionSubText.text = floor > 1
+                ? CampaignHud.Source?.ObjectiveText ?? LocalizationDB.T("Результат смены сохранён.", "Shift result recorded.")
+                : LocalizationDB.T("Северный лифт открыт. Отдел кадров ждёт наверху.", "North lift unlocked. HR awaits upstairs.");
+            // Upper floors use a compact receipt; the first floor keeps its ending illustration.
+            if (_panels.TryGetValue(GameScreen.Victory, out var victoryPanel))
+            {
+                var card = victoryPanel.transform.Find("VictoryReceiptCard") as RectTransform;
+                if (card)
+                {
+                    card.sizeDelta = new Vector2(floor == 1 ? 1160f : 524f, 680f);
+                    var posterColumn = card.Find("VictoryPosterColumn");
+                    if (posterColumn) posterColumn.gameObject.SetActive(floor == 1);
+                    var receiptColumn = card.Find("VictoryRightColumn") as RectTransform;
+                    if (receiptColumn) receiptColumn.anchoredPosition = new Vector2(floor == 1 ? 668f : 32f, -68f);
+                }
+            }
+            if (_victoryVerdictSub != null && floor >= 4)
+                _victoryVerdictSub.text = HowToVibeCoder.Floor4.Floor4Director.Instance?.Verdict == 1
+                    ? LocalizationDB.T("АРХИВ ОПЕЧАТАН.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE SEALED.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已封存。\n四层全部完成，最终报告已签署。")
+                    : LocalizationDB.T("АРХИВ ОТКРЫТ ДЛЯ АУДИТА.\nЧЕТЫРЕ ЭТАЖА — ФИНАЛЬНЫЙ АКТ ПОДПИСАН.", "ARCHIVE OPENED FOR AUDIT.\nFOUR FLOORS — FINAL REPORT SIGNED.", "档案已开放内部审计。\n四层全部完成，最终报告已签署。");
+            else if (_victoryVerdictSub != null && floor > 1)
+                _victoryVerdictSub.text = LocalizationDB.T("АКТ ПОДПИСАН — РЕЗУЛЬТАТ СМЕНЫ СОХРАНЁН", "REPORT SIGNED — SHIFT RESULT RECORDED");
+            else if (_victoryVerdictSub != null)
+            {
+                _victoryVerdictSub.text = gsm.Verdict == AgentVerdict.Contained
+                    ? LocalizationDB.T("ПРОТОКОЛ КОНТЕЙНИРОВАНИЯ (+$1500) — 2-Й ЭТАЖ ОТКРЫТ", "CONTAINMENT PROTOCOL (+$1500) — FLOOR 2 UNLOCKED", "收容协议 (+$1500) — 第2层已解锁")
+                    : LocalizationDB.T("АГЕНТ ОТПУЩЕН В СЕТЬ (+$900) — 2-Й ЭТАЖ ОТКРЫТ", "AGENT RELEASED TO NET (+$900) — FLOOR 2 UNLOCKED", "已释放至网络 (+$900) — 第2层已解锁");
+            }
+        }
+
+        private void BuildKnockoutScreen()
+        {
+            var medical = CreateFullScreenPanel("HRMedical", new Color32(16, 12, 12, 192));
+            _panels[GameScreen.Knockout] = medical;
+            var middle = Vector2.one * 0.5f;
+
+            var clipboard = CreateBox(medical.transform, "Clipboard", Vector2.zero, new Vector2(780f, 638f), middle, middle, middle, Color.clear);
+            clipboard.GetComponent<Image>().raycastTarget = true;
+            AddSubtleCardTexture(clipboard.transform, "UI", "knockout_clipboard_bg.png", 1f);
+
+            CreateIndieText(clipboard.transform, "MedicalStamp",
+                LocalizationDB.T("МЕДПУНКТ HR", "HR MEDICAL", "HR 医务室"),
+                34, new Color32(152, 28, 28, 255), new Vector2(8f, 122f), new Vector2(480f, 48f),
+                TextAnchor.MiddleCenter, middle, middle, heavy: true);
+
+            _knockoutBodyText = CreateIndieText(clipboard.transform, "Recovery",
+                LocalizationDB.FormatT(
+                    "Привели в чувство в холле.\nУдержание за инцидент: ${0}.\nСнаряжение и пропуски сохранены.",
+                    "Revived in the main lobby.\nIncident fine: ${0}.\nGear and keycards preserved.", 0),
+                21, ColSepiaInk, new Vector2(8f, 10f), new Vector2(490f, 150f),
+                TextAnchor.MiddleCenter, middle, middle, heavy: false);
+            _knockoutBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            // Real clickable chunky Indie button (works by mouse click AND Space!)
+            var btnAnchor = CreateBox(clipboard.transform, "RecoverBtnAnchor", new Vector2(8f, -138f), new Vector2(364f, 68f),
+                middle, middle, middle, Color.clear);
+            btnAnchor.GetComponent<Image>().raycastTarget = false;
+
+            CreateIndieStickerButton(btnAnchor.transform, "Btn_KnockoutRecover",
+                LocalizationDB.T("ПРОБЕЛ — ВСТАТЬ В СТРОЙ", "SPACE — GET BACK UP", "空格 — 重返岗位"),
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                Vector2.zero, new Vector2(364f, 68f), () =>
+                {
+                    if (PlayerFPSController.Instance != null)
+                        PlayerFPSController.Instance.RecoverFromKnockout();
+                    else
+                        GameStateManager.Instance?.SetScreen(GameScreen.Playing);
+                }, fontSize: 20, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+        }
+
+        private void RefreshKnockoutScreen()
+        {
+            var gsm = GameStateManager.Instance;
+            int fine = gsm != null ? gsm.LastKnockoutFine : 0;
+            if (_knockoutBodyText != null)
+            {
+                _knockoutBodyText.text = LocalizationDB.FormatT(
+                    "Привели в чувство в холле.\nУдержание за инцидент: ${0}.\nСнаряжение и пропуски сохранены.",
+                    "Revived in the main lobby.\nIncident fine: ${0}.\nGear and keycards preserved.",
+                    fine);
+            }
+        }
+
+        private void ShowBanner(string text, float duration)
+        {
+            _bannerQueue.Clear();
+            DisplayBannerImmediate(text, duration);
+        }
+
+        private void EnqueueBanner(string text, float duration)
+        {
+            if (_hudBannerObj == null || _hudBannerText == null) return;
+            if (_bannerTimer <= 0f || !_hudBannerObj.activeSelf)
+            {
+                DisplayBannerImmediate(text, duration);
+            }
+            else
+            {
+                _bannerQueue.Enqueue((text, duration));
+            }
+        }
+
+        private void DisplayBannerImmediate(string text, float duration)
+        {
+            if (_hudBannerObj == null || _hudBannerText == null) return;
+            _hudBannerText.text = text;
+            _hudBannerObj.SetActive(true);
+            _bannerTimer = Mathf.Max(1.2f, duration);
+        }
+
+        // ============================================================
+        // PROCEDURAL VECTOR UI SPRITES (ZERO MISSING GLYPHS)
+        // ============================================================
+        private void BuildProceduralSprites()
+        {
+            _heartSprite = CreateHeartSprite(48);
+            _boltSprite = CreateBoltSprite(48);
+            _coffeeSprite = CreateCoffeeSprite(48);
+            _tapeReelSprite = CreateTapeReelSprite(64);
+            _checkBoxEmptySprite = CreateCheckboxSprite(32, false);
+            _checkBoxCheckedSprite = CreateCheckboxSprite(32, true);
+            _knobSprite = CreateCircleSprite(48);
+            _slotNeedleDownSprite = CreateTrianglePointerSprite(48, pointDown: true);
+            _slotNeedleUpSprite = CreateTrianglePointerSprite(48, pointDown: false);
+            _hitmarkerSprite = CreateHitmarkerSprite(64);
+            _damageVignetteSprite = CreateRadialVignetteSprite(256);
+            _frogBadgeSprite = CreateFrogBadgeSprite(40);
+            _solderGlowSprite = CreateRadialGlowSprite(64);
+        }
+
+        private static Sprite CreateHitmarkerSprite(int size)
+        {
+            // Real 4-tick '×' FPS hitmarker with dark ink outline for legibility over bright marble & dark walnut
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            Vector2[] starts =
+            {
+                new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.14f),
+                new Vector2(0.14f, 0.86f), new Vector2(0.86f, 0.86f)
+            };
+            Vector2[] ends =
+            {
+                new Vector2(0.37f, 0.37f), new Vector2(0.63f, 0.37f),
+                new Vector2(0.37f, 0.63f), new Vector2(0.63f, 0.63f)
+            };
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    float minD = 99f;
+                    for (int s = 0; s < 4; s++)
+                    {
+                        float d = DistanceToSegment(nx, ny, starts[s].x, starts[s].y, ends[s].x, ends[s].y);
+                        if (d < minD) minD = d;
+                    }
+                    float coreA = Mathf.Clamp01((0.036f - minD) * size * 0.9f + 0.5f);
+                    float outlineA = Mathf.Clamp01((0.062f - minD) * size * 0.9f + 0.5f);
+                    if (outlineA <= 0.01f)
+                    {
+                        px[y * size + x] = new Color32(0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        byte rgb = (byte)Mathf.RoundToInt(Mathf.Lerp(20f, 255f, coreA));
+                        px[y * size + x] = new Color32(rgb, rgb, rgb, (byte)Mathf.RoundToInt(outlineA * 255f));
+                    }
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateRadialVignetteSprite(int size)
+        {
+            // Radial edge-only arterial crimson damage vignette (100% clear center, dramatic red edges)
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float dy = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = ((x + 0.5f) / size) * 2f - 1f;
+                    // Elliptical distance weighted slightly stronger on screen corners/edges
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float edge = Mathf.Clamp01((r - 0.54f) / 0.62f);
+                    float smooth = edge * edge * (3f - 2f * edge);
+                    byte a = (byte)Mathf.RoundToInt(smooth * 240f);
+                    px[y * size + x] = new Color32(198, 18, 28, a);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateFrogBadgeSprite(int size)
+        {
+            // Crisp minimal Jaba-Frog head silhouette (two popped eyes + rounded frog head)
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    float headDx = (nx - 0.50f) / 0.40f;
+                    float headDy = (ny - 0.40f) / 0.28f;
+                    bool inHead = headDx * headDx + headDy * headDy <= 1f;
+                    float eyeL = Vector2.Distance(new Vector2(nx, ny), new Vector2(0.28f, 0.72f));
+                    float eyeR = Vector2.Distance(new Vector2(nx, ny), new Vector2(0.72f, 0.72f));
+                    bool inEyes = eyeL <= 0.16f || eyeR <= 0.16f;
+                    bool inPupils = eyeL <= 0.065f || eyeR <= 0.065f;
+                    bool inSmile = ny >= 0.30f && ny <= 0.35f && nx >= 0.28f && nx <= 0.72f;
+                    bool solid = (inHead || inEyes) && !inPupils && !inSmile;
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(solid ? 255 : 0));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateRadialGlowSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float dy = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = ((x + 0.5f) / size) * 2f - 1f;
+                    float r = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    float glow = r * r;
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(glow * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateTrianglePointerSprite(int size, bool pointDown)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            Vector2[] outer = pointDown
+                ? new[] { new Vector2(0.06f, 0.94f), new Vector2(0.94f, 0.94f), new Vector2(0.50f, 0.08f) }
+                : new[] { new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.06f), new Vector2(0.50f, 0.92f) };
+            Vector2[] inner = pointDown
+                ? new[] { new Vector2(0.20f, 0.84f), new Vector2(0.80f, 0.84f), new Vector2(0.50f, 0.24f) }
+                : new[] { new Vector2(0.20f, 0.16f), new Vector2(0.80f, 0.16f), new Vector2(0.50f, 0.76f) };
+            float halfStep = 0.5f / size;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    float outA = PointInPolygonSupersampled(nx, ny, outer, halfStep);
+                    if (outA <= 0.01f)
+                    {
+                        px[y * size + x] = new Color32(0, 0, 0, 0);
+                        continue;
+                    }
+                    float inA = PointInPolygonSupersampled(nx, ny, inner, halfStep);
+                    // Crisp #14110F ink outline + bright crimson/amber fill
+                    byte r = (byte)Mathf.RoundToInt(Mathf.Lerp(20f, 245f, inA));
+                    byte g = (byte)Mathf.RoundToInt(Mathf.Lerp(17f, 72f, inA));
+                    byte b = (byte)Mathf.RoundToInt(Mathf.Lerp(15f, 44f, inA));
+                    px[y * size + x] = new Color32(r, g, b, (byte)Mathf.RoundToInt(outA * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateCircleSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            float c = (size - 1) * 0.5f;
+            float r = size * 0.44f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - c;
+                    float dy = y - c;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((r - dist) * 0.85f + 0.5f);
+                    // Subtle warm metallic rim shading inside circle
+                    float rim = Mathf.Clamp01((dist - (r - 2.6f)) / 2.6f);
+                    byte rgb = (byte)Mathf.RoundToInt(Mathf.Lerp(255f, 214f, rim));
+                    px[y * size + x] = new Color32(rgb, (byte)Mathf.RoundToInt(rgb * 0.96f), (byte)Mathf.RoundToInt(rgb * 0.88f), (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        }
+
+        private static Sprite CreateCheckboxSprite(int size, bool checkedState)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    bool onBorder = nx >= 0.08f && nx <= 0.92f && ny >= 0.08f && ny <= 0.92f &&
+                                    (nx <= 0.19f || nx >= 0.81f || ny <= 0.19f || ny >= 0.81f);
+                    bool onCheck = false;
+                    if (checkedState)
+                    {
+                        float d1 = DistanceToSegment(nx, ny, 0.24f, 0.50f, 0.43f, 0.30f);
+                        float d2 = DistanceToSegment(nx, ny, 0.43f, 0.30f, 0.77f, 0.72f);
+                        onCheck = Mathf.Min(d1, d2) <= 0.075f;
+                    }
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)((onBorder || onCheck) ? 255 : 0));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static float DistanceToSegment(float px, float py, float ax, float ay, float bx, float by)
+        {
+            float dx = bx - ax;
+            float dy = by - ay;
+            float lenSq = dx * dx + dy * dy;
+            float t = lenSq > 1e-6f ? Mathf.Clamp01(((px - ax) * dx + (py - ay) * dy) / lenSq) : 0f;
+            float cx = ax + t * dx;
+            float cy = ay + t * dy;
+            return Mathf.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+        }
+
+        private Image CreateChecklistBox(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = _checkBoxEmptySprite;
+            img.color = ColBrass;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = new Vector2(18f, 18f);
+            return img;
+        }
+
+        private Text CreateChecklistLabel(Transform parent, string name, string text, float width)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var txt = go.AddComponent<Text>();
+            txt.font = GetIndieBoldFont();
+            txt.text = text;
+            txt.fontSize = 15;
+            txt.color = IndieCream;
+            txt.alignment = TextAnchor.MiddleLeft;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+            txt.rectTransform.sizeDelta = new Vector2(width, 22f);
+            return txt;
+        }
+
+        private static Sprite CreateHeartSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = Mathf.Abs((x + 0.5f) / size - .5f);
+                    // Rounded lobes over a tapered point; signed distances retain the notch at HUD size.
+                    float lobe = Vector2.Distance(new Vector2(nx, ny), new Vector2(.22f, .67f)) - .24f;
+                    float tip = Mathf.Max(ny - .65f, Mathf.Max(.06f - ny, nx * 1.34f - ny + .06f));
+                    float alpha = Mathf.Clamp01(.5f - Mathf.Min(lobe, tip) * size);
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateBoltSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            Vector2[] poly =
+            {
+                new Vector2(0.58f, 0.95f),
+                new Vector2(0.20f, 0.46f),
+                new Vector2(0.47f, 0.46f),
+                new Vector2(0.36f, 0.05f),
+                new Vector2(0.80f, 0.55f),
+                new Vector2(0.53f, 0.55f)
+            };
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    float alpha = PointInPolygonSupersampled(nx, ny, poly, 0.5f / size);
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateCoffeeSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f) / size;
+                    bool on = false;
+
+                    // Saucer base
+                    if (ny >= 0.12f && ny <= 0.19f && nx >= 0.14f && nx <= 0.78f) on = true;
+                    // Cup body (tapered slightly toward bottom)
+                    float taper = Mathf.Lerp(0.06f, 0f, Mathf.Clamp01((ny - 0.21f) / 0.42f));
+                    if (ny >= 0.21f && ny <= 0.63f && nx >= 0.18f + taper && nx <= 0.72f - taper) on = true;
+                    // Cup handle (hollow ring on right)
+                    float hx = (nx - 0.73f) / 0.14f;
+                    float hy = (ny - 0.44f) / 0.14f;
+                    float hr = Mathf.Sqrt(hx * hx + hy * hy);
+                    if (nx >= 0.68f && hr <= 1.0f && hr >= 0.55f) on = true;
+                    // Two subtle steam wisps above rim
+                    if (ny >= 0.70f && ny <= 0.90f)
+                    {
+                        float wave = Mathf.Sin((ny - 0.70f) * 24f) * 0.03f;
+                        if (Mathf.Abs(nx - (0.36f + wave)) < 0.032f || Mathf.Abs(nx - (0.54f - wave)) < 0.032f)
+                            on = true;
+                    }
+
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(on ? 255 : 0));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateTapeReelSprite(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float dy = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = ((x + 0.5f) / size) * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx);
+                    float alpha = 0f;
+
+                    // Outer flange rim + inner hub + 3 spokes (real 1998 cassette reel silhouette)
+                    if (r <= 0.94f && r >= 0.24f)
+                    {
+                        float spokeWave = Mathf.Cos(ang * 3f);
+                        bool inOuterRim = r >= 0.76f;
+                        bool inInnerHub = r <= 0.42f;
+                        bool inSpoke = spokeWave > 0.52f;
+                        if (inOuterRim || inInnerHub || inSpoke)
+                        {
+                            float outerEdge = Mathf.Clamp01((0.94f - r) * 24f);
+                            float innerEdge = Mathf.Clamp01((r - 0.24f) * 24f);
+                            alpha = Mathf.Min(outerEdge, innerEdge);
+                        }
+                    }
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static float PointInPolygonSupersampled(float x, float y, Vector2[] poly, float halfStep)
+        {
+            int hits = 0;
+            for (int sy = -1; sy <= 1; sy += 2)
+            {
+                for (int sx = -1; sx <= 1; sx += 2)
+                {
+                    if (IsPointInPolygon(x + sx * halfStep * 0.5f, y + sy * halfStep * 0.5f, poly)) hits++;
+                }
+            }
+            return hits * 0.25f;
+        }
+
+        private static bool IsPointInPolygon(float x, float y, Vector2[] poly)
+        {
+            bool inside = false;
+            int n = poly.Length;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                if (((poly[i].y > y) != (poly[j].y > y)) &&
+                    (x < (poly[j].x - poly[i].x) * (y - poly[i].y) / ((poly[j].y - poly[i].y) + 1e-6f) + poly[i].x))
+                {
+                    inside = !inside;
+                }
+            }
+            return inside;
+        }
+
+        // ============================================================
+        // CLEAN UGUI HELPERS
+        // ============================================================
+        private void CreateHudIcon(Transform parent, string name, Sprite sprite, Color color, float w, float h)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = new Vector2(w, h);
+            var shadow = go.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.72f);
+            shadow.effectDistance = new Vector2(1.4f, -1.4f);
+        }
+
+        private Text CreateHudRowValue(Transform parent, string name, string initial, float width, Color color, int fontSize = 0)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var txt = go.AddComponent<Text>();
+            txt.font = GetIndieHeavyFont();
+            txt.text = initial;
+            txt.fontSize = fontSize > 0 ? fontSize : (name == "HudHpVal" || name == "HudStaminaVal" ? 26 : 20);
+            txt.color = color;
+            txt.alignment = TextAnchor.MiddleLeft;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+            txt.rectTransform.sizeDelta = new Vector2(width, 32f);
+            return txt;
+        }
+
+        private static void CreateHudSpacer(Transform parent, float width)
+        {
+            var go = new GameObject("Spacer");
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(width, 10f);
+        }
+
+        private GameObject CreateKeycapBadge(Transform parent, string keyLabel, float width, float height)
+        {
+            return CreateKeycapBadge(parent, keyLabel, width, height, out _);
+        }
+
+        private GameObject CreateKeycapBadge(Transform parent, string keyLabel, float width, float height, out Text keyText)
+        {
+            var cap = new GameObject("Keycap_" + keyLabel);
+            cap.transform.SetParent(parent, false);
+            var bg = cap.AddComponent<Image>();
+            bg.color = ColKeycapBg;
+            bg.raycastTarget = false;
+            bg.rectTransform.sizeDelta = new Vector2(width, height);
+
+            // Physical beveled keycap underside edge + brass rim
+            var bevel = cap.AddComponent<Shadow>();
+            bevel.effectColor = ColKeycapEdge;
+            bevel.effectDistance = new Vector2(0f, -2.5f);
+
+            var rim = cap.AddComponent<Outline>();
+            rim.effectColor = ColBrass;
+            rim.effectDistance = new Vector2(1.2f, -1.2f);
+
+            keyText = CreateText(cap.transform, "KeyLbl", keyLabel, keyLabel.Length > 2 ? 12 : 15, ColBrass,
+                Vector2.zero, new Vector2(width - 4f, height - 2f), TextAnchor.MiddleCenter, true, anchorCenter: true);
+            keyText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return cap;
+        }
+
+        private Button CreateKeycapActionButton(Transform parent, string name, string keyLabel, string label,
+            Vector2 pos, Vector2 size, Color bgColor, Color textColor, Action onClick)
+        {
+            return CreateKeycapActionButton(parent, name, keyLabel, label, pos, size, bgColor, textColor, onClick, out _);
+        }
+
+        private Button CreateKeycapActionButton(Transform parent, string name, string keyLabel, string label,
+            Vector2 pos, Vector2 size, Color bgColor, Color textColor, Action onClick, out Text labelText)
+        {
+            var box = CreateBox(parent, name, pos, size, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), bgColor);
+            var btn = box.AddComponent<Button>();
+            var colors = btn.colors;
+            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.16f);
+            colors.pressedColor = Color.Lerp(bgColor, Color.black, 0.18f);
+            btn.colors = colors;
+            btn.onClick.AddListener(() => onClick?.Invoke());
+
+            float capW = Mathf.Max(32f, 14f + keyLabel.Length * 11f);
+            var cap = CreateKeycapBadge(box.transform, keyLabel, capW, 30f);
+            var capRt = cap.GetComponent<RectTransform>();
+            capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
+            capRt.anchoredPosition = new Vector2(20f, 0f);
+
+            float textLeft = 32f + capW;
+            var txtGo = new GameObject("Label");
+            txtGo.transform.SetParent(box.transform, false);
+            labelText = txtGo.AddComponent<Text>();
+            labelText.font = BodyFont != null ? BodyFont : DisplayFont;
+            labelText.text = label;
+            labelText.fontSize = 20;
+            labelText.color = textColor;
+            labelText.alignment = TextAnchor.MiddleLeft;
+            labelText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            labelText.verticalOverflow = VerticalWrapMode.Overflow;
+            labelText.raycastTarget = false;
+            var trt = labelText.rectTransform;
+            trt.anchorMin = new Vector2(0f, 0f);
+            trt.anchorMax = new Vector2(1f, 1f);
+            trt.offsetMin = new Vector2(textLeft, 6f);
+            trt.offsetMax = new Vector2(-18f, -6f);
+
+            return btn;
+        }
+
+        private static void AddSubtleCardTexture(Transform cardTransform, string subFolder, string fileName, float alpha)
+        {
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources(subFolder, fileName);
+            if (tex == null) return;
+            var bgGo = new GameObject("CardSurfaceArt");
+            bgGo.transform.SetParent(cardTransform, false);
+            var raw = bgGo.AddComponent<RawImage>();
+            raw.texture = tex;
+            raw.color = new Color(1f, 1f, 1f, alpha);
+            raw.raycastTarget = false;
+            StretchFull(raw.rectTransform, 4f);
+        }
+
+        private GameObject CreateFullScreenPanel(string name, Color bgColor)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_canvas.transform, false);
+            var img = go.AddComponent<Image>();
+            img.color = bgColor;
+            img.raycastTarget = bgColor.a > 0.01f;
+            StretchFull(img.rectTransform);
+            return go;
+        }
+
+        private static GameObject CreateBox(Transform parent, string name, Vector2 pos, Vector2 size,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.color = color;
+            var rt = img.rectTransform;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return go;
+        }
+
+        private Text CreateText(Transform parent, string name, string content, int fontSize, Color color,
+            Vector2 pos, Vector2 size, TextAnchor align, bool displayFont,
+            bool anchorBottomLeft = false, bool anchorBottomRight = false, bool anchorTopRight = false, bool anchorCenter = false)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var txt = go.AddComponent<Text>();
+            txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;
+            txt.text = content;
+            txt.fontSize = fontSize;
+            txt.color = color;
+            txt.alignment = align;
+            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+
+            var rt = txt.rectTransform;
+            if (anchorBottomLeft) { rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0f); }
+            else if (anchorBottomRight) { rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f); }
+            else if (anchorTopRight) { rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f); }
+            else if (anchorCenter) { rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f); }
+            else { rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f); }
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return txt;
+        }
+
+        private Button CreateButton(Transform parent, string name, string label, Vector2 pos, Vector2 size,
+            Color bgColor, Color textColor, Action onClick, bool anchorTopRight = false)
+        {
+            Vector2 anchor = anchorTopRight ? new Vector2(1f, 1f) : new Vector2(0f, 1f);
+            var box = CreateBox(parent, name, pos, size, anchor, anchor, anchor, bgColor);
+            var btn = box.AddComponent<Button>();
+            var colors = btn.colors;
+            colors.highlightedColor = Color.Lerp(bgColor, Color.white, 0.16f);
+            colors.pressedColor = Color.Lerp(bgColor, Color.black, 0.18f);
+            btn.colors = colors;
+            btn.onClick.AddListener(() => onClick?.Invoke());
+
+            var txt = CreateText(box.transform, "Label", label, 20, textColor, Vector2.zero, size - new Vector2(20f, 8f),
+                TextAnchor.MiddleCenter, true, anchorCenter: true);
+            txt.raycastTarget = false;
+            return btn;
+        }
+
+        private void CreateLabeledSlider(Transform parent, string label, float yPos, float initialVal, float minVal, float maxVal, Action<float> onChanged)
+        {
+            CreateText(parent, "Lbl_" + label, label, 19, ColIvory, new Vector2(62f, yPos), new Vector2(432f, 28f), TextAnchor.MiddleLeft, false);
+
+            var sliderGo = CreateBox(parent, "Slider_" + label, new Vector2(62f, yPos - 32f), new Vector2(432f, 24f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Color32(16, 12, 12, 255));
+            var slider = sliderGo.AddComponent<Slider>();
+            slider.minValue = minVal;
+            slider.maxValue = maxVal;
+
+            var fillArea = new GameObject("FillArea");
+            fillArea.transform.SetParent(sliderGo.transform, false);
+            var fillAreaRt = fillArea.AddComponent<RectTransform>();
+            StretchFull(fillAreaRt, 2f);
+
+            var fill = CreateBox(fillArea.transform, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), ColBrass);
+            slider.fillRect = fill.GetComponent<RectTransform>();
+
+            var handle = CreateBox(sliderGo.transform, "Handle", Vector2.zero, new Vector2(18f, 28f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), ColIvory);
+            slider.handleRect = handle.GetComponent<RectTransform>();
+            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.value = Mathf.Clamp(initialVal, minVal, maxVal);
+            slider.onValueChanged.AddListener(v => onChanged?.Invoke(v));
+        }
+
+        private static Texture2D _menuShade;
+        private static Sprite _edgeSprite;
+        private static void AddBrassOutline(GameObject go, float thickness)
+        {
+            var frame=new GameObject("Frame").AddComponent<Image>();
+            if(!_edgeSprite)
+            {
+                var tex=Texture2D.whiteTexture;
+                _edgeSprite=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect,Vector4.one);
+            }
+            frame.sprite=_edgeSprite; frame.type=Image.Type.Sliced;frame.fillCenter=false;
+            frame.pixelsPerUnitMultiplier=1/Mathf.Max(1,thickness);
+
+            frame.transform.SetParent(go.transform,false);
+            frame.color=ColBrass;
+            frame.raycastTarget=false;
+            StretchFull(frame.rectTransform);
+        }
+
+        private static void AddTextShadow(Text txt)
+        {
+            var sh = txt.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.78f);
+            sh.effectDistance = new Vector2(1.6f, -1.6f);
+        }
+
+        private static void StretchFull(RectTransform rt, float inset = 0f)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(inset, inset);
+            rt.offsetMax = new Vector2(-inset, -inset);
+        }
+    }
+}
+

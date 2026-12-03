@@ -1,0 +1,16 @@
+[
+  {
+    "find": "            Place(\"f2_ceiling_plain\",new Vector3(0,4.4f,7.5f),0,new Vector3(6,1,16.5f),parent:_architecture);\n            Place(\"f2_ceiling_plain\",new Vector3(0,4.4f,-22.5f),0,new Vector3(6,1,1.5f),parent:_architecture);",
+    "replace": "            // The authored lift crown reaches 7.145m. Enclose raised vestibules above it;\n            // retain the office ceiling, boss aperture, lift transforms and all walkable geometry.\n            Place(\"f2_ceiling_plain\",new Vector3(0,4.4f,4.5f),0,new Vector3(6,1,13.5f),parent:_architecture);\n            LiftCeilingVestibule(18f,24f);\n            LiftCeilingVestibule(-24f,-21f);"
+  },
+  {
+    "find": "        static void WallRun(Vector3 a,Vector3 b,bool glass=false)",
+    "replace": "        static void LiftCeilingVestibule(float minZ,float maxZ)\n        {\n            const float top=7.35f,office=4.4f;\n            float middle=(minZ+maxZ)*.5f,halfDepth=(maxZ-minZ)*.5f;\n            var roof=Place(\"f2_ceiling_plain\",new Vector3(0,top,middle),0,new Vector3(6,1,halfDepth),parent:_architecture);\n            roof.name=\"F2_LiftVestibule_RaisedCeiling\";\n            // Existing CAD slab also supplies opaque vertical returns; no colliders/routes change.\n            foreach(float x in new[]{-6f,6f})\n            {\n                var side=Place(\"f2_ceiling_plain\",new Vector3(x,(top+office)*.5f,middle),0,new Vector3((top-office)*.5f,1,halfDepth),parent:_architecture);\n                side.transform.rotation=Quaternion.Euler(0,0,90);side.name=\"F2_LiftVestibule_SideReturn\";\n            }\n            foreach(float z in new[]{minZ,maxZ})\n            {\n                var end=Place(\"f2_ceiling_plain\",new Vector3(0,(top+office)*.5f,z),0,new Vector3(6,1,(top-office)*.5f),parent:_architecture);\n                end.transform.rotation=Quaternion.Euler(90,0,0);end.name=\"F2_LiftVestibule_EndReturn\";\n            }\n        }\n        static void WallRun(Vector3 a,Vector3 b,bool glass=false)"
+  },
+  {
+    "find": "Place(\"f2_ceiling_light\",new Vector3(x,4.30f,z),parent:_architecture);",
+    "replace": "Place(\"f2_ceiling_light\",new Vector3(x,z>=18?7.25f:4.30f,z),parent:_architecture);",
+    "count": 2,
+    "replace_count": 1
+  }
+]

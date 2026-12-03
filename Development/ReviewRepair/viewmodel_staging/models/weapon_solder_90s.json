@@ -1,0 +1,10 @@
+{
+  "name": "weapon_solder_90s",
+  "source": "Assets\\Models\\Weapons\\weapon_solder_90s.glb",
+  "sourceSHA": "15e4b06c7325eb72c684156a3b50a5abcbcf503d99a80a23bfe17a6c034fa7d9",
+  "sha256": "dd972ff939e4b761e5948cb679eaa475c372ec316d849273b214c2ec3eca8029",
+  "bytes": 1766192,
+  "triangles": 16820,
+  "images": 2,
+  "singleSided": true
+}

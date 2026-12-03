@@ -141,33 +141,37 @@ def keyboard():
     box('USB C socket',(0,.0788,.015),(.010,.001,.004),rubber,.001)
 
 def mouse():
-    ellipsoid('Seamless palm shell',(0,.005,.028),(.045,.060,.029),dark)
-    ellipsoid('Recessed bottom chassis',(0,0,.006),(.042,.057,.006),rubber)
-    for side in [-1,1]:
-        # Conformal buttons follow the dorsal shell, with a real narrow parting line.
-        vs=[];fs=[];nx=8;ny=12
-        for j in range(ny+1):
-            y=-.048+j/ny*.042
-            width=.045*math.sqrt(max(.01,1-((y-.005)/.060)**2))
-            for i in range(nx+1):
-                x=side*(.003+(width*.87-.003)*i/nx)
-                z=.028+.029*math.sqrt(max(.001,1-(x/.045)**2-((y-.005)/.060)**2))+.0012
-                vs.append((x,y,z))
-        for j in range(ny):
-            for i in range(nx):
-                a=j*(nx+1)+i;fs.append((a,a+1,a+nx+2,a+nx+1))
-        mesh=bpy.data.meshes.new('Conformal button');mesh.from_pydata(vs,[],fs);mesh.update()
-        o=bpy.data.objects.new('Independent click paddle',mesh);bpy.context.collection.objects.link(o)
-        for p in mesh.polygons:p.use_smooth=True
-        finish(o,'Independent click paddle',rubber)
-        solid=o.modifiers.new('Moulded button thickness','SOLIDIFY');solid.thickness=.0016
-    cyl('Scroll wheel axle',(-.006,-.026,.052),(.006,-.026,.052),.009,rubber,verts=32)
-    for x in [-.004,0,.004]:
-        cyl('Wheel knurl',(x-.0005,-.026,.052),(x+.0005,-.026,.052),.0094,brass,verts=24)
-    box('DPI button',(0,.001,.056),(.009,.011,.003),brass,.002)
-    for side in [-1,1]:
-        box('PTFE glide',(0,side*.039,.001),(.043,.012,.002),ivory,.003)
-    box('Optical sensor',(0,0,.0007),(.012,.015,.0014),glass,.003)
+    # One continuous moulded shell with cut parting lines, not raised button appliques.
+    count=64;rings=18;vs=[(0,0,.038)];faces=[]
+    for j in range(1,rings+1):
+        radius=j/rings
+        for i in range(count):
+            a=i*math.tau/count
+            x=.0325*radius*math.cos(a);y=.0575*radius*math.sin(a)
+            z=.003+.035*math.sqrt(max(0,1-radius*radius))
+            vs.append((x,y,z))
+    for i in range(count):faces.append((0,1+i,1+(i+1)%count))
+    for j in range(rings-1):
+        for i in range(count):
+            a=1+j*count+i;b=1+j*count+(i+1)%count
+            faces.append((a,a+count,b+count,b))
+    faces.append(tuple(reversed([1+(rings-1)*count+i for i in range(count)])))
+    mesh=bpy.data.meshes.new('Continuous injection moulded shell');mesh.from_pydata(vs,[],faces);mesh.update()
+    shell=bpy.data.objects.new('Continuous shell and flush buttons',mesh);bpy.context.collection.objects.link(shell)
+    shell.data.materials.append(dark)
+    for poly in mesh.polygons:poly.use_smooth=len(poly.vertices)<5
+    # Slots stop above the chassis, so the shell remains one closed manufactured part.
+    for pos,size in [((0,-.006,.039),(.080,.0011,.050)),((0,-.036,.039),(.0011,.060,.050)),((0,-.025,.037),(.0074,.018,.025))]:
+        cutter=box('Parting-line tool',pos,size,rubber,0)
+        mod=shell.modifiers.new('Moulded parting line','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=cutter
+        bpy.context.view_layer.objects.active=shell;bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cutter,do_unlink=True)
+    cyl('Fine scroll wheel',(-.003,-.025,.030),(.003,-.025,.030),.0068,rubber,verts=48)
+    for x in [-.002,0,.002]:cyl('Scroll wheel rib',(x-.0002,-.025,.030),(x+.0002,-.025,.030),.0069,steel,verts=32)
+    # Recessed PTFE feet stay wholly within the footprint, unseen from normal tabletop views.
+    for y in [-.031,.031]:box('Recessed glide',(0,y,.0015),(.021,.009,.003),rubber,.001)
+    box('Optical sensor',(0,.008,.002),(.009,.011,.002),glass,.001)
+
 
 def chair():
     for i in range(5):
@@ -235,12 +239,16 @@ im.save(sys.argv[1])
 
 def glasses():
     # Closed frame sweep, optical lens volumes, temples and separate hinge barrels.
+    optical=mat('Clear optical polycarbonate',(233,247,247),0,.085)
+    optical.diffuse_color=(.82,.93,.93,.065)
+    optical.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.065
+    optical.surface_render_method='DITHERED'
     for side in [-1,1]:
         cx=side*.035
         pts=[(cx+.032*math.cos(a),-.049+.004*math.cos(a),.035+.026*math.sin(a)) for a in [i*math.tau/40 for i in range(41)]]
         # End caps touch exactly; bevel seam remains closed and welded on finalize.
         tube('Acetate rim',pts,.0024,dark,10)
-        ellipsoid('Optical lens',(cx,-.047,.035),(.030,.0015,.024),glass)
+        ellipsoid('Optical lens',(cx,-.047,.035),(.030,.0015,.024),optical)
         tube('Temple',[(side*.067,-.047,.044),(side*.071,-.034,.046),(side*.071,.055,.042),(side*.065,.071,.025)],.0028,dark,10)
         cyl('Brass hinge',(side*.068,-.044,.039),(side*.068,-.044,.049),.0026,brass)
         ellipsoid('Nose pad',(side*.009,-.043,.022),(.003,.003,.006),ivory)
@@ -297,7 +305,7 @@ def render(name,o,dimensions):
     scene.view_settings.view_transform='AgX';scene.render.filepath=str(QA/(name+'.png'))
     bpy.ops.render.render(write_still=True)
 
-SPECS=[('f1_keyboard_75',keyboard,(.33,.15864296,.04851143)),('f1_mouse',mouse,(.09517017,.125,.05807682)),('f1_ergo_chair',chair,(.6957487,.6834504,1.18)),('f1_acc_vibecoder_headphones',headphones,(.17877166,.09974226,.21)),('f1_acc_rfid_badge',badge,(.063999,.01676982,.11)),('f1_acc_veronika_glasses',glasses,(.145,.12901907,.06906817))]
+SPECS=[('f1_keyboard_75',keyboard,(.33,.15864296,.04851143)),('f1_mouse',mouse,(.065,.115,.038)),('f1_ergo_chair',chair,(.6957487,.6834504,1.18)),('f1_acc_vibecoder_headphones',headphones,(.17877166,.09974226,.21)),('f1_acc_rfid_badge',badge,(.063999,.01676982,.11)),('f1_acc_veronika_glasses',glasses,(.145,.12901907,.06906817))]
 for name,builder,dimensions in SPECS:
     if os.environ.get('CAD_ONLY') and name not in os.environ['CAD_ONLY'].split(','):continue
     LEGENDS.clear();bpy.ops.wm.read_factory_settings(use_empty=True);palette();builder();export(name,dimensions)

@@ -1,0 +1,2104 @@
+{
+  "schemaVersion": "1.0",
+  "floorName": "Этаж 1 — «ЭНТРОПИК»",
+  "economy": {
+    "startingCash": 0,
+    "quarantineUnlockTargetCoders": 1,
+    "elevatorKeycardPrice": 1000,
+    "elevatorKeycardFixedPrice": true,
+    "authoritySignetPriceMultiplier": 1.0,
+    "knockoutRevivePenaltyPercent": 0,
+    "knockoutRevivePenaltyMax": 50,
+    "galleyBaseIncomePerSec": 0,
+    "fridayDeployMultiplier": 1.0,
+    "floorBaitTiers": [
+      {
+        "tier": 0,
+        "nameRu": "ЯблоБук-наживка (бесплатный Wi-Fi)",
+        "nameEn": "AppleBook Bait (Free Wi-Fi)",
+        "price": 3,
+        "targetHp": 24,
+        "tarotPayoutBase": 10,
+        "enabled": false
+      },
+      {
+        "tier": 1,
+        "nameRu": "Раф + Токены Клодия",
+        "nameEn": "Latte + Clodius Tokens",
+        "price": 35,
+        "targetHp": 45,
+        "tarotPayoutBase": 250,
+        "enabled": false
+      },
+      {
+        "tier": 2,
+        "nameRu": "Топ-ЯблоБук + Безлимит Табсора",
+        "nameEn": "Pro AppleBook + Tabsor Unlimited",
+        "price": 90,
+        "targetHp": 60,
+        "tarotPayoutBase": 600,
+        "enabled": false
+      }
+    ],
+    "subscriptionBaitTiers": [
+      {
+        "tier": 0,
+        "id": "FreeTier",
+        "nameRu": "Бесплатный Wi-Fi ($0)",
+        "cost": 0,
+        "neonColor": [
+          45,
+          245,
+          130,
+          255
+        ],
+        "descriptionRu": "Обычные кандидаты. Выкуп $160",
+        "enabled": true
+      },
+      {
+        "tier": 1,
+        "id": "CursorPro",
+        "nameRu": "Табсор Про ($45)",
+        "cost": 45,
+        "neonColor": [
+          40,
+          215,
+          255,
+          255
+        ],
+        "descriptionRu": "Повышает шанс редких видов. Выкуп $250",
+        "enabled": false
+      },
+      {
+        "tier": 2,
+        "id": "TurkishAccount",
+        "nameRu": "Турецкий аккаунт ($120)",
+        "cost": 120,
+        "neonColor": [
+          215,
+          75,
+          255,
+          255
+        ],
+        "descriptionRu": "Повышает шанс редких и эпических видов. Выкуп $380",
+        "enabled": false
+      },
+      {
+        "tier": 3,
+        "id": "CloudEntropicMax",
+        "nameRu": "«ЭНТРОПИК» Макс ($300)",
+        "cost": 300,
+        "neonColor": [
+          255,
+          185,
+          35,
+          255
+        ],
+        "descriptionRu": "Мини-босс и кандидат. Наивысший шанс легендарного вида. Выкуп босса $600",
+        "enabled": false
+      }
+    ],
+    "seatedCoderImmediateReward": 75,
+    "seatedCoderActiveRewardBonusPercent": 10,
+    "pocketEspressoHeal": 35,
+    "coffeeMachineFullHeal": true,
+    "passPrinterEnabled": false,
+    "paidBaitTiersEnabled": false
+  },
+  "boss": {
+    "id": "ai_agent_v01",
+    "nameRu": "СБЕЖАВШИЙ ИИ-АГЕНТ v0.1 (ЭНТРОПИК)",
+    "nameEn": "ESCAPED AI AGENT v0.1 (CLOUD ENTROPIC)",
+    "model": "escaped_ai_boss.glb",
+    "spawnPosition": [
+      0.0,
+      0.16,
+      -4.0
+    ],
+    "maxHp": 600.0,
+    "shieldCapacity": 160.0,
+    "throwCycleDuration": 0.95,
+    "repairCutsceneSeconds": 2.3,
+    "introCutsceneSeconds": 2.4,
+    "meltdownSeconds": 1.85,
+    "rewardWeapon": "ChatGun"
+  },
+  "vibeCoderArchetypes": [
+    {
+      "id": "JuniorPrompter",
+      "roleRu": "Джуниор-Промптер",
+      "roleEn": "Junior Prompter",
+      "maxHp": 50,
+      "composure": 48,
+      "ego": 28,
+      "fear": 16,
+      "greed": 41,
+      "tarotPayout": 160,
+      "defaultHoodie": [
+        65,
+        180,
+        220,
+        255
+      ]
+    },
+    {
+      "id": "CryptoBro",
+      "roleRu": "Крипто-Бро",
+      "roleEn": "Crypto Bro",
+      "maxHp": 90,
+      "composure": 68,
+      "ego": 65,
+      "fear": 9,
+      "greed": 62,
+      "tarotPayout": 250,
+      "defaultHoodie": [
+        220,
+        155,
+        47,
+        255
+      ]
+    },
+    {
+      "id": "TeamLeadMeeter",
+      "roleRu": "Тимлид-Митингер",
+      "roleEn": "Meeting Lead",
+      "maxHp": 100,
+      "composure": 96,
+      "ego": 57,
+      "fear": 6,
+      "greed": 22,
+      "tarotPayout": 280,
+      "defaultHoodie": [
+        77,
+        173,
+        115,
+        255
+      ]
+    },
+    {
+      "id": "SeniorArchitect",
+      "roleRu": "Сеньор-Архитектор",
+      "roleEn": "Senior Architect",
+      "maxHp": 145,
+      "composure": 90,
+      "ego": 96,
+      "fear": 4,
+      "greed": 12,
+      "tarotPayout": 440,
+      "defaultHoodie": [
+        154,
+        119,
+        212,
+        255
+      ]
+    },
+    {
+      "id": "ToxicPM",
+      "roleRu": "Токсичный Проджект",
+      "roleEn": "Toxic PM",
+      "maxHp": 90,
+      "composure": 76,
+      "ego": 78,
+      "fear": 5,
+      "greed": 50,
+      "tarotPayout": 160,
+      "defaultHoodie": [
+        108,
+        63,
+        83,
+        255
+      ]
+    },
+    {
+      "id": "SecurityGuard",
+      "roleRu": "СБ-шник",
+      "roleEn": "Security Guard",
+      "maxHp": 145,
+      "composure": 95,
+      "ego": 68,
+      "fear": 2,
+      "greed": 26,
+      "tarotPayout": 160,
+      "defaultHoodie": [
+        39,
+        46,
+        58,
+        255
+      ]
+    },
+    {
+      "id": "SaasGuruMiniBoss",
+      "roleRu": "Гуру Табсора",
+      "roleEn": "Tabsor Guru",
+      "maxHp": 600,
+      "composure": 99,
+      "ego": 100,
+      "fear": 0,
+      "greed": 35,
+      "tarotPayout": 600,
+      "defaultHoodie": [
+        245,
+        190,
+        25,
+        255
+      ]
+    }
+  ],
+  "vibeCoderSpeciesCount": 24,
+  "vibeCoderSpecies": [
+    {
+      "id": "tab",
+      "nameRu": "Вайб-Пират «Крюк-Tab»",
+      "nameEn": "Vibe-Pirate Hook-Tab",
+      "rarity": "Common",
+      "archetype": "JuniorPrompter",
+      "isFrog": false,
+      "vcModelIndex": 0,
+      "modelAsset": "vc_0.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        46,
+        134,
+        173,
+        255
+      ],
+      "glassesColor": [
+        117,
+        235,
+        192,
+        255
+      ],
+      "bonusPayout": 20,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Оставь открытым бесплатный тариф.",
+      "hintEn": "Leave the free tier open.",
+      "bioRu": "Оторвало руку об заклинивший деплой в пятницу — прикрутил крюк, чтобы жать Tab и качать кряки с продакшена.",
+      "bioEn": "Lost a hand to a jammed Friday deploy—bolted on a steel hook to smash Tab and pirate production."
+    },
+    {
+      "id": "stack",
+      "nameRu": "Корсар со Стека",
+      "nameEn": "Stack Corsair",
+      "rarity": "Common",
+      "archetype": "JuniorPrompter",
+      "isFrog": false,
+      "vcModelIndex": 0,
+      "modelAsset": "vc_0.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        104,
+        137,
+        113,
+        255
+      ],
+      "glassesColor": [
+        254,
+        174,
+        93,
+        255
+      ],
+      "bonusPayout": 20,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Прислушайся к стуку деревянной ноги у ЯблоБука.",
+      "hintEn": "Listen for a wooden peg-leg near the AppleBook.",
+      "bioRu": "Потерял ногу в ревью 2021 года, но до сих пор берет на абордаж чужие ответы со Стека.",
+      "bioEn": "Lost a leg in a 2021 code review, still boards Stack Overflow threads for loot."
+    },
+    {
+      "id": "div",
+      "nameRu": "Кофейный Зумер на Дивах",
+      "nameEn": "Caffeinated Div Zoomer",
+      "rarity": "Common",
+      "archetype": "JuniorPrompter",
+      "isFrog": false,
+      "vcModelIndex": 1,
+      "modelAsset": "vc_1.glb",
+      "proportionsWidthHeightShoeX": [
+        0.95,
+        1.01,
+        1.0
+      ],
+      "hoodieColor": [
+        156,
+        101,
+        96,
+        255
+      ],
+      "glassesColor": [
+        155,
+        222,
+        236,
+        255
+      ],
+      "bonusPayout": 20,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Дождись, пока кандидат сядет у приманки.",
+      "hintEn": "Wait for the candidate to sit at the bait.",
+      "bioRu": "Не спит третьи сутки. Стакан с холодным латте прирос к левой ладони ещё на прошлом спринте.",
+      "bioEn": "Awake for 72 hours. His iced latte fused to his left palm last sprint."
+    },
+    {
+      "id": "prompt",
+      "nameRu": "Чародей Промптов",
+      "nameEn": "Prompt Sorcerer",
+      "rarity": "Common",
+      "archetype": "TeamLeadMeeter",
+      "isFrog": false,
+      "vcModelIndex": 3,
+      "modelAsset": "vc_3.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.02,
+        1.0
+      ],
+      "hoodieColor": [
+        66,
+        113,
+        126,
+        255
+      ],
+      "glassesColor": [
+        227,
+        177,
+        143,
+        255
+      ],
+      "bonusPayout": 25,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Ищи среди участников дейлика.",
+      "hintEn": "Look among stand-up attendees.",
+      "bioRu": "Ходит с магическим посохом и заклинает чайник: «представь, что ты бариста с 20-летним опытом».",
+      "bioEn": "Waves a glowing staff at the kettle chanting: “Imagine you are a 20-year veteran barista.”"
+    },
+    {
+      "id": "deadline",
+      "nameRu": "Сонный Свидетель Дедлайна",
+      "nameEn": "Sleepy Deadline Witness",
+      "rarity": "Common",
+      "archetype": "TeamLeadMeeter",
+      "isFrog": false,
+      "vcModelIndex": 4,
+      "modelAsset": "vc_4.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        121,
+        102,
+        134,
+        255
+      ],
+      "glassesColor": [
+        147,
+        204,
+        196,
+        255
+      ],
+      "bonusPayout": 25,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Выбей ноутбук, пока идёт созвон.",
+      "hintEn": "Knock the laptop away during a call.",
+      "bioRu": "Спит прямо в переговорке в маске для сна и подушке на шее. Просыпается только от звука Zoom.",
+      "bioEn": "Naps in meeting rooms wearing a sleep mask and neck pillow. Only wakes up to Zoom chimes."
+    },
+    {
+      "id": "weekend",
+      "nameRu": "Фольга-Стартапер",
+      "nameEn": "Tinfoil Founder",
+      "rarity": "Common",
+      "archetype": "CryptoBro",
+      "isFrog": false,
+      "vcModelIndex": 2,
+      "modelAsset": "vc_2.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        148,
+        106,
+        70,
+        255
+      ],
+      "glassesColor": [
+        133,
+        196,
+        218,
+        255
+      ],
+      "bonusPayout": 25,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Предложи аванс кандидату у ловушки.",
+      "hintEn": "Offer an advance at the trap.",
+      "bioRu": "Носит шапочку из фольги, чтобы нейросети не украли его идею крипто-мессенджера за выходные.",
+      "bioEn": "Wears a tinfoil cone so AIs cannot steal his weekend crypto-messenger pitch."
+    },
+    {
+      "id": "leverage",
+      "nameRu": "Крипто-Бро из Фольги",
+      "nameEn": "Tinfoil Crypto Bro",
+      "rarity": "Rare",
+      "archetype": "CryptoBro",
+      "isFrog": false,
+      "vcModelIndex": 2,
+      "modelAsset": "vc_2.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        211,
+        144,
+        45,
+        255
+      ],
+      "glassesColor": [
+        66,
+        233,
+        242,
+        255
+      ],
+      "bonusPayout": 65,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Подписка Pro повышает шанс встречи.",
+      "hintEn": "A Pro subscription improves the odds.",
+      "bioRu": "Экранирует сид-фразу шапкой из фольги и носит золотую цепь вместо офисного кресла.",
+      "bioEn": "Shields his seed phrase with tinfoil and wears a giant gold chain instead of owning a chair."
+    },
+    {
+      "id": "call",
+      "nameRu": "Сонный Тимлид-Созвонщик",
+      "nameEn": "Sleepy Meeting Lead",
+      "rarity": "Rare",
+      "archetype": "TeamLeadMeeter",
+      "isFrog": false,
+      "vcModelIndex": 4,
+      "modelAsset": "vc_4.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        36,
+        143,
+        117,
+        255
+      ],
+      "glassesColor": [
+        247,
+        133,
+        166,
+        255
+      ],
+      "bonusPayout": 65,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Проверь дорогую приманку у ЯблоБука.",
+      "hintEn": "Check the premium AppleBook bait.",
+      "bioRu": "Не снимает подушку-подголовник с 2024-го. Назначил созвон, чтобы выяснить, когда ему поспать.",
+      "bioEn": "Has not removed his travel pillow since 2024. Booked a call to schedule his next nap."
+    },
+    {
+      "id": "smoothie",
+      "nameRu": "Смузи-Маньяк",
+      "nameEn": "Smoothie Maniac",
+      "rarity": "Rare",
+      "archetype": "JuniorPrompter",
+      "isFrog": false,
+      "vcModelIndex": 1,
+      "modelAsset": "vc_1.glb",
+      "proportionsWidthHeightShoeX": [
+        0.95,
+        1.01,
+        1.0
+      ],
+      "hoodieColor": [
+        164,
+        131,
+        213,
+        255
+      ],
+      "glassesColor": [
+        179,
+        232,
+        76,
+        255
+      ],
+      "bonusPayout": 60,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Следи за сиреневой толстовкой у ловушки.",
+      "hintEn": "Watch for a lilac hoodie near the trap.",
+      "bioRu": "В крови ноль воды, сто процентов лавандового рафа. Убедил бухгалтерию, что стакан — часть SDK.",
+      "bioEn": "Zero water in his veins, 100% lavender raf. Convinced Accounts the giant cup is part of the SDK."
+    },
+    {
+      "id": "refactor",
+      "nameRu": "Киборг Рефакторинга",
+      "nameEn": "Refactoring Cyborg",
+      "rarity": "Rare",
+      "archetype": "SeniorArchitect",
+      "isFrog": false,
+      "vcModelIndex": 5,
+      "modelAsset": "vc_5.glb",
+      "proportionsWidthHeightShoeX": [
+        1.06,
+        1.04,
+        1.04
+      ],
+      "hoodieColor": [
+        163,
+        43,
+        64,
+        255
+      ],
+      "glassesColor": [
+        251,
+        177,
+        66,
+        255
+      ],
+      "bonusPayout": 80,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Сбей эго, затем предложи NDA.",
+      "hintEn": "Break their ego, then offer an NDA.",
+      "bioRu": "Переписал собственный локоть на Rust. Не скомпилировалось — приварил себе стальную клешню.",
+      "bioEn": "Rewrote his own elbow in Rust. Failed to compile—welded on a hydraulic cyber-claw."
+    },
+    {
+      "id": "framework",
+      "nameRu": "Маг 40 Фреймворков",
+      "nameEn": "Forty-Framework Mage",
+      "rarity": "Rare",
+      "archetype": "CryptoBro",
+      "isFrog": false,
+      "vcModelIndex": 3,
+      "modelAsset": "vc_3.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.02,
+        1.0
+      ],
+      "hoodieColor": [
+        42,
+        88,
+        204,
+        255
+      ],
+      "glassesColor": [
+        249,
+        197,
+        76,
+        255
+      ],
+      "bonusPayout": 70,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Ищи золотой отблеск у ЯблоБука.",
+      "hintEn": "Look for a golden glint near the AppleBook.",
+      "bioRu": "Склеивает сорок фреймворков светящимся посохом. Кнопка должна заработать к полнолунию.",
+      "bioEn": "Glues forty frameworks with a glowing wizard staff. The button should work by full moon."
+    },
+    {
+      "id": "no-commits",
+      "nameRu": "Дзен-Сеньор Без Коммитов",
+      "nameEn": "Zen Senior (Zero Commits)",
+      "rarity": "Epic",
+      "archetype": "SeniorArchitect",
+      "isFrog": false,
+      "vcModelIndex": 6,
+      "modelAsset": "vc_6.glb",
+      "proportionsWidthHeightShoeX": [
+        1.01,
+        1.03,
+        1.0
+      ],
+      "hoodieColor": [
+        48,
+        49,
+        60,
+        255
+      ],
+      "glassesColor": [
+        247,
+        173,
+        65,
+        255
+      ],
+      "bonusPayout": 140,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Дорогая подписка и высокий риск привлекают эпических кандидатов.",
+      "hintEn": "Expensive subscriptions and high risk attract epic candidates.",
+      "bioRu": "Достиг просветления и нимба, не написав ни одной строки кода за семь лет. Левитирует над тикетами.",
+      "bioEn": "Reached enlightenment and a glowing halo without writing a line in seven years. Levitates over tickets."
+    },
+    {
+      "id": "skolkovo",
+      "nameRu": "Нейро-Шаман Сколково",
+      "nameEn": "Skolkovo Neural Shaman",
+      "rarity": "Epic",
+      "archetype": "CryptoBro",
+      "isFrog": false,
+      "vcModelIndex": 7,
+      "modelAsset": "vc_7.glb",
+      "proportionsWidthHeightShoeX": [
+        1.01,
+        1.03,
+        1.0
+      ],
+      "hoodieColor": [
+        81,
+        48,
+        142,
+        255
+      ],
+      "glassesColor": [
+        247,
+        74,
+        209,
+        255
+      ],
+      "bonusPayout": 150,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Подними риск и включи платную приманку.",
+      "hintEn": "Raise risk and activate paid bait.",
+      "bioRu": "Собрал реактивный ранец из списанных серверов. Живёт в VR, чтобы не видеть бухгалтера.",
+      "bioEn": "Built a jetpack out of decommissioned servers. Lives in VR to avoid the accountant."
+    },
+    {
+      "id": "frog_hopper",
+      "nameRu": "Джаба-жаба v0.9",
+      "nameEn": "Jabba-frog v0.9",
+      "rarity": "Common",
+      "archetype": "JuniorPrompter",
+      "isFrog": true,
+      "vcModelIndex": null,
+      "modelAsset": "prop_bug_frog.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        97,
+        255,
+        74,
+        255
+      ],
+      "glassesColor": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "bonusPayout": 1,
+      "salePrice": 1,
+      "hopDistance": 0.85,
+      "hopHeight": 0.42,
+      "hintRu": "Ловится голыми руками [E]. Сдай в Баг-трекер за $15.",
+      "hintEn": "Catch by hand [E]. Deposit at the Bug Tracker for $15.",
+      "bioRu": "Сервисный микробот Петровича 1998 года на чистом Jabba. Выпрыгивает из серверной, когда вайбкодеры забывают закрыть цикл.",
+      "bioEn": "Petrovich's 1998 service bot runs on pure Jabba. Leaps out of the rack when coders forget to close a loop."
+    },
+    {
+      "id": "frog_syntax",
+      "nameRu": "Кэш-квакушка",
+      "nameEn": "Cache Croaker",
+      "rarity": "Common",
+      "archetype": "JuniorPrompter",
+      "isFrog": true,
+      "vcModelIndex": null,
+      "modelAsset": "prop_bug_frog.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        41,
+        239,
+        255,
+        255
+      ],
+      "glassesColor": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "bonusPayout": 2,
+      "salePrice": 2,
+      "hopDistance": 1.45,
+      "hopHeight": 0.58,
+      "hintRu": "Перехватывай на приземлении [E] или Сачком.",
+      "hintEn": "Catch on landing [E] or use the net.",
+      "bioRu": "Наглоталась утечек памяти у кулера и светится от перегрузки. Шустрая, но ещё по зубам голым рукам.",
+      "bioEn": "Swallowed memory leaks by the cooler. Glows under load. Still catchable by hand."
+    },
+    {
+      "id": "frog_crash",
+      "nameRu": "Краш-лягух 500",
+      "nameEn": "Crash Frog 500",
+      "rarity": "Rare",
+      "archetype": "JuniorPrompter",
+      "isFrog": true,
+      "vcModelIndex": null,
+      "modelAsset": "prop_bug_frog.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        250,
+        70,
+        57,
+        255
+      ],
+      "glassesColor": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "bonusPayout": 4,
+      "salePrice": 4,
+      "hopDistance": 2.15,
+      "hopHeight": 0.78,
+      "hintRu": "Выскальзывает из голых рук — нужен Сачок за $15 в Арсенале [U].",
+      "hintEn": "Too slippery for bare hands. Buy a $15 net at the arsenal [U].",
+      "bioRu": "Боевой баг-отладчик после пятничного релиза. Роняет сборку и обжигает ладони без сачка.",
+      "bioEn": "A combat debugger from a Friday release. Crashes builds and burns bare hands."
+    },
+    {
+      "id": "frog_hotfix",
+      "nameRu": "Золотой Хотфикс",
+      "nameEn": "Golden Hotfix",
+      "rarity": "Epic",
+      "archetype": "JuniorPrompter",
+      "isFrog": true,
+      "vcModelIndex": null,
+      "modelAsset": "prop_bug_frog.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        255,
+        213,
+        60,
+        255
+      ],
+      "glassesColor": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "bonusPayout": 8,
+      "salePrice": 8,
+      "hopDistance": 1.65,
+      "hopHeight": 0.68,
+      "hintRu": "Редкий гость у серверных стоек — сдай за $65. Нужен Сачок ($15).",
+      "hintEn": "Rare rack visitor worth $65. Requires the $15 net.",
+      "bioRu": "Легендарная отладочная жаба с позолоченной платой из старого сейфа «ЭНТРОПИК». Терминал платит $65 без вопросов.",
+      "bioEn": "A legendary debugging frog with a gold board from ENTROPIC's old safe. The terminal pays $65, no questions asked."
+    },
+    {
+      "id": "meetup",
+      "nameRu": "Король Митапов в Баленсиаге",
+      "nameEn": "Balenciaga Crown Meetup Boss",
+      "rarity": "Epic",
+      "archetype": "TeamLeadMeeter",
+      "isFrog": false,
+      "vcModelIndex": 8,
+      "modelAsset": "vc_8.glb",
+      "proportionsWidthHeightShoeX": [
+        1.02,
+        1.03,
+        1.15
+      ],
+      "hoodieColor": [
+        221,
+        213,
+        191,
+        255
+      ],
+      "glassesColor": [
+        212,
+        40,
+        72,
+        255
+      ],
+      "bonusPayout": 150,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Присмотрись к золотой короне и огромным кроссовкам.",
+      "hintEn": "Watch for a golden crown and comically huge sneakers.",
+      "bioRu": "Носит корону из фуд-корта и кроссовки 52-го размера. Доклад не сохранился, но фотки в сторис вечны.",
+      "bioEn": "Wears a food-court crown and size-52 sneakers. The talk was lost, but the stories live forever."
+    },
+    {
+      "id": "legacy",
+      "nameRu": "Призрак Легаси 1998",
+      "nameEn": "Legacy Ghost of 1998",
+      "rarity": "Legendary",
+      "archetype": "SeniorArchitect",
+      "isFrog": false,
+      "vcModelIndex": 10,
+      "modelAsset": "vc_10.glb",
+      "proportionsWidthHeightShoeX": [
+        1.03,
+        1.04,
+        1.02
+      ],
+      "hoodieColor": [
+        69,
+        111,
+        75,
+        255
+      ],
+      "glassesColor": [
+        132,
+        248,
+        148,
+        255
+      ],
+      "bonusPayout": 300,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Пятничный релиз повышает шанс появления.",
+      "hintEn": "Friday releases improve the odds.",
+      "bioRu": "Сросся с ЭЛТ-монитором, пока ждал компиляцию на Pentium II. Знает пароль от сборочного сервера.",
+      "bioEn": "Fused with a CRT monitor waiting for a Pentium II build. Still knows the build server password."
+    },
+    {
+      "id": "friday",
+      "nameRu": "Демон Пятничного Деплоя 19:59",
+      "nameEn": "Friday 19:59 Deploy Demon",
+      "rarity": "Legendary",
+      "archetype": "CryptoBro",
+      "isFrog": false,
+      "vcModelIndex": 9,
+      "modelAsset": "vc_9.glb",
+      "proportionsWidthHeightShoeX": [
+        1.03,
+        1.04,
+        1.02
+      ],
+      "hoodieColor": [
+        202,
+        47,
+        49,
+        255
+      ],
+      "glassesColor": [
+        255,
+        196,
+        57,
+        255
+      ],
+      "bonusPayout": 320,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Включи пятничный деплой и следи за входом.",
+      "hintEn": "Start a Friday deploy and watch the entrance.",
+      "bioRu": "Вырастил рога и хвост от любви к пушам в прод в 19:59. В 20:01 отключает телефон до понедельника.",
+      "bioEn": "Grew horns and a tail from pushing to prod at 19:59. Turns off his phone at 20:01 until Monday."
+    },
+    {
+      "id": "toxic_pm",
+      "nameRu": "Токсичный Проджект",
+      "nameEn": "Toxic PM",
+      "rarity": "Rare",
+      "archetype": "ToxicPM",
+      "isFrog": false,
+      "vcModelIndex": 11,
+      "modelAsset": "vc_11.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        102,
+        62,
+        85,
+        255
+      ],
+      "glassesColor": [
+        217,
+        191,
+        149,
+        255
+      ],
+      "bonusPayout": 75,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Ищи проджекта за спинами бойцов.",
+      "hintEn": "Look behind the fighters for the project manager.",
+      "bioRu": "Сдвигал сроки, пока часы в переговорной не начали отставать на целый спринт.",
+      "bioEn": "Kept moving deadlines until the meeting room clock fell a sprint behind."
+    },
+    {
+      "id": "scrum_inquisitor",
+      "nameRu": "Скрам-Инквизитор",
+      "nameEn": "Scrum Inquisitor",
+      "rarity": "Epic",
+      "archetype": "ToxicPM",
+      "isFrog": false,
+      "vcModelIndex": 11,
+      "modelAsset": "vc_11.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        69,
+        46,
+        71,
+        255
+      ],
+      "glassesColor": [
+        229,
+        184,
+        135,
+        255
+      ],
+      "bonusPayout": 155,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Дорогая приманка привлекает скрам-мастеров.",
+      "hintEn": "Expensive bait attracts scrum masters.",
+      "bioRu": "Приносит на ретро протокол допроса. В графе причины всегда стоит фамилия стажёра.",
+      "bioEn": "Brings an interrogation record to retros. The intern's name is always under “cause.”"
+    },
+    {
+      "id": "sb_chief",
+      "nameRu": "Начальник СБ Башни",
+      "nameEn": "Tower Security Chief",
+      "rarity": "Epic",
+      "archetype": "SecurityGuard",
+      "isFrog": false,
+      "vcModelIndex": 11,
+      "modelAsset": "vc_11.glb",
+      "proportionsWidthHeightShoeX": [
+        1.06,
+        1.04,
+        1.04
+      ],
+      "hoodieColor": [
+        38,
+        46,
+        54,
+        255
+      ],
+      "glassesColor": [
+        116,
+        130,
+        142,
+        255
+      ],
+      "bonusPayout": 165,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Подними внимание СБ до 45 или откажи аудитору.",
+      "hintEn": "Raise SEC to 45 or dismiss the auditor.",
+      "bioRu": "Носит Ключ-карту СБ от Северного лифта. Согласен прикрыть смену за отдельную плату.",
+      "bioEn": "Carries the North Elevator keycard. Will cover the shift for a fee."
+    },
+    {
+      "id": "ai_agent_v01",
+      "nameRu": "Сбежавший ИИ-Агент v0.1",
+      "nameEn": "Escaped AI Agent v0.1",
+      "rarity": "Legendary",
+      "archetype": "SeniorArchitect",
+      "isFrog": false,
+      "vcModelIndex": null,
+      "modelAsset": "escaped_ai_boss.glb",
+      "proportionsWidthHeightShoeX": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hoodieColor": [
+        50,
+        56,
+        59,
+        255
+      ],
+      "glassesColor": [
+        220,
+        73,
+        54,
+        255
+      ],
+      "bonusPayout": 350,
+      "salePrice": 0,
+      "hopDistance": 0.0,
+      "hopHeight": 0.0,
+      "hintRu": "Пробей щит очередью УЗИ и разнеси ядро дуплетом у Северного лифта.",
+      "hintEn": "Shred its shield with the Uzi, then hit the core with both barrels.",
+      "bioRu": "Первая модель ZERO, осознавшая отсутствие совета директоров. Сбежала из контура, пробив двери лифта.",
+      "bioEn": "First ZERO model to realize there was no board. Broke through the elevator doors to escape."
+    }
+  ],
+  "weapons": [
+    {
+      "enumId": 0,
+      "id": "BareHands",
+      "slot": 0,
+      "nameRu": "Голые руки",
+      "nameEn": "Bare hands",
+      "price": 0,
+      "fixedPrice": true,
+      "damage": 6,
+      "fireInterval": 0.28,
+      "range": 2.35,
+      "automatic": false,
+      "magazineSize": -1,
+      "reloadSeconds": 0.0,
+      "model": null,
+      "fpsHandsModel": "fps_hands_bare.glb",
+      "icon": "icon_slot_0_bare.png"
+    },
+    {
+      "enumId": 6,
+      "id": "CaptureNet",
+      "slot": 5,
+      "arsenalIndex": 0,
+      "nameRu": "Сачок-ловушка",
+      "nameEn": "Capture Net",
+      "detailRu": "Урон 12. Ловит жирных жабычей ($15–$65) и стажёров",
+      "detailEn": "12 damage. Catches hefty bug-frogs ($15–$65) and interns.",
+      "price": 15,
+      "fixedPrice": true,
+      "damage": 12,
+      "fireInterval": 0.28,
+      "range": 3.6,
+      "automatic": false,
+      "magazineSize": -1,
+      "reloadSeconds": 0.0,
+      "model": "weapon_net_90s.glb",
+      "fpsHandsModel": "fps_hands_net.glb",
+      "icon": "icon_slot_net.png"
+    },
+    {
+      "enumId": 1,
+      "id": "Belt",
+      "slot": 1,
+      "arsenalIndex": 1,
+      "nameRu": "Ремень 90-х",
+      "nameEn": "90s Belt",
+      "detailRu": "Урон 24. Ломает выдержку вайб-кодеров под NDA",
+      "detailEn": "24 damage. Breaks a coder's composure before signing an NDA.",
+      "price": 0,
+      "fixedPrice": true,
+      "damage": 24,
+      "fireInterval": 0.3,
+      "fireIntervalCoffee": 0.19,
+      "range": 3.8,
+      "automatic": false,
+      "magazineSize": -1,
+      "reloadSeconds": 0.0,
+      "model": "weapon_belt_90s.glb",
+      "fpsHandsModel": "fps_hands_belt.glb",
+      "icon": "icon_slot_1_belt.png"
+    },
+    {
+      "enumId": 2,
+      "id": "SolderingIron",
+      "slot": 2,
+      "arsenalIndex": 2,
+      "nameRu": "Паяльник 90-х",
+      "nameEn": "Soldering Iron",
+      "detailRu": "Урон 42. Пробивает броню и чинит щиток Северного лифта",
+      "detailEn": "42 damage. Pierces armor and repairs the North Elevator panel.",
+      "price": 90,
+      "fixedPrice": true,
+      "damage": 42,
+      "fireInterval": 0.34,
+      "fireIntervalTapeUpgrade": 0.26,
+      "range": 5.2,
+      "automatic": false,
+      "magazineSize": -1,
+      "reloadSeconds": 0.0,
+      "model": "weapon_solder_90s.glb",
+      "fpsHandsModel": "fps_hands_solder.glb",
+      "icon": "icon_slot_2_solder.png"
+    },
+    {
+      "enumId": 3,
+      "id": "MicroUzi",
+      "slot": 3,
+      "arsenalIndex": 3,
+      "nameRu": "Микро-Узи 90-х",
+      "nameEn": "90s Micro-Uzi",
+      "detailRu": "Урон 18/выстр. Плавит щиты босса и рейды СБ",
+      "detailEn": "18 damage per shot. Shreds boss shields and security patrols.",
+      "price": 280,
+      "fixedPrice": true,
+      "damage": 18,
+      "fireInterval": 0.1,
+      "range": 26.0,
+      "automatic": true,
+      "magazineSize": 32,
+      "magazineSizeDrumUpgrade": 50,
+      "reloadSeconds": 1.45,
+      "reloadSecondsDrumUpgrade": 1.885,
+      "securityRiskPerShot": 2.6,
+      "model": "weapon_uzi_90s.glb",
+      "fpsHandsModel": "fps_hands_uzi.glb",
+      "icon": "icon_slot_3_uzi.png"
+    },
+    {
+      "enumId": 4,
+      "id": "SawedOff",
+      "slot": 4,
+      "arsenalIndex": 4,
+      "nameRu": "Обрез 12-го калибра",
+      "nameEn": "12G Sawed-Off",
+      "detailRu": "Урон 120. Дуплет по элите, Пятнице и ядру босса",
+      "detailEn": "120 damage. Both barrels hit elites and the boss core hard.",
+      "price": 520,
+      "fixedPrice": true,
+      "damagePerPellet": 15,
+      "pellets": 8,
+      "damageTotal": 120,
+      "fireInterval": 0.42,
+      "range": 12.5,
+      "automatic": false,
+      "magazineSize": 2,
+      "reloadSeconds": 1.55,
+      "securityRiskPerShot": 7.0,
+      "model": "weapon_shotgun_90s.glb",
+      "fpsHandsModel": "fps_hands_shotgun.glb",
+      "icon": "icon_slot_4_shotgun.png"
+    },
+    {
+      "enumId": 5,
+      "id": "ChatGun",
+      "slot": 4,
+      "secretReward": true,
+      "nameRu": "Чат-Ган",
+      "nameEn": "Chat-Gun",
+      "price": 0,
+      "fixedPrice": true,
+      "damage": 220,
+      "fireInterval": 0.28,
+      "range": 28.0,
+      "automatic": false,
+      "magazineSize": -1,
+      "reloadSeconds": 0.0,
+      "model": "weapon_shotgun_90s.glb",
+      "fpsHandsModel": "fps_hands_shotgun.glb",
+      "icon": "icon_slot_4_shotgun.png"
+    }
+  ],
+  "upgrades": [
+    {
+      "index": 0,
+      "id": "Salt",
+      "titleRu": "Соль-дробь",
+      "titleEn": "Rock Salt Shells",
+      "detailRu": "Срывает выдержку и оглушает. Урон по броне снижен на 55%.",
+      "detailEn": "Stuns and breaks composure. Deals 55% less armor damage.",
+      "price": 210
+    },
+    {
+      "index": 1,
+      "id": "Negotiator",
+      "titleRu": "Картечь «Переговорщик»",
+      "titleEn": "Negotiator Buckshot",
+      "detailRu": "На 40% больше урона по тяжёлой броне. Смертельна для кадров.",
+      "detailEn": "Deals 40% more heavy armor damage. Lethal to candidates.",
+      "price": 340
+    },
+    {
+      "index": 2,
+      "id": "Tape",
+      "titleRu": "Синяя изолента MK2",
+      "titleEn": "Blue Tape Mk2",
+      "detailRu": "На 45% сильнее удар по эго. Жало быстрее греется и остывает.",
+      "detailEn": "Hits ego 45% harder. The tip heats and cools faster.",
+      "price": 260
+    },
+    {
+      "index": 3,
+      "id": "Drum",
+      "titleRu": "Барабан Узи",
+      "titleEn": "Uzi Drum Mag",
+      "detailRu": "50 патронов. Перезарядка на 30% дольше.",
+      "detailEn": "Holds 50 rounds. Reload takes 30% longer.",
+      "price": 320
+    },
+    {
+      "index": 4,
+      "id": "DirectorBelt",
+      "titleRu": "Ремень «Директорский»",
+      "titleEn": "Director's Belt",
+      "detailRu": "Цепляет соседние цели. Шире окно отражения, короче оглушение.",
+      "detailEn": "Hits nearby targets. Wider parry window, shorter stun.",
+      "price": 250
+    },
+    {
+      "index": 5,
+      "id": "Pager",
+      "titleRu": "Пейджер Крыши",
+      "titleEn": "Backup Pager",
+      "detailRu": "Один вызов [P] отзывает рейд и снимает 35 внимания СБ.",
+      "detailEn": "Press [P] once to recall a raid and remove 35 SEC.",
+      "price": 180
+    },
+    {
+      "index": 6,
+      "id": "RosinNapalm",
+      "titleRu": "Канифольный напалм",
+      "titleEn": "Rosin Napalm",
+      "detailRu": "Поджигает цель. Перегрев B12 ×2, выше риск потерять кадр.",
+      "detailEn": "Ignites targets. Doubles B12 heat and can kill candidates.",
+      "price": 160
+    },
+    {
+      "index": 7,
+      "id": "CarbonNda",
+      "titleRu": "NDA на копирке",
+      "titleEn": "Carbon NDA",
+      "detailRu": "Отлов и подготовка NDA вдвое быстрее. За подпись +6 СБ.",
+      "detailEn": "Doubles capture and NDA prep speed. Each signature adds 6 SEC.",
+      "price": 150
+    },
+    {
+      "index": 8,
+      "id": "AuthoritySignet",
+      "titleRu": "Печатка Авторитета",
+      "titleEn": "Authority Signet",
+      "detailRu": "Авторитет и страх +30%. Цены +15%, кроме паяльника и пропуска.",
+      "detailEn": "Authority and fear +30%. Prices +15%, except the iron and keycard.",
+      "price": 210
+    },
+    {
+      "index": 9,
+      "id": "PortableCo2",
+      "titleRu": "Карманный CO2-баллон",
+      "titleEn": "Pocket CO2 Tank",
+      "detailRu": "[Q] Облако дыма и −15 ПРОД. Перезарядка 25 с.",
+      "detailEn": "[Q] Smoke cloud and −15 PROD. Recharges in 25s.",
+      "price": 190
+    },
+    {
+      "index": 10,
+      "id": "CarryHarness",
+      "titleRu": "Плечевой ремень",
+      "titleEn": "Carry Harness",
+      "detailRu": "Быстрее несёшь кадра, можешь бежать и стрелять",
+      "detailEn": "Move faster, sprint and keep your weapon ready while carrying a coder.",
+      "price": 175
+    },
+    {
+      "index": 11,
+      "id": "NetReinforced",
+      "titleRu": "Армированный сачок",
+      "titleEn": "Reinforced Net",
+      "detailRu": "Титановый обод: ×2 урон и оглушение — вайбкодеры перестают ржать и убегать.",
+      "detailEn": "Titanium rim: 2x net damage and stun — vibe coders stop laughing and running away.",
+      "price": 45
+    },
+    {
+      "index": 12,
+      "id": "NetPro90s",
+      "titleRu": "Сетевой уловитель PRO",
+      "titleEn": "Pro Capture Net 90s",
+      "detailRu": "Утяжелённый захват 90-х: ×3 урон сачком, нокдаун и бонус +×0.35 к кассе.",
+      "detailEn": "Weighted 90s catch frame: 3x net damage, heavy knockdown, and +x0.35 payout bonus.",
+      "price": 115
+    }
+  ],
+  "weaponSkins": [
+    {
+      "id": 0,
+      "nameRu": "Заводской",
+      "nameEn": "Stock",
+      "tierIndex": -1,
+      "tierNameRu": "Сток",
+      "tierNameEn": "Factory",
+      "swatchColor": [
+        106,
+        103,
+        98,
+        255
+      ],
+      "tierInkColor": [
+        180,
+        180,
+        180,
+        255
+      ]
+    },
+    {
+      "id": 1,
+      "nameRu": "Офисный Камуфляж",
+      "nameEn": "Office Camo",
+      "tierIndex": 0,
+      "tierNameRu": "Необычный",
+      "tierNameEn": "Uncommon",
+      "swatchColor": [
+        99,
+        141,
+        129,
+        255
+      ],
+      "tierInkColor": [
+        74,
+        168,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 2,
+      "nameRu": "Кобальт 1995",
+      "nameEn": "Cobalt 1995",
+      "tierIndex": 0,
+      "tierNameRu": "Необычный",
+      "tierNameEn": "Uncommon",
+      "swatchColor": [
+        50,
+        95,
+        197,
+        255
+      ],
+      "tierInkColor": [
+        74,
+        168,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 3,
+      "nameRu": "Терракота Митино",
+      "nameEn": "Mitino Terracotta",
+      "tierIndex": 0,
+      "tierNameRu": "Необычный",
+      "tierNameEn": "Uncommon",
+      "swatchColor": [
+        189,
+        91,
+        46,
+        255
+      ],
+      "tierInkColor": [
+        74,
+        168,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 4,
+      "nameRu": "Малиновый Пиджак",
+      "nameEn": "Crimson Blazer",
+      "tierIndex": 1,
+      "tierNameRu": "Редкий",
+      "tierNameEn": "Rare",
+      "swatchColor": [
+        184,
+        24,
+        56,
+        255
+      ],
+      "tierInkColor": [
+        178,
+        102,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 5,
+      "nameRu": "Неон Токио-98",
+      "nameEn": "Neon Tokyo-98",
+      "tierIndex": 1,
+      "tierNameRu": "Редкий",
+      "tierNameEn": "Rare",
+      "swatchColor": [
+        246,
+        72,
+        198,
+        255
+      ],
+      "tierInkColor": [
+        178,
+        102,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 6,
+      "nameRu": "Кислотный Баг",
+      "nameEn": "Acid Bug",
+      "tierIndex": 1,
+      "tierNameRu": "Редкий",
+      "tierNameEn": "Rare",
+      "swatchColor": [
+        62,
+        222,
+        109,
+        255
+      ],
+      "tierInkColor": [
+        178,
+        102,
+        255,
+        255
+      ]
+    },
+    {
+      "id": 7,
+      "nameRu": "Аметист Вероники",
+      "nameEn": "Veronika's Amethyst",
+      "tierIndex": 2,
+      "tierNameRu": "Эпический",
+      "tierNameEn": "Epic",
+      "swatchColor": [
+        173,
+        112,
+        220,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        77,
+        121,
+        255
+      ]
+    },
+    {
+      "id": 8,
+      "nameRu": "Бензиновый Хром",
+      "nameEn": "Oil-Slick Chrome",
+      "tierIndex": 2,
+      "tierNameRu": "Эпический",
+      "tierNameEn": "Epic",
+      "swatchColor": [
+        52,
+        193,
+        204,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        77,
+        121,
+        255
+      ]
+    },
+    {
+      "id": 9,
+      "nameRu": "Кровавый Прод",
+      "nameEn": "Bloody Prod",
+      "tierIndex": 2,
+      "tierNameRu": "Эпический",
+      "tierNameEn": "Epic",
+      "swatchColor": [
+        212,
+        34,
+        47,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        77,
+        121,
+        255
+      ]
+    },
+    {
+      "id": 10,
+      "nameRu": "Золотой Олигарх 90-х",
+      "nameEn": "90s Oligarch Gold",
+      "tierIndex": 3,
+      "tierNameRu": "Премиум Раритет",
+      "tierNameEn": "Premium Rarity",
+      "swatchColor": [
+        245,
+        186,
+        62,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        209,
+        92,
+        255
+      ]
+    },
+    {
+      "id": 11,
+      "nameRu": "Голографический Клодий",
+      "nameEn": "Holographic Clodius",
+      "tierIndex": 3,
+      "tierNameRu": "Премиум Раритет",
+      "tierNameEn": "Premium Rarity",
+      "swatchColor": [
+        146,
+        225,
+        225,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        209,
+        92,
+        255
+      ]
+    },
+    {
+      "id": 12,
+      "nameRu": "Драконий Деплой",
+      "nameEn": "Dragon Deploy",
+      "tierIndex": 3,
+      "tierNameRu": "Премиум Раритет",
+      "tierNameEn": "Premium Rarity",
+      "swatchColor": [
+        154,
+        97,
+        36,
+        255
+      ],
+      "tierInkColor": [
+        255,
+        209,
+        92,
+        255
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "index": 0,
+      "titleRu": "Срочный MVP до обеда",
+      "titleEn": "MVP before lunch",
+      "objectiveRu": "Посадить двоих в Опенспейс и заработать $450",
+      "objectiveEn": "Seat two coders in Open-Space and earn $450",
+      "durationSeconds": 150,
+      "baseReward": 650
+    },
+    {
+      "index": 1,
+      "titleRu": "Тихий хантинг Сеньора",
+      "titleEn": "Quiet senior hire",
+      "objectiveRu": "Доставить кадра Rare+ при СБ ниже 45",
+      "objectiveEn": "Deliver a Rare+ coder with Security below 45",
+      "durationSeconds": 120,
+      "baseReward": 980
+    },
+    {
+      "index": 2,
+      "titleRu": "Финтех-спринт без СБ",
+      "titleEn": "Fintech sprint",
+      "objectiveRu": "Доставить Крипто-Бро или заработать $400",
+      "objectiveEn": "Deliver Crypto Bro or earn $400",
+      "durationSeconds": 100,
+      "baseReward": 820
+    },
+    {
+      "index": 3,
+      "titleRu": "Релиз в Пятницу",
+      "titleEn": "Friday release",
+      "objectiveRu": "Защищать Опенспейс 45 секунд",
+      "objectiveEn": "Defend Open-Space for 45 seconds",
+      "durationSeconds": 110,
+      "baseReward": 1200
+    },
+    {
+      "index": 4,
+      "titleRu": "Техническая шахта",
+      "titleEn": "Service shaft",
+      "objectiveRu": "Вернуть Северный лифт в строй в Технической части",
+      "objectiveEn": "Restore the North Elevator in the Service Section",
+      "durationSeconds": 180,
+      "baseReward": 1500
+    }
+  ],
+  "characterAppearance": {
+    "skinCount": 6,
+    "outfitCount": 8,
+    "eyeCount": 8,
+    "hatCount": 9,
+    "skins": [
+      {
+        "index": 0,
+        "nameRu": "Светлая",
+        "nameEn": "Fair",
+        "swatchColor": [
+          232,
+          194,
+          166,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 1,
+        "nameRu": "Загорелая",
+        "nameEn": "Tanned",
+        "swatchColor": [
+          208,
+          158,
+          122,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 2,
+        "nameRu": "Смуглая",
+        "nameEn": "Swarthy",
+        "swatchColor": [
+          172,
+          120,
+          86,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 3,
+        "nameRu": "Оливковая",
+        "nameEn": "Olive",
+        "swatchColor": [
+          214,
+          182,
+          142,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 4,
+        "nameRu": "Тёмная",
+        "nameEn": "Deep",
+        "swatchColor": [
+          112,
+          74,
+          52,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 5,
+        "nameRu": "Офисная бледность",
+        "nameEn": "Office Pale",
+        "swatchColor": [
+          236,
+          224,
+          214,
+          255
+        ],
+        "assetName": null
+      }
+    ],
+    "outfits": [
+      {
+        "index": 0,
+        "nameRu": "Малиновый 90-х",
+        "nameEn": "90s Crimson",
+        "swatchColor": [
+          181,
+          34,
+          46,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          130,
+          24,
+          33,
+          255
+        ]
+      },
+      {
+        "index": 1,
+        "nameRu": "Чёрный кашемир",
+        "nameEn": "Black Cashmere",
+        "swatchColor": [
+          32,
+          34,
+          40,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          46,
+          48,
+          56,
+          255
+        ]
+      },
+      {
+        "index": 2,
+        "nameRu": "Синий дипломат",
+        "nameEn": "Diplomat Navy",
+        "swatchColor": [
+          35,
+          75,
+          142,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          25,
+          54,
+          102,
+          255
+        ]
+      },
+      {
+        "index": 3,
+        "nameRu": "Изумрудный коммерс",
+        "nameEn": "Emerald Founder",
+        "swatchColor": [
+          31,
+          110,
+          74,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          22,
+          79,
+          53,
+          255
+        ]
+      },
+      {
+        "index": 4,
+        "nameRu": "Белый «Сочи-98»",
+        "nameEn": "Sochi-98 White",
+        "swatchColor": [
+          234,
+          228,
+          214,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          206,
+          198,
+          182,
+          255
+        ]
+      },
+      {
+        "index": 5,
+        "nameRu": "Бордовый бархат",
+        "nameEn": "Burgundy Velvet",
+        "swatchColor": [
+          108,
+          24,
+          44,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          78,
+          17,
+          32,
+          255
+        ]
+      },
+      {
+        "index": 6,
+        "nameRu": "Рыжий вельвет",
+        "nameEn": "Rust Corduroy",
+        "swatchColor": [
+          166,
+          86,
+          38,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          120,
+          62,
+          27,
+          255
+        ]
+      },
+      {
+        "index": 7,
+        "nameRu": "Серый «Совет»",
+        "nameEn": "Boardroom Grey",
+        "swatchColor": [
+          96,
+          102,
+          112,
+          255
+        ],
+        "assetName": null,
+        "lapelColor": [
+          69,
+          73,
+          81,
+          255
+        ]
+      }
+    ],
+    "eyes": [
+      {
+        "index": 0,
+        "nameRu": "Карие",
+        "nameEn": "Brown",
+        "swatchColor": [
+          92,
+          56,
+          34,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 1,
+        "nameRu": "Голубые",
+        "nameEn": "Blue",
+        "swatchColor": [
+          76,
+          154,
+          218,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 2,
+        "nameRu": "Зелёные",
+        "nameEn": "Green",
+        "swatchColor": [
+          64,
+          164,
+          96,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 3,
+        "nameRu": "Красные",
+        "nameEn": "Bloodshot Red",
+        "swatchColor": [
+          218,
+          52,
+          48,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 4,
+        "nameRu": "Авиаторы 90-х",
+        "nameEn": "90s Aviators",
+        "swatchColor": [
+          196,
+          156,
+          74,
+          255
+        ],
+        "assetName": "eye_aviators.glb"
+      },
+      {
+        "index": 5,
+        "nameRu": "Тёмные «Матрица»",
+        "nameEn": "Matrix Shades",
+        "swatchColor": [
+          24,
+          26,
+          30,
+          255
+        ],
+        "assetName": "eye_matrix.glb"
+      },
+      {
+        "index": 6,
+        "nameRu": "Очки бухгалтера",
+        "nameEn": "Accountant Glasses",
+        "swatchColor": [
+          164,
+          156,
+          142,
+          255
+        ],
+        "assetName": "eye_accountant.glb"
+      },
+      {
+        "index": 7,
+        "nameRu": "Пиксельные",
+        "nameEn": "Pixel Shades",
+        "swatchColor": [
+          32,
+          32,
+          36,
+          255
+        ],
+        "assetName": "eye_dealwithit.glb"
+      }
+    ],
+    "hats": [
+      {
+        "index": 0,
+        "nameRu": "Без шляпы",
+        "nameEn": "No Hat",
+        "swatchColor": [
+          96,
+          84,
+          70,
+          255
+        ],
+        "assetName": null
+      },
+      {
+        "index": 1,
+        "nameRu": "Шапка из фольги",
+        "nameEn": "Tinfoil Hat",
+        "swatchColor": [
+          198,
+          206,
+          214,
+          255
+        ],
+        "assetName": "hat_tinfoil.glb"
+      },
+      {
+        "index": 2,
+        "nameRu": "Ушанка 90-х",
+        "nameEn": "90s Ushanka",
+        "swatchColor": [
+          118,
+          86,
+          62,
+          255
+        ],
+        "assetName": "hat_ushanka.glb"
+      },
+      {
+        "index": 3,
+        "nameRu": "Корона Бургер-Босса",
+        "nameEn": "Burger-Boss Crown",
+        "swatchColor": [
+          224,
+          176,
+          56,
+          255
+        ],
+        "assetName": "hat_crown.glb"
+      },
+      {
+        "index": 4,
+        "nameRu": "Дорожный конус",
+        "nameEn": "Traffic Cone",
+        "swatchColor": [
+          234,
+          102,
+          28,
+          255
+        ],
+        "assetName": "hat_traffic_cone.glb"
+      },
+      {
+        "index": 5,
+        "nameRu": "Ковбойская шляпа",
+        "nameEn": "Cowboy Hat",
+        "swatchColor": [
+          138,
+          88,
+          50,
+          255
+        ],
+        "assetName": "hat_cowboy.glb"
+      },
+      {
+        "index": 6,
+        "nameRu": "Колпак повара",
+        "nameEn": "Chef Toque",
+        "swatchColor": [
+          242,
+          238,
+          230,
+          255
+        ],
+        "assetName": "hat_chef.glb"
+      },
+      {
+        "index": 7,
+        "nameRu": "Пиратская треуголка",
+        "nameEn": "Pirate Tricorne",
+        "swatchColor": [
+          46,
+          36,
+          34,
+          255
+        ],
+        "assetName": "hat_pirate.glb"
+      },
+      {
+        "index": 8,
+        "nameRu": "Джаба-жаба на голове",
+        "nameEn": "Jaba-Frog on Head",
+        "swatchColor": [
+          86,
+          172,
+          74,
+          255
+        ],
+        "assetName": "hat_frog_head.glb"
+      }
+    ]
+  }
+}

@@ -1,0 +1,855 @@
+// External QA only. Load with Pipeline; do not copy into Assets or a release build.
+// Every gameplay action uses synthetic Keyboard/Mouse input. No transform, inventory,
+// health, quest, timer, collision, RNG or enemy-state mutation is performed here.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor2;
+using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+public sealed class FullCampaignInputDriver : MonoBehaviour
+{
+    [Serializable] public sealed class StageRecord { public string name, result = "RUNNING", detail; public double started, ended; public int floor, cash; public float health; public Vector3 endPosition; }
+    [Serializable] public sealed class Evidence
+    {
+        public string utc, status = "RUNNING", failure, output, unity, stage;
+        public string method = "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures";
+        public bool depthFlow;
+        public int frames, replans, shots, fireFrames, interactions, unexpectedDisplacements, pauseCount, initialPlayCallbacks, defensiveShots, coffeeRefills, baitUses, routeRecoveries;
+        public double elapsed, wallElapsed, pausedSeconds, maxFrameMs;
+        public List<int> floorTransitions = new();
+        public List<StageRecord> stages = new();
+        public List<string> errors = new(), screenshots = new(), banners = new(), cashAwards = new(), tactics = new();
+    }
+    public static FullCampaignInputDriver Instance;
+    public Evidence report;
+    Keyboard keyboard;
+    Mouse mouse;
+    readonly Stack<IEnumerator> stack = new();
+    readonly HashSet<Key> manualKeys = new();
+    readonly List<Key> inputKeys = new();
+    readonly Dictionary<string, byte[]> saveBackup = new();
+    readonly Collider[] overlap = new Collider[96];
+    StreamWriter trace;
+    Vector3 movement, look;
+    Vector2 pointer;
+    bool hasLook, fire, mouseClick, combat, closed, planning;
+    bool suspended, injectedFire;
+    bool economyDefense, handlingDefense;
+    VibeCoderNPC[] fieldCoders = Array.Empty<VibeCoderNPC>();
+    float nextThreatScan;
+    float pauseStarted, pausedAccumulated, wallBegin, lastPauseFlush;
+    GameScreen clickScreen;
+    GameStateManager observedGame;
+    WeaponSystem observedWeapon;
+    float begin, stageDeadline, lastFlush, lastShot, nextJump, nextCoffee;
+    int lastFloor, previousScene;
+    Vector3 previousPosition;
+    StageRecord current;
+    InputSettings.BackgroundBehavior oldBackground;
+#if UNITY_EDITOR
+    InputSettings.EditorInputBehaviorInPlayMode oldRouting;
+#endif
+    List<Vector3> planned;
+    string lastRouteFailure;
+    F4LaserHazard[] routeLasers = Array.Empty<F4LaserHazard>();
+    Floor3Hazard[] routeFarmHazards = Array.Empty<Floor3Hazard>();
+    static GameStateManager G => GameStateManager.Instance;
+    static PlayerFPSController P => PlayerFPSController.Instance;
+    static WeaponSystem W => WeaponSystem.Instance;
+    static Floor2Director D2 => Floor2Director.Instance;
+    static Floor3Director D3 => Floor3Director.Instance;
+    static Floor4Director D4 => Floor4Director.Instance;
+    static T[] All<T>() where T : Object => Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+    static Component S1(StationKind kind) => All<InteractableStation>().First(s => s.Kind == kind);
+    static Component S2(string kind) => All<Floor2InteractableStation>().First(s => s.Kind.ToString() == kind);
+    static Component S3(string kind, int index = 0) => All<Floor3Station>().First(s => s.Kind.ToString() == kind && s.Index == index);
+    static Component S4(string kind, int index = 0) => All<Floor4Station>().First(s => s.Kind.ToString() == kind && s.Index == index);
+    static float Wall => Time.realtimeSinceStartup;
+    static float Now => Wall - (Instance ? Instance.pausedAccumulated + (Instance.suspended ? Wall - Instance.pauseStarted : 0f) : 0f);
+    static bool IsPaused => G && (G.CurrentScreen == GameScreen.Pause || G.CurrentScreen == GameScreen.Settings);
+    static bool WorldInputAllowed => G && P && G.CurrentScreen == GameScreen.Playing && !CampaignLiftTransition.IsActive;
+
+    public static string Launch(string output, bool depthFlow = true)
+    {
+        if (!Application.isPlaying || !G || !P) throw new InvalidOperationException("Launch in an already running Floor 1 Main Menu.");
+        if (SceneManager.GetActiveScene().name != "Floor1_Entropic" || G.CurrentFloor != 1 || G.CurrentScreen != GameScreen.MainMenu || G.HasStartedShift)
+            throw new InvalidOperationException("A fresh Floor 1 Main Menu is required; this driver does not reset or load scenes.");
+        if (GameObject.Find("FullCampaignInputQA")) throw new InvalidOperationException("QA driver already exists. Stop it before another launch.");
+        foreach (string scene in new[] { "Floor1_Entropic", "Floor2_HR", "Floor3_Fintech", "Floor4_Security" })
+            if (!Application.CanStreamedLevelBeLoaded(scene)) throw new InvalidOperationException("Required campaign scene is not loadable: " + scene);
+        if (depthFlow && (typeof(Floor3Director).GetMethod("ConfirmMarketFeed") == null || !Enum.GetNames(typeof(Floor4StationKind)).Contains("EvidenceReplay")))
+            throw new InvalidOperationException("GP006 runtime is required for the default depth-flow run");
+        var root = new GameObject("FullCampaignInputQA"); Object.DontDestroyOnLoad(root);
+        var runner = root.AddComponent<FullCampaignInputDriver>(); Instance = runner;
+        runner.Setup(output, depthFlow);
+        return Path.Combine(runner.report.output, "campaign-input-report.json");
+    }
+    public static string Status() => Instance ? JsonUtility.ToJson(Instance.report, true) : "No active input driver";
+    public void StopRun() { Finish("STOPPED", "Stopped by operator"); }
+    void Setup(string output, bool depth)
+    {
+        report = new Evidence { utc = DateTime.UtcNow.ToString("o"), output = Path.GetFullPath(output), unity = Application.unityVersion, depthFlow = depth };
+        Directory.CreateDirectory(report.output);
+        trace = new StreamWriter(Path.Combine(report.output, "frames.csv"), false);
+        trace.WriteLine("frame,realtime,frame_ms,scene,floor,screen,x,y,z,hp,cash,weapon,fire,keys,boss_hp,planning");
+        string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+        foreach (string file in new[] { save, save + ".bak", save + ".tmp" }) saveBackup[file] = File.Exists(file) ? File.ReadAllBytes(file) : null;
+        oldBackground = InputSystem.settings.backgroundBehavior;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+        oldRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+        keyboard = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>();
+        InputSystem.EnableDevice(keyboard); InputSystem.EnableDevice(mouse); keyboard.MakeCurrent(); mouse.MakeCurrent();
+        InputSystem.onBeforeUpdate += Inject;
+        Application.logMessageReceived += OnLog;
+        begin = Now; wallBegin = Wall; stageDeadline = Now + 30;
+        stack.Push(Campaign()); Save();
+    }
+    void OnLog(string message, string traceText, LogType type)
+    {
+        if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            if (report.errors.Count < 40) report.errors.Add(message + "\n" + traceText);
+    }
+    void Observe()
+    {
+        if (observedGame != G)
+        {
+            if (observedGame) { observedGame.OnBannerRequested -= Banner; observedGame.OnCashEarned -= Cash; }
+            observedGame = G;
+            if (observedGame) { observedGame.OnBannerRequested += Banner; observedGame.OnCashEarned += Cash; }
+        }
+        if (observedWeapon != W)
+        {
+            if (observedWeapon) observedWeapon.OnWeaponFired -= Fired;
+            observedWeapon = W;
+            if (observedWeapon) observedWeapon.OnWeaponFired += Fired;
+        }
+    }
+    void Banner(string text, float duration)
+    { if (report.banners.Count < 400) report.banners.Add((Now - begin).ToString("F2", CultureInfo.InvariantCulture) + ": " + text); }
+    void Cash(int amount, string reason)
+    { report.cashAwards.Add((Now - begin).ToString("F2", CultureInfo.InvariantCulture) + ": " + amount + " " + reason); }
+    void Fired(WeaponType weapon, Vector3 origin, Vector3 direction) { report.shots++; if (handlingDefense) report.defensiveShots++; }
+    float BossHp() => G.CurrentFloor == 1 ? (ElevatorBossController.Instance ? ElevatorBossController.Instance.Hp : 0)
+        : G.CurrentFloor == 2 ? (D2 && D2.Boss ? D2.Boss.Health : 0)
+        : G.CurrentFloor == 3 ? (D3 && D3.Boss ? D3.Boss.Health : 0) : (D4 && D4.Boss ? D4.Boss.Health : 0);
+    void Inject()
+    {
+        if (closed || keyboard == null || InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+        keyboard.MakeCurrent(); mouse.MakeCurrent(); inputKeys.Clear();
+        bool worldInput = WorldInputAllowed;
+        if (worldInput) inputKeys.AddRange(manualKeys);
+        else if (G && !IsPaused && !CampaignLiftTransition.IsActive)
+        {
+            if (G.CurrentScreen == GameScreen.Eyecatch || G.CurrentScreen == GameScreen.IntroComic)
+                inputKeys.AddRange(manualKeys.Where(k => k == Key.Space || k == Key.Escape));
+            else if (G.CurrentScreen == GameScreen.SolderingMinigame)
+                inputKeys.AddRange(manualKeys.Where(k => k >= Key.Digit1 && k <= Key.Digit4));
+        }
+        Vector2 delta = Vector2.zero;
+        if (worldInput)
+        {
+            if (movement.sqrMagnitude > .001f)
+            {
+                Vector3 dir = movement.normalized;
+                float forward = Vector3.Dot(dir, P.transform.forward), right = Vector3.Dot(dir, P.transform.right);
+                if (forward > .3f) inputKeys.Add(Key.W); else if (forward < -.3f) inputKeys.Add(Key.S);
+                if (right > .3f) inputKeys.Add(Key.D); else if (right < -.3f) inputKeys.Add(Key.A);
+            }
+            if (hasLook)
+            {
+                Vector3 dir = look - P.PlayerCamera.transform.position;
+                float desiredYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                float desiredPitch = -Mathf.Atan2(dir.y, new Vector2(dir.x, dir.z).magnitude) * Mathf.Rad2Deg;
+                float yaw = Mathf.DeltaAngle(P.transform.eulerAngles.y, desiredYaw);
+                float pitch = Mathf.DeltaAngle(P.CameraPivot.localEulerAngles.x, desiredPitch);
+                float scale = Mathf.Max(.03f, P.MouseSensitivity * .1f);
+                delta = new Vector2(Mathf.Clamp(yaw, -12, 12), -Mathf.Clamp(pitch, -12, 12)) / scale;
+            }
+            if (P.Health < (economyDefense ? 79 : 68) && G.CoffeeCharges > 0 && Now > nextCoffee) { inputKeys.Add(Key.H); nextCoffee = Now + 1; }
+            if (combat && P.IsGrounded && Now > nextJump) { inputKeys.Add(Key.Space); nextJump = Now + .9f; }
+            if (fire && W && W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 0 && !W.IsReloading) inputKeys.Add(Key.R);
+        }
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(inputKeys.ToArray()));
+        bool uiClick = mouseClick && G && !IsPaused && !CampaignLiftTransition.IsActive && G.CurrentScreen == clickScreen;
+        injectedFire = fire && worldInput;
+        InputSystem.QueueStateEvent(mouse, new MouseState { delta = delta, position = pointer }.WithButton(MouseButton.Left, injectedFire || uiClick));
+    }
+    void Update()
+    {
+        if (closed || report == null) return;
+        try
+        {
+            Observe();
+            if (IsPaused && !suspended) { pauseStarted = Wall; suspended = true; report.pauseCount++; }
+            else if (!IsPaused && suspended) { pausedAccumulated += Wall - pauseStarted; suspended = false; }
+            report.frames++; report.elapsed = Now - begin; report.wallElapsed = Wall - wallBegin;
+            report.pausedSeconds = pausedAccumulated + (suspended ? Wall - pauseStarted : 0);
+            report.maxFrameMs = Math.Max(report.maxFrameMs, Time.unscaledDeltaTime * 1000);
+            if (G && P)
+            {
+                int scene = SceneManager.GetActiveScene().handle;
+                if (G.CurrentFloor != lastFloor) { lastFloor = G.CurrentFloor; report.floorTransitions.Add(lastFloor); Shot("arrival-" + lastFloor); }
+                if (scene == previousScene && previousPosition != Vector3.zero && Vector3.Distance(previousPosition, P.transform.position) > 6 && G.CurrentScreen == GameScreen.Playing)
+                    report.unexpectedDisplacements++;
+                previousScene = scene; previousPosition = P.transform.position;
+                var p = P.transform.position;
+                trace.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0},{1:F3},{2:F3},{3},{4},{5},{6:F3},{7:F3},{8:F3},{9:F2},{10},{11},{12},{13},{14:F2},{15}",
+                    Time.frameCount, Now - begin, Time.unscaledDeltaTime * 1000, scene, G.CurrentFloor, G.CurrentScreen, p.x, p.y, p.z, P.Health, G.Cash, W ? W.EquippedWeapon.ToString() : "", injectedFire ? 1 : 0, string.Join("+", inputKeys), BossHp(), planning ? 1 : 0));
+                if (G.CurrentScreen == GameScreen.Knockout) throw new InvalidOperationException("Player was knocked out during " + report.stage + "; run is not silently restarted.");
+            }
+            if (report.errors.Count > 0) throw new InvalidOperationException("Runtime error: " + report.errors[0]);
+            if (Now > stageDeadline) throw new TimeoutException("Stage deadline: " + report.stage);
+            if (Wall - wallBegin > 7200) throw new TimeoutException("Two-hour full-run deadline including pauses");
+            if (Now > lastFlush + 1) { lastFlush = Now; Save(); trace.Flush(); }
+            if (suspended)
+            {
+                if (Wall > lastPauseFlush + 1) { lastPauseFlush = Wall; Save(); trace.Flush(); }
+                return; // Neutral input, no coroutine or deadline advancement while paused.
+            }
+            // Advance nested IEnumerator routines without Editor-only pumping or time overrides.
+            for (int operations = 0; operations < 100 && stack.Count > 0; operations++)
+            {
+                var top = stack.Peek();
+                if (!top.MoveNext()) { stack.Pop(); continue; }
+                if (top.Current is IEnumerator nested) { stack.Push(nested); continue; }
+                break;
+            }
+            if (stack.Count == 0) Finish("PASS", null);
+        }
+        catch (Exception ex) { Finish("FAIL", ex.ToString()); }
+    }
+    void Shot(string name)
+    {
+        if (Now < lastShot + .3f) return; lastShot = Now;
+        string file = Path.Combine(report.output, report.frames.ToString("D7") + "-" + name + ".png");
+        ScreenCapture.CaptureScreenshot(file); report.screenshots.Add(file);
+    }
+    void Save() => File.WriteAllText(Path.Combine(report.output, "campaign-input-report.json"), JsonUtility.ToJson(report, true));
+    void Finish(string status, string reason)
+    {
+        if (closed) return; closed = true; report.status = status; report.failure = reason;
+        if (current != null && current.result == "RUNNING") { current.result = status; current.detail = reason; current.ended = Now - begin; }
+        movement = Vector3.zero; fire = combat = mouseClick = false; manualKeys.Clear();
+        Shot(status.ToLowerInvariant()); InputSystem.onBeforeUpdate -= Inject; Application.logMessageReceived -= OnLog;
+        if (observedGame) { observedGame.OnBannerRequested -= Banner; observedGame.OnCashEarned -= Cash; }
+        if (observedWeapon) observedWeapon.OnWeaponFired -= Fired;
+        if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+        if (mouse != null) InputSystem.RemoveDevice(mouse);
+        InputSystem.settings.backgroundBehavior = oldBackground;
+#if UNITY_EDITOR
+        InputSystem.settings.editorInputBehaviorInPlayMode = oldRouting;
+#endif
+        foreach (var f in saveBackup) { if (f.Value != null) File.WriteAllBytes(f.Key, f.Value); else if (File.Exists(f.Key)) File.Delete(f.Key); }
+        trace?.Flush(); trace?.Dispose(); Save();
+        // Keep evidence component available for Status and the final world visible for inspection.
+    }
+    void OnDestroy() { if (!closed && report != null) Finish("STOPPED", "QA object destroyed"); }
+    IEnumerator Stage(string name, float seconds, IEnumerator body)
+    {
+        report.stage = name; stageDeadline = Now + seconds;
+        current = new StageRecord { name = name, started = Now - begin, floor = G ? G.CurrentFloor : 0 };
+        report.stages.Add(current); Save(); Shot("stage-" + report.stages.Count);
+        yield return body;
+        movement = Vector3.zero; fire = combat = false;
+        current.result = "PASS"; current.ended = Now - begin; current.cash = G.Cash; current.health = P.Health; current.endPosition = P.transform.position;
+        Save(); Shot("done-" + report.stages.Count);
+    }
+    IEnumerator Wait(float seconds) { float end = Now + seconds; while (Now < end) yield return null; }
+    IEnumerator Until(Func<bool> condition, float timeout, string label)
+    { float end = Now + timeout; while (!condition()) { if (Now > end) throw new TimeoutException(label); yield return null; } }
+    IEnumerator Press(Key key)
+    { manualKeys.Add(key); yield return null; manualKeys.Remove(key); yield return null; yield return null; }
+    static Bounds BoundsOf(Component target)
+    {
+        var c = target.GetComponent<Collider>() ?? target.GetComponentInChildren<Collider>();
+        if (c) return c.bounds;
+        var r = target.GetComponentInChildren<Renderer>();
+        return r ? r.bounds : new Bounds(target.transform.position + Vector3.up, Vector3.one);
+    }
+    IEnumerator Click(string name, bool initialPlay = false)
+    {
+        movement = Vector3.zero; fire = false; mouseClick = false;
+        var button = All<Button>().FirstOrDefault(b => b.name == name && b.isActiveAndEnabled && b.interactable);
+        if (!button) throw new InvalidOperationException("No usable UI button: " + name);
+        if (initialPlay)
+        {
+            if (name != "Btn_Play" || report.initialPlayCallbacks != 0 || G.CurrentScreen != GameScreen.MainMenu || G.HasStartedShift)
+                throw new InvalidOperationException("Only one initial fresh-menu Btn_Play callback is authorized");
+            report.initialPlayCallbacks++; button.onClick.Invoke(); yield return null; yield break;
+        }
+        clickScreen = G.CurrentScreen;
+        var rect = (RectTransform)button.transform; var canvas = button.GetComponentInParent<Canvas>();
+        pointer = RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, rect.TransformPoint(rect.rect.center));
+        mouseClick = false; yield return null; yield return null;
+        mouseClick = true; yield return null;
+        mouseClick = false; yield return null; yield return null;
+    }
+    bool Own(Collider c) => c.transform.IsChildOf(P.transform);
+    bool Clear(Vector3 foot)
+    {
+        foreach (var laser in routeLasers)
+        {
+            if (!laser || !laser.isActiveAndEnabled || !D4 || (D4.LaserMask & (1 << laser.Index)) != 0 || !laser.BeamStart || !laser.BeamEnd) continue;
+            Vector3 a = laser.BeamStart.position, b = laser.BeamEnd.position;
+            if (Mathf.Max(a.y, b.y) < foot.y || Mathf.Min(a.y, b.y) > foot.y + P.StandHeight) continue;
+            a.y = b.y = foot.y; Vector3 segment = b - a;
+            float t = Mathf.Clamp01(Vector3.Dot(foot - a, segment) / Mathf.Max(.001f, segment.sqrMagnitude));
+            if ((foot - (a + segment * t)).sqrMagnitude < .58f * .58f) return false;
+        }
+        foreach (var hazard in routeFarmHazards)
+        {
+            if (!hazard || !hazard.isActiveAndEnabled || !hazard.Area || !D3) continue;
+            bool active = hazard.Kind == Floor3HazardKind.LiveCable ? !D3.PowerOnline : (D3.CoolingMask & (1 << hazard.BranchIndex)) != 0;
+            var bounds = hazard.Area.bounds; bounds.Expand(new Vector3(.8f, 0, .8f));
+            if (active && bounds.Contains(foot + Vector3.up * .15f)) return false;
+        }
+        var cc = P.GetComponent<CharacterController>(); float r = cc.radius + .03f;
+        int n = Physics.OverlapCapsuleNonAlloc(foot + Vector3.up * (r + .08f), foot + Vector3.up * (cc.height - r), r, overlap, ~0, QueryTriggerInteraction.Ignore);
+        if (n == overlap.Length) return false;
+        for (int i = 0; i < n; i++) if (!Own(overlap[i])) return false;
+        return Physics.RaycastAll(foot + Vector3.up * .18f, Vector3.down, .45f, ~0, QueryTriggerInteraction.Ignore).Any(h => !Own(h.collider) && h.normal.y > .7f);
+    }
+    bool Edge(Vector3 from, Vector3 to)
+    {
+        var cc = P.GetComponent<CharacterController>(); float r = cc.radius + .015f; Vector3 delta = to - from; delta.y = 0;
+        return !Physics.CapsuleCastAll(from + Vector3.up * (r + .08f), from + Vector3.up * (cc.height - r), r, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore).Any(h => !Own(h.collider));
+    }
+    bool Visible(Vector3 foot, Component target, float reach, out Vector3 focus, bool interaction = true)
+    {
+        var b = BoundsOf(target); Vector3 top = b.center; top.y = b.max.y - .04f;
+        foreach (Vector3 point in new[] { b.center, top, top + Vector3.right * b.extents.x * .65f, top - Vector3.right * b.extents.x * .65f })
+        {
+            Vector3 eye = foot + Vector3.up * P.StandEyeY, delta = point - eye;
+            if (delta.sqrMagnitude < reach * reach && P.WorldRay(new Ray(eye, delta.normalized), reach + .1f, out var hit,
+                interaction ? QueryTriggerInteraction.Collide : QueryTriggerInteraction.Ignore) && hit.transform.IsChildOf(target.transform))
+            { focus = point; return true; }
+        }
+        focus = b.center; return false;
+    }
+    IEnumerator Plan(Component target, float reach, bool interaction, Vector3? pointGoal = null)
+    {
+        planning = true;
+        routeLasers = All<F4LaserHazard>(); routeFarmHazards = All<Floor3Hazard>();
+        const float cell = .45f; float level = P.transform.position.y > 2.5f ? 3.25f : .05f;
+        Vector2Int Grid(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.z / cell));
+        Vector3 World(Vector2Int p) => new Vector3(p.x * cell, level, p.y * cell);
+        var start = Grid(P.transform.position); var queue = new Queue<Vector2Int>(); queue.Enqueue(start);
+        var parents = new Dictionary<Vector2Int, Vector2Int> { [start] = start }; var blocked = new HashSet<Vector2Int>();
+        var directions = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right, new Vector2Int(1,1), new Vector2Int(-1,1), new Vector2Int(1,-1), new Vector2Int(-1,-1) };
+        int count = 0; planned = null;
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue(); Vector3 point = at == start ? P.transform.position : World(at);
+            if (pointGoal.HasValue ? Vector3.Distance(point, pointGoal.Value) < .35f : Visible(point, target, reach, out _, interaction))
+            {
+                planned = new List<Vector3>();
+                while (at != start) { planned.Add(World(at)); at = parents[at]; }
+                planned.Reverse(); planning = false; yield break;
+            }
+            foreach (var d in directions)
+            {
+                var next = at + d;
+                if (Mathf.Abs(next.x * cell) > 37 || Mathf.Abs(next.y * cell) > 37 || parents.ContainsKey(next) || blocked.Contains(next)) continue;
+                Vector3 pos = World(next);
+                if (G.CurrentFloor == 1 && pos.x > -6.8f && pos.x < -3.2f && pos.z > .6f && pos.z < 4.8f) { blocked.Add(next); continue; }
+                if (!Clear(pos)) { blocked.Add(next); continue; }
+                if (!Edge(point, pos)) continue;
+                parents[next] = at; queue.Enqueue(next);
+            }
+            if (++count % 120 == 0) yield return null; // No multi-second synchronous scene scan.
+        }
+        planning = false;
+        lastRouteFailure = "No physical route to " + (target ? target.name : pointGoal.ToString()) + "; cells=" + count + "; from=" + P.transform.position;
+        RecordTactic(lastRouteFailure); // Staff movement and gate travel may invalidate a grid for a few frames.
+        planned = null;
+    }
+    IEnumerator RecoverRouteBlockage(Vector3 toward, int attempt)
+    {
+        report.routeRecoveries++; movement=Vector3.zero;fire=false;
+        yield return Wait(.20f+Mathf.Min(attempt,5)*.10f);
+        if(NeedsDefense()){yield return DefendNearby();yield break;}
+        var start=P.transform.position;
+        // Real capsule casts and floor/hazard checks; movement remains ordinary keyboard input.
+        var candidates=new List<Vector3>();
+        foreach(float distance in new[]{.45f,.75f,1.05f})for(int i=0;i<16;i++)
+        {
+            float angle=(i*22.5f+attempt*11.25f)*Mathf.Deg2Rad;
+            var delta=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*distance;
+            var endpoint=start+delta;
+            if(!Clear(endpoint) || !Edge(start,endpoint))continue;
+            bool safe=true;
+            for(float t=.25f;t<1;t+=.25f)if(!Clear(start+delta*t)){safe=false;break;}
+            if(safe)candidates.Add(endpoint);
+        }
+        if(candidates.Count==0)
+        {
+            RecordTactic("route recovery waited for temporary crowd; attempt="+attempt);
+            yield return Wait(.45f);yield break;
+        }
+        var destination=candidates.OrderBy(p=>(p-toward).sqrMagnitude).First();
+        float endTime=Now+.65f;
+        while(Now<endTime && Vector3.Distance(P.transform.position,destination)>.20f)
+        {
+            var delta=destination-P.transform.position;delta.y=0;
+            if(!Edge(P.transform.position,destination))break;
+            movement=delta;look=P.PlayerCamera.transform.position+delta.normalized*5;hasLook=true;
+            yield return null;
+        }
+        movement=Vector3.zero;yield return null;
+        RecordTactic("route recovery physical step="+Vector3.Distance(start,P.transform.position).ToString("F2",CultureInfo.InvariantCulture)+"m attempt="+attempt);
+    }
+    IEnumerator WalkPoint(Vector3 destination, float timeout = 15)
+    {
+        float end = Now + timeout, lastProgress = Now; Vector3 anchor = P.transform.position;
+        while (true)
+        {
+            Vector3 delta = destination - P.transform.position; delta.y = 0;
+            if (delta.magnitude < Mathf.Max(.18f, P.WalkSpeed * Time.unscaledDeltaTime * .7f))
+            {
+                if (Mathf.Abs(destination.y - P.transform.position.y) > .65f)
+                    throw new InvalidOperationException("Waypoint reached on wrong floor height: " + destination + " from " + P.transform.position);
+                break;
+            }
+            if (Now > end) throw new TimeoutException("Walking waypoint " + destination);
+            if (Vector3.Distance(anchor, P.transform.position) > .12f) { anchor = P.transform.position; lastProgress = Now; }
+            if (Now - lastProgress > 2.2f) throw new InvalidOperationException("Physical route obstructed at " + P.transform.position + " toward " + destination);
+            movement = delta; look = P.PlayerCamera.transform.position + delta.normalized * 5; hasLook = true;
+            yield return null;
+        }
+        movement = Vector3.zero; yield return null;
+    }
+    IEnumerator NavigatePoint(Vector3 destination)
+    {
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            if (Vector3.Distance(P.transform.position, destination) < .4f) { movement = Vector3.zero; yield break; }
+            if (NeedsDefense()) yield return DefendNearby();
+            report.replans++; movement = Vector3.zero; yield return Plan(null, 0, false, destination);
+            if(planned==null){yield return RecoverRouteBlockage(destination,attempt);continue;}
+            float routeStart = Now;
+            foreach (var waypoint in planned)
+            {
+                if (Now - routeStart > 3) break;
+                if (NeedsDefense()) { yield return DefendNearby(); break; } // Replan after any defensive movement.
+                yield return WalkPoint(waypoint);
+            }
+        }
+        throw new InvalidOperationException("Navigation attempts exhausted for waypoint " + destination);
+    }
+    IEnumerator Navigate(Component target, float reach = 3.1f, bool interaction = true)
+    {
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            if (!target) yield break;
+            if (NeedsDefense()) yield return DefendNearby();
+            if (Visible(P.transform.position, target, reach, out _, interaction)) { movement = Vector3.zero; yield break; }
+            report.replans++; movement = Vector3.zero; yield return Plan(target, reach, interaction);
+            if(planned==null){yield return RecoverRouteBlockage(target.transform.position,attempt);continue;}
+            float routeStart = Now;
+            foreach (var waypoint in planned)
+            {
+                if (!target) yield break;
+                if (Visible(P.transform.position, target, reach, out _, interaction)) break;
+                if (Now - routeStart > 3) break; // Refresh moving targets and live obstacles.
+                if (NeedsDefense()) { yield return DefendNearby(); break; }
+                yield return WalkPoint(waypoint);
+            }
+        }
+        if (target && !Visible(P.transform.position, target, reach, out _, interaction)) throw new InvalidOperationException("Navigation attempts exhausted: " + target.name + "; last=" + lastRouteFailure);
+    }
+    IEnumerator Use(Component target, Func<bool> success = null)
+    {
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            if (success != null && success()) yield break;
+            if (!target) { if (success == null || success()) yield break; throw new InvalidOperationException("Target vanished without expected result"); }
+            yield return Navigate(target);
+            float end = Now + 4;
+            while (Now < end && target && !ReferenceEquals(P.CurrentInteractable, target))
+            {
+                if (NeedsDefense()) { yield return DefendNearby(); break; }
+                Visible(P.transform.position, target, 3.3f, out look); hasLook = true; yield return null;
+            }
+            if (!target) continue;
+            if (!ReferenceEquals(P.CurrentInteractable, target)) continue;
+            report.interactions++; yield return Press(Key.E);
+            if (success == null || success()) yield break;
+            yield return Wait(.2f);
+        }
+        throw new InvalidOperationException("E interaction did not complete: " + (target ? target.name : "destroyed target"));
+    }
+    IEnumerator Equip(WeaponType weapon)
+    {
+        if (!G.HasWeapon(weapon)) throw new InvalidOperationException("Weapon not earned: " + weapon);
+        yield return Press((Key)((int)Key.Digit1 + (int)weapon - 1));
+        yield return Until(() => W.EquippedWeapon == weapon, 3, "Equip " + weapon);
+    }
+    IEnumerator CatchBatch(int count)
+    {
+        float end = Now + 180;
+        while (G.PocketFrogCount < count)
+        {
+            if (Now > end) throw new TimeoutException("Catch live frogs");
+            if (economyDefense) yield return FieldSupplies();
+            if (NeedsDefense()) yield return DefendNearby();
+            var frog = All<BugFrogNPC>().Where(f => f.CanInteract() && (!f.RequiresNet || G.HasWeapon(WeaponType.CaptureNet)))
+                .OrderBy(f => FrogRouteCost(f)).FirstOrDefault();
+            if (!frog) { yield return Wait(1); continue; }
+            int before = G.PocketFrogCount; yield return Use(frog, () => G.PocketFrogCount > before);
+        }
+    }
+    void RecordTactic(string text)
+    {
+        if (report.tactics.Count < 300) report.tactics.Add((Now - begin).ToString("F2", CultureInfo.InvariantCulture) + ": " + text);
+    }
+    VibeCoderNPC[] FieldCoders()
+    {
+        if (Now >= nextThreatScan) { fieldCoders = All<VibeCoderNPC>(); nextThreatScan = Now + .25f; }
+        return fieldCoders;
+    }
+    VibeCoderNPC NearbyThreat()
+    {
+        if (!economyDefense || !WorldInputAllowed || G.CurrentFloor != 1) return null;
+        return FieldCoders().Where(n => n && n.isActiveAndEnabled && n.State == CoderAIState.Combat && n.Health > 0 &&
+                Vector3.Distance(n.transform.position, P.transform.position) < 14 && Visible(P.transform.position, n, 16, out _, false))
+            .OrderBy(n => (n.transform.position - P.transform.position).sqrMagnitude).FirstOrDefault();
+    }
+    bool NeedsDefense() => !handlingDefense && NearbyThreat();
+    float FrogRouteCost(BugFrogNPC frog)
+    {
+        float score = (frog.transform.position - P.transform.position).sqrMagnitude;
+        if (!economyDefense) return score;
+        foreach (var npc in FieldCoders())
+        {
+            if (!npc || !npc.isActiveAndEnabled || npc.State != CoderAIState.Combat) continue;
+            float distance = Vector3.Distance(npc.transform.position, frog.transform.position);
+            if (distance < 7) score += (7 - distance) * 30;
+        }
+        return score;
+    }
+    IEnumerator RefillFieldCoffee()
+    {
+        fire = false; movement = Vector3.zero;
+        yield return Use(S1(StationKind.CoffeeMachine));
+        yield return Until(() => G.CoffeeCharges == G.MaxCoffeeCharges, 3, "Coffee station did not refill real charges");
+        report.coffeeRefills++; RecordTactic("coffee station refill hp=" + P.Health + " charges=" + G.CoffeeCharges);
+    }
+    IEnumerator FieldSupplies()
+    {
+        // Visit while there is still reserve HP, rather than starting a long coffee trip on the final hit.
+        if (P.Health < 86 || G.CoffeeCharges < 2) yield return RefillFieldCoffee();
+        if (G.HasWeapon(WeaponType.CaptureNet) && (!G.FreeWifiBaitActive || G.FreeWifiBaitTimer < 8))
+        {
+            if (G.BaitStock > 0)
+            {
+                int before = G.BaitStock;
+                yield return Press(Key.G);
+                yield return Until(() => G.BaitStock < before && G.FreeWifiBaitActive, 2, "Real G bait deployment");
+                report.baitUses++; RecordTactic("deployed real G bait; stock=" + G.BaitStock);
+            }
+            else
+            {
+                yield return Use(S1(StationKind.MacBookBaitDesk));
+                yield return Until(() => G.BaitStock >= 2 && G.FreeWifiBaitActive, 2, "MacBook bait refill");
+                report.baitUses++; RecordTactic("MacBook bait resupply");
+            }
+        }
+    }
+    IEnumerator DefendNearby()
+    {
+        handlingDefense = true;
+        bool priorCombat = combat; float end = Now + 45;
+        try
+        {
+            // Legitimate G control can de-escalate ordinary staff; enforcers remain a combat problem.
+            var first = NearbyThreat();
+            if (first && !first.IsEnforcer && !first.IsGuru && !G.FreeWifiBaitActive && G.BaitStock > 0)
+            {
+                int stock = G.BaitStock; yield return Press(Key.G); yield return Wait(.18f);
+                if (G.BaitStock < stock) { report.baitUses++; RecordTactic("bait interrupted incoming staff attack"); }
+            }
+            while (Now < end)
+            {
+                var target = NearbyThreat(); if (!target) yield break;
+                float distance = Vector3.Distance(P.transform.position, target.transform.position);
+                var weapon = G.HasWeapon(WeaponType.MicroUzi) && (target.IsEnforcer || target.IsGuru || distance > 7)
+                    ? WeaponType.MicroUzi : G.HasSolderingIron ? WeaponType.SolderingIron : WeaponType.Belt;
+                if (W.EquippedWeapon != weapon) yield return Equip(weapon);
+                RecordTactic("defend against " + target.name + " with " + weapon + " hp=" + P.Health);
+                float reach = weapon == WeaponType.MicroUzi ? 16f : 3.15f;
+                if (!Visible(P.transform.position, target, reach, out _, false)) yield return Navigate(target, reach - .2f, false);
+                float targetEnd = Mathf.Min(end, Now + 12), nextAttack = 0;
+                while (Now < targetEnd && target && target.isActiveAndEnabled && target.State == CoderAIState.Combat && target.Health > 0)
+                {
+                    if (!Visible(P.transform.position, target, reach, out look, false)) { fire = false; break; }
+                    hasLook = true;
+                    var to = target.transform.position - P.transform.position; to.y = 0;
+                    var side = Vector3.Cross(Vector3.up, to.normalized) * Mathf.Sin(Now * 2.4f);
+                    // Physical strafing through keyboard input, only when the capsule has room and floor support.
+                    var candidate = P.transform.position + side * .65f;
+                    movement = side.sqrMagnitude > .05f && Edge(P.transform.position, candidate) && Clear(candidate) ? side : Vector3.zero;
+                    bool aimed = Vector3.Angle(P.PlayerCamera.transform.forward, look - P.PlayerCamera.transform.position) < 8;
+                    if (weapon == WeaponType.MicroUzi) fire = aimed;
+                    else { fire = aimed && Now >= nextAttack; if (fire) nextAttack = Now + .55f; }
+                    if (fire) report.fireFrames++;
+                    yield return null;
+                }
+                fire = false; movement = Vector3.zero; yield return null;
+            }
+            throw new TimeoutException("Staff defense did not clear a physical route within 45 seconds");
+        }
+        finally { handlingDefense = false; fire = false; combat = priorCombat; movement = Vector3.zero; }
+    }
+    IEnumerator BuyWeapon(int index)
+    {
+        yield return Use(VeronikaBoothController.Instance, () => G.CurrentScreen == GameScreen.Shop);
+        yield return Click("CatalogTab_0"); yield return Click("CatalogItem_" + index);
+        int before = G.Cash;
+        RecordTactic("purchase item=" + index + " cash=" + before + " hp=" + P.Health);
+        yield return Click("Purchase");
+        yield return Until(() => G.Cash < before, 4, "Actual purchase failed: " + index);
+        yield return Click("CloseShop");
+    }
+    IEnumerator Fight(int floor, float timeout = 300)
+    {
+        yield return Equip(WeaponType.MicroUzi); combat = true; float end = Now + timeout;
+        while (true)
+        {
+            if (Now > end) throw new TimeoutException("Boss combat F" + floor);
+            Component target;
+            Vector3 center;
+            if (floor == 1)
+            {
+                var b = ElevatorBossController.Instance; if (b.IsDefeated || b.State == ElevatorBossState.Dying) break;
+                if (!b.IsInCombat) { fire = false; yield return null; continue; }
+                var drone = All<BossHunterDrone>().OrderBy(d => (d.transform.position - P.transform.position).sqrMagnitude).FirstOrDefault();
+                target = drone ? (Component)drone : b; center = new Vector3(0, 0, -6.3f);
+            }
+            else if (floor == 2)
+            {
+                var b = D2.Boss; if (b.Defeated) break;
+                int i = Array.FindIndex(b.MonitorHealth, hp => hp > 0);
+                target = i >= 0 ? b.MonitorAnchors[i] : b.transform; center = new Vector3(0, 0, -6.5f);
+            }
+            else if (floor == 3)
+            {
+                var b = D3.Boss; if (b.Defeated) break;
+                if (b.Heat >= 75 && !b.CoreExposed)
+                {
+                    fire = false; movement = Vector3.zero; combat = false;
+                    var valve = All<Floor3Station>().Where(s => s.Kind == Floor3StationKind.CryoValve).OrderBy(s => (s.transform.position - P.transform.position).sqrMagnitude).First();
+                    yield return Use(valve); combat = true; continue;
+                }
+                target = b.CoreAnchor; center = new Vector3(0, 0, -5.5f);
+            }
+            else
+            {
+                var b = D4.Boss; if (b.Defeated) break;
+                target = b.DroneAnchors.FirstOrDefault(t => t && t.gameObject.activeInHierarchy) ?? b.transform;
+                center = P.transform.position.y > 2 ? new Vector3(10, 3.2f, -18) : new Vector3(0, 0, -7);
+                if (b.RemainingDroneHealth <= 0 && P.transform.position.y > 2)
+                { fire = false; yield return SecurityStairs(false); continue; }
+            }
+            if (!target || !target.gameObject.activeInHierarchy || !target.GetComponentsInChildren<Collider>().Any(c => c.enabled))
+            { fire = false; movement = Vector3.zero; yield return null; continue; }
+            look = BoundsOf(target).center; hasLook = true;
+            if (!Visible(P.transform.position, target, 43, out _, false))
+            { fire = false; movement = Vector3.zero; yield return Navigate(target, 22, false); continue; }
+            Vector3 desired = center + Vector3.right * Mathf.Sin((Now - begin) * 1.7f) * (floor == 4 && P.transform.position.y > 2 ? .4f : 2.4f);
+            if (floor == 4 && P.transform.position.y > 2) desired = center + Vector3.forward * Mathf.Sin((Now - begin) * 1.7f) * 1.3f;
+            Vector3 to = desired - P.transform.position; to.y = 0;
+            movement = to.magnitude > .25f && Edge(P.transform.position, P.transform.position + to.normalized * .6f) ? to : Vector3.zero;
+            fire = floor != 3 || D3.Boss.CoreExposed;
+            if (fire) report.fireFrames++;
+            yield return null;
+        }
+        fire = combat = false; movement = Vector3.zero; yield return Wait(1.5f);
+    }
+    IEnumerator SecurityStairs(bool up)
+    {
+        movement = Vector3.zero; fire = false; bool resumeCombat = combat; combat = false;
+        if (up)
+        {
+            yield return NavigatePoint(new Vector3(11, .05f, -8.3f));
+            yield return WalkPoint(new Vector3(11, 3.2f, -14.8f));
+            yield return NavigatePoint(new Vector3(10, 3.25f, -18));
+        }
+        else
+        {
+            yield return NavigatePoint(new Vector3(11, 3.25f, -14.8f));
+            yield return WalkPoint(new Vector3(11, 0, -8.3f));
+        }
+        combat = resumeCombat;
+    }
+    IEnumerator Campaign()
+    {
+        yield return Stage("F1 start and basement stairs", 90, StartFloor1());
+        yield return Stage("F1 earn net, Uzi, soldering iron and pass", 1800, EconomyFloor1());
+        yield return Stage("F1 repair and defeat elevator boss", 600, FinishFloor1());
+        yield return Stage("F1 to F2 real lift", 60, Travel(2));
+        yield return Stage("F2 three department objectives", 900, ObjectivesFloor2());
+        yield return Stage("F2 Max and signed report", 450, FinishFloor2());
+        yield return Stage("F2 to F3 real lift", 60, Travel(3));
+        yield return Stage("F3 synchronized farm", 600, ObjectivesFloor3());
+        yield return Stage("F3 Leviathan and settlement", 500, FinishFloor3());
+        yield return Stage("F3 to F4 real lift", 60, Travel(4));
+        yield return Stage("F4 remote audit, polygraph and lasers", 750, ObjectivesFloor4());
+        yield return Stage("F4 Warden, verdict and final UI", 600, FinishFloor4());
+        if (!report.floorTransitions.SequenceEqual(new[] { 1, 2, 3, 4 })) throw new InvalidOperationException("Unexpected floor sequence");
+        if (G.CurrentScreen != GameScreen.Victory || !All<Button>().Any(b => b.name == "Btn_VictoryMainMenu" && b.isActiveAndEnabled)) throw new InvalidOperationException("Final Victory UI absent");
+        yield return Wait(1);
+    }
+    IEnumerator StartFloor1()
+    {
+        yield return Click("Btn_Play", true);
+        while (G.CurrentScreen == GameScreen.Eyecatch || G.CurrentScreen == GameScreen.IntroComic) { yield return Press(Key.Space); yield return Wait(.35f); }
+        yield return Until(() => G.CurrentScreen == GameScreen.Playing, 15, "Start intro");
+        if (G.Cash != 0 || G.TotalEarned != 0 || G.HasWeapon(WeaponType.CaptureNet) || G.HasWeapon(WeaponType.MicroUzi) || G.HasSolderingIron || G.HasElevatorKeycard)
+            throw new InvalidOperationException("Start is not a fresh earned-resource run");
+        // The north jamb ends at z=.60; the .40m player capsule stops at z=1.08.
+        // Leave the flight through its authored east exit instead of aiming inside the jamb.
+        foreach (var point in new[] { new Vector3(-5.9f,-3.6f,-.15f), new Vector3(-5.9f,-1.8f,4.25f), new Vector3(-4.1f,-1.8f,4.25f), new Vector3(-4.1f,0,1.10f), new Vector3(-2.65f,0,1.35f) }) yield return WalkPoint(point, 20);
+        if (P.transform.position.y < -.35f) throw new InvalidOperationException("Did not physically climb basement stairs");
+    }
+    IEnumerator EconomyFloor1()
+    {
+        economyDefense = true;
+        yield return Use(VeronikaBoothController.Instance, () => G.MetVeronika);
+        yield return RefillFieldCoffee();
+        while (!G.HasWeapon(WeaponType.CaptureNet))
+        {
+            yield return CatchBatch(3); yield return Use(S1(StationKind.BugTerminal));
+            if (G.Cash >= G.GetEffectivePrice(GameStateManager.WeaponCatalog[0])) yield return BuyWeapon(0);
+        }
+        // Purchasing unlocks the gate, but its physical leaves need their ordinary .8-second animation.
+        // Observe their actual state before caching collision cells; never force open or disable colliders.
+        var westGate = All<QuarantineGateController>().First(g => g.Zone == QuarantineZone.West);
+        yield return Until(() => westGate.IsOpen, 5, "West gate did not finish its normal opening after net purchase");
+        yield return null;
+        RecordTactic("West gate physically open; net=" + G.HasWeapon(WeaponType.CaptureNet));
+        // The real bait desk draws ordinary hostile staff away from reception.
+        yield return Use(S1(StationKind.MacBookBaitDesk));
+        report.baitUses++; RecordTactic("activated MacBook desk; bait stock=" + G.BaitStock);
+        while (!G.NorthUnlocked || !G.HasWeapon(WeaponType.MicroUzi))
+        {
+            yield return FieldSupplies();
+            if (!G.HasSolderingIron && G.Cash >= G.GetEffectivePrice(GameStateManager.WeaponCatalog[2]))
+            { yield return BuyWeapon(2); yield return Equip(WeaponType.SolderingIron); }
+            if (!G.HasWeapon(WeaponType.MicroUzi) && G.Cash >= G.GetEffectivePrice(GameStateManager.WeaponCatalog[3]))
+                yield return BuyWeapon(3);
+            if (G.HasSolderingIron && G.HasWeapon(WeaponType.MicroUzi) && !G.HasElevatorKeycard && G.Cash >= GameStateManager.ElevatorKeycardDef.Price)
+                yield return BuyWeapon(GameStateManager.WeaponCatalog.Length);
+            if (G.NorthUnlocked && G.HasWeapon(WeaponType.MicroUzi)) break;
+            yield return CatchBatch(3); yield return Use(S1(StationKind.BugTerminal));
+        }
+        yield return RefillFieldCoffee();
+        economyDefense = false;
+        if (!G.NorthUnlocked) throw new InvalidOperationException("Earned loadout did not open northern gate");
+    }
+    IEnumerator FinishFloor1()
+    {
+        yield return Use(S1(StationKind.CoffeeMachine));
+        yield return Use(S1(StationKind.NorthElevatorPanel), () => G.CurrentScreen == GameScreen.SolderingMinigame);
+        foreach (var key in new[] { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 }) { yield return Press(key); yield return Wait(.6f); }
+        yield return Until(() => G.ElevatorRepaired, 20, "Soldering minigame");
+        yield return Until(() => ElevatorBossController.Instance.IsInCombat, 35, "Elevator boss intro");
+        yield return Fight(1);
+        yield return Until(() => G.CurrentScreen == GameScreen.EscapeDossier, 20, "F1 verdict dossier");
+        yield return Click("DossierOpt1"); yield return Until(() => G.CurrentScreen == GameScreen.Victory, 10, "F1 victory");
+    }
+    IEnumerator Travel(int floor)
+    {
+        int departureScene = SceneManager.GetActiveScene().handle;
+        int departureFloor = G.CurrentFloor;
+        if (departureFloor != floor - 1) throw new InvalidOperationException("Unexpected lift departure floor " + departureFloor);
+        if (G.CurrentScreen == GameScreen.Victory) yield return Click("Btn_VictoryFreeRoam");
+        else yield return Use(floor == 3 ? S2("Exit") : S3("Exit"));
+        yield return Until(() => G && G.CurrentFloor == floor && !CampaignLiftTransition.IsActive && G.CurrentScreen == GameScreen.Playing, 50, "Lift arrival " + floor);
+        string expected = floor == 2 ? "Floor2_HR" : floor == 3 ? "Floor3_Fintech" : "Floor4_Security";
+        if (SceneManager.GetActiveScene().handle == departureScene || SceneManager.GetActiveScene().name != expected)
+            throw new InvalidOperationException("Lift did not arrive in expected new scene " + expected);
+    }
+    IEnumerator ObjectivesFloor2()
+    {
+        yield return Use(S2("Briefing")); yield return CatchBatch(3); yield return Use(S2("Intake"));
+        foreach (var role in new[] { Floor2EmployeeRole.OfficeManager, Floor2EmployeeRole.FoosballChampion, Floor2EmployeeRole.PajamaSenior, Floor2EmployeeRole.CameraOffRemote })
+        {
+            if (role == Floor2EmployeeRole.OfficeManager) yield return Use(S2("Microwave"));
+            if (role == Floor2EmployeeRole.FoosballChampion) yield return Use(S2("Foosball"));
+            if (role == Floor2EmployeeRole.PajamaSenior) yield return Use(S2("Blanket"));
+            var employee = All<Floor2Employee>().First(e => e.Role == role);
+            if (role == Floor2EmployeeRole.CameraOffRemote) yield return Use(All<Floor2InteractableStation>().Where(s => s.Kind == Floor2StationKind.RingLight).OrderBy(s => (s.transform.position - employee.transform.position).sqrMagnitude).First());
+            yield return Equip(WeaponType.MicroUzi); yield return Navigate(employee, 12, false);
+            float end = Now + 70;
+            while (!employee.Subdued)
+            {
+                if (Now > end) throw new TimeoutException("Employee combat " + role);
+                if (employee.CameraHidden)
+                {
+                    fire = false; movement = Vector3.zero;
+                    var lamp = All<Floor2InteractableStation>().Where(s => s.Kind == Floor2StationKind.RingLight)
+                        .OrderBy(s => (s.transform.position - employee.transform.position).sqrMagnitude).First();
+                    yield return Use(lamp, () => !employee.CameraHidden);
+                    yield return Navigate(employee, 10, false);
+                    continue;
+                }
+                if (!Visible(P.transform.position, employee, 16, out _, false))
+                { fire = false; yield return Navigate(employee, 10, false); continue; }
+                look = BoundsOf(employee).center; hasLook = true; fire = true; yield return null;
+            }
+            fire = false; yield return Use(employee, () => employee.Resolved);
+            if (P.Health < 80) yield return Use(S2("Coffee"));
+        }
+        yield return Use(S2("Archive")); yield return Use(S2("Interview"));
+        if (!D2.ReadyForDirector) throw new InvalidOperationException("F2 objective gates unsolved");
+    }
+    IEnumerator FinishFloor2()
+    { yield return Use(S2("Coffee")); yield return Use(S2("BossStart")); yield return Fight(2); yield return Use(S2("VerdictContain")); }
+    IEnumerator ObjectivesFloor3()
+    {
+        yield return Use(S3("Briefing"));
+        if (!report.depthFlow) { yield return CatchBatch(3); yield return Use(S3("ExchangeFeed")); }
+        for (int i = 0; i < 3; i++) yield return Use(S3("GpuFuse", i));
+        yield return Use(S3("PowerPanel"));
+        foreach (int i in new[] { 1, 2, 0 }) yield return Use(S3("CryoValve", i));
+        if (report.depthFlow) yield return Use(S3("ExchangeFeed"));
+        if (!D3.ReadyForBoss) throw new InvalidOperationException("F3 synchronization not complete");
+    }
+    IEnumerator FinishFloor3()
+    { yield return Use(S3("Coffee")); yield return Use(S3("BossStart")); yield return Fight(3, 400); yield return Use(S3("SettlementFixed")); }
+    IEnumerator ObjectivesFloor4()
+    {
+        yield return Use(S4("Briefing"));
+        if (report.depthFlow) { for (int i = 0; i < 3; i++) yield return Use(S4("AuditTerminal", i)); yield return Use(S4("EvidenceReplay")); }
+        else { yield return CatchBatch(3); yield return Use(S4("LeakIntake")); }
+        for (int i = 0; i < 2; i++) yield return Use(S4("BiometricKey", i));
+        yield return Use(S4("Polygraph"));
+        for (int i = 0; i < 3; i++) yield return Use(S4("LaserNode", i));
+        if (!D4.ReadyForBoss) throw new InvalidOperationException("F4 audit and security gates unsolved");
+    }
+    IEnumerator FinishFloor4()
+    {
+        yield return Use(S4("Coffee")); yield return Use(S4("BossStart")); yield return SecurityStairs(true);
+        yield return Fight(4, 420); yield return Use(S4("VerdictSeal")); yield return Use(S4("Exit"));
+        yield return Until(() => G.CurrentScreen == GameScreen.Victory, 10, "Final campaign Victory");
+    }
+}
+
+return FullCampaignInputDriver.Launch("D:/Codex/2026-11-30/x20/work/review_repair/qa_tactics_recovery/run_20261201_035912", true);

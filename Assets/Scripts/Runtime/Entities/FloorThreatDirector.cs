@@ -114,6 +114,7 @@ namespace HowToVibeCoder.Entities
         public void Commission(InteractableStation station) { }
 
         private void Awake() => Instance = this;
+        private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void Update()
         {

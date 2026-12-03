@@ -1,0 +1,13 @@
+{
+  "model": "prop_coffee_automatic_countertop.glb",
+  "sha256": "0e34925351c8cc552056dc02b31e24fad18001a4c0798deff643536f15a81272",
+  "sourceModelSHA": "a91ce594ca754b0a1e82fb11898f4fa375600091f59b9edc47a47352ed351c53",
+  "runtime": "Assets/Models/Environment/prop_coffee_automatic_countertop.glb",
+  "mirror": "3D_Handoff_Floor1/04_out_glb_from_3d_chat/Environment/prop_coffee_automatic_countertop.glb",
+  "sourcePatch": {
+    "path": "Assets/Scripts/Editor/Floor2SceneBuilder.Fitout.cs",
+    "baseSHA": "d523d30b8e976b8a1a449555d7f547bf1f936a0087b374ddc7a90679a5f32b67",
+    "old": "            var coffee=Place(\"prop_coffee_machine\",new Vector3(-22,1.04f,17.5f),180,folder:\"Assets/Models/Environment/\");\n            var coffeeRenderers=coffee.GetComponentsInChildren<Renderer>();if(coffeeRenderers.Length>0){var b=coffeeRenderers[0].bounds;foreach(var r in coffeeRenderers)b.Encapsulate(r.bounds);coffee.transform.localScale*=.55f/Mathf.Max(.01f,b.size.y);GroundModel(coffee,1.02f);}",
+    "new": "            var coffee=Place(\"prop_coffee_automatic_countertop\",new Vector3(-22,1.02f,17.5f),180,folder:\"Assets/Models/Environment/\");\n            GroundModel(coffee,1.02f);"
+  }
+}

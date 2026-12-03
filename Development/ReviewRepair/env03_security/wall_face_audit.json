@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "scope": "same-facing axis-aligned coplanar faces; opposite-facing internal contact surfaces excluded",
+  "planarGroups": 34,
+  "positiveAreaOverlapPairs": 0,
+  "overlaps": []
+}

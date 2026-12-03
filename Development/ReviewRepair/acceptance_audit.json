@@ -1,0 +1,261 @@
+{
+  "utc": "2026-12-02T22:43:53.334253+00:00",
+  "status": "ACTIVE_PARTIAL",
+  "limitation": "Current source and Editor evidence only; latest standalone and installer acceptance still pending. No broad artistic acceptance inferred from compile/tests.",
+  "total": 28,
+  "findings": [
+    {
+      "id": "GP-001",
+      "priority": "P0",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "F4 native InputSystem W/S/E local passage after explicit prerequisite setup PASS: closed collision, ray-selected E, real opening, walk into cabin, exactly one Victory. Nine checks, fresh inside/Victory images viewed. Both verdict/save API fixture is separate evidence.",
+      "remaining": "Fresh standalone campaign finale and save readback; editor fixture is not full campaign traversal.",
+      "evidence": "work/review_repair/lun_narrative_staging/native_passage_20261203/report.json"
+    },
+    {
+      "id": "ENV-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Sign builder repairs staged/integrated earlier; no current all11defect visual acceptance gathered in this audit.",
+      "remaining": "Fresh1080p all original11clearance defects."
+    },
+    {
+      "id": "ENV-02",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Current InstallLoreScreen uses CAD path; remaining SceneFixesUtility Quad at620 requires purpose classification.",
+      "remaining": "Fresh rack/F4polygraph/lectern closeups; classify remaining quad."
+    },
+    {
+      "id": "ENV-03",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Lighting v2 and ceiling F2 portal recesses integrated. F3 interior-fill-v4 improved in seven reviewed views. F4 v4 too flat; F2 coffee counter too dark. Native ceiling/cabin preserved.",
+      "remaining": "Tune F4 ambient and F2 task lights, resolve F3 portal crown/ceiling intersection and window triangles; fresh four-floor visual and standalone acceptance."
+    },
+    {
+      "id": "FPS-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Root owns current grip/camera work.",
+      "remaining": "All5weapons at FOV60/74/95 and16:9/16:10 near walls;1080p inspection."
+    },
+    {
+      "id": "GP-002",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Department172 regression checks hidden/preparked bosses, continuous intro and save/reload; fixture evidence.",
+      "remaining": "Native intro frames F3/F4, no teleport/pop."
+    },
+    {
+      "id": "GP-003",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Department172 checks supplies before/during/after fights plus reload on F2–4.",
+      "remaining": "Real E station interaction in each boss fight; release verification."
+    },
+    {
+      "id": "LIVE-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Root owns serialized punctual shadow resolution/budget fix.",
+      "remaining": "Release allfloor logs contain zero atlas resolution warnings."
+    },
+    {
+      "id": "LOC-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "localization audit PASS1884ZH/1883EN;521actual literal keys,missing0.",
+      "remaining": "ZH screenshots of actual signage/UI F1–4; no glyph fallback."
+    },
+    {
+      "id": "MOD-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "cat_v7 Blender audit log finishes; current asset/live identity and images not audited here.",
+      "remaining": "Current-cat deformation and whisker/vest/tail closeups."
+    },
+    {
+      "id": "MOD-02",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "volume-design Blender audit finishes; current asset/live identity not audited here.",
+      "remaining": "Current trousers/hair/eyes deformation + scene LOD."
+    },
+    {
+      "id": "MOD-03",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "00:44 imported asset audit is FAIL and now stale relative model replacements. Compression receipts only prove selected assets.",
+      "remaining": "Refresh actual F2 GPU payload after final import; aggregate≤100MiB,LODincrement budget."
+    },
+    {
+      "id": "MOD-04",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Verified bounds catalog staged; current preview9bounds failures,8PASS,HeroREST_ONLY. New LODs root integrating when pause arrived.",
+      "remaining": "Export replay-verified catalog, rebuild scenes, scene LODcounts/frustum animation/profiling."
+    },
+    {
+      "id": "MOD-05",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Leviathan compression receipt21.333MiB actual BC7; Blender audit available.",
+      "remaining": "Current visor/joints/topology visual, final LOD/bounds/live check."
+    },
+    {
+      "id": "MOD-06",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Viktoria face Blender audit available, no current identity acceptance in this audit.",
+      "remaining": "Final imported facecloseup, no face blemish."
+    },
+    {
+      "id": "PERF-001",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Standalone final performance evidence missing.",
+      "remaining": "Release eachfloor frame/shadow/lightprofile."
+    },
+    {
+      "id": "UI-01",
+      "priority": "P1",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Player-look regression PASS118,exceptions0,prefsRestored true.",
+      "remaining": "Verify exact current code unchanged; required with/withoutplayer settings persistence scope."
+    },
+    {
+      "id": "AUD-001",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Studio audio regression PASS42 real engine sample clocks,3scene loads; overlapping pitch/volume,pause/prefs/glass checks.",
+      "remaining": "Audit current source hash drift only; do not rerun unaffected passing audio tests."
+    },
+    {
+      "id": "GP-004",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Department172 verifies Max hidden/noncolliding precombat, all3boss death poses/animation/light/collider stop and reload.",
+      "remaining": "Native current boss visual check and animator profile precombat."
+    },
+    {
+      "id": "GP-005",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Department172 verifies premature verdict/exit banners F2–4 and unsigned blocks.",
+      "remaining": "Actual E native-input feedback check."
+    },
+    {
+      "id": "GP-006",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Campaign input run041041 economy/key/repair passed, failed Equip after intro218s; new driver ready043248.",
+      "remaining": "Complete genuine4floor run incl cash spending/department mechanics; focused net/NDA/carry/seat separately."
+    },
+    {
+      "id": "LOC-02",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Localization audit PASS noerrors/manualLatinReview; actual521keys missing0.",
+      "remaining": "Current config/source hash consistency, price/leak scope reconciliation."
+    },
+    {
+      "id": "MOD-07",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Coach/remote/Max/warden torso and reheat audit logs exist; final visual acceptance not gathered here.",
+      "remaining": "Final4deformation sheets45°shoulder/65°elbow; exact asset identity."
+    },
+    {
+      "id": "MOD-08",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Asset edits underway in visual worker; no final5closeup acceptance gathered here.",
+      "remaining": "Coach/Alisa/remote/Veronika/vibecoder2current closeups."
+    },
+    {
+      "id": "MOD-09",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Imported audit four hands23997–24000tris; actual hands.667/1.667MiB,belt1MiB; Hero audit stale55MiB vs staging13.75MiBestimate.",
+      "remaining": "Final all11hands/culling and Hero actual GPU/deformation/wardrobe acceptance; root grip checks."
+    },
+    {
+      "id": "PERF-002",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Source checks: HoldScene removed perframe except one discovery; capsule cached byplayer; Objective cached.172regression zero allocation1000polls.",
+      "remaining": "Actual lift/F2/F4profiler; avoid treating source grep as profiler proof."
+    },
+    {
+      "id": "UI-02",
+      "priority": "P2",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Root owns shell theme changes; visual scope not audited here.",
+      "remaining": "MainMenu/Pause/Settings/Wardrobe/modal1080p+720p."
+    },
+    {
+      "id": "MOD-10",
+      "priority": "P3",
+      "acceptance": "OPEN_NOT_CERTIFIED",
+      "observed": "Archive handoff distinguishes whole legacy body vs actively referenced viseme/bodyparts. Aniso plan requires final apply/verify.",
+      "remaining": "Exact GUID/name references; archive only provenunused; preserve active fallback parts; clean import aniso≥4."
+    }
+  ],
+  "verified_report_receipts": {
+    "department-review-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\department-review-regression.json",
+      "sha256": "8a4a377150cc138a2814542747b58aa76eeeb2fc051889a169ec2329264d1a03",
+      "utc": "2026-12-01T00:03:17.6542516Z",
+      "status": "PASS",
+      "checks": 172,
+      "exceptions": null,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    },
+    "player-look-preferences-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\player-look-preferences-regression.json",
+      "sha256": "71a50718dd285811ded0a26a7896e185c3e1b3cda8590d2f1a6bff3813cc451c",
+      "utc": "2026-11-30T22:18:49.3563787Z",
+      "status": "PASS",
+      "checks": 118,
+      "exceptions": 0,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    },
+    "studio-audio-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\studio-audio-regression.json",
+      "sha256": "fe6a50006f9196627fca53c3e9241f8334aff90769162d4d5126953188e0ad9e",
+      "utc": "2026-12-01T00:10:44.7368837Z",
+      "status": "PASS",
+      "checks": 42,
+      "exceptions": null,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    },
+    "save-load-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\save-load-regression.json",
+      "sha256": "3a8631c54e1a85e883e543cd8a43bacf69f099675da5bef1737eb681604bd2c4",
+      "utc": "2026-11-30T22:25:21.8913397Z",
+      "status": "PASS",
+      "checks": 42,
+      "exceptions": 0,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    },
+    "lift-transition-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\lift-transition-regression.json",
+      "sha256": "4209f184fc0aa918f52b8e8eb95bdb8e50c3a46568f1298c4e2dfefba49d8997",
+      "utc": "2026-11-30T22:24:49.1688967Z",
+      "status": "PASS",
+      "checks": 44,
+      "exceptions": 0,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    },
+    "department-hazards-regression.json": {
+      "path": "C:\\Users\\se-20\\.gemini\\antigravity\\scratch\\HowToVibeCoder_Unity\\Logs\\department-hazards-regression.json",
+      "sha256": "a54b071fdc57b6d6afbcbbb8f3429ef6fb851c253dbb9788ad3457c4f41000d8",
+      "utc": "2026-11-30T22:25:08.7836245Z",
+      "status": "PASS",
+      "checks": 6,
+      "exceptions": 0,
+      "scope": "Regression fixtures; not equivalent to native-input release campaign"
+    }
+  }
+}

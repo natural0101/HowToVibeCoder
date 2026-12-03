@@ -1,0 +1,209 @@
+{
+  "series": "interior-fill-v4",
+  "reviewedUtc": "2026-12-02T22:26:35.227817+00:00",
+  "status": "PARTIAL_NOT_RELEASE_CERTIFICATE",
+  "frames": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_alisa.png",
+      "sha256": "80ed52c11b7117649dc6c91364eeff98ec32f99828b3029cb5add8645af72f05",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Lun portrait visible on separate reception laptop. Alisa and countertop readable. Brass nameplate dark but readable. Warm local light retained."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_arena.png",
+      "sha256": "e63557e1fca7e8529558f8777ff4af612ac978d749a18aae387a3305ae73f23d",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Dial visible and unobstructed. Raised vestibule occluded from this distant camera by lower central ceiling; this alone is not physical intersection evidence. Ceiling fill soft and no detached bright discs."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_entry.png",
+      "sha256": "bd09c67fde11b87b2cca9f1746cfa651b628b41f2813ba25b1a25d5281e22459",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Warm corridor depth preserved. Upper right glass-frame top has dark jagged triangular shading/overlap like F4 polygraph; investigate shared glass frame geometry/material."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_intake.png",
+      "sha256": "dec0b604290cd467dd40532e70a93819be10e2fd8571097f052c32d4dd01e9aa",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Lun portrait present; reception desk and side routes readable. No visible screen-overlay defect."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_interview.png",
+      "sha256": "4032cb63edc551c7865b445bb1b70839c3c364b8b54341bec76d55af41155f48",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Room furniture, chair and actor readable. Narrow frame crops center view but is scene geometry, not broken capture."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_layout.png",
+      "sha256": "26de483953aa5114ccac1d591c2adff0ab2d8bbdf85c21a9ec3d8fd2fb45c0f0",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "CAP-01 remains: camera above opaque ceiling. This frame is not interior/layout coverage."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_lounge.png",
+      "sha256": "e2dad5a15c5e25319aac4a10aeaa1c69744ef800a297591da79867565277f0a1",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Warm floor pools and soft ceiling return retained; room readable. Background actor faces wall; still frame alone does not establish AI defect."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_retro_sign.png",
+      "sha256": "a3564a532557017606953ea990ca7ea177a07cadca8eaccd2c874b56cd5928de",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Sign readable, no text overlap. Exit dial complete. Main low ceiling occludes upper facade from this viewpoint."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_title.png",
+      "sha256": "baf784193abb8d3712b2ae9aaae2a9fa956d7515f55d92b44ad926e499157fc4",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Previously clipped dial/crown physically visible in raised vestibule. Main title readable though dark."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor2_HR\\f2_verdict.png",
+      "sha256": "8c5e8e0c8038e8cd989a9872e56f84d6197b1ad6dd3c6c2e0f3f86016b383f7e",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Verdict sign clear. Portal door and podium readable. No obvious duplicate text."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_arena.png",
+      "sha256": "6dc573911385e8356048dee0db77f8b007e72e8b0761213d1aee3e590f0e64b8",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Ceiling recesses and walls readable with night identity retained. Exit sign dark but legible at this distance. Upper facade crown still intersects/hidden by main ceiling."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_cryo.png",
+      "sha256": "c9556d9d4207f88b37f1405b70cc774e059806addf6861bc4ab23d27ee2e12c1",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Walls no longer black void. Wall seams, cylinder forms, ceiling recess and floor visible. Functional equipment still sparse; lighting defect substantially improved."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_entry.png",
+      "sha256": "1bfcbbbdc8188bdf1cbe679e794ed1953ed0be4406f31116cf5af6d9625040f4",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Overall room and workstations readable. Warm wall accents maintained. Broad ceiling return visible but subdued."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_kristina.png",
+      "sha256": "e346e4cd2732a3c4f88771447c878591bc4142fefbf40b01472481bd83baab3e",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Face, jacket, hands readable with natural skin. Feet partly obscured by HUD, cannot certify exact floor contact from frame."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_servers.png",
+      "sha256": "97b945c79c01a52f64f9fec721ae06799ff641d8184db3bf09eda97d615de56a",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Rack edges and ceiling recess readable. Distant elevator sign retains weak contrast. Glass appears transparent; no opaque obstruction seen."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_title.png",
+      "sha256": "d7d6018520876f48df9ceb8b92e787b8957296c948940e7fc93b9acd74415cb1",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Title and dial sharp; full upper portal crown still absent at low ceiling cut. This geometry issue separate from lighting."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor3_Fintech\\f3_trading.png",
+      "sha256": "f6e367f7f6b40c9968133b1ef75d464716b5bb8454d0a693233792fd8309d2bc",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Strong improvement: recessed ceiling panels, vents, seams, floor and desk forms visible. Screens retain legibility; blue night character maintained."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_archive.png",
+      "sha256": "208112406ecf09288b05d3d4b1d253dfbcdc4d93ff6fde8fc530a19581441944",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Cabinets readable, but uniform pale walls/ceiling flatten room. Broad bright ceiling pool between fittings remains."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_arena.png",
+      "sha256": "71c8ceb7620867c7fc6a61d6268697ca8ba45428526e792789a47a932b3265d3",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Room overfilled and low depth. Warden remains almost black silhouette against bright facade; investigate boss material/key independently."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_balcony.png",
+      "sha256": "d0d93b1f2e7b00a1f8d12103c6334a509cbbfd0a35c278a3072c14f1760cf00e",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "All routes and stair locations readable, but almost uniform light-grey walls/ceiling make geometry flat. No walkability conclusion from still."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_entry.png",
+      "sha256": "ef8544e5dc15030afe87175cd86d634779bd66ec1717bd00a2df64bd6608a740",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Large ambient lift removes spatial hierarchy; walls, ceiling and portals similarly pale. Backfaces lifted successfully but room needs selective lighting rebalance."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_polygraph.png",
+      "sha256": "1e36228afc2cc602982cc01d2e24ff750f9e802128b82fefc092cbde67b906c5",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Strong ceiling pool remains. Closest vertical glass frame top contains dark jagged triangular patch. Requires geometry/normal/material investigation."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_title.png",
+      "sha256": "1c3aa970127a77c2c9d36a774cc69e932719f261d0751b7cd0547b3789fd7575",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Sign and dial readable, full facade crown visible. Broad fill loses some relief but imported trim still apparent."
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-environment\\interior-fill-v4\\Floor4_Security\\f4_viktoria.png",
+      "sha256": "1e6dc0708d6ae1a008c658bc656ca6beb34020f54f2d859130ef6ee457a16412",
+      "width": 1920,
+      "height": 1080,
+      "personallyViewed": true,
+      "observation": "Face and suit readable. Suit dark but retains folds. Floor contact obscured by desk/HUD; no exact grounding certification."
+    }
+  ],
+  "conclusions": [
+    "F2 portal ceiling repair remains visually valid; no detached bright ceiling discs.",
+    "F3 dark wall and ceiling defects substantially improved across all seven views.",
+    "F4 ambient lift is excessive; reduce only F4 ambient and inspect local key/boss material separately.",
+    "CAP-01 roof capture, F3 upper portal crown, F4 ceiling pools and glass-frame top artifacts remain open."
+  ],
+  "limitations": [
+    "Static 1920x1080 screenshots do not certify genuine input, collision, performance, save/load, combat or campaign completion.",
+    "No Unity or project mutation performed by reviewer."
+  ]
+}

@@ -1,0 +1,3 @@
+using UnityEngine;using System.Linq;using HowToVibeCoder.Core;
+var g=GameStateManager.Instance;
+return "Screen="+g.CurrentScreen+"; "+string.Join(";",g.GetType().GetFields().Where(x=>x.Name.ToLower().Contains("west")||x.Name.ToLower().Contains("weapon")||x.Name.ToLower().Contains("unlock")).Select(x=>x.Name+"="+x.GetValue(g)))+"\n"+string.Join("\n",Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c=>c.name.Contains("Gate")||c.name.Contains("West")).Select(c=>c.name+" enabled="+c.enabled+" active="+c.gameObject.activeInHierarchy+" "+c.bounds));

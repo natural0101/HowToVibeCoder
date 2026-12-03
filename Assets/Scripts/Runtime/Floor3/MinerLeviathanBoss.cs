@@ -1,0 +1,202 @@
+using System;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor2;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor3
+{
+    public sealed class MinerLeviathanBoss : MonoBehaviour, IDamageable
+    {
+        public Transform VisualRoot, CoreAnchor, ShaftCover;
+        public Transform[] CableTips = new Transform[4];
+        public GameObject ProjectilePrefab;
+        public Renderer CoreRenderer;
+        public float MaxHealth = 6000f, Health = 6000f, Heat;
+        public bool Active { get; private set; }
+        public bool Defeated { get; private set; }
+        public bool CoreExposed => _frozen > 0;
+        public int Phase => Health > MaxHealth * .66f ? 1 : Health > MaxHealth * .33f ? 2 : 3;
+        public string Hint => CoreExposed ? LocalizationDB.T("БРОНЯ ЗАМЁРЗЛА! БЕЙ В СИНЕЕ ЯДРО!", "ARMOR FROZEN! STRIKE THE BLUE CORE!")
+            : Heat >= 75f ? LocalizationDB.T("КУЛЕРЫ КРАСНЫЕ! ОТКРОЙ КРИОКЛАПАН!", "FANS ARE RED! OPEN A CRYO VALVE!")
+            : LocalizationDB.FormatT("ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.", "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.", Heat);
+        private float _frozen, _intro, _attack = 2f, _windup;
+        private int _attackIndex;
+        private Vector3 _center, _visualRest, _lockedAim, _coverRest;
+        private bool _initialized;
+        private MaterialPropertyBlock _coreBlock;
+        private int _coreMaterialIndex = -1;
+        private DepartmentBossPresentation _presentation;
+        private const float ParkDepth = 3.7f;
+        private void Start() => Initialize();
+        private void Initialize()
+        {
+            if (_initialized) return;
+            _initialized = true; _center = transform.position;
+            if (VisualRoot) _visualRest = VisualRoot.localPosition;
+            if (ShaftCover) _coverRest = ShaftCover.localPosition;
+            if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 3.4f; c.radius = 1.15f; c.center = Vector3.up * 1.7f; }
+            if (CoreAnchor)
+            {
+                var weakpoint = CoreAnchor.GetComponent<MinerLeviathanCore>();
+                if (!weakpoint) weakpoint = CoreAnchor.gameObject.AddComponent<MinerLeviathanCore>();
+                weakpoint.Owner = this;
+                if (!CoreAnchor.GetComponent<Collider>()) { var c = CoreAnchor.gameObject.AddComponent<SphereCollider>(); c.radius = .65f; }
+            }
+            _coreBlock = new MaterialPropertyBlock();
+            if (CoreRenderer)
+            {
+                var materials = CoreRenderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                    if (materials[i] && materials[i].name.IndexOf("Reactor ceramic channels", StringComparison.OrdinalIgnoreCase) >= 0)
+                    { _coreMaterialIndex = i; break; }
+            }
+            _presentation = new DepartmentBossPresentation(transform, VisualRoot);
+            if (!Active && !Defeated) Park();
+        }
+        public void BeginEncounter()
+        {
+            if (Active || Defeated) return;
+            Initialize(); _presentation.Restore(); Active = true; _intro = 3.4f; Heat = 0;
+            Park();
+            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ОХЛАЖДЕНИЕ ОТКЛЮЧЕНО. МАЙНЕР-ЛЕВИАФАН ПОДНИМАЕТСЯ ИЗ ШАХТЫ!", "COOLING OFFLINE. THE MINER LEVIATHAN IS RISING FROM THE SHAFT!"), 4.5f);
+        }
+        private void Update()
+        {
+            if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
+            if (!Active || !GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            float dt = Time.deltaTime;
+            if (_intro > 0)
+            {
+                _intro = Mathf.Max(0, _intro - dt);
+                AnimateEntrance();
+                return;
+            }
+            _frozen = Mathf.Max(0, _frozen - dt);
+            if (!CoreExposed) Heat = Mathf.Min(100f, Heat + dt * (5.5f + Phase));
+            if (CoreRenderer)
+            {
+                Color emission = CoreExposed ? new Color(.05f, 4f, 8f) : new Color(Heat * .06f, .05f, .01f);
+                _coreBlock.SetColor("_EmissionColor", emission); _coreBlock.SetColor("emissiveFactor", emission);
+                if (_coreMaterialIndex >= 0) CoreRenderer.SetPropertyBlock(_coreBlock, _coreMaterialIndex);
+                else CoreRenderer.SetPropertyBlock(_coreBlock);
+            }
+            if (CoreExposed) return;
+            var player = PlayerFPSController.Instance;
+            if (!player) return;
+            Vector3 delta = player.transform.position - transform.position; delta.y = 0;
+            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * 1.5f);
+            if (delta.magnitude > 7f)
+            {
+                Vector3 target = transform.position + delta.normalized * dt * 1.3f;
+                target.x = Mathf.Clamp(target.x, _center.x - 6, _center.x + 6); target.z = Mathf.Clamp(target.z, _center.z - 5, _center.z + 4);
+                Floor2Movement.Move(transform, target - transform.position, 1.1f, 3.2f);
+            }
+            if (_windup > 0)
+            {
+                _windup -= dt;
+                if (_windup <= 0) Attack();
+                return;
+            }
+            if ((_attack -= dt) <= 0)
+            {
+                _lockedAim = player.transform.position;
+                _windup = 1.15f;
+                CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
+                    _attackIndex % 2 == 0 ? LocalizationDB.T("КАБЕЛИ! ПРЫГАЙ!", "CABLE SWEEP! JUMP!") : LocalizationDB.T("СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!", "POWER SURGE! DODGE!"), 1.2f);
+                StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, .7f);
+                for (int i = 0; i < CableTips.Length; i++)
+                    if (CableTips[i]) VolumetricLightningVFX.SpawnArc(CableTips[i].position, _lockedAim + Vector3.up * .15f, .8f, .04f, 2);
+            }
+        }
+        private void Attack()
+        {
+            var player = PlayerFPSController.Instance;
+            if (_attackIndex++ % 2 == 0)
+            {
+                CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, 9f, .7f);
+                if (player && player.IsGrounded && Vector3.Distance(player.transform.position, transform.position) < 9f)
+                    player.TakeDamage(18f + Phase * 2f, transform.position);
+            }
+            else
+            {
+                Vector3 origin = CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 2f;
+                for (int i = 0; i < 2 + Phase; i++)
+                {
+                    Vector3 aim = _lockedAim + Vector3.up + Vector3.right * (i - (1 + Phase) * .5f) * .8f;
+                    Floor2Projectile.Launch(origin, aim - origin, 11f, 16f, gameObject, ProjectilePrefab);
+                }
+            }
+            _attack = Phase == 3 ? 2.2f : 3f;
+        }
+        public bool VentCryo(Vector3 valvePosition)
+        {
+            if (!Active || Defeated || _intro > 0 || Heat < 75f || CoreExposed) return false;
+            _frozen = 11f; Heat = 0; _windup = 0; _attack = 2.5f;
+            Vector3 core = CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 1.7f;
+            VolumetricLightningVFX.SpawnArc(valvePosition + Vector3.up, core, .8f, .16f, 3);
+            CombatJuiceVFX.Instance?.SpawnWaterSplash(core, Vector3.up);
+            StudioAudioSystem.Instance?.PlaySfx("water_splash", 1f, .65f);
+            GameStateManager.Instance?.RequestBanner(Hint, 3f);
+            return true;
+        }
+        public bool ApplyDamage(DamageInfo info) => ReceiveDamage(info, 1f);
+        public bool DamageCore(DamageInfo info) => ReceiveDamage(info, 3f);
+        private bool ReceiveDamage(DamageInfo info, float multiplier)
+        {
+            if (!Active || Defeated || _intro > 0) return false;
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 8, CoreExposed ? Color.cyan : new Color(1f, .4f, .05f));
+            if (!CoreExposed) return false;
+            Health = Mathf.Max(0, Health - info.Amount * multiplier);
+            if (Health == 0)
+            {
+                Active = false; Defeated = true; _presentation.PowerDown();
+                foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+                CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up, 1.5f);
+                Floor3Director.Instance?.BossCompleted();
+            }
+            return true;
+        }
+        private void AnimateEntrance()
+        {
+                float elapsed = 3.4f - _intro;
+                if (VisualRoot) { VisualRoot.gameObject.SetActive(elapsed >= .65f); VisualRoot.localPosition = _visualRest - Vector3.up * (1f - Mathf.Clamp01((elapsed - .65f) / 2.1f)) * ParkDepth; }
+                if (_intro <= 0) _presentation.SetColliders(true);
+                if (ShaftCover)
+                {
+                    float open = elapsed < .65f ? Mathf.SmoothStep(0, 1, elapsed / .65f) : elapsed < 2.75f ? 1f : Mathf.SmoothStep(1, 0, (elapsed - 2.75f) / .65f);
+                    ShaftCover.localPosition = _coverRest + Vector3.right * (open * 8f);
+                }
+        }
+        private void Park()
+        {
+            if (VisualRoot) { VisualRoot.localPosition = _visualRest - Vector3.up * ParkDepth; VisualRoot.gameObject.SetActive(false); }
+            _presentation.SetColliders(false);
+        }
+        public void ResetEncounter()
+        {
+            Initialize(); _presentation.Restore();
+            Active = false; Defeated = false; Health = MaxHealth; Heat = _frozen = _windup = _intro = 0; _attack = 2f;
+            transform.position = _center; Park();
+            if (ShaftCover) ShaftCover.localPosition = _coverRest;
+            foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+        }
+        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Heat, Frozen, Intro; public Vector3 Position; public Quaternion Rotation; }
+        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, Position = transform.position, Rotation = transform.rotation };
+        public void RestoreState(Snapshot saved)
+        {
+            if (saved == null) return; Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
+            Health = Mathf.Clamp(saved.Health, 0, MaxHealth); Heat = Mathf.Clamp(saved.Heat, 0, 100); _frozen = Mathf.Max(0, saved.Frozen);
+            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
+            if (VisualRoot) VisualRoot.localPosition = _visualRest;
+            if (ShaftCover) ShaftCover.localPosition = _coverRest;
+            if (Defeated) _presentation.PowerDown(true);
+            else if (!Active) Park();
+            else if (_intro > 0) { _presentation.SetColliders(false); AnimateEntrance(); }
+        }
+    }
+}

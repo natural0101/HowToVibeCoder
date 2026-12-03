@@ -1,0 +1,12 @@
+[
+  {
+    "asset": "Assets/Models/Floor4_CAD/f4_room_header.glb",
+    "positiveAreaOverlapPairs": 0,
+    "overlaps": []
+  },
+  {
+    "asset": "Assets/Models/Floor2_CAD/f2_door_portal.glb",
+    "positiveAreaOverlapPairs": 0,
+    "overlaps": []
+  }
+]

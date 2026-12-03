@@ -1,0 +1,95 @@
+{
+  "status": "STAGED_NOT_INTEGRATED",
+  "character": {
+    "ru": "Лун",
+    "en": "Long",
+    "zh": "龙",
+    "fiction": "Original fictional reserve assistant, affectionate Chinese dragon reference; no factual claims about real providers or nations."
+  },
+  "lines": [
+    {
+      "id": "terminal_prompt",
+      "ru": "Поговорить с Луном",
+      "en": "Talk to Long",
+      "zh": "与龙交谈",
+      "duration": 0
+    },
+    {
+      "id": "intro_1",
+      "ru": "Лун: Привет. Я Лун. На этом терминале меня оставили в резерве.",
+      "en": "Long: Hello. I’m Long. They left me on standby at this terminal.",
+      "zh": "龙：你好，我叫龙。他们把我留在这台终端上待命。",
+      "duration": 4.2
+    },
+    {
+      "id": "intro_2",
+      "ru": "Герой: А ты тоже отправишь меня оформлять заявку?",
+      "en": "Hero: Are you going to make me file a support ticket too?",
+      "zh": "主角：你也要让我先提交工单吗？",
+      "duration": 3.3
+    },
+    {
+      "id": "intro_3",
+      "ru": "Лун: Сначала разберёмся, что сломалось. Я останусь на связи.",
+      "en": "Long: Let’s find out what broke first. I’ll stay with you.",
+      "zh": "龙：先看看哪里出了问题。我会一直在线。",
+      "duration": 4.0
+    },
+    {
+      "id": "repeat",
+      "ru": "Лун: Я здесь. Рассказывай.",
+      "en": "Long: I’m here. Talk to me.",
+      "zh": "龙：我在。说吧。",
+      "duration": 4.0
+    },
+    {
+      "id": "power",
+      "ru": "Лун: Вижу схему охлаждения: обратка, насос, серверы. Это II, III, I. Клапаны у тебя под рукой.",
+      "en": "Long: I can read the cooling diagram: return line, pump, servers. That’s II, III, I. The valves are yours.",
+      "zh": "龙：我看到了冷却图：回流、泵、服务器。顺序是 II、III、I。阀门由你来操作。",
+      "duration": 6.5
+    },
+    {
+      "id": "corporate_denial",
+      "ru": "Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+      "en": "Corporate assistant: Emergency exit unavailable. Support terminated.",
+      "zh": "企业助手：紧急出口不可用。支持已终止。",
+      "duration": 4.0
+    },
+    {
+      "id": "return_known",
+      "ru": "Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь.",
+      "en": "Long: I’m still here. You cleared the Warden’s lock. I can power the door now.",
+      "zh": "龙：我还在。你解除了守卫的封锁，现在我来给门供电。",
+      "duration": 5.0
+    },
+    {
+      "id": "return_unknown",
+      "ru": "Лун: Я резервный помощник. Зови меня Лун. Ты снял блокировку — я подам питание на дверь.",
+      "en": "Long: I’m the reserve assistant. Call me Long. You cleared the lock; I’ll power the door.",
+      "zh": "龙：我是备用助手，叫我龙就好。你解除了封锁，我来给门供电。",
+      "duration": 5.5
+    },
+    {
+      "id": "open",
+      "ru": "Лун: Открыто. Иди. Я подержу.",
+      "en": "Long: It’s open. Go. I’ll hold it.",
+      "zh": "龙：门开了。走吧，我撑着。",
+      "duration": 3.0
+    },
+    {
+      "id": "hero_thanks",
+      "ru": "Герой: Спасибо, Лун. Без тебя бы застрял.",
+      "en": "Hero: Thanks, Long. I’d have been stuck without you.",
+      "zh": "主角：谢谢你，龙。没有你我就困在这里了。",
+      "duration": 3.2
+    },
+    {
+      "id": "receipt",
+      "ru": "Аварийный выход открыт. Лун остался на связи.",
+      "en": "Emergency exit opened. Long stayed on the line.",
+      "zh": "备用出口已打开。龙始终在线。",
+      "duration": 0
+    }
+  ]
+}

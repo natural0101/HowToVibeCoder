@@ -88,16 +88,10 @@ namespace HowToVibeCoder.Editor
 
                 var so = new SerializedObject(importer);
                 var animMethodProp = so.FindProperty("importSettings.animationMethod");
-                var offscreenProp = so.FindProperty("instantiationSettings.skinUpdateWhenOffscreen");
                 bool dirty = false;
                 if (animMethodProp != null && animMethodProp.intValue != 1) // 1 = GLTFast.AnimationMethod.Legacy
                 {
                     animMethodProp.intValue = 1;
-                    dirty = true;
-                }
-                if (offscreenProp != null && !offscreenProp.boolValue)
-                {
-                    offscreenProp.boolValue = true;
                     dirty = true;
                 }
                 if (dirty)
@@ -106,7 +100,7 @@ namespace HowToVibeCoder.Editor
                     EditorUtility.SetDirty(importer);
                     importer.SaveAndReimport();
                     updated++;
-                    Debug.Log($"[Floor1AAA] Configured AnimationMethod.Legacy (1) + skinUpdateWhenOffscreen=true on {assetPath}");
+                    Debug.Log($"[Floor1AAA] Configured AnimationMethod.Legacy (1); preserved validated skin culling settings on {assetPath}");
                 }
             }
             return updated;
@@ -261,7 +255,7 @@ namespace HowToVibeCoder.Editor
 
             // Peripherals near user (-Z edge): 75% mechanical keyboard centered, mouse on user's right (+X)
             PlaceOnDesk(root.transform, "f1_keyboard_75.glb", new Vector3(0.02f, deskTopY, -0.15f), targetHeightMeters: 0.044f, yawDeg: 180f);
-            PlaceOnDesk(root.transform, "f1_mouse.glb", new Vector3(0.32f, deskTopY, -0.15f), targetHeightMeters: 0.046f, yawDeg: 0f);
+            PlaceOnDesk(root.transform, "f1_mouse.glb", new Vector3(0.32f, deskTopY, -0.15f), targetHeightMeters: 0.038f, yawDeg: 0f);
 
             // SFF PC tower on user's far right (+X) once delivered
             PlaceOnDesk(root.transform, "f1_pc_tower.glb", new Vector3(0.62f, deskTopY, 0.06f), targetHeightMeters: 0.44f, yawDeg: 188f);

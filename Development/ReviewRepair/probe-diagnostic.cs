@@ -1,0 +1,1 @@
+var sh=new UnityEngine.Rendering.SphericalHarmonicsL2();sh.AddAmbientLight(new UnityEngine.Color(.11f,.13f,.15f));UnityEngine.RenderSettings.ambientProbe=sh;return new {sh=UnityEngine.RenderSettings.ambientProbe[0,0]};

@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_flipoff",
+  "source": "Assets\\Models\\Weapons\\fps_hands_flipoff.glb",
+  "sourceSHA": "4c4ce13fd3358921c22cb0533d2d99e14dfb12f854a09f5efc601ea8e3a0d07d",
+  "sha256": "fdba018f2054f2a5372d5937112b35de8f9fa8002cc2cb27c96dd71477561833",
+  "bytes": 841216,
+  "triangles": 23998,
+  "images": 1,
+  "singleSided": true
+}

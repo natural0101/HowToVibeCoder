@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_belt",
+  "source": "Assets\\Models\\Weapons\\fps_hands_belt.glb",
+  "sourceSHA": "412d6096d6e9ed4e8a61952d6df441a371a93b5b3b3a8a901539cfe8163c5b92",
+  "sha256": "0f3cfa4a1e8c71a288eb2db3a21d981d238577afc22f6f4caa17fa77d186a482",
+  "bytes": 1967876,
+  "triangles": 24000,
+  "images": 2,
+  "singleSided": true
+}

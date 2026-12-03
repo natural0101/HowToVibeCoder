@@ -104,9 +104,13 @@ namespace HowToVibeCoder.Entities
             Layer(go.transform,"Hot fragments",1,new Color(1,.32f,.045f),.56f,.073f,9,0,68,.14f,78);
             Layer(go.transform,"Ignition",1,new Color(1,.58f,.19f),.19f,1.4f,.3f,0,3,1.4f,40);
             Layer(go.transform,"Pressure front",3,new Color(1.8f,.65f,.16f,.64f),.35f,.32f,0,0,1,12,0);
-            var flash=go.AddComponent<Light>();
+            // URP may attach UniversalAdditionalLightData, which requires Light.
+            // Own the short flash on a child so its dependent components die together;
+            // the smoke/fragment parent keeps its independent 1.4-second lifetime.
+            var flashRoot=new GameObject("Ignition flash");flashRoot.transform.SetParent(go.transform,false);
+            var flash=flashRoot.AddComponent<Light>();
             flash.range=6; flash.color=new Color(1,.38f,.09f); flash.intensity=6;
-            if(Application.isPlaying) {Object.Destroy(flash,.11f); Object.Destroy(go,1.4f);}
+            if(Application.isPlaying) {Object.Destroy(flashRoot,.11f); Object.Destroy(go,1.4f);}
             return go;
         }
     }

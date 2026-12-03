@@ -43,7 +43,12 @@ namespace HowToVibeCoder.EnvironmentFX
                     StartCoroutine(Retire(shard));
                 }
             }
-            if (ShatterSound) AudioSource.PlayClipAtPoint(ShatterSound, hitWorldPoint);
+            var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
+            if (audio != null)
+            {
+                if (ShatterSound) audio.PlaySfxAtPoint(ShatterSound, hitWorldPoint);
+                else audio.PlaySfxAtPoint("glass_break", hitWorldPoint);
+            }
             var burst = new GameObject("Glass glints").AddComponent<ParticleSystem>();
             burst.transform.position = hitWorldPoint;
             burst.Stop();

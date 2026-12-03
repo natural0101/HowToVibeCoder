@@ -1,0 +1,10 @@
+{
+  "name": "fps_left_bolt",
+  "source": "Assets\\Models\\Weapons\\fps_left_bolt.glb",
+  "sourceSHA": "f8ff24be0a32e1694b56e5001dae2bd1521d815929509bc427422a33907d84cc",
+  "sha256": "9ed3d2517dd6c82f27b1c878440a7921ba33b46e9fbba5dc060b3b943b43a38b",
+  "bytes": 842564,
+  "triangles": 23998,
+  "images": 1,
+  "singleSided": true
+}

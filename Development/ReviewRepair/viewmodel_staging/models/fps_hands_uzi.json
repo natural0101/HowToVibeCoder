@@ -1,0 +1,10 @@
+{
+  "name": "fps_hands_uzi",
+  "source": "Assets\\Models\\Weapons\\fps_hands_uzi.glb",
+  "sourceSHA": "46bca294121c3065d23abb75603d7c827c609116d502f945ccb4b317f3110e3d",
+  "sha256": "94f36c3c7add580475e5bd95de62380de8f4db517ee08c70a44699dfe39a3f63",
+  "bytes": 845312,
+  "triangles": 23998,
+  "images": 1,
+  "singleSided": true
+}

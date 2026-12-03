@@ -1,0 +1,57 @@
+{
+  "package": "batch2_vram",
+  "status": "ready_for_unity_qa",
+  "assets": [
+    {
+      "sha256": "049444d365202dd3430e5d4be720781155736c64e22841e955925e64b89623dc",
+      "triangles": 233018,
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch2_vram\\f2_employee_pitch_champion.glb",
+      "unweighted": 0,
+      "unity_relative_path": "Assets/Models/Floor2_Characters/f2_employee_pitch_champion.glb",
+      "vram_bc7_mb": 10.67,
+      "note": "VRAM-only repair; geometry and skin unchanged; existing face/rig defects not marked resolved",
+      "name": "f2_employee_pitch_champion"
+    },
+    {
+      "sha256": "ebe0d4c9f5a2e52486096b43b3e8c97d5a60b7162e151d639dbe7ca65e4ea0b0",
+      "triangles": 57262,
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch2_vram\\f2_employee_pitch_champion_lod1.glb",
+      "unweighted": 0,
+      "unity_relative_path": "Assets/Models/Floor2_Characters/f2_employee_pitch_champion_lod1.glb",
+      "vram_bc7_mb": 2.67,
+      "note": "VRAM-only repair; geometry and skin unchanged; existing face/rig defects not marked resolved",
+      "name": "f2_employee_pitch_champion_lod1"
+    },
+    {
+      "sha256": "fbd2442f825a82db59f7033a0be0e05f8fc0b3038e9402ab8d2b756069f742d7",
+      "triangles": 59774,
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch2_vram\\f2_hr_alisa_lod1.glb",
+      "unweighted": 0,
+      "unity_relative_path": "Assets/Models/Floor2_Characters/f2_hr_alisa_lod1.glb",
+      "vram_bc7_mb": 2.67,
+      "note": "VRAM-only repair; geometry and skin unchanged; existing face/rig defects not marked resolved",
+      "name": "f2_hr_alisa_lod1"
+    },
+    {
+      "sha256": "f81036a2624b8aca526d6424473474fa7b71faf216b2132f718a8f2f5508aff3",
+      "triangles": 59443,
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch2_vram\\f2_boss_max_torso_lod1.glb",
+      "unweighted": 0,
+      "unity_relative_path": "Assets/Models/Floor2_Characters/f2_boss_max_torso_lod1.glb",
+      "vram_bc7_mb": 2.67,
+      "note": "VRAM-only repair; geometry and skin unchanged; existing face/rig defects not marked resolved",
+      "name": "f2_boss_max_torso_lod1"
+    },
+    {
+      "sha256": "0563712ea8fb76812f9546f81395e41a4ca3220ddc7580bdf70909c51179da3d",
+      "triangles": 250493,
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\handoff\\batch2_vram\\f3_hr_kristina.glb",
+      "unweighted": 0,
+      "unity_relative_path": "Assets/Models/Floor3_Characters/f3_hr_kristina.glb",
+      "vram_bc7_mb": 10.67,
+      "note": "VRAM-only repair; geometry and skin unchanged; existing face/rig defects not marked resolved",
+      "name": "f3_hr_kristina"
+    }
+  ],
+  "exclude": "f3_hr_kristina_lod1 experimental decimation rejected for UV artifacts"
+}

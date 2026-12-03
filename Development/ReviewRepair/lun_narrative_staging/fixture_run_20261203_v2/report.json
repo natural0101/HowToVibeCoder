@@ -1,0 +1,610 @@
+{
+  "status": "FAIL",
+  "method": "PUBLIC_API_FIXTURE_NOT_GENUINE_INPUT",
+  "failure": "System.InvalidOperationException: door_real_geometry_open: \r\n  at Script+LunNarrativeFixture.CheckNow (System.String name, System.Boolean ok, System.String detail) [0x00190] in eval.cs:92 \r\n  at Script+LunNarrativeFixture+<Run>d__40.MoveNext () [0x00c7c] in eval.cs:221 \r\n  at Script+LunNarrativeFixture.Update () [0x00057] in eval.cs:76 ",
+  "stage": "door_real_geometry_open",
+  "output": "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/fixture_run_20261203_v2",
+  "startedUtc": "2026-12-02T22:40:23.0934588Z",
+  "saveFilesRestored": true,
+  "languageRestored": true,
+  "checks": [
+    {
+      "name": "scene_Floor2_HR",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 2,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_exists_separate",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_first_intro",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_cooldown",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_no_reward",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_ru",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_en",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "localized_intro_zh",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_cooldown_expired",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_menu_block",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "terminal_repeat",
+      "result": "PASS",
+      "detail": "",
+      "floor": 2,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "scene_Floor3_Fintech",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 3,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "floor3_director",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_prerequisites_preserved",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 0,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_hint_after_success",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 768,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_hint_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 768,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "power_unknown_no_hint",
+      "result": "PASS",
+      "detail": "",
+      "floor": 3,
+      "cash": 200,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "name": "scene_Floor4_Security",
+      "result": "PASS",
+      "detail": "Explicit scene-load fixture",
+      "floor": 4,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "explicit_exit_refs",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 0,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "reset_reports_closed_geometry",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "exit_blocks_live_boss",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "exit_blocks_missing_verdict",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 10000,
+      "bits": 0,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "verdict1_reward_once",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 256,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "key_spam_debounce",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.603,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.603,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_mid_motion",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.653396964,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.653396964,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_pause_stationary",
+      "result": "PASS",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": false,
+      "left": {
+        "x": -0.702229142,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 0.702229142,
+        "y": 1.264,
+        "z": -4.605
+      }
+    },
+    {
+      "name": "door_real_geometry_open",
+      "result": "FAIL",
+      "detail": "",
+      "floor": 4,
+      "cash": 11800,
+      "bits": 1280,
+      "completions": 0,
+      "finished": false,
+      "doorOpen": true,
+      "left": {
+        "x": -1.948076,
+        "y": 1.264,
+        "z": -4.605
+      },
+      "right": {
+        "x": 1.948076,
+        "y": 1.264,
+        "z": -4.605
+      }
+    }
+  ],
+  "banners": [
+    "Floor2_HR | ru | Лун: Привет. Я Лун. На этом терминале меня оставили в резерве.",
+    "Floor2_HR | ru | Герой: А ты тоже отправишь меня оформлять заявку?",
+    "Floor2_HR | ru | Лун: Сначала разберёмся, что сломалось. Я останусь на связи.",
+    "Floor2_HR | ru | Лун: Привет. Я Лун. На этом терминале меня оставили в резерве.",
+    "Floor2_HR | ru | Герой: А ты тоже отправишь меня оформлять заявку?",
+    "Floor2_HR | ru | Лун: Сначала разберёмся, что сломалось. Я останусь на связи.",
+    "Floor2_HR | en | Long: Hello. I’m Long. They left me on standby at this terminal.",
+    "Floor2_HR | en | Hero: Are you going to make me file a support ticket too?",
+    "Floor2_HR | en | Long: Let’s find out what broke first. I’ll stay with you.",
+    "Floor2_HR | zh | 龙：你好，我叫龙。他们把我留在这台终端上待命。",
+    "Floor2_HR | zh | 主角：你也要让我先提交工单吗？",
+    "Floor2_HR | zh | 龙：先看看哪里出了问题。我会一直在线。",
+    "Floor2_HR | ru | Лун: Я здесь. Рассказывай.",
+    "Floor3_Fintech | ru | Не хватает GPU-предохранителей: ищи их у серверных клеток.",
+    "Floor3_Fintech | ru | +$200 — Контур фермы восстановлен",
+    "Floor3_Fintech | ru | Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
+    "Floor3_Fintech | ru | Лун: Вижу схему охлаждения: обратка, насос, серверы. Это II, III, I. Клапаны у тебя под рукой.",
+    "Floor3_Fintech | ru | Питание есть. Открой клапаны II → III → I: обратка, насос, серверы. Ошибка сбросит только последовательность.",
+    "Floor4_Security | ru | Сначала обезвредь Хранителя и подпиши акт архива у Виктории.",
+    "Floor4_Security | ru | Сначала обезвредь Хранителя и подпиши акт архива у Виктории.",
+    "Floor4_Security | ru | +$1800 — Акт отдела безопасности",
+    "Floor4_Security | ru | Архив опечатан. Ключи переданы Виктории.",
+    "Floor4_Security | ru | Акт уже подписан. Пройди к северному лифту.",
+    "Floor4_Security | ru | Корпоративный помощник: Аварийный выход недоступен. Поддержка прекращена.",
+    "Floor4_Security | ru | Лун: Я на связи. Блокировку Хранителя снял ты. Теперь я подам питание на дверь."
+  ],
+  "errors": [],
+  "screenshots": [
+    "D:/Codex/2026-11-30/x20/work/review_repair/lun_narrative_staging/fixture_run_20261203_v2\\door_mid_fixture.png"
+  ]
+}

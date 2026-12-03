@@ -1,0 +1,92 @@
+{
+  "tri_count": 57862,
+  "vertex_count": 29449,
+  "bone_count": 19,
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ],
+  "sockets": [
+    "Socket_Hat",
+    "Socket_Eyewear",
+    "Socket_Weapon_R"
+  ],
+  "materials": [
+    "Mat_Hero_Blazer",
+    "Mat_Hero_Lapel",
+    "Mat_Hero_Skin",
+    "Mat_Hero_Shirt",
+    "Mat_Hero_Trousers",
+    "Mat_Hero_Shoes",
+    "Mat_Hero_Hair",
+    "Mat_Hero_Sclera",
+    "Mat_Hero_Iris",
+    "Mat_Hero_Pupil",
+    "Mat_Hero_Catchlight",
+    "Mat_Hero_Brows",
+    "Mat_Hero_Tie",
+    "Mat_Hero_Gold",
+    "Mat_Hero_PocketSquare"
+  ],
+  "bounds_gltf": {
+    "X": [
+      -0.3332,
+      0.3408
+    ],
+    "Y": [
+      -0.0,
+      1.747
+    ],
+    "Z": [
+      -0.1755,
+      0.1322
+    ]
+  },
+  "Socket_Hat_world_blender": [
+    0.0,
+    0.0054,
+    1.701
+  ],
+  "Socket_Eyewear_world_blender": [
+    0.0,
+    -0.098,
+    1.5935
+  ],
+  "Socket_Weapon_R_world_blender": [
+    -0.26,
+    -0.044,
+    0.8
+  ],
+  "HatAnchor_gltf": [
+    0.0,
+    1.701,
+    -0.0054
+  ],
+  "EyeAnchor_gltf": [
+    0.0,
+    1.5935,
+    0.098
+  ],
+  "WeaponRAnchor_gltf": [
+    -0.26,
+    0.8,
+    0.044
+  ]
+}
