@@ -1,0 +1,5 @@
+using System;
+using System.IO;
+public static class V11dInstalledGuard {static string Hash(string p){using(var h=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(h.ComputeHash(File.ReadAllBytes(p))).Replace("-","").ToLowerInvariant();}public static void Check(){if(Hash("C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Assets/Models/Floor4_Characters/f4_hr_viktoria.glb")!="3405ccbabc2ffb32d84b81db1faf74af111ef6e62b554638c6ebc8fdd0dba3cd") throw new System.Exception("Installed V11d source changed");
+if(Hash("C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb")!="9e2a7af2b71b5932d5a51a2b6d9b5c84dd82bb3d040f950b17c24d0dd66fe314") throw new System.Exception("Installed V11d source changed");
+if(Hash("C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb")!="227cbf107b3f411963042b8edbd3b968fb563e8ca1c198fcfe3c5c8fef7085c4") throw new System.Exception("Installed V11d source changed");}}

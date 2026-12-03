@@ -1,0 +1,6 @@
+{'enabled': True, 'intervalMs': 50, 'persisted': False}
+True
+{"phase": "registry", "status": "SCOPED_REGISTRY_PASS", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-hardware-live01-registry"}
+{'exit_code': 0, 'stdout': '', 'stderr': ''}
+{"phase": "hardware", "status": "MACHINE_PASS_ENGINE_BIND_RIGID_LIFECYCLE", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-hardware-live01"}
+{'entries': [], 'cursor': 3, 'session': '59420e7e6b634754bd7ec7cc0dca01cd', 'returned': 0, 'dropped': False, 'reset': False, 'counts': {'error': 0, 'warn': 1, 'log': 2}, 'groundTruth': {'sampledUtc': '2026-12-03T11:03:00.7181161Z', 'ageMs': 155, 'compilationFailed': False, 'compiling': False, 'consoleErrors': 0, 'consoleWarnings': 1, 'consoleLogs': 2, 'seeded': True}}

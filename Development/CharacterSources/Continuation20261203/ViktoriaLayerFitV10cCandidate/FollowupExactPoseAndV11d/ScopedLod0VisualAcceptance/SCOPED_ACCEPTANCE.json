@@ -1,0 +1,35 @@
+{
+  "status": "V11D_LOD0_SCOPED_LIVE_VISUAL_PASS_NOT_INSTALLED_OR_WHOLE_MODEL_ACCEPTED",
+  "candidateSha256": "3405ccbabc2ffb32d84b81db1faf74af111ef6e62b554638c6ebc8fdd0dba3cd",
+  "reviewers": [
+    "root: reported fresh three-view review",
+    "characters: personally reopened all three PNG using view_image"
+  ],
+  "acceptedScope": [
+    "White shoulder teeth absent at captured collar extreme",
+    "Hem lower edge smooth in captured Idle midpoint",
+    "Full silhouette scoped pass"
+  ],
+  "open": [
+    "Dark mottled neck skin; no skin edit authorized for this payload",
+    "Far LOD visual review, installed review and standalone still pending"
+  ],
+  "rootOwnedEditorPid": 142176,
+  "rootReportedEditorExitCode": 0,
+  "rootReportedExactSettingsRestore": true,
+  "wrapperReceiptLimitation": "Wrapper confirms phase0 and Editor exit only; native exit/settings restoration is root-reported separately.",
+  "images": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_collar_extreme.png",
+      "sha256": "9d88c1a1b83ec201ea767d962fe35950a40a924026cef0b8e81bf66ddff38dac"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_hem_mid.png",
+      "sha256": "251815d5f9d0b9e2adf29b27d7b33a68a5522c2ae7c63e1470379cff99f2ad2c"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_idle_mid.png",
+      "sha256": "3145f640f900f8d6d755f90ee5a8c4d70186062ed99c3f5715bb59cfe9690643"
+    }
+  ]
+}

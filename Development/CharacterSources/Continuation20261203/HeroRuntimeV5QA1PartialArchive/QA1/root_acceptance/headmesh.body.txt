@@ -1,0 +1,7 @@
+// Read-only actual imported/runtime mesh dump for independent export comparison.
+var stage=CharacterWardrobeStage.Instance;var hero=stage&&stage.HeroModelInstance?stage.HeroModelInstance:GameAssetRegistry.Instance.GetModel("Hero","Hero90s_Unity");
+Require(hero,"No actual canonical hero available");var head=hero.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="MODULE_Head").GetComponentInChildren<SkinnedMeshRenderer>(true);Require(head&&head.sharedMesh,"Actual head mesh missing");var mesh=head.sharedMesh;
+Save("headmesh",new{status="READ_ONLY_IMPORTED_MESH_DUMP",source=stage&&stage.HeroModelInstance?"actual-wardrobe-instance":"registry-imported-prefab",modelSha=Profile().modelSha256,vertexCount=mesh.vertexCount,
+positions=mesh.vertices.Select(v=>new[]{v.x,v.y,v.z}).ToArray(),normals=mesh.normals.Select(v=>new[]{v.x,v.y,v.z}).ToArray(),uv=mesh.uv.Select(v=>new[]{v.x,v.y}).ToArray(),
+submeshes=Enumerable.Range(0,mesh.subMeshCount).Select(i=>new{slot=i,material=head.sharedMaterials[i].name,triangles=mesh.GetTriangles(i)}).ToArray(),assetsWritten=false});
+return output;

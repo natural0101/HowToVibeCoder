@@ -1,0 +1,169 @@
+{
+  "status": "HERO_V5_INSTALLED_EDITOR_MACHINE_CHECKS_PARTIAL_VISUAL_AND_STANDALONE_OPEN",
+  "preservedUtc": "2026-12-03T11:32:51.931291+00:00",
+  "archiveOnly": true,
+  "assetsOrCheckpointWritten": false,
+  "unityLaunched": false,
+  "installedPayloadObserved": [
+    {
+      "path": "Assets/Models/Hero/Hero90s_Unity.glb",
+      "expectedV5Sha256": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+      "actualSha256": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Config/hero_shotgun_grip_v16.json",
+      "expectedV5Sha256": "2e2575e711e2b1fa64553bc5d44e5eed569d9c2e3f29ba3436a9e7152a329267",
+      "actualSha256": "2e2575e711e2b1fa64553bc5d44e5eed569d9c2e3f29ba3436a9e7152a329267",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroWeaponPoseDriver.cs",
+      "expectedV5Sha256": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+      "actualSha256": "b249e6361e8fe2b1b7bcc6c8fddbaadd0322e01edc978cd892b85e947d385f91",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs",
+      "expectedV5Sha256": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+      "actualSha256": "2021a895f9d6f7cfeb3ca10ea7bccef5e0963bbde66e0e1722e45ff2003b98f3",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/HeroRigidAttachments.cs.meta",
+      "expectedV5Sha256": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+      "actualSha256": "a606cc9eb243fec53f7db6fa23031a61938b7399f58f1b67d11c05d73610be76",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Player/CharacterWardrobeStage.cs",
+      "expectedV5Sha256": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+      "actualSha256": "1bdb8523823184cc039ea367da8181b4c664c9334fe601886a0247525d60c739",
+      "matchesV5": true
+    },
+    {
+      "path": "Assets/Scripts/Runtime/Coop/LanCoopSession.cs",
+      "expectedV5Sha256": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+      "actualSha256": "c8bb78072563ffce4750180b77351c282658afba075553385190304de405d8fe",
+      "matchesV5": true
+    }
+  ],
+  "frozenV5ManifestVerifiedFiles": 50,
+  "receipts": [
+    {
+      "run": "hero-v5-hardware-live01",
+      "file": "hardware.json",
+      "status": "MACHINE_PASS_ENGINE_BIND_RIGID_LIFECYCLE",
+      "modelSha": null,
+      "realFrameAdvance": null,
+      "completedExitStates": null
+    },
+    {
+      "run": "hero-v5-hardware-live01-registry",
+      "file": "registry.json",
+      "status": "SCOPED_REGISTRY_PASS",
+      "modelSha": null,
+      "realFrameAdvance": null,
+      "completedExitStates": null
+    },
+    {
+      "run": "hero-v5-neck-live01",
+      "file": "neck.json",
+      "status": "TRANSIENT_AB_CAPTURED_NOT_A_FIX",
+      "modelSha": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+      "realFrameAdvance": 60,
+      "completedExitStates": null
+    },
+    {
+      "run": "hero-v5-wardrobe-live01",
+      "file": "wardrobe.json",
+      "status": "FAIL",
+      "modelSha": null,
+      "realFrameAdvance": null,
+      "completedExitStates": null
+    },
+    {
+      "run": "hero-v5-runtime-live01",
+      "file": "runtime.json",
+      "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING",
+      "modelSha": null,
+      "realFrameAdvance": 504,
+      "completedExitStates": 12
+    },
+    {
+      "run": "hero-v5-wardrobe-live02",
+      "file": "wardrobe.json",
+      "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING",
+      "modelSha": null,
+      "realFrameAdvance": 54,
+      "completedExitStates": null
+    },
+    {
+      "run": "hero-v5-headmesh-live01",
+      "file": "headmesh.json",
+      "status": "READ_ONLY_IMPORTED_MESH_DUMP",
+      "modelSha": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+      "realFrameAdvance": null,
+      "completedExitStates": null
+    }
+  ],
+  "wrappers": [
+    {
+      "runFolder": "20261203_140243_728355",
+      "phaseExitCode": 0,
+      "editorExited": true,
+      "nativeExitAndOwnerRestore": "Not asserted by wrapper; requires separate launcher/root confirmation"
+    },
+    {
+      "runFolder": "20261203_140348_068157",
+      "phaseExitCode": 0,
+      "editorExited": true,
+      "nativeExitAndOwnerRestore": "Not asserted by wrapper; requires separate launcher/root confirmation"
+    },
+    {
+      "runFolder": "20261203_140625_769504",
+      "phaseExitCode": 1,
+      "editorExited": true,
+      "nativeExitAndOwnerRestore": "Not asserted by wrapper; requires separate launcher/root confirmation"
+    },
+    {
+      "runFolder": "20261203_140810_767628",
+      "phaseExitCode": 0,
+      "editorExited": true,
+      "nativeExitAndOwnerRestore": "Not asserted by wrapper; requires separate launcher/root confirmation"
+    },
+    {
+      "runFolder": "20261203_141126_201653",
+      "phaseExitCode": 0,
+      "editorExited": true,
+      "nativeExitAndOwnerRestore": "Not asserted by wrapper; requires separate launcher/root confirmation"
+    }
+  ],
+  "actualDump": {
+    "source": "actual-wardrobe-instance",
+    "modelSha": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+    "vertices": 12015,
+    "archivePath": "ActualEditorEvidence/hero-v5-headmesh-live01/headmesh.json"
+  },
+  "acceptedScope": [
+    "Source26b scoped neck review is root-reported in the original receipt, not whole Unity acceptance",
+    "Hardware engine-bind/rigid lifecycle machine PASS",
+    "QA1 wardrobe-live02 machine PASS after probe-only deferred-destroy reference fix",
+    "Runtime-live01 machine PASS,12exit/reset states,504advancing frames",
+    "Actual sharedMesh versus GLB audit passes positions/normals/UVs/indices; no production zero normals"
+  ],
+  "open": [
+    "Residual narrow source neck shading strips remain; production normals were not changed by diagnosis",
+    "Original geometric-normal A/B is invalid because Vector3.normalized zeroed small valid area vectors; its black slit is diagnostic failure, not proof of a production geometry hole",
+    "Original wardrobe-live01 FAIL preserved; QA1 live02 supersedes machine probe only",
+    "Breast-pocket visual finding unchanged/open",
+    "Full character and palette/runtime pixel acceptance is not established by machine receipts",
+    "Exact Windows standalone, installer and full campaign remain separate root gates"
+  ],
+  "notIncluded": [
+    "PNG images and masks: hashes/paths only",
+    "User saves, preference snapshots, credentials",
+    "Managed Unity DLLs, compiled libraries/PDBs and Python caches",
+    "QA2 staging sibling is outside this requested V5/QA1 archive; no QA2 live acceptance is claimed"
+  ]
+}

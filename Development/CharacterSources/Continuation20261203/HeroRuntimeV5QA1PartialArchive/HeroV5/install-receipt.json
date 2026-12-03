@@ -1,0 +1,8 @@
+{
+  "status": "INSTALLED_ROOT_IMPORT_PENDING",
+  "changedFiles": [
+    "Assets/Models/Hero/Hero90s_Unity.glb",
+    "Assets/Config/hero_shotgun_grip_v16.json"
+  ],
+  "modelSHA": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561"
+}

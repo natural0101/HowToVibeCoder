@@ -1,0 +1,17 @@
+[
+  {
+    "manifest": "ARCHIVE_HASHES.json",
+    "files": 102,
+    "unchanged": true
+  },
+  {
+    "manifest": "FollowupExactPoseAndV11d/ADDENDUM_HASHES.json",
+    "files": 67,
+    "unchanged": true
+  },
+  {
+    "manifest": "FollowupExactPoseAndV11d/PreparedThreeLodUpgrade/HASHES.json",
+    "files": 88,
+    "unchanged": true
+  }
+]

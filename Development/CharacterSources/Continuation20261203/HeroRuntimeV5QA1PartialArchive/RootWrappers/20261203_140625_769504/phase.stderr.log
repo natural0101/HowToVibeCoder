@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\run_root.py", line 63, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\run_root.py", line 53, in main
+    if data.get('status')=='FAIL':raise RuntimeError(data.get('error','Runtime gate failed'))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: UnityEngine.MissingReferenceException: The object of type 'UnityEngine.MeshRenderer' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x0006a] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 
+  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 
+  at UnityEngine.Renderer.GetSharedMaterialArray () [0x00006] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 
+  at UnityEngine.Renderer.get_sharedMaterials () [0x00001] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 
+  at Script+<>c__DisplayClass0_0.<<Initialize>>g__CheckPalette|1 (System.Int32 outfit) [0x0044b] in eval.cs:148 
+  at Script+<>c__DisplayClass0_0.<<Initialize>>b__2 () [0x0014a] in eval.cs:184 
+Traceback (most recent call last):
+  File "D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\run_review_phase.py", line 27, in <module>
+    try:run(args.phase,args.run_id)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\run_review_phase.py", line 16, in run
+    def run(phase,run_id):subprocess.run([sys.executable,str(base/'root_acceptance/run_root.py'),phase,'--root-owned-session','--run-id',run_id],check=True,timeout=110 if phase=='runtime' else 100)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\se-20\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\se-20\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\hero_runtime_v5\\root_acceptance\\run_root.py', 'wardrobe', '--root-owned-session', '--run-id', 'hero-v5-wardrobe-live01']' returned non-zero exit status 1.

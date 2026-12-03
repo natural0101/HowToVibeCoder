@@ -1,0 +1,30 @@
+{
+  "status": "V1_FAR_PREVIEW_FAILED_RENDER_BUFFERS_V2_PREPARED_LIVE_REVIEW_PENDING",
+  "v1ConsoleErrors": 50,
+  "v1ImagesUnusableForAcceptance": true,
+  "workerViewedFailedFullImage": true,
+  "missingGeometryObserved": [
+    "jacket body",
+    "sleeves",
+    "hands"
+  ],
+  "sourceAndSceneUnchanged": true,
+  "v2RootCauseHypothesis": "Replacing mesh on registered dormant far SkinnedMeshRenderer reused stale deformation buffer. Fresh nine native renderers bind prepared meshes before activation; existing meshes never replaced. Needs actual zero-console validation.",
+  "v2GeometryMaterialsRigUnchanged": true,
+  "runNext": "run_v11d_fresh_v2_lod1_phase.py; only if console0 then lod2",
+  "supersedes": "Old V1 preview steps in PreparedThreeLodUpgrade/README; do not run old run_v11d_lod1/2_preview_phase.py.",
+  "images": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_lod1_collar_extreme.png",
+      "sha256": "b7ff5efe4f11825395a2c4bc56d3086c37dc1ba6590c6f4fc147aa9443f9a944"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_lod1_hem_mid.png",
+      "sha256": "33ce7e0157087064d831b1c33d68396688abefaa3d9f84276f6856b361d48642"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_lod1_idle_mid.png",
+      "sha256": "f6a70b5ea1fcba648086688bba664f077b3a0d5259eba27abf61f90826ae6273"
+    }
+  ]
+}

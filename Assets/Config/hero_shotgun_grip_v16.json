@@ -1,7 +1,7 @@
 {
   "version": 2,
   "model": "Hero90s_Unity",
-  "modelSha256": "90d8c968e0649f833fbf73584e97cd1905c6cef65e10b76c9a0f920ac4ae2041",
+  "modelSha256": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
   "modules": [
     "MODULE_BreastPocket",
     "MODULE_Button_1",

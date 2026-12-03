@@ -1,0 +1,670 @@
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 142568)
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.29f1 (96d2fe17529c) revision 9884414'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-se-20 doesn't exist
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'ru' Physical Memory: 32406 MB
+BatchMode: 0, IsHumanControllingUs: 1, StartBugReporterOnCrash: 1, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-03T11:14:08Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 146180)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-se-20" at "2026-12-03T11:14:08.2932243Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 146180, path: "C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              4a30c56ccede4ba8bb9a374a44f97ed7
+  Correlation Id:          be4d77c509c39ba57e926da3136f50c4
+  External correlation Id: 2502866365038150416
+  Machine Id:              7QxLBk2WSt3lFev9r8gendLzGtE=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-se-20" (connect: 0.04s, validation: 0.06s, handshake: 0.05s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-se-20-notifications" at "2026-12-03T11:14:08.4076812Z"
+[Licensing::Module] Connected to LicensingClient (PId: 146180, launch time: 0.00, total connection time: 0.15s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 10171684791876-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.17s
+
+COMMAND LINE ARGUMENTS:
+C:\Users\se-20\UnityEditors\6000.3.29f1\Editor\Unity.exe
+-force-d3d11
+-disableManagedDebugger
+-projectPath
+C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity
+-logFile
+D:\Codex\2026-11-30\x20\work\review_repair\live-editor.log
+Successfully changed project path to: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity
+C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [134160]  Target information:
+
+Player connection [134160]  * "[IP] 192.168.0.2 [Port] 55504 [Flags] 2 [Guid] 3413174498 [EditorId] 3413174498 [Version] 1048832 [Id] WindowsEditor(7,naturalpc) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [134160]  * "[IP] 172.29.16.1 [Port] 55504 [Flags] 2 [Guid] 3413174498 [EditorId] 3413174498 [Version] 1048832 [Id] WindowsEditor(7,naturalpc) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [134160] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [134160] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-143408" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.90 ms, found 1 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.29f1 (96d2fe17529c)
+[Subsystems] Discovering subsystems at path C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 3070 Ti (ID=0x2482)
+    Vendor:   NVIDIA
+    VRAM:     8017 MB
+    Driver:   32.0.16.2140
+Initialize mono
+Mono path[0] = 'C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/MonoBleedingEdge/etc'
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Users/se-20/UnityEditors/6000.3.29f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.001718 seconds.
+- Loaded All Assemblies, in  0.311 seconds
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.280 seconds
+Domain Reload Profiling: 589ms
+	BeginReloadAssembly (121ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (30ms)
+	RebuildCommonClasses (27ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (34ms)
+	LoadAllAssembliesAndSetupDomain (118ms)
+		LoadAssemblies (89ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (115ms)
+			TypeCache.Refresh (113ms)
+				TypeCache.ScanAssembly (103ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (280ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (253ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (32ms)
+			SetLoadedEditorAssemblies (2ms)
+			BeforeProcessingInitializeOnLoad (54ms)
+			ProcessInitializeOnLoadAttributes (96ms)
+			ProcessInitializeOnLoadMethodAttributes (68ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 63 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.16 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.ai.navigation@d0cf77b009bb)
+    com.unity.cinemachine@3.1.7 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.cinemachine@f3f96bcb59af)
+    com.unity.cloud.gltfast@6.21.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.cloud.gltfast@15da4aaf9675)
+    com.unity.collab-proxy@2.14.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.collab-proxy@ac5a9def1e96)
+    com.unity.ide.rider@3.1.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.ide.rider@570989d4a882)
+    com.unity.ide.visualstudio@2.0.26 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f)
+    com.unity.inputsystem@1.20.1 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.inputsystem@2436e68c60c4)
+    com.unity.pipeline@1.0.1 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.pipeline@c0af79690db1)
+    com.unity.timeline@1.8.13 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.timeline@3a22918286f5)
+    com.unity.visualscripting@1.9.13 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.visualscripting@f7fc8a0b602c)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.burst@1.8.31 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.burst@bfa84123c21a)
+    com.unity.collections@2.7.1 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.collections@88d5bf65ce66)
+    com.unity.mathematics@1.3.3 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.splines@2.9.2 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.splines@c3dd4719f1ee)
+    com.unity.searcher@4.9.5 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.searcher@a463122f2c00)
+    com.unity.test-framework.performance@3.7.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.test-framework.performance@abb028105431)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+  Built-in packages:
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.3.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.render-pipelines.universal@04369b574bc4)
+    com.unity.test-framework@1.6.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.test-framework@bd7f943e9647)
+    com.unity.ugui@2.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.ugui@a4256ae5f4a6)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.3.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.render-pipelines.core@de95b9a65fe5)
+    com.unity.shadergraph@17.3.0 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.shadergraph@d526115bb944)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Users\se-20\UnityEditors\6000.3.29f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity
+ExitCode: 0 Duration: 0s323ms
+[ 833/1071  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.30 seconds), 1 items updated, 1071 evaluated
+AssetDatabase: script compilation time: 0.670263s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.921 seconds
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Refreshing native plugins compatible for Editor in 2.08 ms, found 5 plugins.
+Native extension for WindowsStandalone target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Refreshing native plugins compatible for Editor in 1.96 ms, found 5 plugins.
+Start HTTP server: port:7800
+Pipeline: Descriptor written to C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.820 seconds
+Domain Reload Profiling: 3735ms
+	BeginReloadAssembly (256ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (17ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (143ms)
+	RebuildCommonClasses (30ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (43ms)
+	LoadAllAssembliesAndSetupDomain (574ms)
+		LoadAssemblies (311ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (334ms)
+			TypeCache.Refresh (249ms)
+				TypeCache.ScanAssembly (237ms)
+			BuildScriptInfoCaches (72ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2820ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2615ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (12ms)
+			SetLoadedEditorAssemblies (2ms)
+			BeforeProcessingInitializeOnLoad (120ms)
+			ProcessInitializeOnLoadAttributes (2230ms)
+			ProcessInitializeOnLoadMethodAttributes (244ms)
+			AfterProcessingInitializeOnLoad (7ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (18ms)
+Asset Pipeline Refresh (id=3ec90739918ff8845a78a77119619ccb): Total: 4.933 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3245 ms
+		Asset DB Callback time: managed=21 ms, native=18 ms
+		Scripting: domain reloads=1, domain reload time=921 ms, compile time=672 ms, other=53 ms
+		Project Asset Count: scripts=1609, non-scripts=3850
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 20.746ms
+	ApplyChangesToAssetFolders: 0.642ms
+	Scan: 90.707ms
+	OnSourceAssetsModified: 0.003ms
+	CategorizeAssetsWithTransientArtifact: 46.798ms
+	ProcessAssetsWithTransientArtifactChanges: 61.244ms
+	CategorizeAssets: 65.020ms
+	ImportOutOfDateAssets: 2834.102ms (2160.688ms without children)
+		CompileScripts: 671.573ms
+		ReloadNativeAssets: 0.032ms
+		UnloadImportedAssets: 0.999ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.554ms
+		InitializingProgressBar: 0.000ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.255ms
+	PostProcessAllAssets: 21.410ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.003ms
+	UnloadStreamsBegin: 1.136ms
+	PersistCurrentRevisions: 0.125ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 2.899ms
+	Untracked: 1790.792ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 14.066ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-How to Vibe Coder
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Unloading 66 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/Floor1_Entropic.unity'
+	Deserialize:            664.474 ms
+	Integration:            488.871 ms
+	Integration of assets:  20.942 ms
+	Thread Wait Time:       -11.719 ms
+	Total Operation Time:   1162.567 ms
+Unloading 7886 unused Assets / (13.9 MB). Loaded Objects now: 54842.
+Memory consumption went from 376.6 MB to 362.8 MB.
+Total: 17.521000 ms (FindLiveObjects: 4.500300 ms CreateObjectMapping: 1.541500 ms MarkObjects: 6.222700 ms  DeleteObjects: 5.255300 ms)
+
+[LAYOUT] About to load UserSettings\Layouts\default-6000.dwlt, keepMainWindow=False
+[LAYOUT] About to save layout C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\UserSettings\Layouts\default-6000.dwlt
+[LAYOUT] About to save layout C:/Users/se-20/AppData/Roaming/Unity/Editor-5.x/Preferences\Layouts\current\default-6000.dwlt
+[MODES] ModeService[default].InitializeCurrentMode
+[MODES] ModeService[default].RaiseModeChanged(default, default)
+<RI> Initializing input.
+Using Windows.Gaming.Input
+[Project] Loading completed in 9.096 seconds
+	Project init time: 				6.513 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.182 seconds
+		Asset Database init time: 		0.181 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			0.609 seconds
+		Unity extensions init time: 	0.046 seconds
+		Asset Database refresh time: 	4.933 seconds
+	Scene opening time: 			2.092 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1796296457327,"processId":143408,"projectLoad":9.0963625,"projectInit":6.5133671,"templateInit":0.0,"packageManagerInit":0.1824559,"assetDatabaseInit":0.180914,"globalIlluminationInit":0.0015818,"assembliesLoad":0.6093366,"unityExtensionsInit":0.0464712,"assetDatabaseRefresh":4.9328712,"sceneOpening":2.0922232}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1796296457327,"processId":143408,"editorVersion":"6000.3.29f1 (96d2fe17529c)","branch":"6000.3/staging","buildType":"Release","platform":"Windows"}
+Asset Pipeline Refresh (id=8a0e685c9d1da7b4cb64b3869f91ddbc): Total: 0.047 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+Found 2 interfaces on host : 0) 192.168.0.2 1) 172.29.16.1
+Player connection [134160]  Target information:
+
+Player connection [134160]  * "[IP] 192.168.0.2 [Port] 55000 [Flags] 2 [Guid] 445084158 [EditorId] 0 [Version] 1048832 [Id] WindowsEditor(7,naturalpc) [Debug] 0 [PackageName] WindowsEditor [ProjectName] How to Vibe Coder" 
+
+Player connection [134160]  * "[IP] 172.29.16.1 [Port] 55000 [Flags] 2 [Guid] 445084158 [EditorId] 0 [Version] 1048832 [Id] WindowsEditor(7,naturalpc) [Debug] 0 [PackageName] WindowsEditor [ProjectName] How to Vibe Coder" 
+
+Player connection [134160] Started UDP target info broadcast (1) on [225.0.0.222:54997].
+
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+Request Asset Garbage Collect because used heap size increased from 363.6 MB to 0.74 GB, exceeding the threshold of 256.0 MB.
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Created GICache directory at C:/Users/se-20/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.009s, timestamps: [10.544 - 10.553]
+Unloading 122 unused Assets / (50.2 MB). Loaded Objects now: 56551.
+Memory consumption went from 0.74 GB to 0.69 GB.
+Total: 23.546300 ms (FindLiveObjects: 3.519500 ms CreateObjectMapping: 0.948600 ms MarkObjects: 14.064900 ms  DeleteObjects: 5.011900 ms)
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Opening scene 'Assets/Scenes/Floor4_Security.unity'
+Unloading 10 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/Floor4_Security.unity'
+	Deserialize:            44.760 ms
+	Integration:            330.763 ms
+	Integration of assets:  0.771 ms
+	Thread Wait Time:       0.096 ms
+	Total Operation Time:   376.391 ms
+Unloading 2295 unused Assets / (137.6 MB). Loaded Objects now: 16487.
+Memory consumption went from 0.65 GB to 0.51 GB.
+Total: 38.864100 ms (FindLiveObjects: 1.223500 ms CreateObjectMapping: 0.543100 ms MarkObjects: 31.547300 ms  DeleteObjects: 5.549100 ms)
+
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Pipeline Server stopped
+- Loaded All Assemblies, in  2.776 seconds
+Refreshing native plugins compatible for Editor in 3.74 ms, found 5 plugins.
+Native extension for WindowsStandalone target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Start HTTP server: port:7800
+Refreshing native plugins compatible for Editor in 1.88 ms, found 5 plugins.
+Pipeline: Descriptor written to C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.688 seconds
+Domain Reload Profiling: 4458ms
+	BeginReloadAssembly (2289ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (89ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (544ms)
+	RebuildCommonClasses (40ms)
+	RebuildNativeTypeToScriptingClass (18ms)
+	initialDomainReloadingComplete (55ms)
+	LoadAllAssembliesAndSetupDomain (368ms)
+		LoadAssemblies (180ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (303ms)
+			TypeCache.Refresh (8ms)
+				TypeCache.ScanAssembly (0ms)
+			BuildScriptInfoCaches (279ms)
+			ResolveRequiredComponents (13ms)
+	FinalizeReload (1688ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (863ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (167ms)
+			ProcessInitializeOnLoadAttributes (513ms)
+			ProcessInitializeOnLoadMethodAttributes (153ms)
+			AfterProcessingInitializeOnLoad (8ms)
+			EditorAssembliesLoaded (1ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (447ms)
+Asset Pipeline Refresh (id=ec065a2a40d327c4fa883c855f621157): Total: 4.631 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1813 ms
+		Asset DB Callback time: managed=20 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=2795 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1609, non-scripts=3850
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.001ms
+	InvokePackagesCallback: 2.363ms
+	ApplyChangesToAssetFolders: 0.348ms
+	Scan: 0.001ms
+	OnSourceAssetsModified: 0.002ms
+	CategorizeAssetsWithTransientArtifact: 0.003ms
+	ProcessAssetsWithTransientArtifactChanges: 8.845ms
+	CategorizeAssets: 62.755ms
+	ImportOutOfDateAssets: 1704.030ms (1696.331ms without children)
+		CompileScripts: 1.345ms
+		CollectScriptTypesHashes: 2.169ms
+		ReloadNativeAssets: 1.219ms
+		UnloadImportedAssets: 1.861ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.721ms
+		InitializingProgressBar: 0.000ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.384ms
+	PostProcessAllAssets: 20.552ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.144ms
+	UnloadStreamsBegin: 2.013ms
+	PersistCurrentRevisions: 0.152ms
+	UnloadStreamsEnd: 0.003ms
+	GenerateScriptTypeHashes: 4.360ms
+	Untracked: 2829.516ms
+
+[SteamCoopTransport] SteamAPI.Init() returned false (Steam not running). Using LAN / Offline mode.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+HowToVibeCoder.Coop.SteamCoopTransport:InitializeSteam () (at Assets/Scripts/Runtime/Coop/SteamCoopTransport.cs:132)
+HowToVibeCoder.Coop.SteamCoopTransport:Awake () (at Assets/Scripts/Runtime/Coop/SteamCoopTransport.cs:97)
+UnityEngine.GameObject:Internal_AddComponentWithType (System.Type)
+UnityEngine.GameObject:AddComponent (System.Type)
+UnityEngine.GameObject:AddComponent<HowToVibeCoder.Coop.SteamCoopTransport> ()
+HowToVibeCoder.Coop.SteamCoopTransport:EnsureInstance () (at Assets/Scripts/Runtime/Coop/SteamCoopTransport.cs:79)
+HowToVibeCoder.Coop.SteamCoopTransport:AutoBootstrap () (at Assets/Scripts/Runtime/Coop/SteamCoopTransport.cs:62)
+
+(Filename: Assets/Scripts/Runtime/Coop/SteamCoopTransport.cs Line: 132)
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            23.858 ms
+	Integration:            857.164 ms
+	Integration of assets:  0.682 ms
+	Thread Wait Time:       0.005 ms
+	Total Operation Time:   881.709 ms
+Scanning for USB devices : 14.845ms
+Scanning for USB devices : 15.769ms
+Scanning for USB devices : 15.906ms
+Scanning for USB devices : 15.898ms
+Scanning for USB devices : 15.892ms
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+TrimDiskCacheJob: Current cache size 4443mb
+[Licensing::Client] Successfully resolved entitlement details
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Collar' on Game Object 'Jacket_Collar' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_L' on Game Object 'Hand_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_R' on Game Object 'Jacket_Sleeve_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Hand_R' on Game Object 'Hand_R' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Sleeve_L' on Game Object 'Jacket_Sleeve_L' does not match the expected mesh data size and vertex stride.
+SkinnedMeshRenderer: Rendering stopped because the data for mesh 'TRANSIENT_V11D_Jacket_Body' on Game Object 'Jacket_Body' does not match the expected mesh data size and vertex stride.
+[LAYOUT] About to save layout C:\Users\se-20\.gemini\antigravity\scratch\HowToVibeCoder_Unity\UserSettings\Layouts\default-6000.dwlt
+[LAYOUT] About to save layout C:/Users/se-20/AppData/Roaming/Unity/Editor-5.x/Preferences\Layouts\current\default-6000.dwlt
+Pipeline Server stopped
+Clearing [Onest-Plate] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@a4256ae5f4a6/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+Script/<>c:<<Initialize>>b__0_0 () (at eval.cs:2)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@a4256ae5f4a6/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/Fonts/Onest-Plate.asset using Guid(275e7fc63c7c8bb4b83f65424213706a) (NativeFormatImporter) -> (artifact id: '027e85bf161600365e8caea3192f653e') in 0.0053106 seconds
+Refreshing native plugins compatible for Editor in 2.14 ms, found 5 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ad5e2adf8de5f22448b7cadaa2726875): Total: 0.075 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+[Licensing::IpcConnector] LicenseClient-se-20-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-se-20 channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+PlayerConnection::CleanupChecking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1796296502723,"processId":143408,"allocatedMemory":19800462,"memoryLabels":[{"Default":29313},{"Permanent":15236},{"NewDelete":67537},{"Thread":5296328},{"Manager":820703},{"VertexData":2681928},{"Geometry":816},{"Texture":3016},{"Shader":79369},{"Material":10950},{"GfxDevice":55880},{"Animation":392},{"Audio":2664},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":96664},{"Input":14984},{"JobScheduler":33024},{"TextLib":14712},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155060},{"BaseObject":1659648},{"Resource":1336},{"Renderer":3000},{"Transform":4685},{"File":30258},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":52831},{"DynamicArray":128447},{"HashMap":85294},{"Utility":2660354},{"Curl":48},{"PoolAlloc":2392},{"AI":80},{"TypeTree":5341},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7792},{"Director":8240},{"CloudService":18280},{"WebRequest":552},{"VR":48034},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"NativeArray":1080},{"Camera":17},{"Secure":2377},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13192},{"Identifiers":6480},{"Gui":141},{"EditorUtility":236224},{"VersionControl":4},{"Undo":947},{"AssetDatabase":5020347},{"EditorGi":328},{"UnityConnect":29344},{"Upm":1896},{"AssetCompliance":96},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3498},{"Licensing":12901},{"AssetReference":32},{"IPCStream":32}]}

@@ -1,0 +1,82 @@
+{
+  "status": "FAIL",
+  "step": 1,
+  "error": "UnityEngine.MissingReferenceException: The object of type 'UnityEngine.MeshRenderer' has been destroyed but you are still trying to access it.\nYour script should either check if it is null or you should not destroy the object.\r\n  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x0006a] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 \r\n  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 \r\n  at UnityEngine.Renderer.GetSharedMaterialArray () [0x00006] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 \r\n  at UnityEngine.Renderer.get_sharedMaterials () [0x00001] in <ce88ab84fb994f03bfdded8ea606f1a9>:0 \r\n  at Script+<>c__DisplayClass0_0.<<Initialize>>g__CheckPalette|1 (System.Int32 outfit) [0x0044b] in eval.cs:148 \r\n  at Script+<>c__DisplayClass0_0.<<Initialize>>b__2 () [0x0014a] in eval.cs:184 ",
+  "rows": [
+    {
+      "kind": "hierarchy",
+      "label": "wardrobe",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "scoped-refresh",
+      "cameraPreserved": true,
+      "architecturePreserved": true,
+      "cosmeticInstancesPreserved": true
+    },
+    {
+      "kind": "hierarchy",
+      "label": "wardrobe-after-scoped-refresh",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_neutral_full",
+      "frame": 61,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_neutral_full",
+      "count": 1751,
+      "contained": true,
+      "boundsPixels": [
+        768,
+        814,
+        824,
+        847
+      ],
+      "frame": 61
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_neutral_front",
+      "frame": 61,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_neutral_front",
+      "count": 4994,
+      "contained": true,
+      "boundsPixels": [
+        742,
+        665,
+        843,
+        717
+      ],
+      "frame": 61
+    }
+  ],
+  "cleanup": true
+}

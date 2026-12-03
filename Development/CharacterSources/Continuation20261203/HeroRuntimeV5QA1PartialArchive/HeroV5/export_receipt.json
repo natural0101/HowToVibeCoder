@@ -1,0 +1,11 @@
+{
+  "status": "EXPORTED_INDEPENDENT_CHECKS_PENDING",
+  "modelSha256": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+  "sourceSha256": "1d593fc04ff2ae827cb3021e41e7b776c8775465be5d5c628cdb06e23ed766c2",
+  "bones": 49,
+  "modules": 33,
+  "primitives": 39,
+  "configChangeOnly": "modelSha256",
+  "assetsWritten": false,
+  "sourceChanged": false
+}

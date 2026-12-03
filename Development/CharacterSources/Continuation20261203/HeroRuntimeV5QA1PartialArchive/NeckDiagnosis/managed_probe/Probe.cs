@@ -1,0 +1,1 @@
+using System;using UnityEngine;class Probe{static int Main(){var tiny=new Vector3(0,0,2.8052336e-6f);var got=tiny.normalized;var safe=tiny/tiny.magnitude;bool pass=got.sqrMagnitude==0&&Math.Abs(safe.magnitude-1)<1e-6;Console.WriteLine("epsilon="+Vector3.kEpsilon+";input="+tiny.magnitude+";normalized="+got.magnitude+";explicit="+safe.magnitude);return pass?0:1;}}

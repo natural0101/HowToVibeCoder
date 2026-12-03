@@ -1,0 +1,143 @@
+{
+  "pass": true,
+  "modelSHA": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+  "baselineModelSHA": "90d8c968e0649f833fbf73584e97cd1905c6cef65e10b76c9a0f920ac4ae2041",
+  "unchangedModules": [
+    {
+      "module": "MODULE_BreastPocket",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_1",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_2",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_3",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_4",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_5",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_6",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_7",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_8",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Button_9",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Hair",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Hand_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Hand_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_JacketBody",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_JacketCollar",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_JacketSleeve_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_JacketSleeve_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Lapel_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Lapel_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Pocket_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Pocket_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtCollar_Fabric",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtCuff_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtSleeve_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtSleeve_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_ShirtTorso",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Shoe_L",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Shoe_R",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_TieBlade",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_TieKnot",
+      "allAttributesIndicesMaterialTexturesExact": true
+    },
+    {
+      "module": "MODULE_Trousers",
+      "allAttributesIndicesMaterialTexturesExact": true
+    }
+  ],
+  "rigNodesRestTransformsHierarchyBindMatricesExact": true,
+  "configChangeOnly": "modelSha256",
+  "rigidAttachmentsAndGripProfileExact": true,
+  "runtimeCodeExactV4": true,
+  "bones": 49,
+  "modules": 33,
+  "primitives": 39,
+  "scope": "GLB export/data delta; root Unity and standalone pending"
+}

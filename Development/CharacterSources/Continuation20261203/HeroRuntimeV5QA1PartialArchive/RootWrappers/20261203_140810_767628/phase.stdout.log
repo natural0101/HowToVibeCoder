@@ -1,0 +1,5 @@
+{'enabled': True, 'intervalMs': 50, 'persisted': False}
+True
+{'exit_code': 0, 'stdout': '', 'stderr': ''}
+{"phase": "runtime", "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-runtime-live01"}
+{'entries': [], 'cursor': 3, 'session': 'bd3f11c288bf4bd9aa70e0ed37de4e41', 'returned': 0, 'dropped': False, 'reset': False, 'counts': {'error': 0, 'warn': 1, 'log': 2}, 'groundTruth': {'sampledUtc': '2026-12-03T11:08:54.8743534Z', 'ageMs': 70, 'compilationFailed': False, 'compiling': False, 'consoleErrors': 0, 'consoleWarnings': 1, 'consoleLogs': 2, 'seeded': True}}

@@ -1,0 +1,5 @@
+{'enabled': True, 'intervalMs': 50, 'persisted': False}
+True
+{'exit_code': 0, 'stdout': '', 'stderr': ''}
+{"phase": "neck", "status": "TRANSIENT_AB_CAPTURED_NOT_A_FIX", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-neck-live01"}
+{'entries': [], 'cursor': 3, 'session': 'd3b2e669e6444e87a4049046412b5522', 'returned': 0, 'dropped': False, 'reset': False, 'counts': {'error': 0, 'warn': 1, 'log': 2}, 'groundTruth': {'sampledUtc': '2026-12-03T11:04:07.7868102Z', 'ageMs': 99, 'compilationFailed': False, 'compiling': False, 'consoleErrors': 0, 'consoleWarnings': 1, 'consoleLogs': 2, 'seeded': True}}

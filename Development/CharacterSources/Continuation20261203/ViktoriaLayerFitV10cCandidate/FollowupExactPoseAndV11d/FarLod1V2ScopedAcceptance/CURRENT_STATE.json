@@ -1,0 +1,37 @@
+{
+  "status": "V11D_LOD0_AND_LOD1_SCOPED_PASS_LOD2_AND_UPGRADE_PENDING",
+  "installedVersion": "V7b/Time0",
+  "installedOwning12FilesStillExact": true,
+  "lod1RootReview": "All three fresh V2 views scoped PASS; console0, Editor exit0, exact settings restore explicitly confirmed by root.",
+  "lod1WorkerReview": "All three PNG opened with view_image: shoulder white teeth absent, hem smooth, silhouette and all clothing/hands present.",
+  "wrapper": "D:/Codex/2026-11-30/x20/work/review_repair/continuation_campaign/root_qa_helpers/acceptance_receipts/20261203_142017_147822/receipt.json",
+  "editorPid": 147080,
+  "nativeExitAndRestoreSource": "Explicit root confirmation, separate from wrapper receipt",
+  "images": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod1_collar_extreme.png",
+      "sha256": "d1a78695f97a44d4df0f7bf7848de73b0f55bb7cfcd0678913c04ace4b09d71b"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod1_hem_mid.png",
+      "sha256": "a32666ac6821870598e4d9602fbaf5d87b166b76088040dfb124d1eeed97e2d3"
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-review-characters/viktoria-v7b-installed/v11d_fresh_v2_lod1_idle_mid.png",
+      "sha256": "90b45c2096852800e91f0b6ce661dcaf75de1fb7c5190d31b058b1fc6830f283"
+    }
+  ],
+  "v1FarPreview": "FAILED:50 native mesh-stride errors and missing renderers; never acceptance evidence",
+  "v2Fix": "Fresh nine native renderer components eliminate errors using identical candidate meshes; source renderer meshes never replaced; original LOD refs/enabled states restored.",
+  "open": [
+    "LOD2 fresh V2 live visual review",
+    "Strict read-only upgrade preflight, importer and post-exit installation gates",
+    "Actual installed review/natural LOD switching/standalone",
+    "Dark mottled neck skin",
+    "Two preexisting far sleeve extreme pose inversions, exact baseline geometry and weights preserved"
+  ],
+  "nextRootScript": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_hem_collar_review/run_v11d_fresh_v2_lod2_phase.py",
+  "upgradePackage": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v11d_upgrade",
+  "ownerPriority": "Fonts and fresh standalone now take priority; character worker saves and stops.",
+  "workerUnityOrAssetsWrites": false
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/__pycache__/freeze_package.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/__pycache__/install_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/__pycache__/run_review_phase.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/root_acceptance/__pycache__/prepare.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/root_acceptance/__pycache__/run_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/root_acceptance/generated/syntax-check/HeroQA.Syntax.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/root_acceptance/generated/syntax-check/HeroQA.Syntax.pdb",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/root_acceptance/generated/syntax-check/syntax.rsp",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5/Staged.Runtime.ref.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/__pycache__/run_review_phase.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/root_acceptance/__pycache__/prepare.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/root_acceptance/__pycache__/run_root.cpython-312.pyc",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/root_acceptance/generated/syntax-check/HeroQA.Syntax.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/root_acceptance/generated/syntax-check/HeroQA.Syntax.pdb",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/root_acceptance/generated/syntax-check/syntax.rsp",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_runtime_v5_qa1/Staged.Runtime.ref.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_v5_neck_diagnosis/managed_probe/Probe.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_v5_neck_diagnosis/managed_probe/probe.rsp",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_v5_neck_diagnosis/managed_probe/UnityEngine.CoreModule.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  },
+  {
+    "source": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/hero_v5_neck_diagnosis/managed_probe/UnityEngine.SharedInternalsModule.dll",
+    "reason": "Compiled library/cache/intermediate excluded; sources and receipts retained"
+  }
+]

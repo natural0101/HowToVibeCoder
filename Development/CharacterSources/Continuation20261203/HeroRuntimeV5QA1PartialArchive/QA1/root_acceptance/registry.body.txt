@@ -1,0 +1,32 @@
+Require(!Application.isPlaying, "Scoped registry refresh requires stopped Play Mode");
+var model=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Hero/Hero90s_Unity.glb");
+var config=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Config/hero_shotgun_grip_v16.json");
+var registry=AssetDatabase.LoadAssetAtPath<GameAssetRegistry>("Assets/Resources/GameAssetRegistry.asset");
+Require(model && config && registry, "Import model/config before registry refresh");
+Require(AssetDatabase.AssetPathToGUID("Assets/Models/Hero/Hero90s_Unity.glb")=="4f062d1f8673e9a4a8a20fb098adbe51", "Canonical model meta changed");
+var before=EditorJsonUtility.ToJson(registry);
+File.WriteAllText(Path.Combine(output,"registry-before.json"), before);
+var unaffectedModels=registry.ModelEntries.Where(e=>e.Key!="Hero/Hero90s_Unity"&&e.Key!="Hero90s_Unity").ToArray();
+var unaffectedConfigs=registry.ConfigEntries.Where(e=>e.Key!=HeroWeaponPoseDriver.ConfigKey).ToArray();
+try {
+    foreach(var key in new[]{"Hero/Hero90s_Unity","Hero90s_Unity"}) {
+        Require(registry.ModelEntries.Count(e=>e.Key==key)<=1,"Duplicate canonical model key");
+        int index=registry.ModelEntries.FindIndex(e=>e.Key==key);
+        var entry=new GameAssetRegistry.ModelEntry{Key=key,Prefab=model};
+        if(index<0)registry.ModelEntries.Add(entry);else registry.ModelEntries[index]=entry;
+    }
+    Require(registry.ConfigEntries.Count(e=>e.Key==HeroWeaponPoseDriver.ConfigKey)<=1,"Duplicate grip config key");
+    int ci=registry.ConfigEntries.FindIndex(e=>e.Key==HeroWeaponPoseDriver.ConfigKey);
+    var ce=new GameAssetRegistry.ConfigEntry{Key=HeroWeaponPoseDriver.ConfigKey,TextAsset=config};
+    if(ci<0)registry.ConfigEntries.Add(ce);else registry.ConfigEntries[ci]=ce;
+    registry.RebuildRuntimeCaches(); GameAssetRegistry.ResetCacheForEditor();
+    Require(GameAssetRegistry.Instance.GetModel("Hero","Hero90s_Unity")==model,"Canonical folder lookup failed");
+    Require(GameAssetRegistry.Instance.GetModel(null,"Hero90s_Unity")==model,"Canonical short lookup failed");
+    Require(GameAssetRegistry.Instance.GetConfigText(HeroWeaponPoseDriver.ConfigKey)==config.text,"Config lookup failed");
+    Require(unaffectedModels.SequenceEqual(registry.ModelEntries.Where(e=>e.Key!="Hero/Hero90s_Unity"&&e.Key!="Hero90s_Unity")),"Unrelated model entry changed");
+    Require(unaffectedConfigs.SequenceEqual(registry.ConfigEntries.Where(e=>e.Key!=HeroWeaponPoseDriver.ConfigKey)),"Unrelated config entry changed");
+    EditorUtility.SetDirty(registry); AssetDatabase.SaveAssetIfDirty(registry);
+    string guid; long fileId; AssetDatabase.TryGetGUIDAndLocalFileIdentifier(model,out guid,out fileId);
+    Save("registry",new{status="SCOPED_REGISTRY_PASS",guid,fileId,modelEntries=registry.ModelEntries.Count,configEntries=registry.ConfigEntries.Count});
+} catch { EditorJsonUtility.FromJsonOverwrite(before,registry); registry.RebuildRuntimeCaches(); throw; }
+return output;

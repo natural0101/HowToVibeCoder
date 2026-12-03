@@ -1,0 +1,6 @@
+{'enabled': True, 'intervalMs': 50, 'persisted': False}
+True
+{'exit_code': 0, 'stdout': '', 'stderr': ''}
+{"phase": "wardrobe", "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-wardrobe-live02"}
+{'entries': [], 'cursor': 3, 'session': 'dadc0adffd9f43d8b3d8063f74ffa0f6', 'returned': 0, 'dropped': False, 'reset': False, 'counts': {'error': 0, 'warn': 1, 'log': 2}, 'groundTruth': {'sampledUtc': '2026-12-03T11:11:46.9298927Z', 'ageMs': 139, 'compilationFailed': False, 'compiling': False, 'consoleErrors': 0, 'consoleWarnings': 1, 'consoleLogs': 2, 'seeded': True}}
+{"phase": "headmesh", "status": "READ_ONLY_IMPORTED_MESH_DUMP", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-headmesh-live01"}

@@ -1,0 +1,408 @@
+[
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/mask_review_sheet.png",
+    "sha256": "8e0e61ee26be869e1edc0fe6bfdaeb03c8b2d3e6c5de84f5e7a067cc11695bdb",
+    "bytes": 97995,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_geometric_normals_front.png",
+    "sha256": "a7495fc95bb048a1a929598084e758de1fcb409b568b3b620a3f5d88a8c355c9",
+    "bytes": 1074697,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_geometric_normals_front_skin_mask.png",
+    "sha256": "0eedc3f4c878afe32b3be5487eee1a33384871b80a954d514fe7be0d2e2a52e8",
+    "bytes": 125154,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_geometric_normals_minus45_right.png",
+    "sha256": "84fa5f1cc36e0c6ed06f1063cadd2c7b765a12bc336bbfb622c09089d2e9ab02",
+    "bytes": 1106031,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_geometric_normals_minus45_right_skin_mask.png",
+    "sha256": "9a597af2fcf9a5cfecde7426bb522dad5269bfea6fb74636cdc0ffee0bcd964c",
+    "bytes": 129852,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_original_normals_front.png",
+    "sha256": "d95051e1a3e3ee41318443451bbcacddff90b9cb52dad8cdbde9eabf89dc6fab",
+    "bytes": 1071135,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_original_normals_front_skin_mask.png",
+    "sha256": "2a4180935f12a5283e2d7a5f688941b2f90f14c251f78d6e99781a47813b2171",
+    "bytes": 123350,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_original_normals_minus45_right.png",
+    "sha256": "f37781be90344150de5c6988c28a248dd06bc765929a084dfb0fc8692fcb8bc3",
+    "bytes": 1108523,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_gray_original_normals_minus45_right_skin_mask.png",
+    "sha256": "aeaa536d89f4920ecf4f588963b396a18719f13894dfc11abadbdfab78842eb8",
+    "bytes": 130040,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_no_normalmaps_front.png",
+    "sha256": "d13b93940ca308c4e184c56ed62eef6dba1cd7804e09940dabcacc0ca2035aaa",
+    "bytes": 1112599,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_no_normalmaps_front_skin_mask.png",
+    "sha256": "2a4180935f12a5283e2d7a5f688941b2f90f14c251f78d6e99781a47813b2171",
+    "bytes": 123350,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_no_normalmaps_minus45_right.png",
+    "sha256": "f7140602e6ff499a3713dac6f1cad1e3dffde80daf716b240191875ae9f594b3",
+    "bytes": 1148359,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_no_normalmaps_minus45_right_skin_mask.png",
+    "sha256": "aeaa536d89f4920ecf4f588963b396a18719f13894dfc11abadbdfab78842eb8",
+    "bytes": 130040,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_original_front.png",
+    "sha256": "ea3876e67289b1a9856406c9703e309fde0870fde2ee0ba1918d464efec3eb46",
+    "bytes": 1113004,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_original_front_skin_mask.png",
+    "sha256": "2a4180935f12a5283e2d7a5f688941b2f90f14c251f78d6e99781a47813b2171",
+    "bytes": 123350,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_original_minus45_right.png",
+    "sha256": "cf6d331914979c53e93ca6552139d78bf8bf20f34df56f6febe47cceceead3e5",
+    "bytes": 1148456,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_original_minus45_right_skin_mask.png",
+    "sha256": "aeaa536d89f4920ecf4f588963b396a18719f13894dfc11abadbdfab78842eb8",
+    "bytes": 130040,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_unlit_albedo_front.png",
+    "sha256": "fbecacacd2f9d365cbf0f073308eb9609d7e9fcd7510b0ed51192d17f2a261e7",
+    "bytes": 996822,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_unlit_albedo_front_skin_mask.png",
+    "sha256": "2a4180935f12a5283e2d7a5f688941b2f90f14c251f78d6e99781a47813b2171",
+    "bytes": 123350,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_unlit_albedo_minus45_right.png",
+    "sha256": "8e4987044ce1e64a05cd34e574c107d5cc941ff3fb3c1f9856c0eefa482c772f",
+    "bytes": 1039959,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-neck-live01/neck_unlit_albedo_minus45_right_skin_mask.png",
+    "sha256": "aeaa536d89f4920ecf4f588963b396a18719f13894dfc11abadbdfab78842eb8",
+    "bytes": 130040,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live01/wardrobe_neutral_front.png",
+    "sha256": "bf00d9b235aa859163d1fe3f7b64bdcc28c13e3d7b044cacc045e5ba765edad9",
+    "bytes": 909987,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live01/wardrobe_neutral_front_skin_mask.png",
+    "sha256": "b017621a57df8e6f38e0d82a157721150972fc1c9ad901e111cc7b0f7ed3af9a",
+    "bytes": 34599,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live01/wardrobe_neutral_full.png",
+    "sha256": "694e0c57bf8085f05da47e70479c830dc68459037b3f890e492f5588ad4aad62",
+    "bytes": 901879,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live01/wardrobe_neutral_full_skin_mask.png",
+    "sha256": "2c176822cbe02ad5378a21154e551cfcf0e76c5844ad3a42cd8fd56f4e41a1bb",
+    "bytes": 28494,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_minus45_yawminus41_left.png",
+    "sha256": "e64a398e38ae12312224229be416c1929f13c2a9339decce285a967470695667",
+    "bytes": 249171,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_minus45_yawminus41_left_skin_mask.png",
+    "sha256": "42da6b18c493aa51a7e5c9585744b30378a369c7a0bb6088dcee9a53b6b13a43",
+    "bytes": 31601,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_minus45_yawminus41_right.png",
+    "sha256": "d8217ade70c85c579635600370a9ccc71ade85f1a62098ab2327c53f20cd193c",
+    "bytes": 246884,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_minus45_yawminus41_right_skin_mask.png",
+    "sha256": "8dcda03f4accd93f2912077cdbbf6406dbf12590a403c09bbafaf20259538b96",
+    "bytes": 31490,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_neutral_left.png",
+    "sha256": "4dd334645563906484c404e904130e38c72b3b440b51337f3f348710ab30cbc9",
+    "bytes": 235661,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_neutral_left_skin_mask.png",
+    "sha256": "701e630fb510973d2a755412513619321ab48c75730f30f9c21c21456731f61c",
+    "bytes": 31685,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_neutral_right.png",
+    "sha256": "03f51e7a60666876fc3df7c5d938084e22f91d076f69db98a188199a53f2789d",
+    "bytes": 235090,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_neutral_right_skin_mask.png",
+    "sha256": "5ffe8d87ff353c7d1a0243435afda96e29facb8e2b523ed76deff9e272f4d5f5",
+    "bytes": 31633,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_plus45_yaw73_left.png",
+    "sha256": "0598bc13d79ec1f7ead83d05fafcc47f31c83fa0be9702052c97ae187ac69ca1",
+    "bytes": 243492,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_plus45_yaw73_left_skin_mask.png",
+    "sha256": "c38831494f711ae587e37a1273410186034624008daa9d390958754800b2f6a1",
+    "bytes": 31960,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_plus45_yaw73_right.png",
+    "sha256": "992edcb370f217ed4c2c41b8e842d979bef2707ec447c6b4a03222748802372f",
+    "bytes": 236488,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-runtime-live01/shotgun_plus45_yaw73_right_skin_mask.png",
+    "sha256": "49e8e30bc2a8bbcd30ad4d58d58903d24627df140405e9168d39d6fedf718905",
+    "bytes": 32060,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/mask_review_sheet.png",
+    "sha256": "050578aeef1fcbab1bf03460b5437b869d06b3cde890ce8d200f096e022d53dc",
+    "bytes": 16920,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_neutral_front.png",
+    "sha256": "bf00d9b235aa859163d1fe3f7b64bdcc28c13e3d7b044cacc045e5ba765edad9",
+    "bytes": 909987,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_neutral_front_skin_mask.png",
+    "sha256": "b017621a57df8e6f38e0d82a157721150972fc1c9ad901e111cc7b0f7ed3af9a",
+    "bytes": 34599,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_neutral_full.png",
+    "sha256": "694e0c57bf8085f05da47e70479c830dc68459037b3f890e492f5588ad4aad62",
+    "bytes": 901879,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_neutral_full_skin_mask.png",
+    "sha256": "2c176822cbe02ad5378a21154e551cfcf0e76c5844ad3a42cd8fd56f4e41a1bb",
+    "bytes": 28494,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_0.png",
+    "sha256": "3ed530bf55832178d9e32b598cb575509e3b7a6bb170624fa6844f5796e96353",
+    "bytes": 915512,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_0_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_1.png",
+    "sha256": "f5ebe02e8bc8b23bc9035a25d199c5f00a5a1bcee55020f0832954af9071153e",
+    "bytes": 908818,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_1_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_2.png",
+    "sha256": "cb5af5c72f92a16f327417fec262cdc724f738bbaee59847859b58a7b86b6992",
+    "bytes": 925147,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_2_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_3.png",
+    "sha256": "5f1df2e57b448c53040b56fe332a818ef5ec4f18d25fcd7e8445be2f722fc3e6",
+    "bytes": 923804,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_3_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_4.png",
+    "sha256": "96e1ce6998cebd69475603d24fa165bd62e1b32a78c2102d3f41aa950ae919bc",
+    "bytes": 910632,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_4_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_5.png",
+    "sha256": "b1313b20f21f083ae9be94a621492cbaf3c83880d5b61c1b09d956d317fd71d8",
+    "bytes": 914329,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_5_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_6.png",
+    "sha256": "26f5030884bf1a58b64616fbdb1be03221a611bb90e87e96b2f2eb43011290f5",
+    "bytes": 920171,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_6_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_7.png",
+    "sha256": "736b34be5692af24a59f9834ed309b3b7e03989f2442d4acc675e7808e129929",
+    "bytes": 922746,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  },
+  {
+    "source": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/hero-runtime-v1/hero-v5-wardrobe-live02/wardrobe_palette_7_skin_mask.png",
+    "sha256": "8873ba3527bd8e97c4e01c1c7886ad5f5dc8932a8aaa6b3b9aef78752aaf5693",
+    "bytes": 28954,
+    "archived": false,
+    "visualAcceptanceNotInferred": true
+  }
+]

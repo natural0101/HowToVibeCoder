@@ -1,0 +1,105 @@
+{
+  "pass": true,
+  "actualDumpSource": "actual-wardrobe-instance",
+  "modelSHA": "b3d4c485a616ab1292d4a403e65b8c99b001b93648808c7d9746c9c51fa19561",
+  "vertices": 12015,
+  "materials": [
+    {
+      "material": "Mat_Hero_Skin_SeamFair26",
+      "vertices": 8176,
+      "maxPositionComponentErrorM": 5.95626830079965e-08,
+      "maxNormalComponentError": 2.9799652079276484e-08,
+      "maxUVComponentError": 2.9796600298226394e-08,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999055703025,
+        1.000000131149284
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Skin_Neck_SeamFair26",
+      "vertices": 1326,
+      "maxPositionComponentErrorM": 4.848327739281899e-09,
+      "maxNormalComponentError": 2.9792785682936085e-08,
+      "maxUVComponentError": 2.9716491711795356e-08,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999253137668,
+        1.000000108807655
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Sclera.001",
+      "vertices": 888,
+      "maxPositionComponentErrorM": 5.7388305663153005e-08,
+      "maxNormalComponentError": 2.9682159397026453e-08,
+      "maxUVComponentError": 2.967376711016101e-08,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999239408901,
+        1.0000000987869466
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Iris.001",
+      "vertices": 744,
+      "maxPositionComponentErrorM": 5.606842035099646e-08,
+      "maxNormalComponentError": 2.976837154555767e-08,
+      "maxUVComponentError": 2.9719543492845446e-08,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999184419517,
+        1.0000001081337788
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Pupil.001",
+      "vertices": 272,
+      "maxPositionComponentErrorM": 4.403381437256826e-09,
+      "maxNormalComponentError": 2.9689025904389155e-08,
+      "maxUVComponentError": 6.250000017526958e-09,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999444827684,
+        1.0000000904199724
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Catchlight.001",
+      "vertices": 101,
+      "maxPositionComponentErrorM": 2.687072764295806e-08,
+      "maxNormalComponentError": 2.977142332660776e-08,
+      "maxUVComponentError": 6.250000017526958e-09,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999498642395,
+        1.000000084536691
+      ],
+      "zeroNormals": 0
+    },
+    {
+      "material": "Mat_Hero_Brows.001",
+      "vertices": 508,
+      "maxPositionComponentErrorM": 5.945587155942178e-08,
+      "maxNormalComponentError": 2.978210444926077e-08,
+      "maxUVComponentError": 6.250000017526958e-09,
+      "trianglesMatchWithExpectedHandedness": true,
+      "normalLengthRange": [
+        0.9999999266045869,
+        1.000000105692411
+      ],
+      "zeroNormals": 0
+    }
+  ],
+  "coordinateConversions": [
+    "X reflection for position/normal and reversed triangle winding",
+    "V flipped for Unity texture convention"
+  ],
+  "conclusion": "Actual Unity sharedMesh positions, normals, UVs and triangles match frozen GLB to JSON float precision after coordinate conventions. Residual shading bands originate in source normal field, not changed import UV/normals.",
+  "assetsChanged": false
+}

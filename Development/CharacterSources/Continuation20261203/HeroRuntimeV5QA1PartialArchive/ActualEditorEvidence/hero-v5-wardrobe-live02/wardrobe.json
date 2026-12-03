@@ -1,0 +1,1763 @@
+{
+  "status": "MACHINE_PASS_PIXELS_REVIEW_PENDING",
+  "firstFrame": 55,
+  "lastFrame": 109,
+  "realFrameAdvance": 54,
+  "rows": [
+    {
+      "kind": "hierarchy",
+      "label": "wardrobe",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "scoped-refresh",
+      "cameraPreserved": true,
+      "architecturePreserved": true,
+      "cosmeticInstancesPreserved": true
+    },
+    {
+      "kind": "hierarchy",
+      "label": "wardrobe-after-scoped-refresh",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_neutral_full",
+      "frame": 61,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_neutral_full",
+      "count": 1751,
+      "contained": true,
+      "boundsPixels": [
+        768,
+        814,
+        824,
+        847
+      ],
+      "frame": 61
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_neutral_front",
+      "frame": 61,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_neutral_front",
+      "count": 4994,
+      "contained": true,
+      "boundsPixels": [
+        742,
+        665,
+        843,
+        717
+      ],
+      "frame": 61
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-0",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 0,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_0",
+      "frame": 67,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_0",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 67
+    },
+    {
+      "kind": "palette",
+      "outfit": 0,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-1",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 1,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_1",
+      "frame": 73,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_1",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 73
+    },
+    {
+      "kind": "palette",
+      "outfit": 1,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-2",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 2,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_2",
+      "frame": 79,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_2",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 79
+    },
+    {
+      "kind": "palette",
+      "outfit": 2,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-3",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 3,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_3",
+      "frame": 85,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_3",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 85
+    },
+    {
+      "kind": "palette",
+      "outfit": 3,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-4",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 4,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_4",
+      "frame": 91,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_4",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 91
+    },
+    {
+      "kind": "palette",
+      "outfit": 4,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-5",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 5,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_5",
+      "frame": 97,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_5",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 97
+    },
+    {
+      "kind": "palette",
+      "outfit": 5,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-6",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 6,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_6",
+      "frame": 103,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_6",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 103
+    },
+    {
+      "kind": "palette",
+      "outfit": 6,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    },
+    {
+      "kind": "hierarchy",
+      "label": "palette-7",
+      "bones": 49,
+      "modules": 33,
+      "renderers": 33,
+      "primitives": 39,
+      "usedBones": 49,
+      "maxAngle": 0.0,
+      "maxPosition": 0.0,
+      "animators": 0,
+      "legacyAnimations": 0
+    },
+    {
+      "kind": "canonical-palette-lifecycle",
+      "outfit": 7,
+      "canonicalRendererCount": 33,
+      "canonicalIdsPreserved": true,
+      "architecturePreserved": true,
+      "heroId": -95208,
+      "liveEye": null,
+      "liveHat": null
+    },
+    {
+      "kind": "capture",
+      "name": "wardrobe_palette_7",
+      "frame": 109,
+      "width": 1600,
+      "height": 1200,
+      "renderWarmupBeforeColor": true
+    },
+    {
+      "kind": "actual-rendered-neck-mask",
+      "name": "wardrobe_palette_7",
+      "count": 1884,
+      "contained": true,
+      "boundsPixels": [
+        769,
+        799,
+        828,
+        833
+      ],
+      "frame": 109
+    },
+    {
+      "kind": "palette",
+      "outfit": 7,
+      "slots": [
+        {
+          "renderer": "MODULE_BreastPocket",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_L",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Hand_R",
+          "slot": 0,
+          "material": "Mat_Hero_Hands",
+          "canonicalName": "mat_hero_hands",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 0,
+          "material": "Mat_Hero_Skin_SeamFair26",
+          "canonicalName": "mat_hero_skin_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 1,
+          "material": "Mat_Hero_Skin_Neck_SeamFair26",
+          "canonicalName": "mat_hero_skin_neck_seamfair26",
+          "kind": "skin",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Head",
+          "slot": 3,
+          "material": "Mat_Hero_Iris.001",
+          "canonicalName": "mat_hero_iris",
+          "kind": "iris",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketBody",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketCollar",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_JacketSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_L",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Lapel_R",
+          "slot": 0,
+          "material": "Mat_Hero_Lapel",
+          "canonicalName": "mat_hero_lapel",
+          "kind": "lapel",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_L",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_Pocket_R",
+          "slot": 0,
+          "material": "Mat_Hero_Blazer",
+          "canonicalName": "mat_hero_blazer",
+          "kind": "blazer",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCollar_Fabric",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtCuff_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_L",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtSleeve_R",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        },
+        {
+          "renderer": "MODULE_ShirtTorso",
+          "slot": 0,
+          "material": "Mat_Hero_Shirt",
+          "canonicalName": "mat_hero_shirt",
+          "kind": "shirt",
+          "checkedProperties": 1
+        }
+      ]
+    }
+  ],
+  "cleanup": true
+}

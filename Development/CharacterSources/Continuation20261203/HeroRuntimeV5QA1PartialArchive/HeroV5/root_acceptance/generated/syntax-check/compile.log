@@ -1,0 +1,13 @@
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\registry.wrapped.cs(22,8): warning CS8321: The local function 'Field' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\registry.wrapped.cs(30,6): warning CS8321: The local function 'Inspect' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\registry.wrapped.cs(56,6): warning CS8321: The local function 'Capture' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\hardware.wrapped.cs(22,8): warning CS8321: The local function 'Field' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\hardware.wrapped.cs(30,6): warning CS8321: The local function 'Inspect' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\hardware.wrapped.cs(56,6): warning CS8321: The local function 'Capture' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\neck.wrapped.cs(22,8): warning CS8321: The local function 'Field' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\neck.wrapped.cs(30,6): warning CS8321: The local function 'Inspect' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\neck.wrapped.cs(56,6): warning CS8321: The local function 'Capture' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\cleanup.wrapped.cs(21,6): warning CS8321: The local function 'Save' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\cleanup.wrapped.cs(22,8): warning CS8321: The local function 'Field' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\cleanup.wrapped.cs(30,6): warning CS8321: The local function 'Inspect' is declared but never used
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\hero_runtime_v5\root_acceptance\generated\syntax-check\cleanup.wrapped.cs(56,6): warning CS8321: The local function 'Capture' is declared but never used

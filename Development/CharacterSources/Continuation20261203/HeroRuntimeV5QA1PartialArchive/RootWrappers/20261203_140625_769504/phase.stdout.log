@@ -1,0 +1,5 @@
+{'enabled': True, 'intervalMs': 50, 'persisted': False}
+True
+{'exit_code': 0, 'stdout': '', 'stderr': ''}
+{"phase": "wardrobe", "status": "FAIL", "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-runtime-v1\\hero-v5-wardrobe-live01"}
+{'entries': [], 'cursor': 3, 'session': 'a3b606fb47b348888e8a373d99bf5e36', 'returned': 0, 'dropped': False, 'reset': False, 'counts': {'error': 0, 'warn': 1, 'log': 2}, 'groundTruth': {'sampledUtc': '2026-12-03T11:06:42.9724771Z', 'ageMs': 51, 'compilationFailed': False, 'compiling': False, 'consoleErrors': 0, 'consoleWarnings': 1, 'consoleLogs': 2, 'seeded': True}}

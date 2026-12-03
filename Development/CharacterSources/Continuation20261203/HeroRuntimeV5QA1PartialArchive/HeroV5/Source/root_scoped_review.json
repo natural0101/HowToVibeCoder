@@ -1,0 +1,9 @@
+{
+  "status": "ROOT_REPORTED_SCOPED_NECK_SOURCE_PASS",
+  "scope": "Original albedo seam/grid and longitudinal ridges removed. Minor existing facial scars unchanged. Unity V5 and standalone pending.",
+  "sourceSHA256": "1d593fc04ff2ae827cb3021e41e7b776c8775465be5d5c628cdb06e23ed766c2",
+  "images": {
+    "front.png": "57a7946ae075c63d7c888520459ffac60704b8c2ef6910af92b94fe0b0304c05",
+    "minus45_right.png": "bd57af8a8d65a2e9230935d689f449128dc11f40baf1eda5e22b35453d552878"
+  }
+}

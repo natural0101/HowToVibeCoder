@@ -1,0 +1,31 @@
+{
+  "status": "SOURCE_CANDIDATE_ROOT_VISUAL_PENDING",
+  "sourceSha256": "9f09e86ce7540cdaba669d88a04d8836900659bad0a210b6cd75cb7ba04d38aa",
+  "candidateSha256": "1d593fc04ff2ae827cb3021e41e7b776c8775465be5d5c628cdb06e23ed766c2",
+  "changedVertices": 2638,
+  "maxDisplacementM": 0.00696216040149252,
+  "geometryFadeRangeM": [
+    1.485,
+    1.535
+  ],
+  "textureFadeRangeM": [
+    1.49,
+    1.54
+  ],
+  "modifiedHeadPixels": 109873,
+  "textureMeanRgb": [
+    0.8762831422711943,
+    0.8658138379549425,
+    0.8622163686903302
+  ],
+  "otherModulesUnchanged": 32,
+  "rigWeightsTopologyUVUnchanged": true,
+  "faceAbove1535mmUnchanged": true,
+  "assetsWritten": false,
+  "rendered": false,
+  "geometryMethod": "radial lowpass4 harmonics, smooth height fade; area normals across shared positions",
+  "textureMethod": "healthy lower-cheek angular complexion, lowpass3 harmonics, pore-scale variation; common field across repaired head/neck; no mirrored damaged atlas",
+  "textureGutterSeamVertices": 220,
+  "textureGutterPixels": 2141,
+  "parentCandidateSha256": "b51d6392a0794296bf01dd085e61c0bb471e3103ae2f1a4edf179e294e24ef33"
+}

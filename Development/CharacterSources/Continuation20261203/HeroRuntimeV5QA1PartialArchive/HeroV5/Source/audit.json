@@ -1,0 +1,13 @@
+{
+  "status": "CPU_AUDIT_PASS",
+  "neckSharedVertices": 220,
+  "seamMinimumNormalDot": 0.9999996982514858,
+  "seamMaxTextureDifference": 0.003921568393707275,
+  "seamMeanTextureDifference": 0.0011247667386088094,
+  "zeroAreaTriangles": 0,
+  "minimumTriangleArea": 4.6671839726286635e-09,
+  "invalidNormals": 0,
+  "untouchedFaceInteriorChangedPixels": 0,
+  "untouchedFaceInteriorMaxDiff": 0,
+  "texturePreviewFolder": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\hero-neck26b-source"
+}

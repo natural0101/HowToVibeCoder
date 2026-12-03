@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\viktoria_hem_collar_review\run_v11d_lod1_preview_phase.py", line 46, in <module>
+    if isinstance(console_before,dict) and isinstance(console_after,dict) and 'errors' in console_after:assert console_after['errors']<=console_before['errors'],'New console errors during probe'
+                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: New console errors during probe
