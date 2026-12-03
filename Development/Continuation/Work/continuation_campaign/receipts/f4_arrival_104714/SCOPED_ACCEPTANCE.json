@@ -1,0 +1,174 @@
+{
+  "CurrentFloor": 4,
+  "Cash": 5375,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 80.0,
+  "CoffeeCharges": 3,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": 0.0,
+    "y": 0.05000000074505806,
+    "z": 20.0
+  },
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "AuditMask": 0,
+    "EvidenceChoice": 0,
+    "Briefed": false,
+    "LeaksSealed": false,
+    "IdentityVerified": false,
+    "Finished": false,
+    "FrogsDelivered": 0,
+    "KeyMask": 0,
+    "LaserMask": 0,
+    "Verdict": 0,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6600.0,
+      "Landing": 0.0,
+      "Intro": 0.0,
+      "DroneHealth": [
+        650.0,
+        650.0,
+        650.0,
+        650.0
+      ],
+      "Position": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": -22.0
+      },
+      "LandingFrom": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "checkpoint_sha256": "ae1d99f7c2d394c93571391ee68bf84dd77d68c335a1e8d0fb0f725eb716f01a",
+  "parent_checkpoint_sha256": "9d5b1a85c60b4e8e8da1016f753c5ab7204bdaa11511bcf6d60b35538f7c05b1",
+  "elapsed": 72.4973292350769,
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 5.96046448e-08
+  },
+  "boss_duration_seconds": 46.22651672363281,
+  "boss_stage": {
+    "name": "F3 Leviathan",
+    "result": "PASS",
+    "detail": null,
+    "started": 11.071250438690186,
+    "ended": 57.297767162323,
+    "floor": 3,
+    "cash": 3975,
+    "health": 80,
+    "endPosition": {
+      "x": 2.13768029,
+      "y": 0.0799998045,
+      "z": -7.36657238
+    }
+  },
+  "cryovalve_native_evidence": {
+    "plans": [
+      {
+        "target": "F3_CryoValve_0",
+        "outcome": "FOUND",
+        "cells": 310,
+        "slices": 3,
+        "neighborChecks": 2472,
+        "started": 27.08932065963745,
+        "wallMs": 100.22735595703125,
+        "cpuMs": 1.7494000000151573,
+        "maxSliceMs": 0.8546999999962281
+      },
+      {
+        "target": "F3_CryoValve_1",
+        "outcome": "FOUND",
+        "cells": 203,
+        "slices": 2,
+        "neighborChecks": 1616,
+        "started": 49.63881254196167,
+        "wallMs": 49.88861083984375,
+        "cpuMs": 1.2428000000072643,
+        "maxSliceMs": 0.8415000000095461
+      }
+    ],
+    "freeze_banners": [
+      "29.79: БРОНЯ ЗАМЁРЗЛА! БЕЙ В СИНЕЕ ЯДРО!",
+      "53.05: БРОНЯ ЗАМЁРЗЛА! БЕЙ В СИНЕЕ ЯДРО!"
+    ],
+    "total_native_interactions": 6,
+    "method": "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures",
+    "boundary": "Audited Use drives native E with real interaction ray; plans plus two game freeze banners establish successful valve activation. Report does not contain a per-key event receipt."
+  },
+  "routeRecoveries": 0,
+  "combatPaddingEscapeChecks": 0,
+  "rare_padding_escape_live_branch_proven": false,
+  "grounding": [
+    {
+      "reason": "waypoint height: (1.35, 0.05, -5.85)",
+      "result": "GROUNDED",
+      "collisionFlags": "None",
+      "started": 49.78929853439331,
+      "ended": 50.275779247283936,
+      "startFrame": 950,
+      "endFrame": 958,
+      "initialGrounded": false,
+      "finalGrounded": true,
+      "startPosition": {
+        "x": 1.30867624,
+        "y": 1.14970231,
+        "z": -5.68931341
+      },
+      "endPosition": {
+        "x": 1.45315707,
+        "y": 0.07999992,
+        "z": -5.776743
+      },
+      "supports": [
+        "SouthFloor@y=0"
+      ]
+    },
+    {
+      "reason": "post-boss F3",
+      "result": "GROUNDED",
+      "collisionFlags": "Below",
+      "started": 57.19798994064331,
+      "ended": 57.297744274139404,
+      "startFrame": 1073,
+      "endFrame": 1075,
+      "initialGrounded": true,
+      "finalGrounded": true,
+      "startPosition": {
+        "x": 2.13768029,
+        "y": 0.0799998045,
+        "z": -7.36657238
+      },
+      "endPosition": {
+        "x": 2.13768029,
+        "y": 0.0799998045,
+        "z": -7.36657238
+      },
+      "supports": [
+        "SouthFloor@y=0"
+      ]
+    }
+  ],
+  "root_report": "Root viewed boss done1 and native Pause Save; native exit0; exact owner-state restore. Worker does not claim independent screenshot review.",
+  "checkpoint_bytes_archived": false,
+  "driver_source_sha256": "dc4f50ccb1b4075cd7adcef1665aeaf42d8e7466b764e2406df7f88ec97d259a",
+  "standalone_acceptance": false,
+  "installer_acceptance": false
+}

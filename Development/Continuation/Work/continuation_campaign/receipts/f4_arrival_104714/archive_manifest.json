@@ -1,0 +1,57 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T07:50:59.234776+00:00",
+  "files": [
+    {
+      "path": "receipts/f4_arrival_104714/campaign-input-report.json",
+      "sha256": "ccfc0e3a9d7311fef857793df75c37d8c13b3f0872be8e80c50f91701194921b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_104714\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/manifest.json",
+      "sha256": "f57e079dbdaf61ac35cc71458e42120f2568dd2dc273891b94499302d4746fd0",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_104714\\manifest.json"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/frames.csv",
+      "sha256": "c963d059c20f706a5b86d9fe5332fed0fd741b95e3a1118fb700faf06060a436",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_104714\\frames.csv"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/phase-setup-receipt.json",
+      "sha256": "2d68860285a5ddf909e388811ce653ae848dc585a119523ac81e55e71c23e3b2",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_104714\\phase-setup-receipt.json"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/open-saved-floor1.cs",
+      "sha256": "903f6fd090a3efdf44e3dd5805f7acaf31035d45ebeaad2973880552f06a7e75",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_104714\\open-saved-floor1.cs"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/SCOPED_ACCEPTANCE.json",
+      "sha256": "5659cb6f21109416e5e391f40a167230be010ea74e9f786db9a8be6b7dcfbbdb",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/f4_arrival_104714/CHECKPOINT_NOTE.md",
+      "sha256": "a7d62ad2f7f067b82c05df6ceb96c6c392f428de549ca356348b39548f094a25",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_successful_campaign_checkpoint": "ae1d99f7c2d394c93571391ee68bf84dd77d68c335a1e8d0fb0f725eb716f01a",
+  "rare_padding_escape_live_branch_proven": false,
+  "excluded": [
+    "save bytes",
+    "PNG",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA state"
+  ],
+  "blanket_findings_closed": false
+}
