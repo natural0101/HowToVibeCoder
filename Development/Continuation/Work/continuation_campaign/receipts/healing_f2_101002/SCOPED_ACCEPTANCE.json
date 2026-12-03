@@ -1,0 +1,35 @@
+{
+  "status": "F2_ACTIVE_BOSS_STATION_REFUSAL_PASS_EDITOR",
+  "run": "101002",
+  "elapsed": 19.893628120422363,
+  "parent_for_probe": "093303",
+  "parent_checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "resumeStateMatched": true,
+  "shots": 0,
+  "native_E_interactions": 3,
+  "first_E": {
+    "health_before": 87,
+    "health_after": 87,
+    "charges_before": 3,
+    "charges_after": 3
+  },
+  "native_H_between_observations": {
+    "charges_before": 3,
+    "charges_after": 2,
+    "health_after": 100
+  },
+  "second_and_third_E": {
+    "charges_before": 2,
+    "charges_after": 2,
+    "boss_active": true,
+    "boss_health": 2980,
+    "refusal_banners": true,
+    "wait_between_attempts_at_least_seconds": 1.2
+  },
+  "new_checkpoint_created": false,
+  "campaign_parent_preserved": "100620",
+  "campaign_checkpoint_sha256": "4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a",
+  "root_acceptance": "Root reports refusal image viewed, native exit0 and exact owner-state restore.",
+  "GP-003": "F2 active-combat station guard verified. F3/F4 native refusal and exact standalone remain; no blanket closure.",
+  "after_victory_refill": "Not tested by this probe."
+}

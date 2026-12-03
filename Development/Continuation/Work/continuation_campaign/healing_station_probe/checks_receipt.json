@@ -1,0 +1,28 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_resume_unchanged": true,
+  "navigation_unchanged": true,
+  "restricted_parent": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "probe_flow": [
+    "nativeContinue exact fields",
+    "nativegrounding",
+    "nativeWASD to Coffee E ray",
+    "E at genuine damagedHP: no increase/banner",
+    "single nativeH consumes one existing charge",
+    "wait1.2s thenE: no refill/banner",
+    "wait1.2s thenE again",
+    "PASS without save/progression"
+  ],
+  "automatic_H": false,
+  "automatic_checkpoint": false,
+  "shots_required": 0,
+  "deadline": "65s probe stage;70+18s driver;180s ownedEditor unchanged",
+  "driver_sha256": "2c44ff8438f44433ec50dc0d423c3f1e6caa350aea0398dbd000719b02bd564e",
+  "frozen_predecessor_unchanged": true,
+  "checkpoint_installed": false,
+  "owning_files_written": false,
+  "live_acceptance": false,
+  "scope": "F2 only; no F3/F4 closure and no change to genuine campaign parent"
+}
