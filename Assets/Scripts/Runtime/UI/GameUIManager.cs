@@ -328,6 +328,7 @@ namespace HowToVibeCoder.UI
         private readonly RawImage[] _slotIcons = new RawImage[5];
         private readonly Image[] _slotBgImages = new Image[5];
         private readonly Text[] _slotPriceLabels = new Text[5];
+        private readonly Text[] _slotNumberLabels = new Text[5];
         private Text _meters;
         private Image _checkIronBox, _checkCardBox;
         private RectTransform _solderIron;
@@ -1531,15 +1532,26 @@ namespace HowToVibeCoder.UI
             // Co-op HUD Teammate Strip + Local Voice Pill (STRICTLY hidden in Solo!)
             BuildCoopHudStrip(root.transform);
 
-            // Bottom-center 5-slot weapon hotbar
+            // One quiet glass-like dock; standard sliced UI sprites, no scene blur or extra render pass.
+            var hotbarBottom = new Vector2(.5f, 0f);
+            var hotbarCenter = Vector2.one * .5f;
+            var hotbarDock = CreateBox(root.transform, "WeaponDock", new Vector2(0f, 18f), new Vector2(392f, 80f),
+                hotbarBottom, hotbarBottom, hotbarBottom, HotbarDockVisuals.DockColor);
+            HotbarDockVisuals.Style(hotbarDock.GetComponent<UnityEngine.UI.Image>());
+            var dockEdge = CreateBox(hotbarDock.transform, "DockEdge", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.one, hotbarCenter, new Color32(235, 241, 248, 38));
+            HotbarDockVisuals.Style(dockEdge.GetComponent<UnityEngine.UI.Image>(), edge: true);
+
             for (int i = 0; i < 5; i++)
             {
-                var bottom = new Vector2(0.5f, 0f);
-                var slot = CreateBox(root.transform, "WeaponSlot" + i, new Vector2((i - 2) * 98, 18), new Vector2(92, 92),
-                    bottom, bottom, bottom, new Color32(24, 19, 18, 224));
-                _slotBgImages[i] = slot.GetComponent<Image>();
-                AddBrassOutline(slot, 2.5f);
-                _slotFrames[i] = slot.transform.Find("Frame").GetComponent<Image>();
+                var slot = CreateBox(hotbarDock.transform, "WeaponSlot" + i, new Vector2((i - 2) * 76f, 0f), new Vector2(68f, 68f),
+                    hotbarCenter, hotbarCenter, hotbarCenter, HotbarDockVisuals.IdleSlotColor);
+                _slotBgImages[i] = slot.GetComponent<UnityEngine.UI.Image>();
+                HotbarDockVisuals.Style(_slotBgImages[i]);
+                var frame = CreateBox(slot.transform, "Frame", Vector2.zero, Vector2.zero,
+                    Vector2.zero, Vector2.one, hotbarCenter, Color.clear);
+                _slotFrames[i] = frame.GetComponent<UnityEngine.UI.Image>();
+                HotbarDockVisuals.Style(_slotFrames[i], edge: true);
 
                 var iconGo = new GameObject("WeaponIcon");
                 iconGo.transform.SetParent(slot.transform, false);
@@ -1547,14 +1559,20 @@ namespace HowToVibeCoder.UI
                 iconImg.texture = GetCachedWeaponTexture(i);
                 iconImg.color = Color.white;
                 iconImg.raycastTarget = false;
-                StretchFull(iconImg.rectTransform, 7f);
+                iconImg.rectTransform.anchorMin = iconImg.rectTransform.anchorMax = iconImg.rectTransform.pivot = hotbarCenter;
+                iconImg.rectTransform.anchoredPosition = new Vector2(2f, -3f);
+                iconImg.rectTransform.sizeDelta = new Vector2(54f, 54f);
                 _slotIcons[i] = iconImg;
 
-                CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 17, IndieAmber,
-                    new Vector2(7f, -4f), new Vector2(24f, 24f), TextAnchor.MiddleLeft, heavy: true);
+                var number = CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 14, HotbarDockVisuals.NumberColor,
+                    new Vector2(7f, -3f), new Vector2(18f, 18f), TextAnchor.MiddleLeft);
+                _slotNumberLabels[i] = number;
+                var numberShadow = number.gameObject.AddComponent<Shadow>();
+                numberShadow.effectColor = new Color(0f, 0f, 0f, .65f);
+                numberShadow.effectDistance = new Vector2(.5f, -.5f);
 
                 var priceLbl = CreateText(slot.transform, "PriceTag", HotbarSlotPrices[i] > 0 ? $"${HotbarSlotPrices[i]}" : string.Empty,
-                    15, IndieAmber, new Vector2(-5f, 4f), new Vector2(82f, 22f), TextAnchor.LowerRight, true, anchorBottomRight: true);
+                    15, IndieAmber, new Vector2(-5f, 4f), new Vector2(58f, 22f), TextAnchor.LowerRight, true, anchorBottomRight: true);
                 priceLbl.gameObject.SetActive(false);
                 _slotPriceLabels[i] = priceLbl;
             }
@@ -1960,26 +1978,18 @@ namespace HowToVibeCoder.UI
 
                 if (_slotPriceLabels[i] != null) _slotPriceLabels[i].gameObject.SetActive(false);
 
-                if (owned)
+                if (_slotIcons[i] != null)
                 {
-                    if (_slotIcons[i] != null)
-                    {
-                        _slotIcons[i].gameObject.SetActive(true);
-                        _slotIcons[i].color = Color.white;
-                    }
-                    if (_slotBgImages[i] != null)
-                        _slotBgImages[i].color = selectedSlot ? new Color32(58, 42, 24, 240) : new Color32(28, 22, 20, 222);
-                    if (_slotFrames[i] != null)
-                        _slotFrames[i].color = selectedSlot ? IndieAmber : new Color32(120, 102, 82, 210);
+                    _slotIcons[i].gameObject.SetActive(owned);
+                    _slotIcons[i].color = Color.white;
                 }
-                else
-                {
-                    if (_slotIcons[i] != null) _slotIcons[i].gameObject.SetActive(false);
-                    if (_slotBgImages[i] != null)
-                        _slotBgImages[i].color = selectedSlot ? new Color32(46, 36, 26, 224) : new Color32(18, 14, 15, 185);
-                    if (_slotFrames[i] != null)
-                        _slotFrames[i].color = selectedSlot ? IndieAmber : new Color32(72, 60, 52, 150);
-                }
+                if (_slotBgImages[i] != null)
+                    _slotBgImages[i].color = selectedSlot ? HotbarDockVisuals.SelectedSlotColor : HotbarDockVisuals.IdleSlotColor;
+                if (_slotFrames[i] != null)
+                    _slotFrames[i].color = selectedSlot ? HotbarDockVisuals.SelectionColor : Color.clear;
+                if (_slotNumberLabels[i] != null)
+                    _slotNumberLabels[i].color = selectedSlot ? HotbarDockVisuals.SelectedNumberColor
+                        : owned ? HotbarDockVisuals.NumberColor : HotbarDockVisuals.EmptyNumberColor;
             }
             UpdateInteractionPrompt(player.CurrentPromptText);
 
