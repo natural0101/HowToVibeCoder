@@ -1,0 +1,20 @@
+{
+  "status": "TRANSIENT_V11D_CAPTURED_REVIEW_PENDING",
+  "views": [
+    "preview_v11d_collar_extreme.cs",
+    "preview_v11d_hem_mid.cs",
+    "preview_v11d_idle_mid.cs"
+  ],
+  "sourceFilesUnchanged": true,
+  "consoleBefore": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "consoleAfter": {
+    "errors": 0,
+    "warnings": 0,
+    "logs": 1
+  },
+  "noAssetSaveRequested": true
+}

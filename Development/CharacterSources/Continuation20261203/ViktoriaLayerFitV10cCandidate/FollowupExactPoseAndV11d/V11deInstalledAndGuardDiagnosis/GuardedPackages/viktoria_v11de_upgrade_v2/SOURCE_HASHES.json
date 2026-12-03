@@ -1,0 +1,20 @@
+{
+  "Upgrade.cs": "c0bea325fac1830f047928f3183171728879d9af37defbaedbffed277178fad9",
+  "MaterialPolicy.cs": "f4301e15d36fed2e065f34ff998eacc2f149b43c8e2e9bdc35480e903771c0a7",
+  "AtomicPrelude.cs": "6d2bfa156d3784a597204da0a31d54ab6c4d58e1856939e09cdea27f6238eece",
+  "ContractHash.cs": "91c3a234595e88b347d6680417699e57605f7433a0a3c49d84da9673580f1239",
+  "UnrelatedEnvironment.cs": "39830ff1beaa6223a44b4157f528ec578a376faa4b6450e2149ac3a8d68aa66f",
+  "atomic_check.cs": "7dee04c926ed2e23d41a739548b938c3e4f1b16651b80bb34804a8b75272d3cb",
+  "atomic_install.cs": "2de27b8c772af0c9257fd09b73d3763c26ce0831be76c875ee3c30daa5c46b21",
+  "manifest.json": "fa3ee9893c3cb42b7452ee738a35d5e4aa714a897dddd07a3ab5f17e3b17d5fd",
+  "material_contract.json": "a6061fd2c5261c9a2b9687c89d5ff97870b63e2c838d53deaeb066a13d85fc89",
+  "run_atomic_phase.py": "6f7dfe027d8eb58662bcf113ad1986cd0e5b47cab95044431b37ba01f950a48d",
+  "run_root_editor.py": "ec0f99591dc7c33de086c763f27b6d61db8d0f7b5f82a8fbeb0f0015caddb680",
+  "post_exit_recovery.py": "da0e49886edc4d7c52dbc58398cacc01fbb902cdf196c0568193bc03733b2dae",
+  "restore_closed_editor.py": "98d7d11de722be4bc765598b3383c530f94b50c283b26c62e27563e7e33c5591",
+  "verify_post_exit.py": "b5f042691597a374cd4781838640e36b3c2e2dcfc21afc2753839aa4094f3cd9",
+  "upgrade_compile_receipt.json": "5951d6e1be974dcee327972d0cf28c55beec63a46fd83c32addcaf5eff367129",
+  "material_policy_test_receipt.json": "06cfa46e3df14e65434ac4be5d4b46f95195106b62f3bd45e5ed22201d9c2f2d",
+  "recovery_test_receipt.json": "6a8ebcdd00f3d4ae4c626e52e7986a38d857fb1ca746f5250f592b838db988f5",
+  "scope_partition_receipt.json": "729239b9cd642cd8fa1761c1a45afc967a2610091061a75ccaab3d69d438365a"
+}

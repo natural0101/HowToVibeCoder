@@ -1,0 +1,211 @@
+{
+  "status": "TRANSIENT_V11E_LOD2_CANDIDATE_PIXELS_REVIEW_PENDING",
+  "candidateInstalled": false,
+  "originalMeshesRestored": true,
+  "materialsLightingRigAnd20OtherModulesUnchanged": true,
+  "freshRendererLifecycle": true,
+  "bufferRows": [
+    {
+      "name": "Jacket_Body",
+      "originalVertices": 1372,
+      "candidateVertices": 1434,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Jacket_Collar",
+      "originalVertices": 2712,
+      "candidateVertices": 3446,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Hand_L",
+      "originalVertices": 611,
+      "candidateVertices": 675,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=TexCoord0 fmt=Float32 dim=2 stream=1)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=2)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=2)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=TexCoord0 fmt=Float32 dim=2 stream=1)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=2)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=2)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Hand_R",
+      "originalVertices": 610,
+      "candidateVertices": 666,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=TexCoord0 fmt=Float32 dim=2 stream=1)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=2)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=2)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=TexCoord0 fmt=Float32 dim=2 stream=1)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=2)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=2)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Shirt_Cuff_L",
+      "originalVertices": 75,
+      "candidateVertices": 75,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Shirt_Cuff_R",
+      "originalVertices": 75,
+      "candidateVertices": 75,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Jacket_Sleeve_L",
+      "originalVertices": 964,
+      "candidateVertices": 990,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Jacket_Sleeve_R",
+      "originalVertices": 957,
+      "candidateVertices": 980,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    },
+    {
+      "name": "Shirt_Body",
+      "originalVertices": 3171,
+      "candidateVertices": 3171,
+      "originalLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "candidateLayout": [
+        "(attr=Position fmt=Float32 dim=3 stream=0)",
+        "(attr=Normal fmt=Float32 dim=3 stream=0)",
+        "(attr=BlendWeight fmt=Float32 dim=4 stream=1)",
+        "(attr=BlendIndices fmt=UInt32 dim=4 stream=1)"
+      ],
+      "freshNativeRenderer": true
+    }
+  ],
+  "view": "collar_threequarter",
+  "lod": 2,
+  "pose": "collar_extreme",
+  "capture": {
+    "status": "CAPTURED_TRANSIENT_V11D_FAR_LOD_PIXELS_REVIEW_PENDING",
+    "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v11e-combined\\v11e-combined-live01\\collar_extreme.png",
+    "view": "collar_threequarter",
+    "lod": 2,
+    "pose": "collar_extreme",
+    "forcedRendererLevelForGeometryReview": true,
+    "naturalLodSwitchAccepted": false,
+    "requestedIdleSeconds": 0.0,
+    "frame": 52,
+    "normalizedTime": 0.0,
+    "clip": "f4_hr_viktoria_Idle",
+    "clipLength": 3.0,
+    "rendererCount": 29,
+    "sharedBones": 49,
+    "triangles": 52825,
+    "height": 1.76665664,
+    "footY": 2.20537186e-05,
+    "camera": [
+      -13.5610056,
+      1.492847,
+      14.8114052
+    ],
+    "aim": [
+      -13.0285568,
+      1.492847,
+      15.18423
+    ],
+    "sourcePaths": [
+      "",
+      "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb"
+    ]
+  }
+}

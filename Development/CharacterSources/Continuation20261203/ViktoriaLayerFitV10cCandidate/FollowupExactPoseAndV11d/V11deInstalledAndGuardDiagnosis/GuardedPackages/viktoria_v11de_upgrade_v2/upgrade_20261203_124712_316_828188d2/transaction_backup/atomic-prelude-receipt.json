@@ -1,0 +1,17 @@
+{
+  "status": "EXACT_MATERIAL_CLEAN_IMPORT_AND_STRICT_PREFLIGHT_PASS",
+  "beforeDirtyCount": 15,
+  "afterDirtyCount": 0,
+  "materialSnapshotsCompared": 15,
+  "onlyAllowedMaterialDeltas": [
+    "m_SavedProperties.m_Floats[_QueueControl]:1to-1",
+    "stringTagMap.RenderType:Opaque to absent"
+  ],
+  "preflight": {
+    "status": "STRICT_PREFLIGHT_PASS_NO_WRITES",
+    "output": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v11de_upgrade_v2/preflight_20261203_124714_156.json",
+    "dirtyAssetCount": 0,
+    "sceneUnchanged": true
+  },
+  "candidateFilesCopied": false
+}

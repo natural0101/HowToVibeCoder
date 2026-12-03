@@ -1,0 +1,97 @@
+{
+  "status": "TWO_PREEXISTING_EXTREME_POSE_FAR_SLEEVE_INVERSIONS_CONFIRMED",
+  "v11dIntroducedInversions": 0,
+  "rows": [
+    {
+      "lod": 1,
+      "stage": "v7b",
+      "module": "Jacket_Sleeve_R",
+      "badTriangles": [
+        5483
+      ],
+      "restAreaMm2": [
+        13.04222912032036
+      ],
+      "posedAreaMm2": [
+        9.399009855072013
+      ],
+      "geometryWeightSha256": "65843f405ab7aa2f906c22ecf72105eefe03769b21b0bb0b5f62c2e1e977ff42"
+    },
+    {
+      "lod": 1,
+      "stage": "v10c",
+      "module": "Jacket_Sleeve_R",
+      "badTriangles": [
+        5483
+      ],
+      "restAreaMm2": [
+        13.04222912032036
+      ],
+      "posedAreaMm2": [
+        9.399009855072013
+      ],
+      "geometryWeightSha256": "65843f405ab7aa2f906c22ecf72105eefe03769b21b0bb0b5f62c2e1e977ff42"
+    },
+    {
+      "lod": 1,
+      "stage": "v11d",
+      "module": "Jacket_Sleeve_R",
+      "badTriangles": [
+        5483
+      ],
+      "restAreaMm2": [
+        13.04222912032036
+      ],
+      "posedAreaMm2": [
+        9.399009855072013
+      ],
+      "geometryWeightSha256": "65843f405ab7aa2f906c22ecf72105eefe03769b21b0bb0b5f62c2e1e977ff42"
+    },
+    {
+      "lod": 2,
+      "stage": "v7b",
+      "module": "Jacket_Sleeve_L",
+      "badTriangles": [
+        1802
+      ],
+      "restAreaMm2": [
+        8.435929469086457
+      ],
+      "posedAreaMm2": [
+        1.5667589038477259
+      ],
+      "geometryWeightSha256": "dd425a93a196b5d83fa5e30d2dc0552ee2631d248e34eb2cdd0b6ce74ffd95a4"
+    },
+    {
+      "lod": 2,
+      "stage": "v10c",
+      "module": "Jacket_Sleeve_L",
+      "badTriangles": [
+        1802
+      ],
+      "restAreaMm2": [
+        8.435929469086457
+      ],
+      "posedAreaMm2": [
+        1.5667589038477259
+      ],
+      "geometryWeightSha256": "dd425a93a196b5d83fa5e30d2dc0552ee2631d248e34eb2cdd0b6ce74ffd95a4"
+    },
+    {
+      "lod": 2,
+      "stage": "v11d",
+      "module": "Jacket_Sleeve_L",
+      "badTriangles": [
+        1802
+      ],
+      "restAreaMm2": [
+        8.435929469086457
+      ],
+      "posedAreaMm2": [
+        1.5667589038477259
+      ],
+      "geometryWeightSha256": "dd425a93a196b5d83fa5e30d2dc0552ee2631d248e34eb2cdd0b6ce74ffd95a4"
+    }
+  ],
+  "acceptance": "Root decision and real pixels pending; do not mark whole model pass."
+}

@@ -1,0 +1,55 @@
+{
+  "status": "SCOPED_THREE_LOD_VISUAL_PASS_ATOMIC_CLEAN_PREFLIGHT_REQUIRED",
+  "project": "C:/Users/se-20/.gemini/antigravity/scratch/HowToVibeCoder_Unity",
+  "guards": {
+    "Assets/Scenes/Floor4_Security.unity": "6fc02f6fa633b4fb37858b17be7c1b0254b8e97767549a4463e11a91d37ca384",
+    "Assets/Scenes/Floor4_Security.unity.meta": "a0aacee9601daebabc56e57efdd7da42cbf32c381ab1f07f29480fbaa1b38708",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb": "9b2ed5ed064113222eabc9a2200c6af7eba0fbe2f4cef518a49e0b5b947bc8d1",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb.meta": "2554ede47dd0988a70b3e642cb1930457ffa497e5a2aecad25ea29a9b88e00ef",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb": "b9e84ee3d0b95059d9cf84bfbe68ddad849ff031d24f60a87ab266b3b0099456",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb.meta": "b37b633753b36449484645fc61347d421893cacafc571846bf4a252145957331",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb": "04ee072a73f832172c40eb19ca376bc7e9edc2a74e4d4867895ac770ef423412",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb.meta": "8889ad3c6a8c7747caab711d29dba0276187b72daf0c13e27421afb1be91561a",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim": "8edcb2ea313a0b260afedcb51028e563811ed5d379ca9fe6bc3d46b544297c55",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.anim.meta": "8679b895d2c965c0a35501bbae74228224b71582f0db592e9c299520335a3ec4",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller": "46ceb5e2a5d9e30ed0f6a5bb649a0198040f2413622a8d9aa9eaf8526896e6a0",
+    "Assets/Generated/CharacterAnimation/f4_hr_viktoria_2c3c0d88_Idle.controller.meta": "af38b1f60931bf636b766621fe3818c49007f72abf47d03cbb3daaa89aa92398"
+  },
+  "models": [
+    {
+      "lod": 0,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_inner_shirt_fit_v11d_20261203/Viktoria_LOD0_Idle_Time0.glb",
+      "target": "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+      "sha256": "3405ccbabc2ffb32d84b81db1faf74af111ef6e62b554638c6ebc8fdd0dba3cd",
+      "patch": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_inner_shirt_fit_v11d_20261203/transient_mesh_patch.json",
+      "patchSha256": "4918c402abae14b3c2ea88c38499ef2ea145fea681d4d916934a778172160cc5"
+    },
+    {
+      "lod": 1,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_inner_shirt_fit_v11d_lods_20261203/Viktoria_LOD1_Neutral.glb",
+      "target": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb",
+      "sha256": "9e2a7af2b71b5932d5a51a2b6d9b5c84dd82bb3d040f950b17c24d0dd66fe314",
+      "patch": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_inner_shirt_fit_v11d_lods_20261203/transient_lod1_mesh_patch.json",
+      "patchSha256": "5fa346bea97ea667c24a21e9248e9273bd123841e6f5fd9c3b0525b178141482"
+    },
+    {
+      "lod": 2,
+      "source": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_lod2_cap_adjacency_v11e_20261203/Viktoria_LOD2_Neutral.glb",
+      "target": "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb",
+      "sha256": "6950fec9c80e8a917edf8d4fc4f35088d5403d262200ee15c55b057bbf9efae6",
+      "patch": "D:/Codex/2026-11-30/x20/work/review_repair/models/candidates/viktoria_lod2_cap_adjacency_v11e_20261203/transient_lod2_mesh_patch.json",
+      "patchSha256": "fd74d5d7c2c181d46bc0881fbee018f5a36f117b338c49c08d036fb1135ca1af"
+    }
+  ],
+  "knownOpenConcerns": [
+    "Dark mottled neck skin remains unaccepted; no skin changes.",
+    "Two baseline far sleeve extreme pose inversions, exact geometry/weights preserved from installed V7b; full acceptance pending.",
+    "Whole-model dark/mottled skin remains unacceptable separately. No installation/standalone acceptance is implied by scoped cloth review."
+  ],
+  "writesAllowed": [
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria.glb",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod1.glb",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb"
+  ],
+  "sceneMetaNativeAnimationMustStayByteExact": true
+}

@@ -1,0 +1,30 @@
+--- V2/AtomicPrelude.cs
++++ V3/AtomicPrelude.cs
+@@ -48,9 +48,9 @@
+    Meshes(manifest,false);Need(Dirty(manifest).Count==0,"Read-only payload validation introduced dirty state");
+    File.WriteAllText(backup+"/atomic-prelude-receipt.json",new JObject{{"status","EXACT_MATERIAL_CLEAN_IMPORT_AND_STRICT_PREFLIGHT_PASS"},{"beforeDirtyCount",dirtyBefore.Count},{"afterDirtyCount",0},{"materialSnapshotsCompared",15},{"onlyAllowedMaterialDeltas",contract["onlyPermittedDelta"].DeepClone()},{"preflight",preflight},{"candidateFilesCopied",false}}.ToString(Formatting.Indented));
+    // No evaluator yield, editor tick or await occurs between the clean guard and installer.
+-   if(install){var installed=Install(backup);PreserveUnrelated(manifest,unrelatedBefore,backup);return installed;}
++   if(install){var installed=Install(backup);PreserveUnrelated(manifest,unrelatedBefore,backup,4);return installed;}
+    Guards(manifest);Need(Dirty(manifest).Count==0,"Check finished with dirty assets");
+-   PreserveUnrelated(manifest,unrelatedBefore,backup);
++   PreserveUnrelated(manifest,unrelatedBefore,backup,1);
+    File.WriteAllText(backup+"/installed-files.json",manifest["guards"].ToString(Formatting.Indented));
+    var receipt=new{status="ATOMIC_CHECK_PASS_ORIGINAL_FILES_UNCHANGED",backup,candidateInstalled=false,owningFileCount=12,dirtyAssetCount=0};
+    File.WriteAllText(backup+"/install-receipt.json",JsonConvert.SerializeObject(receipt,Formatting.Indented));return receipt;
+--- V2/UnrelatedEnvironment.cs
++++ V3/UnrelatedEnvironment.cs
+@@ -24,8 +24,11 @@
+   Need(objects.Select(o=>Id(o)).OrderBy(x=>x).SequenceEqual(idsAfter),"Unrelated snapshot reads changed dirty inventory");
+   return new JObject{{"dirtyObjects",rows},{"sourceFiles",files}};
+  }
+- static void PreserveUnrelated(JObject manifest,JObject before,string backup){
++ static void PreserveUnrelated(JObject manifest,JObject before,string backup,int importCount){
+   var after=UnrelatedEnvironment(manifest);File.WriteAllText(backup+"/unrelated-after.json",after.ToString(Formatting.Indented));
+-  Need(JToken.DeepEquals(before,after),"Unrelated loaded state or source files changed; closed-Editor recovery required");
++  string path=Package+"/runtime_font_counter_contract.json";Need(Hash(path)==FontCounterContractSha256,"Frozen runtime font counter contract changed");
++  var contract=JObject.Parse(File.ReadAllText(path));Need(Hash((string)contract["sourceBefore"])==(string)contract["sourceBeforeSha256"]&&Hash((string)contract["sourceAfter"])==(string)contract["sourceAfterSha256"],"Live differential evidence changed");
++  var deltas=V11deUnrelatedPolicy.Validate(before,after,(JArray)contract["fontTextures"],importCount);
++  File.WriteAllText(backup+"/unrelated-invariant-receipt.json",new JObject{{"status","UNRELATED_SOURCE_AND_CONTENT_PRESERVED"},{"sourceHashesExact",true},{"materialDigestsExact",true},{"runtimeFontCounterDeltas",deltas},{"exactSynchronousImports",importCount}}.ToString(Formatting.Indented));
+  }
+ }

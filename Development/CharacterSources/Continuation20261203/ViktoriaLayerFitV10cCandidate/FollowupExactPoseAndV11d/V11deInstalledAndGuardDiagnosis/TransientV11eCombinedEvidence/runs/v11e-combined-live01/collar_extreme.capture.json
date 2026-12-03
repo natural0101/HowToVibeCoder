@@ -1,0 +1,33 @@
+{
+  "status": "CAPTURED_TRANSIENT_V11D_FAR_LOD_PIXELS_REVIEW_PENDING",
+  "output": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v11e-combined\\v11e-combined-live01\\collar_extreme.png",
+  "view": "collar_threequarter",
+  "lod": 2,
+  "pose": "collar_extreme",
+  "forcedRendererLevelForGeometryReview": true,
+  "naturalLodSwitchAccepted": false,
+  "requestedIdleSeconds": 0.0,
+  "frame": 52,
+  "normalizedTime": 0.0,
+  "clip": "f4_hr_viktoria_Idle",
+  "clipLength": 3.0,
+  "rendererCount": 29,
+  "sharedBones": 49,
+  "triangles": 52825,
+  "height": 1.76665664,
+  "footY": 2.20537186e-05,
+  "camera": [
+    -13.5610056,
+    1.492847,
+    14.8114052
+  ],
+  "aim": [
+    -13.0285568,
+    1.492847,
+    15.18423
+  ],
+  "sourcePaths": [
+    "",
+    "Assets/Models/Floor4_Characters/f4_hr_viktoria_lod2.glb"
+  ]
+}

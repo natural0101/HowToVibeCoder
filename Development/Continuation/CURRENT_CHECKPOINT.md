@@ -256,3 +256,19 @@ Source28 заменяет только lateral lowerneck normals: доказан
 Bounded Editor161176 targeted01: registryPASS,4цветных+4actualmasks получены и все открыты root. Яркие вертикальные полоски нижней шеи исчезли в original/gray front и minus45_right; scoped neck visualPASS, consoleErrors0, cleanuptrue. Launcher nativeExit0, prefs/saves exactrestore. Wrapper152757_500326. Wholecharacter/cuff/pocket/standalone ещё не приняты. Пользовательская установка остаётся HeroV5.
 
 SourceArchive HeroRuntimeV7SourceArchive:59хешированных файлов проверены root, плюс manifest; frozenarchive не изменён. Живые receipts отдельно Work/continuation_campaign/hero_v7_targeted_152757.
+
+
+## Диагностика Виктории и standalone — 15:43
+
+Nativefinale153600_19ecc784 остановился доinput/events[]: Windowsнепередала ownedforeground. Exit0, prefs/editorprefs/savesCharacter exactrestore, payloadunchanged/logfailures0. Не повторять обычный запуск/forcefocus; новый реальныйclick-launcher готовится. GP-001 остаётсяopen. Archive standalone_finale_native_153600.
+
+V11deatomiccheck01 остановился ДОbackup/reimport/candidatecopy из-за globaldirtyguard; owned154896 native0/exactrestore. Metadata inventory owned102884 показал637globaldirty ужеbeforeOpen (fontatlases/glTFmaterials/package/builtinshaders); это новый слишкомширокий globalguard, ане доказательство owningdirty. Требуется strict12owning+unrelatedsnapshotinvariants, безSaveAssets/ClearDirty. Исходная V7b всё ещё установлена.
+
+SkinAO01 остановился CameraDrift безcaptures, native0/exactrestore/sourceunchanged. SkinAO02 использовал isolatedreviewcamera: owned163320, rootоткрыл original_ao/ao_off — грязные пятна лица/шеи полностью уходят приSSAOoff, геометрическаяLOD2faceting отдельно. Pose/camera/materials/lights exact,feature+dirtyflagsrestored,owningfilesunchanged,native0/exactrestore. Это подтверждение причины, НЕpermanentdisable/fix. PCSSAORadius.52/Intensity.42/8BlueNoise; следующаяузкаяпроверка должна сохранитьenvironmentcontactAO. Receipts diagnosis_154335.
+
+
+## Отказ владельца от художественного качества текущей Виктории
+
+Владелец прислал общий кадр installed review и прямо отклонил качество модели: манекенная постановка и упрощённый костюм не соответствуют требуемому коммерческому результату. Локальные cloth/normal/rig PASS не означают принятие персонажа. Нужен независимый 3D-review полной модели: силуэт и пропорции, лицо/волосы/кисти, конструкция и материалы одежды, естественная поза/анимация, согласованность со стилем игры. Владелец запросил текст проблемы для передачи reviewer. Нельзя продолжать считать устранение мелких артефактов достаточным художественным планом. Native-focus тест владелец отложил: продолжать графику, не показывать launcher и не просить клик повторно.
+
+Последний boundedLOD1 owned163620 завершёнnative0/exactrestore; трикадра captured, rootихещёнепросмотрел. LOD0 owned160600 трикадра rootпросмотрел: scopedclothбезпробоев; wholemodel rejected владельцем.

@@ -1,0 +1,18 @@
+{
+  "status": "DIFFERENTIAL_ONLY_SEMANTIC_CHANGE_VERIFIED",
+  "existingSourcesChangedBeyondPackageLocation": [
+    "AtomicPrelude.cs",
+    "UnrelatedEnvironment.cs"
+  ],
+  "newPolicyFiles": [
+    "UnrelatedPolicy.cs",
+    "FontCounterHash.cs",
+    "runtime_font_counter_contract.json"
+  ],
+  "owningStrictGuardsCandidatePayloadMaterialPolicyBackupRollbackUnchanged": true,
+  "exact23ObservedFontIdentitiesOnly": true,
+  "comparisonException": "Only updateCount: monotonic delta limited to actual synchronous import API count (check=1, install=4). All other snapshot fields, full material digests, content hashes, dimensions, flags, identities and persistent source hashes remain exact.",
+  "liveEvidence": "V2 check proved full15 clean snapshots, owned dirty15to0, strict native mesh validation and source files unchanged.23 runtime font counters incremented1 only. Native callback is not proven.",
+  "tests": "Actual shared C# policy12casesPASS including actual recorded623objects pair and rejected source/material/content/identity/newdirty/counterdecrease/counteroverflow mutations. Simulated delta4 tests policy only; not live installation evidence.",
+  "candidateInstalled": false
+}

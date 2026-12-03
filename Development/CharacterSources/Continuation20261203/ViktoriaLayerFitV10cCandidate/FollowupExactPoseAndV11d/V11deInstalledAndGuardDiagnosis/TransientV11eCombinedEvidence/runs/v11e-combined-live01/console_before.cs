@@ -1,0 +1,1 @@
+var t=typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.LogEntries");var m=t.GetMethod("GetCountsByType",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic);var a=new object[]{0,0,0};m.Invoke(null,a);return new{errors=(int)a[0],warnings=(int)a[1],logs=(int)a[2]};

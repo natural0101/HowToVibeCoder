@@ -1,0 +1,27 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "ValueError: Owned foreground lost; native input stopped"
+  ],
+  "events": [],
+  "screenshots": [],
+  "exitCodes": [
+    0
+  ],
+  "visualReview": "PENDING",
+  "elapsedSeconds": 11.094000000004598,
+  "prefsRestored": true,
+  "editorPrefsRestored": true,
+  "savesAndCharacterRestored": true,
+  "payloadUnchanged": true,
+  "logFailures": [],
+  "rawReceiptSha256": "4d410dbbe53659472671ec5d2e2e646ea693e964ec8b46086687affec4fefbd2",
+  "originalRun": "20261203_153600_19ecc784",
+  "assemblySha256": "4592bad6a1954bd246ae97210954dbf33a9f2a323fb2668a06fdc0a9b544c4a6",
+  "exeSha256": "a93ec78b3c8e85f0d24494b2c5d5697b385d3ce31cba8d1481c18262044b8eb5",
+  "genuineParentSha256": "958987915dcbd35a705f6e938ada53903d545c7f22ee69f4dde89da86185011c",
+  "nativeInputActuallySent": false,
+  "gameplayRouteActuallyStarted": false,
+  "sanitization": "Recovery snapshot, save bytes, user registry data and local recovery paths excluded. Product file hashes remain evidence only.",
+  "failureMeaning": "Ordinary visible CreateProcess did not acquire owned foreground. This is a focus boundary, not a reproduced F4 gameplay failure."
+}

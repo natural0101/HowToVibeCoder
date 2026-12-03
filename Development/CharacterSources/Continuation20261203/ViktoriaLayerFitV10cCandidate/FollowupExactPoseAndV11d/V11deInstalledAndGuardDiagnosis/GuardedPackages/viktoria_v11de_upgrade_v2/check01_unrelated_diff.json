@@ -1,0 +1,287 @@
+{
+  "counts": [
+    623,
+    623
+  ],
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-14095602142156400936-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-8307439655439950292-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000e000000000000000-10103-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity default resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-2879354946670757405-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-1829411160084314907-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-15379977609650586060-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-9370893812831255762-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-6948707785815873414-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-1-e3265ab4bf004d28a9537516768c1c75-2800000-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-13937015113338029252-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-12101920443077772169-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-2392253544818052863-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-11211725398643660410-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-5867384759894562894-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-15499786272648162745-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-6219501257537342184-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-10379448491810180272-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-9170839373583374806-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-1-3543636b0cab5a046a8538364791ec1e-2800000-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Assets/Fonts/RussoOne-Regular.ttf",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-13790248206570672635-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-4443043544850742787-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-4-0000000000000000d000000000000000-14108256732391626383-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Library/unity editor resources",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "GlobalObjectId_V1-1-ea7a781a99765014497179c0c2713f02-2800000-0",
+      "name": "Font Texture",
+      "type": "UnityEngine.Texture2D",
+      "path": "Assets/Fonts/Onest-SemiBold.ttf",
+      "deltas": {
+        "updateCount": [
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "fileChanges": {}
+}

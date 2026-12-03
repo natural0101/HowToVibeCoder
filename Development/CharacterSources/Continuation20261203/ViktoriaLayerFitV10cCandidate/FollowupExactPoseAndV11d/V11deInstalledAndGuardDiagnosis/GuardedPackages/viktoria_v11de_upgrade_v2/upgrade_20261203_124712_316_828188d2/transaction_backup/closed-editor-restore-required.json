@@ -1,0 +1,5 @@
+{
+  "status": "FAILED_RESTORE_AFTER_OWNED_EDITOR_EXIT",
+  "error": "System.InvalidOperationException: Unrelated loaded state or source files changed; closed-Editor recovery required\r\n  at Script+ViktoriaV11deUpgrade.PreserveUnrelated (Newtonsoft.Json.Linq.JObject manifest, Newtonsoft.Json.Linq.JObject before, System.String backup) [0x00037] in eval.cs:150 \r\n  at Script+ViktoriaV11deUpgrade.Atomic (System.Boolean install) [0x00388] in eval.cs:117 ",
+  "backup": "D:/Codex/2026-11-30/x20/work/review_repair/hero_modular/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup"
+}

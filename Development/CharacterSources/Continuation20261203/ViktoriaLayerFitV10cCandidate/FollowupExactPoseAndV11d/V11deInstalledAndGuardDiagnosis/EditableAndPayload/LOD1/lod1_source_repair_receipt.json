@@ -1,0 +1,24 @@
+{
+  "status": "V11D_SHIRT_LAYER_FIT_CANDIDATE_CHECKS_PENDING",
+  "base": "V10c own farLOD",
+  "lod": 1,
+  "normalFixes": [
+    {
+      "module": "Jacket_Sleeve_L",
+      "changedLowerHemCornerNormals": 204,
+      "geometryAndWeightsExact": true
+    },
+    {
+      "module": "Jacket_Sleeve_R",
+      "changedLowerHemCornerNormals": 200,
+      "geometryAndWeightsExact": true
+    }
+  ],
+  "shirtMovedVertices": 117,
+  "shirtMaxMoveMm": 3.3443636631816656,
+  "shirtFitMethod": "Upper lateral shirt z>1.425m, abs(x)>.04m: spherical radial fit beneath actual jacket inner surface with2mm clearance, original shirt skin weights retained, smooth boundary feather. Faces retained; central shirt front and neck stand untouched.",
+  "collarV10cExact": true,
+  "shirtFacesRetained": true,
+  "anatomyMaterialsCuffsUnchanged": true,
+  "assetWrites": false
+}

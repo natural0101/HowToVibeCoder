@@ -1,0 +1,11 @@
+{
+  "status": "FROZEN_ATOMIC_PACKAGE_STILL_EXACT",
+  "checked": 16,
+  "check01": "Rejected non-material persistent dirty object before backup/import/candidate copy. Root exit and exact restore confirmed. Exact object inventory requested.",
+  "installed": false,
+  "remainingVisualConcerns": [
+    "Dark/mottled skin separately unaccepted",
+    "Two baseline far sleeve extreme pose inversions"
+  ],
+  "installedReviewPrepared": "installed_review/run_installed_phase.py: offline compile passed; requires actual installed mixed V11d0/1+V11e2 hashes"
+}

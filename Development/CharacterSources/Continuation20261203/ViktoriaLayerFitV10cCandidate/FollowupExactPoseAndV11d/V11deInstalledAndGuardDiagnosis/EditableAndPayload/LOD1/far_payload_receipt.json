@@ -1,0 +1,159 @@
+{
+  "status": "FAR_NEUTRAL_PAYLOAD_DIAGNOSTIC_PENDING",
+  "idleNeutralAll29MeshAttributesMaterialsBindsExact": true,
+  "neutralAnimationsAbsent": true,
+  "capturedUnityMatrixChecks": [
+    {
+      "lod": 1,
+      "pose": "extreme",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 1,
+      "invertedTriangleIds": [
+        5483
+      ],
+      "invertedRestTrianglePositions": [
+        [
+          [
+            0.1405583620071411,
+            1.1815037727355957,
+            -0.07834766060113907
+          ],
+          [
+            0.1435648798942566,
+            1.2026864290237427,
+            -0.08099497109651566
+          ],
+          [
+            0.1374358832836151,
+            1.1639513969421387,
+            -0.07718703895807266
+          ]
+        ]
+      ],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "pose": "idle_mid",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 1,
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "extreme",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 1,
+      "invertedTriangleIds": [
+        1802
+      ],
+      "invertedRestTrianglePositions": [
+        [
+          [
+            -0.21566671133041382,
+            1.1592814922332764,
+            -0.048807110637426376
+          ],
+          [
+            -0.22139538824558258,
+            1.1498299837112427,
+            -0.04571188613772392
+          ],
+          [
+            -0.20904144644737244,
+            1.1708506345748901,
+            -0.051052261143922806
+          ]
+        ]
+      ],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "extreme",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "idle_mid",
+      "module": "Shirt_Body",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_L",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    },
+    {
+      "lod": 2,
+      "pose": "idle_mid",
+      "module": "Jacket_Sleeve_R",
+      "invertedTriangles": 0,
+      "invertedTriangleIds": [],
+      "invertedRestTrianglePositions": [],
+      "invalidSkinVertices": 0
+    }
+  ],
+  "payloadSha256": {
+    "Viktoria_LOD1_Neutral.glb": "9e2a7af2b71b5932d5a51a2b6d9b5c84dd82bb3d040f950b17c24d0dd66fe314",
+    "Viktoria_LOD2_Neutral.glb": "227cbf107b3f411963042b8edbd3b968fb563e8ca1c198fcfe3c5c8fef7085c4"
+  }
+}

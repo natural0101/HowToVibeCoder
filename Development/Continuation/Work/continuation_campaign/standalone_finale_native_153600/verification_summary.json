@@ -1,0 +1,55 @@
+{
+  "cpuAcceptanceContractChecks": 19,
+  "pyCompile": "PASS",
+  "defaultReadOnlyPreflight": "PASS",
+  "sourceVerification": "Observed before first root run; no live claim inferred",
+  "rootLive": "FAIL before any input",
+  "sourceArchiveHashesMatched": [
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\check_contract.py",
+      "archive": "sources\\check_contract.py",
+      "sha256": "c91776c7ba23815119ddd5eda8d9b1a3bcaa18f783c45bece66c8f4c14acc965"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\finale_contract.py",
+      "archive": "sources\\finale_contract.py",
+      "sha256": "abfed880255677f5e3e051b1ede27a2a604667a20205ad2ee20da8c75350f394"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\preflight.py",
+      "archive": "sources\\preflight.py",
+      "sha256": "6cbe4602daea1fa49619686aa60634765f4231a2631ce3f20c0726d7d13b0a16"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\README.md",
+      "archive": "sources\\README.md",
+      "sha256": "f42e1c78b3edd4524f795fc18fee96e883913b8c9d41aacf4a49229d1666f42a"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\run_finale.py",
+      "archive": "sources\\run_finale.py",
+      "sha256": "89e4e3b34c2559244f21d58a8ba006852b4fc8c10177902fd6f9df6e71349017"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_finale_native_v1\\update_findings.py",
+      "archive": "sources\\update_findings.py",
+      "sha256": "8b2c94eecf66116cd09d91a148a4e22188c20830f925772cf2914c28f6435310"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_menu_qa_v2\\run_menu_review.py",
+      "archive": "dependencies\\run_menu_review.py",
+      "sha256": "a27a05e20eb937d593b1b1059849bb2866a3e747ab7a7bf3a82c719cd1969522"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\standalone_campaign_gates_134233\\parent_gates.py",
+      "archive": "dependencies\\parent_gates.py",
+      "sha256": "aab3bb0c28095547ebd2e288974b2fd6ae560422e1bfcd3ba0c48a4c98b7844e"
+    },
+    {
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\smoke_standalone.py",
+      "archive": "dependencies\\smoke_standalone.py",
+      "sha256": "accd32fa405d6feb5e0cf4bda512b45b6ac29c59f3eb9e3270b7290cad441afe"
+    }
+  ],
+  "privateFilesCopied": false
+}

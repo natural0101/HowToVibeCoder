@@ -1,0 +1,80 @@
+{
+  "status": "ACTUAL_CSHARP_DIFFERENTIAL_POLICY_TESTS_PASS",
+  "cases": [
+    {
+      "name": "actual recorded before-after pair accepted",
+      "status": "PASS",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "unchanged state accepted",
+      "status": "PASS",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "source hash change rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unrelated source file hashes changed"
+    },
+    {
+      "name": "material property digest change rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unrelated loaded state changed beyond exact evidenced runtime font counters"
+    },
+    {
+      "name": "new dirty object rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unrelated dirty inventory count or identity ambiguity"
+    },
+    {
+      "name": "unrecorded texture counter rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unrelated loaded state changed beyond exact evidenced runtime font counters"
+    },
+    {
+      "name": "known font content change rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Runtime font identity/content changed beyond its counter"
+    },
+    {
+      "name": "known font identity change rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Runtime font identity/content changed beyond its counter"
+    },
+    {
+      "name": "counter decrease rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Runtime font counter delta exceeds exact import budget"
+    },
+    {
+      "name": "counter exceeds one-import check budget rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Runtime font counter delta exceeds exact import budget"
+    },
+    {
+      "name": "four-import counter budget accepts simulated delta4",
+      "status": "PASS",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "counter exceeds four-import install budget rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Runtime font counter delta exceeds exact import budget"
+    }
+  ],
+  "liveRecordedPairUsed": true,
+  "installFourImportDeltaIsPolicyTestOnly": true,
+  "unityLaunched": false
+}

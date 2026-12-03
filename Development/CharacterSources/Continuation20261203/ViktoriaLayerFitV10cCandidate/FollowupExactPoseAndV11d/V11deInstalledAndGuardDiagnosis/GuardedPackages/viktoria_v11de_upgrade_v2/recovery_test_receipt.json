@@ -1,0 +1,44 @@
+{
+  "status": "RECOVERY_ROUTING_TESTS_PASS",
+  "cases": [
+    {
+      "case": "completed",
+      "status": "PASS",
+      "restoreCalls": []
+    },
+    {
+      "case": "missing_success",
+      "status": "PASS",
+      "restoreCalls": [
+        "restore_closed_editor.py",
+        "verify_post_exit.py"
+      ]
+    },
+    {
+      "case": "post_exit_drift",
+      "status": "PASS",
+      "restoreCalls": [
+        "restore_closed_editor.py",
+        "verify_post_exit.py"
+      ]
+    },
+    {
+      "case": "explicit_failure_after_success",
+      "status": "PASS",
+      "restoreCalls": [
+        "restore_closed_editor.py",
+        "verify_post_exit.py"
+      ]
+    },
+    {
+      "case": "backup_path_escape_rejected",
+      "status": "PASS"
+    },
+    {
+      "case": "missing_backup_manifest_rejected",
+      "status": "PASS"
+    }
+  ],
+  "realProjectWrites": false,
+  "unityLaunched": false
+}

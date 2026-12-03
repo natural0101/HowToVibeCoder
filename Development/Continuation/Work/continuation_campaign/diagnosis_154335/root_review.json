@@ -1,0 +1,10 @@
+{
+  "status": "SSAO_CAUSE_CONFIRMED_NOT_FIXED",
+  "freshImagesOpened": [
+    "original_ao.png",
+    "ao_off.png"
+  ],
+  "result": "Same-pose/camera/material/light A/B removes mottled skin only when SSAO is off. Permanent disable not adopted.",
+  "nativeExitCode": 0,
+  "exactPreferencesAndSavesRestored": true
+}

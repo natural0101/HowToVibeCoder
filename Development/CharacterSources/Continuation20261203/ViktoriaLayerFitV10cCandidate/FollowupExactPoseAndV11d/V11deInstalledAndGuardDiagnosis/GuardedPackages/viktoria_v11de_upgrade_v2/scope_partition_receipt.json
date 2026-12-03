@@ -1,0 +1,12 @@
+{
+  "status": "ACTUAL_GLOBAL_INVENTORY_PARTITION_PASS",
+  "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\global_dirty_inventory_20261203_124145_707.json",
+  "sourceSha256": "d5142d30753fd476c33ccb99b3ca346e042bcce61a686371b2bb7a6e7c7c6abc",
+  "global": 637,
+  "strictOwned": 15,
+  "unrelatedInvariant": 622,
+  "droppedPersistentDirtyObjects": 0,
+  "unrelatedWritesAllowed": false,
+  "original12GuardsExact": true,
+  "policyAndRecoveryCodeByteExactWithPassingTestedV1": true
+}

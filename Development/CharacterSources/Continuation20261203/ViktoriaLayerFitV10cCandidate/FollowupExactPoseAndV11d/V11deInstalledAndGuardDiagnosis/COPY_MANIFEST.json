@@ -1,0 +1,1682 @@
+[
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\active_root_wrapper.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/active_root_wrapper.json",
+    "sha256": "fd58cfbe4378c111dd509cd8bcb42fcb6dca3849cb648fe27aa0c74772f644b9",
+    "bytes": 50
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\AtomicPrelude.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/AtomicPrelude.cs",
+    "sha256": "525c5b262b887957d38e01538599db41da19084e252756c7424b81fe5de43939",
+    "bytes": 4294
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\atomic_check.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/atomic_check.cs",
+    "sha256": "f7b35443fb7ce52ccffda59afd0b022eb6a094b154cccf6ab95a63d2be626e7d",
+    "bytes": 20152
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\atomic_install.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/atomic_install.cs",
+    "sha256": "0bca5358647f1438e1750dad8c41f25c31392148b1cb56f07ad379d549bf4708",
+    "bytes": 20151
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\compile.log",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/compile.log",
+    "sha256": "81f7f55c573970c51733392de86a9c5f5640293e82e39df79807229bdb2efd49",
+    "bytes": 252
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\compile_upgrade.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/compile_upgrade.py",
+    "sha256": "61025aec7a680d137eed5eff69beca0d3fac739fdb2be451f94bcec7b0b22035",
+    "bytes": 1583
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\ContractHash.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/ContractHash.cs",
+    "sha256": "91c3a234595e88b347d6680417699e57605f7433a0a3c49d84da9673580f1239",
+    "bytes": 150
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\diagnose_global_dirty.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/diagnose_global_dirty.cs",
+    "sha256": "d6ad06ede3d5f1c1195bcb3d0533df30cbe07d77d863e51ee18230ae13aa3840",
+    "bytes": 2764
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\global_dirty_inventory_20261203_124145_707.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/global_dirty_inventory_20261203_124145_707.json",
+    "sha256": "d5142d30753fd476c33ccb99b3ca346e042bcce61a686371b2bb7a6e7c7c6abc",
+    "bytes": 1380389
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\manifest.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/manifest.json",
+    "sha256": "fa3ee9893c3cb42b7452ee738a35d5e4aa714a897dddd07a3ab5f17e3b17d5fd",
+    "bytes": 4222
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\MaterialPolicy.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/MaterialPolicy.cs",
+    "sha256": "f4301e15d36fed2e065f34ff998eacc2f149b43c8e2e9bdc35480e903771c0a7",
+    "bytes": 1842
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\MaterialPolicyTests.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/MaterialPolicyTests.cs",
+    "sha256": "69711dd87257171324b1d96a07e86dcd8aa69257bdee32e5be65ea0c5584b149",
+    "bytes": 2896
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\material_contract.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/material_contract.json",
+    "sha256": "a6061fd2c5261c9a2b9687c89d5ff97870b63e2c838d53deaeb066a13d85fc89",
+    "bytes": 357196
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\material_policy_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/material_policy_test_receipt.json",
+    "sha256": "06cfa46e3df14e65434ac4be5d4b46f95195106b62f3bd45e5ed22201d9c2f2d",
+    "bytes": 1681
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\PACKAGE_STATE_20261203_CHECK01.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/PACKAGE_STATE_20261203_CHECK01.json",
+    "sha256": "d0b5f5174e1384eba2d181b5bdb25ad3696880daf47f4e98e63b836d7fc64dd4",
+    "bytes": 559
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\post_exit_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/post_exit_recovery.py",
+    "sha256": "da0e49886edc4d7c52dbc58398cacc01fbb902cdf196c0568193bc03733b2dae",
+    "bytes": 1763
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\recovery_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/recovery_test_receipt.json",
+    "sha256": "6a8ebcdd00f3d4ae4c626e52e7986a38d857fb1ca746f5250f592b838db988f5",
+    "bytes": 936
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\restore_closed_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/restore_closed_editor.py",
+    "sha256": "bd94ad0630f545a2025c258ea97b15e4e779b2b1f0d6e03a573aff050abaf0e8",
+    "bytes": 1236
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\run_atomic_phase.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/run_atomic_phase.py",
+    "sha256": "86141cfd4b53e0e4b77e069ce751358d6f6cdafc0f14afb6d7167325dd5e8dc3",
+    "bytes": 7124
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\run_root_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/run_root_editor.py",
+    "sha256": "ec0f99591dc7c33de086c763f27b6d61db8d0f7b5f82a8fbeb0f0015caddb680",
+    "bytes": 1948
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\SOURCE_HASHES.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/SOURCE_HASHES.json",
+    "sha256": "3f4f804892eb3fa3f09aaa535d00289a89f3c91e846d887bcbabf4ebc378aaca",
+    "bytes": 1516
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\test_material_policy.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/test_material_policy.py",
+    "sha256": "03cf3cacdb1a085dac40205c2d2a1aefd7902a9fd73ef1a636c9d79677b648d1",
+    "bytes": 1499
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\test_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/test_recovery.py",
+    "sha256": "ffcb6fd807840eabe4de136e7b8d01eb11e59ec5ef723db6d60f2365c86fb540",
+    "bytes": 2783
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\Upgrade.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/Upgrade.cs",
+    "sha256": "56bc3f8861aca1c43772b997f8b24a0a9203178a6944cd5883b84283c2139a67",
+    "bytes": 13941
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\upgrade_compile_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/upgrade_compile_receipt.json",
+    "sha256": "aecee8d6828cddc126a6b89a48c8c3badd9ca04974b5fc252549a52c21df5905",
+    "bytes": 783
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\verify_post_exit.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/verify_post_exit.py",
+    "sha256": "48428caf2605e8d35a62cef7ff05ad1514abf46c912f0da75cecb23867d81d2d",
+    "bytes": 1947
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\capture_compile_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/capture_compile_receipt.json",
+    "sha256": "6b442264bf3cd4fe2413825c4a2951cf19cc67614a2c2581efde2011c8a549c5",
+    "bytes": 469
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\compile.log",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/compile.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\compile_capture.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/compile_capture.py",
+    "sha256": "6d97e8efa0fa850b3fbb808784a109cfbe3a6eb1ae4e08b00347e56e582565d4",
+    "bytes": 1552
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\InstalledCapture.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/InstalledCapture.cs",
+    "sha256": "da47707d1284a6a8b7ed5aedf140cb117c40e1b0b7cb7521218dfc5a5dc42360",
+    "bytes": 9661
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\InstalledGuard.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/InstalledGuard.cs",
+    "sha256": "5c14d0e5bedb3fbe92b9cf9cc39e915ebd17a24564413aff1f8956e3687b2b46",
+    "bytes": 1073
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\manifest.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/manifest.json",
+    "sha256": "fa3ee9893c3cb42b7452ee738a35d5e4aa714a897dddd07a3ab5f17e3b17d5fd",
+    "bytes": 4222
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\run_installed_phase.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/run_installed_phase.py",
+    "sha256": "a78211e450c9af93658875b4986e475f4ae8e950639cece2296c145e0cb88324",
+    "bytes": 7470
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\installed_review\\SOURCE_HASHES.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/installed_review/SOURCE_HASHES.json",
+    "sha256": "293d0e1f387385af1875d728d73fd4e97e2a188e72ebb609b1e695b6778ff3b0",
+    "bytes": 477
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\runs\\v11de-atomic-check01\\console_before.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/runs/v11de-atomic-check01/console_before.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\runs\\v11de-atomic-check01\\exit.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/runs/v11de-atomic-check01/exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd",
+    "bytes": 100
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\runs\\v11de-atomic-check01\\open_clean_f4.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/runs/v11de-atomic-check01/open_clean_f4.cs",
+    "sha256": "2c932e918abcbcab4169973834d677629a0566b2a6ac58f7cdd50d09a6d38e32",
+    "bytes": 495
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade\\runs\\v11de-atomic-check01\\phase.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade/runs/v11de-atomic-check01/phase.json",
+    "sha256": "a95279dbefe9b32ccd5b1565f1657addb5003ea52945b397bed945f617f3590c",
+    "bytes": 9644
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\active_root_wrapper.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/active_root_wrapper.json",
+    "sha256": "58535821399a904cbdae9849de8b93bbfb08b3466f74fa8d0070601b7917f839",
+    "bytes": 296
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\atomic-input_20261203_124712_295.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/atomic-input_20261203_124712_295.json",
+    "sha256": "567eebe017a004e047c48139f8da413280c52c56cf45bde29c62211e4da553d4",
+    "bytes": 403243
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\AtomicPrelude.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/AtomicPrelude.cs",
+    "sha256": "6d2bfa156d3784a597204da0a31d54ab6c4d58e1856939e09cdea27f6238eece",
+    "bytes": 4867
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\atomic_check.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/atomic_check.cs",
+    "sha256": "7dee04c926ed2e23d41a739548b938c3e4f1b16651b80bb34804a8b75272d3cb",
+    "bytes": 22516
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\atomic_install.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/atomic_install.cs",
+    "sha256": "2de27b8c772af0c9257fd09b73d3763c26ce0831be76c875ee3c30daa5c46b21",
+    "bytes": 22515
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\check01_unrelated_diff.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/check01_unrelated_diff.json",
+    "sha256": "e8409bf59fa2e8e24b4e757b8c51e9eb1cf4550eb4ac03c602f345839550c559",
+    "bytes": 7412
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\compile.log",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/compile.log",
+    "sha256": "073b52c62dfb6a24b9d2aa326b6fc8bde3b7136c21f05293b247a372094134cd",
+    "bytes": 255
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\compile_upgrade.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/compile_upgrade.py",
+    "sha256": "89e9aeffbf774b49f11d95e6860341539dab56f28f2f51a280e008fc8e741577",
+    "bytes": 1610
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\ContractHash.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/ContractHash.cs",
+    "sha256": "91c3a234595e88b347d6680417699e57605f7433a0a3c49d84da9673580f1239",
+    "bytes": 150
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\manifest.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/manifest.json",
+    "sha256": "fa3ee9893c3cb42b7452ee738a35d5e4aa714a897dddd07a3ab5f17e3b17d5fd",
+    "bytes": 4222
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\MaterialPolicy.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/MaterialPolicy.cs",
+    "sha256": "f4301e15d36fed2e065f34ff998eacc2f149b43c8e2e9bdc35480e903771c0a7",
+    "bytes": 1842
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\MaterialPolicyTests.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/MaterialPolicyTests.cs",
+    "sha256": "69711dd87257171324b1d96a07e86dcd8aa69257bdee32e5be65ea0c5584b149",
+    "bytes": 2896
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\material_contract.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/material_contract.json",
+    "sha256": "a6061fd2c5261c9a2b9687c89d5ff97870b63e2c838d53deaeb066a13d85fc89",
+    "bytes": 357196
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\material_policy_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/material_policy_test_receipt.json",
+    "sha256": "06cfa46e3df14e65434ac4be5d4b46f95195106b62f3bd45e5ed22201d9c2f2d",
+    "bytes": 1681
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\post_exit_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/post_exit_recovery.py",
+    "sha256": "da0e49886edc4d7c52dbc58398cacc01fbb902cdf196c0568193bc03733b2dae",
+    "bytes": 1763
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\preflight_20261203_124714_156.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/preflight_20261203_124714_156.json",
+    "sha256": "375ea89e3c3fc355851dddfbc28470533cf5694503eabd199167f9a84e5e5a15",
+    "bytes": 1634166
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\README.md",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/README.md",
+    "sha256": "6ce5dc99f6d25aabe67be8bcf0309b4b687761738f1c42b33272776eb550e7d6",
+    "bytes": 3542
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\recovery_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/recovery_test_receipt.json",
+    "sha256": "6a8ebcdd00f3d4ae4c626e52e7986a38d857fb1ca746f5250f592b838db988f5",
+    "bytes": 936
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\restore_closed_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/restore_closed_editor.py",
+    "sha256": "98d7d11de722be4bc765598b3383c530f94b50c283b26c62e27563e7e33c5591",
+    "bytes": 1257
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\run_atomic_phase.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/run_atomic_phase.py",
+    "sha256": "6f7dfe027d8eb58662bcf113ad1986cd0e5b47cab95044431b37ba01f950a48d",
+    "bytes": 7203
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\run_root_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/run_root_editor.py",
+    "sha256": "ec0f99591dc7c33de086c763f27b6d61db8d0f7b5f82a8fbeb0f0015caddb680",
+    "bytes": 1948
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\scope_partition_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/scope_partition_receipt.json",
+    "sha256": "729239b9cd642cd8fa1761c1a45afc967a2610091061a75ccaab3d69d438365a",
+    "bytes": 537
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\SOURCE_HASHES.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/SOURCE_HASHES.json",
+    "sha256": "b9a71cefef4b98b82c38ddf834d04d72d01c65250848266a9d7d32258119d140",
+    "bytes": 1717
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\test_material_policy.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/test_material_policy.py",
+    "sha256": "5e2693c657692b66a6dbca0ec708accae796c09302a9cd10c6dca68fba025066",
+    "bytes": 1518
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\test_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/test_recovery.py",
+    "sha256": "ffcb6fd807840eabe4de136e7b8d01eb11e59ec5ef723db6d60f2365c86fb540",
+    "bytes": 2783
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\UnrelatedEnvironment.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/UnrelatedEnvironment.cs",
+    "sha256": "39830ff1beaa6223a44b4157f528ec578a376faa4b6450e2149ac3a8d68aa66f",
+    "bytes": 2130
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\Upgrade.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/Upgrade.cs",
+    "sha256": "c0bea325fac1830f047928f3183171728879d9af37defbaedbffed277178fad9",
+    "bytes": 13807
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_compile_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_compile_receipt.json",
+    "sha256": "5951d6e1be974dcee327972d0cf28c55beec63a46fd83c32addcaf5eff367129",
+    "bytes": 985
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\verify_post_exit.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/verify_post_exit.py",
+    "sha256": "b5f042691597a374cd4781838640e36b3c2e2dcfc21afc2753839aa4094f3cd9",
+    "bytes": 1970
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\runs\\v11de-atomic-v2-check01\\console_before.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/runs/v11de-atomic-v2-check01/console_before.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\runs\\v11de-atomic-v2-check01\\exit.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/runs/v11de-atomic-v2-check01/exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd",
+    "bytes": 100
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\runs\\v11de-atomic-v2-check01\\open_clean_f4.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/runs/v11de-atomic-v2-check01/open_clean_f4.cs",
+    "sha256": "2c932e918abcbcab4169973834d677629a0566b2a6ac58f7cdd50d09a6d38e32",
+    "bytes": 495
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\runs\\v11de-atomic-v2-check01\\phase.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/runs/v11de-atomic-v2-check01/phase.json",
+    "sha256": "3c2c7f067a4533c72f18ae4ed81df69c20f1f41b94a7c523c45e0994f1a14c4c",
+    "bytes": 9685
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\atomic-prelude-receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/atomic-prelude-receipt.json",
+    "sha256": "92e20b979a9a182e5b24e9f45c80d86a1d013684b5bdb440b564aadbe6443337",
+    "bytes": 603
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\before-files.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/before-files.json",
+    "sha256": "ed5ae2c3aaee98f987d732345c7061b506c903d1772bd579644e6c43205c9cc3",
+    "bytes": 1611
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\closed-editor-restore-required.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/closed-editor-restore-required.json",
+    "sha256": "6cf8e9a2b5ce584f23e0eeae1b1f03325bb3c09e8770d88cc364c963e50798e3",
+    "bytes": 614
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\material-after.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/material-after.json",
+    "sha256": "a799d90125c52d6e7dd40d6682e3b45021ebf472ddf829f80bf58b23c94a950a",
+    "bytes": 178973
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\material-before.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/material-before.json",
+    "sha256": "e7ddd0df239f2fe37f7e4ab54c5810a9b144212369ae0d76551d691788e25bfb",
+    "bytes": 183267
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\post-exit-verification.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/post-exit-verification.json",
+    "sha256": "09f4b6ab6d891ed4051b3174c2da6d10a06b7c5ce9ef29fa213da3faf17f86a8",
+    "bytes": 3547
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\root-wrapper-result.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/root-wrapper-result.json",
+    "sha256": "d9ddab0fe3ebbf6aa537271c75bb6d98909ceda04efcd18dd30e4837625979d1",
+    "bytes": 258
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\unrelated-after.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/unrelated-after.json",
+    "sha256": "5aa2e56272e403748f0302bd90223926b1d7fcad1cd4bbb7f7e876703285c441",
+    "bytes": 209302
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v2\\upgrade_20261203_124712_316_828188d2\\transaction_backup\\unrelated-before.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v2/upgrade_20261203_124712_316_828188d2/transaction_backup/unrelated-before.json",
+    "sha256": "31e4a8c50e089ad545ccd3a00b37612e35445001fccc24b01359bb660419d590",
+    "bytes": 209302
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\active_root_wrapper.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/active_root_wrapper.json",
+    "sha256": "5890a62d6f12471615d64eb39a2e1b1dd9b66aac55832d39614043b366fdc3df",
+    "bytes": 286
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\atomic-input_20261203_125317_237.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/atomic-input_20261203_125317_237.json",
+    "sha256": "567eebe017a004e047c48139f8da413280c52c56cf45bde29c62211e4da553d4",
+    "bytes": 403243
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\AtomicPrelude.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/AtomicPrelude.cs",
+    "sha256": "042dc1efaa44d68bc9efa527ddfb387b35370ef9e78465a67c94a08c4fffe4f3",
+    "bytes": 4871
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\atomic_check.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/atomic_check.cs",
+    "sha256": "35d88b7b4704c1e9b3ba60646184f49f75ae471a6cac2134ed3b746a189fb011",
+    "bytes": 25623
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\atomic_install.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/atomic_install.cs",
+    "sha256": "9e5e76c49d70512d5569e875d0fff0a38658f4639597bccc83421114f0a54f88",
+    "bytes": 25622
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\compile.log",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/compile.log",
+    "sha256": "2e05a404f466f075202d00a5ac4676eab909db0849fb58caa33da242d31db376",
+    "bytes": 255
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\compile_upgrade.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/compile_upgrade.py",
+    "sha256": "090b387aec77dbdccde9ebb2310036b3d6ed0ee058f5e5c3e1d2015890d3e696",
+    "bytes": 1654
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\ContractHash.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/ContractHash.cs",
+    "sha256": "91c3a234595e88b347d6680417699e57605f7433a0a3c49d84da9673580f1239",
+    "bytes": 150
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\differential_policy_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/differential_policy_test_receipt.json",
+    "sha256": "6076376a3704e986a0b2c92b502058ad06c1be04d7898d399c165f8598ba5737",
+    "bytes": 2395
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\DIFFERENTIAL_REVIEW.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/DIFFERENTIAL_REVIEW.json",
+    "sha256": "83282958df029b9501ed45ba5f3aa1ae5b6505273c27dd33cefce6cf0a8c46ba",
+    "bytes": 1203
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\FontCounterHash.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/FontCounterHash.cs",
+    "sha256": "4b7447490277c25e944635c8c5cac6c5867f8a929deb2109e488c37aec9e5f08",
+    "bytes": 161
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\manifest.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/manifest.json",
+    "sha256": "fa3ee9893c3cb42b7452ee738a35d5e4aa714a897dddd07a3ab5f17e3b17d5fd",
+    "bytes": 4222
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\MaterialPolicy.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/MaterialPolicy.cs",
+    "sha256": "f4301e15d36fed2e065f34ff998eacc2f149b43c8e2e9bdc35480e903771c0a7",
+    "bytes": 1842
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\MaterialPolicyTests.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/MaterialPolicyTests.cs",
+    "sha256": "69711dd87257171324b1d96a07e86dcd8aa69257bdee32e5be65ea0c5584b149",
+    "bytes": 2896
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\material_contract.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/material_contract.json",
+    "sha256": "a6061fd2c5261c9a2b9687c89d5ff97870b63e2c838d53deaeb066a13d85fc89",
+    "bytes": 357196
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\material_policy_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/material_policy_test_receipt.json",
+    "sha256": "06cfa46e3df14e65434ac4be5d4b46f95195106b62f3bd45e5ed22201d9c2f2d",
+    "bytes": 1681
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\post_exit_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/post_exit_recovery.py",
+    "sha256": "da0e49886edc4d7c52dbc58398cacc01fbb902cdf196c0568193bc03733b2dae",
+    "bytes": 1763
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\preflight_20261203_125319_243.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/preflight_20261203_125319_243.json",
+    "sha256": "375ea89e3c3fc355851dddfbc28470533cf5694503eabd199167f9a84e5e5a15",
+    "bytes": 1634166
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\recovery_test_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/recovery_test_receipt.json",
+    "sha256": "6a8ebcdd00f3d4ae4c626e52e7986a38d857fb1ca746f5250f592b838db988f5",
+    "bytes": 936
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\restore_closed_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/restore_closed_editor.py",
+    "sha256": "98d7d11de722be4bc765598b3383c530f94b50c283b26c62e27563e7e33c5591",
+    "bytes": 1257
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runtime_font_counter_contract.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runtime_font_counter_contract.json",
+    "sha256": "4b3780d3ad9b485fc3361c70380861bdfa772c2e786335a31e3b302fb2f7b55e",
+    "bytes": 9917
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\run_atomic_phase.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/run_atomic_phase.py",
+    "sha256": "6f7dfe027d8eb58662bcf113ad1986cd0e5b47cab95044431b37ba01f950a48d",
+    "bytes": 7203
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\run_root_editor.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/run_root_editor.py",
+    "sha256": "ec0f99591dc7c33de086c763f27b6d61db8d0f7b5f82a8fbeb0f0015caddb680",
+    "bytes": 1948
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\SOURCE_HASHES.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/SOURCE_HASHES.json",
+    "sha256": "efcf5c253041d9696f8ed7d7f50a2801ab54bd8c9e2f4b207354e54c6d121e07",
+    "bytes": 2217
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\test_differential_policy.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/test_differential_policy.py",
+    "sha256": "e8d55f179e7ba37b140a666c452f9e40329cb3d1401148b9a02aaa8aae7c7d99",
+    "bytes": 1542
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\test_material_policy.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/test_material_policy.py",
+    "sha256": "5e2693c657692b66a6dbca0ec708accae796c09302a9cd10c6dca68fba025066",
+    "bytes": 1518
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\test_recovery.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/test_recovery.py",
+    "sha256": "ffcb6fd807840eabe4de136e7b8d01eb11e59ec5ef723db6d60f2365c86fb540",
+    "bytes": 2783
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\UnrelatedEnvironment.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/UnrelatedEnvironment.cs",
+    "sha256": "9fc1d5917dd7223ba5648685fcf6b24885ba4ff260388e55b0316c9f4d926b61",
+    "bytes": 2825
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\UnrelatedPolicy.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/UnrelatedPolicy.cs",
+    "sha256": "c6e4270b55a59c2f029810c998be1ca131420bcebd89694daff7f0239832cca6",
+    "bytes": 2277
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\UnrelatedPolicyTests.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/UnrelatedPolicyTests.cs",
+    "sha256": "733b64f673633f976b85285d06863aa9202080a5bcbf960bc043b9efb4081e84",
+    "bytes": 2752
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\Upgrade.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/Upgrade.cs",
+    "sha256": "2d1bf0c59b188068b834edf8693ac4ba72851a1db856914650eb7493dfbfc5a5",
+    "bytes": 13807
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_compile_receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_compile_receipt.json",
+    "sha256": "d6e10659b0f43b19ae915cee492006c502f23216ca1cc9fb0a81374d70b85607",
+    "bytes": 1355
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\V2_TO_V3_SEMANTIC.diff",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/V2_TO_V3_SEMANTIC.diff",
+    "sha256": "0f2f55c5f880f19822082427d1e4dafbc6619eb8c44d622897ba9edd3354c9e5",
+    "bytes": 3028
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\verify_post_exit.py",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/verify_post_exit.py",
+    "sha256": "b5f042691597a374cd4781838640e36b3c2e2dcfc21afc2753839aa4094f3cd9",
+    "bytes": 1970
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runs\\v11de-atomic-v3-install01\\console_after.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runs/v11de-atomic-v3-install01/console_after.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runs\\v11de-atomic-v3-install01\\console_before.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runs/v11de-atomic-v3-install01/console_before.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runs\\v11de-atomic-v3-install01\\exit.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runs/v11de-atomic-v3-install01/exit.cs",
+    "sha256": "a2d5d868cd1b096ed5cc3d90d8f83fda1d43a76a05b10dd639b1842ddac0c6bd",
+    "bytes": 100
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runs\\v11de-atomic-v3-install01\\open_clean_f4.cs",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runs/v11de-atomic-v3-install01/open_clean_f4.cs",
+    "sha256": "2c932e918abcbcab4169973834d677629a0566b2a6ac58f7cdd50d09a6d38e32",
+    "bytes": 495
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\runs\\v11de-atomic-v3-install01\\phase.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/runs/v11de-atomic-v3-install01/phase.json",
+    "sha256": "5f43e59e7a136318495a6a9122fdec909023daa8a8222cb3ebee3c53b402ee2e",
+    "bytes": 4499
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\after-invariants.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/after-invariants.json",
+    "sha256": "e3f9cfc168f7b67e7defe633446a08c8034bab1965963da4245a68265d0d6236",
+    "bytes": 1479610
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\atomic-prelude-receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/atomic-prelude-receipt.json",
+    "sha256": "edf4d51da036f555aab43d05fe565730ae21ea845bc84fc20262b85940c2af33",
+    "bytes": 603
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\before-files.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/before-files.json",
+    "sha256": "ed5ae2c3aaee98f987d732345c7061b506c903d1772bd579644e6c43205c9cc3",
+    "bytes": 1611
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\before-invariants.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/before-invariants.json",
+    "sha256": "e3f9cfc168f7b67e7defe633446a08c8034bab1965963da4245a68265d0d6236",
+    "bytes": 1479610
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\install-receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/install-receipt.json",
+    "sha256": "000fd5a22ca26d8ae49f375f3cda6492830e35b8f44a4e37183e39b6e0ebccea",
+    "bytes": 600
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\installed-files.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/installed-files.json",
+    "sha256": "c6d3852bb50c65a8cfb2eab0d248430195e2f382e9609d3dba19e672e5c0719c",
+    "bytes": 1611
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\material-after.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/material-after.json",
+    "sha256": "a799d90125c52d6e7dd40d6682e3b45021ebf472ddf829f80bf58b23c94a950a",
+    "bytes": 178973
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\material-before.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/material-before.json",
+    "sha256": "e7ddd0df239f2fe37f7e4ab54c5810a9b144212369ae0d76551d691788e25bfb",
+    "bytes": 183267
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\root-wrapper-result.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/root-wrapper-result.json",
+    "sha256": "97f0940169d2589408089d4d3e8394678ec4cc98ca4952f2e1c1b387d8c18807",
+    "bytes": 248
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\unrelated-after.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/unrelated-after.json",
+    "sha256": "79eb5ae14afb95c4235441b4e4f2f9614e0c069d96c2230f2b80c2c6c6094d7f",
+    "bytes": 209302
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\unrelated-before.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/unrelated-before.json",
+    "sha256": "31e4a8c50e089ad545ccd3a00b37612e35445001fccc24b01359bb660419d590",
+    "bytes": 209302
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11de_upgrade_v3\\upgrade_20261203_125317_251_6b2ae2b9\\transaction_backup\\unrelated-invariant-receipt.json",
+    "archived": "GuardedPackages/viktoria_v11de_upgrade_v3/upgrade_20261203_125317_251_6b2ae2b9/transaction_backup/unrelated-invariant-receipt.json",
+    "sha256": "b6ad17bb91c28322de42b73d76146cdb712cc1d69743e6dc5fd15e68dd30fc19",
+    "bytes": 5920
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\check_combined_phase.py",
+    "archived": "TransientV11eCombinedEvidence/check_combined_phase.py",
+    "sha256": "278c16a1d292518cf3eff27698154ceaa603fce6ecba115f8a4aab76d935ff42",
+    "bytes": 3160
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\offline_check_receipt.json",
+    "archived": "TransientV11eCombinedEvidence/offline_check_receipt.json",
+    "sha256": "d37657268c21bd4ebddc4c009c38ee1f3f2af51b2d4e4b344ae2529f32c8a0bf",
+    "bytes": 486
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\README.md",
+    "archived": "TransientV11eCombinedEvidence/README.md",
+    "sha256": "2e96759aea9435b62456aa30c7ff78ed4c437d0fc28d6d35b77592e938a9eeb9",
+    "bytes": 2192
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\run_combined_phase.py",
+    "archived": "TransientV11eCombinedEvidence/run_combined_phase.py",
+    "sha256": "4ffbb51cd6672227c8a1f54eb48c23855f11c8426c672b4aea69f0cd42424698",
+    "bytes": 10872
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\SOURCE_HASHES.json",
+    "archived": "TransientV11eCombinedEvidence/SOURCE_HASHES.json",
+    "sha256": "6abd48dd395833dc94507ecb51cf18554d5f78eceae3cbce10365c503aaf6bbb",
+    "bytes": 1376
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\offline-failure-0e412701ca8549d49a655857229c88c1\\phase.json",
+    "archived": "TransientV11eCombinedEvidence/runs/offline-failure-0e412701ca8549d49a655857229c88c1/phase.json",
+    "sha256": "39d1ad45cdfb014d8ddab0391f3cb71ce196d4398e5271368c4218e4253a6717",
+    "bytes": 1649
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\collar_extreme.capture.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/collar_extreme.capture.json",
+    "sha256": "39e8d72ae3b9debfa7bbe819697d372ab821239024ac6f80d0657a1c0db7b956",
+    "bytes": 895
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\collar_extreme.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/collar_extreme.cs",
+    "sha256": "2ca47e3f7edcd8164a93a515bdecfa6e3b6000df6e50d766045cad6c5f9d4781",
+    "bytes": 19683
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\collar_extreme.preview.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/collar_extreme.preview.json",
+    "sha256": "afa3d76afbccc7e9ed00b02b5bd687de41542dd5e82d259e79a781778e0464d5",
+    "bytes": 7528
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\console_after.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/console_after.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\console_before.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/console_before.cs",
+    "sha256": "0ec18eb2a185539e5f09937f508b3e9a943f1e43b9f833d43e4c9ff4cef56de4",
+    "bytes": 336
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\dirty_read_probe.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/dirty_read_probe.json",
+    "sha256": "5768d571cd909e20018cf41e9ae2c02dc40c980fdfe1e82299e748541d3150ac",
+    "bytes": 348284
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\hem_mid.capture.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/hem_mid.capture.json",
+    "sha256": "85add98f3fea2b021ea04230f843572da1e72dc8037bca736fed7eb67edc1059",
+    "bytes": 876
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\hem_mid.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/hem_mid.cs",
+    "sha256": "ff8351ce835452729c61d615082fe260d0419058858e416fbe475018ece80981",
+    "bytes": 19665
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\hem_mid.preview.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/hem_mid.preview.json",
+    "sha256": "12123dd1565d66f4784ea7a5c2253624d414e08ba83ad68d6e408e1e0612e8d9",
+    "bytes": 7496
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\idle_mid.capture.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/idle_mid.capture.json",
+    "sha256": "28e67fd567ab6dc7d13fee46764bea08c1659e34509f664835a2d22b84e6c703",
+    "bytes": 884
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\idle_mid.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/idle_mid.cs",
+    "sha256": "d20eae19e21f78eb560df11040a628922cae415c2afa17a80cfea72e9dcd50c1",
+    "bytes": 19672
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\idle_mid.preview.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/idle_mid.preview.json",
+    "sha256": "a88b4817b0aed75f8e27e082d2656f8be92d69e4613786122fc3bf257b9c58ab",
+    "bytes": 7510
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\open_clean_f4.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/open_clean_f4.cs",
+    "sha256": "3d9887a3bee452a3cf6aedecddac264db5a65aaa4c0ddc4cbad923763ccaa737",
+    "bytes": 679
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\phase.json",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/phase.json",
+    "sha256": "8ff4242cf25842d80e9405a15269774b0bd0e6aef1541850093d91081043e4cf",
+    "bytes": 35136
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\v11e-combined-live01\\play_ready.cs",
+    "archived": "TransientV11eCombinedEvidence/runs/v11e-combined-live01/play_ready.cs",
+    "sha256": "e0bbf76fc28f8708519b4877a9f407f6d4780f8cf423e6627ca4843615b76aaa",
+    "bytes": 167
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\exact_skin_and_hem_receipt.json",
+    "archived": "EditableAndPayload/LOD0/exact_skin_and_hem_receipt.json",
+    "sha256": "667283db954632135eac7e9741e337aa8872b71fb7f3ce23bb08ec66177293c8",
+    "bytes": 1102
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\export_regression_receipt.json",
+    "archived": "EditableAndPayload/LOD0/export_regression_receipt.json",
+    "sha256": "3789b74be3e8570558b1995856a6dd42c6a4034b16e2b021dfdb6f071b68317f",
+    "bytes": 8909
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\shirt_deformation_receipt.json",
+    "archived": "EditableAndPayload/LOD0/shirt_deformation_receipt.json",
+    "sha256": "eaca5d655d018df1d11120a8201da25e3a8abb6f93925c495c63dfb8d055066b",
+    "bytes": 747
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\shirt_vertex_changes.json",
+    "archived": "EditableAndPayload/LOD0/shirt_vertex_changes.json",
+    "sha256": "efae9c1ca778d0f7ab99f87df1fc069c83cd46baa0fef9f4c72e57ab32f80c5f",
+    "bytes": 33789
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\source_preservation_receipt.json",
+    "archived": "EditableAndPayload/LOD0/source_preservation_receipt.json",
+    "sha256": "8e267231c8e917cc5026dfbf4a71845e06c88f797fe5aa53a1ee4bb5a4b3d3e6",
+    "bytes": 7210
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\source_repair_receipt.json",
+    "archived": "EditableAndPayload/LOD0/source_repair_receipt.json",
+    "sha256": "6b175684dcfd555e68a3717f5f5cf81553eab85b18d865b8dc18fdf689718269",
+    "bytes": 843
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\transient_mesh_patch.json",
+    "archived": "EditableAndPayload/LOD0/transient_mesh_patch.json",
+    "sha256": "4918c402abae14b3c2ea88c38499ef2ea145fea681d4d916934a778172160cc5",
+    "bytes": 12318944
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\Viktoria_LOD0_Idle.blend",
+    "archived": "EditableAndPayload/LOD0/Viktoria_LOD0_Idle.blend",
+    "sha256": "294ef851ef90bf3f937ca33a371633d44a3a2948cc79ad4474cc2a8745abc932",
+    "bytes": 5577004
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_20261203\\Viktoria_LOD0_Idle_Time0.glb",
+    "archived": "EditableAndPayload/LOD0/Viktoria_LOD0_Idle_Time0.glb",
+    "sha256": "3405ccbabc2ffb32d84b81db1faf74af111ef6e62b554638c6ebc8fdd0dba3cd",
+    "bytes": 4852584
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\far_payload_receipt.json",
+    "archived": "EditableAndPayload/LOD1/far_payload_receipt.json",
+    "sha256": "79ad3c7b1ee18685fa525b2b8b8b4f37c338d3e026c7b0160ed7718deb95223c",
+    "bytes": 4104
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\lod1_export_regression_receipt.json",
+    "archived": "EditableAndPayload/LOD1/lod1_export_regression_receipt.json",
+    "sha256": "09b57cbc62a5bcd4f7c81e50514a5c4dbe888349f0e0d0bbf29e77830bf9c39e",
+    "bytes": 8909
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\lod1_shirt_deformation_receipt.json",
+    "archived": "EditableAndPayload/LOD1/lod1_shirt_deformation_receipt.json",
+    "sha256": "eaca5d655d018df1d11120a8201da25e3a8abb6f93925c495c63dfb8d055066b",
+    "bytes": 747
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\lod1_shirt_vertex_changes.json",
+    "archived": "EditableAndPayload/LOD1/lod1_shirt_vertex_changes.json",
+    "sha256": "e688ed0283b8b274e4173a71de170a717a7195a3f0ad7b8c8a3ac65dd38262ac",
+    "bytes": 32981
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\lod1_source_preservation_receipt.json",
+    "archived": "EditableAndPayload/LOD1/lod1_source_preservation_receipt.json",
+    "sha256": "8e267231c8e917cc5026dfbf4a71845e06c88f797fe5aa53a1ee4bb5a4b3d3e6",
+    "bytes": 7210
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\lod1_source_repair_receipt.json",
+    "archived": "EditableAndPayload/LOD1/lod1_source_repair_receipt.json",
+    "sha256": "0e250204840c84c59cbe01399eedb53ff2d0639de7910e611c963df1c26a5940",
+    "bytes": 867
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\transient_lod1_mesh_patch.json",
+    "archived": "EditableAndPayload/LOD1/transient_lod1_mesh_patch.json",
+    "sha256": "5fa346bea97ea667c24a21e9248e9273bd123841e6f5fd9c3b0525b178141482",
+    "bytes": 7576986
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\Viktoria_LOD1_Idle.blend",
+    "archived": "EditableAndPayload/LOD1/Viktoria_LOD1_Idle.blend",
+    "sha256": "0bca6b38068cb6a9a7f8e31af067361730306b6e5485343634a113b33056f7cb",
+    "bytes": 4045784
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\Viktoria_LOD1_Idle_Time0.glb",
+    "archived": "EditableAndPayload/LOD1/Viktoria_LOD1_Idle_Time0.glb",
+    "sha256": "f365169066baf4bf840ddf65606181b4f01abf9168e92a623c388071b5dc5590",
+    "bytes": 3417640
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\Viktoria_LOD1_Neutral.blend",
+    "archived": "EditableAndPayload/LOD1/Viktoria_LOD1_Neutral.blend",
+    "sha256": "5ea715b6c088df625ae8e54a8e1827d118d0172ddfa10be5c0764a46ea8b064c",
+    "bytes": 3996445
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_inner_shirt_fit_v11d_lods_20261203\\Viktoria_LOD1_Neutral.glb",
+    "archived": "EditableAndPayload/LOD1/Viktoria_LOD1_Neutral.glb",
+    "sha256": "9e2a7af2b71b5932d5a51a2b6d9b5c84dd82bb3d040f950b17c24d0dd66fe314",
+    "bytes": 3369416
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\export_preservation_receipt.json",
+    "archived": "EditableAndPayload/LOD2/export_preservation_receipt.json",
+    "sha256": "6874a99517129ae75948f8c4558cfe2d692bbe23a4d6a9c0c4d7760f252a387f",
+    "bytes": 661
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\source_receipt.json",
+    "archived": "EditableAndPayload/LOD2/source_receipt.json",
+    "sha256": "aa837624f9c5c0e3db1ab089a9c94445d92a0f98efa8eb84a8df6e13fa223a14",
+    "bytes": 14979
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\transient_lod2_mesh_patch.json",
+    "archived": "EditableAndPayload/LOD2/transient_lod2_mesh_patch.json",
+    "sha256": "fd74d5d7c2c181d46bc0881fbee018f5a36f117b338c49c08d036fb1135ca1af",
+    "bytes": 4330576
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\Viktoria_LOD2_Idle.blend",
+    "archived": "EditableAndPayload/LOD2/Viktoria_LOD2_Idle.blend",
+    "sha256": "8b65e8ca4d4e73196ed961be2dffac183871e0c84e34a94bf540f65b3f92b7a7",
+    "bytes": 3308401
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\Viktoria_LOD2_Idle_Time0.glb",
+    "archived": "EditableAndPayload/LOD2/Viktoria_LOD2_Idle_Time0.glb",
+    "sha256": "26b8a440bbbb45daa86be9bab022fa39ce0548b49c32fd9c4850a330ac26703e",
+    "bytes": 2760512
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\Viktoria_LOD2_Neutral.blend",
+    "archived": "EditableAndPayload/LOD2/Viktoria_LOD2_Neutral.blend",
+    "sha256": "b897d5cc6ea36931c811835feeb88d489c046c3eb6fa8b2dc0f92ce76245f345",
+    "bytes": 3271523
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\models\\candidates\\viktoria_lod2_cap_adjacency_v11e_20261203\\Viktoria_LOD2_Neutral.glb",
+    "archived": "EditableAndPayload/LOD2/Viktoria_LOD2_Neutral.glb",
+    "sha256": "6950fec9c80e8a917edf8d4fc4f35088d5403d262200ee15c55b057bbf9efae6",
+    "bytes": 2712280
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\archive_exact_pose_v11d_addendum.py",
+    "archived": "GenerationAndReviewSources/archive_exact_pose_v11d_addendum.py",
+    "sha256": "a59027849cf4ed5519a948998b28c8c965823766b5b86841821b40327a151e25",
+    "bytes": 8170
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\archive_v11e_and_dirty_diagnosis.py",
+    "archived": "GenerationAndReviewSources/archive_v11e_and_dirty_diagnosis.py",
+    "sha256": "040368c772aea9379b1576bc39b1dbfbb72518b1ccc09a711e199779497659ab",
+    "bytes": 3436
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_scoped_v11d.py",
+    "archived": "GenerationAndReviewSources/build_scoped_v11d.py",
+    "sha256": "2fb50afe61cb69c52439eca3baa8942aa615ec287b88450d82acc22abf9a5ba1",
+    "bytes": 4798
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_far_lod.py",
+    "archived": "GenerationAndReviewSources/build_v11d_far_lod.py",
+    "sha256": "5c68329b9b90d208dccdd42410bab3ae61188e59c209fc388b3d55552a814ef3",
+    "bytes": 4913
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_lod1.py",
+    "archived": "GenerationAndReviewSources/build_v11d_lod1.py",
+    "sha256": "602e0708141a3ea91dda6b15c67fa2a9ebb0cda252bed5b1d9f082f4e0907ce1",
+    "bytes": 100
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_lod1_patch.py",
+    "archived": "GenerationAndReviewSources/build_v11d_lod1_patch.py",
+    "sha256": "6fb6231ec12946c04d19ba12505f9cbfc195966f58554f99f3706456f8537aeb",
+    "bytes": 1803
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_lod2.py",
+    "archived": "GenerationAndReviewSources/build_v11d_lod2.py",
+    "sha256": "b5241720babb373d071c499a372c767a53e688383fa126a3f37a08adcac22c8b",
+    "bytes": 100
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_lod2_patch.py",
+    "archived": "GenerationAndReviewSources/build_v11d_lod2_patch.py",
+    "sha256": "8e6e7d92684e6db5cfa0b4327fcdcb05f1d479b8e16ec6c5dd735a665b2b8edc",
+    "bytes": 1803
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11d_patch.py",
+    "archived": "GenerationAndReviewSources/build_v11d_patch.py",
+    "sha256": "ca5614c4c2d6623a5968afbd56ffc4f613a3d1638aeec0e36a74ccb861ddbc9f",
+    "bytes": 1805
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11e_lod2_hem.py",
+    "archived": "GenerationAndReviewSources/build_v11e_lod2_hem.py",
+    "sha256": "51e4a4c8ebdd29a1f8a373f07288c8e97629f55a7f9d1b36613c1a557791047a",
+    "bytes": 4875
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\build_v11e_lod2_patch.py",
+    "archived": "GenerationAndReviewSources/build_v11e_lod2_patch.py",
+    "sha256": "76529c16c28b9be54101f4bebffad13c0a3d091b82ada9d1f8282c8405a231a4",
+    "bytes": 1801
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\CandidateCaptureV11d.cs",
+    "archived": "GenerationAndReviewSources/CandidateCaptureV11d.cs",
+    "sha256": "df65df0e73921e1c13927dd67eba2bd884e07a017815e113664d27ac924cd1f5",
+    "bytes": 9720
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\CandidateCaptureV11dLod1.cs",
+    "archived": "GenerationAndReviewSources/CandidateCaptureV11dLod1.cs",
+    "sha256": "4da6b9350c42096b9ef00828fb43f21b217d3bd6b12dbaf07f82866b26a34919",
+    "bytes": 9671
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\CandidateCaptureV11dLod2.cs",
+    "archived": "GenerationAndReviewSources/CandidateCaptureV11dLod2.cs",
+    "sha256": "d40708e3dc8547937bdd3c9ede6b021a4b941896cfba84c6ab74e1663796755d",
+    "bytes": 9671
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_exact_skin.py",
+    "archived": "GenerationAndReviewSources/check_v11d_exact_skin.py",
+    "sha256": "16983a3765498484c9287d01c178017282b7916699133357386da6d1a6f41318",
+    "bytes": 2435
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_far_payload.py",
+    "archived": "GenerationAndReviewSources/check_v11d_far_payload.py",
+    "sha256": "ee63a6880f3050c0c1c9f1f496053365f74128641a4d947e70c0db4996ce2486",
+    "bytes": 3232
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_lod1_preservation.py",
+    "archived": "GenerationAndReviewSources/check_v11d_lod1_preservation.py",
+    "sha256": "27bb0ea9a3f21cf5310cdbc8b278526c167350cb8755a16bd12ae2874191211d",
+    "bytes": 2053
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_lod1_shirt_pose.py",
+    "archived": "GenerationAndReviewSources/check_v11d_lod1_shirt_pose.py",
+    "sha256": "1863f899f0bd8a18455aa13a723b03a9849104376171f74fab61b709848bacf2",
+    "bytes": 2188
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_lod2_preservation.py",
+    "archived": "GenerationAndReviewSources/check_v11d_lod2_preservation.py",
+    "sha256": "153b2aec2822aed6825fe5a8f4cf1126507c81b1b0d0b3733f52153c45c37850",
+    "bytes": 2053
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_lod2_shirt_pose.py",
+    "archived": "GenerationAndReviewSources/check_v11d_lod2_shirt_pose.py",
+    "sha256": "65cdfacd349d5e38d65a16af68b5c63d9928982fa320b3e518d5b8d892755abf",
+    "bytes": 2188
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_preservation.py",
+    "archived": "GenerationAndReviewSources/check_v11d_preservation.py",
+    "sha256": "e588489499618bddb806094bb54b3114bd7e15c593aee2e2fa331a571ae73a6e",
+    "bytes": 2020
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\check_v11d_shirt_pose.py",
+    "archived": "GenerationAndReviewSources/check_v11d_shirt_pose.py",
+    "sha256": "89351066b2830ed195842dd06921cdfb9c8467511710113cf593238ef6861820",
+    "bytes": 2178
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11d_fresh_v2_lod1.py",
+    "archived": "GenerationAndReviewSources/compile_v11d_fresh_v2_lod1.py",
+    "sha256": "9bfc7ee55fb04462db61309241328c49f168758321bd4573b0b33fb8b8958b03",
+    "bytes": 1550
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11d_fresh_v2_lod2.py",
+    "archived": "GenerationAndReviewSources/compile_v11d_fresh_v2_lod2.py",
+    "sha256": "0fefb50a681b41d81033bb6e24b9d46cd16c597a2a8249550799deae90201ae0",
+    "bytes": 1550
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11d_lod1_preview.py",
+    "archived": "GenerationAndReviewSources/compile_v11d_lod1_preview.py",
+    "sha256": "01838e2a1740a68d53e03cdcfe3a95930e3b6d02d9468264da6567a5666b1e4c",
+    "bytes": 1541
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11d_lod2_preview.py",
+    "archived": "GenerationAndReviewSources/compile_v11d_lod2_preview.py",
+    "sha256": "64300b4460184120525506e1bd9510168fbb7ffd925ae7cd6e96ae5083470a18",
+    "bytes": 1541
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11d_preview.py",
+    "archived": "GenerationAndReviewSources/compile_v11d_preview.py",
+    "sha256": "a849d89884b21d6a6631b9e48730b63166d97e23281abe24b87bcdb4e8e98e17",
+    "bytes": 1528
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\compile_v11e_lod2.py",
+    "archived": "GenerationAndReviewSources/compile_v11e_lod2.py",
+    "sha256": "51eb2cdf733c272c94fc958b2f00b2b7bea5dada34f537dc45bea5cb88d28aae",
+    "bytes": 1535
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\diagnose_v11d_far_extreme.py",
+    "archived": "GenerationAndReviewSources/diagnose_v11d_far_extreme.py",
+    "sha256": "12715435ccbdd83be9086dab76e8929364c80df05f5224b02891289d4d9456ee",
+    "bytes": 2305
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\inspect_lod2_body_hem.py",
+    "archived": "GenerationAndReviewSources/inspect_lod2_body_hem.py",
+    "sha256": "7af714c080507e08c71527543718b504af6d7e19486f2ca57a61e6ba79521d29",
+    "bytes": 1240
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\inspect_v11d_hem_normals.py",
+    "archived": "GenerationAndReviewSources/inspect_v11d_hem_normals.py",
+    "sha256": "f43c3b74e602843aadb30cf938d70dc45503ba520c51e2593a14c53f6a249c83",
+    "bytes": 1441
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\lod2_body_hem_source_diagnosis.json",
+    "archived": "GenerationAndReviewSources/lod2_body_hem_source_diagnosis.json",
+    "sha256": "e5650f163c0ee86ada6d3f57d5ff8dfb43aaa24461ac7a6e7df5867356c55283",
+    "bytes": 13548
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\package_v11d_far_neutral.py",
+    "archived": "GenerationAndReviewSources/package_v11d_far_neutral.py",
+    "sha256": "fd56c5193f63bf49933affe7e8c8aa5d8ee3c5417121206d54ce0b2cc6ce8f8f",
+    "bytes": 1388
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\predict_v11d_exact_poses.py",
+    "archived": "GenerationAndReviewSources/predict_v11d_exact_poses.py",
+    "sha256": "6e50122dfa329496a6d57d640a3b6d014958c59ce0bc1e9bae9115c830ba3a83",
+    "bytes": 8380
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_far_checks.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_far_checks.py",
+    "sha256": "c2720700553eed49021b010417bb4c8dff998c822b4d9f2cd6c8b6a38040830c",
+    "bytes": 1760
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_far_fresh_v2.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_far_fresh_v2.py",
+    "sha256": "c5caba506a18467219b5244d8543cd4b09d67165525e3518af5244c5814a2677",
+    "bytes": 6378
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_far_preview.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_far_preview.py",
+    "sha256": "ea189882d2bb81d03e976ddfc45bf2176af29afb903f6e7d47651cc06dfc2abd",
+    "bytes": 3837
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_far_sources.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_far_sources.py",
+    "sha256": "7f564264be8d8730b9a2d09f5a1b5e83bfbd295a6ad977ac7d8233ed0afaa84f",
+    "bytes": 1340
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_preview.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_preview.py",
+    "sha256": "8ae72d0d57901909039b2503786a9e2d868955c9dffce6312a31bb05acdd0ef6",
+    "bytes": 2982
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11d_upgrade_manifest.py",
+    "archived": "GenerationAndReviewSources/prepare_v11d_upgrade_manifest.py",
+    "sha256": "bbee08074ba1606e63b0c6e8671ae32c63c6926129c1843e1c7ca156ef4716e6",
+    "bytes": 3419
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\prepare_v11e_preview.py",
+    "archived": "GenerationAndReviewSources/prepare_v11e_preview.py",
+    "sha256": "ca44e0a5cedb9ce64791d451735bfa41c1c4d352ae8e20a0c8ab2cf94a9ac822",
+    "bytes": 2625
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_collar_extreme.cs",
+    "sha256": "5a675dd969ea1cb6b98ea753e1433231799242346eaebafd6c77fb740823295f",
+    "bytes": 16872
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_collar_left.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_collar_left.cs",
+    "sha256": "5c1f69c4b82dc5fd4474e4bac16589e5688c5610efe01b7e38b01cdd9afcf9e9",
+    "bytes": 16864
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_collar_right.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_collar_right.cs",
+    "sha256": "c60730b0dacc1b45c39c112f52507926ea64ba0cf119dd7a488226080f3a7353",
+    "bytes": 16860
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod1_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod1_collar_extreme.cs",
+    "sha256": "e9b12851650d86fe425b149b1f1bb2f24640af1d3fe18dcda245aec29c6a4b87",
+    "bytes": 19704
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod1_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod1_hem_mid.cs",
+    "sha256": "ad99adb0fc63c3e06d5ad5178a5e8656f7e489d91ac0c9eb7914db066dbe7953",
+    "bytes": 19686
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod1_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod1_idle_mid.cs",
+    "sha256": "2394ac9c009fd3ce126c430e03668f4396ff175fb9d9f5c96c2cc6e961574f46",
+    "bytes": 19693
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod2_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod2_collar_extreme.cs",
+    "sha256": "c586aa661e614e18c5b8e43bc2c272c50389473e6b1bbabd08d8bbfa9aaf0bbf",
+    "bytes": 19704
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod2_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod2_hem_mid.cs",
+    "sha256": "3a59aac1e8c83fd9b2761056b895c05b723194c3eb8da39058370b76dec38744",
+    "bytes": 19686
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_fresh_v2_lod2_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_fresh_v2_lod2_idle_mid.cs",
+    "sha256": "af0758f30bdea6163d974a0eef776d49c4bb79a6b3390e6ebca66f026e9546eb",
+    "bytes": 19693
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_front.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_front.cs",
+    "sha256": "4e42e564b976702bbb6c03f26b67a4b82b672ec9a84da94537e1c073b117b391",
+    "bytes": 16839
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_hem_mid.cs",
+    "sha256": "cdff72022facb62ac6c81e67a851fc89961ce7ef3371b98e1383a18ef0de8098",
+    "bytes": 16854
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_idle_mid.cs",
+    "sha256": "6f388d45905cfde2b7631e50e2082023c6ca9f4d8321643ff225ffb5f5525f69",
+    "bytes": 16861
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod1_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod1_collar_extreme.cs",
+    "sha256": "606314ffd7e7740052dc9572df13df974cc414254e5acf07783a45f13a95e1e9",
+    "bytes": 16802
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod1_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod1_hem_mid.cs",
+    "sha256": "ac5eb44784aec5201b3830e767a72eda68b4b2925799c515d28d3bfa691b6e53",
+    "bytes": 16784
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod1_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod1_idle_mid.cs",
+    "sha256": "acef7bc6832f5311a3739a4daebc6bc8e0f91400a18b3897d5c5f2d83adbc8f5",
+    "bytes": 16791
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod2_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod2_collar_extreme.cs",
+    "sha256": "1b9d492f55d91d118290d56116dc000b878c78c50fd5018478763ac798b44edf",
+    "bytes": 16802
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod2_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod2_hem_mid.cs",
+    "sha256": "b93859bb5676f35c907423b29ac3a0b8613d9d775722a2b7a034e7cda9246462",
+    "bytes": 16784
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11d_lod2_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11d_lod2_idle_mid.cs",
+    "sha256": "580a62b3d61d6c1034528db4b49a86b39e3c9391b13a51a9eebb9aa52b8c5871",
+    "bytes": 16791
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11e_lod2_collar_extreme.cs",
+    "archived": "GenerationAndReviewSources/preview_v11e_lod2_collar_extreme.cs",
+    "sha256": "5a3daaff0fb92c625a39fc96a8006efd97064bdc51f79a7ac98d59138c86a3da",
+    "bytes": 19672
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11e_lod2_hem_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11e_lod2_hem_mid.cs",
+    "sha256": "071d994e93abef0182849cc8e3d8b0a759dd1970cdff023b1da8c3b546a8584c",
+    "bytes": 19654
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\preview_v11e_lod2_idle_mid.cs",
+    "archived": "GenerationAndReviewSources/preview_v11e_lod2_idle_mid.cs",
+    "sha256": "089fe5202b3f4aeadfe635866ac573d4932ec0b46a5a0ac1c9794ddb5d1d8b68",
+    "bytes": 19661
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_root_preflight_v11d_lod2.py",
+    "archived": "GenerationAndReviewSources/run_root_preflight_v11d_lod2.py",
+    "sha256": "fe4c646aa93b8b3b0cecf9b462d8f83b7cf849f1faccabee5d69200d05becf12",
+    "bytes": 4430
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11d_fresh_v2_lod1_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11d_fresh_v2_lod1_phase.py",
+    "sha256": "6e77c64fa597f67c250226cf8da96a3985d5b991ac963c54c2a367e0ef0eeecb",
+    "bytes": 4266
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11d_fresh_v2_lod2_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11d_fresh_v2_lod2_phase.py",
+    "sha256": "a34dd8c9710109f14f96e61674e93d93ffef7739706769dd216c8e7854a7d7c2",
+    "bytes": 4266
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11d_lod1_preview_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11d_lod1_preview_phase.py",
+    "sha256": "314c72d5ae118443bef8365b3dfb1ab4b441e20f24daf14ea9f9bc1deb8b548a",
+    "bytes": 4221
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11d_lod2_preview_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11d_lod2_preview_phase.py",
+    "sha256": "6cb31ff6ecf50fbc905819097f7975347a05bc6f115eb45b02965ddab1601634",
+    "bytes": 4221
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11d_preview_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11d_preview_phase.py",
+    "sha256": "d3cda16b7d57ac679fae275de030d64c4597ba39ac49223404078738c527f606",
+    "bytes": 4274
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\run_v11e_lod2_phase.py",
+    "archived": "GenerationAndReviewSources/run_v11e_lod2_phase.py",
+    "sha256": "e4c7e767c5cf213fcf1302fb3617c528efeab62da81a21edd4917a4d21eefb03",
+    "bytes": 4208
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\ScopedV11dLod1Preview.cs",
+    "archived": "GenerationAndReviewSources/ScopedV11dLod1Preview.cs",
+    "sha256": "51fc94b9467b7b63e62dcf51c0bb919c24ca45dee59d47fc695844a418923b05",
+    "bytes": 7090
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\ScopedV11dLod2Preview.cs",
+    "archived": "GenerationAndReviewSources/ScopedV11dLod2Preview.cs",
+    "sha256": "85cdb2a2e422e2be8e1f2c839dbbc0d06dfe32990ccf81ee98f1ee7fdf9c09fe",
+    "bytes": 7090
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\ScopedV11dPreview.cs",
+    "archived": "GenerationAndReviewSources/ScopedV11dPreview.cs",
+    "sha256": "675015013b5b65f9fa5b26016b9e8d470b72a8fa2cfd67eac85b2c1db1fbe7b6",
+    "bytes": 7120
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_compile_receipt.json",
+    "sha256": "e9064e5e65270ca3cc77eab17c5b7a062e31ccce158c02b273dad50f57b80074",
+    "bytes": 448
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_far_extreme_baseline_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_far_extreme_baseline_receipt.json",
+    "sha256": "ef9e7856d6ae07e1cc0a31c37e66c19b83d91f0a8366711a7d5dfa568523bd7f",
+    "bytes": 2394
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_fresh_v2_lod1_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_fresh_v2_lod1_compile_receipt.json",
+    "sha256": "7448e80c8699fc52ca0849055a2d3dad154161fd463ee5cfb631fb8a1c52ed75",
+    "bytes": 456
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_fresh_v2_lod1_preview_phase_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_fresh_v2_lod1_preview_phase_receipt.json",
+    "sha256": "41526f6347532ba123bc4317cf85db00d12c7ac7af2e282755a34c8b8d26d92e",
+    "bytes": 450
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_fresh_v2_lod2_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_fresh_v2_lod2_compile_receipt.json",
+    "sha256": "8dbd40dfcc4951780d7112c99c97b5db779c6fd5e2f15c7ed21b60a9303184b3",
+    "bytes": 456
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_fresh_v2_lod2_preview_phase_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_fresh_v2_lod2_preview_phase_receipt.json",
+    "sha256": "6fd20bcbf718175ba4638a489b9366048066ddb0baceaee618a59139d4bf93f7",
+    "bytes": 450
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_hem_normal_attribution.json",
+    "archived": "GenerationAndReviewSources/v11d_hem_normal_attribution.json",
+    "sha256": "3373df79b45343c7e16c6211240a90a813af602d9ffbffe6df5f6392196aad49",
+    "bytes": 12876
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_lod1_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_lod1_compile_receipt.json",
+    "sha256": "c510696f6be2bdd69fca4176e1bbfbfd443396ceb92d8fdba77faaa34d6408d4",
+    "bytes": 456
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_lod1_preview_phase_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_lod1_preview_phase_receipt.json",
+    "sha256": "c6ba68d0044d5345210073d732f1903efbf0feb33f83b0db1c87d4c824199b54",
+    "bytes": 424
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_lod2_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_lod2_compile_receipt.json",
+    "sha256": "b8253a08706ddc97e526fbf551c9ea5acb3ff84d5ec4226b62da75ab76bc8a97",
+    "bytes": 456
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_predicted_surface_attribution.json",
+    "archived": "GenerationAndReviewSources/v11d_predicted_surface_attribution.json",
+    "sha256": "a5606eadcac6846a868b58048b4ebcfd855a1a9810a4d24f5036822371209308",
+    "bytes": 154576
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11d_preview_phase_receipt.json",
+    "archived": "GenerationAndReviewSources/v11d_preview_phase_receipt.json",
+    "sha256": "8327a3e7e770dd235bd1cd1014810d585699648f7c0549098a34c71a6646fbe2",
+    "bytes": 408
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\V11eLod2Preview.cs",
+    "archived": "GenerationAndReviewSources/V11eLod2Preview.cs",
+    "sha256": "95cdeb16e4b0062f31660b64790e113cd6c12cb37e0f7631012e20b0f3ffba82",
+    "bytes": 9968
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\v11e_lod2_compile_receipt.json",
+    "archived": "GenerationAndReviewSources/v11e_lod2_compile_receipt.json",
+    "sha256": "70b049030a9fe5d35d69595361da15ce10619965235a645911527b41d3f0e77b",
+    "bytes": 450
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\verify_scoped_v11d.py",
+    "archived": "GenerationAndReviewSources/verify_scoped_v11d.py",
+    "sha256": "bdcf3dfbf4d53644c2402663b3db068742bc0161476cf31bac85561db9c9909f",
+    "bytes": 3374
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\verify_v11d_lod1_exports.py",
+    "archived": "GenerationAndReviewSources/verify_v11d_lod1_exports.py",
+    "sha256": "e0baab307974dbfa16ca687882255d3090215bf2bb4ecb99be7995c08642cd70",
+    "bytes": 3372
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\verify_v11d_lod2_exports.py",
+    "archived": "GenerationAndReviewSources/verify_v11d_lod2_exports.py",
+    "sha256": "d8c3765475b20c727c828dfea4615ef07d22b745d5fdc4e69193b0ef1348ad06",
+    "bytes": 3372
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_hem_collar_review\\verify_v11e_lod2.py",
+    "archived": "GenerationAndReviewSources/verify_v11e_lod2.py",
+    "sha256": "62307574fecce9541a266e2af4db74d6a3b8b62515be6047e1c3d3c470772902",
+    "bytes": 2524
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\prepare_v11de_upgrade.py",
+    "archived": "GenerationAndReviewSources/prepare_v11de_upgrade.py",
+    "sha256": "44fa11b65e216cc3ffa3202f4942e2923ee420e7080adcbf0437541435d052df",
+    "bytes": 7557
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\run_geometry.py",
+    "archived": "GenerationAndReviewSources/run_geometry.py",
+    "sha256": "13bf331fac938259a5402e4ac92060a7123ce56897b083b2ed368ff0e2654f7b",
+    "bytes": 958
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\archive_v11de_installed.py",
+    "archived": "GenerationAndReviewSources/archive_v11de_installed.py",
+    "sha256": "0d736b9dc8a5cd90f6b840810da868a8688a4bff78948be6982d57bb00f57156",
+    "bytes": 8663
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\DirtyReadProbe.cs",
+    "archived": "OriginalDirtyCauseEvidence/DirtyReadProbe.cs",
+    "sha256": "46d37f76214e4274b1d6a7a6dc08bdf8f25f43ec0fbc63d5df41a2f0b5e62419",
+    "bytes": 3155
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\dirty_read_probe.cs",
+    "archived": "OriginalDirtyCauseEvidence/dirty_read_probe.cs",
+    "sha256": "3fd757a0711f63be6797f6a5a36c952e7a7dba9c84d45e94019b5b63ebe9847d",
+    "bytes": 3218
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\dirty_read_probe_20261203_121541_066.json",
+    "archived": "OriginalDirtyCauseEvidence/dirty_read_probe_20261203_121541_066.json",
+    "sha256": "5768d571cd909e20018cf41e9ae2c02dc40c980fdfe1e82299e748541d3150ac",
+    "bytes": 348284
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\dirty_weight_correlation.json",
+    "archived": "OriginalDirtyCauseEvidence/dirty_weight_correlation.json",
+    "sha256": "a75e040d23e2c4b06d0249ed1f8c6d1cb2bcafd735e0c3ba1994512301608c60",
+    "bytes": 12431
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\dirty_weight_correlation.py",
+    "archived": "OriginalDirtyCauseEvidence/dirty_weight_correlation.py",
+    "sha256": "74bf7805b3aca8fdf9d80f788d2aa6deb146ce568b54560847604bf9be1019d0",
+    "bytes": 1208
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\preflight_20261203_114647_563.json",
+    "archived": "OriginalDirtyCauseEvidence/preflight_20261203_114647_563.json",
+    "sha256": "844c319ef0420aa26eae4a7cf593b456dfa27fcf462379473cec7b906e34db7e",
+    "bytes": 24074771
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\dirty51_analysis.json",
+    "archived": "OriginalDirtyCauseEvidence/dirty51_analysis.json",
+    "sha256": "969c0579a7ace5c18c45a66a95abff44384d4d866bdf7c3e2648d8191fbaeaf4",
+    "bytes": 2776
+  },
+  {
+    "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11d_upgrade\\analyze_dirty_receipt.py",
+    "archived": "OriginalDirtyCauseEvidence/analyze_dirty_receipt.py",
+    "sha256": "50a6ff0655fb306f46d3bffec8e59cde1ba31fa9b1ced455e8b6eb8ba66d548b",
+    "bytes": 1560
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "status": "OFFLINE_CHECKS_PASS",
+  "cases": [
+    "valid_probe_file_readback_and_copy_sha",
+    "missing_output_rejected",
+    "output_escape_rejected",
+    "wrong_summary_rejected",
+    "wrong_status_rejected",
+    "malformed_json_rejected",
+    "failure_always_persists_phase_json"
+  ],
+  "caseCount": 7,
+  "unityCalls": 0,
+  "assetsWrites": false,
+  "frozenDependencyCount": 7,
+  "phaseSha256": "4ffbb51cd6672227c8a1f54eb48c23855f11c8426c672b4aea69f0cd42424698"
+}

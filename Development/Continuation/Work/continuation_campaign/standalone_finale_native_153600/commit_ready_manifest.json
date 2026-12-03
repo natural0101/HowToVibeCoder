@@ -1,0 +1,98 @@
+{
+  "status": "SAFE_SOURCE_ARCHIVE_READY",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 19,
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "dependencies/parent_gates.py",
+      "bytes": 3951,
+      "sha256": "aab3bb0c28095547ebd2e288974b2fd6ae560422e1bfcd3ba0c48a4c98b7844e",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "dependencies/run_menu_review.py",
+      "bytes": 11127,
+      "sha256": "a27a05e20eb937d593b1b1059849bb2866a3e747ab7a7bf3a82c719cd1969522",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "dependencies/smoke_standalone.py",
+      "bytes": 15029,
+      "sha256": "accd32fa405d6feb5e0cf4bda512b45b6ac29c59f3eb9e3270b7290cad441afe",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "findings_28_current_20261203_124000_summary.json",
+      "bytes": 35962,
+      "sha256": "cf0fcc3aee2e3ff8707223d1374d1e9f065952dc65a65739f52b3da2e81b8244",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "NEXT_NATIVE_FOCUS.md",
+      "bytes": 3184,
+      "sha256": "b70803aa38ea6f55a4bce4a290c2041a60dca75ffb1dbdd1ac1773c3a1d0b295",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "Player_initial.log",
+      "bytes": 1721,
+      "sha256": "451260e88e02b08973c74032b94629b8058a4337c461a46b3520b638749b5644",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sanitized_receipt.json",
+      "bytes": 1181,
+      "sha256": "452cc26db0f39ab841702d7fd4f0857bb2e2ba32a6316da98e6574239f99935c",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/check_contract.py",
+      "bytes": 2949,
+      "sha256": "c91776c7ba23815119ddd5eda8d9b1a3bcaa18f783c45bece66c8f4c14acc965",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/finale_contract.py",
+      "bytes": 2678,
+      "sha256": "abfed880255677f5e3e051b1ede27a2a604667a20205ad2ee20da8c75350f394",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/preflight.py",
+      "bytes": 2616,
+      "sha256": "6cbe4602daea1fa49619686aa60634765f4231a2631ce3f20c0726d7d13b0a16",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/README.md",
+      "bytes": 4941,
+      "sha256": "f42e1c78b3edd4524f795fc18fee96e883913b8c9d41aacf4a49229d1666f42a",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/run_finale.py",
+      "bytes": 17516,
+      "sha256": "89e4e3b34c2559244f21d58a8ba006852b4fc8c10177902fd6f9df6e71349017",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "sources/update_findings.py",
+      "bytes": 6990,
+      "sha256": "8b2c94eecf66116cd09d91a148a4e22188c20830f925772cf2914c28f6435310",
+      "gitBytesMatch": true
+    },
+    {
+      "path": "verification_summary.json",
+      "bytes": 2792,
+      "sha256": "f47cb63bfc1484abb848bb14eae2d47f8885270909a1603df1548ae9eb227d1b",
+      "gitBytesMatch": true
+    }
+  ],
+  "count": 15,
+  "privateRecoveryAndSaveBytesExcluded": true,
+  "nativeFinaleAcceptance": false
+}

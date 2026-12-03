@@ -1,0 +1,614 @@
+{
+  "status": "OFFLINE_CORRELATION_NOT_CAUSATION",
+  "rows": [
+    {
+      "lod": 0,
+      "mesh": "HeroBodyFull.004",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "HeroBodyFull.006",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Sphere.004",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "Sphere.005",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "TailoredHiddenUndercollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_Lapel_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_Lapel_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_PocketFlap_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_PocketFlap_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_Sleeve_L_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Jacket_Sleeve_R_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Shirt_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "FoldedCollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 0,
+      "mesh": "FoldedCollar.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 0,
+      "mesh": "Shirt_CollarStand_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 0,
+      "mesh": "Cuff",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "Cuff.001",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "ShoeSole",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "ShoeSole.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "ShoeUpper",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "ShoeUpper.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "HeroBodyFull.007",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 0,
+      "mesh": "Sphere.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 0,
+      "mesh": "Hair_AnatomicalPinnaContour_V3",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 0,
+      "mesh": "base.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 0,
+      "mesh": "Sphere",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 0,
+      "mesh": "viktoria_MouthCavity_Mesh",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 0,
+      "mesh": "Tapered_Volume_Brows",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 1,
+      "mesh": "HeroBodyFull.004",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "HeroBodyFull.006",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Sphere.004",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "Sphere.005",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "TailoredHiddenUndercollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_Lapel_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_Lapel_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_PocketFlap_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_PocketFlap_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_Sleeve_L_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Jacket_Sleeve_R_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Shirt_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "FoldedCollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 1,
+      "mesh": "FoldedCollar.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 1,
+      "mesh": "Shirt_CollarStand_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 1,
+      "mesh": "Cuff",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "Cuff.001",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "ShoeSole",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "ShoeSole.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "ShoeUpper",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "ShoeUpper.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "HeroBodyFull.007",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 1,
+      "mesh": "Sphere.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 1,
+      "mesh": "Hair_AnatomicalPinnaContour_V3",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 1,
+      "mesh": "base.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 1,
+      "mesh": "Sphere",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 1,
+      "mesh": "viktoria_MouthCavity_Mesh",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 1,
+      "mesh": "Tapered_Volume_Brows",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 2,
+      "mesh": "HeroBodyFull.004",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "HeroBodyFull.006",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Sphere.004",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "Sphere.005",
+      "dirty": true,
+      "minInfluences": 2,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "TailoredHiddenUndercollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_Lapel_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_Lapel_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_PocketFlap_L.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_PocketFlap_R.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_Sleeve_L_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Jacket_Sleeve_R_LOD0",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Shirt_Body_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "FoldedCollar",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 2,
+      "mesh": "FoldedCollar.001",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 2,
+      "mesh": "Shirt_CollarStand_LOD0",
+      "dirty": false,
+      "minInfluences": 2,
+      "maxInfluences": 3
+    },
+    {
+      "lod": 2,
+      "mesh": "Cuff",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "Cuff.001",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "ShoeSole",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "ShoeSole.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "ShoeUpper",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "ShoeUpper.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "HeroBodyFull.007",
+      "dirty": false,
+      "minInfluences": 1,
+      "maxInfluences": 4
+    },
+    {
+      "lod": 2,
+      "mesh": "Sphere.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 2,
+      "mesh": "Hair_AnatomicalPinnaContour_V3",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 2,
+      "mesh": "base.001",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 2
+    },
+    {
+      "lod": 2,
+      "mesh": "Sphere",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 2,
+      "mesh": "viktoria_MouthCavity_Mesh",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    },
+    {
+      "lod": 2,
+      "mesh": "Tapered_Volume_Brows",
+      "dirty": true,
+      "minInfluences": 1,
+      "maxInfluences": 1
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "status": "ACTUAL_CSHARP_MATERIAL_POLICY_TESTS_PASS",
+  "cases": [
+    {
+      "name": "recorded fifteen normalized materials accepted before reimport",
+      "status": "PASS",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "predicted clean materials and zero dirty accepted",
+      "status": "PASS",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "normalized materials cannot satisfy clean gate",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unexpected full material snapshot"
+    },
+    {
+      "name": "one unapproved property rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unexpected full material snapshot"
+    },
+    {
+      "name": "foreign material ID rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Foreign material ID"
+    },
+    {
+      "name": "unrelated dirty mesh rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Non-material dirty asset rejected"
+    },
+    {
+      "name": "unrelated dirty material rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Unrelated dirty asset rejected"
+    },
+    {
+      "name": "dirty material with unrecorded clean state rejected",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Dirty material does not match exact recorded normalized snapshot"
+    },
+    {
+      "name": "clean gate rejects any dirty asset",
+      "status": "PASS",
+      "accepted": false,
+      "error": "Clean import left dirty assets"
+    }
+  ],
+  "unityLaunched": false,
+  "realProjectWrites": false
+}

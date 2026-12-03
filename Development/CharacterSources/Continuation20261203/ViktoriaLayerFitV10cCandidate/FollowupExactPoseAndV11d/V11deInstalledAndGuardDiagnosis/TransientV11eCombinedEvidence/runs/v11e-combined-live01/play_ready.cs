@@ -1,0 +1,1 @@
+return UnityEngine.Application.isPlaying && !UnityEditor.EditorApplication.isCompiling && !UnityEditor.EditorApplication.isUpdating ? UnityEngine.Time.frameCount : -1;

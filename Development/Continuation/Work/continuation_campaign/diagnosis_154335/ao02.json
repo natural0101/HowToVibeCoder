@@ -1,0 +1,55 @@
+{
+  "status": "TRANSIENT_AO_AB_CAPTURED_NOT_A_FIX",
+  "rows": [
+    {
+      "kind": "setup",
+      "quality": "PC",
+      "pipeline": "PC_RPAsset (Player Settings)",
+      "renderer": "PC_Renderer",
+      "rendererIndex": 0,
+      "featureBefore": "{\"MonoBehaviour\":{\"m_Enabled\":true,\"m_EditorHideFlags\":0,\"m_Name\":\"ScreenSpaceAmbientOcclusion\",\"m_EditorClassIdentifier\":\"\",\"m_Active\":true,\"m_Settings\":{\"AOMethod\":0,\"Downsample\":false,\"AfterOpaque\":false,\"Source\":1,\"NormalSamples\":1,\"Intensity\":0.41999998688697817,\"DirectLightingStrength\":0.15000000596046449,\"Radius\":0.5199999809265137,\"Samples\":1,\"BlurQuality\":0,\"Falloff\":65.0,\"SampleCount\":-1}}}",
+      "head": "viktoria_HeadSkin",
+      "mesh": "base.001",
+      "vertexCount": 7788,
+      "material": "viktoria_HeadSkin_Mat",
+      "shader": "Shader Graphs/glTF-pbrMetallicRoughness",
+      "materialSerialized": "{\"Material\":{\"serializedVersion\":\"8\",\"m_Name\":\"viktoria_HeadSkin_Mat\",\"m_Shader\":{\"fileID\":-6465566751694194690,\"guid\":\"b9d29dfa1474148e792ac720cbd45122\",\"type\":3},\"m_Parent\":{\"instanceID\":0},\"m_ModifiedSerializedProperties\":0,\"m_ValidKeywords\":[],\"m_InvalidKeywords\":[],\"m_LightmapFlags\":4,\"m_EnableInstancingVariants\":false,\"m_DoubleSidedGI\":true,\"m_CustomRenderQueue\":2000,\"stringTagMap\":{\"MotionVector\":\"User\",\"RenderType\":\"Opaque\"},\"disabledShaderPasses\":[\"MOTIONVECTORS\"],\"m_LockedProperties\":\"\",\"m_SavedProperties\":{\"serializedVersion\":\"3\",\"m_TexEnvs\":[{\"first\":\"baseColorTexture\",\"second\":{\"m_Texture\":{\"fileID\":-694290503032250607,\"guid\":\"2c3c0d887cba344419b14c874dccde36\",\"type\":3},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"emissiveTexture\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"metallicRoughnessTexture\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"normalTexture\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"occlusionTexture\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"transmissionTexture\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"unity_Lightmaps\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"unity_LightmapsInd\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}},{\"first\":\"unity_ShadowMasks\",\"second\":{\"m_Texture\":{\"instanceID\":0},\"m_Scale\":{\"x\":1.0,\"y\":1.0},\"m_Offset\":{\"x\":0.0,\"y\":0.0}}}],\"m_Ints\":[],\"m_Floats\":[{\"first\":\"_AlphaClip\",\"second\":0.0},{\"first\":\"_AlphaToMask\",\"second\":0.0},{\"first\":\"_BUILTIN_AlphaClip\",\"second\":0.0},{\"first\":\"_BUILTIN_Blend\",\"second\":0.0},{\"first\":\"_BUILTIN_CullMode\",\"second\":2.0},{\"first\":\"_BUILTIN_DstBlend\",\"second\":0.0},{\"first\":\"_BUILTIN_QueueControl\",\"second\":-1.0},{\"first\":\"_BUILTIN_QueueOffset\",\"second\":0.0},{\"first\":\"_BUILTIN_SrcBlend\",\"second\":1.0},{\"first\":\"_BUILTIN_Surface\",\"second\":0.0},{\"first\":\"_BUILTIN_ZTest\",\"second\":4.0},{\"first\":\"_BUILTIN_ZWrite\",\"second\":1.0},{\"first\":\"_BUILTIN_ZWriteControl\",\"second\":0.0},{\"first\":\"_Blend\",\"second\":0.0},{\"first\":\"_BlendModePreserveSpecular\",\"second\":0.0},{\"first\":\"_CastShadows\",\"second\":1.0},{\"first\":\"_Cull\",\"second\":2.0},{\"first\":\"_DstBlend\",\"second\":0.0},{\"first\":\"_DstBlendAlpha\",\"second\":0.0},{\"first\":\"_QueueControl\",\"second\":1.0},{\"first\":\"_QueueOffset\",\"second\":0.0},{\"first\":\"_ReceiveShadows\",\"second\":1.0},{\"first\":\"_SrcBlend\",\"second\":1.0},{\"first\":\"_SrcBlendAlpha\",\"second\":1.0},{\"first\":\"_Surface\",\"second\":0.0},{\"first\":\"_WorkflowMode\",\"second\":1.0},{\"first\":\"_ZTest\",\"second\":4.0},{\"first\":\"_ZWrite\",\"second\":1.0},{\"first\":\"_ZWriteControl\",\"second\":0.0},{\"first\":\"alphaCutoff\",\"second\":0.0},{\"first\":\"baseColorTexture_texCoord\",\"second\":0.0},{\"first\":\"emissiveExposureWeight\",\"second\":0.0},{\"first\":\"emissiveTexture_texCoord\",\"second\":0.0},{\"first\":\"metallicFactor\",\"second\":0.0},{\"first\":\"metallicRoughnessTexture_texCoord\",\"second\":0.0},{\"first\":\"normalTexture_scale\",\"second\":1.0},{\"first\":\"normalTexture_texCoord\",\"second\":0.0},{\"first\":\"occlusionTexture_strength\",\"second\":1.0},{\"first\":\"occlusionTexture_texCoord\",\"second\":0.0},{\"first\":\"roughnessFactor\",\"second\":0.7400000095367432},{\"first\":\"transmissionFactor\",\"second\":0.0}],\"m_Colors\":[{\"first\":\"baseColorFactor\",\"second\":{\"r\":1.0,\"g\":1.0,\"b\":1.0,\"a\":1.0}},{\"first\":\"baseColorTexture_Rotation\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":0.0}},{\"first\":\"emissiveFactor\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":1.0}},{\"first\":\"emissiveTexture_Rotation\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":0.0}},{\"first\":\"metallicRoughnessTexture_Rotation\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":0.0}},{\"first\":\"normalTexture_Rotation\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":0.0}},{\"first\":\"occlusionTexture_Rotation\",\"second\":{\"r\":0.0,\"g\":0.0,\"b\":0.0,\"a\":0.0}}]},\"m_BuildTextureStacks\":[],\"m_AllowLocking\":true}}",
+      "camera": [
+        -13.5610056,
+        1.492847,
+        14.8114052
+      ],
+      "aim": [
+        -13.0285568,
+        1.492847,
+        15.18423
+      ],
+      "pose": "collar_extreme",
+      "lod": 2,
+      "animatorDisabledDuringHold": true,
+      "dedicatedReviewCamera": true,
+      "mainCameraNotModified": true
+    },
+    {
+      "kind": "capture",
+      "label": "original_ao",
+      "frame": 59,
+      "settledFrames": 6,
+      "ssaoActive": true,
+      "materialsLightsPoseCameraExact": true
+    },
+    {
+      "kind": "capture",
+      "label": "ao_off",
+      "frame": 65,
+      "settledFrames": 6,
+      "ssaoActive": false,
+      "materialsLightsPoseCameraExact": true
+    }
+  ],
+  "firstFrame": 53,
+  "lastFrame": 65,
+  "cleanup": true,
+  "featureAndDirtyFlagsExactlyRestored": true,
+  "assetsWritten": false
+}

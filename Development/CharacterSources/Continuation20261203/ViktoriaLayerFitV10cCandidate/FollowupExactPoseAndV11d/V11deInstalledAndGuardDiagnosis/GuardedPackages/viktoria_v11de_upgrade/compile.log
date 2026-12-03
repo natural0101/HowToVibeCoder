@@ -1,0 +1,1 @@
+D:\Codex\2026-11-30\x20\work\review_repair\hero_modular\viktoria_v11de_upgrade\Upgrade.cs(20,279): warning CS0618: 'EditorUtility.InstanceIDToObject(int)' is obsolete: 'InstanceIDToObject(int) is obsolete. Use EditorUtility.EntityIdToObject instead.'

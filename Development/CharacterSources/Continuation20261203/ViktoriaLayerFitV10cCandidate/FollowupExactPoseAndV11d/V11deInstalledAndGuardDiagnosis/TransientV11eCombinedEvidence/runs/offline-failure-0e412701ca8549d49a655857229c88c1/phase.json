@@ -1,0 +1,12 @@
+{
+  "status": "FAIL",
+  "runId": "offline-failure-0e412701ca8549d49a655857229c88c1",
+  "output": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\runs\\offline-failure-0e412701ca8549d49a655857229c88c1",
+  "pixelsDirectory": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-review-characters\\viktoria-v11e-combined\\offline-failure-0e412701ca8549d49a655857229c88c1",
+  "installationRequested": false,
+  "probeBeforePlayAndState": false,
+  "captures": [],
+  "error": "OFFLINE_INJECTED_NO_UNITY",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\hero_modular\\viktoria_v11e_combined_probe\\run_combined_phase.py\", line 51, in main\n    owner=owner_budget();report['owner']=owner;deadline=time.monotonic()+owner['phaseBudgetSeconds'];sys.path.insert(0,str(STAGE));from cli import command as raw_command\n          ^^^^^^^^^^^^^^\n  File \"C:\\Users\\se-20\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\mock.py\", line 1134, in __call__\n    return self._mock_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\se-20\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\mock.py\", line 1138, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\se-20\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\unittest\\mock.py\", line 1193, in _execute_mock_call\n    raise effect\nRuntimeError: OFFLINE_INJECTED_NO_UNITY\n",
+  "rootExitAndExactRestorePending": true
+}
