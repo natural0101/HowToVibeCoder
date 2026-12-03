@@ -11,6 +11,7 @@ namespace HowToVibeCoder.Floor3
     public sealed class MinerLeviathanBoss : MonoBehaviour, IDamageable
     {
         public Transform VisualRoot, CoreAnchor, ShaftCover;
+        public DepartmentShaftHatch ShaftHatch;
         public Transform[] CableTips = new Transform[4];
         public GameObject ProjectilePrefab;
         public Renderer CoreRenderer;
@@ -29,6 +30,7 @@ namespace HowToVibeCoder.Floor3
         private MaterialPropertyBlock _coreBlock;
         private int _coreMaterialIndex = -1;
         private DepartmentBossPresentation _presentation;
+        private string _introBannerText;
         private const float ParkDepth = 3.7f;
         private void Start() => Initialize();
         private void Initialize()
@@ -62,7 +64,8 @@ namespace HowToVibeCoder.Floor3
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.4f; Heat = 0;
             Park();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
-            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ОХЛАЖДЕНИЕ ОТКЛЮЧЕНО. МАЙНЕР-ЛЕВИАФАН ПОДНИМАЕТСЯ ИЗ ШАХТЫ!", "COOLING OFFLINE. THE MINER LEVIATHAN IS RISING FROM THE SHAFT!"), 4.5f);
+            _introBannerText=LocalizationDB.T("ОХЛАЖДЕНИЕ ОТКЛЮЧЕНО. МАЙНЕР-ЛЕВИАФАН ПОДНИМАЕТСЯ ИЗ ШАХТЫ!\nПробел — пропустить. Esc — пауза.", "COOLING OFFLINE. THE MINER LEVIATHAN IS RISING FROM THE SHAFT!\nSpace to skip. Esc to pause.", "冷却已关闭。矿工利维坦正从竖井升起！\n空格跳过，Esc 暂停。");
+            GameStateManager.Instance?.RequestBanner(_introBannerText, _intro);
         }
         private void Update()
         {
@@ -160,14 +163,22 @@ namespace HowToVibeCoder.Floor3
             }
             return true;
         }
+        public float IntroRemaining => _intro;
+        public void SkipEntrance()
+        {
+            if (!Active || Defeated || _intro <= 0) return;
+            _intro = 0;
+            AnimateEntrance();
+        }
         private void AnimateEntrance()
         {
                 float elapsed = 3.4f - _intro;
-                if (VisualRoot) { VisualRoot.gameObject.SetActive(elapsed >= .65f); VisualRoot.localPosition = _visualRest - Vector3.up * (1f - Mathf.Clamp01((elapsed - .65f) / 2.1f)) * ParkDepth; }
-                if (_intro <= 0) _presentation.SetColliders(true);
-                if (ShaftCover)
+                if (VisualRoot) { VisualRoot.gameObject.SetActive(elapsed >= .65f); VisualRoot.localPosition = _visualRest - Vector3.up * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elapsed - .65f) / 2.1f))) * ParkDepth; }
+                if (_intro <= 0) { _presentation.SetColliders(true); ClearIntroBanner(); }
+                float open = elapsed < .65f ? Mathf.SmoothStep(0, 1, elapsed / .65f) : elapsed < 2.75f ? 1f : Mathf.SmoothStep(1, 0, (elapsed - 2.75f) / .65f);
+                if(ShaftHatch)ShaftHatch.SetOpen(open);
+                else if (ShaftCover)
                 {
-                    float open = elapsed < .65f ? Mathf.SmoothStep(0, 1, elapsed / .65f) : elapsed < 2.75f ? 1f : Mathf.SmoothStep(1, 0, (elapsed - 2.75f) / .65f);
                     ShaftCover.localPosition = _coverRest + Vector3.right * (open * 8f);
                 }
         }
@@ -175,9 +186,17 @@ namespace HowToVibeCoder.Floor3
         {
             if (VisualRoot) { VisualRoot.localPosition = _visualRest - Vector3.up * ParkDepth; VisualRoot.gameObject.SetActive(false); }
             _presentation.SetColliders(false);
+            if(ShaftHatch)ShaftHatch.SetOpen(0);
         }
+        private void ClearIntroBanner()
+        {
+            if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
+            _introBannerText=null;
+        }
+        private void OnDisable()=>ClearIntroBanner();
         public void ResetEncounter()
         {
+            ClearIntroBanner();
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth; Heat = _frozen = _windup = _intro = 0; _attack = 2f;
             transform.position = _center; Park();
@@ -189,11 +208,13 @@ namespace HowToVibeCoder.Floor3
         public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, Position = transform.position, Rotation = transform.rotation };
         public void RestoreState(Snapshot saved)
         {
+            ClearIntroBanner();
             if (saved == null) return; Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
             Health = Mathf.Clamp(saved.Health, 0, MaxHealth); Heat = Mathf.Clamp(saved.Heat, 0, 100); _frozen = Mathf.Max(0, saved.Frozen);
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
             if (VisualRoot) VisualRoot.localPosition = _visualRest;
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
+            if(ShaftHatch)ShaftHatch.SetOpen(0);
             if (Defeated) _presentation.PowerDown(true);
             else if (!Active) Park();
             else if (_intro > 0) { _presentation.SetColliders(false); AnimateEntrance(); }

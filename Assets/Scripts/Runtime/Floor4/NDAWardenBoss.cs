@@ -11,6 +11,8 @@ namespace HowToVibeCoder.Floor4
     public sealed class NDAWardenBoss : MonoBehaviour, IDamageable
     {
         public Transform VisualRoot, UpperAnchor, GroundAnchor;
+        public Transform EntranceLeft, EntranceRight;
+        public float EntranceTravel = 1.65f;
         public Transform[] DroneAnchors = new Transform[4];
         public GameObject ProjectilePrefab;
         public float MaxHealth = 6600f, Health = 6600f, DroneMaxHealth = 650f;
@@ -26,15 +28,21 @@ namespace HowToVibeCoder.Floor4
         private readonly float[] _droneHealth = new float[4];
         private Vector3 _home, _ground, _upper, _lockedAim, _landingFrom, _chargeDirection;
         private Quaternion _homeRotation;
+        private Vector3 _visualRest, _entranceLeftRest, _entranceRightRest;
         private float _intro, _landing, _attack = 2f, _windup, _charge, _elapsed;
         private int _attackIndex, _droneCursor;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
+        private string _introBannerText;
+        private const float EntranceStep = .65f;
         private void Start() => Initialize();
         private void Initialize()
         {
             if (_initialized) return;
             _initialized = true; _home = transform.position; _homeRotation = transform.rotation;
+            if (VisualRoot) _visualRest = VisualRoot.localPosition;
+            if (EntranceLeft) _entranceLeftRest = EntranceLeft.localPosition;
+            if (EntranceRight) _entranceRightRest = EntranceRight.localPosition;
             _ground = GroundAnchor ? GroundAnchor.position : _home;
             _upper = UpperAnchor ? UpperAnchor.position : _home + new Vector3(0, 3.2f, -5f);
             for (int i = 0; i < 4; i++)
@@ -48,22 +56,23 @@ namespace HowToVibeCoder.Floor4
             }
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 3.2f; c.radius = .65f; c.center = Vector3.up * 1.6f; }
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
-            transform.position = _upper; _presentation.SetColliders(false);
+            transform.position = _upper; _presentation.SetColliders(false); ParkEntrance();
         }
         public void BeginEncounter()
         {
             if (Active || Defeated) return;
             Initialize(); _presentation.Restore(); Active = true; _intro = 3; _attack = 2;
-            transform.position = _upper;
+            transform.position = _upper; AnimateEntrance();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
-            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ДОПУСК ОТОЗВАН. ХРАНИТЕЛЬ NDA АКТИВИРОВАЛ ЧЕТЫРЕ КАМЕРЫ!", "CLEARANCE REVOKED. THE NDA WARDEN HAS ACTIVATED FOUR CAMERAS!"), 4f);
+            _introBannerText=LocalizationDB.T("ДОПУСК ОТОЗВАН. ХРАНИТЕЛЬ NDA АКТИВИРУЕТ ЧЕТЫРЕ КАМЕРЫ!\nПробел — пропустить. Esc — пауза.", "CLEARANCE REVOKED. THE NDA WARDEN IS ACTIVATING FOUR CAMERAS!\nSpace to skip. Esc to pause.", "权限已撤销。NDA 守卫正在启动四个摄像头！\n空格跳过，Esc 暂停。");
+            GameStateManager.Instance?.RequestBanner(_introBannerText, _intro);
         }
         private void Update()
         {
             if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
             if (!Active || !GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             float dt = Time.deltaTime; _elapsed += dt;
-            if (_intro > 0) { _intro -= dt; return; }
+            if (_intro > 0) { _intro = Mathf.Max(0, _intro - dt); AnimateEntrance(); return; }
             if (_landing > 0)
             {
                 _landing = Mathf.Max(0, _landing - dt);
@@ -176,13 +185,54 @@ namespace HowToVibeCoder.Floor4
             }
             return true;
         }
+        private void ParkEntrance()
+        {
+            if (VisualRoot) { VisualRoot.gameObject.SetActive(false); VisualRoot.localPosition = _visualRest + Vector3.back * EntranceStep; }
+            SetEntranceDoors(0f);
+            foreach (var anchor in DroneAnchors) if (anchor) anchor.gameObject.SetActive(false);
+        }
+        private void SetEntranceDoors(float open)
+        {
+            if (EntranceLeft) EntranceLeft.localPosition = _entranceLeftRest + Vector3.left * (EntranceTravel * open);
+            if (EntranceRight) EntranceRight.localPosition = _entranceRightRest + Vector3.right * (EntranceTravel * open);
+        }
+        public float IntroRemaining => _intro;
+        public void SkipEntrance()
+        {
+            if (!Active || Defeated || _intro <= 0) return;
+            _intro = 0;
+            AnimateEntrance();
+        }
+        private void AnimateEntrance()
+        {
+            float elapsed = 3f - _intro;
+            SetEntranceDoors(Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .6f)));
+            if (VisualRoot)
+            {
+                VisualRoot.gameObject.SetActive(elapsed >= .6f);
+                float entered = Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed - .6f) / 2f));
+                VisualRoot.localPosition = _visualRest + Vector3.back * ((1f - entered) * EntranceStep);
+            }
+            for (int i = 0; i < DroneAnchors.Length; i++)
+                if (DroneAnchors[i]) DroneAnchors[i].gameObject.SetActive(i < _droneHealth.Length && _droneHealth[i] > 0 && elapsed >= .6f + i * .35f);
+            _presentation.SetColliders(_intro <= 0);
+            if(_intro <= 0)ClearIntroBanner();
+        }
         private static void ClearProjectiles() { foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject); }
+        private void ClearIntroBanner()
+        {
+            if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
+            _introBannerText=null;
+        }
+        private void OnDisable()=>ClearIntroBanner();
         public void ResetEncounter()
         {
+            ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = Defeated = false; Health = MaxHealth;
             _intro = _landing = _windup = _charge = _elapsed = 0; _attack = 2; _attackIndex = _droneCursor = 0;
             transform.SetPositionAndRotation(_upper, _homeRotation); _presentation.SetColliders(false);
-            for (int i = 0; i < 4; i++) { _droneHealth[i] = DroneMaxHealth; if (i < DroneAnchors.Length && DroneAnchors[i]) DroneAnchors[i].gameObject.SetActive(true); }
+            for (int i = 0; i < 4; i++) { _droneHealth[i] = DroneMaxHealth; if (i < DroneAnchors.Length && DroneAnchors[i]) DroneAnchors[i].gameObject.SetActive(false); }
+            ParkEntrance();
             ClearProjectiles(); StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
         [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Landing, Intro; public float[] DroneHealth; public Vector3 Position, LandingFrom; public Quaternion Rotation; }
@@ -190,6 +240,7 @@ namespace HowToVibeCoder.Floor4
         public void RestoreState(Snapshot saved)
         {
             if (saved == null) return;
+            ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             for (int i = 0; i < 4; i++)
             {
@@ -198,8 +249,10 @@ namespace HowToVibeCoder.Floor4
             }
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _landing = Mathf.Clamp(saved.Landing, 0, 2); _landingFrom = saved.LandingFrom;
             _attack = 2; _intro = Mathf.Clamp(saved.Intro, 0, 3); _windup = _charge = 0;
-            if (Defeated) _presentation.PowerDown(true);
-            else if (!Active) { transform.position = _upper; _presentation.SetColliders(false); }
+            if (Defeated) { SetEntranceDoors(1f); _presentation.PowerDown(true); }
+            else if (!Active) { transform.position = _upper; _presentation.SetColliders(false); ParkEntrance(); }
+            else if (_intro > 0) AnimateEntrance();
+            else { SetEntranceDoors(1f); if (VisualRoot) VisualRoot.localPosition = _visualRest; }
         }
     }
 }

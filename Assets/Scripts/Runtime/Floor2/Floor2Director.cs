@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Floor2
         public static Floor2Director Instance { get; private set; }
         public Transform EntryAnchor;
         public HRDirectorBoss Boss;
+        public HowToVibeCoder.Floor2.DepartmentArenaLock Arena;
         public bool Briefed, Finished;
         public int CompletedNodes, EmployeeRecords, FrogsDelivered, Verdict;
         public bool InterviewVerified, CatRecruited;
@@ -150,7 +151,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first."); return false; }
             if (!Boss || Boss.Defeated) return false;
-            Boss.BeginEncounter(); return true;
+            if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); return true;
         }
         public void BossCompleted()
         {
@@ -200,6 +201,7 @@ namespace HowToVibeCoder.Floor2
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
             Boss?.RestoreState(saved.Boss);
+            if (Arena) Arena.RestoreAfterLoad();
             foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
             {
                 var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e.Role == employee.Role);

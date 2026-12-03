@@ -1,0 +1,115 @@
+ENV-01: original eleven signage categories
+Review date: 2026-12-03
+Status: all eleven original categories have scoped Editor visual acceptance.
+Windows standalone and installer acceptance remain separate and pending.
+
+Scope
+This document records the eleven categories originally grouped under ENV-01.
+It does not accept overall floor composition, characters, campaign completion,
+performance, or the remaining independent-review findings. Validator PASS alone
+was not used as visual evidence. Final inspections used fresh PlayMode images
+after the relevant saved scene changes. Images and private QA state are not
+included in this document.
+
+1. F1 EastOfficeWingPlaque and WestOfficeWingPlaque
+   Both anchors moved from Z9.02 to Z8.05. Four physical faces retain their
+   1.65 m width. Eight concealed wall pads connect folded bronze returns to
+   the original wall bays. Original east/west viewing angles and outer faces
+   show complete plates and complete Russian captions clear of the pillars.
+   Evidence labels: wing-signs-installed-01, sign_east_original,
+   sign_west_original, sign_east_outer, sign_west_outer.
+
+2. F1 tech_section_gate, separate east and west approaches
+   Both gate plates are framed physical assemblies with mounting bridges on
+   central mullions. They are no longer unsupported plates pasted onto glass.
+   These are two separate gates, not two faces of one gate.
+   Evidence labels: locale-f1-01/sign_north_gate;
+   signs-f1-zh-final-01/sign_west_gate.
+
+3. F1 north lintel title
+   arch_tech_section is centred above the north entry, with a complete physical
+   plate and readable inscription.
+   Evidence label: locale-f1-01/sign_north_gate.
+
+4. F1 ExitBlade and suspension rods
+   The exit blade is visibly below the ceiling rail, with clean glyphs and
+   no visible intersection between its supports and CoveLens.
+   Evidence label: locale-f1-01/sign_ground_hall.
+
+5. F1 stair_mid_sign
+   Supported right arrow U+2192 replaces unsupported U+2197. Close views show
+   the whole plaque and clean arrow. Russian and Chinese captions fit; the
+   separate missing Chinese localization was also corrected and rechecked.
+   Evidence labels: wing-signs-installed-01/sign_stair_arrow;
+   signs-f1-zh-final-01/sign_stair_arrow.
+
+6. F2 F2_EntranceTitle
+   The whole entrance title is visible from intake beyond reception framing.
+   Evidence label: locale-f2-02/f2_intake.
+
+7. F2 F2_RetroPrompt and monitor
+   Plaque and labelled monitor are side by side, with complete readable
+   content; neither obscures the other.
+   Evidence label: locale-f2-02/f2_retro_sign.
+
+8. F3 F3_ValveLabel0..2
+   All three compact plates are readable on physical stems and bases beside
+   their valves, without oversized plates spanning valve bodies.
+   Evidence labels: signs-f3-focused-01/valve_0, valve_1, valve_2.
+
+9. F4 F4_Archive
+   The previous inscription was inside the wall. A first preview exposed the
+   caption but still intersected a narrow wall-module closure. The accepted
+   correction checks the full plate footprint against overlapping wall
+   triangles, including that closure, rather than relying only on sparse rays.
+   Plate centre X25.7845; back X25.7875; foremost closure X25.8025.
+   The complete plate has at least 14.999 mm wall clearance. Four turned
+   spacers of nominal 53.5 mm body length reach the cassette faces. The final
+   saved/reopened scene shows an unbroken plate and complete caption above
+   cabinets, with the wall joint behind it.
+   Evidence label: archive-installed-01/archive_sign.
+
+10. F4 physical F4_Polygraph inscription
+    The label is mounted over the entry at lintel height and faces the
+    approach. The entire caption and plate are readable.
+    Evidence label: signs-f4-focused-01/polygraph_header.
+
+11. F4 Coffee and ToolSupply desk stands
+    Two complete readable labels rest on the supply desktop in physical
+    folded stands with visible feet/contact.
+    Evidence label: signs-f4-focused-01/supply_stands.
+
+Separate ENV-02 scope: F1 server display
+InstallLoreScreen now uses the manufactured f1_noc_display GLB. The saved
+scene contains four instances. Fresh front/profile views show a recessed LCD,
+thick housing, mounting ears and fasteners; the telemetry is readable.
+Evidence labels: wing-signs-installed-01/server_noc and server_noc_profile.
+This accepts only the F1 server-display portion of ENV-02, not unrelated F4
+props or the NDA book. The remaining PrimitiveType.Quad in SceneFixesUtility
+is furniture ContactShadowAO, not the server display.
+
+Durable source changes from this review
+- Floor1SceneBuilder.Parity.cs: all three wing-position coordinates and
+  concealed wall mounts agree with the accepted saved F1 scene.
+- EnvironmentReviewValidator.cs: selects actual TravertinePillar/PillarBronze
+  objects and checks wing-edge sightlines. Its report still explicitly
+  requires fresh visual review.
+- UpperFloorSceneBuilder.cs: archive plate position and short standoffs match
+  the accepted saved F4 scene.
+- OfficeSignageBuilder.cs: optional spacerDepth; the default preserves the
+  existing F2 standoff depth and centre exactly.
+
+Verification performed
+Source and external transaction compilation succeeded. Independent CPU
+geometry checks reproduced old wing occlusion and archive-wall/closure
+intersections, then checked the accepted geometry. Guarded source installation
+tests passed, including injected second-file replacement failure and rollback.
+Root-owned installation saved, unloaded, reimported and reopened each changed
+scene, comparing transforms, lights, colliders, meshes and material references.
+F1 retained 1,255 original colliders; F4 retained 314. Fresh installed images
+were visually reviewed after persistence checks.
+
+Freeze boundary
+The reviewed geometry is frozen for Windows validation. Do not equate this
+Editor-only acceptance with acceptance of the executable or installer. Carry
+these exact signage and server-display views into standalone verification.

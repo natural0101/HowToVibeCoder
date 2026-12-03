@@ -64,6 +64,14 @@ namespace HowToVibeCoder.Core
 
         private static readonly (string MatchToken, string BaseKey, bool OriginalIsEn)[] GlbSignRules =
         {
+            ("Biometric status", "review_biometric", false),
+            ("Remote laptop embedded display", "review_remote_lcd", false),
+            ("Embedded sprint display", "review_sprint_display", false),
+            ("Poster_EditorialPrint", "review_f1_poster", false),
+            ("PorcelainBoard", "review_f1_whiteboard", false),
+            ("StickyNotes", "review_f1_sticky", false),
+            ("LiftBacklitMarqueeInk", "review_f1_lift_marquee", false),
+            ("F1ExactDialTexture", "review_f1_lift_dial", false),
             ("Printed agreement", "review_agreement", false),
             ("LCD audit_0.png", "review_audit_0", false),
             ("LCD audit_1.png", "review_audit_1", false),
@@ -138,6 +146,7 @@ namespace HowToVibeCoder.Core
             { "РЕМОНТ", ("REPAIR", "检修") },
             { "HR  ВЕРОНИКА", ("HR  VERONIKA", "人事  维罗妮卡") },
             { "ТЕХ. ЧАСТЬ\nДОСТУП СБ", ("TECH SECTION\nSECURITY ACCESS", "技术区\n安保门禁") },
+            { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →", ("FLOOR 1   /   ENTROPIC OFFICE →", "1楼   /   熵能办公区 →") },
             { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» ↗", ("FLOOR 1   /   ENTROPIC OFFICE ↗", "1楼   /   熵能办公区 ↗") },
             { "HR: ТАРО", ("HR: TAROT", "人事：塔罗") },
             { "ЭНТРОПИК БУФЕТ 24/7", ("ENTROPIC BUFFET 24/7", "熵能24小时食堂") },
@@ -162,7 +171,7 @@ namespace HowToVibeCoder.Core
 
         public static WorldSignLocalizer EnsureInScene()
         {
-            if (Instance != null) return Instance;
+            if (Instance != null) { Instance.InitializeAndApply(); return Instance; }
             var existing = FindFirstObjectByType<WorldSignLocalizer>();
             if (existing != null)
             {
@@ -215,6 +224,21 @@ namespace HowToVibeCoder.Core
             foreach (var material in owned)
                 if (material) { if (Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
             _localizedMaterialCopies.Clear();
+        }
+
+        private static bool MatchesGlbSignRule(string token, string key, string materialName, string textureName, string sceneName)
+        {
+            // Only the F1 source face carries this word; upper-floor faces encode
+            // different highlights and must never match by shared material name.
+            if (key == "review_f1_lift_dial" || key == "review_f1_lift_marquee")
+            {
+                if (!string.Equals(sceneName, "Floor1_Entropic", StringComparison.Ordinal)) return false;
+                if (key == "review_f1_lift_dial")
+                    return string.Equals(textureName, "dial_albedo", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(textureName, "tex_135f0fe797f1", StringComparison.OrdinalIgnoreCase);
+            }
+            return materialName.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   textureName.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void InitializeAndApply()
@@ -324,8 +348,7 @@ namespace HowToVibeCoder.Core
                     for (int k = 0; k < GlbSignRules.Length; k++)
                     {
                         var rule = GlbSignRules[k];
-                        if (matName.IndexOf(rule.MatchToken, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            texName.IndexOf(rule.MatchToken, StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (MatchesGlbSignRule(rule.MatchToken, rule.BaseKey, matName, texName, rend.gameObject.scene.name))
                         {
                             if (Application.isPlaying)
                             {

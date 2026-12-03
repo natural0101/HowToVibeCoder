@@ -875,7 +875,7 @@ namespace HowToVibeCoder.Editor
                 "WestOfficeWingPlaque",
                 "arch_entropic_office_w",
                 "ОФИС «ЭНТРОПИК»",
-                new Vector3(-9.60f, 3.55f, 9.02f),
+                new Vector3(-9.60f, 3.55f, 8.05f),
                 -90f,
                 1.65f,
                 0.27f,
@@ -886,7 +886,7 @@ namespace HowToVibeCoder.Editor
                 "EastOfficeWingPlaque",
                 "arch_entropic_office_e",
                 "ОФИС «ЭНТРОПИК»",
-                new Vector3(9.60f, 3.55f, 9.02f),
+                new Vector3(9.60f, 3.55f, 8.05f),
                 90f,
                 1.65f,
                 0.27f,
@@ -1208,6 +1208,17 @@ namespace HowToVibeCoder.Editor
                 carrier.transform.localScale=new Vector3(w,h/.40f,.020f/.032f);
                 var edge=SaveGeneratedMat("SignBrushedBronzeReturn",RuntimeModelLoader.CreateUrpLitMaterial(new Color32(155,132,91,255),.72f,.32f));
                 foreach(var renderer in carrier.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=edge;
+                if(name=="arch_entropic_office_w" || name=="arch_entropic_office_e")
+                {
+                    // Concealed cassette pads bridge the 3 mm return-to-wall gap.
+                    foreach(int side in new[]{-1,1})
+                    {
+                        var mount=PlaceModel(parent,"plaque_bezel",face+q*new Vector3(side*.55f,0,.005f),0,"Floor1_AAA/Arch_Detail");
+                        mount.name="ConcealedWingWallMount";mount.transform.rotation=q;
+                        mount.transform.localScale=new Vector3(.10f,.06f/.40f,.012f/.032f);
+                        foreach(var renderer in mount.GetComponentsInChildren<Renderer>())renderer.sharedMaterial=edge;
+                    }
+                }
             }
             var plate=PlaceModel(parent,"plaque_bezel",face,0,"Floor1_AAA/Arch_Detail");
             plate.name=name+"SatinPlate";
@@ -1301,7 +1312,7 @@ namespace HowToVibeCoder.Editor
                 if(old.name=="arch_entropic_office_w" || old.name=="arch_entropic_office_e")
                 {
                     float side=old.name.EndsWith("_e") ? 1f : -1f;
-                    face=new Vector3(side*9.60f,3.55f,9.02f)-text.transform.forward*.128f;
+                    face=new Vector3(side*9.60f,3.55f,8.05f)-text.transform.forward*.128f;
                 }
                 if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
                 if(old.name=="ExitBlade")face=new Vector3(-6.42f,-3.8f+2.91f,-.09f);

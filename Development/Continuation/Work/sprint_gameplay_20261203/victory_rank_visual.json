@@ -1,0 +1,41 @@
+{
+  "status": "SCOPED_EDITOR_VISUAL_PASS",
+  "scope": "Final Victory rank after genuine completed-save load, RU/EN/ZH 1920x1080 and 1280x720",
+  "rootViewedImages": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\ru_1920.png",
+      "sha256": "c5fc5ac911527ae79cd6fdfd406dd619e76b4d144b5378b51d940d9712fbcca7"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\ru_1280.png",
+      "sha256": "28d1f71fe2fc48d6d5fe6e861682753a5f883049d406ac4abef57064ad1ddca9"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\en_1920.png",
+      "sha256": "83b0b2f7fdb0bd1dc45be0ddf166f3e29b1757815ae7ae79414f5069c5c7b19d"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\en_1280.png",
+      "sha256": "cd71692f748d9dcfb5da663f3b5c2d66902cb58691bbcdf79dd721df938745c9"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\zh_1920.png",
+      "sha256": "4da4fb42900dd4a0d530410d65d5ffa771576a38666b40e7d5a92e57c520407a"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\victory-rank-01\\zh_1280.png",
+      "sha256": "c8d89153d630566b64851afe13cbf5905707044c65862a3026e06964dbbeb72a"
+    }
+  ],
+  "rank": "B",
+  "score": 79,
+  "nativeExit": 0,
+  "ownerStateRestore": "exact",
+  "layoutObservation": "All six rendered rank values, explanation lines and buttons visible. Noto preferred line height70 exceeds rank rect62 but actual B glyph is fully visible; no blanket preferred-size assertion.",
+  "notProofOf": [
+    "standalone",
+    "ordinary OS input",
+    "full campaign after changes",
+    "F1 poster layout"
+  ]
+}

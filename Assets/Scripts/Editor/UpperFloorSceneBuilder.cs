@@ -33,9 +33,9 @@ namespace HowToVibeCoder.Editor
         static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
 
         [MenuItem("HowToVibeCoder/Build Floor 3 Fintech Scene")]
-        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();DepartmentEnvironmentFitoutBuilder.Build(3,_props);Systems();Lighting();Save(Floor3Path);}
+        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();DepartmentEnvironmentFitoutBuilder.Build(3,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(3);Save(Floor3Path);}
         [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
-        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();DepartmentEnvironmentFitoutBuilder.Build(4,_props);Systems();Lighting();Save(Floor4Path);}
+        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();DepartmentEnvironmentFitoutBuilder.Build(4,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(4);SecurityWorkZonesBuilder.Build();Save(Floor4Path);}
 
         static void Begin(int floor)
         {
@@ -343,7 +343,8 @@ namespace HowToVibeCoder.Editor
             CommonPortals();
             Place("f4_room_header",new Vector3(-15,0,-4),0,parent:_root);
             Label("F4_Polygraph","ПОЛИГРАФ / КОМПЛАЕНС",new Vector3(-15,2.65f,-3.891f),180,1.8f);
-            Label("F4_Archive","АРХИВ СОГЛАШЕНИЙ",new Vector3(25.896f,2.85f,-9),90,2.2f);
+            OfficeSignageBuilder.StandoffPlate(_props,"F4_Archive","АРХИВ СОГЛАШЕНИЙ",new Vector3(25.7845f,2.85f,-9),Quaternion.Euler(0,90,0),2.2f,.23f,
+                new Color32(171,186,192,255),new Color32(18,30,38,255),spacerDepth:.0535f);
             Label("F4_Balcony","НАБЛЮДЕНИЕ / ВЕРХНИЙ ЯРУС",new Vector3(0,4.45f,-23.896f),180,2.8f);
         }
         static Floor4Station S4(Floor4StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)

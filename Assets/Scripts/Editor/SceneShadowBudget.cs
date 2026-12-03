@@ -90,7 +90,7 @@ namespace HowToVibeCoder.Editor
             {
                 case 1:return n=="Amber cross key" || n=="Crimson flank" || n=="Header steel rim";
                 case 2:return n=="Floor2_InteriorKey_0" || n=="Floor2_InteriorKey_3" || n=="Floor2_InteriorKey_6" || n=="Floor2_InteriorKey_7";
-                case 3:return n=="KristinaBriefingKey" || (n=="TradingTask" && Mathf.Abs(p.x+15)<.01f);
+                case 3:return n=="KristinaBriefingKey" || n.StartsWith("TradingRowKey_",StringComparison.Ordinal) || (n=="TradingTask" && Mathf.Abs(p.x+15)<.01f);
                 case 4:return n=="ViktoriaBriefingKey" || (n=="SecurityRoute" && (Mathf.Abs(p.z-8)<.01f || Mathf.Abs(p.z+8)<.01f)) || (n=="SecurityWorkstation" && p.x>0 && p.z>0);
                 default:throw new ArgumentOutOfRangeException(nameof(floor));
             }

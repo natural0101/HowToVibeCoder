@@ -197,10 +197,31 @@ def f4floor():
     flooruv(box('Resin security floor',(0,0,-.08),(2,2,.16),floormaterial(4),0))
 
 def f4wall():
-    box('Structural security wall',(0,0,2.4),(4,.20,4.8),black,.02)
-    for x in [-1,1]:
-        for z in [1.2,3.6]:box('Ceramic armour panel',(x,-.12,z),(1.965,.10,2.35),white,.028)
-    box('Security wall shadowline',(0,-.18,.18),(3.92,.035,.15),black,.008)
+    # Replacement cassettes and real edge closures; preserve old collision envelope exactly.
+    def _cassette_box(name,center,size,material,bevel=.004):
+        o=box(name,center,size,material,bevel)
+        for modifier in o.modifiers:
+            if modifier.type=='BEVEL':modifier.segments=2
+        return o
+    backing=black # Preserve the exact material slot expected by DepartmentWallMaterialBuilder.
+    panel=mat('Security cassette powdercoat',(178,190,196),.08,.60)
+    edge=mat('Security folded edge metal',(91,105,114),.65,.42)
+    # Substrate ends inside closure profiles: never overlap visible coplanar end/top faces.
+    _cassette_box('Structural security wall',(0,0,2.3675),(3.964,.16,4.735),backing,.01)
+    # 1m-wide replaceable cassettes on BOTH sides: no exposed blank back of corridor partitions.
+    # 18mm vertical /20mm horizontal recessed fixing joints. No applied decals or decorative greebles.
+    for side in [-1,1]:
+        depth=.08 if side<0 else .02;center=-.12 if side<0 else .09
+        for col,x in enumerate([-1.485,-.495,.495,1.485]):
+            for row,z in enumerate([.7975,1.9225,3.0475,4.1725]):
+                _cassette_box('Security removable cassette %d %d %d'%(side,col,row),(x,center,z),(.972,depth,1.105),panel,.004)
+    # Wrapped end profiles make the partition thickness and finished top legible.
+    for side in [-1,1]:
+        _cassette_box('Security end closure',(side*1.991,-.04875,2.4),(.018,.2975,4.8),edge,.003)
+    # Exact old envelope: X +/-2, Z0..4.8, depth -0.1975..+0.1 in Blender coordinates.
+    _cassette_box('Security front plinth',(0,-.13875,.1075),(3.964,.1175,.215),edge,.004)
+    _cassette_box('Security rear plinth',(0,.09,.1075),(3.964,.02,.215),edge,.004)
+    _cassette_box('Security top closure',(0,-.04875,4.7675),(3.964,.2975,.065),edge,.004)
 
 def rib():
     tube('Security portal rib',[(-2.2,0,0),(-2.2,0,3.6),(-1.6,0,4.3),(1.6,0,4.3),(2.2,0,3.6),(2.2,0,0)],.15,white,4)

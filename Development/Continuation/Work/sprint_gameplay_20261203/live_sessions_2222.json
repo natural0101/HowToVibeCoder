@@ -1,0 +1,90 @@
+[
+  {
+    "run": "arena-f3-mechanisms-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f3-mechanisms-01\\phase-receipt.json",
+    "result": "PASS",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f2-mechanisms-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f2-mechanisms-01\\phase-receipt.json",
+    "result": "PASS",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f3-saved-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f3-saved-01\\save-phase.json",
+    "result": "PASS_SAVED_RELOADED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f2-mechanisms-02",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f2-mechanisms-02\\phase-receipt.json",
+    "result": "PASS",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f2-saved-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f2-saved-01\\save-phase.json",
+    "result": "PASS_SAVED_RELOADED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f4-mechanisms-03",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f4-mechanisms-03\\phase-receipt.json",
+    "result": "PASS",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f4-saved-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f4-saved-01\\save-phase.json",
+    "result": "PASS_SAVED_RELOADED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "locale-f1-print-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\locale-f1-print-01\\receipt.json",
+    "result": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "wing-signs-preview-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\wing-signs-preview-01\\receipt.json",
+    "result": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "wing-signs-installed-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\wing-signs-installed-01\\receipt.json",
+    "result": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  },
+  {
+    "run": "arena-f3-installed-01",
+    "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f3-installed-01\\phase-receipt.json",
+    "result": "PASS",
+    "nativeExit0": true,
+    "ownerStateExact": true,
+    "scope": "Editor targeted checks, NOT standalone/full earned campaign"
+  }
+]

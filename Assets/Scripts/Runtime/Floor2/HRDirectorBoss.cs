@@ -32,6 +32,7 @@ namespace HowToVibeCoder.Floor2
         private int _attackIndex;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
+        private string _introBannerText;
         private void Start() => Initialize();
         private void Initialize()
         {
@@ -63,7 +64,8 @@ namespace HowToVibeCoder.Floor2
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
             AnimateEntrance();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
-            GameStateManager.Instance?.RequestBanner(LocalizationDB.T("МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!", "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!"), 5f);
+            _introBannerText=LocalizationDB.T("МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!", "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!");
+            GameStateManager.Instance?.RequestBanner(_introBannerText, _intro);
         }
         private void Update()
         {
@@ -146,6 +148,7 @@ namespace HowToVibeCoder.Floor2
                 CeilingHatch.localPosition = _hatchRest + Vector3.right * (open * 4.5f);
             }
             if (_bodyCollider) _bodyCollider.enabled = _intro <= 0;
+            if (_intro <= 0) ClearIntroBanner();
         }
         public void Flash(float duration)
         {
@@ -201,8 +204,15 @@ namespace HowToVibeCoder.Floor2
             if (VisualRoot) { VisualRoot.localPosition = _visualRest + Vector3.up * CeilingParkHeight; VisualRoot.gameObject.SetActive(false); }
             _presentation.SetColliders(false);
         }
+        private void ClearIntroBanner()
+        {
+            if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
+            _introBannerText=null;
+        }
+        private void OnDisable()=>ClearIntroBanner();
         public void ResetEncounter()
         {
+            ClearIntroBanner();
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth;
             for (int i = 0; i < 3; i++) { MonitorHealth[i] = MonitorMaxHealth; if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(true); }
@@ -221,6 +231,7 @@ namespace HowToVibeCoder.Floor2
         public void RestoreState(Snapshot saved)
         {
             if (saved == null) return;
+            ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             for (int i = 0; i < 3; i++)
             {
@@ -229,7 +240,7 @@ namespace HowToVibeCoder.Floor2
             }
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f; _windup = 0f;
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
-            if (Defeated) { _intro = 0; _presentation.PowerDown(true); }
+            if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
             else if (_intro > 0) AnimateEntrance();
             else { bool parked = CeilingHatch && !Active && !Defeated; if (VisualRoot) VisualRoot.localPosition = _visualRest + (parked ? Vector3.up * CeilingParkHeight : Vector3.zero); if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; if (_bodyCollider) _bodyCollider.enabled = !parked; if (parked) Park(); }
         }

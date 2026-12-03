@@ -1,0 +1,116 @@
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Player;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    // Same control-hold pattern as the F1 intro, without moving the player, changing equipment,
+    // changing time scale or introducing another encounter clock. The boss owns/saves Intro.
+    [DefaultExecutionOrder(1100)]
+    public sealed class DepartmentBossIntro : MonoBehaviour
+    {
+        public MinerLeviathanBoss Leviathan;
+        public NDAWardenBoss Warden;
+        public Transform CameraStart, CameraEnd, LookTarget, MotorPosition;
+        public Light EntranceLight;
+        public float ShotFov = 54f, LightIntensity = 3f;
+        public bool IsPresenting { get; private set; }
+        PlayerFPSController player;
+        WeaponSystem weapon;
+        Camera shotCamera;
+        Vector3 cameraLocalPosition;
+        Quaternion cameraLocalRotation;
+        float cameraFov;
+        bool playerEnabled, weaponEnabled, viewmodelActive;
+        int startedFrame;
+        bool skipRequested;
+        float Remaining => Leviathan ? Leviathan.IntroRemaining : Warden ? Warden.IntroRemaining : 0f;
+        float Duration => Leviathan ? 3.4f : 3f;
+        bool BossActive => Leviathan ? Leviathan.Active : Warden && Warden.Active;
+
+        void Update()
+        {
+            if (!IsPresenting) return;
+            var g = GameStateManager.Instance;
+            if (!g) { RestoreControl(); return; }
+            if (g.CurrentScreen != GameScreen.Playing && g.CurrentScreen != GameScreen.Pause && g.CurrentScreen != GameScreen.Settings)
+            { RestoreControl(); return; }
+            if (g.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Escape))
+            {
+                if (g.CurrentScreen == GameScreen.Playing) g.SetScreen(GameScreen.Pause);
+                else if (g.CurrentScreen == GameScreen.Pause) g.SetScreen(GameScreen.Playing);
+                return;
+            }
+            if (g.CurrentScreen == GameScreen.Playing && Time.frameCount > startedFrame && GameInput.GetKeyDown(KeyCode.Space)) skipRequested = true;
+        }
+
+        void LateUpdate()
+        {
+            var g = GameStateManager.Instance;
+            if (!g) { RestoreControl(); return; }
+            if (!IsPresenting && BossActive && Remaining > 0 && g.CurrentScreen == GameScreen.Playing) Begin();
+            if (!IsPresenting)
+            {
+                if (EntranceLight) { EntranceLight.enabled = BossActive; EntranceLight.intensity = LightIntensity; }
+                return;
+            }
+            if (!player || player != PlayerFPSController.Instance || !shotCamera) { RestoreControl(); return; }
+            // Screen callbacks may reveal the viewmodel even while its controller is held.
+            player.enabled = false;
+            if (weapon) { weapon.enabled = false; if (weapon.ViewmodelAnchor) weapon.ViewmodelAnchor.gameObject.SetActive(false); }
+            if (skipRequested && g.CurrentScreen == GameScreen.Playing)
+            {
+                if (Leviathan) Leviathan.SkipEntrance();
+                else if (Warden) Warden.SkipEntrance();
+                skipRequested = false;
+            }
+            if (!BossActive || Remaining <= 0) { RestoreControl(); return; }
+            if (g.CurrentScreen != GameScreen.Playing) return;
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(1f - Remaining / Duration));
+            shotCamera.transform.position = Vector3.Lerp(CameraStart.position, CameraEnd.position, t);
+            shotCamera.transform.rotation = Quaternion.LookRotation(LookTarget.position - shotCamera.transform.position, Vector3.up);
+            shotCamera.fieldOfView = ShotFov;
+            if (EntranceLight) { EntranceLight.enabled = true; EntranceLight.intensity = LightIntensity * Mathf.Clamp01((Duration - Remaining) / .4f); }
+        }
+
+        void Begin()
+        {
+            player = PlayerFPSController.Instance;
+            if (!player || !player.PlayerCamera || !CameraStart || !CameraEnd || !LookTarget) return;
+            shotCamera = player.PlayerCamera;
+            weapon = player.GetComponent<WeaponSystem>();
+            cameraLocalPosition = shotCamera.transform.localPosition; cameraLocalRotation = shotCamera.transform.localRotation; cameraFov = shotCamera.fieldOfView;
+            playerEnabled = player.enabled; player.enabled = false;
+            if (weapon)
+            {
+                weaponEnabled = weapon.enabled; weapon.enabled = false;
+                if (weapon.ViewmodelAnchor) { viewmodelActive = weapon.ViewmodelAnchor.gameObject.activeSelf; weapon.ViewmodelAnchor.gameObject.SetActive(false); }
+            }
+            startedFrame = Time.frameCount; skipRequested = false; IsPresenting = true;
+            // Existing mixer/3D pool provides owner volume settings and pause/resume behavior.
+            if (MotorPosition) StudioAudioSystem.Instance?.PlaySfxAtPoint("door_slide", MotorPosition.position, .85f, Leviathan ? .65f : .85f);
+        }
+
+        void RestoreControl()
+        {
+            if (!IsPresenting) return;
+            IsPresenting = false; skipRequested = false;
+            if (shotCamera) { shotCamera.transform.localPosition = cameraLocalPosition; shotCamera.transform.localRotation = cameraLocalRotation; shotCamera.fieldOfView = cameraFov; }
+            if (player) player.enabled = playerEnabled;
+            if (weapon)
+            {
+                weapon.enabled = weaponEnabled;
+                var g = GameStateManager.Instance;
+                if (weapon.ViewmodelAnchor) weapon.ViewmodelAnchor.gameObject.SetActive(viewmodelActive && g && g.CurrentScreen == GameScreen.Playing);
+            }
+            if (EntranceLight) { EntranceLight.enabled = BossActive; EntranceLight.intensity = LightIntensity; }
+            shotCamera = null; player = null; weapon = null;
+        }
+
+        void OnDisable() => RestoreControl();
+        void OnDestroy() => RestoreControl();
+    }
+}

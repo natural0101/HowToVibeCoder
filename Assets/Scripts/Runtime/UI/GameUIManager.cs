@@ -5408,9 +5408,9 @@ namespace HowToVibeCoder.UI
             _panels[GameScreen.Victory] = root;
 
             var mid = new Vector2(0.5f, 0.5f);
-            // Wide 2-column showcase card (1160 x 680)
+            // Ending poster and a taller shift receipt with the persistent result rank.
             var card = CreateIndieSliced(root.transform, "VictoryReceiptCard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
-                Vector2.zero, new Vector2(1160f, 680f), mid, mid, mid);
+                Vector2.zero, new Vector2(1160f, 800f), mid, mid, mid);
             AddIndieTapeStrip(card.transform, "VicTapeTL", new Vector2(30f, -14f), new Vector2(0f, 1f), 26f, 152f);
             AddIndieTapeStrip(card.transform, "VicTapeBR", new Vector2(-34f, 20f), new Vector2(1f, 0f), 24f, 144f);
 
@@ -5476,7 +5476,7 @@ namespace HowToVibeCoder.UI
             captionSub.resizeTextMaxSize = 14;
 
             // ---- RIGHT COLUMN (460 x 540): STAMP + VERDICT + SHIFT RECEIPT + CTA BUTTONS ----
-            var rightCol = CreateBox(card.transform, "VictoryRightColumn", new Vector2(668f, -68f), new Vector2(460f, 540f),
+            var rightCol = CreateBox(card.transform, "VictoryRightColumn", new Vector2(668f, -68f), new Vector2(460f, 660f),
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             rightCol.GetComponent<Image>().raycastTarget = false;
 
@@ -5504,23 +5504,37 @@ namespace HowToVibeCoder.UI
 
             // Warm kraft receipt summary tray
             var receipt = CreateIndieSliced(rightCol.transform, "ReceiptKraft", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
-                new Vector2(0f, -118f), new Vector2(460f, 274f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, -118f), new Vector2(460f, 394f), Vector2.up, Vector2.up, Vector2.up);
             receipt.GetComponent<Image>().raycastTarget = false;
 
+            CreateIndieText(receipt.transform, "ResultRankLabel",
+                LocalizationDB.T("ИТОГОВЫЙ РАНГ", "FINAL RANK", "最终评级"),
+                22, IndieInk, new Vector2(22f, -16f), new Vector2(306f, 32f), heavy: true);
+            CreateIndieText(receipt.transform, "ResultRankValue", "D",
+                48, IndieInk, new Vector2(338f, -12f), new Vector2(100f, 62f), TextAnchor.MiddleCenter, heavy: true);
+            CreateIndieText(receipt.transform, "ResultRankProgress", "",
+                16, IndieMuted, new Vector2(22f, -50f), new Vector2(310f, 28f), heavy: false);
+            var rankCriteria = CreateIndieText(receipt.transform, "ResultRankCriteria",
+                LocalizationDB.T("Каждые $100: +1. Кадр, сданный в HR: +4.\nСияющий кадр: +12.",
+                    "Each $100: +1. Coder handed to HR: +4.\nShiny coder: +12.",
+                    "每赚取$100：+1。交给HR的程序员：+4。\n闪光程序员：+12。"),
+                15, IndieMuted, new Vector2(22f, -82f), new Vector2(416f, 48f), heavy: false);
+            rankCriteria.horizontalOverflow = HorizontalWrapMode.Wrap;
+
             _victoryTimeValue = CreateVictoryStatRow(receipt.transform, "RowTime",
-                LocalizationDB.T("ВРЕМЯ СМЕНЫ", "SHIFT TIME", "班次耗时"), "00:00", IndieAmber, -16f, 424f);
+                LocalizationDB.T("ВРЕМЯ СМЕНЫ", "SHIFT TIME", "班次耗时"), "00:00", IndieAmber, -136f, 424f);
             _victoryCashValue = CreateVictoryStatRow(receipt.transform, "RowCash",
-                LocalizationDB.T("ЗАРАБОТАНО КЭША", "CASH EARNED", "累计收入"), "$0", IndieEmerald, -78f, 424f);
+                LocalizationDB.T("ЗАРАБОТАНО КЭША", "CASH EARNED", "累计收入"), "$0", IndieEmerald, -198f, 424f);
             _victoryCodersValue = CreateVictoryStatRow(receipt.transform, "RowCoders",
-                LocalizationDB.T("ПОЙМАНО КОДЕРОВ", "CODERS CAUGHT", "捕获程序员"), "0", IndieCream, -140f, 424f);
+                LocalizationDB.T("ПОЙМАНО КОДЕРОВ", "CODERS CAUGHT", "捕获程序员"), "0", IndieCream, -260f, 424f);
             _victoryShinyValue = CreateVictoryStatRow(receipt.transform, "RowShiny",
-                LocalizationDB.T("СИЯЮЩИЕ КАДРЫ", "SHINY DROPS", "闪光稀有掉落"), "0", IndieAmber, -202f, 424f);
+                LocalizationDB.T("СИЯЮЩИЕ КАДРЫ", "SHINY DROPS", "闪光稀有掉落"), "0", IndieAmber, -322f, 424f);
 
             // Two chunky Indie buttons cleanly stacked at bottom of Right Column
             var continueButton = CreateIndieStickerButton(rightCol.transform, "Btn_VictoryFreeRoam",
                 LocalizationDB.T("НА 2-Й ЭТАЖ", "TO FLOOR 2", "前往第2层"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
-                new Vector2(0f, -408f), new Vector2(460f, 62f),
+                new Vector2(0f, -528f), new Vector2(460f, 62f),
                 ContinueCampaignFromVictory,
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
             _victoryContinueText = continueButton.GetComponentInChildren<Text>();
@@ -5528,7 +5542,7 @@ namespace HowToVibeCoder.UI
             CreateIndieStickerButton(rightCol.transform, "Btn_VictoryMainMenu",
                 LocalizationDB.T("В ГЛАВНОЕ МЕНЮ", "MAIN MENU", "返回主菜单"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
-                new Vector2(0f, -478f), new Vector2(460f, 62f),
+                new Vector2(0f, -598f), new Vector2(460f, 62f),
                 () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
                 iconFile: "indie_icon_exit.png", fontSize: 20, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
         }
@@ -5620,10 +5634,23 @@ namespace HowToVibeCoder.UI
             // Upper floors use a compact receipt; the first floor keeps its ending illustration.
             if (_panels.TryGetValue(GameScreen.Victory, out var victoryPanel))
             {
+                var receipt = victoryPanel.transform.Find("VictoryReceiptCard/VictoryRightColumn/ReceiptKraft");
+                if (receipt)
+                {
+                    var result = ShiftResultRank.Calculate(gsm.TotalEarned, gsm.TotalCodersSoldToHr,
+                        gsm.ShinyCodersCaught);
+                    var rankValue = receipt.Find("ResultRankValue")?.GetComponent<Text>();
+                    var progress = receipt.Find("ResultRankProgress")?.GetComponent<Text>();
+                    if (rankValue) rankValue.text = result.Rank;
+                    if (progress) progress.text = result.NextRank == null
+                        ? LocalizationDB.FormatT("Баллы: {0} — высший ранг", "Score: {0} — highest rank", result.Score)
+                        : LocalizationDB.FormatT("Баллы: {0} — до {1}: {2}", "Score: {0} — to {1}: {2}",
+                            result.Score, result.NextRank, result.PointsToNextRank);
+                }
                 var card = victoryPanel.transform.Find("VictoryReceiptCard") as RectTransform;
                 if (card)
                 {
-                    card.sizeDelta = new Vector2(floor == 1 ? 1160f : 524f, 680f);
+                    card.sizeDelta = new Vector2(floor == 1 ? 1160f : 524f, 800f);
                     var posterColumn = card.Find("VictoryPosterColumn");
                     if (posterColumn) posterColumn.gameObject.SetActive(floor == 1);
                     var receiptColumn = card.Find("VictoryRightColumn") as RectTransform;
@@ -5701,6 +5728,20 @@ namespace HowToVibeCoder.UI
         {
             _bannerQueue.Clear();
             DisplayBannerImmediate(text, duration);
+        }
+
+        // Release only the exact banner owned by a finished cinematic. Preserve replacements and queue.
+        public bool DismissBannerIfCurrent(string expectedText)
+        {
+            if (_hudBannerObj == null || _hudBannerText == null || !_hudBannerObj.activeSelf || _hudBannerText.text != expectedText) return false;
+            _bannerTimer = 0f;
+            if (_bannerQueue.Count > 0)
+            {
+                var next = _bannerQueue.Dequeue();
+                DisplayBannerImmediate(next.text, next.duration);
+            }
+            else _hudBannerObj.SetActive(false);
+            return true;
         }
 
         private void EnqueueBanner(string text, float duration)

@@ -11,6 +11,7 @@ namespace HowToVibeCoder.Floor3
         public static Floor3Director Instance { get; private set; }
         public Transform EntryAnchor;
         public MinerLeviathanBoss Boss;
+        public HowToVibeCoder.Floor2.DepartmentArenaLock Arena;
         public bool Briefed, FeedOnline, PowerOnline, Finished;
         public int CoolingMask, FuseMask, FrogsDelivered, Verdict;
         public float Elapsed;
@@ -110,7 +111,7 @@ namespace HowToVibeCoder.Floor3
         public void BeginBoss()
         {
             if (!ReadyForBoss) { Banner("Нужны питание, биржевая линия и три ветки охлаждения.", "Restore power, the exchange feed and all three cooling loops."); return; }
-            if (Boss) Boss.BeginEncounter();
+            if (Boss) { if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
         public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Ферма остыла. Забери расчёт у Кристины и подпиши акт.", "Farm cooled down. Settle with Kristina and sign the report."); }
         public void Settle(int choice)
@@ -146,6 +147,7 @@ namespace HowToVibeCoder.Floor3
                 for (int i = 0; i < completed; i++) CoolingMask |= 1 << CoolingOrder[i];
             }
             if (Boss) Boss.RestoreState(data.Boss);
+            if (Arena) Arena.RestoreAfterLoad();
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
         }
     }

@@ -10,7 +10,8 @@ namespace HowToVibeCoder.Floor4
     {
         public static Floor4Director Instance { get; private set; }
         public Transform EntryAnchor;
-        public NDAWardenBoss Boss;
+        public NDAWardenBoss Boss;
+        public HowToVibeCoder.Floor2.DepartmentArenaLock Arena;
         public HowToVibeCoder.Narrative.LunEmergencyExitPresentation ExitPresentation;
         public bool Briefed, LeaksSealed, IdentityVerified, Finished;
         public int FrogsDelivered, KeyMask, LaserMask, Verdict;
@@ -97,7 +98,7 @@ namespace HowToVibeCoder.Floor4
         public void BeginBoss()
         {
             if (!ReadyForBoss) { Banner("Архив закрыт: заверши утечки, полиграф и лазерную сеть.", "Archive locked: finish the leaks, polygraph and laser network."); return; }
-            if (Boss) Boss.BeginEncounter();
+            if (Boss) { if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
         public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Хранитель обезврежен. Виктория ждёт решение по архиву и акт.", "Warden neutralized. Viktoria awaits the archive decision and report."); }
         public void SignVerdict(int choice)
@@ -136,7 +137,8 @@ namespace HowToVibeCoder.Floor4
             FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7; Verdict = data.Verdict;
             AuditMask = data.FlowVersion >= 2 ? data.AuditMask & 7 : LeaksSealed ? 7 : (1 << FrogsDelivered) - 1;
             EvidenceChoice = data.FlowVersion >= 2 ? data.EvidenceChoice : LeaksSealed ? 2 : 0;
-            if (Boss) Boss.RestoreState(data.Boss);
+            if (Boss) Boss.RestoreState(data.Boss);
+            if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
             foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
         }

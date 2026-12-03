@@ -1,0 +1,95 @@
+{
+  "acceptance": "Scoped Editor evidence only; not full campaign/standalone",
+  "sessions": [
+    {
+      "run": "signs-f2-01",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\signs-f2-01\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": false,
+      "checks": 0,
+      "raster": null,
+      "unresolved": null
+    },
+    {
+      "run": "f3-depth-installed-01",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\f3-depth-installed-01\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": true,
+      "checks": 0,
+      "raster": null,
+      "unresolved": null
+    },
+    {
+      "run": "locale-f2-02",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\locale-f2-02\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": false,
+      "checks": 0,
+      "raster": "ru: 7 localized materials; zh: 7 localized materials; en: 7 localized materials; ru: 7 localized materials; PASS 3091 map/binding checks; keys: review_product_board, review_sprint_display, review_upgrade, review_remote_lcd, review_retro, xerox_panel, xerox_printed_pass",
+      "unresolved": null
+    },
+    {
+      "run": "locale-f3-01",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\locale-f3-01\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": false,
+      "checks": 0,
+      "raster": "ru: 10 localized materials; zh: 10 localized materials; en: 10 localized materials; ru: 10 localized materials; PASS 2073 map/binding checks; keys: review_market_0, review_market_1, review_market_2, review_agreement, review_market_3, review_market_4, review_market_5, xerox_panel, xerox_printed_pass, review_upgrade",
+      "unresolved": null
+    },
+    {
+      "run": "locale-f4-01",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\locale-f4-01\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": false,
+      "checks": 0,
+      "raster": "ru: 9 localized materials; zh: 9 localized materials; en: 9 localized materials; ru: 9 localized materials; PASS 1689 map/binding checks; keys: review_polygraph, review_biometric, review_agreement, xerox_panel, xerox_printed_pass, review_audit_0, review_upgrade, review_audit_1, review_audit_2",
+      "unresolved": null
+    },
+    {
+      "run": "arena-f2-01",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f2-01\\arena-intro-report.json",
+      "status": "PASS",
+      "scope": "Transient scene; authored prerequisites and player placement; station callback; snapshot defeat/reset. NOT campaign or standalone.",
+      "installed": false,
+      "checks": 25,
+      "raster": null,
+      "unresolved": null
+    },
+    {
+      "run": "arena-f3-04",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f3-04\\arena-intro-report.json",
+      "status": "PASS",
+      "scope": "Transient scene; authored prerequisites and player placement; station callback; snapshot defeat/reset. NOT campaign or standalone.",
+      "installed": false,
+      "checks": 34,
+      "raster": null,
+      "unresolved": "F3 hatch mechanism/intro banner pending"
+    },
+    {
+      "run": "arena-f4-02",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\arena-f4-02\\arena-intro-report.json",
+      "status": "PASS",
+      "scope": "Transient scene; authored prerequisites and player placement; station callback; snapshot defeat/reset. NOT campaign or standalone.",
+      "installed": false,
+      "checks": 30,
+      "raster": null,
+      "unresolved": null
+    },
+    {
+      "run": "f4-zoning-preview-03",
+      "report": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-sprint\\f4-zoning-preview-03\\receipt.json",
+      "status": "CAPTURED_NOT_VISUALLY_ACCEPTED",
+      "scope": "Environment PlayMode camera fixtures, not campaign",
+      "installed": false,
+      "checks": 0,
+      "raster": null,
+      "unresolved": null
+    }
+  ]
+}

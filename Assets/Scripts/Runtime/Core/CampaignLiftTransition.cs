@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Floor2;
@@ -325,12 +325,15 @@ namespace HowToVibeCoder.Core
         }
         private void Finish()
         {
+            // Finish can be called again before Destroy runs; only a real, arrived trip may speak.
+            if (_cleaned || _success || !_queued || !_arrived || _stage != Stage.Leaving) return;
             _success = true;
             var p = PlayerFPSController.Instance;
             if (p) p.RestoreSavedPose(new Vector3(0, .05f, 20), 180, 0, p.Health, p.Stamina);
             Cleanup();
             if (GameStateManager.Instance) GameStateManager.Instance.SetScreen(GameScreen.Playing, true);
             Time.timeScale = 1;
+            FloorArrivalNarrative.QueueAfterLift(_nextFloor);
             OnCompleted?.Invoke(_nextFloor);
             Destroy(gameObject);
         }

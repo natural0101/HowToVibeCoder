@@ -406,6 +406,118 @@ MonoBehaviour:
   - Key: spiral_ledger
     Prefab: {fileID: 8771091787928289351, guid: 39ed268ab9441b342a371087b6be0423, type: 3}
   TextureEntries:
+  - Key: Decals/review_f1_lift_dial_em_en
+    Texture: {fileID: 2800000, guid: 5c892b921ad15de8bddfcd7faf6ab563, type: 3}
+  - Key: review_f1_lift_dial_em_en
+    Texture: {fileID: 2800000, guid: 5c892b921ad15de8bddfcd7faf6ab563, type: 3}
+  - Key: Decals/review_f1_lift_dial_em_zh
+    Texture: {fileID: 2800000, guid: 508a4887cfd15caab3f4065f800e5a23, type: 3}
+  - Key: review_f1_lift_dial_em_zh
+    Texture: {fileID: 2800000, guid: 508a4887cfd15caab3f4065f800e5a23, type: 3}
+  - Key: Decals/review_f1_lift_dial_en
+    Texture: {fileID: 2800000, guid: 6ed961decfa55f949aec237df8997d56, type: 3}
+  - Key: review_f1_lift_dial_en
+    Texture: {fileID: 2800000, guid: 6ed961decfa55f949aec237df8997d56, type: 3}
+  - Key: Decals/review_f1_lift_dial_zh
+    Texture: {fileID: 2800000, guid: 0e52e25e7f9f5a688dbf5d14111eca84, type: 3}
+  - Key: review_f1_lift_dial_zh
+    Texture: {fileID: 2800000, guid: 0e52e25e7f9f5a688dbf5d14111eca84, type: 3}
+  - Key: Decals/review_f1_lift_marquee_em_en
+    Texture: {fileID: 2800000, guid: fcdb5dd71c505de99d5c6b9b97fe8914, type: 3}
+  - Key: review_f1_lift_marquee_em_en
+    Texture: {fileID: 2800000, guid: fcdb5dd71c505de99d5c6b9b97fe8914, type: 3}
+  - Key: Decals/review_f1_lift_marquee_em_zh
+    Texture: {fileID: 2800000, guid: f520d6f57c875691a0e9c9514fd18121, type: 3}
+  - Key: review_f1_lift_marquee_em_zh
+    Texture: {fileID: 2800000, guid: f520d6f57c875691a0e9c9514fd18121, type: 3}
+  - Key: Decals/review_f1_lift_marquee_en
+    Texture: {fileID: 2800000, guid: 472dc4035a5c544fa997bfe0509bfec3, type: 3}
+  - Key: review_f1_lift_marquee_en
+    Texture: {fileID: 2800000, guid: 472dc4035a5c544fa997bfe0509bfec3, type: 3}
+  - Key: Decals/review_f1_lift_marquee_zh
+    Texture: {fileID: 2800000, guid: 91e54b5171f25909b4cb84f4b4efdf2d, type: 3}
+  - Key: review_f1_lift_marquee_zh
+    Texture: {fileID: 2800000, guid: 91e54b5171f25909b4cb84f4b4efdf2d, type: 3}
+  - Key: Decals/review_f1_poster_en
+    Texture: {fileID: 2800000, guid: 7697351d5b4056158effc78b2cdd51e5, type: 3}
+  - Key: review_f1_poster_en
+    Texture: {fileID: 2800000, guid: 7697351d5b4056158effc78b2cdd51e5, type: 3}
+  - Key: Decals/review_f1_poster_zh
+    Texture: {fileID: 2800000, guid: 26135f1bf7775da2b6be7580e1be928f, type: 3}
+  - Key: review_f1_poster_zh
+    Texture: {fileID: 2800000, guid: 26135f1bf7775da2b6be7580e1be928f, type: 3}
+  - Key: Decals/review_f1_sticky_en
+    Texture: {fileID: 2800000, guid: 876166a31844558782618338de659587, type: 3}
+  - Key: review_f1_sticky_en
+    Texture: {fileID: 2800000, guid: 876166a31844558782618338de659587, type: 3}
+  - Key: Decals/review_f1_sticky_zh
+    Texture: {fileID: 2800000, guid: 492f25567e445f1f857540b2d32239e5, type: 3}
+  - Key: review_f1_sticky_zh
+    Texture: {fileID: 2800000, guid: 492f25567e445f1f857540b2d32239e5, type: 3}
+  - Key: Decals/review_f1_whiteboard_en
+    Texture: {fileID: 2800000, guid: 0caae4248c6d5380ad390dfee23469ef, type: 3}
+  - Key: review_f1_whiteboard_en
+    Texture: {fileID: 2800000, guid: 0caae4248c6d5380ad390dfee23469ef, type: 3}
+  - Key: Decals/review_f1_whiteboard_zh
+    Texture: {fileID: 2800000, guid: 1193736842de5ce78155deaaa1d9f766, type: 3}
+  - Key: review_f1_whiteboard_zh
+    Texture: {fileID: 2800000, guid: 1193736842de5ce78155deaaa1d9f766, type: 3}
+  - Key: Decals/vending_marquee_zh
+    Texture: {fileID: 2800000, guid: 99528885ff015016a3a523da7682b210, type: 3}
+  - Key: vending_marquee_zh
+    Texture: {fileID: 2800000, guid: 99528885ff015016a3a523da7682b210, type: 3}
+  - Key: Decals/vending_plaque_zh
+    Texture: {fileID: 2800000, guid: 3b11226aff1255dc8e414d62a603da0f, type: 3}
+  - Key: vending_plaque_zh
+    Texture: {fileID: 2800000, guid: 3b11226aff1255dc8e414d62a603da0f, type: 3}
+  - Key: Decals/vending_lcd_zh
+    Texture: {fileID: 2800000, guid: dc1ea628970553d9ac4260781f4aebb1, type: 3}
+  - Key: vending_lcd_zh
+    Texture: {fileID: 2800000, guid: dc1ea628970553d9ac4260781f4aebb1, type: 3}
+  - Key: Decals/vending_push_zh
+    Texture: {fileID: 2800000, guid: 13e9137fc7e55c7fb96e3cb507e66612, type: 3}
+  - Key: vending_push_zh
+    Texture: {fileID: 2800000, guid: 13e9137fc7e55c7fb96e3cb507e66612, type: 3}
+  - Key: Decals/vending_payment_zh
+    Texture: {fileID: 2800000, guid: 75f4dd5f51d25e79bc8c8c7c5eb37ada, type: 3}
+  - Key: vending_payment_zh
+    Texture: {fileID: 2800000, guid: 75f4dd5f51d25e79bc8c8c7c5eb37ada, type: 3}
+  - Key: Decals/xerox_panel_zh
+    Texture: {fileID: 2800000, guid: f69e03e142b35caf99097feb9d54a5bc, type: 3}
+  - Key: xerox_panel_zh
+    Texture: {fileID: 2800000, guid: f69e03e142b35caf99097feb9d54a5bc, type: 3}
+  - Key: Decals/xerox_printed_pass_zh
+    Texture: {fileID: 2800000, guid: fe5cb9359ae05c6db29aa7dca492eb42, type: 3}
+  - Key: xerox_printed_pass_zh
+    Texture: {fileID: 2800000, guid: fe5cb9359ae05c6db29aa7dca492eb42, type: 3}
+  - Key: Decals/bug_terminal_screen_zh
+    Texture: {fileID: 2800000, guid: 7c300252def75908bbf21d2fac3684ce, type: 3}
+  - Key: bug_terminal_screen_zh
+    Texture: {fileID: 2800000, guid: 7c300252def75908bbf21d2fac3684ce, type: 3}
+  - Key: Decals/review_biometric_en
+    Texture: {fileID: 2800000, guid: 4f99c09367cb5aa685f8ed82eeec9824, type: 3}
+  - Key: review_biometric_en
+    Texture: {fileID: 2800000, guid: 4f99c09367cb5aa685f8ed82eeec9824, type: 3}
+  - Key: Decals/review_biometric_zh
+    Texture: {fileID: 2800000, guid: 1042c2868aeb507b83593ee89e386477, type: 3}
+  - Key: review_biometric_zh
+    Texture: {fileID: 2800000, guid: 1042c2868aeb507b83593ee89e386477, type: 3}
+  - Key: Decals/review_remote_lcd_en
+    Texture: {fileID: 2800000, guid: 7b663a32061f59b0a3bdd266c5c04a2c, type: 3}
+  - Key: review_remote_lcd_en
+    Texture: {fileID: 2800000, guid: 7b663a32061f59b0a3bdd266c5c04a2c, type: 3}
+  - Key: Decals/review_remote_lcd_zh
+    Texture: {fileID: 2800000, guid: 99151a5da9165a49b467f6739cd9304b, type: 3}
+  - Key: review_remote_lcd_zh
+    Texture: {fileID: 2800000, guid: 99151a5da9165a49b467f6739cd9304b, type: 3}
+  - Key: Decals/review_sprint_display_en
+    Texture: {fileID: 2800000, guid: 0ff9cae4f3f05c13a9fe00578082bc3f, type: 3}
+  - Key: review_sprint_display_en
+    Texture: {fileID: 2800000, guid: 0ff9cae4f3f05c13a9fe00578082bc3f, type: 3}
+  - Key: Decals/review_sprint_display_zh
+    Texture: {fileID: 2800000, guid: 3fd53a84c5df50409c90f2821752c6db, type: 3}
+  - Key: review_sprint_display_zh
+    Texture: {fileID: 2800000, guid: 3fd53a84c5df50409c90f2821752c6db, type: 3}
   - Key: Icons/icon_slot_0_bare
     Texture: {fileID: 2800000, guid: b490a83895be3644e9e7f339226d1f8f, type: 3}
   - Key: icon_slot_0_bare

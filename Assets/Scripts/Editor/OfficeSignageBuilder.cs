@@ -49,16 +49,16 @@ namespace HowToVibeCoder.Editor
             return root;
         }
 
-        internal static Transform StandoffPlate(Transform parent,string name,string caption,Vector3 face,Quaternion rotation,float width,float height,Color32 surface,Color32 ink)
+        internal static Transform StandoffPlate(Transform parent,string name,string caption,Vector3 face,Quaternion rotation,float width,float height,Color32 surface,Color32 ink,float spacerDepth=.104f)
         {
             var root=Plate(parent,name,caption,face,rotation,width,height,surface,ink);
-            // Four turned spacers reach the architectural mounting plane. A full-width block
+            // Four turned spacers reach the measured architectural mounting plane. Default preserves the F2 mounting depth. A full-width block
             // behind a thin sign reads as a floating brick rather than office hardware.
             foreach(int x in new[]{-1,1}) foreach(int y in new[]{-1,1})
             {
                 var spacer=Model("plaque_pin",root,name+"TurnedSpacer");
-                spacer.localPosition=new Vector3(x*(width*.5f-.018f),y*(height*.5f-.018f),.055f);
-                spacer.localScale=new Vector3(1,1,.104f/.006f);
+                spacer.localPosition=new Vector3(x*(width*.5f-.018f),y*(height*.5f-.018f),.003f+spacerDepth*.5f);
+                spacer.localScale=new Vector3(1,1,spacerDepth/.006f);
                 foreach(var renderer in spacer.GetComponentsInChildren<Renderer>())
                     renderer.sharedMaterial=Finish(new Color32(132,137,139,255));
             }

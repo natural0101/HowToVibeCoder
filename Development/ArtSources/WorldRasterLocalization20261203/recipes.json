@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "screens": [
+    {
+      "key": "review_biometric",
+      "matchToken": "Biometric status",
+      "recipe": "from PIL import Image,ImageDraw,ImageFont\nimport sys,random,math\npath,font,title,mode=sys.argv[1:];im=Image.new('RGB',(1400,800),(11,24,31));d=ImageDraw.Draw(im)\nf=lambda s:ImageFont.truetype(font,s)\nd.text((55,35),title,font=f(46),fill=(209,235,237));d.line((55,113,1345,113),fill=(51,84,92),width=2)\nif mode=='market':\n d.text((55,145),'TOKEN / USD     1.2847     +12.4%',font=f(34),fill=(76,214,177))\n for x in range(65,1340,110):d.line((x,220,x,660),fill=(22,51,60),width=1)\n for y in range(220,670,85):d.line((55,y,1340,y),fill=(22,51,60),width=1)\n rng=random.Random(44);value=535\n for i in range(52):\n  x=65+i*24;old=value;value=max(260,min(620,value+rng.randint(-48,40)));c=(44,207,167) if value<old else (238,91,99)\n  d.line((x,min(value,old)-17,x,max(value,old)+22),fill=c,width=2);d.rectangle((x-6,min(old,value),x+6,max(old,value)+3),fill=c)\n d.text((55,710),'ЭНТРОПИК / РЫНОЧНАЯ ЛИНИЯ 03',font=f(27),fill=(125,157,166))\nelif mode=='polygraph':\n for j,c in enumerate([(65,211,198),(222,174,79),(125,163,232)]):\n  y=240+j*150;pts=[(60+i,y+math.sin(i*.039+j)*22+math.sin(i*.13)*8) for i in range(1270)];d.line(pts,fill=c,width=3)\n d.text((55,710),'СЕССИЯ 04 / ПРОВЕРКА СОГЛАСИЯ',font=f(27),fill=(125,157,166))\nelse:\n for j,t in enumerate(['ИДЕНТИФИКАЦИЯ','ДОПУСК / УРОВЕНЬ 04','ПРИЛОЖИТЕ ЛАДОНЬ']):d.text((70,210+j*145),t,font=f(40),fill=(181,220,229))\nim.save(path)\n",
+      "extraArgs": [
+        "ДОПУСК 04",
+        "security"
+      ]
+    },
+    {
+      "key": "review_remote_lcd",
+      "matchToken": "Remote laptop embedded display",
+      "recipe": "from PIL import Image,ImageDraw,ImageFont\nimport sys\nim=Image.new('RGB',(1400,940),(23,33,39));d=ImageDraw.Draw(im);f=lambda s:ImageFont.truetype(sys.argv[2],s)\nd.rounded_rectangle((590,260,760,380),radius=15,outline=(153,174,177),width=8);d.polygon([(760,290),(830,260),(830,380),(760,350)],outline=(153,174,177),width=8);d.line((560,400,850,230),fill=(216,158,132),width=12)\nd.text((700,500),'КАМЕРА ВЫКЛЮЧЕНА',font=f(48),anchor='mm',fill=(222,230,226));d.text((700,600),'ОЖИДАНИЕ СОБЕСЕДОВАНИЯ',font=f(30),anchor='mm',fill=(126,151,154));im.save(sys.argv[1])\n",
+      "extraArgs": []
+    },
+    {
+      "key": "review_sprint_display",
+      "matchToken": "Embedded sprint display",
+      "recipe": "from PIL import Image,ImageDraw,ImageFont\nimport sys\nim=Image.new('RGB',(1400,850),(24,35,38));d=ImageDraw.Draw(im);font=sys.argv[2]\nd.text((55,35),'ПЛАН СПРИНТА / 2026',font=ImageFont.truetype(font,46),fill=(233,239,229))\nfor i,(title,lines) in enumerate([('БЭКЛОГ',['Интервью','Новый сценарий']),('В РАБОТЕ',['Макет кабинета','Дизайн-система']),('ГОТОВО',['Проверка форм','Экран оплаты'])]):\n x=55+i*450;d.text((x,160),title,font=ImageFont.truetype(font,31),fill=(160,186,165))\n for j,text in enumerate(lines):\n  y=240+j*230;d.rounded_rectangle((x,y,x+390,y+180),radius=8,fill=(59,74,75));d.text((x+22,y+35),text,font=ImageFont.truetype(font,29),fill=(228,232,218))\nim.save(sys.argv[1])\n",
+      "extraArgs": []
+    }
+  ],
+  "screenTranslations": {
+    "ДОПУСК 04": [
+      "ACCESS 04",
+      "门禁04"
+    ],
+    "ИДЕНТИФИКАЦИЯ": [
+      "IDENTIFICATION",
+      "身份识别"
+    ],
+    "ДОПУСК / УРОВЕНЬ 04": [
+      "ACCESS / LEVEL 04",
+      "权限 / 等级04"
+    ],
+    "ПРИЛОЖИТЕ ЛАДОНЬ": [
+      "PLACE YOUR PALM",
+      "请放上手掌"
+    ],
+    "КАМЕРА ВЫКЛЮЧЕНА": [
+      "CAMERA OFF",
+      "摄像头已关闭"
+    ],
+    "ОЖИДАНИЕ СОБЕСЕДОВАНИЯ": [
+      "WAITING FOR INTERVIEW",
+      "等待面试"
+    ],
+    "ПЛАН СПРИНТА / 2026": [
+      "SPRINT PLAN / 2026",
+      "迭代计划 / 2026"
+    ],
+    "БЭКЛОГ": [
+      "BACKLOG",
+      "待办"
+    ],
+    "В РАБОТЕ": [
+      "IN PROGRESS",
+      "进行中"
+    ],
+    "ГОТОВО": [
+      "DONE",
+      "已完成"
+    ],
+    "Интервью": [
+      "Interviews",
+      "访谈"
+    ],
+    "Новый сценарий": [
+      "New scenario",
+      "新场景"
+    ],
+    "Макет кабинета": [
+      "Office mockup",
+      "办公室模型"
+    ],
+    "Дизайн-система": [
+      "Design system",
+      "设计系统"
+    ],
+    "Проверка форм": [
+      "Form validation",
+      "表单验证"
+    ],
+    "Экран оплаты": [
+      "Payment screen",
+      "支付界面"
+    ]
+  },
+  "f1Translations": {
+    "ENTROPIC BUFFET 24/7": "熵能食堂 24/7",
+    "COFFEE   SNACKS   DRINKS": "咖啡   零食   饮料",
+    "ENTROPIC": "熵能",
+    "VENDING MACHINE": "自动售货机",
+    "MOSCOW CITY": "莫斯科城",
+    "ENTER CODE": "输入代码",
+    "CREDIT 000 ₽": "余额 000 卢布",
+    "10   50   100 ₽": "10   50   100 卢布",
+    "READY": "就绪",
+    "PUSH": "推开",
+    "COLLECT YOUR PURCHASE": "请取走商品",
+    "CASH PAYMENT": "现金支付",
+    "CARD OR PASS": "银行卡或通行证",
+    "TAP YOUR CARD": "请刷卡",
+    "PAPER JAM": "卡纸",
+    "TRAY 2 / PASS": "纸盒2 / 通行证",
+    "CODE: ERR-042": "错误码：ERR-042",
+    "COPY": "复印",
+    "SCAN": "扫描",
+    "PASS": "通行证",
+    "NETWORK": "网络",
+    "RESET": "重置",
+    "START": "开始",
+    "STOP": "停止",
+    "TONER C M Y K": "墨粉 C M Y K",
+    "PASS No. 404": "通行证 404号",
+    "DEPT: VIBE IT": "部门：氛围编程",
+    "ACCESS: FLOOR 1": "权限：1楼",
+    "ROLE: INTERN": "职务：实习生",
+    "APPROVED": "已批准",
+    "BUG-TRACKER / BASE BOUNTIES": "漏洞追踪 / 基础赏金",
+    "3+ AT ONCE: +$45": "一次3只以上：+$45",
+    "BUG": "漏洞",
+    "CACHE": "缓存",
+    "CRASH": "崩溃",
+    "HOTFIX": "热修复",
+    "[E] DEPOSIT ALL CAUGHT FROGS": "[E] 交出所有捕获的青蛙"
+  },
+  "f1Functions": {
+    "vending_signs": "def texture(kind,lang,size):\n    lcd=kind=='vending_lcd'; bg=(9,24,17) if lcd else (65,71,77) if kind=='vending_push' else (23,28,30) if kind=='vending_payment' else (38,38,34)\n    im=Image.new('RGB',(size[0]*scale,size[1]*scale),bg); d=ImageDraw.Draw(im)\n    def line(text,y,fs,bold=False,x=None,align='center',color=(242,235,216)):\n        font=ImageFont.truetype(str(FONT/('Onest-SemiBold.ttf' if bold else 'Onest-Regular.ttf')),fs*scale)\n        box=d.textbbox((0,0),text,font=font); width=box[2]-box[0]; height=box[3]-box[1]\n        cx=(size[0]/2 if x is None else x)*scale\n        left=cx-width/2 if align=='center' else cx-width if align=='right' else cx\n        top=y*scale-height/2-box[1]\n        if left<18*scale or left+width>(size[0]-18)*scale:raise RuntimeError(f'Text overflow {kind}/{lang}: {text}')\n        d.text((left,top),text,font=font,fill=color)\n    en=lang=='en'\n    if kind=='vending_marquee':\n        line('ENTROPIC BUFFET 24/7' if en else 'ЭНТРОПИК БУФЕТ 24/7',95,54,True)\n        line('COFFEE   SNACKS   DRINKS' if en else 'КОФЕ   СНЕКИ   НАПИТКИ',174,29,color=(199,198,182))\n    elif kind=='vending_plaque':\n        line('ENTROPIC' if en else 'ЭНТРОПИК',65,40,True)\n        line('VENDING MACHINE' if en else 'ТОРГОВЫЙ АВТОМАТ',137,27)\n        line('MOSCOW CITY' if en else 'МОСКВА-СИТИ',193,25,color=(189,188,171))\n    elif kind=='vending_lcd':\n        line('ENTER CODE' if en else 'ВВЕДИТЕ КОД',57,31,True,28,'left',(133,247,166))\n        line('00',57,55,True,484,'right',(154,255,183))\n        line('CREDIT 000 ₽' if en else 'КРЕДИТ 000 ₽',139,25,False,28,'left',(144,217,161))\n        line('READY' if en else 'ГОТОВ',139,25,True,484,'right',(167,246,177))\n    elif kind=='vending_push':\n        line('PUSH' if en else 'ТОЛКНИТЕ',139,81,True)\n        line('COLLECT YOUR PURCHASE' if en else 'ЗАБЕРИТЕ ПОКУПКУ',250,36,color=(212,214,210))\n    elif kind=='vending_payment':\n        line('CASH PAYMENT' if en else 'ОПЛАТА НАЛИЧНЫМИ',65,29,True)\n        line('10   50   100 ₽',122,34,color=(146,228,167))\n        line('CARD OR PASS' if en else 'КАРТА ИЛИ ПРОПУСК',323,29,True)\n        line('TAP YOUR CARD' if en else 'ПРИЛОЖИТЕ КАРТУ',382,24,color=(188,197,195))\n        line('READY' if en else 'ГОТОВ',451,23,True,color=(146,228,167))\n    im=im.resize(size,Image.Resampling.LANCZOS);buf=io.BytesIO();im.save(buf,format='PNG');return buf.getvalue()",
+    "remaining_signs": "def text(im,caption,xy,size,color,lang='ru',anchor='mm',bold=True,maxwidth=None):\n d=ImageDraw.Draw(im);fontfile='NotoSansCJKsc-Bold.otf' if lang=='zh' else 'Onest-SemiBold.ttf' if bold else 'Onest-Regular.ttf'\n while True:\n  f=ImageFont.truetype(str(FONT/fontfile),size)\n  if maxwidth is None or d.textlength(caption,font=f)<=maxwidth:break\n  size-=1\n  if size<10:raise RuntimeError('Text overflow '+caption)\n d.text(xy,caption,font=f,fill=color,anchor=anchor)\n\ndef copier(lang):\n im=Image.open(UNITY/'Assets/Models/_CompressedTextures/tex_a42d5b131958.png').convert('RGB')\n if lang=='ru':return im\n d=ImageDraw.Draw(im)\n # Keep screen, keypad, all controls and the green status indicator pixel-for-pixel.\n d.rectangle((117,105,313,189),fill=(92,32,22))\n text(im,'PAPER JAM',(121,121),23,(255,206,98),anchor='lm',maxwidth=190)\n text(im,'TRAY 2 / PASS',(121,151),15,(252,230,205),anchor='lm',bold=False,maxwidth=190)\n text(im,'CODE: ERR-042',(121,176),15,(240,140,120),anchor='lm',bold=False,maxwidth=190)\n for box,label,bg in [((42,245,166,294),'COPY',(32,96,152)),((188,245,314,294),'SCAN',(28,112,98)),((42,355,166,404),'PASS',(124,78,32)),((188,355,314,404),'NETWORK',(86,46,114))]:\n  d.rectangle(box,fill=bg);text(im,label,((box[0]+box[2])/2,(box[1]+box[3])/2),18,(238,248,255),maxwidth=box[2]-box[0]-8)\n for box,label,bg,fg in [((358,282,478,320),'RESET',(214,146,32),(32,22,10)),((360,350,476,400),'START',(32,186,92),(242,255,246)),((360,428,476,470),'STOP',(196,42,48),(255,240,240))]:\n  d.rectangle(box,fill=bg);text(im,label,((box[0]+box[2])/2,(box[1]+box[3])/2),21,fg,maxwidth=105)\n d.rectangle((38,438,192,472),fill=(14,26,40));text(im,'TONER C M Y K',(40,455),14,(168,202,228),anchor='lm',bold=False,maxwidth=150)\n return im\n\ndef printedpass(lang):\n im=Image.open(UNITY/'Assets/Models/_CompressedTextures/tex_be03451d24aa.png').convert('RGB')\n if lang=='ru':return im\n d=ImageDraw.Draw(im);d.rectangle((36,34,477,89),fill=(36,54,82));text(im,'PASS No. 404',(62,62),30,(240,246,255),anchor='lm')\n d.rectangle((210,125,474,239),fill=(242,240,234))\n for y,label in [(146,'DEPT: VIBE IT'),(184,'ACCESS: FLOOR 1'),(222,'ROLE: INTERN')]:text(im,label,(216,y),18,(32,36,44),anchor='lm',maxwidth=252)\n d.rectangle((267,399,451,449),fill=(242,240,234));text(im,'APPROVED',(359,425),27,(196,38,44),maxwidth=180)\n return im\n\ndef terminal(lang):\n im=Image.open(UNITY/'Assets/Models/_CompressedTextures/tex_3fe23e85d2b2.png').convert('RGB');d=ImageDraw.Draw(im)\n en=lang=='en'\n d.rectangle((0,0,511,40),fill=(17,24,37))\n text(im,'BUG-TRACKER / BASE BOUNTIES' if en else 'БАГ-ТРЕКЕР / БАЗОВЫЕ ВЫПЛАТЫ',(16,20),19,(249,214,87),anchor='lm',maxwidth=480)\n d.rectangle((20,53,240,82),fill=(5,8,12))\n text(im,'3+ AT ONCE: +$45' if en else '3+ ЗА РАЗ: +$45',(28,66),17,(91,225,230),anchor='lm',maxwidth=205)\n colors=[(96,232,78),(48,224,245),(246,74,58),(255,212,62)]\n names=['BUG','CACHE','CRASH','HOTFIX'] if en else ['БАГ','КЭШ','КРАШ','ХОТФИКС']\n for i,(name,value,color) in enumerate(zip(names,[15,25,40,65],colors)):\n  y=55+i*38;d.rectangle((256,y,496,y+29),fill=(11,17,24));d.rectangle((256,y,265,y+29),fill=color)\n  text(im,name,(278,y+14),17,color,anchor='lm',maxwidth=140);text(im,'$'+str(value),(487,y+14),20,color,anchor='rm')\n d.rectangle((16,222,496,251),fill=(11,46,41))\n text(im,'[E] DEPOSIT ALL CAUGHT FROGS' if en else '[E] СДАТЬ ВСЕХ ПОЙМАННЫХ ЖАБ',(256,237),17,(92,250,199),maxwidth=465)\n return im"
+  },
+  "provenance": [
+    {
+      "source": "BuildTools/generate_upper_floors_cad.py",
+      "function": "imageface",
+      "sha256": "0e72feee95202e93bb239f26093db2b948645763f05d2a7b56b880816ff8cad5"
+    },
+    {
+      "source": "BuildTools/generate_floor2_fitout.py",
+      "function": "laptop",
+      "sha256": "4bd55614b8d86fa4aaa61c94c240513dc3d11d6322a280cecba609e74743c327"
+    },
+    {
+      "source": "BuildTools/generate_floor2_cad.py",
+      "function": "monitor",
+      "sha256": "20efc90e63c4317d103baa303fe65e5c29ca89334a917a1f55aaa37f60a1b630"
+    },
+    {
+      "source": "legacy-staging/vending_signs/prepare.py",
+      "functions": [
+        "texture"
+      ],
+      "sha256": "fe24192918c3f7aca9f033666eccb3164516f37dbcae422b86c2514eb590d715"
+    },
+    {
+      "source": "legacy-staging/remaining_signs/prepare.py",
+      "functions": [
+        "copier",
+        "printedpass",
+        "terminal",
+        "text"
+      ],
+      "sha256": "23e8393315b349098870bd6e773c6fe3e5a88b4b7ddc10c2a23d9a71c21db8c9"
+    }
+  ]
+}
