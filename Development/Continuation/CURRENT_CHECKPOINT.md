@@ -171,3 +171,12 @@ Hero R7 root CPU renders plus45left/minus45left просмотрены: попе
 Viktoria transient V9 owned113836: три свежих кадра просмотрены, 0 console errors, sourceFilesUnchanged, nativeExitCode0/exactrestore. Wrist underlap исправляет центральный просвет, но боковые полосы манжеты и зубчатая граница JacketBody у плеча остаются. Wholemodel rejected; следующая диагностика геометрии, не повтор normals-only. Assets не изменены.
 
 Установленная UI-сборка повторно запущена на private desktop: fresh main-menu1920x1080 просмотрен, Play callback PASS, exit0/exactrestore. Installer SHA d7652e1ab4906b5d89ea0022b3c6c808f8474612ece9c83e1905b3e4bd33cd62 подтверждён; последующие изменения персонажей в него не включены.
+
+
+## F4 лечение после боя — проверка 12:43
+
+122357 combat-healing PASS: natural100→83, stationE83/3 unchanged, carriedH100/2, E2/E3 no refill; root finalpixels, owned120212 exit0/exactrestore.
+
+123955 postboss scopedrefill PASS: nativeFight4 defeated boss, HP83/charges2→stationE100/3. Root refillpixels просмотрен, owned116196 exit0/exactrestore. Общий run STOPPED: direct Checkpoint не включил checkpointing, nativePause остановила QAcoroutine; wrapper90s gracefully exited. Новый checkpoint НЕ создан. Исправляется только QA orchestration; исходный candidate архивирован как исторический, не готовый повторный запуск.
+
+HeroR9 candidate max4weights сохраняет плавныйторс/карман: root fresh+45left просмотрен. Runtime rigid attachments в подготовке, вAssets всё ещё V3. Viktoria actualIdle0 mesh export126580 completed0errors/noAssetwrites/exit0/exactrestore; доказаны пересечения Cuff/Sleeve и Collar/Body, V10 staging исправляет их посадку.
