@@ -1,0 +1,122 @@
+{
+  "status": "FROZEN_V7B_CPU_PASS_LOD0_FRONT_PARTIAL_PROFILE_DEFORM_UNITY_PENDING",
+  "rootObservation": "V6 LOD0 frame19 front: horizontal light plates removed; collar reads more coherent. Partial front pass only. Right light inner edge requires profile review.",
+  "reviewedView": {
+    "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-viktoria-collar-v6-lod0-frame19-20261203/modular_front.png",
+    "sha256": "70da8ad3a48fbfb14424cdc901484b098d53da27ae9d15647c1fdc9f0abcbcd4",
+    "imageArchived": false
+  },
+  "lod0ByteIdenticalToReviewedV6": true,
+  "lod2ByteIdenticalToV6": true,
+  "lod1Fix": "184 neckline vertices: recomputed original anatomical arm gate at tucked coordinates; removed excess shoulder contribution folded into Chest. Geometry unchanged.",
+  "idleChecks": [
+    true,
+    true,
+    true
+  ],
+  "idleCheckProvenance": "LOD1 rerun after final weight correction; LOD0/2 inherited only after exact blend/GLB byte equality to v6.",
+  "stressPoseChecks": [
+    {
+      "lod": 0,
+      "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+      "modules": [
+        {
+          "name": "Jacket_Body",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Collar",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "invertedTriangles": 0,
+          "details": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "lod": 1,
+      "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+      "modules": [
+        {
+          "name": "Jacket_Body",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Collar",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "invertedTriangles": 0,
+          "details": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "lod": 2,
+      "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+      "modules": [
+        {
+          "name": "Jacket_Body",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Collar",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_L",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "Jacket_Sleeve_R",
+          "invertedTriangles": 0,
+          "details": []
+        },
+        {
+          "name": "viktoria_HeadSkin",
+          "invertedTriangles": 0,
+          "details": []
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "immutablePolicy": "Frozen candidate: all further model changes require a new directory. No Assets/archive writes.",
+  "pending": [
+    "Root profile and stress-deform pixels",
+    "Far LOD visual acceptance",
+    "Unity and exact standalone acceptance"
+  ]
+}

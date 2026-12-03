@@ -1,0 +1,84 @@
+--- receipt_json_v2
++++ grounded_navigation
+@@ -31,6 +31,7 @@
+         public SavedProbe resumeExpected, resumeActual;
+         public ResumeComparison resumeComparison;
+         public List<ResumeSample> resumeTimeline = new();
++        public List<GroundingRecord> grounding = new();
+         public string method = "InputSystem Keyboard/Mouse events; physical controller movement; real interaction ray and weapon fire; no gameplay fixtures";
+         public bool depthFlow;
+         public int frames, replans, shots, fireFrames, interactions, unexpectedDisplacements, pauseCount, initialPlayCallbacks, defensiveShots, coffeeRefills, baitUses, routeRecoveries;
+@@ -96,6 +97,16 @@
+         public SavedProbe actual;
+     }
+     bool observingResume;
++    bool settlingForNavigation;
++    [Serializable] public sealed class GroundingRecord
++    {
++        public string reason, result = "WAITING", collisionFlags;
++        public double started, ended;
++        public int startFrame, endFrame;
++        public bool initialGrounded, finalGrounded;
++        public Vector3 startPosition, endPosition;
++        public string[] supports;
++    }
+     static readonly System.Reflection.FieldInfo PendingLoadField = typeof(GameSaveSystem).GetField("_pendingLoad", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+     static bool NativeLoadPending()
+     {
+@@ -248,7 +259,7 @@
+                 delta = new Vector2(Mathf.Clamp(yaw, -12, 12), -Mathf.Clamp(pitch, -12, 12)) / scale;
+             }
+             if (P.Health < (economyDefense ? 79 : 68) && G.CoffeeCharges > 0 && Now > nextCoffee) { inputKeys.Add(Key.H); nextCoffee = Now + 1; }
+-            if (combat && P.IsGrounded && Now > nextJump) { inputKeys.Add(Key.Space); nextJump = Now + .9f; }
++            if (combat && !settlingForNavigation && P.IsGrounded && Now > nextJump) { inputKeys.Add(Key.Space); nextJump = Now + .9f; }
+             if (fire && W && W.EquippedWeapon == WeaponType.MicroUzi && W.UziAmmo == 0 && !W.IsReloading) inputKeys.Add(Key.R);
+         }
+         InputSystem.QueueStateEvent(keyboard, new KeyboardState(inputKeys.ToArray()));
+@@ -386,6 +397,30 @@
+         Save(); Shot("done-" + report.stages.Count);
+     }
+     IEnumerator Wait(float seconds) { float end = Now + seconds; while (Now < end) yield return null; }
++    IEnumerator SettleForNavigation(string reason)
++    {
++        var cc = P.GetComponent<CharacterController>();
++        var record = new GroundingRecord { reason = reason, started = Now - begin, startFrame = Time.frameCount, initialGrounded = P.IsGrounded, startPosition = P.transform.position, collisionFlags = cc.collisionFlags.ToString(), supports = Physics.RaycastAll(P.transform.position + Vector3.up * .2f, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore).Where(hit => !Own(hit.collider)).OrderBy(hit => hit.distance).Take(6).Select(hit => hit.collider.name + "@y=" + hit.point.y.ToString("R", CultureInfo.InvariantCulture)).ToArray() };
++        report.grounding.Add(record);
++        settlingForNavigation = true; movement = Vector3.zero; fire = false;
++        float deadline = Now + 3f; int groundedFrames = 0;
++        // A neutral frame first drains already-queued synthetic jump/movement input.
++        yield return null;
++        while (groundedFrames < 2)
++        {
++            record.finalGrounded = P.IsGrounded; record.endPosition = P.transform.position;
++            record.endFrame = Time.frameCount; record.ended = Now - begin;
++            if (Now > deadline)
++            {
++                record.result = "TIMEOUT"; settlingForNavigation = false;
++                throw new TimeoutException("Native grounding did not settle within3s: " + reason + "; position=" + P.transform.position + "; grounded=" + P.IsGrounded);
++            }
++            groundedFrames = P.IsGrounded ? groundedFrames + 1 : 0;
++            movement = Vector3.zero; fire = false;
++            if (groundedFrames < 2) yield return null;
++        }
++        settlingForNavigation = false; record.result = "GROUNDED";
++    }
+     IEnumerator Until(Func<bool> condition, float timeout, string label)
+     { float end = Now + timeout; while (!condition()) { if (Now > end) throw new TimeoutException(label); yield return null; } }
+     IEnumerator Press(Key key)
+@@ -602,6 +637,8 @@
+             Vector3 delta = destination - P.transform.position; delta.y = 0;
+             if (delta.magnitude < Mathf.Max(.18f, P.WalkSpeed * Time.unscaledDeltaTime * .7f))
+             {
++                if (Mathf.Abs(destination.y - P.transform.position.y) > .65f && !P.IsGrounded)
++                    yield return SettleForNavigation("waypoint height: " + destination);
+                 if (Mathf.Abs(destination.y - P.transform.position.y) > .65f)
+                     throw new InvalidOperationException("Waypoint reached on wrong floor height: " + destination + " from " + P.transform.position);
+                 break;
+@@ -1181,6 +1218,7 @@
+             yield return null;
+         }
+         fire = combat = bossDefensiveFire = false; combatStepValid = false; movement = Vector3.zero; yield return Wait(1.5f);
++        yield return SettleForNavigation("post-boss F" + floor);
+     }
+     IEnumerator SecurityStairs(bool up)
+     {

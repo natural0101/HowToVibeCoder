@@ -1,0 +1,11 @@
+# Viktoria tailored V7b with Idle49
+
+Status: **LOD0_CANDIDATE_COLLAR_PROFILE_DEFORM_PASS_UNITY_PENDING**. Root reviewed fresh V7b profile and stress-deform pixels after the last collar correction: the torn light plates are removed; neck and arm seams remain intact. A small dark undercollar gap in profile remains a Unity-lighting check. See ACCEPTANCE_RECEIPT.json for exact model/view hashes. No PNGs are committed.
+
+`Candidate/` preserves all three final editable Neutral/Idle blends and GLBs, CPU receipts, source snapshots and the frozen staging manifest. Each LOD has 29 independent meshes and the common 49-bone rig. Runtime triangle counts are 115216/73897/52641. Idle is the canonical three-second motion transferred through rest axes, while Neutral files remain separately editable. Lower LOD visual acceptance is still open.
+
+`IdleProvenance/` records the original canonical Idle samples, inspections, mapping and export sources without copying the old model package. `EXISTING_SOURCE_REFERENCES.json` points by exact SHA256 to the existing full-quality v5 archive in ../ViktoriaTailoredV5b. Its roughly 95 MB package is not duplicated here. Source scripts are provenance snapshots referencing the original staging layout and earlier retained inputs; the editable blends are the direct self-contained geometry handoff.
+
+`UnityInstaller/` contains the prepared root-only scoped installer and successful offline compile receipt. It has not been run by this worker. It preserves the current scene anchor/GUID/transforms/colliders/stations, uses a single rig with three LODs, backs up exact touched files, and rolls back on invariant failures. Its owning-file guards describe preparation time; inspect drift before regenerating them. Root runs the staging entrypoints through the bounded Unity session, not by adding these files to Assets.
+
+Copied historical manifests retain their original statuses and bytes. The newer ACCEPTANCE_RECEIPT.json controls current root visual scope; it does not claim installation, whole-game acceptance or a Windows build. COPY_MANIFEST.json and ARCHIVE_HASHES.json verify archived bytes. Frozen V7b models and the earlier v5b repository archive remain unchanged.

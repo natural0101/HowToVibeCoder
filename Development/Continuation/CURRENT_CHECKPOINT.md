@@ -101,3 +101,30 @@ ViktoriaTailoredV5b архивирована с отдельными модул�
 hero_runtime_v1 — готовый staging payload neutral49bones + profile + explicit pose-driver + LanCoop patch. Root прочитал patch, worker runtime/editorcompile+614managedchecks+numericalauditPASS. Не установлен; cloud_chair готовит scoped Unity acceptance snippets.
 
 Viktoria Idle49 экспортирован отдельно, root просмотрел LOD0frame19front и LOD2frame55full: шея цела, но collar rejected за светлые горизонтальные пластины. Диагноз подтвердил неверный открытый UNDER-collar припуск и пересечение Jacket_Body. V6 исправляет только collar/localneckline; freshLOD0frontframe19 rootpartialPASS, пластины исчезли. Worker исправляет ещё1инверсиюLOD1stress; текущие archive/Assets не менялись. Следующий frozenvariant требуетprofile/deform и Unityприёмки.
+
+
+## Модульный герой: установка в рабочее дерево, приёмка продолжается
+
+Root установил четыре файла hero_runtime_v1 (neutral GLB, grip JSON, HeroWeaponPoseDriver, LanCoopSession), сохранив rollback staging/hero_runtime_v1/root_rollback_20261203_094131 и старую meta. ForceSynchronousImport подтвердил86transforms,49bones/33modules; scoped registry добавил толькоconfig. Пока НЕcommit/standaloneaccepted.
+
+Два живых блокера: wardrobe содержит старую baked24-transform копию безprefabsource (новыйasset/registry86); runtime driver отвергаетHips.parent из-за rename Armature→Hero90s_Unity, хотя transform совпадает. Workerготовитv2: targetedcanonicalwardroberefresh и root-reference parentcheck, безослабленияостальныхboneguards. Все3rootUnitysessions штатноExit0/exactrestore.
+
+Viktoria collarV7b rootprofileframe19/deformframe1 просмотрены: прежниеугловатыепластиныисчезли, шея/рукавацелы. LOD0candidatePASS; небольшойподворотныйзазорпроверитьвUnity. Workerархивируетsource+Idle иготовитscopedF4installer, AssetsViktoriaнеизменены.
+
+Уточнение093528: Y1.003 былстабилен45кадровпослебоя, лишьпервыйшагснизилего; прыжокнедоказан, возможнасходсопоры. Новыйgrounded_navigation ждётреальныйgrounded (3s/2наблюдения) иоставляет.65heightguard. Отдельныйhealing_station_probe готовизparent093303; обаCPUchecked, живойпроверкиещёнет.
+
+
+## Runtime hero v2 — живая проверка
+
+Root применил два sourcefix из hero_runtime_v2 после проверки base/payload SHA, rollback в его root_rollback. Гардероб теперь берёт актуальный canonical hero вместо baked24-transform копии; driver допускает только корневую ссылку Hips на переименованный root, остальные49boneguards сохранены.
+
+hero-wardrobe-v2-01: 49bones/33modules/39primitives достигнуты, harness остановился на неверном exact имени skin (.001 в импорте); worker исправил только verifier. Root просмотрел neutral full/front: большие пробои белой рубашки под обеими руками. Модель визуально НЕ принята. Этот QA91032 завершился watchdog180/exit15, данные владельца восстановлены точно. Его backup сохранён в recovery_preserved_hero91032 с SHA67d82a1c58c5ed9c28cb9f1e4364d3803fdfb77299e9232d7082f9305abfaf41 перед отказом от recovery следующегоownedEditor.
+
+hero-runtime-v2-01: MACHINE_PASS, 504 реальных кадра, 12 exit states, 49bones/33modules/39primitives. Драйвер держит обе руки и оружие при pitch±45/yaw, все сбросы проходят. Root просмотрел neutral left/right и plus45right; хват связный, но garment shoulder/neck scraps и elbow seams требуют исправления. Это приёмка логики позы, НЕ всей модели. Owned88276 завершён черезfinally delayedExit0/exactrestore.
+
+cloud_chair делает новую отдельную garment revision для neutral+shotgun+armsweep, а не только позовую подгонку. УстановленныеAssets остаются рабочей незакоммиченной интеграцией, standalone предшествует им. ViktoriaV7bIdle49 архивирована отдельно (68files/49.1MB), scopedinstaller готов вstaging/viktoria_v7b_install, ещёне запускался. Findingsworker готовит recovery/exit orchestration; groundingcampaign и healingprobe всёещё ждутrootrun от093303.
+
+
+## Кампания достигла третьего этажа
+
+Run100620 прошёл босса F2, выбор результата и настоящий лифт на F3. Сохранение создано через Pause/Save: floor3, cash3375, HP95, SHA4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a. Root просмотрел arrival и save; Exit0, пользовательские данные восстановлены точно. Это следующий campaign parent. Grounding readback доказал опору f2_credenza на высоте1.02 и последующее падение на пол за0.2с. Проверка лечения101002 запускается отдельно от093303 и не меняет campaign parent. F03 табличка при прибытии обрезана сверху; ENV-01 остаётся открыт.

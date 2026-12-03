@@ -1,0 +1,22 @@
+{
+  "status": "PASS_CPU_ONLY",
+  "runtime_compile": "PASS",
+  "mutation_audit": "PASS",
+  "strict_wrong_floor_guard_unchanged": true,
+  "strict_resume_and_campaign_unchanged": true,
+  "navigation_and_combat_selection_unchanged": true,
+  "grounding_wait": "neutral input;3s;2grounded observations;no jump while settling;no coordinate writes",
+  "093528_diagnosis": {
+    "boss_stage_pass": true,
+    "stationary_after_defeat_frames": 45,
+    "constant_foot_y": 1.003,
+    "first_D_then_foot_y": 0.911,
+    "grounded_original": "not captured; cannot call continuous jump; support/step-off plausible"
+  },
+  "driver_sha256": "020f580aa2c3f736649adc29b88f145f76b8ed3990d505fc6fb2eb2699cdb78e",
+  "parent_checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "frozen_previous_unchanged": true,
+  "owning_files_written": false,
+  "checkpoint_installed": false,
+  "live_acceptance": false
+}

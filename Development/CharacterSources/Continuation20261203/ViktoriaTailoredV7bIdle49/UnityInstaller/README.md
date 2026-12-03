@@ -1,0 +1,23 @@
+# Root-only scoped Viktoria V7b installation
+
+Prepared staging tool, **not executed in Unity**. `compile_receipt.json` proves only C# compilation against the current Unity references. Runtime, scene readback and fresh pixels remain root acceptance work.
+
+Use the existing bounded private-desktop Unity launcher and preferences/save snapshot procedure. Open only the clean saved `Floor4_Security` scene in Edit mode. Do not copy this installer into Assets.
+
+1. Run external `check.cs` through the existing staging CLI `script eval --file <absolute path>`. The script reads frozen candidate hashes, current owning-file guards, original GUID, old visual hierarchy/references and current scene geometry. It makes no writes.
+2. Run external `install.cs` through the same CLI. It creates a unique staging transaction backup and receipt. It refuses to run on an already installed V7b or unexpected existing far-LOD paths.
+3. Run `verify.cs` after the saved scene has reloaded. This checks 3 LOD levels, 87 module renderers, 49 shared bones, exactly one active Animator and the looping 3-second Idle. It does not claim visual acceptance.
+
+The installer preserves the existing `f4_hr_viktoria` scene object, Transform, parent/sibling position and external root references. It unpacks only that prefab instance, validates that the old subtree contains only visual components, and refuses external references to children that would be replaced. Any root collider remains; imported child colliders or a root collider using the replaced mesh are blocked for explicit handling. All scene transforms outside the visual subtree, colliders and Floor4 component serialized state are checked before/after and after saved-scene reload. No stations, lecterns, other NPCs, floor builder or runtime registry are rebuilt.
+
+It copies frozen V7b LOD0 **Idle** GLB to the canonical path while retaining its GUID. LOD1 and LOD2 use the corresponding **Neutral** GLBs, because one LOD0 Animator drives their remapped native skeleton. Their geometry/material data matches the animated pairs. It creates fresh far-LOD metas with canonical importer settings and unique GUIDs. Every skin must have 49 valid bindposes and normalized native weights. All 58 lower renderers are checked against the matching LOD0 rest hierarchy, re-bound to the single master rig, and their duplicate animation/skeleton objects removed.
+
+Materials are shared only after package preparation verifies identical glTF material/texture/sampler definitions and exact embedded image hashes across all three selected GLBs, then Unity compares shader/property/texture-format settings by unique material name. No atlas substitution or rebaking occurs. The 3 LOD transition heights `.18/.08/0` are provisional visual-test values; far LOD remains visible. Root must check transitions and frame/residency cost rather than treating these numbers as accepted performance.
+
+New visual is a child `ViktoriaVisualV7b`. Its geometry is fitted to the measured original height and foot plane, while the original anchor Transform remains exact. The canonical generated Idle clip/controller is rebuilt through the existing `CharacterAnimationBuilder.AttachLoopingIdle`; only those animation assets are saved, without a global SaveAssets call. Replacing the whole floor through `UpperFloorSceneBuilder` is forbidden. That old builder still creates only two native levels; a later whole-floor regeneration would need its own deliberate integration change.
+
+Backup includes exactly the touched scene/model/animation files and metas, plus explicit absent-file records. On installation failure, only this file scope is restored/deleted and the original scene reopened; rollback verifies file bytes and transform/collider/station invariants. Backup stays in staging `transactions/`. User preference/save restoration remains owned by the outer bounded root launcher.
+
+`prepare_package.py` is read-only toward the repo and writes only staging manifests/entrypoints. Current guard hashes intentionally reject later owning-source changes. If a guard becomes stale, inspect the change before deliberately regenerating guards; do not silently bypass them. The registry hash is captured at transaction time so unrelated prior Hero integration is respected.
+
+After structural installation, capture real Unity front/profile/deform and every forced LOD, inspect the small undercollar gap in scene lighting, exercise briefing/evidence/verdict stations, and check console. Verify exact standalone later. Do not label the candidate installed or accepted merely from offline compilation or this prepared package.

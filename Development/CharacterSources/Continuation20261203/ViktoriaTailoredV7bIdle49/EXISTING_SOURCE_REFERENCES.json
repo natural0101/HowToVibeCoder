@@ -1,0 +1,30 @@
+{
+  "policy": "Existing immutable full-quality source reused by exact hash; no duplicate 95 MB full-v5 package copied.",
+  "references": [
+    {
+      "relativePath": "../ViktoriaTailoredV5b/FullQualitySource/Viktoria_Tailored_Modular_v5.blend",
+      "sha256": "b0c2f1c62f08d0eca8c91627e032c31324f9036f5ad0358cf5dce6183e8e5b1c",
+      "bytes": 19357056
+    },
+    {
+      "relativePath": "../ViktoriaTailoredV5b/FullQualitySource/Viktoria_Tailored_Modular_v5.glb",
+      "sha256": "379d2a88c96effea4649190891d457480cfbcb51b3df758ad107bb5561f7187b",
+      "bytes": 22968728
+    },
+    {
+      "relativePath": "../ViktoriaTailoredV5b/FullQualitySource/source_manifest.json",
+      "sha256": "8384d5752dea3e5e75f254018f1ce5614549420f8f63bb4b5fa8c4776d837fec",
+      "bytes": 3453
+    },
+    {
+      "relativePath": "../ViktoriaTailoredV5b/FullQualitySource/module_manifest.json",
+      "sha256": "019b7296763865e092db3103d5b7377aa6c1935a51c5df0558e057953be3c2b7",
+      "bytes": 12164
+    },
+    {
+      "relativePath": "../ViktoriaTailoredV5b/ARCHIVE_HASHES.json",
+      "sha256": "60cc787a6ce8f6299394b15ec55fd5e4f4b501d489fc00e031c2f1595d2855ee",
+      "bytes": 15825
+    }
+  ]
+}

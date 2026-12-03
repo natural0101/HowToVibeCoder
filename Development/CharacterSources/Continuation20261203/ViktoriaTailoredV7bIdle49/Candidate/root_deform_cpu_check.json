@@ -1,0 +1,98 @@
+[
+  {
+    "lod": 0,
+    "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+    "modules": [
+      {
+        "name": "Jacket_Body",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Collar",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_L",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_R",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "viktoria_HeadSkin",
+        "invertedTriangles": 0,
+        "details": []
+      }
+    ],
+    "pass": true
+  },
+  {
+    "lod": 1,
+    "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+    "modules": [
+      {
+        "name": "Jacket_Body",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Collar",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_L",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_R",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "viktoria_HeadSkin",
+        "invertedTriangles": 0,
+        "details": []
+      }
+    ],
+    "pass": true
+  },
+  {
+    "lod": 2,
+    "pose": "Head35 LeftUpperArm-45 LeftLowerArm-30 RightUpperArm-20",
+    "modules": [
+      {
+        "name": "Jacket_Body",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Collar",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_L",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "Jacket_Sleeve_R",
+        "invertedTriangles": 0,
+        "details": []
+      },
+      {
+        "name": "viktoria_HeadSkin",
+        "invertedTriangles": 0,
+        "details": []
+      }
+    ],
+    "pass": true
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "lod": 0,
+    "exactMeshAttributesIndicesAndMaterials": true,
+    "neutralAnimations": 0,
+    "idleAnimationNames": [
+      "Idle"
+    ]
+  },
+  {
+    "lod": 1,
+    "exactMeshAttributesIndicesAndMaterials": true,
+    "neutralAnimations": 0,
+    "idleAnimationNames": [
+      "Idle"
+    ]
+  },
+  {
+    "lod": 2,
+    "exactMeshAttributesIndicesAndMaterials": true,
+    "neutralAnimations": 0,
+    "idleAnimationNames": [
+      "Idle"
+    ]
+  }
+]

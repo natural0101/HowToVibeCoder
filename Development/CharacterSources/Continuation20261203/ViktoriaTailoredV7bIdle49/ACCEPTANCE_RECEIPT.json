@@ -1,0 +1,30 @@
+{
+  "status": "LOD0_CANDIDATE_COLLAR_PROFILE_DEFORM_PASS_UNITY_PENDING",
+  "rootObservation": "Fresh profile frame19 and deform frame1: torn light plates removed, neck and arm seams intact. Candidate LOD0 collar/profile/deform pass. Small dark undercollar gap in profile remains Unity-lighting check, no new sculpture requested before Unity.",
+  "reviewedViews": [
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-viktoria-collar-v7b-lod0-frame19-20261203/modular_profile.png",
+      "sha256": "e4a23b808bffd61969882137bcdc9e3e47b4e7bde94760ccc91ef79a5a091bb4",
+      "bytes": 896831,
+      "archivedImage": false
+    },
+    {
+      "path": "C:/Users/se-20/AppData/Local/Temp/teamon-codex-artifacts/vibecoder-viktoria-collar-v7b-lod0-frame1-20261203/modular_deform.png",
+      "sha256": "78b95e5cb39c2a9f20756ac177f0eafffe399272cd610a84b7b7064f5748ead3",
+      "bytes": 930458,
+      "archivedImage": false
+    }
+  ],
+  "reviewedLod0": {
+    "Candidate/Viktoria_LOD0_Idle.blend": "cb4522f4b38ecf09115c2f51be82e7745064c8f07798eb33399b96d774a912ad",
+    "Candidate/Viktoria_LOD0_Idle.glb": "7189d4ae282209dc471d03a4c27b1de3f5b55ed32a473711bf98c8028bc0c40d"
+  },
+  "priorReceiptPolicy": "Frozen staging manifests retain their original bytes; this later root acceptance receipt supersedes their profile/deform pending status only.",
+  "pending": [
+    "Far LOD visual acceptance",
+    "Small undercollar gap in Unity lighting",
+    "Root-owned scoped Unity installation and real scene interactions",
+    "Standalone, frame/residency cost and installer acceptance"
+  ],
+  "installerStatus": "Prepared/offline compiled only. Actual root execution receipts live separately in staging transactions."
+}

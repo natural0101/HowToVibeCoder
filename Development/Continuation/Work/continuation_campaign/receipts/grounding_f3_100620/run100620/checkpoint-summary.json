@@ -1,0 +1,115 @@
+{
+  "CurrentFloor": 3,
+  "Cash": 3375,
+  "OwnedWeaponsMask": 63,
+  "PlayerHp": 95.0,
+  "CoffeeCharges": 2,
+  "PocketFrogCount": 0,
+  "PlayerPos": {
+    "x": 5.8918137550354,
+    "y": 0.07999984920024872,
+    "z": 8.487915992736816
+  },
+  "run": "100620",
+  "checkpoint_sha256": "4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a",
+  "parent_checkpoint_sha256": "b0840fe4617192e7094cf878e8f41dbbf6b1ba55bf64d4e0c41a5cdf3e2ee1a9",
+  "checkpoint_bytes_archived": false,
+  "upper_floor_progress": {
+    "FlowVersion": 2,
+    "Briefed": true,
+    "FeedOnline": false,
+    "PowerOnline": false,
+    "Finished": false,
+    "CoolingMask": 0,
+    "FuseMask": 1,
+    "FrogsDelivered": 0,
+    "Verdict": 0,
+    "Elapsed": 25.648765563964844,
+    "Boss": {
+      "Active": false,
+      "Defeated": false,
+      "Health": 6000.0,
+      "Heat": 0.0,
+      "Frozen": 0.0,
+      "Intro": 0.0,
+      "Position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -15.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      }
+    }
+  },
+  "resumeComparison": {
+    "floor": true,
+    "cash": true,
+    "ownedWeapons": true,
+    "health": true,
+    "position": true,
+    "healthDelta": 0,
+    "positionDistance": 0.00880003
+  },
+  "grounding": [
+    {
+      "reason": "post-boss F2",
+      "result": "GROUNDED",
+      "collisionFlags": "Below",
+      "started": 26.347527503967285,
+      "ended": 26.44631290435791,
+      "startFrame": 446,
+      "endFrame": 448,
+      "initialGrounded": true,
+      "finalGrounded": true,
+      "startPosition": {
+        "x": 0.579813063,
+        "y": 1.0999999,
+        "z": -6.78708649
+      },
+      "endPosition": {
+        "x": 0.579813063,
+        "y": 1.0999999,
+        "z": -6.78708649
+      },
+      "supports": [
+        "f2_credenza@y=1.02",
+        "ContinuousWalkableFloor@y=0"
+      ]
+    },
+    {
+      "reason": "waypoint height: (0.90, 0.05, -6.30)",
+      "result": "GROUNDED",
+      "collisionFlags": "None",
+      "started": 27.39077091217041,
+      "ended": 27.590767860412598,
+      "startFrame": 466,
+      "endFrame": 470,
+      "initialGrounded": false,
+      "finalGrounded": true,
+      "startPosition": {
+        "x": 0.8031311,
+        "y": 0.841696,
+        "z": -6.344496
+      },
+      "endPosition": {
+        "x": 0.855603158,
+        "y": 0.07999992,
+        "z": -6.181191
+      },
+      "supports": [
+        "ContinuousWalkableFloor@y=0"
+      ]
+    }
+  ],
+  "elapsed": 70.11462116241455,
+  "root_acceptance": "Root reports arrival/native save screenshots viewed, native exit0 and exact owner-state restore. Editor only.",
+  "environment_issue": {
+    "finding": "ENV-01",
+    "status": "OPEN",
+    "observation": "Root reports F3 arrival title clipped at top similarly to F2. This transition does not visually accept signage."
+  }
+}

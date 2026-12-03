@@ -1,0 +1,98 @@
+{
+  "status": "ARCHIVED_VERIFIED_NO_COMMIT",
+  "created_utc": "2026-12-03T07:10:28.446781+00:00",
+  "files": [
+    {
+      "path": "grounded_navigation/BoundedCampaignInputDriver.cs",
+      "sha256": "020f580aa2c3f736649adc29b88f145f76b8ed3990d505fc6fb2eb2699cdb78e",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\BoundedCampaignInputDriver.cs"
+    },
+    {
+      "path": "grounded_navigation/checks_receipt.json",
+      "sha256": "2b15053ddd5d1b0df9fd8100eba5d7fd2fc1f4709ed5acb8283b3a21fb385efa",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\checks_receipt.json"
+    },
+    {
+      "path": "grounded_navigation/check_staging.py",
+      "sha256": "2939b2006e56b30cbe5758c13c2948315d559f0f6b6a59e522eb5dc66dcc580d",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\check_staging.py"
+    },
+    {
+      "path": "grounded_navigation/grounding.diff",
+      "sha256": "929731dd87bd6051fe9da6708376914ceb3ad325cb0e59de13702418ebda5108",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\grounding.diff"
+    },
+    {
+      "path": "grounded_navigation/prepare_segment.py",
+      "sha256": "eb0549a6a798114179c8874567a912d0cf05a53fa5b431d29db3db039965c5eb",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\prepare_segment.py"
+    },
+    {
+      "path": "grounded_navigation/README.md",
+      "sha256": "1bef2ecc132131340828b976c227bfb040e2c33b4cbcc215866d09420145afea",
+      "source": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\continuation_campaign\\grounded_navigation\\README.md"
+    },
+    {
+      "path": "grounded_navigation/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/.gitattributes",
+      "sha256": "3e5e82fc72e044ea9af807a2030b73dbb94800d2cd1775302063b2eee761ba1e",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run093528/campaign-input-report.json",
+      "sha256": "d7a8d5ddca2cbb6d83805de70f4dc111d994d8bcb78efc34a051b33f4b2a8db6",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093528\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run093528/manifest.json",
+      "sha256": "80f6f10caa747c94d0d534e3026ccc76abd810b927d82e8c3cf0f7f9f022037b",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093528\\manifest.json"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run093528/frames.csv",
+      "sha256": "fd29ddf7ca63eff2005933b1823251628d1d3c848ca97a09ef708cbc231419c5",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_093528\\frames.csv"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run100620/campaign-input-report.json",
+      "sha256": "73fa9e5849595f329860a054a2a692b027872a2c2a89c3c7a27c7295d46af09a",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_100620\\campaign-input-report.json"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run100620/manifest.json",
+      "sha256": "1e8aafd94005f6582299bbb24a31b7cfc75333640ad3c8a92e309a5f227fca83",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_100620\\manifest.json"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run100620/frames.csv",
+      "sha256": "e395e2969c4b2e7cacedcb78cd22372f013787ace6f74c36a6ff8d58fbc694d9",
+      "source": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\vibecoder-continuation-campaign\\20261203_100620\\frames.csv"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/run100620/checkpoint-summary.json",
+      "sha256": "f68905a457472f8b8a6d70a533002432f600a42a069e8f60d7dc9404e3df11ed",
+      "source": "generated scoped receipt"
+    },
+    {
+      "path": "receipts/grounding_f3_100620/SCOPED_ACCEPTANCE.md",
+      "sha256": "87e002d8290aa4dee20eb08a935ceeebaf7668922e584a2d4d3af69292124c1d",
+      "source": "generated scoped receipt"
+    }
+  ],
+  "git_exact_bytes": true,
+  "latest_campaign_checkpoint": "4c7469237809f1c7167f727498794132bec755e1f5ab7dde9267d01d2316e38a",
+  "separate_healing_probe_parent": "093303",
+  "source_frozen_unchanged": true,
+  "excluded": [
+    "save bytes",
+    "screenshots",
+    "DLL/PDB/RSP",
+    "launch.cs",
+    "QA snapshots"
+  ],
+  "blanket_finding_closure": false
+}
