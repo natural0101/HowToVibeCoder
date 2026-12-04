@@ -96,8 +96,8 @@ namespace HowToVibeCoder.Editor
             };
 
             var uiMgr = systemsRoot.AddComponent<GameUIManager>();
-            uiMgr.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Onest-SemiBold.ttf");
-            uiMgr.DisplayFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/RussoOne-Regular.ttf");
+            uiMgr.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Bitter-Medium.ttf");
+            uiMgr.DisplayFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Bitter-Black.ttf");
 
             // 5. Player FPS Rig + Weapons
             BuildPlayerRig(layout);

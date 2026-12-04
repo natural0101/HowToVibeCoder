@@ -1,0 +1,111 @@
+{
+  "status": "STAGED_ONLY",
+  "fonts": [
+    {
+      "file": "Podkova-ExtraBold.ttf",
+      "sha256": "d31867042b744337675bf16236ebec38ec55fc6f52a8c1308d62399203379368",
+      "bytes": 102024,
+      "weight": 800,
+      "family": "Podkova ExtraBold",
+      "style": "Regular",
+      "fullName": "Podkova ExtraBold",
+      "postScriptName": "Podkova-ExtraBold",
+      "typographicFamily": "Podkova",
+      "typographicStyle": "ExtraBold",
+      "variable": false,
+      "localeMissingGlyphs": [
+        "U+2192"
+      ],
+      "symbols": {
+        "↑": false,
+        "→": false,
+        "↗": false,
+        "₽": true,
+        "★": false,
+        "♪": false,
+        "●": false,
+        "×": true
+      }
+    },
+    {
+      "file": "Podkova-SemiBold.ttf",
+      "sha256": "984dfd28faa7c353ab2486079687b9bd24802b6562746158afce70aa74f2926c",
+      "bytes": 102292,
+      "weight": 600,
+      "family": "Podkova SemiBold",
+      "style": "Regular",
+      "fullName": "Podkova SemiBold",
+      "postScriptName": "Podkova-SemiBold",
+      "typographicFamily": "Podkova",
+      "typographicStyle": "SemiBold",
+      "variable": false,
+      "localeMissingGlyphs": [
+        "U+2192"
+      ],
+      "symbols": {
+        "↑": false,
+        "→": false,
+        "↗": false,
+        "₽": true,
+        "★": false,
+        "♪": false,
+        "●": false,
+        "×": true
+      }
+    },
+    {
+      "file": "SourceSans3-Regular.ttf",
+      "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f",
+      "bytes": 431196,
+      "weight": 400,
+      "family": "Source Sans 3",
+      "style": "Regular",
+      "fullName": "Source Sans 3",
+      "postScriptName": "SourceSans3-Regular",
+      "typographicFamily": null,
+      "typographicStyle": null,
+      "variable": false,
+      "localeMissingGlyphs": [],
+      "symbols": {
+        "↑": true,
+        "→": true,
+        "↗": true,
+        "₽": true,
+        "★": false,
+        "♪": true,
+        "●": true,
+        "×": true
+      }
+    },
+    {
+      "file": "SourceSans3-Semibold.ttf",
+      "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d",
+      "bytes": 425904,
+      "weight": 600,
+      "family": "Source Sans 3 Semibold",
+      "style": "Regular",
+      "fullName": "Source Sans 3 Semibold",
+      "postScriptName": "SourceSans3-Semibold",
+      "typographicFamily": "Source Sans 3",
+      "typographicStyle": "Semibold",
+      "variable": false,
+      "localeMissingGlyphs": [],
+      "symbols": {
+        "↑": true,
+        "→": true,
+        "↗": true,
+        "₽": true,
+        "★": false,
+        "♪": true,
+        "●": true,
+        "×": true
+      }
+    }
+  ],
+  "fontToolsVersion": "4.62.1",
+  "cpuWorkers": 2,
+  "hardSeconds": 120,
+  "ruEnDistinctChars": 166,
+  "localeSHA256": "db7f568b60f6d26b8f43f09d6def661aee93c033cf4d1ca8e5f0f7ed82ca6807",
+  "unityLaunched": false
+}

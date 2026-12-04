@@ -261,7 +261,7 @@ namespace HowToVibeCoder.Entities
             Destroy(coder.gameObject);
 
             string cashTag = isShiny
-                ? $"★ {LocalizationDB.Tr(spec.NameRu)} ×2 ({gsm.LastTarotVerdict})"
+                ? $"{LocalizationDB.Tr(spec.NameRu)} ×2 ({gsm.LastTarotVerdict})"
                 : $"{LocalizationDB.Tr(spec.NameRu)} ({gsm.LastTarotVerdict})";
             gsm.AddCash(bounty, cashTag);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);

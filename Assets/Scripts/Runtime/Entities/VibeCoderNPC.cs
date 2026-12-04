@@ -400,7 +400,7 @@ namespace HowToVibeCoder.Entities
             // 4. Clean compact floating golden badge (RU / EN / ZH) oriented to camera
             if (_badge == null)
             {
-                _badge = MakeBadge("★ РЕДКИЙ", "★ SHINY", new Color(1f, 0.88f, 0.34f), "★ 稀有");
+                _badge = MakeBadge("РЕДКИЙ", "SHINY", new Color(1f, 0.88f, 0.34f), "稀有");
                 _badge.characterSize = 0.0095f;
                 _badge.transform.localPosition = Vector3.up * 2.18f;
                 OrientBadgeToCamera();
@@ -1396,7 +1396,7 @@ namespace HowToVibeCoder.Entities
                 _workTimer = UnityEngine.Random.Range(22f,32f) + 10;
                 if (IsShiny)
                 {
-                    UpdateBadgeContent("★ РЕДКИЙ", "★ SHINY", new Color(1f, 0.84f, 0.26f), "★ 稀有");
+                    UpdateBadgeContent("РЕДКИЙ", "SHINY", new Color(1f, 0.84f, 0.26f), "稀有");
                 }
                 else if (_badge != null)
                 {

@@ -1,0 +1,306 @@
+[
+  {
+    "text": "`",
+    "brass": false
+  },
+  {
+    "text": "1",
+    "brass": false
+  },
+  {
+    "text": "2",
+    "brass": false
+  },
+  {
+    "text": "3",
+    "brass": false
+  },
+  {
+    "text": "4",
+    "brass": false
+  },
+  {
+    "text": "5",
+    "brass": false
+  },
+  {
+    "text": "6",
+    "brass": false
+  },
+  {
+    "text": "7",
+    "brass": false
+  },
+  {
+    "text": "8",
+    "brass": false
+  },
+  {
+    "text": "9",
+    "brass": false
+  },
+  {
+    "text": "0",
+    "brass": false
+  },
+  {
+    "text": "-",
+    "brass": false
+  },
+  {
+    "text": "=",
+    "brass": false
+  },
+  {
+    "text": "BACK",
+    "brass": false
+  },
+  {
+    "text": "TAB",
+    "brass": false
+  },
+  {
+    "text": "Q",
+    "brass": false
+  },
+  {
+    "text": "W",
+    "brass": false
+  },
+  {
+    "text": "E",
+    "brass": false
+  },
+  {
+    "text": "R",
+    "brass": false
+  },
+  {
+    "text": "T",
+    "brass": false
+  },
+  {
+    "text": "Y",
+    "brass": false
+  },
+  {
+    "text": "U",
+    "brass": false
+  },
+  {
+    "text": "I",
+    "brass": false
+  },
+  {
+    "text": "O",
+    "brass": false
+  },
+  {
+    "text": "P",
+    "brass": false
+  },
+  {
+    "text": "[",
+    "brass": false
+  },
+  {
+    "text": "]",
+    "brass": false
+  },
+  {
+    "text": "\\",
+    "brass": false
+  },
+  {
+    "text": "CAPS",
+    "brass": false
+  },
+  {
+    "text": "A",
+    "brass": false
+  },
+  {
+    "text": "S",
+    "brass": false
+  },
+  {
+    "text": "D",
+    "brass": false
+  },
+  {
+    "text": "F",
+    "brass": false
+  },
+  {
+    "text": "G",
+    "brass": false
+  },
+  {
+    "text": "H",
+    "brass": false
+  },
+  {
+    "text": "J",
+    "brass": false
+  },
+  {
+    "text": "K",
+    "brass": false
+  },
+  {
+    "text": "L",
+    "brass": false
+  },
+  {
+    "text": ";",
+    "brass": false
+  },
+  {
+    "text": "'",
+    "brass": false
+  },
+  {
+    "text": "ENTER",
+    "brass": false
+  },
+  {
+    "text": "SHIFT",
+    "brass": false
+  },
+  {
+    "text": "Z",
+    "brass": false
+  },
+  {
+    "text": "X",
+    "brass": false
+  },
+  {
+    "text": "C",
+    "brass": false
+  },
+  {
+    "text": "V",
+    "brass": false
+  },
+  {
+    "text": "B",
+    "brass": false
+  },
+  {
+    "text": "N",
+    "brass": false
+  },
+  {
+    "text": "M",
+    "brass": false
+  },
+  {
+    "text": ",",
+    "brass": false
+  },
+  {
+    "text": ".",
+    "brass": false
+  },
+  {
+    "text": "/",
+    "brass": false
+  },
+  {
+    "text": "SHIFT",
+    "brass": false
+  },
+  {
+    "text": "UP",
+    "brass": false
+  },
+  {
+    "text": "CTRL",
+    "brass": false
+  },
+  {
+    "text": "WIN",
+    "brass": false
+  },
+  {
+    "text": "ALT",
+    "brass": false
+  },
+  {
+    "text": "ALT",
+    "brass": false
+  },
+  {
+    "text": "FN",
+    "brass": false
+  },
+  {
+    "text": "LEFT",
+    "brass": false
+  },
+  {
+    "text": "DOWN",
+    "brass": false
+  },
+  {
+    "text": "RIGHT",
+    "brass": false
+  },
+  {
+    "text": "ESC",
+    "brass": true
+  },
+  {
+    "text": "F1",
+    "brass": false
+  },
+  {
+    "text": "F2",
+    "brass": false
+  },
+  {
+    "text": "F3",
+    "brass": false
+  },
+  {
+    "text": "F4",
+    "brass": false
+  },
+  {
+    "text": "F5",
+    "brass": false
+  },
+  {
+    "text": "F6",
+    "brass": false
+  },
+  {
+    "text": "F7",
+    "brass": false
+  },
+  {
+    "text": "F8",
+    "brass": false
+  },
+  {
+    "text": "F9",
+    "brass": false
+  },
+  {
+    "text": "F10",
+    "brass": false
+  },
+  {
+    "text": "F11",
+    "brass": false
+  },
+  {
+    "text": "F12",
+    "brass": false
+  },
+  {
+    "text": "DEL",
+    "brass": false
+  }
+]

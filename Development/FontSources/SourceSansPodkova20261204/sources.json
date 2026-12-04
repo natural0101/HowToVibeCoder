@@ -1,0 +1,35 @@
+{
+  "preparedUtc": "2026-12-04T16:52:54.090205+00:00",
+  "files": [
+    {
+      "file": "SourceSans3-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-Regular.ttf",
+      "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f",
+      "bytes": 431196
+    },
+    {
+      "file": "SourceSans3-Semibold.ttf",
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-Semibold.ttf",
+      "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d",
+      "bytes": 425904
+    },
+    {
+      "file": "SourceSans3-OFL.txt",
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md",
+      "sha256": "56af9b9c6715597e458284a474dc118a50a4150e9d547c70f7b4a33c3e6a9328",
+      "bytes": 4486
+    },
+    {
+      "file": "Podkova-Variable.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/podkova/Podkova%5Bwght%5D.ttf",
+      "sha256": "a7be6732a489b1c5c7c37a5c2e816fad901563ccd882e9bbc56d13eeebf4a4e7",
+      "bytes": 163368
+    },
+    {
+      "file": "Podkova-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/podkova/OFL.txt",
+      "sha256": "7076d4436e0908702b4dcd94974cdedb01770649b9cc4a13030ea8fb20889d0b",
+      "bytes": 4478
+    }
+  ]
+}

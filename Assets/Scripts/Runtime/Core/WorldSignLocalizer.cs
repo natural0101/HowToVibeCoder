@@ -95,6 +95,14 @@ namespace HowToVibeCoder.Core
             ("VendLedDisp", "vending_lcd", false),
             ("VendPushFlap", "vending_push", false),
             ("VendPayment", "vending_payment", false),
+            ("VendPriceRail", "vending_prices", false),
+            ("VendSnacks", "vending_snacks", false),
+            ("VendBeverages", "vending_beverages", false),
+            ("VendKeypad", "vending_keypad", false),
+            ("Doubleshot PBT legends", "cad_keyboard", true),
+            ("Screen_38", "cad_monitor_wide", true),
+            ("Screen_27_Vert", "cad_monitor_portrait", true),
+            ("Printed guest credentials", "cad_guest_badge", false),
             ("Holo_KYC_Text",   "kyc_holo_text",        false),
             ("holo_kyc_text",   "kyc_holo_text",        false),
             ("Barricade_Front", "kyc_barricade_front",  false),
@@ -300,7 +308,7 @@ namespace HowToVibeCoder.Core
                 for (int i = 0; i < txts.Length; i++)
                 {
                     var t = txts[i];
-                    if (t == null || string.IsNullOrWhiteSpace(t.text)) continue;
+                    if (t == null || string.IsNullOrWhiteSpace(t.text) || IsControllerOwnedText(t)) continue;
                     _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text.Trim(), OrigFont = t.font });
                 }
             }
@@ -314,7 +322,7 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < tms.Length; i++)
             {
                 var tm = tms[i];
-                if (tm == null || string.IsNullOrWhiteSpace(tm.text)) continue;
+                if (tm == null || string.IsNullOrWhiteSpace(tm.text) || IsControllerOwnedText(tm)) continue;
                 _texts.Add(new WorldTextEntry { MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font });
             }
 
@@ -403,6 +411,14 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static bool IsControllerOwnedText(Component text)
+        {
+            // These labels contain live status/nicknames and localize themselves.
+            // Caching them as physical signs would restore stale text and the wrong font role.
+            return text.GetComponentInParent<HowToVibeCoder.Entities.VibeCoderNPC>(true) != null ||
+                   text.GetComponentInParent<HowToVibeCoder.Coop.RemotePartnerAvatar>(true) != null;
+        }
+
         private Texture2D LoadDecalTex(string fileName)
         {
             if (_texCache.TryGetValue(fileName, out var cached) && cached != null) return cached;
@@ -422,15 +438,10 @@ namespace HowToVibeCoder.Core
             {
                 var d = _decals[i];
                 if (d.Image == null) continue;
-                if (!isEn && !isZh)
-                {
-                    d.Image.texture = d.OrigRu;
-                }
-                else
-                {
-                    var loc = LoadDecalTex(d.Key + suffix);
-                    d.Image.texture = loc != null ? loc : d.OrigRu;
-                }
+                // Authored typography variants also cover RU; keep original art as a
+                // fallback when a surface has no localized replacement.
+                var loc = LoadDecalTex(d.Key + suffix);
+                d.Image.texture = loc != null ? loc : d.OrigRu;
             }
 
             // 2. Swap 3D GLB sign materials (KYC hologram, barricade shield, protest placards)
@@ -438,21 +449,23 @@ namespace HowToVibeCoder.Core
             {
                 var me = _mats[i];
                 if (me.Mat == null) continue;
-                bool useOrig = me.OriginalIsEn ? isEn : (!isEn && !isZh);
-                Texture2D locTex = useOrig ? null : LoadDecalTex(me.BaseKey + suffix);
-                Texture2D locEmTex = useOrig ? null : (LoadDecalTex(me.BaseKey + "_em" + suffix) ?? locTex);
+                // Explicit variants take precedence in every language, including the
+                // source language of embedded GLB artwork. Geometry remains untouched.
+                Texture2D locTex = LoadDecalTex(me.BaseKey + suffix);
+                Texture2D locEmTex = LoadDecalTex(me.BaseKey + "_em" + suffix) ?? locTex;
                 for (int p = 0; p < me.BaseProps.Length; p++)
                 {
-                    me.Mat.SetTexture(me.BaseProps[p], (!useOrig && locTex != null) ? (Texture)locTex : me.OrigBaseTexs[p]);
+                    me.Mat.SetTexture(me.BaseProps[p], (locTex != null) ? (Texture)locTex : me.OrigBaseTexs[p]);
                 }
                 for (int p = 0; p < me.EmissiveProps.Length; p++)
                 {
-                    me.Mat.SetTexture(me.EmissiveProps[p], (!useOrig && locEmTex != null) ? (Texture)locEmTex : me.OrigEmissiveTexs[p]);
+                    me.Mat.SetTexture(me.EmissiveProps[p], (locEmTex != null) ? (Texture)locEmTex : me.OrigEmissiveTexs[p]);
                 }
             }
 
             // 3. Translate 3D WorldSpace Text & TextMesh signs
-            Font cjkFont = isZh ? LocalizationDB.GetCjkDisplayFont() : null;
+            Font cjkFont = isZh ? LocalizationDB.GetWorldFont() : null;
+            Font worldBodyFont = LocalizationDB.GetWorldFont();
             for (int i = 0; i < _texts.Count; i++)
             {
                 var te = _texts[i];
@@ -467,12 +480,15 @@ namespace HowToVibeCoder.Core
                 if (te.UiText != null)
                 {
                     te.UiText.text = translated;
-                    te.UiText.font = isZh && cjkFont != null ? cjkFont : te.OrigFont;
+                    te.UiText.font = worldBodyFont != null ? worldBodyFont : te.OrigFont;
                 }
                 if (te.MeshText != null)
                 {
                     te.MeshText.text = translated;
-                    te.MeshText.font = isZh && cjkFont != null ? cjkFont : te.OrigFont;
+                    te.MeshText.font = worldBodyFont != null ? worldBodyFont : te.OrigFont;
+                    var renderer = te.MeshText.GetComponent<MeshRenderer>();
+                    if (renderer && te.MeshText.font && te.MeshText.font.material)
+                        renderer.sharedMaterial = te.MeshText.font.material;
                 }
             }
         }

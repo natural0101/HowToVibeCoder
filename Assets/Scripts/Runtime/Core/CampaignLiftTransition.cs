@@ -164,13 +164,13 @@ namespace HowToVibeCoder.Core
             var faceRenderer = face.AddComponent<MeshRenderer>(); faceRenderer.sharedMaterial = dark;
             faceRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var font = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetFont("Onest-Bold.ttf") : null;
-            if (!font) throw new InvalidOperationException("Missing registered Onest-Bold font");
+            var font = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetFont("SourceSans3-Semibold.ttf") : null;
+            if (!font) throw new InvalidOperationException("Missing registered SourceSans3-Semibold font");
             _indicatorFont = TMP_FontAsset.CreateFontAsset(font, 90, 9,
                 UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 512, 512, AtlasPopulationMode.Dynamic, false);
             if (!_indicatorFont || !_indicatorFont.TryAddCharacters("0123456789\u2191 ", out string missing))
                 throw new InvalidOperationException("Lift font cannot supply all floor indicator glyphs");
-            _indicatorFont.name = "Lift Onest Bold";
+            _indicatorFont.name = "Lift Source Sans Semibold";
             _indicatorFont.atlasPopulationMode = AtlasPopulationMode.Static;
             var label = new GameObject("CabinFloorIndicator"); label.transform.SetParent(transform, false);
             label.transform.localPosition = new Vector3(0, 2.66f, -4.374f);

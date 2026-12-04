@@ -1274,9 +1274,33 @@ namespace HowToVibeCoder.Coop
             RefreshNameplateText();
         }
 
+        private void OnEnable()
+        {
+            LocalizationDB.OnLanguageChanged += HandleNameplateLanguageChanged;
+            HandleNameplateLanguageChanged(LocalizationDB.CurrentLanguage);
+        }
+
         private void OnDisable()
         {
+            LocalizationDB.OnLanguageChanged -= HandleNameplateLanguageChanged;
             _shotgunPose?.Release();
+        }
+
+        private void HandleNameplateLanguageChanged(string _)
+        {
+            ApplyNameplateFont();
+            RefreshNameplateText();
+        }
+
+        private void ApplyNameplateFont()
+        {
+            if (_nameplate == null) return;
+            Font font = LocalizationDB.GetBodyFont();
+            if (font == null) return;
+            _nameplate.font = font;
+            var renderer = _nameplate.GetComponent<MeshRenderer>();
+            if (renderer != null && font.material != null)
+                renderer.sharedMaterial = font.material;
         }
 
         private bool UseReviewedShotgunPose => _shotgunMountCalibrated &&
@@ -1295,16 +1319,7 @@ namespace HowToVibeCoder.Coop
             _nameplate.fontSize = 64;
             _nameplate.color = new Color(0.95f, 0.96f, 0.90f, 1f);
 
-            Font font = LocalizationDB.GetBodyFont();
-            if (font != null)
-            {
-                _nameplate.font = font;
-                var mr = _nameplate.GetComponent<MeshRenderer>();
-                if (mr != null && font.material != null)
-                {
-                    mr.sharedMaterial = font.material;
-                }
-            }
+            ApplyNameplateFont();
 
             // Dark translucent backing plate so nameplate text stays crisp against bright posters & walls
             var bg = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1676,8 +1691,8 @@ namespace HowToVibeCoder.Coop
             if (IsDowned)
             {
                 _nameplate.text = LocalizationDB.FormatT(
-                    "{0}\n★ УПАЛ! [E] ПОДНЯТЬ / [R] НЕСТИ",
-                    "{0}\n★ DOWN! [E] REVIVE / [R] CARRY",
+                    "{0}\nУПАЛ! [E] ПОДНЯТЬ / [R] НЕСТИ",
+                    "{0}\nDOWN! [E] REVIVE / [R] CARRY",
                     DisplayName);
                 _nameplate.color = new Color(1f, 0.32f, 0.24f, 1f);
                 return;
@@ -1688,8 +1703,8 @@ namespace HowToVibeCoder.Coop
             {
                 CoopEmoteKind.Point => LocalizationDB.T("\n→ СМОТРИ ТУДА!", "\n→ LOOK THERE!"),
                 CoopEmoteKind.Facepalm => LocalizationDB.T("\n× РУКАЛИЦО...", "\n× FACEPALM..."),
-                CoopEmoteKind.ComeHere => LocalizationDB.T("\n★ ВСЕ КО МНЕ!", "\n★ COME HERE!"),
-                CoopEmoteKind.Dance90s => LocalizationDB.T("\n♪ ДИСКО 90-Х!", "\n♪ 90s DANCE!"),
+                CoopEmoteKind.ComeHere => LocalizationDB.T("\nВСЕ КО МНЕ!", "\nCOME HERE!"),
+                CoopEmoteKind.Dance90s => LocalizationDB.T("\nДИСКО 90-Х!", "\n90s DANCE!"),
                 _ => string.Empty
             };
 

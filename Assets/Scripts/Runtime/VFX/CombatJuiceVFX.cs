@@ -1796,8 +1796,8 @@ namespace HowToVibeCoder.VFX
 
             var uiText = textGo.AddComponent<Text>();
             uiText.text = text.ToUpperInvariant();
-            uiText.font = LocalizationDB.GetDisplayFont() ?? LocalizationDB.GetBodyFont();
-            uiText.fontStyle = FontStyle.Bold;
+            uiText.font = LocalizationDB.GetGameplayFont();
+            uiText.fontStyle = FontStyle.Normal;
             uiText.fontSize = 28;
             uiText.resizeTextForBestFit = true;
             uiText.resizeTextMinSize = 14;

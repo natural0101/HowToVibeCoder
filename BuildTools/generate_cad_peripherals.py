@@ -112,7 +112,7 @@ for i,item in enumerate(items):
  d.text((x+64,y+64),item['text'],font=font,fill=(222,213,189) if not item['brass'] else (35,35,30),anchor='mm')
 im.save(sys.argv[2])
 """
-    subprocess.run(['python','-c',code,str(data),str(atlas),str(ROOT/'Assets/Fonts/Onest-SemiBold.ttf')],check=True)
+    subprocess.run(['python','-c',code,str(data),str(atlas),str(ROOT/'Assets/Fonts/Podkova-SemiBold.ttf')],check=True)
     m=bpy.data.materials['Doubleshot PBT legends'];node=m.node_tree.nodes.new('ShaderNodeTexImage');node.image=bpy.data.images.load(str(atlas));node.image.pack()
     m.node_tree.links.new(node.outputs['Color'],m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
 
@@ -224,7 +224,7 @@ for text,y,size in [('ЭНТРОПИК',72,49),('ГОСТЬ',280,87),('ПРОП�
  d.text((256,y),text,font=ImageFont.truetype(sys.argv[2],size),fill=(34,47,41),anchor='mm')
 im.save(sys.argv[1])
 """
-    subprocess.run(['python','-c',code,str(path),str(ROOT/'Assets/Fonts/Onest-SemiBold.ttf')],check=True)
+    subprocess.run(['python','-c',code,str(path),str(ROOT/'Assets/Fonts/Podkova-SemiBold.ttf')],check=True)
     printed=mat('Printed guest credentials',(255,255,255),0,.46)
     tex=printed.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(path));tex.image.pack()
     printed.node_tree.links.new(tex.outputs['Color'],printed.node_tree.nodes['Principled BSDF'].inputs['Base Color'])

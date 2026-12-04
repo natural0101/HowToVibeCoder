@@ -1,0 +1,941 @@
+{
+  "schemaVersion": 1,
+  "status": "TYPOGRAPHY_QA_VISUAL_AND_SHIPPING_INSTALLER_MENU_CHECKS_PASS",
+  "recordedAtUtc": "2026-12-04T18:37:18.014597+00:00",
+  "scope": "Typography QA UI/world visual checks, exact shipping payload, isolated installer, shipping/installed main menu and Btn_Play callback. Does not certify fresh earned campaign or native OS input.",
+  "fontRoles": {
+    "menu": "Bitter / Noto Serif CJK SC",
+    "gameplay": "Source Sans 3 / Noto Sans CJK SC",
+    "world": "Podkova / Noto Serif CJK SC"
+  },
+  "qaBuild": {
+    "run": "windows_qa_run_typography02",
+    "finalization": {
+      "file": "build-finalize-reconciled.json",
+      "sha256": "03df4c153309b61b279b1daed2fe1ded450f4416164ce68be51b07868a133aca",
+      "status": "RECONCILED_QA_BUILD_PASS"
+    },
+    "originalPhase": {
+      "file": "build-receipt.json",
+      "sha256": "efb163213bf5ce2dca90532b5f366b6a180a9b4ad53e8057835b0e87128f6a72",
+      "status": "FAIL"
+    },
+    "payloadManifestSha256": "9d789f3bd1e499d98837fb289934213968cc8983e3ffd4740e960007524d5e2d"
+  },
+  "qaUi": [
+    {
+      "run": "20261204_205400_9d4b1dfb",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "dccdc4f8d4913cc478781d4fb13f14df4d885d3ed5a756823c524c0ca51eecf9",
+      "rootVisualReviewSha256": "6821a0f54c57c87aba7ba21d1e64787c4cd85d506e7da751d45f665ae12f4890",
+      "sourceSha256": {
+        "receipt.json": "dccdc4f8d4913cc478781d4fb13f14df4d885d3ed5a756823c524c0ca51eecf9",
+        "review-contact-manifest.json": "e365fbfbea73a001407cac3ffdc835be19246c62c13cf71a03be8831c45c1a0f",
+        "review-metrics.json": "625f83f1ce3e0fea33a68afc9457b6a8d11721bddfc3b589215a3c30d2dbca74",
+        "review-summary.md": "820249790295d97d979e88e555172c71e66c39eb335a8501cc34147ec3242ed4",
+        "typography.json": "bdbcfbd7f6d0162a022b613747b68e2c72a22d379f87f96f3a8c5ed10b07712b",
+        "Player.log": "7092048a72779269ba3410ebf07472d8b30c592957b2d152bd4d6dcbb0f94b40"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "45b838099d4b2bc3d9fb416c0f47eb0126c485723d3ac99f8d5327ba1f415caf",
+        "02-settings-audio.png": "7c47bdf89c521b293db2839d893d1aa2321bf850e0b6bf482c8a7f83db9e871e",
+        "02-settings-video.png": "22522ba7aac50641e0aa3593714fe3aa2d82713e4e1ac46a12b78e67cc589242",
+        "02-settings-language-controls.png": "a621be911a78f9c9d194b42aeb359cd8a307d2e61a55a00c26b37b762fdc0017",
+        "02-settings-coop.png": "4bebeaaaab6cded06c611b3c102cfa723335c255a8de58da35bfb9e871e7bc6e",
+        "03-character.png": "656be24e288286db1d2f5ce04d8aa097b12facdd47e7445729ec4784c275d0b0",
+        "03b-coop-lobby.png": "367cbf2256debfc348dbf62f23589607acf7fcbf49a9b6e8af6ae7aaad5a8b0a",
+        "03c-comic-1.png": "21b5dd481f780fd7ad9dc9c1862274bc79c63b4faa66030f277e943454aabc8b",
+        "03c-comic-4.png": "49a50b0f73baf331267b1700668bc7c673d4b0e2099f35d16045a27d63e430cb",
+        "03c-comic-8.png": "927c9e4c7f2a18b2336c5992484fba3f51dbc4467e6eac34325b1d14755b5e22",
+        "04-hud.png": "538ad95506cad0e8cc6b1e8dcc97736b41e99bde10bb6eafcee261ed9644bd64",
+        "05-pause.png": "8124d63424b7fb27b8a8056bbfb6a5915a000d67174bee147f937ad968533146",
+        "06-shop.png": "afe055c957d6fbfb191e8f570ec8a1cf949e3d48e9d106899d1599972383ea0c",
+        "06b-shop-bottom.png": "e3bb883be7910199b033f4019ae49e50b25a362faa475c1ed8be3ba70d43aeef",
+        "07-contracts.png": "8f7e1eab47cd8b2ce19124901fe29e385890dacbd298554dd177692bba5538b9",
+        "07b-slot-machine.png": "0ae0d09828a98de2ef220638d21cac562acff34a5c5724978b1f0926cc7bfec5",
+        "08-dialogue-banner.png": "cb7deca8ec840e6bc7864cdd1f85044ede68f68b692ea68c8708a01e6994a885",
+        "09-cinematic-subtitle.png": "916d9a86e96856aa46c36749d829c23d8ee12ec631099fcdcf6ed03babf699f6",
+        "10-victory.png": "a481bd7e4eb2f26561908c398131bd5989570f3c4da37e090c7645a3318690e0"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "ba71ca95789f8439865e627d4e370b478af2ab018bad93622ca45942a72997f4"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "d887e3e5e93702902a66bd12aed353303119179532d5782a96219a9e4a97c7fe"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "f74c2bcfe14c54734ba6e56fed61ab6f8e11349fb1bd502b9dfbde7cfe489135"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "f539a3e2c6aaa1a426c0406689cd6869569c6258e5af02bc69605b594421fee3"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [
+        {
+          "file": "04-hud.png",
+          "sha256": "538ad95506cad0e8cc6b1e8dcc97736b41e99bde10bb6eafcee261ed9644bd64"
+        },
+        {
+          "file": "07b-slot-machine.png",
+          "sha256": "0ae0d09828a98de2ef220638d21cac562acff34a5c5724978b1f0926cc7bfec5"
+        }
+      ],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "One partially visible slot card lies under the intended reel mask; root accepted this as deliberate masking."
+        }
+      },
+      "language": "ru"
+    },
+    {
+      "run": "20261204_205526_6871f44b",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1280x720",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "f465a736a661d5e32fcd2ac782211ee6fcbbd69a18e7be66c149dd799fc48077",
+      "rootVisualReviewSha256": "0469e14446b2d371e460d0cfc2fc6919b3dd32f33fd0303393b069e395d87b91",
+      "sourceSha256": {
+        "receipt.json": "f465a736a661d5e32fcd2ac782211ee6fcbbd69a18e7be66c149dd799fc48077",
+        "review-contact-manifest.json": "053e3c6caf21950c9091b3231371299848fc82f90bc16687aebb032b585d1742",
+        "review-metrics.json": "8828e5c53ff21472eadcc76f284582a4b43ed0a5ecbfb35b20860a1dfd24f717",
+        "review-summary.md": "820249790295d97d979e88e555172c71e66c39eb335a8501cc34147ec3242ed4",
+        "typography.json": "0ccfdb0ca800269c5186320849de81bb356a58a7d943271cb25c598f2db4cebc",
+        "Player.log": "d7dd86a0e1ec49f854fb880e94c43f2746a9bb64f75f8c5a3005f18e010acf2c"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "5cd63d8e28631617f5d2b488cc65b32cb542b57d66b190812132f37c8c6860cc",
+        "02-settings-audio.png": "ba78bdf3fca126b7b9884fd9eb760df7d957074de1c998b53118ab8d05c91cf5",
+        "02-settings-video.png": "921f78d4a37d274ea062b22b59d5f72540246099e214902c29a4bbc418dfc298",
+        "02-settings-language-controls.png": "06b3e54d70acc9d8678385093b9155dfbd1d219db63c4ce7934731bbb18fe73d",
+        "02-settings-coop.png": "6a280de83e3c22b9df2e0a63ea23e56f1677d9d8a90c2c94945ef066f4f7a96a",
+        "03-character.png": "dca228660f3a04c283d7b662a136aadbe6d34bf08351a51a7a617dd3b61dc8aa",
+        "03b-coop-lobby.png": "9b0b8b140a9ee4b61be449d3c3284b520eafd9f59f4946441a16f7285c395a02",
+        "03c-comic-1.png": "270ad91248d93ad25c47d9a8f8346d0f4f7275693ff4bfc46d2417687cebf2ae",
+        "03c-comic-4.png": "9295beaa8d44c53ad0437e75bc9a236d3be32b8473f7802b425c7788118844ef",
+        "03c-comic-8.png": "c90fbe26e16590af7f9f4b3b339b8628453bc14d02b9379c74a3b23baabccd62",
+        "04-hud.png": "365ea986855e4c086ac5b7aa92936d3149ad703f4e3a2d75659baf2689602a93",
+        "05-pause.png": "797e47a3ac4b3b2f4beda5ff525d19446f3c7e0867e0c6af1ec6c56730e22612",
+        "06-shop.png": "daa1a9ea11e1b41f7704438e915af48d89870db66592a06ffdf030bfa6908836",
+        "06b-shop-bottom.png": "ef0037db6679ac4487eb300d5145cc15f0e6ba2deea320a82ccb38a1c3f987db",
+        "07-contracts.png": "1c416b84ecf07336466083527595d47ae5e045a224c9f04969ba0899ddf5b4bf",
+        "07b-slot-machine.png": "90ab0a3704c947fe180bc8a8bbe2209d1b64fc11baca199b8b8d1d3afc4c3326",
+        "08-dialogue-banner.png": "2d6740343ca5e0e869f7bf6e16a55193bf25d79c64a70e7a722605c9dead94f5",
+        "09-cinematic-subtitle.png": "97662976324295007c7154b12e9bd834f0ed906cbfb41eea344cecbc3375fc46",
+        "10-victory.png": "c9180d4374e90843f85b7dd0e6945292b06d0bfa3a7902a2e040569a576dd989"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "6656a6329575efba78a4325162145c8914f39dfa0f9d0742950f67f402c361b0"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "ff6d7cf610587c6886f65460276b6bffe651ce9ab3dcb9366a8a0cc9733d12c4"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "9252c009378124e16820413abe189728a5789dcc5d3cbe2cd2622c1d8609cffa"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "68c04fbabcbf2804a34a1efd927fb037115326cf84cb77ed59048b7048d03a63"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [
+        {
+          "file": "03c-comic-1.png",
+          "sha256": "270ad91248d93ad25c47d9a8f8346d0f4f7275693ff4bfc46d2417687cebf2ae"
+        }
+      ],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "One partially visible slot card lies under the intended reel mask; root accepted this as deliberate masking."
+        }
+      },
+      "language": "ru"
+    },
+    {
+      "run": "20261204_205622_18fe5112",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "5748235df57631b37908718509beb9689d0a1dc2955dbcecfe6a099d91b964d2",
+      "rootVisualReviewSha256": "cf55430365f67d0df0ae8165def14c9d317f50e4d71116a8589720055d0e3123",
+      "sourceSha256": {
+        "receipt.json": "5748235df57631b37908718509beb9689d0a1dc2955dbcecfe6a099d91b964d2",
+        "review-contact-manifest.json": "e06cf4ea4d7a35b34ee2b72f593625af2c5c435b5ef7b0109944738fcad620b5",
+        "review-metrics.json": "837936a9a52e71b556f4117dcc0de12068444c9af0e5fc41366d9d79be54bef7",
+        "review-summary.md": "820249790295d97d979e88e555172c71e66c39eb335a8501cc34147ec3242ed4",
+        "typography.json": "c37c9fcd6fc6be45b67767bf84b3c4a01cd7251d42547369d853fae1892968c4",
+        "Player.log": "176d34eb3c67c37800e96473166e63f25a4b4159e139fc6fb0a14c644af6dcc9"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "d03ce59519744b89e67b1fd577b7bea0e178947f422b7b35b95fb969011cbb5c",
+        "02-settings-audio.png": "a244a38b1a5e21b3c7f7eb8020b925646bd44241d3117f6d3614b6f10dfa73c7",
+        "02-settings-video.png": "c6a9236e65ab6bd6eb88104046c2684049d25480b8ae7ec9780df394b528aaba",
+        "02-settings-language-controls.png": "ee46b98c4be7a0853813529819dab8788abb2097df64e1d14ad7963e17445309",
+        "02-settings-coop.png": "625644487c683b3479cb7c1486cb0fa084cee1487e86e0c33c3c080c9452476b",
+        "03-character.png": "1a111bc8f8e7e489c3050719fa23f6205dca3c07bba210761a30fb5eb3add714",
+        "03b-coop-lobby.png": "3a643b38ff2a6e277ab90ec9f7d4c9b503f4655ca70b7c8a70c9a11932b55cb8",
+        "03c-comic-1.png": "85d69c82e0876a744701cbc8c5d6dc70f76976adb7fa7b07acc0405144f3a3b9",
+        "03c-comic-4.png": "9df0ad3fa89ad6117e20a20d7bec9002ea2575ae13147078ffb806d7a101413e",
+        "03c-comic-8.png": "f370e5996c5e33edc8bc8902cee6493053cfcd4b69f8361fabf2e1d1d9c75fbe",
+        "04-hud.png": "49e1d056ca1d14a4f16ee08a3c0a48ca96d31894e4fb07cc1fec1d14d8a7b38c",
+        "05-pause.png": "1bc015eca1c7b6c82822b7287ef8567df58998bf55eabcb10cc5ef053c946754",
+        "06-shop.png": "942dec7654df9667380a0e9c48b44ce504857a2d93750f3e33d0fa4f836ba4a7",
+        "06b-shop-bottom.png": "05acb942cd03da1c21ab6df5543e0cc35710d16b23025c80ca2658cb9ee9369c",
+        "07-contracts.png": "e137b0ccedf40b191b351bfe3bd6465ba90123f01f2fc52529e3ea0887327caf",
+        "07b-slot-machine.png": "748989efd2c6ebea6b3164ae762ea108c0ef057fded39d4cd7975ab707227c27",
+        "08-dialogue-banner.png": "1704231956b86304684edad091f5b00d9483709033e0cf0803c641036be7ff7d",
+        "09-cinematic-subtitle.png": "85f6f1200276e7d3e3f4608faeb1852065d6fb5784c1dc5f74188884b371dd5c",
+        "10-victory.png": "10aacaa1d2041064ce99545e85da934eead396f8f4ec1f057ca6555880557bff"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "1f9ecb2d87134cda537218243a0f7199a913b6df6a8bd4670f390b3e822ec617"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "6cf436e638326d9e6da787b2da7ed74a464c4a205de5a232dc45ea6cfb944146"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "4b406803f715b038a8c84ace57baa7927e53f17b9a79a0638e7d351dd7c1a0e6"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "2fece411f8daa6e50be5be3c48b8f2da86bdbac45d48a069c29ac42a5993cf4d"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "One partially visible slot card lies under the intended reel mask; root accepted this as deliberate masking."
+        }
+      },
+      "language": "en"
+    },
+    {
+      "run": "20261204_205716_925d0fcf",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1280x720",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "81606c072904cead3b85c7f8620c8d07228f8ec039fa0c04041d11b71e944927",
+      "rootVisualReviewSha256": "303059e2a5ec9a9b419851e46d3b7d4e7660c01f52169f294c75941ed9282e6f",
+      "sourceSha256": {
+        "receipt.json": "81606c072904cead3b85c7f8620c8d07228f8ec039fa0c04041d11b71e944927",
+        "review-contact-manifest.json": "61183c86c8ca3292abe871494061d8203a88411012c26e8273efbc12ca974d8e",
+        "review-metrics.json": "27fd5ee302aa1539b7dc1b073ed974b204540bba82baea64c0a063ff01a8f247",
+        "review-summary.md": "a2702cb9ac243c5e69570942e1d1ed6c3ccae3495589f3b19f86c65b6327cdc5",
+        "typography.json": "e42e93c15d2c6146b90010ff5fcb383ff3823b2d2eb7a46b0971e25f0597ca29",
+        "Player.log": "57611f1142752612e62eb3015f9543a1a2d7ad84a003d620a965f947c8de9de3"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "c0807c23aaf827def26e5218f17a892c7f6edf42a0d64a64c59c29714ffaec9e",
+        "02-settings-audio.png": "085f070c2bd210491893026edb98b37e2dbafdd4ed2f731617a8d543bc85e099",
+        "02-settings-video.png": "79cf118b4341441c5a57863e60e3afe7933d5883c4e6a366d5e2639c6ee00ec3",
+        "02-settings-language-controls.png": "9e72137ccfc845b069a730a76024e247a0e1fb9bac921c53516098def9746598",
+        "02-settings-coop.png": "5a5d287f1010d8f18c320dd611f11ed77b3623b064c46fe05618720a203ab912",
+        "03-character.png": "09a52f9ccb3a2da7e3f2741f2d537dec3dcc24cf97e3978ca046e7700222e1aa",
+        "03b-coop-lobby.png": "6a1d9b19df7e8c061d1591ca15fbbc7527c03b6dbdc4574a4fac947061323cbc",
+        "03c-comic-1.png": "5998315c13d8fe459099fc77dfb618130d57f9502a92e57a67fd0f27b8762d1e",
+        "03c-comic-4.png": "66bd822560213ae4c29f223dfdb47634312686d51e027a35abad5ea2e48200e6",
+        "03c-comic-8.png": "5b1d8348c3678c3838585e3085c0dba5947116d647e8361d861fc51b22962674",
+        "04-hud.png": "837a6e5f50fb5c74c9d412cad3c2d4fafb22a7014d497f23fe33518249b5c57b",
+        "05-pause.png": "d7d1baf16c6af55d94de5846821b024ee0303523a6e399dc11a282e3b043c061",
+        "06-shop.png": "4714ec0604f233db64b4e438a70192f58087300a0325fcc2df374c8cfca8cf3c",
+        "06b-shop-bottom.png": "9edaeb724dba710a2f84d72e4353dacdf0f3b8348a4ab828517ffb5f41ea93a6",
+        "07-contracts.png": "9b22a84f97405507869d3566b42689473c53cf3f882dd9950936d9afa1ca7932",
+        "07b-slot-machine.png": "697c56705dd9e85fc24a3187f3e86445e099f1a91475f60a4ce964c4030e8efb",
+        "08-dialogue-banner.png": "d502d2105e4759d68d7516ac61ef4aae1715c79ced91296c6d8e24c884d8a968",
+        "09-cinematic-subtitle.png": "c838f11758f3221ca02c2a7fb3d45b5706c55bbc0f5fdffcb7a17a346bfab1d0",
+        "10-victory.png": "29f198697ba16e2a209a51f054faf3a959fa7655463890c7ed2be58f0dd84251"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "72f73b52d217d60577c9f37a104fb9e3a5f05ebc13195fba8b1180300c968c9a"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "5360b0274ae283298fb21901ad8efe01955bbd035e51e0b772bb2e01721fd7e8"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "d98981119ff34b2d9f163ce5bffe88fe9a5b831a3537be63ca97ee3531b3f672"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "1747d6d2448707444acff0704e9faa04609cc48bba8ab13a85bb78080854f306"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "One partially visible slot card lies under the intended reel mask; root accepted this as deliberate masking."
+        }
+      },
+      "language": "en"
+    },
+    {
+      "run": "20261204_205812_bc145451",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "f637936fd28949e0486e527500b6129135727e0f27c4dead43d8b382ba24f68d",
+      "rootVisualReviewSha256": "1da38c940a5afc9de9ecc74b264169f9ddfeddd511de6697a558d787887a9999",
+      "sourceSha256": {
+        "receipt.json": "f637936fd28949e0486e527500b6129135727e0f27c4dead43d8b382ba24f68d",
+        "review-contact-manifest.json": "c24caca9b5c4d5c3dbd2c67b61b23d62a2a2024213de49c783c2e0403e9b68f0",
+        "review-metrics.json": "482996634c8a9cc2ba797585a01ccb7d21242a7c6f44b3509ff137e9d9337dc4",
+        "review-summary.md": "820249790295d97d979e88e555172c71e66c39eb335a8501cc34147ec3242ed4",
+        "typography.json": "0e10401b03354820aa398adf3dbf90d98b8b61e974a8bc3e01b29870d9832a6a",
+        "Player.log": "fd3f88af7f1a65b9396821d3c28a7ce5d10b3d53c7e9a06e642457bf21b619c7"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "dbb7f4d16fcecd000bbd975f31956389be1807639065cfdddc54602b48470a1a",
+        "02-settings-audio.png": "4f1a01c30ec247c2989477d624ebae96ed61cc2385150e8ad4281bcdb2a14009",
+        "02-settings-video.png": "96c37d890017ba25dabe279112d1c580b60f16aea4c696b9d67d9ad73d59296b",
+        "02-settings-language-controls.png": "8007a9693168b20f169574aae1778b2bab0b9497fe64b7a830989966a1bc9fa0",
+        "02-settings-coop.png": "581dd9d9b1ca0a78a16227d10384b89827521c56bdbf778f66d4961ec8bb8728",
+        "03-character.png": "0a2fd1afa548db2c7333f7eff9f530483ba47200e0ed5472bbf546e3bc341374",
+        "03b-coop-lobby.png": "7d45aa1c0cd72868f064ed827d0cd408bc1d5e48e4a8f6d801087b98b300f533",
+        "03c-comic-1.png": "bff12d0197f2de7fd22b27760378bb1fc2f6d4364203c780a6924b522d2f21f1",
+        "03c-comic-4.png": "ea5cceaca301ded2a0958304f4956c63d97b99e9319d43a75d74b32f1ce80556",
+        "03c-comic-8.png": "e6e3a30dd6490887a34161304a8cb610bb2639756464c36252ad32cc17dfca0b",
+        "04-hud.png": "e53ffec507b8c7a653084b4ae79479d8cd3a50bd3414a891eb85e5f9dff3f2bd",
+        "05-pause.png": "ef8a9f03866071e2dfc6394e6ca7c53d392e9e83bb2aedb0d0937ea86e8b558e",
+        "06-shop.png": "506ef3f54bea5cc198a54005493315abdd5b3f62bfb085deedc09695660b1299",
+        "06b-shop-bottom.png": "87f6f3b4da1d9c51781e404d712c43d416906ed2980f84d40242555269d030ef",
+        "07-contracts.png": "61a670f2303e0359ec04451387ad0cdfbd3e116a479b9f3f7c01da37d27894ed",
+        "07b-slot-machine.png": "f6d9564a76deb40b103cbb3b99548bf8dae9415d1e6064f0b9e2a39a43999239",
+        "08-dialogue-banner.png": "b8dfe7109efab55aa8a00e22334c6b0f6532dd47b54596235a2ee8aadf3b47b7",
+        "09-cinematic-subtitle.png": "5758438ceb831915d231107ac8aa9ec9fb2f7db9220006df37bdf160379621ae",
+        "10-victory.png": "b737fcfa852deaa6e977b99317ec291cba77d240bedb271875f2d610a4d237fa"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "7374ee213eb1e95d6126575ba757e7c0d8a427902ca6280ef11692c9019737f9"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "1582cefbf247da9a753ccd69d2edcce84687fa359a4f5c18e76a102412e37815"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "02045649f561ce7248901eaf950df6132b5c6bffd0ca5268e4f0f71297954779"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "b1c32d13089c122ee8ecb933bf24304ccb1d19f35f33e300fefd6f36c79b6aa4"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "replacementSquares": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "overflow": false,
+        "serifAppearanceDistinct": true,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "Same intended reel-mask clipping candidate; root reports no typography overflow in the reviewed sheets."
+        }
+      },
+      "language": "zh",
+      "localizationLimitation": {
+        "view": "04-hud",
+        "element": "combat speech bubble",
+        "observed": "Authored phrase falls back to English under ZH through existing LocalizationDB.T behavior; typography font is correct.",
+        "acceptanceBoundary": "Typography accepted; complete translation of combat speech is not claimed."
+      }
+    },
+    {
+      "run": "20261204_205922_ff680f64",
+      "captureStatus": "CAPTURED_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1280x720",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "e53258f5a18b4d48101b9080c1914c57bbe92ce9586c7eead2fe73966b341a51",
+      "rootVisualReviewSha256": "1ec696272aeca20d00254ed3762f372ba63ee720d36cc1d15b147f210f195ec0",
+      "sourceSha256": {
+        "receipt.json": "e53258f5a18b4d48101b9080c1914c57bbe92ce9586c7eead2fe73966b341a51",
+        "review-contact-manifest.json": "608f2b42a87cf8cc87cfcea0e84d7062862389f62444d6f4c12336c7b5c6cd9d",
+        "review-metrics.json": "3d9cd955467222267376394a1775e7693e787e37c63b0c64c06f39bb8e65de74",
+        "review-summary.md": "820249790295d97d979e88e555172c71e66c39eb335a8501cc34147ec3242ed4",
+        "typography.json": "2af065f642435702057a72fb55c4191e4e92c71aa02e25b3af4e6df743f2c937",
+        "Player.log": "1f8facd53ec2bee63273003f050a8a732eea68a671d488cdb75a36344a3b1f46"
+      },
+      "nativeCaptureSha256": {
+        "01-main-menu.png": "ea725588e49d9eea38e6f3d244b98684101ccb7e8b49942026b946da49873ba4",
+        "02-settings-audio.png": "0ec373e6f48b138a96f620000e7c05180d69697562e6ed453780b2fac9677ab9",
+        "02-settings-video.png": "fabf9e672d05b6664a4f9c72df0ad8f2e900ca4156f4da4a737e96f446b458d2",
+        "02-settings-language-controls.png": "2b3c6b5c6638c404b38a02cbe8e58b72a20e15fbd6a0822cfdbc43396a75383d",
+        "02-settings-coop.png": "38b54dbd95e27dbac0d769b7acd1b04239ae6fa99ef36af22e23a46961c083ef",
+        "03-character.png": "13bf40b478858aaa52e056f64527a95b21d1b71fc630a70a7846936c6b3f9a67",
+        "03b-coop-lobby.png": "2cd98253831fab9318ba555fdbe411b4f0339bf89e146ef4edf0f2e8925154b5",
+        "03c-comic-1.png": "c3dad93424d16e1544e11ddd7bdd945d981ee7c295d89fa15d5e64eba06c08d1",
+        "03c-comic-4.png": "42d52859a746382907dd259c497c83eb710018579b39192073e383894e3023fc",
+        "03c-comic-8.png": "12390d37015d504959fe5e2227e6e293924e637eb1f039865556ea4f94cbeed2",
+        "04-hud.png": "baf0d40251420e7a9867df5422c385ccd5c2b57bb920e2e7b6034abfcea87d5e",
+        "05-pause.png": "fbc12b89deec10cb57eafdcdb0f2d2c3154a5030604c46e77b97db0dd8025991",
+        "06-shop.png": "3971a4d11ff93fe96faa2be198344e77e532f33254044e2f5e17519d0bcf6e27",
+        "06b-shop-bottom.png": "866562935ce7617edf614d3bf84d8660bbe534e8e2d5e85a4c303072d683e13b",
+        "07-contracts.png": "650d7177ec6341526885857c0142bb7b588abadcb6eeda78a2c87c9127ebc212",
+        "07b-slot-machine.png": "b4efd62e4aa6aa891c674aade2869a2ab5039f3bc70298ec7df0a891957f5295",
+        "08-dialogue-banner.png": "9c53c3e5bd2da45122f49e820716730fa52c0be5de404ee65695e155d9b5f8cd",
+        "09-cinematic-subtitle.png": "b38d09e282c56b1b31579b148f1b9f7be6ab907d4bfdb127e1f7b78306c13782",
+        "10-victory.png": "4ab2bf7077133bace6599b96e978c2cf9c97a4121e7651a7353bc2ef6d8ba9e6"
+      },
+      "contactSheets": [
+        {
+          "file": "review-contact-01.png",
+          "sha256": "117236a5abd3d39580720b7c920ab428e39695a236e992155517d334a8cfdbd6"
+        },
+        {
+          "file": "review-contact-02.png",
+          "sha256": "8a3063c3bac2b42919c74bea5d8f1a3de2a20cc43a14c04eecbc42688312e0bd"
+        },
+        {
+          "file": "review-contact-03.png",
+          "sha256": "61e92b3b8ba543fd22cf889fb5c374705f379526cebe8bda8df5c5859ce1eaa3"
+        },
+        {
+          "file": "review-contact-04.png",
+          "sha256": "1db926a3c7bc55be5203930d33e1c661c1ebf5f2dd327900aa7b5bd3165130d1"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [
+        {
+          "file": "02-settings-language-controls.png",
+          "sha256": "2b3c6b5c6638c404b38a02cbe8e58b72a20e15fbd6a0822cfdbc43396a75383d"
+        }
+      ],
+      "observed": {
+        "missingGlyphs": false,
+        "replacementSquares": false,
+        "unintendedOverlap": false,
+        "unintendedTruncation": false,
+        "overflow": false,
+        "serifAppearanceDistinct": true,
+        "clippingCandidate": {
+          "view": "07b-slot-machine",
+          "visibleFlaggedRows": 1,
+          "disposition": "EXPECTED_REEL_MASK",
+          "detail": "Same intended reel-mask clipping candidate; root reports no typography overflow in the reviewed sheets."
+        }
+      },
+      "language": "zh",
+      "localizationLimitation": {
+        "view": "04-hud",
+        "element": "combat speech bubble",
+        "observed": "Authored phrase falls back to English under ZH through existing LocalizationDB.T behavior; typography font is correct.",
+        "acceptanceBoundary": "Typography accepted; complete translation of combat speech is not claimed."
+      }
+    }
+  ],
+  "qaWorld": [
+    {
+      "run": "20261204_210745_a8b2aeea",
+      "captureStatus": "PASS_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "5ca3ad22ded1a8822c94481991fcc3cf94341c8cd843323cb0bed74411c6bb7a",
+      "rootVisualReviewSha256": "ef8ecd6d2a4cc1008a618418a565994f4429aa18db1a6ab10700e067bc27beb4",
+      "sourceSha256": {
+        "receipt.json": "5ca3ad22ded1a8822c94481991fcc3cf94341c8cd843323cb0bed74411c6bb7a",
+        "probe.json": "ac65a4b1a127083d819faaa342400ebba950faa94e7e66e5b443a6cebf77e4a7",
+        "Player.log": "d1a24d639ddc9a08790571580ad49fb63e75f96d615e90a1b2473e4fce3c298b",
+        "world-contact-manifest.json": "08eb2e9865162713212a25467f01a6167288dd21f8e3072eccd11b19c8a4b57f",
+        "world-review-summary.md": "43f660323927f1b108ffcfe5317748b010d7348d87e87d0013bd73a718b86a2d"
+      },
+      "nativeCaptureSha256": {
+        "zh-sign_foyer.png": "0df93350b4476207ee31011097eb6223f90fc7916cd9afa705bc92272ac77f56",
+        "zh-sign_office_close.png": "d4b2c0c4295a3876b33b6983a0dded0e1105337dfffccc46de963d6ac6782805",
+        "zh-sign_ground_hall.png": "e9eba988f60c168c4b5d1b0c31fb83438b538864ab3cd995d7a26a9964256957",
+        "zh-sign_reception.png": "3b44574f4db4a94bf6fbd3f13fc1f56610a1f57b0cfa85e4797e560a03adeabc",
+        "zh-sign_north_gate.png": "ff82f566b6b9e6324c166ea64a4afba14abf7b32d4e0e3c3f8efe20b6452d51c",
+        "zh-sign_east_arch.png": "8feaeaa1e56b6c54769a74631349f080d5179b02bcc3b76e39eec394f4c3d90b",
+        "zh-sign_vending.png": "8feaa6a1993476471443c0d68d784a650a4928171abbc4e90e02d54d66d44972",
+        "zh-sign_west_gate.png": "9f8da37530f243668f6b9a61a24a07a2cb4a907a00af9ef05cd93018ac75f5e0",
+        "zh-sign_east_original.png": "203f376e8fe55719cc4e99bf2a0ab65e5836dc6f8184c9b04a765f74f5336980",
+        "zh-sign_west_original.png": "3cdd97ddf76494ba7ae22433a8c7dba12a4d0bb377b1c813a4888c31337e028c",
+        "zh-sign_east_outer.png": "d4613751f8143e519f014fcef81d79dc504b1c91c59fc6306b7072a45c79ad8f",
+        "zh-sign_west_outer.png": "9d7943c64689ad0fdf66458bfe8d87599356d7a5820624d10b3d30b15e90d45b",
+        "zh-sign_stair_arrow.png": "e34bc13e9dd1c85de94e68f7f151fb0dd5c10a4da6c7028bd9f784f990f9aae5",
+        "zh-server_noc.png": "f28a52d2199270d48ea516a1f117ae076245cf08be3d3a8b908f4125b90f093b",
+        "zh-server_noc_profile.png": "861bb221b396b540e386069751531d059b46910845166b97b9725f6898412d85",
+        "zh-lift_marquee.png": "273c587483b18f4f7daae08d6d3658c9df7ef7da361cf2a5deb0d3c8db492313",
+        "zh-lift_dial.png": "ef11d9b19d7aaeefa00b4df8ef7dacd83cfe027ef5fce0ae609e981d935ab133",
+        "ru-sign_office_close.png": "c1d053a1a3169d60d284be3ba81f6b22210c14f7145c4b637c915bd89f57771b",
+        "ru-sign_vending.png": "089baf76d28adf4d11b911c3d881e6b51e169f73aea5e24478ad64c231d05b75",
+        "ru-lift_dial.png": "383e44ac35fefd82730f73c4f28293d6bc26eeeffe8c9789cddb922239dc82fe",
+        "en-sign_office_close.png": "29f1542916dc73b8a538ec20435293d38a1424bdae8f6cbe844f978029f29646",
+        "en-sign_vending.png": "ae2bf6ab03734219da0e21e7d0e4fc069bed3bfa7edf99a60b6b4e11c9680752",
+        "en-lift_dial.png": "04b0402bda5953c4a15cfff463a7777cd0757c89ec293b43dd1d56a56a4a2948"
+      },
+      "contactSheets": [
+        {
+          "file": "world-contact-01.png",
+          "sha256": "395d67ee4516788d121b5987b74ff1b0d464647818d8e0a2d31b21fd434f8e33"
+        },
+        {
+          "file": "world-contact-02.png",
+          "sha256": "6af8ee3146e1c1aea2f8a8a92a6f519559a2a67de9da54c2bc229887294df6ba"
+        },
+        {
+          "file": "world-contact-03.png",
+          "sha256": "1e465a61731ef4e3224172266b8702daa68cf3c315111f944608f2d65c5a9cbe"
+        },
+        {
+          "file": "world-contact-04.png",
+          "sha256": "f8f9ed58235fd131d54426c06a26bcdc32357e681ad75fed6fd3a48535f0ce2d"
+        },
+        {
+          "file": "world-contact-05.png",
+          "sha256": "35548f36be2ebe9e7e43f8af530b3b96111f0d40a5946c8d6a5d697fdc134c56"
+        },
+        {
+          "file": "world-contact-06.png",
+          "sha256": "042bdf845ba5e8e26eb4d93f80a1be4a83106611865c8f4897115f5b8a72f025"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [
+        {
+          "file": "ru-sign_vending.png",
+          "sha256": "089baf76d28adf4d11b911c3d881e6b51e169f73aea5e24478ad64c231d05b75"
+        }
+      ],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedTextClipping": false,
+        "typographyResult": "PASS"
+      },
+      "floor": 1,
+      "limitations": []
+    },
+    {
+      "run": "20261204_210906_10aefaa8",
+      "captureStatus": "PASS_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "b9338e118d334ed37c61bf695068d174eb48495335a3902e832c9832d4ca3a4a",
+      "rootVisualReviewSha256": "034c37caf08e18db079e3324bfdb9394aa057ce0c95e22e959cbe5fd28caa10e",
+      "sourceSha256": {
+        "receipt.json": "b9338e118d334ed37c61bf695068d174eb48495335a3902e832c9832d4ca3a4a",
+        "probe.json": "53ffff9be5b210741b9afee00da05c860a0cc9c7430346ccaf4c2e9b51e40da9",
+        "Player.log": "b04b9aaea4fb644b84b570dbfb63de5f6279252ed43b159d1d71a1c4f1d06d19",
+        "world-contact-manifest.json": "ee542bd698bd4b83a090a3361f4607d26c45054c38a7adeb8593c34790802d93",
+        "world-review-summary.md": "bb348f502b3e4d9cfa4d3d3b44a30ced0da5c95155cae01cec0cd7673e41e6ca"
+      },
+      "nativeCaptureSha256": {
+        "zh-f2_entry.png": "fefaaa5031ca3e72555158663f7e01ec99f538f3c3a1ddd19f1d47760cc12017",
+        "zh-f2_intake.png": "a0e28f547290921ee8c1324c3ff91277dc7f62063f043b5b42d38d78ef4971e1",
+        "zh-f2_lounge.png": "d6d0176b5f8008c005b356e3efc0b50516206397d7b22ef89804c8d66ee20d7b",
+        "zh-f2_interview.png": "3c212b320618afe71363cb77deb4376d0f50279a991284149a99e52fe34e6ca1",
+        "zh-f2_arena.png": "0d0b3e0e60eadc5ad9dffefc79dde4ad738d22d912bfa65256843e8b9b4d7c5d",
+        "zh-f2_layout.png": "a0790feeaa53f0b971f63c83f6505c6603fb03b2807a5e6aae705be302f8ba56",
+        "zh-f2_title.png": "5c1598d798449cb36b70913da383ffc19b147bca0ee42925ce27bf5f61f57e36",
+        "zh-f2_alisa.png": "6457ac5c1600290eec6329b42c9264013c4145694b2765ada763cd540ad28645",
+        "zh-f2_retro_sign.png": "00e4633b8692297b86951b9d0bc42593e23ffce40c450ed90373064bb886103f",
+        "zh-f2_verdict.png": "a3b3404ebaa1db0bd8ba779e58024f1bc50a9dcaff3392c90cbd109f709712c2",
+        "ru-f2_intake.png": "e099df9814f5959d0b15d6506659bd50ac57cbeb6e23a1d220e3ce2c548a1d33",
+        "ru-f2_title.png": "9ab6b6e1766fdaf0fcfc1646711029960bd529ad8124d198566095ae800a0630",
+        "ru-upper_lift_dial.png": "d501440b23383c5ff571eb8247be86a1fce3c6527f534d4c2946939649158619",
+        "en-f2_intake.png": "4ba471314f530ca9e1575246eca72b1dd2b4a1175da7ca2d088847638bcded62",
+        "en-f2_title.png": "7490868947864b1917cb5381d57ab9c1f0455c50bd8dc31df90b72fb6ce90674",
+        "en-upper_lift_dial.png": "cf1511c65bcd25b3b38008c2cc1705b7e8caeeaa6ba06e7f3eeb09cd74957ac9"
+      },
+      "contactSheets": [
+        {
+          "file": "world-contact-01.png",
+          "sha256": "dc72f2ccb34b10efd3d206f406fc988a7abaf73a217134a0d4bb0df75b1e3c4a"
+        },
+        {
+          "file": "world-contact-02.png",
+          "sha256": "10fd640ae631d375f4717854dfe69b7b275bb649a88f6244e4b3214995ce4cfc"
+        },
+        {
+          "file": "world-contact-03.png",
+          "sha256": "4821e9a7e748bbfd59a72ec61df772d90874d4be3bc89f1857d11ec5e6579ec8"
+        },
+        {
+          "file": "world-contact-04.png",
+          "sha256": "ac2504dc0d1a0d4034566e17b78d90f6037c6b93d454f0b23a85170006caca56"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedTextClipping": false,
+        "typographyResult": "PASS"
+      },
+      "floor": 2,
+      "limitations": [
+        {
+          "view": "zh-f2_layout",
+          "screenshot": "zh-f2_layout.png",
+          "disposition": "NOT_ACCEPTED_FOR_LAYOUT",
+          "reason": "Camera looks at a wall. This image does not establish F2 layout quality. Root reports typography is covered by the other shots."
+        }
+      ]
+    },
+    {
+      "run": "20261204_211044_059f2335",
+      "captureStatus": "PASS_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "af7c766f04993fe1e78cfb5f856d15d7c135cd4a6dd9e75462a2c425c4228647",
+      "rootVisualReviewSha256": "845bc81aafeee92d7ac26de49b9a40b91e485eb883ba58b63d9fc51a6b8ccff6",
+      "sourceSha256": {
+        "receipt.json": "af7c766f04993fe1e78cfb5f856d15d7c135cd4a6dd9e75462a2c425c4228647",
+        "probe.json": "dde2e00b58fcc35fbf79690ee6bc3fe0e474e465e424482ba45e71f89ec878de",
+        "Player.log": "c95a986b96ea8def61bfa8e766a99763c829f14145bd358cba4f36694ce3dc93",
+        "world-contact-manifest.json": "bc04ee00e3ee5e4f3ae7880339cfce255576839bfb39b6eb6e85cdb113576313",
+        "world-review-summary.md": "83b7b1cadd2f4d7db507affe720cf28bb6a6488782e2ef16325a280a4f0148d6"
+      },
+      "nativeCaptureSha256": {
+        "zh-f3_entry.png": "a391e7c833dd088f84863bf715008d73965f1a2e9cad26b03ea9791ad6304818",
+        "zh-f3_trading.png": "b3322e3184df6eb72e9ea88058417d5583596fbd54697cf927634eec51f8f0fb",
+        "zh-f3_servers.png": "d60deb7f0accba42f5dbf10539d8cd34e4afacaec49b49079d87a8e7c860c613",
+        "zh-f3_cryo.png": "8a905e41170acba795201694d47403b150a44ff3c151ddf587a8c45c52c77aab",
+        "zh-f3_arena.png": "f0f0c85da386e3c443ef703710c4636b4b1a475c1a862b8626eff2c88aef61af",
+        "zh-f3_title.png": "fe4447dd94c206ac2c635bd837f1b887010f64c202c889a749429520361fba9d",
+        "zh-f3_kristina.png": "d47276e38355bf4672c09c9aa4155d22a4452e5c00f19dde0491c0f9a57930f2",
+        "zh-valve_0.png": "e27c1cf06bafe412642041588ab792428b1ef9c8855fcaca9d5a6153140c19ed",
+        "zh-valve_1.png": "27f6c96a958babe7a7719e2562d02d1ba75948205df67697e4fd1526f1c47a3b",
+        "zh-valve_2.png": "16b64815771af401eabc41f4f68b644f50795f72dcd2591e5ef46503baaed7e2",
+        "ru-f3_trading.png": "813208129ff39489acad4e4d2480ee8145d0874c16dd8f92dc5413f648431c25",
+        "ru-f3_title.png": "bada13bc0d7f45626adbde36a6bfd6cec7df7ec26c3fd818e52579ee4e738e8e",
+        "ru-upper_lift_dial.png": "f70e94acd5bbde3abc091c1f911b0cac2f7d00afebef50642b009d5635e3b75b",
+        "en-f3_trading.png": "e742ecbf15d21b457db138bb3b5be5ef2174497d28348fb7ede0a0f798745b01",
+        "en-f3_title.png": "ad45688d3c8fa3a9100c246d985f159a35a60e3e9fc3e86b61162d6c5d102f7d",
+        "en-upper_lift_dial.png": "841482f9086e1250822e2cf51bb953209e7688bd6035599f26b2e7dfe242fcd6"
+      },
+      "contactSheets": [
+        {
+          "file": "world-contact-01.png",
+          "sha256": "8397eadabf1e16fb7562b2902fdd9e81db9356aa184eaab07557b1ec6699d2df"
+        },
+        {
+          "file": "world-contact-02.png",
+          "sha256": "88983d4c2275f39d3813c7a2ee6223adefa667361b3f8fb9c532eb4c80e896a0"
+        },
+        {
+          "file": "world-contact-03.png",
+          "sha256": "5677701db522dc16d7f98f39ad75f4019e8cb501f702a6aeae6ca9a8ac9456aa"
+        },
+        {
+          "file": "world-contact-04.png",
+          "sha256": "fee0747ee7fe19404096cbd2e8bf9e2c965da9f1b9fd575db11fecbb63e75c2c"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedTextClipping": false,
+        "typographyResult": "PASS"
+      },
+      "floor": 3,
+      "limitations": []
+    },
+    {
+      "run": "20261204_211236_40b791d9",
+      "captureStatus": "PASS_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_VISUAL_REVIEW_PASS",
+      "reviewer": "/root",
+      "resolution": "1920x1080",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "captureReceiptSha256": "e9e3908adbff1f9a1c0d5a773107644d9e7c107b35b0acefda5cbf3b6a2fc581",
+      "rootVisualReviewSha256": "3be665aefbc58109d42703edd37eb96c5b4a81f777240bbe7ee017d297dd16b3",
+      "sourceSha256": {
+        "receipt.json": "e9e3908adbff1f9a1c0d5a773107644d9e7c107b35b0acefda5cbf3b6a2fc581",
+        "probe.json": "57cd04c3119cd441e2a399606cecf30c6bcdc6fea918020335f0eb5a9403c5ce",
+        "Player.log": "c82ffc05a2b44afe6819bf5c46611bfe5998ecace1b016a750b0f5bc24a56494",
+        "world-contact-manifest.json": "7aa56d54cd1c3733a0d77ed597e541a6ecf8410ee4c11b3dc6a16cd818f567f9",
+        "world-review-summary.md": "029af573174429278a2f1b0bf0aef15ab9595751e254434da4f49e4a65195913"
+      },
+      "nativeCaptureSha256": {
+        "zh-f4_entry.png": "b701427938d5c3ecc1a7ae81a3782cba174eb69a1ae4fd3e32477cb07750ff79",
+        "zh-f4_polygraph.png": "a8fbafdf471f6081d82297ab63eaf1ec149c233b87fb42ac4b12b60672a51dd6",
+        "zh-f4_archive.png": "feae60291c2442b5b328824f3f5d1bc0c8e14a62e21d3a64bf70f7a2bb510255",
+        "zh-f4_balcony.png": "0d72402655a7a469e2725095defd774c4e38f6a80e815c4c52aba0a289799188",
+        "zh-f4_arena.png": "ff42d50257c167b121d276612b49db72eebf136a9ac7063832f97975c708d1ce",
+        "zh-f4_title.png": "86a7613f9d231ac56f165194e88216dfd1409c160468d29bf178c51fd4942f12",
+        "zh-f4_viktoria.png": "3d55de05817eb09b681c2bfc2e986face8e5a608a991052b3b8dcbeddcf807ea",
+        "zh-archive_sign.png": "0b4db8719c57d26c0e78305ba346e2ef467c40646c3e3c995084c33537951e68",
+        "zh-polygraph_header.png": "492cc5609ac6d02b2a714cf20564c34effb22fb4dcee0b6de14973d04aea2daa",
+        "zh-supply_stands.png": "bf00be2ec1bab953a511494c3e24f56b1379365110781bf3d7579019fd419ee6",
+        "ru-f4_archive.png": "2d0b8d43eae26f44e65c658a0155f7602b19a0a11211d060252dac553f8e50a6",
+        "ru-f4_title.png": "c2d8893461443445bd659bb28317c919e64253080de4d9c9aac1aff6791ac6b2",
+        "ru-upper_lift_dial.png": "836aac14870de53266480fdd55069e4e87c71e19365bd8f9154e3945173bb263",
+        "en-f4_archive.png": "682851a11d38434039cf6ad6eb59934a892a2e5f32c205a5e375392420bd43ee",
+        "en-f4_title.png": "599083aa4fe0ac879add781f8ca028293a4f14e2b238a4f06577e2756c34e06b",
+        "en-upper_lift_dial.png": "9964c6d8f7d70a6cf6378d611b5acf5a7850b007c7f415801658fd3bf4f4a4f9"
+      },
+      "contactSheets": [
+        {
+          "file": "world-contact-01.png",
+          "sha256": "c7dcd42e2454041dccce5ebeef7bb8398d0471ff2f677410eaf09ed22d51eeb3"
+        },
+        {
+          "file": "world-contact-02.png",
+          "sha256": "90b79a287452b8caf206a3d2f3929cc74f180748fc589ab1142889cbee4cf3a0"
+        },
+        {
+          "file": "world-contact-03.png",
+          "sha256": "21f9d470f839e36fe46c061a7ad194e631daffcf9178fd2004a2d1b09834b36b"
+        },
+        {
+          "file": "world-contact-04.png",
+          "sha256": "1e92d15eb9a2c61a52a28bd3bcf9e8985bff416f6cc1ec8c51da8170dc5907b7"
+        }
+      ],
+      "additionalFullNativeImagesOpened": [],
+      "observed": {
+        "missingGlyphs": false,
+        "unintendedTextClipping": false,
+        "typographyResult": "PASS"
+      },
+      "floor": 4,
+      "limitations": []
+    }
+  ],
+  "shipping": {
+    "run": "windows_shipping_run_typography02",
+    "build": {
+      "file": "shipping-receipt.json",
+      "sha256": "02e7c8452ec0f288190f56ad6df308b3de2733b88ad5c01954339e1ee11091c9",
+      "status": "SHIPPING_BUILD_AND_PAYLOAD_PASS"
+    },
+    "reconciliation": {
+      "file": "shipping-reconciliation.json",
+      "sha256": "acdb6138a33b0f19feed817d5f68b43991487f434f60e3185470044ee6db2f82",
+      "status": "RECONCILED_SAME_SHIPPING_BUILD_PASS"
+    },
+    "originalPhase": {
+      "file": "editor-receipt.json",
+      "sha256": "4515f401dec255ca2765063b4897c1d2d8c0fd79ba4480e01dc433e8b3c0241c",
+      "status": "FAIL"
+    },
+    "nativeBuildReport": {
+      "file": "native-build-report.json",
+      "sha256": "5945dbecccf74ddd72d1c83332e12902b23f875413311619ed266e2d17b9c2a0",
+      "status": "SUCCEEDED"
+    },
+    "settingsRestored": {
+      "file": "settings-restored.json",
+      "sha256": "2c2dbe6f03c7f28ebb49ecb90996b7428d33a2c05c0aff60fad81ec18cc42501",
+      "status": "EXACT_RESTORED"
+    },
+    "supervisor": {
+      "file": "supervisory-exit.json",
+      "sha256": "0215f552d1bf440f2a99d94ccac944bba01a7e621489a5b3677f7fa96b74be78",
+      "status": "NOT_REQUESTED"
+    },
+    "payloadManifestSha256": "ed17c77549b24fc12819e0ed9bef098eb79b9b1a25e4c8c7bd2153c0fc4a1175",
+    "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+    "pipelinePayloadAbsent": true,
+    "files": 209,
+    "nativeExitCode": 0,
+    "ownerStateRestore": "EXACT",
+    "packedAssets": {
+      "receipt": {
+        "file": "typography-packed-assets.json",
+        "sha256": "d0d58e03d607956f391e9b8a38c668a8fc340aeb37c219e15ed1fa6a7e0e1847",
+        "status": "TYPOGRAPHY_SHIPPING_PACKED_ASSETS_PASS"
+      },
+      "status": "TYPOGRAPHY_SHIPPING_PACKED_ASSETS_PASS",
+      "fonts": 9,
+      "rasters": 165,
+      "total": 174
+    }
+  },
+  "installer": {
+    "package": {
+      "file": "installer-package-receipt.json",
+      "sha256": "120de24560ea330e4c3707eeab74956e62d5efd9d62dfb9d585919bc1b58368f",
+      "status": "PACKAGED_NOT_INSTALLED"
+    },
+    "verification": {
+      "file": "installer-verify-receipt.json",
+      "sha256": "e3c27a7fa83855420b64996beaf8c3ecca2f90cc71916b29bfe5c8229ee3fb89",
+      "status": "INSTALL_PAYLOAD_AND_OWNER_SHORTCUTS_PASS"
+    },
+    "finalization": {
+      "file": "installer-final-receipt.json",
+      "sha256": "4884927214aa68bbb4c734cf68de63f62267e6eef054af1e9ac7b324f07338e4",
+      "status": "ISOLATED_UNITY_INSTALLER_PASS"
+    },
+    "installerSha256": "6e1614fce2481b420e10a9257c3f0880bad32c72fe411cd033af7a975450bcdb",
+    "bytes": 840225754,
+    "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+    "nativeExitCode": 0,
+    "checkedFiles": 208,
+    "payloadMatched": true,
+    "shortcutsRestoredExactly": true,
+    "uninstallRegistryRestored": true,
+    "published": false
+  },
+  "smokes": [
+    {
+      "run": "shipping-1920x1080-20261204_213246-1284e7d7",
+      "target": "shipping",
+      "resolution": "1920x1080",
+      "nativeStatus": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_MAIN_MENU_VISUAL_REVIEW_PASS",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+      "payloadUnchanged": true,
+      "logMarkersClean": true,
+      "playCallbackPassed": true,
+      "nativeInputTested": false,
+      "campaignTested": false,
+      "summarySha256": "3a0f588fa39c802419fb13a111813037e961e00fec03a384a24b9d43cc35ded0",
+      "captureReceiptSha256": "70019c7341a0a64c26e82da4f4a039eb50480bbac90602aca730153f358c5ca1",
+      "screenshotSha256": "c17803f263cecb1f56f66b85de39455d848f650b1158ef070d0b11d269f3aa7b",
+      "playerLogSha256": "8830913d2ce83a62764cd956b669d16686c87fbd1472fc67b4fee40e31dadd45",
+      "rootVisualReviewSha256": "29dfa21455b4bb43a5129e9c86938b8dbb907f544bfad0d0eb04978cb8f40abc"
+    },
+    {
+      "run": "shipping-1280x720-20261204_213317-9f2c7118",
+      "target": "shipping",
+      "resolution": "1280x720",
+      "nativeStatus": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_MAIN_MENU_VISUAL_REVIEW_PASS",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+      "payloadUnchanged": true,
+      "logMarkersClean": true,
+      "playCallbackPassed": true,
+      "nativeInputTested": false,
+      "campaignTested": false,
+      "summarySha256": "8f8c6187b0aee62aac976b24f3c0a3a325c8cb004fb730cf223da84056cff897",
+      "captureReceiptSha256": "7a8d2b49da46fee0e1e4c61c31422a893bec5672484c8d8171595251793dc9c9",
+      "screenshotSha256": "69b7a904087e84180b1ba57ec74763f5fca0ee85f2571d3434a42d7e0eb50a47",
+      "playerLogSha256": "5a4c40a65b8dbaff9d2c065569ca287738d6b3c2e834844933b37ef8b1718a7f",
+      "rootVisualReviewSha256": "678fe8372c9feb8789913d0024d27225e745e9380efdfc841f69a50bca3f8d5f"
+    },
+    {
+      "run": "installed-1920x1080-20261204_213348-8cca2acd",
+      "target": "installed",
+      "resolution": "1920x1080",
+      "nativeStatus": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_MAIN_MENU_VISUAL_REVIEW_PASS",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+      "payloadUnchanged": true,
+      "logMarkersClean": true,
+      "playCallbackPassed": true,
+      "nativeInputTested": false,
+      "campaignTested": false,
+      "summarySha256": "bc30baeb30e125984f4303a38ace843b2a5348b2f5c3993b34a99df8389a0417",
+      "captureReceiptSha256": "aac30ff83b7356b0f09b031773d28dfba95ce74f3a2900ef9abb4c33df166909",
+      "screenshotSha256": "25dc656235e31dc0cc46ef981e52336760afc3c31db7c3ac246b865dc104427e",
+      "playerLogSha256": "5e49e997ef03db3c14f8765c57331c1b10b465df01f952b155284251caf78fed",
+      "rootVisualReviewSha256": "748e5921560d8ac64af4a2bc15124695d704becb2e0970ba2e5a875326b4d9fa"
+    },
+    {
+      "run": "installed-1280x720-20261204_213424-0341c1fd",
+      "target": "installed",
+      "resolution": "1280x720",
+      "nativeStatus": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "visualStatus": "ROOT_MAIN_MENU_VISUAL_REVIEW_PASS",
+      "nativeExitCode": 0,
+      "ownerStateRestore": "EXACT",
+      "assemblySha256": "d43ac96333e77e98a1ca75bcfd5cb50894998ccf63ad0e8c6977fb7ff946a5e4",
+      "payloadUnchanged": true,
+      "logMarkersClean": true,
+      "playCallbackPassed": true,
+      "nativeInputTested": false,
+      "campaignTested": false,
+      "summarySha256": "5f5009bb14c76aadb3b87af8265e52396047c3cd92a165ef379c8ef6347293e1",
+      "captureReceiptSha256": "826257d2b6520ae6a473682efb18ddb21c02fecc1fe3564e27fef4d18819af9d",
+      "screenshotSha256": "954c3cdf2c4f0d1343efa91fbe3dd0d93072a4e83bd7e4198bb7682e8d94c4ca",
+      "playerLogSha256": "ec198abf79fc1ac34b252e36ab2be461c6c7b3923f198ff3066b68d50e07d307",
+      "rootVisualReviewSha256": "12d71b7de1f11b634a302274dcbf4dcc1ca4913363d54257b8c9338199f83c0a"
+    }
+  ],
+  "limitations": [
+    "Synthetic presentation fixtures do not establish an earned campaign.",
+    "Native OS input test remains excluded.",
+    "ZH combat speech bubble uses existing English fallback; typography is correct, complete combat translation is not claimed.",
+    "F2 zh-f2_layout looks at a wall and is not accepted for layout; typography is covered by other shots.",
+    "Shipping and installed visual acceptance covers actual main menu only; callback is Btn_Play.onClick, not OS input.",
+    "QA01 and shipping01 rejected native15 runs remain rejected; QA02/shipping02 original phase FAIL receipts remain immutable and are reconciled separately."
+  ],
+  "evidencePolicy": {
+    "originalReceiptsUnchanged": true,
+    "sanitizedAllowlistOnly": true,
+    "containsOwnerSnapshots": false,
+    "containsCredentials": false,
+    "containsAbsoluteUserPaths": false,
+    "nativeSessionsLaunchedByRecorder": 0
+  }
+}

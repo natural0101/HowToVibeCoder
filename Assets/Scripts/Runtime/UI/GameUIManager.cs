@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
@@ -31,7 +31,7 @@ namespace HowToVibeCoder.UI
     {
         public static GameUIManager Instance { get; private set; }
 
-        [Header("Optional Pre-Assigned Fonts (auto-loads Onest/Unbounded or fallback)")]
+        [Header("Typography (Bitter / Noto Serif CJK)")]
         public Font BodyFont;
         public Font DisplayFont;
 
@@ -55,7 +55,7 @@ namespace HowToVibeCoder.UI
         private Canvas _canvas;
         private readonly Dictionary<GameScreen, GameObject> _panels = new Dictionary<GameScreen, GameObject>();
 
-        // Procedural vector UI sprites (100% glyph-safe across Onest-Bold, Unbounded-Bold & NotoSansCJKsc)
+        // UI icons use sprites instead of font-dependent pictograms.
         private Sprite _heartSprite;
         private Sprite _boltSprite;
         private Sprite _coffeeSprite;
@@ -346,8 +346,8 @@ namespace HowToVibeCoder.UI
         {
             LocalizationDB.EnsureInitialized();
             GameVideoSettings.ApplySaved();
-            _latinBodyFont = BodyFont != null ? BodyFont : RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf");
-            _latinDisplayFont = DisplayFont != null ? DisplayFont : RuntimeModelLoader.LoadFontOrBuiltin("Unbounded-Bold.ttf");
+            _latinBodyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Medium.ttf");
+            _latinDisplayFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf");
             RefreshActiveFonts();
 
             BuildProceduralSprites();
@@ -370,7 +370,7 @@ namespace HowToVibeCoder.UI
 
         private void RefreshActiveFonts()
         {
-            BodyFont = LocalizationDB.GetBodyFont(_latinBodyFont);
+            BodyFont = LocalizationDB.IsZh ? RuntimeModelLoader.LoadFontOrBuiltin("NotoSerifCJKsc-Regular.otf") : _latinBodyFont;
             DisplayFont = LocalizationDB.GetDisplayFont(_latinDisplayFont);
         }
 
@@ -683,14 +683,14 @@ namespace HowToVibeCoder.UI
         }
 
         // ============================================================
-        // 2026 VIRAL STEAM INDIE STICKER / CARDSTOCK UI TOOLKIT
+        // Cardstock UI typography and controls
         // ============================================================
         private Font GetIndieHeavyFont()
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieHeavyFont == null)
-                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("RussoOne-Regular.ttf")
-                               ?? RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf")
+                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf")
+                               ?? RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
                                ?? BodyFont;
             return _indieHeavyFont;
         }
@@ -699,7 +699,7 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieBoldFont == null)
-                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf")
+                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
                               ?? GetIndieHeavyFont();
             return _indieBoldFont;
         }
@@ -749,6 +749,13 @@ namespace HowToVibeCoder.UI
             return go;
         }
 
+        private static bool IsGameplayText(Transform parent)
+        {
+            for (var node = parent; node != null; node = node.parent)
+                if (node.name == "Screen_Playing" || node.name == "Screen_Soldering") return true;
+            return false;
+        }
+
         private Text CreateIndieText(Transform parent, string name, string content, int fontSize, Color color,
             Vector2 pos, Vector2 size, TextAnchor align = TextAnchor.MiddleLeft,
             Vector2? anchor = null, Vector2? pivot = null, Font overrideFont = null, bool heavy = true)
@@ -757,8 +764,10 @@ namespace HowToVibeCoder.UI
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
             txt.text = content;
-            txt.font = overrideFont != null ? overrideFont : (heavy ? GetIndieHeavyFont() : LocalizationDB.GetBodyFont(RuntimeModelLoader.LoadFontOrBuiltin("Onest-Medium.ttf")));
+            txt.font = overrideFont != null ? overrideFont : (heavy ? (fontSize >= 20 ? GetIndieHeavyFont() : GetIndieBoldFont()) : BodyFont);
+            if (IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
             txt.fontSize = fontSize;
+            txt.lineSpacing = 1.08f;
             txt.color = color;
             txt.alignment = align;
             txt.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -877,24 +886,22 @@ namespace HowToVibeCoder.UI
             var root = CreateFullScreenPanel("Screen_MainMenu", Color.clear);
             _panels[GameScreen.MainMenu] = root;
 
-            var logoTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "title_logo_htvc.png");
-            if (logoTex != null)
+            // Live type keeps the wordmark crisp at both supported resolutions.
+            var titleLead = CreateIndieText(root.transform, "TitleLead", "HOW TO", 33,
+                IndieCream, new Vector2(62f, -39f), new Vector2(466f, 48f), overrideFont: RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
+            var title = CreateIndieText(root.transform, "TitleLogoWordmark",
+                "VIBE\n<color=#D4484D>CODER</color>", 58, IndieCream,
+                new Vector2(58f, -80f), new Vector2(474f, 128f), overrideFont: RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
+            title.lineSpacing = 0.88f;
+            title.supportRichText = true;
+            foreach (var wordmark in new[] { titleLead, title })
             {
-                var logoGo = new GameObject("TitleLogoWordmark");
-                logoGo.transform.SetParent(root.transform, false);
-                var logoImg = logoGo.AddComponent<RawImage>();
-                logoImg.texture = logoTex;
-                logoImg.color = Color.white;
-                logoImg.raycastTarget = false;
-                float w = 474f;
-                float h = w * (395f / 1115f);
-                var lrt = logoImg.rectTransform;
-                lrt.anchorMin = lrt.anchorMax = lrt.pivot = Vector2.up;
-                lrt.anchoredPosition = new Vector2(58f, -38f);
-                lrt.sizeDelta = new Vector2(w, h);
-                var logoShadow = logoGo.AddComponent<Shadow>();
-                logoShadow.effectColor = new Color(0f, 0f, 0f, 0.86f);
-                logoShadow.effectDistance = new Vector2(5f, -7f);
+                var outline = wordmark.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color32(24, 17, 15, 255);
+                outline.effectDistance = new Vector2(2f, -2f);
+                var shadow = wordmark.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color32(24, 17, 15, 220);
+                shadow.effectDistance = new Vector2(4f, -5f);
             }
 
             // High-contrast crimson floor stamp cleanly under wordmark (covers accidental 3D wall lamp gap!)
@@ -1307,7 +1314,7 @@ namespace HowToVibeCoder.UI
             var capGo = new GameObject("CaptionText");
             capGo.transform.SetParent(captionCard.transform, false);
             _comicCaptionText = capGo.AddComponent<Text>();
-            _comicCaptionText.font = GetIndieBoldFont();
+            _comicCaptionText.font = LocalizationDB.GetGameplayFont();
             _comicCaptionText.text = string.Empty;
             _comicCaptionText.fontSize = 21;
             _comicCaptionText.resizeTextForBestFit = true;
@@ -1509,7 +1516,7 @@ namespace HowToVibeCoder.UI
             var objNextGo = new GameObject("ObjNextStep");
             objNextGo.transform.SetParent(objCard.transform, false);
             _hudObjectiveText = objNextGo.AddComponent<Text>();
-            _hudObjectiveText.font = GetIndieBoldFont();
+            _hudObjectiveText.font = LocalizationDB.GetGameplayFont();
             _hudObjectiveText.text = string.Empty;
             _hudObjectiveText.fontSize = 15;
             _hudObjectiveText.resizeTextForBestFit = true;
@@ -1761,7 +1768,7 @@ namespace HowToVibeCoder.UI
             var txtGo = new GameObject("HudPromptText");
             txtGo.transform.SetParent(_hudPromptRow.transform, false);
             _hudPromptText = txtGo.AddComponent<Text>();
-            _hudPromptText.font = GetIndieBoldFont();
+            _hudPromptText.font = LocalizationDB.GetGameplayFont();
             _hudPromptText.text = string.Empty;
             _hudPromptText.fontSize = 22;
             _hudPromptText.color = IndieCream;
@@ -3389,6 +3396,14 @@ namespace HowToVibeCoder.UI
             cabRt.anchorMin = cabRt.anchorMax = cabRt.pivot = mid;
             cabRt.anchoredPosition = new Vector2(36f, -4f); // optically centers cabinet body with right lever visible
             cabRt.sizeDelta = new Vector2(1160f, 938f);
+
+            // Replace the baked lettering inside the existing brass badge with live type.
+            var badge = CreateBox(cabinetGo.transform, "SlotBadgeFace", new Vector2(556f, -77f),
+                new Vector2(108f, 58f), Vector2.up, Vector2.up, mid, new Color32(24, 19, 26, 255));
+            badge.GetComponent<Image>().raycastTarget = false;
+            CreateIndieText(badge.transform, "SlotBadgeLetters", "HR", 43,
+                new Color32(249, 214, 126, 255), Vector2.zero, new Vector2(108f, 58f),
+                TextAnchor.MiddleCenter, mid, mid, RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
 
             // 1. TOP DARK PLUM VELVET HEADER PLATE (measured exact anchors inside slot_cabinet_777.png)
             var headerArea = new GameObject("SlotHeaderPlate");
@@ -5078,7 +5093,7 @@ namespace HowToVibeCoder.UI
                 }
                 else if (isSpeaking)
                 {
-                    _lobbySlotSubTexts[slotIndex].text = LocalizationDB.T("● Говорит в микрофон...", "● Speaking on mic...", "● 正在语音说话…");
+                    _lobbySlotSubTexts[slotIndex].text = LocalizationDB.T("Говорит в микрофон...", "Speaking on mic...", "正在语音说话…");
                     _lobbySlotSubTexts[slotIndex].color = new Color32(20, 128, 56, 255);
                 }
                 else
@@ -6020,7 +6035,7 @@ namespace HowToVibeCoder.UI
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
-            txt.font = GetIndieBoldFont();
+            txt.font = LocalizationDB.GetGameplayFont();
             txt.text = text;
             txt.fontSize = 15;
             txt.color = IndieCream;
@@ -6209,7 +6224,7 @@ namespace HowToVibeCoder.UI
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
-            txt.font = GetIndieHeavyFont();
+            txt.font = LocalizationDB.GetGameplayFont();
             txt.text = initial;
             txt.fontSize = fontSize > 0 ? fontSize : (name == "HudHpVal" || name == "HudStaminaVal" ? 26 : 20);
             txt.color = color;
@@ -6349,7 +6364,9 @@ namespace HowToVibeCoder.UI
             var txt = go.AddComponent<Text>();
             txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;
             txt.text = content;
+            if (IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
             txt.fontSize = fontSize;
+            txt.lineSpacing = 1.08f;
             txt.color = color;
             txt.alignment = align;
             txt.horizontalOverflow = HorizontalWrapMode.Wrap;

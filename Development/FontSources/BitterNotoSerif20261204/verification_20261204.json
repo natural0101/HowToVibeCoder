@@ -1,0 +1,180 @@
+{
+  "status": "INSTALLED_STATIC_FONTS_AND_COVERAGE_PASS",
+  "scope": "File installation and font-table verification only; Unity/import/runtime pixels not tested",
+  "fonts": [
+    {
+      "filename": "Bitter-Black.ttf",
+      "sha256": "b1991a20ee8110691e2dbb2041e9592d5b342c1bbd3419f41e2114d85384cf5a",
+      "bytes": 201968,
+      "weight": 900,
+      "family": "Bitter Black",
+      "style": "Regular",
+      "fullName": "Bitter Black",
+      "postScriptName": "Bitter-Black",
+      "typographicFamily": "Bitter",
+      "typographicStyle": "Black",
+      "variable": false,
+      "source": "Bitter original variable font, pinned in sources.json"
+    },
+    {
+      "filename": "Bitter-SemiBold.ttf",
+      "sha256": "bc80766172bb13e581cc5e8f53a5c35c03554d91c763916ff9c1766268a0ce48",
+      "bytes": 202236,
+      "weight": 600,
+      "family": "Bitter SemiBold",
+      "style": "Regular",
+      "fullName": "Bitter SemiBold",
+      "postScriptName": "Bitter-SemiBold",
+      "typographicFamily": "Bitter",
+      "typographicStyle": "SemiBold",
+      "variable": false,
+      "source": "Bitter original variable font, pinned in sources.json"
+    },
+    {
+      "filename": "Bitter-Medium.ttf",
+      "sha256": "a31b7e35587f4248255a34b44577b9fb75bb75ec002cb3f1330d96bffd79af5f",
+      "bytes": 202252,
+      "weight": 500,
+      "family": "Bitter Medium",
+      "style": "Regular",
+      "fullName": "Bitter Medium",
+      "postScriptName": "Bitter-Medium",
+      "typographicFamily": "Bitter",
+      "typographicStyle": "Medium",
+      "variable": false,
+      "source": "Bitter original variable font, pinned in sources.json"
+    },
+    {
+      "filename": "NotoSerifCJKsc-Regular.otf",
+      "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+      "bytes": 24543080,
+      "weight": 400,
+      "family": "Noto Serif CJK SC",
+      "style": "Regular",
+      "fullName": "Noto Serif CJK SC",
+      "postScriptName": "NotoSerifCJKsc-Regular",
+      "variable": false,
+      "source": "Unmodified official static Noto Serif CJK SC OTF"
+    },
+    {
+      "filename": "NotoSerifCJKsc-Bold.otf",
+      "sha256": "8af07d4b6c2e82bcc72a30e066eaf295f11b9424f4aad2eaa9fe0e9c3b38fc73",
+      "bytes": 25521460,
+      "weight": 700,
+      "family": "Noto Serif CJK SC",
+      "style": "Bold",
+      "fullName": "Noto Serif CJK SC Bold",
+      "postScriptName": "NotoSerifCJKsc-Bold",
+      "variable": false,
+      "source": "Unmodified official static Noto Serif CJK SC OTF"
+    }
+  ],
+  "coverage": [
+    {
+      "filename": "Bitter-Black.ttf",
+      "catalog": "RU_EN",
+      "catalogDistinctCharacters": 107,
+      "missingCatalogGlyphs": [],
+      "fullRussianEnglishAlphabetAndDigits": true,
+      "specialCharacters": {
+        "↑": true,
+        "→": true,
+        "↗": false,
+        "₽": true,
+        "★": false,
+        "♪": false,
+        "●": false
+      },
+      "cmapEntries": 977
+    },
+    {
+      "filename": "Bitter-SemiBold.ttf",
+      "catalog": "RU_EN",
+      "catalogDistinctCharacters": 107,
+      "missingCatalogGlyphs": [],
+      "fullRussianEnglishAlphabetAndDigits": true,
+      "specialCharacters": {
+        "↑": true,
+        "→": true,
+        "↗": false,
+        "₽": true,
+        "★": false,
+        "♪": false,
+        "●": false
+      },
+      "cmapEntries": 977
+    },
+    {
+      "filename": "Bitter-Medium.ttf",
+      "catalog": "RU_EN",
+      "catalogDistinctCharacters": 107,
+      "missingCatalogGlyphs": [],
+      "fullRussianEnglishAlphabetAndDigits": true,
+      "specialCharacters": {
+        "↑": true,
+        "→": true,
+        "↗": false,
+        "₽": true,
+        "★": false,
+        "♪": false,
+        "●": false
+      },
+      "cmapEntries": 977
+    },
+    {
+      "filename": "NotoSerifCJKsc-Regular.otf",
+      "catalog": "ZH",
+      "catalogDistinctCharacters": 1630,
+      "missingCatalogGlyphs": [],
+      "fullRussianEnglishAlphabetAndDigits": true,
+      "specialCharacters": {
+        "↑": true,
+        "→": true,
+        "↗": true,
+        "₽": false,
+        "★": true,
+        "♪": true,
+        "●": true
+      },
+      "cmapEntries": 44777
+    },
+    {
+      "filename": "NotoSerifCJKsc-Bold.otf",
+      "catalog": "ZH",
+      "catalogDistinctCharacters": 1630,
+      "missingCatalogGlyphs": [],
+      "fullRussianEnglishAlphabetAndDigits": true,
+      "specialCharacters": {
+        "↑": true,
+        "→": true,
+        "↗": true,
+        "₽": false,
+        "★": true,
+        "♪": true,
+        "●": true
+      },
+      "cmapEntries": 44777
+    }
+  ],
+  "catalogSha256": {
+    "RU_EN": "db7f568b60f6d26b8f43f09d6def661aee93c033cf4d1ca8e5f0f7ed82ca6807",
+    "ZH": "541289e73103d8ebab18721ae2aaa14285753050e4061e13dad869b659bbdf81"
+  },
+  "fontToolsVersion": "4.62.1",
+  "sourceLicenseFiles": [
+    "Bitter-OFL.txt",
+    "NotoSerifCJKsc-OFL.txt"
+  ],
+  "cpuVisualEvidence": {
+    "file": "installed_font_proof.png",
+    "sha256": "7b1c8374f6935fdbba231fa173e694c33438d599a73c48ff1b5727b54978ced9",
+    "dimensions": [
+      1600,
+      1160
+    ],
+    "openedWithViewImage": true,
+    "fontSource": "Installed Assets/Fonts bytes",
+    "smallBodySamplePixels": 18,
+    "unityOrNativeAcceptance": false
+  }
+}

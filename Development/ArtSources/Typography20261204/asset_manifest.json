@@ -1,0 +1,1316 @@
+{
+  "files": [
+    {
+      "relative_path": "Assets/Art/Decals/bug_terminal_screen_en.png",
+      "sha256": "e9c580198458cfbc1c82179f121f6b3a6c3362afa0725a6fd500d6eea8ab45b9",
+      "registry_keys": [
+        "Decals/bug_terminal_screen_en",
+        "bug_terminal_screen_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/bug_terminal_screen_ru.png",
+      "sha256": "5144bad7b71d1900678782a1a3e3c3c18a1391d126978635e4026223c3f09c5a",
+      "registry_keys": [
+        "Decals/bug_terminal_screen_ru",
+        "bug_terminal_screen_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/bug_terminal_screen_zh.png",
+      "sha256": "26487d235cbe1d930080f8a1f267adb817fb94b345b5dd3350736bed9616ca68",
+      "registry_keys": [
+        "Decals/bug_terminal_screen_zh",
+        "bug_terminal_screen_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_arcana_banner_en.png",
+      "sha256": "da7f97ef1d7cc5720baf3cca7eaa61ff6aa7f4379dd7a550a795daaf16519a3b",
+      "registry_keys": [
+        "Decals/decal_arcana_banner_en",
+        "decal_arcana_banner_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_arcana_banner_ru.png",
+      "sha256": "ff29c5501188864cfd34ac7af97e3b38947633d888b9e7182611df3a13bf6e41",
+      "registry_keys": [
+        "Decals/decal_arcana_banner_ru",
+        "decal_arcana_banner_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_arcana_banner_zh.png",
+      "sha256": "3b7340a85659ccf19e68e49f36faf316275edb71c290673f44a63463feedbbdb",
+      "registry_keys": [
+        "Decals/decal_arcana_banner_zh",
+        "decal_arcana_banner_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_service_en.png",
+      "sha256": "b9b3943ff48116f4de3e233552ccb8f8e5e193c0047243d448968ae9415bb004",
+      "registry_keys": [
+        "Decals/decal_door_service_en",
+        "decal_door_service_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_service_ru.png",
+      "sha256": "7d9860631525daf696a5313c4e1bac0c745bed640f5aa4a05fc9aba06a93af4e",
+      "registry_keys": [
+        "Decals/decal_door_service_ru",
+        "decal_door_service_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_service_zh.png",
+      "sha256": "fa6759b84be45ad43f5145ebd48457b33a5ea755d11e5279f7311e531876c957",
+      "registry_keys": [
+        "Decals/decal_door_service_zh",
+        "decal_door_service_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_tech_en.png",
+      "sha256": "9a07bd3ca40a94cc134fe8af6f6210fc025ed002e97404a3bfc6362ea51a9a12",
+      "registry_keys": [
+        "Decals/decal_door_tech_en",
+        "decal_door_tech_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_tech_ru.png",
+      "sha256": "b8d0ede83ccc9e10117c272bc0bf5200a0992dc2c4c4f7969fb1db0845d2ff30",
+      "registry_keys": [
+        "Decals/decal_door_tech_ru",
+        "decal_door_tech_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_door_tech_zh.png",
+      "sha256": "b0b8efc130bb8f5d9fbfd5cbf2cc1990f46457b1287ff752e408c129f4699ea5",
+      "registry_keys": [
+        "Decals/decal_door_tech_zh",
+        "decal_door_tech_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_moscow_city_en.png",
+      "sha256": "87825c6b4146f92eaac94b3b2c558c4f2e201aab4b05f26b86734a3aa6a7c309",
+      "registry_keys": [
+        "Decals/decal_poster_moscow_city_en",
+        "decal_poster_moscow_city_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_moscow_city_ru.png",
+      "sha256": "f5e3cb5e69abead258ead033f0fa26911ff824ca1781db8e01324d224e4152dc",
+      "registry_keys": [
+        "Decals/decal_poster_moscow_city_ru",
+        "decal_poster_moscow_city_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_moscow_city_zh.png",
+      "sha256": "6d8892118327a3a89cc5afef1f7092525c2c9940315f1353c41a7007b6985bf7",
+      "registry_keys": [
+        "Decals/decal_poster_moscow_city_zh",
+        "decal_poster_moscow_city_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_option_en.png",
+      "sha256": "0c5bcbbdd9600a31b2cad3b85eac6759035e92b4178fb233b71af149f8e2ccef",
+      "registry_keys": [
+        "Decals/decal_poster_option_en",
+        "decal_poster_option_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_option_ru.png",
+      "sha256": "6f04b965a0de241e7d25560f4acbd501a1b468511ef1b8ab5a67b02b543f561a",
+      "registry_keys": [
+        "Decals/decal_poster_option_ru",
+        "decal_poster_option_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_poster_option_zh.png",
+      "sha256": "7c33e42b666fae2ce38c693624e0612b2cc870543699943bcce99bd51ce7d798",
+      "registry_keys": [
+        "Decals/decal_poster_option_zh",
+        "decal_poster_option_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_quarantine_glass_en.png",
+      "sha256": "954ac53fa3f57980fc137f152e4059e0aabc2887cea92785c4ee07100299e860",
+      "registry_keys": [
+        "Decals/decal_quarantine_glass_en",
+        "decal_quarantine_glass_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_quarantine_glass_ru.png",
+      "sha256": "2fb9d7a7cafaed68ca6cdc2d1e106fa7c5ff3030ec40d2176bf1231d9d42a254",
+      "registry_keys": [
+        "Decals/decal_quarantine_glass_ru",
+        "decal_quarantine_glass_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/decal_quarantine_glass_zh.png",
+      "sha256": "27559ae3a62f2ff5ee3bd756c43a840f0a8073fd6ca33f0edc71d5a59a9757e4",
+      "registry_keys": [
+        "Decals/decal_quarantine_glass_zh",
+        "decal_quarantine_glass_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_em_en.png",
+      "sha256": "ce69832419f49495aed39342f50eb3b16c0ee3fff6bc4e2ff91b967701adad37",
+      "registry_keys": [
+        "Decals/hr_nameplate_em_en",
+        "hr_nameplate_em_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_em_ru.png",
+      "sha256": "5c34a04e4ef9042636813a3e48ce78367ce6e1208ee03e6b9e870cd88a2a4363",
+      "registry_keys": [
+        "Decals/hr_nameplate_em_ru",
+        "hr_nameplate_em_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_em_zh.png",
+      "sha256": "1b92186eca2f7b4e95e9771e634c4a1c468caa614d8cb9c3f8429db9f3750932",
+      "registry_keys": [
+        "Decals/hr_nameplate_em_zh",
+        "hr_nameplate_em_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_en.png",
+      "sha256": "ad63275cca9417ce8aca2a2848984b9ba71092910fce01b18c628c00e2f185ca",
+      "registry_keys": [
+        "Decals/hr_nameplate_en",
+        "hr_nameplate_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_ru.png",
+      "sha256": "11fd8e3c3aa0a3a1d2004df309a7e47938c4b253d48955ab3459e8361662ea92",
+      "registry_keys": [
+        "Decals/hr_nameplate_ru",
+        "hr_nameplate_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/hr_nameplate_zh.png",
+      "sha256": "a0fc13efbf68bf5c509ad412ac87b372c3c847d0555d2828fcacba9359c32122",
+      "registry_keys": [
+        "Decals/hr_nameplate_zh",
+        "hr_nameplate_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_barricade_front_en.png",
+      "sha256": "4685ab022cf8022e1886bd2911ca8f5e0c83022def9fc0e4853ff8197495e2e3",
+      "registry_keys": [
+        "Decals/kyc_barricade_front_en",
+        "kyc_barricade_front_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_barricade_front_ru.png",
+      "sha256": "e1681b413b0e29f2ff23d32e8d8a4ce945e4be80cc24d2974c08fe943e4719c5",
+      "registry_keys": [
+        "Decals/kyc_barricade_front_ru",
+        "kyc_barricade_front_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_barricade_front_zh.png",
+      "sha256": "25686b186aff7dd2f152bbbbe3ac64a62111add0099ad3dfc143605e55e698e1",
+      "registry_keys": [
+        "Decals/kyc_barricade_front_zh",
+        "kyc_barricade_front_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_holo_text_en.png",
+      "sha256": "f24e943177d690bf618cbd95a4579785c2832bf80961a770278965920eba9a50",
+      "registry_keys": [
+        "Decals/kyc_holo_text_en",
+        "kyc_holo_text_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_holo_text_ru.png",
+      "sha256": "d1100844562d084c499df8a2393f0c827c1cda9a53bc40903627eb8d95c05283",
+      "registry_keys": [
+        "Decals/kyc_holo_text_ru",
+        "kyc_holo_text_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_holo_text_zh.png",
+      "sha256": "d425127186fcd581f8f748f4a89375484a8e6e4658ad4e9a0d38be1a35580627",
+      "registry_keys": [
+        "Decals/kyc_holo_text_zh",
+        "kyc_holo_text_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_access_en.png",
+      "sha256": "ee5d4987c71cef42f66ec2115ec5e2bea1cb0cd45bea3b3227593356cd8d60e9",
+      "registry_keys": [
+        "Decals/kyc_placard_access_en",
+        "kyc_placard_access_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_access_ru.png",
+      "sha256": "8130e56bde5a1421a69c035d0024de433dade806dac3dbabde6f7b96ae45c386",
+      "registry_keys": [
+        "Decals/kyc_placard_access_ru",
+        "kyc_placard_access_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_access_zh.png",
+      "sha256": "3a89963bebf8f8b1050a872bcc5acdc9f8193ec395e9385f6a7f79b8a486cae9",
+      "registry_keys": [
+        "Decals/kyc_placard_access_zh",
+        "kyc_placard_access_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_tokens_en.png",
+      "sha256": "6bbb89e24f0cc5834dc8da750e0f8c7d05b8de82d7a19f97ff53192b187bc580",
+      "registry_keys": [
+        "Decals/kyc_placard_tokens_en",
+        "kyc_placard_tokens_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_tokens_ru.png",
+      "sha256": "9edbb65b7f173164856ccc7602f84ac5a9b04b48b994a864e6bcd8167d09641e",
+      "registry_keys": [
+        "Decals/kyc_placard_tokens_ru",
+        "kyc_placard_tokens_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_tokens_zh.png",
+      "sha256": "c02d13b178e935b9fd321e2c47237c68f9afd747307f5fb657a6c38f8b349aa1",
+      "registry_keys": [
+        "Decals/kyc_placard_tokens_zh",
+        "kyc_placard_tokens_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_unban_en.png",
+      "sha256": "bbef9138a23c51be59bd47f94126d4ccf52df46baf0681643990700e9b4a8979",
+      "registry_keys": [
+        "Decals/kyc_placard_unban_en",
+        "kyc_placard_unban_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_unban_ru.png",
+      "sha256": "438ae579ea121d3cd63168436b5f414f91756fe40bed5379932fbc61c9461889",
+      "registry_keys": [
+        "Decals/kyc_placard_unban_ru",
+        "kyc_placard_unban_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/kyc_placard_unban_zh.png",
+      "sha256": "954862d17b8ca9af78a83bc6a112c12b946164e07f997f6c6b4b4b0649c72291",
+      "registry_keys": [
+        "Decals/kyc_placard_unban_zh",
+        "kyc_placard_unban_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Textures/Upper/lift_dial_02.png",
+      "sha256": "699e3302dbe567f60b17d9fe7487cc3ef51493edeac0e6b29fb73009b755a452",
+      "registry_keys": []
+    },
+    {
+      "relative_path": "Assets/Textures/Upper/lift_dial_03.png",
+      "sha256": "b85f72157473aeb3adc1db6f58904a10feba82677d037ebdc8e804444e53b7fa",
+      "registry_keys": []
+    },
+    {
+      "relative_path": "Assets/Textures/Upper/lift_dial_04.png",
+      "sha256": "1bbb7bcf39ff9c4b96a19fb9dc227f8915a0c4ba306b9173d06df0a96fa1ed93",
+      "registry_keys": []
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_agreement_en.png",
+      "sha256": "4a177b882c28e1c3f8d49b64bd5f30e7f7204e19cf7621f98acb5bbe03fda713",
+      "registry_keys": [
+        "Decals/review_agreement_en",
+        "review_agreement_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_agreement_ru.png",
+      "sha256": "066646f6565d47f1f9d30145278b899d121cbdf852aa3135e4e751889acbc025",
+      "registry_keys": [
+        "Decals/review_agreement_ru",
+        "review_agreement_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_agreement_zh.png",
+      "sha256": "0ef425c2f3f744a8de7fbfc0e0d92ee095412c7b10ebabcaa6d72fc25d5b6c0d",
+      "registry_keys": [
+        "Decals/review_agreement_zh",
+        "review_agreement_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_0_en.png",
+      "sha256": "7984eb4a5cd8db8dd8faf533bdf56329caed0e3fd1e8a5ffb7320f6924c17107",
+      "registry_keys": [
+        "Decals/review_audit_0_en",
+        "review_audit_0_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_0_ru.png",
+      "sha256": "7728880d0ced3095141f170199020ecc19f871bc9e8915d321feadc615d375c3",
+      "registry_keys": [
+        "Decals/review_audit_0_ru",
+        "review_audit_0_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_0_zh.png",
+      "sha256": "09604b1c3253d44a4d027df51b01afd012c5a676de4306b28e00b04ae56d52cc",
+      "registry_keys": [
+        "Decals/review_audit_0_zh",
+        "review_audit_0_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_1_en.png",
+      "sha256": "48970e232b31d4c7ca6dedc18176621506ea64b058a9774db3ad4689afb76d75",
+      "registry_keys": [
+        "Decals/review_audit_1_en",
+        "review_audit_1_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_1_ru.png",
+      "sha256": "b6864f7a6323ef0ad43244acc19055e862a6058ed87a898ac364e72be28db9b2",
+      "registry_keys": [
+        "Decals/review_audit_1_ru",
+        "review_audit_1_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_1_zh.png",
+      "sha256": "6e807c57fcad1d416a6c9b756e6e637e0492c15d8b735ae8bea4f4d25dcc98e0",
+      "registry_keys": [
+        "Decals/review_audit_1_zh",
+        "review_audit_1_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_2_en.png",
+      "sha256": "e8a8a6d8af152d068185ab191c097a024fd77bf9ba9cdcd892bfc4607f1b3814",
+      "registry_keys": [
+        "Decals/review_audit_2_en",
+        "review_audit_2_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_2_ru.png",
+      "sha256": "abdffee1bd227134b3d5787521196944c6fd577327c96d8b7d7edd4cd4f17bee",
+      "registry_keys": [
+        "Decals/review_audit_2_ru",
+        "review_audit_2_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_audit_2_zh.png",
+      "sha256": "ad351d8c4afceb9bc4328b0e83524dc15f8b8d62163c29ed3aac5e20fd53fd5c",
+      "registry_keys": [
+        "Decals/review_audit_2_zh",
+        "review_audit_2_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_biometric_en.png",
+      "sha256": "27d4a96eef8480a6f0b93b93e7b02973fc194de1feba1038d6ede175583cf1ad",
+      "registry_keys": [
+        "Decals/review_biometric_en",
+        "review_biometric_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_biometric_ru.png",
+      "sha256": "cbc4530cec6fa419a031e862ad20aa90ab263cba027f5b28346634190796c13b",
+      "registry_keys": [
+        "Decals/review_biometric_ru",
+        "review_biometric_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_biometric_zh.png",
+      "sha256": "844810b5f65b9f99a56ccbda04629eeae8c5d756e2358b627a4ef53d3895cd8a",
+      "registry_keys": [
+        "Decals/review_biometric_zh",
+        "review_biometric_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_em_en.png",
+      "sha256": "dc186faabfe9fa39d162e3d909cd97866b0b01be40f1904d2e4dfd7e7cd716e2",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_em_en",
+        "review_f1_lift_dial_em_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_em_ru.png",
+      "sha256": "dc186faabfe9fa39d162e3d909cd97866b0b01be40f1904d2e4dfd7e7cd716e2",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_em_ru",
+        "review_f1_lift_dial_em_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_em_zh.png",
+      "sha256": "dc186faabfe9fa39d162e3d909cd97866b0b01be40f1904d2e4dfd7e7cd716e2",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_em_zh",
+        "review_f1_lift_dial_em_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_en.png",
+      "sha256": "f0ca24a6b2bc79ad871ca7d5e80cdf640495e42a065c9004e5ad95d8b4e57391",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_en",
+        "review_f1_lift_dial_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_ru.png",
+      "sha256": "7520a579dfa1526eaf05daca678f6c2459ca194f8c2128435b467fb861a048a8",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_ru",
+        "review_f1_lift_dial_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_dial_zh.png",
+      "sha256": "9dfc2e50a733cda60bdbb56ecbe36d4d324c22675a3af8c13ba6ba5db1fdbf09",
+      "registry_keys": [
+        "Decals/review_f1_lift_dial_zh",
+        "review_f1_lift_dial_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_em_en.png",
+      "sha256": "65bdc735d9e62071482f9e6adb50d54d9adac75643cb2a8a6ca7e9802d82216c",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_em_en",
+        "review_f1_lift_marquee_em_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_em_ru.png",
+      "sha256": "447c1f05ce1bc11141df531848869f671283e35daf085c22558ce9478545171d",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_em_ru",
+        "review_f1_lift_marquee_em_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_em_zh.png",
+      "sha256": "cb45e5263cb31ab3fb21e9fe365b5789d8870f908c6be865aa9190ea4ef3f29d",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_em_zh",
+        "review_f1_lift_marquee_em_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_en.png",
+      "sha256": "74e0b6bef102b6a5ff256cad245330384d250421c19573ad99951401aece14d6",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_en",
+        "review_f1_lift_marquee_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_ru.png",
+      "sha256": "73fafbf2429909254e5c659ce1ca4026223232c63c1cf8296b09450557970cc3",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_ru",
+        "review_f1_lift_marquee_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_lift_marquee_zh.png",
+      "sha256": "35ccda92a3b77a6d2b248e9fbdc452a6c4189167d893a59b626fc641b08c5e50",
+      "registry_keys": [
+        "Decals/review_f1_lift_marquee_zh",
+        "review_f1_lift_marquee_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_poster_en.png",
+      "sha256": "10a08ff8d7dfc5b5b8becac62e4bedef9bbb16421ab2afdd43533a6d8c7d34f8",
+      "registry_keys": [
+        "Decals/review_f1_poster_en",
+        "review_f1_poster_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_poster_ru.png",
+      "sha256": "bfd77a39ba988413316a0fcdbcd211dfafc02300a1f14c9d53d760c54e5360be",
+      "registry_keys": [
+        "Decals/review_f1_poster_ru",
+        "review_f1_poster_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_poster_zh.png",
+      "sha256": "8915275aa1b8e2f214ce7d4eaab2601fc6cd7c86365694183d23a443be63682c",
+      "registry_keys": [
+        "Decals/review_f1_poster_zh",
+        "review_f1_poster_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_sticky_en.png",
+      "sha256": "333e7a72c8539f62e4262cc5e50f887387d659d3901844abea19dd19d9ed0a63",
+      "registry_keys": [
+        "Decals/review_f1_sticky_en",
+        "review_f1_sticky_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_sticky_ru.png",
+      "sha256": "421ffcbbf6c7a0e139a604a47a3ae7824b21451379c22ef1c5d93ee0d5f6b79b",
+      "registry_keys": [
+        "Decals/review_f1_sticky_ru",
+        "review_f1_sticky_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_sticky_zh.png",
+      "sha256": "e4f75468b0a3a3dcb54a0ebc526119f8a26e84af1792d30976d0a0be180da5b2",
+      "registry_keys": [
+        "Decals/review_f1_sticky_zh",
+        "review_f1_sticky_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_whiteboard_en.png",
+      "sha256": "06e481a091ebb59c07725c1e4ac4ee94b22f30669cd3bb39eb6197779c51a07d",
+      "registry_keys": [
+        "Decals/review_f1_whiteboard_en",
+        "review_f1_whiteboard_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_whiteboard_ru.png",
+      "sha256": "4574eab833dad51d26b97451314252516d9201499d67c4266a43542f2037342b",
+      "registry_keys": [
+        "Decals/review_f1_whiteboard_ru",
+        "review_f1_whiteboard_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_f1_whiteboard_zh.png",
+      "sha256": "2000c3495c11bc94129799293c4fd05992cd9bcf8d3cbb416df1a1b1fca1b182",
+      "registry_keys": [
+        "Decals/review_f1_whiteboard_zh",
+        "review_f1_whiteboard_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_0_en.png",
+      "sha256": "29374fa41c579ba70357bc788907db8a3cb50a9a9854f2af73e0bedcb2defc52",
+      "registry_keys": [
+        "Decals/review_market_0_en",
+        "review_market_0_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_0_ru.png",
+      "sha256": "401d936a7143cc70ffcc781d34f3a843062f06843baaba0726272b2dcef2bacb",
+      "registry_keys": [
+        "Decals/review_market_0_ru",
+        "review_market_0_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_0_zh.png",
+      "sha256": "dc0c806b13cec21755e07830b4f6aca3d6fba1f96fcae9b60500922224a4b543",
+      "registry_keys": [
+        "Decals/review_market_0_zh",
+        "review_market_0_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_1_en.png",
+      "sha256": "66a4274f564a305fdceacac18678d0425a1e9c846b4ba52230b3516c0b1b179f",
+      "registry_keys": [
+        "Decals/review_market_1_en",
+        "review_market_1_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_1_ru.png",
+      "sha256": "e4793056dc390ce2afb97dd9fecb5f7bf3f52e7cd040f8b278fd28be22c8d4d8",
+      "registry_keys": [
+        "Decals/review_market_1_ru",
+        "review_market_1_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_1_zh.png",
+      "sha256": "e6c0ecfb95b096c91787f194fb6f8e046c58263c989a10f479449597ce3b1de4",
+      "registry_keys": [
+        "Decals/review_market_1_zh",
+        "review_market_1_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_2_en.png",
+      "sha256": "b4f975ed1fbf85b5b78cdd4d47725afaed1bbf151bfc806bab156cef602d76cc",
+      "registry_keys": [
+        "Decals/review_market_2_en",
+        "review_market_2_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_2_ru.png",
+      "sha256": "25190b17c94c3c252152a0263db11029cb2992c8a105f9e7eb490ad3bc80fb8e",
+      "registry_keys": [
+        "Decals/review_market_2_ru",
+        "review_market_2_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_2_zh.png",
+      "sha256": "0455879ecb7d2e0dcd22f60df2906f0dc971bfb150d2a75c6992c06150fcbea0",
+      "registry_keys": [
+        "Decals/review_market_2_zh",
+        "review_market_2_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_3_en.png",
+      "sha256": "b12ad0d998089bfbbf4379b8edc9b62dc36989c0c9598b0e747d0ef69f1a3ff0",
+      "registry_keys": [
+        "Decals/review_market_3_en",
+        "review_market_3_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_3_ru.png",
+      "sha256": "1c8a766c99f692823290918de17d340f1e0065426040bed79889563165e1777b",
+      "registry_keys": [
+        "Decals/review_market_3_ru",
+        "review_market_3_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_3_zh.png",
+      "sha256": "5eb848f2aed8e5cf18cf2e09b1ed5455282ce567a8c1006a4a94a7203a983a2b",
+      "registry_keys": [
+        "Decals/review_market_3_zh",
+        "review_market_3_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_4_en.png",
+      "sha256": "4f21ac1624bde2a4923c3eed290b2fa285d64751d8117bc42d79fd9dd5622d5f",
+      "registry_keys": [
+        "Decals/review_market_4_en",
+        "review_market_4_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_4_ru.png",
+      "sha256": "5c614af3a9b23b978b162c571055088ff2cc0f5b11b55489d4a721c665c6d971",
+      "registry_keys": [
+        "Decals/review_market_4_ru",
+        "review_market_4_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_4_zh.png",
+      "sha256": "20ac6c7bd8383fcaab58647ef5b8edcf266560ab831008fae1c8918d3a9c324c",
+      "registry_keys": [
+        "Decals/review_market_4_zh",
+        "review_market_4_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_5_en.png",
+      "sha256": "5f6410905bc152ca6499c7274a86ebb225982f41a6fa445e80900df634da58fc",
+      "registry_keys": [
+        "Decals/review_market_5_en",
+        "review_market_5_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_5_ru.png",
+      "sha256": "97698bbece7b58b598238e4d2b024c37eb763d4c159fec73402cc3e0c3bb6ff5",
+      "registry_keys": [
+        "Decals/review_market_5_ru",
+        "review_market_5_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_market_5_zh.png",
+      "sha256": "c2e6a5501aece6e927524578df60e270363eedaf50f1e0e392b58ddc5dd8a4f1",
+      "registry_keys": [
+        "Decals/review_market_5_zh",
+        "review_market_5_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_noc_en.png",
+      "sha256": "1e9fe3366ee7a2450eaeede1e9a6d2feeb22df0cbd44586077be3a17edbcafa8",
+      "registry_keys": [
+        "Decals/review_noc_en",
+        "review_noc_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_noc_ru.png",
+      "sha256": "c528aabd70ac7845b37eec622c3a22044810b808d7403eb4c9e1d826df10e8fb",
+      "registry_keys": [
+        "Decals/review_noc_ru",
+        "review_noc_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_noc_zh.png",
+      "sha256": "e0dc63ab1d73c8ce118e9f9d38c2030b82c5a5661d74e01d7e793e1258ae1cee",
+      "registry_keys": [
+        "Decals/review_noc_zh",
+        "review_noc_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_polygraph_en.png",
+      "sha256": "6591a9a22a50b0956e8711394c194e949a45c5f2cf34d29358162f58b03a2d06",
+      "registry_keys": [
+        "Decals/review_polygraph_en",
+        "review_polygraph_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_polygraph_ru.png",
+      "sha256": "818961582acfd7036f63f665fa4474e3c0bac6bc434b854879d7752f11c9b6f4",
+      "registry_keys": [
+        "Decals/review_polygraph_ru",
+        "review_polygraph_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_polygraph_zh.png",
+      "sha256": "efb81624805c9281c905a81cbb7f3ac722b02cb310b112eab95b7a8ebe839a4e",
+      "registry_keys": [
+        "Decals/review_polygraph_zh",
+        "review_polygraph_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_product_board_en.png",
+      "sha256": "9a5a4a0e58e348c5b7231e7490780ac4b96ab2db05e3264304c84e8ca7b388cb",
+      "registry_keys": [
+        "Decals/review_product_board_en",
+        "review_product_board_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_product_board_ru.png",
+      "sha256": "f442d42e042b62c6913d53e252858c90db211a449826dedf88b1fe72b4e7dbb1",
+      "registry_keys": [
+        "Decals/review_product_board_ru",
+        "review_product_board_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_product_board_zh.png",
+      "sha256": "1089272a84e59d454244c7688cd1bd511d9f47f5c37f2f75d1239c48d42448a1",
+      "registry_keys": [
+        "Decals/review_product_board_zh",
+        "review_product_board_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_remote_lcd_en.png",
+      "sha256": "a0d505d64ed6d742b0f73405b950e526e0687ca714bbf288b2fdb4d6ba2d6ecd",
+      "registry_keys": [
+        "Decals/review_remote_lcd_en",
+        "review_remote_lcd_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_remote_lcd_ru.png",
+      "sha256": "20b1b0ac6472ef33f4b73e3372f074cc0e6019d10ae1f93107536790380b1a7e",
+      "registry_keys": [
+        "Decals/review_remote_lcd_ru",
+        "review_remote_lcd_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_remote_lcd_zh.png",
+      "sha256": "ad322552c99c78956403bda49242c0f5617083f760cdd99813a1e78a17219c84",
+      "registry_keys": [
+        "Decals/review_remote_lcd_zh",
+        "review_remote_lcd_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_retro_en.png",
+      "sha256": "f6aea3828c428b3f6032cfbf93b6e7265b34cb1477184c2c2133e1c88f142847",
+      "registry_keys": [
+        "Decals/review_retro_en",
+        "review_retro_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_retro_ru.png",
+      "sha256": "140f972750cb231041a1e0eb0d6274e6e5345942f8e463ce3b5d77b7f429c1b9",
+      "registry_keys": [
+        "Decals/review_retro_ru",
+        "review_retro_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_retro_zh.png",
+      "sha256": "7b17274a1d06cff457f1496f494f48095c776e1eebb7e851e1c6970d189d187b",
+      "registry_keys": [
+        "Decals/review_retro_zh",
+        "review_retro_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_sprint_display_en.png",
+      "sha256": "c181212d3d020ba8020659ab3a59b458f820e84633397ffb23c649068100100f",
+      "registry_keys": [
+        "Decals/review_sprint_display_en",
+        "review_sprint_display_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_sprint_display_ru.png",
+      "sha256": "ec552860a3f779911061ef30e579c636e729ee2d272c3d3967a84ab75ce536ec",
+      "registry_keys": [
+        "Decals/review_sprint_display_ru",
+        "review_sprint_display_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_sprint_display_zh.png",
+      "sha256": "87a461b62ba56a4b991dedc2491f961f4d2276e3976fcd2c9c0d3bb54445bdd7",
+      "registry_keys": [
+        "Decals/review_sprint_display_zh",
+        "review_sprint_display_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_upgrade_en.png",
+      "sha256": "0afd989f7f30b8c296b6e31a8ea149ecd934ce161cf90823e6c870ef3a57bb1c",
+      "registry_keys": [
+        "Decals/review_upgrade_en",
+        "review_upgrade_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_upgrade_ru.png",
+      "sha256": "fe9a05cebea5dab4df65012704665f69af01252a4a0672561ff404fc0373f96a",
+      "registry_keys": [
+        "Decals/review_upgrade_ru",
+        "review_upgrade_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/review_upgrade_zh.png",
+      "sha256": "7889d8c7f38eba0e8733a6c40c36c2bacac2d13ffc2e69fff3a6e60306e44b71",
+      "registry_keys": [
+        "Decals/review_upgrade_zh",
+        "review_upgrade_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_lcd_en.png",
+      "sha256": "7fd7dba6276cad7be34b6c2978d12d4ab654f240c0e595e245465110099a46e6",
+      "registry_keys": [
+        "Decals/vending_lcd_en",
+        "vending_lcd_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_lcd_ru.png",
+      "sha256": "335dcc2d3bd00d926d0d5f790a44b0c0f4548ecf62e6cfed8b4f62eecab8ea79",
+      "registry_keys": [
+        "Decals/vending_lcd_ru",
+        "vending_lcd_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_lcd_zh.png",
+      "sha256": "5cda5eaf84e987f578c1de088dae91f98fbaf6b7963ab635f9abe7823cc30377",
+      "registry_keys": [
+        "Decals/vending_lcd_zh",
+        "vending_lcd_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_marquee_en.png",
+      "sha256": "9a017b4c975d14cebd27f1db6d43440f1daeae9fe27adaae7c3b32b9c04b32fc",
+      "registry_keys": [
+        "Decals/vending_marquee_en",
+        "vending_marquee_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_marquee_ru.png",
+      "sha256": "fa8bb3113254a70bbac4353ea1bcfdb20f964c7ab6cfa463602c25e3e628e390",
+      "registry_keys": [
+        "Decals/vending_marquee_ru",
+        "vending_marquee_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_marquee_zh.png",
+      "sha256": "dde181021a210bc75d25ef912800628483330eb95733cc8ae0c612cb66a6cc6e",
+      "registry_keys": [
+        "Decals/vending_marquee_zh",
+        "vending_marquee_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_payment_en.png",
+      "sha256": "7b4cdb98f34a66dedd721956867c71916c84d78131b798fee34e8ba09ddcaa53",
+      "registry_keys": [
+        "Decals/vending_payment_en",
+        "vending_payment_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_payment_ru.png",
+      "sha256": "34746eb54d7044dfc55230b8dd483b79a2b1e3f6269b6036e997579c2e6213df",
+      "registry_keys": [
+        "Decals/vending_payment_ru",
+        "vending_payment_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_payment_zh.png",
+      "sha256": "1ad0a7c3ec79084f4d6f56d9caa415f4620fae75bae30714b9f6b19eafd21d77",
+      "registry_keys": [
+        "Decals/vending_payment_zh",
+        "vending_payment_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_plaque_en.png",
+      "sha256": "fc471ac1a7d57368cfdd0271a521b94264c7d4695640ab1a4e97eb72110ddf75",
+      "registry_keys": [
+        "Decals/vending_plaque_en",
+        "vending_plaque_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_plaque_ru.png",
+      "sha256": "92ad6ef04a3bec2ad25b5ffae014efeef8577e7d795855e9d9e1c360b6353568",
+      "registry_keys": [
+        "Decals/vending_plaque_ru",
+        "vending_plaque_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_plaque_zh.png",
+      "sha256": "0dcab2c37a6565b2021f0e8d370e1b0b2749850a241c18149ac3b57cf469a6e9",
+      "registry_keys": [
+        "Decals/vending_plaque_zh",
+        "vending_plaque_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_push_en.png",
+      "sha256": "77107d21eb23aef8715ea538ffa7cf7c1f4f461df4ad2c7149232dc04647f60b",
+      "registry_keys": [
+        "Decals/vending_push_en",
+        "vending_push_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_push_ru.png",
+      "sha256": "8c9b55e67e313631d3a353e3dbaf8c20f099251035c0b73bd94d5fda075dc8ed",
+      "registry_keys": [
+        "Decals/vending_push_ru",
+        "vending_push_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_push_zh.png",
+      "sha256": "e02671aad8ca0a23f4ea603cb2c2514fadf5cf15aa7239aee14cf18bdda0fb0d",
+      "registry_keys": [
+        "Decals/vending_push_zh",
+        "vending_push_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_panel_en.png",
+      "sha256": "3b311108f0b825845ec0d58aa67240be80b656d9e8b8c5fd6ffd5adb7e13db31",
+      "registry_keys": [
+        "Decals/xerox_panel_en",
+        "xerox_panel_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_panel_ru.png",
+      "sha256": "53c1a8e5754946b929f21263d49b0b6d9ebef7f8c6c51b52646cf2dce8d658bf",
+      "registry_keys": [
+        "Decals/xerox_panel_ru",
+        "xerox_panel_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_panel_zh.png",
+      "sha256": "c9349c84794beed329c1a3e956d381425ec0171446ecb817ede98f3eec217d84",
+      "registry_keys": [
+        "Decals/xerox_panel_zh",
+        "xerox_panel_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_printed_pass_en.png",
+      "sha256": "3b6d90d0e88195246d47ab019b55ec1a83ba93430a021023e50ec023efc30e85",
+      "registry_keys": [
+        "Decals/xerox_printed_pass_en",
+        "xerox_printed_pass_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_printed_pass_ru.png",
+      "sha256": "f7801fbc30f900c5d1f63c8494966f2ef49a9974908890d01a547f16aeb6acaf",
+      "registry_keys": [
+        "Decals/xerox_printed_pass_ru",
+        "xerox_printed_pass_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/xerox_printed_pass_zh.png",
+      "sha256": "d82758688de92549235118cf13a6d0f9c9e88f072610ee809ae97880f5850842",
+      "registry_keys": [
+        "Decals/xerox_printed_pass_zh",
+        "xerox_printed_pass_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_guest_badge_en.png",
+      "sha256": "6c2cdc7ee639dddb05e5c7a3db2d0828876aa96f20411feb4a82ea3027362dca",
+      "registry_keys": [
+        "Decals/cad_guest_badge_en",
+        "cad_guest_badge_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_guest_badge_ru.png",
+      "sha256": "542a387032c4237e4a4573eb1139902a993fc67bf1ab9a534716b3b61f7ec7a5",
+      "registry_keys": [
+        "Decals/cad_guest_badge_ru",
+        "cad_guest_badge_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_guest_badge_zh.png",
+      "sha256": "64d929ecbe2c46af696a09a4b95e84aa9024c6b12cd00fe912f4a05d7162757e",
+      "registry_keys": [
+        "Decals/cad_guest_badge_zh",
+        "cad_guest_badge_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_keyboard_en.png",
+      "sha256": "3f1abd4ed154b7d5f4ca597b31e7c6fd9671297c16f7d79c98bca761e6aadb3e",
+      "registry_keys": [
+        "Decals/cad_keyboard_en",
+        "cad_keyboard_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_keyboard_ru.png",
+      "sha256": "3f1abd4ed154b7d5f4ca597b31e7c6fd9671297c16f7d79c98bca761e6aadb3e",
+      "registry_keys": [
+        "Decals/cad_keyboard_ru",
+        "cad_keyboard_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_keyboard_zh.png",
+      "sha256": "3f1abd4ed154b7d5f4ca597b31e7c6fd9671297c16f7d79c98bca761e6aadb3e",
+      "registry_keys": [
+        "Decals/cad_keyboard_zh",
+        "cad_keyboard_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_portrait_en.png",
+      "sha256": "d77fdfd31fd83699030629dbc25c9b218b428c29f699346154bd73600ce54c81",
+      "registry_keys": [
+        "Decals/cad_monitor_portrait_en",
+        "cad_monitor_portrait_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_portrait_ru.png",
+      "sha256": "d77fdfd31fd83699030629dbc25c9b218b428c29f699346154bd73600ce54c81",
+      "registry_keys": [
+        "Decals/cad_monitor_portrait_ru",
+        "cad_monitor_portrait_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_portrait_zh.png",
+      "sha256": "d77fdfd31fd83699030629dbc25c9b218b428c29f699346154bd73600ce54c81",
+      "registry_keys": [
+        "Decals/cad_monitor_portrait_zh",
+        "cad_monitor_portrait_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_wide_en.png",
+      "sha256": "a65e15a438ae8db03518533eb2211b8353dc654d1c00840713a2a9e47b90173f",
+      "registry_keys": [
+        "Decals/cad_monitor_wide_en",
+        "cad_monitor_wide_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_wide_ru.png",
+      "sha256": "a65e15a438ae8db03518533eb2211b8353dc654d1c00840713a2a9e47b90173f",
+      "registry_keys": [
+        "Decals/cad_monitor_wide_ru",
+        "cad_monitor_wide_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/cad_monitor_wide_zh.png",
+      "sha256": "a65e15a438ae8db03518533eb2211b8353dc654d1c00840713a2a9e47b90173f",
+      "registry_keys": [
+        "Decals/cad_monitor_wide_zh",
+        "cad_monitor_wide_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_beverages_en.png",
+      "sha256": "f7507c9b2862178af56274cfaf3fd8175d04761976de0e3f89c9bd3ae4ab4eb3",
+      "registry_keys": [
+        "Decals/vending_beverages_en",
+        "vending_beverages_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_beverages_ru.png",
+      "sha256": "f7507c9b2862178af56274cfaf3fd8175d04761976de0e3f89c9bd3ae4ab4eb3",
+      "registry_keys": [
+        "Decals/vending_beverages_ru",
+        "vending_beverages_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_beverages_zh.png",
+      "sha256": "f7507c9b2862178af56274cfaf3fd8175d04761976de0e3f89c9bd3ae4ab4eb3",
+      "registry_keys": [
+        "Decals/vending_beverages_zh",
+        "vending_beverages_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_keypad_en.png",
+      "sha256": "16f68926531f2ce25a3933026277a22b07c5b8f6f9334a0f71436778dd7230fc",
+      "registry_keys": [
+        "Decals/vending_keypad_en",
+        "vending_keypad_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_keypad_ru.png",
+      "sha256": "16f68926531f2ce25a3933026277a22b07c5b8f6f9334a0f71436778dd7230fc",
+      "registry_keys": [
+        "Decals/vending_keypad_ru",
+        "vending_keypad_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_keypad_zh.png",
+      "sha256": "16f68926531f2ce25a3933026277a22b07c5b8f6f9334a0f71436778dd7230fc",
+      "registry_keys": [
+        "Decals/vending_keypad_zh",
+        "vending_keypad_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_prices_en.png",
+      "sha256": "69a56b397e11e4e530884de6501f50a39515469bdd1b8ca28f964b531ee32fdc",
+      "registry_keys": [
+        "Decals/vending_prices_en",
+        "vending_prices_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_prices_ru.png",
+      "sha256": "69a56b397e11e4e530884de6501f50a39515469bdd1b8ca28f964b531ee32fdc",
+      "registry_keys": [
+        "Decals/vending_prices_ru",
+        "vending_prices_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_prices_zh.png",
+      "sha256": "69a56b397e11e4e530884de6501f50a39515469bdd1b8ca28f964b531ee32fdc",
+      "registry_keys": [
+        "Decals/vending_prices_zh",
+        "vending_prices_zh"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_snacks_en.png",
+      "sha256": "67ef5e5392b94ae968604dfa23aea877bdf72afc3681afd17bc61cf5c8297e94",
+      "registry_keys": [
+        "Decals/vending_snacks_en",
+        "vending_snacks_en"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_snacks_ru.png",
+      "sha256": "67ef5e5392b94ae968604dfa23aea877bdf72afc3681afd17bc61cf5c8297e94",
+      "registry_keys": [
+        "Decals/vending_snacks_ru",
+        "vending_snacks_ru"
+      ]
+    },
+    {
+      "relative_path": "Assets/Art/Decals/vending_snacks_zh.png",
+      "sha256": "67ef5e5392b94ae968604dfa23aea877bdf72afc3681afd17bc61cf5c8297e94",
+      "registry_keys": [
+        "Decals/vending_snacks_zh",
+        "vending_snacks_zh"
+      ]
+    }
+  ],
+  "count": 165
+}

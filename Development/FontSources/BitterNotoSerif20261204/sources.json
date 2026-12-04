@@ -1,0 +1,40 @@
+{
+  "bitter": {
+    "font": {
+      "file": "Bitter[wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter%5Bwght%5D.ttf",
+      "sha256": "ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7",
+      "bytes": 328636
+    },
+    "license": {
+      "file": "OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/OFL.txt",
+      "sha256": "152a1e283e23b42c4940da4c72f2f5bebaa17969cb77c76d7af05903846006f1",
+      "bytes": 4424
+    },
+    "repository": "https://github.com/google/fonts/tree/main/ofl/bitter"
+  },
+  "noto": {
+    "fonts": [
+      {
+        "file": "NotoSerifCJKsc-Regular.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf",
+        "bytes": 24543080,
+        "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca"
+      },
+      {
+        "file": "NotoSerifCJKsc-Bold.otf",
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Bold.otf",
+        "bytes": 25521460,
+        "sha256": "8af07d4b6c2e82bcc72a30e066eaf295f11b9424f4aad2eaa9fe0e9c3b38fc73"
+      }
+    ],
+    "license": {
+      "file": "OFL.txt",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/LICENSE",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    "repository": "https://github.com/notofonts/noto-cjk/tree/main/Serif"
+  }
+}

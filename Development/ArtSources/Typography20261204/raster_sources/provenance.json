@@ -1,0 +1,54 @@
+{
+  "upper_base.py": {
+    "source": "source_archive/make_screen_art.py",
+    "sha256": "c2f6cf314ea6d1606acd7582f6f50fe768994269f98bdd0e6e8c816eea914c4d"
+  },
+  "upper_localize.py": {
+    "source": "source_archive/localize_screen_art.py",
+    "sha256": "850d6deb902fe0f312aa78c1b998b95f3edaa5316172f438ee1787847963795f"
+  },
+  "world_recipes.json": {
+    "source": "source_archive/recipes.json",
+    "sha256": "804034a73a13fe1269111c2987a8f8bb6d45e776e8fce9ff12a6cbe9fc6c6bd5"
+  },
+  "print_generate.py": {
+    "source": "source_archive/generate.py",
+    "sha256": "3087e34fc55d341bcfcd65220595fb3180f00e13a1a6e5aa7b072d73cd5e31e2"
+  },
+  "print_recipes.json": {
+    "source": "source_archive/recipes.json",
+    "sha256": "db416bac445f29dec221d4fa8c0a255dc4ad1f329347dfb7975dc6eed85f1807"
+  },
+  "print_translations.json": {
+    "source": "source_archive/translations.json",
+    "sha256": "c8ae46decaba986c5c91b3dbc8d76c3e9ce2d8c43f9d7b182e8785311b4a403c"
+  },
+  "lift_generate.py": {
+    "source": "source_archive/generate.py",
+    "sha256": "8b7abb5f93d8eb07e1d0307c35df46360c7565aada4bf4e90fcbdac3d42e0f7f"
+  },
+  "lift_sources.json": {
+    "source": "source_archive/source-sha256.json",
+    "sha256": "0fe4a38e5fc34d54b81c7a98d83a2c5a2ce204dad7e575ef23bfac3ff74a4f5b"
+  },
+  "legacy_decals.py": {
+    "source": "source_archive/gen_localized_3d_signs.py",
+    "sha256": "9d858bea4386951ada1c58032544b54ccb0c26160675de661bbff0efec7cd1d2"
+  },
+  "legacy_hr.py": {
+    "source": "source_archive/fix_last_two_signs.py",
+    "sha256": "d40f8438a99ed22b60eb603029f437153af594de2c963103a7716421e98d900b"
+  },
+  "remaining.py": {
+    "source": "source_archive/prepare.py",
+    "sha256": "11ab9e23a55025936a6bc14ae515f79ae90ebc418ace900cc21f4eb982c614ad"
+  },
+  "vending.py": {
+    "source": "source_archive/prepare.py",
+    "sha256": "87d27dd1507072d724b69000bb3ab54ce600f5cd0f27a3ad13bf8afc54f58842"
+  },
+  "upper_dial.py": {
+    "source": "source_archive/generate_upper_lift_dials.py",
+    "sha256": "d0e07f3d0aef9314c10850abf1f1e57b977fed49850c4d3d41f555cc5c0610d5"
+  }
+}

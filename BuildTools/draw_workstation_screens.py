@@ -8,6 +8,7 @@ import sys
 
 BG, PANEL, GRID = '#171c23', '#20262e', '#34404b'
 FG, MUTED, BLUE, GREEN, GOLD = '#d5dde5', '#91a1ae', '#85c5e4', '#81cba9', '#e4b676'
+ROOT = Path(__file__).resolve().parents[1]
 DEST = Path(sys.argv[1])
 DEST.mkdir(parents=True, exist_ok=True)
 
@@ -20,11 +21,11 @@ def canvas(size):
 
 @lru_cache(maxsize=None)
 def monospace(size):
-    return ImageFont.truetype('C:/Windows/Fonts/consola.ttf', size)
+    return ImageFont.truetype(str(ROOT / 'Development/ArtSources/Typography20261204/raster_sources/fonts/SourceCodePro-Regular.ttf'), size)
 
 
-def label(x, y, value, color=FG, size=24):
-    font = monospace(size)
+def label(x, y, value, color=FG, size=24, code=False):
+    font = monospace(size) if code else ImageFont.truetype(str(ROOT / 'Assets/Fonts/SourceSans3-Regular.ttf'), size)
     draw.text((x, y), value, font=font, fill=color)
 
 
@@ -53,7 +54,7 @@ label(328,12,'deploy.rs', GOLD)
 label(550,12,'metrics.json', MUTED)
 label(1430,12,'Observability   /   live', GREEN)
 for i, name in enumerate(('v  WORKSPACE','  v src/','    v core/','      deploy.rs','      boss_ai.cs','    mod.rs','  > tests/','  metrics.json','  Cargo.toml','  README.md')):
-    label(18,92+i*42,name,FG if i!=3 else GOLD,22)
+    label(18,92+i*42,name,FG if i!=3 else GOLD,22,code=True)
     if i in (3,4,5,7,8,9):
         draw.rectangle((22,106+i*42,29,114+i*42),fill=BLUE if i%2 else GREEN)
 code = '''use crate::core::{Cluster, Release};
@@ -83,11 +84,11 @@ for i,line in enumerate(code):
     y=89+i*30
     if line.startswith('+'):
         draw.rectangle((306,y,1398,y+29),fill='#264335')
-    label(325,y,str(i+1).rjust(2),MUTED,23)
+    label(325,y,str(i+1).rjust(2),MUTED,23,code=True)
     x=385
     for token in re.findall(r'"[^"]*"|\w+|[^\w"]',line):
         color = BLUE if token in 'use pub fn let for in if continue'.split() else GREEN if token.startswith('"') else GOLD if token[:1].isupper() else FG
-        label(x,y,token,color,23)
+        label(x,y,token,color,23,code=True)
         x+=len(token)*13.8
 draw.line((1400,55,1400,830),GRID,2)
 for i,(title,unit) in enumerate((('CPU   worker pool','%'),('RAM   resident set','GiB'))):
@@ -114,6 +115,6 @@ label(34,704,'TERMINAL    build@runner-03     ~/core',FG)
 messages = ['[INFO] resolving workspace dependencies','[INFO] compiling core v1.8.5','[INFO] checking deployment manifest','[INFO] health probe: 3/3 ready','[WARN] prod_stability=38%','[INFO] build_prod: OK','$ git push --force origin main','remote: validating objects: 100%','[INFO] revision accepted']
 for i in range(27):
     msg=messages[i%len(messages)]
-    label(32,770+i*34,f'14:27:{i+12:02d}  ',MUTED)
-    label(188,770+i*34,msg,GOLD if 'WARN' in msg else BLUE if msg.startswith('$') else GREEN,25)
+    label(32,770+i*34,f'14:27:{i+12:02d}  ',MUTED,code=True)
+    label(188,770+i*34,msg,GOLD if 'WARN' in msg else BLUE if msg.startswith('$') else GREEN,25,code=True)
 image.save(DEST/'terminal.png')

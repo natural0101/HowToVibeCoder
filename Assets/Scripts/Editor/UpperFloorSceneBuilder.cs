@@ -415,7 +415,7 @@ namespace HowToVibeCoder.Editor
         static void Systems()
         {
             var systems=new GameObject("GameSystems");systems.AddComponent<GameStateManager>();systems.AddComponent<StudioAudioSystem>();systems.AddComponent<CombatJuiceVFX>();systems.AddComponent<LanCoopSession>();systems.AddComponent<WorldSignLocalizer>();
-            var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Onest-SemiBold.ttf");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/RussoOne-Regular.ttf");
+            var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Bitter-Medium.ttf");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Bitter-Black.ttf");
             var player=new GameObject("Player_FPS");player.tag="Player";player.transform.SetPositionAndRotation(new Vector3(0,.05f,20),Quaternion.Euler(0,180,0));
             var cc=player.AddComponent<CharacterController>();cc.height=1.82f;cc.radius=.4f;cc.center=Vector3.up*.91f;cc.stepOffset=.32f;
             var pivot=new GameObject("CameraPivot").transform;pivot.SetParent(player.transform,false);pivot.localPosition=Vector3.up*1.66f;

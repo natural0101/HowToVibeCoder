@@ -176,7 +176,19 @@ namespace HowToVibeCoder.Core
             {
                 return RuntimeModelLoader.LoadFontOrBuiltin("NotoSansCJKsc-Bold.otf");
             }
-            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf");
+            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("SourceSans3-Regular.ttf");
+        }
+
+        public static Font GetGameplayFont()
+        {
+            EnsureInitialized();
+            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSansCJKsc-Bold.otf" : "SourceSans3-Semibold.ttf");
+        }
+
+        public static Font GetWorldFont()
+        {
+            EnsureInitialized();
+            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSerifCJKsc-Regular.otf" : "Podkova-SemiBold.ttf");
         }
 
         public static Font GetDisplayFont(Font latinFallback = null)
@@ -184,14 +196,14 @@ namespace HowToVibeCoder.Core
             EnsureInitialized();
             if (IsZh)
             {
-                return RuntimeModelLoader.LoadFontOrBuiltin("NotoSansCJKsc-Bold.otf");
+                return RuntimeModelLoader.LoadFontOrBuiltin("NotoSerifCJKsc-Bold.otf");
             }
-            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("Unbounded-Bold.ttf");
+            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf");
         }
 
         public static Font GetCjkDisplayFont()
         {
-            return RuntimeModelLoader.LoadFontOrBuiltin("NotoSansCJKsc-Bold.otf");
+            return RuntimeModelLoader.LoadFontOrBuiltin("NotoSerifCJKsc-Bold.otf");
         }
 
         public static void RegisterLocaleTable(string langCode, Dictionary<string, string> ruToTarget)
