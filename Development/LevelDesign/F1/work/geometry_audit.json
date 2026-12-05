@@ -1,0 +1,6690 @@
+{
+  "status": "Read-only source reconstruction; not a runtime survey; no Unity launch or repo edits",
+  "provenance": {
+    "json": "Assets/Config/Floor1_Layout.json",
+    "scene": "Assets/Scenes/Floor1_Entropic.unity",
+    "builder": "Assets/Scripts/Editor/Floor1SceneBuilder.cs",
+    "parity": "Assets/Scripts/Editor/Floor1SceneBuilder.Parity.cs",
+    "coordinates": "Unity world X/Z in metres; north is -Z; ToV3 copies without flip; scene architecture/props roots identity"
+  },
+  "bounds": {
+    "halfWidth": 38.0,
+    "halfDepth": 38.0,
+    "width": 76.0,
+    "depth": 76.0,
+    "ceilingHeight": 11.2,
+    "min": [
+      -38.0,
+      0.0,
+      -38.0
+    ],
+    "max": [
+      38.0,
+      11.2,
+      38.0
+    ]
+  },
+  "zones_json_not_walls": [
+    {
+      "id": "south_lobby_atrium",
+      "nameRu": "Южный Атриум и База",
+      "boundsMin": [
+        -9.6,
+        0.0,
+        0.5
+      ],
+      "boundsMax": [
+        9.6,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "west_dev_openspace",
+      "nameRu": "Западный Опенспейс",
+      "boundsMin": [
+        -38.0,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        -9.6,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "east_server_archive_wing",
+      "nameRu": "Восточное Крыло (Серверная и Архив)",
+      "boundsMin": [
+        9.6,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        38.0,
+        11.2,
+        20.0
+      ]
+    },
+    {
+      "id": "north_boss_arena",
+      "nameRu": "Северная Арена Босса Лифта",
+      "boundsMin": [
+        -9.6,
+        0.0,
+        -24.5
+      ],
+      "boundsMax": [
+        9.6,
+        11.2,
+        -8.5
+      ]
+    },
+    {
+      "id": "north_executive_lounge",
+      "nameRu": "Северный Панорамный Лаунж",
+      "boundsMin": [
+        -14.0,
+        0.0,
+        -38.0
+      ],
+      "boundsMax": [
+        14.0,
+        11.2,
+        -24.5
+      ]
+    },
+    {
+      "id": "west_meeting_suite",
+      "nameRu": "Западная Переговорная",
+      "boundsMin": [
+        -37.5,
+        0.0,
+        -3.0
+      ],
+      "boundsMax": [
+        -30.0,
+        3.1,
+        5.0
+      ]
+    },
+    {
+      "id": "east_meeting_suite",
+      "nameRu": "Восточная Переговорная",
+      "boundsMin": [
+        30.0,
+        0.0,
+        -3.0
+      ],
+      "boundsMax": [
+        37.5,
+        3.1,
+        5.0
+      ]
+    }
+  ],
+  "walls_json_verified_centres": [
+    {
+      "center": [
+        0.0,
+        2.1,
+        20.0
+      ],
+      "size": [
+        19.2,
+        4.2,
+        0.24
+      ],
+      "zone": "south_perimeter_lobby"
+    },
+    {
+      "center": [
+        0.0,
+        2.3,
+        15.6
+      ],
+      "size": [
+        5.6,
+        4.6,
+        0.32
+      ],
+      "zone": "veronika_backwall"
+    },
+    {
+      "center": [
+        -5.15,
+        2.3,
+        16.35
+      ],
+      "size": [
+        4.7,
+        4.6,
+        0.16
+      ],
+      "zone": "arsenal_glass_sidelight"
+    },
+    {
+      "center": [
+        5.775,
+        2.3,
+        16.35
+      ],
+      "size": [
+        0.85,
+        4.6,
+        0.24
+      ],
+      "zone": "tech_portal_pier_mid"
+    },
+    {
+      "center": [
+        9.09,
+        2.3,
+        16.35
+      ],
+      "size": [
+        0.78,
+        4.6,
+        0.24
+      ],
+      "zone": "tech_portal_pier_east"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        -14.35
+      ],
+      "size": [
+        0.24,
+        4.2,
+        2.9
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        -2.9
+      ],
+      "size": [
+        0.24,
+        4.2,
+        12.4
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        9.85
+      ],
+      "size": [
+        0.24,
+        4.2,
+        5.5
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -9.6,
+        2.1,
+        18.2
+      ],
+      "size": [
+        0.24,
+        4.2,
+        3.6
+      ],
+      "zone": "west_atrium_partition"
+    },
+    {
+      "center": [
+        -12.225,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        8.65,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_inner"
+    },
+    {
+      "center": [
+        -19.525,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        0.95,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_outer"
+    },
+    {
+      "center": [
+        -14.8,
+        2.1,
+        20.0
+      ],
+      "size": [
+        10.4,
+        4.2,
+        0.24
+      ],
+      "zone": "south_wing_wall"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        -14.35
+      ],
+      "size": [
+        0.24,
+        4.2,
+        2.9
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        -2.9
+      ],
+      "size": [
+        0.24,
+        4.2,
+        12.4
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        9.85
+      ],
+      "size": [
+        0.24,
+        4.2,
+        5.5
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        9.6,
+        2.1,
+        18.2
+      ],
+      "size": [
+        0.24,
+        4.2,
+        3.6
+      ],
+      "zone": "east_atrium_partition"
+    },
+    {
+      "center": [
+        12.225,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        8.65,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_inner"
+    },
+    {
+      "center": [
+        19.525,
+        2.1,
+        -15.8
+      ],
+      "size": [
+        0.95,
+        4.2,
+        0.24
+      ],
+      "zone": "north_partition_outer"
+    },
+    {
+      "center": [
+        14.8,
+        2.1,
+        20.0
+      ],
+      "size": [
+        10.4,
+        4.2,
+        0.24
+      ],
+      "zone": "south_wing_wall"
+    }
+  ],
+  "core_walls_scene": [
+    {
+      "name": "ElevatorCoreWall_4_portal_jamb",
+      "position": [
+        2.93,
+        1.54,
+        -8.4
+      ],
+      "size": [
+        3.14,
+        3.08,
+        0.4
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_8_portal_jamb",
+      "position": [
+        2.93,
+        1.54,
+        0.4
+      ],
+      "size": [
+        3.14,
+        3.08,
+        0.4
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_5_side_shaft_wall",
+      "position": [
+        4.38,
+        5.6,
+        -4.0
+      ],
+      "size": [
+        0.24,
+        11.2,
+        9.0
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_7_portal_jamb",
+      "position": [
+        -2.93,
+        1.54,
+        0.4
+      ],
+      "size": [
+        3.14,
+        3.08,
+        0.4
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_1_side_shaft_wall",
+      "position": [
+        -4.38,
+        5.6,
+        -4.0
+      ],
+      "size": [
+        0.24,
+        11.2,
+        9.0
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_3_portal_jamb",
+      "position": [
+        -2.93,
+        1.54,
+        -8.4
+      ],
+      "size": [
+        3.14,
+        3.08,
+        0.4
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    },
+    {
+      "name": "ElevatorCoreWall_0_center_divider",
+      "position": [
+        0.0,
+        5.6,
+        -4.0
+      ],
+      "size": [
+        9.0,
+        11.2,
+        0.32
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "CentralElevatorCore"
+    }
+  ],
+  "additional_solid_walls_scene": [
+    {
+      "name": "FoyerSideSolidWall_East",
+      "position": [
+        9.6,
+        2.1,
+        4.25
+      ],
+      "size": [
+        0.26,
+        4.2,
+        1.95
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "Floor1_OfficeEntranceFacade"
+    },
+    {
+      "name": "OfficeWall_East_SolidWall",
+      "position": [
+        5.7250004,
+        2.1,
+        5.2
+      ],
+      "size": [
+        7.7500005,
+        4.2,
+        0.28
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "Floor1_OfficeEntranceFacade"
+    },
+    {
+      "name": "FoyerSideSolidWall_West",
+      "position": [
+        -9.6,
+        2.1,
+        4.25
+      ],
+      "size": [
+        0.26,
+        4.2,
+        1.95
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "Floor1_OfficeEntranceFacade"
+    },
+    {
+      "name": "OfficeWall_West_SolidWall",
+      "position": [
+        -5.7250004,
+        2.1,
+        5.2
+      ],
+      "size": [
+        7.7500005,
+        4.2,
+        0.28
+      ],
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "parent": "Floor1_OfficeEntranceFacade"
+    }
+  ],
+  "north_glazing": {
+    "z": -7.4,
+    "x_intervals": [
+      [
+        -38,
+        -14.4
+      ],
+      [
+        14.4,
+        38
+      ]
+    ],
+    "height": 4.48,
+    "description": "16 installed glass panes, eight each flank; not an empty corridor"
+  },
+  "gates_scene": [
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -9.6,
+        1.6,
+        5.2
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "WestQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -9.6,
+        1.6,
+        -11.0
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "WestQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -7.05,
+        1.6,
+        -7.4
+      ],
+      "size": [
+        5.2,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        7.05,
+        1.6,
+        -7.4
+      ],
+      "size": [
+        5.2,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        9.6,
+        1.6,
+        5.2
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "EastQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -6.0,
+        1.6,
+        -15.8
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -9.6,
+        1.6,
+        14.5
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "WestQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        9.6,
+        1.6,
+        -11.0
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "EastQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        12.0,
+        1.6,
+        -7.4
+      ],
+      "size": [
+        4.8,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        -12.0,
+        1.6,
+        -7.4
+      ],
+      "size": [
+        4.8,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        6.0,
+        1.6,
+        -15.8
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "parent": "NorthQuarantineGate"
+    },
+    {
+      "name": "GlassLeaf",
+      "position": [
+        9.6,
+        1.6,
+        14.5
+      ],
+      "size": [
+        3.84,
+        3.2,
+        0.1
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 0.7071068,
+        "z": -0.0,
+        "w": 0.7071068
+      },
+      "parent": "EastQuarantineGate"
+    }
+  ],
+  "boss_wall": {
+    "center": [
+      0,
+      2.1,
+      -15.8
+    ],
+    "size": [
+      8.2,
+      4.2,
+      0.24
+    ],
+    "destructible": true
+  },
+  "pillars": [
+    {
+      "center": [
+        -7.8,
+        0.0,
+        9.2
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ПИШИ КОД ПРОМПТАМИ",
+      "posterSubtitle": "ДУМАТЬ ВРЕДНО - ЖМИ TAB!",
+      "accentColor": [
+        0,
+        240,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        7.8,
+        0.0,
+        9.2
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "СЕНЬОРЫ НЕ НУЖНЫ",
+      "posterSubtitle": "НАЖМИ ACCEPT ALL В ПЯТНИЦУ!",
+      "accentColor": [
+        255,
+        50,
+        140,
+        255
+      ]
+    },
+    {
+      "center": [
+        -9.5,
+        0.0,
+        -4.0
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "< РАЗВИЛКА ВЛЕВО",
+      "posterSubtitle": "ЗАПАДНЫЙ ОПЕНСПЕЙС КУБИКЛОВ",
+      "accentColor": [
+        255,
+        195,
+        35,
+        255
+      ]
+    },
+    {
+      "center": [
+        9.5,
+        0.0,
+        -4.0
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "РАЗВИЛКА ВПРАВО >",
+      "posterSubtitle": "ВОСТОЧНАЯ СЕРВЕРНАЯ И КОПИРЫ",
+      "accentColor": [
+        60,
+        255,
+        150,
+        255
+      ]
+    },
+    {
+      "center": [
+        -7.8,
+        0.0,
+        -15.5
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ОСТОРОЖНО: СЕРВЕРНАЯ B12",
+      "posterSubtitle": "СИНЯЯ ИЗОЛЕНТА ДЕРЖИТ ПРОД",
+      "accentColor": [
+        255,
+        70,
+        70,
+        255
+      ]
+    },
+    {
+      "center": [
+        7.8,
+        0.0,
+        -15.5
+      ],
+      "halfW": 0.9,
+      "halfD": 0.9,
+      "posterTitle": "ЛИФТ НА 2-Й ЭТАЖ",
+      "posterSubtitle": "ДОПУСК ТОЛЬКО С КЛЮЧ-КАРТОЙ",
+      "accentColor": [
+        185,
+        110,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        -18.5,
+        0.0,
+        2.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "ЗАПАДНОЕ КРЫЛО",
+      "posterSubtitle": "КУБИКЛЫ И КСЕРОКСЫ 1994",
+      "accentColor": [
+        70,
+        215,
+        255,
+        255
+      ]
+    },
+    {
+      "center": [
+        18.5,
+        0.0,
+        2.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "ВОСТОЧНОЕ КРЫЛО",
+      "posterSubtitle": "АРХИВ И БУХГАЛТЕРИЯ",
+      "accentColor": [
+        255,
+        155,
+        55,
+        255
+      ]
+    },
+    {
+      "center": [
+        -16.5,
+        0.0,
+        -21.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "СЕВЕРНЫЙ ХОЛЛ",
+      "posterSubtitle": "СЕВЕРНЫЙ ЛИФТ — КАРАНТИН СБ",
+      "accentColor": [
+        255,
+        85,
+        125,
+        255
+      ]
+    },
+    {
+      "center": [
+        16.5,
+        0.0,
+        -21.0
+      ],
+      "halfW": 1.05,
+      "halfD": 1.05,
+      "posterTitle": "CLOUD ENTROPIC",
+      "posterSubtitle": "КОРПОРАЦИЯ «ЭНТРОПИК»",
+      "accentColor": [
+        90,
+        245,
+        175,
+        255
+      ]
+    }
+  ],
+  "galley_desks": [
+    {
+      "name": "GalleyDesk_0",
+      "position": [
+        -14.5,
+        0.0,
+        5.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 1.0,
+        "z": -0.0,
+        "w": -4.371139e-08
+      },
+      "parent": "Floor1_Props_And_Stations"
+    },
+    {
+      "name": "GalleyDesk_2",
+      "position": [
+        -14.5,
+        0.0,
+        12.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 1.0,
+        "z": -0.0,
+        "w": -4.371139e-08
+      },
+      "parent": "Floor1_Props_And_Stations"
+    },
+    {
+      "name": "GalleyDesk_1",
+      "position": [
+        -20.7,
+        0.0,
+        5.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 1.0,
+        "z": -0.0,
+        "w": -4.371139e-08
+      },
+      "parent": "Floor1_Props_And_Stations"
+    },
+    {
+      "name": "GalleyDesk_3",
+      "position": [
+        -20.7,
+        0.0,
+        12.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rotation": {
+        "x": -0.0,
+        "y": 1.0,
+        "z": -0.0,
+        "w": -4.371139e-08
+      },
+      "parent": "Floor1_Props_And_Stations"
+    }
+  ],
+  "important_points": {
+    "spawn": [
+      -8.4,
+      -3.75,
+      -2
+    ],
+    "stairs_opening_xz": [
+      -6.8,
+      0.6,
+      -3.2,
+      4.8
+    ],
+    "stairs_exit": [
+      -3.2,
+      0,
+      1.4
+    ],
+    "office_entry_portal": {
+      "center": [
+        0,
+        0,
+        5.2
+      ],
+      "width": 3.7,
+      "open": true
+    },
+    "HR": [
+      0,
+      0.025,
+      14.03
+    ],
+    "shop": [
+      -6.1,
+      0,
+      14.7
+    ],
+    "bug_terminal": [
+      -3.1,
+      0,
+      10.85
+    ],
+    "coffee": [
+      2.96,
+      0,
+      12.22
+    ],
+    "contracts": [
+      -3.16,
+      0,
+      14.38
+    ],
+    "WiFi_actual": [
+      -12.4,
+      0,
+      7.7
+    ],
+    "WiFi_JSON_outdated": [
+      3.6,
+      0,
+      10.2
+    ],
+    "north_repair_panel": [
+      -1.82,
+      1.38,
+      -8.874
+    ],
+    "north_cabin_escape": [
+      1.52,
+      1.38,
+      -8.166
+    ],
+    "Guru_spawn_runtime": [
+      -15,
+      0,
+      7
+    ],
+    "boss_initial": [
+      0,
+      0.05,
+      -6.4
+    ]
+  },
+  "stair_guardrails_builder": [
+    {
+      "center": [
+        -5,
+        0.55,
+        4.82
+      ],
+      "size": [
+        3.75,
+        1.1,
+        0.12
+      ]
+    },
+    {
+      "center": [
+        -6.82,
+        0.55,
+        2.7
+      ],
+      "size": [
+        0.12,
+        1.1,
+        4.3
+      ]
+    },
+    {
+      "center": [
+        -3.18,
+        0.55,
+        3.45
+      ],
+      "size": [
+        0.12,
+        1.1,
+        2.8
+      ]
+    }
+  ],
+  "basement_hall_builder": {
+    "floor_y": -3.8,
+    "xz_bounds": [
+      -10,
+      -5.4,
+      2,
+      5.4
+    ],
+    "stairs_flight1_x": -5.9,
+    "stairs_flight2_x": -4.1,
+    "stairs_z_span": [
+      0.8,
+      3.8
+    ],
+    "stair_width": 1.62,
+    "landing_y": -1.9,
+    "stairs_exit_xz": [
+      -3.2,
+      1.4
+    ]
+  },
+  "furniture_scene_verified_positions": [
+    {
+      "name": "Prop_0_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -5.65,
+        0.0,
+        9.7
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_1_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -5.65,
+        0.0,
+        7.72
+      ],
+      "plan_size_from_json": [
+        0.55,
+        1.8,
+        0.55
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_2_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -6.05,
+        0.0,
+        11.55
+      ],
+      "plan_size_from_json": [
+        0.55,
+        1.8,
+        0.55
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_3_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -8.85,
+        0.0,
+        1.85
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_4_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -8.85,
+        0.0,
+        3.83
+      ],
+      "plan_size_from_json": [
+        0.6,
+        1.85,
+        0.6
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_5_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        8.85,
+        0.0,
+        1.85
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_6_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        8.85,
+        0.0,
+        3.83
+      ],
+      "plan_size_from_json": [
+        0.6,
+        1.85,
+        0.6
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_7_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        12.8,
+        0.0,
+        14.6
+      ],
+      "plan_size_from_json": [
+        1.9,
+        1.8,
+        0.55
+      ],
+      "yaw_json": -125.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_9_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        4.6299996,
+        0.0,
+        13.5199995
+      ],
+      "plan_size_from_json": [
+        0.4,
+        0.5,
+        0.4
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_10_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        12.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_11_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        10.93
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_12_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.89,
+        0.0,
+        10.889999
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_13_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        10.93
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_14_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        12.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_15_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.08,
+        0.0,
+        12.5199995
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_16_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        10.93
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_17_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        10.93
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_18_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -24.18,
+        0.0,
+        10.889999
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_19_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        12.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_20_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -26.19,
+        0.0,
+        12.5199995
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_21_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        5.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_22_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.88,
+        0.0,
+        6.02
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_23_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        4.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_24_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        4.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_25_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -17.98,
+        0.0,
+        4.39
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_26_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        5.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_27_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        4.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_28_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.09,
+        0.0,
+        4.39
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_29_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        4.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_30_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        5.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_31_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -1.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_32_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -13.79,
+        0.0,
+        -0.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_33_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -1.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_34_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -1.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_35_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -1.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_36_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.08,
+        0.0,
+        -0.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_37_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -1.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_38_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -26.19,
+        0.0,
+        -0.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_39_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_40_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_41_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.88,
+        0.0,
+        -7.9800005
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_42_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_43_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -19.99,
+        0.0,
+        -7.9800005
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_44_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_45_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_46_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_47_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -13.79,
+        0.0,
+        -23.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_48_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_49_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_50_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_51_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.08,
+        0.0,
+        -23.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_52_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_53_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -26.19,
+        0.0,
+        -23.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_54_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_55_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_56_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.88,
+        0.0,
+        -30.48
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_57_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_58_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -19.99,
+        0.0,
+        -30.48
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_59_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_60_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_61_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -11.8,
+        0.0,
+        15.6
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_62_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -16.8,
+        0.0,
+        15.4
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_63_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -24.8,
+        0.0,
+        14.8
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_64_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -11.8,
+        0.0,
+        2.8
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_65_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -24.9,
+        0.0,
+        5.5
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_66_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -18.65,
+        0.0,
+        -1.8
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_67_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -24.9,
+        0.0,
+        -8.5
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_68_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -11.9,
+        0.0,
+        -14.2
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_69_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        11.2,
+        0.0,
+        15.8
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_70_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        21.25,
+        0.0,
+        13.8
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_71_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        11.9,
+        0.0,
+        4.2
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_72_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        19.45,
+        0.0,
+        -0.4
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_73_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        12.2,
+        0.0,
+        -14.4
+      ],
+      "plan_size_from_json": [
+        0.75,
+        1.9,
+        0.75
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_74_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -18.65,
+        0.0,
+        15.2
+      ],
+      "plan_size_from_json": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "yaw_json": 18.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_76_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -18.65,
+        0.0,
+        -12.4
+      ],
+      "plan_size_from_json": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "yaw_json": 148.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_78_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        26.2,
+        0.0,
+        0.2
+      ],
+      "plan_size_from_json": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "yaw_json": 34.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_79_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -11.6,
+        0.0,
+        14.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_80_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -24.85,
+        0.0,
+        12.0
+      ],
+      "plan_size_from_json": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_81_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -11.7,
+        0.0,
+        -4.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_82_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        11.8,
+        0.0,
+        12.6
+      ],
+      "plan_size_from_json": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_83_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        26.2,
+        0.0,
+        7.2
+      ],
+      "plan_size_from_json": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_84_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_85_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_86_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_87_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.71,
+        0.0,
+        11.0199995
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_88_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_89_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        24.8,
+        0.0,
+        11.0199995
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_90_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        10.5
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_91_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_92_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.51,
+        0.0,
+        4.02
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_93_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_94_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_95_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_96_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_97_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_98_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.71,
+        0.0,
+        -2.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_99_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -3.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_100_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        24.8,
+        0.0,
+        -2.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_101_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_102_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.51,
+        0.0,
+        -9.9800005
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_103_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_104_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        17.6,
+        0.0,
+        -9.9800005
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_105_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_106_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_107_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_108_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_109_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_110_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_111_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.71,
+        0.0,
+        -23.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_112_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_113_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        24.8,
+        0.0,
+        -23.98
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_114_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        35.8,
+        0.0,
+        -24.5
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_115_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_116_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.51,
+        0.0,
+        -30.48
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_117_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_118_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        17.6,
+        0.0,
+        -30.48
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_119_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_120_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -31.0
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_121_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        13.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_122_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        15.9
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_123_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -34.2,
+        0.0,
+        10.9
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_124_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        13.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_125_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        15.9
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_126_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        34.2,
+        0.0,
+        10.9
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_127_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -9.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_128_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -7.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_129_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -28.4,
+        0.0,
+        -12.0
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_130_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -9.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_131_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -7.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_132_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        28.4,
+        0.0,
+        -12.0
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_133_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -17.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_134_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -15.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_135_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -35.2,
+        0.0,
+        -19.9
+      ],
+      "plan_size_from_json": [
+        1.1,
+        2.3,
+        1.1
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_136_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -17.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_137_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -15.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_138_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        35.2,
+        0.0,
+        -19.9
+      ],
+      "plan_size_from_json": [
+        1.1,
+        2.3,
+        1.1
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_139_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -25.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_140_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -23.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_141_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -34.2,
+        0.0,
+        -28.1
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_142_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -25.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_143_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -23.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_144_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        34.2,
+        0.0,
+        -28.1
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_145_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -31.2,
+        0.0,
+        -32.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_146_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -35.4,
+        0.0,
+        -30.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_147_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -28.4,
+        0.0,
+        -35.0
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_148_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        31.2,
+        0.0,
+        -32.5
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_149_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        35.4,
+        0.0,
+        -30.1
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_150_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        28.4,
+        0.0,
+        -35.0
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.85,
+        1.9
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_151_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -19.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_152_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -21.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_153_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -8.4,
+        0.0,
+        -23.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_154_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -7.2,
+        0.0,
+        -17.6
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_155_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -7.2,
+        0.0,
+        -25.4
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_156_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -11.4,
+        0.0,
+        -21.2
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_157_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -10.6,
+        0.0,
+        -26.5
+      ],
+      "plan_size_from_json": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_158_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -20.5,
+        0.0,
+        -20.0
+      ],
+      "plan_size_from_json": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_159_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -5.8,
+        0.0,
+        -28.0
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_160_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -5.8,
+        0.0,
+        -33.0
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_162_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -3.6,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_163_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -12.2,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_164_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -20.5,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_165_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -27.5,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_166_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -19.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_167_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -21.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_168_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        8.4,
+        0.0,
+        -23.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        1.85,
+        1.25
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_169_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        7.2,
+        0.0,
+        -17.6
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_170_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        7.2,
+        0.0,
+        -25.4
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_171_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        11.4,
+        0.0,
+        -21.2
+      ],
+      "plan_size_from_json": [
+        0.35,
+        1.9,
+        2.0
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_172_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        10.6,
+        0.0,
+        -26.5
+      ],
+      "plan_size_from_json": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_173_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        20.5,
+        0.0,
+        -20.0
+      ],
+      "plan_size_from_json": [
+        1.15,
+        2.3,
+        1.15
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_174_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        5.8,
+        0.0,
+        -28.0
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_175_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        5.8,
+        0.0,
+        -33.0
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_177_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        3.6,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_178_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        12.2,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_179_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        20.5,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_180_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        27.5,
+        0.0,
+        -35.4
+      ],
+      "plan_size_from_json": [
+        0.85,
+        2.05,
+        0.85
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_181_MeetingDesk",
+      "kind": "MeetingDesk",
+      "position": [
+        0.0,
+        0.0,
+        -30.5
+      ],
+      "plan_size_from_json": [
+        2.1,
+        1.4,
+        1.05
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_182_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -11.2,
+        0.0,
+        1.8
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_183_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        11.2,
+        0.0,
+        3.0
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_184_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -11.5,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_185_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        11.5,
+        0.0,
+        -10.5
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_186_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -24.0,
+        0.0,
+        -28.0
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_187_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        24.0,
+        0.0,
+        -28.0
+      ],
+      "plan_size_from_json": [
+        1.35,
+        1.12,
+        0.92
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_192_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -16.5,
+        0.0,
+        22.0
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_193_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        16.5,
+        0.0,
+        22.0
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_194_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -33.5,
+        0.0,
+        8.5
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_195_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -33.5,
+        0.0,
+        -12.5
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_196_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        -10.5,
+        0.0,
+        -34.5
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_197_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        10.5,
+        0.0,
+        -34.5
+      ],
+      "plan_size_from_json": [
+        1.25,
+        2.25,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_204_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -11.5,
+        0.0,
+        21.2
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_205_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -9.52,
+        0.0,
+        21.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_206_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        18.6,
+        0.0,
+        21.2
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_207_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        20.58,
+        0.0,
+        21.2
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_208_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -22.5,
+        0.0,
+        -5.0
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_209_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -20.52,
+        0.0,
+        -5.0
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_210_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        22.5,
+        0.0,
+        -7.4
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_211_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        24.48,
+        0.0,
+        -7.4
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_212_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -18.5,
+        0.0,
+        -28.5
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_213_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -16.52,
+        0.0,
+        -28.5
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_214_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        18.5,
+        0.0,
+        -28.5
+      ],
+      "plan_size_from_json": [
+        1.6728,
+        0.816,
+        0.7412
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_215_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        20.48,
+        0.0,
+        -28.5
+      ],
+      "plan_size_from_json": [
+        0.95,
+        2.15,
+        0.95
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_221_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -34.4,
+        0.0,
+        -2.35
+      ],
+      "plan_size_from_json": [
+        1.9,
+        1.85,
+        0.35
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_222_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -36.2,
+        0.0,
+        4.1
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_229_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        36.2,
+        0.0,
+        4.1
+      ],
+      "plan_size_from_json": [
+        0.8,
+        1.95,
+        0.8
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_234_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        10.93
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_235_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        10.95
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_236_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        4.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_237_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        4.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_238_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -2.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_239_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.89,
+        0.0,
+        -2.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_240_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -2.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_241_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -17.98,
+        0.0,
+        -2.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_242_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -2.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_243_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.09,
+        0.0,
+        -2.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_244_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -2.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_245_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -24.18,
+        0.0,
+        -2.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_246_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -2.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_247_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        -2.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_248_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -9.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_249_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.89,
+        0.0,
+        -9.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_250_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -9.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_251_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -17.98,
+        0.0,
+        -9.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_252_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -9.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_253_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.09,
+        0.0,
+        -9.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_254_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -9.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_255_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -24.18,
+        0.0,
+        -9.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_256_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -9.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_257_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        -9.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_258_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_259_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.89,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_260_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_261_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -17.98,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_262_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_263_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.09,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_264_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_265_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -24.18,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_266_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_267_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_268_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -14.5,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_269_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -15.89,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_270_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -16.59,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_271_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -17.98,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_272_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -20.7,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_273_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -22.09,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_274_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -22.79,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_275_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -24.18,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_276_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        -26.9,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_277_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -28.29,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_278_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        9.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_279_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        9.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_280_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        9.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_281_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.5,
+        0.0,
+        9.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_282_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        9.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_283_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        9.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_284_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        9.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_285_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        9.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_286_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        2.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_287_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        2.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_288_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        2.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_289_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        2.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_290_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        2.43
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_291_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        2.45
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_292_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -4.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_293_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        -4.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_294_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -4.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_295_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.5,
+        0.0,
+        -4.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_296_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -4.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_297_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        -4.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_298_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -4.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_299_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        -4.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_300_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -11.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_301_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        -11.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_302_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -11.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_303_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.5,
+        0.0,
+        -11.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_304_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -11.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_305_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        -11.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_306_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -11.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_307_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        -11.55
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_308_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_309_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_310_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_311_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.5,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_312_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_313_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_314_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -25.57
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_315_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        -25.550001
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_316_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        14.8,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_317_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        13.41,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_318_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        16.89,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_319_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        15.5,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_320_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        22.0,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_321_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        20.61,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_322_DualMonitorDesk",
+      "kind": "DualMonitorDesk",
+      "position": [
+        24.09,
+        0.0,
+        -32.07
+      ],
+      "plan_size_from_json": [
+        2.3,
+        1.46,
+        1.35
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene Transform"
+    },
+    {
+      "name": "Prop_323_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        22.7,
+        0.0,
+        -32.05
+      ],
+      "plan_size_from_json": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_324_XeroxPhotocopier",
+      "kind": "XeroxPhotocopier",
+      "position": [
+        -5.04,
+        0.0,
+        -3.55
+      ],
+      "plan_size_from_json": [
+        1.04,
+        1.2,
+        1.82
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_325_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -5.02,
+        0.0,
+        -6.55
+      ],
+      "plan_size_from_json": [
+        1.0,
+        1.85,
+        1.18
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_326_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -5.02,
+        0.0,
+        -5.32
+      ],
+      "plan_size_from_json": [
+        1.0,
+        1.85,
+        1.18
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_327_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -5.15,
+        0.0,
+        -2.19
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_328_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -4.98,
+        0.0,
+        -0.65
+      ],
+      "plan_size_from_json": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_329_VendingMachine",
+      "kind": "VendingMachine",
+      "position": [
+        5.02,
+        0.0,
+        -6.1
+      ],
+      "plan_size_from_json": [
+        0.98,
+        2.2,
+        1.25
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_330_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        4.47,
+        0.0,
+        -4.6200004
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_331_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        5.0,
+        0.0,
+        -7.68
+      ],
+      "plan_size_from_json": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_332_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -8.88,
+        0.0,
+        -1.03
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_333_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        -9.068836,
+        0.0,
+        -3.0009747
+      ],
+      "plan_size_from_json": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_334_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        -9.1,
+        0.0,
+        -7.63
+      ],
+      "plan_size_from_json": [
+        0.66,
+        1.98,
+        2.22
+      ],
+      "yaw_json": 90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_335_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        -9.11,
+        0.0,
+        -5.71
+      ],
+      "plan_size_from_json": [
+        0.68,
+        0.94,
+        1.15
+      ],
+      "yaw_json": 180.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_336_LeatherSofa",
+      "kind": "LeatherSofa",
+      "position": [
+        8.88,
+        0.0,
+        -1.03
+      ],
+      "plan_size_from_json": [
+        0.7412,
+        0.816,
+        1.6728
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_337_PottedFicus",
+      "kind": "PottedFicus",
+      "position": [
+        9.068836,
+        0.0,
+        -3.0009747
+      ],
+      "plan_size_from_json": [
+        0.65,
+        1.85,
+        0.65
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_338_RollingWhiteboard",
+      "kind": "RollingWhiteboard",
+      "position": [
+        9.1,
+        0.0,
+        -7.63
+      ],
+      "plan_size_from_json": [
+        0.66,
+        1.98,
+        2.22
+      ],
+      "yaw_json": -90.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_339_FilingCabinet",
+      "kind": "FilingCabinet",
+      "position": [
+        9.11,
+        0.0,
+        -5.71
+      ],
+      "plan_size_from_json": [
+        0.68,
+        0.94,
+        1.15
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_340_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        6.22,
+        0.0,
+        8.79
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_341_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -7.4500003,
+        0.0,
+        10.639999
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_342_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        9.67,
+        0.0,
+        -13.9800005
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_343_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -7.46,
+        0.0,
+        -16.460001
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_344_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        16.05,
+        0.0,
+        19.83
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_345_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -16.3,
+        0.0,
+        19.83
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    },
+    {
+      "name": "Prop_346_TrashBin",
+      "kind": "TrashBin",
+      "position": [
+        -9.49,
+        0.0,
+        10.99
+      ],
+      "plan_size_from_json": [
+        0.43,
+        0.55,
+        0.43
+      ],
+      "yaw_json": 0.0,
+      "position_verified": "scene prefab override"
+    }
+  ],
+  "room_doors_json": [
+    {
+      "index": 0,
+      "position": [
+        4.1,
+        0.0,
+        16.25
+      ],
+      "exitSignZ": -1,
+      "kind": "tech_utility",
+      "plaqueRu": "ТЕХ. ПОМЕЩЕНИЕ",
+      "plaqueEn": "UTILITY ROOM"
+    },
+    {
+      "index": 1,
+      "position": [
+        7.45,
+        0.0,
+        16.25
+      ],
+      "exitSignZ": -1,
+      "kind": "tech_staff",
+      "plaqueRu": "СЛУЖЕБНЫЙ ВХОД",
+      "plaqueEn": "STAFF ONLY"
+    },
+    {
+      "index": 2,
+      "position": [
+        -17.8,
+        0.0,
+        -15.8
+      ],
+      "exitSignZ": 1,
+      "kind": "coworking",
+      "plaqueRu": "КОВОРКИНГ",
+      "plaqueEn": "CO-WORKING"
+    },
+    {
+      "index": 3,
+      "position": [
+        17.8,
+        0.0,
+        -15.8
+      ],
+      "exitSignZ": 1,
+      "kind": "meeting",
+      "plaqueRu": "ПЕРЕГОВОРНАЯ",
+      "plaqueEn": "MEETING ROOM"
+    }
+  ],
+  "recommendations": [
+    "Use current scene positions, not JSON alone. MacBook is in west wing; opening West after bait activation requires moving bait into base as explicit proposal, otherwise keep West after net.",
+    "Show stairs/ground hall as separate inset or dashed below-floor outline; spawn is not on F1 floor surface.",
+    "Draw real z=5.2 entrance wall with 3.7m central portal and open door leaves, plus stair rail walls.",
+    "Draw all twelve gate leaves as 3 control groups: West three, East three, North six. North line z=-7.4 closes whole northern area, not merely two z=-15.8 doors.",
+    "Zones are semantic bounds, not enclosed rooms. Do not invent meeting-suite walls from zones: builder explicitly skips outboard MeetingDesk/MeetingGlass.",
+    "Main map can focus functional core z=-24..20 but show whole 76x76 outline in overview; do not pretend z=20 is full building perimeter.",
+    "Furniture symbols may be simplified. JSON size values are not exact mesh extents after atomic workstation replacements; label diagram as source-derived schematic, not collision survey.",
+    "Path to repair panel must pass North gate at x=-7.05 or +7.05, z=-7.4 and go around side of elevator core; never draw straight through core from foyer.",
+    "HR and four playable desks are reachable from west via gates at z=14.5 or z=5.2; nearest first-seating desk (-14.5,5.5) does not need east."
+  ],
+  "additional_furniture_plan": [
+    {
+      "name": "East lounge sofa",
+      "kind": "LeatherSofa",
+      "position": [
+        28.25,
+        0.02,
+        2.95
+      ],
+      "size": [
+        2.1,
+        0.842,
+        0.921
+      ],
+      "yaw_deg": 155,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "East coffee table",
+      "kind": "CoffeeTable",
+      "position": [
+        28.82,
+        0.02,
+        1.73
+      ],
+      "size": [
+        1.2,
+        0.44,
+        0.658
+      ],
+      "yaw_deg": 155,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "Phone booth",
+      "kind": "PhoneBooth",
+      "position": [
+        28.7,
+        0.02,
+        -5.7
+      ],
+      "size": [
+        1.208,
+        2.25,
+        1.156
+      ],
+      "yaw_deg": -25,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "West lounge sofa",
+      "kind": "LeatherSofa",
+      "position": [
+        -32.2,
+        0.02,
+        3.4
+      ],
+      "size": [
+        2.1,
+        0.842,
+        0.921
+      ],
+      "yaw_deg": -140,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "West coffee table",
+      "kind": "CoffeeTable",
+      "position": [
+        -33.07,
+        0.02,
+        2.37
+      ],
+      "size": [
+        1.2,
+        0.44,
+        0.658
+      ],
+      "yaw_deg": -140,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "EastLineRack",
+      "kind": "ServerRack",
+      "position": [
+        12.2,
+        0,
+        1.4
+      ],
+      "size": [
+        0.94,
+        2.05,
+        0.92
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "WestLineRack",
+      "kind": "ServerRack",
+      "position": [
+        -12.2,
+        0,
+        1.4
+      ],
+      "size": [
+        0.94,
+        2.05,
+        0.92
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "ServerRack",
+      "kind": "ServerRack",
+      "position": [
+        12.85,
+        0,
+        -12.8
+      ],
+      "size": [
+        0.94,
+        2.05,
+        0.92
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "WestServerRack",
+      "kind": "ServerRack",
+      "position": [
+        -22.5,
+        0,
+        -12.5
+      ],
+      "size": [
+        0.94,
+        2.05,
+        0.92
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity + scene prefab override; size schematic"
+    },
+    {
+      "name": "WaterCooler_0",
+      "kind": "WaterCooler",
+      "position": [
+        6.56,
+        0,
+        9.25
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_1",
+      "kind": "WaterCooler",
+      "position": [
+        -7.75,
+        0,
+        10.4
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_2",
+      "kind": "WaterCooler",
+      "position": [
+        10.01,
+        0,
+        -13.52
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_3",
+      "kind": "WaterCooler",
+      "position": [
+        -7.76,
+        0,
+        -16.7
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_4",
+      "kind": "WaterCooler",
+      "position": [
+        15.75,
+        0,
+        19.59
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_5",
+      "kind": "WaterCooler",
+      "position": [
+        -16.6,
+        0,
+        19.59
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "WaterCooler_6",
+      "kind": "WaterCooler",
+      "position": [
+        -9.15,
+        0,
+        11.45
+      ],
+      "size": [
+        0.55,
+        1.42,
+        0.55
+      ],
+      "yaw_deg": 0,
+      "source": "JSON + scene prefab override; size from SpawnStationLandmark"
+    },
+    {
+      "name": "North concrete planter",
+      "kind": "Planter",
+      "position": [
+        -5.3,
+        0,
+        -9.55
+      ],
+      "size": [
+        0.75,
+        1.2,
+        0.75
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity builder; approximate plan footprint"
+    },
+    {
+      "name": "North concrete planter",
+      "kind": "Planter",
+      "position": [
+        5.3,
+        0,
+        -9.55
+      ],
+      "size": [
+        0.75,
+        1.2,
+        0.75
+      ],
+      "yaw_deg": 0,
+      "source": "FurnishParity builder; approximate plan footprint"
+    }
+  ]
+}
