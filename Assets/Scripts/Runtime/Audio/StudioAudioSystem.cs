@@ -27,19 +27,21 @@ namespace HowToVibeCoder.Audio
         public static StudioAudioSystem Instance { get; private set; }
 
         [Header("Mixer Volumes (0..1)")]
-        [Range(0f, 1f)] public float MasterVolume = 0.9f;
-        [Range(0f, 1f)] public float MusicVolume = 0.45f;
-        [Range(0f, 1f)] public float SfxVolume = 0.85f;
-        [Range(0f, 1f)] public float VoiceVolume = 0.95f;
+        [Range(0f, 1f)] public float MasterVolume = 0.5f;
+        [Range(0f, 1f)] public float MusicVolume = 0.5f;
+        [Range(0f, 1f)] public float SfxVolume = 0.5f;
+        [Range(0f, 1f)] public float VoiceVolume = 0.5f;
 
         private AudioSource _musicSourceA;
         private AudioSource _musicSourceB;
         private AudioSource[] _musicSources;
         private readonly float[] _musicGains = new float[3];
         private readonly float[] _fadeStartGains = new float[3];
+        private readonly float[] _musicTrackGains = { 1f, 1f, 1f };
         private int _activeMusicSource = -1;
         private float _crossfadeT = 1f;
         private const float CrossfadeDuration = 1.25f;
+        private const float MainMenuMusicGain = 0.25f;
 
         private AudioSource _veronikaVoiceSource;
         private AudioSource _narrationVoiceSource;
@@ -142,10 +144,10 @@ namespace HowToVibeCoder.Audio
 
         private void NormalizeVolumes()
         {
-            MasterVolume = Unit(MasterVolume, 0.9f);
-            MusicVolume = Unit(MusicVolume, 0.45f);
-            SfxVolume = Unit(SfxVolume, 0.85f);
-            VoiceVolume = Unit(VoiceVolume, 0.95f);
+            MasterVolume = Unit(MasterVolume, 0.5f);
+            MusicVolume = Unit(MusicVolume, 0.5f);
+            SfxVolume = Unit(SfxVolume, 0.5f);
+            VoiceVolume = Unit(VoiceVolume, 0.5f);
         }
 
         private bool ShouldPauseGameplay()
@@ -210,7 +212,7 @@ namespace HowToVibeCoder.Audio
                 var source = _musicSources[i];
                 if (source == null) continue;
                 _musicGains[i] = Mathf.Lerp(_fadeStartGains[i], i == _activeMusicSource ? 1f : 0f, fade);
-                source.volume = targetMusicVol * _musicGains[i];
+                source.volume = targetMusicVol * _musicGains[i] * _musicTrackGains[i];
                 if (_crossfadeT >= 1f && i != _activeMusicSource && source.isPlaying) source.Stop();
             }
 
@@ -304,10 +306,10 @@ namespace HowToVibeCoder.Audio
 
         private void LoadVolumePrefs()
         {
-            MasterVolume = PlayerPrefs.GetFloat("HTVC_Vol_Master", 0.9f);
-            MusicVolume = PlayerPrefs.GetFloat("HTVC_Vol_Music", 0.45f);
-            SfxVolume = PlayerPrefs.GetFloat("HTVC_Vol_Sfx", 0.85f);
-            VoiceVolume = PlayerPrefs.GetFloat("HTVC_Vol_Voice", 0.95f);
+            MasterVolume = PlayerPrefs.GetFloat("HTVC_Vol_Master", 0.5f);
+            MusicVolume = PlayerPrefs.GetFloat("HTVC_Vol_Music", 0.5f);
+            SfxVolume = PlayerPrefs.GetFloat("HTVC_Vol_Sfx", 0.5f);
+            VoiceVolume = PlayerPrefs.GetFloat("HTVC_Vol_Voice", 0.5f);
             NormalizeVolumes();
         }
 
@@ -412,6 +414,10 @@ namespace HowToVibeCoder.Audio
             Array.Copy(_musicGains, _fadeStartGains, _musicGains.Length);
             var next = _musicSources[nextIndex];
             if (next.clip != clip) next.clip = clip;
+            // Keep the menu trim on its own deck, including while it fades out.
+            // Set the initial level before Play so the first audio buffer is quiet.
+            _musicTrackGains[nextIndex] = track == MusicTrack.MainMenu ? MainMenuMusicGain : 1f;
+            next.volume = MasterVolume * MusicVolume * _musicDuckFactor * _musicGains[nextIndex] * _musicTrackGains[nextIndex];
             if (!next.isPlaying) next.Play();
             _activeMusicSource = nextIndex;
             _currentTrack = track;

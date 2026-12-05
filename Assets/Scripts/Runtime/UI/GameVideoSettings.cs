@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -9,6 +10,46 @@ namespace HowToVibeCoder.UI
     {
         private static UniversalRenderPipelineAsset _runtimePipeline;
         public static int QualityLevel => Mathf.Clamp(PlayerPrefs.GetInt("HTVC_Quality", 2), 0, 2);
+        public static bool IsFullscreen => Screen.fullScreenMode != FullScreenMode.Windowed;
+
+        public static List<Vector2Int> GetAvailableResolutions()
+        {
+            var sizes = new HashSet<Vector2Int>();
+            foreach (var resolution in Screen.resolutions)
+                AddResolution(sizes, resolution.width, resolution.height);
+            var desktop = Screen.currentResolution;
+            AddResolution(sizes, desktop.width, desktop.height);
+            AddResolution(sizes, Screen.width, Screen.height);
+            var result = new List<Vector2Int>(sizes);
+            result.Sort((left, right) => left.x != right.x ? left.x.CompareTo(right.x) : left.y.CompareTo(right.y));
+            return result;
+        }
+
+        private static void AddResolution(HashSet<Vector2Int> sizes, int width, int height)
+        {
+            if (width > 0 && height > 0) sizes.Add(new Vector2Int(width, height));
+        }
+
+        public static void SelectResolution(Vector2Int resolution)
+        {
+            if (!GetAvailableResolutions().Contains(resolution)) return;
+            StoreDisplay(resolution.x, resolution.y, IsFullscreen);
+            ApplyDisplay();
+        }
+
+        public static void SetFullscreen(bool fullscreen)
+        {
+            StoreDisplay(Screen.width, Screen.height, fullscreen);
+            ApplyDisplay();
+        }
+
+        private static void StoreDisplay(int width, int height, bool fullscreen)
+        {
+            PlayerPrefs.SetInt("HTVC_ResW", width);
+            PlayerPrefs.SetInt("HTVC_ResH", height);
+            PlayerPrefs.SetInt("HTVC_Fullscreen", fullscreen ? 1 : 0);
+            PlayerPrefs.Save();
+        }
 
         public static void ApplySaved()
         {
@@ -20,10 +61,18 @@ namespace HowToVibeCoder.UI
 
         public static void ApplyDisplay()
         {
-            int width = Mathf.Clamp(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), 640, 7680);
-            int height = Mathf.Clamp(PlayerPrefs.GetInt("HTVC_ResH", Screen.height), 480, 4320);
-            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) != 0;
-            Screen.SetResolution(width, height, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+            var resolution = new Vector2Int(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), PlayerPrefs.GetInt("HTVC_ResH", Screen.height));
+            var available = GetAvailableResolutions();
+            if (!available.Contains(resolution))
+            {
+                // A saved mode can disappear after changing monitors. Use this display's desktop size.
+                var desktop = Screen.currentResolution;
+                resolution = new Vector2Int(desktop.width, desktop.height);
+                if (!available.Contains(resolution)) resolution = new Vector2Int(Screen.width, Screen.height);
+            }
+            if (resolution.x <= 0 || resolution.y <= 0) return;
+            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", IsFullscreen ? 1 : 0) != 0;
+            Screen.SetResolution(resolution.x, resolution.y, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         }
 
         public static void SelectQuality(int level)

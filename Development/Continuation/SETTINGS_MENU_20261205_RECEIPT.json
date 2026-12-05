@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-05",
+  "scope": "Display and audio settings, menu seam; no new campaign or native OS-input claim",
+  "evidence": {
+    "editorAB": {
+      "status": "CAPTURED_REVIEW_REQUIRED",
+      "receipt": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\menu_header_seam_20261205\\menu-seam-ab1080-01\\receipt.json",
+      "sha256": "a0a1fb2cb703258cd37cb53b2f5814c6e94d62ba094fc876b8f2b2e11dda1c24"
+    },
+    "qaBuild": {
+      "status": "PASS",
+      "receipt": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\windows_qa_run_settings_menu02\\build-receipt.json",
+      "sha256": "6319557f7f564f4bc7ddab1b2358b4db2ad4542d8d000b170617efc931d4778e"
+    },
+    "videoRestart": {
+      "status": "PASS",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-video-settings-restart\\20261205_225111_0b26cc6c\\receipt.json",
+      "sha256": "6662e8372d99100847d0bf4686564433efe732e65b3d8d8c9ee16b5cbad31360"
+    },
+    "audioDefaults": {
+      "status": "PASS_MENU_GAIN",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-windows-qa\\20261205_224758_02b3cedd\\receipt.json",
+      "sha256": "5df8c319d0b3644f078bb0f795e2fa4cd1479fcb654be002368589a69f523687"
+    },
+    "audioSavedRestart": {
+      "status": "NATIVE_SAVED_HIGH_RESTART_PASS",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-menu-audio-restart\\20261205_230101_b739a3c6\\receipt.json",
+      "sha256": "e7e9108855149059725334bd110b061f51fdb18fa81937a39b72b1ec54d1f835"
+    },
+    "seamStandalone": {
+      "status": "PASS_REVIEW_REQUIRED",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-menu-header-standalone\\20261205_224920_73076883\\receipt.json",
+      "sha256": "e331873e16815a5009d0b05d040f641cf59dc5da47c1628e82f9977195ade545"
+    },
+    "shipping": {
+      "status": "SHIPPING_BUILD_AND_PAYLOAD_PASS",
+      "receipt": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\windows_shipping_run_settings_menu01\\shipping-receipt.json",
+      "sha256": "0146cb9163c3d2ed8f56a44a15eb1e1cc56febc2ffe1dda1558a6d10df08e10d"
+    },
+    "installer": {
+      "status": "ISOLATED_UNITY_INSTALLER_PASS",
+      "receipt": "D:\\Codex\\2026-11-30\\x20\\work\\review_repair\\windows_shipping_run_settings_menu01\\installer-final-receipt.json",
+      "sha256": "e559e272f3ec173f578ae780d5d687eb3121f29c41656667db20ab5e1adf9996"
+    },
+    "shipping1920x1080": {
+      "status": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-shipping-smoke\\shipping-1920x1080-20261205_230626-c47b9539\\receipt.json",
+      "sha256": "50b2be7972afd698228ce11f7dbaca5f4825950d71908bdfe24a296de4eed30b",
+      "logChecks": {
+        "crashMarkers": [],
+        "exceptionMarkers": [],
+        "rendererOrErrorFindings": [],
+        "explicitLogErrorStack": false,
+        "menuCaptureMarker": true,
+        "playCallbackPassed": true,
+        "playCallbackFailed": false
+      }
+    },
+    "installed1280x720": {
+      "status": "MENU_PIXELS_AND_CALLBACK_PASS_VISUAL_REVIEW_REQUIRED",
+      "receipt": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-shipping-smoke\\installed720-display01-installed-1280x720-20261205_231108-faa78b8f\\receipt.json",
+      "sha256": "513d7e3847c03851ea2e4880ad9311e9c3577d435467c1c3d09b7e58935e0d0c",
+      "logChecks": {
+        "crashMarkers": [],
+        "exceptionMarkers": [],
+        "rendererOrErrorFindings": [],
+        "explicitLogErrorStack": false,
+        "menuCaptureMarker": true,
+        "playCallbackPassed": true,
+        "playCallbackFailed": false
+      }
+    }
+  },
+  "screenshotsOpenedByRoot": [
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-shipping-smoke\\shipping-1920x1080-20261205_230626-c47b9539\\main-menu.png",
+      "sha256": "c2ab71d3234604c55a0526386b18d2516f049f92e1f60f761de3abd0dd80de2a"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-shipping-smoke\\installed720-display01-installed-1280x720-20261205_231108-faa78b8f\\main-menu.png",
+      "sha256": "5ec646cfc5015db72ab89f4e0a0169f3a6af1737c4128b56c3918bfb6126b470"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-video-settings-restart\\20261205_224653_8820823a\\write\\video-window-1280.png",
+      "sha256": "8bd25ab46b25245fc1628d43e4572d213dcc90f5b43c1e1b22248db5867eaf26"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-video-settings-restart\\20261205_225111_0b26cc6c\\read\\video-restart-native.png",
+      "sha256": "9b826339945e2adac40427f8ca86be469f736b2e4bd63d77c6d31d27dbebffa9"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-windows-qa\\20261205_224758_02b3cedd\\settings-audio-defaults-1920x1080.png",
+      "sha256": "5dcc74be8ea94aeb3d0f9b36753385fffc7bd2d55cfcf75ac7821faf031a3f77"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-menu-audio-restart\\20261205_230101_b739a3c6\\read\\settings-audio-saved-high-1920x1080.png",
+      "sha256": "05c8eb68c309a579c90f778b18a0b773cdf35aeedfdf64d96df66a5226fac019"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-menu-header-standalone\\20261205_224920_73076883\\installed-main.png",
+      "sha256": "da60adcee6f76fd5a49cc8a692e30bced2ed217f91906ba563a2fd83390045a2"
+    },
+    {
+      "path": "C:\\Users\\se-20\\AppData\\Local\\Temp\\teamon-codex-artifacts\\htvc-menu-header-standalone\\20261205_224920_73076883\\installed-closeup.png",
+      "sha256": "e17738e844b26da60046c65f555c06f0ad5a53acb6824c10fe70060ee6bfa30a"
+    }
+  ],
+  "delivery": {
+    "path": "D:\\Codex\\2026-12-03\\how-to-vibe-coder-sprint-finish\\outputs\\HowToVibeCoder_Settings_Menu_Setup.exe",
+    "sha256": "419bcd7b73d47fad5f8cebf4ae03680fd30bb34571c7bcfe067d69af7a27bc83",
+    "bytes": 840225199,
+    "assemblySha256": "71c0ac8be34e1adacfa8b3de81a1874ce7a70f1b9f74d19a485783929b475627"
+  }
+}

@@ -92,6 +92,8 @@ namespace HowToVibeCoder.Editor
             PlayerSettings.productName = "How to Vibe Coder";
             PlayerSettings.bundleVersion = "1.0.0";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.allowFullscreenSwitch = true;
             PlayerSettings.defaultIsNativeResolution = true;
             PlayerSettings.runInBackground = true;
             PlayerSettings.colorSpace = ColorSpace.Linear;

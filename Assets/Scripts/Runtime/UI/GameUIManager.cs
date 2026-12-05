@@ -299,7 +299,10 @@ namespace HowToVibeCoder.UI
         private readonly Image[] _settingsTabBgs = new Image[SettingsTabCount];
         private readonly RectTransform[] _settingsTabRects = new RectTransform[SettingsTabCount];
         private readonly Text[] _settingsTabLabels = new Text[SettingsTabCount];
-        private readonly Image[] _videoResBtnBgs = new Image[3];
+        private Text _videoResolutionLabel;
+        private Button _videoResolutionPrevious;
+        private Button _videoResolutionNext;
+        private float _nextVideoDisplayRefresh;
         private readonly Image[] _videoQualityBtnBgs = new Image[3];
         private Image _videoFullscreenBtnBg;
         private Text _videoFullscreenBtnLbl;
@@ -657,6 +660,12 @@ namespace HowToVibeCoder.UI
                     UpdateDossierHotkeys();
                     break;
                 case GameScreen.Settings:
+                    // SetResolution finishes after the current frame; show the observed mode, also after Alt+Enter.
+                    if (_settingsTab == SettingsTabVideo && Time.unscaledTime >= _nextVideoDisplayRefresh)
+                    {
+                        _nextVideoDisplayRefresh = Time.unscaledTime + 0.25f;
+                        RefreshVideoSettingsUI();
+                    }
                     if (GameInput.GetKeyDown(KeyCode.Escape)) CloseSettingsReturn();
                     break;
                 case GameScreen.Shop:
@@ -4274,25 +4283,26 @@ namespace HowToVibeCoder.UI
             gsm.SetScreen(target);
         }
 
-        private static readonly Vector2Int[] VideoResolutions =
+        private void StepVideoResolution(int direction)
         {
-            new Vector2Int(1920, 1080),
-            new Vector2Int(1600, 900),
-            new Vector2Int(1280, 720)
-        };
+            var resolutions = GameVideoSettings.GetAvailableResolutions();
+            int current = resolutions.IndexOf(new Vector2Int(Screen.width, Screen.height));
+            int next = current + direction;
+            if (current < 0 || next < 0 || next >= resolutions.Count) return;
+            GameVideoSettings.SelectResolution(resolutions[next]);
+            RefreshVideoSettingsUI();
+        }
 
         private void RefreshVideoSettingsUI()
         {
-            int width = PlayerPrefs.GetInt("HTVC_ResW", Screen.width);
-            int height = PlayerPrefs.GetInt("HTVC_ResH", Screen.height);
-            int active = -1;
-            for (int i = 0; i < VideoResolutions.Length; i++)
-                if (width == VideoResolutions[i].x && height == VideoResolutions[i].y) active = i;
-            for (int i = 0; i < _videoResBtnBgs.Length; i++)
-                if (_videoResBtnBgs[i]) ShellTheme.SetButton(_videoResBtnBgs[i].GetComponent<Button>(), i == active);
+            var resolutions = GameVideoSettings.GetAvailableResolutions();
+            int active = resolutions.IndexOf(new Vector2Int(Screen.width, Screen.height));
+            if (_videoResolutionLabel) _videoResolutionLabel.text = $"{Screen.width}×{Screen.height}";
+            if (_videoResolutionPrevious) _videoResolutionPrevious.interactable = active > 0;
+            if (_videoResolutionNext) _videoResolutionNext.interactable = active >= 0 && active < resolutions.Count - 1;
             for (int i = 0; i < _videoQualityBtnBgs.Length; i++)
                 if (_videoQualityBtnBgs[i]) ShellTheme.SetButton(_videoQualityBtnBgs[i].GetComponent<Button>(), i == GameVideoSettings.QualityLevel);
-            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) != 0;
+            bool fullscreen = GameVideoSettings.IsFullscreen;
             if (_videoFullscreenBtnBg) ShellTheme.SetButton(_videoFullscreenBtnBg.GetComponent<Button>(), fullscreen);
             if (_videoFullscreenBtnLbl) _videoFullscreenBtnLbl.text = fullscreen ? LocalizationDB.T("ВКЛ", "ON", "开") : LocalizationDB.T("ВЫКЛ", "OFF", "关");
             bool vsync = PlayerPrefs.GetInt("HTVC_VSync", 1) != 0;
@@ -4408,16 +4418,16 @@ namespace HowToVibeCoder.UI
 
             var audio = StudioAudioSystem.Instance;
             CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Общая громкость", "Master Volume"), -34f,
-                audio != null ? audio.MasterVolume : 0.9f, 0f, 1f, false,
+                audio != null ? audio.MasterVolume : 0.5f, 0f, 1f, false,
                 v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.MasterVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
             CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Музыка", "Music"), -138f,
-                audio != null ? audio.MusicVolume : 0.45f, 0f, 1f, false,
+                audio != null ? audio.MusicVolume : 0.5f, 0f, 1f, false,
                 v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.MusicVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
             CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Эффекты", "Effects"), -242f,
-                audio != null ? audio.SfxVolume : 0.85f, 0f, 1f, false,
+                audio != null ? audio.SfxVolume : 0.5f, 0f, 1f, false,
                 v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.SfxVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
             CreateIndieSliderRow(mixerCard.transform, LocalizationDB.T("Озвучка", "Voices"), -346f,
-                audio != null ? audio.VoiceVolume : 0.95f, 0f, 1f, false,
+                audio != null ? audio.VoiceVolume : 0.5f, 0f, 1f, false,
                 v => { if (StudioAudioSystem.Instance != null) { StudioAudioSystem.Instance.VoiceVolume = v; StudioAudioSystem.Instance.SaveVolumePrefs(); } });
 
             // ---- TAB 1: VIDEO (Resolution, Fullscreen, FOV 60-95, VSync) ----
@@ -4433,28 +4443,26 @@ namespace HowToVibeCoder.UI
                 new Vector2(0f, -44f), new Vector2(886f, 456f), Vector2.up, Vector2.up, Vector2.up);
             videoCard.GetComponent<Image>().raycastTarget = false;
 
-            // 1. Resolution Selector (1920x1080, 1600x900, 1280x720)
+            // 1. Monitor modes, deduplicated by size; the selector stays inside the existing cream row.
             CreateIndieText(videoCard.transform, "ResLbl",
                 LocalizationDB.T("Разрешение", "Resolution", "分辨率"),
                 21, IndieInk, new Vector2(26f, -32f), new Vector2(240f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
-            for (int r = 0; r < VideoResolutions.Length; r++)
-            {
-                int resIdx = r;
-                var res = VideoResolutions[r];
-                string label = $"{res.x}×{res.y}";
-                var resBtn = CreateIndieStickerButton(videoCard.transform, $"ResBtn_{r}", label,
-                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
-                    new Vector2(276f + r * 196f, -24f), new Vector2(184f, 58f), () =>
-                    {
-                        PlayerPrefs.SetInt("HTVC_ResW", res.x);
-                        PlayerPrefs.SetInt("HTVC_ResH", res.y);
-                        PlayerPrefs.Save();
-                        GameVideoSettings.ApplyDisplay();
-                        RefreshVideoSettingsUI();
-                    }, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-                _videoResBtnBgs[r] = resBtn.GetComponent<Image>();
-            }
+            var previousResolution = CreateIndieStickerButton(videoCard.transform, "ResPrevious", "<",
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(276f, -24f), new Vector2(68f, 58f), () => StepVideoResolution(-1),
+                fontSize: 22, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            _videoResolutionPrevious = previousResolution.GetComponent<Button>();
+            var resolutionValue = CreateIndieSliced(videoCard.transform, "ResValue", "indie_btn_cream.png", new Vector4(28, 36, 32, 28),
+                new Vector2(352f, -24f), new Vector2(424f, 58f), Vector2.up, Vector2.up, Vector2.up);
+            resolutionValue.GetComponent<Image>().raycastTarget = false;
+            _videoResolutionLabel = CreateIndieText(resolutionValue.transform, "ResolutionLabel", string.Empty, 20, IndieInk,
+                Vector2.zero, new Vector2(380f, 40f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+            var nextResolution = CreateIndieStickerButton(videoCard.transform, "ResNext", ">",
+                "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
+                new Vector2(784f, -24f), new Vector2(68f, 58f), () => StepVideoResolution(1),
+                fontSize: 22, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            _videoResolutionNext = nextResolution.GetComponent<Button>();
 
             // 2. Fullscreen Toggle
             CreateIndieText(videoCard.transform, "FsLbl",
@@ -4465,10 +4473,7 @@ namespace HowToVibeCoder.UI
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(276f, -116f), new Vector2(184f, 58f), () =>
                 {
-                    bool next = PlayerPrefs.GetInt("HTVC_Fullscreen", Screen.fullScreen ? 1 : 0) == 0;
-                    PlayerPrefs.SetInt("HTVC_Fullscreen", next ? 1 : 0);
-                    PlayerPrefs.Save();
-                    GameVideoSettings.ApplyDisplay();
+                    GameVideoSettings.SetFullscreen(!GameVideoSettings.IsFullscreen);
                     RefreshVideoSettingsUI();
                 }, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
             _videoFullscreenBtnBg = fsBtn.GetComponent<Image>();

@@ -792,7 +792,7 @@ namespace HowToVibeCoder.Editor
 
             // Solid wall header above the 2.68m office doorway (X = -1.85..+1.85, Y = 2.68..4.20)
             float headerH = wallH - doorH;
-            CreateBoxMesh(root, "OfficePortal_SolidHeader", new Vector3(0f, doorH + headerH * 0.5f, zLine), new Vector3(doorHalfW * 2f + 0.06f, headerH, 0.28f), stoneWall, true);
+            CreateBoxMesh(root, "OfficePortal_SolidHeader", new Vector3(0f, doorH + headerH * 0.5f, zLine), new Vector3(doorHalfW * 2f, headerH, 0.28f), stoneWall, true);
 
             // Solid foyer side enclosure walls (X = ±9.6, Z = 3.3..5.2) so the Floor 1 foyer is a genuine architectural hallway
             foreach (float sideX in new[] { -9.60f, 9.60f })
