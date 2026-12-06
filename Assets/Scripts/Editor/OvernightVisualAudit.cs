@@ -103,6 +103,117 @@ namespace HowToVibeCoder.Editor
             Object.DestroyImmediate(pixels);
             Debug.Log("[OvernightVisualAudit] PolishAndCaptureF1 complete: 5 shots saved.");
         }
+
+        public static void CaptureUpperFloors()
+        {
+            string dir = "Screenshots/Overnight_Audit";
+            Directory.CreateDirectory(dir);
+            var scenes = new[]
+            {
+                ("F2_HR", "Assets/Scenes/Floor2_HR.unity"),
+                ("F3_Fintech", "Assets/Scenes/Floor3_Fintech.unity"),
+                ("F4_Security", "Assets/Scenes/Floor4_Security.unity")
+            };
+
+            foreach (var (tag, path) in scenes)
+            {
+                if (!File.Exists(path)) { Debug.LogWarning($"[OvernightVisualAudit] Missing scene {path}"); continue; }
+                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var camera = Camera.main ?? Object.FindFirstObjectByType<Camera>();
+                if (camera == null) continue;
+
+                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+                void Shot(string name, Vector3 pos, Vector3 aim, float fov)
+                {
+                    camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                    camera.targetTexture = rt;
+                    camera.aspect = 16f / 9f;
+                    camera.fieldOfView = fov;
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    RenderTexture.active = rt;
+                    pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
+                }
+
+                Vector3 spawnPos = camera.transform.position;
+                Vector3 spawnFwd = camera.transform.forward;
+                Shot($"{tag}_01_spawn", spawnPos, spawnPos + spawnFwd * 10f, 66f);
+                Shot($"{tag}_02_overview", new Vector3(0f, 3.2f, -10f), new Vector3(0f, 1.2f, 8f), 72f);
+
+                camera.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.DestroyImmediate(pixels);
+
+                int lightCount = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length;
+                Debug.Log($"[OvernightVisualAudit] Captured {tag}: lights={lightCount}");
+            }
+        }
+
+        public static void PolishUpperFloorsLighting()
+        {
+            var configs = new[]
+            {
+                ("F2_HR", "Assets/Scenes/Floor2_HR.unity", new Color(0.56f, 0.54f, 0.50f), new Color(1.00f, 0.94f, 0.85f), 2.4f, 1.35f),
+                ("F3_Fintech", "Assets/Scenes/Floor3_Fintech.unity", new Color(0.42f, 0.50f, 0.56f), new Color(0.84f, 0.96f, 1.00f), 3.1f, 1.55f),
+                ("F4_Security", "Assets/Scenes/Floor4_Security.unity", new Color(0.40f, 0.48f, 0.56f), new Color(0.86f, 0.93f, 1.00f), 2.9f, 1.50f)
+            };
+
+            foreach (var (tag, path, amb, fillColor, fillIntensity, boostMul) in configs)
+            {
+                if (!File.Exists(path)) continue;
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = amb;
+                RenderSettings.ambientIntensity = 1.25f;
+
+                var oldRig = GameObject.Find($"{tag}_OvernightLightRig");
+                if (oldRig != null) Object.DestroyImmediate(oldRig);
+
+                // Gently boost existing lights (capped to avoid blowout)
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                {
+                    if (l == null || l.type == LightType.Directional) continue;
+                    l.intensity = Mathf.Min(l.intensity * boostMul, 7.5f);
+                }
+
+                // Add balanced architectural ceiling fill grid
+                var rig = new GameObject($"{tag}_OvernightLightRig").transform;
+                Vector3[] pts =
+                {
+                    new Vector3(0f, 3.6f, -12f),
+                    new Vector3(0f, 3.6f, -2f),
+                    new Vector3(0f, 3.6f, 8f),
+                    new Vector3(-11f, 3.6f, 0f),
+                    new Vector3(11f, 3.6f, 0f),
+                    new Vector3(-11f, 3.6f, 10f),
+                    new Vector3(11f, 3.6f, 10f)
+                };
+                for (int i = 0; i < pts.Length; i++)
+                {
+                    var go = new GameObject($"Fill_{i}");
+                    go.transform.SetParent(rig, false);
+                    go.transform.position = pts[i];
+                    var lt = go.AddComponent<Light>();
+                    lt.type = LightType.Point;
+                    lt.color = fillColor;
+                    lt.intensity = fillIntensity;
+                    lt.range = 16f;
+                    lt.shadows = LightShadows.None;
+                }
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log($"[OvernightVisualAudit] Polished lighting for {tag}");
+            }
+
+            CaptureUpperFloors();
+        }
     }
 }
 #endif
