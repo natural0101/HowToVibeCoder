@@ -1,0 +1,583 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HowToVibeCoder.Soul
+{
+    public enum HubDecorId
+    {
+        WallCarpet = 0,
+        CoffeeBar = 1,
+        GoldenBugAquarium = 2,
+        EntropicNeonSign = 3,
+        MonitorCactus = 4
+    }
+
+    [Serializable]
+    public struct HubDecorDef
+    {
+        public HubDecorId Id;
+        public string TitleRu;
+        public string TitleEn;
+        public string BonusRu;
+        public string BonusEn;
+        public int Price;
+        public float TechDebtReduction;
+        public float RareLuckBonus;
+        public int ExtraCoffeeCharges;
+        public int FreeSlotRerolls;
+
+        public string Title => LocalizationDB.T(TitleRu, TitleEn);
+        public string Bonus => LocalizationDB.T(BonusRu, BonusEn);
+    }
+
+    /// <summary>
+    /// Functional Hub Decor Progression for How to Vibe Coder:
+    /// - 5 iconic 90s/IT office decor items bought for Cash (Wall Carpet, Coffee Bar, Golden Bug Aquarium,
+    ///   "Entropic" Neon Sign, CRT Monitor Cactus).
+    /// - Grants small permanent bonuses (-5% TechDebt, +5% Rare coder luck, +1 free 777 reroll, +1 Coffee charge).
+    /// - Anti-save-scum & anti-unequip-abuse: active bonuses and consumed free 777 rerolls are locked to the
+    ///   current cycle ID in PlayerPrefs with an integrity signature (no mid-cycle unequip/swap or reload-reroll).
+    /// - Spawns procedural URP Lit 3D hub props near Reception (purchased in Veronika's native UGUI Arsenal).
+    /// </summary>
+    public sealed class HubDecorProgression : MonoBehaviour
+    {
+        public static HubDecorProgression Instance { get; private set; }
+
+        private const string PrefOwnedMask = "HTVC_HubDecor_OwnedMask";
+        private const string PrefCycleId = "HTVC_HubDecor_CycleId";
+        private const string PrefLockedMask = "HTVC_HubDecor_LockedMask";
+        private const string PrefRerollsUsed = "HTVC_HubDecor_RerollsUsed";
+        private const string PrefIntegritySig = "HTVC_HubDecor_Integrity";
+
+        public static readonly HubDecorDef[] Catalog =
+        {
+            new HubDecorDef
+            {
+                Id = HubDecorId.WallCarpet,
+                TitleRu = "Ковёр на стену «Узор-94»",
+                TitleEn = "90s Wall Carpet 'Pattern-94'",
+                BonusRu = "−5% к росту Техдолга на цикл",
+                BonusEn = "-5% TechDebt growth per cycle",
+                Price = 180,
+                TechDebtReduction = 0.05f
+            },
+            new HubDecorDef
+            {
+                Id = HubDecorId.CoffeeBar,
+                TitleRu = "Кофе-бар «Эспрессо-98»",
+                TitleEn = "90s Espresso Coffee Bar",
+                BonusRu = "+1 к макс. запасу кофе в смене",
+                BonusEn = "+1 max coffee charge per shift",
+                Price = 260,
+                ExtraCoffeeCharges = 1
+            },
+            new HubDecorDef
+            {
+                Id = HubDecorId.GoldenBugAquarium,
+                TitleRu = "Аквариум с золотым багом",
+                TitleEn = "Golden Bug Aquarium",
+                BonusRu = "+5% удачи на редких и шайни кодеров",
+                BonusEn = "+5% luck for rare & shiny coders",
+                Price = 320,
+                RareLuckBonus = 0.05f
+            },
+            new HubDecorDef
+            {
+                Id = HubDecorId.EntropicNeonSign,
+                TitleRu = "Неоновая вывеска «Энтропик»",
+                TitleEn = "\"Entropic\" Neon Sign",
+                BonusRu = "+1 бесплатный реролл автомата 777 на цикл",
+                BonusEn = "+1 free 777 slot reroll per cycle",
+                Price = 400,
+                FreeSlotRerolls = 1
+            },
+            new HubDecorDef
+            {
+                Id = HubDecorId.MonitorCactus,
+                TitleRu = "Кактус у ЭЛТ-монитора",
+                TitleEn = "CRT Monitor Cactus",
+                BonusRu = "−5% Техдолга (гасит излучение прода)",
+                BonusEn = "-5% TechDebt (absorbs prod radiation)",
+                Price = 150,
+                TechDebtReduction = 0.05f
+            }
+        };
+
+        public int CurrentCycleId { get; private set; }
+        public int OwnedMask { get; private set; }
+        public int LockedCycleBonusMask { get; private set; }
+        public bool IsCycleLocked { get; private set; }
+
+        public float TechDebtReduction
+        {
+            get
+            {
+                float sum = 0f;
+                for (int i = 0; i < Catalog.Length; i++)
+                {
+                    if (IsActiveForCurrentCycle(Catalog[i].Id))
+                        sum += Catalog[i].TechDebtReduction;
+                }
+                return Mathf.Clamp(sum, 0f, 0.25f);
+            }
+        }
+
+        public float TechDebtMultiplier => 1f - TechDebtReduction;
+
+        public float RareCoderLuckBonus
+        {
+            get
+            {
+                float sum = 0f;
+                for (int i = 0; i < Catalog.Length; i++)
+                {
+                    if (IsActiveForCurrentCycle(Catalog[i].Id))
+                        sum += Catalog[i].RareLuckBonus;
+                }
+                return Mathf.Clamp(sum, 0f, 0.20f);
+            }
+        }
+
+        public int TotalFreeSlotRerollsPerCycle
+        {
+            get
+            {
+                int sum = 0;
+                for (int i = 0; i < Catalog.Length; i++)
+                {
+                    if (IsActiveForCurrentCycle(Catalog[i].Id))
+                        sum += Catalog[i].FreeSlotRerolls;
+                }
+                return sum;
+            }
+        }
+
+        public int FreeSlotRerollsRemaining => Mathf.Max(0, TotalFreeSlotRerollsPerCycle - _rerollsUsedInCycle);
+
+        public event Action<HubDecorId> OnDecorPurchased;
+
+        private int _rerollsUsedInCycle;
+        private float _lastObservedTechDebt = -1f;
+        private bool _appliedCoffeeBonusThisScene;
+        private float _lastShiftTimer = -1f;
+        private GameObject _hubPropsRoot;
+        private Transform _goldenBugPivot;
+        private Light _neonLight;
+        private readonly List<Material> _ownedMaterials = new List<Material>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            if (Instance != null) return;
+            var host = new GameObject("HubDecorProgression_Soul");
+            DontDestroyOnLoad(host);
+            host.AddComponent<HubDecorProgression>();
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            LoadPersistentState();
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            ClearHubProps();
+            for (int i = 0; i < _ownedMaterials.Count; i++)
+            {
+                if (_ownedMaterials[i] != null) Destroy(_ownedMaterials[i]);
+            }
+            _ownedMaterials.Clear();
+            if (Instance == this) Instance = null;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Additive) return;
+            _appliedCoffeeBonusThisScene = false;
+            _lastObservedTechDebt = -1f;
+            _lastShiftTimer = -1f;
+            ClearHubProps();
+        }
+
+        public bool IsOwned(HubDecorId id) => (OwnedMask & (1 << (int)id)) != 0;
+
+        public bool IsActiveForCurrentCycle(HubDecorId id)
+        {
+            int bit = 1 << (int)id;
+            return (LockedCycleBonusMask & bit) != 0;
+        }
+
+        /// <summary>
+        /// Advances to a fresh cycle (called automatically when a brand-new shift starts).
+        /// Locks owned decor into the new cycle and resets per-cycle free 777 reroll counter.
+        /// </summary>
+        public void BeginNewCycle()
+        {
+            CurrentCycleId++;
+            LockedCycleBonusMask = OwnedMask;
+            _rerollsUsedInCycle = 0;
+            IsCycleLocked = true;
+            SavePersistentState();
+        }
+
+        /// <summary>
+        /// Buys a decor item for Cash. Purchase is permanent (non-refundable) and locks its effect
+        /// into the active cycle immediately, preventing save-scum or unequip-swap exploits.
+        /// </summary>
+        public bool TryPurchaseDecor(HubDecorId id)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return false;
+            if (IsOwned(id)) return false;
+
+            int idx = (int)id;
+            if (idx < 0 || idx >= Catalog.Length) return false;
+            HubDecorDef def = Catalog[idx];
+
+            if (!gsm.TrySpendCash(def.Price))
+            {
+                StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 0.72f);
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Не хватает кэша: нужно ${0}",
+                    "Not enough cash: need ${0}", def.Price), 2.2f);
+                return false;
+            }
+
+            int bit = 1 << idx;
+            OwnedMask |= bit;
+            // One-way cycle lock: newly bought item activates for this cycle and cannot be unequipped/refunded.
+            LockedCycleBonusMask |= bit;
+            IsCycleLocked = true;
+            SavePersistentState();
+
+            ApplyCoffeeBonusIfNeeded(gsm);
+            RebuildHubPropsIfReceptionPresent();
+
+            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.1f);
+            gsm.RequestBanner(LocalizationDB.FormatT(
+                "Декор хаба установлен: {0} ({1})",
+                "Hub decor installed: {0} ({1})", def.Title, def.Bonus), 3.4f);
+
+            OnDecorPurchased?.Invoke(id);
+            return true;
+        }
+
+        /// <summary>
+        /// Consumes 1 free 777 slot reroll for the current cycle. Persisted immediately to PlayerPrefs
+        /// keyed by CurrentCycleId so reloading a save in the same cycle cannot restore the reroll.
+        /// </summary>
+        public bool TryConsumeFreeSlotReroll()
+        {
+            if (FreeSlotRerollsRemaining <= 0) return false;
+            _rerollsUsedInCycle++;
+            SavePersistentState();
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.T(
+                "Неоновая вывеска «Энтропик»: использован бесплатный реролл 777!",
+                "\"Entropic\" Neon Sign: free 777 reroll used!"), 2.8f);
+            return true;
+        }
+
+        private void Update()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
+
+            // Detect brand-new shift start (ShiftTimer reset to near 0 while HasStartedShift is true)
+            if (gsm.HasStartedShift && gsm.CurrentScreen == GameScreen.Playing)
+            {
+                if (_lastShiftTimer > 5f && gsm.ShiftTimer < 1.5f)
+                {
+                    BeginNewCycle();
+                }
+                _lastShiftTimer = gsm.ShiftTimer;
+
+                if (!IsCycleLocked)
+                {
+                    LockedCycleBonusMask = OwnedMask;
+                    IsCycleLocked = true;
+                    SavePersistentState();
+                }
+
+                ApplyCoffeeBonusIfNeeded(gsm);
+                ApplyTechDebtReduction(gsm);
+                EnsureHubPropsSpawned();
+            }
+
+            AnimateHubProps(Time.deltaTime);
+        }
+
+        private void ApplyCoffeeBonusIfNeeded(GameStateManager gsm)
+        {
+            if (_appliedCoffeeBonusThisScene || gsm == null) return;
+            if (!IsActiveForCurrentCycle(HubDecorId.CoffeeBar)) return;
+            _appliedCoffeeBonusThisScene = true;
+            gsm.MaxCoffeeCharges = Mathf.Max(gsm.MaxCoffeeCharges, 4);
+            gsm.CoffeeCharges = Mathf.Min(gsm.MaxCoffeeCharges, gsm.CoffeeCharges + 1);
+        }
+
+        private void ApplyTechDebtReduction(GameStateManager gsm)
+        {
+            float reduction = TechDebtReduction;
+            if (reduction <= 0f)
+            {
+                _lastObservedTechDebt = gsm.TechDebt;
+                return;
+            }
+
+            if (_lastObservedTechDebt >= 0f && gsm.TechDebt > _lastObservedTechDebt)
+            {
+                float increase = gsm.TechDebt - _lastObservedTechDebt;
+                gsm.TechDebt = Mathf.Max(_lastObservedTechDebt, gsm.TechDebt - increase * reduction);
+            }
+            _lastObservedTechDebt = gsm.TechDebt;
+        }
+
+        private void EnsureHubPropsSpawned()
+        {
+            if (_hubPropsRoot != null || OwnedMask == 0) return;
+            RebuildHubPropsIfReceptionPresent();
+        }
+
+        private void RebuildHubPropsIfReceptionPresent()
+        {
+            ClearHubProps();
+            if (OwnedMask == 0) return;
+
+            var veronika = VeronikaBoothController.Instance;
+            if (veronika == null) return;
+
+            _hubPropsRoot = new GameObject("HubDecorProps_Soul");
+            Vector3 hubOrigin = veronika.transform.position;
+            Quaternion hubRot = veronika.transform.rotation;
+            _hubPropsRoot.transform.SetPositionAndRotation(hubOrigin, hubRot);
+
+            if (IsOwned(HubDecorId.WallCarpet)) BuildWallCarpet(_hubPropsRoot.transform);
+            if (IsOwned(HubDecorId.CoffeeBar)) BuildCoffeeBar(_hubPropsRoot.transform);
+            if (IsOwned(HubDecorId.GoldenBugAquarium)) BuildGoldenBugAquarium(_hubPropsRoot.transform);
+            if (IsOwned(HubDecorId.EntropicNeonSign)) BuildEntropicNeonSign(_hubPropsRoot.transform);
+            if (IsOwned(HubDecorId.MonitorCactus)) BuildMonitorCactus(_hubPropsRoot.transform);
+        }
+
+        private void ClearHubProps()
+        {
+            if (_hubPropsRoot != null)
+            {
+                Destroy(_hubPropsRoot);
+                _hubPropsRoot = null;
+            }
+            _goldenBugPivot = null;
+            _neonLight = null;
+        }
+
+        private void AnimateHubProps(float dt)
+        {
+            if (_goldenBugPivot != null)
+            {
+                _goldenBugPivot.Rotate(0f, 45f * dt, 0f, Space.Self);
+                _goldenBugPivot.localPosition = new Vector3(0f, 0.24f + Mathf.Sin(Time.time * 2.6f) * 0.04f, 0f);
+            }
+            if (_neonLight != null)
+            {
+                _neonLight.intensity = 1.6f + Mathf.Sin(Time.time * 5.2f) * 0.22f;
+            }
+        }
+
+        private void BuildWallCarpet(Transform parent)
+        {
+            var root = new GameObject("Decor_WallCarpet");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(-2.6f, 1.85f, -1.65f);
+
+            Material burgundy = CreateUrpLitMaterial(new Color(0.54f, 0.11f, 0.14f), 0.05f, 0.2f);
+            Material gold = CreateUrpLitMaterial(new Color(0.84f, 0.65f, 0.24f), 0.1f, 0.25f);
+            Material navy = CreateUrpLitMaterial(new Color(0.11f, 0.16f, 0.30f), 0.05f, 0.2f);
+
+            CreatePart("CarpetBase", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(2.2f, 1.45f, 0.04f), Quaternion.identity, burgundy);
+            CreatePart("CarpetBorder", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.015f), new Vector3(1.92f, 1.18f, 0.025f), Quaternion.identity, gold);
+            CreatePart("CarpetInner", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.024f), new Vector3(1.66f, 0.92f, 0.02f), Quaternion.identity, navy);
+            CreatePart("CarpetDiamond", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.032f), new Vector3(0.55f, 0.55f, 0.02f), Quaternion.Euler(0f, 0f, 45f), gold);
+        }
+
+        private void BuildCoffeeBar(Transform parent)
+        {
+            var root = new GameObject("Decor_CoffeeBar");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(2.75f, 0f, -1.25f);
+
+            Material wood = CreateUrpLitMaterial(new Color(0.36f, 0.22f, 0.13f), 0.05f, 0.4f);
+            Material chrome = CreateUrpLitMaterial(new Color(0.78f, 0.80f, 0.84f), 0.85f, 0.82f);
+            Material espresso = CreateUrpLitMaterial(new Color(0.12f, 0.08f, 0.07f), 0.2f, 0.6f);
+
+            CreatePart("Counter", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.45f, 0f), new Vector3(1.1f, 0.9f, 0.65f), Quaternion.identity, wood);
+            CreatePart("MachineBody", PrimitiveType.Cube, root.transform, new Vector3(-0.18f, 1.12f, 0f), new Vector3(0.42f, 0.44f, 0.36f), Quaternion.identity, chrome);
+            CreatePart("Carafe", PrimitiveType.Cylinder, root.transform, new Vector3(0.26f, 1.01f, 0f), new Vector3(0.16f, 0.12f, 0.16f), Quaternion.identity, espresso);
+        }
+
+        private void BuildGoldenBugAquarium(Transform parent)
+        {
+            var root = new GameObject("Decor_GoldenBugAquarium");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(-2.45f, 0.95f, -0.45f);
+
+            Material stand = CreateUrpLitMaterial(new Color(0.16f, 0.17f, 0.20f), 0.4f, 0.5f);
+            Material water = CreateUrpLitMaterial(new Color(0.12f, 0.68f, 0.82f), 0.1f, 0.92f, new Color(0.08f, 0.45f, 0.62f) * 0.7f);
+            Material goldBug = CreateUrpLitMaterial(new Color(1f, 0.82f, 0.18f), 0.85f, 0.9f, new Color(1f, 0.74f, 0.12f) * 1.8f);
+
+            CreatePart("AquariumStand", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.48f, 0f), new Vector3(0.92f, 0.94f, 0.46f), Quaternion.identity, stand);
+            CreatePart("TankWater", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.84f, 0.44f, 0.38f), Quaternion.identity, water);
+
+            var bugPivot = new GameObject("GoldenBugPivot");
+            bugPivot.transform.SetParent(root.transform, false);
+            bugPivot.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+            _goldenBugPivot = bugPivot.transform;
+
+            CreatePart("GoldenBugBody", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.16f, 0f, 0f), new Vector3(0.12f, 0.08f, 0.16f), Quaternion.identity, goldBug);
+        }
+
+        private void BuildEntropicNeonSign(Transform parent)
+        {
+            var root = new GameObject("Decor_EntropicNeonSign");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(0f, 2.75f, -1.55f);
+
+            Material backing = CreateUrpLitMaterial(new Color(0.08f, 0.09f, 0.12f), 0.5f, 0.6f);
+            Material neonCyan = CreateUrpLitMaterial(new Color(0.15f, 0.95f, 1f), 0f, 0.9f, new Color(0.15f, 0.95f, 1f) * 2.5f);
+            Material neonMagenta = CreateUrpLitMaterial(new Color(1f, 0.24f, 0.76f), 0f, 0.9f, new Color(1f, 0.24f, 0.76f) * 2.5f);
+
+            CreatePart("SignBacking", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(2.4f, 0.58f, 0.08f), Quaternion.identity, backing);
+            CreatePart("NeonTubeTop", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.24f, 0.06f), new Vector3(2.26f, 0.045f, 0.045f), Quaternion.identity, neonCyan);
+            CreatePart("NeonTubeBottom", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.24f, 0.06f), new Vector3(2.26f, 0.045f, 0.045f), Quaternion.identity, neonMagenta);
+
+            var textGo = new GameObject("NeonText");
+            textGo.transform.SetParent(root.transform, false);
+            textGo.transform.localPosition = new Vector3(0f, 0f, 0.08f);
+            var tm = textGo.AddComponent<TextMesh>();
+            tm.text = "ЭНТРОПИК 90s";
+            tm.characterSize = 0.065f;
+            tm.fontSize = 48;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = new Color(0.25f, 0.96f, 1f);
+
+            var lightGo = new GameObject("NeonLight");
+            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, -0.1f, 0.35f);
+            _neonLight = lightGo.AddComponent<Light>();
+            _neonLight.type = LightType.Point;
+            _neonLight.range = 6.5f;
+            _neonLight.intensity = 1.6f;
+            _neonLight.color = new Color(0.2f, 0.88f, 1f);
+            _neonLight.shadows = LightShadows.None;
+        }
+
+        private void BuildMonitorCactus(Transform parent)
+        {
+            var root = new GameObject("Decor_MonitorCactus");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(1.15f, 1.02f, 0.42f);
+
+            Material potMat = CreateUrpLitMaterial(new Color(0.68f, 0.32f, 0.18f), 0.05f, 0.3f);
+            Material cactusMat = CreateUrpLitMaterial(new Color(0.18f, 0.56f, 0.24f), 0.05f, 0.35f);
+            Material flowerMat = CreateUrpLitMaterial(new Color(1f, 0.38f, 0.62f), 0.05f, 0.5f, new Color(1f, 0.32f, 0.52f) * 0.6f);
+
+            CreatePart("Pot", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.08f, 0f), new Vector3(0.16f, 0.08f, 0.16f), Quaternion.identity, potMat);
+            CreatePart("CactusTrunk", PrimitiveType.Capsule, root.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.10f, 0.14f, 0.10f), Quaternion.identity, cactusMat);
+            CreatePart("CactusArmL", PrimitiveType.Capsule, root.transform, new Vector3(-0.08f, 0.24f, 0f), new Vector3(0.055f, 0.07f, 0.055f), Quaternion.Euler(0f, 0f, 32f), cactusMat);
+            CreatePart("CactusFlower", PrimitiveType.Sphere, root.transform, new Vector3(0f, 0.39f, 0f), new Vector3(0.05f, 0.04f, 0.05f), Quaternion.identity, flowerMat);
+        }
+
+        private void LoadPersistentState()
+        {
+            CurrentCycleId = Mathf.Max(1, PlayerPrefs.GetInt(PrefCycleId, 1));
+            OwnedMask = PlayerPrefs.GetInt(PrefOwnedMask, 0) & ((1 << Catalog.Length) - 1);
+            LockedCycleBonusMask = PlayerPrefs.GetInt(PrefLockedMask, OwnedMask) & OwnedMask;
+            _rerollsUsedInCycle = Mathf.Max(0, PlayerPrefs.GetInt(PrefRerollsUsed, 0));
+
+            int storedSig = PlayerPrefs.GetInt(PrefIntegritySig, 0);
+            int expectedSig = ComputeIntegritySignature(CurrentCycleId, OwnedMask, LockedCycleBonusMask, _rerollsUsedInCycle);
+            if (storedSig != 0 && storedSig != expectedSig)
+            {
+                // Anti-tamper fallback: keep owned items, lock rerolls as spent for this cycle.
+                LockedCycleBonusMask = OwnedMask;
+                _rerollsUsedInCycle = TotalFreeSlotRerollsPerCycle;
+                SavePersistentState();
+            }
+            IsCycleLocked = LockedCycleBonusMask != 0 || _rerollsUsedInCycle > 0;
+        }
+
+        private void SavePersistentState()
+        {
+            int sig = ComputeIntegritySignature(CurrentCycleId, OwnedMask, LockedCycleBonusMask, _rerollsUsedInCycle);
+            PlayerPrefs.SetInt(PrefCycleId, CurrentCycleId);
+            PlayerPrefs.SetInt(PrefOwnedMask, OwnedMask);
+            PlayerPrefs.SetInt(PrefLockedMask, LockedCycleBonusMask);
+            PlayerPrefs.SetInt(PrefRerollsUsed, _rerollsUsedInCycle);
+            PlayerPrefs.SetInt(PrefIntegritySig, sig);
+            PlayerPrefs.Save();
+        }
+
+        private static int ComputeIntegritySignature(int cycleId, int owned, int locked, int rerollsUsed)
+        {
+            unchecked
+            {
+                int h = 17;
+                h = h * 31 + cycleId * 7919;
+                h = h * 31 + owned * 3571;
+                h = h * 31 + locked * 104729;
+                h = h * 31 + rerollsUsed * 5381;
+                return h == 0 ? 1 : h;
+            }
+        }
+
+        private GameObject CreatePart(string partName, PrimitiveType type, Transform parent, Vector3 localPos, Vector3 localScale, Quaternion localRot, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = partName;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = localScale;
+
+            var col = go.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+
+            var rend = go.GetComponent<Renderer>();
+            if (rend != null && mat != null) rend.sharedMaterial = mat;
+            return go;
+        }
+
+        private Material CreateUrpLitMaterial(Color baseColor, float metallic, float smoothness, Color? emission = null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+
+            var mat = new Material(shader);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", smoothness);
+            if (emission.HasValue && mat.HasProperty("_EmissionColor"))
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", emission.Value);
+            }
+            _ownedMaterials.Add(mat);
+            return mat;
+        }
+    }
+}

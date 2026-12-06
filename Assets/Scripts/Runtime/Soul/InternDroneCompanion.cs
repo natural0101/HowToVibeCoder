@@ -1,0 +1,1025 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Coop;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HowToVibeCoder.Soul
+{
+    public enum InternDroneState
+    {
+        FollowPlayer,
+        MovingToCoder,
+        HaulingToDesk,
+        HaulingToVeronika,
+        HighlightingTarget
+    }
+
+    /// <summary>
+    /// Solo-play companion robot trolley «Стажёр» (Bosco-inspired helper for 1P):
+    /// - Auto-spawns via RuntimeInitializeOnLoadMethod when playing solo (1P) and hides whenever a co-op partner connects.
+    /// - Procedural URP Lit 3D office trolley with spinning caster wheels, CRT monitor face, rotating amber beacon, and antenna.
+    /// - Follows the player, highlights nearest P1 outage / elevator panel / rare coder, and hauls subdued coders to
+    ///   an open Open-Space desk or Veronika on [X].
+    /// </summary>
+    public sealed class InternDroneCompanion : MonoBehaviour
+    {
+        public static InternDroneCompanion Instance { get; private set; }
+
+        [Header("Movement & Ranges")]
+        public float FollowSpeed = 5.6f;
+        public float HaulSpeed = 6.8f;
+        public float FollowDistance = 2.25f;
+        public float FollowSideOffset = 1.15f;
+        public float CommandSearchRadius = 18f;
+        public float PoiScanRadius = 28f;
+
+        public InternDroneState State { get; private set; } = InternDroneState.FollowPlayer;
+        public bool IsActiveInSolo { get; private set; }
+        public bool IsHaulingCoder => _carriedCoder != null &&
+            (State == InternDroneState.HaulingToDesk || State == InternDroneState.HaulingToVeronika);
+
+        public string CurrentStatusLabel
+        {
+            get
+            {
+                return State switch
+                {
+                    InternDroneState.MovingToCoder => LocalizationDB.T("СТАЖЁР: ЗАБИРАЮ КАДРА", "INTERN: PICKING UP CODER"),
+                    InternDroneState.HaulingToDesk => LocalizationDB.T("СТАЖЁР: ВЕЗУ В ОПЕНСПЕЙС", "INTERN: HAULING TO DESK"),
+                    InternDroneState.HaulingToVeronika => LocalizationDB.T("СТАЖЁР: ВЕЗУ К ВЕРОНИКЕ", "INTERN: HAULING TO VERONIKA"),
+                    InternDroneState.HighlightingTarget => LocalizationDB.T("СТАЖЁР: ПОДСВЕТКА ЦЕЛИ", "INTERN: HIGHLIGHTING POI"),
+                    _ => LocalizationDB.T("СТАЖЁР: ГОТОВ [X]", "INTERN: READY [X]")
+                };
+            }
+        }
+
+        private GameObject _visualRoot;
+        private Transform _headPivot;
+        private Transform _beaconSpinner;
+        private Transform _antennaTip;
+        private Transform _cargoMount;
+        private Transform _clampLeft;
+        private Transform _clampRight;
+        private readonly List<Transform> _wheels = new List<Transform>(4);
+        private Light _beaconLight;
+        private Material _eyeMaterial;
+        private Material _beaconDomeMat;
+        private TextMesh _statusLabel;
+
+        // World POI highlight marker
+        private GameObject _poiMarkerRoot;
+        private Transform _poiRing;
+        private Transform _poiBeam;
+        private Light _poiLight;
+        private Material _poiMat;
+
+        private VibeCoderNPC _targetCoder;
+        private VibeCoderNPC _carriedCoder;
+        private InteractableStation _targetDesk;
+        private Transform _highlightedPoi;
+        private string _highlightedPoiLabel;
+        private bool _highlightedPoiIsP1;
+
+        private float _poiScanTimer;
+        private float _highlightHoldTimer;
+        private float _blinkTimer = 2.4f;
+        private float _saluteSpinTimer;
+        private Vector3 _lastPosition;
+        private bool _wasSoloVisible;
+        private readonly List<Material> _ownedMaterials = new List<Material>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            if (Instance != null) return;
+            var host = new GameObject("InternDroneCompanion_Soul");
+            DontDestroyOnLoad(host);
+            host.AddComponent<InternDroneCompanion>();
+        }
+
+        public bool IsNearPlayer(float radius = 6f)
+        {
+            if (!IsActiveInSolo || _visualRoot == null || !_visualRoot.activeInHierarchy) return false;
+            var player = PlayerFPSController.Instance;
+            if (player == null) return false;
+            return Vector3.Distance(transform.position, player.transform.position) <= radius;
+        }
+
+        public void TriggerHappySpin()
+        {
+            if (!IsActiveInSolo) return;
+            _saluteSpinTimer = 0.85f;
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("radio_chirp", transform.position, 0.55f, 1.38f);
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            BuildProceduralVisuals();
+            BuildPoiMarker();
+            SetVisualsVisible(false);
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            ReleaseCarriedCoderSafely();
+            if (_poiMarkerRoot != null) Destroy(_poiMarkerRoot);
+            for (int i = 0; i < _ownedMaterials.Count; i++)
+            {
+                if (_ownedMaterials[i] != null) Destroy(_ownedMaterials[i]);
+            }
+            _ownedMaterials.Clear();
+            if (Instance == this) Instance = null;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Additive) return;
+            ResetMissionState();
+            _wasSoloVisible = false;
+            SetVisualsVisible(false);
+        }
+
+        private void ResetMissionState()
+        {
+            _targetCoder = null;
+            _carriedCoder = null;
+            _targetDesk = null;
+            _highlightedPoi = null;
+            _highlightedPoiLabel = null;
+            _highlightedPoiIsP1 = false;
+            _highlightHoldTimer = 0f;
+            State = InternDroneState.FollowPlayer;
+            if (_poiMarkerRoot != null) _poiMarkerRoot.SetActive(false);
+        }
+
+        private bool ShouldBeActiveSolo()
+        {
+            var gsm = GameStateManager.Instance;
+            var player = PlayerFPSController.Instance;
+            if (gsm == null || player == null) return false;
+            if (gsm.CurrentScreen != GameScreen.Playing) return false;
+
+            var coop = LanCoopSession.Instance;
+            if (coop != null && coop.ConnectedPlayerCount > 1) return false;
+            return true;
+        }
+
+        private void Update()
+        {
+            bool activeSolo = ShouldBeActiveSolo();
+            IsActiveInSolo = activeSolo;
+
+            if (!activeSolo)
+            {
+                if (_wasSoloVisible)
+                {
+                    ReleaseCarriedCoderSafely();
+                    ResetMissionState();
+                    SetVisualsVisible(false);
+                    _wasSoloVisible = false;
+                }
+                return;
+            }
+
+            var player = PlayerFPSController.Instance;
+            var gsm = GameStateManager.Instance;
+            if (!_wasSoloVisible)
+            {
+                SnapNearPlayer(player.transform);
+                SetVisualsVisible(true);
+                _wasSoloVisible = true;
+            }
+
+            if (GameInput.GetKeyDown(KeyCode.X))
+            {
+                HandleCommandKey(player, gsm);
+            }
+
+            UpdateDroneBehavior(player, gsm, Time.deltaTime);
+            UpdatePoiScanner(player, gsm, Time.deltaTime);
+            UpdateProceduralAnimation(Time.deltaTime);
+        }
+
+        private void SnapNearPlayer(Transform playerTf)
+        {
+            Vector3 desired = playerTf.position - playerTf.forward * FollowDistance + playerTf.right * FollowSideOffset;
+            desired.y = ResolveGroundY(desired, playerTf.position.y);
+            transform.position = desired;
+            transform.rotation = Quaternion.LookRotation(new Vector3(playerTf.forward.x, 0f, playerTf.forward.z).normalized, Vector3.up);
+            _lastPosition = transform.position;
+        }
+
+        private void HandleCommandKey(PlayerFPSController player, GameStateManager gsm)
+        {
+            // 1. Already hauling a coder: toggle destination between Open-Space Desk and Veronika
+            if (_carriedCoder != null)
+            {
+                if (State == InternDroneState.HaulingToDesk && VeronikaBoothController.Instance != null)
+                {
+                    _targetDesk = null;
+                    State = InternDroneState.HaulingToVeronika;
+                    StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.7f, 1.25f);
+                    gsm.RequestBanner(LocalizationDB.T(
+                        "Стажёр [X]: Принял! Перенаправляю кадра к Веронике на Вайб-Чек.",
+                        "Intern [X]: Copy! Rerouting coder to Veronika for Vibe Check."), 2.6f);
+                    return;
+                }
+
+                var freeDesk = FindNearestFreeDesk(transform.position);
+                if (freeDesk != null)
+                {
+                    _targetDesk = freeDesk;
+                    State = InternDroneState.HaulingToDesk;
+                    StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.7f, 1.15f);
+                    gsm.RequestBanner(LocalizationDB.T(
+                        "Стажёр [X]: Принял! Везу кадра к свободному креслу Опенспейса.",
+                        "Intern [X]: Copy! Hauling coder to an open Open-Space desk."), 2.6f);
+                    return;
+                }
+            }
+
+            // 2. Look for a subdued coder (aimed-at first, otherwise nearest within radius)
+            VibeCoderNPC subdued = FindBestSubduedCoder(player);
+            if (subdued != null)
+            {
+                _targetCoder = subdued;
+                _targetDesk = FindNearestFreeDesk(subdued.transform.position);
+                State = InternDroneState.MovingToCoder;
+                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.78f, 1.3f);
+
+                string dest = _targetDesk != null
+                    ? LocalizationDB.T("в Опенспейс", "to Open-Space")
+                    : LocalizationDB.T("к Веронике", "to Veronika");
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Стажёр [X]: Забираю оглушённого кадра и везу {0}!",
+                    "Intern [X]: Picking up subdued coder and hauling {0}!", dest), 2.8f);
+                return;
+            }
+
+            // 3. No subdued coder found: scan & actively ping the top priority POI
+            if (TryFindPriorityPoi(player.transform.position, gsm, out Transform poi, out string poiLabel, out bool isP1))
+            {
+                _highlightedPoi = poi;
+                _highlightedPoiLabel = poiLabel;
+                _highlightedPoiIsP1 = isP1;
+                _highlightHoldTimer = 8f;
+                State = InternDroneState.HighlightingTarget;
+                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.75f, isP1 ? 0.92f : 1.22f);
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Стажёр [X]: Подсветил цель — {0}",
+                    "Intern [X]: Highlighted target — {0}", poiLabel), 3.0f);
+                return;
+            }
+
+            // 4. Recall to player
+            State = InternDroneState.FollowPlayer;
+            _highlightHoldTimer = 0f;
+            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.65f, 1.05f);
+            gsm.RequestBanner(LocalizationDB.T(
+                "Стажёр [X]: Оглушённых кадров рядом нет — иду за тобой!",
+                "Intern [X]: No subdued coders nearby — following you!"), 2.3f);
+        }
+
+        private void UpdateDroneBehavior(PlayerFPSController player, GameStateManager gsm, float dt)
+        {
+            switch (State)
+            {
+                case InternDroneState.MovingToCoder:
+                    if (_targetCoder == null || !_targetCoder.gameObject.activeInHierarchy || _targetCoder.State != CoderAIState.Subdued)
+                    {
+                        _targetCoder = null;
+                        State = InternDroneState.FollowPlayer;
+                        return;
+                    }
+
+                    Vector3 coderPos = _targetCoder.transform.position;
+                    if (MoveTowardsFlat(coderPos, HaulSpeed, 1.05f, dt))
+                    {
+                        PickUpCoder(_targetCoder, gsm);
+                    }
+                    break;
+
+                case InternDroneState.HaulingToDesk:
+                    if (_carriedCoder == null || !_carriedCoder.gameObject.activeInHierarchy)
+                    {
+                        _carriedCoder = null;
+                        State = InternDroneState.FollowPlayer;
+                        return;
+                    }
+
+                    KeepCarriedCoderOnTray();
+
+                    if (_targetDesk == null || _targetDesk.IsOccupied)
+                    {
+                        _targetDesk = FindNearestFreeDesk(transform.position);
+                        if (_targetDesk == null)
+                        {
+                            if (VeronikaBoothController.Instance != null)
+                            {
+                                State = InternDroneState.HaulingToVeronika;
+                                return;
+                            }
+                            ReleaseCarriedCoderSafely();
+                            State = InternDroneState.FollowPlayer;
+                            return;
+                        }
+                    }
+
+                    if (MoveTowardsFlat(_targetDesk.transform.position, HaulSpeed, 1.45f, dt))
+                    {
+                        DeliverCoderToDesk(_targetDesk, gsm);
+                    }
+                    break;
+
+                case InternDroneState.HaulingToVeronika:
+                    if (_carriedCoder == null || !_carriedCoder.gameObject.activeInHierarchy)
+                    {
+                        _carriedCoder = null;
+                        State = InternDroneState.FollowPlayer;
+                        return;
+                    }
+
+                    KeepCarriedCoderOnTray();
+
+                    var veronika = VeronikaBoothController.Instance;
+                    if (veronika == null)
+                    {
+                        ReleaseCarriedCoderSafely();
+                        State = InternDroneState.FollowPlayer;
+                        return;
+                    }
+
+                    if (MoveTowardsFlat(veronika.transform.position, HaulSpeed, 2.3f, dt))
+                    {
+                        DeliverCoderToVeronika(veronika, gsm);
+                    }
+                    break;
+
+                case InternDroneState.HighlightingTarget:
+                    _highlightHoldTimer -= dt;
+                    if (_highlightedPoi == null || !_highlightedPoi.gameObject.activeInHierarchy || _highlightHoldTimer <= 0f)
+                    {
+                        State = InternDroneState.FollowPlayer;
+                        return;
+                    }
+
+                    // Hover partway between player and POI so the player can see both drone and beacon
+                    Vector3 toPoi = _highlightedPoi.position - player.transform.position;
+                    Vector3 flatDir = new Vector3(toPoi.x, 0f, toPoi.z);
+                    float dist = flatDir.magnitude;
+                    Vector3 vantage = dist > 4.5f
+                        ? player.transform.position + flatDir.normalized * Mathf.Min(dist - 2.2f, 6.5f)
+                        : _highlightedPoi.position - flatDir.normalized * 1.6f;
+                    MoveTowardsFlat(vantage, FollowSpeed * 1.1f, 0.45f, dt);
+                    LookAtFlat(_highlightedPoi.position, dt * 8f);
+                    break;
+
+                default:
+                    Vector3 desired = player.transform.position - player.transform.forward * FollowDistance + player.transform.right * FollowSideOffset;
+                    float distToPlayer = Vector3.Distance(
+                        new Vector3(transform.position.x, 0f, transform.position.z),
+                        new Vector3(player.transform.position.x, 0f, player.transform.position.z));
+
+                    if (distToPlayer > 18f)
+                    {
+                        SnapNearPlayer(player.transform);
+                    }
+                    else
+                    {
+                        MoveTowardsFlat(desired, distToPlayer > 6f ? FollowSpeed * 1.45f : FollowSpeed, 0.35f, dt);
+                    }
+                    break;
+            }
+        }
+
+        private void PickUpCoder(VibeCoderNPC coder, GameStateManager gsm)
+        {
+            _carriedCoder = coder;
+            _targetCoder = null;
+            coder.State = CoderAIState.Carried;
+
+            var cols = coder.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) cols[i].enabled = false;
+            }
+
+            _targetDesk = FindNearestFreeDesk(transform.position);
+            if (_targetDesk != null)
+            {
+                State = InternDroneState.HaulingToDesk;
+            }
+            else if (VeronikaBoothController.Instance != null)
+            {
+                State = InternDroneState.HaulingToVeronika;
+            }
+            else
+            {
+                ReleaseCarriedCoderSafely();
+                State = InternDroneState.FollowPlayer;
+                return;
+            }
+
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, 0.75f, 1.2f);
+        }
+
+        private void KeepCarriedCoderOnTray()
+        {
+            if (_carriedCoder == null || _cargoMount == null) return;
+            _carriedCoder.transform.position = _cargoMount.position;
+            _carriedCoder.transform.rotation = Quaternion.LookRotation(transform.forward, Vector3.up);
+        }
+
+        private void DeliverCoderToDesk(InteractableStation desk, GameStateManager gsm)
+        {
+            var coder = _carriedCoder;
+            _carriedCoder = null;
+            _targetDesk = null;
+            State = InternDroneState.FollowPlayer;
+
+            if (coder == null || desk == null || gsm == null) return;
+
+            var cols = coder.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) cols[i].enabled = true;
+            }
+
+            desk.IsOccupied = true;
+            coder.SeatAtWorkstation(desk.transform.position + desk.transform.forward * 1.05f, desk.transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+            gsm.SeatedCodersCount++;
+            gsm.OnCoderHandled(coder.Species, false);
+            gsm.AddCash(75, LocalizationDB.FormatT(
+                "Стажёр посадил кадра в Опенспейс (+{0}% к выплатам)",
+                "Intern seated coder in Open-Space (+{0}% payouts)", gsm.SeatedCodersCount * 10));
+            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f, 1.08f);
+            if (gsm.Onboarding == OnboardingStep.SeatFirstGalley) gsm.AdvanceOnboarding(OnboardingStep.Done);
+        }
+
+        private void DeliverCoderToVeronika(VeronikaBoothController veronika, GameStateManager gsm)
+        {
+            var coder = _carriedCoder;
+            _carriedCoder = null;
+            State = InternDroneState.FollowPlayer;
+
+            if (coder == null || veronika == null || gsm == null) return;
+
+            // Safely hand off to Veronika without clobbering a coder already carried by the player.
+            if (gsm.CarriedCoder == null)
+            {
+                gsm.CarriedCoder = coder;
+                veronika.Interact(gameObject);
+            }
+            else
+            {
+                int bounty = Mathf.Max(40, Mathf.RoundToInt(coder.Species.Bounty * gsm.CashMultiplier * (coder.IsShiny ? 1.5f : 1f)));
+                gsm.TotalCodersSoldToHr++;
+                if (coder.IsShiny) gsm.ShinyCodersCaught++;
+                gsm.OnCoderHandled(coder.Species, true);
+                gsm.AddCash(bounty, LocalizationDB.T(
+                    "Стажёр сдал кадра Веронике",
+                    "Intern turned in coder to Veronika"));
+                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.8f, 1.05f);
+                Destroy(coder.gameObject);
+            }
+        }
+
+        private void ReleaseCarriedCoderSafely()
+        {
+            if (_carriedCoder == null) return;
+            var cols = _carriedCoder.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) cols[i].enabled = true;
+            }
+            _carriedCoder.DropFromCarry(transform.position + transform.forward * 0.9f);
+            _carriedCoder = null;
+        }
+
+        private bool MoveTowardsFlat(Vector3 targetPos, float speed, float stopRadius, float dt)
+        {
+            Vector3 current = transform.position;
+            Vector3 flatDelta = new Vector3(targetPos.x - current.x, 0f, targetPos.z - current.z);
+            float dist = flatDelta.magnitude;
+
+            float groundY = ResolveGroundY(current, targetPos.y);
+            if (dist <= stopRadius)
+            {
+                transform.position = new Vector3(current.x, Mathf.Lerp(current.y, groundY, dt * 8f), current.z);
+                return true;
+            }
+
+            Vector3 dir = flatDelta / dist;
+            float step = Mathf.Min(dist - stopRadius * 0.5f, speed * dt);
+            Vector3 next = current + dir * Mathf.Max(0f, step);
+            next.y = Mathf.Lerp(current.y, ResolveGroundY(next, targetPos.y), dt * 10f);
+            transform.position = next;
+
+            LookAtFlat(targetPos, dt * 9f);
+            return false;
+        }
+
+        private void LookAtFlat(Vector3 worldPos, float lerpFactor)
+        {
+            Vector3 dir = new Vector3(worldPos.x - transform.position.x, 0f, worldPos.z - transform.position.z);
+            if (dir.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Mathf.Clamp01(lerpFactor));
+            }
+        }
+
+        private float ResolveGroundY(Vector3 pos, float fallbackY)
+        {
+            Vector3 origin = new Vector3(pos.x, fallbackY + 1.4f, pos.z);
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 3.6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider != null && !hit.collider.transform.IsChildOf(transform))
+                {
+                    return hit.point.y;
+                }
+            }
+            return fallbackY;
+        }
+
+        private void UpdatePoiScanner(PlayerFPSController player, GameStateManager gsm, float dt)
+        {
+            _poiScanTimer -= dt;
+            if (_poiScanTimer <= 0f)
+            {
+                _poiScanTimer = 0.65f;
+                if (State != InternDroneState.HighlightingTarget)
+                {
+                    if (TryFindPriorityPoi(player.transform.position, gsm, out Transform poi, out string label, out bool isP1))
+                    {
+                        _highlightedPoi = poi;
+                        _highlightedPoiLabel = label;
+                        _highlightedPoiIsP1 = isP1;
+                    }
+                    else
+                    {
+                        _highlightedPoi = null;
+                        _highlightedPoiLabel = null;
+                        _highlightedPoiIsP1 = false;
+                    }
+                }
+            }
+
+            bool showMarker = _highlightedPoi != null && _highlightedPoi.gameObject.activeInHierarchy && !IsHaulingCoder;
+            if (_poiMarkerRoot != null)
+            {
+                _poiMarkerRoot.SetActive(showMarker);
+                if (showMarker)
+                {
+                    Vector3 p = _highlightedPoi.position;
+                    _poiMarkerRoot.transform.position = new Vector3(p.x, p.y + 0.08f, p.z);
+                    float pulse = 1f + Mathf.Sin(Time.time * 4.5f) * 0.14f;
+                    if (_poiRing != null)
+                    {
+                        _poiRing.localScale = new Vector3(1.1f * pulse, 0.04f, 1.1f * pulse);
+                        _poiRing.Rotate(0f, 55f * dt, 0f, Space.Self);
+                    }
+                    if (_poiBeam != null)
+                    {
+                        _poiBeam.localScale = new Vector3(0.08f, 1.6f + Mathf.Sin(Time.time * 3f) * 0.2f, 0.08f);
+                    }
+                    Color c = _highlightedPoiIsP1 ? new Color(1f, 0.24f, 0.18f) : new Color(0.25f, 0.92f, 1f);
+                    if (_poiMat != null)
+                    {
+                        SetMaterialColor(_poiMat, c, c * 2.2f);
+                    }
+                    if (_poiLight != null)
+                    {
+                        _poiLight.color = c;
+                        _poiLight.intensity = 1.6f + Mathf.Sin(Time.time * 6f) * 0.6f;
+                    }
+                }
+            }
+        }
+
+        private bool TryFindPriorityPoi(Vector3 playerPos, GameStateManager gsm, out Transform best, out string label, out bool isP1)
+        {
+            best = null;
+            label = null;
+            isP1 = false;
+            if (gsm == null) return false;
+
+            var stations = FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+
+            // Priority 1: Active P1 Outage (ServerRack or BugTerminal)
+            if (gsm.InOutage)
+            {
+                float bestDist = PoiScanRadius;
+                for (int i = 0; i < stations.Length; i++)
+                {
+                    var st = stations[i];
+                    if (st == null) continue;
+                    if (st.Kind != StationKind.ServerRack && st.Kind != StationKind.BugTerminal) continue;
+                    float d = Vector3.Distance(playerPos, st.transform.position);
+                    if (d < bestDist)
+                    {
+                        bestDist = d;
+                        best = st.transform;
+                        label = LocalizationDB.T("АВАРИЯ P1 — Серверная", "P1 OUTAGE — Server Rack");
+                        isP1 = true;
+                    }
+                }
+                if (best != null) return true;
+            }
+
+            // Priority 2: Unrepaired North Elevator Panel (if player can solder it or is close)
+            if (!gsm.ElevatorRepaired)
+            {
+                for (int i = 0; i < stations.Length; i++)
+                {
+                    var st = stations[i];
+                    if (st == null || st.Kind != StationKind.NorthElevatorPanel) continue;
+                    float d = Vector3.Distance(playerPos, st.transform.position);
+                    if (d < PoiScanRadius && (gsm.NorthUnlocked || d < 14f))
+                    {
+                        best = st.transform;
+                        label = LocalizationDB.T("Щиток Северного лифта", "North Elevator Panel");
+                        isP1 = false;
+                        return true;
+                    }
+                }
+            }
+
+            // Priority 3: Nearest Rare/Epic/Legendary/Shiny VibeCoder
+            var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            float bestCoderDist = PoiScanRadius;
+            for (int i = 0; i < coders.Length; i++)
+            {
+                var c = coders[i];
+                if (c == null || !c.gameObject.activeInHierarchy) continue;
+                if (c.State == CoderAIState.SeatedAtDesk || c.State == CoderAIState.Carried) continue;
+                bool valuable = c.IsShiny || c.Species.Rarity == VibeCoderRarity.Rare ||
+                    c.Species.Rarity == VibeCoderRarity.Epic || c.Species.Rarity == VibeCoderRarity.Legendary ||
+                    c.Species.Rarity == VibeCoderRarity.Elite;
+                if (!valuable) continue;
+
+                float d = Vector3.Distance(playerPos, c.transform.position);
+                if (d < bestCoderDist)
+                {
+                    bestCoderDist = d;
+                    best = c.transform;
+                    label = c.IsShiny
+                        ? LocalizationDB.T("Шайни-кодер!", "Shiny Vibe Coder!")
+                        : LocalizationDB.T("Редкий вайб-кодер", "Rare Vibe Coder");
+                    isP1 = false;
+                }
+            }
+
+            return best != null;
+        }
+
+        private VibeCoderNPC FindBestSubduedCoder(PlayerFPSController player)
+        {
+            var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            Camera cam = player.PlayerCamera;
+            VibeCoderNPC best = null;
+            float bestScore = float.MaxValue;
+
+            for (int i = 0; i < coders.Length; i++)
+            {
+                var c = coders[i];
+                if (c == null || !c.gameObject.activeInHierarchy) continue;
+                if (c.State != CoderAIState.Subdued) continue;
+                if (GameStateManager.Instance != null && ReferenceEquals(GameStateManager.Instance.CarriedCoder, c)) continue;
+
+                float dist = Vector3.Distance(player.transform.position, c.transform.position);
+                if (dist > CommandSearchRadius) continue;
+
+                float score = dist;
+                if (cam != null)
+                {
+                    Vector3 dir = (c.transform.position + Vector3.up * 0.7f - cam.transform.position).normalized;
+                    float dot = Vector3.Dot(cam.transform.forward, dir);
+                    if (dot > 0.85f) score *= 0.35f; // Strong preference for coder under crosshair
+                }
+
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = c;
+                }
+            }
+
+            return best;
+        }
+
+        private InteractableStation FindNearestFreeDesk(Vector3 origin)
+        {
+            var stations = FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+            InteractableStation best = null;
+            float bestDist = float.MaxValue;
+
+            for (int i = 0; i < stations.Length; i++)
+            {
+                var st = stations[i];
+                if (st == null || st.Kind != StationKind.GalleyWorkstation || st.IsOccupied) continue;
+                float d = Vector3.Distance(origin, st.transform.position);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = st;
+                }
+            }
+
+            return best;
+        }
+
+        private void UpdateProceduralAnimation(float dt)
+        {
+            if (_visualRoot == null) return;
+
+            // Wheel rotation from actual horizontal travel
+            Vector3 delta = transform.position - _lastPosition;
+            _lastPosition = transform.position;
+            float flatSpeed = new Vector3(delta.x, 0f, delta.z).magnitude / Mathf.Max(0.0001f, dt);
+            float wheelDeg = flatSpeed * 320f * dt;
+            for (int i = 0; i < _wheels.Count; i++)
+            {
+                if (_wheels[i] != null) _wheels[i].Rotate(wheelDeg, 0f, 0f, Space.Self);
+            }
+
+            // Happy salute spin when player triggers [V] Sync Ritual
+            if (_saluteSpinTimer > 0f)
+            {
+                _saluteSpinTimer -= dt;
+                _visualRoot.transform.Rotate(0f, 480f * dt, 0f, Space.Self);
+            }
+            else
+            {
+                _visualRoot.transform.localRotation = Quaternion.Slerp(_visualRoot.transform.localRotation, Quaternion.identity, dt * 8f);
+            }
+
+            // Rotating emergency beacon
+            if (_beaconSpinner != null)
+            {
+                float spinRate = _highlightedPoiIsP1 ? 420f : (IsHaulingCoder ? 240f : 110f);
+                _beaconSpinner.Rotate(0f, spinRate * dt, 0f, Space.Self);
+            }
+
+            // Gentle antenna bob
+            if (_antennaTip != null)
+            {
+                float sway = Mathf.Sin(Time.time * 4.2f) * 0.03f;
+                _antennaTip.localPosition = new Vector3(sway, 0.34f, 0f);
+            }
+
+            // Clamps close around cargo when hauling
+            float clampAngle = IsHaulingCoder ? 18f : -22f;
+            if (_clampLeft != null)
+                _clampLeft.localRotation = Quaternion.Slerp(_clampLeft.localRotation, Quaternion.Euler(0f, clampAngle, 0f), dt * 8f);
+            if (_clampRight != null)
+                _clampRight.localRotation = Quaternion.Slerp(_clampRight.localRotation, Quaternion.Euler(0f, -clampAngle, 0f), dt * 8f);
+
+            // CRT head looks toward POI or gently bobs
+            if (_headPivot != null)
+            {
+                float bob = Mathf.Sin(Time.time * 3.1f) * 0.02f;
+                _headPivot.localPosition = new Vector3(0f, 0.78f + bob, 0.06f);
+            }
+
+            // Eye color & blink
+            _blinkTimer -= dt;
+            bool blinking = _blinkTimer < 0.11f;
+            if (_blinkTimer <= 0f) _blinkTimer = UnityEngine.Random.Range(2.4f, 5.2f);
+
+            Color stateColor = _highlightedPoiIsP1
+                ? new Color(1f, 0.25f, 0.2f)
+                : IsHaulingCoder
+                    ? new Color(0.28f, 0.96f, 0.52f)
+                    : State == InternDroneState.HighlightingTarget
+                        ? new Color(1f, 0.78f, 0.22f)
+                        : new Color(0.24f, 0.9f, 1f);
+
+            if (_eyeMaterial != null)
+            {
+                float mul = blinking ? 0.12f : 2.1f;
+                SetMaterialColor(_eyeMaterial, stateColor, stateColor * mul);
+            }
+            if (_beaconLight != null)
+            {
+                _beaconLight.color = _highlightedPoiIsP1 ? new Color(1f, 0.25f, 0.15f) : new Color(1f, 0.72f, 0.2f);
+                _beaconLight.intensity = _highlightedPoiIsP1
+                    ? 2.2f + Mathf.Sin(Time.time * 12f) * 0.9f
+                    : 1.0f + Mathf.Sin(Time.time * 4f) * 0.35f;
+            }
+
+            // Floating status badge faces camera
+            if (_statusLabel != null)
+            {
+                bool showTag = State != InternDroneState.FollowPlayer;
+                _statusLabel.gameObject.SetActive(showTag);
+                if (showTag)
+                {
+                    _statusLabel.text = CurrentStatusLabel;
+                    var cam = Camera.main;
+                    if (cam != null)
+                    {
+                        _statusLabel.transform.rotation = Quaternion.LookRotation(_statusLabel.transform.position - cam.transform.position);
+                    }
+                }
+            }
+        }
+
+        private void SetVisualsVisible(bool visible)
+        {
+            if (_visualRoot != null) _visualRoot.SetActive(visible);
+            if (!visible && _poiMarkerRoot != null) _poiMarkerRoot.SetActive(false);
+        }
+
+        private void BuildProceduralVisuals()
+        {
+            _visualRoot = new GameObject("InternDrone_Visual");
+            _visualRoot.transform.SetParent(transform, false);
+
+            Material chassisMat = CreateUrpLitMaterial(new Color(0.76f, 0.74f, 0.67f), 0.15f, 0.42f); // 90s beige metal
+            Material darkMetalMat = CreateUrpLitMaterial(new Color(0.18f, 0.20f, 0.23f), 0.65f, 0.55f);
+            Material accentBlueMat = CreateUrpLitMaterial(new Color(0.14f, 0.46f, 0.76f), 0.25f, 0.55f);
+            Material screenMat = CreateUrpLitMaterial(new Color(0.05f, 0.08f, 0.10f), 0.1f, 0.85f);
+            Material rubberMat = CreateUrpLitMaterial(new Color(0.10f, 0.10f, 0.11f), 0.05f, 0.2f);
+            _eyeMaterial = CreateUrpLitMaterial(new Color(0.24f, 0.9f, 1f), 0f, 0.9f, new Color(0.24f, 0.9f, 1f) * 2f);
+            _beaconDomeMat = CreateUrpLitMaterial(new Color(1f, 0.62f, 0.12f), 0.1f, 0.85f, new Color(1f, 0.52f, 0.06f) * 1.4f);
+
+            // Lower rolling trolley tray
+            CreatePart("LowerTray", PrimitiveType.Cube, _visualRoot.transform,
+                new Vector3(0f, 0.18f, 0f), new Vector3(0.68f, 0.06f, 0.82f), Quaternion.identity, chassisMat);
+
+            // Upper trolley shelf
+            CreatePart("UpperTray", PrimitiveType.Cube, _visualRoot.transform,
+                new Vector3(0f, 0.52f, 0f), new Vector3(0.66f, 0.06f, 0.78f), Quaternion.identity, accentBlueMat);
+
+            // 4 vertical corner struts
+            float sx = 0.28f;
+            float sz = 0.34f;
+            CreatePart("StrutFL", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(-sx, 0.36f, sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
+            CreatePart("StrutFR", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(sx, 0.36f, sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
+            CreatePart("StrutBL", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(-sx, 0.36f, -sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
+            CreatePart("StrutBR", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(sx, 0.36f, -sz), new Vector3(0.04f, 0.19f, 0.04f), Quaternion.identity, darkMetalMat);
+
+            // Rear push handle
+            CreatePart("PushHandleL", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(-0.26f, 0.68f, -0.37f), new Vector3(0.035f, 0.16f, 0.035f), Quaternion.Euler(-16f, 0f, 0f), darkMetalMat);
+            CreatePart("PushHandleR", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(0.26f, 0.68f, -0.37f), new Vector3(0.035f, 0.16f, 0.035f), Quaternion.Euler(-16f, 0f, 0f), darkMetalMat);
+            CreatePart("PushHandleBar", PrimitiveType.Cylinder, _visualRoot.transform, new Vector3(0f, 0.82f, -0.41f), new Vector3(0.038f, 0.28f, 0.038f), Quaternion.Euler(0f, 0f, 90f), rubberMat);
+
+            // 4 spinning caster wheels
+            Vector3[] wheelOffsets =
+            {
+                new Vector3(-0.28f, 0.08f, 0.30f),
+                new Vector3(0.28f, 0.08f, 0.30f),
+                new Vector3(-0.28f, 0.08f, -0.30f),
+                new Vector3(0.28f, 0.08f, -0.30f)
+            };
+            for (int i = 0; i < wheelOffsets.Length; i++)
+            {
+                var w = CreatePart($"Wheel_{i}", PrimitiveType.Cylinder, _visualRoot.transform,
+                    wheelOffsets[i], new Vector3(0.15f, 0.045f, 0.15f), Quaternion.Euler(0f, 0f, 90f), rubberMat);
+                _wheels.Add(w.transform);
+            }
+
+            // Cargo mount + clamps for hauling subdued coders
+            var mountGo = new GameObject("CargoMount");
+            mountGo.transform.SetParent(_visualRoot.transform, false);
+            mountGo.transform.localPosition = new Vector3(0f, 0.56f, 0.10f);
+            _cargoMount = mountGo.transform;
+
+            _clampLeft = CreatePart("ClampL", PrimitiveType.Cube, _visualRoot.transform,
+                new Vector3(-0.34f, 0.64f, 0.22f), new Vector3(0.05f, 0.12f, 0.34f), Quaternion.identity, darkMetalMat).transform;
+            _clampRight = CreatePart("ClampR", PrimitiveType.Cube, _visualRoot.transform,
+                new Vector3(0.34f, 0.64f, 0.22f), new Vector3(0.05f, 0.12f, 0.34f), Quaternion.identity, darkMetalMat).transform;
+
+            // CRT Monitor Head
+            var headGo = new GameObject("CRT_Head");
+            headGo.transform.SetParent(_visualRoot.transform, false);
+            headGo.transform.localPosition = new Vector3(0f, 0.78f, 0.06f);
+            _headPivot = headGo.transform;
+
+            CreatePart("Neck", PrimitiveType.Cylinder, _headPivot, new Vector3(0f, -0.16f, 0f), new Vector3(0.09f, 0.10f, 0.09f), Quaternion.identity, darkMetalMat);
+            CreatePart("MonitorBody", PrimitiveType.Cube, _headPivot, Vector3.zero, new Vector3(0.42f, 0.32f, 0.34f), Quaternion.identity, chassisMat);
+            CreatePart("MonitorScreen", PrimitiveType.Cube, _headPivot, new Vector3(0f, 0f, 0.165f), new Vector3(0.34f, 0.24f, 0.03f), Quaternion.identity, screenMat);
+            CreatePart("EyeLeft", PrimitiveType.Cube, _headPivot, new Vector3(-0.085f, 0.02f, 0.184f), new Vector3(0.075f, 0.055f, 0.015f), Quaternion.identity, _eyeMaterial);
+            CreatePart("EyeRight", PrimitiveType.Cube, _headPivot, new Vector3(0.085f, 0.02f, 0.184f), new Vector3(0.075f, 0.055f, 0.015f), Quaternion.identity, _eyeMaterial);
+            CreatePart("SmileBar", PrimitiveType.Cube, _headPivot, new Vector3(0f, -0.06f, 0.184f), new Vector3(0.14f, 0.02f, 0.015f), Quaternion.identity, _eyeMaterial);
+
+            // Rotating emergency beacon (Мигалка) on top of CRT
+            CreatePart("BeaconBase", PrimitiveType.Cylinder, _headPivot, new Vector3(0f, 0.18f, 0f), new Vector3(0.14f, 0.03f, 0.14f), Quaternion.identity, darkMetalMat);
+            var spinnerGo = new GameObject("BeaconSpinner");
+            spinnerGo.transform.SetParent(_headPivot, false);
+            spinnerGo.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+            _beaconSpinner = spinnerGo.transform;
+
+            CreatePart("BeaconDome", PrimitiveType.Sphere, _beaconSpinner, Vector3.zero, new Vector3(0.13f, 0.14f, 0.13f), Quaternion.identity, _beaconDomeMat);
+            var lightGo = new GameObject("BeaconLight");
+            lightGo.transform.SetParent(_beaconSpinner, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.06f, 0.06f);
+            _beaconLight = lightGo.AddComponent<Light>();
+            _beaconLight.type = LightType.Point;
+            _beaconLight.range = 5.5f;
+            _beaconLight.intensity = 1.1f;
+            _beaconLight.color = new Color(1f, 0.72f, 0.2f);
+            _beaconLight.shadows = LightShadows.None;
+
+            // Telescopic antenna
+            var antRoot = new GameObject("AntennaRoot");
+            antRoot.transform.SetParent(_headPivot, false);
+            antRoot.transform.localPosition = new Vector3(0.16f, 0.16f, -0.08f);
+            CreatePart("AntennaMast", PrimitiveType.Cylinder, antRoot.transform, new Vector3(0f, 0.17f, 0f), new Vector3(0.016f, 0.17f, 0.016f), Quaternion.identity, darkMetalMat);
+            _antennaTip = CreatePart("AntennaTip", PrimitiveType.Sphere, antRoot.transform, new Vector3(0f, 0.34f, 0f), new Vector3(0.05f, 0.05f, 0.05f), Quaternion.identity, _eyeMaterial).transform;
+
+            // Compact floating status label (only shown when executing an order)
+            var labelGo = new GameObject("StatusLabel");
+            labelGo.transform.SetParent(_visualRoot.transform, false);
+            labelGo.transform.localPosition = new Vector3(0f, 1.38f, 0f);
+            _statusLabel = labelGo.AddComponent<TextMesh>();
+            _statusLabel.characterSize = 0.045f;
+            _statusLabel.fontSize = 36;
+            _statusLabel.anchor = TextAnchor.MiddleCenter;
+            _statusLabel.alignment = TextAlignment.Center;
+            _statusLabel.color = new Color(0.85f, 0.96f, 1f);
+            labelGo.SetActive(false);
+        }
+
+        private void BuildPoiMarker()
+        {
+            _poiMarkerRoot = new GameObject("InternDrone_PoiMarker");
+            DontDestroyOnLoad(_poiMarkerRoot);
+            _poiMat = CreateUrpLitMaterial(new Color(0.25f, 0.92f, 1f), 0f, 0.9f, new Color(0.25f, 0.92f, 1f) * 2.1f);
+
+            _poiRing = CreatePart("PoiRing", PrimitiveType.Cylinder, _poiMarkerRoot.transform,
+                new Vector3(0f, 0.03f, 0f), new Vector3(1.1f, 0.04f, 1.1f), Quaternion.identity, _poiMat).transform;
+            _poiBeam = CreatePart("PoiBeam", PrimitiveType.Cylinder, _poiMarkerRoot.transform,
+                new Vector3(0f, 1.6f, 0f), new Vector3(0.08f, 1.6f, 0.08f), Quaternion.identity, _poiMat).transform;
+
+            var lGo = new GameObject("PoiLight");
+            lGo.transform.SetParent(_poiMarkerRoot.transform, false);
+            lGo.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+            _poiLight = lGo.AddComponent<Light>();
+            _poiLight.type = LightType.Point;
+            _poiLight.range = 6f;
+            _poiLight.intensity = 1.6f;
+            _poiLight.shadows = LightShadows.None;
+
+            _poiMarkerRoot.SetActive(false);
+        }
+
+        private GameObject CreatePart(string partName, PrimitiveType type, Transform parent, Vector3 localPos, Vector3 localScale, Quaternion localRot, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = partName;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            go.transform.localScale = localScale;
+
+            var col = go.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+
+            var rend = go.GetComponent<Renderer>();
+            if (rend != null && mat != null) rend.sharedMaterial = mat;
+            return go;
+        }
+
+        private Material CreateUrpLitMaterial(Color baseColor, float metallic, float smoothness, Color? emission = null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+
+            var mat = new Material(shader);
+            SetMaterialColor(mat, baseColor, emission);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", smoothness);
+            _ownedMaterials.Add(mat);
+            return mat;
+        }
+
+        private static void SetMaterialColor(Material mat, Color baseColor, Color? emission)
+        {
+            if (mat == null) return;
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
+            if (emission.HasValue && mat.HasProperty("_EmissionColor"))
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", emission.Value);
+            }
+        }
+    }
+}

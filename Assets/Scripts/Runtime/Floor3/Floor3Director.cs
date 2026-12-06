@@ -2,6 +2,7 @@ using System;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
 using UnityEngine;
 
 namespace HowToVibeCoder.Floor3
@@ -78,7 +79,9 @@ namespace HowToVibeCoder.Floor3
         public bool CollectFuse(int index)
         {
             if (index < 0 || index > 2 || (FuseMask & (1 << index)) != 0) return false;
-            FuseMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f); return true;
+            FuseMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
+            GameStateManager.Instance?.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered"));
+            return true;
         }
         public void RepairPower()
         {
@@ -111,7 +114,7 @@ namespace HowToVibeCoder.Floor3
         public void BeginBoss()
         {
             if (!ReadyForBoss) { Banner("Нужны питание, биржевая линия и три ветки охлаждения.", "Restore power, the exchange feed and all three cooling loops."); return; }
-            if (Boss) { if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
+            if (Boss) { ApplyBossCoopScaling(); if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
         public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Ферма остыла. Забери расчёт у Кристины и подпиши акт.", "Farm cooled down. Settle with Kristina and sign the report."); }
         public void Settle(int choice)
@@ -120,7 +123,8 @@ namespace HowToVibeCoder.Floor3
             if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
             if (choice < 1 || choice > 2) return;
             Verdict = choice;
-            int amount = choice == 1 ? 1400 : Mathf.RoundToInt(1400 * TokenRate);
+            int baseAmount = choice == 1 ? 6000 : Mathf.RoundToInt(6000 * TokenRate);
+            int amount = ScaleFloor3Payout(baseAmount);
             GameStateManager.Instance.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
         }
         public void CompleteFloor()
@@ -130,7 +134,23 @@ namespace HowToVibeCoder.Floor3
             Finished = true; OnCompleted?.Invoke();
         }
         public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
-        private static void Reward() => GameStateManager.Instance.AddCash(200, LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
+        private void ApplyBossCoopScaling()
+        {
+            if (!Boss || Boss.Active || Boss.Defeated) return;
+            float eliteMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().EliteHpMultiplier : 1f;
+            float scaled = Mathf.Round(6000f * EconomyProgressionConfig.GetEnemyHpScale() * eliteMult);
+            Boss.MaxHealth = scaled;
+            Boss.Health = scaled;
+        }
+        private static int ScaleFloor3Payout(int baseSoloAmount)
+        {
+            var gsm = GameStateManager.Instance;
+            float coopScale = EconomyProgressionConfig.GetCashFlowScale();
+            float pactMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().RewardMultiplier : 1f;
+            int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
+            return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
+        }
+        private static void Reward() => GameStateManager.Instance.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
         private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         [Serializable] private sealed class Save { public int FlowVersion; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,

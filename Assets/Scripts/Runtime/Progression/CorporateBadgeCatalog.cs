@@ -1,0 +1,583 @@
+using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Core;
+using UnityEngine;
+
+namespace HowToVibeCoder.Progression
+{
+    public enum BadgeRarity
+    {
+        Common = 0,
+        Rare = 1,
+        Epic = 2
+    }
+
+    public enum ConsumableId
+    {
+        Coffee3In1 = 0,
+        AntiBugSpray = 1,
+        BackupFloppy1998 = 2,
+        RosinFlux = 3,
+        DeadlineBar = 4
+    }
+
+    public enum KpiPactId
+    {
+        CrunchWeek = 0,
+        StrictAudit = 1,
+        LegacyMonolith = 2,
+        ZeroBudget = 3,
+        FridayDeploy = 4,
+        NoGoldenParachute = 5
+    }
+
+    [Flags]
+    public enum BadgeSpecialFlags
+    {
+        None = 0,
+        TeamProximityBonus = 1 << 0,     // Best Teamlead Mug: bonus near ally or solo drone
+        Lucky777DoubleChance = 1 << 1,   // Lucky 3.5" Floppy: 25% double 777/rig, 75% Windows error SFX
+        CameraGrace10s = 1 << 2,         // Expired NDA: SB cameras ignore first 10s of alarm
+        HighStyleStaticDash = 1 << 3,    // Cooler-Punk 90s: S/S+ dashes shock with static
+        FirstShotSwapBonus = 1 << 4,     // Dialup Card: +25% first shot after weapon switch
+        Last3MinPayoutBonus = 1 << 5,    // Overtime Voucher: +18% cash in final 3 minutes
+        ShredderCashBonus = 1 << 6       // Director Rubber Stamp: +25% cash when shredding badges
+    }
+
+    /// <summary>
+    /// Passive bonuses granted by a corporate badge. Additive deltas (0.12f = +12%).
+    /// </summary>
+    [Serializable]
+    public struct BadgePassiveModifiers
+    {
+        public float ReloadSpeedBonus;
+        public float DeskIncomeBonus;
+        public float BossAndSbDamageBonus;
+        public float CommonCoderCashDelta;
+        public float TechDebtGrowthDelta;
+        public float SecurityGainDelta;
+        public float ContractPayoutBonus;
+        public float StylePointsBonus;
+        public float SolderOverheatDelta;
+        public float SynergyDamageBonus;
+        public float PanelRepairSpeedBonus;
+        public float CarrySpeedBonus;
+        public float TurretDamageTakenDelta;
+        public float MeleeCritBonus;
+        public float ConsumableDurationBonus;
+        public int BonusMaxHp;
+        public float PagerCooldownDelta;
+        public BadgeSpecialFlags SpecialFlags;
+    }
+
+    /// <summary>
+    /// Definition of one corporate passive badge (15 total), shreddable for cash.
+    /// </summary>
+    [Serializable]
+    public sealed class CorporateBadgeDef
+    {
+        public string Id;
+        public BadgeRarity Rarity;
+        public string NameRu;
+        public string NameEn;
+        public string EffectRu;
+        public string EffectEn;
+        public int ShopPrice;
+        public int ShredCashValue;
+        public BadgePassiveModifiers Modifiers;
+
+        public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
+        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn);
+    }
+
+    /// <summary>
+    /// Definition of one active tactical consumable (5 total).
+    /// </summary>
+    [Serializable]
+    public sealed class ConsumableDef
+    {
+        public ConsumableId Id;
+        public string NameRu;
+        public string NameEn;
+        public string EffectRu;
+        public string EffectEn;
+        public int ShopPrice;
+        public int MaxCarry;
+        public float DurationSeconds;
+        public float CooldownSeconds;
+        public bool InstantEffect;
+
+        public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
+        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn);
+    }
+
+    /// <summary>
+    /// Definition of one endgame "KPI-Pact" challenge modifier (6 total).
+    /// </summary>
+    [Serializable]
+    public sealed class KpiPactDef
+    {
+        public KpiPactId Id;
+        public string NameRu;
+        public string NameEn;
+        public string DescriptionRu;
+        public string DescriptionEn;
+        public float RewardMultiplierDelta;     // e.g. +0.25f => +25% reward
+        public float SecurityMultiplierDelta;   // e.g. +0.30f => +30% SB pressure
+        public float TechDebtMultiplierDelta;   // e.g. +0.30f => +30% TechDebt speed
+        public float ConsumablePriceDelta;      // e.g. +0.35f => +35% consumable price
+        public float EliteHpMultiplierDelta;    // e.g. +0.25f => +25% elite HP
+        public float SoftWipeRetentionOverride; // 0 = default (0.70f), >0 overrides retention (e.g. 0.50f)
+        public bool UnlocksGoldenSkins;
+
+        public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
+        public string LocalizedDescription => LocalizationDB.T(DescriptionRu, DescriptionEn);
+    }
+
+    /// <summary>
+    /// Authoritative catalog of 15 Corporate Badges, 5 Consumables, and 6 KPI-Pact modifiers.
+    /// </summary>
+    public static class CorporateBadgeCatalog
+    {
+        public static readonly CorporateBadgeDef[] Badges =
+        {
+            new CorporateBadgeDef
+            {
+                Id = "mug_best_teamlead",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Кружка «Лучший тимлид»",
+                NameEn = "\"Best Team Lead\" Mug",
+                EffectRu = "+12% скорости перезарядки и +10% дохода столов, если рядом напарник или дрон-стажёр.",
+                EffectEn = "+12% reload speed and +10% desk income when near a teammate or Intern Drone.",
+                ShopPrice = 340,
+                ShredCashValue = 220,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    ReloadSpeedBonus = 0.12f,
+                    DeskIncomeBonus = 0.10f,
+                    SpecialFlags = BadgeSpecialFlags.TeamProximityBonus
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "wrinkled_tie",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Помятый галстук",
+                NameEn = "Wrinkled Necktie",
+                EffectRu = "+15% урона по боссам и СБ в костюмах, но −5% кэша с обычных кодеров.",
+                EffectEn = "+15% damage vs bosses and suited SB guards, but -5% cash from common coders.",
+                ShopPrice = 360,
+                ShredCashValue = 240,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    BossAndSbDamageBonus = 0.15f,
+                    CommonCoderCashDelta = -0.05f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "lucky_floppy_35",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Дискета 3.5\" на удачу",
+                NameEn = "Lucky 3.5\" Floppy",
+                EffectRu = "25% шанс удвоить выигрыш автомата 777 / майнинг-рига, 75% — звук ошибки Windows.",
+                EffectEn = "25% chance to double 777 slot / mining rig payouts, 75% chance of Windows error chime.",
+                ShopPrice = 390,
+                ShredCashValue = 260,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    SpecialFlags = BadgeSpecialFlags.Lucky777DoubleChance
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "expired_nda",
+                Rarity = BadgeRarity.Epic,
+                NameRu = "Просроченный NDA",
+                NameEn = "Expired NDA",
+                EffectRu = "Камеры СБ игнорят первые 10 сек тревоги; можно сжечь в шредере за $300 ради смены билда.",
+                EffectEn = "SB cameras ignore the first 10s of alarm; shred for $300 to pivot your build.",
+                ShopPrice = 440,
+                ShredCashValue = 300,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    SecurityGainDelta = -0.10f,
+                    SpecialFlags = BadgeSpecialFlags.CameraGrace10s
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "cooler_punk_90s",
+                Rarity = BadgeRarity.Epic,
+                NameRu = "Кулер-панк 90-х",
+                NameEn = "90s Cooler-Punk",
+                EffectRu = "На ранге S/S+ рывки бьют статикой, а Техдолг растёт на 20% медленнее.",
+                EffectEn = "At S/S+ Style rank, dashes shock with static and Tech Debt grows 20% slower.",
+                ShopPrice = 480,
+                ShredCashValue = 320,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    TechDebtGrowthDelta = -0.20f,
+                    SynergyDamageBonus = 0.12f,
+                    SpecialFlags = BadgeSpecialFlags.HighStyleStaticDash
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "golden_pager_96",
+                Rarity = BadgeRarity.Common,
+                NameRu = "Пейджер из 96-го",
+                NameEn = "1996 Belt Pager",
+                EffectRu = "−20% перезарядки Пейджера Крыши и +8% скорости переноски.",
+                EffectEn = "-20% Roof Pager cooldown and +8% carry movement speed.",
+                ShopPrice = 310,
+                ShredCashValue = 210,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    PagerCooldownDelta = -0.20f,
+                    CarrySpeedBonus = 0.08f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "canteen_coupon",
+                Rarity = BadgeRarity.Common,
+                NameRu = "Талон в столовую",
+                NameEn = "Cafeteria Meal Ticket",
+                EffectRu = "+15 макс. HP и +25% длительности всех расходников.",
+                EffectEn = "+15 max HP and +25% duration on all consumables.",
+                ShopPrice = 280,
+                ShredCashValue = 180,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    BonusMaxHp = 15,
+                    ConsumableDurationBonus = 0.25f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "sysadmin_comb",
+                Rarity = BadgeRarity.Common,
+                NameRu = "Расчёска сисадмина",
+                NameEn = "Sysadmin Beard Comb",
+                EffectRu = "+25% скорости починки щитков и хотфиксов аварий P1 в Серверной.",
+                EffectEn = "+25% electrical panel repair and P1 hotfix speed in Server Room.",
+                ShopPrice = 340,
+                ShredCashValue = 230,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    PanelRepairSpeedBonus = 0.25f,
+                    TechDebtGrowthDelta = -0.08f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "pentium_mmx_keychain",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Брелок из Pentium MMX",
+                NameEn = "Pentium MMX Keychain",
+                EffectRu = "−15% перегрева Паяльника и +15% урона элементальных синергий.",
+                EffectEn = "-15% Soldering Iron overheat and +15% elemental synergy damage.",
+                ShopPrice = 370,
+                ShredCashValue = 250,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    SolderOverheatDelta = -0.15f,
+                    SynergyDamageBonus = 0.15f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "laminated_pass_98",
+                Rarity = BadgeRarity.Common,
+                NameRu = "Ламинированный пропуск 98",
+                NameEn = "Laminated 1998 Badge",
+                EffectRu = "−15% скорости набора внимания СБ и +10% скорости переноски кодеров.",
+                EffectEn = "-15% SB heat buildup and +10% coder carry speed.",
+                ShopPrice = 330,
+                ShredCashValue = 220,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    SecurityGainDelta = -0.15f,
+                    CarrySpeedBonus = 0.10f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "cdr_coaster",
+                Rarity = BadgeRarity.Common,
+                NameRu = "Подставка из CD-R",
+                NameEn = "CD-R Desk Coaster",
+                EffectRu = "+12% выплат по контрактам и +10% прироста очков Стиля.",
+                EffectEn = "+12% contract payouts and +10% Style point gain.",
+                ShopPrice = 300,
+                ShredCashValue = 200,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    ContractPayoutBonus = 0.12f,
+                    StylePointsBonus = 0.10f
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "crt_cactus_pin",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Значок «Кактус у ЭЛТ»",
+                NameEn = "CRT Cactus Pin",
+                EffectRu = "−15% урона от турелей и дронов СБ, +10 макс. HP.",
+                EffectEn = "-15% damage taken from SB turrets and drones, +10 max HP.",
+                ShopPrice = 360,
+                ShredCashValue = 240,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    TurretDamageTakenDelta = -0.15f,
+                    BonusMaxHp = 10
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "dialup_business_card",
+                Rarity = BadgeRarity.Rare,
+                NameRu = "Визитка диалапщика",
+                NameEn = "Dial-Up Business Card",
+                EffectRu = "Первый выстрел после смены ствола наносит +25% урона; +12% к очкам Стиля.",
+                EffectEn = "First hit after weapon swap deals +25% damage; +12% Style points.",
+                ShopPrice = 400,
+                ShredCashValue = 270,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    StylePointsBonus = 0.12f,
+                    SpecialFlags = BadgeSpecialFlags.FirstShotSwapBonus
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "overtime_voucher",
+                Rarity = BadgeRarity.Epic,
+                NameRu = "Талон на овертайм",
+                NameEn = "Overtime Voucher",
+                EffectRu = "+18% к выплатам на последних 3 минутах этажа, но +10% к росту Техдолга.",
+                EffectEn = "+18% payouts during the final 3 minutes of a floor, but +10% Tech Debt growth.",
+                ShopPrice = 420,
+                ShredCashValue = 280,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    TechDebtGrowthDelta = 0.10f,
+                    ContractPayoutBonus = 0.08f,
+                    SpecialFlags = BadgeSpecialFlags.Last3MinPayoutBonus
+                }
+            },
+            new CorporateBadgeDef
+            {
+                Id = "director_rubber_stamp",
+                Rarity = BadgeRarity.Epic,
+                NameRu = "Печать «УТВЕРЖДЕНО»",
+                NameEn = "\"APPROVED\" Rubber Stamp",
+                EffectRu = "Утилизация бейджей в шредере даёт +25% кэша; +12% крит-шанса в ближнем бою.",
+                EffectEn = "Shredding badges grants +25% extra cash; +12% melee critical chance.",
+                ShopPrice = 500,
+                ShredCashValue = 350,
+                Modifiers = new BadgePassiveModifiers
+                {
+                    MeleeCritBonus = 0.12f,
+                    SpecialFlags = BadgeSpecialFlags.ShredderCashBonus
+                }
+            }
+        };
+
+        public static readonly ConsumableDef[] Consumables =
+        {
+            new ConsumableDef
+            {
+                Id = ConsumableId.Coffee3In1,
+                NameRu = "Кофе 3-в-1",
+                NameEn = "3-in-1 Instant Coffee",
+                EffectRu = "+40% стамины и +35% скорости перезарядки на 12 сек; первые 4 сек лёгкий «кофеиновый тремор».",
+                EffectEn = "+40% stamina and +35% reload speed for 12s; mild caffeine tremor for the first 4s.",
+                ShopPrice = 65,
+                MaxCarry = 4,
+                DurationSeconds = 12f,
+                CooldownSeconds = 15f,
+                InstantEffect = false
+            },
+            new ConsumableDef
+            {
+                Id = ConsumableId.AntiBugSpray,
+                NameRu = "Спрей «Анти-Баг»",
+                NameEn = "\"Anti-Bug\" Gas Spray",
+                EffectRu = "Газовое облако (8 сек) замедляет кодеров и слепит дронов СБ; поджигается очередью Узи.",
+                EffectEn = "Gas cloud (8s) slows coders and blinds SB drones; ignites when shot with Micro-Uzi.",
+                ShopPrice = 95,
+                MaxCarry = 3,
+                DurationSeconds = 8f,
+                CooldownSeconds = 10f,
+                InstantEffect = false
+            },
+            new ConsumableDef
+            {
+                Id = ConsumableId.BackupFloppy1998,
+                NameRu = "Дискета с бэкапом 1998",
+                NameEn = "1998 Backup Floppy",
+                EffectRu = "Мгновенно закрывает аварию P1 без пайки и снимает 25 Техдолга (кап 2 шт.).",
+                EffectEn = "Instantly resolves a P1 outage without soldering and removes 25 Tech Debt (cap 2).",
+                ShopPrice = 140,
+                MaxCarry = 2,
+                DurationSeconds = 0f,
+                CooldownSeconds = 5f,
+                InstantEffect = true
+            },
+            new ConsumableDef
+            {
+                Id = ConsumableId.RosinFlux,
+                NameRu = "Канифольный флюс",
+                NameEn = "Rosin Soldering Flux",
+                EffectRu = "На 18 сек +35% урона Паяльником, −50% перегрева и +50% к урону водных/кофейных синергий.",
+                EffectEn = "For 18s: +35% Soldering Iron damage, -50% overheat, and +50% water/coffee synergy power.",
+                ShopPrice = 85,
+                MaxCarry = 3,
+                DurationSeconds = 18f,
+                CooldownSeconds = 20f,
+                InstantEffect = false
+            },
+            new ConsumableDef
+            {
+                Id = ConsumableId.DeadlineBar,
+                NameRu = "Батончик «Дедлайн»",
+                NameEn = "\"Deadline\" Protein Bar",
+                EffectRu = "Мгновенно восстанавливает 45 HP и даёт +20% скорости переноски кодеров на 15 сек.",
+                EffectEn = "Instantly restores 45 HP and grants +20% coder carry speed for 15s.",
+                ShopPrice = 75,
+                MaxCarry = 4,
+                DurationSeconds = 15f,
+                CooldownSeconds = 12f,
+                InstantEffect = false
+            }
+        };
+
+        public static readonly KpiPactDef[] KpiPacts =
+        {
+            new KpiPactDef
+            {
+                Id = KpiPactId.CrunchWeek,
+                NameRu = "Кранч-неделя",
+                NameEn = "Crunch Week",
+                DescriptionRu = "+25% к наградам. Техдолг растёт на 30% быстрее, внимание СБ +15%.",
+                DescriptionEn = "+25% rewards. Tech Debt grows 30% faster, SB heat +15%.",
+                RewardMultiplierDelta = 0.25f,
+                SecurityMultiplierDelta = 0.15f,
+                TechDebtMultiplierDelta = 0.30f,
+                ConsumablePriceDelta = 0f,
+                EliteHpMultiplierDelta = 0f,
+                SoftWipeRetentionOverride = 0f,
+                UnlocksGoldenSkins = false
+            },
+            new KpiPactDef
+            {
+                Id = KpiPactId.StrictAudit,
+                NameRu = "Внезапный аудит СБ",
+                NameEn = "Surprise SB Audit",
+                DescriptionRu = "+35% к наградам. Патрули и тревога СБ +45%, Техдолг +10%.",
+                DescriptionEn = "+35% rewards. SB patrols and alarm +45%, Tech Debt +10%.",
+                RewardMultiplierDelta = 0.35f,
+                SecurityMultiplierDelta = 0.45f,
+                TechDebtMultiplierDelta = 0.10f,
+                ConsumablePriceDelta = 0f,
+                EliteHpMultiplierDelta = 0.10f,
+                SoftWipeRetentionOverride = 0f,
+                UnlocksGoldenSkins = false
+            },
+            new KpiPactDef
+            {
+                Id = KpiPactId.LegacyMonolith,
+                NameRu = "Легаси-монолит 1997",
+                NameEn = "1997 Legacy Monolith",
+                DescriptionRu = "+40% к наградам. Техдолг +55%, аварии P1 случаются чаще.",
+                DescriptionEn = "+40% rewards. Tech Debt +55%, P1 outages trigger faster.",
+                RewardMultiplierDelta = 0.40f,
+                SecurityMultiplierDelta = 0.15f,
+                TechDebtMultiplierDelta = 0.55f,
+                ConsumablePriceDelta = 0f,
+                EliteHpMultiplierDelta = 0f,
+                SoftWipeRetentionOverride = 0f,
+                UnlocksGoldenSkins = false
+            },
+            new KpiPactDef
+            {
+                Id = KpiPactId.ZeroBudget,
+                NameRu = "Замороженный бюджет",
+                NameEn = "Frozen Budget",
+                DescriptionRu = "+45% к наградам. Расходники на 35% дороже, СБ и Техдолг +25%.",
+                DescriptionEn = "+45% rewards. Consumables cost +35% more, SB & Tech Debt +25%.",
+                RewardMultiplierDelta = 0.45f,
+                SecurityMultiplierDelta = 0.25f,
+                TechDebtMultiplierDelta = 0.25f,
+                ConsumablePriceDelta = 0.35f,
+                EliteHpMultiplierDelta = 0.10f,
+                SoftWipeRetentionOverride = 0f,
+                UnlocksGoldenSkins = true
+            },
+            new KpiPactDef
+            {
+                Id = KpiPactId.FridayDeploy,
+                NameRu = "Деплой в пятницу 18:59",
+                NameEn = "Friday 18:59 Deploy",
+                DescriptionRu = "+60% к наградам и золотые скины. Техдолг +60%, СБ +45%, HP элит +25%.",
+                DescriptionEn = "+60% rewards & golden skins. Tech Debt +60%, SB +45%, elite HP +25%.",
+                RewardMultiplierDelta = 0.60f,
+                SecurityMultiplierDelta = 0.45f,
+                TechDebtMultiplierDelta = 0.60f,
+                ConsumablePriceDelta = 0.15f,
+                EliteHpMultiplierDelta = 0.25f,
+                SoftWipeRetentionOverride = 0f,
+                UnlocksGoldenSkins = true
+            },
+            new KpiPactDef
+            {
+                Id = KpiPactId.NoGoldenParachute,
+                NameRu = "Без золотого парашюта",
+                NameEn = "No Golden Parachute",
+                DescriptionRu = "+75% к наградам и золотые скины. СБ +50%, Техдолг +50%, при вайпе сохраняется 50% кассы вместо 70%.",
+                DescriptionEn = "+75% rewards & golden skins. SB +50%, Tech Debt +50%, wipe keeps 50% cash instead of 70%.",
+                RewardMultiplierDelta = 0.75f,
+                SecurityMultiplierDelta = 0.50f,
+                TechDebtMultiplierDelta = 0.50f,
+                ConsumablePriceDelta = 0.20f,
+                EliteHpMultiplierDelta = 0.30f,
+                SoftWipeRetentionOverride = 0.50f,
+                UnlocksGoldenSkins = true
+            }
+        };
+
+        private static readonly Dictionary<string, CorporateBadgeDef> BadgeById;
+        private static readonly Dictionary<ConsumableId, ConsumableDef> ConsumableById;
+        private static readonly Dictionary<KpiPactId, KpiPactDef> PactById;
+
+        static CorporateBadgeCatalog()
+        {
+            BadgeById = new Dictionary<string, CorporateBadgeDef>(StringComparer.Ordinal);
+            foreach (var b in Badges) BadgeById[b.Id] = b;
+
+            ConsumableById = new Dictionary<ConsumableId, ConsumableDef>();
+            foreach (var c in Consumables) ConsumableById[c.Id] = c;
+
+            PactById = new Dictionary<KpiPactId, KpiPactDef>();
+            foreach (var p in KpiPacts) PactById[p.Id] = p;
+        }
+
+        public static CorporateBadgeDef GetBadgeById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return BadgeById.TryGetValue(id, out var badge) ? badge : null;
+        }
+
+        public static ConsumableDef GetConsumable(ConsumableId id)
+        {
+            return ConsumableById.TryGetValue(id, out var def) ? def : null;
+        }
+
+        public static KpiPactDef GetKpiPact(KpiPactId id)
+        {
+            return PactById.TryGetValue(id, out var def) ? def : null;
+        }
+    }
+}

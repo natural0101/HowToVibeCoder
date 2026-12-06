@@ -65,6 +65,7 @@ namespace HowToVibeCoder.VFX
         private Material _scorchDecalMat;
         private Material _brassShellMat;
         private Material _puddleMat;
+        private Material _glassShardMat;
 
         private Mesh _debrisMesh;
         private Mesh _quadMesh;
@@ -251,6 +252,9 @@ namespace HowToVibeCoder.VFX
             if (_puddleMat.HasProperty("_Color")) _puddleMat.SetColor("_Color", puddleColor);
             SetMainTex(_puddleMat, _waterPuddleTex ?? _softGlowTex);
             _puddleMat.renderQueue = 3000;
+
+            // 13. Shared Translucent Crystalline Glass Shard Material
+            _glassShardMat = CreateAlphaParticleMat(new Color(0.86f, 0.96f, 1.0f, 0.88f), _softGlowTex, 3060);
         }
 
         private static Mesh GetBuiltinPrimitiveMesh(PrimitiveType type)
@@ -1212,38 +1216,38 @@ namespace HowToVibeCoder.VFX
         }
 
         /// <summary>
-        /// Directional shower of razor-thin needle incandescent impact sparks (vfx_spark_streak.png, 0.009-0.019m),
-        /// tiny concrete/metal impact chips, delicate travertine dust/smoke wisp, pinpoint contact flash,
-        /// and surface-aligned carbon scorch decal (vfx_scorch_decal.png).
+        /// Directional shower of razor-thin needle incandescent impact sparks (vfx_spark_streak.png, 0.009-0.017m),
+        /// delicate travertine dust/smoke wisp, pinpoint contact flash, and optional carbon scorch decal.
+        /// For metal, soldering iron, and gunfire ONLY — leather belt uses SpawnBeltDustImpact.
         /// </summary>
-        public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null)
+        public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null, bool spawnScorch = true)
         {
             EnsureInitialized();
             Vector3 nrm = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
 
             // Default deep molten orange #FF7822 (zero acid yellow); softly preserve non-yellow custom tints (e.g. cyan/green)
             Color impactTint = tint.HasValue ? SanitizeImpactTint(tint.Value) : new Color(1f, 0.48f, 0.12f, 1f);
-            int sparkTotal = Mathf.Clamp(burstCount, 8, 44);
+            int sparkTotal = Mathf.Clamp(burstCount, 6, 36);
 
             var root = new GameObject("ImpactSparks");
             root.transform.position = hitPos + nrm * 0.018f;
             root.transform.rotation = Quaternion.LookRotation(nrm);
 
-            // 1. Razor-Thin Needle Incandescent Sparks (vfx_spark_streak.png, 0.011-0.020m width!)
+            // 1. Compact Crisp Incandescent Sparks (shorter, cleaner streaks — zero giant fire-sticks)
             var ps = CreateParticleChild(root.transform, "Sparks", _sparkMat);
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.lengthScale = 2.35f;
-            renderer.velocityScale = 0.038f;
-            renderer.maxParticleSize = 0.35f;
+            renderer.lengthScale = 1.55f;
+            renderer.velocityScale = 0.026f;
+            renderer.maxParticleSize = 0.22f;
 
             var main = ps.main;
-            main.duration = 0.55f;
+            main.duration = 0.42f;
             main.loop = false;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.20f, 0.52f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(4.6f, 12.2f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.011f, 0.020f);
-            main.gravityModifier = 1.75f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.36f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(3.6f, 9.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.009f, 0.016f);
+            main.gravityModifier = 1.85f;
             main.startColor = new ParticleSystem.MinMaxGradient(
                 Color.Lerp(new Color(1f, 0.88f, 0.64f, 1f), impactTint, 0.35f),
                 impactTint);
@@ -1255,8 +1259,8 @@ namespace HowToVibeCoder.VFX
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 44f;
-            shape.radius = 0.03f;
+            shape.angle = 42f;
+            shape.radius = 0.025f;
 
             var spCol = ps.colorOverLifetime;
             spCol.enabled = true;
@@ -1272,74 +1276,48 @@ namespace HowToVibeCoder.VFX
                 new[]
                 {
                     new GradientAlphaKey(1f, 0f),
-                    new GradientAlphaKey(0.92f, 0.64f),
+                    new GradientAlphaKey(0.90f, 0.60f),
                     new GradientAlphaKey(0f, 1f)
                 });
             spCol.color = new ParticleSystem.MinMaxGradient(spGrad);
             ConfigureFloorBounceCollision(ps);
 
-            // 2. Tiny Concrete / Metal Impact Debris Chips
-            if (_debrisMesh != null)
-            {
-                var chips = CreateParticleChild(root.transform, "ImpactChips", _debrisMat);
-                var cRend = chips.GetComponent<ParticleSystemRenderer>();
-                cRend.renderMode = ParticleSystemRenderMode.Mesh;
-                cRend.mesh = _debrisMesh;
-                var cm = chips.main;
-                cm.duration = 0.7f;
-                cm.loop = false;
-                cm.startLifetime = new ParticleSystem.MinMaxCurve(0.32f, 0.68f);
-                cm.startSpeed = new ParticleSystem.MinMaxCurve(2.2f, 6.2f);
-                cm.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.028f);
-                cm.gravityModifier = 2.0f;
-                cm.startColor = new Color(0.24f, 0.22f, 0.20f, 1f);
-                var ce = chips.emission;
-                ce.rateOverTime = 0f;
-                ce.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)(burstCount >= 18 ? 7 : 4)) });
-                var cs = chips.shape;
-                cs.enabled = true;
-                cs.shapeType = ParticleSystemShapeType.Cone;
-                cs.angle = 48f;
-                cs.radius = 0.03f;
-                ConfigureFloorBounceCollision(chips, bounce: 0.32f, dampen: 0.45f);
-            }
-
-            // 3. Pinpoint Contact Flash (tight 0.09-0.16m spark flash — never a giant sun!)
+            // 2. Pinpoint Contact Flash (tight 0.08-0.14m spark flash — zero black square cubes!)
             var flashPs = CreateParticleChild(root.transform, "ImpactFlash", _ignitionCoreMat);
             var fm = flashPs.main;
-            fm.duration = 0.07f;
+            fm.duration = 0.06f;
             fm.loop = false;
-            fm.startLifetime = 0.062f;
+            fm.startLifetime = 0.055f;
             fm.startSpeed = 0f;
-            fm.startSize = Mathf.Lerp(0.09f, 0.17f, Mathf.Clamp01(burstCount / 36f));
-            fm.startColor = Color.Lerp(new Color(1f, 0.90f, 0.72f, 0.9f), impactTint, 0.35f);
+            fm.startSize = Mathf.Lerp(0.08f, 0.14f, Mathf.Clamp01(burstCount / 36f));
+            fm.startColor = Color.Lerp(new Color(1f, 0.90f, 0.72f, 0.85f), impactTint, 0.35f);
             var fe = flashPs.emission;
             fe.rateOverTime = 0f;
             fe.SetBursts(new[] { new ParticleSystem.Burst(0f, 1) });
             var fSize = flashPs.sizeOverLifetime;
             fSize.enabled = true;
             fSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
-                new Keyframe(0f, 0.65f), new Keyframe(0.3f, 1.15f), new Keyframe(1f, 0.1f)));
+                new Keyframe(0f, 0.65f), new Keyframe(0.3f, 1.12f), new Keyframe(1f, 0.1f)));
 
-            // 4. Delicate Travertine Dust / Rosin Smoke Wisp (vfx_smoke_wisp_4x4.png)
+            // 3. Delicate Travertine Dust / Rosin Smoke Wisp (vfx_smoke_wisp_4x4.png)
             var dustPs = CreateParticleChild(root.transform, "ImpactDustWisp", _smokeWispMat);
             var dm = dustPs.main;
-            dm.duration = 0.75f;
+            dm.duration = 0.65f;
             dm.loop = false;
-            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.42f, 0.72f);
-            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 1.25f);
-            dm.startSize = new ParticleSystem.MinMaxCurve(0.16f, 0.32f);
+            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.36f, 0.62f);
+            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.30f, 1.05f);
+            dm.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.28f);
             dm.startRotation = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);
-            dm.gravityModifier = -0.18f;
-            dm.startColor = new Color(0.84f, 0.80f, 0.74f, 0.44f);
+            dm.gravityModifier = -0.16f;
+            dm.startColor = new Color(0.84f, 0.80f, 0.74f, 0.40f);
             var de = dustPs.emission;
             de.rateOverTime = 0f;
             de.SetBursts(new[] { new ParticleSystem.Burst(0f, burstCount >= 20 ? (short)3 : (short)2) });
             var ds = dustPs.shape;
             ds.enabled = true;
             ds.shapeType = ParticleSystemShapeType.Cone;
-            ds.angle = 38f;
-            ds.radius = 0.03f;
+            ds.angle = 36f;
+            ds.radius = 0.025f;
             if (_hasSmokeWispAtlas)
             {
                 ConfigureGrid4x4Flipbook(dustPs, cycles: 1f, randomStartOffset: true);
@@ -1352,28 +1330,184 @@ namespace HowToVibeCoder.VFX
             var dGrad = new Gradient();
             dGrad.SetKeys(
                 new[] { new GradientColorKey(new Color(0.86f, 0.82f, 0.76f), 0f), new GradientColorKey(new Color(0.56f, 0.54f, 0.52f), 1f) },
-                new[] { new GradientAlphaKey(0.46f, 0f), new GradientAlphaKey(0f, 1f) });
+                new[] { new GradientAlphaKey(0.42f, 0f), new GradientAlphaKey(0f, 1f) });
             dCol.color = new ParticleSystem.MinMaxGradient(dGrad);
 
-            // 5. Carbon Soot Impact Scorch Decal (vfx_scorch_decal.png)
-            if (burstCount >= 6)
+            // 4. Optional Carbon Soot Impact Scorch Decal (ONLY for gunfire/explosions, never leather belt!)
+            if (spawnScorch && burstCount >= 6)
             {
-                SpawnScorchDecal(hitPos, nrm, Mathf.Lerp(0.16f, 0.32f, Mathf.Clamp01(burstCount / 32f)), 10f);
+                SpawnScorchDecal(hitPos, nrm, Mathf.Lerp(0.14f, 0.26f, Mathf.Clamp01(burstCount / 32f)), 10f);
             }
 
-            // 6. Subtle Brief Contact Light
+            // 5. Subtle Brief Contact Light
             if (burstCount >= 14)
             {
                 var lightFlash = root.AddComponent<TransientLightFlash>();
                 lightFlash.Initialize(
                     Color.Lerp(new Color(1f, 0.56f, 0.18f), impactTint, 0.5f),
-                    Mathf.Lerp(2.8f, 5.2f, Mathf.Clamp01(burstCount / 42f)),
-                    Mathf.Lerp(3.2f, 5.2f, Mathf.Clamp01(burstCount / 42f)),
-                    0.09f);
+                    Mathf.Lerp(2.4f, 4.5f, Mathf.Clamp01(burstCount / 42f)),
+                    Mathf.Lerp(3.0f, 4.8f, Mathf.Clamp01(burstCount / 42f)),
+                    0.08f);
             }
 
             foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, 0.92f);
+            SafeDestroy(root, 0.85f);
+        }
+
+        /// <summary>
+        /// Soft neutral-grey dust puff for leather belt / blunt melee surface contact.
+        /// ZERO scorch decals, ZERO orange fire sparks, ZERO black square debris.
+        /// </summary>
+        public void SpawnBeltDustImpact(Vector3 hitPos, Vector3 normal)
+        {
+            EnsureInitialized();
+            Vector3 nrm = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+
+            var root = new GameObject("BeltDustImpact");
+            root.transform.position = hitPos + nrm * 0.02f;
+            root.transform.rotation = Quaternion.LookRotation(nrm);
+
+            // 1. Soft light grey dust puffs (vfx_smoke_wisp_4x4.png)
+            var dustPs = CreateParticleChild(root.transform, "SoftDustPuff", _smokeWispMat);
+            var dm = dustPs.main;
+            dm.duration = 0.55f;
+            dm.loop = false;
+            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.52f);
+            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 1.35f);
+            dm.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.24f);
+            dm.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            dm.gravityModifier = 0.08f;
+            dm.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.84f, 0.83f, 0.80f, 0.42f),
+                new Color(0.68f, 0.68f, 0.66f, 0.34f));
+
+            var de = dustPs.emission;
+            de.rateOverTime = 0f;
+            de.SetBursts(new[] { new ParticleSystem.Burst(0f, 5) });
+
+            var ds = dustPs.shape;
+            ds.enabled = true;
+            ds.shapeType = ParticleSystemShapeType.Cone;
+            ds.angle = 52f;
+            ds.radius = 0.04f;
+            if (_hasSmokeWispAtlas)
+            {
+                ConfigureGrid4x4Flipbook(dustPs, cycles: 1f, randomStartOffset: true);
+            }
+
+            var dSize = dustPs.sizeOverLifetime;
+            dSize.enabled = true;
+            dSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.50f), new Keyframe(0.45f, 1.25f), new Keyframe(1f, 1.75f)));
+
+            var dCol = dustPs.colorOverLifetime;
+            dCol.enabled = true;
+            var dGrad = new Gradient();
+            dGrad.SetKeys(
+                new[] { new GradientColorKey(new Color(0.86f, 0.85f, 0.82f), 0f), new GradientColorKey(new Color(0.62f, 0.62f, 0.62f), 1f) },
+                new[] { new GradientAlphaKey(0.44f, 0f), new GradientAlphaKey(0.26f, 0.55f), new GradientAlphaKey(0f, 1f) });
+            dCol.color = new ParticleSystem.MinMaxGradient(dGrad);
+
+            // 2. Fine light plaster/dust crumbs (soft round motes, NOT black cubes and NOT glowing fire sparks)
+            var crumbPs = CreateParticleChild(root.transform, "DustCrumbs", _smokeWispMat);
+            var cm = crumbPs.main;
+            cm.duration = 0.45f;
+            cm.loop = false;
+            cm.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.44f);
+            cm.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
+            cm.startSize = new ParticleSystem.MinMaxCurve(0.014f, 0.028f);
+            cm.gravityModifier = 1.15f;
+            cm.startColor = new Color(0.78f, 0.77f, 0.74f, 0.55f);
+
+            var ce = crumbPs.emission;
+            ce.rateOverTime = 0f;
+            ce.SetBursts(new[] { new ParticleSystem.Burst(0f, 7) });
+
+            var cs = crumbPs.shape;
+            cs.enabled = true;
+            cs.shapeType = ParticleSystemShapeType.Cone;
+            cs.angle = 58f;
+            cs.radius = 0.03f;
+
+            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
+            SafeDestroy(root, 0.70f);
+        }
+
+        /// <summary>
+        /// Juicy crystalline glass shatter burst: large tumbling glass glints + translucent micro-mist.
+        /// </summary>
+        public void SpawnGlassShatterBurst(Vector3 hitPos, Vector3 hitNormal, Vector3 impactDir)
+        {
+            EnsureInitialized();
+            Vector3 dir = impactDir.sqrMagnitude > 0.0001f ? impactDir.normalized : (hitNormal.sqrMagnitude > 0.0001f ? hitNormal.normalized : Vector3.forward);
+
+            var root = new GameObject("GlassShatterBurst_VFX");
+            root.transform.position = hitPos;
+            root.transform.rotation = Quaternion.LookRotation(dir);
+
+            // 1. Tumbling crystalline glass shards (large visible glints with bounce)
+            var shards = CreateParticleChild(root.transform, "GlassShards", _glassShardMat ?? _smokeWispMat);
+            var sRend = shards.GetComponent<ParticleSystemRenderer>();
+            sRend.renderMode = ParticleSystemRenderMode.Mesh;
+            sRend.mesh = _quadMesh;
+
+            var sm = shards.main;
+            sm.duration = 1.1f;
+            sm.loop = false;
+            sm.startLifetime = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
+            sm.startSpeed = new ParticleSystem.MinMaxCurve(3.4f, 8.8f);
+            sm.startSize3D = true;
+            sm.startSizeX = new ParticleSystem.MinMaxCurve(0.045f, 0.135f);
+            sm.startSizeY = new ParticleSystem.MinMaxCurve(0.035f, 0.115f);
+            sm.startSizeZ = new ParticleSystem.MinMaxCurve(0.04f, 0.10f);
+            sm.startRotation3D = true;
+            sm.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            sm.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            sm.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            sm.gravityModifier = 1.65f;
+            sm.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.92f, 0.98f, 1.0f, 0.92f),
+                new Color(0.66f, 0.88f, 0.98f, 0.78f));
+
+            var se = shards.emission;
+            se.rateOverTime = 0f;
+            se.SetBursts(new[] { new ParticleSystem.Burst(0f, 34) });
+
+            var ss = shards.shape;
+            ss.enabled = true;
+            ss.shapeType = ParticleSystemShapeType.Cone;
+            ss.angle = 52f;
+            ss.radius = 0.24f;
+
+            var sRot = shards.rotationOverLifetime;
+            sRot.enabled = true;
+            sRot.separateAxes = true;
+            sRot.x = new ParticleSystem.MinMaxCurve(-12f, 12f);
+            sRot.y = new ParticleSystem.MinMaxCurve(-12f, 12f);
+            sRot.z = new ParticleSystem.MinMaxCurve(-12f, 12f);
+            ConfigureFloorBounceCollision(shards, bounce: 0.36f, dampen: 0.35f);
+
+            // 2. Fine sparkling glass dust cloud
+            var dust = CreateParticleChild(root.transform, "GlassMist", _smokeWispMat);
+            var dm = dust.main;
+            dm.duration = 0.65f;
+            dm.loop = false;
+            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.32f, 0.65f);
+            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.8f);
+            dm.startSize = new ParticleSystem.MinMaxCurve(0.24f, 0.48f);
+            dm.gravityModifier = 0.15f;
+            dm.startColor = new Color(0.88f, 0.96f, 1.0f, 0.36f);
+            var de = dust.emission;
+            de.rateOverTime = 0f;
+            de.SetBursts(new[] { new ParticleSystem.Burst(0f, 6) });
+            var ds = dust.shape;
+            ds.enabled = true;
+            ds.shapeType = ParticleSystemShapeType.Sphere;
+            ds.radius = 0.22f;
+            if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
+
+            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
+            SafeDestroy(root, 1.55f);
         }
 
         private static Color SanitizeImpactTint(Color raw)
@@ -1449,7 +1583,8 @@ namespace HowToVibeCoder.VFX
         }
 
         /// <summary>
-        /// Crisp leather-gold sweeping Belt Whip crescent slash + snap burst + needle crack sparks + dust wisp.
+        /// Clean leather-air sweeping Belt Whip crescent trail + subtle air dust wisp.
+        /// ZERO mid-air orange needle sparks or fire flashes.
         /// </summary>
         public void SpawnBeltWhipTrail(Vector3 center, Vector3 forward, Vector3 right, float radius = 2.15f)
         {
@@ -1461,73 +1596,29 @@ namespace HowToVibeCoder.VFX
             root.transform.position = center;
 
             var slash = root.AddComponent<BeltWhipSlashEffect>();
-            slash.Initialize(_beltCoreMat, _beltTrailMat, center, fwd, rgt, radius, 0.20f);
+            slash.Initialize(_beltCoreMat, _beltTrailMat, center, fwd, rgt, radius, 0.16f);
 
-            Vector3 snapPos = center + fwd * (radius * 0.96f);
-            var burst = CreateParticleChild(root.transform, "WhipSnapFlash", _ignitionCoreMat);
-            burst.transform.position = snapPos;
-            var bm = burst.main;
-            bm.duration = 0.11f;
-            bm.loop = false;
-            bm.startLifetime = 0.10f;
-            bm.startSpeed = 0f;
-            bm.startSize = 0.34f;
-            bm.startColor = new Color(1f, 0.78f, 0.42f, 0.9f);
-            var be = burst.emission;
-            be.rateOverTime = 0f;
-            be.SetBursts(new[] { new ParticleSystem.Burst(0f, 1) });
-
-            var sparks = CreateParticleChild(root.transform, "WhipCrackSparks", _sparkMat);
-            sparks.transform.position = snapPos;
-            sparks.transform.rotation = Quaternion.LookRotation(rgt + fwd * 0.35f);
-            var spRend = sparks.GetComponent<ParticleSystemRenderer>();
-            spRend.renderMode = ParticleSystemRenderMode.Stretch;
-            spRend.lengthScale = 2.25f;
-            spRend.velocityScale = 0.036f;
-            spRend.maxParticleSize = 0.35f;
-            var spm = sparks.main;
-            spm.duration = 0.32f;
-            spm.loop = false;
-            spm.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.30f);
-            spm.startSpeed = new ParticleSystem.MinMaxCurve(4.5f, 10.2f);
-            spm.startSize = new ParticleSystem.MinMaxCurve(0.010f, 0.020f);
-            spm.gravityModifier = 1.25f;
-            spm.startColor = new Color(1f, 0.62f, 0.22f, 1f);
-            var spe = sparks.emission;
-            spe.rateOverTime = 0f;
-            spe.SetBursts(new[] { new ParticleSystem.Burst(0f, 16) });
-            var sps = sparks.shape;
-            sps.enabled = true;
-            sps.shapeType = ParticleSystemShapeType.Cone;
-            sps.angle = 34f;
-            sps.radius = 0.12f;
-
+            Vector3 snapPos = center + fwd * (radius * 0.92f);
             var dust = CreateParticleChild(root.transform, "WhipDust", _smokeWispMat);
             dust.transform.position = snapPos;
             var dm = dust.main;
-            dm.duration = 0.45f;
+            dm.duration = 0.36f;
             dm.loop = false;
-            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.24f, 0.44f);
-            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.55f, 1.5f);
-            dm.startSize = new ParticleSystem.MinMaxCurve(0.20f, 0.38f);
-            dm.startColor = new Color(0.86f, 0.80f, 0.70f, 0.36f);
+            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.34f);
+            dm.startSpeed = new ParticleSystem.MinMaxCurve(0.45f, 1.15f);
+            dm.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.26f);
+            dm.startColor = new Color(0.82f, 0.80f, 0.76f, 0.26f);
             var de = dust.emission;
             de.rateOverTime = 0f;
             de.SetBursts(new[] { new ParticleSystem.Burst(0f, 2) });
             var ds = dust.shape;
             ds.enabled = true;
             ds.shapeType = ParticleSystemShapeType.Sphere;
-            ds.radius = 0.14f;
+            ds.radius = 0.10f;
             if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
 
-            var lightGo = new GameObject("WhipLight");
-            lightGo.transform.SetParent(root.transform, false);
-            lightGo.transform.position = snapPos;
-            var lightFlash = lightGo.AddComponent<TransientLightFlash>();
-            lightFlash.Initialize(new Color(1f, 0.64f, 0.22f), 4.2f, 4.2f, 0.09f);
-
             foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            Destroy(root, 0.56f);
+            Destroy(root, 0.45f);
         }
 
         /// <summary>

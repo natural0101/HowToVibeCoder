@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -70,12 +72,54 @@ namespace HowToVibeCoder.Player
         private WeaponType _weaponBeforeCarry = WeaponType.Belt;
         private WeaponType _lastNonBareWeapon = WeaponType.Belt;
         private readonly Vector3 _fallbackAnchorRestPos = new Vector3(0.24f, -0.24f, 0.48f);
+        private bool _firstShotAfterSwapPending;
+        private float _lastFreshnessTouchTime = -10f;
+        private readonly Dictionary<WeaponType, GameObject> _visualTierAccents = new Dictionary<WeaponType, GameObject>();
 
         public event Action<WeaponType> OnWeaponEquipped;
         public event Action<WeaponType, Vector3, Vector3> OnWeaponFired;
 
-        public int UziMaxAmmo => GameStateManager.Instance != null && GameStateManager.Instance.HasUpgrade(Sidegrade.Drum) ? 50 : 30;
+        public int UziMaxAmmo
+        {
+            get
+            {
+                int baseCap = GameStateManager.Instance != null && GameStateManager.Instance.HasUpgrade(Sidegrade.Drum) ? 50 : 30;
+                var stats = GetWeaponStats(WeaponType.MicroUzi);
+                return Mathf.Max(10, Mathf.RoundToInt(baseCap * Mathf.Max(0.5f, stats.MagazineMultiplier)));
+            }
+        }
         public const int SawedOffMaxAmmo = 2;
+
+        private AggregatedWeaponStats GetWeaponStats(WeaponType weapon)
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var gsm = GameStateManager.Instance;
+            bool highStyle = gsm != null && (gsm.StyleRank == "S" || gsm.StyleRank == "S+");
+            bool hasAlly = (LanCoopSession.Instance != null && LanCoopSession.Instance.ConnectedPlayerCount > 1);
+            return prog.GetAggregatedWeaponStats(weapon, hasAlly, highStyle);
+        }
+
+        private float ConsumeFirstShotSwapMultiplier(in AggregatedWeaponStats stats)
+        {
+            if (_firstShotAfterSwapPending && stats.FirstShotSwapBonusReady)
+            {
+                _firstShotAfterSwapPending = false;
+                return 1.25f;
+            }
+            _firstShotAfterSwapPending = false;
+            return 1f;
+        }
+
+        private void TouchCombatFreshness(GameStateManager gsm, DamageKind kind, bool force = false)
+        {
+            if (gsm == null) return;
+            gsm.NotifyPlayerActivity();
+            if (force || Time.time - _lastFreshnessTouchTime >= 2.2f)
+            {
+                _lastFreshnessTouchTime = Time.time;
+                gsm.RegisterFinish(kind, gsm.FreeWifiBaitActive);
+            }
+        }
 
         private void Awake()
         {
@@ -113,6 +157,11 @@ namespace HowToVibeCoder.Player
                 gsm.OnWeaponUnlocked -= HandleWeaponUnlocked;
                 gsm.OnEconomyChanged -= RefreshEquippedSkin;
             }
+            var prog = WeaponProgressionState.Instance;
+            if (prog != null)
+            {
+                prog.OnProgressionChanged -= RefreshEquippedSkin;
+            }
         }
 
         private void Start()
@@ -126,6 +175,9 @@ namespace HowToVibeCoder.Player
                 gsm.OnWeaponUnlocked += HandleWeaponUnlocked;
                 gsm.OnEconomyChanged += RefreshEquippedSkin;
             }
+            var prog = WeaponProgressionState.EnsureInstance();
+            prog.OnProgressionChanged += RefreshEquippedSkin;
+            SynergyReactions.EnsureInstance();
             Equip(WeaponType.Belt);
             HandleAppearanceChanged(GameAppearance.Current);
         }
@@ -428,6 +480,7 @@ namespace HowToVibeCoder.Player
             {
                 _drawAnimT = 1f;
                 _swingAnimT = 0f;
+                _firstShotAfterSwapPending = weapon != WeaponType.BareHands;
             }
             IsReloading = false;
             _reloadTimer = 0f;
@@ -469,27 +522,91 @@ namespace HowToVibeCoder.Player
             if (gsm == null || !_viewmodels.TryGetValue(EquippedWeapon, out var root) || root == null) return;
             int skinId = gsm.EquippedWeaponSkins[(int)EquippedWeapon];
             var belt = EquippedWeapon == WeaponType.Belt ? root.transform.Find("weapon_belt_90s") : null;
-            if (skinId < 0 || skinId >= GameStateManager.WeaponSkinSwatches.Length || (skinId == 0 && !belt)) return;
+
+            var prog = WeaponProgressionState.Instance;
+            int weaponLevel = prog != null && EquippedWeapon != WeaponType.BareHands ? prog.GetWeaponLevel(EquippedWeapon) : 1;
+            WeaponVisualTier visualTier = OverclockCatalog.GetVisualTierForLevel(weaponLevel);
+            WeaponVisualStageDef stageDef = OverclockCatalog.GetVisualStageDef(weaponLevel);
+
+            ApplyVisualTierAccentObject(EquippedWeapon, root.transform, visualTier, stageDef);
+
+            if (skinId < 0 || skinId >= GameStateManager.WeaponSkinSwatches.Length) return;
+            bool applyTierMaterial = EquippedWeapon != WeaponType.BareHands && visualTier != WeaponVisualTier.Tier1_Junk90s;
+            if (skinId == 0 && !belt && !applyTierMaterial) return;
 
             Color tint = GameStateManager.WeaponSkinSwatches[skinId];
+            Color stageAccent = stageDef != null ? (Color)stageDef.AccentColor : Color.white;
+            float emissionIntensity = stageDef != null ? stageDef.EmissionIntensity : 0f;
+            float metallicHint = stageDef != null ? stageDef.MetallicHint : 0.25f;
+
             foreach (var r in (belt ? belt : root.transform).GetComponentsInChildren<Renderer>(true))
             {
+                if (r.gameObject.name == "VisualTierAccent") continue;
                 foreach (var m in r.materials)
                 {
                     if (m == null) continue;
                     string n = m.name.ToLowerInvariant();
                     if (n.Contains("skin") || n.Contains("hand") || n.Contains("blazer") || n.Contains("sleeve")) continue;
+                    Color finalTint = tint;
                     if (skinId == 0)
                     {
-                        // Lift the dark cognac midtones under the floor's exposure; leave brass at authored gain.
-                        tint = n.Contains("leather") ? new Color(2.7f, 2.35f, 1.95f, 1f) : Color.white;
+                        if (belt)
+                            finalTint = n.Contains("leather") ? new Color(2.7f, 2.35f, 1.95f, 1f) : Color.white;
+                        else if (applyTierMaterial)
+                            finalTint = Color.Lerp(Color.white, stageAccent, visualTier == WeaponVisualTier.Tier3_GoldNeonExec ? 0.55f : 0.28f);
                     }
-                    if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", tint);
-                    if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", tint);
-                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
-                    if (m.HasProperty("_Color")) m.SetColor("_Color", tint);
+                    else if (applyTierMaterial)
+                    {
+                        finalTint = Color.Lerp(tint, stageAccent, 0.22f);
+                    }
+
+                    if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", finalTint);
+                    if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", finalTint);
+                    if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", finalTint);
+                    if (m.HasProperty("_Color")) m.SetColor("_Color", finalTint);
+                    if (applyTierMaterial && m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallicHint);
+                    if (applyTierMaterial && m.HasProperty("_EmissionColor"))
+                    {
+                        m.EnableKeyword("_EMISSION");
+                        m.SetColor("_EmissionColor", stageAccent * (emissionIntensity * 0.25f));
+                    }
                 }
             }
+        }
+
+        private void ApplyVisualTierAccentObject(WeaponType weapon, Transform slotRoot, WeaponVisualTier tier, WeaponVisualStageDef stageDef)
+        {
+            if (weapon == WeaponType.BareHands || slotRoot == null) return;
+            if (_visualTierAccents.TryGetValue(weapon, out var existing) && existing != null)
+            {
+                Destroy(existing);
+                _visualTierAccents.Remove(weapon);
+            }
+            if (tier == WeaponVisualTier.Tier1_Junk90s || stageDef == null) return;
+
+            var accent = GameObject.CreatePrimitive(tier == WeaponVisualTier.Tier2_BlueTapePentium
+                ? PrimitiveType.Cylinder
+                : PrimitiveType.Cube);
+            accent.name = "VisualTierAccent";
+            var col = accent.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            accent.transform.SetParent(slotRoot, false);
+            accent.transform.localPosition = new Vector3(0.18f, -0.14f, 0.62f);
+            accent.transform.localRotation = tier == WeaponVisualTier.Tier2_BlueTapePentium
+                ? Quaternion.Euler(90f, 0f, 0f)
+                : Quaternion.Euler(12f, 24f, 15f);
+            accent.transform.localScale = tier == WeaponVisualTier.Tier2_BlueTapePentium
+                ? new Vector3(0.032f, 0.018f, 0.032f)
+                : new Vector3(0.028f, 0.014f, 0.052f);
+
+            Color accentCol = stageDef.AccentColor;
+            var mat = RuntimeModelLoader.CreateUrpLitMaterial(
+                accentCol,
+                stageDef.MetallicHint,
+                0.75f,
+                accentCol * stageDef.EmissionIntensity);
+            accent.GetComponent<Renderer>().sharedMaterial = mat;
+            _visualTierAccents[weapon] = accent;
         }
 
         private void Update()
@@ -656,6 +773,16 @@ namespace HowToVibeCoder.Player
 
             if (EquippedWeapon == WeaponType.SolderingIron)
             {
+                var solderStats = GetWeaponStats(WeaponType.SolderingIron);
+                if ((solderStats.SpecialFlags & OverclockSpecialFlags.BallLightningMode) != 0)
+                {
+                    StopSolderContact();
+                    if (GameInput.GetMouseButtonDown(0) && _attackCooldown <= 0f && !IsReloading && Player.isActiveAndEnabled)
+                    {
+                        FireSolderBallLightning(gsm, solderStats);
+                    }
+                    return;
+                }
                 if (GameInput.GetMouseButton(0) && !IsReloading && Player.isActiveAndEnabled)
                     TickSolderContact(gsm, Time.deltaTime);
                 else StopSolderContact();
@@ -720,7 +847,7 @@ namespace HowToVibeCoder.Player
             for (int i = 0; i < hits.Length; i++)
             {
                 var h = hits[i];
-                if (h.collider == null) continue;
+                if (h.collider == null || h.collider.isTrigger) continue;
                 if (Player != null && h.transform.IsChildOf(Player.transform)) continue;
 
                 var dmg = h.collider.GetComponentInParent<IDamageable>();
@@ -765,12 +892,15 @@ namespace HowToVibeCoder.Player
                         RegisterHitFeedback(false);
                         Player?.AddCameraShake(0.11f);
                         Player?.AddFovKick(1.1f);
-                        CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, hitNormal, 7, new Color(1f, 0.90f, 0.72f));
+                        if (bestDmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel)
+                            CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPoint, hitNormal, forward);
+                        else
+                            CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, hitNormal);
                     }
                 }
                 else
                 {
-                    CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, hitNormal, 4, new Color(0.92f, 0.90f, 0.85f));
+                    CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, hitNormal);
                 }
             }
 
@@ -780,55 +910,218 @@ namespace HowToVibeCoder.Player
 
         private void FireCaptureNet(GameStateManager gsm, Vector3 origin, Vector3 forward)
         {
-            _attackCooldown = 0.36f;
+            var stats = GetWeaponStats(WeaponType.CaptureNet);
+            float swapMult = ConsumeFirstShotSwapMultiplier(stats);
+            bool bolasMode = (stats.SpecialFlags & OverclockSpecialFlags.BolasThrowMode) != 0;
+            float baseCd = bolasMode
+                ? (stats.SpecialCooldownSeconds > 0f ? stats.SpecialCooldownSeconds : 2.5f)
+                : 0.36f;
+            _attackCooldown = bolasMode ? baseCd : baseCd / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 1f;
-            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.85f, 1.15f);
+            StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.85f, bolasMode ? 1.32f : 1.15f);
+            SynergyReactions.EnsureInstance().RegisterProjectileLaunch(WeaponType.CaptureNet, origin, forward);
 
             float mult = gsm.HasUpgrade(Sidegrade.NetPro90s) ? 3f : (gsm.HasUpgrade(Sidegrade.NetReinforced) ? 2f : 1f);
-            bool hitAny = PerformMeleeConeHit(origin, forward, 3.35f, 54f, new DamageInfo
+            float range = bolasMode
+                ? (stats.SpecialRangeMeters > 0f ? stats.SpecialRangeMeters : 12f)
+                : 3.35f * Mathf.Max(0.5f, stats.RadiusOrRangeMultiplier);
+            float dmgAmount = 18f * mult * stats.DamageMultiplier * swapMult;
+            bool faradayEmp = (stats.SpecialFlags & OverclockSpecialFlags.FaradayEmpCapture) != 0;
+
+            bool hitAny;
+            if (bolasMode)
             {
-                Amount = 18f * mult,
-                EgoBreakMultiplier = 2.2f * mult,
-                ArmorPiercing = 0.25f,
-                Kind = DamageKind.Net,
-                Instigator = gameObject
-            });
+                hitAny = FireCaptureNetBolas(gsm, origin, forward, range, dmgAmount, mult, stats, faradayEmp);
+            }
+            else
+            {
+                hitAny = PerformMeleeConeHit(origin, forward, range, 54f, new DamageInfo
+                {
+                    Amount = dmgAmount,
+                    EgoBreakMultiplier = 2.2f * mult * stats.DamageMultiplier,
+                    ArmorPiercing = Mathf.Clamp01(0.25f * stats.ArmorDamageMultiplier),
+                    Kind = DamageKind.Net,
+                    Instigator = gameObject
+                }, faradayEmp ? 2f : 1f, checkWetPrompt: true);
+            }
+
             if (hitAny)
             {
-                Player?.AddCameraShake(0.09f);
-                Player?.AddFovKick(0.9f);
+                TouchCombatFreshness(gsm, DamageKind.Net);
+                Player?.AddCameraShake(bolasMode ? 0.14f : 0.09f);
+                Player?.AddFovKick(bolasMode ? 1.4f : 0.9f);
+            }
+            else
+            {
+                gsm.NotifyPlayerActivity();
             }
             OnWeaponFired?.Invoke(WeaponType.CaptureNet, origin, forward);
         }
 
+        private bool FireCaptureNetBolas(
+            GameStateManager gsm,
+            Vector3 origin,
+            Vector3 forward,
+            float range,
+            float dmgAmount,
+            float netMult,
+            in AggregatedWeaponStats stats,
+            bool faradayEmp)
+        {
+            RaycastHit[] hits = Physics.SphereCastAll(origin, 0.42f, forward, range, ~0, QueryTriggerInteraction.Ignore);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            Vector3 endPoint = origin + forward * range;
+            var hitSet = new HashSet<IDamageable>();
+            bool anyApplied = false;
+            var synergy = SynergyReactions.Instance;
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                if (h.collider == null) continue;
+                if (Player != null && h.transform.IsChildOf(Player.transform)) continue;
+
+                var dmg = h.collider.GetComponentInParent<IDamageable>();
+                if (dmg == null)
+                {
+                    endPoint = h.point;
+                    break;
+                }
+                if (!hitSet.Add(dmg)) continue;
+                if (IsBlockedByWall(origin, h.collider.bounds.center, h.collider, dmg)) continue;
+
+                endPoint = h.point.sqrMagnitude > 0.0001f ? h.point : h.collider.bounds.center;
+                float effectiveDmg = dmgAmount * (IsArmoredOrBossTarget(dmg) ? stats.ArmorDamageMultiplier : stats.UnarmoredDamageMultiplier);
+                GameObject targetObj = (dmg as Component)?.gameObject ?? h.collider.gameObject;
+                if (synergy != null && targetObj != null)
+                {
+                    if (faradayEmp && synergy.IsTargetWetShocked(targetObj))
+                        effectiveDmg *= 2f;
+                    if (synergy.TryTriggerWetPromptCapture(targetObj, out _, out _))
+                        effectiveDmg *= 1.5f;
+                }
+
+                bool applied = dmg.ApplyDamage(new DamageInfo
+                {
+                    Amount = effectiveDmg * 1.35f,
+                    EgoBreakMultiplier = 6.5f * netMult * stats.DamageMultiplier,
+                    ArmorPiercing = Mathf.Clamp01(0.35f * stats.ArmorDamageMultiplier),
+                    Kind = DamageKind.Net,
+                    HitPoint = endPoint,
+                    HitDirection = forward,
+                    Instigator = gameObject
+                });
+
+                if (applied)
+                {
+                    anyApplied = true;
+                    RegisterHitFeedback(true);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, -forward, 18, new Color(0.45f, 0.92f, 1f));
+
+                    // Instant snare + cable rewind pull on subdued coders
+                    if (dmg is VibeCoderNPC coder && !coder.IsEnforcer && !coder.IsGuru)
+                    {
+                        Vector3 pullDir = origin - coder.transform.position;
+                        pullDir.y = 0f;
+                        float dist = pullDir.magnitude;
+                        if (dist > 1.8f)
+                        {
+                            pullDir.Normalize();
+                            float pullSpeed = Mathf.Clamp(dist * 0.9f, 4.2f, 9.5f);
+                            coder.LaunchThrown(coder.transform.position + Vector3.up * 0.25f, pullDir * pullSpeed + Vector3.up * 3.1f);
+                        }
+                    }
+                    break;
+                }
+            }
+
+            Vector3 startPoint = origin + Vector3.down * 0.12f + forward * 0.45f;
+            CombatJuiceVFX.Instance?.SpawnBulletTracer(startPoint, endPoint, 0.036f, 0.32f);
+            StudioAudioSystem.Instance?.PlaySfx("reload_clack", 0.65f, 1.25f);
+            return anyApplied;
+        }
+
         private void FireBeltWhip(GameStateManager gsm, Vector3 origin, Vector3 forward, Vector3 right)
         {
-            _attackCooldown = 0.40f;
+            var stats = GetWeaponStats(WeaponType.Belt);
+            float swapMult = ConsumeFirstShotSwapMultiplier(stats);
+            _attackCooldown = 0.40f / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 1f;
             StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.95f, UnityEngine.Random.Range(0.94f, 1.08f));
-            CombatJuiceVFX.Instance?.SpawnBeltWhipTrail(origin + forward * 0.45f, forward, right, 2.25f);
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(origin + forward * 1.85f - Vector3.up * 0.1f, -forward, 14, new Color(1f, 0.80f, 0.32f));
+            float reach = 3.45f * Mathf.Max(0.6f, stats.RadiusOrRangeMultiplier);
+            CombatJuiceVFX.Instance?.SpawnBeltWhipTrail(origin + forward * 0.45f, forward, right, 2.25f * Mathf.Max(0.8f, stats.RadiusOrRangeMultiplier));
             TryParryProjectiles();
 
-            float arcDeg = gsm.HasUpgrade(Sidegrade.DirectorBelt) ? 68f : 44f;
-            bool hitAny = PerformMeleeConeHit(origin, forward, 3.45f, arcDeg, new DamageInfo
+            var synergy = SynergyReactions.EnsureInstance();
+            var boost = synergy.TryTriggerBuckleBoost(origin, forward);
+            if (boost.Triggered)
             {
-                Amount = 26f,
-                EgoBreakMultiplier = 3.0f,
-                ArmorPiercing = 0.35f,
+                Vector3 blastCenter = boost.BoostOrigin + boost.BoostDirection * 5.0f;
+                CombatJuiceVFX.Instance?.SpawnShockwaveRing(blastCenter, boost.BlastRadius, 0.32f);
+                StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 0.9f, 1.35f);
+                Collider[] blastCols = Physics.OverlapSphere(blastCenter, boost.BlastRadius, ~0, QueryTriggerInteraction.Ignore);
+                var blasted = new HashSet<IDamageable>();
+                for (int i = 0; i < blastCols.Length; i++)
+                {
+                    var d = blastCols[i].GetComponentInParent<IDamageable>();
+                    if (d == null || !blasted.Add(d)) continue;
+                    d.ApplyDamage(new DamageInfo
+                    {
+                        Amount = 45f * boost.DamageMultiplier,
+                        EgoBreakMultiplier = 2.6f,
+                        ArmorPiercing = 0.85f,
+                        Kind = DamageKind.Belt,
+                        HitPoint = blastCols[i].ClosestPoint(blastCenter),
+                        HitDirection = boost.BoostDirection,
+                        Instigator = gameObject
+                    });
+                }
+                TouchCombatFreshness(gsm, DamageKind.Belt, force: true);
+                Player?.AddCameraShake(0.28f);
+                Player?.AddFovKick(2.8f);
+            }
+
+            if ((stats.SpecialFlags & OverclockSpecialFlags.ArcWhipShock) != 0)
+            {
+                synergy.ApplySolderDischarge(origin + forward * 2.0f, reach, false);
+            }
+
+            float arcDeg = gsm.HasUpgrade(Sidegrade.DirectorBelt) ? 68f : 44f;
+            float meleeCritMult = (stats.MeleeCritChanceBonus > 0f && UnityEngine.Random.value < stats.MeleeCritChanceBonus) ? 1.5f : 1f;
+            bool knockToFreeChair = (stats.SpecialFlags & OverclockSpecialFlags.KnockbackToFreeChair) != 0;
+            bool hitAny = PerformMeleeConeHit(origin, forward, reach, arcDeg, new DamageInfo
+            {
+                Amount = 26f * stats.DamageMultiplier * swapMult * meleeCritMult,
+                EgoBreakMultiplier = 3.0f * stats.DamageMultiplier,
+                ArmorPiercing = Mathf.Clamp01(0.35f * stats.ArmorDamageMultiplier),
                 Kind = DamageKind.Belt,
                 Instigator = gameObject
-            });
-            if (CheckCoopFriendlyFire(origin, forward, 3.45f, arcDeg, WeaponType.Belt))
+            }, knockbackToFreeChair: knockToFreeChair);
+            if (CheckCoopFriendlyFire(origin, forward, reach, arcDeg, WeaponType.Belt))
             {
                 hitAny = true;
             }
             if (hitAny)
             {
+                TouchCombatFreshness(gsm, DamageKind.Belt);
                 Player?.AddCameraShake(0.16f);
                 Player?.AddFovKick(1.6f);
             }
-            Player?.AddRecoil(1.4f, UnityEngine.Random.Range(-0.8f, 0.8f));
+            else
+            {
+                // Only spawn soft grey dust if the belt physically strikes a real non-trigger surface within reach
+                if (Player != null && Player.WorldRay(new Ray(origin, forward), reach, out RaycastHit envHit, QueryTriggerInteraction.Ignore))
+                {
+                    if (envHit.collider != null && !envHit.collider.isTrigger)
+                    {
+                        CombatJuiceVFX.Instance?.SpawnBeltDustImpact(envHit.point, envHit.normal);
+                    }
+                }
+                gsm.NotifyPlayerActivity();
+            }
+            float rec = Mathf.Max(0.25f, stats.RecoilMultiplier);
+            Player?.AddRecoil(1.4f * rec, UnityEngine.Random.Range(-0.8f, 0.8f) * rec);
             OnWeaponFired?.Invoke(WeaponType.Belt, origin, forward);
         }
 
@@ -876,28 +1169,99 @@ namespace HowToVibeCoder.Player
             return electrifiable != null && electrifiable == b.GetComponentInParent<IElectrifiable>();
         }
 
+        private void FireSolderBallLightning(GameStateManager gsm, in AggregatedWeaponStats stats)
+        {
+            Camera cam = Player ? Player.PlayerCamera : Camera.main;
+            if (!cam) return;
+            if (SolderingHeat > 55f)
+            {
+                gsm.RequestBanner(LocalizationDB.T("Паяльник перегрет для Шаровой молнии!", "Soldering Iron too hot for Ball Lightning!"), 1.6f);
+                return;
+            }
+
+            float swapMult = ConsumeFirstShotSwapMultiplier(stats);
+            SolderingHeat = Mathf.Min(100f, SolderingHeat + 50f);
+            _attackCooldown = 0.85f / Mathf.Max(0.25f, stats.FireRateMultiplier);
+            _swingAnimT = 1f;
+
+            Vector3 origin = cam.transform.position;
+            Vector3 forward = cam.transform.forward;
+            float range = stats.SpecialRangeMeters > 0f ? stats.SpecialRangeMeters : 14f;
+            Vector3 center = origin + forward * 4.5f;
+            if (Player.WorldRay(new Ray(origin, forward), range, out RaycastHit hit, QueryTriggerInteraction.Ignore))
+                center = hit.point;
+
+            VolumetricLightningVFX.SpawnElectrifiedPuddleBurst(center, Mathf.Min(6f, range * 0.45f), 0.75f);
+            StudioAudioSystem.Instance?.PlaySfx("solder_zap", 1f, 0.82f);
+
+            var synergy = SynergyReactions.EnsureInstance();
+            synergy.ApplySolderDischarge(center, range, roomWideBallLightning: true);
+
+            Collider[] cols = Physics.OverlapSphere(center, range * 0.5f, ~0, QueryTriggerInteraction.Ignore);
+            var hitDmg = new HashSet<IDamageable>();
+            for (int i = 0; i < cols.Length; i++)
+            {
+                var elec = cols[i].GetComponentInParent<IElectrifiable>();
+                if (elec != null) elec.Electrify(6.5f);
+
+                var d = cols[i].GetComponentInParent<IDamageable>();
+                if (d == null || !hitDmg.Add(d)) continue;
+                if (d.ApplyDamage(new DamageInfo
+                {
+                    Amount = 48f * stats.DamageMultiplier * swapMult,
+                    EgoBreakMultiplier = 2.2f,
+                    ArmorPiercing = 1f,
+                    Kind = DamageKind.Electric,
+                    HitPoint = cols[i].ClosestPoint(center),
+                    HitDirection = forward,
+                    Instigator = gameObject
+                }))
+                {
+                    RegisterHitFeedback(true);
+                }
+            }
+
+            int disabledElectronics = DisableNearbySecurityElectronics(center, Mathf.Max(8f, range * 0.75f), 8f);
+            if (disabledElectronics > 0)
+            {
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Короткое замыкание: отключено камер/дронов СБ — {0} (8 сек)!",
+                    "Short Circuit: disabled {0} SB cameras/drones for 8s!",
+                    disabledElectronics), 2.6f);
+            }
+
+            TouchCombatFreshness(gsm, DamageKind.Electric, force: true);
+            Player?.AddCameraShake(0.26f);
+            Player?.AddFovKick(2.2f);
+            OnWeaponFired?.Invoke(WeaponType.SolderingIron, origin, forward);
+        }
+
         private void TickSolderContact(GameStateManager gsm, float dt)
         {
             Camera cam = Player ? Player.PlayerCamera : null;
             if (!cam || !_solderTipAnchor || dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt))
             { StopSolderContact(); return; }
+            var stats = GetWeaponStats(WeaponType.SolderingIron);
             SolderHeating = true;
             SolderContactActive = false;
             _swingAnimT = 0f;
-            SolderingHeat = Mathf.Min(100f, SolderingHeat + dt * (gsm.HasUpgrade(Sidegrade.Tape) ? 28f : 18f) / .46f);
+            float heatMult = Mathf.Max(0.25f, stats.OverheatRateMultiplier);
+            SolderingHeat = Mathf.Min(100f, SolderingHeat + dt * (gsm.HasUpgrade(Sidegrade.Tape) ? 28f : 18f) * heatMult / .46f);
             Vector3 origin = cam.transform.position, forward = cam.transform.forward;
             Vector3 tip = _solderTipAnchor.position;
             if (Time.time >= _solderNextFireEvent)
             {
                 _solderNextFireEvent = Time.time + .2f;
+                gsm.NotifyPlayerActivity();
                 OnWeaponFired?.Invoke(WeaponType.SolderingIron, origin, forward);
             }
             // Reach follows the visible tool, with a small contact allowance. Camera
             // ray picks the nearest surface; the tip ray also rejects side obstructions.
-            float reach = Mathf.Min(SolderContactReach, Mathf.Max(.25f, Vector3.Dot(tip - origin, forward) + .18f));
+            float maxReach = SolderContactReach * Mathf.Clamp(stats.RadiusOrRangeMultiplier, 0.7f, 1.85f);
+            float reach = Mathf.Min(maxReach, Mathf.Max(.25f, Vector3.Dot(tip - origin, forward) + .18f));
             SolderEffectiveReach = reach;
             if (!Player.WorldRay(new Ray(origin, forward), reach, out RaycastHit hit, QueryTriggerInteraction.Ignore) ||
-                Vector3.Distance(tip, hit.point) > .45f)
+                Vector3.Distance(tip, hit.point) > .55f)
             {
                 ClearSolderTarget();
                 if (_solderSmoke) _solderSmoke.SetHeating(true, false);
@@ -922,17 +1286,42 @@ namespace HowToVibeCoder.Player
             Component contact = damageable as Component ?? electrifiable as Component ?? hit.collider;
             if (_solderContactTarget != contact) { ClearSolderTarget(); _solderContactTarget = contact; }
             // Preserve authored solder-tool interactions (power panels, lamps, cooling,
-            // laser nodes), once per sustained physical contact, without ranged arcs.
-            if (electrifiable != null && SolderEnvironmentStep(ref _solderEnvironmentSeconds, ref _solderEnvironmentActivated, dt))
-                electrifiable.Electrify(6.5f);
+            // laser nodes), plus SynergyReactions (puddles, coffee steam cloud, door welding, turnstiles).
+            if (SolderEnvironmentStep(ref _solderEnvironmentSeconds, ref _solderEnvironmentActivated, dt))
+            {
+                if (electrifiable != null) electrifiable.Electrify(6.5f);
+                var synergy = SynergyReactions.EnsureInstance();
+                float arcReach = 3.0f * Mathf.Max(0.5f, stats.RadiusOrRangeMultiplier);
+                synergy.ApplySolderDischarge(hit.point, arcReach, false);
+
+                var gate = hit.collider.GetComponentInParent<QuarantineGateController>();
+                string hitName = hit.collider.name.ToLowerInvariant();
+                if (gate != null || hitName.Contains("door") || hitName.Contains("airlock") || hitName.Contains("gate"))
+                {
+                    GameObject doorObj = gate != null ? gate.gameObject : hit.collider.gameObject;
+                    if (!synergy.IsDoorWelded(doorObj))
+                    {
+                        synergy.TryWeldSecurityDoor(doorObj);
+                        StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.9f, 1.15f);
+                    }
+                }
+                else if (hitName.Contains("turnstile") || hitName.Contains("турникет"))
+                {
+                    if (!synergy.IsTurnstileElectrified(hit.collider.gameObject, out _))
+                    {
+                        synergy.TryElectrifyTurnstile(hit.collider.gameObject);
+                        StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.9f, 1.25f);
+                    }
+                }
+            }
             if (damageable == null) { _solderContactSeconds = 0f; return; }
-            float amount = SolderDamageStep(ref _solderContactSeconds, dt);
+            float amount = SolderDamageStep(ref _solderContactSeconds, dt) * stats.DamageMultiplier;
             if (amount <= 0f) return;
             bool applied = damageable.ApplyDamage(new DamageInfo
             {
                 Amount = amount,
-                EgoBreakMultiplier = 1.8f * (gsm.HasUpgrade(Sidegrade.Tape) ? 1.45f : 1f),
-                ArmorPiercing = 1f,
+                EgoBreakMultiplier = 1.8f * (gsm.HasUpgrade(Sidegrade.Tape) ? 1.45f : 1f) * stats.DamageMultiplier,
+                ArmorPiercing = Mathf.Clamp01(1f * stats.ArmorDamageMultiplier),
                 Kind = DamageKind.SolderingIron,
                 HitPoint = hit.point,
                 HitDirection = forward,
@@ -944,6 +1333,7 @@ namespace HowToVibeCoder.Player
                 SolderAppliedDamage += amount;
                 HitmarkerAlpha = Mathf.Max(HitmarkerAlpha, .35f);
                 LastHitWasCrit = false; // No per-tick hitstop, beep, recoil, or electrical burst.
+                TouchCombatFreshness(gsm, DamageKind.SolderingIron);
             }
         }
 
@@ -955,43 +1345,71 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
+            var gsm = GameStateManager.Instance;
+            var stats = GetWeaponStats(WeaponType.MicroUzi);
+            float swapMult = ConsumeFirstShotSwapMultiplier(stats);
+
             UziAmmo--;
-            _attackCooldown = 0.082f;
+            _attackCooldown = 0.082f / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 0.45f;
             StudioAudioSystem.Instance?.PlaySfx("uzi_shot", 0.85f, UnityEngine.Random.Range(0.985f, 1.015f));
 
-            Vector3 spread = (forward + right * UnityEngine.Random.Range(-0.022f, 0.022f) + Vector3.up * UnityEngine.Random.Range(-0.022f, 0.022f)).normalized;
+            float spreadFactor = 0.022f * Mathf.Clamp(stats.RecoilMultiplier, 0.5f, 1.8f) * (stats.HasCaffeineTremor ? 1.35f : 1f);
+            Vector3 spread = (forward + right * UnityEngine.Random.Range(-spreadFactor, spreadFactor) + Vector3.up * UnityEngine.Random.Range(-spreadFactor, spreadFactor)).normalized;
             Vector3 muzzle = origin + right * 0.24f - Vector3.up * 0.12f + forward * 0.82f;
-            Vector3 end = origin + spread * 46f;
+            float range = 46f * Mathf.Max(0.6f, stats.RadiusOrRangeMultiplier);
+            Vector3 end = origin + spread * range;
 
-            if (Player.WorldRay(new Ray(origin,spread),46f,out RaycastHit hit,QueryTriggerInteraction.Ignore))
+            if (Player.WorldRay(new Ray(origin, spread), range, out RaycastHit hit, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
-                SurfaceImpact(hit,10);
                 var dmg = hit.collider.GetComponentInParent<IDamageable>();
+                bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
+                if (!isGlass) SurfaceImpact(hit, 10);
+                CheckProjectileSynergyHit(hit, WeaponType.MicroUzi);
                 if (dmg != null)
                 {
                     bool applied = dmg.ApplyDamage(new DamageInfo
                     {
-                        Amount = 22f,
+                        Amount = 22f * stats.DamageMultiplier * swapMult,
                         EgoBreakMultiplier = 1.15f,
-                        ArmorPiercing = 0.75f,
+                        ArmorPiercing = Mathf.Clamp01(0.75f * stats.ArmorDamageMultiplier),
                         Kind = DamageKind.Bullet,
                         HitPoint = hit.point,
                         HitDirection = spread,
                         Instigator = gameObject
                     });
-                    if (applied) RegisterHitFeedback(false);
+                    if (applied)
+                    {
+                        if (isGlass) CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, spread);
+                        RegisterHitFeedback(false);
+                        TouchCombatFreshness(gsm, DamageKind.Bullet);
+                    }
+                }
+            }
+
+            // Turbo-Caching Unstable OC: rocket-jump recoil impulse
+            if ((stats.SpecialFlags & OverclockSpecialFlags.RecoilJumpImpulse) != 0 && Player != null)
+            {
+                Player.ApplySurfaceDrift(-forward * 1.45f);
+                if (UziAmmo % 5 == 0)
+                {
+                    Player.ApplyComedyKnockback(-forward * 2.2f + Vector3.up * 1.6f, null);
                 }
             }
 
             CombatJuiceVFX.Instance?.SpawnMuzzleFlash(muzzle, forward, 0.9f, false);
             CombatJuiceVFX.Instance?.SpawnBulletTracer(muzzle, end, 0.032f, 0.065f);
             CombatJuiceVFX.Instance?.SpawnShellCasing(muzzle + right * 0.08f, right * 2.4f + Vector3.up * 1.6f);
-            Player?.AddRecoil(0.9f, UnityEngine.Random.Range(-0.55f, 0.55f));
-            Player?.AddCameraShake(0.065f);
+            float rec = Mathf.Max(0.25f, stats.RecoilMultiplier);
+            Player?.AddRecoil(0.9f * rec, UnityEngine.Random.Range(-0.55f, 0.55f) * rec);
+            Player?.AddCameraShake(0.065f * rec);
             Player?.AddFovKick(0.85f);
-            GameStateManager.Instance.SecurityLevel = Mathf.Min(100, GameStateManager.Instance.SecurityLevel + 1);
+            if (gsm != null)
+            {
+                gsm.NotifyPlayerActivity();
+                gsm.SecurityLevel = Mathf.Min(100, gsm.SecurityLevel + 1);
+            }
             OnWeaponFired?.Invoke(WeaponType.MicroUzi, origin, spread);
 
             if (UziAmmo <= 0) TryStartReload();
@@ -1005,39 +1423,52 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
+            var stats = GetWeaponStats(WeaponType.SawedOff);
+            float swapMult = ConsumeFirstShotSwapMultiplier(stats);
+
             SawedOffAmmo--;
-            _attackCooldown = 0.56f;
+            _attackCooldown = 0.56f / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 1f;
             StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 1.0f, UnityEngine.Random.Range(0.985f, 1.015f));
+            SynergyReactions.EnsureInstance().RegisterProjectileLaunch(WeaponType.SawedOff, origin, forward);
 
             bool salt = gsm.HasUpgrade(Sidegrade.Salt);
             bool negotiator = gsm.HasUpgrade(Sidegrade.Negotiator);
-            float perPellet = (150f / 8f) * (negotiator ? 1.4f : (salt ? 0.55f : 1f));
+            bool ricochetBadge = (stats.SpecialFlags & OverclockSpecialFlags.RicochetBadgeArmorRip) != 0;
+            float perPellet = (150f / 8f) * (negotiator ? 1.4f : (salt ? 0.55f : 1f)) * stats.DamageMultiplier * swapMult;
             float egoMult = salt ? 3.4f : 1.45f;
-            float armorPierce = negotiator ? 1.0f : (salt ? 0.25f : 0.85f);
+            float armorPierce = Mathf.Clamp01((negotiator ? 1.0f : (salt ? 0.25f : 0.85f)) * stats.ArmorDamageMultiplier);
+            float range = 28f * Mathf.Max(0.6f, stats.RadiusOrRangeMultiplier);
+            float spreadScale = Mathf.Clamp(stats.RecoilMultiplier, 0.65f, 1.45f);
 
             Vector3 muzzle = origin + right * 0.22f - Vector3.up * 0.12f + forward * 0.85f;
             bool anyHit = false;
 
             CombatJuiceVFX.Instance?.SpawnMuzzleFlash(muzzle, forward, 1.25f, true);
-            CombatJuiceVFX.Instance?.SpawnShockwaveRing(origin + forward * 1.4f - Vector3.up * 0.3f, 4.2f, 0.26f);
+            CombatJuiceVFX.Instance?.SpawnShockwaveRing(origin + forward * 1.4f - Vector3.up * 0.3f, 4.2f * Mathf.Max(0.8f, stats.RadiusOrRangeMultiplier), 0.26f);
 
             for (int p = 0; p < 8; p++)
             {
-                Vector3 dir = (forward + right * UnityEngine.Random.Range(-0.075f, 0.075f) + Vector3.up * UnityEngine.Random.Range(-0.055f, 0.055f)).normalized;
-                Vector3 end = origin + dir * 28f;
-                if (Player.WorldRay(new Ray(origin,dir),28f,out RaycastHit hit,QueryTriggerInteraction.Ignore))
+                Vector3 dir = (forward + right * UnityEngine.Random.Range(-0.075f, 0.075f) * spreadScale + Vector3.up * UnityEngine.Random.Range(-0.055f, 0.055f) * spreadScale).normalized;
+                Vector3 end = origin + dir * range;
+                if (Player.WorldRay(new Ray(origin, dir), range, out RaycastHit hit, QueryTriggerInteraction.Ignore))
                 {
                     end = hit.point;
-                    SurfaceImpact(hit,7);
                     var dmg = hit.collider.GetComponentInParent<IDamageable>();
+                    bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
+                    if (!isGlass) SurfaceImpact(hit, 7);
+                    if (p == 0) CheckProjectileSynergyHit(hit, WeaponType.SawedOff);
                     if (dmg != null)
                     {
+                        bool armored = IsArmoredOrBossTarget(dmg);
+                        float targetMult = armored ? Mathf.Max(1f, stats.ArmorDamageMultiplier) : Mathf.Max(0.25f, stats.UnarmoredDamageMultiplier);
+                        float effectivePierce = ricochetBadge && armored ? 1f : armorPierce;
+                        float effectiveEgo = ricochetBadge && armored ? egoMult * 1.35f : egoMult;
                         if (dmg.ApplyDamage(new DamageInfo
                         {
-                            Amount = perPellet,
-                            EgoBreakMultiplier = egoMult,
-                            ArmorPiercing = armorPierce,
+                            Amount = perPellet * targetMult,
+                            EgoBreakMultiplier = effectiveEgo,
+                            ArmorPiercing = effectivePierce,
                             Kind = DamageKind.Shotgun,
                             HitPoint = hit.point,
                             HitDirection = dir,
@@ -1045,21 +1476,84 @@ namespace HowToVibeCoder.Player
                         }))
                         {
                             anyHit = true;
+                            if (isGlass)
+                            {
+                                CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, dir);
+                            }
+                            else if (ricochetBadge && armored)
+                            {
+                                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f));
+                            }
                         }
+                    }
+                    else if (ricochetBadge)
+                    {
+                        // Badge Buckshot magnetic ricochet off office/server surfaces
+                        Vector3 bounceDir = Vector3.Reflect(dir, hit.normal).normalized;
+                        Vector3 bounceStart = hit.point + hit.normal * 0.05f;
+                        Vector3 bounceEnd = bounceStart + bounceDir * 12f;
+                        if (Player.WorldRay(new Ray(bounceStart, bounceDir), 12f, out RaycastHit bounceHit, QueryTriggerInteraction.Ignore))
+                        {
+                            bounceEnd = bounceHit.point;
+                            var bDmg = bounceHit.collider.GetComponentInParent<IDamageable>();
+                            if (bDmg != null)
+                            {
+                                bool bArmored = IsArmoredOrBossTarget(bDmg);
+                                float bMult = bArmored ? Mathf.Max(1f, stats.ArmorDamageMultiplier) * 1.15f : Mathf.Max(0.25f, stats.UnarmoredDamageMultiplier);
+                                if (bDmg.ApplyDamage(new DamageInfo
+                                {
+                                    Amount = perPellet * bMult,
+                                    EgoBreakMultiplier = bArmored ? egoMult * 1.45f : egoMult,
+                                    ArmorPiercing = 1f,
+                                    Kind = DamageKind.Shotgun,
+                                    HitPoint = bounceHit.point,
+                                    HitDirection = bounceDir,
+                                    Instigator = gameObject
+                                }))
+                                {
+                                    anyHit = true;
+                                    CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f));
+                                }
+                            }
+                        }
+                        CombatJuiceVFX.Instance?.SpawnBulletTracer(bounceStart, bounceEnd, 0.028f, 0.095f);
                     }
                 }
                 CombatJuiceVFX.Instance?.SpawnBulletTracer(muzzle, end, 0.04f, 0.085f);
             }
 
-            if (anyHit) RegisterHitFeedback(true);
+            if (anyHit)
+            {
+                RegisterHitFeedback(true);
+                TouchCombatFreshness(gsm, DamageKind.Shotgun);
+            }
+            else
+            {
+                gsm.NotifyPlayerActivity();
+            }
             CombatJuiceVFX.Instance?.SpawnShellCasing(muzzle + right * 0.1f, right * 2.1f + Vector3.up * 1.9f);
-            Player?.AddRecoil(5.2f, UnityEngine.Random.Range(-1.4f, 1.4f));
-            Player?.AddCameraShake(0.45f);
+            float rec = Mathf.Max(0.25f, stats.RecoilMultiplier);
+            Player?.AddRecoil(5.2f * rec, UnityEngine.Random.Range(-1.4f, 1.4f) * rec);
+            Player?.AddCameraShake(0.45f * rec);
             Player?.AddFovKick(4.2f);
-            GameStateManager.Instance.SecurityLevel = Mathf.Min(100, GameStateManager.Instance.SecurityLevel + 5);
+            gsm.SecurityLevel = Mathf.Min(100, gsm.SecurityLevel + 5);
             OnWeaponFired?.Invoke(WeaponType.SawedOff, origin, forward);
 
             if (SawedOffAmmo <= 0) TryStartReload();
+        }
+
+        private void CheckProjectileSynergyHit(RaycastHit hit, WeaponType weapon)
+        {
+            var synergy = SynergyReactions.EnsureInstance();
+            synergy.TryIgniteGasCloud(hit.point, weapon);
+
+            var station = hit.collider.GetComponentInParent<InteractableStation>();
+            if (station != null && station.Kind == StationKind.CoffeeMachine)
+            {
+                synergy.TriggerCoffeeMachineShot(station.transform.position, weapon);
+                CombatJuiceVFX.Instance?.SpawnWaterSplash(hit.point, hit.normal);
+                StudioAudioSystem.Instance?.PlaySfxAtPoint("water_splash", hit.point, 0.85f);
+            }
         }
 
         private static void SurfaceImpact(RaycastHit hit,int count)
@@ -1083,20 +1577,52 @@ namespace HowToVibeCoder.Player
             return true;
         }
 
-        private bool PerformMeleeConeHit(Vector3 origin, Vector3 forward, float range, float halfAngleDeg, DamageInfo baseDamage)
+        private bool PerformMeleeConeHit(Vector3 origin, Vector3 forward, float range, float halfAngleDeg, DamageInfo baseDamage, float wetBonusMultiplier = 1f, bool checkWetPrompt = false, bool knockbackToFreeChair = false)
         {
-            Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f);
+            Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f, ~0, QueryTriggerInteraction.Ignore);
             var hitSet = new HashSet<IDamageable>();
             float cosThresh = Mathf.Cos(halfAngleDeg * Mathf.Deg2Rad);
             bool anyApplied = false;
+            var synergy = SynergyReactions.Instance;
 
+            // 1. Direct center-crosshair raycast first so wide/tall BreakableGlassPanel & targets directly ahead ALWAYS register!
+            if (Player != null && Player.WorldRay(new Ray(origin, forward), range, out RaycastHit directHit, QueryTriggerInteraction.Ignore))
+            {
+                if (directHit.collider != null && !directHit.collider.isTrigger)
+                {
+                    var directDmg = directHit.collider.GetComponentInParent<IDamageable>();
+                    if (directDmg != null && hitSet.Add(directDmg))
+                    {
+                        var info = baseDamage;
+                        info.HitPoint = directHit.point;
+                        info.HitDirection = forward;
+                        if (directDmg.ApplyDamage(info))
+                        {
+                            anyApplied = true;
+                            SpawnMeleeHitFeedbackVfx(directDmg, baseDamage.Kind, info.HitPoint, directHit.normal, forward);
+                            RegisterHitFeedback(baseDamage.Kind == DamageKind.Belt);
+                            if (knockbackToFreeChair && directDmg is VibeCoderNPC directCoder && directCoder.State == CoderAIState.Subdued && !directCoder.IsEnforcer && !directCoder.IsGuru)
+                            {
+                                TryLaunchCoderToFreeChair(directCoder);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. Cone sweep for nearby targets (using ClosestPoint so wide glass panels / props don't fail bounds.center checks)
             for (int i = 0; i < cols.Length; i++)
             {
-                var dmg = cols[i].GetComponentInParent<IDamageable>();
+                var col = cols[i];
+                if (col == null || col.isTrigger) continue;
+                if (Player != null && col.transform.IsChildOf(Player.transform)) continue;
+
+                var dmg = col.GetComponentInParent<IDamageable>();
                 if (dmg == null || !hitSet.Add(dmg)) continue;
 
-                Vector3 targetCenter = cols[i].bounds.center;
-                Vector3 toTarget = (targetCenter - origin);
+                Vector3 closestPt = col.ClosestPoint(origin);
+                Vector3 samplePoint = (closestPt - origin).sqrMagnitude > 0.0001f ? closestPt : col.bounds.center;
+                Vector3 toTarget = (samplePoint - origin);
                 float dist = toTarget.magnitude;
                 if (dist > range || dist < 0.01f) continue;
 
@@ -1104,19 +1630,224 @@ namespace HowToVibeCoder.Player
                 if (Vector3.Dot(forward, dir) < cosThresh) continue;
 
                 // Never hit targets through solid office walls!
-                if (IsBlockedByWall(origin, targetCenter, cols[i], dmg)) continue;
+                if (IsBlockedByWall(origin, samplePoint, col, dmg)) continue;
 
                 var info = baseDamage;
-                info.HitPoint = cols[i].ClosestPoint(origin);
+                info.HitPoint = closestPt;
                 info.HitDirection = dir;
+
+                GameObject targetObj = (dmg as Component)?.gameObject ?? col.gameObject;
+                if (synergy != null && targetObj != null)
+                {
+                    if (wetBonusMultiplier > 1f && synergy.IsTargetWetShocked(targetObj))
+                        info.Amount *= wetBonusMultiplier;
+                    if (checkWetPrompt && synergy.TryTriggerWetPromptCapture(targetObj, out float captureSpeedMult, out _))
+                    {
+                        info.Amount *= 1.5f;
+                        _attackCooldown /= Mathf.Max(1f, captureSpeedMult);
+                        TouchCombatFreshness(GameStateManager.Instance, DamageKind.Net, force: true);
+                    }
+                }
+
                 if (dmg.ApplyDamage(info))
                 {
                     anyApplied = true;
-                    CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -dir, 18, new Color(1f, 0.82f, 0.35f));
+                    SpawnMeleeHitFeedbackVfx(dmg, baseDamage.Kind, info.HitPoint, -dir, forward);
                     RegisterHitFeedback(baseDamage.Kind == DamageKind.Belt);
+
+                    if (knockbackToFreeChair && dmg is VibeCoderNPC coder && coder.State == CoderAIState.Subdued && !coder.IsEnforcer && !coder.IsGuru)
+                    {
+                        TryLaunchCoderToFreeChair(coder);
+                    }
                 }
             }
             return anyApplied;
+        }
+
+        private static void SpawnMeleeHitFeedbackVfx(IDamageable target, DamageKind kind, Vector3 hitPoint, Vector3 normal, Vector3 impactDir)
+        {
+            if (target is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel)
+            {
+                CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPoint, normal, impactDir);
+                return;
+            }
+            if (kind == DamageKind.Belt)
+            {
+                // Leather belt: soft dust puff ONLY — never scorch decals or orange fire sparks!
+                CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, normal);
+                return;
+            }
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, normal, 12, new Color(1f, 0.82f, 0.35f), spawnScorch: false);
+        }
+
+        private static bool IsArmoredOrBossTarget(IDamageable dmg)
+        {
+            if (dmg == null) return false;
+            if (dmg is ElevatorBossController ||
+                dmg is BossHunterDrone ||
+                dmg is HowToVibeCoder.Floor2.HRDirectorBoss ||
+                dmg is HowToVibeCoder.Floor2.HRDirectorMonitor ||
+                dmg is HowToVibeCoder.Floor3.MinerLeviathanBoss ||
+                dmg is HowToVibeCoder.Floor3.MinerLeviathanCore ||
+                dmg is HowToVibeCoder.Floor4.NDAWardenBoss ||
+                dmg is HowToVibeCoder.Floor4.NDAWardenDrone)
+            {
+                return true;
+            }
+            return dmg is VibeCoderNPC coder && (coder.IsEnforcer || coder.IsGuru);
+        }
+
+        private static void TryLaunchCoderToFreeChair(VibeCoderNPC coder)
+        {
+            if (coder == null) return;
+            var stations = FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+            InteractableStation nearestFreeChair = null;
+            float bestSqr = float.PositiveInfinity;
+            Vector3 coderPos = coder.transform.position;
+
+            for (int i = 0; i < stations.Length; i++)
+            {
+                var st = stations[i];
+                if (st == null || st.Kind != StationKind.GalleyWorkstation || st.IsOccupied) continue;
+                float sqr = (st.transform.position - coderPos).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    nearestFreeChair = st;
+                }
+            }
+
+            if (nearestFreeChair == null) return;
+            Vector3 delta = nearestFreeChair.transform.position - coderPos;
+            delta.y = 0f;
+            float dist = delta.magnitude;
+            if (dist < 0.35f) return;
+
+            Vector3 dir = delta / dist;
+            float horizSpeed = Mathf.Clamp(dist * 1.35f, 5.5f, 12.5f);
+            coder.LaunchThrown(coderPos + Vector3.up * 0.25f, dir * horizSpeed + Vector3.up * 3.8f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(coderPos + Vector3.up * 0.9f, dir, 14, new Color(1f, 0.84f, 0.22f));
+        }
+
+        private int DisableNearbySecurityElectronics(Vector3 center, float radius, float durationSeconds)
+        {
+            int disabledCount = 0;
+            float radiusSqr = radius * radius;
+
+            // 1. Floor 1 Boss Hunter Drones
+            var hunterDrones = FindObjectsByType<BossHunterDrone>(FindObjectsSortMode.None);
+            for (int i = 0; i < hunterDrones.Length; i++)
+            {
+                var drone = hunterDrones[i];
+                if (drone == null || !drone.enabled) continue;
+                if ((drone.transform.position - center).sqrMagnitude <= radiusSqr)
+                {
+                    TimedElectronicDisable.Apply(drone, durationSeconds);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(drone.transform.position, Vector3.up, 14, Color.cyan);
+                    disabledCount++;
+                }
+            }
+
+            // 2. Floor 4 NDA Warden Camera-Drones
+            var wardenDrones = FindObjectsByType<HowToVibeCoder.Floor4.NDAWardenDrone>(FindObjectsSortMode.None);
+            for (int i = 0; i < wardenDrones.Length; i++)
+            {
+                var wd = wardenDrones[i];
+                if (wd == null || !wd.gameObject.activeInHierarchy) continue;
+                if ((wd.transform.position - center).sqrMagnitude <= radiusSqr)
+                {
+                    wd.ApplyDamage(new DamageInfo
+                    {
+                        Amount = 140f,
+                        EgoBreakMultiplier = 2f,
+                        ArmorPiercing = 1f,
+                        Kind = DamageKind.Electric,
+                        HitPoint = wd.transform.position,
+                        HitDirection = Vector3.up,
+                        Instigator = gameObject
+                    });
+                    TimedElectronicDisable.Apply(wd, durationSeconds);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(wd.transform.position, Vector3.up, 14, Color.cyan);
+                    disabledCount++;
+                }
+            }
+
+            // 3. Any scene security camera / turret / drone behaviours in radius
+            Collider[] cols = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore);
+            var visited = new HashSet<GameObject>();
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] == null) continue;
+                GameObject go = cols[i].gameObject;
+                if (!visited.Add(go)) continue;
+                string lower = go.name.ToLowerInvariant();
+                if (!lower.Contains("camera") && !lower.Contains("turret") && !lower.Contains("drone") && !lower.Contains("камера") && !lower.Contains("турель"))
+                    continue;
+                if (go.GetComponentInParent<PlayerFPSController>() != null) continue;
+
+                bool affected = false;
+                var lights = go.GetComponentsInChildren<Light>(true);
+                for (int l = 0; l < lights.Length; l++)
+                {
+                    if (lights[l] != null && lights[l].enabled)
+                    {
+                        TimedElectronicDisable.Apply(lights[l], durationSeconds);
+                        affected = true;
+                    }
+                }
+                if (affected)
+                {
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(go.transform.position, Vector3.up, 10, Color.cyan);
+                    disabledCount++;
+                }
+            }
+
+            return disabledCount;
+        }
+
+        private sealed class TimedElectronicDisable : MonoBehaviour
+        {
+            private readonly List<(Behaviour target, float restoreAt)> _entries = new List<(Behaviour, float)>();
+
+            public static void Apply(Behaviour target, float duration)
+            {
+                if (target == null || !target.enabled) return;
+                target.enabled = false;
+                var host = target.gameObject.GetComponent<TimedElectronicDisable>() ?? target.gameObject.AddComponent<TimedElectronicDisable>();
+                float restoreTime = Time.time + Mathf.Max(0.5f, duration);
+                for (int i = 0; i < host._entries.Count; i++)
+                {
+                    if (host._entries[i].target == target)
+                    {
+                        host._entries[i] = (target, Mathf.Max(host._entries[i].restoreAt, restoreTime));
+                        return;
+                    }
+                }
+                host._entries.Add((target, restoreTime));
+            }
+
+            private void Update()
+            {
+                float now = Time.time;
+                for (int i = _entries.Count - 1; i >= 0; i--)
+                {
+                    var (target, restoreAt) = _entries[i];
+                    if (target == null)
+                    {
+                        _entries.RemoveAt(i);
+                        continue;
+                    }
+                    if (now >= restoreAt)
+                    {
+                        target.enabled = true;
+                        _entries.RemoveAt(i);
+                    }
+                }
+                if (_entries.Count == 0)
+                {
+                    Destroy(this);
+                }
+            }
         }
 
         /// <summary>
@@ -1132,7 +1863,7 @@ namespace HowToVibeCoder.Player
             float cosThresh = Mathf.Cos(halfAngleDeg * Mathf.Deg2Rad);
             bool anyHit = false;
 
-            Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f);
+            Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < cols.Length; i++)
             {
                 var col = cols[i];
@@ -1169,7 +1900,10 @@ namespace HowToVibeCoder.Player
             if (pushDir.sqrMagnitude < 0.001f) pushDir = forward;
             pushDir.Normalize();
 
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 20, new Color(1f, 0.82f, 0.32f));
+            if (weapon == WeaponType.Belt)
+                CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, -pushDir);
+            else
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, -pushDir, 14, new Color(1f, 0.82f, 0.32f), spawnScorch: false);
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.95f, 1.15f);
 
             partner.TriggerFriendlyFireFlinch(pushDir);
@@ -1207,13 +1941,15 @@ namespace HowToVibeCoder.Player
             {
                 IsReloading = true;
                 bool drum = GameStateManager.Instance != null && GameStateManager.Instance.HasUpgrade(Sidegrade.Drum);
-                _reloadTimer = drum ? 1.85f : 1.35f;
+                var stats = GetWeaponStats(WeaponType.MicroUzi);
+                _reloadTimer = (drum ? 1.85f : 1.35f) * Mathf.Clamp(stats.ReloadTimeMultiplier, 0.45f, 2.2f);
                 StudioAudioSystem.Instance?.PlaySfx("reload_clack", 0.82f, 0.92f);
             }
             else if (EquippedWeapon == WeaponType.SawedOff && SawedOffAmmo < SawedOffMaxAmmo)
             {
                 IsReloading = true;
-                _reloadTimer = 1.45f;
+                var stats = GetWeaponStats(WeaponType.SawedOff);
+                _reloadTimer = 1.45f * Mathf.Clamp(stats.ReloadTimeMultiplier, 0.45f, 2.2f);
                 StudioAudioSystem.Instance?.PlaySfx("reload_clack", 0.90f, 0.78f);
             }
         }

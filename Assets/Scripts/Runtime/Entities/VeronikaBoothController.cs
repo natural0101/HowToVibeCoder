@@ -1,6 +1,7 @@
 using System;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -155,6 +156,10 @@ namespace HowToVibeCoder.Entities
             {
                 return LocalizationDB.T("[E] Сдать вайб-кодера Веронике на Вайб-Чек", "[E] Turn in Vibe Coder to Veronika for Vibe Check");
             }
+            if (gsm != null && gsm.HasGuruAccessChip && !gsm.HasElevatorKeycard)
+            {
+                return LocalizationDB.FormatT("[E] Арсенал Вероники (Ключ-карта со скидкой: ${0})", "[E] Veronika's Arsenal (Discounted Keycard: ${0})", gsm.CurrentKeycardPrice);
+            }
             return LocalizationDB.T("[E] Арсенал и Таро Вероники", "[E] Veronika's Arsenal & Tarot");
         }
 
@@ -190,10 +195,10 @@ namespace HowToVibeCoder.Entities
                         "Герой: Понятно, дурдом на выезде... Как мне на второй этаж-то пробиться?",
                         "Hero: Got it, total madhouse... So how do I break through to Floor 2?",
                         "主角：懂了，大型疯人院……那我怎么冲上 2 楼？"), 3.2f),
-                    (LocalizationDB.T(
-                        "Вероника: Через Техчасть на севере — но нужен Паяльник ($90) и Пропуск СБ ($1000). Лови кодеров и жабычей, тащи ко мне на Вайб-Чек — и закрутим башку в HR-крутилке!",
-                        "Veronika: Through North Tech Section — grab a Soldering Iron ($90) and Security Pass ($1000). Catch coders & bug-frogs, bring them for a Vibe Check and spin my HR Wheel!",
-                        "维罗妮卡：走北侧技术区——需要电烙铁 ($90) 和安保门禁卡 ($1000)。去抓程序员和蛤蟆带回来做氛围测评，顺便转转我的 HR 大转盘！"), 5.0f)
+                    (LocalizationDB.FormatT(
+                        "Вероника: Через Техчасть на севере — но нужен Паяльник ($90) и Пропуск СБ (${0}). Лови кодеров и жабычей, тащи ко мне на Вайб-Чек — и закрутим башку в HR-крутилке!",
+                        "Veronika: Through North Tech Section — grab a Soldering Iron ($90) and Security Pass (${0}). Catch coders & bug-frogs, bring them for a Vibe Check and spin my HR Wheel!",
+                        gsm.CurrentKeycardPrice), 5.0f)
                 );
                 return;
             }
@@ -225,19 +230,26 @@ namespace HowToVibeCoder.Entities
 
         private void ProcessCoderTurnIn(GameStateManager gsm, VibeCoderNPC coder)
         {
+            gsm.NotifyPlayerActivity();
             var spec = coder.Species;
             bool isShiny = coder.IsShiny;
             int bounty = spec.Bounty;
             if (isShiny)
             {
-                bounty *= 2;
+                bounty = Mathf.RoundToInt(bounty * EconomyProgressionConfig.ShinyBountyMultiplier);
                 gsm.ShinyCodersCaught++;
             }
             if (gsm.HasUpgrade(Sidegrade.NetPro90s))
             {
                 bounty = Mathf.RoundToInt(bounty * 1.35f);
             }
-            bounty = Mathf.RoundToInt(bounty * gsm.CashMultiplier);
+            var passiveStats = WeaponProgressionState.EnsureInstance().GetAggregatedPassiveStats();
+            if (spec.Rarity == VibeCoderRarity.Common)
+            {
+                bounty = Mathf.Max(1, Mathf.RoundToInt(bounty * passiveStats.CommonCoderCashMultiplier));
+            }
+            // Applies StyleMultiplier (0.85x..1.60x) + additive OpenSpace cap + P1 outage floor
+            bounty = gsm.ComputeActivePayout(bounty, includeOpenSpace: true);
 
             string tarotCard = spec.Archetype switch
             {
@@ -261,31 +273,37 @@ namespace HowToVibeCoder.Entities
             Destroy(coder.gameObject);
 
             string cashTag = isShiny
-                ? $"{LocalizationDB.Tr(spec.NameRu)} ×2 ({gsm.LastTarotVerdict})"
-                : $"{LocalizationDB.Tr(spec.NameRu)} ({gsm.LastTarotVerdict})";
+                ? $"{LocalizationDB.Tr(spec.NameRu)} ×1.5 [{gsm.StyleRank}] ({gsm.LastTarotVerdict})"
+                : $"{LocalizationDB.Tr(spec.NameRu)} [{gsm.StyleRank}] ({gsm.LastTarotVerdict})";
             gsm.AddCash(bounty, cashTag);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
 
-            // Trigger HR-Roulette ONLY for Shiny or Rare+ coders (Common coders give crisp cash + Tarot verdict!)
-            if (isShiny || spec.Rarity >= VibeCoderRarity.Rare)
+            // Trigger 777 HR-Roulette STRICTLY for Shiny (1-in-10 glowing) coders ONLY!
+            // Regular coders (even Rare+) give crisp cash + Tarot verdict and never spin the slot machine.
+            if (isShiny)
             {
-                if (isShiny)
-                {
-                    StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.95f);
-                    SpeakLine("vo_veronika_tarot_1", LocalizationDB.T(
-                        "СИЯЮЩИЙ КАДР! ЗАКРУТИМ БАШКУ В HR-КРУТИЛКЕ!",
-                        "SHINY CODER! SPINNING THE HR WHEEL!",
-                        "闪光稀有程序员！启动 HR 幸运大转盘！"));
-                }
-                else
-                {
-                    SpeakLine("vo_veronika_tarot_1", gsm.LastTarotVerdict);
-                }
+                StudioAudioSystem.Instance?.PlaySfx("shiny_sparkle", 0.95f);
+                SpeakLine("vo_veronika_tarot_1", LocalizationDB.T(
+                    "СИЯЮЩИЙ КАДР! ЗАКРУТИМ БАШКУ В HR-КРУТИЛКЕ!",
+                    "SHINY CODER! SPINNING THE HR WHEEL!",
+                    "闪光稀有程序员！启动 HR 幸运大转盘！"));
 
-                VibeCoderRarity rollRarity = isShiny && spec.Rarity < VibeCoderRarity.Rare
+                VibeCoderRarity rollRarity = spec.Rarity < VibeCoderRarity.Rare
                     ? VibeCoderRarity.Rare
                     : spec.Rarity;
                 gsm.Slot.StartRoll(gsm, rollRarity);
+                if ((passiveStats.BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0)
+                {
+                    if (UnityEngine.Random.value < 0.25f)
+                    {
+                        int luckyBonus = gsm.Slot.Cashback > 0 ? gsm.Slot.Cashback : Mathf.Max(25, bounty);
+                        gsm.AddCash(luckyBonus, LocalizationDB.T("Дискета 3.5\" на удачу: ×2 выигрыш 777!", "Lucky 3.5\" Floppy: 2x 777 payout!"));
+                    }
+                    else
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.55f);
+                    }
+                }
                 StudioAudioSystem.Instance?.StartSlotLoop();
                 gsm.SetScreen(GameScreen.SlotMachine);
             }

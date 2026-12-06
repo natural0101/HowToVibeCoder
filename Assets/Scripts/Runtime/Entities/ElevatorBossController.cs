@@ -769,7 +769,7 @@ namespace HowToVibeCoder.Entities
 
             int livePlayers = LanCoopSession.Instance != null ? LanCoopSession.Instance.ConnectedPlayerCount : 1;
             _coopPlayerCount = Mathf.Clamp(Mathf.Max(playerCount, livePlayers), 1, 3);
-            float hpScale = _coopPlayerCount >= 3 ? 1.60f : (_coopPlayerCount == 2 ? 1.30f : 1.0f);
+            float hpScale = EconomyProgressionConfig.GetEnemyHpScale(_coopPlayerCount);
             float shieldScale = _coopPlayerCount >= 3 ? 1.625f : (_coopPlayerCount == 2 ? 1.3125f : 1.0f);
 
             _showcasePose = false;

@@ -4,6 +4,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Soul;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -20,9 +21,13 @@ namespace HowToVibeCoder.Entities
         public IReadOnlyList<VibeCoderNPC> ActiveCoders => _active;
         private readonly List<VibeCoderNPC> _active = new List<VibeCoderNPC>();
         private float _spawnTimer = 2f;
+        private float _baitTooCloseHintTimer;
         private int _nextSpeciesCursor;
         private int _spawnedCount;
-        private bool _earlyShinySpawned;
+
+        private const float SafeBaitDistance = 7.5f;
+        private const float BaitTooCloseHintInterval = 4.0f;
+        private const float StrictShinyChance = 0.10f;
 
         [Serializable]
         public sealed class SavedCoder
@@ -84,14 +89,14 @@ namespace HowToVibeCoder.Entities
             }
             _spawnedCount = saved.Length;
             _nextSpeciesCursor = saved.Length;
-            _earlyShinySpawned = Array.Exists(saved, coder => coder.Shiny);
             _spawnTimer = 6.5f;
+            _baitTooCloseHintTimer = 0f;
         }
 
         private static readonly Vector3[] SpawnDoors =
         {
-            new Vector3(4.10f, 0f, 15.6f),
-            new Vector3(7.45f, 0f, 15.6f),
+            new Vector3(4.10f, 0f, 15.2f),
+            new Vector3(7.45f, 0f, 15.2f),
             new Vector3(-14.5f, 0f, 4.0f),
             new Vector3(14.5f, 0f, 4.0f)
         };
@@ -122,21 +127,55 @@ namespace HowToVibeCoder.Entities
 
             _active.RemoveAll(c => c == null || c.State == CoderAIState.SeatedAtDesk);
 
-            // Keep the office alive from second 1: 2 ambient non-hostile coders bustling in the wings before meeting Veronika!
-            int targetCap = (!gsm.MetVeronika && !gsm.FreeWifiBaitActive) ? 2 : MaxActiveCoders;
+            // Core hunting rule: NO spontaneous timer-based spawning without an active Free Wi-Fi bait!
+            if (!gsm.FreeWifiBaitActive)
+            {
+                _baitTooCloseHintTimer = 0f;
+                return;
+            }
 
-            // Guarantee immediate response when Free Wi-Fi bait is active and no coders are present
-            if (gsm.FreeWifiBaitActive && _active.Count == 0 && targetCap > 0)
+            // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
+            var player = PlayerFPSController.Instance;
+            if (player != null)
+            {
+                Vector3 baitPos = gsm.ActiveBaitPosition;
+                Vector3 playerPos = player.transform.position;
+                float dx = playerPos.x - baitPos.x;
+                float dz = playerPos.z - baitPos.z;
+                if (dx * dx + dz * dz < SafeBaitDistance * SafeBaitDistance)
+                {
+                    _baitTooCloseHintTimer -= Time.deltaTime;
+                    if (_baitTooCloseHintTimer <= 0f)
+                    {
+                        _baitTooCloseHintTimer = BaitTooCloseHintInterval;
+                        gsm.RequestBanner(
+                            LocalizationDB.T(
+                                "Отойди подальше от приманки, чтобы вайб-кодеры вышли!",
+                                "Step further away from the bait so vibe coders come out!"),
+                            2.5f);
+                    }
+                    return;
+                }
+            }
+
+            _baitTooCloseHintTimer = 0f;
+
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            MaxActiveCoders = EconomyProgressionConfig.GetMaxActiveCoders(players);
+            float spawnInterval = 6.5f / EconomyProgressionConfig.GetSpawnScale(players);
+
+            // Immediate response when Free Wi-Fi bait is active, player is at safe distance, and no coders are out yet
+            if (_active.Count == 0 && MaxActiveCoders > 0)
             {
                 SpawnNextCoder();
-                _spawnTimer = 6.5f;
+                _spawnTimer = spawnInterval;
                 return;
             }
 
             _spawnTimer -= Time.deltaTime;
-            if (_spawnTimer <= 0f && _active.Count < targetCap)
+            if (_spawnTimer <= 0f && _active.Count < MaxActiveCoders)
             {
-                _spawnTimer = 6.5f;
+                _spawnTimer = spawnInterval;
                 SpawnNextCoder();
             }
         }
@@ -144,23 +183,34 @@ namespace HowToVibeCoder.Entities
         public VibeCoderNPC SpawnNextCoder()
         {
             var gsm = GameStateManager.Instance;
-            int doorIdx = (gsm != null && !gsm.MetVeronika)
-                ? (2 + (_nextSpeciesCursor % 2)) // West/East wings only before Veronika intro
+            int doorIdx = (gsm != null && !gsm.WestUnlocked)
+                ? (_nextSpeciesCursor % 2) // Lobby doors only while west/east wings are still locked
                 : (_nextSpeciesCursor % SpawnDoors.Length);
             Vector3 pos = SpawnDoors[doorIdx];
             int species = _nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length;
-            var speciesDef = GameStateManager.VibeCoderSpecies[species];
+            float rareLuckBonus = HubDecorProgression.Instance?.RareCoderLuckBonus ?? 0f;
+            if (rareLuckBonus > 0f &&
+                GameStateManager.VibeCoderSpecies[species].Rarity == VibeCoderRarity.Common &&
+                UnityEngine.Random.value < rareLuckBonus)
+            {
+                // Hub decor rare luck rolls a Rare/Epic/Legendary species instead of Common.
+                var rareCandidates = new List<int>();
+                for (int i = 0; i < GameStateManager.VibeCoderSpecies.Length; i++)
+                {
+                    if (GameStateManager.VibeCoderSpecies[i].Rarity != VibeCoderRarity.Common &&
+                        GameStateManager.VibeCoderSpecies[i].Rarity != VibeCoderRarity.Uncommon)
+                    {
+                        rareCandidates.Add(i);
+                    }
+                }
+                if (rareCandidates.Count > 0)
+                {
+                    species = rareCandidates[UnityEngine.Random.Range(0, rareCandidates.Count)];
+                }
+            }
 
-            bool isShiny = speciesDef.Rarity >= VibeCoderRarity.Rare || UnityEngine.Random.value < 0.25f;
-            // Guarantee at least 1 shiny coder within the first 3 spawned so players feel the thrill early
-            if (!_earlyShinySpawned && _spawnedCount == 2)
-            {
-                isShiny = true;
-            }
-            if (isShiny)
-            {
-                _earlyShinySpawned = true;
-            }
+            // Strictly 10% (1 in 10) Shiny chance for all coders — unlocks 777 HR-Roulette at Veronika's booth.
+            bool isShiny = UnityEngine.Random.value < StrictShinyChance;
             _spawnedCount++;
 
             var go = new GameObject($"VibeCoder_{_nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length}");

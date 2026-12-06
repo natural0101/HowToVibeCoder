@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -107,8 +108,10 @@ namespace HowToVibeCoder.Entities
                 return LocalizationDB.T("[E] Подтвердить контрольную сумму линии лифта", "[E] Confirm elevator line checksum");
             return Kind switch
             {
-                StationKind.BugTerminal when gsm.InOutage => LocalizationDB.T("[E] P1: установить хотфикс", "[E] P1: deploy hotfix"),
-                StationKind.ServerRack => LocalizationDB.T("[E] Серверная: установить хотфикс P1", "[E] Server Room: deploy P1 hotfix"),
+                StationKind.BugTerminal when gsm != null && gsm.InOutage => LocalizationDB.T("[E] P1: установить хотфикс", "[E] P1: deploy hotfix"),
+                StationKind.ServerRack when gsm != null && gsm.InOutage => LocalizationDB.T("[E] СЕРВЕРНАЯ: АВАРИЯ P1 — УСТАНОВИТЬ ХОТФИКС!", "[E] SERVER ROOM: P1 OUTAGE — DEPLOY HOTFIX!"),
+                StationKind.ServerRack when gsm != null && gsm.TechDebt >= 20f => LocalizationDB.FormatT("[E] Серверная: сбросить Техдолг ({0}%)", "[E] Server Room: clear Tech Debt ({0}%)", Mathf.RoundToInt(gsm.TechDebt)),
+                StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
                 StationKind.BugTerminal => gsm != null && gsm.PocketFrogCount > 0
                     ? LocalizationDB.FormatT("[E] Сдать Джаба-жаб ({0} шт. / +${1})", "[E] Deposit Jaba-frogs ({0} / +${1})", gsm.PocketFrogCount, gsm.PocketFrogPayout)
                     : LocalizationDB.T("[E] Баг-трекер (поймай Джаба-жаб)", "[E] Bug-Tracker (catch Jaba-frogs first)"),
@@ -142,17 +145,48 @@ namespace HowToVibeCoder.Entities
             switch (Kind)
             {
                 case StationKind.BugTerminal:
-                    if (gsm.InOutage) FloorThreatDirector.Instance.Hotfix();
+                    if (gsm.InOutage) ApplyP1Hotfix(gsm);
                     else if (gsm.DepositPocketFrogs() > 0)
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f);
-                    else if (FloorThreatDirector.Instance.CanCommission(this)) FloorThreatDirector.Instance.Commission(this);
+                    else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
+                        FloorThreatDirector.Instance.Commission(this);
                     else
                         gsm.RequestBanner(LocalizationDB.T("В карманах пусто — поймай Джаба-жаб у ресепшена!", "No frogs in pockets — catch Jaba-frogs near reception!"), 2.4f);
                     break;
 
                 case StationKind.ServerRack:
-                    if (gsm.InOutage) FloorThreatDirector.Instance.Hotfix();
-                    else FloorThreatDirector.Instance.Commission(this);
+                    if (gsm.InOutage)
+                    {
+                        ApplyP1Hotfix(gsm);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 12, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                    }
+                    else if (FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.CanCommission(this))
+                    {
+                        FloorThreatDirector.Instance.Commission(this);
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                    }
+                    else if (gsm.TechDebt >= 20f)
+                    {
+                        gsm.NotifyPlayerActivity();
+                        gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 30f);
+                        StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.82f, 1.08f);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
+                        gsm.RequestBanner(LocalizationDB.FormatT(
+                            "Серверная: Техдолг сброшен! Текущий Техдолг: {0}%.",
+                            "Server Room: Tech Debt cleared! Current Tech Debt: {0}%.",
+                            Mathf.RoundToInt(gsm.TechDebt)), 2.6f);
+                    }
+                    else
+                    {
+                        gsm.NotifyPlayerActivity();
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.22f);
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 7, new Color(0.28f, 0.96f, 0.55f), spawnScorch: false);
+                        gsm.RequestBanner(LocalizationDB.FormatT(
+                            "Серверная в норме: прод {0}%, Техдолг {1}%.",
+                            "Server Room nominal: prod {0}%, Tech Debt {1}%.",
+                            Mathf.RoundToInt(gsm.ProdStability), Mathf.RoundToInt(gsm.TechDebt)), 2.4f);
+                    }
                     break;
 
                 case StationKind.CoffeeMachine:
@@ -217,7 +251,10 @@ namespace HowToVibeCoder.Entities
                     }
                     if (!gsm.HasElevatorKeycard)
                     {
-                        gsm.RequestBanner(LocalizationDB.T("Нужна Ключ-карта СБ ($1000 у Вероники или с Гуру)!", "Need the Security Keycard ($1000 at Veronika's or from the Guru)!"), 3.0f);
+                        gsm.RequestBanner(LocalizationDB.FormatT(
+                            "Нужна Ключ-карта СБ (${0} у Вероники; Чип Гуру даёт скидку 50%)!",
+                            "Need the Security Keycard (${0} at Veronika's; Guru Chip gives 50% off)!",
+                            gsm.CurrentKeycardPrice), 3.0f);
                         return;
                     }
                     gsm.SetScreen(GameScreen.SolderingMinigame);
@@ -276,6 +313,7 @@ namespace HowToVibeCoder.Entities
         {
             if (_puddleObj) Destroy(_puddleObj);
             _puddleObj = CombatJuiceVFX.Instance?.SpawnWaterPuddle(position, 2.25f);
+            SynergyReactions.EnsureInstance().RegisterWaterCoolerPuddle(position, 2.6f, 0f);
             if (!_puddleObj) return;
             var body = _puddleObj.AddComponent<Rigidbody>();
             body.isKinematic = true;
@@ -283,11 +321,49 @@ namespace HowToVibeCoder.Entities
             _puddleObj.AddComponent<WaterPuddleHazard>().OwnerStation = this;
         }
 
+        private static void ApplyP1Hotfix(GameStateManager gsm)
+        {
+            if (gsm == null) return;
+            gsm.NotifyPlayerActivity();
+            if (FloorThreatDirector.Instance != null)
+            {
+                FloorThreatDirector.Instance.Hotfix();
+            }
+            else
+            {
+                gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 35f);
+                gsm.ProdStability = 100f;
+                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f);
+                gsm.RequestBanner(LocalizationDB.T("Хотфикс P1 установлен! Прод восстановлен.", "P1 Hotfix deployed! Production restored."), 3.0f);
+            }
+        }
+
         public void Electrify(float duration)
         {
+            var synergy = SynergyReactions.EnsureInstance();
+            if (Kind == StationKind.CoffeeMachine)
+            {
+                synergy.ApplySolderDischarge(transform.position, 3.5f, false);
+                StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.9f, 1.15f);
+                return;
+            }
+            if (Kind == StationKind.NorthElevatorPanel)
+            {
+                synergy.TryWeldSecurityDoor(gameObject);
+                StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.85f, 1.05f);
+                return;
+            }
             if (Kind != StationKind.WaterCooler || !IsEmpty || _puddleObj == null) return;
             ElectrifiedTimer = Mathf.Max(ElectrifiedTimer, duration);
-            VolumetricLightningVFX.SpawnElectrifiedPuddleBurst(_puddleObj.transform.position, 2.1f, 0.45f);
+            Vector3 puddlePos = _puddleObj.transform.position;
+            VolumetricLightningVFX.SpawnElectrifiedPuddleBurst(puddlePos, 2.1f, 0.45f);
+            synergy.ApplySolderDischarge(puddlePos, 3.0f, false);
+            Collider[] nearby = Physics.OverlapSphere(puddlePos, 3.2f);
+            for (int i = 0; i < nearby.Length; i++)
+            {
+                var coder = nearby[i].GetComponentInParent<VibeCoderNPC>();
+                if (coder != null) synergy.MarkTargetShockedInPuddle(coder.gameObject, duration);
+            }
             if (_puddleLightning == null)
             {
                 _puddleLightning = VolumetricLightningVFX.AttachContinuousArc(

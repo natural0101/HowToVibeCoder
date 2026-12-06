@@ -1,4 +1,5 @@
-﻿using HowToVibeCoder.Core;
+﻿using System.Collections.Generic;
+using HowToVibeCoder.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -35,6 +36,30 @@ namespace HowToVibeCoder.Player
         private string _mountedEyewearName;
         private bool _runtimeHeroRefreshAttempted;
         private GameAppearance _displayedAppearance;
+
+        // Live 3D weapon skin showcase on the left Atelier stage
+        private struct CachedWeaponMat
+        {
+            public Material Mat;
+            public string LowerName;
+            public Color OrigBaseColor;
+            public Color OrigColor;
+            public Vector4 OrigBaseFactor;
+            public Vector4 OrigDiffuseFactor;
+            public float OrigMetallic;
+            public bool HasBaseColor;
+            public bool HasColor;
+            public bool HasBaseFactor;
+            public bool HasDiffuseFactor;
+            public bool HasMetallic;
+        }
+
+        private Transform _weaponShowcaseRoot;
+        private GameObject _activeWeaponModel;
+        private WeaponType _previewWeapon = WeaponType.BareHands;
+        private int _previewSkinId = -1;
+        private bool _showingWeaponPreview;
+        private readonly List<CachedWeaponMat> _weaponMatCache = new List<CachedWeaponMat>();
 
         // Slight heroic 3/4 turn toward camera & right panel (Hero natively faces +Z)
         private float _yawDeg = -18f;
@@ -435,6 +460,238 @@ namespace HowToVibeCoder.Player
             {
                 RefreshHeroAppearance(GameAppearance.Current);
             }
+            else
+            {
+                ShowHeroPreview();
+            }
+        }
+
+        public void ShowHeroPreview()
+        {
+            _showingWeaponPreview = false;
+            if (_weaponShowcaseRoot != null) _weaponShowcaseRoot.gameObject.SetActive(false);
+            if (HeroModelInstance != null) HeroModelInstance.SetActive(true);
+        }
+
+        public void ShowWeaponPreview(WeaponType weapon, int skinId)
+        {
+            BuildStageIfNeeded();
+            if (weapon == WeaponType.BareHands)
+            {
+                ShowHeroPreview();
+                return;
+            }
+
+            _showingWeaponPreview = true;
+            if (HeroModelInstance != null) HeroModelInstance.SetActive(false);
+
+            if (_weaponShowcaseRoot == null && TurntableRoot != null)
+            {
+                var existing = TurntableRoot.Find("WeaponShowcaseRoot");
+                if (existing != null)
+                {
+                    _weaponShowcaseRoot = existing;
+                }
+                else
+                {
+                    var go = new GameObject("WeaponShowcaseRoot");
+                    go.transform.SetParent(TurntableRoot, false);
+                    go.transform.localPosition = new Vector3(0f, 1.04f, 0.35f);
+                    go.transform.localRotation = Quaternion.identity;
+                    _weaponShowcaseRoot = go.transform;
+                }
+            }
+
+            if (_weaponShowcaseRoot == null) return;
+            _weaponShowcaseRoot.gameObject.SetActive(true);
+
+            if (_activeWeaponModel == null || _previewWeapon != weapon)
+            {
+                if (_activeWeaponModel != null) DestroyImmediateSafe(_activeWeaponModel);
+                _activeWeaponModel = null;
+                _weaponMatCache.Clear();
+                _previewWeapon = weapon;
+                _previewSkinId = -1;
+
+                var pivot = new GameObject("WeaponShowcasePivot");
+                pivot.transform.SetParent(_weaponShowcaseRoot, false);
+                pivot.transform.localPosition = Vector3.zero;
+                pivot.transform.localRotation = Quaternion.Euler(10f, -26f, -10f);
+                pivot.transform.localScale = Vector3.one;
+
+                string glbName = GetWeaponAssetName(weapon);
+                GameObject meshObj = !string.IsNullOrEmpty(glbName)
+                    ? RuntimeModelLoader.TryInstantiateModel("Weapons", glbName, pivot.transform)
+                    : null;
+
+                if (meshObj == null)
+                {
+                    meshObj = BuildProceduralWeaponStandIn(weapon, pivot.transform);
+                }
+                else
+                {
+                    meshObj.transform.localPosition = Vector3.zero;
+                    meshObj.transform.localRotation = Quaternion.identity;
+                    meshObj.transform.localScale = Vector3.one;
+                    foreach (var c in meshObj.GetComponentsInChildren<Collider>(true))
+                    {
+                        DestroyImmediateSafe(c);
+                    }
+                }
+
+                // Normalize scale & recenter bounds so every weapon fills the Atelier showcase cleanly
+                NormalizeWeaponShowcaseTransform(pivot.transform, meshObj.transform);
+                CacheWeaponMaterials(meshObj);
+                _activeWeaponModel = pivot;
+            }
+
+            if (_previewSkinId != skinId)
+            {
+                _previewSkinId = skinId;
+                ApplyWeaponPreviewSkin(weapon, skinId);
+            }
+        }
+
+        private static string GetWeaponAssetName(WeaponType weapon)
+        {
+            switch (weapon)
+            {
+                case WeaponType.CaptureNet: return "weapon_net_90s";
+                case WeaponType.Belt: return "weapon_belt_90s";
+                case WeaponType.SolderingIron: return "weapon_solder_90s";
+                case WeaponType.MicroUzi: return "weapon_uzi_90s";
+                case WeaponType.SawedOff: return "weapon_shotgun_90s";
+                default: return null;
+            }
+        }
+
+        private static GameObject BuildProceduralWeaponStandIn(WeaponType weapon, Transform parent)
+        {
+            var body = GameObject.CreatePrimitive(
+                weapon == WeaponType.SolderingIron || weapon == WeaponType.CaptureNet
+                    ? PrimitiveType.Cylinder
+                    : PrimitiveType.Cube);
+            body.name = "WeaponStandIn";
+            body.transform.SetParent(parent, false);
+            body.transform.localPosition = Vector3.zero;
+            body.transform.localRotation = weapon == WeaponType.SolderingIron || weapon == WeaponType.CaptureNet
+                ? Quaternion.Euler(90f, 0f, 0f)
+                : Quaternion.identity;
+            body.transform.localScale = weapon switch
+            {
+                WeaponType.CaptureNet => new Vector3(0.08f, 0.45f, 0.08f),
+                WeaponType.Belt => new Vector3(0.10f, 0.14f, 0.65f),
+                WeaponType.SolderingIron => new Vector3(0.07f, 0.40f, 0.07f),
+                WeaponType.MicroUzi => new Vector3(0.14f, 0.24f, 0.52f),
+                WeaponType.SawedOff => new Vector3(0.14f, 0.18f, 0.72f),
+                _ => Vector3.one * 0.35f
+            };
+            DestroyImmediateSafe(body.GetComponent<Collider>());
+            body.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(150, 140, 132, 255), 0.35f, 0.45f);
+            return body;
+        }
+
+        private static void NormalizeWeaponShowcaseTransform(Transform pivot, Transform meshRoot)
+        {
+            var renderers = meshRoot.GetComponentsInChildren<Renderer>(true);
+            if (renderers == null || renderers.Length == 0) return;
+
+            Bounds b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                b.Encapsulate(renderers[i].bounds);
+            }
+
+            float maxExtent = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            if (maxExtent > 0.001f)
+            {
+                float targetSize = 0.92f;
+                float scale = Mathf.Clamp(targetSize / maxExtent, 0.25f, 6.0f);
+                meshRoot.localScale *= scale;
+            }
+
+            // Recompute bounds after scaling and recenter mesh onto pivot origin
+            renderers = meshRoot.GetComponentsInChildren<Renderer>(true);
+            b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                b.Encapsulate(renderers[i].bounds);
+            }
+
+            Vector3 localCenter = pivot.InverseTransformPoint(b.center);
+            meshRoot.localPosition -= localCenter;
+        }
+
+        private void CacheWeaponMaterials(GameObject meshObj)
+        {
+            if (meshObj == null) return;
+            foreach (var r in meshObj.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (var m in r.materials)
+                {
+                    if (m == null) continue;
+                    string lower = m.name.ToLowerInvariant();
+                    if (lower.Contains("skin") || lower.Contains("hand") || lower.Contains("blazer") || lower.Contains("sleeve"))
+                        continue;
+
+                    var entry = new CachedWeaponMat
+                    {
+                        Mat = m,
+                        LowerName = lower,
+                        HasBaseColor = m.HasProperty("_BaseColor"),
+                        HasColor = m.HasProperty("_Color"),
+                        HasBaseFactor = m.HasProperty("baseColorFactor"),
+                        HasDiffuseFactor = m.HasProperty("diffuseFactor"),
+                        HasMetallic = m.HasProperty("_Metallic")
+                    };
+                    if (entry.HasBaseColor) entry.OrigBaseColor = m.GetColor("_BaseColor");
+                    if (entry.HasColor) entry.OrigColor = m.GetColor("_Color");
+                    if (entry.HasBaseFactor) entry.OrigBaseFactor = m.GetVector("baseColorFactor");
+                    if (entry.HasDiffuseFactor) entry.OrigDiffuseFactor = m.GetVector("diffuseFactor");
+                    if (entry.HasMetallic) entry.OrigMetallic = m.GetFloat("_Metallic");
+                    _weaponMatCache.Add(entry);
+                }
+            }
+        }
+
+        private void ApplyWeaponPreviewSkin(WeaponType weapon, int skinId)
+        {
+            if (skinId < 0 || skinId >= GameStateManager.WeaponSkinSwatches.Length) return;
+            Color swatchTint = GameStateManager.WeaponSkinSwatches[skinId];
+
+            for (int i = 0; i < _weaponMatCache.Count; i++)
+            {
+                var c = _weaponMatCache[i];
+                if (c.Mat == null) continue;
+
+                if (skinId == 0)
+                {
+                    if (weapon == WeaponType.Belt)
+                    {
+                        Color beltCol = c.LowerName.Contains("leather") ? new Color(2.7f, 2.35f, 1.95f, 1f) : Color.white;
+                        if (c.HasBaseFactor) c.Mat.SetVector("baseColorFactor", beltCol);
+                        if (c.HasDiffuseFactor) c.Mat.SetVector("diffuseFactor", beltCol);
+                        if (c.HasBaseColor) c.Mat.SetColor("_BaseColor", beltCol);
+                        if (c.HasColor) c.Mat.SetColor("_Color", beltCol);
+                    }
+                    else
+                    {
+                        if (c.HasBaseFactor) c.Mat.SetVector("baseColorFactor", c.OrigBaseFactor);
+                        if (c.HasDiffuseFactor) c.Mat.SetVector("diffuseFactor", c.OrigDiffuseFactor);
+                        if (c.HasBaseColor) c.Mat.SetColor("_BaseColor", c.OrigBaseColor);
+                        if (c.HasColor) c.Mat.SetColor("_Color", c.OrigColor);
+                    }
+                    if (c.HasMetallic) c.Mat.SetFloat("_Metallic", c.OrigMetallic);
+                }
+                else
+                {
+                    if (c.HasBaseFactor) c.Mat.SetVector("baseColorFactor", swatchTint);
+                    if (c.HasDiffuseFactor) c.Mat.SetVector("diffuseFactor", swatchTint);
+                    if (c.HasBaseColor) c.Mat.SetColor("_BaseColor", swatchTint);
+                    if (c.HasColor) c.Mat.SetColor("_Color", swatchTint);
+                    if (c.HasMetallic) c.Mat.SetFloat("_Metallic", Mathf.Max(c.OrigMetallic, 0.38f));
+                }
+            }
         }
 
         private void Update()
@@ -474,7 +731,17 @@ namespace HowToVibeCoder.Player
 
             if (TurntableRoot != null)
             {
+                if (_showingWeaponPreview && !_dragging && Mathf.Abs(keyDir) < 0.01f && Mathf.Abs(_yawVel) < 4f)
+                {
+                    _yawDeg += 14f * dt;
+                }
                 TurntableRoot.localRotation = Quaternion.Euler(0f, _yawDeg, 0f);
+            }
+
+            if (_showingWeaponPreview && _weaponShowcaseRoot != null)
+            {
+                float hoverY = 1.04f + Mathf.Sin(Time.unscaledTime * 1.9f) * 0.025f;
+                _weaponShowcaseRoot.localPosition = new Vector3(0f, hoverY, 0.35f);
             }
 
             if (GameInput.GetKeyDown(KeyCode.R))

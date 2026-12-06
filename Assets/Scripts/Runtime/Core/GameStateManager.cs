@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Audio;
+using HowToVibeCoder.Progression;
+using HowToVibeCoder.Soul;
 using UnityEngine;
 
 namespace HowToVibeCoder.Core
@@ -168,6 +172,7 @@ namespace HowToVibeCoder.Core
         public bool Active;
         public float Elapsed;
         public int Cashback;
+        public string ConsolationRewardLabel = string.Empty;
         public int[] TicketWeaponRows = new int[40];
         public int[] TicketSkinIds = new int[40];
 
@@ -201,10 +206,67 @@ namespace HowToVibeCoder.Core
             TicketSkinIds[WinnerIndex] = skin;
 
             WeaponType wt = GameStateManager.WeaponOrder[row];
+            if (gsm.HasWeaponSkin(wt, skin) &&
+                HubDecorProgression.Instance != null &&
+                HubDecorProgression.Instance.TryConsumeFreeSlotReroll())
+            {
+                // Free 777 reroll from "Entropic" Neon Sign: re-spin once for a fresh chance at an unowned skin.
+                for (int attempt = 0; attempt < 6; attempt++)
+                {
+                    int reroll = UnityEngine.Random.Range(0, 100);
+                    int reTier = rarity switch
+                    {
+                        VibeCoderRarity.Legendary or VibeCoderRarity.Elite => reroll < 32 ? 2 : 3,
+                        VibeCoderRarity.Epic => reroll < 70 ? 2 : 3,
+                        VibeCoderRarity.Rare => reroll < 58 ? 1 : (reroll < 88 ? 2 : 3),
+                        _ => reroll < 54 ? 0 : (reroll < 84 ? 1 : (reroll < 96 ? 2 : 3))
+                    };
+                    int reRow = UnityEngine.Random.Range(0, 5);
+                    int reSkin = 1 + 3 * reTier + UnityEngine.Random.Range(0, 3);
+                    WeaponType reWt = GameStateManager.WeaponOrder[reRow];
+                    row = reRow;
+                    skin = reSkin;
+                    wt = reWt;
+                    if (!gsm.HasWeaponSkin(wt, skin)) break;
+                }
+                TicketWeaponRows[WinnerIndex] = row;
+                TicketSkinIds[WinnerIndex] = skin;
+            }
+
+            ConsolationRewardLabel = string.Empty;
             if (gsm.HasWeaponSkin(wt, skin))
             {
-                Cashback = UnityEngine.Random.Range(75, 401);
-                gsm.AddCash(Cashback, LocalizationDB.T("Возврат за повтор", "Duplicate cashback"));
+                Cashback = UnityEngine.Random.Range(45, 111);
+                var passives = gsm.GetActivePassiveStats();
+                bool hasLuckyFloppy = (passives.BadgeFlags & BadgeSpecialFlags.Lucky777DoubleChance) != 0;
+                string luckyTag = string.Empty;
+                if (hasLuckyFloppy)
+                {
+                    if (UnityEngine.Random.value < 0.25f)
+                    {
+                        Cashback *= 2;
+                        luckyTag = LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]");
+                        StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.95f, 1.2f);
+                    }
+                    else
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.85f, 0.52f);
+                    }
+                }
+                gsm.SlotCoupons++;
+                string itemNote;
+                if (gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
+                {
+                    gsm.CoffeeCharges++;
+                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee");
+                }
+                else
+                {
+                    gsm.BaitStock++;
+                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait");
+                }
+                ConsolationRewardLabel = itemNote + luckyTag;
+                gsm.AddCash(Cashback, $"{LocalizationDB.T("Утешительный приз 777", "777 Consolation")} ({ConsolationRewardLabel})");
             }
             else
             {
@@ -247,7 +309,7 @@ namespace HowToVibeCoder.Core
 
         public static readonly GearDef[] WeaponCatalog =
         {
-            new GearDef("Сачок-ловушка", "Урон 12. Ловит жирных жабычей ($15–$65) и стажёров", 15),
+            new GearDef("Сачок-ловушка", "Урон 12. Ловит жирных жабычей ($15–$30) и стажёров", 15),
             new GearDef("Ремень 90-х", "Урон 24. Ломает выдержку вайб-кодеров под NDA", 0),
             new GearDef("Паяльник 90-х", "Урон 42. Пробивает броню и чинит щиток Северного лифта", 90, true),
             new GearDef("Микро-Узи 90-х", "Урон 18/выстр. Плавит щиты босса и рейды СБ", 280),
@@ -256,8 +318,8 @@ namespace HowToVibeCoder.Core
 
         public static readonly GearDef ElevatorKeycardDef = new GearDef(
             "Ключ-карта СБ (2-й этаж)",
-            "Вероника перепрошьёт дубликат пропуска СБ для Северного лифта",
-            1000,
+            "Вероника перепрошьёт дубликат пропуска СБ для Северного лифта (Чип Гуру даёт скидку 50%)",
+            EconomyProgressionConfig.KeycardBasePrice,
             true);
 
         public static readonly Sidegrade[] UpgradeOrder =
@@ -307,11 +369,11 @@ namespace HowToVibeCoder.Core
 
         public static readonly ContractDef[] Contracts =
         {
-            new ContractDef("Срочный MVP до обеда", "Посадить двоих в Опенспейс и заработать $450", 150, 650),
-            new ContractDef("Тихий хантинг Сеньора", "Доставить кадра Rare+ при СБ ниже 45", 120, 980),
-            new ContractDef("Финтех-спринт без СБ", "Доставить Крипто-Бро или заработать $400", 100, 820),
-            new ContractDef("Релиз в Пятницу", "Защищать Опенспейс 45 секунд", 110, 1200),
-            new ContractDef("Техническая шахта", "Вернуть Северный лифт в строй в Технической части", 180, 1500)
+            new ContractDef("Срочный MVP до обеда", "Посадить двоих в Опенспейс и заработать $450", 150, 220),
+            new ContractDef("Тихий хантинг Сеньора", "Доставить кадра Rare+ при СБ ниже 45", 120, 280),
+            new ContractDef("Финтех-спринт без СБ", "Доставить Крипто-Бро или заработать $400", 100, 240),
+            new ContractDef("Релиз в Пятницу", "Защищать Опенспейс 45 секунд", 110, 320),
+            new ContractDef("Техническая шахта", "Вернуть Северный лифт в строй в Технической части", 180, 380)
         };
 
         public static readonly VibeCoderSpeciesDef[] VibeCoderSpecies =
@@ -336,32 +398,191 @@ namespace HowToVibeCoder.Core
 
         [Header("Economy & Meters")]
         public int Cash = 0;
+        public int PersonalQuotaCash { get; private set; }
+        public int SlotCoupons = 0;
         public float TechDebt = 12f;
         public float ProdStability = 100f;
         public float SecurityLevel = 0f;
         public float StylePoints { get; private set; }
-        public float StyleMultiplier { get; private set; } = 1f;
+        public float StyleMultiplier { get; private set; } = EconomyProgressionConfig.StyleMinMultiplier;
         public string StyleRank => StylePoints>=290?"S+":StylePoints>=200?"S":StylePoints>=128?"A":StylePoints>=72?"B":StylePoints>=32?"C":"D";
+        public WeaponFreshnessTier CurrentWeaponFreshness { get; private set; } = WeaponFreshnessTier.Fresh;
+        public float CurrentWeaponFreshnessMultiplier => EconomyProgressionConfig.GetFreshnessMultiplier(CurrentWeaponFreshness);
+        public bool CodersAsleep => SeatedCodersCount > 0 && _afkTimer >= EconomyProgressionConfig.AntiAfkTimeoutSeconds;
+        public float AfkTimer => _afkTimer;
+        public int MicroGrantsIssued { get; private set; }
+
         private float _comboFuse;
         private int _streak;
         private DamageKind _lastFinish;
+        private readonly Dictionary<DamageKind, int> _weaponFreshnessSteps = new Dictionary<DamageKind, int>();
+        private float _afkTimer;
+        private bool _afkBannerShown;
+        private bool _p1OutageBannerShown;
+        private float _openSpaceIncomePerSec;
+        private float _seatedTechDebtPerSec;
+        private float _openSpaceCashBuffer;
+        private float _microGrantCooldown;
 
-        public void RegisterFinish(DamageKind weapon,bool bait)
+        public AggregatedPassiveStats GetActivePassiveStats()
         {
-            float points=0, bonus=0;
-            if(weapon==DamageKind.SolderingIron || weapon==DamageKind.Electric) {points+=44;bonus+=.60f;}
-            if(bait) {points+=30;bonus+=.40f;}
-            if(_comboFuse>0 && weapon!=_lastFinish) {points+=22;bonus+=.25f;}
-            _streak=_comboFuse>0?_streak+1:1;
-            if(_streak>=2)
+            var prog = WeaponProgressionState.Instance;
+            if (prog == null && Application.isPlaying)
+                prog = WeaponProgressionState.EnsureInstance();
+
+            if (prog == null)
             {
-                points+=26+_streak*6;
-                bonus+=Mathf.Min(.6f,.2f+.1f*(_streak-2));
+                return new AggregatedPassiveStats
+                {
+                    RewardMultiplier = 1f,
+                    SecurityMultiplier = 1f,
+                    TechDebtMultiplier = 1f,
+                    DeskIncomeMultiplier = 1f,
+                    ContractPayoutMultiplier = 1f,
+                    CommonCoderCashMultiplier = 1f,
+                    StylePointsMultiplier = 1f,
+                    SynergyDamageMultiplier = 1f,
+                    PanelRepairSpeedMultiplier = 1f,
+                    CarrySpeedMultiplier = 1f,
+                    StaminaMultiplier = 1f,
+                    ConsumablePriceMultiplier = 1f,
+                    ConsumableDurationMultiplier = 1f,
+                    TurretDamageTakenMultiplier = 1f,
+                    EliteHpMultiplier = 1f,
+                    PagerCooldownMultiplier = 1f,
+                    SoftWipeRetention = EconomyProgressionConfig.SoftWipeRetainRatio
+                };
             }
-            StylePoints=Mathf.Clamp(StylePoints+points,12,420);
-            StyleMultiplier=Mathf.Min(5,StyleMultiplier+bonus);
-            _comboFuse=9.5f;
-            _lastFinish=weapon;
+
+            bool hasTeammateOrDroneNearby = false;
+            var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+            if (player != null)
+            {
+                Vector3 pPos = player.transform.position;
+                if (InternDroneCompanion.Instance != null &&
+                    Vector3.Distance(pPos, InternDroneCompanion.Instance.transform.position) <= 10f)
+                {
+                    hasTeammateOrDroneNearby = true;
+                }
+                else if (LanCoopSession.Instance != null && LanCoopSession.Instance.ConnectedPlayerCount > 1)
+                {
+                    var partners = FindObjectsByType<RemotePartnerAvatar>(FindObjectsSortMode.None);
+                    for (int i = 0; i < partners.Length; i++)
+                    {
+                        if (partners[i] != null && Vector3.Distance(pPos, partners[i].transform.position) <= 10f)
+                        {
+                            hasTeammateOrDroneNearby = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            bool isHighStyleRank = StylePoints >= 200f;
+            bool isFinalThreeMinutes = ShiftTimer >= 420f
+                || (ActiveContractIndex >= 0 && ActiveContractTimer <= 180f)
+                || ElevatorRepaired
+                || BossDefeated;
+
+            return prog.GetAggregatedPassiveStats(hasTeammateOrDroneNearby, isHighStyleRank, isFinalThreeMinutes);
+        }
+
+        public WeaponFreshnessTier GetWeaponFreshness(DamageKind weapon)
+        {
+            if (!_weaponFreshnessSteps.TryGetValue(weapon, out int step))
+            {
+                return WeaponFreshnessTier.Fresh;
+            }
+            return (WeaponFreshnessTier)Mathf.Clamp(step, 0, (int)WeaponFreshnessTier.Fresh);
+        }
+
+        public float GetWeaponFreshnessMultiplier(DamageKind weapon) =>
+            EconomyProgressionConfig.GetFreshnessMultiplier(GetWeaponFreshness(weapon));
+
+        public void NotifyPlayerActivity()
+        {
+            _afkTimer = 0f;
+            if (_afkBannerShown)
+            {
+                _afkBannerShown = false;
+                RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись и вернулись к задачам.", "Open-Space coders woke up and resumed work."), 2.4f);
+            }
+        }
+
+        public int ComputeActivePayout(int baseAmount, bool includeOpenSpace = true, bool isCommonCoder = false)
+        {
+            if (baseAmount <= 0) return 0;
+            var passives = GetActivePassiveStats();
+            float mult = EconomyProgressionConfig.ComputeActivePayoutMultiplier(
+                StyleMultiplier,
+                includeOpenSpace ? SeatedCodersCount : 0,
+                InOutage);
+            mult *= passives.RewardMultiplier;
+            if (isCommonCoder)
+            {
+                mult *= passives.CommonCoderCashMultiplier;
+            }
+            return Mathf.Max(1, Mathf.RoundToInt(baseAmount * mult));
+        }
+
+        public int ApplySoftWipe()
+        {
+            float retention = Mathf.Clamp(GetActivePassiveStats().SoftWipeRetention, 0.25f, 1f);
+            int kept = Cash > 0 ? Mathf.RoundToInt(Cash * retention) : 0;
+            int lost = Mathf.Max(0, Cash - kept);
+            Cash = kept;
+            TechDebt = 12f;
+            ProdStability = 100f;
+            SecurityLevel = 0f;
+            _p1OutageBannerShown = false;
+            _afkTimer = 0f;
+            _afkBannerShown = false;
+            OnEconomyChanged?.Invoke();
+            int pct = Mathf.RoundToInt(retention * 100f);
+            RequestBanner(
+                LocalizationDB.FormatT(
+                    "Мягкий вайп этажа: сохранено {0}% кассы (${1}) и все апгрейды.",
+                    "Soft floor wipe: kept {0}% cash (${1}) and all upgrades.",
+                    pct, Cash),
+                4.0f);
+            return lost;
+        }
+
+        public void RegisterFinish(DamageKind weapon, bool bait)
+        {
+            NotifyPlayerActivity();
+
+            WeaponFreshnessTier freshness = GetWeaponFreshness(weapon);
+            CurrentWeaponFreshness = freshness;
+            float freshMult = EconomyProgressionConfig.GetFreshnessMultiplier(freshness);
+
+            float points = 20f;
+            if (weapon == DamageKind.SolderingIron || weapon == DamageKind.Electric) points += 28f;
+            if (bait) points += 22f;
+            if (_comboFuse > 0f && weapon != _lastFinish) points += 24f;
+
+            _streak = _comboFuse > 0f ? _streak + 1 : 1;
+            if (_streak >= 2)
+            {
+                points += 16f + Mathf.Min(24f, _streak * 4f);
+            }
+
+            float gainedPoints = points * freshMult * GetActivePassiveStats().StylePointsMultiplier;
+            StylePoints = Mathf.Clamp(StylePoints + gainedPoints, 0f, 360f);
+            StyleMultiplier = EconomyProgressionConfig.GetStyleMultiplier(StylePoints);
+            _comboFuse = 9.5f;
+            _lastFinish = weapon;
+
+            // Degrade used weapon freshness by 1 tier; restore other weapons by +1 tier (Ultrakill loop)
+            int currentStep = (int)freshness;
+            _weaponFreshnessSteps[weapon] = Mathf.Max(0, currentStep - 1);
+            var keys = new List<DamageKind>(_weaponFreshnessSteps.Keys);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                DamageKind k = keys[i];
+                if (k == weapon) continue;
+                _weaponFreshnessSteps[k] = Mathf.Min((int)WeaponFreshnessTier.Fresh, _weaponFreshnessSteps[k] + 1);
+            }
         }
 
 
@@ -371,8 +592,10 @@ namespace HowToVibeCoder.Core
         public int BaitStock = 1;
         public int PocketFrogCount = 0;
         public int PocketFrogValue = 0;
+        public bool HasGuruAccessChip = false;
         public bool HasElevatorKeycard = false;
         public bool ElevatorRepaired = false;
+        public int CurrentKeycardPrice => EconomyProgressionConfig.GetKeycardPrice(HasGuruAccessChip, EconomyProgressionConfig.GetPlayerCount());
 
         public bool BossDefeated = false;
         public bool BossEscapedPursuit = false;
@@ -404,7 +627,7 @@ namespace HowToVibeCoder.Core
         public string LastTarotVerdict = string.Empty;
         public SlotRouletteState Slot = new SlotRouletteState();
 
-        public float CashMultiplier => 1f + SeatedCodersCount * 0.10f;
+        public float CashMultiplier => 1f + Mathf.Min(EconomyProgressionConfig.MaxOpenSpaceAdditiveBonus, SeatedCodersCount * 0.10f);
 
         public MonoBehaviour CarriedCoder { get; set; }
 
@@ -481,14 +704,110 @@ namespace HowToVibeCoder.Core
             float dt = Time.deltaTime;
             ShiftTimer += dt;
 
-            if(_comboFuse>0 && (_comboFuse=Mathf.Max(0,_comboFuse-dt))==0)
+            if (_comboFuse > 0f)
             {
-                StylePoints=0; StyleMultiplier=1; _streak=0;
+                _comboFuse = Mathf.Max(0f, _comboFuse - dt);
+                if (_comboFuse <= 0f)
+                {
+                    _streak = 0;
+                }
             }
-            // AFK passive income exploit disabled: Open-Space seating grants a one-time $75 bonus
-            // plus a permanent +10% CashMultiplier on active bounties & contracts instead.
-            ProdStability = 100f;
-            TechDebt = Mathf.Max(0f, TechDebt - dt * 0.5f);
+            else if (StylePoints > 0f)
+            {
+                StylePoints = Mathf.Max(0f, StylePoints - dt * 14f);
+            }
+            StyleMultiplier = EconomyProgressionConfig.GetStyleMultiplier(StylePoints);
+
+            // Anti-AFK 45s tracking
+            var player = HowToVibeCoder.Player.PlayerFPSController.Instance;
+            if (player != null && player.HorizontalSpeed > 0.12f)
+            {
+                _afkTimer = 0f;
+                if (_afkBannerShown)
+                {
+                    _afkBannerShown = false;
+                    RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись.", "Open-Space coders woke up."), 2.0f);
+                }
+            }
+            else
+            {
+                _afkTimer += dt;
+            }
+
+            // Live Open-Space income (3.16-3.57 min payback), TechDebt growth & P1 Outage
+            if (SeatedCodersCount > 0)
+            {
+                bool asleep = _afkTimer >= EconomyProgressionConfig.AntiAfkTimeoutSeconds;
+                if (asleep && !_afkBannerShown)
+                {
+                    _afkBannerShown = true;
+                    RequestBanner(LocalizationDB.T(
+                        "Анти-AFK: кодеры в Опенспейсе уснули (доход $0, Техдолг растёт)!",
+                        "Anti-AFK: Open-Space coders fell asleep ($0 income, Tech Debt rising)!"), 3.6f);
+                }
+
+                var passives = GetActivePassiveStats();
+                float baseDebtPerSec = _seatedTechDebtPerSec > 0.001f
+                    ? _seatedTechDebtPerSec
+                    : SeatedCodersCount * (EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f);
+                float debtRate = baseDebtPerSec * EconomyProgressionConfig.GetTechDebtScale() * passives.TechDebtMultiplier * (asleep ? 1.25f : 1f);
+                TechDebt = Mathf.Min(100f, TechDebt + debtRate * dt);
+
+                if (TechDebt >= 100f)
+                {
+                    ProdStability = 0f;
+                    if (!_p1OutageBannerShown)
+                    {
+                        _p1OutageBannerShown = true;
+                        RequestBanner(LocalizationDB.T(
+                            "АВАРИЯ P1! Техдолг 100% — выплаты -50% до хотфикса в Серверной!",
+                            "P1 OUTAGE! Tech Debt 100% — payouts -50% until Hotfix in Server Room!"), 4.6f);
+                    }
+                }
+                else if (!InOutage)
+                {
+                    _p1OutageBannerShown = false;
+                    ProdStability = Mathf.Clamp(100f - TechDebt * 0.65f, 35f, 100f);
+                }
+
+                if (!asleep && !InOutage)
+                {
+                    float incomePerSec = (_openSpaceIncomePerSec > 0.001f
+                        ? _openSpaceIncomePerSec
+                        : SeatedCodersCount * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common))
+                        * passives.DeskIncomeMultiplier;
+                    _openSpaceCashBuffer += incomePerSec * dt;
+                    if (_openSpaceCashBuffer >= 5f)
+                    {
+                        int whole = Mathf.FloorToInt(_openSpaceCashBuffer);
+                        _openSpaceCashBuffer -= whole;
+                        AddCash(whole, null);
+                    }
+                }
+            }
+            else if (!InOutage)
+            {
+                _p1OutageBannerShown = false;
+                TechDebt = Mathf.Max(0f, TechDebt - dt * 0.25f);
+                ProdStability = Mathf.Clamp(100f - TechDebt * 0.65f, 35f, 100f);
+            }
+
+            // Anti-softlock HR Micro-Grant ($150 on Floor 1, $350 on Floors 2-4) when Cash < $50
+            _microGrantCooldown = Mathf.Max(0f, _microGrantCooldown - dt);
+            bool eligibleForGrant = (CurrentFloor > 1 || (MetVeronika && Onboarding >= OnboardingStep.BuyNet))
+                && Cash < EconomyProgressionConfig.MicroGrantThresholdCash
+                && PocketFrogCount == 0
+                && CarriedCoder == null
+                && _microGrantCooldown <= 0f;
+            if (eligibleForGrant)
+            {
+                _microGrantCooldown = EconomyProgressionConfig.MicroGrantCooldownSeconds;
+                MicroGrantsIssued++;
+                int grant = CurrentFloor <= 1
+                    ? EconomyProgressionConfig.MicroGrantFloor1Amount
+                    : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
+                AddCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant"));
+            }
 
             if (FreeWifiBaitActive)
             {
@@ -519,7 +838,7 @@ namespace HowToVibeCoder.Core
         public int TotalEarned { get; private set; }
         public int CompletedContracts { get; private set; }
         public int CompletedMask { get; private set; }
-        public bool InOutage => ProdStability < 35f;
+        public bool InOutage => ProdStability < 35f || TechDebt >= 100f;
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
         public bool EastUnlocked => Onboarding >= OnboardingStep.SeatFirstGalley || TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
         public bool NorthUnlocked => HasSolderingIron && HasElevatorKeycard;
@@ -583,17 +902,27 @@ namespace HowToVibeCoder.Core
 
         private void CheckCashObjective()
         {
-            if ((ActiveContractIndex == 0 && SeatedCodersCount >= 2 && Cash >= 450) ||
+            if ((ActiveContractIndex == 0 && SeatedCodersCount >= 2 && TotalEarned >= 450) ||
                 (ActiveContractIndex == 2 && TotalEarned - _earnedAtAcceptance >= 400)) CompleteContract();
         }
 
         public void OnCoderHandled(VibeCoderSpeciesDef species, bool sold)
         {
+            NotifyPlayerActivity();
             FloorThreatDirector.Instance?.FieldWork();
+            if (!sold)
+            {
+                _openSpaceIncomePerSec += EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(species.Rarity, species.Bounty);
+                _seatedTechDebtPerSec += EconomyProgressionConfig.GetRarityEconomy(species.Rarity).TechDebtPerMinute / 60f;
+            }
+            var passives = GetActivePassiveStats();
             bool rare = species.Rarity != VibeCoderRarity.Common && species.Rarity != VibeCoderRarity.Uncommon;
             if ((ActiveContractIndex == 1 && rare && SecurityLevel < 45) ||
                 (ActiveContractIndex == 2 && sold && species.Archetype == CoderArchetype.CryptoBro)) CompleteContract();
-            if (sold) SecurityLevel = Mathf.Min(100, SecurityLevel + 12);
+            if (sold)
+            {
+                SecurityLevel = Mathf.Min(100f, SecurityLevel + 12f * passives.SecurityMultiplier);
+            }
             CheckCashObjective();
         }
 
@@ -616,8 +945,9 @@ namespace HowToVibeCoder.Core
             ActiveContractIndex = -1;
             CompletedMask |= 1 << index;
             CompletedContracts++;
-            if (index == 3) SecurityLevel = Mathf.Min(100, SecurityLevel + 18);
-            int reward = Mathf.RoundToInt(Contracts[index].BaseReward * CashMultiplier);
+            var passives = GetActivePassiveStats();
+            if (index == 3) SecurityLevel = Mathf.Min(100f, SecurityLevel + 18f * passives.SecurityMultiplier);
+            int reward = Mathf.Max(1, Mathf.RoundToInt(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier));
             AddCash(reward, LocalizationDB.FormatT("Контракт выполнен: {0}", "Contract completed: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
             OnContractPaid?.Invoke(index, reward);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 1);
@@ -628,7 +958,7 @@ namespace HowToVibeCoder.Core
             if (ActiveContractIndex < 0) return "";
             string progress = ActiveContractIndex switch
             {
-                0 => LocalizationDB.FormatT("Столы {0}/2   Касса ${1}/450", "Desks {0}/2   Cash ${1}/450", SeatedCodersCount, Cash),
+                0 => LocalizationDB.FormatT("Столы {0}/2   Заработано ${1}/450", "Desks {0}/2   Earned ${1}/450", SeatedCodersCount, TotalEarned),
                 1 => LocalizationDB.FormatT("Кадр Rare+ при СБ <45   СБ {0:0}", "Rare+ coder at SEC <45   SEC {0:0}", SecurityLevel),
                 2 => LocalizationDB.FormatT("Крипто-бро или доход ${0}/400", "Crypto-Bro or earn ${0}/400", TotalEarned - _earnedAtAcceptance),
                 3 => InDefenseZone
@@ -693,9 +1023,10 @@ namespace HowToVibeCoder.Core
         {
             if (amount == 0) return;
             Cash = Mathf.Max(0, Cash + amount);
-            TotalEarned += Mathf.Max(0, amount);
             if (amount > 0)
             {
+                TotalEarned += amount;
+                PersonalQuotaCash += Mathf.RoundToInt(amount * EconomyProgressionConfig.PersonalQuotaShare);
                 LastCashGainAmount = amount;
                 LastCashGainTime = Time.unscaledTime;
                 OnCashEarned?.Invoke(amount, reason);
@@ -754,7 +1085,7 @@ namespace HowToVibeCoder.Core
         public bool TryBuyKeycard()
         {
             if (HasElevatorKeycard) return false;
-            if (!TrySpendCash(ElevatorKeycardDef.Price)) return false;
+            if (!TrySpendCash(CurrentKeycardPrice)) return false;
             HasElevatorKeycard = true;
             OnEconomyChanged?.Invoke();
             if (HasSolderingIron)
@@ -812,7 +1143,7 @@ namespace HowToVibeCoder.Core
             OnEconomyChanged?.Invoke();
         }
 
-        public int PocketFrogPayout => PocketFrogValue + (PocketFrogCount >= 3 ? 45 : 0);
+        public int PocketFrogPayout => PocketFrogValue + (PocketFrogCount >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
 
         public int DepositPocketFrogs()
         {
@@ -851,18 +1182,22 @@ namespace HowToVibeCoder.Core
             IsFloor2Unlocked = true;
             if (verdict == AgentVerdict.Contained)
             {
-                AddCash(1500, LocalizationDB.T("Протокол контейнирования", "Containment protocol"));
-                TryTriggerStoryBeat(1 << 7, LocalizationDB.T(
-                    "Герой: В банку его, под замок! +$1500 премии — лифт наш, едем на 2-й этаж!",
-                    "Hero: Sealed in the vault! +$1500 bonus — lift is ours, heading up to Floor 2!"), 4.6f, queue: false);
+                int reward = ComputeActivePayout(1500, false);
+                AddCash(reward, LocalizationDB.T("Протокол контейнирования", "Containment protocol"));
+                TryTriggerStoryBeat(1 << 7, LocalizationDB.FormatT(
+                    "Герой: В банку его, под замок! +${0} премии — лифт наш, едем на 2-й этаж!",
+                    "Hero: Sealed in the vault! +${0} bonus — lift is ours, heading up to Floor 2!",
+                    reward), 4.6f, queue: false);
             }
             else if (verdict == AgentVerdict.Released)
             {
                 SecurityLevel = 0f;
-                AddCash(900, LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped"));
-                TryTriggerStoryBeat(1 << 7, LocalizationDB.T(
-                    "Герой: Отпустил железного — зато СБ обнулил и +$900 накинул. Посмотрим, где всплывёт на 2-м этаже!",
-                    "Hero: Let the tin can loose — wiped security alert and pocketed +$900. See you on Floor 2!"), 4.6f, queue: false);
+                int reward = ComputeActivePayout(900, false);
+                AddCash(reward, LocalizationDB.T("Тревога СБ сброшена", "Security alert wiped"));
+                TryTriggerStoryBeat(1 << 7, LocalizationDB.FormatT(
+                    "Герой: Отпустил железного — зато СБ обнулил и +${0} накинул. Посмотрим, где всплывёт на 2-м этаже!",
+                    "Hero: Let the tin can loose — wiped security alert and pocketed +${0}. See you on Floor 2!",
+                    reward), 4.6f, queue: false);
             }
             SetScreen(GameScreen.Victory);
         }
@@ -888,9 +1223,9 @@ namespace HowToVibeCoder.Core
             if (HasElevatorKeycard && HasSolderingIron && !ElevatorRepaired)
                 return LocalizationDB.T("Зайди в Техчасть (Север) и спаяй щиток лифта [E]", "Enter Tech Section (North) & solder the elevator panel [E]", "进入北侧技术区并焊接电梯控制箱 [E]");
             if (!HasSolderingIron)
-                return LocalizationDB.T("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ ($1000)", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Security Pass ($1000)", "抓蛤蟆与程序员 / 接合约——购买电烙铁 ($90) 与安保门禁卡 ($1000)");
+                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Security Pass (${0})", CurrentKeycardPrice);
             if (!HasElevatorKeycard)
-                return LocalizationDB.T("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ ($1000)", "Turn in coders to Veronika or finish a contract — buy Security Pass ($1000)", "将程序员交给维罗妮卡或完成合约——购买安保门禁卡 ($1000)");
+                return LocalizationDB.FormatT("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ (${0})", "Turn in coders to Veronika or finish a contract — buy Security Pass (${0})", CurrentKeycardPrice);
             return LocalizationDB.T("Одолей ИИ-Агента v0.1 или прорвись в лифт на 2-й этаж!", "Defeat AI Agent v0.1 or break into the elevator to Floor 2!", "击败 AI 特工 v0.1 或冲进电梯前往 2 楼！");
         }
     }

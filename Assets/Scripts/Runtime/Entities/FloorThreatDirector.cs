@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Progression;
 using UnityEngine;
 
 namespace HowToVibeCoder.Entities
@@ -72,16 +73,21 @@ namespace HowToVibeCoder.Entities
 
         private float _raidCooldown;
         private float _fieldSupport;
+        private int _securityCashPaidThisFloor;
+        public int SecurityCashPaidThisFloor => _securityCashPaidThisFloor;
+
         [System.Serializable]
         public sealed class SavedThreats
         {
             public bool GuruDefeated;
             public int DefenseWaves;
             public float RaidCooldown, FieldSupport;
+            public int SecurityCashPaid;
         }
 
         public SavedThreats CaptureState() => new SavedThreats { GuruDefeated = GuruDefeated,
-            DefenseWaves = DefenseWaves, RaidCooldown = _raidCooldown, FieldSupport = _fieldSupport };
+            DefenseWaves = DefenseWaves, RaidCooldown = _raidCooldown, FieldSupport = _fieldSupport,
+            SecurityCashPaid = _securityCashPaidThisFloor };
 
         public void RestoreState(SavedThreats saved)
         {
@@ -91,6 +97,7 @@ namespace HowToVibeCoder.Entities
             DefenseWaves = Mathf.Clamp(saved?.DefenseWaves ?? 0, 0, 2);
             _raidCooldown = Mathf.Max(0f, saved?.RaidCooldown ?? 0f);
             _fieldSupport = Mathf.Max(0f, saved?.FieldSupport ?? 0f);
+            _securityCashPaidThisFloor = Mathf.Max(0, saved?.SecurityCashPaid ?? 0);
         }
 
         public void RegisterRestoredActor(VibeCoderNPC npc)
@@ -122,7 +129,6 @@ namespace HowToVibeCoder.Entities
             if (!state || state.CurrentScreen != GameScreen.Playing || state.IsFloor2Unlocked) return;
             float dt = Time.deltaTime;
             _fieldSupport = Mathf.Max(0f, _fieldSupport - dt);
-            state.ProdStability = 100f;
             _raidCooldown = Mathf.Max(0, _raidCooldown - dt);
             if (state.SecurityLevel >= 45 && _raidCooldown == 0)
             {
@@ -135,8 +141,10 @@ namespace HowToVibeCoder.Entities
                 SpawnRaid(2);
                 DefenseWaves++;
             }
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            int guruCashThreshold = EconomyProgressionConfig.GetGuruSpawnCashThreshold(players);
             if (state.EastUnlocked && !Guru && !GuruDefeated &&
-                (state.CompletedContracts > 0 || state.TotalEarned >= 300))
+                (state.CompletedContracts >= EconomyProgressionConfig.GuruSpawnContractsRequired || state.TotalEarned >= guruCashThreshold))
             {
                 Guru = Spawn("Гуру Табсора", 11, new Vector3(-15,0,7), true, false);
                 state.RequestBanner(LocalizationDB.T(
@@ -149,20 +157,64 @@ namespace HowToVibeCoder.Entities
         {
             var npc = new GameObject(name).AddComponent<VibeCoderNPC>();
             npc.Initialize(species, position, guru, security);
+            if (guru || security)
+            {
+                float hpScale = EconomyProgressionConfig.GetEnemyHpScale();
+                npc.MaxHealth *= hpScale;
+                npc.Health = npc.MaxHealth;
+            }
             return npc;
         }
 
         private void SpawnRaid(int count)
         {
-            for (int i=0;i<count;i++)
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            int scaledCount = Mathf.Clamp(Mathf.RoundToInt(count * EconomyProgressionConfig.GetSpawnScale(players)), count, 6);
+            int spawned = 0;
+            int blockedByWeld = 0;
+            for (int i = 0; i < scaledCount; i++)
             {
-                Transform door = i==0 && GameStateManager.Instance.WestUnlocked ? WestServiceDoor : ServiceDoor;
-                Vector3 position=door.position+door.forward*1.3f+door.right*((i-.5f)*.65f);
-                _raid.Add(Spawn("СБ: группа задержания",9,position,false,true));
+                Transform door = i == 0 && GameStateManager.Instance.WestUnlocked ? WestServiceDoor : ServiceDoor;
+                if (door != null && SynergyReactions.Instance != null && SynergyReactions.Instance.IsDoorWelded(door.gameObject))
+                {
+                    Transform altDoor = door == WestServiceDoor ? ServiceDoor : (GameStateManager.Instance.WestUnlocked ? WestServiceDoor : null);
+                    if (altDoor != null && !SynergyReactions.Instance.IsDoorWelded(altDoor.gameObject))
+                    {
+                        door = altDoor;
+                    }
+                    else
+                    {
+                        blockedByWeld++;
+                        continue;
+                    }
+                }
+                if (door == null) continue;
+                Vector3 position = door.position + door.forward * 1.3f + door.right * ((i - (scaledCount - 1) * 0.5f) * 0.65f);
+                _raid.Add(Spawn("СБ: группа задержания", 9, position, false, true));
+                spawned++;
             }
-            GameStateManager.Instance.RequestBanner(LocalizationDB.T(
-                "Служебный вход: рейд СБ! Отбейся или вызови Крышу [P].",
-                "Service entrance: Security raid! Fight them off or call your Roof [P]."));
+
+            if (spawned == 0 && blockedByWeld > 0)
+            {
+                _raidCooldown = Mathf.Max(_raidCooldown, 12f);
+                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
+                    "Пайка шлюза: дверь СБ заварена — рейд задержан!",
+                    "Airlock welded: SB door sealed — raid delayed!"), 3.2f);
+                return;
+            }
+
+            if (blockedByWeld > 0)
+            {
+                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
+                    "Пайка шлюза задержала часть рейда СБ! Отбейся или вызови Крышу [P].",
+                    "Welded door blocked part of the SB raid! Fight them off or call your Roof [P]."), 3.2f);
+            }
+            else if (spawned > 0)
+            {
+                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
+                    "Служебный вход: рейд СБ! Отбейся или вызови Крышу [P].",
+                    "Service entrance: Security raid! Fight them off or call your Roof [P]."));
+            }
         }
 
         public void Defeated(VibeCoderNPC npc)
@@ -172,13 +224,28 @@ namespace HowToVibeCoder.Entities
             if (_raid.Remove(npc))
             {
                 state.SecurityLevel = Mathf.Max(0, state.SecurityLevel - 20);
-                state.AddCash(95, LocalizationDB.T("СБ обезврежен", "Security neutralized"));
+                int cap = Mathf.RoundToInt(EconomyProgressionConfig.SecurityGuardBountyCapPerFloor * EconomyProgressionConfig.GetCashFlowScale());
+                int remaining = Mathf.Max(0, cap - _securityCashPaidThisFloor);
+                int reward = Mathf.Min(EconomyProgressionConfig.SecurityGuardBounty, remaining);
+                if (reward > 0)
+                {
+                    _securityCashPaidThisFloor += reward;
+                    state.AddCash(reward, LocalizationDB.T("СБ обезврежен", "Security neutralized"));
+                }
+                else
+                {
+                    state.RequestBanner(LocalizationDB.T("СБ обезврежен (лимит премий СБ на этаж исчерпан)", "Security neutralized (floor bounty cap reached)"), 2.4f);
+                }
             }
             else if (npc == Guru && !GuruDefeated)
             {
                 GuruDefeated = true;
-                state.HasElevatorKeycard = true;
-                state.AddCash(450, LocalizationDB.T("Гуру повержен. Получен пропуск СБ!", "Guru defeated. Security keycard acquired!"));
+                state.HasGuruAccessChip = true;
+                int bonus = state.ComputeActivePayout(EconomyProgressionConfig.GuruDefeatCashBonus, false);
+                state.AddCash(bonus, LocalizationDB.FormatT(
+                    "Гуру повержен! Чип доступа СБ: ключ-карта у Вероники теперь ${0}!",
+                    "Guru defeated! Access Chip: Keycard at Veronika's is now ${0}!",
+                    state.CurrentKeycardPrice));
             }
         }
 
@@ -193,11 +260,25 @@ namespace HowToVibeCoder.Entities
         public void Hotfix()
         {
             var state = GameStateManager.Instance;
-            if (!state.InOutage) return;
+            if (state == null || (!state.InOutage && state.TechDebt < 20f)) return;
             FieldWork();
-            state.TechDebt = Mathf.Max(0, state.TechDebt - 35);
-            state.ProdStability = Mathf.Min(100, state.ProdStability + 45);
-            state.RequestBanner(LocalizationDB.T("Хотфикс установлен: −35 ТД, +45 ПРОД.", "Hotfix deployed: −35 TD, +45 PROD."));
+            state.NotifyPlayerActivity();
+            if (state.InOutage)
+            {
+                state.TechDebt = Mathf.Max(0f, state.TechDebt - 45f);
+                state.ProdStability = Mathf.Clamp(100f - state.TechDebt * 0.65f, 55f, 100f);
+                state.RequestBanner(LocalizationDB.T(
+                    "Хотфикс P1 установлен в Серверной: −45 Техдолга, прод восстановлен!",
+                    "P1 Hotfix deployed in Server Room: −45 Tech Debt, prod restored!"), 3.2f);
+            }
+            else
+            {
+                state.TechDebt = Mathf.Max(0f, state.TechDebt - 25f);
+                state.ProdStability = Mathf.Clamp(100f - state.TechDebt * 0.65f, 35f, 100f);
+                state.RequestBanner(LocalizationDB.T(
+                    "Профилактический хотфикс в Серверной: −25 Техдолга!",
+                    "Preventive Server Room hotfix: −25 Tech Debt!"), 3.0f);
+            }
             StudioAudioSystem.Instance?.PlaySfx("solder_zap");
         }
     }

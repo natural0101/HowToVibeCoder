@@ -5,6 +5,8 @@ using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
+using HowToVibeCoder.Soul;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -91,12 +93,18 @@ namespace HowToVibeCoder.UI
         private Text _hudWeaponText;
         private GameObject _hudDropCoderRow;
         private GameObject _hudMetersPill;
+        private GameObject _hudStylePill;
+        private Text _hudStyleText;
+        private GameObject _hudPagerPill;
+        private Text _hudPagerText;
         private GameObject _hudPromptRow;
         private GameObject _hudPromptKeycap;
         private Text _hudPromptKeycapText;
         private Text _hudPromptText;
         private Text _hudBannerText;
         private GameObject _hudBannerObj;
+        private RectTransform _hudBannerRect;
+        private string _hudBannerRawText;
         private Image _crosshairDot;
         private Image _hitmarkerImg;
         private Image _damageVignette;
@@ -1553,6 +1561,32 @@ namespace HowToVibeCoder.UI
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
             _hudMetersPill.SetActive(false);
 
+            // Top-right Style Rank + Cash Multiplier + TechDebt pill
+            _hudStylePill = CreateBox(root.transform, "StyleRankPill", new Vector2(-24f, -24f), new Vector2(320f, 36f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Color32(20, 17, 16, 224));
+            _hudStylePill.GetComponent<Image>().raycastTarget = false;
+            var stOut = _hudStylePill.AddComponent<Outline>();
+            stOut.effectColor = IndieInk;
+            stOut.effectDistance = new Vector2(2f, -2f);
+            _hudStyleText = CreateIndieText(_hudStylePill.transform, "StyleText", "D  ×0.85", 15, IndieAmber,
+                new Vector2(0f, 0f), new Vector2(304f, 30f), TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+            _hudStyleText.resizeTextForBestFit = true;
+            _hudStyleText.resizeTextMinSize = 12;
+            _hudStyleText.resizeTextMaxSize = 15;
+
+            // Top-right Pager [P] Cooldown pill (visible when Pager upgrade owned)
+            _hudPagerPill = CreateBox(root.transform, "PagerCooldownPill", new Vector2(-24f, -66f), new Vector2(210f, 30f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Color32(22, 20, 18, 220));
+            _hudPagerPill.GetComponent<Image>().raycastTarget = false;
+            var pgOut = _hudPagerPill.AddComponent<Outline>();
+            pgOut.effectColor = IndieInk;
+            pgOut.effectDistance = new Vector2(1.8f, -1.8f);
+            _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", "[P] ПЕЙДЖЕР", 13, IndieEmerald,
+                new Vector2(0f, 0f), new Vector2(194f, 24f), TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+            _hudPagerPill.SetActive(false);
+
             // Co-op HUD Teammate Strip + Local Voice Pill (STRICTLY hidden in Solo!)
             BuildCoopHudStrip(root.transform);
 
@@ -1604,16 +1638,28 @@ namespace HowToVibeCoder.UI
             // Center interaction prompt (auto-converts leading [E]/[F] into physical keycap!)
             BuildInteractionPromptRow(root.transform);
 
-            var captionAnchor = new Vector2(.5f, .80f);
-            _hudBannerText = CreateIndieText(root.transform, "HudBanner", "", 22, Color.white,
-                Vector2.zero, new Vector2(940f, 76f), TextAnchor.MiddleCenter,
-                captionAnchor, new Vector2(.5f, .5f), heavy: false);
-            _hudBannerObj = _hudBannerText.gameObject;
-            var captionShadow = _hudBannerObj.AddComponent<Shadow>();
-            captionShadow.effectColor = new Color(0f, 0f, 0f, .85f);
-            captionShadow.effectDistance = new Vector2(1.5f, -2f);
+            // Bottom-centered dialogue & subtitle panel strictly ABOVE the weapon hotbar
+            var subtitleBottom = new Vector2(0.5f, 0f);
+            _hudBannerObj = CreateBox(root.transform, "HudBannerPanel", new Vector2(0f, 110f), new Vector2(920f, 58f),
+                subtitleBottom, subtitleBottom, subtitleBottom, new Color(10f / 255f, 12f / 255f, 16f / 255f, 0.78f));
+            var bannerBg = _hudBannerObj.GetComponent<Image>();
+            HotbarDockVisuals.Style(bannerBg);
+            _hudBannerRect = _hudBannerObj.GetComponent<RectTransform>();
+
+            var bannerEdge = CreateBox(_hudBannerObj.transform, "HudBannerEdge", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Color32(235, 241, 248, 36));
+            HotbarDockVisuals.Style(bannerEdge.GetComponent<Image>(), edge: true);
+
+            _hudBannerText = CreateIndieText(_hudBannerObj.transform, "HudBanner", "", 22, new Color32(246, 242, 234, 255),
+                Vector2.zero, new Vector2(864f, 44f), TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: false);
+            _hudBannerText.supportRichText = true;
+            _hudBannerText.lineSpacing = 1.14f;
             _hudBannerText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _hudBannerText.verticalOverflow = VerticalWrapMode.Truncate;
+            _hudBannerText.verticalOverflow = VerticalWrapMode.Overflow;
+            var captionShadow = _hudBannerText.gameObject.AddComponent<Shadow>();
+            captionShadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            captionShadow.effectDistance = new Vector2(1.2f, -1.5f);
             _hudBannerObj.SetActive(false);
 
             BuildDownedBanner(root.transform);
@@ -1959,17 +2005,58 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = new Color32(255, 96, 102, 255);
-                    _meters.text = LocalizationDB.T("АВАРИЯ ПРОДА — ПОТУШИ СЕРВЕР!", "PROD OUTAGE — FIX SERVER!", "生产故障 — 立即抢修服务器！");
+                    _meters.text = LocalizationDB.FormatT("АВАРИЯ P1! ДОЛГ {0:0}% — ХОТФИКС В СЕРВЕРНОЙ!", "P1 OUTAGE! DEBT {0:0}% — HOTFIX SERVER!", gsm.TechDebt);
                 }
                 else if (gsm.SecurityLevel >= 35f)
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = IndieAmber;
-                    _meters.text = LocalizationDB.FormatT("ТРЕВОГА СБ: {0:0}%", "SECURITY ALERT: {0:0}%", gsm.SecurityLevel);
+                    _meters.text = LocalizationDB.FormatT("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", gsm.SecurityLevel, gsm.TechDebt);
+                }
+                else if (gsm.TechDebt >= 30f || gsm.SeatedCodersCount > 0)
+                {
+                    _hudMetersPill.SetActive(true);
+                    _meters.color = gsm.TechDebt >= 75f ? new Color32(255, 132, 92, 255) : IndieAmber;
+                    _meters.text = gsm.CodersAsleep
+                        ? LocalizationDB.FormatT("ТЕХДОЛГ: {0:0}% (КОДЕРЫ СПЯТ!)", "TECH DEBT: {0:0}% (CODERS ASLEEP!)", gsm.TechDebt)
+                        : LocalizationDB.FormatT("ТЕХДОЛГ: {0:0}%   СТАБИЛЬНОСТЬ: {1:0}%", "TECH DEBT: {0:0}%   PROD: {1:0}%", gsm.TechDebt, gsm.ProdStability);
                 }
                 else
                 {
                     _hudMetersPill.SetActive(false);
+                }
+            }
+
+            if (_hudStylePill != null && _hudStyleText != null)
+            {
+                float payoutMult = EconomyProgressionConfig.ComputeActivePayoutMultiplier(gsm.StyleMultiplier, gsm.SeatedCodersCount, gsm.InOutage);
+                string rank = gsm.StyleRank;
+                _hudStyleText.color = rank == "S+" || rank == "S"
+                    ? IndieAmber
+                    : (gsm.InOutage ? new Color32(255, 106, 106, 255) : IndieEmerald);
+                _hudStyleText.text = LocalizationDB.FormatT(
+                    "СТИЛЬ {0} (×{1:0.00})  •  КЭШ ×{2:0.00}",
+                    "STYLE {0} (×{1:0.00})  •  CASH ×{2:0.00}",
+                    rank, gsm.StyleMultiplier, payoutMult);
+            }
+
+            if (_hudPagerPill != null && _hudPagerText != null)
+            {
+                bool hasPager = gsm.HasUpgrade(Sidegrade.Pager);
+                _hudPagerPill.SetActive(hasPager);
+                if (hasPager)
+                {
+                    float cd = player.PagerCooldownRemaining;
+                    if (cd > 0.1f)
+                    {
+                        _hudPagerText.color = IndieAmber;
+                        _hudPagerText.text = LocalizationDB.FormatT("[P] ПЕЙДЖЕР: {0} с", "[P] PAGER: {0}s", Mathf.CeilToInt(cd));
+                    }
+                    else
+                    {
+                        _hudPagerText.color = IndieEmerald;
+                        _hudPagerText.text = LocalizationDB.T("[P] ПЕЙДЖЕР ГОТОВ", "[P] PAGER READY");
+                    }
                 }
             }
 
@@ -2078,9 +2165,9 @@ namespace HowToVibeCoder.UI
             if (!gsm.MetVeronika)
                 return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен [E]", "Take the tech stairs from Ground Hall to HR reception [E]", "上到 1 楼并在前台与维罗妮卡交谈");
             if (!gsm.HasSolderingIron)
-                return LocalizationDB.T("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ ($1000)", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Sec Pass ($1000)", "抓蛤蟆与程序员 / 接合约——购买电烙铁 ($90) 与安保通行证 ($1000)");
+                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Sec Pass (${0})", gsm.CurrentKeycardPrice);
             if (!gsm.HasElevatorKeycard)
-                return LocalizationDB.T("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ ($1000)", "Turn in coders to Veronika or finish a contract — buy Security Pass ($1000)", "将程序员交给维罗妮卡或完成合约——购买安保通行证 ($1000)");
+                return LocalizationDB.FormatT("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ (${0})", "Turn in coders to Veronika or finish a contract — buy Security Pass (${0})", gsm.CurrentKeycardPrice);
             return LocalizationDB.T("Открой Техническую часть (Север) и перепаяй щиток лифта", "Open the Technical Section (North) and solder the elevator panel", "打开北翼技术区并焊接电梯配电箱");
         }
 
@@ -2655,7 +2742,7 @@ namespace HowToVibeCoder.UI
                     GameAppearance.Current.Randomize();
                     GameAppearance.NotifyChanged();
                     RefreshWardrobeUI();
-                }, fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+                }, fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
             // ---- PAGE 1: WEAPON SKINS COLLECTION ----
             var pageSkins = CreateBox(board.transform, "Page_WeaponSkins", new Vector2(32f, -102f), new Vector2(652f, 756f),
@@ -2730,7 +2817,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(368f, -866f), new Vector2(310f, 64f), () =>
                 {
                     CharacterWardrobeStage.Instance?.SaveAndClose();
-                }, fontSize: 23, tiltDeg: 0.6f, align: TextAnchor.MiddleCenter);
+                }, fontSize: 23, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
             SelectWardrobeTab(_wardrobeTab);
             RefreshWardrobeUI();
@@ -2789,7 +2876,58 @@ namespace HowToVibeCoder.UI
             {
                 RebuildWardrobeWeaponSkinsUI();
             }
+            else
+            {
+                CharacterWardrobeStage.Instance?.ShowHeroPreview();
+            }
             RefreshWardrobeShell();
+        }
+
+        private sealed class WardrobeSkinCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            private Image _bgImage;
+            private Image _frameImage;
+            private Color32 _baseBg;
+            private Color32 _hoverBg;
+            private Color32 _baseFrame;
+            private Color32 _hoverFrame;
+            private WeaponType _weapon;
+            private int _previewSkinId;
+            private int _equippedSkinId;
+            private bool _isUnlocked;
+
+            public void Configure(
+                Image bgImage, Image frameImage,
+                Color32 baseBg, Color32 hoverBg,
+                Color32 baseFrame, Color32 hoverFrame,
+                WeaponType weapon, int previewSkinId, int equippedSkinId, bool isUnlocked)
+            {
+                _bgImage = bgImage;
+                _frameImage = frameImage;
+                _baseBg = baseBg;
+                _hoverBg = hoverBg;
+                _baseFrame = baseFrame;
+                _hoverFrame = hoverFrame;
+                _weapon = weapon;
+                _previewSkinId = previewSkinId;
+                _equippedSkinId = equippedSkinId;
+                _isUnlocked = isUnlocked;
+            }
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                if (_bgImage != null) _bgImage.color = _hoverBg;
+                if (_frameImage != null) _frameImage.color = _hoverFrame;
+                if (_isUnlocked) StudioAudioSystem.Instance?.PlaySfx("ui_hover", 0.30f, 1.08f);
+                CharacterWardrobeStage.Instance?.ShowWeaponPreview(_weapon, _previewSkinId);
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                if (_bgImage != null) _bgImage.color = _baseBg;
+                if (_frameImage != null) _frameImage.color = _baseFrame;
+                CharacterWardrobeStage.Instance?.ShowWeaponPreview(_weapon, _equippedSkinId);
+            }
         }
 
         private void RebuildWardrobeWeaponSkinsUI()
@@ -2842,20 +2980,21 @@ namespace HowToVibeCoder.UI
             if (_wardrobeSkinsCountText != null)
             {
                 _wardrobeSkinsCountText.text = LocalizationDB.FormatT(
-                    "Открыто: {0} / {1} — новые скины выпадают в HR-крутилке у Вероники",
-                    "Unlocked: {0} / {1} — win more skins in Veronika's HR Wheel",
+                    "Открыто: {0} / {1} — наведите на скин для 3D-просмотра",
+                    "Unlocked: {0} / {1} — hover any skin for live 3D preview",
                     unlocked.Count, totalSkins);
             }
 
-            // Unlocked skins first (clickable), then locked skins dimmed below for collection visibility
+            // Unlocked skins first (clickable), then locked skins cleanly below for collection preview
             var ordered = new List<int>(totalSkins);
             ordered.AddRange(unlocked);
             ordered.AddRange(locked);
 
+            // Clean symmetric 3-column grid inside 602px viewport: 7 + 3*188 + 2*12 + 7 = 602px (zero overlap, zero tilt)
             const int cols = 3;
-            const float cardW = 190f;
-            const float cardH = 152f;
-            const float gapX = 11f;
+            const float cardW = 188f;
+            const float cardH = 148f;
+            const float gapX = 12f;
             const float gapY = 14f;
 
             for (int idx = 0; idx < ordered.Count; idx++)
@@ -2865,46 +3004,60 @@ namespace HowToVibeCoder.UI
                 bool isEquipped = isUnlocked && equippedSkinId == skinId;
                 int row = idx / cols;
                 int col = idx % cols;
-                Vector2 pos = new Vector2(6f + col * (cardW + gapX), -8f - row * (cardH + gapY));
+                Vector2 pos = new Vector2(7f + col * (cardW + gapX), -10f - row * (cardH + gapY));
 
-                Color32 bgCol = isEquipped
-                    ? new Color32(255, 224, 146, 255)
-                    : (isUnlocked ? IndieCream : new Color32(198, 188, 172, 195));
+                Color32 baseBg = isEquipped
+                    ? new Color32(252, 246, 230, 255)
+                    : (isUnlocked ? new Color32(244, 238, 226, 255) : new Color32(214, 206, 194, 220));
+                Color32 hoverBg = isEquipped
+                    ? new Color32(255, 250, 238, 255)
+                    : (isUnlocked ? new Color32(252, 247, 236, 255) : new Color32(226, 218, 206, 235));
+                Color32 baseFrame = isEquipped
+                    ? new Color32(214, 158, 42, 255)
+                    : (isUnlocked ? new Color32(146, 134, 118, 155) : new Color32(132, 122, 110, 115));
+                Color32 hoverFrame = isEquipped
+                    ? new Color32(236, 178, 52, 255)
+                    : (isUnlocked ? new Color32(214, 158, 42, 240) : new Color32(168, 154, 134, 200));
 
                 var cardGo = CreateBox(_wardrobeSkinsGridRoot, $"SkinCard_{skinId}", pos, new Vector2(cardW, cardH),
-                    Vector2.up, Vector2.up, Vector2.up, bgCol);
-                var border = cardGo.AddComponent<Outline>();
-                border.effectColor = isEquipped ? IndieAmber : IndieInk;
-                border.effectDistance = isEquipped ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+                    Vector2.up, Vector2.up, Vector2.up, baseBg);
+                var cardRt = cardGo.GetComponent<RectTransform>();
+                cardRt.localRotation = Quaternion.identity;
+                cardRt.localScale = Vector3.one;
 
-                // Rarity stripe across top
-                var stripe = CreateBox(cardGo.transform, "RarityStripe", Vector2.zero, new Vector2(cardW, 7f),
-                    Vector2.up, Vector2.up, Vector2.up, GetSkinRarityColor(skinId));
-                stripe.GetComponent<Image>().raycastTarget = false;
+                var cardBgImg = cardGo.GetComponent<Image>();
+                HotbarDockVisuals.Style(cardBgImg);
+                cardBgImg.raycastTarget = true;
 
-                // Color swatch circle + tinted weapon icon
+                // Clean rounded border frame (accented for active/equipped card)
+                var frameGo = CreateBox(cardGo.transform, "CardFrame", Vector2.zero, Vector2.zero,
+                    Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), baseFrame);
+                var frameImg = frameGo.GetComponent<Image>();
+                HotbarDockVisuals.Style(frameImg, edge: true);
+
+                if (isEquipped)
+                {
+                    var innerFrame = CreateBox(cardGo.transform, "CardActiveInnerFrame", Vector2.zero, new Vector2(-3f, -3f),
+                        Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Color32(214, 158, 42, 180));
+                    HotbarDockVisuals.Style(innerFrame.GetComponent<Image>(), edge: true);
+                }
+
+                // Centered weapon silhouette tinted cleanly with the skin palette (no flat swatch squares, no cheap rarity stripes)
                 Color swatchCol = GameStateManager.WeaponSkinSwatches[skinId];
-                var swatchGo = CreateBox(cardGo.transform, "Swatch", new Vector2(14f, -18f), new Vector2(38f, 38f),
-                    Vector2.up, Vector2.up, Vector2.up, isUnlocked ? swatchCol : Color.Lerp(swatchCol, Color.gray, 0.65f));
-                swatchGo.GetComponent<Image>().raycastTarget = false;
-                var swOut = swatchGo.AddComponent<Outline>();
-                swOut.effectColor = IndieInk;
-                swOut.effectDistance = new Vector2(1.8f, -1.8f);
-
                 var wIconGo = new GameObject("WeaponThumb");
                 wIconGo.transform.SetParent(cardGo.transform, false);
                 var wIcon = wIconGo.AddComponent<RawImage>();
                 wIcon.texture = GetCachedWeaponTexture(weaponIconRow);
                 wIcon.color = isUnlocked
-                    ? (skinId == 0 ? Color.white : Color.Lerp(Color.white, swatchCol, 0.55f))
-                    : new Color(0.68f, 0.65f, 0.60f, 0.68f);
+                    ? (skinId == 0 ? Color.white : Color.Lerp(Color.white, swatchCol, 0.58f))
+                    : new Color(0.68f, 0.65f, 0.60f, 0.72f);
                 wIcon.raycastTarget = false;
                 var wRt = wIcon.rectTransform;
-                wRt.anchorMin = wRt.anchorMax = wRt.pivot = Vector2.up;
-                wRt.anchoredPosition = new Vector2(62f, -14f);
-                wRt.sizeDelta = new Vector2(82f, 66f);
+                wRt.anchorMin = wRt.anchorMax = wRt.pivot = new Vector2(0.5f, 1f);
+                wRt.anchoredPosition = new Vector2(0f, -12f);
+                wRt.sizeDelta = new Vector2(90f, 62f);
 
-                // Skin name
+                // Clear centered skin name
                 var nameGo = new GameObject("SkinName");
                 nameGo.transform.SetParent(cardGo.transform, false);
                 var nameTxt = nameGo.AddComponent<Text>();
@@ -2921,37 +3074,42 @@ namespace HowToVibeCoder.UI
                 nameTxt.raycastTarget = false;
                 var nRt = nameTxt.rectTransform;
                 nRt.anchorMin = nRt.anchorMax = nRt.pivot = new Vector2(0.5f, 0f);
-                nRt.anchoredPosition = new Vector2(0f, 34f);
-                nRt.sizeDelta = new Vector2(cardW - 14f, 34f);
+                nRt.anchoredPosition = new Vector2(0f, 38f);
+                nRt.sizeDelta = new Vector2(cardW - 18f, 32f);
 
-                // Bottom badge: EQUIPPED (emerald) / CLICK TO EQUIP / 777 LOCKED
+                // Clean rounded status pill: «Надето» / «Надеть» / «Открыть в 777»
                 if (isEquipped)
                 {
-                    var badge = CreateBox(cardGo.transform, "EquippedBadge", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
-                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(22, 118, 56, 255));
-                    badge.GetComponent<Image>().raycastTarget = false;
-                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("НАДЕТО", "EQUIPPED", "已装备"),
-                        13, IndieWhite, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                    var badge = CreateBox(cardGo.transform, "EquippedBadge", new Vector2(0f, 9f), new Vector2(cardW - 24f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(38, 89, 62, 255));
+                    HotbarDockVisuals.Style(badge.GetComponent<Image>());
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("Надето", "Equipped", "已装备"),
+                        13, IndieWhite, Vector2.zero, new Vector2(cardW - 28f, 22f),
                         TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
                 }
                 else if (isUnlocked)
                 {
-                    var badge = CreateBox(cardGo.transform, "EquipHint", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
-                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), IndieInk);
-                    badge.GetComponent<Image>().raycastTarget = false;
-                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("НАДЕТЬ", "EQUIP", "装备"),
-                        13, IndieAmber, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                    var badge = CreateBox(cardGo.transform, "EquipHint", new Vector2(0f, 9f), new Vector2(cardW - 24f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(38, 33, 29, 238));
+                    HotbarDockVisuals.Style(badge.GetComponent<Image>());
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("Надеть", "Equip", "装备"),
+                        13, new Color32(245, 204, 110, 255), Vector2.zero, new Vector2(cardW - 28f, 22f),
                         TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
                 }
                 else
                 {
-                    var badge = CreateBox(cardGo.transform, "LockBadge", new Vector2(0f, 6f), new Vector2(cardW - 20f, 24f),
-                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(82, 72, 64, 210));
-                    badge.GetComponent<Image>().raycastTarget = false;
-                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("HR-КРУТИЛКА", "HR WHEEL", "HR 转盘"),
-                        12, IndieCream, Vector2.zero, new Vector2(cardW - 24f, 22f),
+                    var badge = CreateBox(cardGo.transform, "LockBadge", new Vector2(0f, 9f), new Vector2(cardW - 24f, 24f),
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(102, 92, 82, 210));
+                    HotbarDockVisuals.Style(badge.GetComponent<Image>());
+                    CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("Открыть в 777", "Unlock in 777", "在777解锁"),
+                        12, IndieCream, Vector2.zero, new Vector2(cardW - 28f, 22f),
                         TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
                 }
+
+                // Live 3D weapon skin preview on hover (zero rotation, zero scale overlap!)
+                var hover = cardGo.AddComponent<WardrobeSkinCardHover>();
+                hover.Configure(cardBgImg, frameImg, baseBg, hoverBg, baseFrame, hoverFrame,
+                    selectedWeapon, skinId, equippedSkinId, isUnlocked);
 
                 var btn = cardGo.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
@@ -2963,15 +3121,16 @@ namespace HowToVibeCoder.UI
                     {
                         gsm.EquipWeaponSkin(selectedWeapon, capturedSkin);
                         StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.72f, 1.15f);
+                        CharacterWardrobeStage.Instance?.ShowWeaponPreview(selectedWeapon, capturedSkin);
                         RebuildWardrobeWeaponSkinsUI();
                     });
-                    cardGo.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
                 }
             }
 
             int totalRows = Mathf.CeilToInt(ordered.Count / (float)cols);
-            float contentHeight = Mathf.Max(580f, 16f + totalRows * (cardH + gapY));
+            float contentHeight = Mathf.Max(520f, 20f + totalRows * (cardH + gapY));
             ((RectTransform)_wardrobeSkinsGridRoot).sizeDelta = new Vector2(0f, contentHeight);
+            CharacterWardrobeStage.Instance?.ShowWeaponPreview(selectedWeapon, equippedSkinId);
             RefreshWardrobeShell();
         }
 
@@ -3061,8 +3220,13 @@ namespace HowToVibeCoder.UI
             _shopListRoot = listRt;
         }
 
-        private bool _shopUpgrades;
+        private int _shopTab; // 0=Weapons, 1=Upgrades, 2=Levels & Overclocks, 3=Badges/Consumables/KPI-Pact/HubDecor
         private int _shopSelection = 2;
+        private int _shopProgWeaponIndex = 1; // 0..4 in GameStateManager.WeaponOrder
+        private int _shopBadgeSubTab; // 0=Badges, 1=Consumables, 2=KPI-Pact, 3=HubDecor
+        private int _slotSpendFloorIndex = -1;
+        private int _slotCashSpentThisFloor;
+        private const int PaidSlotSpinCost = 100;
 
         private void RefreshShopIfOpen()
         {
@@ -3099,30 +3263,52 @@ namespace HowToVibeCoder.UI
             var paper = new Color32(246, 236, 214, 255);
             var selectedPaper = new Color32(255, 226, 152, 255);
 
-            // Chunky Indie catalog tabs (Weapons / Upgrades)
-            for (int tab = 0; tab < 2; tab++)
+            // Chunky Indie catalog tabs (Weapons / Upgrades / Levels & Overclocks / Badges & KPI)
+            string[] tabLabels =
             {
-                bool upgrades = tab == 1;
-                bool active = upgrades == _shopUpgrades;
+                LocalizationDB.T("ОРУЖИЕ", "WEAPONS", "武器装备"),
+                LocalizationDB.T("АПГРЕЙДЫ", "UPGRADES", "装备升级"),
+                LocalizationDB.T("УР. 1–10 И OC", "LV 1–10 & OC"),
+                LocalizationDB.T("БЕЙДЖИ И KPI", "BADGES & KPI")
+            };
+            for (int tab = 0; tab < tabLabels.Length; tab++)
+            {
+                int tabIndex = tab;
+                bool active = tabIndex == _shopTab;
                 CreateIndieStickerButton(_shopListRoot, "CatalogTab_" + tab,
-                    upgrades ? LocalizationDB.T("АПГРЕЙДЫ", "UPGRADES", "装备升级") : LocalizationDB.T("ОРУЖИЕ", "WEAPONS", "武器装备"),
+                    tabLabels[tab],
                     active ? "indie_btn_amber.png" : "indie_btn_cream.png",
                     active ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28),
-                    IndieInk, new Vector2(560f + tab * 218f, 108f), new Vector2(204f, 56f),
-                    () => { _shopUpgrades = upgrades; _shopSelection = 0; RebuildShopEntries(); },
-                    fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                    IndieInk, new Vector2(36f + tab * 236f, 52f), new Vector2(224f, 46f),
+                    () => { _shopTab = tabIndex; _shopSelection = 0; RebuildShopEntries(); },
+                    fontSize: 16, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
             }
 
+            if (_shopTab == 2)
+            {
+                BuildShopProgressionTab(game, paper, selectedPaper);
+                return;
+            }
+            if (_shopTab == 3)
+            {
+                BuildShopBadgesAndConsumablesTab(game, paper, selectedPaper);
+                return;
+            }
+
+            bool isUpgradesTab = _shopTab == 1;
             int weapons = GameStateManager.WeaponCatalog.Length;
-            int count = _shopUpgrades ? GameStateManager.UpgradeCatalog.Length : weapons + 1;
+            int count = isUpgradesTab ? GameStateManager.UpgradeCatalog.Length : weapons + 1;
             _shopSelection = Mathf.Clamp(_shopSelection, 0, Mathf.Max(0, count - 1));
 
-            GearDef Product(int i) => _shopUpgrades
+            GearDef Product(int i) => isUpgradesTab
                 ? GameStateManager.UpgradeCatalog[i]
                 : (i == weapons ? GameStateManager.ElevatorKeycardDef : GameStateManager.WeaponCatalog[i]);
-            bool IsOwned(int i) => _shopUpgrades
+            bool IsOwned(int i) => isUpgradesTab
                 ? game.HasUpgradeAtIndex(i)
                 : (i == weapons ? game.HasElevatorKeycard : game.HasWeapon(GameStateManager.WeaponOrder[i]));
+            int EffectivePrice(int i) => (!isUpgradesTab && i == weapons)
+                ? game.CurrentKeycardPrice
+                : game.GetEffectivePrice(Product(i));
             string Art(int i) => i == weapons ? "keycard_sb_icon" : SlotArt[(int)GameStateManager.WeaponOrder[i] - 1];
 
             void WeaponIllustration(Transform parent, int index, Vector2 pos, Vector2 size)
@@ -3157,7 +3343,7 @@ namespace HowToVibeCoder.UI
                     TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
             }
 
-            if (!_shopUpgrades)
+            if (!isUpgradesTab)
             {
                 // WEAPONS TAB: 2-column grid with visible price / КУПЛЕНО badge on EVERY card
                 for (int i = 0; i < count; i++)
@@ -3165,7 +3351,7 @@ namespace HowToVibeCoder.UI
                     int index = i;
                     var product = Product(i);
                     bool cardOwned = IsOwned(i);
-                    int cardPrice = game.GetEffectivePrice(product);
+                    int cardPrice = EffectivePrice(i);
                     bool isSel = i == _shopSelection;
                     var pos = new Vector2(1006f + (i % 2) * 304f, -12f - (i / 2) * 222f);
 
@@ -3279,9 +3465,9 @@ namespace HowToVibeCoder.UI
             // LEFT PREVIEW PANEL (rich visual showcase for BOTH Weapons AND Upgrades — ZERO dead void!)
             var item = Product(_shopSelection);
             bool owned = IsOwned(_shopSelection);
-            int price = game.GetEffectivePrice(item);
+            int price = EffectivePrice(_shopSelection);
 
-            if (!_shopUpgrades)
+            if (!isUpgradesTab)
             {
                 var exhibit = CreateBox(_shopListRoot, "Exhibit", new Vector2(70f, -20f), new Vector2(710f, 360f),
                     Vector2.up, Vector2.up, Vector2.up, Color.clear);
@@ -3324,7 +3510,12 @@ namespace HowToVibeCoder.UI
             exTitle.resizeTextMaxSize = 36;
             AddTextShadow(exTitle);
 
-            var desc = CreateIndieText(_shopListRoot, "Description", LocalizationDB.Tr(item.DetailRu),
+            string itemDescText = LocalizationDB.Tr(item.DetailRu);
+            if (!isUpgradesTab && _shopSelection == weapons && game.HasGuruAccessChip)
+            {
+                itemDescText += LocalizationDB.T("\n[ЧИП ГУРУ АКТИВЕН: СКИДКА 50%!]", "\n[GURU CHIP ACTIVE: 50% OFF!]");
+            }
+            var desc = CreateIndieText(_shopListRoot, "Description", itemDescText,
                 23, new Color32(236, 224, 198, 255), new Vector2(68f, -456f), new Vector2(734f, 120f), TextAnchor.MiddleCenter, heavy: false);
             desc.horizontalOverflow = HorizontalWrapMode.Wrap;
             desc.verticalOverflow = VerticalWrapMode.Truncate;
@@ -3344,7 +3535,7 @@ namespace HowToVibeCoder.UI
                 buySprite, new Vector4(28, 36, 32, 28), buyTextCol,
                 new Vector2(218f, -616f), new Vector2(428f, 74f), () =>
                 {
-                    bool bought = _shopUpgrades
+                    bool bought = isUpgradesTab
                         ? game.TryBuyUpgrade(_shopSelection)
                         : (_shopSelection == weapons ? game.TryBuyKeycard() : game.TryBuyWeapon(_shopSelection));
                     if (bought)
@@ -3354,6 +3545,537 @@ namespace HowToVibeCoder.UI
                     }
                 }, fontSize: 25, tiltDeg: -0.5f, align: TextAnchor.MiddleCenter);
             buyBtn.interactable = canBuy;
+        }
+
+        private void BuildShopProgressionTab(GameStateManager game, Color32 paper, Color32 selectedPaper)
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            _shopProgWeaponIndex = Mathf.Clamp(_shopProgWeaponIndex, 0, GameStateManager.WeaponOrder.Length - 1);
+            WeaponType wt = GameStateManager.WeaponOrder[_shopProgWeaponIndex];
+            bool weaponOwned = game.HasWeapon(wt);
+            int level = prog.GetWeaponLevel(wt);
+            int nextCost = prog.GetNextUpgradeCost(wt);
+            var visualTier = OverclockCatalog.GetVisualTierForLevel(level);
+            var stageDef = OverclockCatalog.GetVisualStageDef(level);
+
+            // Weapon selector row across top-right
+            for (int i = 0; i < GameStateManager.WeaponOrder.Length; i++)
+            {
+                int idx = i;
+                WeaponType w = GameStateManager.WeaponOrder[i];
+                bool sel = i == _shopProgWeaponIndex;
+                int wLv = prog.GetWeaponLevel(w);
+                string shortName = w switch
+                {
+                    WeaponType.CaptureNet => LocalizationDB.T("Сачок", "Net"),
+                    WeaponType.Belt => LocalizationDB.T("Ремень", "Belt"),
+                    WeaponType.SolderingIron => LocalizationDB.T("Паяльник", "Solder"),
+                    WeaponType.MicroUzi => LocalizationDB.T("Узи", "Uzi"),
+                    _ => LocalizationDB.T("Обрез", "Shotgun")
+                };
+                CreateIndieStickerButton(_shopListRoot, "ProgWeaponBtn_" + i,
+                    $"{shortName}\nLv.{wLv}",
+                    sel ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(998f + i * 124f, -10f), new Vector2(118f, 64f),
+                    () => { _shopProgWeaponIndex = idx; RebuildShopEntries(); },
+                    fontSize: 14, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            // LEFT PANEL: Weapon Level 1-10 + Visual Stage + Lv4 & Lv8 Mod Forks
+            var leftCard = CreateBox(_shopListRoot, "ProgLeftCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 165));
+            var lOut = leftCard.AddComponent<Outline>();
+            lOut.effectColor = IndieInk;
+            lOut.effectDistance = new Vector2(2f, -2f);
+
+            var iconGo = new GameObject("ProgWeaponIcon");
+            iconGo.transform.SetParent(leftCard.transform, false);
+            var iconRaw = iconGo.AddComponent<RawImage>();
+            iconRaw.texture = GetCachedWeaponTexture(_shopProgWeaponIndex);
+            iconRaw.raycastTarget = false;
+            var irt = iconRaw.rectTransform;
+            irt.anchorMin = irt.anchorMax = irt.pivot = Vector2.up;
+            irt.anchoredPosition = new Vector2(24f, -18f);
+            irt.sizeDelta = new Vector2(132f, 132f);
+
+            string title = LocalizationDB.Tr(GameStateManager.WeaponCatalog[_shopProgWeaponIndex].TitleRu).ToUpperInvariant();
+            CreateIndieText(leftCard.transform, "ProgTitle", $"{title}   [LV {level}/10]", 26, IndieCream,
+                new Vector2(174f, -22f), new Vector2(680f, 40f), TextAnchor.MiddleLeft, heavy: true);
+
+            string stageText = stageDef != null
+                ? LocalizationDB.FormatT("Стадия {0}: {1}", "Stage {0}: {1}", (int)visualTier, stageDef.LocalizedName)
+                : $"Tier {(int)visualTier}";
+            CreateIndieText(leftCard.transform, "ProgStage", stageText, 17, stageDef != null ? stageDef.AccentColor : IndieAmber,
+                new Vector2(174f, -66f), new Vector2(680f, 30f), TextAnchor.MiddleLeft, heavy: true);
+
+            var agg = prog.GetAggregatedWeaponStats(wt);
+            string statLine = LocalizationDB.FormatT(
+                "Урон ×{0:0.00}  •  Темп ×{1:0.00}  •  Отдача ×{2:0.00}  •  Перезарядка ×{3:0.00}",
+                "DMG ×{0:0.00}  •  RATE ×{1:0.00}  •  RECOIL ×{2:0.00}  •  RELOAD ×{3:0.00}",
+                agg.DamageMultiplier, agg.FireRateMultiplier, agg.RecoilMultiplier, agg.ReloadTimeMultiplier);
+            CreateIndieText(leftCard.transform, "ProgStats", statLine, 15, new Color32(236, 224, 198, 255),
+                new Vector2(174f, -100f), new Vector2(680f, 30f), TextAnchor.MiddleLeft, heavy: false);
+
+            // Upgrade Button
+            bool canUp = weaponOwned && level < WeaponProgressionState.MaxWeaponLevel && game.Cash >= nextCost;
+            string upLabel = !weaponOwned
+                ? LocalizationDB.T("СНАЧАЛА КУПИ СТВОЛ", "BUY WEAPON FIRST")
+                : (level >= WeaponProgressionState.MaxWeaponLevel
+                    ? LocalizationDB.T("МАКС. УРОВЕНЬ (10/10)", "MAX LEVEL (10/10)")
+                    : LocalizationDB.FormatT("УЛУЧШИТЬ ДО УР. {0}  —  ${1}", "UPGRADE TO LV.{0}  —  ${1}", level + 1, nextCost));
+            var upBtn = CreateIndieStickerButton(leftCard.transform, "UpgradeLevelBtn", upLabel,
+                canUp ? "indie_btn_green.png" : "indie_btn_ink.png",
+                new Vector4(28, 36, 32, 28), canUp ? IndieInk : IndieAmber,
+                new Vector2(24f, -162f), new Vector2(832f, 62f), () =>
+                {
+                    if (prog.TryUpgradeWeapon(wt))
+                    {
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.12f);
+                        RebuildShopEntries();
+                    }
+                }, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            upBtn.interactable = canUp;
+
+            // Level 4 & Level 8 Mod Forks
+            BuildModForkRow(leftCard.transform, prog, wt, WeaponModTier.Level4, -244f, paper, selectedPaper);
+            BuildModForkRow(leftCard.transform, prog, wt, WeaponModTier.Level8, -456f, paper, selectedPaper);
+
+            // RIGHT PANEL: 3 Overclocks for selected weapon
+            var trayGo = CreateBox(_shopListRoot, "OverclockScrollTray", new Vector2(998f, -84f), new Vector2(616f, 620f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(18, 12, 11, 130));
+            var vpGo = new GameObject("Viewport");
+            vpGo.transform.SetParent(trayGo.transform, false);
+            var vpImg = vpGo.AddComponent<Image>();
+            vpImg.color = new Color(0f, 0f, 0f, 0.004f);
+            StretchFull(vpImg.rectTransform, 6f);
+            vpGo.AddComponent<RectMask2D>();
+
+            var contentGo = new GameObject("OcContent");
+            contentGo.transform.SetParent(vpGo.transform, false);
+            var contentRt = contentGo.AddComponent<RectTransform>();
+            contentRt.anchorMin = new Vector2(0f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 1f);
+            contentRt.pivot = new Vector2(0.5f, 1f);
+            contentRt.anchoredPosition = Vector2.zero;
+
+            var ocs = OverclockCatalog.GetOverclocksForWeapon(wt);
+            var equippedOc = prog.GetEquippedOverclock(wt);
+            const float ocH = 186f;
+            const float ocGap = 12f;
+
+            for (int i = 0; i < ocs.Count; i++)
+            {
+                var oc = ocs[i];
+                bool unlocked = prog.IsOverclockUnlocked(oc.Id);
+                bool equipped = equippedOc != null && equippedOc.Id == oc.Id;
+                var cardGo = CreateBox(contentRt, "OcCard_" + oc.Id, new Vector2(8f, -8f - i * (ocH + ocGap)), new Vector2(588f, ocH),
+                    Vector2.up, Vector2.up, Vector2.up, equipped ? selectedPaper : paper);
+                var cOut = cardGo.AddComponent<Outline>();
+                cOut.effectColor = equipped ? IndieAmber : IndieInk;
+                cOut.effectDistance = equipped ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+
+                // Tier badge
+                var tierBox = CreateBox(cardGo.transform, "TierTag", new Vector2(10f, -10f), new Vector2(190f, 26f),
+                    Vector2.up, Vector2.up, Vector2.up, oc.TierBadgeColor);
+                tierBox.GetComponent<Image>().raycastTarget = false;
+                CreateIndieText(tierBox.transform, "TierLbl", oc.LocalizedTierLabel, 13, IndieInk,
+                    Vector2.zero, new Vector2(182f, 22f), TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+
+                CreateIndieText(cardGo.transform, "OcName", oc.LocalizedName, 19, IndieInk,
+                    new Vector2(210f, -8f), new Vector2(364f, 30f), TextAnchor.MiddleLeft, heavy: true);
+
+                string ocBody = "+ " + oc.LocalizedUpside;
+                if (!string.IsNullOrEmpty(oc.LocalizedDownside))
+                    ocBody += "\n- " + oc.LocalizedDownside;
+                var bodyTxt = CreateIndieText(cardGo.transform, "OcDesc", ocBody, 14, new Color32(42, 34, 28, 255),
+                    new Vector2(12f, -42f), new Vector2(564f, 84f), TextAnchor.UpperLeft, heavy: false);
+                bodyTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+                bodyTxt.resizeTextForBestFit = true;
+                bodyTxt.resizeTextMinSize = 11;
+                bodyTxt.resizeTextMaxSize = 14;
+
+                bool canUnlock = weaponOwned && !unlocked && game.Cash >= oc.UnlockCost;
+                string btnLbl = equipped
+                    ? LocalizationDB.T("СНЯТЬ ОВЕРКЛОК", "UNEQUIP OVERCLOCK")
+                    : (unlocked
+                        ? LocalizationDB.T("УСТАНОВИТЬ", "EQUIP")
+                        : LocalizationDB.FormatT("КУПИТЬ OC — ${0}", "UNLOCK OC — ${0}", oc.UnlockCost));
+                string btnSpr = equipped ? "indie_btn_amber.png" : (unlocked || canUnlock ? "indie_btn_green.png" : "indie_btn_ink.png");
+                var ocBtn = CreateIndieStickerButton(cardGo.transform, "OcAction", btnLbl, btnSpr,
+                    new Vector4(28, 36, 32, 28), (unlocked || canUnlock || equipped) ? IndieInk : new Color32(210, 148, 142, 255),
+                    new Vector2(12f, -132f), new Vector2(564f, 44f), () =>
+                    {
+                        if (equipped) prog.EquipOverclock(wt, string.Empty);
+                        else if (unlocked) prog.EquipOverclock(wt, oc.Id);
+                        else if (prog.TryUnlockOverclock(oc.Id)) prog.EquipOverclock(wt, oc.Id);
+                        StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.1f);
+                        RebuildShopEntries();
+                    }, fontSize: 16, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                ocBtn.interactable = unlocked || canUnlock;
+            }
+
+            contentRt.sizeDelta = new Vector2(0f, Mathf.Max(600f, 16f + ocs.Count * (ocH + ocGap)));
+            var scroll = trayGo.AddComponent<ScrollRect>();
+            scroll.viewport = vpImg.rectTransform;
+            scroll.content = contentRt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+        }
+
+        private void BuildModForkRow(Transform parent, WeaponProgressionState prog, WeaponType wt, WeaponModTier tier, float yPos, Color32 paper, Color32 selectedPaper)
+        {
+            bool unlocked = prog.CanSelectModTier(wt, tier);
+            ModBranchChoice current = prog.GetModChoice(wt, tier);
+            string header = LocalizationDB.FormatT(
+                "РАЗВИЛКА МОДОВ УР. {0} {1}",
+                "LV.{0} MOD FORK {1}",
+                (int)tier,
+                unlocked ? LocalizationDB.T("(ДОСТУПНО)", "(UNLOCKED)") : LocalizationDB.T("(ЗАБЛОКИРОВАНО)", "(LOCKED)"));
+            CreateIndieText(parent, $"ModHeader_{(int)tier}", header, 17, unlocked ? IndieAmber : new Color32(168, 158, 144, 255),
+                new Vector2(24f, yPos), new Vector2(832f, 28f), TextAnchor.MiddleLeft, heavy: true);
+
+            ModBranchChoice[] branches = { ModBranchChoice.BranchA, ModBranchChoice.BranchB };
+            for (int b = 0; b < 2; b++)
+            {
+                ModBranchChoice branch = branches[b];
+                var modDef = OverclockCatalog.GetMod(wt, tier, branch);
+                if (modDef == null) continue;
+                bool active = current == branch;
+                var card = CreateBox(parent, $"ModCard_{(int)tier}_{b}", new Vector2(24f + b * 424f, yPos - 34f), new Vector2(408f, 156f),
+                    Vector2.up, Vector2.up, Vector2.up, active ? selectedPaper : paper);
+                var o = card.AddComponent<Outline>();
+                o.effectColor = active ? IndieAmber : IndieInk;
+                o.effectDistance = active ? new Vector2(3f, -3f) : new Vector2(1.8f, -1.8f);
+
+                CreateIndieText(card.transform, "ModName", (active ? "★ " : "") + modDef.LocalizedName, 17, IndieInk,
+                    new Vector2(12f, -10f), new Vector2(384f, 30f), TextAnchor.MiddleLeft, heavy: true);
+                var desc = CreateIndieText(card.transform, "ModDesc", modDef.LocalizedDescription, 14, new Color32(42, 34, 28, 255),
+                    new Vector2(12f, -44f), new Vector2(384f, 64f), TextAnchor.UpperLeft, heavy: false);
+                desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+                var btn = CreateIndieStickerButton(card.transform, "SelectMod",
+                    active ? LocalizationDB.T("ВЫБРАНО", "ACTIVE") : (unlocked ? LocalizationDB.T("ВЫБРАТЬ", "SELECT") : LocalizationDB.FormatT("НУЖЕН УР. {0}", "NEED LV.{0}", (int)tier)),
+                    active ? "indie_btn_amber.png" : (unlocked ? "indie_btn_green.png" : "indie_btn_ink.png"),
+                    new Vector4(28, 36, 32, 28), unlocked ? IndieInk : new Color32(190, 170, 155, 255),
+                    new Vector2(12f, -110f), new Vector2(384f, 36f), () =>
+                    {
+                        if (prog.SetModChoice(wt, tier, branch))
+                        {
+                            StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.8f, 1.15f);
+                            RebuildShopEntries();
+                        }
+                    }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                btn.interactable = unlocked && !active;
+            }
+        }
+
+        private void BuildShopBadgesAndConsumablesTab(GameStateManager game, Color32 paper, Color32 selectedPaper)
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var passive = prog.GetAggregatedPassiveStats();
+
+            // Sub-tab buttons on top-right: Badges / Consumables / KPI-Pact / Hub Decor
+            string[] subLabels =
+            {
+                LocalizationDB.FormatT("БЕЙДЖИ ({0}/{1})", "BADGES ({0}/{1})", prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges),
+                LocalizationDB.T("РАСХОДНИКИ", "CONSUMABLES"),
+                LocalizationDB.FormatT("KPI ({0})", "KPI ({0})", prog.ActiveKpiPacts.Count),
+                LocalizationDB.T("ДЕКОР ХАБА", "HUB DECOR")
+            };
+            for (int i = 0; i < subLabels.Length; i++)
+            {
+                int sub = i;
+                bool active = sub == _shopBadgeSubTab;
+                CreateIndieStickerButton(_shopListRoot, "BadgeSubTab_" + i, subLabels[i],
+                    active ? "indie_btn_amber.png" : "indie_btn_cream.png",
+                    new Vector4(28, 36, 32, 28), IndieInk,
+                    new Vector2(998f + i * 156f, -10f), new Vector2(148f, 52f),
+                    () => { _shopBadgeSubTab = sub; RebuildShopEntries(); },
+                    fontSize: 13, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            // LEFT SUMMARY CARD
+            var summary = CreateBox(_shopListRoot, "BuildSummaryCard", new Vector2(36f, -12f), new Vector2(880f, 692f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(22, 16, 15, 165));
+            var sOut = summary.AddComponent<Outline>();
+            sOut.effectColor = IndieInk;
+            sOut.effectDistance = new Vector2(2f, -2f);
+
+            CreateIndieText(summary.transform, "SumTitle",
+                LocalizationDB.T("СВОДКА БИЛДА И ШРЕДЕРА", "BUILD & SHREDDER SUMMARY"),
+                26, IndieCream, new Vector2(24f, -22f), new Vector2(832f, 40f), TextAnchor.MiddleLeft, heavy: true);
+
+            string summaryLines = LocalizationDB.FormatT(
+                "Экипировано бейджей: {0} / {1}\nУтилизировано в шредере: {2} шт. (+${3})\n\nМножитель наград KPI: ×{4:0.00}\nДавление СБ: ×{5:0.00}   •   Темп Техдолга: ×{6:0.00}\nУдержание при вайпе: {7:0}%\nЗолотые скины: {8}\n\nКупоны автомата 777: {9}",
+                "Equipped Badges: {0} / {1}\nBadges Shredded: {2} (+${3})\n\nKPI Reward Multiplier: ×{4:0.00}\nSB Pressure: ×{5:0.00}   •   Tech Debt Rate: ×{6:0.00}\nSoft-Wipe Cash Retention: {7:0}%\nGolden Skins Eligible: {8}\n\n777 Slot Coupons: {9}",
+                prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges,
+                prog.TotalBadgesShredded, prog.TotalShredCashEarned,
+                passive.RewardMultiplier, passive.SecurityMultiplier, passive.TechDebtMultiplier,
+                passive.SoftWipeRetention * 100f,
+                passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES") : LocalizationDB.T("НЕТ", "NO"),
+                game.SlotCoupons);
+            var sumTxt = CreateIndieText(summary.transform, "SumBody", summaryLines, 19, new Color32(236, 224, 198, 255),
+                new Vector2(24f, -84f), new Vector2(832f, 440f), TextAnchor.UpperLeft, heavy: false);
+            sumTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            string spin777Label = game.SlotCoupons > 0
+                ? LocalizationDB.FormatT("КРУТИТЬ 777 (КУПОН: {0})", "SPIN 777 (COUPON: {0})", game.SlotCoupons)
+                : LocalizationDB.FormatT("КРУТИТЬ 777 — ${0}", "SPIN 777 — ${0}", PaidSlotSpinCost);
+            CreateIndieStickerButton(summary.transform, "Spin777FromShopBtn",
+                spin777Label,
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                new Vector2(24f, -536f), new Vector2(420f, 56f), () =>
+                {
+                    TryTriggerPaidSlotSpin(game);
+                }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+
+            if (prog.ActiveKpiPacts.Count > 0)
+            {
+                CreateIndieStickerButton(summary.transform, "ClearPactsBtn",
+                    LocalizationDB.T("СБРОСИТЬ ВСЕ KPI-ПАКТЫ", "CLEAR ALL KPI-PACTS"),
+                    "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
+                    new Vector2(24f, -606f), new Vector2(420f, 56f), () =>
+                    {
+                        prog.ClearAllKpiPacts();
+                        RebuildShopEntries();
+                    }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            }
+
+            // RIGHT SCROLL TRAY
+            var trayGo = CreateBox(_shopListRoot, "BadgesScrollTray", new Vector2(998f, -72f), new Vector2(616f, 632f),
+                Vector2.up, Vector2.up, Vector2.up, new Color32(18, 12, 11, 130));
+            var vpGo = new GameObject("Viewport");
+            vpGo.transform.SetParent(trayGo.transform, false);
+            var vpImg = vpGo.AddComponent<Image>();
+            vpImg.color = new Color(0f, 0f, 0f, 0.004f);
+            StretchFull(vpImg.rectTransform, 6f);
+            vpGo.AddComponent<RectMask2D>();
+
+            var contentGo = new GameObject("BadgeContent");
+            contentGo.transform.SetParent(vpGo.transform, false);
+            var contentRt = contentGo.AddComponent<RectTransform>();
+            contentRt.anchorMin = new Vector2(0f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 1f);
+            contentRt.pivot = new Vector2(0.5f, 1f);
+            contentRt.anchoredPosition = Vector2.zero;
+
+            float y = -8f;
+            if (_shopBadgeSubTab == 0)
+            {
+                // 15 CORPORATE BADGES + SHREDDER
+                foreach (var badge in CorporateBadgeCatalog.Badges)
+                {
+                    var b = badge;
+                    bool owned = prog.HasBadge(b.Id);
+                    bool equipped = prog.IsBadgeEquipped(b.Id);
+                    var card = CreateBox(contentRt, "Badge_" + b.Id, new Vector2(8f, y), new Vector2(588f, 134f),
+                        Vector2.up, Vector2.up, Vector2.up, equipped ? selectedPaper : paper);
+                    var o = card.AddComponent<Outline>();
+                    o.effectColor = equipped ? IndieAmber : IndieInk;
+                    o.effectDistance = new Vector2(2f, -2f);
+
+                    CreateIndieText(card.transform, "BName", (equipped ? "★ " : "") + b.LocalizedName, 17, IndieInk,
+                        new Vector2(12f, -8f), new Vector2(440f, 28f), TextAnchor.MiddleLeft, heavy: true);
+                    var eff = CreateIndieText(card.transform, "BEff", b.LocalizedEffect, 13, new Color32(42, 34, 28, 255),
+                        new Vector2(12f, -38f), new Vector2(564f, 44f), TextAnchor.UpperLeft, heavy: false);
+                    eff.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+                    if (!owned)
+                    {
+                        bool canAfford = game.Cash >= b.ShopPrice;
+                        var buyBtn = CreateIndieStickerButton(card.transform, "BuyBadge",
+                            LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", b.ShopPrice),
+                            canAfford ? "indie_btn_green.png" : "indie_btn_ink.png",
+                            new Vector4(28, 36, 32, 28), canAfford ? IndieInk : new Color32(210, 148, 142, 255),
+                            new Vector2(12f, -86f), new Vector2(564f, 38f), () =>
+                            {
+                                if (prog.TryAcquireBadge(b.Id))
+                                {
+                                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.1f);
+                                    RebuildShopEntries();
+                                }
+                            }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                        buyBtn.interactable = canAfford;
+                    }
+                    else
+                    {
+                        bool canEquip = !equipped && prog.EquippedBadgeIds.Count < WeaponProgressionState.MaxEquippedBadges;
+                        var eqBtn = CreateIndieStickerButton(card.transform, "EqBadge",
+                            equipped ? LocalizationDB.T("СНЯТЬ", "UNEQUIP") : LocalizationDB.T("НАДЕТЬ", "EQUIP"),
+                            equipped ? "indie_btn_amber.png" : (canEquip ? "indie_btn_green.png" : "indie_btn_ink.png"),
+                            new Vector4(28, 36, 32, 28), (equipped || canEquip) ? IndieInk : IndieCream,
+                            new Vector2(12f, -86f), new Vector2(276f, 38f), () =>
+                            {
+                                if (equipped) prog.UnequipBadge(b.Id);
+                                else prog.EquipBadge(b.Id);
+                                RebuildShopEntries();
+                            }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                        eqBtn.interactable = equipped || canEquip;
+
+                        CreateIndieStickerButton(card.transform, "ShredBadge",
+                            LocalizationDB.FormatT("ШРЕДЕР (+${0})", "SHRED (+${0})", b.ShredCashValue),
+                            "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
+                            new Vector2(298f, -86f), new Vector2(278f, 38f), () =>
+                            {
+                                if (prog.ShredBadge(b.Id) > 0)
+                                {
+                                    StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.7f, 1.15f);
+                                    RebuildShopEntries();
+                                }
+                            }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                    }
+                    y -= 144f;
+                }
+            }
+            else if (_shopBadgeSubTab == 1)
+            {
+                // 5 CONSUMABLES (PURCHASE ONLY — combat hotkeys [6]-[0])
+                var hotkeyBanner = CreateBox(contentRt, "ConsHotkeyHint", new Vector2(8f, y), new Vector2(588f, 40f),
+                    Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
+                CreateIndieText(hotkeyBanner.transform, "ConsHotkeyTxt",
+                    LocalizationDB.T("Боевые хоткеи расходников: [6]–[0] (применяются в бою, не в магазине)",
+                                     "Combat consumable hotkeys: [6]-[0] (use in combat, not in shop)"),
+                    14, IndieAmber, new Vector2(12f, -4f), new Vector2(564f, 32f), TextAnchor.MiddleLeft, heavy: true);
+                y -= 48f;
+
+                string[] hotkeyLabels = { "[6]", "[7]", "[8]", "[9]", "[0]" };
+                for (int ci = 0; ci < CorporateBadgeCatalog.Consumables.Length; ci++)
+                {
+                    var c = CorporateBadgeCatalog.Consumables[ci];
+                    int countHeld = prog.GetConsumableCount(c.Id);
+                    int priceC = prog.GetConsumablePrice(c.Id);
+                    bool canBuyC = countHeld < c.MaxCarry && game.Cash >= priceC;
+                    string hk = ci < hotkeyLabels.Length ? hotkeyLabels[ci] : "[6-0]";
+
+                    var card = CreateBox(contentRt, "Cons_" + c.Id, new Vector2(8f, y), new Vector2(588f, 134f),
+                        Vector2.up, Vector2.up, Vector2.up, countHeld > 0 ? selectedPaper : paper);
+                    var o = card.AddComponent<Outline>();
+                    o.effectColor = IndieInk;
+                    o.effectDistance = new Vector2(2f, -2f);
+
+                    CreateIndieText(card.transform, "CName", $"{hk} {c.LocalizedName}   [{countHeld}/{c.MaxCarry}]", 17, IndieInk,
+                        new Vector2(12f, -8f), new Vector2(564f, 28f), TextAnchor.MiddleLeft, heavy: true);
+                    var eff = CreateIndieText(card.transform, "CEff", c.LocalizedEffect, 13, new Color32(42, 34, 28, 255),
+                        new Vector2(12f, -38f), new Vector2(564f, 44f), TextAnchor.UpperLeft, heavy: false);
+                    eff.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+                    var buyC = CreateIndieStickerButton(card.transform, "BuyCons",
+                        countHeld >= c.MaxCarry
+                            ? LocalizationDB.T("МАКС. ЗАПАС", "MAX CARRIED")
+                            : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", priceC),
+                        canBuyC ? "indie_btn_green.png" : "indie_btn_ink.png",
+                        new Vector4(28, 36, 32, 28), canBuyC ? IndieInk : new Color32(210, 148, 142, 255),
+                        new Vector2(12f, -86f), new Vector2(310f, 38f), () =>
+                        {
+                            if (prog.TryBuyConsumable(c.Id))
+                            {
+                                StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, 1.1f);
+                                RebuildShopEntries();
+                            }
+                        }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                    buyC.interactable = canBuyC;
+
+                    CreateIndieText(card.transform, "CHotkeyTag",
+                        LocalizationDB.FormatT("В бою: клавиша {0}", "In combat: key {0}", hk),
+                        14, IndieMuted, new Vector2(334f, -86f), new Vector2(242f, 38f), TextAnchor.MiddleRight, heavy: true);
+                    y -= 144f;
+                }
+            }
+            else if (_shopBadgeSubTab == 2)
+            {
+                // 6 KPI-PACT TOGGLES
+                foreach (var pact in CorporateBadgeCatalog.KpiPacts)
+                {
+                    var p = pact;
+                    bool on = prog.IsKpiPactActive(p.Id);
+                    var card = CreateBox(contentRt, "Pact_" + p.Id, new Vector2(8f, y), new Vector2(588f, 126f),
+                        Vector2.up, Vector2.up, Vector2.up, on ? selectedPaper : paper);
+                    var o = card.AddComponent<Outline>();
+                    o.effectColor = on ? IndieAmber : IndieInk;
+                    o.effectDistance = on ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
+
+                    CreateIndieText(card.transform, "PName", (on ? "[ON] " : "") + p.LocalizedName, 17, IndieInk,
+                        new Vector2(12f, -8f), new Vector2(564f, 28f), TextAnchor.MiddleLeft, heavy: true);
+                    var desc = CreateIndieText(card.transform, "PDesc", p.LocalizedDescription, 13, new Color32(42, 34, 28, 255),
+                        new Vector2(12f, -38f), new Vector2(564f, 40f), TextAnchor.UpperLeft, heavy: false);
+                    desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+                    CreateIndieStickerButton(card.transform, "TogglePact",
+                        on ? LocalizationDB.T("ОТКЛЮЧИТЬ ПАКТ", "DISABLE PACT") : LocalizationDB.T("АКТИВИРОВАТЬ ПАКТ", "ACTIVATE PACT"),
+                        on ? "indie_btn_crimson.png" : "indie_btn_amber.png",
+                        new Vector4(28, 36, 32, 28), on ? IndieWhite : IndieInk,
+                        new Vector2(12f, -80f), new Vector2(564f, 36f), () =>
+                        {
+                            prog.ToggleKpiPact(p.Id);
+                            StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f, on ? 0.9f : 1.15f);
+                            RebuildShopEntries();
+                        }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                    y -= 136f;
+                }
+            }
+            else
+            {
+                // NATIVE UGUI HUB DECOR SECTION (5 items from HubDecorProgression.Instance — zero IMGUI!)
+                var decor = HubDecorProgression.Instance;
+                var hdrBox = CreateBox(contentRt, "HubDecorHeader", new Vector2(8f, y), new Vector2(588f, 44f),
+                    Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
+                CreateIndieText(hdrBox.transform, "HubDecorHdrTxt",
+                    LocalizationDB.T("ДЕКОР ХАБА «ЭНТРОПИК» — постоянные бонусы на весь цикл",
+                                     "ENTROPIC HUB DECOR — permanent bonuses locked for the cycle"),
+                    14, IndieAmber, new Vector2(12f, -6f), new Vector2(564f, 32f), TextAnchor.MiddleLeft, heavy: true);
+                y -= 52f;
+
+                for (int di = 0; di < HubDecorProgression.Catalog.Length; di++)
+                {
+                    HubDecorDef def = HubDecorProgression.Catalog[di];
+                    bool ownedDecor = decor != null && decor.IsOwned(def.Id);
+                    bool activeCycle = decor != null && decor.IsActiveForCurrentCycle(def.Id);
+                    bool canBuyDecor = decor != null && !ownedDecor && game.Cash >= def.Price;
+
+                    var card = CreateBox(contentRt, "HubDecor_" + def.Id, new Vector2(8f, y), new Vector2(588f, 128f),
+                        Vector2.up, Vector2.up, Vector2.up, ownedDecor ? selectedPaper : paper);
+                    var o = card.AddComponent<Outline>();
+                    o.effectColor = ownedDecor ? IndieAmber : IndieInk;
+                    o.effectDistance = new Vector2(2f, -2f);
+
+                    CreateIndieText(card.transform, "DName", (ownedDecor ? "★ " : "") + def.Title, 17, IndieInk,
+                        new Vector2(12f, -8f), new Vector2(564f, 28f), TextAnchor.MiddleLeft, heavy: true);
+                    var bonusTxt = CreateIndieText(card.transform, "DBonus", def.Bonus, 14, new Color32(42, 34, 28, 255),
+                        new Vector2(12f, -38f), new Vector2(564f, 38f), TextAnchor.UpperLeft, heavy: false);
+                    bonusTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+                    string btnText = ownedDecor
+                        ? (activeCycle ? LocalizationDB.T("АКТИВЕН В ЦИКЛЕ", "ACTIVE IN CYCLE") : LocalizationDB.T("КУПЛЕНО", "OWNED"))
+                        : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", def.Price);
+                    string btnSprite = ownedDecor ? "indie_btn_ink.png" : (canBuyDecor ? "indie_btn_green.png" : "indie_btn_ink.png");
+                    Color btnColor = ownedDecor ? IndieEmerald : (canBuyDecor ? IndieInk : new Color32(210, 148, 142, 255));
+
+                    var decorBtn = CreateIndieStickerButton(card.transform, "BuyDecor", btnText,
+                        btnSprite, new Vector4(28, 36, 32, 28), btnColor,
+                        new Vector2(12f, -80f), new Vector2(564f, 38f), () =>
+                        {
+                            if (HubDecorProgression.Instance != null && HubDecorProgression.Instance.TryPurchaseDecor(def.Id))
+                            {
+                                RebuildShopEntries();
+                            }
+                        }, fontSize: 15, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                    decorBtn.interactable = canBuyDecor;
+                    y -= 138f;
+                }
+            }
+
+            contentRt.sizeDelta = new Vector2(0f, Mathf.Max(610f, Mathf.Abs(y) + 16f));
+            var scroll = trayGo.AddComponent<ScrollRect>();
+            scroll.viewport = vpImg.rectTransform;
+            scroll.content = contentRt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
         }
 
         private static string SanitizeKeyHints(string text)
@@ -3620,10 +4342,18 @@ namespace HowToVibeCoder.UI
             var stBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
                 LocalizationDB.T("В КОЛЛЕКЦИЮ", "STORE IN COLLECTION", "收入图鉴"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
-                Vector2.zero, new Vector2(310f, 60f), () => FinishSlotMachine(false),
-                iconFile: null, fontSize: 20, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-            stBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 310f;
+                Vector2.zero, new Vector2(260f, 60f), () => FinishSlotMachine(false),
+                iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            stBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 260f;
             stBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
+
+            var againBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "SpinAgain777",
+                LocalizationDB.FormatT("ЕЩЁ РАЗ (${0})", "SPIN AGAIN (${0})", PaidSlotSpinCost),
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                Vector2.zero, new Vector2(220f, 60f), () => TryTriggerPaidSlotSpin(GameStateManager.Instance),
+                iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+            againBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 220f;
+            againBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
 
             _slotButtonsRow.SetActive(false);
             _slotStripPopulated = false;
@@ -3743,6 +4473,58 @@ namespace HowToVibeCoder.UI
                 if (GameInput.GetKeyDown(KeyCode.Return) || GameInput.GetKeyDown(KeyCode.KeypadEnter)) FinishSlotMachine(true);
                 else if (GameInput.GetKeyDown(KeyCode.Escape)) FinishSlotMachine(false);
             }
+        }
+
+        private bool TryTriggerPaidSlotSpin(GameStateManager gsm)
+        {
+            if (gsm == null) return false;
+            if (_slotSpendFloorIndex != gsm.CurrentFloor)
+            {
+                _slotSpendFloorIndex = gsm.CurrentFloor;
+                _slotCashSpentThisFloor = 0;
+            }
+
+            if (gsm.SlotCoupons > 0)
+            {
+                gsm.SlotCoupons--;
+                gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
+                StudioAudioSystem.Instance?.StartSlotLoop();
+                ResetAndPopulateSlotStrip();
+                gsm.SetScreen(GameScreen.SlotMachine);
+                return true;
+            }
+
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            if (players > 1)
+            {
+                int floorCashBasis = gsm.Cash + _slotCashSpentThisFloor;
+                int maxCoopSpend = Mathf.FloorToInt(floorCashBasis * 0.20f);
+                if (_slotCashSpentThisFloor + PaidSlotSpinCost > maxCoopSpend)
+                {
+                    StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.72f);
+                    gsm.RequestBanner(LocalizationDB.FormatT(
+                        "Лимит 777 в коопе: не более 20% кассы за этаж (лимит ${0}, потрачено ${1})!",
+                        "Co-op 777 cap: max 20% of floor cash (cap ${0}, spent ${1})!",
+                        maxCoopSpend, _slotCashSpentThisFloor), 3.4f);
+                    return false;
+                }
+            }
+
+            if (!gsm.TrySpendCash(PaidSlotSpinCost))
+            {
+                StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.7f, 0.72f);
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Не хватает кэша для крутки 777 (нужно ${0}).",
+                    "Not enough cash for 777 spin (need ${0}).", PaidSlotSpinCost), 2.4f);
+                return false;
+            }
+
+            _slotCashSpentThisFloor += PaidSlotSpinCost;
+            gsm.Slot.StartRoll(gsm, VibeCoderRarity.Rare);
+            StudioAudioSystem.Instance?.StartSlotLoop();
+            ResetAndPopulateSlotStrip();
+            gsm.SetScreen(GameScreen.SlotMachine);
+            return true;
         }
 
         private void FinishSlotMachine(bool equip)
@@ -3952,7 +4734,19 @@ namespace HowToVibeCoder.UI
             if (_activeSolderPin >= 0)
             {
                 _solderAnimTimer += dt;
-                float p = Mathf.Clamp01(_solderAnimTimer / SolderPinDuration);
+                float effectivePinDuration = SolderPinDuration;
+                var solderProg = WeaponProgressionState.Instance;
+                if (solderProg != null)
+                {
+                    float speedMult = Mathf.Max(0.5f, solderProg.GetAggregatedPassiveStats().PanelRepairSpeedMultiplier);
+                    var solderWeaponStats = solderProg.GetAggregatedWeaponStats(WeaponType.SolderingIron);
+                    if ((solderWeaponStats.SpecialFlags & OverclockSpecialFlags.FastPanelBreach) != 0)
+                    {
+                        speedMult *= 1.45f;
+                    }
+                    effectivePinDuration = Mathf.Max(0.12f, SolderPinDuration / speedMult);
+                }
+                float p = Mathf.Clamp01(_solderAnimTimer / effectivePinDuration);
                 Vector2 pinTopLeft = _solderPinPositions[_activeSolderPin];
                 // Convert JunctionBox top-left (1280x720) to center-anchored iron tip coords + micro sizzle vibration
                 Vector2 jitter = new Vector2(Mathf.Sin(_solderAnimTimer * 78f), Mathf.Cos(_solderAnimTimer * 92f)) * (2.6f * (1f - p * 0.5f));
@@ -4569,7 +5363,7 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("КЛАВИШИ УПРАВЛЕНИЯ", "CONTROLS"), new Vector2(2f, -252f));
 
             var keysCard = CreateIndieSliced(pageLang.transform, "KeysKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
-                new Vector2(0f, -294f), new Vector2(886f, 240f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, -294f), new Vector2(886f, 256f), Vector2.up, Vector2.up, Vector2.up);
             keysCard.GetComponent<Image>().raycastTarget = false;
 
             (string Key, string Label)[] binds =
@@ -4581,15 +5375,19 @@ namespace HowToVibeCoder.UI
                 ("G",    LocalizationDB.T("Поставить наживку", "Drop Bait")),
                 ("H",    LocalizationDB.T("Выпить эспрессо", "Drink Espresso")),
                 ("1–5 / Q", LocalizationDB.T("Смена оружия", "Switch Weapon")),
-                ("ESC", LocalizationDB.T("Пауза", "Pause", "暂停"))
+                ("6–0",  LocalizationDB.T("Расходники", "Consumables")),
+                ("T",    LocalizationDB.T("Указка-пейджер", "Pointer Pager")),
+                ("J",    LocalizationDB.T("Ритуал «Синхронизация!»", "Ritual \"Sync!\"" )),
+                ("X",    LocalizationDB.T("Команда дрону-стажёру", "Intern Drone Command")),
+                ("ESC",  LocalizationDB.T("Пауза", "Pause", "暂停"))
             };
             for (int b = 0; b < binds.Length; b++)
             {
                 int colIdx = b % 2;
                 int rowIdx = b / 2;
                 float bx = 24f + colIdx * 428f;
-                float by = -18f - rowIdx * 52f;
-                var rowGo = CreateBox(keysCard.transform, $"Bind_{b}", new Vector2(bx, by), new Vector2(412f, 44f),
+                float by = -14f - rowIdx * 38f;
+                var rowGo = CreateBox(keysCard.transform, $"Bind_{b}", new Vector2(bx, by), new Vector2(412f, 34f),
                     Vector2.up, Vector2.up, Vector2.up, Color.clear);
                 rowGo.GetComponent<Image>().raycastTarget = false;
 
@@ -4598,9 +5396,9 @@ namespace HowToVibeCoder.UI
                 capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
                 capRt.anchoredPosition = new Vector2(0f, 0f);
 
-                float labelX = Mathf.Max(134f, capW + 16f);
-                CreateIndieText(rowGo.transform, "Action", binds[b].Label, 19, IndieInk,
-                    new Vector2(labelX, 2f), new Vector2(412f - labelX - 6f, 34f), TextAnchor.MiddleLeft,
+                float labelX = Mathf.Max(118f, capW + 14f);
+                CreateIndieText(rowGo.transform, "Action", binds[b].Label, 16, IndieInk,
+                    new Vector2(labelX, 1f), new Vector2(412f - labelX - 6f, 30f), TextAnchor.MiddleLeft,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: false);
             }
 
@@ -5753,14 +6551,19 @@ namespace HowToVibeCoder.UI
         // Release only the exact banner owned by a finished cinematic. Preserve replacements and queue.
         public bool DismissBannerIfCurrent(string expectedText)
         {
-            if (_hudBannerObj == null || _hudBannerText == null || !_hudBannerObj.activeSelf || _hudBannerText.text != expectedText) return false;
+            if (_hudBannerObj == null || _hudBannerText == null || !_hudBannerObj.activeSelf) return false;
+            if (_hudBannerRawText != expectedText && _hudBannerText.text != expectedText) return false;
             _bannerTimer = 0f;
             if (_bannerQueue.Count > 0)
             {
                 var next = _bannerQueue.Dequeue();
                 DisplayBannerImmediate(next.text, next.duration);
             }
-            else _hudBannerObj.SetActive(false);
+            else
+            {
+                _hudBannerRawText = null;
+                _hudBannerObj.SetActive(false);
+            }
             return true;
         }
 
@@ -5780,9 +6583,107 @@ namespace HowToVibeCoder.UI
         private void DisplayBannerImmediate(string text, float duration)
         {
             if (_hudBannerObj == null || _hudBannerText == null) return;
-            _hudBannerText.text = text;
+            _hudBannerRawText = text;
+            _hudBannerText.supportRichText = true;
+            _hudBannerText.text = FormatSubtitleRichText(text);
             _hudBannerObj.SetActive(true);
+
+            // Fit dark translucent subtitle backdrop cleanly around the text above the weapon hotbar
+            if (_hudBannerRect != null)
+            {
+                const float maxTextW = 884f;
+                const float padX = 28f;
+                const float padY = 12f;
+
+                var textRt = _hudBannerText.rectTransform;
+                float singleLineW = _hudBannerText.preferredWidth;
+                float finalTextW = Mathf.Clamp(singleLineW, 200f, maxTextW);
+                textRt.sizeDelta = new Vector2(finalTextW, 44f);
+                float wrappedH = _hudBannerText.preferredHeight;
+                float finalTextH = Mathf.Clamp(wrappedH, 28f, 112f);
+                textRt.sizeDelta = new Vector2(finalTextW, finalTextH);
+                _hudBannerRect.sizeDelta = new Vector2(finalTextW + padX * 2f, finalTextH + padY * 2f);
+            }
+
             _bannerTimer = Mathf.Max(1.2f, duration);
+        }
+
+        private static string FormatSubtitleRichText(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return raw;
+            if (raw.IndexOf("<color=", StringComparison.OrdinalIgnoreCase) >= 0) return raw;
+
+            if (raw.IndexOf('\n') < 0)
+            {
+                return FormatSubtitleLine(raw);
+            }
+
+            string[] lines = raw.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                lines[i] = FormatSubtitleLine(lines[i]);
+            }
+            return string.Join("\n", lines);
+        }
+
+        private static string FormatSubtitleLine(string line)
+        {
+            if (string.IsNullOrWhiteSpace(line)) return line;
+            int colon = line.IndexOf(':');
+            if (colon <= 0 || colon > 36 || colon >= line.Length - 1) return line;
+
+            string speaker = line.Substring(0, colon).Trim();
+            if (string.IsNullOrEmpty(speaker)) return line;
+
+            // Ignore timestamps, currency readouts, or non-speaker prefixes
+            char first = speaker[0];
+            if (!char.IsLetter(first)) return line;
+
+            string lower = speaker.ToLowerInvariant();
+
+            // Skip system notification prefixes (not character dialogue)
+            if (lower.StartsWith("куплено") || lower.StartsWith("purchased") ||
+                lower.StartsWith("контракт") || lower.StartsWith("contract") ||
+                lower.StartsWith("установлен") || lower.StartsWith("upgrade") ||
+                lower.StartsWith("удержание") || lower.StartsWith("fine") ||
+                lower.StartsWith("открыто") || lower.StartsWith("unlocked") ||
+                lower.StartsWith("ошибка") || lower.StartsWith("error"))
+            {
+                return line;
+            }
+
+            string hex;
+            if (lower.Contains("герой") || lower == "hero" || lower.Contains("игрок") ||
+                lower == "player" || lower == "ты" || lower == "you" ||
+                lower.Contains("протагонист") || lower.Contains("主角"))
+            {
+                hex = "#F5C451";
+            }
+            else if (lower.Contains("вероник") || lower.Contains("veronik") ||
+                     lower == "hr" || lower.StartsWith("hr ") || lower.StartsWith("hr-") ||
+                     lower.Contains("维罗妮卡"))
+            {
+                hex = "#62E5D6";
+            }
+            else if (lower == "сб" || lower.StartsWith("сб ") || lower.Contains("охран") ||
+                     lower.Contains("босс") || lower.Contains("гуру") ||
+                     lower.Contains("ии-агент") || lower.Contains("ии-директор") ||
+                     lower == "ии" || lower.StartsWith("ии ") || lower.StartsWith("ии-") ||
+                     lower.Contains("нулевой промпт") || lower.Contains("директор") ||
+                     lower.Contains("security") || lower.Contains("boss") || lower.Contains("guru") ||
+                     lower.Contains("warden") || lower.Contains("leviathan") ||
+                     lower.Contains("director") || lower.StartsWith("ai ") || lower.StartsWith("ai-") ||
+                     lower.Contains("安保") || lower.Contains("首领"))
+            {
+                hex = "#FF6B6B";
+            }
+            else
+            {
+                hex = "#9CC4FF";
+            }
+
+            string rest = line.Substring(colon + 1);
+            return $"<color={hex}><b>{speaker}:</b></color>{rest}";
         }
 
         // ============================================================

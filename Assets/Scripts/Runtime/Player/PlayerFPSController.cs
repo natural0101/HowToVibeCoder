@@ -4,6 +4,7 @@ using System.Collections;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
@@ -69,7 +70,10 @@ namespace HowToVibeCoder.Player
         private const float DownedEyeY = 0.62f;
         private const float DownedCapsuleHeight = 0.92f;
         private const float DownedCrawlSpeed = 1.4f;
-        private const float DownedBleedoutDuration = 30f;
+        private const float DownedBleedoutDuration = EconomyProgressionConfig.CoopDownedWindowSeconds;
+
+        public float PagerCooldownRemaining => _pagerCooldown;
+        public float ReviveHoldProgress => Mathf.Clamp01(_reviveHoldTimer / EconomyProgressionConfig.CoopReviveHoldSeconds);
 
         private Vector3 _externalImpulseVel;
         private float _comedyRollTilt;
@@ -97,7 +101,14 @@ namespace HowToVibeCoder.Player
         private float _damageSlowTimer;
         private readonly float _damageSlowDuration = 0.25f;
         private bool _sprintExhausted;
+        private bool _wasSprinting;
+        private float _staticDashCooldown;
+        private float _baseMaxHealth = 100f;
+        private float _baseMaxStamina = 100f;
         private float _co2Cooldown;
+        private float _pagerCooldown;
+        private float _reviveHoldTimer;
+        private RemotePartnerAvatar _revivingPartner;
         private GameObject _deployedBaitProp;
         private Light _baitLight;
         public bool DamageSlowed => _damageSlowTimer > 0;
@@ -147,6 +158,8 @@ namespace HowToVibeCoder.Player
             Instance = this;
             _cc = GetComponent<CharacterController>();
             _currentEyeY = StandEyeY;
+            _baseMaxHealth = MaxHealth;
+            _baseMaxStamina = MaxStamina;
 
             // Corrupt/old prefs must never produce a degenerate camera projection or
             // unusable mouse input. Fall back in memory; keep the user's stored values.
@@ -217,8 +230,11 @@ namespace HowToVibeCoder.Player
 
             float dt = Time.deltaTime;
             _co2Cooldown = Mathf.Max(0f, _co2Cooldown - dt);
+            _pagerCooldown = Mathf.Max(0f, _pagerCooldown - dt);
             _emoteCooldown = Mathf.Max(0f, _emoteCooldown - dt);
+            _staticDashCooldown = Mathf.Max(0f, _staticDashCooldown - dt);
             DamageIndicatorAlpha = Mathf.Max(0f, DamageIndicatorAlpha - dt * 1.45f);
+            SyncPassiveVitals(gsm);
 
             if (IsDowned)
             {
@@ -241,6 +257,47 @@ namespace HowToVibeCoder.Player
             HandleCarriedPartner(dt, gsm);
             HandleUtilityHotkeys(gsm);
             UpdateDeployedBaitVisual(gsm);
+        }
+
+        private void LateUpdate()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            UpdateCarriedCoderShoulderPose(gsm);
+        }
+
+        /// <summary>
+        /// Places any carried VibeCoder cleanly on the player's RIGHT SHOULDER (fireman's carry):
+        /// shifted right &amp; below eye line with torso/legs draped back-right behind the shoulder
+        /// so legs NEVER poke across the center of the camera and forward vision stays 100% clear.
+        /// </summary>
+        private void UpdateCarriedCoderShoulderPose(GameStateManager gsm)
+        {
+            if (gsm.CarriedCoder == null) return;
+            Transform carriedTf = gsm.CarriedCoder.transform;
+            if (carriedTf == null) return;
+
+            Quaternion yawRot = Quaternion.Euler(0f, CurrentYaw, 0f);
+            Vector3 right = yawRot * Vector3.right;
+            Vector3 forward = yawRot * Vector3.forward;
+
+            float moveWeight = Mathf.Clamp01(HorizontalSpeed / Mathf.Max(0.1f, WalkSpeed));
+            float bobY = Mathf.Sin(_bobPhase) * 0.026f * moveWeight + Mathf.Sin(Time.time * 2.1f) * 0.006f;
+            float bobRoll = Mathf.Cos(_bobPhase * 0.5f) * 2.4f * moveWeight;
+
+            // Right-shoulder fireman's carry anchor: far right (+0.62m), slightly ahead of shoulder (+0.16m),
+            // and well below eye level (1.00m vs 1.66m eye); pitched back (-112 deg) so body & legs drape
+            // cleanly over the right shoulder toward the back — ZERO limbs in front of the face!
+            float shoulderY = _currentEyeY - 0.64f + bobY;
+            carriedTf.position = transform.position + right * 0.62f + forward * 0.16f + Vector3.up * shoulderY;
+            carriedTf.rotation = yawRot * Quaternion.Euler(-112f, 18f, -14f + bobRoll);
+
+            if (gsm.CarriedCoder is VibeCoderNPC npc && npc.VisualRoot != null)
+            {
+                npc.VisualRoot.localPosition = Vector3.zero;
+                npc.VisualRoot.localRotation = Quaternion.identity;
+                npc.VisualRoot.localScale = Vector3.one * 0.48f;
+            }
         }
 
         private void HandleMouseLook(float dt)
@@ -286,19 +343,30 @@ namespace HowToVibeCoder.Player
             bool carryingAny = carryingCoder || CarriedPartner != null;
             IsSprinting = wantsSprint && !carryingAny && !IsDowned;
 
+            var passives = gsm != null ? gsm.GetActivePassiveStats() : default;
+            float staminaMult = passives.StaminaMultiplier > 0.01f ? passives.StaminaMultiplier : 1f;
+            float carrySpeedMult = passives.CarrySpeedMultiplier > 0.01f ? passives.CarrySpeedMultiplier : 1f;
+
+            if (IsSprinting && !_wasSprinting && _staticDashCooldown <= 0f && gsm != null && gsm.StylePoints >= 200f &&
+                (passives.BadgeFlags & BadgeSpecialFlags.HighStyleStaticDash) != 0)
+            {
+                TriggerHighStyleStaticDash(passives);
+            }
+            _wasSprinting = IsSprinting;
+
             if (IsSprinting)
             {
                 Stamina = Mathf.Max(0f, Stamina - 22f * dt);
             }
             else
             {
-                Stamina = Mathf.Min(MaxStamina, Stamina + 18f * dt);
+                Stamina = Mathf.Min(MaxStamina, Stamina + 18f * staminaMult * dt);
             }
 
             float speed = IsDowned
                 ? DownedCrawlSpeed
                 : (IsCrouching ? CrouchSpeed : (IsSprinting ? SprintSpeed : WalkSpeed));
-            if (!IsDowned && carryingAny) speed *= 0.78f;
+            if (!IsDowned && carryingAny) speed *= Mathf.Clamp(0.78f * carrySpeedMult, 0.45f, 1.15f);
             speed *= Mathf.Lerp(1f, 0.85f, Mathf.Clamp01(_damageSlowTimer / _damageSlowDuration));
             _damageSlowTimer = Mathf.Max(0f, _damageSlowTimer - dt);
 
@@ -412,6 +480,8 @@ namespace HowToVibeCoder.Player
             for (int i = 0; i < count; i++)
             {
                 var hit = _sightHits[i];
+                if (hit.collider == null) continue;
+                if (triggers == QueryTriggerInteraction.Ignore && hit.collider.isTrigger) continue;
                 if (hit.transform.IsChildOf(transform) || hit.distance >= closest) continue;
                 nearest = hit;
                 closest = hit.distance;
@@ -423,7 +493,12 @@ namespace HowToVibeCoder.Player
         {
             CurrentInteractable = null;
             CurrentPromptText = string.Empty;
-            if (PlayerCamera == null) return;
+            if (PlayerCamera == null)
+            {
+                _reviveHoldTimer = 0f;
+                _revivingPartner = null;
+                return;
+            }
 
             Ray ray = new Ray(PlayerCamera.transform.position, PlayerCamera.transform.forward);
             if (WorldRay(ray, InteractDistance, out RaycastHit hit))
@@ -432,13 +507,64 @@ namespace HowToVibeCoder.Player
                 if (interactable != null && interactable.CanInteract())
                 {
                     CurrentInteractable = interactable;
+
+                    // Co-op free revive: hold [E] for 4 seconds on a downed partner (20s bleedout window)
+                    if (!IsDowned && interactable is RemotePartnerAvatar downedPartner && downedPartner.IsDowned)
+                    {
+                        if (_revivingPartner != downedPartner)
+                        {
+                            _revivingPartner = downedPartner;
+                            _reviveHoldTimer = 0f;
+                        }
+                        if (GameInput.GetKey(KeyCode.E))
+                        {
+                            GameStateManager.Instance?.NotifyPlayerActivity();
+                            _reviveHoldTimer += Time.deltaTime;
+                            int pct = Mathf.Clamp(Mathf.RoundToInt(ReviveHoldProgress * 100f), 0, 100);
+                            CurrentPromptText = LocalizationDB.FormatT(
+                                "[E] Поднимаем {0}... {1}% (бесплатно)",
+                                "[E] Reviving {0}... {1}% (free)",
+                                downedPartner.DisplayName, pct);
+                            if (_reviveHoldTimer >= EconomyProgressionConfig.CoopReviveHoldSeconds)
+                            {
+                                _reviveHoldTimer = 0f;
+                                _revivingPartner = null;
+                                downedPartner.SetDownedState(false);
+                                LanCoopSession.Instance?.BroadcastReviveAction(downedPartner.PlayerId, true);
+                                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f, 1.15f);
+                                GameStateManager.Instance?.RequestBanner(
+                                    LocalizationDB.FormatT(
+                                        "Напарник {0} поднят бесплатно за 4 сек!",
+                                        "Partner {0} revived for free in 4s!",
+                                        downedPartner.DisplayName),
+                                    3.0f);
+                            }
+                        }
+                        else
+                        {
+                            _reviveHoldTimer = Mathf.Max(0f, _reviveHoldTimer - Time.deltaTime * 2f);
+                            CurrentPromptText = LocalizationDB.FormatT(
+                                "[E] Зажми 4с — поднять {0} (бесплатно) | [R] Нести",
+                                "[E] Hold 4s to revive {0} (free) | [R] Carry",
+                                downedPartner.DisplayName);
+                        }
+                        return;
+                    }
+
+                    _reviveHoldTimer = 0f;
+                    _revivingPartner = null;
                     CurrentPromptText = interactable.GetPromptText();
                     if (GameInput.GetKeyDown(KeyCode.E))
                     {
+                        GameStateManager.Instance?.NotifyPlayerActivity();
                         interactable.Interact(gameObject);
                     }
+                    return;
                 }
             }
+
+            _reviveHoldTimer = 0f;
+            _revivingPartner = null;
         }
 
         private void HandleCarriedPartner(float dt, GameStateManager gsm)
@@ -657,13 +783,140 @@ namespace HowToVibeCoder.Player
                 gsm.RequestBanner(LocalizationDB.T("Крио-импульс CO2 выпущен!", "CO2 cryo blast deployed!", "CO2 冰雾脉冲已释放！"), 2.2f);
             }
 
-            // [P] Pager upgrade (-35 Security)
-            if (GameInput.GetKeyDown(KeyCode.P) && gsm.HasUpgrade(Sidegrade.Pager) && FloorThreatDirector.Instance.RaidCount > 0)
+            // [P] Pager upgrade (-35 Security, 90s cooldown to prevent infinite raid-cancel spam)
+            if (GameInput.GetKeyDown(KeyCode.P) && gsm.HasUpgrade(Sidegrade.Pager) && FloorThreatDirector.Instance != null && FloorThreatDirector.Instance.RaidCount > 0)
             {
-                FloorThreatDirector.Instance.ClearRaid();
-                gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 35f);
-                StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f);
-                gsm.RequestBanner(LocalizationDB.T("Пейджер Крыши: внимание СБ снижено на 35!", "Roof Pager: Security heat reduced by 35!"), 2.6f);
+                if (_pagerCooldown > 0f)
+                {
+                    gsm.RequestBanner(LocalizationDB.FormatT(
+                        "Пейджер Крыши перезаряжается ({0} с)",
+                        "Roof Pager cooling down ({0}s)",
+                        Mathf.CeilToInt(_pagerCooldown)), 2.2f);
+                }
+                else
+                {
+                    float pagerMult = gsm.GetActivePassiveStats().PagerCooldownMultiplier;
+                    _pagerCooldown = EconomyProgressionConfig.PagerCooldownSeconds * Mathf.Clamp(pagerMult, 0.40f, 2f);
+                    FloorThreatDirector.Instance.ClearRaid();
+                    gsm.SecurityLevel = Mathf.Max(0f, gsm.SecurityLevel - 35f);
+                    gsm.NotifyPlayerActivity();
+                    StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.85f);
+                    gsm.RequestBanner(LocalizationDB.FormatT(
+                        "Пейджер Крыши: рейд отозван, СБ −35 (КД {0} с)!",
+                        "Roof Pager: raid recalled, Security −35 ({0}s CD)!",
+                        Mathf.RoundToInt(_pagerCooldown)), 2.6f);
+                }
+            }
+
+            // Tactical consumables: [6] Coffee 3-in-1, [7] Anti-Bug Spray, [8] Backup Floppy 1998, [9] Rosin Flux, [0] Deadline Bar
+            if (GameInput.GetKeyDown(KeyCode.Alpha6)) TryUseConsumableHotkey(gsm, ConsumableId.Coffee3In1);
+            else if (GameInput.GetKeyDown(KeyCode.Alpha7)) TryUseConsumableHotkey(gsm, ConsumableId.AntiBugSpray);
+            else if (GameInput.GetKeyDown(KeyCode.Alpha8)) TryUseConsumableHotkey(gsm, ConsumableId.BackupFloppy1998);
+            else if (GameInput.GetKeyDown(KeyCode.Alpha9)) TryUseConsumableHotkey(gsm, ConsumableId.RosinFlux);
+            else if (GameInput.GetKeyDown(KeyCode.Alpha0)) TryUseConsumableHotkey(gsm, ConsumableId.DeadlineBar);
+        }
+
+        private void SyncPassiveVitals(GameStateManager gsm)
+        {
+            if (gsm == null) return;
+            var passives = gsm.GetActivePassiveStats();
+            float targetMaxHp = Mathf.Max(50f, _baseMaxHealth + passives.BonusMaxHp);
+            if (!Mathf.Approximately(MaxHealth, targetMaxHp))
+            {
+                float delta = targetMaxHp - MaxHealth;
+                MaxHealth = targetMaxHp;
+                Health = delta > 0f ? Mathf.Min(MaxHealth, Health + delta) : Mathf.Min(Health, MaxHealth);
+            }
+
+            float targetMaxStamina = Mathf.Max(50f, _baseMaxStamina * passives.StaminaMultiplier);
+            if (!Mathf.Approximately(MaxStamina, targetMaxStamina))
+            {
+                float delta = targetMaxStamina - MaxStamina;
+                MaxStamina = targetMaxStamina;
+                Stamina = delta > 0f ? Mathf.Min(MaxStamina, Stamina + delta) : Mathf.Min(Stamina, MaxStamina);
+            }
+        }
+
+        private void TriggerHighStyleStaticDash(AggregatedPassiveStats passives)
+        {
+            _staticDashCooldown = 2.5f;
+            Vector3 center = transform.position + Vector3.up * 1.0f;
+            float dmg = 24f * Mathf.Max(0.5f, passives.SynergyDamageMultiplier);
+            int hits = 0;
+
+            Collider[] cols = Physics.OverlapSphere(center, 4.2f);
+            var hitNpcs = new System.Collections.Generic.HashSet<VibeCoderNPC>();
+            for (int i = 0; i < cols.Length; i++)
+            {
+                var npc = cols[i].GetComponentInParent<VibeCoderNPC>();
+                if (npc == null || !hitNpcs.Add(npc)) continue;
+                if (npc.State == CoderAIState.Carried || npc.State == CoderAIState.SeatedAtDesk || npc.State == CoderAIState.Subdued)
+                    continue;
+                Vector3 dir = (npc.transform.position - transform.position).normalized;
+                npc.ApplyDamage(new DamageInfo
+                {
+                    Amount = dmg,
+                    EgoBreakMultiplier = 1.6f,
+                    ArmorPiercing = 0.6f,
+                    Kind = DamageKind.Electric,
+                    HitPoint = npc.transform.position + Vector3.up,
+                    HitDirection = dir,
+                    Instigator = gameObject
+                });
+                hits++;
+            }
+
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(center + transform.forward * 1.1f, transform.forward, 20, new Color(0.28f, 0.92f, 1f));
+            StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.72f, 1.32f);
+            if (hits > 0)
+            {
+                AddFovKick(2.2f);
+            }
+        }
+
+        private void TryUseConsumableHotkey(GameStateManager gsm, ConsumableId id)
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var def = CorporateBadgeCatalog.GetConsumable(id);
+            if (def == null) return;
+
+            if (prog.GetConsumableCount(id) <= 0)
+            {
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "Нет расходника: {0} (купи у Вероники)",
+                    "Out of {0} (buy at Veronika's)",
+                    def.LocalizedName), 2.0f);
+                return;
+            }
+
+            float cd = prog.GetConsumableCooldownRemaining(id);
+            if (cd > 0f)
+            {
+                gsm.RequestBanner(LocalizationDB.FormatT(
+                    "{0}: перезарядка ({1} с)",
+                    "{0}: cooling down ({1}s)",
+                    def.LocalizedName, Mathf.CeilToInt(cd)), 1.8f);
+                return;
+            }
+
+            Vector3 origin = PlayerCamera != null
+                ? PlayerCamera.transform.position + PlayerCamera.transform.forward * 2.2f
+                : transform.position + transform.forward * 2.2f;
+            if (!prog.UseConsumable(id, origin)) return;
+
+            gsm.NotifyPlayerActivity();
+            string sfx = id switch
+            {
+                ConsumableId.Coffee3In1 => "coffee_sip",
+                ConsumableId.AntiBugSpray => "water_splash",
+                ConsumableId.RosinFlux => "solder_zap",
+                _ => "case_tick"
+            };
+            StudioAudioSystem.Instance?.PlaySfx(sfx, 0.85f, 1.08f);
+
+            if (id != ConsumableId.BackupFloppy1998 && id != ConsumableId.DeadlineBar)
+            {
+                gsm.RequestBanner($"{def.LocalizedName}: {def.LocalizedEffect}", 2.8f);
             }
         }
 
@@ -853,6 +1106,16 @@ namespace HowToVibeCoder.Player
             if (amount <= 0f || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             if (IsDowned) return;
 
+            var gsm = GameStateManager.Instance;
+            if (gsm != null)
+            {
+                float turretMult = gsm.GetActivePassiveStats().TurretDamageTakenMultiplier;
+                if (!Mathf.Approximately(turretMult, 1f) && IsTurretOrHazardSource(sourceWorldPos))
+                {
+                    amount *= turretMult;
+                }
+            }
+
             _damageSlowTimer = _damageSlowDuration;
             DamageIndicatorAlpha = 1f;
             Health = Mathf.Max(0f, Health - amount);
@@ -870,7 +1133,6 @@ namespace HowToVibeCoder.Player
 
             if (Health <= 0f)
             {
-                var gsm = GameStateManager.Instance;
                 bool coopAlive = LanCoopSession.Instance != null && LanCoopSession.Instance.ConnectedPlayerCount > 1;
                 if (coopAlive)
                 {
@@ -913,16 +1175,40 @@ namespace HowToVibeCoder.Player
         {
             CancelHitstop();
             ReleaseCarriedPartner(true);
-            int fine = Mathf.Min(gsm.Cash, 50);
-            gsm.LastKnockoutFine = fine;
-            gsm.TrySpendCash(fine);
+            if (gsm.CarriedCoder is VibeCoderNPC carried)
+            {
+                Vector3 dropPos = transform.position + transform.forward * 0.8f;
+                dropPos.y = 0.01f;
+                gsm.CarriedCoder = null;
+                carried.DropFromCarry(dropPos);
+            }
+            int lost = gsm.ApplySoftWipe();
+            gsm.LastKnockoutFine = lost;
             gsm.FailDefense();
             if (FloorThreatDirector.Instance) FloorThreatDirector.Instance.ClearRaid();
-            gsm.SecurityLevel = Mathf.Max(0, gsm.SecurityLevel - 30);
             if (ElevatorBossController.Instance) ElevatorBossController.Instance.ResetAfterKnockout();
             if (HowToVibeCoder.Floor2.Floor2Director.Instance) HowToVibeCoder.Floor2.Floor2Director.Instance.HandleKnockout();
             CampaignProgress.Active?.HandleKnockout();
             gsm.SetScreen(GameScreen.Knockout);
+        }
+
+        private static bool IsTurretOrHazardSource(Vector3 sourceWorldPos)
+        {
+            Collider[] cols = Physics.OverlapSphere(sourceWorldPos, 2.2f, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                var c = cols[i];
+                if (c == null) continue;
+                if (c.GetComponentInParent<VibeCoderNPC>() != null) return false;
+                string n = c.name.ToLowerInvariant();
+                string p = c.transform.root != null ? c.transform.root.name.ToLowerInvariant() : string.Empty;
+                if (n.Contains("turret") || n.Contains("laser") || n.Contains("camera") || n.Contains("drone") || n.Contains("hazard") || n.Contains("missile") ||
+                    p.Contains("turret") || p.Contains("laser") || p.Contains("camera") || p.Contains("drone") || p.Contains("hazard") || p.Contains("boss"))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void RecoverFromKnockout()

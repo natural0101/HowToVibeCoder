@@ -45,26 +45,23 @@ namespace HowToVibeCoder.Entities
             _departmentWander = GameStateManager.Instance && GameStateManager.Instance.CurrentFloor > 1;
             transform.position = new Vector3(spawnPos.x, 0.01f, spawnPos.z);
 
+            DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
             Color32 tint;
             switch (tier)
             {
                 case BugFrogTier.Syntax2Dollar:
-                    DollarValue = 25;
                     RequiresNet = false;
                     tint = new Color32(48, 224, 245, 255);
                     break;
                 case BugFrogTier.Crash4Dollar:
-                    DollarValue = 40;
                     RequiresNet = true;
                     tint = new Color32(246, 74, 58, 255);
                     break;
                 case BugFrogTier.Hotfix8Dollar:
-                    DollarValue = 65;
                     RequiresNet = true;
                     tint = new Color32(255, 212, 62, 255);
                     break;
                 default:
-                    DollarValue = 15;
                     RequiresNet = false;
                     tint = new Color32(96, 232, 78, 255);
                     break;
@@ -237,12 +234,13 @@ namespace HowToVibeCoder.Entities
 
         public string GetPromptText()
         {
+            int value = EconomyProgressionConfig.GetFrogValue(Tier);
             string label = Tier switch
             {
-                BugFrogTier.Syntax2Dollar => LocalizationDB.T("Кэш-жабыч ($25)", "Cache-Frog ($25)"),
-                BugFrogTier.Crash4Dollar => LocalizationDB.T("Краш-жабыч 500 ($40 — Сачок!)", "Crash-Frog 500 ($40 — Net!)"),
-                BugFrogTier.Hotfix8Dollar => LocalizationDB.T("Золотой Хотфикс-жабыч ($65 — Сачок!)", "Golden Hotfix-Frog ($65 — Net!)"),
-                _ => LocalizationDB.T("Жабыч-баг ($15)", "Bug-Frog ($15)")
+                BugFrogTier.Syntax2Dollar => LocalizationDB.FormatT("Кэш-жабыч (${0})", "Cache-Frog (${0})", value),
+                BugFrogTier.Crash4Dollar => LocalizationDB.FormatT("Краш-жабыч 500 (${0} — Сачок!)", "Crash-Frog 500 (${0} — Net!)", value),
+                BugFrogTier.Hotfix8Dollar => LocalizationDB.FormatT("Золотой Хотфикс-жабыч (${0} — Сачок!)", "Golden Hotfix-Frog (${0} — Net!)", value),
+                _ => LocalizationDB.FormatT("Жабыч-баг (${0})", "Bug-Frog (${0})", value)
             };
             return $"[E] {label}";
         }

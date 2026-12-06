@@ -3,6 +3,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -148,10 +149,16 @@ namespace HowToVibeCoder.Floor4
             }
             _attackIndex++;
         }
+        private static float GetBossDamageMultiplier()
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var weapon = WeaponSystem.Instance != null ? WeaponSystem.Instance.EquippedWeapon : WeaponType.Belt;
+            return Mathf.Max(1f, prog.GetAggregatedWeaponStats(weapon).BossAndSbDamageMultiplier);
+        }
         public bool DamageDrone(int index, DamageInfo info)
         {
             if (!Active || Defeated || _intro > 0 || index < 0 || index >= 4 || _droneHealth[index] <= 0) return false;
-            _droneHealth[index] = Mathf.Max(0, _droneHealth[index] - info.Amount);
+            _droneHealth[index] = Mathf.Max(0, _droneHealth[index] - info.Amount * GetBossDamageMultiplier());
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
             if (_droneHealth[index] == 0)
             {
@@ -175,7 +182,7 @@ namespace HowToVibeCoder.Floor4
             if (!Grounded) return false;
             // A missed slam/charge leaves the exoskeleton's joints exposed during recovery.
             float opening = _windup <= 0 && _charge <= 0 && _attack > .5f ? 2.5f : 1f;
-            Health = Mathf.Max(0, Health - info.Amount * opening);
+            Health = Mathf.Max(0, Health - info.Amount * opening * GetBossDamageMultiplier());
             if (Health == 0)
             {
                 Active = false; Defeated = true; _charge = _windup = 0; _presentation.PowerDown();

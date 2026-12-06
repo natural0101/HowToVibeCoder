@@ -3,6 +3,7 @@ using System.Linq;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -158,10 +159,16 @@ namespace HowToVibeCoder.Floor2
             _attackTimer = Mathf.Max(_attackTimer, 2f);
             GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ЛАМПА ПЕРЕГРУЖЕНА! МОНИТОРЫ УЯЗВИМЫ!", "CAMERA OVEREXPOSED! MONITORS VULNERABLE!"), 2f);
         }
+        private static float GetBossDamageMultiplier()
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var weapon = WeaponSystem.Instance != null ? WeaponSystem.Instance.EquippedWeapon : WeaponType.Belt;
+            return Mathf.Max(1f, prog.GetAggregatedWeaponStats(weapon).BossAndSbDamageMultiplier);
+        }
         public bool DamageMonitor(int index, DamageInfo info)
         {
             if (!Active || Defeated || _intro > 0 || index < 0 || index >= 3 || MonitorHealth[index] <= 0) return false;
-            MonitorHealth[index] = Mathf.Max(0, MonitorHealth[index] - info.Amount * (_flash > 0 ? 1.8f : 1f));
+            MonitorHealth[index] = Mathf.Max(0, MonitorHealth[index] - info.Amount * (_flash > 0 ? 1.8f : 1f) * GetBossDamageMultiplier());
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
             if (MonitorHealth[index] == 0)
             {
@@ -189,7 +196,7 @@ namespace HowToVibeCoder.Floor2
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 6, Color.cyan);
                 return false;
             }
-            Health = Mathf.Max(0, Health - info.Amount);
+            Health = Mathf.Max(0, Health - info.Amount * GetBossDamageMultiplier());
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 7, new Color(1f, .6f, .25f));
             if (Health <= 0)
             {

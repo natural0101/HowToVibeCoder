@@ -5,6 +5,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
 using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
@@ -87,13 +88,15 @@ namespace HowToVibeCoder.Floor2
             Elapsed += Time.deltaTime;
             _frogs.RemoveAll(frog => !frog);
             _frogSpawnTimer -= Time.deltaTime;
-            if (_frogSpawnTimer <= 0f && _frogs.Count < 3)
+            int maxFrogs = EconomyProgressionConfig.GetMaxConcurrentFrogs();
+            if (_frogSpawnTimer <= 0f && _frogs.Count < maxFrogs)
             {
                 _frogSpawnTimer = 4f;
                 Vector3[] nests = { new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f) };
+                var tier = (_frogSpawnIndex++ % 3) == 2 ? BugFrogTier.Crash4Dollar : BugFrogTier.Syntax2Dollar;
                 var frog = new GameObject("F2_JabaFrog").AddComponent<BugFrogNPC>();
-                frog.Initialize((_frogSpawnIndex++ % 3) == 2 ? BugFrogTier.Crash4Dollar : BugFrogTier.Syntax2Dollar,
-                    nests[(_frogSpawnIndex - 1) % nests.Length]);
+                frog.Initialize(tier, nests[(_frogSpawnIndex - 1) % nests.Length]);
+                frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
                 _frogs.Add(frog);
             }
         }
@@ -125,6 +128,8 @@ namespace HowToVibeCoder.Floor2
             if (index < 3) EmployeeRecords |= 1 << index;
             if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
             if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
+            int candReward = ScaleFloor2Payout(180);
+            GameStateManager.Instance?.AddCash(candReward, LocalizationDB.T("Кандидат оформлен", "Candidate processed"));
             Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.");
         }
         public bool SubmitArchive()
@@ -142,7 +147,8 @@ namespace HowToVibeCoder.Floor2
             int bit = 1 << node;
             if (node < 0 || node > 2 || (CompletedNodes & bit) != 0) return false;
             CompletedNodes |= bit;
-            GameStateManager.Instance.AddCash(200, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            int nodeReward = ScaleFloor2Payout(650);
+            GameStateManager.Instance.AddCash(nodeReward, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
             if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
             return true;
@@ -151,6 +157,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (!ReadyForDirector) { Banner("Сначала восстанови три кадровых узла.", "Restore the three department systems first."); return false; }
             if (!Boss || Boss.Defeated) return false;
+            ApplyBossCoopScaling();
             if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); return true;
         }
         public void BossCompleted()
@@ -164,7 +171,8 @@ namespace HowToVibeCoder.Floor2
             if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open."); return false; }
             if (choice != 1 && choice != 2) return false;
             Verdict = choice;
-            GameStateManager.Instance.AddCash(choice == 1 ? 1200 : 900,
+            int verdictReward = ScaleFloor2Payout(choice == 1 ? 2400 : 1950);
+            GameStateManager.Instance.AddCash(verdictReward,
                 LocalizationDB.T("Акт продуктового отдела", "Product department report"));
             Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.");
             return true;
@@ -178,6 +186,22 @@ namespace HowToVibeCoder.Floor2
             OnCompleted?.Invoke(); return true;
         }
         public void HandleKnockout() { if (Boss && Boss.Active) Boss.ResetEncounter(); }
+        private void ApplyBossCoopScaling()
+        {
+            if (!Boss || Boss.Active || Boss.Defeated) return;
+            float eliteMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().EliteHpMultiplier : 1f;
+            float scaled = Mathf.Round(5400f * EconomyProgressionConfig.GetEnemyHpScale() * eliteMult);
+            Boss.MaxHealth = scaled;
+            Boss.Health = scaled;
+        }
+        private static int ScaleFloor2Payout(int baseSoloAmount)
+        {
+            var gsm = GameStateManager.Instance;
+            float coopScale = EconomyProgressionConfig.GetCashFlowScale();
+            float pactMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().RewardMultiplier : 1f;
+            int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
+            return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
+        }
         private static void Banner(string ru, string en) => GameStateManager.Instance?.RequestBanner(LocalizationDB.T(ru, en), 4.5f);
 
         [Serializable] public sealed class Snapshot

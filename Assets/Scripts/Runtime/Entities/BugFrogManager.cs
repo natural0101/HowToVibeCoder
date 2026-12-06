@@ -13,10 +13,18 @@ namespace HowToVibeCoder.Entities
     {
         public static BugFrogManager Instance { get; private set; }
         public const int MaxFrogsOnFloor = 3;
+        public int TotalSpawnedOnFloor => _totalSpawnedOnFloor;
+        public int RemainingFloorFrogs => Mathf.Max(0, EconomyProgressionConfig.GetMaxFrogsPerFloor() - _totalSpawnedOnFloor);
 
         private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
         private float _spawnTimer = 0.35f;
         private int _ventIndex;
+        private int _totalSpawnedOnFloor;
+
+        public void ResetFloorFrogQuota()
+        {
+            _totalSpawnedOnFloor = 0;
+        }
 
         private static readonly Vector3[] VentMouths =
         {
@@ -42,19 +50,27 @@ namespace HowToVibeCoder.Entities
             if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
 
             _frogs.RemoveAll(f => f == null);
-            if (_frogs.Count >= MaxFrogsOnFloor) return;
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            int maxConcurrent = EconomyProgressionConfig.GetMaxConcurrentFrogs(players);
+            int floorLimit = EconomyProgressionConfig.GetMaxFrogsPerFloor(players);
+            if (_frogs.Count >= maxConcurrent || _totalSpawnedOnFloor >= floorLimit) return;
 
             _spawnTimer -= Time.deltaTime;
             if (_spawnTimer <= 0f)
             {
-                _spawnTimer = 5.5f;
+                _spawnTimer = 5.5f / EconomyProgressionConfig.GetSpawnScale(players);
                 SpawnOneFrog(gsm);
             }
         }
 
         private void SpawnOneFrog(GameStateManager gsm)
         {
-            if (_frogs.Count >= MaxFrogsOnFloor) return;
+            int players = EconomyProgressionConfig.GetPlayerCount();
+            if (_frogs.Count >= EconomyProgressionConfig.GetMaxConcurrentFrogs(players) ||
+                _totalSpawnedOnFloor >= EconomyProgressionConfig.GetMaxFrogsPerFloor(players))
+            {
+                return;
+            }
             Vector3 pos = VentMouths[_ventIndex % VentMouths.Length];
             _ventIndex++;
             // Choose a clear landing just outside the vent, never inside a bench.
@@ -82,6 +98,8 @@ namespace HowToVibeCoder.Entities
             var go = new GameObject($"BugFrog_{tier}");
             var frog = go.AddComponent<BugFrogNPC>();
             frog.Initialize(tier, pos);
+            frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
+            _totalSpawnedOnFloor++;
             _frogs.Add(frog);
         }
     }

@@ -69,10 +69,32 @@ namespace HowToVibeCoder.Entities
         private VolumetricLightningVFX _stunArc;
         private Light _shinyLight;
         private ParticleSystem _shinySparkles;
+        private GameObject _shinyAuraRing;
+        private GameObject _shinyBeaconHalo;
         private readonly List<Material> _visualMaterials = new List<Material>();
         private readonly List<Color> _baseEmissionColors = new List<Color>();
         private static Texture2D _cachedStarSparkleTex;
         private static Material _cachedStarSparkleMat;
+
+        // Smooth locomotion, SphereCast obstacle avoidance & 0.6s stuck-recovery
+        private readonly RaycastHit[] _sphereCastHits = new RaycastHit[8];
+        private Vector3 _smoothedMoveDir;
+        private float _currentMoveSpeed;
+        private Vector3 _stuckCheckPos;
+        private float _stuckCheckTimer;
+        private float _avoidanceTimer;
+        private Vector3 _avoidanceDir;
+        private float _avoidanceSideSign = 1f;
+        private const float StuckCheckInterval = 0.6f;
+        private const float StuckMinDisplacement = 0.28f;
+        private const float ObstacleLookAhead = 1.25f;
+
+        // Distinct 4-archetype behavioral timers
+        private float _juniorStumbleCooldown = 3.0f;
+        private float _juniorStumbleTimer;
+        private float _juniorBaitBubbleCooldown = 2.4f;
+        private float _teamLeadRallyCooldown;
+        private float _cryptoFleeSprintCooldown;
 
         // Thrown parabolic flight state (Co-op teammate pass / toss!)
         private Vector3 _thrownVelocity;
@@ -215,6 +237,13 @@ namespace HowToVibeCoder.Entities
             Health = MaxHealth;
             Ego = 100f;
             MoveSpeed = Species.Rarity >= VibeCoderRarity.Rare ? 3.8f : 3.1f;
+            _stuckCheckPos = transform.position;
+            _stuckCheckTimer = 0f;
+            _smoothedMoveDir = transform.forward.sqrMagnitude > 0.01f ? transform.forward : Vector3.forward;
+            _currentMoveSpeed = 0f;
+            _avoidanceSideSign = (SpeciesIndex % 2 == 0) ? 1f : -1f;
+            _juniorStumbleCooldown = UnityEngine.Random.Range(2.4f, 3.8f);
+            _juniorBaitBubbleCooldown = UnityEngine.Random.Range(1.5f, 3.0f);
 
             BuildVisualModel();
             CacheVisualMaterials();
@@ -347,28 +376,28 @@ namespace HowToVibeCoder.Entities
 
         private void ApplyShinyVisuals()
         {
-            // 1. Classy subtle golden-champagne rim highlight that preserves AAA character textures & facial readability
-            Color champagneGold = new Color(1.0f, 0.90f, 0.56f, 1f);
-            Color warmSheen = new Color(0.95f, 0.72f, 0.22f, 1f);
+            // 1. Bright golden-neon rim emission so 1-in-10 Shiny coders stand out unmistakably from across the floor
+            Color radiantGold = new Color(1.0f, 0.90f, 0.34f, 1f);
+            Color neonGoldEm = new Color(1.0f, 0.78f, 0.16f, 1f);
             for (int i = 0; i < _visualMaterials.Count; i++)
             {
                 var m = _visualMaterials[i];
                 if (m == null) continue;
 
-                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Min(0.36f, m.GetFloat("_Smoothness") + 0.12f));
-                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.08f);
-                if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 0.62f);
-                if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", 0.08f);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Min(0.52f, m.GetFloat("_Smoothness") + 0.18f));
+                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.18f);
+                if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 0.48f);
+                if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", 0.18f);
 
                 if (m.HasProperty("_BaseColor"))
                 {
                     Color c = m.GetColor("_BaseColor");
-                    m.SetColor("_BaseColor", Color.Lerp(c, new Color(champagneGold.r, champagneGold.g, champagneGold.b, c.a), 0.16f));
+                    m.SetColor("_BaseColor", Color.Lerp(c, new Color(radiantGold.r, radiantGold.g, radiantGold.b, c.a), 0.28f));
                 }
                 else if (m.HasProperty("baseColorFactor"))
                 {
                     Color c = m.GetColor("baseColorFactor");
-                    m.SetColor("baseColorFactor", Color.Lerp(c, new Color(champagneGold.r, champagneGold.g, champagneGold.b, c.a), 0.16f));
+                    m.SetColor("baseColorFactor", Color.Lerp(c, new Color(radiantGold.r, radiantGold.g, radiantGold.b, c.a), 0.28f));
                 }
 
                 Texture baseTex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : (m.HasProperty("baseColorTexture") ? m.GetTexture("baseColorTexture") : null);
@@ -378,33 +407,80 @@ namespace HowToVibeCoder.Entities
                     if (m.HasProperty("_EmissionMap") && m.GetTexture("_EmissionMap") == null) m.SetTexture("_EmissionMap", baseTex);
                     if (m.HasProperty("emissiveTexture") && m.GetTexture("emissiveTexture") == null) m.SetTexture("emissiveTexture", baseTex);
                 }
-                _baseEmissionColors[i] = _baseEmissionColors[i] + warmSheen * 0.09f;
+                _baseEmissionColors[i] = _baseEmissionColors[i] + neonGoldEm * 0.38f;
                 if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", _baseEmissionColors[i]);
                 if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", _baseEmissionColors[i]);
             }
 
-            // 2. Soft warm golden halo light placed gently overhead (never inside torso -> zero blown-out yellow patches!)
+            // 2. Strong golden-neon beacon light visible from across the room
             var lightGo = new GameObject("ShinyGoldenLight");
             lightGo.transform.SetParent(transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 2.25f, 0.45f);
+            lightGo.transform.localPosition = new Vector3(0f, 1.85f, 0f);
             _shinyLight = lightGo.AddComponent<Light>();
             _shinyLight.type = LightType.Point;
-            _shinyLight.color = new Color(1f, 0.86f, 0.48f);
-            _shinyLight.range = 3.0f;
-            _shinyLight.intensity = 0.45f;
+            _shinyLight.color = new Color(1f, 0.86f, 0.26f);
+            _shinyLight.range = 8.5f;
+            _shinyLight.intensity = 3.2f;
             _shinyLight.shadows = LightShadows.None;
 
-            // 3. Lightweight orbiting golden sparkle particles
+            // 3. Bright golden-neon floor aura ring + orbiting overhead energy halo
+            CreateShinyAuraRings();
+
+            // 4. Orbiting golden-neon sparkle particles (explicitly started!)
             CreateShinySparkleParticles();
 
-            // 4. Clean compact floating golden badge (RU / EN / ZH) oriented to camera
+            // 5. High-visibility golden 777 badge oriented to camera
             if (_badge == null)
             {
-                _badge = MakeBadge("РЕДКИЙ", "SHINY", new Color(1f, 0.88f, 0.34f), "稀有");
-                _badge.characterSize = 0.0095f;
-                _badge.transform.localPosition = Vector3.up * 2.18f;
+                _badge = MakeBadge("★ 777 РЕДКИЙ ★", "★ 777 SHINY ★", new Color(1f, 0.92f, 0.28f), "★ 777 稀有 ★");
+                _badge.characterSize = 0.015f;
+                _badge.transform.localPosition = Vector3.up * 2.34f;
                 OrientBadgeToCamera();
             }
+        }
+
+        private void CreateShinyAuraRings()
+        {
+            const int segs = 40;
+            // Ground golden-neon aura ring
+            var ringGo = new GameObject("ShinyAuraRing");
+            ringGo.transform.SetParent(transform, false);
+            ringGo.transform.localPosition = new Vector3(0f, 0.06f, 0f);
+            var lr = ringGo.AddComponent<LineRenderer>();
+            lr.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(2.8f, 2.05f, 0.32f, 0.95f));
+            lr.useWorldSpace = false;
+            lr.loop = true;
+            lr.positionCount = segs;
+            lr.startWidth = 0.12f;
+            lr.endWidth = 0.12f;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            for (int i = 0; i < segs; i++)
+            {
+                float ang = (i / (float)segs) * Mathf.PI * 2f;
+                lr.SetPosition(i, new Vector3(Mathf.Cos(ang) * 0.82f, 0f, Mathf.Sin(ang) * 0.82f));
+            }
+            _shinyAuraRing = ringGo;
+
+            // Orbiting upper golden-neon halo ring around torso/head for long-distance silhouette visibility
+            var haloGo = new GameObject("ShinyBeaconHalo");
+            haloGo.transform.SetParent(transform, false);
+            haloGo.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+            var haloLr = haloGo.AddComponent<LineRenderer>();
+            haloLr.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(3.2f, 2.35f, 0.45f, 0.85f));
+            haloLr.useWorldSpace = false;
+            haloLr.loop = true;
+            haloLr.positionCount = segs;
+            haloLr.startWidth = 0.07f;
+            haloLr.endWidth = 0.07f;
+            haloLr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            haloLr.receiveShadows = false;
+            for (int i = 0; i < segs; i++)
+            {
+                float ang = (i / (float)segs) * Mathf.PI * 2f;
+                haloLr.SetPosition(i, new Vector3(Mathf.Cos(ang) * 0.62f, Mathf.Sin(ang) * 0.18f, Mathf.Sin(ang) * 0.62f));
+            }
+            _shinyBeaconHalo = haloGo;
         }
 
         private void CreateShinySparkleParticles()
@@ -418,32 +494,32 @@ namespace HowToVibeCoder.Entities
             var main = _shinySparkles.main;
             main.loop = true;
             main.duration = 2.0f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.85f, 1.45f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.055f, 0.115f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.56f, 1f), new Color(1f, 0.72f, 0.18f, 1f));
-            main.maxParticles = 28;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.95f, 1.55f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.12f, 0.30f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.18f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.96f, 0.56f, 1f), new Color(1f, 0.78f, 0.16f, 1f));
+            main.maxParticles = 52;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.gravityModifier = -0.04f;
+            main.gravityModifier = -0.06f;
 
             var emission = _shinySparkles.emission;
             emission.enabled = true;
-            emission.rateOverTime = 14f;
+            emission.rateOverTime = 26f;
 
             var shape = _shinySparkles.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.ConeVolume;
             shape.angle = 0f;
-            shape.radius = 0.48f;
-            shape.radiusThickness = 0.35f;
-            shape.length = 1.45f;
+            shape.radius = 0.58f;
+            shape.radiusThickness = 0.42f;
+            shape.length = 1.75f;
             shape.rotation = new Vector3(-90f, 0f, 0f);
 
             var vel = _shinySparkles.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.Local;
-            vel.orbitalY = new ParticleSystem.MinMaxCurve(1.65f);
-            vel.y = new ParticleSystem.MinMaxCurve(0.32f);
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(2.1f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.45f);
 
             var colOverLife = _shinySparkles.colorOverLifetime;
             colOverLife.enabled = true;
@@ -451,15 +527,15 @@ namespace HowToVibeCoder.Entities
             grad.SetKeys(
                 new[]
                 {
-                    new GradientColorKey(new Color(1f, 0.96f, 0.75f), 0f),
-                    new GradientColorKey(new Color(1f, 0.82f, 0.32f), 0.55f),
-                    new GradientColorKey(new Color(1f, 0.62f, 0.12f), 1f)
+                    new GradientColorKey(new Color(1f, 0.98f, 0.78f), 0f),
+                    new GradientColorKey(new Color(1f, 0.84f, 0.28f), 0.55f),
+                    new GradientColorKey(new Color(1f, 0.65f, 0.10f), 1f)
                 },
                 new[]
                 {
                     new GradientAlphaKey(0f, 0f),
                     new GradientAlphaKey(1f, 0.18f),
-                    new GradientAlphaKey(0.85f, 0.72f),
+                    new GradientAlphaKey(0.90f, 0.72f),
                     new GradientAlphaKey(0f, 1f)
                 });
             colOverLife.color = new ParticleSystem.MinMaxGradient(grad);
@@ -467,7 +543,7 @@ namespace HowToVibeCoder.Entities
             var sizeOverLife = _shinySparkles.sizeOverLifetime;
             sizeOverLife.enabled = true;
             var sizeCurve = new AnimationCurve(
-                new Keyframe(0f, 0.15f),
+                new Keyframe(0f, 0.20f),
                 new Keyframe(0.32f, 1.0f),
                 new Keyframe(1f, 0.0f));
             sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
@@ -478,6 +554,8 @@ namespace HowToVibeCoder.Entities
                 psRend.renderMode = ParticleSystemRenderMode.Billboard;
                 psRend.sharedMaterial = GetShinySparkleMaterial();
             }
+
+            _shinySparkles.Play();
         }
 
         private static Material GetShinySparkleMaterial()
@@ -518,22 +596,46 @@ namespace HowToVibeCoder.Entities
 
         private void UpdateMaterialFeedback()
         {
-            if (_visualMaterials.Count == 0 && _shinyLight == null) return;
+            if (_visualMaterials.Count == 0 && _shinyLight == null && _shinyAuraRing == null) return;
 
             float flashT = _hitFlashTimer > 0f ? Mathf.Clamp01(_hitFlashTimer / HitFlashDuration) : 0f;
-            float shinyPulse = IsShiny ? (0.72f + 0.38f * Mathf.Sin(Time.time * 3.4f + SpeciesIndex)) : 0f;
+            float shinyWave = Mathf.Sin(Time.time * 3.8f + SpeciesIndex);
+            float shinyPulse = IsShiny ? (0.85f + 0.35f * shinyWave) : 0f;
 
             if (_shinyLight != null)
             {
-                float stateScale = State == CoderAIState.Carried ? 0.55f : (State == CoderAIState.SeatedAtDesk ? 0.75f : 1.0f);
-                _shinyLight.intensity = (0.42f + 0.12f * Mathf.Sin(Time.time * 3.4f + SpeciesIndex)) * stateScale;
+                float stateScale = State == CoderAIState.Carried ? 0.35f : (State == CoderAIState.SeatedAtDesk ? 0.72f : 1.0f);
+                _shinyLight.intensity = (3.2f + 0.65f * shinyWave) * stateScale;
+            }
+
+            if (_shinyAuraRing != null)
+            {
+                bool showRing = State != CoderAIState.Carried;
+                if (_shinyAuraRing.activeSelf != showRing) _shinyAuraRing.SetActive(showRing);
+                if (showRing)
+                {
+                    float ringPulse = 0.96f + 0.08f * shinyWave;
+                    _shinyAuraRing.transform.localScale = new Vector3(ringPulse, 1f, ringPulse);
+                    _shinyAuraRing.transform.Rotate(Vector3.up, 55f * Time.deltaTime, Space.Self);
+                }
+            }
+
+            if (_shinyBeaconHalo != null)
+            {
+                bool showHalo = State != CoderAIState.Carried;
+                if (_shinyBeaconHalo.activeSelf != showHalo) _shinyBeaconHalo.SetActive(showHalo);
+                if (showHalo)
+                {
+                    _shinyBeaconHalo.transform.Rotate(Vector3.up, -110f * Time.deltaTime, Space.Self);
+                    _shinyBeaconHalo.transform.localPosition = new Vector3(0f, 1.32f + 0.10f * shinyWave, 0f);
+                }
             }
 
             if (!IsShiny && flashT <= 0f && !_hitFlashActive) return;
 
             Color flashColor = new Color(2.4f, 2.05f, 1.65f, 1f);
-            // Subtle warm gold sheen so rare AAA textures stay crisp & readable (sparkles + badge carry the gold signal)
-            Color shinyRim = new Color(0.06f, 0.042f, 0.012f, 1f) * shinyPulse;
+            // Bright golden-neon sheen so the 1-in-10 jackpot coder glows clearly from afar
+            Color shinyRim = new Color(0.32f, 0.22f, 0.04f, 1f) * shinyPulse;
 
             for (int i = 0; i < _visualMaterials.Count; i++)
             {
@@ -809,6 +911,10 @@ namespace HowToVibeCoder.Entities
             _isMovingThisFrame = false;
             _baitResistance = Mathf.Max(0f, _baitResistance - dt);
             _abilityCooldown = Mathf.Max(0f, _abilityCooldown - dt);
+            _avoidanceTimer = Mathf.Max(0f, _avoidanceTimer - dt);
+            _juniorStumbleTimer = Mathf.Max(0f, _juniorStumbleTimer - dt);
+            _teamLeadRallyCooldown = Mathf.Max(0f, _teamLeadRallyCooldown - dt);
+            _cryptoFleeSprintCooldown = Mathf.Max(0f, _cryptoFleeSprintCooldown - dt);
 
             UpdateActiveClassBuffs(dt);
 
@@ -892,6 +998,13 @@ namespace HowToVibeCoder.Entities
                 {
                     VisualRoot.localPosition = Vector3.Lerp(VisualRoot.localPosition, Vector3.zero, 1f - Mathf.Exp(-12f * dt));
                 }
+            }
+
+            if (!_isMovingThisFrame)
+            {
+                _currentMoveSpeed = Mathf.Lerp(_currentMoveSpeed, 0f, 1f - Mathf.Exp(-12f * dt));
+                _stuckCheckTimer = 0f;
+                _stuckCheckPos = transform.position;
             }
 
             UpdateArticulatedPose(dt);
@@ -1130,11 +1243,34 @@ namespace HowToVibeCoder.Entities
                 if (_stateTimer <= 0f) PickNextPatrolPoint();
             }
 
-            // Aggro if player gets close (ambient coders in wings stay non-hostile until Veronika intro or provoked!)
+            // Archetype-specific aggro / panic reactions when player approaches
             var player = PlayerFPSController.Instance;
-            if (gsm.MetVeronika && player != null && Vector3.Distance(transform.position, player.transform.position) < 6.8f)
+            if (gsm.MetVeronika && player != null)
             {
-                State = Species.Archetype == CoderArchetype.JuniorPrompter ? CoderAIState.Fleeing : CoderAIState.Combat;
+                float distToPlayer = Vector3.Distance(transform.position, player.transform.position);
+                float aggroDist = Species.Archetype == CoderArchetype.JuniorPrompter ? 8.5f : 6.8f;
+                if (distToPlayer < aggroDist)
+                {
+                    if (Species.Archetype == CoderArchetype.JuniorPrompter)
+                    {
+                        State = CoderAIState.Fleeing;
+                    }
+                    else if (Species.Archetype == CoderArchetype.CryptoBro)
+                    {
+                        State = CoderAIState.Fleeing;
+                        TriggerCryptoFleeSprint();
+                    }
+                    else if (Species.Archetype == CoderArchetype.TeamLeadMeeter)
+                    {
+                        State = CoderAIState.Combat;
+                        AlertAndRallyNearbyCoders(player);
+                    }
+                    else
+                    {
+                        // SeniorArchitect & others: stay calm and fight back
+                        State = CoderAIState.Combat;
+                    }
+                }
             }
         }
 
@@ -1152,14 +1288,62 @@ namespace HowToVibeCoder.Entities
             {
                 MoveToward(baitPos, MoveSpeed * 0.95f, dt);
             }
-            else if (VisualRoot != null)
+            else
             {
-                VisualRoot.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * 5.2f)) * 0.06f, 0f);
+                // Smoothly face the bait while hypnotized by Free Wi-Fi / coffee
+                Vector3 toBait = baitPos - transform.position;
+                toBait.y = 0f;
+                if (toBait.sqrMagnitude > 0.01f)
+                {
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toBait.normalized), 1f - Mathf.Exp(-7f * dt));
+                }
+
+                if (VisualRoot != null)
+                {
+                    float bobRate = Species.Archetype == CoderArchetype.JuniorPrompter ? 7.2f : 5.2f;
+                    VisualRoot.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * bobRate)) * 0.06f, 0f);
+                }
+
+                // JuniorPrompter gets totally glued to Free Wi-Fi / coffee with funny bubbles,
+                // only snapping out in panic if the player walks right up close (< 4.2m).
+                if (Species.Archetype == CoderArchetype.JuniorPrompter)
+                {
+                    _juniorBaitBubbleCooldown -= dt;
+                    if (_juniorBaitBubbleCooldown <= 0f)
+                    {
+                        _juniorBaitBubbleCooldown = UnityEngine.Random.Range(3.2f, 4.8f);
+                        string baitLine = (_abilityLineIndex++ % 2 == 0)
+                            ? LocalizationDB.T("О, БЕСПЛАТНЫЙ ВАЙФАЙ!..", "FREE WI-FI!..")
+                            : LocalizationDB.T("РАФ НА КОКОСОВОМ?!", "COCONUT LATTE?!");
+                        CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.45f, baitLine, 2.0f);
+                    }
+
+                    var player = PlayerFPSController.Instance;
+                    if (player != null && Vector3.Distance(transform.position, player.transform.position) < 4.2f)
+                    {
+                        _baitResistance = 6f;
+                        State = CoderAIState.Fleeing;
+                        _juniorStumbleTimer = 0.35f;
+                        _flinchT = 0.7f;
+                        CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                            transform.position + Vector3.up * 2.50f,
+                            LocalizationDB.T("ААА! МЕНЯ СПАЛИЛИ!", "AAAH! SPOTTED!"),
+                            1.9f);
+                        StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.8f, 1.45f);
+                    }
+                }
             }
         }
 
         private void TickFlee(float dt)
         {
+            // SeniorArchitect never panics or flees — immediately switches to disciplined Combat
+            if (Species.Archetype == CoderArchetype.SeniorArchitect)
+            {
+                State = CoderAIState.Combat;
+                return;
+            }
+
             var player = PlayerFPSController.Instance;
             if (player == null)
             {
@@ -1170,7 +1354,7 @@ namespace HowToVibeCoder.Entities
             Vector3 away = transform.position - player.transform.position;
             away.y = 0f;
             float dist = away.magnitude;
-            if (dist > 15f)
+            if (dist > 15.5f)
             {
                 State = CoderAIState.Patrolling;
                 return;
@@ -1179,9 +1363,107 @@ namespace HowToVibeCoder.Entities
             // Trigger class ability during flee/chase (e.g. JuniorPrompter "Промпт-Паника", CryptoBro dash)
             TryTriggerClassAbility(player, dist);
 
-            float speedMult = _cryptoDashTimer > 0f ? 2.15f : 1.15f;
-            Vector3 dest = transform.position + away.normalized * 5f;
+            // CryptoBro sharp burst-sprint when fleeing and player is still close
+            if (Species.Archetype == CoderArchetype.CryptoBro && _cryptoDashTimer <= 0f && _cryptoFleeSprintCooldown <= 0f && dist < 9.5f)
+            {
+                TriggerCryptoFleeSprint();
+            }
+
+            // JuniorPrompter panics and periodically stumbles while fleeing
+            float speedMult = _cryptoDashTimer > 0f ? 2.25f : 1.15f;
+            if (Species.Archetype == CoderArchetype.JuniorPrompter)
+            {
+                if (_juniorStumbleTimer > 0f)
+                {
+                    speedMult = 0.22f;
+                }
+                else
+                {
+                    _juniorStumbleCooldown -= dt;
+                    if (_juniorStumbleCooldown <= 0f && dist < 11f)
+                    {
+                        _juniorStumbleCooldown = UnityEngine.Random.Range(2.8f, 4.2f);
+                        _juniorStumbleTimer = 0.55f;
+                        _flinchT = 0.85f;
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.15f, Vector3.up, 8, new Color(0.92f, 0.86f, 0.72f));
+                        CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                            transform.position + Vector3.up * 2.45f,
+                            LocalizationDB.T("ОЙ, СПОТКНУЛСЯ!", "WHOA, TRIPPED!"),
+                            1.8f);
+                        StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", transform.position, 0.55f, 1.25f);
+                        StudioAudioSystem.Instance?.PlaySfxAtPoint("voice_vibecoder", transform.position, 0.70f, 1.52f);
+                    }
+                }
+            }
+
+            Vector3 escapeDir = away.sqrMagnitude > 0.001f ? away.normalized : transform.forward;
+            if (Species.Archetype == CoderArchetype.CryptoBro && _cryptoDashTimer > 0f)
+            {
+                // Slight weave during CryptoBro turbo sprint
+                Vector3 side = Quaternion.Euler(0f, 90f * _cryptoStrafeSign, 0f) * escapeDir;
+                escapeDir = (escapeDir * 0.85f + side * 0.45f).normalized;
+            }
+            Vector3 dest = transform.position + escapeDir * 5.5f;
             MoveToward(dest, MoveSpeed * speedMult, dt);
+        }
+
+        private void TriggerCryptoFleeSprint()
+        {
+            if (_cryptoFleeSprintCooldown > 0f) return;
+            _cryptoFleeSprintCooldown = 4.5f;
+            _cryptoDashTimer = 1.45f;
+            _cryptoSparkTick = 0f;
+            _cryptoDecoysSpawned = 1;
+            _cryptoStrafeSign = UnityEngine.Random.value < 0.5f ? 1f : -1f;
+            CryptoCoinDecoy.Spawn(transform.position + Vector3.up * 0.72f);
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 0.9f, Vector3.up, 14, new Color(1f, 0.84f, 0.24f));
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(
+                transform.position + Vector3.up * 2.55f,
+                LocalizationDB.T("ТУ ЗЕ МУН! НЕ ДОГОНИШЬ!", "TO THE MOON! CAN'T CATCH ME!"),
+                2.2f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("tarot_cash", transform.position, 0.78f, 1.35f);
+        }
+
+        private void AlertAndRallyNearbyCoders(PlayerFPSController player)
+        {
+            if (_teamLeadRallyCooldown > 0f || IsGuru || IsEnforcer) return;
+            _teamLeadRallyCooldown = 5.5f;
+
+            var mgr = VibeCoderManager.Instance;
+            int affected = 0;
+            if (mgr != null)
+            {
+                var list = mgr.ActiveCoders;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var other = list[i];
+                    if (other == null || other == this) continue;
+                    if (other.State == CoderAIState.Subdued || other.State == CoderAIState.Carried || other.State == CoderAIState.SeatedAtDesk) continue;
+                    if (Vector3.Distance(transform.position, other.transform.position) > 11.5f) continue;
+
+                    other._baitResistance = Mathf.Max(other._baitResistance, 5.0f);
+                    if (other.Species.Archetype == CoderArchetype.JuniorPrompter || other.Species.Archetype == CoderArchetype.CryptoBro)
+                    {
+                        other.State = CoderAIState.Fleeing;
+                        if (other.Species.Archetype == CoderArchetype.CryptoBro)
+                        {
+                            other.TriggerCryptoFleeSprint();
+                        }
+                    }
+                    else
+                    {
+                        other.State = CoderAIState.Combat;
+                    }
+                    affected++;
+                }
+            }
+
+            CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 4.2f, 0.45f);
+            string rallyText = affected > 0
+                ? LocalizationDB.T("ВСЕМ НА СИНК! РАЗБЕГАЙСЯ!", "ALL HANDS ALERT! SCATTER!")
+                : LocalizationDB.T("КОЛЛЕГИ, ТРЕВОГА! В ДЖИРУ!", "TEAM, ALERT! LOG IT IN JIRA!");
+            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, rallyText, 2.5f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("anxiety_alarm", transform.position, 0.78f, 1.15f);
         }
 
         private void TickCombat(float dt)
@@ -1207,26 +1489,38 @@ namespace HowToVibeCoder.Entities
             // Trigger 4-class archetype ability on cooldown (6.5s-9.5s)
             TryTriggerClassAbility(player, dist);
 
-            if (toPlayer.sqrMagnitude > 0.001f)
+            // SeniorArchitect actively fends off close-range rushers with NDA shockwave pushback
+            if (Species.Archetype == CoderArchetype.SeniorArchitect && dist < 3.6f && _abilityCooldown <= 1.5f)
             {
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toPlayer.normalized), 1f - Mathf.Exp(-8f * dt));
+                _abilityCooldown = UnityEngine.Random.Range(6.5f, 9.0f);
+                ExecuteSeniorCodeReviewShield(player, dist, _abilityLineIndex++ % 3);
             }
+
+            bool isSenior = Species.Archetype == CoderArchetype.SeniorArchitect;
+            float minKeepDist = isSenior ? 6.5f : 4.5f;
+            float maxKeepDist = isSenior ? 10.5f : 9.5f;
 
             if (_cryptoDashTimer > 0f)
             {
                 // Turbo Pump & Dump zig-zag dash around player
                 Vector3 sideDir = Quaternion.Euler(0f, 90f * _cryptoStrafeSign, 0f) * toPlayer.normalized;
                 Vector3 dashGoal = transform.position + (sideDir * 0.85f + toPlayer.normalized * (dist > 7f ? 0.45f : -0.35f)).normalized * 4.5f;
-                MoveToward(dashGoal, MoveSpeed * 2.15f, dt);
+                MoveToward(dashGoal, MoveSpeed * 2.20f, dt);
             }
-            else if (dist < 4.5f)
+            else if (dist < minKeepDist)
             {
-                MoveToward(transform.position - toPlayer.normalized * 3f, MoveSpeed * 0.85f, dt);
+                // SeniorArchitect holds composure & keeps strict standoff distance while facing player
+                Vector3 retreatGoal = transform.position - toPlayer.normalized * (isSenior ? 4.0f : 3.0f);
+                MoveToward(retreatGoal, MoveSpeed * (isSenior ? 0.92f : 0.85f), dt, faceOverride: toPlayer.normalized);
             }
-            else if (dist > 9.5f || !HasLineOfFire(player))
+            else if (dist > maxKeepDist || !HasLineOfFire(player))
             {
                 Vector3 goal = IsEnforcer || IsGuru ? FloorThreatDirector.Instance.NextHuntPoint(transform.position, player.transform.position) : player.transform.position;
                 MoveToward(goal, MoveSpeed, dt);
+            }
+            else if (toPlayer.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toPlayer.normalized), 1f - Mathf.Exp(-9f * dt));
             }
 
             if (_isWindingUpThrow)
@@ -1245,7 +1539,14 @@ namespace HowToVibeCoder.Entities
                         _burstRemaining++;
                         _throwCooldown = _burstRemaining % 3 == 0 ? 2.1f : .18f;
                     }
-                    else _throwCooldown = IsEnforcer ? 2f : Species.Rarity >= VibeCoderRarity.Rare ? 2.1f : 2.9f;
+                    else if (isSenior)
+                    {
+                        _throwCooldown = 1.65f;
+                    }
+                    else
+                    {
+                        _throwCooldown = IsEnforcer ? 2f : Species.Rarity >= VibeCoderRarity.Rare ? 2.1f : 2.9f;
+                    }
                     ThrowOfficeProjectile(_pendingThrowTarget);
                 }
             }
@@ -1310,44 +1611,244 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private void MoveToward(Vector3 target, float speed, float dt)
+        private void MoveToward(Vector3 target, float speed, float dt, Vector3? faceOverride = null)
         {
+            var gsm = GameStateManager.Instance;
             Vector3 here = transform.position;
-            if (!IsEnforcer && !IsGuru && (Mathf.Abs(here.x) > 10f && Mathf.Sign(here.x) * target.x < 9.1f ||
+            if (!IsEnforcer && !IsGuru && gsm != null && (Mathf.Abs(here.x) > 10f && Mathf.Sign(here.x) * target.x < 9.1f ||
                 Mathf.Abs(here.x) < 9.1f && Mathf.Abs(target.x) > 10f))
             {
-                float side = Mathf.Abs(here.x)>10f ? Mathf.Sign(here.x) : Mathf.Sign(target.x);
-                float opening = here.z > 10 ? 14.5f : here.z < -7 && GameStateManager.Instance.NorthUnlocked ? -11 : 5.2f;
-                if (Mathf.Abs(here.z-opening)>1.25f)
-                    target = new Vector3(9.6f*side + Mathf.Sign(here.x-9.6f*side)*1.1f,0,opening);
+                float side = Mathf.Abs(here.x) > 10f ? Mathf.Sign(here.x) : Mathf.Sign(target.x);
+                float opening = here.z > 10f ? 14.5f : (here.z < -7f && gsm.NorthUnlocked ? -11f : 5.2f);
+                if (Mathf.Abs(here.z - opening) > 1.25f)
+                    target = new Vector3(9.6f * side + Mathf.Sign(here.x - 9.6f * side) * 1.1f, 0f, opening);
             }
-            Vector3 diff = target - transform.position;
+
+            Vector3 diff = target - here;
             diff.y = 0f;
             if (diff.sqrMagnitude < 0.01f) return;
+
             _isMovingThisFrame = true;
-            Vector3 dir = diff.normalized;
-            if (!Slide(dir,speed*dt))
+            Vector3 desiredDir = diff.normalized;
+
+            // 1. Forward SphereCast obstacle lookahead & wall-avoidance steering
+            Vector3 steerDir = desiredDir;
+            bool blockedDirectly = ProbeObstacleAhead(desiredDir, ObstacleLookAhead, out RaycastHit aheadHit)
+                || IsPointBlockedByBounds(here + desiredDir * 0.95f, gsm);
+
+            if (_avoidanceTimer > 0f)
             {
-                float side = SpeciesIndex % 2 == 0 ? 1 : -1;
-                if (!Slide(Quaternion.Euler(0,side*62,0)*dir,speed*dt))
-                    Slide(Quaternion.Euler(0,-side*85,0)*dir,speed*dt);
+                // Keep steering along chosen free direction until timer expires or direct path clears cleanly
+                if (!blockedDirectly && _avoidanceTimer < 0.45f)
+                {
+                    _avoidanceTimer = 0f;
+                }
+                else
+                {
+                    steerDir = _avoidanceDir.sqrMagnitude > 0.01f ? _avoidanceDir : desiredDir;
+                }
             }
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-8f * dt));
+            else if (blockedDirectly)
+            {
+                Vector3 wallNormal = aheadHit.collider != null ? aheadHit.normal : -desiredDir;
+                wallNormal.y = 0f;
+                steerDir = FindBestFreeDirection(desiredDir, wallNormal, preferTurn: false, gsm);
+                _avoidanceDir = steerDir;
+                _avoidanceTimer = 0.42f;
+            }
+
+            // 2. Smooth speed & direction interpolation (zero jerky snaps/lags)
+            float speedLerp = 1f - Mathf.Exp(-10f * dt);
+            _currentMoveSpeed = Mathf.Lerp(_currentMoveSpeed, speed, speedLerp);
+
+            if (_smoothedMoveDir.sqrMagnitude < 0.01f) _smoothedMoveDir = steerDir;
+            else _smoothedMoveDir = Vector3.Slerp(_smoothedMoveDir, steerDir, 1f - Mathf.Exp(-10f * dt)).normalized;
+
+            float stepDist = _currentMoveSpeed * dt;
+            Vector3 movedDir = _smoothedMoveDir;
+
+            if (!Slide(_smoothedMoveDir, stepDist, out Vector3 hitNormal))
+            {
+                bool moved = false;
+                // Try sliding smoothly along the wall tangent first
+                if (hitNormal.sqrMagnitude > 0.01f)
+                {
+                    Vector3 tangent = Vector3.ProjectOnPlane(_smoothedMoveDir, hitNormal);
+                    tangent.y = 0f;
+                    if (tangent.sqrMagnitude > 0.01f)
+                    {
+                        tangent.Normalize();
+                        if (Slide(tangent, stepDist, out _))
+                        {
+                            movedDir = tangent;
+                            moved = true;
+                        }
+                    }
+                }
+
+                if (!moved)
+                {
+                    float[] tryAngles = { _avoidanceSideSign * 50f, -_avoidanceSideSign * 50f, _avoidanceSideSign * 90f, -_avoidanceSideSign * 90f, _avoidanceSideSign * 135f };
+                    for (int i = 0; i < tryAngles.Length; i++)
+                    {
+                        Vector3 alt = Quaternion.Euler(0f, tryAngles[i], 0f) * steerDir;
+                        if (Slide(alt, stepDist, out _))
+                        {
+                            movedDir = alt;
+                            moved = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // 3. Smooth rotation toward actual movement (or faceOverride when backpedaling in Combat)
+            Vector3 faceDir = faceOverride.HasValue && faceOverride.Value.sqrMagnitude > 0.01f ? faceOverride.Value.normalized : movedDir;
+            faceDir.y = 0f;
+            if (faceDir.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(faceDir.normalized), 1f - Mathf.Exp(-9f * dt));
+            }
+
+            // 4. 0.6s displacement stuck-recovery: if blocked by glass/door/prop, pivot immediately into a free direction
+            _stuckCheckTimer += dt;
+            if (_stuckCheckTimer >= StuckCheckInterval)
+            {
+                Vector3 now = transform.position;
+                float dx = now.x - _stuckCheckPos.x;
+                float dz = now.z - _stuckCheckPos.z;
+                float movedDistSq = dx * dx + dz * dz;
+                _stuckCheckPos = now;
+                _stuckCheckTimer = 0f;
+
+                if (movedDistSq < StuckMinDisplacement * StuckMinDisplacement)
+                {
+                    _avoidanceSideSign = -_avoidanceSideSign;
+                    _avoidanceDir = FindBestFreeDirection(desiredDir, Vector3.zero, preferTurn: true, gsm);
+                    _avoidanceTimer = 0.85f;
+                    _smoothedMoveDir = _avoidanceDir;
+                    if (State == CoderAIState.Patrolling)
+                    {
+                        PickNextPatrolPoint();
+                    }
+                }
+            }
         }
 
-        private readonly Collider[] _movementHits=new Collider[16];
-        private bool Slide(Vector3 direction,float distance)
+        private bool ProbeObstacleAhead(Vector3 dir, float lookAhead, out RaycastHit closestHit)
         {
-            Vector3 p=transform.position;
-            if (Physics.CapsuleCast(p+Vector3.up*.48f,p+Vector3.up*1.38f,.36f,direction,
-                    out var hit,distance+.05f,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform)) return false;
-            Vector3 next=p+direction*distance;
-            if (!GameStateManager.Instance.WestUnlocked && (Mathf.Abs(next.x)>8.95f || next.z>15.62f || next.z<1.25f))
+            closestHit = default;
+            Vector3 origin = transform.position + Vector3.up * 0.92f;
+            int count = Physics.SphereCastNonAlloc(origin, 0.36f, dir, _sphereCastHits, lookAhead, ~0, QueryTriggerInteraction.Ignore);
+            float bestDist = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                var h = _sphereCastHits[i];
+                if (h.collider == null || h.transform.IsChildOf(transform)) continue;
+                if (h.distance < bestDist)
+                {
+                    bestDist = h.distance;
+                    closestHit = h;
+                    found = true;
+                }
+            }
+            return found;
+        }
+
+        private float MeasureFreeDistance(Vector3 dir, float maxDist, GameStateManager gsm)
+        {
+            float clearDist = maxDist;
+            if (ProbeObstacleAhead(dir, maxDist, out RaycastHit hit))
+            {
+                clearDist = Mathf.Min(clearDist, hit.distance);
+            }
+            if (IsPointBlockedByBounds(transform.position + dir * Mathf.Min(1.2f, clearDist), gsm))
+            {
+                clearDist = Mathf.Min(clearDist, 0.25f);
+            }
+            return clearDist;
+        }
+
+        private Vector3 FindBestFreeDirection(Vector3 desiredDir, Vector3 wallNormal, bool preferTurn, GameStateManager gsm)
+        {
+            const float probeRange = 2.6f;
+            Vector3 bestDir = Quaternion.Euler(0f, _avoidanceSideSign * 90f, 0f) * desiredDir;
+            float bestScore = -999f;
+
+            // Evaluate wall tangents first if we have a valid wall normal
+            if (wallNormal.sqrMagnitude > 0.01f)
+            {
+                Vector3 tangentA = Vector3.Cross(Vector3.up, wallNormal.normalized);
+                tangentA.y = 0f;
+                if (tangentA.sqrMagnitude > 0.01f)
+                {
+                    tangentA.Normalize();
+                    Vector3 tangentB = -tangentA;
+                    Vector3[] tangents = { tangentA, tangentB };
+                    for (int i = 0; i < tangents.Length; i++)
+                    {
+                        float clear = MeasureFreeDistance(tangents[i], probeRange, gsm);
+                        float align = Vector3.Dot(tangents[i], desiredDir);
+                        float score = clear * 2.0f + align * 0.9f;
+                        if (score > bestScore)
+                        {
+                            bestScore = score;
+                            bestDir = tangents[i];
+                        }
+                    }
+                }
+            }
+
+            float[] sweepAngles = preferTurn
+                ? new[] { 65f * _avoidanceSideSign, 95f * _avoidanceSideSign, -65f * _avoidanceSideSign, -95f * _avoidanceSideSign, 135f * _avoidanceSideSign, -135f * _avoidanceSideSign, 180f }
+                : new[] { 45f * _avoidanceSideSign, -45f * _avoidanceSideSign, 85f * _avoidanceSideSign, -85f * _avoidanceSideSign, 130f * _avoidanceSideSign, -130f * _avoidanceSideSign, 180f };
+
+            for (int i = 0; i < sweepAngles.Length; i++)
+            {
+                Vector3 candidate = Quaternion.Euler(0f, sweepAngles[i], 0f) * desiredDir;
+                float clear = MeasureFreeDistance(candidate, probeRange, gsm);
+                float align = Vector3.Dot(candidate, desiredDir);
+                float score = clear * 2.0f + (preferTurn ? 0.25f * align : 0.85f * align);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestDir = candidate;
+                }
+            }
+
+            return bestDir.normalized;
+        }
+
+        private static bool IsPointBlockedByBounds(Vector3 p, GameStateManager gsm)
+        {
+            if (p.x < -33.6f || p.x > 33.6f || p.z < -33.6f || p.z > 17.6f) return true;
+            if (gsm != null && !gsm.WestUnlocked && (Mathf.Abs(p.x) > 8.95f || p.z > 15.62f || p.z < 1.25f)) return true;
+            return false;
+        }
+
+        private readonly Collider[] _movementHits = new Collider[16];
+        private bool Slide(Vector3 direction, float distance) => Slide(direction, distance, out _);
+
+        private bool Slide(Vector3 direction, float distance, out Vector3 hitNormal)
+        {
+            hitNormal = Vector3.zero;
+            if (distance <= 0.0001f) return true;
+            Vector3 p = transform.position;
+            if (Physics.CapsuleCast(p + Vector3.up * 0.48f, p + Vector3.up * 1.38f, 0.36f, direction,
+                    out var hit, distance + 0.05f, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
+            {
+                hitNormal = hit.normal;
                 return false;
-            int overlaps=Physics.OverlapCapsuleNonAlloc(next+Vector3.up*.47f,next+Vector3.up*1.38f,.35f,_movementHits,~0,QueryTriggerInteraction.Ignore);
-            for(int i=0;i<overlaps;i++)
-                if(!_movementHits[i].transform.IsChildOf(transform)) return false;
-            transform.position=new Vector3(Mathf.Clamp(next.x,-34,34),.01f,Mathf.Clamp(next.z,-34,18));
+            }
+            Vector3 next = p + direction * distance;
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && !gsm.WestUnlocked && (Mathf.Abs(next.x) > 8.95f || next.z > 15.62f || next.z < 1.25f))
+                return false;
+            int overlaps = Physics.OverlapCapsuleNonAlloc(next + Vector3.up * 0.47f, next + Vector3.up * 1.38f, 0.35f, _movementHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < overlaps; i++)
+                if (!_movementHits[i].transform.IsChildOf(transform)) return false;
+            transform.position = new Vector3(Mathf.Clamp(next.x, -34f, 34f), 0.01f, Mathf.Clamp(next.z, -34f, 18f));
             return true;
         }
 
@@ -1471,7 +1972,24 @@ namespace HowToVibeCoder.Entities
             }
             else if (State == CoderAIState.Patrolling || State == CoderAIState.LuredAtBait)
             {
-                State = CoderAIState.Combat;
+                if (Species.Archetype == CoderArchetype.JuniorPrompter)
+                {
+                    State = CoderAIState.Fleeing;
+                }
+                else if (Species.Archetype == CoderArchetype.CryptoBro)
+                {
+                    State = CoderAIState.Fleeing;
+                    TriggerCryptoFleeSprint();
+                }
+                else if (Species.Archetype == CoderArchetype.TeamLeadMeeter)
+                {
+                    State = CoderAIState.Combat;
+                    AlertAndRallyNearbyCoders(PlayerFPSController.Instance);
+                }
+                else
+                {
+                    State = CoderAIState.Combat;
+                }
             }
             return true;
         }
@@ -1849,10 +2367,11 @@ namespace HowToVibeCoder.Entities
 
         private void ExecuteTeamLeadUrgentDaily(PlayerFPSController player, int lineIdx)
         {
-            // Drops a pulsing golden floor aura ring (r = 3.2m, 4.5s) labeled "СРОЧНЫЙ ДЕЙЛИК"
+            // Drops a pulsing golden floor aura ring (r = 3.2m, 4.5s) labeled "СРОЧНЫЙ ДЕЙЛИК" and alerts/scatters nearby coders
             Vector3 ringPos = Vector3.Lerp(transform.position, player.transform.position, 0.38f);
             ringPos.y = 0.03f;
             UrgentDailyAuraRing.Spawn(ringPos, 3.2f, 4.5f);
+            AlertAndRallyNearbyCoders(player);
 
             string line = LocalizationDB.T(TeamLeadLinesRu[lineIdx], TeamLeadLinesEn[lineIdx]);
             CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 2.55f, line, 2.7f);

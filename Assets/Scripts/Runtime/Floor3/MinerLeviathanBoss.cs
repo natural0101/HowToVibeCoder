@@ -3,6 +3,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -148,12 +149,18 @@ namespace HowToVibeCoder.Floor3
         }
         public bool ApplyDamage(DamageInfo info) => ReceiveDamage(info, 1f);
         public bool DamageCore(DamageInfo info) => ReceiveDamage(info, 3f);
+        private static float GetBossDamageMultiplier()
+        {
+            var prog = WeaponProgressionState.EnsureInstance();
+            var weapon = WeaponSystem.Instance != null ? WeaponSystem.Instance.EquippedWeapon : WeaponType.Belt;
+            return Mathf.Max(1f, prog.GetAggregatedWeaponStats(weapon).BossAndSbDamageMultiplier);
+        }
         private bool ReceiveDamage(DamageInfo info, float multiplier)
         {
             if (!Active || Defeated || _intro > 0) return false;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 8, CoreExposed ? Color.cyan : new Color(1f, .4f, .05f));
             if (!CoreExposed) return false;
-            Health = Mathf.Max(0, Health - info.Amount * multiplier);
+            Health = Mathf.Max(0, Health - info.Amount * multiplier * GetBossDamageMultiplier());
             if (Health == 0)
             {
                 Active = false; Defeated = true; _presentation.PowerDown();

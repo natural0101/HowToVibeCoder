@@ -1,10 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Progression;
+using HowToVibeCoder.Soul;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -31,9 +34,9 @@ namespace HowToVibeCoder.Core
             public int CurrentFloor = 1;
             public int Cash, OwnedWeaponsMask, UpgradesMask;
             public int[] WeaponSkinMasks, EquippedWeaponSkins;
-            public bool HasElevatorKeycard, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
+            public bool HasElevatorKeycard, HasGuruAccessChip, ElevatorRepaired, MetVeronika, IsFloor2Unlocked;
             public bool BossDefeated, BossEscapedPursuit;
-            public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue;
+            public int Verdict, TotalCodersSoldToHr, SeatedCodersCount, PocketFrogCount, PocketFrogValue, SlotCoupons;
             public int CoffeeCharges, BaitStock, Onboarding, ShinyCodersCaught, StoryBeatsMask;
             public float ShiftTimer, TechDebt, SecurityLevel, ProdStability;
             public Vector3 PlayerPos;
@@ -51,6 +54,10 @@ namespace HowToVibeCoder.Core
             public InteractableStation.SavedStation[] Stations;
             public Floor2Director.Snapshot Floor2;
             public string UpperFloorProgress;
+            public string WeaponProgressionJson;
+            public int HubDecorOwnedMask;
+            public float StylePoints;
+            public int MicroGrantsIssued;
         }
 
         public static bool HasSaveFile()
@@ -69,14 +76,14 @@ namespace HowToVibeCoder.Core
                 var weapon = WeaponSystem.Instance;
                 var data = new SaveData
                 {
-                    Version = 4, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
+                    Version = 5, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
                     Cash = gsm.Cash, OwnedWeaponsMask = gsm.OwnedWeaponsMask, UpgradesMask = gsm.OwnedUpgradesMask,
                     WeaponSkinMasks = (int[])gsm.WeaponSkinMasks.Clone(), EquippedWeaponSkins = (int[])gsm.EquippedWeaponSkins.Clone(),
-                    HasElevatorKeycard = gsm.HasElevatorKeycard, ElevatorRepaired = gsm.ElevatorRepaired,
+                    HasElevatorKeycard = gsm.HasElevatorKeycard, HasGuruAccessChip = gsm.HasGuruAccessChip, ElevatorRepaired = gsm.ElevatorRepaired,
                     MetVeronika = gsm.MetVeronika, IsFloor2Unlocked = gsm.IsFloor2Unlocked,
                     BossDefeated = gsm.BossDefeated, BossEscapedPursuit = gsm.BossEscapedPursuit, Verdict = (int)gsm.Verdict,
                     TotalCodersSoldToHr = gsm.TotalCodersSoldToHr, SeatedCodersCount = gsm.SeatedCodersCount,
-                    PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue,
+                    PocketFrogCount = gsm.PocketFrogCount, PocketFrogValue = gsm.PocketFrogValue, SlotCoupons = gsm.SlotCoupons,
                     CoffeeCharges = gsm.CoffeeCharges, BaitStock = gsm.BaitStock, Onboarding = (int)gsm.Onboarding,
                     ShinyCodersCaught = gsm.ShinyCodersCaught, StoryBeatsMask = gsm.StoryBeatsMask,
                     ShiftTimer = gsm.ShiftTimer, TechDebt = gsm.TechDebt, SecurityLevel = gsm.SecurityLevel, ProdStability = gsm.ProdStability,
@@ -93,6 +100,10 @@ namespace HowToVibeCoder.Core
                     Threats = FloorThreatDirector.Instance ? FloorThreatDirector.Instance.CaptureState() : null,
                     Floor2 = Floor2Director.Instance ? Floor2Director.Instance.CaptureState() : null,
                     UpperFloorProgress = CampaignProgress.Active?.CaptureProgressJson(),
+                    WeaponProgressionJson = WeaponProgressionState.EnsureInstance().ToJson(false),
+                    HubDecorOwnedMask = HubDecorProgression.Instance != null ? HubDecorProgression.Instance.OwnedMask : 0,
+                    StylePoints = gsm.StylePoints,
+                    MicroGrantsIssued = gsm.MicroGrantsIssued,
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
@@ -113,7 +124,7 @@ namespace HowToVibeCoder.Core
             try
             {
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.Version > 4) return false;
+                if (data == null || data.Version > 5) return false;
                 string scene = string.IsNullOrEmpty(data.SceneName) ? "Floor1_Entropic" : data.SceneName;
                 if (!Application.CanStreamedLevelBeLoaded(scene)) return false;
                 _pendingLoad = data;
@@ -216,6 +227,8 @@ namespace HowToVibeCoder.Core
             CopyArray(data.WeaponSkinMasks, gsm.WeaponSkinMasks);
             CopyArray(data.EquippedWeaponSkins, gsm.EquippedWeaponSkins);
             gsm.HasElevatorKeycard = data.HasElevatorKeycard;
+            gsm.HasGuruAccessChip = data.HasGuruAccessChip;
+            gsm.SlotCoupons = Mathf.Max(0, data.SlotCoupons);
             gsm.ElevatorRepaired = data.ElevatorRepaired && (modern || data.IsFloor2Unlocked);
             gsm.MetVeronika = data.MetVeronika;
             gsm.IsFloor2Unlocked = data.IsFloor2Unlocked;
@@ -255,6 +268,11 @@ namespace HowToVibeCoder.Core
             if (Floor2Director.Instance) Floor2Director.Instance.RestoreState(data.Floor2);
             if (CampaignProgress.Active != null && CampaignProgress.Active.FloorIndex == gsm.CurrentFloor)
                 CampaignProgress.Active.RestoreProgressJson(data.UpperFloorProgress);
+            var progression = WeaponProgressionState.EnsureInstance();
+            if (!string.IsNullOrEmpty(data.WeaponProgressionJson))
+                progression.FromJson(data.WeaponProgressionJson);
+            RestoreStyleAndMicroGrants(gsm, data.StylePoints, data.MicroGrantsIssued);
+            RestoreHubDecorOwnedMask(data.HubDecorOwnedMask);
             foreach (var gate in UnityEngine.Object.FindObjectsByType<QuarantineGateController>(FindObjectsSortMode.None))
                 gate.ApplyImmediate(gate.Unlocked(gsm));
             var player = PlayerFPSController.Instance;
@@ -308,6 +326,31 @@ namespace HowToVibeCoder.Core
                 npc.SeatAtWorkstation(station.transform.position + station.transform.forward * 1.05f,
                     station.transform.rotation * Quaternion.Euler(0, 180f, 0));
             }
+        }
+
+        private static void RestoreStyleAndMicroGrants(GameStateManager gsm, float stylePoints, int microGrantsIssued)
+        {
+            if (gsm == null) return;
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            float clampedStyle = Mathf.Clamp(stylePoints, 0f, 360f);
+            typeof(GameStateManager).GetProperty(nameof(GameStateManager.StylePoints), flags)?.SetValue(gsm, clampedStyle);
+            typeof(GameStateManager).GetProperty(nameof(GameStateManager.StyleMultiplier), flags)?.SetValue(gsm, EconomyProgressionConfig.GetStyleMultiplier(clampedStyle));
+            typeof(GameStateManager).GetProperty(nameof(GameStateManager.MicroGrantsIssued), flags)?.SetValue(gsm, Mathf.Max(0, microGrantsIssued));
+        }
+
+        private static void RestoreHubDecorOwnedMask(int savedMask)
+        {
+            var decor = HubDecorProgression.Instance;
+            if (decor == null || savedMask <= 0) return;
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            int validMask = savedMask & ((1 << HubDecorProgression.Catalog.Length) - 1);
+            int mergedOwned = decor.OwnedMask | validMask;
+            int mergedLocked = decor.LockedCycleBonusMask | mergedOwned;
+            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.OwnedMask), flags)?.SetValue(decor, mergedOwned);
+            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.LockedCycleBonusMask), flags)?.SetValue(decor, mergedLocked);
+            typeof(HubDecorProgression).GetProperty(nameof(HubDecorProgression.IsCycleLocked), flags)?.SetValue(decor, mergedLocked != 0);
+            typeof(HubDecorProgression).GetMethod("SavePersistentState", flags)?.Invoke(decor, null);
+            typeof(HubDecorProgression).GetMethod("RebuildHubPropsIfReceptionPresent", flags)?.Invoke(decor, null);
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
