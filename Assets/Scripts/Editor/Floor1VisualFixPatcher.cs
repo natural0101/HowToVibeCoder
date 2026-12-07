@@ -466,28 +466,27 @@ namespace HowToVibeCoder.Editor
                         cornice.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                     }
 
-                    // Dark wet-granite night business-center courtyard & avenue outside entrance glass (replaces bare gray slab)
+                    // Dark textured night street + granite promenade outside entrance glass
                     CreateBox(cityRoot, "LobbyStreetPlaza", new Vector3(-24f, -4.05f, 0f), new Vector3(28f, 0.2f, 44f), darkWetGranite, false);
-                    // Glowing architectural curb line & street avenue edge
-                    CreateBox(cityRoot, "LobbyPlazaCurbGlow", new Vector3(-18.5f, -3.90f, 0f), new Vector3(0.16f, 0.08f, 36f), warmBollardGlow, false);
-                    CreateBox(cityRoot, "LobbyAvenueDivider", new Vector3(-26.5f, -3.92f, 0f), new Vector3(0.14f, 0.05f, 40f), cyanFacadeAccent, false);
+                    // Subtle warm architectural curb line aligned exactly with granite sidewalk edge (X = -21.2, never cutting crosswalk!)
+                    CreateBox(cityRoot, "LobbyPlazaCurbGlow", new Vector3(-21.2f, -3.93f, 0f), new Vector3(0.12f, 0.05f, 42f), warmBollardGlow, false);
 
                     // Sleek architectural night bollards lining the entrance promenade
                     float[] bollardZs = { -11f, -6.5f, -2.2f, 2.2f, 6.5f, 11f };
                     for (int b = 0; b < bollardZs.Length; b++)
                     {
                         float bz = bollardZs[b];
-                        CreateBox(cityRoot, $"PlazaBollardPost_{b}", new Vector3(-14.2f, -3.45f, bz), new Vector3(0.16f, 0.95f, 0.16f), mats["graphite"], false);
-                        CreateBox(cityRoot, $"PlazaBollardGlow_{b}", new Vector3(-14.2f, -2.96f, bz), new Vector3(0.18f, 0.14f, 0.18f), warmBollardGlow, false);
+                        CreateBox(cityRoot, $"PlazaBollardPost_{b}", new Vector3(-14.6f, -3.45f, bz), new Vector3(0.16f, 0.95f, 0.16f), mats["graphite"], false);
+                        CreateBox(cityRoot, $"PlazaBollardGlow_{b}", new Vector3(-14.6f, -2.96f, bz), new Vector3(0.18f, 0.14f, 0.18f), warmBollardGlow, false);
                     }
 
-                    // Architectural streetlamp masts + warm pools
+                    // Pedestrian promenade lamps sized cleanly below the Floor 1 portico overhang (Y = -4.0..-1.15, zero ceiling clipping!)
                     float[] lampZs = { -9.5f, 0.5f, 9.5f };
                     for (int l = 0; l < lampZs.Length; l++)
                     {
                         float lz = lampZs[l];
-                        CreateBox(cityRoot, $"StreetLampMast_{l}", new Vector3(-20.2f, -1.2f, lz), new Vector3(0.14f, 5.6f, 0.14f), mats["graphite"], false);
-                        CreateBox(cityRoot, $"StreetLampHead_{l}", new Vector3(-19.5f, 1.55f, lz), new Vector3(1.4f, 0.10f, 0.28f), warmBollardGlow, false);
+                        CreateBox(cityRoot, $"StreetLampMast_{l}", new Vector3(-20.4f, -2.65f, lz), new Vector3(0.12f, 2.75f, 0.12f), mats["graphite"], false);
+                        CreateBox(cityRoot, $"StreetLampHead_{l}", new Vector3(-20.4f, -1.24f, lz), new Vector3(0.42f, 0.12f, 0.42f), warmBollardGlow, false);
                     }
 
                     // Subtle cool-warm twilight fill (NOT blowing out the wet granite into flat gray!)

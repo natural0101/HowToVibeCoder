@@ -1414,15 +1414,23 @@ namespace HowToVibeCoder.Core
                 carGo.transform.position = new Vector3(laneX, -3.72f, startZ);
                 carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, dir), Vector3.up);
 
-                // Sleek night traffic light-streaks (no chunky dark cube silhouette!)
-                CreateVisualMesh(carGo.transform, "HeadlightStreak", _cubeMesh,
-                    new Vector3(0f, 0.20f, 1.85f), Quaternion.identity, new Vector3(1.22f, 0.16f, 2.40f), _headlightMat);
-                CreateVisualMesh(carGo.transform, "TaillightBar", _cubeMesh,
-                    new Vector3(0f, 0.22f, -1.75f), Quaternion.identity, new Vector3(1.28f, 0.14f, 1.85f), _taillightMat);
+                // Sleek low-poly night sedan silhouette + crisp dual headlights & slim taillight bar
+                CreateVisualMesh(carGo.transform, "Chassis", _cubeMesh,
+                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.62f, 0.44f, 4.10f), _carBodyMat);
+                CreateVisualMesh(carGo.transform, "Cabin", _cubeMesh,
+                    new Vector3(0f, 0.62f, -0.25f), Quaternion.identity, new Vector3(1.36f, 0.36f, 2.05f), _carBodyMat);
+                CreateVisualMesh(carGo.transform, "HeadlightL", _cubeMesh,
+                    new Vector3(-0.56f, 0.30f, 2.08f), Quaternion.identity, new Vector3(0.32f, 0.11f, 0.14f), _headlightMat);
+                CreateVisualMesh(carGo.transform, "HeadlightR", _cubeMesh,
+                    new Vector3( 0.56f, 0.30f, 2.08f), Quaternion.identity, new Vector3(0.32f, 0.11f, 0.14f), _headlightMat);
+                CreateVisualMesh(carGo.transform, "TaillightL", _cubeMesh,
+                    new Vector3(-0.56f, 0.34f, -2.08f), Quaternion.identity, new Vector3(0.38f, 0.09f, 0.12f), _taillightMat);
+                CreateVisualMesh(carGo.transform, "TaillightR", _cubeMesh,
+                    new Vector3( 0.56f, 0.34f, -2.08f), Quaternion.identity, new Vector3(0.38f, 0.09f, 0.12f), _taillightMat);
                 CreateVisualMesh(carGo.transform, "HeadWash", _quadMesh,
-                    new Vector3(0f, -0.14f, 3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.4f, 5.8f, 1f), _headlightWashMat);
+                    new Vector3(0f, -0.14f, 3.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.8f, 4.8f, 1f), _headlightWashMat);
                 CreateVisualMesh(carGo.transform, "TailWash", _quadMesh,
-                    new Vector3(0f, -0.14f, -3.0f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.0f, 4.4f, 1f), _taillightWashMat);
+                    new Vector3(0f, -0.14f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.4f, 3.4f, 1f), _taillightWashMat);
 
                 _lobbyCars[i] = new LobbyStreetCar
                 {
@@ -1577,6 +1585,18 @@ namespace HowToVibeCoder.Core
                     FigureEight = sp.fig8,
                     StrobeOffset = i * 0.17f
                 };
+
+                // Immediately place craft on its flight orbit so it never sits at (0,0,0) on frame 0 / preview!
+                float a0 = sp.phase;
+                Vector3 p0 = sp.fig8
+                    ? new Vector3(sp.center.x + Mathf.Sin(a0) * sp.rx, sp.center.y + Mathf.Sin(a0 * 1.7f) * sp.bob, sp.center.z + Mathf.Sin(2f * a0) * 0.5f * sp.rz)
+                    : new Vector3(sp.center.x + Mathf.Cos(a0) * sp.rx, sp.center.y + Mathf.Sin(a0 * 2.1f) * sp.bob, sp.center.z + Mathf.Sin(a0) * sp.rz);
+                Vector3 v0 = sp.fig8
+                    ? new Vector3(Mathf.Cos(a0) * sp.rx * sp.speed, 0f, Mathf.Cos(2f * a0) * sp.rz * sp.speed)
+                    : new Vector3(-Mathf.Sin(a0) * sp.rx * sp.speed, 0f, Mathf.Cos(a0) * sp.rz * sp.speed);
+                craftGo.transform.position = p0;
+                if (v0.sqrMagnitude > 0.0001f)
+                    craftGo.transform.rotation = Quaternion.LookRotation(v0.normalized, Vector3.up);
             }
         }
 
