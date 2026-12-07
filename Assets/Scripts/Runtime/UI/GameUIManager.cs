@@ -5373,7 +5373,7 @@ namespace HowToVibeCoder.UI
                     ? LocalizationDB.T("ВКЛ  (~)", "ON  (~)", "开 (~)")
                     : LocalizationDB.T("ВЫКЛ", "OFF", "关"),
                 16, Color.white, Vector2.zero, new Vector2(182f, 36f), TextAnchor.MiddleCenter,
-                Vector2.zero, Vector2.one, heavy: true);
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
             var devBtn = devBtnGo.AddComponent<Button>();
             devBtn.targetGraphic = devBtnImg;
             devBtn.onClick.AddListener(() =>

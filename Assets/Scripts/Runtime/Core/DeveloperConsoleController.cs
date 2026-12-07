@@ -80,7 +80,7 @@ namespace HowToVibeCoder.Core
         {
             if (Instance != null) return Instance;
             var go = new GameObject("DeveloperConsoleController");
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying) DontDestroyOnLoad(go);
             return go.AddComponent<DeveloperConsoleController>();
         }
 
@@ -92,7 +92,7 @@ namespace HowToVibeCoder.Core
                 return;
             }
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            if (Application.isPlaying) DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += OnSceneLoaded;
             BuildUI();
             Log("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>");
@@ -123,7 +123,10 @@ namespace HowToVibeCoder.Core
             var gsm = GameStateManager.Instance;
             if (gsm != null && gsm.CurrentScreen != GameScreen.Playing)
             {
-                gsm.SetScreen(GameScreen.Playing);
+                if (gsm.CurrentFloor == 1 && !gsm.HasStartedShift)
+                    gsm.StartNewShift(true);
+                else
+                    gsm.SetScreen(GameScreen.Playing);
             }
             RefreshStatusPill();
         }
