@@ -104,11 +104,28 @@ namespace HowToVibeCoder.Core
             public float Span;
         }
 
+        private struct LobbyPedestrian
+        {
+            public Transform Root;
+            public Transform BodyPivot;
+            public Transform LeftLeg;
+            public Transform RightLeg;
+            public Transform LeftArm;
+            public Transform RightArm;
+            public float LaneX;
+            public float TravelZ;
+            public float Direction;
+            public float Speed;
+            public float Span;
+            public float Phase;
+        }
+
         private bool _built;
         private Transform _lifeRoot;
 
         private Mesh _cubeMesh;
         private Mesh _sphereMesh;
+        private Mesh _capsuleMesh;
         private Mesh _quadMesh;
         private Mesh _searchlightMesh;
         private Mesh _aerialCraftMesh;
@@ -116,7 +133,7 @@ namespace HowToVibeCoder.Core
         private Mesh _horizonInnerRingMesh;
         private Mesh _groundFadeSkirtMesh;
 
-        private readonly List<UnityEngine.Object> _ownedAssets = new List<UnityEngine.Object>(36);
+        private readonly List<UnityEngine.Object> _ownedAssets = new List<UnityEngine.Object>(48);
         private Material _groundMat;
         private Material _roadMat;
         private Material _curbGlowMat;
@@ -130,6 +147,9 @@ namespace HowToVibeCoder.Core
         private Material _taillightMat;
         private Material _headlightWashMat;
         private Material _taillightWashMat;
+        private Material _lobbyHeadlightMat;
+        private Material _lobbyHeadlightConeMat;
+        private Material _lobbyHeadlightWashMat;
         private Material _carBodyMat;
         private Material _droneHullMat;
         private Material _navRedMat;
@@ -143,6 +163,15 @@ namespace HowToVibeCoder.Core
         private Material _horizonOuterMat;
         private Material _horizonInnerMat;
         private Material _groundFadeSkirtMat;
+        private Material _pedCoatCharcoalMat;
+        private Material _pedCoatNavyMat;
+        private Material _pedCoatEspressoMat;
+        private Material _pedTrouserMat;
+        private Material _pedSkinMat;
+        private Material _pedHairMat;
+        private Material _pedAccentAmberMat;
+        private Material _pedAccentTerracottaMat;
+        private Material _pedAccentCreamMat;
 
         private BeaconEntry[] _beacons = Array.Empty<BeaconEntry>();
         private TrafficCar[] _cars = Array.Empty<TrafficCar>();
@@ -151,6 +180,7 @@ namespace HowToVibeCoder.Core
         private HazeLayer[] _hazeLayers = Array.Empty<HazeLayer>();
         private MediaFacadePanel[] _mediaPanels = Array.Empty<MediaFacadePanel>();
         private LobbyStreetCar[] _lobbyCars = Array.Empty<LobbyStreetCar>();
+        private LobbyPedestrian[] _lobbyPedestrians = Array.Empty<LobbyPedestrian>();
         private Material _mediaFacadeMat;
         private MaterialPropertyBlock _mpb;
 
@@ -210,6 +240,7 @@ namespace HowToVibeCoder.Core
             BuildSkyscraperMediaFacades();
             BuildHighwayTraffic();
             BuildLobbyAvenueTraffic();
+            BuildLobbySidewalkPedestrians();
             BuildAerialTraffic();
             BuildRooftopSearchlights();
             BuildDriftingTwilightHaze();
@@ -381,12 +412,39 @@ namespace HowToVibeCoder.Core
                 else if (lc.TravelZ < -lc.Span) lc.TravelZ += lc.Span * 2f;
                 lc.Root.position = new Vector3(lc.LaneX, -3.72f, lc.TravelZ);
             }
+
+            // 8. Walk night pedestrians along the west lobby sidewalk with subtle step bob & limb stride
+            for (int i = 0; i < _lobbyPedestrians.Length; i++)
+            {
+                ref var ped = ref _lobbyPedestrians[i];
+                if (ped.Root == null) continue;
+                ped.TravelZ += ped.Direction * ped.Speed * dt;
+                if (ped.TravelZ > ped.Span) ped.TravelZ -= ped.Span * 2f;
+                else if (ped.TravelZ < -ped.Span) ped.TravelZ += ped.Span * 2f;
+
+                float stride = t * (ped.Speed * 4.4f) + ped.Phase;
+                float swing = Mathf.Sin(stride);
+                float bob = Mathf.Abs(swing) * 0.036f;
+
+                ped.Root.position = new Vector3(ped.LaneX, -3.95f, ped.TravelZ);
+                if (ped.BodyPivot != null)
+                    ped.BodyPivot.localPosition = new Vector3(0f, bob, 0f);
+                if (ped.LeftLeg != null)
+                    ped.LeftLeg.localRotation = Quaternion.Euler(swing * 22f, 0f, 0f);
+                if (ped.RightLeg != null)
+                    ped.RightLeg.localRotation = Quaternion.Euler(-swing * 22f, 0f, 0f);
+                if (ped.LeftArm != null)
+                    ped.LeftArm.localRotation = Quaternion.Euler(-swing * 15f, 0f, 0f);
+                if (ped.RightArm != null)
+                    ped.RightArm.localRotation = Quaternion.Euler(swing * 15f, 0f, 0f);
+            }
         }
 
         private void CachePrimitiveMeshes()
         {
             _cubeMesh = ExtractBuiltinMesh(PrimitiveType.Cube);
             _sphereMesh = ExtractBuiltinMesh(PrimitiveType.Sphere);
+            _capsuleMesh = ExtractBuiltinMesh(PrimitiveType.Capsule);
             _quadMesh = ExtractBuiltinMesh(PrimitiveType.Quad);
             _searchlightMesh = BuildTaperedSearchlightMesh();
             _aerialCraftMesh = BuildAerodynamicCraftMesh();
@@ -708,9 +766,39 @@ namespace HowToVibeCoder.Core
             _taillightWashMat = Track(CreateAdditiveTexturedMaterial(hazeTex, new Color(2.4f, 0.16f, 0.12f, 0.46f), 2986));
             _taillightWashMat.name = "TrafficTaillightRoadWash";
 
+            // Bright crisp street-level headlights & volumetric headlight cones for LobbyAvenuePassingCars
+            _lobbyHeadlightMat = Track(CreateUnlitHdrMaterial(new Color(9.2f, 8.3f, 6.4f, 1f)));
+            _lobbyHeadlightMat.name = "LobbyStreetHeadlightHDR";
+
+            _lobbyHeadlightConeMat = Track(CreateAdditiveTexturedMaterial(beamTex, new Color(2.9f, 2.55f, 1.85f, 0.46f), 2987));
+            _lobbyHeadlightConeMat.name = "LobbyStreetHeadlightCone";
+
+            _lobbyHeadlightWashMat = Track(CreateAdditiveTexturedMaterial(hazeTex, new Color(3.6f, 3.15f, 2.25f, 0.64f), 2986));
+            _lobbyHeadlightWashMat.name = "LobbyStreetHeadlightRoadWash";
+
             _carBodyMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(14, 16, 24, 255), 0.48f, 0.64f));
             _carBodyMat.name = "TrafficCarChassis";
+
+            // Night sidewalk pedestrian coats + warm scarf/bag accents
+            _pedCoatCharcoalMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(28, 31, 38, 255), 0.04f, 0.18f));
+            _pedCoatCharcoalMat.name = "PedestrianCoatCharcoal";
+            _pedCoatNavyMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(22, 30, 46, 255), 0.04f, 0.20f));
+            _pedCoatNavyMat.name = "PedestrianCoatNavy";
+            _pedCoatEspressoMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(42, 32, 28, 255), 0.04f, 0.18f));
+            _pedCoatEspressoMat.name = "PedestrianCoatEspresso";
+            _pedTrouserMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(18, 20, 25, 255), 0.03f, 0.15f));
+            _pedTrouserMat.name = "PedestrianTrouser";
+            _pedSkinMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(214, 174, 146, 255), 0.02f, 0.25f));
+            _pedSkinMat.name = "PedestrianSkin";
+            _pedHairMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(26, 22, 20, 255), 0.04f, 0.22f));
+            _pedHairMat.name = "PedestrianHair";
+            _pedAccentAmberMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(218, 142, 56, 255), 0.05f, 0.24f, new Color(0.18f, 0.10f, 0.03f)));
+            _pedAccentAmberMat.name = "PedestrianScarfAmber";
+            _pedAccentTerracottaMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(182, 74, 52, 255), 0.05f, 0.24f, new Color(0.16f, 0.05f, 0.03f)));
+            _pedAccentTerracottaMat.name = "PedestrianScarfTerracotta";
+            _pedAccentCreamMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(226, 206, 172, 255), 0.04f, 0.22f, new Color(0.14f, 0.12f, 0.08f)));
+            _pedAccentCreamMat.name = "PedestrianScarfCream";
 
             // Sleek dark graphite/obsidian aerodynamic craft hull
             _droneHullMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
@@ -1398,48 +1486,172 @@ namespace HowToVibeCoder.Core
             avenueRoot.SetParent(_lifeRoot, false);
 
             // 6 sleek low-profile night cars gliding along the outer avenue beyond the lobby plaza (X = -27.5 & -31.0, Y = -3.72)
-            const int count = 6;
+            // Initial Z positions ensure 2 passing cars (northbound & southbound) are clearly visible outside the lobby glass on frame 0
             const float span = 44f;
-            _lobbyCars = new LobbyStreetCar[count];
-
-            for (int i = 0; i < count; i++)
+            var carSpecs = new (float laneX, float startZ, float dir, float speed)[]
             {
-                float dir = (i % 2 == 0) ? 1f : -1f;
-                float laneX = (dir > 0f) ? -27.5f : -31.0f;
-                float startZ = -span + (i / (float)count) * (span * 2f);
-                float speed = 13.5f + (i % 3) * 2.8f;
+                (-27.5f, -36.0f,  1f, 13.5f),
+                (-31.0f, -20.5f, -1f, 16.3f),
+                (-27.5f,  -5.5f,  1f, 19.1f),
+                (-31.0f,   4.8f, -1f, 13.5f),
+                (-27.5f,  19.5f,  1f, 16.3f),
+                (-31.0f,  34.0f, -1f, 19.1f),
+            };
+            _lobbyCars = new LobbyStreetCar[carSpecs.Length];
 
+            for (int i = 0; i < carSpecs.Length; i++)
+            {
+                var sp = carSpecs[i];
                 var carGo = new GameObject($"LobbyStreetCar_{i}");
                 carGo.transform.SetParent(avenueRoot, false);
-                carGo.transform.position = new Vector3(laneX, -3.72f, startZ);
-                carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, dir), Vector3.up);
+                carGo.transform.position = new Vector3(sp.laneX, -3.72f, sp.startZ);
+                carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, sp.dir), Vector3.up);
 
-                // Sleek low-poly night sedan silhouette + crisp dual headlights & slim taillight bar
+                // Sleek low-poly night sedan silhouette + bright HDR dual headlights, volumetric cones & crisp taillight bar
                 CreateVisualMesh(carGo.transform, "Chassis", _cubeMesh,
-                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.62f, 0.44f, 4.10f), _carBodyMat);
+                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.66f, 0.44f, 4.18f), _carBodyMat);
                 CreateVisualMesh(carGo.transform, "Cabin", _cubeMesh,
-                    new Vector3(0f, 0.62f, -0.25f), Quaternion.identity, new Vector3(1.36f, 0.36f, 2.05f), _carBodyMat);
+                    new Vector3(0f, 0.62f, -0.25f), Quaternion.identity, new Vector3(1.38f, 0.36f, 2.08f), _carBodyMat);
                 CreateVisualMesh(carGo.transform, "HeadlightL", _cubeMesh,
-                    new Vector3(-0.56f, 0.30f, 2.08f), Quaternion.identity, new Vector3(0.32f, 0.11f, 0.14f), _headlightMat);
+                    new Vector3(-0.58f, 0.31f, 2.11f), Quaternion.identity, new Vector3(0.38f, 0.14f, 0.16f), _lobbyHeadlightMat);
                 CreateVisualMesh(carGo.transform, "HeadlightR", _cubeMesh,
-                    new Vector3( 0.56f, 0.30f, 2.08f), Quaternion.identity, new Vector3(0.32f, 0.11f, 0.14f), _headlightMat);
+                    new Vector3( 0.58f, 0.31f, 2.11f), Quaternion.identity, new Vector3(0.38f, 0.14f, 0.16f), _lobbyHeadlightMat);
+                // Volumetric forward headlight cones tilted slightly down onto the night avenue
+                CreateVisualMesh(carGo.transform, "HeadlightConeL", _searchlightMesh,
+                    new Vector3(-0.58f, 0.31f, 2.16f), Quaternion.Euler(95f, -2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
+                CreateVisualMesh(carGo.transform, "HeadlightConeR", _searchlightMesh,
+                    new Vector3( 0.58f, 0.31f, 2.16f), Quaternion.Euler(95f,  2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
                 CreateVisualMesh(carGo.transform, "TaillightL", _cubeMesh,
-                    new Vector3(-0.56f, 0.34f, -2.08f), Quaternion.identity, new Vector3(0.38f, 0.09f, 0.12f), _taillightMat);
+                    new Vector3(-0.56f, 0.34f, -2.11f), Quaternion.identity, new Vector3(0.42f, 0.11f, 0.14f), _taillightMat);
                 CreateVisualMesh(carGo.transform, "TaillightR", _cubeMesh,
-                    new Vector3( 0.56f, 0.34f, -2.08f), Quaternion.identity, new Vector3(0.38f, 0.09f, 0.12f), _taillightMat);
+                    new Vector3( 0.56f, 0.34f, -2.11f), Quaternion.identity, new Vector3(0.42f, 0.11f, 0.14f), _taillightMat);
                 CreateVisualMesh(carGo.transform, "HeadWash", _quadMesh,
-                    new Vector3(0f, -0.14f, 3.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.8f, 4.8f, 1f), _headlightWashMat);
+                    new Vector3(0f, -0.14f, 4.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.6f, 6.8f, 1f), _lobbyHeadlightWashMat);
                 CreateVisualMesh(carGo.transform, "TailWash", _quadMesh,
-                    new Vector3(0f, -0.14f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.4f, 3.4f, 1f), _taillightWashMat);
+                    new Vector3(0f, -0.14f, -3.4f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.6f, 3.8f, 1f), _taillightWashMat);
 
                 _lobbyCars[i] = new LobbyStreetCar
                 {
                     Root = carGo.transform,
-                    LaneX = laneX,
-                    TravelZ = startZ,
-                    Direction = dir,
-                    Speed = speed,
+                    LaneX = sp.laneX,
+                    TravelZ = sp.startZ,
+                    Direction = sp.dir,
+                    Speed = sp.speed,
                     Span = span
+                };
+            }
+        }
+
+        private void BuildLobbySidewalkPedestrians()
+        {
+            var pedRoot = new GameObject("LobbySidewalkPedestrians").transform;
+            pedRoot.SetParent(_lifeRoot, false);
+
+            // 6 animated walking night pedestrians on the west lobby sidewalk (X = -15.2..-17.4, Y = -3.95, Z = -16..+16)
+            // Positioned cleanly away from benches/planters so 4 are immediately visible through lobby glass on frame 0
+            const float span = 16f;
+            var specs = new (float laneX, float startZ, float dir, float speed, float phase, int coatIdx, int accentIdx, bool hasBag)[]
+            {
+                (-17.30f, -3.0f,  1f, 1.32f, 0.4f, 0, 0, true),
+                (-17.10f,  0.9f, -1f, 1.24f, 1.9f, 1, 1, false),
+                (-15.25f,  4.4f,  1f, 1.18f, 3.1f, 2, 2, true),
+                (-17.40f, -7.4f,  1f, 1.38f, 4.5f, 1, 0, true),
+                (-15.20f, -5.4f, -1f, 1.26f, 2.6f, 0, 2, false),
+                (-17.20f,  9.2f, -1f, 1.22f, 5.2f, 2, 1, true),
+            };
+
+            Material[] coatMats = { _pedCoatCharcoalMat, _pedCoatNavyMat, _pedCoatEspressoMat };
+            Material[] accentMats = { _pedAccentAmberMat, _pedAccentTerracottaMat, _pedAccentCreamMat };
+
+            _lobbyPedestrians = new LobbyPedestrian[specs.Length];
+
+            for (int i = 0; i < specs.Length; i++)
+            {
+                var sp = specs[i];
+                Material coatMat = coatMats[sp.coatIdx % coatMats.Length];
+                Material accentMat = accentMats[sp.accentIdx % accentMats.Length];
+
+                var go = new GameObject($"NightPedestrian_{i}");
+                go.transform.SetParent(pedRoot, false);
+                go.transform.position = new Vector3(sp.laneX, -3.95f, sp.startZ);
+                go.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, sp.dir), Vector3.up);
+
+                // Body pivot for subtle vertical step bob
+                var bodyPivot = new GameObject("BodyPivot").transform;
+                bodyPivot.SetParent(go.transform, false);
+
+                float initSwing = Mathf.Sin(sp.phase);
+                bodyPivot.localPosition = new Vector3(0f, Mathf.Abs(initSwing) * 0.036f, 0f);
+
+                // Left & Right Legs (hip pivots at Y = 0.82)
+                var leftLegPivot = new GameObject("LeftLegPivot").transform;
+                leftLegPivot.SetParent(bodyPivot, false);
+                leftLegPivot.localPosition = new Vector3(-0.10f, 0.82f, 0f);
+                leftLegPivot.localRotation = Quaternion.Euler(initSwing * 22f, 0f, 0f);
+                CreateVisualMesh(leftLegPivot, "LegMesh", _capsuleMesh,
+                    new Vector3(0f, -0.40f, 0f), Quaternion.identity, new Vector3(0.14f, 0.42f, 0.15f), _pedTrouserMat);
+
+                var rightLegPivot = new GameObject("RightLegPivot").transform;
+                rightLegPivot.SetParent(bodyPivot, false);
+                rightLegPivot.localPosition = new Vector3(0.10f, 0.82f, 0f);
+                rightLegPivot.localRotation = Quaternion.Euler(-initSwing * 22f, 0f, 0f);
+                CreateVisualMesh(rightLegPivot, "LegMesh", _capsuleMesh,
+                    new Vector3(0f, -0.40f, 0f), Quaternion.identity, new Vector3(0.14f, 0.42f, 0.15f), _pedTrouserMat);
+
+                // Tailored dark winter overcoat (lower skirt + upper torso)
+                CreateVisualMesh(bodyPivot, "CoatSkirt", _cubeMesh,
+                    new Vector3(0f, 0.86f, 0f), Quaternion.identity, new Vector3(0.38f, 0.42f, 0.24f), coatMat);
+                CreateVisualMesh(bodyPivot, "CoatTorso", _cubeMesh,
+                    new Vector3(0f, 1.24f, 0f), Quaternion.identity, new Vector3(0.42f, 0.44f, 0.24f), coatMat);
+
+                // Warm scarf collar + hanging front tail
+                CreateVisualMesh(bodyPivot, "WarmScarfCollar", _cubeMesh,
+                    new Vector3(0f, 1.47f, 0.01f), Quaternion.identity, new Vector3(0.26f, 0.11f, 0.23f), accentMat);
+                CreateVisualMesh(bodyPivot, "WarmScarfTail", _cubeMesh,
+                    new Vector3(0.06f, 1.27f, 0.13f), Quaternion.Euler(0f, 0f, -6f), new Vector3(0.09f, 0.32f, 0.05f), accentMat);
+
+                // Head + dark hair cap
+                CreateVisualMesh(bodyPivot, "Head", _sphereMesh,
+                    new Vector3(0f, 1.64f, 0f), Quaternion.identity, new Vector3(0.21f, 0.24f, 0.22f), _pedSkinMat);
+                CreateVisualMesh(bodyPivot, "HairCap", _sphereMesh,
+                    new Vector3(0f, 1.69f, -0.02f), Quaternion.identity, new Vector3(0.22f, 0.18f, 0.23f), _pedHairMat);
+
+                // Left & Right Arms (shoulder pivots at Y = 1.40)
+                var leftArmPivot = new GameObject("LeftArmPivot").transform;
+                leftArmPivot.SetParent(bodyPivot, false);
+                leftArmPivot.localPosition = new Vector3(-0.25f, 1.40f, 0f);
+                leftArmPivot.localRotation = Quaternion.Euler(-initSwing * 15f, 0f, 0f);
+                CreateVisualMesh(leftArmPivot, "ArmMesh", _capsuleMesh,
+                    new Vector3(0f, -0.27f, 0f), Quaternion.identity, new Vector3(0.11f, 0.30f, 0.11f), coatMat);
+
+                var rightArmPivot = new GameObject("RightArmPivot").transform;
+                rightArmPivot.SetParent(bodyPivot, false);
+                rightArmPivot.localPosition = new Vector3(0.25f, 1.40f, 0f);
+                rightArmPivot.localRotation = Quaternion.Euler(initSwing * 15f, 0f, 0f);
+                CreateVisualMesh(rightArmPivot, "ArmMesh", _capsuleMesh,
+                    new Vector3(0f, -0.27f, 0f), Quaternion.identity, new Vector3(0.11f, 0.30f, 0.11f), coatMat);
+
+                // Optional warm-accented shoulder bag / briefcase
+                if (sp.hasBag)
+                {
+                    CreateVisualMesh(rightArmPivot, "ShoulderBag", _cubeMesh,
+                        new Vector3(0.06f, -0.46f, 0.04f), Quaternion.identity, new Vector3(0.12f, 0.26f, 0.30f), accentMat);
+                }
+
+                _lobbyPedestrians[i] = new LobbyPedestrian
+                {
+                    Root = go.transform,
+                    BodyPivot = bodyPivot,
+                    LeftLeg = leftLegPivot,
+                    RightLeg = rightLegPivot,
+                    LeftArm = leftArmPivot,
+                    RightArm = rightArmPivot,
+                    LaneX = sp.laneX,
+                    TravelZ = sp.startZ,
+                    Direction = sp.dir,
+                    Speed = sp.speed,
+                    Span = span,
+                    Phase = sp.phase
                 };
             }
         }

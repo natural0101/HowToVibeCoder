@@ -149,12 +149,12 @@ namespace HowToVibeCoder.Editor
                 File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
             }
 
-            // 1. Lobby entrance glass looking out at dark wet-granite night plaza + passing cars + crisp 2K towers
-            Shot("skyline_lobby_glass", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-16.0f, -2.0f, 1.5f), 64f);
-            // 2. Panoramic wing looking directly out at crisp 2K skyscrapers + media facades + aerial life
+            // 1. Lobby entrance glass looking out at rich living night street (portico, trees, bus stop, traffic light, storefronts, cars)
+            Shot("skyline_lobby_glass", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-18.0f, -2.1f, -0.5f), 64f);
+            // 2. Reception & Veronika with calm balanced lighting (zero yellow glare!)
+            Shot("reception_veronika_calm", new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f);
+            // 3. Panoramic wing looking directly out at crisp 2K skyscrapers + calm office lighting
             Shot("skyline_panoramic_view", new Vector3(11.5f, 1.80f, 6.5f), new Vector3(36.0f, 4.5f, -22.0f), 62f);
-            // 3. North panoramic glass closeup on skyscrapers & glowing horizon
-            Shot("skyline_north_closeup", new Vector3(0.0f, 2.2f, -11.0f), new Vector3(-12.0f, 6.5f, -68.0f), 58f);
 
             camera.targetTexture = null;
             RenderTexture.active = null;

@@ -426,8 +426,20 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        public static void CaptureOnly()
+        {
+            if (Application.isBatchMode) { AudioListener.pause = true; AudioListener.volume = 0f; }
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            CaptureVerificationShots();
+        }
+
         private static void CaptureVerificationShots()
         {
+            // Temporarily disable realtime ReflectionProbes during batchmode Camera.Render() to avoid URP RenderGraph ZBinningJob collision
+            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
+            var prevEnabled = new bool[probes.Length];
+            for (int i = 0; i < probes.Length; i++) { prevEnabled[i] = probes[i].enabled; probes[i].enabled = false; }
+
             string dir = "Screenshots/Overnight_Audit";
             Directory.CreateDirectory(dir);
             var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
@@ -461,6 +473,7 @@ namespace HowToVibeCoder.Editor
             RenderTexture.active = null;
             RenderTexture.ReleaseTemporary(rt);
             UnityEngine.Object.DestroyImmediate(pixels);
+            for (int i = 0; i < probes.Length; i++) { if (probes[i] != null) probes[i].enabled = prevEnabled[i]; }
         }
 
         private static GameObject CreateBox(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)
