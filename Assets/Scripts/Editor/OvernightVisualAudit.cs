@@ -105,6 +105,65 @@ namespace HowToVibeCoder.Editor
             Debug.Log("[OvernightVisualAudit] PolishAndCaptureF1 complete: 5 shots saved.");
         }
 
+        public static void ApplySkylineAndCapture()
+        {
+            AssetDatabase.ImportAsset("Assets/Materials/Generated/SkylineWindows.png", ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset("Assets/Models/Hero/Hero90s_Unity.glb", ImportAssetOptions.ForceUpdate);
+            Floor1VisualFixPatcher.ApplyAll();
+
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
+            // Keep LobbyFloorDirectory_2026 clean offset
+            var dirStand = GameObject.Find("LobbyFloorDirectory_2026");
+            if (dirStand != null)
+            {
+                dirStand.transform.position = new Vector3(-8.45f, dirStand.transform.position.y, dirStand.transform.position.z);
+                dirStand.transform.localScale = new Vector3(0.86f, 0.86f, 1f);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+
+            // Spawn temporary CitySkylineLife preview so screenshots show runtime media facades, aerial craft & lobby traffic
+            var tempGo = new GameObject("_TempSkylinePreview");
+            var life = tempGo.AddComponent<HowToVibeCoder.Core.CitySkylineLife>();
+            life.BuildCityLifeIfNeeded();
+
+            string dir = "Screenshots/Overnight_Audit";
+            Directory.CreateDirectory(dir);
+            var camera = Camera.main;
+            if (camera == null) camera = Object.FindFirstObjectByType<Camera>();
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+            void Shot(string name, Vector3 pos, Vector3 aim, float fov)
+            {
+                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                camera.targetTexture = rt;
+                camera.aspect = 16f / 9f;
+                camera.fieldOfView = fov;
+                camera.farClipPlane = 1150f;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                pixels.Apply();
+                File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
+            }
+
+            // 1. Lobby entrance glass looking out at dark wet-granite night plaza + passing cars + crisp 2K towers
+            Shot("skyline_lobby_glass", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-16.0f, -2.0f, 1.5f), 64f);
+            // 2. Panoramic wing looking directly out at crisp 2K skyscrapers + media facades + aerial life
+            Shot("skyline_panoramic_view", new Vector3(11.5f, 1.80f, 6.5f), new Vector3(36.0f, 4.5f, -22.0f), 62f);
+            // 3. North panoramic glass closeup on skyscrapers & glowing horizon
+            Shot("skyline_north_closeup", new Vector3(0.0f, 2.2f, -11.0f), new Vector3(-12.0f, 6.5f, -68.0f), 58f);
+
+            camera.targetTexture = null;
+            RenderTexture.active = null;
+            RenderTexture.ReleaseTemporary(rt);
+            Object.DestroyImmediate(pixels);
+            Object.DestroyImmediate(tempGo);
+            Debug.Log("[OvernightVisualAudit] ApplySkylineAndCapture complete: 3 shots saved.");
+        }
+
         public static void CaptureUpperFloors()
         {
             string dir = "Screenshots/Overnight_Audit";

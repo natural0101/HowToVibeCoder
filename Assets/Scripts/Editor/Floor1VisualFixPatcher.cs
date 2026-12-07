@@ -355,24 +355,85 @@ namespace HowToVibeCoder.Editor
                     var cityRoot = new GameObject("LobbyNightCityBackdrop").transform;
                     cityRoot.SetParent(hall.transform, false);
 
-                    // Illuminated Moscow-City towers visible directly through the west lobby glass doors
+                    // Illuminated 2026 Moscow-City towers visible directly through the west lobby glass doors
+                    var darkWetGranite = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/LobbyWetNightGranite.mat");
+                    if (darkWetGranite == null)
+                    {
+                        darkWetGranite = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(14, 17, 24, 255), 0.18f, 0.84f);
+                        darkWetGranite.name = "LobbyWetNightGranite";
+                        AssetDatabase.CreateAsset(darkWetGranite, $"{MaterialsDir}/LobbyWetNightGranite.mat");
+                    }
+                    var warmBollardGlow = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/LobbyBollardWarmGlow.mat");
+                    if (warmBollardGlow == null)
+                    {
+                        warmBollardGlow = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(255, 210, 140, 255), 0.05f, 0.5f, new Color(2.8f, 1.9f, 0.95f));
+                        warmBollardGlow.name = "LobbyBollardWarmGlow";
+                        AssetDatabase.CreateAsset(warmBollardGlow, $"{MaterialsDir}/LobbyBollardWarmGlow.mat");
+                    }
+                    var cyanFacadeAccent = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/SkylineMediaCyan.mat");
+                    if (cyanFacadeAccent == null)
+                    {
+                        cyanFacadeAccent = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(110, 215, 255, 255), 0.1f, 0.7f, new Color(0.75f, 1.85f, 2.65f));
+                        cyanFacadeAccent.name = "SkylineMediaCyan";
+                        AssetDatabase.CreateAsset(cyanFacadeAccent, $"{MaterialsDir}/SkylineMediaCyan.mat");
+                    }
+
                     var towers = new (Vector3 pos, Vector3 size, bool cool)[]
                     {
-                        (new Vector3(-34f,  6f, -12f), new Vector3(8.5f, 44f, 9.5f), false),
-                        (new Vector3(-42f, 12f,   0f), new Vector3(10f,  58f, 11f),  true),
-                        (new Vector3(-36f,  8f,  13f), new Vector3(9f,   48f, 10f),  false),
-                        (new Vector3(-56f, 16f, -22f), new Vector3(12f,  68f, 12f),  true),
-                        (new Vector3(-58f, 18f,  22f), new Vector3(11f,  70f, 12f),  false),
+                        (new Vector3(-36f,  6f, -13f), new Vector3(9.5f, 48f, 10.5f), false),
+                        (new Vector3(-45f, 12f,   0f), new Vector3(11f,  62f, 12f),   true),
+                        (new Vector3(-38f,  8f,  14f), new Vector3(10f,  52f, 11f),   false),
+                        (new Vector3(-58f, 16f, -24f), new Vector3(13f,  72f, 13f),   true),
+                        (new Vector3(-60f, 18f,  24f), new Vector3(12f,  74f, 13f),   false),
                     };
                     for (int i = 0; i < towers.Length; i++)
                     {
                         var t = CreateBox(cityRoot, $"LobbyCityTower_{i}", towers[i].pos, towers[i].size,
                             towers[i].cool ? skyCool : skyWarm, false);
                         t.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+                        // Architectural vertical LED light-fin + podium band on each tower face facing lobby
+                        float faceX = towers[i].pos.x + towers[i].size.x * 0.5f + 0.08f;
+                        var accentMat = towers[i].cool ? cyanFacadeAccent : warmBollardGlow;
+                        var fin = CreateBox(cityRoot, $"LobbyTowerFin_{i}",
+                            new Vector3(faceX, towers[i].pos.y + 1.5f, towers[i].pos.z + towers[i].size.z * 0.42f),
+                            new Vector3(0.14f, towers[i].size.y * 0.82f, 0.24f), accentMat, false);
+                        fin.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+                        // Podium luminous cornice strip visible right at eye level
+                        var cornice = CreateBox(cityRoot, $"LobbyTowerCornice_{i}",
+                            new Vector3(faceX, -0.4f + (i % 2) * 1.1f, towers[i].pos.z),
+                            new Vector3(0.16f, 0.18f, towers[i].size.z * 0.92f), accentMat, false);
+                        cornice.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                     }
-                    // Soft night street plaza rim light outside the glass doors
-                    CreateBox(cityRoot, "LobbyStreetPlaza", new Vector3(-24f, -4.05f, 0f), new Vector3(28f, 0.2f, 36f), mats["graphite"], false);
-                    CreateLight(cityRoot, "LobbyStreetLampGlow", new Vector3(-16f, -0.6f, -1.5f), new Color(0.75f, 0.86f, 1.0f), 6.5f, 18f);
+
+                    // Dark wet-granite night business-center courtyard & avenue outside entrance glass (replaces bare gray slab)
+                    CreateBox(cityRoot, "LobbyStreetPlaza", new Vector3(-24f, -4.05f, 0f), new Vector3(28f, 0.2f, 44f), darkWetGranite, false);
+                    // Glowing architectural curb line & street avenue edge
+                    CreateBox(cityRoot, "LobbyPlazaCurbGlow", new Vector3(-18.5f, -3.90f, 0f), new Vector3(0.16f, 0.08f, 36f), warmBollardGlow, false);
+                    CreateBox(cityRoot, "LobbyAvenueDivider", new Vector3(-26.5f, -3.92f, 0f), new Vector3(0.14f, 0.05f, 40f), cyanFacadeAccent, false);
+
+                    // Sleek architectural night bollards lining the entrance promenade
+                    float[] bollardZs = { -11f, -6.5f, -2.2f, 2.2f, 6.5f, 11f };
+                    for (int b = 0; b < bollardZs.Length; b++)
+                    {
+                        float bz = bollardZs[b];
+                        CreateBox(cityRoot, $"PlazaBollardPost_{b}", new Vector3(-14.2f, -3.45f, bz), new Vector3(0.16f, 0.95f, 0.16f), mats["graphite"], false);
+                        CreateBox(cityRoot, $"PlazaBollardGlow_{b}", new Vector3(-14.2f, -2.96f, bz), new Vector3(0.18f, 0.14f, 0.18f), warmBollardGlow, false);
+                    }
+
+                    // Architectural streetlamp masts + warm pools
+                    float[] lampZs = { -9.5f, 0.5f, 9.5f };
+                    for (int l = 0; l < lampZs.Length; l++)
+                    {
+                        float lz = lampZs[l];
+                        CreateBox(cityRoot, $"StreetLampMast_{l}", new Vector3(-20.2f, -1.2f, lz), new Vector3(0.14f, 5.6f, 0.14f), mats["graphite"], false);
+                        CreateBox(cityRoot, $"StreetLampHead_{l}", new Vector3(-19.5f, 1.55f, lz), new Vector3(1.4f, 0.10f, 0.28f), warmBollardGlow, false);
+                    }
+
+                    // Subtle cool-warm twilight fill (NOT blowing out the wet granite into flat gray!)
+                    CreateLight(cityRoot, "LobbyStreetLampGlow", new Vector3(-16.5f, -0.8f, -1.5f), new Color(1.0f, 0.84f, 0.62f), 2.2f, 14f);
+                    CreateLight(cityRoot, "LobbyAvenueCoolRim", new Vector3(-26.0f, 0.5f, 2.0f), new Color(0.55f, 0.78f, 1.0f), 2.6f, 20f);
                 }
             }
 

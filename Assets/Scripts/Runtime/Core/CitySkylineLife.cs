@@ -84,6 +84,26 @@ namespace HowToVibeCoder.Core
             public float Phase;
         }
 
+        private struct MediaFacadePanel
+        {
+            public MeshRenderer Renderer;
+            public Color BaseA;
+            public Color BaseB;
+            public float Speed;
+            public float Phase;
+            public float BaseIntensity;
+        }
+
+        private struct LobbyStreetCar
+        {
+            public Transform Root;
+            public float LaneX;
+            public float TravelZ;
+            public float Direction;
+            public float Speed;
+            public float Span;
+        }
+
         private bool _built;
         private Transform _lifeRoot;
 
@@ -129,6 +149,9 @@ namespace HowToVibeCoder.Core
         private AerialCraft[] _crafts = Array.Empty<AerialCraft>();
         private SearchlightEntry[] _searchlights = Array.Empty<SearchlightEntry>();
         private HazeLayer[] _hazeLayers = Array.Empty<HazeLayer>();
+        private MediaFacadePanel[] _mediaPanels = Array.Empty<MediaFacadePanel>();
+        private LobbyStreetCar[] _lobbyCars = Array.Empty<LobbyStreetCar>();
+        private Material _mediaFacadeMat;
         private MaterialPropertyBlock _mpb;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -184,7 +207,9 @@ namespace HowToVibeCoder.Core
             BuildCityGroundAndRiver();
             BuildTwilightHorizonRing();
             BuildRooftopCapsAndBeacons();
+            BuildSkyscraperMediaFacades();
             BuildHighwayTraffic();
+            BuildLobbyAvenueTraffic();
             BuildAerialTraffic();
             BuildRooftopSearchlights();
             BuildDriftingTwilightHaze();
@@ -329,6 +354,32 @@ namespace HowToVibeCoder.Core
                 ref readonly var h = ref _hazeLayers[i];
                 float offset = Mathf.Sin(t * h.DriftSpeed + h.Phase) * h.DriftSpan;
                 h.Transform.position = h.Anchor + h.DriftAxis * offset;
+            }
+
+            // 6. Animate Moscow-City skyscraper media-facade light waves & accent bands
+            for (int i = 0; i < _mediaPanels.Length; i++)
+            {
+                ref readonly var p = ref _mediaPanels[i];
+                if (p.Renderer == null) continue;
+                float wave = 0.5f + 0.5f * Mathf.Sin(t * p.Speed + p.Phase);
+                float pulse = p.BaseIntensity * (0.72f + 0.48f * wave);
+                Color col = Color.Lerp(p.BaseA, p.BaseB, wave) * pulse;
+                col.a = 1f;
+                _mpb.Clear();
+                _mpb.SetColor(BaseColorId, col);
+                _mpb.SetColor(ColorId, col);
+                p.Renderer.SetPropertyBlock(_mpb);
+            }
+
+            // 7. Glide passing cars along the street avenue outside the west lobby glass
+            for (int i = 0; i < _lobbyCars.Length; i++)
+            {
+                ref var lc = ref _lobbyCars[i];
+                if (lc.Root == null) continue;
+                lc.TravelZ += lc.Direction * lc.Speed * dt;
+                if (lc.TravelZ > lc.Span) lc.TravelZ -= lc.Span * 2f;
+                else if (lc.TravelZ < -lc.Span) lc.TravelZ += lc.Span * 2f;
+                lc.Root.position = new Vector3(lc.LaneX, -3.72f, lc.TravelZ);
             }
         }
 
@@ -630,6 +681,9 @@ namespace HowToVibeCoder.Core
             _hvacMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(46, 52, 64, 255), 0.32f, 0.28f));
             _hvacMat.name = "SkyscraperRooftopHVAC";
+
+            _mediaFacadeMat = Track(CreateUnlitHdrMaterial(new Color(0.85f, 1.25f, 1.65f, 1f)));
+            _mediaFacadeMat.name = "SkyscraperMediaFacadeHDR";
 
             _mastMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(118, 126, 138, 255), 0.65f, 0.45f));
@@ -1259,6 +1313,131 @@ namespace HowToVibeCoder.Core
             _beacons = beacons.ToArray();
         }
 
+        private void BuildSkyscraperMediaFacades()
+        {
+            var mediaRoot = new GameObject("SkyscraperMediaFacades").transform;
+            mediaRoot.SetParent(_lifeRoot, false);
+
+            // Attach sleek 2026 Moscow-City animated architectural LED cornice/media strips DIRECTLY
+            // onto real exterior skyscraper faces (NEVER floating in mid-air!).
+            var panels = new List<MediaFacadePanel>(32);
+            var allRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var rng = new System.Random(202612);
+
+            Color[] paletteA =
+            {
+                new Color(0.35f, 0.78f, 1.00f),
+                new Color(0.98f, 0.72f, 0.38f),
+                new Color(0.42f, 0.85f, 0.96f),
+                new Color(0.95f, 0.64f, 0.36f),
+            };
+            Color[] paletteB =
+            {
+                new Color(0.95f, 0.68f, 0.36f),
+                new Color(0.45f, 0.84f, 1.00f),
+                new Color(0.68f, 0.56f, 1.00f),
+                new Color(0.38f, 0.88f, 0.82f),
+            };
+
+            for (int i = 0; i < allRenderers.Length && panels.Count < 22; i++)
+            {
+                var r = allRenderers[i];
+                if (r == null || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(_lifeRoot)) continue;
+                string nm = r.name;
+                if (nm.IndexOf("Mast", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    nm.IndexOf("Beacon", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    nm.IndexOf("Crown", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    nm.IndexOf("Lobby", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    nm.IndexOf("Twisting", StringComparison.OrdinalIgnoreCase) >= 0)
+                    continue;
+
+                Bounds b = r.bounds;
+                Vector3 c = b.center;
+                float distXZ = Mathf.Sqrt(c.x * c.x + c.z * c.z);
+                if (distXZ < 46f || distXZ > 155f) continue;
+                if (b.size.y < 18f || b.size.x < 4.5f || b.size.z < 4.5f) continue;
+
+                // Mount a crisp horizontal architectural crown/facade band flush on the side facing the office (0,0,0)
+                bool faceAlongX = Mathf.Abs(c.x) >= Mathf.Abs(c.z);
+                float bandY = Mathf.Clamp(c.y + b.size.y * 0.22f, 4f, b.max.y - 1.5f);
+                Vector3 pos;
+                Vector3 scale;
+                if (faceAlongX)
+                {
+                    float signX = c.x > 0f ? -1f : 1f;
+                    pos = new Vector3(c.x + signX * (b.extents.x + 0.08f), bandY, c.z);
+                    scale = new Vector3(0.14f, 0.36f, Mathf.Clamp(b.size.z * 0.86f, 3.2f, 14f));
+                }
+                else
+                {
+                    float signZ = c.z > 0f ? -1f : 1f;
+                    pos = new Vector3(c.x, bandY, c.z + signZ * (b.extents.z + 0.08f));
+                    scale = new Vector3(Mathf.Clamp(b.size.x * 0.86f, 3.2f, 14f), 0.36f, 0.14f);
+                }
+
+                int palIdx = panels.Count % paletteA.Length;
+                var mr = CreateVisualMesh(mediaRoot, $"TowerMediaBand_{panels.Count}", _cubeMesh,
+                    pos, Quaternion.identity, scale, _mediaFacadeMat);
+                panels.Add(new MediaFacadePanel
+                {
+                    Renderer = mr,
+                    BaseA = paletteA[palIdx],
+                    BaseB = paletteB[palIdx],
+                    Speed = 0.38f + 0.24f * (float)rng.NextDouble(),
+                    Phase = (float)rng.NextDouble() * 6.28f,
+                    BaseIntensity = 1.45f
+                });
+            }
+
+            _mediaPanels = panels.ToArray();
+        }
+
+        private void BuildLobbyAvenueTraffic()
+        {
+            var avenueRoot = new GameObject("LobbyAvenuePassingCars").transform;
+            avenueRoot.SetParent(_lifeRoot, false);
+
+            // 6 sleek low-profile night cars gliding along the outer avenue beyond the lobby plaza (X = -27.5 & -31.0, Y = -3.72)
+            const int count = 6;
+            const float span = 44f;
+            _lobbyCars = new LobbyStreetCar[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                float dir = (i % 2 == 0) ? 1f : -1f;
+                float laneX = (dir > 0f) ? -27.5f : -31.0f;
+                float startZ = -span + (i / (float)count) * (span * 2f);
+                float speed = 13.5f + (i % 3) * 2.8f;
+
+                var carGo = new GameObject($"LobbyStreetCar_{i}");
+                carGo.transform.SetParent(avenueRoot, false);
+                carGo.transform.position = new Vector3(laneX, -3.72f, startZ);
+                carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, dir), Vector3.up);
+
+                // Sleek low-slung dark executive silhouette + crisp luminous light streaks
+                CreateVisualMesh(carGo.transform, "Body", _cubeMesh,
+                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.52f, 0.44f, 3.6f), _carBodyMat);
+                CreateVisualMesh(carGo.transform, "HeadlightStreak", _cubeMesh,
+                    new Vector3(0f, 0.28f, 2.05f), Quaternion.identity, new Vector3(1.32f, 0.14f, 0.95f), _headlightMat);
+                CreateVisualMesh(carGo.transform, "TaillightBar", _cubeMesh,
+                    new Vector3(0f, 0.32f, -1.92f), Quaternion.identity, new Vector3(1.42f, 0.12f, 0.45f), _taillightMat);
+                CreateVisualMesh(carGo.transform, "HeadWash", _quadMesh,
+                    new Vector3(0f, -0.18f, 3.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.2f, 5.2f, 1f), _headlightWashMat);
+                CreateVisualMesh(carGo.transform, "TailWash", _quadMesh,
+                    new Vector3(0f, -0.18f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.8f, 3.8f, 1f), _taillightWashMat);
+
+                _lobbyCars[i] = new LobbyStreetCar
+                {
+                    Root = carGo.transform,
+                    LaneX = laneX,
+                    TravelZ = startZ,
+                    Direction = dir,
+                    Speed = speed,
+                    Span = span
+                };
+            }
+        }
+
         private void BuildHighwayTraffic()
         {
             var trafficRoot = new GameObject("TwilightHighwayTraffic").transform;
@@ -1340,7 +1519,8 @@ namespace HowToVibeCoder.Core
             var aerialRoot = new GameObject("SkylineAerialLife").transform;
             aerialRoot.SetParent(_lifeRoot, false);
 
-            // 8 cruising sleek 2026 executive eVTOLs / helicopters weaving outside all 4 window faces
+            // 12 cruising sleek 2026 executive eVTOLs / delivery drones weaving outside all 4 window faces
+            // (including 4 closer mid-altitude craft at eye level right outside Floor 1 panoramic glass!)
             var specs = new (Vector3 center, float rx, float rz, float bob, float speed, float phase, bool fig8, float scale)[]
             {
                 (new Vector3(-72f, 12.5f, -58f), 26f, 22f, 1.4f, 0.22f, 0.0f, true,  1.05f),
@@ -1351,6 +1531,11 @@ namespace HowToVibeCoder.Core
                 (new Vector3( 12f, 26.0f,  86f), 44f, 18f, 2.0f, 0.14f, 5.2f, false, 1.30f),
                 (new Vector3(-68f,  4.8f, -12f), 14f, 28f, 0.9f, 0.27f, 1.9f, false, 0.95f),
                 (new Vector3( 66f,  9.5f, -18f), 15f, 32f, 1.1f, 0.23f, 3.1f, true,  1.05f),
+                // Closer Floor 1 eye-level aerial life (clearly visible through panoramic windows!)
+                (new Vector3(  0f,  4.2f, -46f), 32f,  7f, 0.8f, 0.26f, 0.7f, false, 0.92f),
+                (new Vector3(-48f,  3.6f,   4f),  7f, 24f, 0.7f, 0.28f, 2.5f, false, 0.88f),
+                (new Vector3( 49f,  5.0f,   2f),  7f, 26f, 0.8f, 0.24f, 4.1f, true,  0.90f),
+                (new Vector3(  4f,  6.2f,  48f), 30f,  8f, 0.9f, 0.22f, 5.4f, false, 0.95f),
             };
 
             _crafts = new AerialCraft[specs.Length];
