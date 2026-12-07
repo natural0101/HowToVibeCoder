@@ -326,8 +326,55 @@ namespace HowToVibeCoder.Editor
                 bool isArch = fn.Contains("Architectural");
                 Color col = isArch
                     ? new Color(0.28f, 0.48f, 0.46f, 0.14f)
-                    : new Color(0.16f, 0.25f, 0.38f, 0.14f);
-                ConfigureClearGlassMaterial(mat, col, 0.94f, 0.12f);
+                    : new Color(0.14f, 0.22f, 0.34f, 0.08f);
+                // Disable harsh mirror reflection of interior ceiling tiles on entrance glass
+                ConfigureClearGlassMaterial(mat, col, isArch ? 0.55f : 0.18f, 0.04f);
+                if (mat.HasProperty("_EnvironmentReflections")) mat.SetFloat("_EnvironmentReflections", isArch ? 0.4f : 0f);
+                if (mat.HasProperty("_GlossyReflections")) mat.SetFloat("_GlossyReflections", isArch ? 0.4f : 0f);
+                if (mat.HasProperty("_SpecularHighlights")) mat.SetFloat("_SpecularHighlights", isArch ? 0.5f : 0.15f);
+                EditorUtility.SetDirty(mat);
+            }
+            if (mats.TryGetValue("clear_glass", out var cgMat) && cgMat != null)
+            {
+                ConfigureClearGlassMaterial(cgMat, new Color(0.14f, 0.22f, 0.34f, 0.07f), 0.16f, 0.03f);
+                if (cgMat.HasProperty("_EnvironmentReflections")) cgMat.SetFloat("_EnvironmentReflections", 0f);
+                if (cgMat.HasProperty("_GlossyReflections")) cgMat.SetFloat("_GlossyReflections", 0f);
+                if (cgMat.HasProperty("_SpecularHighlights")) cgMat.SetFloat("_SpecularHighlights", 0.12f);
+                EditorUtility.SetDirty(cgMat);
+            }
+
+            // Apply crisp 2K MoscowCitySkyline window facades to any blank cream/white HeroSkyline towers outside panoramic glass
+            if (mats.TryGetValue("skyline", out var heroSkyWarm))
+            {
+                var heroSkyCool = mats.ContainsKey("skyline_cool") ? mats["skyline_cool"] : heroSkyWarm;
+                int upgradedHeroTowers = 0;
+                foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                {
+                    if (r == null) continue;
+                    string rootPath = r.transform.root != null ? r.transform.root.name : r.name;
+                    string nm = r.name;
+                    bool isHeroSky = nm.IndexOf("HeroSkyline", StringComparison.OrdinalIgnoreCase) >= 0
+                        || rootPath.IndexOf("HeroSkyline", StringComparison.OrdinalIgnoreCase) >= 0
+                        || nm.IndexOf("f1_skyline", StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!isHeroSky) continue;
+                    var shared = r.sharedMaterials;
+                    bool changed = false;
+                    for (int m = 0; m < shared.Length; m++)
+                    {
+                        var sm = shared[m];
+                        string mn = sm != null ? sm.name.ToLowerInvariant() : "";
+                        if (mn.Contains("frame") || mn.Contains("mullion") || mn.Contains("dark") || mn.Contains("steel")) continue;
+                        shared[m] = (upgradedHeroTowers % 2 == 0) ? heroSkyWarm : heroSkyCool;
+                        changed = true;
+                    }
+                    if (changed)
+                    {
+                        r.sharedMaterials = shared;
+                        EditorUtility.SetDirty(r);
+                        upgradedHeroTowers++;
+                    }
+                }
+                Debug.Log($"[Floor1VisualFixPatcher] Upgraded {upgradedHeroTowers} HeroSkyline tower renderers to crisp 2K glass facades.");
             }
 
             var hall = GameObject.Find("Floor1_GroundHallAndTechStairs");
@@ -355,14 +402,26 @@ namespace HowToVibeCoder.Editor
                     var cityRoot = new GameObject("LobbyNightCityBackdrop").transform;
                     cityRoot.SetParent(hall.transform, false);
 
-                    // Illuminated 2026 Moscow-City towers visible directly through the west lobby glass doors
+                    // Real 2K textured night granite sidewalk + curb + asphalt avenue + crosswalk outside entrance glass
+                    AssetDatabase.ImportAsset($"{MaterialsDir}/LobbyNightStreetGround.png", ImportAssetOptions.ForceUpdate);
+                    var streetTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{MaterialsDir}/LobbyNightStreetGround.png");
                     var darkWetGranite = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/LobbyWetNightGranite.mat");
                     if (darkWetGranite == null)
                     {
-                        darkWetGranite = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(14, 17, 24, 255), 0.18f, 0.84f);
+                        darkWetGranite = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(255, 255, 255, 255), 0.04f, 0.28f);
                         darkWetGranite.name = "LobbyWetNightGranite";
                         AssetDatabase.CreateAsset(darkWetGranite, $"{MaterialsDir}/LobbyWetNightGranite.mat");
                     }
+                    if (darkWetGranite.HasProperty("_BaseColor")) darkWetGranite.SetColor("_BaseColor", streetTex != null ? Color.white : new Color32(26, 28, 34, 255));
+                    if (streetTex != null && darkWetGranite.HasProperty("_BaseMap"))
+                    {
+                        darkWetGranite.SetTexture("_BaseMap", streetTex);
+                        darkWetGranite.SetTextureScale("_BaseMap", new Vector2(1f, 1.4f));
+                    }
+                    if (darkWetGranite.HasProperty("_Metallic")) darkWetGranite.SetFloat("_Metallic", 0.04f);
+                    if (darkWetGranite.HasProperty("_Smoothness")) darkWetGranite.SetFloat("_Smoothness", 0.28f);
+                    if (darkWetGranite.HasProperty("_EnvironmentReflections")) darkWetGranite.SetFloat("_EnvironmentReflections", 0.12f);
+                    EditorUtility.SetDirty(darkWetGranite);
                     var warmBollardGlow = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/LobbyBollardWarmGlow.mat");
                     if (warmBollardGlow == null)
                     {
@@ -651,33 +710,46 @@ namespace HowToVibeCoder.Editor
         // =========================================================================
         private static void UpgradeFloor1LightingAndRemoveDuplicateCoffee(Scene scene)
         {
-            // Bright modern 2026 architectural ambient (no gloomy half-darkness or black holes!)
+            // Harmonious 2026 architectural ambient: balanced twilight-cool sky + warm-neutral office bounce,
+            // zero pitch-black shadow holes and zero nuclear white overexposure!
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color32(168, 174, 186, 255);
-            RenderSettings.ambientEquatorColor = new Color32(198, 182, 162, 255);
-            RenderSettings.ambientGroundColor = new Color32(118, 108, 98, 255);
-            RenderSettings.fogDensity = 0.0022f;
+            RenderSettings.ambientSkyColor = new Color32(142, 148, 162, 255);
+            RenderSettings.ambientEquatorColor = new Color32(158, 146, 134, 255);
+            RenderSettings.ambientGroundColor = new Color32(104, 96, 88, 255);
+            RenderSettings.fogDensity = 0.0018f;
 
-            // Update Post-Processing Profile for crisp bright 2026 IT office
+            // Balanced ACES Post-Processing Profile: smooth highlight rolloff, zero blown-out ceilings
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ProfilePath);
             if (profile != null)
             {
                 if (profile.TryGet<ColorAdjustments>(out var colorAdj))
                 {
-                    colorAdj.postExposure.Override(0.42f);
-                    colorAdj.contrast.Override(10f);
-                    colorAdj.saturation.Override(8f);
+                    colorAdj.postExposure.Override(0.08f);
+                    colorAdj.contrast.Override(6f);
+                    colorAdj.saturation.Override(6f);
                     EditorUtility.SetDirty(colorAdj);
+                }
+                if (profile.TryGet<Bloom>(out var bloom))
+                {
+                    bloom.threshold.Override(1.18f);
+                    bloom.intensity.Override(0.22f);
+                    EditorUtility.SetDirty(bloom);
+                }
+                if (profile.TryGet<Tonemapping>(out var tonemap))
+                {
+                    tonemap.mode.Override(TonemappingMode.ACES);
+                    EditorUtility.SetDirty(tonemap);
                 }
                 if (profile.TryGet<Vignette>(out var vig))
                 {
-                    vig.intensity.Override(0.08f);
+                    vig.intensity.Override(0.06f);
                     EditorUtility.SetDirty(vig);
                 }
                 EditorUtility.SetDirty(profile);
             }
 
-            // Tune existing lights across the scene
+            // Harmonize ALL existing scene lights into a cohesive 3500K architectural range (no 10..28 nuclear hotspots!)
+            Color warmOffice3500K = new Color(1.0f, 0.93f, 0.84f);
             int lightsBoosted = 0;
             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
             {
@@ -686,115 +758,131 @@ namespace HowToVibeCoder.Editor
 
                 if (l.type == LightType.Directional)
                 {
-                    l.intensity = Mathf.Max(l.intensity, 1.85f);
-                    l.shadowStrength = 0.58f;
+                    l.intensity = 1.15f;
+                    l.shadowStrength = 0.45f;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "Accent_VeronikaReceptionKey")
                 {
-                    l.intensity = 10.5f;
-                    l.range = 9.0f;
+                    l.intensity = 4.2f;
+                    l.range = 10.5f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "Accent_VeronikaBackdropWash")
                 {
-                    l.intensity = 3.6f;
-                    l.range = 6.0f;
+                    l.intensity = 2.4f;
+                    l.range = 7.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm.StartsWith("WallSconceLight_", StringComparison.Ordinal))
                 {
-                    l.intensity = 2.4f;
-                    l.range = 5.8f;
+                    l.intensity = 1.8f;
+                    l.range = 6.5f;
+                    l.color = new Color(1.0f, 0.90f, 0.78f);
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm.StartsWith("FoyerEntrance_Key", StringComparison.Ordinal))
                 {
-                    l.intensity = 10.5f;
-                    l.range = 13.5f;
+                    l.intensity = 4.2f;
+                    l.range = 14.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "WingWorkstationKey")
                 {
-                    l.intensity = 9.8f;
-                    l.range = 16.5f;
+                    l.intensity = 4.4f;
+                    l.range = 18.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm.StartsWith("PendantLight_", StringComparison.Ordinal))
                 {
-                    l.intensity = Mathf.Clamp(l.intensity * 1.45f, 6.8f, 14.5f);
-                    l.range = Mathf.Max(l.range, 13.0f);
+                    l.intensity = Mathf.Clamp(l.intensity, 2.8f, 4.5f);
+                    l.range = Mathf.Max(l.range, 14.0f);
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "HallWash")
                 {
-                    l.intensity = 6.8f;
-                    l.range = 9.5f;
+                    l.intensity = 3.4f;
+                    l.range = 11.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "RecessedDownlight")
                 {
-                    l.intensity = 4.2f;
-                    l.range = 6.5f;
+                    l.intensity = 2.6f;
+                    l.range = 8.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm == "StairWallWash" || nm == "LandingWash")
                 {
-                    l.intensity = 4.6f;
-                    l.range = 7.5f;
+                    l.intensity = 3.2f;
+                    l.range = 9.0f;
+                    l.color = warmOffice3500K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
                 else if (nm.StartsWith("LobbyCeilingUplight_", StringComparison.Ordinal))
                 {
-                    l.intensity = Mathf.Max(l.intensity, 28f);
-                    l.range = Mathf.Max(l.range, 28f);
+                    l.intensity = 4.5f;
+                    l.range = 20.0f;
+                    l.color = warmOffice3500K;
+                    EditorUtility.SetDirty(l);
+                    lightsBoosted++;
+                }
+                else if (l.intensity > 6.5f && !nm.Contains("Sun") && !nm.Contains("Street"))
+                {
+                    // Catch-all safety clamp so NO stray un-named point/spot light creates a blinding hotspot
+                    l.intensity = 4.8f;
+                    l.range = Mathf.Max(l.range, 12.0f);
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
             }
 
-            // Add idempotent bright 2026 office fill rig (Veronika face key, carpet, shelves, openspace, panoramic wings)
+            // Idempotent soft even 3500K office fill rig — overlapping wide ranges for seamless lighting harmony
             var existingRig = GameObject.Find("Floor1_BrightOfficeLightRig");
             if (existingRig != null) UnityEngine.Object.DestroyImmediate(existingRig);
 
             var lightRig = new GameObject("Floor1_BrightOfficeLightRig").transform;
-            // Dedicated soft warm studio key light illuminating Veronika's face, desk & backdrop shelves
-            var faceSpot = CreateLight(lightRig, "VeronikaFaceHeroKey", new Vector3(0f, 2.35f, 12.10f), new Color(1f, 0.95f, 0.88f), 5.6f, 5.5f);
+            var faceSpot = CreateLight(lightRig, "VeronikaFaceHeroKey", new Vector3(0f, 2.35f, 12.10f), new Color(1f, 0.94f, 0.86f), 3.0f, 5.2f);
             faceSpot.type = LightType.Spot;
-            faceSpot.spotAngle = 82f;
-            faceSpot.innerSpotAngle = 46f;
+            faceSpot.spotAngle = 76f;
+            faceSpot.innerSpotAngle = 44f;
             faceSpot.transform.LookAt(new Vector3(0f, 1.55f, 14.35f));
 
-            // Bright modern 3400K architectural office overhead fills across Lobby, Openspace, and Panoramic Galleries
             var fillPositions = new (string name, Vector3 pos, float intensity, float range)[]
             {
-                ("OfficeFill_LobbyCarpet",    new Vector3(  0f, 4.4f,  9.2f), 11.5f, 18f),
-                ("OfficeFill_ArsenalShelves", new Vector3( -6f, 3.8f, 13.5f),  8.5f, 14f),
-                ("OfficeFill_CoffeeBar",      new Vector3(  4f, 3.8f, 12.0f),  8.0f, 14f),
-                ("OfficeFill_CenterOpen",     new Vector3(  0f, 4.8f, -2.0f), 12.0f, 20f),
-                ("OfficeFill_NorthAtrium",    new Vector3(  0f, 5.0f,-16.0f),  9.0f, 18f),
-                ("OfficeFill_WestWingN",      new Vector3(-22f, 4.8f,-14.0f), 11.0f, 20f),
-                ("OfficeFill_WestWingS",      new Vector3(-22f, 4.8f,  6.0f), 11.0f, 20f),
-                ("OfficeFill_EastWingN",      new Vector3( 22f, 4.8f,-14.0f), 11.0f, 20f),
-                ("OfficeFill_EastWingS",      new Vector3( 22f, 4.8f,  6.0f), 11.0f, 20f),
-                ("OfficeFill_EastGallery",    new Vector3( 32f, 4.6f, -4.0f), 10.5f, 20f),
-                ("OfficeFill_SouthGalleryW",  new Vector3(-22f, 4.6f, 29.0f), 11.5f, 22f),
-                ("OfficeFill_SouthGalleryC",  new Vector3(  0f, 4.6f, 29.0f), 11.5f, 22f),
-                ("OfficeFill_SouthGalleryE",  new Vector3( 22f, 4.6f, 29.0f), 11.5f, 22f),
+                ("OfficeFill_LobbyCarpet",    new Vector3(  0f, 4.4f,  9.2f), 4.6f, 20f),
+                ("OfficeFill_ArsenalShelves", new Vector3( -6f, 3.8f, 13.5f), 4.0f, 16f),
+                ("OfficeFill_CoffeeBar",      new Vector3(  4f, 3.8f, 12.0f), 3.8f, 16f),
+                ("OfficeFill_CenterOpen",     new Vector3(  0f, 4.8f, -2.0f), 4.8f, 22f),
+                ("OfficeFill_NorthAtrium",    new Vector3(  0f, 5.0f,-16.0f), 4.4f, 22f),
+                ("OfficeFill_WestWingN",      new Vector3(-22f, 4.8f,-14.0f), 4.5f, 22f),
+                ("OfficeFill_WestWingS",      new Vector3(-22f, 4.8f,  6.0f), 4.5f, 22f),
+                ("OfficeFill_EastWingN",      new Vector3( 22f, 4.8f,-14.0f), 4.5f, 22f),
+                ("OfficeFill_EastWingS",      new Vector3( 22f, 4.8f,  6.0f), 4.5f, 22f),
+                ("OfficeFill_EastGallery",    new Vector3( 32f, 4.6f, -4.0f), 4.4f, 22f),
+                ("OfficeFill_SouthGalleryW",  new Vector3(-22f, 4.6f, 29.0f), 4.6f, 24f),
+                ("OfficeFill_SouthGalleryC",  new Vector3(  0f, 4.6f, 29.0f), 4.6f, 24f),
+                ("OfficeFill_SouthGalleryE",  new Vector3( 22f, 4.6f, 29.0f), 4.6f, 24f),
             };
             foreach (var f in fillPositions)
             {
-                CreateLight(lightRig, f.name, f.pos, new Color(1f, 0.94f, 0.86f), f.intensity, f.range);
+                CreateLight(lightRig, f.name, f.pos, warmOffice3500K, f.intensity, f.range);
             }
 
             // Remove duplicate coffee machines (keep ONLY Coffee_Machine_Station!)

@@ -1354,7 +1354,7 @@ namespace HowToVibeCoder.Core
                 Bounds b = r.bounds;
                 Vector3 c = b.center;
                 float distXZ = Mathf.Sqrt(c.x * c.x + c.z * c.z);
-                if (distXZ < 46f || distXZ > 155f) continue;
+                if (distXZ < 46f || distXZ > 340f) continue;
                 if (b.size.y < 18f || b.size.x < 4.5f || b.size.z < 4.5f) continue;
 
                 // Mount a crisp horizontal architectural crown/facade band flush on the side facing the office (0,0,0)
@@ -1414,17 +1414,15 @@ namespace HowToVibeCoder.Core
                 carGo.transform.position = new Vector3(laneX, -3.72f, startZ);
                 carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, dir), Vector3.up);
 
-                // Sleek low-slung dark executive silhouette + crisp luminous light streaks
-                CreateVisualMesh(carGo.transform, "Body", _cubeMesh,
-                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.52f, 0.44f, 3.6f), _carBodyMat);
+                // Sleek night traffic light-streaks (no chunky dark cube silhouette!)
                 CreateVisualMesh(carGo.transform, "HeadlightStreak", _cubeMesh,
-                    new Vector3(0f, 0.28f, 2.05f), Quaternion.identity, new Vector3(1.32f, 0.14f, 0.95f), _headlightMat);
+                    new Vector3(0f, 0.20f, 1.85f), Quaternion.identity, new Vector3(1.22f, 0.16f, 2.40f), _headlightMat);
                 CreateVisualMesh(carGo.transform, "TaillightBar", _cubeMesh,
-                    new Vector3(0f, 0.32f, -1.92f), Quaternion.identity, new Vector3(1.42f, 0.12f, 0.45f), _taillightMat);
+                    new Vector3(0f, 0.22f, -1.75f), Quaternion.identity, new Vector3(1.28f, 0.14f, 1.85f), _taillightMat);
                 CreateVisualMesh(carGo.transform, "HeadWash", _quadMesh,
-                    new Vector3(0f, -0.18f, 3.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.2f, 5.2f, 1f), _headlightWashMat);
+                    new Vector3(0f, -0.14f, 3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.4f, 5.8f, 1f), _headlightWashMat);
                 CreateVisualMesh(carGo.transform, "TailWash", _quadMesh,
-                    new Vector3(0f, -0.18f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.8f, 3.8f, 1f), _taillightWashMat);
+                    new Vector3(0f, -0.14f, -3.0f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.0f, 4.4f, 1f), _taillightWashMat);
 
                 _lobbyCars[i] = new LobbyStreetCar
                 {
