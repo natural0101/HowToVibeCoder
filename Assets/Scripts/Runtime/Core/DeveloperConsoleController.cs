@@ -68,6 +68,7 @@ namespace HowToVibeCoder.Core
         private CursorLockMode _prevLockMode = CursorLockMode.Locked;
         private bool _prevCursorVisible;
         private bool _focusNextFrame;
+        private bool _pendingStartPlayingOnLoad;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBootstrap()
@@ -92,6 +93,7 @@ namespace HowToVibeCoder.Core
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
             BuildUI();
             Log("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>");
             Log("Введи <color=#8EE8FF>help</color> для списка команд. Для полёта и этажей: <color=#8EE8FF>sv_cheats 1</color>, затем <color=#8EE8FF>noclip</color> или <color=#8EE8FF>floor 1..4</color>.");
@@ -99,11 +101,31 @@ namespace HowToVibeCoder.Core
 
         private void OnDestroy()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             if (Instance == this)
             {
                 IsOpen = false;
                 Instance = null;
             }
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!_pendingStartPlayingOnLoad) return;
+            _pendingStartPlayingOnLoad = false;
+            StartCoroutine(EnterPlayingAfterLoad());
+        }
+
+        private System.Collections.IEnumerator EnterPlayingAfterLoad()
+        {
+            yield return null;
+            yield return null;
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && gsm.CurrentScreen != GameScreen.Playing)
+            {
+                gsm.SetScreen(GameScreen.Playing);
+            }
+            RefreshStatusPill();
         }
 
         private void Update()
@@ -287,6 +309,7 @@ namespace HowToVibeCoder.Core
                     }
                     Log($"<color=#7CFF8B>Переход на Этаж {floorNum} ({sceneName})...</color>");
                     SetConsoleOpen(false);
+                    _pendingStartPlayingOnLoad = true;
                     Time.timeScale = 1f;
                     SceneManager.LoadScene(sceneName);
                     break;
@@ -575,10 +598,10 @@ namespace HowToVibeCoder.Core
             contentGo.transform.SetParent(scrollGo.transform, false);
             var contentRt = contentGo.AddComponent<RectTransform>();
             contentRt.anchorMin = new Vector2(0f, 0f);
-            contentRt.anchorMax = new Vector2(1f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 0f);
             contentRt.pivot = new Vector2(0f, 0f);
             contentRt.offsetMin = new Vector2(10f, 6f);
-            contentRt.offsetMax = new Vector2(-10f, -6f);
+            contentRt.offsetMax = new Vector2(-10f, 6f);
             var fitter = contentGo.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
@@ -640,41 +663,46 @@ namespace HowToVibeCoder.Core
         private static bool WasBackquotePressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame) return true;
-#endif
+            return Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame;
+#else
             return Input.GetKeyDown(KeyCode.BackQuote);
+#endif
         }
 
         private static bool WasEscapePressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) return true;
-#endif
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
             return Input.GetKeyDown(KeyCode.Escape);
+#endif
         }
 
         private static bool WasTabPressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) return true;
-#endif
+            return Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
+#else
             return Input.GetKeyDown(KeyCode.Tab);
+#endif
         }
 
         private static bool WasUpPressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame) return true;
-#endif
+            return Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame;
+#else
             return Input.GetKeyDown(KeyCode.UpArrow);
+#endif
         }
 
         private static bool WasDownPressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame) return true;
-#endif
+            return Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame;
+#else
             return Input.GetKeyDown(KeyCode.DownArrow);
+#endif
         }
     }
 }

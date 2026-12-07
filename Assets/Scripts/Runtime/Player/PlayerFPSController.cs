@@ -254,10 +254,15 @@ namespace HowToVibeCoder.Player
 
             HandleMouseLook(dt);
             HandleMovement(dt);
+            if (DeveloperConsoleController.GodModeEnabled)
+            {
+                Health = MaxHealth;
+                Stamina = MaxStamina;
+            }
             HandleCameraEffects(dt);
             HandleInteractionRaycast();
             HandleCarriedPartner(dt, gsm);
-            HandleUtilityHotkeys(gsm);
+            if (!DeveloperConsoleController.NoclipEnabled) HandleUtilityHotkeys(gsm);
             UpdateDeployedBaitVisual(gsm);
         }
 
