@@ -13,10 +13,13 @@ namespace HowToVibeCoder.Editor
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
 
-            // 1. Move any potted plant standing directly in front of LobbyFloorDirectory_2026
+            // 1. Shift LobbyFloorDirectory_2026 cleanly away from stair wall & move blocking plant
             var dirStand = GameObject.Find("LobbyFloorDirectory_2026");
             if (dirStand != null)
             {
+                // Shift slightly left (-X) so stair wall doesn't clip right edge of sign
+                dirStand.transform.position = new Vector3(-8.45f, dirStand.transform.position.y, dirStand.transform.position.z);
+                dirStand.transform.localScale = new Vector3(0.86f, 0.86f, 1f);
                 Vector3 dirPos = dirStand.transform.position;
                 foreach (var tmp in dirStand.GetComponentsInChildren<TextMeshPro>(true))
                 {
@@ -29,15 +32,13 @@ namespace HowToVibeCoder.Editor
                     if (go == null || !go.activeInHierarchy) continue;
                     string n = go.name.ToLowerInvariant();
                     if (!n.Contains("plant") && !n.Contains("ficus") && !n.Contains("pot")) continue;
-                    // Only move top-level plant roots, not child leaves
                     if (go.transform.parent != null && (go.transform.parent.name.ToLowerInvariant().Contains("plant") || go.transform.parent.name.ToLowerInvariant().Contains("ficus")))
                         continue;
                     Vector3 p = go.transform.position;
-                    if (Mathf.Abs(p.y - dirPos.y) < 2.2f && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(dirPos.x, dirPos.z)) < 2.8f)
+                    if (Mathf.Abs(p.y - dirPos.y) < 2.2f && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(dirPos.x, dirPos.z)) < 3.0f)
                     {
-                        // Tuck plant cleanly beside the sofa / out of the directory sightline
-                        go.transform.position = new Vector3(p.x - 1.15f, p.y, p.z - 0.55f);
-                        Debug.Log($"[OvernightVisualAudit] Moved blocking plant '{go.name}' from {p} to {go.transform.position}");
+                        go.transform.position = new Vector3(dirPos.x - 2.15f, p.y, p.z);
+                        Debug.Log($"[OvernightVisualAudit] Moved blocking plant '{go.name}' to {go.transform.position}");
                     }
                 }
             }
