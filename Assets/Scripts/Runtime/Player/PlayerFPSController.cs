@@ -199,6 +199,8 @@ namespace HowToVibeCoder.Player
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
+            if (DeveloperConsoleController.IsOpen) return;
+
             if (gsm.CurrentScreen == GameScreen.Knockout)
             {
                 // Keep the medical report readable until an explicit recovery action.
@@ -316,6 +318,24 @@ namespace HowToVibeCoder.Player
 
         private void HandleMovement(float dt)
         {
+            if (DeveloperConsoleController.NoclipEnabled)
+            {
+                _verticalVel = 0f;
+                _externalImpulseVel = Vector3.zero;
+                Vector2 flyIn = GameInput.MoveAxis;
+                Transform basis = PlayerCamera != null ? PlayerCamera.transform : transform;
+                Vector3 dir = basis.forward * flyIn.y + basis.right * flyIn.x;
+                if (GameInput.GetKey(KeyCode.Space)) dir += Vector3.up;
+                if (GameInput.GetKey(KeyCode.LeftControl) || GameInput.GetKey(KeyCode.C)) dir -= Vector3.up;
+                if (dir.sqrMagnitude > 1f) dir.Normalize();
+                float flySpeed = (GameInput.GetKey(KeyCode.LeftShift) ? 18f : 7.5f) * DeveloperConsoleController.SpeedMultiplier;
+                if (_cc != null && _cc.enabled) _cc.enabled = false;
+                transform.position += dir * (flySpeed * dt);
+                HorizontalSpeed = dir.magnitude * flySpeed;
+                return;
+            }
+            if (_cc != null && !_cc.enabled) _cc.enabled = true;
+
             if (IsDowned && _carriedByRemotePartner)
             {
                 _verticalVel = 0f;
@@ -1103,6 +1123,12 @@ namespace HowToVibeCoder.Player
 
         public void TakeDamage(float amount, Vector3 sourceWorldPos)
         {
+            if (DeveloperConsoleController.GodModeEnabled)
+            {
+                Health = MaxHealth;
+                Stamina = MaxStamina;
+                return;
+            }
             if (amount <= 0f || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             if (IsDowned) return;
 

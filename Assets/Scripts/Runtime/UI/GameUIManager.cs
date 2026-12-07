@@ -5349,9 +5349,9 @@ namespace HowToVibeCoder.UI
                 15, IndieMuted, new Vector2(4f, -106f), new Vector2(860f, 24f), TextAnchor.MiddleLeft, heavy: false);
 
             var mouseCard = CreateIndieSliced(pageLang.transform, "MouseKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
-                new Vector2(0f, -138f), new Vector2(886f, 102f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, -134f), new Vector2(886f, 118f), Vector2.up, Vector2.up, Vector2.up);
             mouseCard.GetComponent<Image>().raycastTarget = false;
-            CreateIndieSliderRow(mouseCard.transform, LocalizationDB.T("Чувствительность мыши", "Mouse Sensitivity"), -17f,
+            CreateIndieSliderRow(mouseCard.transform, LocalizationDB.T("Чувствительность мыши", "Mouse Sensitivity"), -10f,
                 PlayerLookPreferences.ReadSensitivity(), PlayerLookPreferences.MinimumSensitivity, PlayerLookPreferences.MaximumSensitivity, true,
                 v =>
                 {
@@ -5359,11 +5359,38 @@ namespace HowToVibeCoder.UI
                     else PlayerLookPreferences.StoreSensitivity(v);
                 });
 
+            // Developer Console toggle (~ / Ё) — OFF by default, persisted in PlayerPrefs
+            CreateIndieText(mouseCard.transform, "DevConsoleLabel",
+                LocalizationDB.T("Консоль разработчика (~ / Ё)", "Developer Console (~)"),
+                17, IndieInk, new Vector2(24f, -72f), new Vector2(540f, 32f), TextAnchor.MiddleLeft, heavy: true);
+
+            var devBtnGo = CreateBox(mouseCard.transform, "DevConsoleToggleBtn", new Vector2(676f, -70f), new Vector2(182f, 36f),
+                Vector2.up, Vector2.up, Vector2.up,
+                DeveloperConsoleController.IsConsoleEnabledInSettings ? new Color32(42, 134, 78, 255) : new Color32(76, 80, 90, 255));
+            var devBtnImg = devBtnGo.GetComponent<Image>();
+            var devBtnTxt = CreateIndieText(devBtnGo.transform, "Label",
+                DeveloperConsoleController.IsConsoleEnabledInSettings
+                    ? LocalizationDB.T("ВКЛ  (~)", "ON  (~)")
+                    : LocalizationDB.T("ВЫКЛ", "OFF"),
+                16, Color.white, Vector2.zero, new Vector2(182f, 36f), TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, heavy: true);
+            var devBtn = devBtnGo.AddComponent<Button>();
+            devBtn.targetGraphic = devBtnImg;
+            devBtn.onClick.AddListener(() =>
+            {
+                bool next = !DeveloperConsoleController.IsConsoleEnabledInSettings;
+                DeveloperConsoleController.IsConsoleEnabledInSettings = next;
+                devBtnImg.color = next ? new Color32(42, 134, 78, 255) : new Color32(76, 80, 90, 255);
+                devBtnTxt.text = next
+                    ? LocalizationDB.T("ВКЛ  (~)", "ON  (~)")
+                    : LocalizationDB.T("ВЫКЛ", "OFF");
+            });
+
             CreateIndieSectionHeader(pageLang.transform, "KeysHdr", "indie_icon_keys.png",
-                LocalizationDB.T("КЛАВИШИ УПРАВЛЕНИЯ", "CONTROLS"), new Vector2(2f, -252f));
+                LocalizationDB.T("КЛАВИШИ УПРАВЛЕНИЯ", "CONTROLS"), new Vector2(2f, -260f));
 
             var keysCard = CreateIndieSliced(pageLang.transform, "KeysKraftCard", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
-                new Vector2(0f, -294f), new Vector2(886f, 256f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, -300f), new Vector2(886f, 250f), Vector2.up, Vector2.up, Vector2.up);
             keysCard.GetComponent<Image>().raycastTarget = false;
 
             (string Key, string Label)[] binds =
