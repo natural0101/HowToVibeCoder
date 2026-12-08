@@ -425,7 +425,7 @@ namespace HowToVibeCoder.Editor
             return false;
         }
 
-        private static int RepairBrokenSceneEmbeddedGlbTextures()
+        internal static int RepairBrokenSceneEmbeddedGlbTextures()
         {
             int repaired = 0;
             var processedMats = new HashSet<Material>();

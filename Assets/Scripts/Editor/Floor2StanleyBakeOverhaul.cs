@@ -35,11 +35,15 @@ namespace HowToVibeCoder.Editor
             Debug.Log("[Floor2Stanley] Opening Floor2_HR.unity...");
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
+            // 0. Ensure all scene-embedded GLB materials retain live textures after GLB reimports
+            MultiFloorStanleyBakeOverhaul.RepairBrokenSceneEmbeddedGlbTextures();
+
             // 1. Replace pixelated mosaic corridor carpet with seamless 2K PBR runner & refine floor tiling
             ReplaceMosaicCorridorCarpet();
 
-            // 2. Upgrade exterior skyline towers to 2K dark-glass Moscow City facades
+            // 2. Restore clean original GLB skyline facades (avoid UV-stretched overrides) and polish kitchen microwave
             UpgradeExteriorSkyline();
+            PolishKitchenMicrowave();
 
             // 3. Configure static GI flags safely (Lightmap for primitives/UV2, LightProbes for GLBs without UV2)
             ConfigureStaticGI();
@@ -128,35 +132,64 @@ namespace HowToVibeCoder.Editor
                 EditorUtility.SetDirty(runnerMat);
             }
 
-            // Upgrade restroom mirrors to true crisp reflective silver glass so RP_Restroom reflects cleanly
+            // Upgrade restroom mirror glass cleanly without touching frames/halos, and eliminate z-fighting/shadow dots
+            var metalMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_BrushedMetal.mat");
+            var brassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_SatinBrass.mat");
+            var haloMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_WarmMirrorHalo.mat");
+
+            string mirrorAssetPath = PbrMatDir + "/PBR_RestroomMirror.mat";
+            var mirrorMat = AssetDatabase.LoadAssetAtPath<Material>(mirrorAssetPath);
+            if (mirrorMat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                mirrorMat = new Material(shader);
+                AssetDatabase.CreateAsset(mirrorMat, mirrorAssetPath);
+            }
+            mirrorMat.SetColor("_BaseColor", new Color(0.92f, 0.95f, 0.98f, 1f));
+            if (mirrorMat.HasProperty("_Metallic")) mirrorMat.SetFloat("_Metallic", 1.0f);
+            if (mirrorMat.HasProperty("_Smoothness")) mirrorMat.SetFloat("_Smoothness", 0.97f);
+            if (mirrorMat.HasProperty("_EnvironmentReflections")) mirrorMat.SetFloat("_EnvironmentReflections", 1.0f);
+            EditorUtility.SetDirty(mirrorMat);
+
             foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (mr == null || !mr.gameObject.activeInHierarchy) continue;
                 string nm = mr.name.ToLowerInvariant();
                 if (!nm.Contains("mirror")) continue;
-                var m = mr.sharedMaterial;
-                if (m == null) continue;
-                var mirrorMat = new Material(m);
-                mirrorMat.SetColor("_BaseColor", new Color(0.92f, 0.95f, 0.98f, 1f));
-                if (mirrorMat.HasProperty("_Metallic")) mirrorMat.SetFloat("_Metallic", 1.0f);
-                if (mirrorMat.HasProperty("_Smoothness")) mirrorMat.SetFloat("_Smoothness", 0.97f);
-                if (mirrorMat.HasProperty("_EnvironmentReflections")) mirrorMat.SetFloat("_EnvironmentReflections", 1.0f);
-                string mirrorAssetPath = PbrMatDir + "/PBR_RestroomMirror.mat";
-                var existingMirror = AssetDatabase.LoadAssetAtPath<Material>(mirrorAssetPath);
-                if (existingMirror == null)
-                    AssetDatabase.CreateAsset(mirrorMat, mirrorAssetPath);
-                else
+
+                if (nm.Contains("mirrorhalo") || nm.Contains("halo"))
                 {
-                    existingMirror.CopyPropertiesFromMaterial(mirrorMat);
-                    EditorUtility.SetDirty(existingMirror);
-                    mirrorMat = existingMirror;
+                    if (haloMat != null) mr.sharedMaterial = haloMat;
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                    EditorUtility.SetDirty(mr);
+                    continue;
                 }
+
+                if (nm.Contains("mirrorframe") || nm.Contains("frame"))
+                {
+                    if (metalMat != null) mr.sharedMaterial = metalMat;
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                    EditorUtility.SetDirty(mr);
+                    continue;
+                }
+
+                // True mirror glass: disable shadows to prevent edge shadow-acne dots & nudge 0.015m proud of frame/backing
                 mr.sharedMaterial = mirrorMat;
                 mr.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                var pos = mr.transform.position;
+                if (nm.Contains("wc_mirrorglass") && pos.z > -6.164f)
+                {
+                    // Frame sits at z=-6.13 (depth 0.03 -> front at -6.145). Place glass at -6.165 (0.015m proud of original -6.15).
+                    pos.z = -6.165f;
+                    mr.transform.position = pos;
+                    EditorUtility.SetDirty(mr.transform);
+                }
+                EditorUtility.SetDirty(mr);
             }
-
-            var metalMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_BrushedMetal.mat");
-            var brassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_SatinBrass.mat");
 
             // Destroy previous runner if re-running
             var existing = GameObject.Find(RunnerRootName);
@@ -205,9 +238,9 @@ namespace HowToVibeCoder.Editor
         {
             var skyWarm = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/MoscowCitySkyline.mat");
             var skyCool = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/MoscowCitySkyline_Cool.mat");
-            if (skyWarm == null && skyCool == null) return;
 
-            int count = 0;
+            int restoredGlb = 0;
+            int primitiveCount = 0;
             foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (mr == null || !mr.gameObject.activeInHierarchy) continue;
@@ -215,15 +248,132 @@ namespace HowToVibeCoder.Editor
                 if (nm.Contains("sky") && nm.Contains("dome")) continue;
                 if (nm.Contains("cloud") || nm.Contains("sun") || nm.Contains("moon")) continue;
 
+                // Restore original GLB prefab materials on skyline GLBs (and any pc_tower accidentally overridden earlier)
+                // so custom UV-unwrapped skyscrapers don't show stretched vertical bands from planar MoscowCitySkyline.mat.
+                string prefabPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(mr.gameObject);
+                bool isGlbTowerOrPc = !string.IsNullOrEmpty(prefabPath) &&
+                    (nm.Contains("skyline") || nm.Contains("tower") || prefabPath.ToLowerInvariant().Contains("skyline") || prefabPath.ToLowerInvariant().Contains("pc_tower"));
+                if (isGlbTowerOrPc)
+                {
+                    var srcRend = PrefabUtility.GetCorrespondingObjectFromSource(mr);
+                    if (srcRend != null && srcRend.sharedMaterials != null && srcRend.sharedMaterials.Length > 0)
+                    {
+                        mr.sharedMaterials = srcRend.sharedMaterials;
+                        EditorUtility.SetDirty(mr);
+                        restoredGlb++;
+                    }
+                    else
+                    {
+                        var subMats = new List<Material>();
+                        foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(prefabPath))
+                        {
+                            if (sub is Material sm) subMats.Add(sm);
+                        }
+                        if (subMats.Count > 0)
+                        {
+                            var assigned = new Material[Mathf.Max(1, mr.sharedMaterials.Length)];
+                            for (int i = 0; i < assigned.Length; i++)
+                                assigned[i] = subMats[Mathf.Min(i, subMats.Count - 1)];
+                            mr.sharedMaterials = assigned;
+                            EditorUtility.SetDirty(mr);
+                            restoredGlb++;
+                        }
+                    }
+                    continue;
+                }
+
+                // Never touch interior props like pc_tower
+                if (nm.Contains("pc_tower") || nm.Contains("pc")) continue;
+
                 var b = mr.bounds;
                 bool isFarOutside = Mathf.Abs(b.center.x) > 27f || Mathf.Abs(b.center.z) > 27f;
-                bool looksLikeTower = (isFarOutside && b.size.y > 12f) || nm.Contains("skyline") || nm.Contains("tower") || nm.Contains("skyscraper");
-                if (!looksLikeTower) continue;
-
-                mr.sharedMaterial = (count % 2 == 0 ? (skyWarm ?? skyCool) : (skyCool ?? skyWarm));
-                count++;
+                var mf = mr.GetComponent<MeshFilter>();
+                bool isPrimitiveBox = mf != null && mf.sharedMesh != null && mf.sharedMesh.name == "Cube";
+                if (isFarOutside && isPrimitiveBox && b.size.y > 12f && (skyWarm != null || skyCool != null))
+                {
+                    mr.sharedMaterial = (primitiveCount % 2 == 0 ? (skyWarm ?? skyCool) : (skyCool ?? skyWarm));
+                    EditorUtility.SetDirty(mr);
+                    primitiveCount++;
+                }
             }
-            Debug.Log($"[Floor2Stanley] Upgraded {count} exterior skyline tower renderers to 2K MoscowCitySkyline.");
+            Debug.Log($"[Floor2Stanley] Exterior skyline: restored original GLB facade materials on {restoredGlb} renderers, applied MoscowCitySkyline to {primitiveCount} primitive tower(s).");
+        }
+
+        private static void PolishKitchenMicrowave()
+        {
+            int touched = 0;
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                string nm = mr.name.ToLowerInvariant();
+                string rootNm = mr.transform.parent != null ? mr.transform.parent.name.ToLowerInvariant() : "";
+                if (!nm.Contains("microwave") && !rootNm.Contains("microwave")) continue;
+
+                var mats = mr.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string matPath = AssetDatabase.GetAssetPath(m);
+                    // Clone read-only GLB sub-asset materials into a writable scene/asset material so albedo lift persists
+                    if (!string.IsNullOrEmpty(matPath) && (matPath.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) || AssetDatabase.IsSubAsset(m)))
+                    {
+                        string dstPath = $"{PbrMatDir}/PBR_F2_Microwave_{i}.mat";
+                        var cloned = AssetDatabase.LoadAssetAtPath<Material>(dstPath);
+                        if (cloned == null)
+                        {
+                            cloned = new Material(m);
+                            AssetDatabase.CreateAsset(cloned, dstPath);
+                        }
+                        else
+                        {
+                            cloned.CopyPropertiesFromMaterial(m);
+                        }
+                        m = cloned;
+                        mats[i] = m;
+                        changed = true;
+                    }
+                    // Lift crushed near-black microwave body/door albedo (supports both URP Lit and glTFast PBR shaders)
+                    foreach (string colProp in new[] { "_BaseColor", "baseColorFactor" })
+                    {
+                        if (!m.HasProperty(colProp)) continue;
+                        Color c = m.GetColor(colProp);
+                        float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+                        if (lum < 0.52f)
+                        {
+                            m.SetColor(colProp, new Color(Mathf.Max(c.r, 0.60f), Mathf.Max(c.g, 0.62f), Mathf.Max(c.b, 0.65f), 1f));
+                            changed = true;
+                        }
+                    }
+                    foreach (string metProp in new[] { "_Metallic", "metallicFactor" })
+                    {
+                        if (m.HasProperty(metProp) && m.GetFloat(metProp) > 0.45f)
+                        {
+                            m.SetFloat(metProp, 0.28f);
+                            changed = true;
+                        }
+                    }
+                    if (m.HasProperty("_Smoothness") && m.GetFloat("_Smoothness") < 0.38f)
+                    {
+                        m.SetFloat("_Smoothness", 0.45f);
+                        changed = true;
+                    }
+                    if (m.HasProperty("roughnessFactor") && m.GetFloat("roughnessFactor") > 0.55f)
+                    {
+                        m.SetFloat("roughnessFactor", 0.42f);
+                        changed = true;
+                    }
+                    if (changed) EditorUtility.SetDirty(m);
+                }
+                if (changed)
+                {
+                    mr.sharedMaterials = mats;
+                    EditorUtility.SetDirty(mr);
+                    touched++;
+                }
+            }
+            Debug.Log($"[Floor2Stanley] Polished {touched} kitchen microwave renderer(s) so material is never crushed black.");
         }
 
         private static void ConfigureStaticGI()
@@ -432,6 +582,21 @@ namespace HowToVibeCoder.Editor
             lampL.intensity = 2.6f;
             lampL.range = 6.5f;
             lampL.shadows = LightShadows.Soft;
+
+            // Subtle warm overhead pendant fill above the Kitchen bar island (keeps microwave, pendants & stools readable)
+            var islandFillGo = new GameObject("BA_Kitchen_IslandFill");
+            islandFillGo.transform.SetParent(rig, false);
+            islandFillGo.transform.position = new Vector3(17.55f, 2.35f, 11.15f);
+            islandFillGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            var islandFill = islandFillGo.AddComponent<Light>();
+            islandFill.type = LightType.Rectangle;
+            islandFill.areaSize = new Vector2(2.6f, 1.0f);
+            islandFill.lightmapBakeType = LightmapBakeType.Baked;
+            islandFill.color = warm3000K;
+            islandFill.intensity = 3.2f;
+            islandFill.range = 5.5f;
+            islandFill.shadows = LightShadows.Soft;
+            islandFill.bounceIntensity = 1.2f;
 
             // --- 2. DOWNWARD-POINTING MIXED SPOT LIGHTS FOR DYNAMIC CHARACTERS (ZERO CEILING BLOBS!) ---
             var mixedKeys = new (string name, Vector3 pos, float intensity)[]

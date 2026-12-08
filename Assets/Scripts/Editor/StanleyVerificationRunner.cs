@@ -25,6 +25,15 @@ namespace HowToVibeCoder.Editor
     {
         private const string ShotDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
 
+        [MenuItem("Tools/HowToVibeCoder/Run Round 3 Full Verify (F2 Bake + Intro/VibeCode + F3/F4 Shots)")]
+        public static void RunRound3Full()
+        {
+            Floor2StanleyBakeOverhaul.Run();
+            VerifyIntroAndVibeCode();
+            CaptureFloor3And4PostRepairShots();
+            Debug.Log("[StanleyVerify] ROUND 3 FULL PIPELINE PASSED!");
+        }
+
         [MenuItem("Tools/HowToVibeCoder/Run Floor 2 Re-Bake + Verify Intro & VibeCode")]
         public static void RunFloor2AndVerify()
         {
@@ -207,8 +216,10 @@ namespace HowToVibeCoder.Editor
                 if (VibeCodePromptSystem.IsModalOpen)
                     throw new InvalidOperationException("Expected VibeCodePromptSystem.IsModalOpen == false after SetMenuOpen(false)");
 
-                // 2. Exercise all 5 hallucinations deterministically + verify GiantDoor hard scale cap
+                // 2. Exercise all 5 hallucinations deterministically + verify GiantDoor hard scale cap + coffee cups + anti-gravity lift
                 int frogsBefore = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
+                int cupsBefore = CountObjectsNamed("VibeCode_HotLatteCup");
+
                 string r1 = vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
                 for (int spam = 0; spam < 5; spam++)
                     vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
@@ -217,13 +228,47 @@ namespace HowToVibeCoder.Editor
                 string r4 = vc.TriggerHallucination(VibeHallucinationKind.RenameBossNaN);
                 string r5 = vc.TriggerHallucination(VibeHallucinationKind.AntiGravityFurniture);
 
+                // Tick coffee barrages & floating furniture to prove cups spawn and props actually lift in 3D space
+                var tickCoffee = typeof(VibeCodePromptSystem).GetMethod("TickCoffeeBarrages", BindingFlags.Instance | BindingFlags.NonPublic);
+                var tickFloaters = typeof(VibeCodePromptSystem).GetMethod("TickFloatingProps", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (tickCoffee != null)
+                {
+                    tickCoffee.Invoke(vc, new object[] { 0.25f });
+                    tickCoffee.Invoke(vc, new object[] { 0.70f });
+                }
+                if (tickFloaters != null)
+                {
+                    tickFloaters.Invoke(vc, new object[] { 1.75f });
+                }
+
                 int frogsAfter = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
                 if (frogsAfter < frogsBefore + 4)
                     throw new InvalidOperationException($"Expected +4 mini frogs, got before={frogsBefore}, after={frogsAfter}");
                 if (dir != null && (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN")))
                     throw new InvalidOperationException($"Expected BossTitle to contain NaN, got '{dir.BossTitle}'");
 
-                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations + modal state + GiantDoor scale cap verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
+                int cupsAfter = CountObjectsNamed("VibeCode_HotLatteCup");
+                if (cupsAfter <= cupsBefore)
+                    throw new InvalidOperationException($"Expected BerserkCoffeeMachine to spawn VibeCode_HotLatteCup(s), got before={cupsBefore}, after={cupsAfter}");
+
+                var floatersField = typeof(VibeCodePromptSystem).GetField("_activeFloaters", BindingFlags.Instance | BindingFlags.NonPublic);
+                var floatersList = floatersField?.GetValue(vc) as System.Collections.IList;
+                if (floatersList == null || floatersList.Count == 0)
+                    throw new InvalidOperationException("Expected AntiGravityFurniture to capture at least 1 furniture prop in _activeFloaters");
+
+                int liftedConfirmed = 0;
+                foreach (var fl in floatersList)
+                {
+                    var flType = fl.GetType();
+                    var target = flType.GetField("Target")?.GetValue(fl) as Transform;
+                    var origPos = (Vector3)(flType.GetField("OrigPos")?.GetValue(fl) ?? Vector3.zero);
+                    if (target != null && target.position.y > origPos.y + 0.15f)
+                        liftedConfirmed++;
+                }
+                if (liftedConfirmed == 0)
+                    throw new InvalidOperationException($"Expected AntiGravityFurniture to lift props vertically (>0.15m), got {liftedConfirmed}/{floatersList.Count}");
+
+                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations + modal state + GiantDoor cap + coffee cups ({cupsBefore}->{cupsAfter}) + anti-gravity lift ({liftedConfirmed}/{floatersList.Count} props) verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
                 Debug.Log($"[StanleyVerify] Sample outputs: {r1} | {r2} | {r3} | {r4} | {r5}");
                 Debug.Log("[StanleyVerify] Captured clean f2_vibecode_prompt_live.png (1920x1080).");
             }
@@ -236,7 +281,77 @@ namespace HowToVibeCoder.Editor
                 if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
                 if (tempVcGo != null) UnityEngine.Object.DestroyImmediate(tempVcGo);
                 if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
+                DestroyObjectsNamed("VibeCode_HotLatteCup");
+                DestroyObjectsNamed("VibeCode_FloatingTag");
                 RestoreRealtimeProbes(probes, prevProbes);
+            }
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Capture Floor 3 & 4 Post-Repair Shots")]
+        public static void CaptureFloor3And4PostRepairShots()
+        {
+            Directory.CreateDirectory(ShotDir);
+            CaptureSingleSceneShot("Assets/Scenes/Floor3_Fintech.unity", "f3_stanley_fintech_after.png",
+                new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
+            CaptureSingleSceneShot("Assets/Scenes/Floor4_Security.unity", "f4_stanley_security_after.png",
+                new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f);
+        }
+
+        private static void CaptureSingleSceneShot(string scenePath, string fileName, Vector3 pos, Vector3 aim, float fov)
+        {
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (camera == null) throw new InvalidOperationException($"No Camera found in {scenePath}");
+
+            var probes = DisableRealtimeProbes(out bool[] prevProbes);
+            Vector3 origPos = camera.transform.position;
+            Quaternion origRot = camera.transform.rotation;
+            float origFov = camera.fieldOfView;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            try
+            {
+                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                camera.targetTexture = rt;
+                camera.aspect = 16f / 9f;
+                camera.fieldOfView = fov;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                pixels.Apply();
+                File.WriteAllBytes(Path.Combine(ShotDir, fileName), pixels.EncodeToPNG());
+                Debug.Log($"[StanleyVerify] Captured {fileName} from {scenePath} (1920x1080).");
+            }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(origPos, origRot);
+                camera.fieldOfView = origFov;
+                camera.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+                RestoreRealtimeProbes(probes, prevProbes);
+            }
+        }
+
+        private static int CountObjectsNamed(string exactName)
+        {
+            int count = 0;
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (tr != null && tr.name == exactName) count++;
+            }
+            return count;
+        }
+
+        private static void DestroyObjectsNamed(string exactName)
+        {
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (tr != null && tr.name == exactName)
+                    UnityEngine.Object.DestroyImmediate(tr.gameObject);
             }
         }
 
