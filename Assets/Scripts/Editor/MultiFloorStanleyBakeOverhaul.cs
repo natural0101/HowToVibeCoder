@@ -155,18 +155,28 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[MultiFloorStanley] === Starting Floor {floorNum} ({scenePath}) ===");
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
+            // 0. Repair any scene-embedded *_URPCalibrated materials whose GLB sub-asset texture fileIDs broke after GLB reimport
+            RepairMissingURPCalibratedTextures();
+
             // 1. Configure Static GI flags safely (primitives/UV2 -> Lightmaps, GLBs without UV2 -> LightProbes)
-            int lmCount = 0, lpCount = 0;
+            //    Explicitly keep ALL NPCs, characters, and skinned rigs non-static (ReceiveGI.LightProbes only).
+            foreach (var smr in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (smr == null) continue;
+                GameObjectUtility.SetStaticEditorFlags(smr.gameObject, 0);
+            }
+
+            int lmCount = 0, lpCount = 0, excludedNpcCount = 0;
             foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (mr == null || !mr.gameObject.activeInHierarchy) continue;
                 string nm = mr.name.ToLowerInvariant();
-                string rootNm = mr.transform.root.name.ToLowerInvariant();
-                if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("npc") || nm.Contains("character") ||
-                    nm.Contains("veronika") || nm.Contains("frog") || nm.Contains("boss") || nm.Contains("drone") ||
-                    rootNm.Contains("player") || rootNm.Contains("npc") || rootNm.Contains("character") ||
-                    rootNm.Contains("manager") || rootNm.Contains("canvas") || rootNm.Contains("camera"))
+                if (IsCharacterOrDynamicHierarchy(mr.transform))
                 {
+                    GameObjectUtility.SetStaticEditorFlags(mr.gameObject, 0);
+                    mr.receiveGI = ReceiveGI.LightProbes;
+                    EditorUtility.SetDirty(mr);
+                    excludedNpcCount++;
                     continue;
                 }
 
@@ -214,7 +224,7 @@ namespace HowToVibeCoder.Editor
                     lpCount++;
                 }
             }
-            Debug.Log($"[MultiFloorStanley] Floor {floorNum} Static GI: {lmCount} lightmapped, {lpCount} probe-lit.");
+            Debug.Log($"[MultiFloorStanley] Floor {floorNum} Static GI: {lmCount} lightmapped, {lpCount} probe-lit, {excludedNpcCount} dynamic/NPC non-static.");
 
             // 2. Build Baked Area Lights + Baked ReflectionProbes + LightProbeGroup
             var oldRig = GameObject.Find(rigName);
@@ -334,6 +344,110 @@ namespace HowToVibeCoder.Editor
             // 5. Capture fresh 1920x1080 verification screenshots
             CaptureShots(cam, shots);
             Debug.Log($"[MultiFloorStanley] === Floor {floorNum} COMPLETE! ===");
+        }
+
+        private static bool IsCharacterOrDynamicHierarchy(Transform t)
+        {
+            while (t != null)
+            {
+                string nm = t.name.ToLowerInvariant();
+                if (nm.Contains("architecture") || nm.Contains("sanctuary"))
+                {
+                    return false;
+                }
+                if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("npc") || nm.Contains("character") ||
+                    nm.Contains("veronika_aaa") || nm.Contains("char_hr_veronika") || nm.Contains("f1_char_veronika") ||
+                    nm.Contains("veronika_body") || nm.Contains("veronikahead") || nm.Contains("veronikaarm") ||
+                    nm.Contains("veronika_hands") || nm.Contains("vibecoder") || nm.Contains("frog") ||
+                    nm.Contains("boss") || nm.Contains("drone") ||
+                    nm.Contains("manager") || nm.Contains("canvas") || nm.Contains("camera"))
+                {
+                    return true;
+                }
+                t = t.parent;
+            }
+            return false;
+        }
+
+        private static void RepairMissingURPCalibratedTextures()
+        {
+            int repaired = 0;
+            foreach (var rend in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (rend == null) continue;
+                var mats = rend.sharedMaterials;
+                if (mats == null || mats.Length == 0) continue;
+
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.name.EndsWith("_URPCalibrated", StringComparison.Ordinal)) continue;
+
+                    Texture curBase = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+                    Texture curMain = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+                    if (curBase != null && curMain != null) continue;
+
+                    string origMatName = m.name.Substring(0, m.name.Length - "_URPCalibrated".Length);
+                    Texture liveTex = null;
+
+                    var srcRend = PrefabUtility.GetCorrespondingObjectFromSource(rend);
+                    if (srcRend != null && srcRend.sharedMaterials != null && i < srcRend.sharedMaterials.Length && srcRend.sharedMaterials[i] != null)
+                    {
+                        liveTex = ExtractLiveBaseTexture(srcRend.sharedMaterials[i]);
+                    }
+
+                    if (liveTex == null)
+                    {
+                        string assetPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(rend.gameObject);
+                        if (!string.IsNullOrEmpty(assetPath))
+                        {
+                            foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+                            {
+                                if (sub is Material subMat && string.Equals(subMat.name, origMatName, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    liveTex = ExtractLiveBaseTexture(subMat);
+                                    if (liveTex != null) break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (liveTex != null)
+                    {
+                        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", liveTex);
+                        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", liveTex);
+                        if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", liveTex);
+                        EditorUtility.SetDirty(m);
+                        changed = true;
+                        repaired++;
+                        Debug.Log($"[MultiFloorStanley] Repaired missing texture on '{m.name}' ({rend.name}) -> '{liveTex.name}'");
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[MultiFloorStanley] Could not resolve live texture for '{m.name}' on '{rend.name}'");
+                    }
+                }
+                if (changed) EditorUtility.SetDirty(rend);
+            }
+            if (repaired > 0)
+            {
+                Debug.Log($"[MultiFloorStanley] Repaired {repaired} _URPCalibrated material(s) with live GLB textures.");
+            }
+        }
+
+        private static Texture ExtractLiveBaseTexture(Material mat)
+        {
+            if (mat == null) return null;
+            foreach (string prop in new[] { "baseColorTexture", "_BaseMap", "_MainTex" })
+            {
+                if (mat.HasProperty(prop))
+                {
+                    var t = mat.GetTexture(prop);
+                    if (t != null) return t;
+                }
+            }
+            return null;
         }
 
         private static void CaptureShots(Camera camera, (string fileName, Vector3 pos, Vector3 aim, float fov)[] shots)
