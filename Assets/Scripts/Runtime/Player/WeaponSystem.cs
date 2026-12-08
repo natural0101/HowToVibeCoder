@@ -635,8 +635,11 @@ namespace HowToVibeCoder.Player
                 }
             }
 
-            HandleWeaponSwitching(gsm);
-            HandleCombatInput(gsm);
+            if (!DeveloperConsoleController.IsOpen && !HowToVibeCoder.Floor2.VibeCodePromptSystem.IsModalOpen)
+            {
+                HandleWeaponSwitching(gsm);
+                HandleCombatInput(gsm);
+            }
             UpdateViewmodelPose(dt);
         }
 
@@ -679,7 +682,7 @@ namespace HowToVibeCoder.Player
                 TrySelectWeaponSlot(gsm, WeaponType.MicroUzi);
             else if (GameInput.GetKeyDown(KeyCode.Alpha5) || GameInput.GetKeyDown(KeyCode.Keypad5))
                 TrySelectWeaponSlot(gsm, WeaponType.SawedOff);
-            else if (GameInput.GetKeyDown(KeyCode.Q))
+            else if (GameInput.GetKeyDown(KeyCode.Q) && HowToVibeCoder.Floor2.VibeCodePromptSystem.Instance == null)
                 QuickToggleWeapon(gsm);
 
             float scroll = GameInput.MouseScrollY;

@@ -208,7 +208,10 @@ namespace HowToVibeCoder.Player
                     RecoverFromKnockout();
                 return;
             }
-            if (gsm.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Escape))
+            if (gsm.ScreenChangedFrame != Time.frameCount
+                && !HowToVibeCoder.Floor2.VibeCodePromptSystem.IsModalOpen
+                && HowToVibeCoder.Floor2.VibeCodePromptSystem.ClosedFrame != Time.frameCount
+                && GameInput.GetKeyDown(KeyCode.Escape))
             {
                 if (gsm.CurrentScreen == GameScreen.Playing)
                 {
@@ -250,6 +253,13 @@ namespace HowToVibeCoder.Player
                     TriggerKnockout(gsm);
                     return;
                 }
+            }
+
+            if (HowToVibeCoder.Floor2.VibeCodePromptSystem.IsModalOpen)
+            {
+                CurrentInteractable = null;
+                CurrentPromptText = string.Empty;
+                return;
             }
 
             HandleMouseLook(dt);

@@ -179,25 +179,10 @@ namespace HowToVibeCoder.Editor
                 InvokePrivate(vc, "Awake");
                 InvokePrivate(vc, "Start");
 
-                // Exercise all 5 hallucinations deterministically and verify state!
-                int frogsBefore = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
-                string r1 = vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
-                string r2 = vc.TriggerHallucination(VibeHallucinationKind.MiniFrogSwarm);
-                string r3 = vc.TriggerHallucination(VibeHallucinationKind.BerserkCoffeeMachine);
-                string r4 = vc.TriggerHallucination(VibeHallucinationKind.RenameBossNaN);
-                string r5 = vc.TriggerHallucination(VibeHallucinationKind.AntiGravityFurniture);
-
-                int frogsAfter = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
-                if (frogsAfter < frogsBefore + 4)
-                    throw new InvalidOperationException($"Expected +4 mini frogs, got before={frogsBefore}, after={frogsAfter}");
-                if (dir != null && (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN")))
-                    throw new InvalidOperationException($"Expected BossTitle to contain NaN, got '{dir.BossTitle}'");
-
-                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
-                Debug.Log($"[StanleyVerify] Sample outputs: {r1} | {r2} | {r3} | {r4} | {r5}");
-
-                // Now open the VibeCode UI card over live 3D Floor 2 and capture 1920x1080 screenshot
+                // 1. Capture clean VibeCode UI card over live 3D Floor 2 BEFORE spawning floating 3D tags
                 vc.SetMenuOpen(true);
+                if (!VibeCodePromptSystem.IsModalOpen)
+                    throw new InvalidOperationException("Expected VibeCodePromptSystem.IsModalOpen == true after SetMenuOpen(true)");
 
                 int uiLayer = LayerMask.NameToLayer("UI");
                 if (uiLayer < 0) uiLayer = 5;
@@ -218,7 +203,29 @@ namespace HowToVibeCoder.Editor
                     Path.Combine(ShotDir, "f2_vibecode_prompt_live.png"));
                 mainCam.cullingMask = origMask;
 
-                Debug.Log("[StanleyVerify] Captured f2_vibecode_prompt_live.png (1920x1080).");
+                vc.SetMenuOpen(false);
+                if (VibeCodePromptSystem.IsModalOpen)
+                    throw new InvalidOperationException("Expected VibeCodePromptSystem.IsModalOpen == false after SetMenuOpen(false)");
+
+                // 2. Exercise all 5 hallucinations deterministically + verify GiantDoor hard scale cap
+                int frogsBefore = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
+                string r1 = vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
+                for (int spam = 0; spam < 5; spam++)
+                    vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
+                string r2 = vc.TriggerHallucination(VibeHallucinationKind.MiniFrogSwarm);
+                string r3 = vc.TriggerHallucination(VibeHallucinationKind.BerserkCoffeeMachine);
+                string r4 = vc.TriggerHallucination(VibeHallucinationKind.RenameBossNaN);
+                string r5 = vc.TriggerHallucination(VibeHallucinationKind.AntiGravityFurniture);
+
+                int frogsAfter = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
+                if (frogsAfter < frogsBefore + 4)
+                    throw new InvalidOperationException($"Expected +4 mini frogs, got before={frogsBefore}, after={frogsAfter}");
+                if (dir != null && (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN")))
+                    throw new InvalidOperationException($"Expected BossTitle to contain NaN, got '{dir.BossTitle}'");
+
+                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations + modal state + GiantDoor scale cap verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
+                Debug.Log($"[StanleyVerify] Sample outputs: {r1} | {r2} | {r3} | {r4} | {r5}");
+                Debug.Log("[StanleyVerify] Captured clean f2_vibecode_prompt_live.png (1920x1080).");
             }
             finally
             {

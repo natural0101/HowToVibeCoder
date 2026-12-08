@@ -77,8 +77,11 @@ namespace HowToVibeCoder.Floor2
         private readonly List<CoffeeBarrageState> _activeCoffee = new();
         private readonly List<FloatingPropState> _activeFloaters = new();
         private readonly List<(GameObject cup, float life)> _activeCups = new();
+        private readonly Dictionary<Transform, Vector3> _origDoorScales = new();
 
         public bool IsMenuOpen => _menuOpen;
+        public static bool IsModalOpen => Instance != null && Instance.IsMenuOpen;
+        public static int ClosedFrame { get; private set; } = -1;
         public int HallucinationsTriggered => _hallucinationCounter;
 
         private void Awake()
@@ -152,8 +155,13 @@ namespace HowToVibeCoder.Floor2
         public void SetMenuOpen(bool open)
         {
             if (_menuRoot == null) BuildUi();
+            bool wasOpen = _menuOpen;
             _menuOpen = open;
+            if (!open && wasOpen) ClosedFrame = Time.frameCount;
             if (_menuRoot != null) _menuRoot.SetActive(open);
+            var gsm = GameStateManager.Instance;
+            bool playing = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+            if (_hudChipRoot != null) _hudChipRoot.SetActive(playing && !open);
 
             if (open)
             {
@@ -161,7 +169,7 @@ namespace HowToVibeCoder.Floor2
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
-            else if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentScreen == GameScreen.Playing && !DeveloperConsoleController.IsOpen)
+            else if (playing && !DeveloperConsoleController.IsOpen)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
@@ -252,11 +260,20 @@ namespace HowToVibeCoder.Floor2
             Transform door = FindNearestByKeywords(new[] { "f2_door_portal", "door_portal", "door", "gate" }, 45f);
             if (door != null)
             {
-                // Cap maximum scale so repeated triggers don't explode the building
-                if (door.localScale.x < 2.2f)
-                    door.localScale = Vector3.Scale(door.localScale, new Vector3(2.4f, 2.2f, 2.4f));
-                else
-                    door.localScale = Vector3.Scale(door.localScale, new Vector3(1.15f, 1.1f, 1.15f));
+                if (!_origDoorScales.TryGetValue(door, out var origScale))
+                {
+                    origScale = door.localScale;
+                    _origDoorScales[door] = origScale;
+                }
+                // Hard-capped comical growth so repeated triggers never explode the building
+                Vector3 maxScale = Vector3.Scale(origScale, new Vector3(2.6f, 2.3f, 2.6f));
+                Vector3 nextScale = door.localScale.x < origScale.x * 2.0f
+                    ? Vector3.Scale(origScale, new Vector3(2.4f, 2.2f, 2.4f))
+                    : Vector3.Scale(door.localScale, new Vector3(1.08f, 1.04f, 1.08f));
+                door.localScale = new Vector3(
+                    Mathf.Min(nextScale.x, maxScale.x),
+                    Mathf.Min(nextScale.y, maxScale.y),
+                    Mathf.Min(nextScale.z, maxScale.z));
 
                 SpawnFloatingTag(door.position + Vector3.up * 3.2f, "FIXED_DOOR_v99", new Color(1f, 0.78f, 0.25f));
             }
@@ -594,18 +611,25 @@ namespace HowToVibeCoder.Floor2
                 15, AccentGreen, FontStyle.Bold, TextAnchor.MiddleCenter);
             Stretch(_hudChipText.rectTransform, 12f, 4f);
 
-            // Centered 2026 corporate AI prompt card
+            // Centered 2026 corporate AI prompt card (clean slate, zero Outline green-bleed)
             _menuRoot = new GameObject("VibeCodePromptMenu");
             _menuRoot.transform.SetParent(canvasGo.transform, false);
             var cardImg = _menuRoot.AddComponent<Image>();
-            cardImg.color = CardBg;
-            var outline = _menuRoot.AddComponent<Outline>();
-            outline.effectColor = new Color32(74, 222, 128, 90);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
+            cardImg.color = new Color32(18, 22, 30, 248);
             var cardRt = _menuRoot.GetComponent<RectTransform>();
             cardRt.anchorMin = cardRt.anchorMax = cardRt.pivot = new Vector2(0.5f, 0.5f);
             cardRt.anchoredPosition = new Vector2(0f, 18f);
-            cardRt.sizeDelta = new Vector2(640f, 380f);
+            cardRt.sizeDelta = new Vector2(640f, 396f);
+
+            var topBar = new GameObject("TopAccentBar");
+            topBar.transform.SetParent(_menuRoot.transform, false);
+            topBar.AddComponent<Image>().color = AccentGreen;
+            var barRt = topBar.GetComponent<RectTransform>();
+            barRt.anchorMin = new Vector2(0f, 1f);
+            barRt.anchorMax = new Vector2(1f, 1f);
+            barRt.pivot = new Vector2(0.5f, 1f);
+            barRt.anchoredPosition = Vector2.zero;
+            barRt.sizeDelta = new Vector2(0f, 3f);
 
             var hdr = new GameObject("Header");
             hdr.transform.SetParent(_menuRoot.transform, false);
@@ -614,8 +638,8 @@ namespace HowToVibeCoder.Floor2
             hdrRt.anchorMin = new Vector2(0f, 1f);
             hdrRt.anchorMax = new Vector2(1f, 1f);
             hdrRt.pivot = new Vector2(0.5f, 1f);
-            hdrRt.anchoredPosition = Vector2.zero;
-            hdrRt.sizeDelta = new Vector2(0f, 64f);
+            hdrRt.anchoredPosition = new Vector2(0f, -3f);
+            hdrRt.sizeDelta = new Vector2(0f, 62f);
 
             var title = MakeText(hdr.transform, "Title",
                 LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ ЭНТРОПИК", "ZERO PROMPT — ENTROPIK AI ASSISTANT"),
@@ -635,7 +659,12 @@ namespace HowToVibeCoder.Floor2
 
             _statusLabel = MakeText(_menuRoot.transform, "StatusLabel", "",
                 14, AccentAmber, FontStyle.Italic, TextAnchor.MiddleCenter);
-            SetRect(_statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 18f), new Vector2(-20f, 48f));
+            SetRect(_statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 40f), new Vector2(-20f, 68f));
+
+            var hintLabel = MakeText(_menuRoot.transform, "HintLabel",
+                LocalizationDB.T("1 / 2 / 3 или клик — выполнить    ESC / Q — закрыть", "1 / 2 / 3 or click — execute    ESC / Q — close"),
+                13, TextMuted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            SetRect(hintLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 12f), new Vector2(-20f, 36f));
 
             _menuRoot.SetActive(false);
         }
