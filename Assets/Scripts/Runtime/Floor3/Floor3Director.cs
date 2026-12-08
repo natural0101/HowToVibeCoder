@@ -87,7 +87,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (PowerOnline) { CoolingInstructions(); return; }
             if ((FuseMask & 7) != 7) { Banner("Не хватает GPU-предохранителей: ищи их у серверных клеток.", "GPU fuses are missing. Search the server cages."); return; }
-            if (!GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
+            if (GameStateManager.Instance == null || !GameStateManager.Instance.HasSolderingIron) { Banner("Паяльник лежит у сервисной стойки.", "A soldering iron is available at the service counter."); return; }
             PowerOnline = true; Reward(); CoolingInstructions();
             HowToVibeCoder.Narrative.LunNarrative.AfterPowerRestored();
         }
@@ -125,7 +125,7 @@ namespace HowToVibeCoder.Floor3
             Verdict = choice;
             int baseAmount = choice == 1 ? 6000 : Mathf.RoundToInt(6000 * TokenRate);
             int amount = ScaleFloor3Payout(baseAmount);
-            GameStateManager.Instance.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
+            GameStateManager.Instance?.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
         }
         public void CompleteFloor()
         {

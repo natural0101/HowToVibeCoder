@@ -44,7 +44,7 @@ namespace HowToVibeCoder.UI
         {
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника · HR ЭНТРОПИК", "Veronika · ENTROPIK HR", "维罗妮卡 · HR",
+                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
                 "09:00",
                 "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
                 "Welcome to ENTROPIK Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
@@ -60,7 +60,7 @@ namespace HowToVibeCoder.UI
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника · HR ЭНТРОПИК", "Veronika · ENTROPIK HR", "维罗妮卡 · HR",
+                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
                 "09:01",
                 "Фаундер ночью улетел с кассой в Дубай. За главного остался ИИ-директор «Нулевой Промпт» — он запер лифт наверх и развёл по этажам «жабычей».",
                 "The founder flew to Dubai with the treasury last night. AI Director 'Zero Prompt' is in charge now — locked the upper elevator and flooded the floors with 'froggies'.",
@@ -68,7 +68,7 @@ namespace HowToVibeCoder.UI
                 4.6f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника · HR ЭНТРОПИК", "Veronika · ENTROPIK HR", "维罗妮卡 · HR",
+                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
                 "09:01",
                 "Хочешь вернуть свои деньги — начинай с ресепшена на первом этаже. Паяльник у тебя с собой, так что прорвёшься.",
                 "Want your money back? Start at Floor 1 reception. You brought your soldering iron, so you'll manage.",
@@ -76,11 +76,11 @@ namespace HowToVibeCoder.UI
                 4.2f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: true,
-                "ЭНТРОПИК · СИСТЕМА ДОСТУПА", "ENTROPIK · ACCESS SYSTEM", "ENTROPIK · 门禁系统",
+                "ЭНТРОПИК — СИСТЕМА ДОСТУПА", "ENTROPIK ACCESS SYSTEM", "ENTROPIK 门禁系统",
                 "09:02",
-                "ПРОПУСК ВЫДАН · ЭТАЖ 1 «ЭНТРОПИК» · СМЕНА НАЧАТА",
-                "BADGE ISSUED · FLOOR 1 'ENTROPIK' · SHIFT STARTED",
-                "门禁卡已发放 · 第1层“熵控大厦” · 开始行动",
+                "ПРОПУСК ВЫДАН — ЭТАЖ 1 «ЭНТРОПИК» — СМЕНА НАЧАТА",
+                "BADGE ISSUED — FLOOR 1 'ENTROPIK' — SHIFT STARTED",
+                "门禁卡已发放 — 第1层“熵控大厦” — 开始行动",
                 2.2f),
         };
 
@@ -153,20 +153,21 @@ namespace HowToVibeCoder.UI
             hdrRt.sizeDelta = new Vector2(0f, 78f);
 
             _headerTitle = MakeText(header.transform, "Title",
-                LocalizationDB.T("ЭНТРОПИК · КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK · WORKSPACE CHAT", "ENTROPIK · 企业聊天"),
+                LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK — WORKSPACE CHAT", "ENTROPIK — 企业聊天"),
                 22, TextPrimary, FontStyle.Bold, TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, new Vector2(0f, 0.45f), new Vector2(1f, 1f), new Vector2(28f, 0f), new Vector2(-180f, -6f));
 
             _headerSub = MakeText(header.transform, "Sub",
-                LocalizationDB.T("Вероника (HR) — в сети · Москва-Сити, Башня А", "Veronika (HR) — online · Moscow City, Tower A", "维罗妮卡 (HR) — 在线"),
+                LocalizationDB.T("Вероника (HR) — в сети, Москва-Сити, Башня А", "Veronika (HR) — online, Moscow City, Tower A", "维罗妮卡 (HR) — 在线"),
                 14, AccentEmerald, FontStyle.Normal, TextAnchor.MiddleLeft);
             SetRect(_headerSub.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.48f), new Vector2(28f, 6f), new Vector2(-180f, 0f));
 
-            // Messages vertical feed
+            // Messages vertical feed with RectMask2D to prevent overflow on longer EN/ZH localizations
             var feed = new GameObject("MessagesFeed");
             feed.transform.SetParent(card.transform, false);
             var feedRt = feed.AddComponent<RectTransform>();
             SetRect(feedRt, Vector2.zero, Vector2.one, new Vector2(28f, 92f), new Vector2(-28f, -94f));
+            feed.AddComponent<RectMask2D>();
             var vlg = feed.AddComponent<VerticalLayoutGroup>();
             vlg.spacing = 14f;
             vlg.childAlignment = TextAnchor.UpperLeft;
@@ -205,9 +206,9 @@ namespace HowToVibeCoder.UI
             }
 
             if (_headerTitle != null)
-                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК · КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK · WORKSPACE CHAT", "ENTROPIK · 企业聊天");
+                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK — WORKSPACE CHAT", "ENTROPIK — 企业聊天");
             if (_headerSub != null)
-                _headerSub.text = LocalizationDB.T("Вероника (HR) — в сети · Москва-Сити, Башня А", "Veronika (HR) — online · Moscow City, Tower A", "维罗妮卡 (HR) — 在线");
+                _headerSub.text = LocalizationDB.T("Вероника (HR) — в сети, Москва-Сити, Башня А", "Veronika (HR) — online, Moscow City, Tower A", "维罗妮卡 (HR) — 在线");
             if (_footerHint != null)
                 _footerHint.text = LocalizationDB.T("ПРОБЕЛ / КЛИК — далее     ESC — сразу в холл", "SPACE / CLICK — next     ESC — enter lobby", "SPACE / 点击 — 继续     ESC — 跳过");
 
@@ -334,8 +335,7 @@ namespace HowToVibeCoder.UI
                 beat.IsSystemBadge ? FontStyle.Bold : FontStyle.Normal,
                 beat.IsSystemBadge ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft);
             body.lineSpacing = 1.18f;
-            var csf = body.gameObject.AddComponent<ContentSizeFitter>();
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            body.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
         }
 
         private static Text MakeText(Transform parent, string name, string content, int size, Color32 color, FontStyle style, TextAnchor align)

@@ -228,7 +228,7 @@ namespace HowToVibeCoder.Floor2
         private void Subdue()
         {
             Subdued = true; _windup = 0f;
-            GameStateManager.Instance?.RequestBanner(LocalizationDB.FormatT("{0}: готов к оформлению [E].", "{0}: ready to process [E].", DisplayName));
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.FormatT("{0}: готов к оформлению (нажми E).", "{0}: ready to process (press E).", DisplayName));
         }
         public bool CanInteract() => Subdued && !Resolved && GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
         public string GetPromptText() => LocalizationDB.FormatT("[E] Оформить: {0}", "[E] Process: {0}", DisplayName);

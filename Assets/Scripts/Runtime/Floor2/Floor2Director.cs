@@ -104,6 +104,7 @@ namespace HowToVibeCoder.Floor2
         {
             Briefed = true;
             var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
             gsm.BaitStock = Mathf.Max(2, gsm.BaitStock);
             gsm.RequestBanner(LocalizationDB.T(
                 "Алиса: Макс запер лифт на вечное ретро. Разбери жабычей онбординга, верни три дела в архив и проведи собеседование. Порядок выбирай сам.",
@@ -113,6 +114,7 @@ namespace HowToVibeCoder.Floor2
         {
             if ((CompletedNodes & 1) != 0) return false;
             var gsm = GameStateManager.Instance;
+            if (gsm == null) return false;
             int take = Mathf.Min(3 - FrogsDelivered, gsm.PocketFrogCount);
             if (take <= 0) { Banner("Поймай жабычей сачком и принеси к стойке онбординга.", "Catch bug-frogs with the net and bring them to onboarding."); return false; }
             int value = Mathf.RoundToInt(gsm.PocketFrogValue * (take / (float)gsm.PocketFrogCount));

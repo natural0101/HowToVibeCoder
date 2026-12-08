@@ -148,34 +148,6 @@ namespace HowToVibeCoder.UI
 
         private IntroOnboardingMessenger _introMessenger;
 
-        private static readonly (string Ru, string En, string Zh)[] ComicCaptions =
-        {
-            ("1998 -> 2026. Ты владел долей в заводе электроники. Вернулся за своим —\nа на месте цеха стоит стеклянная башня «ЭНТРОПИК», где смузи-вайбкодеры пилят ИИ.",
-             "1998 -> 2026. You co-owned a Soviet electronics factory. Came back for your stake —\nfound a glass Moscow-City AI tower \"Entropic\" run by smoothie-drinking vibe coders.",
-             "1998 -> 2026。当年你入股的电子厂，如今地皮上拔起玻璃摩天楼“熵控大厦”，\n满屋喝着果昔的氛围程序员正对着屏幕猛搓 AI。"),
-            ("Ночью фаундер сбежал с кассой в Дубай, оставив за главного ИИ-директора «Нулевой Промпт».\nСтойка B12 полыхнула — но в шумодавах никто даже не обернулся.",
-             "Last night the founder fled to Dubai with the treasury, leaving autonomous AI Director \"Zero Prompt\" in charge.\nServer rack B12 caught fire — nobody even took off their noise-cancelling headphones.",
-             "昨晚创始人卷款跑路迪拜，留下自治 AI 总监“零号提示词”当家。\nB12 机柜烧得浓烟滚滚——戴着降噪耳机的程序员连头都没回。"),
-            ("Этаж затянуло дымом, а HR Вероника спокойно раскинула Таро за красным деревом:\n«Боссов нет, сейф пуст. Хочешь вернуть заводские деньги — начинай собирать с первого этажа.»",
-             "Floor 1 filled with smoke while HR Veronika calmly dealt Tarot behind mahogany:\n\"Directors are gone, vault's empty. Want your factory money? Start collecting from the bottom floor.\"",
-             "一层浓烟弥漫，HR 维罗妮卡却在红木桌后淡定摆开塔罗牌：\n“高管跑光，金库见底。想拿回你的厂子钱？从一楼开始一笔笔讨回来。”"),
-            ("Скоростной лифт в пентхаус обмотан цепями и искрит. ИИ-директор закрыл всю башню\nна карантин — наверх не пробиться без Ключ-карты СБ и старого паяльника.",
-             "The express elevator to the penthouse is chained shut and sparking. The AI Director locked down\nthe whole tower — nobody goes upstairs without a Security Keycard and a soldering iron.",
-             "直通顶层的电梯锁死铁链、火花四溅。AI 总监把整栋大厦拉入封锁——\n没有安保门禁卡和老式电烙铁，谁也别想上去一步。"),
-            ("Из горящих серверов хлынули рои заводных Джаба-жаб по мрамору и коврам.\nДаже битый офисный Баг-трекер до сих пор отсыпает хрустящую наличку за каждый баг.",
-             "The burning servers spat out swarms of rogue clockwork Jaba-bugs across the carpet.\nEven the busted office Bug-Tracker still pays crisp cash bounties for every bug you crush.",
-             "起火的机柜吐出成群暴走的发条 Java 毒蛙，在地毯上四处乱蹦。\n好在半瘫的旧 Bug 追踪器依然靠谱，每干掉一只就当场吐出崭新钞票。"),
-            ("Перепуганные кодеры разбрелись по этажу, шепча промпты в светящиеся ноутбуки.\nОдин запах бесплатного Wi-Fi и безлимитных токенов мигом вытащит их из любого угла.",
-             "Meanwhile the panic-stricken coders scattered across the floor, whispering prompts into glowing laptops.\nOne smell of free Wi-Fi and unlimited tokens drags them straight out of hiding.",
-             "吓破胆的程序员散落全层，缩在角落对着发光笔记本默念提示词。\n只要闻到免费 Wi-Fi 和无限 Token 的味道，他们立刻就会从暗处钻出来。"),
-            ("Вероника платит живой наличкой за каждого кодера, сданного в HR — и запускает под столом\nазартную HR-крутилку, от которой реально крутит башку и сыпятся редкие стволы.",
-             "Veronika pays cold cash for every coder you drag to HR — and spins her underground\nHR Wheel under the desk that makes your head spin and drops rare iron.",
-             "每扛一名程序员交给 HR，维罗妮卡就现结美钞——还顺手转动桌下的\nHR 幸运大转盘，转到头晕眼花，爆出稀有装备。"),
-            ("Ноль в кассе. Техчасть на замке. Один кожаный ремень из девяносто восьмого.\nПервый этаж башни «ЭНТРОПИК» — пора забирать свою долю по старинке.",
-             "Zero cash. Tech Section locked. One leather belt from '98.\nFloor 1 of Entropic Tower — time to collect your share the old-fashioned way.",
-             "账上归零，技术区上锁，手里只有一条98年的真皮老皮带。\n熵控大厦一层——是时候按老规矩拿回你的股份了。")
-        };
-
         // Wardrobe dynamic elements (enamel shell with appearance swatches).
         private int _wardrobeTab;
         private int _wardrobeSkinWeaponIdx = 1; // default Belt (WeaponOrder[1])
@@ -495,6 +467,13 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.IntroComic)
             {
+                // Snap camera from orbiting main menu straight to eye-level in the Floor 1 lobby so dissolve into Playing has zero jump.
+                var camera = PlayerFPSController.Instance?.PlayerCamera;
+                if (camera != null)
+                {
+                    camera.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    camera.fieldOfView = PlayerFPSController.Instance.FieldOfView;
+                }
                 OpenComicPanel(0);
             }
             else if (screen == GameScreen.Playing)

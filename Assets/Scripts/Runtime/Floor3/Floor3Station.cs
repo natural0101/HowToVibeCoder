@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Floor3
             Floor3StationKind.Coffee => LocalizationDB.T("[E] Энергетик: здоровье и кофе", "[E] Energy drink: health and coffee"),
             Floor3StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm"),
-            Floor3StationKind.SettlementFixed => LocalizationDB.T("[E] Зафиксировать расчёт: $1400", "[E] Settle at fixed rate: $1400"),
+            Floor3StationKind.SettlementFixed => LocalizationDB.T("[E] Зафиксировать расчёт: $6000", "[E] Settle at fixed rate: $6000"),
             Floor3StationKind.SettlementMarket => LocalizationDB.FormatT("[E] Рыночный расчёт: ×{0:0.00}", "[E] Market settlement: ×{0:0.00}", Floor3Director.Instance ? Floor3Director.Instance.TokenRate : 1f),
             _ => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity")
         };

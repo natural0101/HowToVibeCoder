@@ -49,7 +49,9 @@ namespace HowToVibeCoder.Floor4
                 case Floor4StationKind.LaserNode: d.DisableLaser(Index); break;
                 case Floor4StationKind.Coffee: 
                     if (d.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Запас станции закрыт на время боя. Используй кофе, который уже взял.", "Station supplies are locked during combat. Use the coffee you already carry."), 3f); break; }
-                    if (PlayerFPSController.Instance) PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth; GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges; StudioAudioSystem.Instance?.PlaySfx("coffee_sip"); break;
+                    if (PlayerFPSController.Instance) PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth;
+                    if (GameStateManager.Instance) GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
+                    StudioAudioSystem.Instance?.PlaySfx("coffee_sip"); break;
                 case Floor4StationKind.ToolSupply: GameStateManager.Instance.OwnedWeaponsMask |= 1 << (int)WeaponType.SolderingIron; break;
                 case Floor4StationKind.BossStart: d.BeginBoss(); break;
                 case Floor4StationKind.VerdictSeal: d.SignVerdict(1); break;
