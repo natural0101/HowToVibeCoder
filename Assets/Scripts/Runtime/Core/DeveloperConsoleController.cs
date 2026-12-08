@@ -277,6 +277,25 @@ namespace HowToVibeCoder.Core
                         : "<color=#FFD27D>noclip ВЫКЛ — возврат к обычной физике.</color>");
                     break;
 
+                case "vibecode":
+                    var vc = FindFirstObjectByType<HowToVibeCoder.Floor2.VibeCodePromptSystem>();
+                    if (vc == null)
+                    {
+                        Log("<color=#FF9C8A>Вайбкод-промпт доступен на Этаже 2 (используй 'floor 2').</color>");
+                        return;
+                    }
+                    string sub = parts.Length > 1 ? parts[1].ToLowerInvariant() : "menu";
+                    switch (sub)
+                    {
+                        case "door": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.GiantDoor)); break;
+                        case "frogs": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.MiniFrogSwarm)); break;
+                        case "coffee": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.BerserkCoffeeMachine)); break;
+                        case "boss": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.RenameBossNaN)); break;
+                        case "gravity": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.AntiGravityFurniture)); break;
+                        default: vc.SetMenuOpen(true); Log("Открыт терминал «Вайбкод-промпт в прод» (1/2/3 или door/frogs/coffee/boss/gravity)."); break;
+                    }
+                    break;
+
                 case "god":
                     if (!RequireCheats()) return;
                     GodModeEnabled = !GodModeEnabled;

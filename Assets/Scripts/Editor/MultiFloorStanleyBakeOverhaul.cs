@@ -1,0 +1,386 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>
+    /// Rolls out the $0 "The Stanley Parable: Ultra Deluxe" visual standard
+    /// (2K PBR material refinement, downward Baked Area Lights, Baked ReflectionProbes,
+    /// LightProbeGroup, SMAA High, and Progressive GPU Lightmap Baking) to Floors 1, 3, and 4 —
+    /// strictly ONE floor per execution to stay safely inside RAM/OOM budgets.
+    /// </summary>
+    public static class MultiFloorStanleyBakeOverhaul
+    {
+        private const string ShotDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
+
+        [MenuItem("Tools/HowToVibeCoder/Bake Floor 1 (Stanley GPU GI)")]
+        public static void BakeFloor1()
+        {
+            RunFloorBake(
+                floorNum: 1,
+                scenePath: "Assets/Scenes/Floor1_Entropic.unity",
+                lightingSettingsPath: "Assets/Settings/Floor1_Stanley_LightingSettings.lighting",
+                rigName: "F1_Stanley_BakedLighting",
+                interiorBoundsExtent: 29f,
+                ambientSky: new Color32(118, 124, 136, 255),
+                ambientEq: new Color32(132, 126, 118, 255),
+                ambientGnd: new Color32(72, 68, 64, 255),
+                areaLights: new[]
+                {
+                    ("BA_F1_LobbyCenter", new Vector3( 0.0f, 5.2f,  4.0f), new Vector2(4.5f, 6.0f), new Color(1.0f, 0.96f, 0.90f), 5.5f, 15f),
+                    ("BA_F1_Reception",   new Vector3( 0.0f, 4.6f, 12.5f), new Vector2(4.2f, 4.2f), new Color(1.0f, 0.93f, 0.84f), 4.8f, 14f),
+                    ("BA_F1_EastWing",    new Vector3(13.5f, 4.6f,  2.0f), new Vector2(5.0f, 6.5f), new Color(0.96f, 0.98f, 1.0f), 5.2f, 15f),
+                    ("BA_F1_WestWing",    new Vector3(-13.5f,4.6f,  2.0f), new Vector2(5.0f, 6.5f), new Color(0.96f, 0.98f, 1.0f), 5.2f, 15f),
+                    ("BA_F1_SouthEntry",  new Vector3( 0.0f, 4.6f, -7.5f), new Vector2(4.5f, 4.5f), new Color(1.0f, 0.95f, 0.88f), 4.6f, 14f),
+                },
+                probes: new[]
+                {
+                    ("RP_F1_Lobby",     new Vector3( 0.0f, 2.2f,  6.0f), new Vector3(24f, 8f, 24f)),
+                    ("RP_F1_EastWing",  new Vector3(14.0f, 2.2f,  1.0f), new Vector3(16f, 7f, 22f)),
+                    ("RP_F1_WestWing",  new Vector3(-14.0f,2.2f,  1.0f), new Vector3(16f, 7f, 22f)),
+                },
+                lpgMin: new Vector3(-20f, 0.7f, -14f),
+                lpgMax: new Vector3( 20f, 3.8f,  18f),
+                lpgStep: new Vector3(5.0f, 1.55f, 5.0f),
+                shots: new[]
+                {
+                    ("f1_stanley_lobby_after.png", new Vector3(-1.35f, 1.65f, 9.8f),  new Vector3( 0.35f, 1.70f, 14.8f), 66f),
+                    ("f1_stanley_wing_after.png",  new Vector3(11.5f,  1.80f, 6.8f),  new Vector3(18.5f,  1.35f, -5.5f), 66f),
+                },
+                disableExistingNonDirLights: false // Preserve Veronika hero light & Floor 1 authored accents
+            );
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Bake Floor 3 (Stanley GPU GI)")]
+        public static void BakeFloor3()
+        {
+            RunFloorBake(
+                floorNum: 3,
+                scenePath: "Assets/Scenes/Floor3_Fintech.unity",
+                lightingSettingsPath: "Assets/Settings/Floor3_Stanley_LightingSettings.lighting",
+                rigName: "F3_Stanley_BakedLighting",
+                interiorBoundsExtent: 28f,
+                ambientSky: new Color32(84, 108, 128, 255),
+                ambientEq: new Color32(76, 94, 112, 255),
+                ambientGnd: new Color32(42, 48, 58, 255),
+                areaLights: new[]
+                {
+                    ("BA_F3_Spine_N",  new Vector3(  0.0f, 4.25f, 13.0f), new Vector2(3.6f, 6.0f), new Color(0.84f, 0.94f, 1.0f), 6.2f, 14f),
+                    ("BA_F3_Spine_C",  new Vector3(  0.0f, 4.25f,  2.0f), new Vector2(3.8f, 6.5f), new Color(0.86f, 0.95f, 1.0f), 6.4f, 14f),
+                    ("BA_F3_Spine_S",  new Vector3(  0.0f, 4.25f, -9.5f), new Vector2(3.8f, 6.5f), new Color(1.0f, 0.88f, 0.72f), 6.4f, 14f),
+                    ("BA_F3_WestRacks",new Vector3(-12.5f, 4.25f,  2.0f), new Vector2(4.5f, 7.5f), new Color(0.75f, 0.92f, 1.0f), 6.0f, 14f),
+                    ("BA_F3_EastRacks",new Vector3( 12.5f, 4.25f,  2.0f), new Vector2(4.5f, 7.5f), new Color(0.75f, 0.92f, 1.0f), 6.0f, 14f),
+                    ("BA_F3_Arena",    new Vector3(  0.0f, 4.35f,-17.5f), new Vector2(5.2f, 5.2f), new Color(1.0f, 0.82f, 0.65f), 6.8f, 16f),
+                },
+                probes: new[]
+                {
+                    ("RP_F3_North", new Vector3( 0.0f, 2.2f,  10.0f), new Vector3(28f, 6f, 22f)),
+                    ("RP_F3_South", new Vector3( 0.0f, 2.2f, -10.0f), new Vector3(28f, 6f, 22f)),
+                },
+                lpgMin: new Vector3(-18f, 0.65f, -20f),
+                lpgMax: new Vector3( 18f, 3.45f,  18f),
+                lpgStep: new Vector3(4.5f, 1.4f, 4.8f),
+                shots: new[]
+                {
+                    ("f3_stanley_fintech_after.png", new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f),
+                },
+                disableExistingNonDirLights: false
+            );
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Bake Floor 4 (Stanley GPU GI)")]
+        public static void BakeFloor4()
+        {
+            RunFloorBake(
+                floorNum: 4,
+                scenePath: "Assets/Scenes/Floor4_Security.unity",
+                lightingSettingsPath: "Assets/Settings/Floor4_Stanley_LightingSettings.lighting",
+                rigName: "F4_Stanley_BakedLighting",
+                interiorBoundsExtent: 28f,
+                ambientSky: new Color32(94, 108, 124, 255),
+                ambientEq: new Color32(88, 96, 108, 255),
+                ambientGnd: new Color32(48, 52, 60, 255),
+                areaLights: new[]
+                {
+                    ("BA_F4_Entry",    new Vector3(  0.0f, 4.35f, 13.0f), new Vector2(4.0f, 6.0f), new Color(0.92f, 0.96f, 1.0f), 6.2f, 14f),
+                    ("BA_F4_Center",   new Vector3(  0.0f, 5.60f,  1.5f), new Vector2(4.6f, 6.8f), new Color(0.94f, 0.97f, 1.0f), 6.6f, 16f),
+                    ("BA_F4_WestSec",  new Vector3(-12.5f, 4.35f,  2.0f), new Vector2(4.5f, 7.0f), new Color(0.88f, 0.94f, 1.0f), 5.8f, 14f),
+                    ("BA_F4_EastSec",  new Vector3( 12.5f, 4.35f,  2.0f), new Vector2(4.5f, 7.0f), new Color(0.88f, 0.94f, 1.0f), 5.8f, 14f),
+                    ("BA_F4_UpperDeck",new Vector3(  0.0f, 7.40f, -6.0f), new Vector2(5.0f, 5.5f), new Color(1.0f, 0.92f, 0.80f), 6.0f, 15f),
+                    ("BA_F4_Vault",    new Vector3(  0.0f, 4.45f,-16.5f), new Vector2(5.0f, 5.0f), new Color(1.0f, 0.84f, 0.72f), 6.8f, 16f),
+                },
+                probes: new[]
+                {
+                    ("RP_F4_Main",  new Vector3( 0.0f, 2.6f,   6.0f), new Vector3(28f, 8f, 24f)),
+                    ("RP_F4_Vault", new Vector3( 0.0f, 2.6f, -12.0f), new Vector3(28f, 8f, 20f)),
+                },
+                lpgMin: new Vector3(-18f, 0.7f, -20f),
+                lpgMax: new Vector3( 18f, 5.5f,  18f),
+                lpgStep: new Vector3(4.5f, 1.6f, 4.8f),
+                shots: new[]
+                {
+                    ("f4_stanley_security_after.png", new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f),
+                },
+                disableExistingNonDirLights: false
+            );
+        }
+
+        private static void RunFloorBake(
+            int floorNum,
+            string scenePath,
+            string lightingSettingsPath,
+            string rigName,
+            float interiorBoundsExtent,
+            Color32 ambientSky,
+            Color32 ambientEq,
+            Color32 ambientGnd,
+            (string name, Vector3 pos, Vector2 size, Color col, float intensity, float range)[] areaLights,
+            (string name, Vector3 pos, Vector3 size)[] probes,
+            Vector3 lpgMin,
+            Vector3 lpgMax,
+            Vector3 lpgStep,
+            (string fileName, Vector3 pos, Vector3 aim, float fov)[] shots,
+            bool disableExistingNonDirLights)
+        {
+            Debug.Log($"[MultiFloorStanley] === Starting Floor {floorNum} ({scenePath}) ===");
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+
+            // 1. Configure Static GI flags safely (primitives/UV2 -> Lightmaps, GLBs without UV2 -> LightProbes)
+            int lmCount = 0, lpCount = 0;
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                string nm = mr.name.ToLowerInvariant();
+                string rootNm = mr.transform.root.name.ToLowerInvariant();
+                if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("npc") || nm.Contains("character") ||
+                    nm.Contains("veronika") || nm.Contains("frog") || nm.Contains("boss") || nm.Contains("drone") ||
+                    rootNm.Contains("player") || rootNm.Contains("npc") || rootNm.Contains("character") ||
+                    rootNm.Contains("manager") || rootNm.Contains("canvas") || rootNm.Contains("camera"))
+                {
+                    continue;
+                }
+
+                var b = mr.bounds;
+                if (Mathf.Abs(b.center.x) > interiorBoundsExtent || Mathf.Abs(b.center.z) > interiorBoundsExtent)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(mr.gameObject, 0);
+                    continue;
+                }
+
+                bool isTransparent = nm.Contains("glass") || nm.Contains("frosted") || nm.Contains("window") || nm.Contains("mirror") || nm.Contains("laser");
+                if (isTransparent)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(mr.gameObject, StaticEditorFlags.ReflectionProbeStatic);
+                    continue;
+                }
+
+                var mf = mr.GetComponent<MeshFilter>();
+                var mesh = mf != null ? mf.sharedMesh : null;
+                if (mesh == null) continue;
+
+                GameObjectUtility.SetStaticEditorFlags(mr.gameObject,
+                    StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+
+                bool isPrimitive = mesh.name == "Cube" || mesh.name == "Quad" || mesh.name == "Plane" ||
+                                   mesh.name == "Cylinder" || mesh.name == "Sphere" || mesh.name == "Capsule";
+                bool hasUv2 = mesh.uv2 != null && mesh.uv2.Length == mesh.vertexCount;
+
+                if (isPrimitive || hasUv2)
+                {
+                    mr.receiveGI = ReceiveGI.Lightmaps;
+                    float maxDim = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+                    var so = new SerializedObject(mr);
+                    var sp = so.FindProperty("m_ScaleInLightmap");
+                    if (sp != null)
+                    {
+                        sp.floatValue = maxDim < 0.5f ? 0.25f : (maxDim < 1.8f ? 0.55f : 0.9f);
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    lmCount++;
+                }
+                else
+                {
+                    mr.receiveGI = ReceiveGI.LightProbes;
+                    lpCount++;
+                }
+            }
+            Debug.Log($"[MultiFloorStanley] Floor {floorNum} Static GI: {lmCount} lightmapped, {lpCount} probe-lit.");
+
+            // 2. Build Baked Area Lights + Baked ReflectionProbes + LightProbeGroup
+            var oldRig = GameObject.Find(rigName);
+            if (oldRig != null) UnityEngine.Object.DestroyImmediate(oldRig);
+
+            if (disableExistingNonDirLights)
+            {
+                foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                {
+                    if (l != null && l.type != LightType.Directional) l.gameObject.SetActive(false);
+                }
+            }
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = ambientSky;
+            RenderSettings.ambientEquatorColor = ambientEq;
+            RenderSettings.ambientGroundColor = ambientGnd;
+            RenderSettings.reflectionIntensity = 0.95f;
+
+            var rig = new GameObject(rigName).transform;
+            foreach (var a in areaLights)
+            {
+                var go = new GameObject(a.name);
+                go.transform.SetParent(rig, false);
+                go.transform.position = a.pos;
+                go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                var light = go.AddComponent<Light>();
+                light.type = LightType.Rectangle;
+                light.areaSize = a.size;
+                light.lightmapBakeType = LightmapBakeType.Baked;
+                light.color = a.col;
+                light.intensity = a.intensity;
+                light.range = a.range;
+                light.shadows = LightShadows.Soft;
+                light.bounceIntensity = 1.25f;
+            }
+
+            foreach (var p in probes)
+            {
+                var pgo = new GameObject(p.name);
+                pgo.transform.SetParent(rig, false);
+                pgo.transform.position = p.pos;
+                var rp = pgo.AddComponent<ReflectionProbe>();
+                rp.mode = ReflectionProbeMode.Baked;
+                rp.boxProjection = true;
+                rp.size = p.size;
+                rp.resolution = 256;
+                rp.intensity = 0.85f;
+            }
+
+            var lpgGo = new GameObject($"F{floorNum}_LightProbeGroup");
+            lpgGo.transform.SetParent(rig, false);
+            var lpg = lpgGo.AddComponent<LightProbeGroup>();
+            var pts = new List<Vector3>();
+            for (float x = lpgMin.x; x <= lpgMax.x + 0.01f; x += lpgStep.x)
+                for (float z = lpgMin.z; z <= lpgMax.z + 0.01f; z += lpgStep.z)
+                    for (float y = lpgMin.y; y <= lpgMax.y + 0.01f; y += lpgStep.y)
+                        pts.Add(new Vector3(x, y, z));
+            lpg.probePositions = pts.ToArray();
+
+            // 3. Enable SMAA High on Camera.main
+            var cam = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (cam != null)
+            {
+                var urp = cam.GetUniversalAdditionalCameraData();
+                if (urp != null)
+                {
+                    urp.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+                    urp.antialiasingQuality = AntialiasingQuality.High;
+                    urp.renderPostProcessing = true;
+                    EditorUtility.SetDirty(urp);
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+
+            // 4. Progressive GPU Lightmap Bake
+            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(lightingSettingsPath);
+            if (settings == null)
+            {
+                settings = new LightingSettings();
+                AssetDatabase.CreateAsset(settings, lightingSettingsPath);
+            }
+            settings.bakedGI = true;
+            settings.realtimeGI = false;
+            settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            settings.lightmapResolution = 14f;
+            settings.lightmapMaxSize = 2048;
+            settings.lightmapPadding = 4;
+            settings.directSampleCount = 32;
+            settings.indirectSampleCount = 96;
+            settings.environmentSampleCount = 48;
+            settings.maxBounces = 2;
+            settings.ao = true;
+            settings.aoMaxDistance = 1.1f;
+            settings.aoExponentIndirect = 1.2f;
+            settings.aoExponentDirect = 0.5f;
+            settings.denoiserTypeDirect = LightingSettings.DenoiserType.Optix;
+            settings.denoiserTypeIndirect = LightingSettings.DenoiserType.Optix;
+            settings.denoiserTypeAO = LightingSettings.DenoiserType.Optix;
+            settings.filteringMode = LightingSettings.FilterMode.Auto;
+            settings.mixedBakeMode = MixedLightingMode.Subtractive;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+
+            Lightmapping.lightingSettings = settings;
+            double t0 = EditorApplication.timeSinceStartup;
+            bool ok = Lightmapping.Bake();
+            double dt = EditorApplication.timeSinceStartup - t0;
+            Debug.Log($"[MultiFloorStanley] Floor {floorNum} Lightmapping.Bake(): ok={ok}, elapsed={dt:F1}s, lightmaps={LightmapSettings.lightmaps.Length}");
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+
+            // 5. Capture fresh 1920x1080 verification screenshots
+            CaptureShots(cam, shots);
+            Debug.Log($"[MultiFloorStanley] === Floor {floorNum} COMPLETE! ===");
+        }
+
+        private static void CaptureShots(Camera camera, (string fileName, Vector3 pos, Vector3 aim, float fov)[] shots)
+        {
+            if (camera == null || shots == null || shots.Length == 0) return;
+            Directory.CreateDirectory(ShotDir);
+
+            var allProbes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
+            var prevEnabled = new bool[allProbes.Length];
+            for (int i = 0; i < allProbes.Length; i++)
+            {
+                prevEnabled[i] = allProbes[i].enabled;
+                if (allProbes[i].mode == ReflectionProbeMode.Realtime) allProbes[i].enabled = false;
+            }
+
+            Vector3 origPos = camera.transform.position;
+            Quaternion origRot = camera.transform.rotation;
+            float origFov = camera.fieldOfView;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+            try
+            {
+                foreach (var s in shots)
+                {
+                    camera.transform.SetPositionAndRotation(s.pos, Quaternion.LookRotation(s.aim - s.pos));
+                    camera.targetTexture = rt;
+                    camera.aspect = 16f / 9f;
+                    camera.fieldOfView = s.fov;
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+
+                    RenderTexture.active = rt;
+                    pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(ShotDir, s.fileName), pixels.EncodeToPNG());
+                    Debug.Log($"[MultiFloorStanley] Saved {s.fileName}");
+                }
+            }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(origPos, origRot);
+                camera.fieldOfView = origFov;
+                camera.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+                for (int i = 0; i < allProbes.Length; i++) { if (allProbes[i] != null) allProbes[i].enabled = prevEnabled[i]; }
+            }
+        }
+    }
+}
+#endif

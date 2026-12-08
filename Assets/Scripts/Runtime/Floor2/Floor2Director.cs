@@ -28,7 +28,8 @@ namespace HowToVibeCoder.Floor2
         public Vector3 EntryPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0f, .05f, 20f);
         public string ObjectiveText => Objective;
         public bool BossActive => Boss && Boss.Active;
-        public string BossTitle => LocalizationDB.T("МАКС СПРИНТ-МАСТЕР", "MAX, THE SPRINT MASTER");
+        public string BossTitleOverride;
+        public string BossTitle => !string.IsNullOrEmpty(BossTitleOverride) ? BossTitleOverride : LocalizationDB.T("МАКС СПРИНТ-МАСТЕР", "MAX, THE SPRINT MASTER");
         public float BossHp => Boss ? Boss.Health : 0f;
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1f;
         public float BossShield => Boss ? Boss.MonitorHealth.Sum() : 0f;
@@ -73,6 +74,8 @@ namespace HowToVibeCoder.Floor2
         {
             EntryAnchor ??= GameObject.Find("F2_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
+            if (VibeCodePromptSystem.Instance == null && FindFirstObjectByType<VibeCodePromptSystem>() == null)
+                gameObject.AddComponent<VibeCodePromptSystem>();
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
             gsm.CurrentFloor = 2;

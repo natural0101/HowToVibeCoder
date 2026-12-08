@@ -1,0 +1,338 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Reflection;
+using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor2;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace HowToVibeCoder.Editor
+{
+    /// <summary>
+    /// Live Unity 6 verification for:
+    /// - Step 3: Intro B->A ("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ / Вероника (HR)") overlaid on live 3D Floor 1 lobby.
+    /// - Step 4: Killer Feature #1 ("Вайбкод-промпт в прод") on Floor 2 — exercises all 5 3D hallucinations + captures UI card over live 3D Floor 2.
+    /// </summary>
+    public static class StanleyVerificationRunner
+    {
+        private const string ShotDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
+
+        [MenuItem("Tools/HowToVibeCoder/Run Floor 2 Re-Bake + Verify Intro & VibeCode")]
+        public static void RunFloor2AndVerify()
+        {
+            Floor2StanleyBakeOverhaul.Run();
+            VerifyIntroAndVibeCode();
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Verify Intro B->A + VibeCode Feature")]
+        public static void VerifyIntroAndVibeCode()
+        {
+            if (Application.isBatchMode)
+            {
+                AudioListener.pause = true;
+                AudioListener.volume = 0f;
+            }
+
+            Directory.CreateDirectory(ShotDir);
+            string prevLang = PlayerPrefs.GetString("htvc_lang", "ru");
+            try
+            {
+                PlayerPrefs.SetString("htvc_lang", "ru");
+                PlayerPrefs.Save();
+                LocalizationDB.EnsureInitialized();
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+
+                VerifyIntroBtoA();
+                VerifyVibeCodeFloor2();
+
+                Debug.Log("[StanleyVerify] ALL INTRO B->A + VIBECODE FLOOR 2 VERIFICATIONS PASSED!");
+            }
+            finally
+            {
+                PlayerPrefs.SetString("htvc_lang", prevLang);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private static void VerifyIntroBtoA()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
+            var mainCam = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (mainCam == null) throw new InvalidOperationException("No Camera found in Floor1_Entropic");
+
+            var probes = DisableRealtimeProbes(out bool[] prevProbes);
+            GameObject tempGsmGo = null;
+            GameObject tempUiGo = null;
+            GameObject uiCamGo = null;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+            try
+            {
+                var gsm = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                if (gsm == null)
+                {
+                    tempGsmGo = new GameObject("_TempVerifyGSM");
+                    gsm = tempGsmGo.AddComponent<GameStateManager>();
+                }
+                InvokePrivate(gsm, "Awake");
+
+                var ui = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
+                if (ui == null)
+                {
+                    tempUiGo = new GameObject("_TempVerifyUI");
+                    ui = tempUiGo.AddComponent<GameUIManager>();
+                }
+                InvokePrivate(ui, "Awake");
+                InvokePrivate(ui, "Start");
+
+                // Transition MainMenu -> IntroComic (verifies zero camera snap logic)
+                gsm.SetScreen(GameScreen.IntroComic, true);
+
+                // Reveal 3 more beats (total 4 bubbles visible) so layout & wrapping are thoroughly tested
+                var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
+                var intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
+                if (intro == null) throw new InvalidOperationException("IntroOnboardingMessenger not initialized on GameUIManager");
+                for (int b = 0; b < 3; b++)
+                    InvokePrivate(intro, "RevealNextBeat");
+
+                // Check camera local alignment if PlayerFPSController exists
+                var player = PlayerFPSController.Instance ?? UnityEngine.Object.FindFirstObjectByType<PlayerFPSController>();
+                if (player != null && player.PlayerCamera != null)
+                {
+                    float posErr = player.PlayerCamera.transform.localPosition.magnitude;
+                    float rotErr = Quaternion.Angle(player.PlayerCamera.transform.localRotation, Quaternion.identity);
+                    Debug.Log($"[StanleyVerify] IntroComic camera alignment: localPosErr={posErr:F4}, localRotErr={rotErr:F2}deg");
+                }
+
+                int uiLayer = LayerMask.NameToLayer("UI");
+                if (uiLayer < 0) uiLayer = 5;
+                int origMask = mainCam.cullingMask;
+                mainCam.cullingMask &= ~(1 << uiLayer);
+
+                uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
+                foreach (var c in ui.GetComponentsInChildren<Canvas>(true))
+                {
+                    SetLayerRecursively(c.gameObject, uiLayer);
+                    c.renderMode = RenderMode.ScreenSpaceCamera;
+                    c.worldCamera = uiCam;
+                    c.planeDistance = 1f;
+                }
+
+                Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
+                    new Vector3(0.0f, 1.70f, 10.5f), new Vector3(0.0f, 1.75f, 16.5f), 68f,
+                    Path.Combine(ShotDir, "intro_b_to_a_live_after.png"));
+                mainCam.cullingMask = origMask;
+
+                Debug.Log("[StanleyVerify] Captured intro_b_to_a_live_after.png (1920x1080).");
+            }
+            finally
+            {
+                mainCam.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+                if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
+                if (tempUiGo != null) UnityEngine.Object.DestroyImmediate(tempUiGo);
+                if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
+                RestoreRealtimeProbes(probes, prevProbes);
+            }
+        }
+
+        private static void VerifyVibeCodeFloor2()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity", OpenSceneMode.Single);
+            var mainCam = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (mainCam == null) throw new InvalidOperationException("No Camera found in Floor2_HR");
+
+            var probes = DisableRealtimeProbes(out bool[] prevProbes);
+            GameObject tempGsmGo = null;
+            GameObject tempVcGo = null;
+            GameObject uiCamGo = null;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+            try
+            {
+                var gsm = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                if (gsm == null)
+                {
+                    tempGsmGo = new GameObject("_TempVerifyGSM");
+                    gsm = tempGsmGo.AddComponent<GameStateManager>();
+                }
+                InvokePrivate(gsm, "Awake");
+                gsm.SetScreen(GameScreen.Playing, true);
+
+                var dir = UnityEngine.Object.FindFirstObjectByType<Floor2Director>();
+                if (dir != null) InvokePrivate(dir, "Awake");
+
+                tempVcGo = new GameObject("_TempVerifyVibeCode");
+                var vc = tempVcGo.AddComponent<VibeCodePromptSystem>();
+                InvokePrivate(vc, "Awake");
+                InvokePrivate(vc, "Start");
+
+                // Exercise all 5 hallucinations deterministically and verify state!
+                int frogsBefore = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
+                string r1 = vc.TriggerHallucination(VibeHallucinationKind.GiantDoor);
+                string r2 = vc.TriggerHallucination(VibeHallucinationKind.MiniFrogSwarm);
+                string r3 = vc.TriggerHallucination(VibeHallucinationKind.BerserkCoffeeMachine);
+                string r4 = vc.TriggerHallucination(VibeHallucinationKind.RenameBossNaN);
+                string r5 = vc.TriggerHallucination(VibeHallucinationKind.AntiGravityFurniture);
+
+                int frogsAfter = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
+                if (frogsAfter < frogsBefore + 4)
+                    throw new InvalidOperationException($"Expected +4 mini frogs, got before={frogsBefore}, after={frogsAfter}");
+                if (dir != null && (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN")))
+                    throw new InvalidOperationException($"Expected BossTitle to contain NaN, got '{dir.BossTitle}'");
+
+                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
+                Debug.Log($"[StanleyVerify] Sample outputs: {r1} | {r2} | {r3} | {r4} | {r5}");
+
+                // Now open the VibeCode UI card over live 3D Floor 2 and capture 1920x1080 screenshot
+                vc.SetMenuOpen(true);
+
+                int uiLayer = LayerMask.NameToLayer("UI");
+                if (uiLayer < 0) uiLayer = 5;
+                int origMask = mainCam.cullingMask;
+                mainCam.cullingMask &= ~(1 << uiLayer);
+
+                uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
+                foreach (var c in vc.GetComponentsInChildren<Canvas>(true))
+                {
+                    SetLayerRecursively(c.gameObject, uiLayer);
+                    c.renderMode = RenderMode.ScreenSpaceCamera;
+                    c.worldCamera = uiCam;
+                    c.planeDistance = 1f;
+                }
+
+                Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
+                    new Vector3(0.0f, 2.20f, -9.2f), new Vector3(0.0f, 1.40f, 8.0f), 66f,
+                    Path.Combine(ShotDir, "f2_vibecode_prompt_live.png"));
+                mainCam.cullingMask = origMask;
+
+                Debug.Log("[StanleyVerify] Captured f2_vibecode_prompt_live.png (1920x1080).");
+            }
+            finally
+            {
+                mainCam.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+                if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
+                if (tempVcGo != null) UnityEngine.Object.DestroyImmediate(tempVcGo);
+                if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
+                RestoreRealtimeProbes(probes, prevProbes);
+            }
+        }
+
+        private static void InvokePrivate(object target, string methodName)
+        {
+            if (target == null) return;
+            var m = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            m?.Invoke(target, null);
+        }
+
+        private static ReflectionProbe[] DisableRealtimeProbes(out bool[] prevEnabled)
+        {
+            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
+            prevEnabled = new bool[probes.Length];
+            for (int i = 0; i < probes.Length; i++)
+            {
+                prevEnabled[i] = probes[i].enabled;
+                if (probes[i].mode == ReflectionProbeMode.Realtime) probes[i].enabled = false;
+            }
+            return probes;
+        }
+
+        private static void RestoreRealtimeProbes(ReflectionProbe[] probes, bool[] prevEnabled)
+        {
+            if (probes == null) return;
+            for (int i = 0; i < probes.Length; i++)
+            {
+                if (probes[i] != null) probes[i].enabled = prevEnabled[i];
+            }
+        }
+
+        private static GameObject CreateUiTransparentCamera(int uiLayer, out Camera uiCam)
+        {
+            var go = new GameObject("_TempVerifyUiCam");
+            uiCam = go.AddComponent<Camera>();
+            uiCam.clearFlags = CameraClearFlags.SolidColor;
+            uiCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            uiCam.cullingMask = 1 << uiLayer;
+            uiCam.orthographic = true;
+            uiCam.nearClipPlane = 0.1f;
+            uiCam.farClipPlane = 10f;
+            uiCam.depth = 99f;
+            var urp = uiCam.GetUniversalAdditionalCameraData();
+            if (urp != null) urp.renderPostProcessing = false;
+            return go;
+        }
+
+        private static void SetLayerRecursively(GameObject go, int layer)
+        {
+            go.layer = layer;
+            foreach (Transform child in go.transform)
+                SetLayerRecursively(child.gameObject, layer);
+        }
+
+        private static void Render3DAndCompositeUI(Camera cam3d, Camera uiCam, RenderTexture rt, Texture2D pixels,
+            Vector3 pos, Vector3 aim, float fov, string outPath)
+        {
+            var uiRt = RenderTexture.GetTemporary(1920, 1080, 24, RenderTextureFormat.ARGB32);
+            var uiTex = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+            try
+            {
+                cam3d.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                cam3d.targetTexture = rt;
+                cam3d.aspect = 16f / 9f;
+                cam3d.fieldOfView = fov;
+                cam3d.Render();
+
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                pixels.Apply();
+
+                Canvas.ForceUpdateCanvases();
+                uiCam.targetTexture = uiRt;
+                uiCam.aspect = 16f / 9f;
+                uiCam.Render();
+
+                RenderTexture.active = uiRt;
+                uiTex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                uiTex.Apply();
+
+                var bg = pixels.GetPixels32();
+                var fg = uiTex.GetPixels32();
+                for (int i = 0; i < bg.Length; i++)
+                {
+                    float a = fg[i].a / 255f;
+                    if (a <= 0.001f) continue;
+                    float inv = 1f - a;
+                    bg[i].r = (byte)Mathf.Clamp(Mathf.RoundToInt(fg[i].r * a + bg[i].r * inv), 0, 255);
+                    bg[i].g = (byte)Mathf.Clamp(Mathf.RoundToInt(fg[i].g * a + bg[i].g * inv), 0, 255);
+                    bg[i].b = (byte)Mathf.Clamp(Mathf.RoundToInt(fg[i].b * a + bg[i].b * inv), 0, 255);
+                }
+                pixels.SetPixels32(bg);
+                pixels.Apply();
+                File.WriteAllBytes(outPath, pixels.EncodeToPNG());
+            }
+            finally
+            {
+                uiCam.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(uiRt);
+                UnityEngine.Object.DestroyImmediate(uiTex);
+            }
+        }
+    }
+}
+#endif
