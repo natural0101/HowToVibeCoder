@@ -155,30 +155,34 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[MultiFloorStanley] === Starting Floor {floorNum} ({scenePath}) ===");
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
-            // 0. Repair any scene-embedded *_URPCalibrated materials whose GLB sub-asset texture fileIDs broke after GLB reimport
-            RepairMissingURPCalibratedTextures();
+            // 0. Repair any scene-embedded materials (URPCalibrated OR glTF-pbrMetallicRoughness) whose GLB sub-asset texture fileIDs broke after GLB reimport
+            RepairBrokenSceneEmbeddedGlbTextures();
 
             // 1. Configure Static GI flags safely (primitives/UV2 -> Lightmaps, GLBs without UV2 -> LightProbes)
-            //    Explicitly keep ALL NPCs, characters, and skinned rigs non-static (ReceiveGI.LightProbes only).
+            //    Explicitly keep ALL NPCs, characters, and skinned rigs (including inactive) non-static (ReceiveGI.LightProbes only).
             foreach (var smr in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (smr == null) continue;
                 GameObjectUtility.SetStaticEditorFlags(smr.gameObject, 0);
+                EditorUtility.SetDirty(smr.gameObject);
             }
 
             int lmCount = 0, lpCount = 0, excludedNpcCount = 0;
-            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                if (mr == null) continue;
                 string nm = mr.name.ToLowerInvariant();
                 if (IsCharacterOrDynamicHierarchy(mr.transform))
                 {
                     GameObjectUtility.SetStaticEditorFlags(mr.gameObject, 0);
                     mr.receiveGI = ReceiveGI.LightProbes;
+                    EditorUtility.SetDirty(mr.gameObject);
                     EditorUtility.SetDirty(mr);
                     excludedNpcCount++;
                     continue;
                 }
+
+                if (!mr.gameObject.activeInHierarchy) continue;
 
                 var b = mr.bounds;
                 if (Mathf.Abs(b.center.x) > interiorBoundsExtent || Mathf.Abs(b.center.z) > interiorBoundsExtent)
@@ -346,32 +350,85 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[MultiFloorStanley] === Floor {floorNum} COMPLETE! ===");
         }
 
+        [MenuItem("Tools/HowToVibeCoder/Repair Broken GLB Textures (Floors 2-4)")]
+        public static void RepairFloors2To4GlbTextures()
+        {
+            string[] scenes =
+            {
+                "Assets/Scenes/Floor2_HR.unity",
+                "Assets/Scenes/Floor3_Fintech.unity",
+                "Assets/Scenes/Floor4_Security.unity",
+            };
+            foreach (string scenePath in scenes)
+            {
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                int count = RepairBrokenSceneEmbeddedGlbTextures();
+                if (count > 0)
+                {
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    Debug.Log($"[MultiFloorStanley] Saved {scenePath} after repairing {count} broken GLB material(s).");
+                }
+                else
+                {
+                    Debug.Log($"[MultiFloorStanley] {scenePath}: 0 broken GLB materials found.");
+                }
+            }
+            AssetDatabase.SaveAssets();
+        }
+
         private static bool IsCharacterOrDynamicHierarchy(Transform t)
         {
-            while (t != null)
+            if (t == null) return false;
+
+            // 1. Explicit dynamic/character component check (works regardless of GameObject naming)
+            if (t.GetComponentInParent<Animator>(true) != null ||
+                t.GetComponentInParent<Animation>(true) != null ||
+                t.GetComponentInParent<CharacterController>(true) != null ||
+                t.GetComponentInParent<UnityEngine.AI.NavMeshAgent>(true) != null ||
+                t.GetComponentInParent<Rigidbody>(true) != null)
             {
-                string nm = t.name.ToLowerInvariant();
-                if (nm.Contains("architecture") || nm.Contains("sanctuary"))
-                {
-                    return false;
-                }
-                if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("npc") || nm.Contains("character") ||
-                    nm.Contains("veronika_aaa") || nm.Contains("char_hr_veronika") || nm.Contains("f1_char_veronika") ||
+                return true;
+            }
+
+            // 2. Check if any ancestor is an architectural container first (so e.g. Floor1_Architecture/ArtDeco_CeilingCoves/BossCoveRun
+            //    is not misclassified as a boss NPC), while still allowing explicit characters/destructibles inside.
+            bool inArchitectureContainer = false;
+            for (Transform cur = t; cur != null; cur = cur.parent)
+            {
+                string nm = cur.name.ToLowerInvariant();
+                if (nm.Contains("destructible") ||
+                    nm.Contains("veronika_aaa") || nm.Contains("char_hr_veronika") || nm.Contains("f1_char_") ||
                     nm.Contains("veronika_body") || nm.Contains("veronikahead") || nm.Contains("veronikaarm") ||
-                    nm.Contains("veronika_hands") || nm.Contains("vibecoder") || nm.Contains("frog") ||
-                    nm.Contains("boss") || nm.Contains("drone") ||
+                    nm.Contains("veronika_hands") || nm.Contains("vibecoder") || nm.Contains("npc"))
+                {
+                    return true;
+                }
+                if (nm.Contains("architecture") || nm.Contains("sanctuary") || nm.Contains("ceilingcoves") || nm.Contains("wallbay"))
+                {
+                    inArchitectureContainer = true;
+                }
+            }
+            if (inArchitectureContainer) return false;
+
+            // 3. Fallback name-based check for non-architectural dynamic/character hierarchies
+            for (Transform cur = t; cur != null; cur = cur.parent)
+            {
+                string nm = cur.name.ToLowerInvariant();
+                if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("character") ||
+                    nm.Contains("frog") || nm.Contains("boss") || nm.Contains("drone") ||
                     nm.Contains("manager") || nm.Contains("canvas") || nm.Contains("camera"))
                 {
                     return true;
                 }
-                t = t.parent;
             }
             return false;
         }
 
-        private static void RepairMissingURPCalibratedTextures()
+        private static int RepairBrokenSceneEmbeddedGlbTextures()
         {
             int repaired = 0;
+            var processedMats = new HashSet<Material>();
             foreach (var rend in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (rend == null) continue;
@@ -382,64 +439,126 @@ namespace HowToVibeCoder.Editor
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var m = mats[i];
-                    if (m == null || !m.name.EndsWith("_URPCalibrated", StringComparison.Ordinal)) continue;
+                    if (m == null || processedMats.Contains(m)) continue;
 
-                    Texture curBase = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
-                    Texture curMain = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
-                    if (curBase != null && curMain != null) continue;
-
-                    string origMatName = m.name.Substring(0, m.name.Length - "_URPCalibrated".Length);
-                    Texture liveTex = null;
-
-                    var srcRend = PrefabUtility.GetCorrespondingObjectFromSource(rend);
-                    if (srcRend != null && srcRend.sharedMaterials != null && i < srcRend.sharedMaterials.Length && srcRend.sharedMaterials[i] != null)
+                    // Only touch scene-embedded materials (not shared .mat assets on disk)
+                    string matAssetPath = AssetDatabase.GetAssetPath(m);
+                    if (!string.IsNullOrEmpty(matAssetPath) && !matAssetPath.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
                     {
-                        liveTex = ExtractLiveBaseTexture(srcRend.sharedMaterials[i]);
+                        continue;
                     }
 
-                    if (liveTex == null)
+                    bool isUrpCalibrated = m.name.EndsWith("_URPCalibrated", StringComparison.Ordinal);
+                    string origMatName = isUrpCalibrated
+                        ? m.name.Substring(0, m.name.Length - "_URPCalibrated".Length)
+                        : m.name;
+
+                    Material srcMat = ResolveSourceMaterial(rend, i, origMatName);
+                    if (srcMat == null) continue;
+
+                    bool matChanged = false;
+
+                    // Base Color channel
+                    Texture srcBase = ExtractTexture(srcMat, "baseColorTexture", "_BaseMap", "_MainTex");
+                    if (srcBase != null)
                     {
-                        string assetPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(rend.gameObject);
-                        if (!string.IsNullOrEmpty(assetPath))
+                        matChanged |= RepairTextureSlotsIfNull(m, srcBase, "baseColorTexture", "_BaseMap", "_MainTex");
+                    }
+
+                    // Normal channel
+                    Texture srcNorm = ExtractTexture(srcMat, "normalTexture", "_BumpMap");
+                    if (srcNorm != null)
+                    {
+                        matChanged |= RepairTextureSlotsIfNull(m, srcNorm, "normalTexture", "_BumpMap");
+                    }
+
+                    // Metallic/Roughness channel
+                    Texture srcMR = ExtractTexture(srcMat, "metallicRoughnessTexture", "_MetallicGlossMap");
+                    if (srcMR != null)
+                    {
+                        matChanged |= RepairTextureSlotsIfNull(m, srcMR, "metallicRoughnessTexture", "_MetallicGlossMap");
+                    }
+
+                    // Occlusion channel
+                    Texture srcOcc = ExtractTexture(srcMat, "occlusionTexture", "_OcclusionMap");
+                    if (srcOcc != null)
+                    {
+                        matChanged |= RepairTextureSlotsIfNull(m, srcOcc, "occlusionTexture", "_OcclusionMap");
+                    }
+
+                    // Emission channel
+                    Texture srcEm = ExtractTexture(srcMat, "emissiveTexture", "_EmissionMap");
+                    if (srcEm != null)
+                    {
+                        matChanged |= RepairTextureSlotsIfNull(m, srcEm, "emissiveTexture", "_EmissionMap");
+                    }
+                    else if (isUrpCalibrated && srcBase != null && m.HasProperty("_EmissionMap") && m.HasProperty("_EmissionColor"))
+                    {
+                        Color emCol = m.GetColor("_EmissionColor");
+                        if (emCol.maxColorComponent > 0.01f && m.GetTexture("_EmissionMap") == null)
                         {
-                            foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(assetPath))
-                            {
-                                if (sub is Material subMat && string.Equals(subMat.name, origMatName, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    liveTex = ExtractLiveBaseTexture(subMat);
-                                    if (liveTex != null) break;
-                                }
-                            }
+                            m.SetTexture("_EmissionMap", srcBase);
+                            matChanged = true;
                         }
                     }
 
-                    if (liveTex != null)
+                    if (matChanged)
                     {
-                        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", liveTex);
-                        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", liveTex);
-                        if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", liveTex);
                         EditorUtility.SetDirty(m);
+                        processedMats.Add(m);
                         changed = true;
                         repaired++;
-                        Debug.Log($"[MultiFloorStanley] Repaired missing texture on '{m.name}' ({rend.name}) -> '{liveTex.name}'");
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[MultiFloorStanley] Could not resolve live texture for '{m.name}' on '{rend.name}'");
                     }
                 }
                 if (changed) EditorUtility.SetDirty(rend);
             }
             if (repaired > 0)
             {
-                Debug.Log($"[MultiFloorStanley] Repaired {repaired} _URPCalibrated material(s) with live GLB textures.");
+                Debug.Log($"[MultiFloorStanley] Repaired {repaired} scene-embedded GLB material(s) with live textures.");
             }
+            return repaired;
         }
 
-        private static Texture ExtractLiveBaseTexture(Material mat)
+        private static Material ResolveSourceMaterial(Renderer rend, int slotIndex, string origMatName)
+        {
+            var srcRend = PrefabUtility.GetCorrespondingObjectFromSource(rend);
+            if (srcRend != null && srcRend.sharedMaterials != null && slotIndex < srcRend.sharedMaterials.Length && srcRend.sharedMaterials[slotIndex] != null)
+            {
+                return srcRend.sharedMaterials[slotIndex];
+            }
+
+            string assetPath = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(rend.gameObject);
+            if (!string.IsNullOrEmpty(assetPath))
+            {
+                foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+                {
+                    if (sub is Material subMat && string.Equals(subMat.name, origMatName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return subMat;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static bool RepairTextureSlotsIfNull(Material mat, Texture liveTex, params string[] props)
+        {
+            bool changed = false;
+            foreach (string prop in props)
+            {
+                if (mat.HasProperty(prop) && mat.GetTexture(prop) == null)
+                {
+                    mat.SetTexture(prop, liveTex);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        private static Texture ExtractTexture(Material mat, params string[] props)
         {
             if (mat == null) return null;
-            foreach (string prop in new[] { "baseColorTexture", "_BaseMap", "_MainTex" })
+            foreach (string prop in props)
             {
                 if (mat.HasProperty(prop))
                 {
