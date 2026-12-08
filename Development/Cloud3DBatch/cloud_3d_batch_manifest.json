@@ -1,0 +1,88 @@
+{
+  "batch_name": "HowToVibeCoder_Cloud3D_Batch_2026_v1",
+  "license_policy": "Steam Commercial Safe — MIT BiRefNet + TRELLIS.2 native pipeline (NO nvdiffrast / NO RMBG-2.0)",
+  "target_unity_folder": "Assets/Models/CloudBatch_2026",
+  "zero_local_pc_load": true,
+  "items": [
+    {
+      "id": "prop_microwave_modern_2026",
+      "floor": "Floor 2 (Kitchen)",
+      "target_height_m": 0.32,
+      "max_tris": 3500,
+      "replaces": "Blocky placeholder microwave in Kitchen counter",
+      "ref_prompt": "Modern 2026 brushed black stainless steel office microwave oven with smoked glass door, subtle white LED digital clock, clean architectural product photography, centered front 3/4 view, pure solid #FFFFFF white background, studio softbox lighting, no shadows, no text watermark"
+    },
+    {
+      "id": "prop_office_fridge_stainless",
+      "floor": "Floor 2 (Kitchen)",
+      "target_height_m": 1.92,
+      "max_tris": 4000,
+      "replaces": "Primitive box Kitchen_Fridge",
+      "ref_prompt": "Modern 2026 minimalist double-door brushed stainless steel office refrigerator with recessed vertical handles and water dispenser, clean architectural product render, front 3/4 view, pure #FFFFFF white background, crisp studio lighting"
+    },
+    {
+      "id": "prop_bar_stool_leather",
+      "floor": "Floor 2 (Kitchen Bar)",
+      "target_height_m": 0.92,
+      "max_tris": 3200,
+      "replaces": "Procedural cylinder/box BuildBarStool (x4)",
+      "ref_prompt": "Modern 2026 IT office cafe bar stool with cognac saddle-leather curved seat, low backrest, matte black steel slender legs and satin brass footrest ring, product studio shot, front 3/4 view, pure #FFFFFF white background"
+    },
+    {
+      "id": "prop_espresso_pro_machine",
+      "floor": "Floor 2 (Kitchen Coffee Point)",
+      "target_height_m": 0.54,
+      "max_tris": 5500,
+      "replaces": "Generic blocky coffee unit",
+      "ref_prompt": "2026 specialty commercial 2-group espresso machine, matte obsidian black body with walnut wood portafilter handles, brushed chrome steam wands and pressure gauge, product photography, front 3/4 view, pure #FFFFFF white background"
+    },
+    {
+      "id": "prop_wc_hand_dryer",
+      "floor": "Floor 2 (Restroom)",
+      "target_height_m": 0.34,
+      "max_tris": 2200,
+      "replaces": "Primitive box hand dryer",
+      "ref_prompt": "Sleek 2026 architectural wall-mounted commercial hand dryer in brushed nickel aluminum with subtle cool blue LED air-blade slot, product render, front 3/4 view, pure #FFFFFF white background"
+    },
+    {
+      "id": "prop_pedestrian_commuter_a",
+      "floor": "Floor 1 (Night Street)",
+      "target_height_m": 1.78,
+      "max_tris": 8000,
+      "replaces": "Primitive walking pedestrians outside Floor 1 glass",
+      "ref_prompt": "Stylized realistic 2026 Moscow-City office commuter in dark charcoal wool trench coat, crossbody laptop bag, neutral walking A-pose, full body front view, pure #FFFFFF white background, clean matte PBR fabrics"
+    },
+    {
+      "id": "prop_pedestrian_commuter_b",
+      "floor": "Floor 1 (Night Street)",
+      "target_height_m": 1.70,
+      "max_tris": 8000,
+      "replaces": "Primitive walking pedestrians outside Floor 1 glass",
+      "ref_prompt": "Stylized realistic 2026 young IT developer woman in oversized beige puffer jacket, headphones around neck, holding takeaway coffee cup, neutral standing A-pose, full body front view, pure #FFFFFF white background"
+    },
+    {
+      "id": "prop_street_car_sedan_2026",
+      "floor": "Floor 1 (Night Street)",
+      "target_height_m": 1.46,
+      "max_tris": 9000,
+      "replaces": "Primitive box passing cars on Floor 1 street",
+      "ref_prompt": "Sleek 2026 modern electric executive sedan car in metallic midnight graphite, sharp white LED lightbar headlights and red taillight strip, clean 3/4 studio view, pure #FFFFFF white background, no brand logos"
+    },
+    {
+      "id": "prop_f3_liquid_cooling_manifold",
+      "floor": "Floor 3 (Server / Data Center)",
+      "target_height_m": 1.65,
+      "max_tris": 5500,
+      "replaces": "Basic industrial box prop on Floor 3",
+      "ref_prompt": "2026 AI data center liquid cooling distribution manifold unit, matte dark slate steel chassis with copper pipes, glowing cyan coolant sight-glass and pressure gauges, front 3/4 view, pure #FFFFFF white background"
+    },
+    {
+      "id": "prop_f4_executive_sculpture",
+      "floor": "Floor 4 (Executive / CEO)",
+      "target_height_m": 2.10,
+      "max_tris": 4500,
+      "replaces": "Empty executive lobby centerpiece on Floor 4",
+      "ref_prompt": "Satirical 2026 billionaire tech startup lobby sculpture: sleek brushed gold geometric frog perched on a black marble pedestal holding a glowing glass server cube, architectural studio render, front 3/4 view, pure #FFFFFF white background"
+    }
+  ]
+}

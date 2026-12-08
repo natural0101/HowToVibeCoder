@@ -80,8 +80,8 @@ namespace HowToVibeCoder.Floor4
                 if (!_tacticalHintShown)
                 {
                     _tacticalHintShown = true;
-                    Banner("Финал готов! [K] Тактический пакет СБ ($1200: фулл HP, расходники, сброс СБ/Техдолга) или входи в архив NDA.",
-                        "Finale ready! Press [K] for SB Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.");
+                    Banner("Финал готов! Нажми K — Тактический пакет СБ ($1200: фулл HP, расходники, сброс СБ/Техдолга) или входи в архив NDA.",
+                        "Finale ready! Press K for SB Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.");
                 }
                 if (GameInput.GetKeyDown(KeyCode.K))
                 {
@@ -177,7 +177,7 @@ namespace HowToVibeCoder.Floor4
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
             if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
             if (choice < 1 || choice > 2) return;
-            Verdict = choice; GameStateManager.Instance.AddCash(ScaleFloor4Payout(8100), LocalizationDB.T("Акт отдела безопасности", "Security department report"));
+            Verdict = choice; GameStateManager.Instance?.AddCash(ScaleFloor4Payout(8100), LocalizationDB.T("Акт отдела безопасности", "Security department report"));
             Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
                 choice == 1 ? "Archive sealed. Keys handed to Viktoria." : "Archive opened for internal audit. Decision entered in the report.");
         }
@@ -212,7 +212,7 @@ namespace HowToVibeCoder.Floor4
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
         }
-        private static void Reward() => GameStateManager.Instance.AddCash(ScaleFloor4Payout(2450), LocalizationDB.T("Контур защиты восстановлен", "Security circuit restored"));
+        private static void Reward() => GameStateManager.Instance?.AddCash(ScaleFloor4Payout(2450), LocalizationDB.T("Контур защиты восстановлен", "Security circuit restored"));
         private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         [Serializable] private sealed class Save { public int FlowVersion, AuditMask, EvidenceChoice; public bool Briefed, LeaksSealed, IdentityVerified, Finished; public int FrogsDelivered, KeyMask, LaserMask, Verdict; public NDAWardenBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, AuditMask = AuditMask, EvidenceChoice = EvidenceChoice, Briefed = Briefed, LeaksSealed = LeaksSealed, IdentityVerified = IdentityVerified, Finished = Finished,

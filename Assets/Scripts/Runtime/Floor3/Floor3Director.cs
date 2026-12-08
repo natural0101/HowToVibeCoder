@@ -150,7 +150,7 @@ namespace HowToVibeCoder.Floor3
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
         }
-        private static void Reward() => GameStateManager.Instance.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
+        private static void Reward() => GameStateManager.Instance?.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
         private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
         [Serializable] private sealed class Save { public int FlowVersion; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,

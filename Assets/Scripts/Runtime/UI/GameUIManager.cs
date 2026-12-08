@@ -146,13 +146,7 @@ namespace HowToVibeCoder.UI
         private float _eyecatchTimer;
         private const float EyecatchDuration = 2.2f;
 
-        private RawImage _comicPanelImage;
-        private Text _comicCaptionText;
-        private Text _comicCounterText;
-        private int _comicIndex;
-        private float _comicPanelAge;
-        private float _comicPanelDuration = 5f;
-        private readonly Texture2D[] _comicTextures = new Texture2D[8];
+        private IntroOnboardingMessenger _introMessenger;
 
         private static readonly (string Ru, string En, string Zh)[] ComicCaptions =
         {
@@ -1282,165 +1276,24 @@ namespace HowToVibeCoder.UI
         }
 
         // ============================================================
-        // 3. 8-PANEL VOICED INTRO COMIC (2026 VIRAL INDIE CARDSTOCK)
+        // ============================================================
+        // 3. MODERN 2026 DIEGETIC MESSENGER -> LIVE 3D COLD OPEN (B->A)
         // ============================================================
         private void BuildIntroComicScreen()
         {
-            var root = CreateFullScreenPanel("Screen_IntroComic", new Color32(12, 10, 11, 255));
+            _introMessenger = new IntroOnboardingMessenger();
+            var root = _introMessenger.Build(_canvas.transform);
             _panels[GameScreen.IntroComic] = root;
-
-            var mid = new Vector2(0.5f, 0.5f);
-            // Exact 16:9 crisp comic panel frame with thick comic ink border
-            var frame = CreateBox(root.transform, "ComicFrame", new Vector2(0f, 18f), new Vector2(1704f, 964f),
-                mid, mid, mid, IndieInk);
-            var frameOut = frame.AddComponent<Outline>();
-            frameOut.effectColor = new Color32(250, 243, 224, 210);
-            frameOut.effectDistance = new Vector2(3f, -3f);
-
-            var artGo = new GameObject("ComicPanelArt");
-            artGo.transform.SetParent(frame.transform, false);
-            _comicPanelImage = artGo.AddComponent<RawImage>();
-            StretchFull(_comicPanelImage.rectTransform, 10f);
-
-            // 2026 Viral Indie Comic Caption Card: cream cardstock, thick #14110F border + hard offset shadow, clean 1020x156
-            var captionCard = CreateIndieSliced(frame.transform, "CaptionBox", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
-                new Vector2(34f, 26f), new Vector2(1020f, 156f), Vector2.zero, Vector2.zero, Vector2.zero);
-            captionCard.GetComponent<Image>().raycastTarget = false;
-            AddIndieTapeStrip(captionCard.transform, "CaptionTapeTR", new Vector2(-26f, -8f), new Vector2(1f, 1f), -22f, 112f);
-
-            // Amber chapter pill perched cleanly ABOVE top-left border of caption card (zero text overlap)
-            var chapterPill = CreateIndieSliced(captionCard.transform, "ChapterPill", "indie_btn_amber.png", new Vector4(28, 38, 34, 28),
-                new Vector2(22f, 26f), new Vector2(268f, 38f), Vector2.up, Vector2.up, Vector2.up);
-            chapterPill.GetComponent<Image>().raycastTarget = false;
-            chapterPill.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.0f);
-            CreateIndieText(chapterPill.transform, "ChapterLbl",
-                LocalizationDB.T("ДЕЛО №01 — ЭТАЖ 1", "CASE #01 — FLOOR 1", "档案 #01 — 第1层"),
-                15, IndieInk, new Vector2(-2f, 2f), new Vector2(248f, 26f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
-
-            // Dark-ink panel counter pill right next to the chapter pill
-            var counterPill = CreateIndieSliced(captionCard.transform, "CounterPill", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(298f, 25f), new Vector2(138f, 36f), Vector2.up, Vector2.up, Vector2.up);
-            counterPill.GetComponent<Image>().raycastTarget = false;
-            _comicCounterText = CreateIndieText(counterPill.transform, "ComicCounter",
-                LocalizationDB.FormatT("КАДР {0} / 8", "PANEL {0} / 8", 1),
-                14, IndieAmber, new Vector2(-2f, 2f), new Vector2(124f, 24f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
-
-            // High-contrast #14110F comic narration copy (_indieBoldFont, best-fit 17..22px with generous padding inside cardstock border)
-            var capGo = new GameObject("CaptionText");
-            capGo.transform.SetParent(captionCard.transform, false);
-            _comicCaptionText = capGo.AddComponent<Text>();
-            _comicCaptionText.font = LocalizationDB.GetGameplayFont();
-            _comicCaptionText.text = string.Empty;
-            _comicCaptionText.fontSize = 21;
-            _comicCaptionText.resizeTextForBestFit = true;
-            _comicCaptionText.resizeTextMinSize = 17;
-            _comicCaptionText.resizeTextMaxSize = 22;
-            _comicCaptionText.lineSpacing = 1.15f;
-            _comicCaptionText.color = IndieInk;
-            _comicCaptionText.alignment = TextAnchor.MiddleLeft;
-            _comicCaptionText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _comicCaptionText.verticalOverflow = VerticalWrapMode.Truncate;
-            _comicCaptionText.raycastTarget = false;
-            var capRt = _comicCaptionText.rectTransform;
-            capRt.anchorMin = Vector2.zero;
-            capRt.anchorMax = Vector2.one;
-            capRt.offsetMin = new Vector2(30f, 22f);
-            capRt.offsetMax = new Vector2(-30f, -34f);
-
-            // Stylized 2026 Indie keycap bottom-right hints (SPACE / ESC)
-            var hintRow = new GameObject("ComicHintRow");
-            hintRow.transform.SetParent(root.transform, false);
-            var hrt = hintRow.AddComponent<RectTransform>();
-            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(1f, 0f);
-            hrt.anchoredPosition = new Vector2(-108f, 14f);
-            hrt.sizeDelta = new Vector2(560f, 44f);
-            var hhlg = hintRow.AddComponent<HorizontalLayoutGroup>();
-            hhlg.childAlignment = TextAnchor.MiddleRight;
-            hhlg.spacing = 10f;
-            hhlg.childControlWidth = false;
-            hhlg.childControlHeight = false;
-            hhlg.childForceExpandWidth = false;
-            hhlg.childForceExpandHeight = false;
-
-            var spaceCap = CreateIndieKeycap(hintRow.transform, "SPACE", out float spaceCapW);
-            spaceCap.AddComponent<LayoutElement>().preferredWidth = spaceCapW;
-            var nextLbl = CreateIndieText(hintRow.transform, "NextLbl",
-                LocalizationDB.T("ДАЛЕЕ", "NEXT", "下一页"),
-                17, IndieCream, Vector2.zero, new Vector2(96f, 36f), TextAnchor.MiddleLeft, heavy: true);
-            nextLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Ceil(nextLbl.preferredWidth) + 14f;
-
-            CreateHudSpacer(hintRow.transform, 14f);
-
-            var escCap = CreateIndieKeycap(hintRow.transform, "ESC", out float escCapW);
-            escCap.AddComponent<LayoutElement>().preferredWidth = escCapW;
-            var skipLbl = CreateIndieText(hintRow.transform, "SkipLbl",
-                LocalizationDB.T("ПРОПУСТИТЬ", "SKIP", "跳过"),
-                17, IndieAmber, Vector2.zero, new Vector2(148f, 36f), TextAnchor.MiddleLeft, heavy: true);
-            skipLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = Mathf.Ceil(skipLbl.preferredWidth) + 10f;
         }
 
         private void OpenComicPanel(int index)
         {
-            _comicIndex = Mathf.Clamp(index, 0, 7);
-            _comicPanelAge = 0f;
-
-            if (_comicTextures[_comicIndex] == null)
-            {
-                _comicTextures[_comicIndex] = RuntimeModelLoader.LoadTextureFromDiskOrResources("Comic", $"comic_p{_comicIndex + 1}.png")
-                    ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("Comic", $"comic_panel_{_comicIndex + 1:00}.png")
-                    ?? RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", $"comic_p{_comicIndex + 1}.png");
-            }
-            if (_comicPanelImage != null)
-            {
-                _comicPanelImage.texture = _comicTextures[_comicIndex];
-                _comicPanelImage.color = _comicTextures[_comicIndex] != null ? Color.white : new Color32(34, 28, 30, 255);
-            }
-
-            if (_comicCaptionText != null)
-            {
-                var cap = ComicCaptions[_comicIndex];
-                _comicCaptionText.text = LocalizationDB.T(cap.Ru, cap.En, cap.Zh);
-            }
-            if (_comicCounterText != null)
-            {
-                _comicCounterText.text = LocalizationDB.FormatT("КАДР {0} / 8", "PANEL {0} / 8", _comicIndex + 1);
-            }
-
-            StudioAudioSystem.Instance?.PlaySfx("comic_panel_slam", 0.85f);
-            _comicPanelDuration = StudioAudioSystem.Instance != null
-                ? Mathf.Max(3.6f, StudioAudioSystem.Instance.PlayComicNarration(_comicIndex + 1) + 0.55f)
-                : 4.5f;
+            _introMessenger?.ResetAndStart();
         }
 
         private void UpdateIntroComic()
         {
-            _comicPanelAge += HowToVibeCoder.Core.GameStateManager.UnscaledStep;
-
-            if (GameInput.GetKeyDown(KeyCode.Escape))
-            {
-                StudioAudioSystem.Instance?.StopComicNarration();
-                GameStateManager.Instance?.SetScreen(GameScreen.Playing);
-                return;
-            }
-
-            bool advance = GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0) ||
-                           (_comicPanelAge >= _comicPanelDuration && !(StudioAudioSystem.Instance != null && StudioAudioSystem.Instance.IsComicNarrationPlaying));
-
-            if (advance)
-            {
-                if (_comicIndex >= 7)
-                {
-                    StudioAudioSystem.Instance?.StopComicNarration();
-                    GameStateManager.Instance?.SetScreen(GameScreen.Playing);
-                }
-                else
-                {
-                    StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.7f);
-                    OpenComicPanel(_comicIndex + 1);
-                }
-            }
+            _introMessenger?.Tick(HowToVibeCoder.Core.GameStateManager.UnscaledStep);
         }
 
         // ============================================================

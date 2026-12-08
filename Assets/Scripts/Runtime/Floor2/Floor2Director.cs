@@ -148,7 +148,7 @@ namespace HowToVibeCoder.Floor2
             if (node < 0 || node > 2 || (CompletedNodes & bit) != 0) return false;
             CompletedNodes |= bit;
             int nodeReward = ScaleFloor2Payout(650);
-            GameStateManager.Instance.AddCash(nodeReward, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            GameStateManager.Instance?.AddCash(nodeReward, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
             if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
             return true;
@@ -172,7 +172,7 @@ namespace HowToVibeCoder.Floor2
             if (choice != 1 && choice != 2) return false;
             Verdict = choice;
             int verdictReward = ScaleFloor2Payout(choice == 1 ? 2400 : 1950);
-            GameStateManager.Instance.AddCash(verdictReward,
+            GameStateManager.Instance?.AddCash(verdictReward,
                 LocalizationDB.T("Акт продуктового отдела", "Product department report"));
             Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.");
             return true;

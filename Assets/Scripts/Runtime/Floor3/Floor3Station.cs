@@ -46,7 +46,9 @@ namespace HowToVibeCoder.Floor3
                 case Floor3StationKind.CryoValve: Vent(); break;
                 case Floor3StationKind.Coffee: 
                     if (d.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Запас станции закрыт на время боя. Используй кофе, который уже взял.", "Station supplies are locked during combat. Use the coffee you already carry."), 3f); break; }
-                    PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth; GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges; StudioAudioSystem.Instance?.PlaySfx("coffee_sip"); _cooldown = 1; break;
+                    if (PlayerFPSController.Instance) PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth;
+                    if (GameStateManager.Instance) GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
+                    StudioAudioSystem.Instance?.PlaySfx("coffee_sip"); _cooldown = 1; break;
                 case Floor3StationKind.ToolSupply: GameStateManager.Instance.OwnedWeaponsMask |= 1 << (int)WeaponType.SolderingIron; break;
                 case Floor3StationKind.BossStart: d.BeginBoss(); break;
                 case Floor3StationKind.SettlementFixed: d.Settle(1); break;
