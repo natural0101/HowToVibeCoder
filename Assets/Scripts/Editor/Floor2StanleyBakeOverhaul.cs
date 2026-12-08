@@ -309,14 +309,48 @@ namespace HowToVibeCoder.Editor
                 string rootNm = mr.transform.parent != null ? mr.transform.parent.name.ToLowerInvariant() : "";
                 if (!nm.Contains("microwave") && !rootNm.Contains("microwave")) continue;
 
-                var mats = mr.sharedMaterials;
-                bool changed = false;
-                for (int i = 0; i < mats.Length; i++)
+                // Orient microwave so its front glass door & keypad face the camera/kitchen (-X/-Z) instead of the back
+                var mwRoot = (mr.transform.parent != null && rootNm.Contains("microwave")) ? mr.transform.parent : mr.transform;
+                mwRoot.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                EditorUtility.SetDirty(mwRoot);
+
+                // First restore original GLB prefab materials if slot 0 was previously overwritten by PBR_WallPlaster
+                var srcRend = PrefabUtility.GetCorrespondingObjectFromSource(mr);
+                var mats = (srcRend != null && srcRend.sharedMaterials != null && srcRend.sharedMaterials.Length > 0)
+                    ? (Material[])srcRend.sharedMaterials.Clone()
+                    : (Material[])mr.sharedMaterials.Clone();
+
+                // Ensure slot 0 (outer microwave chassis) uses clean brushed stainless steel (never wall plaster!)
+                if (mats.Length > 0)
+                {
+                    string bodyPath = $"{PbrMatDir}/PBR_F2_Microwave_0.mat";
+                    var bodyMat = AssetDatabase.LoadAssetAtPath<Material>(bodyPath);
+                    var litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                    if (bodyMat == null)
+                    {
+                        bodyMat = new Material(litShader);
+                        AssetDatabase.CreateAsset(bodyMat, bodyPath);
+                    }
+                    else if (litShader != null && bodyMat.shader != litShader)
+                    {
+                        bodyMat.shader = litShader;
+                    }
+                    bodyMat.SetTexture("_BaseMap", null);
+                    bodyMat.SetTexture("_BumpMap", null);
+                    bodyMat.SetColor("_BaseColor", new Color(0.56f, 0.59f, 0.63f, 1f));
+                    if (bodyMat.HasProperty("_Metallic")) bodyMat.SetFloat("_Metallic", 0.45f);
+                    if (bodyMat.HasProperty("_Smoothness")) bodyMat.SetFloat("_Smoothness", 0.62f);
+                    EditorUtility.SetDirty(bodyMat);
+                    mats[0] = bodyMat;
+                }
+
+                bool changed = true;
+                for (int i = 1; i < mats.Length; i++)
                 {
                     var m = mats[i];
                     if (m == null) continue;
                     string matPath = AssetDatabase.GetAssetPath(m);
-                    // Clone read-only GLB sub-asset materials into a writable scene/asset material so albedo lift persists
+                    // Clone read-only GLB sub-asset materials into writable assets so stainless/glass tuning persists
                     if (!string.IsNullOrEmpty(matPath) && (matPath.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) || AssetDatabase.IsSubAsset(m)))
                     {
                         string dstPath = $"{PbrMatDir}/PBR_F2_Microwave_{i}.mat";
@@ -334,35 +368,42 @@ namespace HowToVibeCoder.Editor
                         mats[i] = m;
                         changed = true;
                     }
-                    // Lift crushed near-black microwave body/door albedo (supports both URP Lit and glTFast PBR shaders)
+                    // Tune chassis vs glossy door glass: lift crushed-black body to brushed stainless silver, keep door glass readable dark tint
+                    bool isGlossyGlass = m.HasProperty("roughnessFactor") && m.GetFloat("roughnessFactor") < 0.18f;
                     foreach (string colProp in new[] { "_BaseColor", "baseColorFactor" })
                     {
                         if (!m.HasProperty(colProp)) continue;
                         Color c = m.GetColor(colProp);
                         float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
-                        if (lum < 0.52f)
+                        if (isGlossyGlass)
                         {
-                            m.SetColor(colProp, new Color(Mathf.Max(c.r, 0.60f), Mathf.Max(c.g, 0.62f), Mathf.Max(c.b, 0.65f), 1f));
+                            if (lum < 0.16f)
+                            {
+                                m.SetColor(colProp, new Color(0.18f, 0.20f, 0.24f, 1f));
+                                changed = true;
+                            }
+                        }
+                        else if (lum < 0.55f)
+                        {
+                            m.SetColor(colProp, new Color(0.58f, 0.61f, 0.65f, 1f));
                             changed = true;
                         }
                     }
-                    foreach (string metProp in new[] { "_Metallic", "metallicFactor" })
+                    if (!isGlossyGlass)
                     {
-                        if (m.HasProperty(metProp) && m.GetFloat(metProp) > 0.45f)
+                        foreach (string metProp in new[] { "_Metallic", "metallicFactor" })
                         {
-                            m.SetFloat(metProp, 0.28f);
+                            if (m.HasProperty(metProp))
+                            {
+                                m.SetFloat(metProp, 0.38f);
+                                changed = true;
+                            }
+                        }
+                        if (m.HasProperty("roughnessFactor"))
+                        {
+                            m.SetFloat("roughnessFactor", 0.34f);
                             changed = true;
                         }
-                    }
-                    if (m.HasProperty("_Smoothness") && m.GetFloat("_Smoothness") < 0.38f)
-                    {
-                        m.SetFloat("_Smoothness", 0.45f);
-                        changed = true;
-                    }
-                    if (m.HasProperty("roughnessFactor") && m.GetFloat("roughnessFactor") > 0.55f)
-                    {
-                        m.SetFloat("roughnessFactor", 0.42f);
-                        changed = true;
                     }
                     if (changed) EditorUtility.SetDirty(m);
                 }
@@ -373,7 +414,7 @@ namespace HowToVibeCoder.Editor
                     touched++;
                 }
             }
-            Debug.Log($"[Floor2Stanley] Polished {touched} kitchen microwave renderer(s) so material is never crushed black.");
+            Debug.Log($"[Floor2Stanley] Polished {touched} kitchen microwave renderer(s) with restored stainless/glass GLB materials & front orientation.");
         }
 
         private static void ConfigureStaticGI()
@@ -420,12 +461,13 @@ namespace HowToVibeCoder.Editor
                     StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
 
                 // Built-in Unity primitives (Cube, Quad, Plane, Cylinder, Capsule, Sphere) and meshes with UV2 can safely receive Lightmaps.
-                // Imported GLB meshes without UV2 receive LightProbes (still cast crisp baked shadows onto floors/walls, zero black seams!).
+                // Imported GLB meshes without UV2 (and GLB appliances like microwave whose glTFast UV2 bakes dark blotches) receive LightProbes.
                 bool isUnityPrimitive = mesh.name == "Cube" || mesh.name == "Quad" || mesh.name == "Plane" ||
                                         mesh.name == "Cylinder" || mesh.name == "Sphere" || mesh.name == "Capsule";
                 bool hasUv2 = mesh.uv2 != null && mesh.uv2.Length == mesh.vertexCount;
+                bool forceProbeLit = nm.Contains("microwave") || (mr.transform.parent != null && mr.transform.parent.name.ToLowerInvariant().Contains("microwave"));
 
-                if (isUnityPrimitive || hasUv2)
+                if ((isUnityPrimitive || hasUv2) && !forceProbeLit)
                 {
                     mr.receiveGI = ReceiveGI.Lightmaps;
                     // Keep scaleInLightmap reasonable for small trim/books so lightmap atlas stays sharp and fast
@@ -586,17 +628,30 @@ namespace HowToVibeCoder.Editor
             // Subtle warm overhead pendant fill above the Kitchen bar island (keeps microwave, pendants & stools readable)
             var islandFillGo = new GameObject("BA_Kitchen_IslandFill");
             islandFillGo.transform.SetParent(rig, false);
-            islandFillGo.transform.position = new Vector3(17.55f, 2.35f, 11.15f);
+            islandFillGo.transform.position = new Vector3(17.10f, 2.40f, 10.95f);
             islandFillGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             var islandFill = islandFillGo.AddComponent<Light>();
             islandFill.type = LightType.Rectangle;
-            islandFill.areaSize = new Vector2(2.6f, 1.0f);
+            islandFill.areaSize = new Vector2(2.6f, 1.2f);
             islandFill.lightmapBakeType = LightmapBakeType.Baked;
             islandFill.color = warm3000K;
-            islandFill.intensity = 3.2f;
+            islandFill.intensity = 3.4f;
             islandFill.range = 5.5f;
             islandFill.shadows = LightShadows.Soft;
             islandFill.bounceIntensity = 1.2f;
+
+            // Gentle warm front-side fill on the -X/-Z side of the Kitchen bar island so the microwave's camera-facing side is cleanly lit
+            var islandFrontGo = new GameObject("BA_Kitchen_IslandFrontFill");
+            islandFrontGo.transform.SetParent(rig, false);
+            islandFrontGo.transform.position = new Vector3(16.05f, 1.80f, 10.10f);
+            var islandFront = islandFrontGo.AddComponent<Light>();
+            islandFront.type = LightType.Point;
+            islandFront.lightmapBakeType = LightmapBakeType.Baked;
+            islandFront.color = warm3000K;
+            islandFront.intensity = 1.25f;
+            islandFront.range = 4.2f;
+            islandFront.shadows = LightShadows.Soft;
+            islandFront.bounceIntensity = 1.0f;
 
             // --- 2. DOWNWARD-POINTING MIXED SPOT LIGHTS FOR DYNAMIC CHARACTERS (ZERO CEILING BLOBS!) ---
             var mixedKeys = new (string name, Vector3 pos, float intensity)[]
@@ -658,6 +713,10 @@ namespace HowToVibeCoder.Editor
                         probePositions.Add(new Vector3(x, y, z));
                 }
             }
+            // Local kitchen bar island probes so the probe-lit microwave & stools sample crisp warm island lighting
+            probePositions.Add(new Vector3(16.4f, 1.35f, 10.4f));
+            probePositions.Add(new Vector3(17.0f, 1.45f, 10.9f));
+            probePositions.Add(new Vector3(17.6f, 1.45f, 11.4f));
             lpg.probePositions = probePositions.ToArray();
             Debug.Log($"[Floor2Stanley] Built {areaLights.Length} baked Area lights, {probeSpecs.Length} baked ReflectionProbes, and {probePositions.Count} LightProbes.");
         }
