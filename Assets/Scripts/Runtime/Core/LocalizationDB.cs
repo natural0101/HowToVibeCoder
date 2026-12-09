@@ -188,7 +188,7 @@ namespace HowToVibeCoder.Core
         public static Font GetMonoFont()
         {
             EnsureInitialized();
-            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSansCJKsc-Bold.otf" : "06_JetBrains_Mono.ttf");
+            return RuntimeModelLoader.LoadFontOrBuiltin("06_JetBrains_Mono.ttf");
         }
 
         public static Font GetWorldFont()

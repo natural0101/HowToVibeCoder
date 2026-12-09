@@ -285,7 +285,7 @@ namespace HowToVibeCoder.Core
         /// for skin, blazer, lapels, and eye irises.
         /// Note: Tex_Hero_Blazer / Tex_Hero_Lapel / Tex_Hero_Skin / Tex_Hero_Iris are verified neutral grayscale
         /// fabrics/albedos (meanRGB ~220/209/246/141), so preserving textures while tinting baseColorFactor & _BaseColor
-        /// renders vibrant White «Сочи-98», Emerald, Navy, and Crimson with full cloth weave detail.
+        /// renders vibrant White «Курорт-98», Emerald, Navy, and Crimson with full cloth weave detail.
         /// </summary>
         public void ApplyMaterialsToCharacter(GameObject characterRoot)
         {

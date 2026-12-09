@@ -467,7 +467,7 @@ namespace HowToVibeCoder.Editor
             var doorways = new (string name, float x, float zCenter, float roomDirX, float leafAngleS, float leafAngleN)[]
             {
                 ("Door_Archive",   -4.00f, -1.0f, -1f, 52f, 38f), // АРХИВ КАНДИДАТОВ (opens into -X room)
-                ("Door_Meeting",    4.00f, -3.0f,  1f, 48f, 36f), // ПЕРЕГОВОРНАЯ «МОСКВА» (opens into +X room)
+                ("Door_Meeting",    4.00f, -3.0f,  1f, 48f, 36f), // ПЕРЕГОВОРНАЯ «ПРОД» (opens into +X room)
                 ("Door_Reception", -4.00f, 10.0f, -1f, 56f, 44f), // РЕСЕПШЕН / HR-ИНТЕЙК
                 ("Door_Lounge",     4.00f,  9.0f,  1f, 54f, 42f), // ЛАУНЖ И КУХНЯ
             };

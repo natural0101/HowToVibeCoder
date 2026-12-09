@@ -27,13 +27,19 @@ namespace HowToVibeCoder.QA
             public bool audioListenerPaused;
             public string introChatScreenName = "";
             public List<string> languagesVerified = new List<string>();
+            public bool zhSettingsTabsVisited;
+            public bool wardrobeSkinsTabVisited;
+            public bool pauseResumeVerified;
             public List<int> floorsVisited = new List<int>();
             public int liftTransitionsTested;
             public bool liftMotorValidBeforeTransitions;
             public bool liftMotorStillValidAfterTransitions;
             public List<bool> liftMotorHeardPerRide = new List<bool>();
+            public bool musicActive;
+            public bool ambientActive;
             public string floor2ObjectiveTitle = "";
             public string floor2ObjectiveText = "";
+            public string floor2ObjectiveAfterBriefing = "";
             public string floor2ObjectiveAfterNodes = "";
             public string floor2WeaponText = "";
             public string consoleStatusPillText = "";
@@ -115,7 +121,7 @@ namespace HowToVibeCoder.QA
             var registry = GameAssetRegistry.Instance;
             _report.liftMotorValidBeforeTransitions = registry != null && registry.GetAudio("SFX/lift_motor") != null;
 
-            // 1. MainMenu RU + EN + ZH live language switching + Settings + Wardrobe
+            // 1. MainMenu RU + EN + ZH live language switching + ZH Settings + RU Settings + Wardrobe + Skins tab
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             yield return WaitSeconds(1.2f);
             _report.languagesVerified.Add("RU");
@@ -138,6 +144,26 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_menu_zh.png", "menu_zh");
             if (_finished) yield break;
 
+            // Open Settings in ZH and cycle all 4 tabs
+            var settingsBtnZh = FindUniqueActiveButton("Btn_Settings");
+            if (settingsBtnZh != null)
+            {
+                settingsBtnZh.onClick.Invoke();
+                yield return WaitSeconds(0.5f);
+                yield return CaptureFrame("exe_settings_zh.png", "settings_zh");
+                if (_finished) yield break;
+                for (int t = 1; t <= 3; t++)
+                {
+                    var tab = FindUniqueActiveButton("FolderTab_" + t);
+                    if (tab != null) tab.onClick.Invoke();
+                    yield return WaitSeconds(0.2f);
+                }
+                _report.zhSettingsTabsVisited = true;
+                var settingsDoneZh = FindUniqueActiveButton("Btn_SettingsDone");
+                if (settingsDoneZh != null) settingsDoneZh.onClick.Invoke();
+                yield return WaitSeconds(0.4f);
+            }
+
             var langRuBtn = FindUniqueActiveButton("LangSticker_RU");
             if (langRuBtn == null) { Fail("LangSticker_RU not found"); yield break; }
             langRuBtn.onClick.Invoke();
@@ -159,6 +185,19 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_wardrobe.png", "wardrobe");
             if (_finished) yield break;
+
+            var skinsTab = FindUniqueActiveButton("WardrobeTab_1");
+            if (skinsTab != null)
+            {
+                skinsTab.onClick.Invoke();
+                yield return WaitSeconds(0.4f);
+                _report.wardrobeSkinsTabVisited = true;
+                yield return CaptureFrame("exe_wardrobe_skins.png", "wardrobe_skins");
+                if (_finished) yield break;
+                var lookTab = FindUniqueActiveButton("WardrobeTab_0");
+                if (lookTab != null) lookTab.onClick.Invoke();
+                yield return WaitSeconds(0.25f);
+            }
             var wardrobeDone = FindUniqueActiveButton("BtnDone");
             if (wardrobeDone != null) wardrobeDone.onClick.Invoke();
             yield return WaitSeconds(0.4f);
@@ -182,11 +221,12 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_intro_chat.png", "intro_chat");
             if (_finished) yield break;
 
-            // 3. Enter live Playing state on Floor 1
+            // 3. Enter live Playing state on Floor 1 + repair elevator + capture Pause modal + Resume
             gsm.SetScreen(GameScreen.Playing);
             yield return WaitSeconds(0.8f);
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron);
             gsm.HasElevatorKeycard = true;
+            gsm.OnElevatorRepair();
             WeaponSystem.Instance?.Equip(WeaponType.SolderingIron);
             gsm.BossDefeated = true;
             gsm.ApplyBossVerdict(AgentVerdict.Contained);
@@ -195,6 +235,18 @@ namespace HowToVibeCoder.QA
             RecordFloorVisit(1);
             yield return CaptureFrame("exe_floor1_playing.png", "floor1_playing");
             if (_finished) yield break;
+
+            gsm.SetScreen(GameScreen.Pause);
+            yield return WaitSeconds(0.4f);
+            yield return CaptureFrame("exe_pause.png", "pause");
+            if (_finished) yield break;
+            var resumeBtn = FindUniqueActiveButton("Btn_Resume");
+            if (resumeBtn != null)
+            {
+                resumeBtn.onClick.Invoke();
+                yield return WaitSeconds(0.35f);
+                _report.pauseResumeVerified = gsm.CurrentScreen == GameScreen.Playing;
+            }
 
             // 4. Ride real CampaignLiftTransition to Floor 2 and verify lift motor audio plays
             yield return RideLiftToFloor(2);
@@ -213,16 +265,22 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor2_playing.png", "floor2_playing");
             if (_finished) yield break;
 
-            // 5. Real Floor 2 interactive checks (sv_cheats OFF): nodes progression + toilet + vacuum + all key CC0 SFX
+            // 5. Floor 2 real progression (Briefing -> Nodes), live Music/Ambient check, Toilet + Vacuum + Key SFX
             var f2Dir = Floor2Director.Instance;
             if (f2Dir != null)
             {
+                f2Dir.Briefing();
+                yield return WaitSeconds(0.25f);
+                _report.floor2ObjectiveAfterBriefing = ReadUiText(floor2Ui, "ObjNextStep");
+
                 f2Dir.CompleteNode(0);
                 f2Dir.CompleteNode(1);
                 f2Dir.CompleteNode(2);
                 yield return WaitSeconds(0.25f);
                 _report.floor2ObjectiveAfterNodes = ReadUiText(floor2Ui, "ObjNextStep");
             }
+
+            CheckMusicAndAmbientPlaying();
 
             var flush = FindFirstObjectByType<Floor2ToiletFlush>();
             if (flush != null && PlayerFPSController.Instance != null)
@@ -307,7 +365,7 @@ namespace HowToVibeCoder.QA
                 if (_finished) yield break;
             }
 
-            // 6. Ride second lift to Floor 3 -> verifies per-ride audio & clip survival
+            // 6. Ride second lift to Floor 3
             if (f2Dir != null) f2Dir.Verdict = 1;
             yield return RideLiftToFloor(3);
             if (_finished) yield break;
@@ -316,7 +374,7 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor3_playing.png", "floor3_playing");
             if (_finished) yield break;
 
-            // 7. Ride third lift to Floor 4 -> verifies per-ride audio on 3rd transition
+            // 7. Ride third lift to Floor 4
             var f3Dir = Floor3Director.Instance;
             if (f3Dir != null) f3Dir.Verdict = 1;
             yield return RideLiftToFloor(4);
@@ -339,6 +397,8 @@ namespace HowToVibeCoder.QA
                 _report.errors.Add("Floor2RobotVacuum bump did not move or play AudioSource");
             if (!_report.consoleOpenedAndCommandsRun || _report.consoleStatusPillText.IndexOf("CHEATS:ON", StringComparison.OrdinalIgnoreCase) < 0)
                 _report.errors.Add("Console status pill did not reflect CHEATS:ON (" + _report.consoleStatusPillText + ")");
+            if (_report.floor2ObjectiveAfterBriefing == _report.floor2ObjectiveText)
+                _report.errors.Add("Floor2Director.Briefing() did not advance HUD objective");
             if (_report.errors.Count > 0)
             {
                 Fail(string.Join("; ", _report.errors));
@@ -346,6 +406,21 @@ namespace HowToVibeCoder.QA
             }
 
             Finish(true, "");
+        }
+
+        private void CheckMusicAndAmbientPlaying()
+        {
+            var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+            for (int i = 0; i < sources.Length; i++)
+            {
+                var src = sources[i];
+                if (src == null || !src.isPlaying || src.clip == null) continue;
+                string name = src.name ?? "";
+                if (name.StartsWith("Music_", StringComparison.OrdinalIgnoreCase) && src.volume > 0f)
+                    _report.musicActive = true;
+                if (name.StartsWith("Ambient_", StringComparison.OrdinalIgnoreCase))
+                    _report.ambientActive = true;
+            }
         }
 
         private IEnumerator RideLiftToFloor(int targetFloor)

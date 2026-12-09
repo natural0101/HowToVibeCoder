@@ -347,7 +347,7 @@ namespace HowToVibeCoder.UI
 
         private void RefreshActiveFonts()
         {
-            BodyFont = LocalizationDB.IsZh ? RuntimeModelLoader.LoadFontOrBuiltin("NotoSerifCJKsc-Regular.otf") : _latinBodyFont;
+            BodyFont = LocalizationDB.GetBodyFont(_latinBodyFont);
             DisplayFont = LocalizationDB.GetDisplayFont(_latinDisplayFont);
         }
 
@@ -881,12 +881,13 @@ namespace HowToVibeCoder.UI
             var root = CreateFullScreenPanel("Screen_MainMenu", Color.clear);
             _panels[GameScreen.MainMenu] = root;
 
-            // Live type keeps the wordmark crisp at both supported resolutions.
+            // Live type keeps the Latin brand logo crisp in Unbounded across all languages (including ZH).
+            Font logoFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf");
             var titleLead = CreateIndieText(root.transform, "TitleLead", "HOW TO", 33,
-                IndieCream, new Vector2(62f, -39f), new Vector2(466f, 48f), overrideFont: LocalizationDB.GetDisplayFont());
+                IndieCream, new Vector2(62f, -39f), new Vector2(466f, 48f), overrideFont: logoFont);
             var title = CreateIndieText(root.transform, "TitleLogoWordmark",
                 "VIBE\n<color=#D4484D>CODER</color>", 58, IndieCream,
-                new Vector2(58f, -80f), new Vector2(474f, 128f), overrideFont: LocalizationDB.GetDisplayFont());
+                new Vector2(58f, -80f), new Vector2(474f, 128f), overrideFont: logoFont);
             title.lineSpacing = 0.88f;
             title.supportRichText = true;
             foreach (var wordmark in new[] { titleLead, title })
