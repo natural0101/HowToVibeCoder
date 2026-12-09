@@ -361,7 +361,8 @@ namespace HowToVibeCoder.Core
                         text.anchor = TextAnchor.MiddleCenter;
                         text.alignment = TextAlignment.Center;
                         text.fontSize = 100;
-                        text.characterSize = 0.005f;
+                        text.characterSize = 0.045f;
+                        text.fontStyle = FontStyle.Bold;
                         text.color = layer == 0 ? new Color(0.93f, 0.78f, 0.50f) : new Color(0.53f, 0.35f, 0.13f);
                         _entranceLocalizedLayers.Add(text);
                     }
