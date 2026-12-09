@@ -147,7 +147,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(34f, -24f), new Vector2(540f, 52f),
                 Vector2.up, Vector2.up, Vector2.up);
             _headerTitle = MakeText(headerPill.transform, "Title",
-                LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "ENTROPIC — 企业聊天"),
+                LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "熵能 — 企业聊天"),
                 19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
@@ -264,7 +264,7 @@ namespace HowToVibeCoder.UI
             if (_headerTitle != null)
             {
                 _headerTitle.font = GetHeavyFont();
-                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "ENTROPIC — 企业聊天");
+                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "熵能 — 企业聊天");
             }
             if (_headerSub != null)
             {

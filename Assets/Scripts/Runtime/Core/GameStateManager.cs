@@ -245,7 +245,7 @@ namespace HowToVibeCoder.Core
                     if (UnityEngine.Random.value < 0.25f)
                     {
                         Cashback *= 2;
-                        luckyTag = LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]");
+                        luckyTag = LocalizationDB.T(" [Дискета 3.5\": ×2!]", " [Lucky 3.5\": 2x!]", " [3.5 英寸软盘：×2！]");
                         StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.95f, 1.2f);
                     }
                     else
@@ -258,15 +258,15 @@ namespace HowToVibeCoder.Core
                 if (gsm.CoffeeCharges < gsm.MaxCoffeeCharges)
                 {
                     gsm.CoffeeCharges++;
-                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee");
+                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Кофе", "+1 777 Coupon & +1 Coffee", "+1 张 777 券、+1 杯咖啡");
                 }
                 else
                 {
                     gsm.BaitStock++;
-                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait");
+                    itemNote = LocalizationDB.T("+1 Купон 777 и +1 Wi-Fi наживка", "+1 777 Coupon & +1 Wi-Fi Bait", "+1 张 777 券、+1 个 Wi-Fi 诱饵");
                 }
                 ConsolationRewardLabel = itemNote + luckyTag;
-                gsm.AddCash(Cashback, $"{LocalizationDB.T("Утешительный приз 777", "777 Consolation")} ({ConsolationRewardLabel})");
+                gsm.AddCash(Cashback, $"{LocalizationDB.T("Утешительный приз 777", "777 Consolation", "777 安慰奖")} ({ConsolationRewardLabel})");
             }
             else
             {
@@ -505,7 +505,7 @@ namespace HowToVibeCoder.Core
             if (_afkBannerShown)
             {
                 _afkBannerShown = false;
-                RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись и вернулись к задачам.", "Open-Space coders woke up and resumed work."), 2.4f);
+                RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись и вернулись к задачам.", "Open-Space coders woke up and resumed work.", "开放办公区的程序员醒了，开始继续工作。"), 2.4f);
             }
         }
 
@@ -727,7 +727,7 @@ namespace HowToVibeCoder.Core
                 if (_afkBannerShown)
                 {
                     _afkBannerShown = false;
-                    RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись.", "Open-Space coders woke up."), 2.0f);
+                    RequestBanner(LocalizationDB.T("Кодеры в Опенспейсе проснулись.", "Open-Space coders woke up.", "开放办公区的程序员醒了。"), 2.0f);
                 }
             }
             else
@@ -744,7 +744,8 @@ namespace HowToVibeCoder.Core
                     _afkBannerShown = true;
                     RequestBanner(LocalizationDB.T(
                         "Анти-AFK: кодеры в Опенспейсе уснули (доход $0, Техдолг растёт)!",
-                        "Anti-AFK: Open-Space coders fell asleep ($0 income, Tech Debt rising)!"), 3.6f);
+                        "Anti-AFK: Open-Space coders fell asleep ($0 income, Tech Debt rising)!",
+                        "挂机提醒：开放办公区的程序员睡着了（收入 $0，技术债正在增加）！"), 3.6f);
                 }
 
                 var passives = GetActivePassiveStats();
@@ -762,7 +763,8 @@ namespace HowToVibeCoder.Core
                         _p1OutageBannerShown = true;
                         RequestBanner(LocalizationDB.T(
                             "АВАРИЯ P1! Техдолг 100% — выплаты -50% до хотфикса в Серверной!",
-                            "P1 OUTAGE! Tech Debt 100% — payouts -50% until Hotfix in Server Room!"), 4.6f);
+                            "P1 OUTAGE! Tech Debt 100% — payouts -50% until Hotfix in Server Room!",
+                            "P1 故障！技术债达 100%——在机房完成热修复前，报酬减半！"), 4.6f);
                     }
                 }
                 else if (!InOutage)
@@ -807,7 +809,7 @@ namespace HowToVibeCoder.Core
                 int grant = CurrentFloor <= 1
                     ? EconomyProgressionConfig.MicroGrantFloor1Amount
                     : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
-                AddCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant"));
+                AddCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"));
             }
 
             if (FreeWifiBaitActive)

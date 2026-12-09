@@ -2017,7 +2017,7 @@ namespace HowToVibeCoder.UI
             if (!gsm.MetVeronika)
                 return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен", "Take the tech stairs to Floor 1 HR reception", "上到 1 楼并在前台与维罗妮卡交谈");
             if (!gsm.HasSolderingIron)
-                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Sec Pass (${0})", gsm.CurrentKeycardPrice);
+                return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Security Pass (${0})", gsm.CurrentKeycardPrice);
             if (!gsm.HasElevatorKeycard)
                 return LocalizationDB.FormatT("Сдай кодеров Веронике или закрой контракт — купи Пропуск СБ (${0})", "Turn in coders to Veronika or finish a contract — buy Security Pass (${0})", gsm.CurrentKeycardPrice);
             return LocalizationDB.T("Открой Техническую часть (Север) и перепаяй щиток лифта", "Open the Technical Section (North) and solder the elevator panel", "打开北翼技术区并焊接电梯配电箱");
@@ -3121,8 +3121,8 @@ namespace HowToVibeCoder.UI
             {
                 LocalizationDB.T("ОРУЖИЕ", "WEAPONS", "武器装备"),
                 LocalizationDB.T("АПГРЕЙДЫ", "UPGRADES", "装备升级"),
-                LocalizationDB.T("УР. 1–10 И OC", "LV 1–10 & OC"),
-                LocalizationDB.T("БЕЙДЖИ И KPI", "BADGES & KPI")
+                LocalizationDB.T("УР. 1–10 И OC", "LV 1–10 & OC", "1–10 级与超频"),
+                LocalizationDB.T("БЕЙДЖИ И KPI", "BADGES & KPI", "徽章与 KPI")
             };
             for (int tab = 0; tab < tabLabels.Length; tab++)
             {
@@ -3366,7 +3366,7 @@ namespace HowToVibeCoder.UI
             string itemDescText = LocalizationDB.Tr(item.DetailRu);
             if (!isUpgradesTab && _shopSelection == weapons && game.HasGuruAccessChip)
             {
-                itemDescText += LocalizationDB.T("\n[ЧИП ГУРУ АКТИВЕН: СКИДКА 50%!]", "\n[GURU CHIP ACTIVE: 50% OFF!]");
+                itemDescText += LocalizationDB.T("\n[ЧИП ГУРУ АКТИВЕН: СКИДКА 50%!]", "\n[GURU CHIP ACTIVE: 50% OFF!]", "\n［大师芯片已启用：享五折！］");
             }
             var desc = CreateIndieText(_shopListRoot, "Description", itemDescText,
                 23, new Color32(236, 224, 198, 255), new Vector2(68f, -456f), new Vector2(734f, 120f), TextAnchor.MiddleCenter, heavy: false);
@@ -3453,12 +3453,13 @@ namespace HowToVibeCoder.UI
             irt.sizeDelta = new Vector2(132f, 132f);
 
             string title = LocalizationDB.Tr(GameStateManager.WeaponCatalog[_shopProgWeaponIndex].TitleRu).ToUpperInvariant();
-            CreateIndieText(leftCard.transform, "ProgTitle", $"{title}   [LV {level}/10]", 26, IndieCream,
+            string levelLabel = LocalizationDB.FormatT("[УР. {0}/10]", "[LV {0}/10]", level);
+            CreateIndieText(leftCard.transform, "ProgTitle", $"{title}   {levelLabel}", 26, IndieCream,
                 new Vector2(174f, -22f), new Vector2(680f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
             string stageText = stageDef != null
                 ? LocalizationDB.FormatT("Стадия {0}: {1}", "Stage {0}: {1}", (int)visualTier, stageDef.LocalizedName)
-                : $"Tier {(int)visualTier}";
+                : LocalizationDB.FormatT("Стадия {0}", "Tier {0}", (int)visualTier);
             CreateIndieText(leftCard.transform, "ProgStage", stageText, 17, stageDef != null ? stageDef.AccentColor : IndieAmber,
                 new Vector2(174f, -66f), new Vector2(680f, 30f), TextAnchor.MiddleLeft, heavy: true);
 
@@ -3473,9 +3474,9 @@ namespace HowToVibeCoder.UI
             // Upgrade Button
             bool canUp = weaponOwned && level < WeaponProgressionState.MaxWeaponLevel && game.Cash >= nextCost;
             string upLabel = !weaponOwned
-                ? LocalizationDB.T("СНАЧАЛА КУПИ СТВОЛ", "BUY WEAPON FIRST")
+                ? LocalizationDB.T("СНАЧАЛА КУПИ СТВОЛ", "BUY WEAPON FIRST", "请先购买武器")
                 : (level >= WeaponProgressionState.MaxWeaponLevel
-                    ? LocalizationDB.T("МАКС. УРОВЕНЬ (10/10)", "MAX LEVEL (10/10)")
+                    ? LocalizationDB.T("МАКС. УРОВЕНЬ (10/10)", "MAX LEVEL (10/10)", "已满级（10/10）")
                     : LocalizationDB.FormatT("УЛУЧШИТЬ ДО УР. {0}  —  ${1}", "UPGRADE TO LV.{0}  —  ${1}", level + 1, nextCost));
             var upBtn = CreateIndieStickerButton(leftCard.transform, "UpgradeLevelBtn", upLabel,
                 canUp ? "indie_btn_green.png" : "indie_btn_ink.png",
@@ -3551,9 +3552,9 @@ namespace HowToVibeCoder.UI
 
                 bool canUnlock = weaponOwned && !unlocked && game.Cash >= oc.UnlockCost;
                 string btnLbl = equipped
-                    ? LocalizationDB.T("СНЯТЬ ОВЕРКЛОК", "UNEQUIP OVERCLOCK")
+                    ? LocalizationDB.T("СНЯТЬ ОВЕРКЛОК", "UNEQUIP OVERCLOCK", "卸下超频")
                     : (unlocked
-                        ? LocalizationDB.T("УСТАНОВИТЬ", "EQUIP")
+                        ? LocalizationDB.T("УСТАНОВИТЬ", "EQUIP", "装备")
                         : LocalizationDB.FormatT("КУПИТЬ OC — ${0}", "UNLOCK OC — ${0}", oc.UnlockCost));
                 string btnSpr = equipped ? "indie_btn_amber.png" : (unlocked || canUnlock ? "indie_btn_green.png" : "indie_btn_ink.png");
                 var ocBtn = CreateIndieStickerButton(cardGo.transform, "OcAction", btnLbl, btnSpr,
@@ -3587,7 +3588,7 @@ namespace HowToVibeCoder.UI
                 "РАЗВИЛКА МОДОВ УР. {0} {1}",
                 "LV.{0} MOD FORK {1}",
                 (int)tier,
-                unlocked ? LocalizationDB.T("(ДОСТУПНО)", "(UNLOCKED)") : LocalizationDB.T("(ЗАБЛОКИРОВАНО)", "(LOCKED)"));
+                unlocked ? LocalizationDB.T("(ДОСТУПНО)", "(UNLOCKED)", "（已解锁）") : LocalizationDB.T("(ЗАБЛОКИРОВАНО)", "(LOCKED)", "（未解锁）"));
             CreateIndieText(parent, $"ModHeader_{(int)tier}", header, 17, unlocked ? IndieAmber : new Color32(168, 158, 144, 255),
                 new Vector2(24f, yPos), new Vector2(832f, 28f), TextAnchor.MiddleLeft, heavy: true);
 
@@ -3611,7 +3612,7 @@ namespace HowToVibeCoder.UI
                 desc.horizontalOverflow = HorizontalWrapMode.Wrap;
 
                 var btn = CreateIndieStickerButton(card.transform, "SelectMod",
-                    active ? LocalizationDB.T("ВЫБРАНО", "ACTIVE") : (unlocked ? LocalizationDB.T("ВЫБРАТЬ", "SELECT") : LocalizationDB.FormatT("НУЖЕН УР. {0}", "NEED LV.{0}", (int)tier)),
+                    active ? LocalizationDB.T("ВЫБРАНО", "ACTIVE") : (unlocked ? LocalizationDB.T("ВЫБРАТЬ", "SELECT", "选择") : LocalizationDB.FormatT("НУЖЕН УР. {0}", "NEED LV.{0}", (int)tier)),
                     active ? "indie_btn_amber.png" : (unlocked ? "indie_btn_green.png" : "indie_btn_ink.png"),
                     new Vector4(28, 36, 32, 28), unlocked ? IndieInk : new Color32(190, 170, 155, 255),
                     new Vector2(12f, -110f), new Vector2(384f, 36f), () =>
@@ -3635,9 +3636,9 @@ namespace HowToVibeCoder.UI
             string[] subLabels =
             {
                 LocalizationDB.FormatT("БЕЙДЖИ ({0}/{1})", "BADGES ({0}/{1})", prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges),
-                LocalizationDB.T("РАСХОДНИКИ", "CONSUMABLES"),
+                LocalizationDB.T("РАСХОДНИКИ", "CONSUMABLES", "消耗品"),
                 LocalizationDB.FormatT("KPI ({0})", "KPI ({0})", prog.ActiveKpiPacts.Count),
-                LocalizationDB.T("ДЕКОР ХАБА", "HUB DECOR")
+                LocalizationDB.T("ДЕКОР ХАБА", "HUB DECOR", "大厅装饰")
             };
             for (int i = 0; i < subLabels.Length; i++)
             {
@@ -3659,7 +3660,7 @@ namespace HowToVibeCoder.UI
             sOut.effectDistance = new Vector2(2f, -2f);
 
             CreateIndieText(summary.transform, "SumTitle",
-                LocalizationDB.T("СВОДКА БИЛДА И ШРЕДЕРА", "BUILD & SHREDDER SUMMARY"),
+                LocalizationDB.T("СВОДКА БИЛДА И ШРЕДЕРА", "BUILD & SHREDDER SUMMARY", "配装与粉碎统计"),
                 26, IndieCream, new Vector2(24f, -22f), new Vector2(832f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
             string summaryLines = LocalizationDB.FormatT(
@@ -3669,7 +3670,7 @@ namespace HowToVibeCoder.UI
                 prog.TotalBadgesShredded, prog.TotalShredCashEarned,
                 passive.RewardMultiplier, passive.SecurityMultiplier, passive.TechDebtMultiplier,
                 passive.SoftWipeRetention * 100f,
-                passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES") : LocalizationDB.T("НЕТ", "NO"),
+                passive.GoldenSkinsEligible ? LocalizationDB.T("ДА", "YES", "是") : LocalizationDB.T("НЕТ", "NO", "否"),
                 game.SlotCoupons);
             var sumTxt = CreateIndieText(summary.transform, "SumBody", summaryLines, 19, new Color32(236, 224, 198, 255),
                 new Vector2(24f, -84f), new Vector2(832f, 440f), TextAnchor.UpperLeft, heavy: false);
@@ -3689,7 +3690,7 @@ namespace HowToVibeCoder.UI
             if (prog.ActiveKpiPacts.Count > 0)
             {
                 CreateIndieStickerButton(summary.transform, "ClearPactsBtn",
-                    LocalizationDB.T("СБРОСИТЬ ВСЕ KPI-ПАКТЫ", "CLEAR ALL KPI-PACTS"),
+                    LocalizationDB.T("СБРОСИТЬ ВСЕ KPI-ПАКТЫ", "CLEAR ALL KPI-PACTS", "清除所有 KPI 契约"),
                     "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
                     new Vector2(24f, -606f), new Vector2(420f, 56f), () =>
                     {
@@ -3758,7 +3759,7 @@ namespace HowToVibeCoder.UI
                     {
                         bool canEquip = !equipped && prog.EquippedBadgeIds.Count < WeaponProgressionState.MaxEquippedBadges;
                         var eqBtn = CreateIndieStickerButton(card.transform, "EqBadge",
-                            equipped ? LocalizationDB.T("СНЯТЬ", "UNEQUIP") : LocalizationDB.T("НАДЕТЬ", "EQUIP"),
+                            equipped ? LocalizationDB.T("СНЯТЬ", "UNEQUIP", "卸下") : LocalizationDB.T("НАДЕТЬ", "EQUIP"),
                             equipped ? "indie_btn_amber.png" : (canEquip ? "indie_btn_green.png" : "indie_btn_ink.png"),
                             new Vector4(28, 36, 32, 28), (equipped || canEquip) ? IndieInk : IndieCream,
                             new Vector2(12f, -86f), new Vector2(276f, 38f), () =>
@@ -3791,7 +3792,7 @@ namespace HowToVibeCoder.UI
                     Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
                 CreateIndieText(hotkeyBanner.transform, "ConsHotkeyTxt",
                     LocalizationDB.T("Боевые хоткеи расходников: [6]–[0] (применяются в бою, не в магазине)",
-                                     "Combat consumable hotkeys: [6]-[0] (use in combat, not in shop)"),
+                                     "Combat consumable hotkeys: [6]-[0] (use in combat, not in shop)", "消耗品快捷键：[6]–[0]（仅限战斗时使用）"),
                     14, IndieAmber, new Vector2(12f, -4f), new Vector2(564f, 32f), TextAnchor.MiddleLeft, heavy: true);
                 y -= 48f;
 
@@ -3818,7 +3819,7 @@ namespace HowToVibeCoder.UI
 
                     var buyC = CreateIndieStickerButton(card.transform, "BuyCons",
                         countHeld >= c.MaxCarry
-                            ? LocalizationDB.T("МАКС. ЗАПАС", "MAX CARRIED")
+                            ? LocalizationDB.T("МАКС. ЗАПАС", "MAX CARRIED", "携带量已满")
                             : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", priceC),
                         canBuyC ? "indie_btn_green.png" : "indie_btn_ink.png",
                         new Vector4(28, 36, 32, 28), canBuyC ? IndieInk : new Color32(210, 148, 142, 255),
@@ -3851,14 +3852,14 @@ namespace HowToVibeCoder.UI
                     o.effectColor = on ? IndieAmber : IndieInk;
                     o.effectDistance = on ? new Vector2(3f, -3f) : new Vector2(2f, -2f);
 
-                    CreateIndieText(card.transform, "PName", (on ? "[ON] " : "") + p.LocalizedName, 17, IndieInk,
+                    CreateIndieText(card.transform, "PName", (on ? LocalizationDB.T("[ВКЛ] ", "[ON] ", "［已启用］") : "") + p.LocalizedName, 17, IndieInk,
                         new Vector2(12f, -8f), new Vector2(564f, 28f), TextAnchor.MiddleLeft, heavy: true);
                     var desc = CreateIndieText(card.transform, "PDesc", p.LocalizedDescription, 13, new Color32(42, 34, 28, 255),
                         new Vector2(12f, -38f), new Vector2(564f, 40f), TextAnchor.UpperLeft, heavy: false);
                     desc.horizontalOverflow = HorizontalWrapMode.Wrap;
 
                     CreateIndieStickerButton(card.transform, "TogglePact",
-                        on ? LocalizationDB.T("ОТКЛЮЧИТЬ ПАКТ", "DISABLE PACT") : LocalizationDB.T("АКТИВИРОВАТЬ ПАКТ", "ACTIVATE PACT"),
+                        on ? LocalizationDB.T("ОТКЛЮЧИТЬ ПАКТ", "DISABLE PACT", "停用契约") : LocalizationDB.T("АКТИВИРОВАТЬ ПАКТ", "ACTIVATE PACT", "启用契约"),
                         on ? "indie_btn_crimson.png" : "indie_btn_amber.png",
                         new Vector4(28, 36, 32, 28), on ? IndieWhite : IndieInk,
                         new Vector2(12f, -80f), new Vector2(564f, 36f), () =>
@@ -3878,7 +3879,7 @@ namespace HowToVibeCoder.UI
                     Vector2.up, Vector2.up, Vector2.up, new Color32(34, 24, 20, 235));
                 CreateIndieText(hdrBox.transform, "HubDecorHdrTxt",
                     LocalizationDB.T("ДЕКОР ХАБА «ЭНТРОПИК» — постоянные бонусы на весь цикл",
-                                     "ENTROPIC HUB DECOR — permanent bonuses locked for the cycle"),
+                                     "ENTROPIC HUB DECOR — permanent bonuses locked for the cycle", "熵能大厅装饰：加成在整个周期内生效"),
                     14, IndieAmber, new Vector2(12f, -6f), new Vector2(564f, 32f), TextAnchor.MiddleLeft, heavy: true);
                 y -= 52f;
 
@@ -3902,7 +3903,7 @@ namespace HowToVibeCoder.UI
                     bonusTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
 
                     string btnText = ownedDecor
-                        ? (activeCycle ? LocalizationDB.T("АКТИВЕН В ЦИКЛЕ", "ACTIVE IN CYCLE") : LocalizationDB.T("КУПЛЕНО", "OWNED"))
+                        ? (activeCycle ? LocalizationDB.T("АКТИВЕН В ЦИКЛЕ", "ACTIVE IN CYCLE", "本周期已生效") : LocalizationDB.T("КУПЛЕНО", "OWNED"))
                         : LocalizationDB.FormatT("КУПИТЬ — ${0}", "BUY — ${0}", def.Price);
                     string btnSprite = ownedDecor ? "indie_btn_ink.png" : (canBuyDecor ? "indie_btn_green.png" : "indie_btn_ink.png");
                     Color btnColor = ownedDecor ? IndieEmerald : (canBuyDecor ? IndieInk : new Color32(210, 148, 142, 255));
@@ -5255,10 +5256,10 @@ namespace HowToVibeCoder.UI
                 ("G",    LocalizationDB.T("Поставить наживку", "Drop Bait")),
                 ("H",    LocalizationDB.T("Выпить эспрессо", "Drink Espresso")),
                 ("1–5 / Q", LocalizationDB.T("Смена оружия", "Switch Weapon")),
-                ("6–0",  LocalizationDB.T("Расходники", "Consumables")),
-                ("T",    LocalizationDB.T("Указка-пейджер", "Pointer Pager")),
-                ("J",    LocalizationDB.T("Ритуал «Синхронизация!»", "Ritual \"Sync!\"" )),
-                ("X",    LocalizationDB.T("Команда дрону-стажёру", "Intern Drone Command")),
+                ("6–0",  LocalizationDB.T("Расходники", "Consumables", "消耗品")),
+                ("T",    LocalizationDB.T("Указка-пейджер", "Pointer Pager", "激光指示器")),
+                ("J",    LocalizationDB.T("Ритуал «Синхронизация!»", "Ritual \"Sync!\"", "仪式「同步！」")),
+                ("X",    LocalizationDB.T("Команда дрону-стажёру", "Intern Drone Command", "实习生无人机指令")),
                 ("ESC",  LocalizationDB.T("Пауза", "Pause", "暂停"))
             };
             for (int b = 0; b < binds.Length; b++)
@@ -5266,12 +5267,12 @@ namespace HowToVibeCoder.UI
                 int colIdx = b % 2;
                 int rowIdx = b / 2;
                 float bx = 24f + colIdx * 428f;
-                float by = -14f - rowIdx * 38f;
+                float by = -12f - rowIdx * 37f;
                 var rowGo = CreateBox(keysCard.transform, $"Bind_{b}", new Vector2(bx, by), new Vector2(412f, 34f),
                     Vector2.up, Vector2.up, Vector2.up, Color.clear);
                 rowGo.GetComponent<Image>().raycastTarget = false;
 
-                var cap = CreateIndieKeycap(rowGo.transform, binds[b].Key, out float capW);
+                var cap = CreateIndieKeycap(rowGo.transform, binds[b].Key, out float capW, height: 34f);
                 var capRt = cap.GetComponent<RectTransform>();
                 capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
                 capRt.anchoredPosition = new Vector2(0f, 0f);
@@ -5880,10 +5881,10 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        private GameObject CreateIndieKeycap(Transform parent, string keyLabel, out float measuredWidth)
+        private GameObject CreateIndieKeycap(Transform parent, string keyLabel, out float measuredWidth, float height = 44f)
         {
             var cap = CreateIndieSliced(parent, "Key_" + keyLabel, "indie_keycap.png", new Vector4(18, 28, 20, 18),
-                Vector2.zero, new Vector2(54f, 44f), Vector2.up, Vector2.up, Vector2.up);
+                Vector2.zero, new Vector2(54f, height), Vector2.up, Vector2.up, Vector2.up);
             cap.GetComponent<Image>().raycastTarget = false;
 
             var txtGo = new GameObject("KeyText");
@@ -5900,11 +5901,11 @@ namespace HowToVibeCoder.UI
 
             float textW = Mathf.Ceil(txt.preferredWidth);
             measuredWidth = Mathf.Clamp(textW + 38f, 52f, 128f);
-            cap.GetComponent<RectTransform>().sizeDelta = new Vector2(measuredWidth, 44f);
+            cap.GetComponent<RectTransform>().sizeDelta = new Vector2(measuredWidth, height);
 
             var trt = txt.rectTransform;
             trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(0.5f, 0.5f);
-            trt.anchoredPosition = new Vector2(-1f, 5f);
+            trt.anchoredPosition = new Vector2(-1f, 5f * height / 44f);
             trt.sizeDelta = new Vector2(measuredWidth - 12f, 28f);
 
             return cap;

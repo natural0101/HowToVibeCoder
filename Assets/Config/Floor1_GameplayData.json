@@ -4,7 +4,7 @@
   "economy": {
     "startingCash": 0,
     "quarantineUnlockTargetCoders": 1,
-    "elevatorKeycardPrice": 1000,
+    "elevatorKeycardPrice": 1500,
     "elevatorKeycardFixedPrice": true,
     "authoritySignetPriceMultiplier": 1.0,
     "knockoutRevivePenaltyPercent": 0,
