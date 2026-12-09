@@ -45,7 +45,7 @@ namespace HowToVibeCoder.UI
         {
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
+                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
                 "09:00",
                 "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
                 "Welcome to ENTROPIK Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
@@ -53,7 +53,7 @@ namespace HowToVibeCoder.UI
                 4.0f),
             new ChatBeat(
                 fromHero: true, isSystemBadge: false,
-                "Ты (Совладелец из 90-х)", "You (90s Co-Owner)", "你（90年代股东）",
+                "Ты", "You", "你",
                 "09:00",
                 "Вернулся за своей долей. Где фаундер, где касса — и почему у вас стойка B12 дымится, а всем плевать?",
                 "Came back for my stake. Where's the founder, where's the safe — and why is rack B12 smoking while nobody cares?",
@@ -61,7 +61,7 @@ namespace HowToVibeCoder.UI
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
+                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
                 "09:01",
                 "Фаундер ночью улетел с кассой в Дубай. За главного остался ИИ-директор «Нулевой Промпт» — он запер лифт наверх и развёл по этажам «жабычей».",
                 "The founder flew to Dubai with the treasury last night. AI Director 'Zero Prompt' is in charge now — locked the upper elevator and flooded the floors with 'froggies'.",
@@ -69,7 +69,7 @@ namespace HowToVibeCoder.UI
                 4.6f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника, HR ЭНТРОПИК", "Veronika, ENTROPIK HR", "维罗妮卡 (HR)",
+                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
                 "09:01",
                 "Хочешь вернуть свои деньги — начинай с ресепшена на первом этаже. Паяльник у тебя с собой, так что прорвёшься.",
                 "Want your money back? Start at Floor 1 reception. You brought your soldering iron, so you'll manage.",
@@ -77,7 +77,7 @@ namespace HowToVibeCoder.UI
                 4.2f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: true,
-                "ЭНТРОПИК — СИСТЕМА ДОСТУПА", "ENTROPIK ACCESS SYSTEM", "ENTROPIK 门禁系统",
+                "СИСТЕМА ДОСТУПА", "ACCESS SYSTEM", "门禁系统",
                 "09:02",
                 "ПРОПУСК ВЫДАН — ЭТАЖ 1 «ЭНТРОПИК» — СМЕНА НАЧАТА",
                 "BADGE ISSUED — FLOOR 1 'ENTROPIK' — SHIFT STARTED",
