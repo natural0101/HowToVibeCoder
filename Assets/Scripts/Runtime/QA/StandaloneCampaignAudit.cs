@@ -464,9 +464,9 @@ namespace HowToVibeCoder.QA
             AimPlayerAt(player4, station4.transform.position + new Vector3(0f, 0.05f, 1.5f), station4.transform.position + Vector3.up);
             if (!station4.CanInteract()) { Fail("Floor 4 station unavailable"); yield break; }
             station4.Interact(player4.gameObject);
-            yield return CaptureSign("F4_Polygraph", "ru", "F4:RU", "exe_floor4_signs_ru.png");
+            yield return CaptureSign("F4_PolygraphInscription", "ru", "F4:RU", "exe_floor4_signs_ru.png");
             if (_finished) yield break;
-            yield return CaptureSign("F4_Polygraph", "zh", "F4:ZH", "exe_floor4_signs_zh.png");
+            yield return CaptureSign("F4_PolygraphInscription", "zh", "F4:ZH", "exe_floor4_signs_zh.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
