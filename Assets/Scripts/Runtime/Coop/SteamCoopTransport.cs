@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using HowToVibeCoder.Core;
 using Steamworks;
 using UnityEngine;
 
@@ -136,7 +137,8 @@ namespace HowToVibeCoder.Coop
                 _steamInitialized = true;
                 IsSteamAvailable = true;
                 LocalSteamId = SteamUser.GetSteamID().m_SteamID;
-                LocalSteamName = SteamFriends.GetPersonaName() ?? "Player";
+                LocalSteamName = SteamFriends.GetPersonaName();
+                if (string.IsNullOrWhiteSpace(LocalSteamName)) LocalSteamName = $"Steam #{LocalSteamId % 10000:0000}";
                 _lastStatus = new CoopStatusMessage("Steam подключён: {0}", "Steam connected: {0}", "Steam 已连接：{0}", LocalSteamName);
 
                 try
@@ -404,7 +406,10 @@ namespace HowToVibeCoder.Coop
                 return string.IsNullOrEmpty(LocalSteamName) ? Array.Empty<string>() : new[] { LocalSteamName };
             }
 
-            return _memberNames.ToArray();
+            var names = _memberNames.ToArray();
+            for (int i = 0; i < names.Length; i++)
+                if (string.IsNullOrWhiteSpace(names[i])) names[i] = LocalizationDB.Format("Игрок №{0}", i + 1);
+            return names;
         }
 
         public ulong[] GetOtherMemberIds()
@@ -693,7 +698,7 @@ namespace HowToVibeCoder.Coop
                         string persona = memberId == LocalSteamId
                             ? LocalSteamName
                             : SteamFriends.GetFriendPersonaName(member);
-                        _memberNames.Add(string.IsNullOrEmpty(persona) ? $"Player {i + 1}" : persona);
+                        _memberNames.Add(persona);
                     }
                 }
 

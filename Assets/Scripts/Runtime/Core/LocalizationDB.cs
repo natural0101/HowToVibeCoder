@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 
 namespace HowToVibeCoder.Core
@@ -108,12 +109,20 @@ namespace HowToVibeCoder.Core
             return en;
         }
 
+        // Unlike Tr, an audit lookup must distinguish the requested table from a fallback.
+        internal static bool TryGetCurrentTranslation(string ru, out string translated)
+        {
+            EnsureInitialized();
+            translated = null;
+            return !string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(_currentLanguage, out var table) &&
+                table.TryGetValue(ru, out translated) && !string.IsNullOrEmpty(translated);
+        }
+
         public static string Tr(string ru)
         {
             EnsureInitialized();
             if (string.IsNullOrEmpty(ru) || IsRu) return ru;
-            if (LocaleTables.TryGetValue(_currentLanguage, out var table) &&
-                table.TryGetValue(ru, out var mapped) && !string.IsNullOrEmpty(mapped))
+            if (TryGetCurrentTranslation(ru, out var mapped))
             {
                 return mapped;
             }

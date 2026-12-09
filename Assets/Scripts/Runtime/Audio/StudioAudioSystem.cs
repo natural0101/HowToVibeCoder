@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using HowToVibeCoder.Core;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Core
     public static class GameSaveSystem
     {
         private const string SaveFileName = "htvc_floor1_save.json";
-        private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+        private static string SavePath => Path.Combine(GameProfile.DataPath, SaveFileName);
         private static SaveData _pendingLoad;
         private static bool _saveAfterArrival;
         private static SaveData _travelDeparture;

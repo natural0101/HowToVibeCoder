@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

@@ -1,3 +1,4 @@
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 
 namespace HowToVibeCoder.Core

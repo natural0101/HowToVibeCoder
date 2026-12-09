@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
