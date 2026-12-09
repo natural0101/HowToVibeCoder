@@ -1,4 +1,5 @@
 // Opt-in runtime end-to-end walkthrough for the built Windows Standalone EXE.
+// Run under an isolated OS profile or restore native display preferences after the Player exits.
 // Runs ONLY when HTVC_AGENT_REVIEW=1 and CLI arg -reviewCampaignSuite <dir> is provided.
 using System;
 using System.Collections;
@@ -30,6 +31,7 @@ namespace HowToVibeCoder.QA
             public bool audioListenerPaused;
             public string introChatScreenName = "";
             public List<string> languagesVerified = new List<string>();
+            public List<string> nonCombatPagesVerified = new List<string>();
             public bool zhSettingsTabsVisited;
             public bool wardrobeSkinsTabVisited;
             public bool pauseResumeVerified;
@@ -66,21 +68,21 @@ namespace HowToVibeCoder.QA
         private string _folder;
         private readonly Report _report = new Report();
         private bool _finished;
+        private string _runtimeException;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ConfigureReviewAudio()
         {
             if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1")
                 AudioListener.volume = 0f;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
         {
-            if (Application.isEditor || Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") != "1") return;
+            if (!GameProfile.IsCampaignAudit) return;
             var args = Environment.GetCommandLineArgs();
             int index = Array.FindIndex(args, a => a == "-reviewCampaignSuite");
-            if (index < 0) return;
 
             try
             {
@@ -93,9 +95,6 @@ namespace HowToVibeCoder.QA
                 for (var dir = new DirectoryInfo(output); dir != null; dir = dir.Parent)
                     if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
                         throw new InvalidOperationException("Output directory cannot traverse a reparse point");
-                // Travel writes checkpoints. Never run over an existing user's campaign.
-                if (Array.Exists(new[] { "", ".tmp", ".bak" }, suffix => File.Exists(Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json" + suffix))))
-                    throw new InvalidOperationException("Existing campaign save: run audit under an isolated OS user/profile");
                 if (File.Exists(Path.Combine(output, "campaign-audit.json")))
                     throw new InvalidOperationException("Receipt already exists");
 
@@ -103,6 +102,7 @@ namespace HowToVibeCoder.QA
                 DontDestroyOnLoad(go);
                 var audit = go.AddComponent<StandaloneCampaignAudit>();
                 audit._folder = output;
+                Application.logMessageReceived += audit.OnLogMessage;
                 Application.targetFrameRate = 30;
                 QualitySettings.vSyncCount = 0;
                 Application.runInBackground = true;
@@ -116,8 +116,21 @@ namespace HowToVibeCoder.QA
 
         private void Start()
         {
-            Application.logMessageReceived += OnLogMessage;
             StartCoroutine(RunRoutine());
+        }
+
+        private void LateUpdate()
+        {
+            AudioListener.volume = 0f;
+            // An exception can stop the very coroutine that would write the failure receipt.
+            if (!_finished && _runtimeException != null) Finish(false, _runtimeException);
+        }
+
+        private void OnApplicationQuit()
+        {
+            Application.logMessageReceived -= OnLogMessage;
+            try { GameProfile.ClearAuditData(); }
+            catch (Exception ex) { Debug.LogError("[CampaignAudit] Could not clear temporary audit data: " + ex.Message); }
         }
 
         private IEnumerator RunRoutine()
@@ -139,6 +152,14 @@ namespace HowToVibeCoder.QA
 
             var registry = GameAssetRegistry.Instance;
             _report.liftMotorValidBeforeTransitions = registry != null && registry.GetAudio("SFX/lift_motor") != null;
+
+            yield return CaptureNonCombatPages(GameStateManager.Instance);
+            if (_finished) yield break;
+            if (_onlyNonCombatPages)
+            {
+                Finish(_report.errors.Count == 0, string.Join("; ", _report.errors));
+                yield break;
+            }
 
             // 1. MainMenu RU + EN + ZH live language switching + ZH Settings + RU Settings + Wardrobe + Skins tab
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
@@ -283,7 +304,7 @@ namespace HowToVibeCoder.QA
             yield return TryVerifyRealCombatHit();
             if (_finished) yield break;
 
-            // Save/load under the guarded empty profile; wait for the new scene's deferred restore.
+            // Save/load in the disposable campaign profile; wait for the new scene's deferred restore.
             int originalCash = gsm.Cash;
             int marker = 1234567;
             gsm.Cash = marker;
@@ -527,6 +548,8 @@ namespace HowToVibeCoder.QA
                 dc.ExecuteCommand("help");
                 dc.ExecuteCommand("sv_cheats 1");
                 yield return WaitSeconds(0.3f);
+                if (language == LocalizationDB.LangZh && !ReadConsolePillText(dc).Contains("第2层：人事"))
+                    _report.errors.Add("ZH console status pill is missing 第2层：人事");
                 yield return CaptureFrame(language == LocalizationDB.LangEn ? "exe_floor2_hud_console_en.png" : "exe_floor2_hud_console_zh.png", "floor2_console_" + language);
                 if (_finished) yield break;
             }
@@ -753,6 +776,174 @@ namespace HowToVibeCoder.QA
             (LocalizationDB.LangZh, "_zh")
         };
 
+        // Optional quick replay of exactly these pages, including at the secondary 720p QA size.
+        private readonly bool _onlyNonCombatPages =
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewNonCombatUIOnly") >= 0;
+
+        private IEnumerator CaptureNonCombatPages(GameStateManager gsm)
+        {
+            string[] sections = { "chats", "tarot", "codex", "glossary" };
+            string[] titles = { "Переписка цеха", "Таро-досье HR", "Картотека", "Словарь цеха" };
+            var ruLabels = new Dictionary<string, string>();
+            foreach (var locale in AuditLocales)
+            {
+                LocalizationDB.SetLanguage(locale.lang);
+                // Language changes rebuild the canvas and defer destruction of its old panels.
+                yield return null;
+                gsm.SetScreen(GameScreen.CoopLobby);
+                yield return CaptureNonCombatPage(GameScreen.CoopLobby, "coop_lobby", locale.lang,
+                    "LobbyTitle", LocalizationDB.T("ЛОББИ СМЕНЫ (ДО 3 ИГРОКОВ)", "SHIFT LOBBY (UP TO 3 PLAYERS)", "联机大厅（最多3人）"), ruLabels);
+                if (_finished) yield break;
+
+                gsm.SetScreen(GameScreen.EscapeDossier);
+                for (int i = 0; i < sections.Length; i++)
+                {
+                    var tab = FindUniqueActiveButton("DossierTab_" + (i + 1));
+                    if (tab == null || !tab.IsInteractable()) { Fail("Missing dossier control: " + sections[i]); yield break; }
+                    tab.onClick.Invoke();
+                    yield return CaptureNonCombatPage(GameScreen.EscapeDossier, "dossier_" + sections[i], locale.lang,
+                        "PageTitle", LocalizationDB.Tr(titles[i]), ruLabels, "DossierPage_" + (i + 1));
+                    if (_finished) yield break;
+                }
+
+                gsm.SetScreen(GameScreen.Contracts);
+                yield return CaptureNonCombatPage(GameScreen.Contracts, "contracts", locale.lang,
+                    "ContractsTitle", LocalizationDB.T("ДОСКА КОНТРАКТОВ", "CONTRACT BOARD", "合约公告板"), ruLabels);
+                if (_finished) yield break;
+            }
+            gsm.SetScreen(GameScreen.MainMenu);
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            yield return null;
+        }
+
+        private IEnumerator CaptureNonCombatPage(GameScreen screen, string page, string locale, string titleName,
+            string title, Dictionary<string, string> ruLabels, string activePage = null)
+        {
+            yield return WaitSeconds(0.35f);
+            Canvas.ForceUpdateCanvases();
+            string id = page + "_" + locale;
+            var panel = GameObject.Find("Screen_" + screen);
+            var heading = panel != null ? Array.Find(panel.GetComponentsInChildren<Text>(), t => t.name == titleName) : null;
+            if (!panel || !heading || heading.text != title || LocalizationDB.CurrentLanguage != locale ||
+                GameStateManager.Instance.CurrentScreen != screen || (activePage != null && heading.transform.parent.name != activePage))
+            {
+                Fail(id + ": expected active page and localized heading " + title);
+                yield break;
+            }
+            int errorsBefore = _report.errors.Count;
+            CheckPageText(panel.transform, page, locale, ruLabels);
+            // Write evidence even for a rejected layout; never mark that page as verified.
+            yield return CaptureFrame("exe_" + id + ".png", id, expectedPanel: heading.gameObject);
+            if (!_finished && errorsBefore == _report.errors.Count) _report.nonCombatPagesVerified.Add(id);
+        }
+
+        private void CheckPageText(Transform panel, string page, string locale, Dictionary<string, string> ruLabels)
+        {
+            var footprints = new List<(string name, Rect bounds)>();
+            var visibleLabels = new HashSet<string>();
+            using var uncut = new TextGenerator();
+            foreach (var label in panel.GetComponentsInChildren<Text>())
+            {
+                if (!label.isActiveAndEnabled) continue;
+                string path = label.name;
+                for (var node = label.transform.parent; node != panel; node = node.parent)
+                    path = node.name + "/" + path;
+                string key = page + "/" + path;
+                string context = locale + "/" + key;
+                visibleLabels.Add(key);
+                if (locale == LocalizationDB.LangRu) ruLabels[key] = label.text;
+                else if (!ruLabels.ContainsKey(key) && !IsLiveRoomLabel(key))
+                    _report.errors.Add(context + ": unexpected locale-specific label");
+                else if (ruLabels.TryGetValue(key, out string ru) && !string.IsNullOrWhiteSpace(ru))
+                {
+                    if (LocalizationDB.TryGetCurrentTranslation(ru, out var translation))
+                    {
+                        if (label.text != translation) _report.errors.Add(context + ": expected " + translation + ", got " + label.text);
+                    }
+                    // Player/host names and formatted network status include live data, not just a catalog key.
+                    else if (HasCyrillic(ru) && label.name != "PlayerName" && label.name != "HostLbl" && label.name != "LobbyStatusLine")
+                        _report.errors.Add(context + ": missing translation key: " + ru);
+                    if (label.name == "PlayerName" && ru.EndsWith(" (Вы)", StringComparison.Ordinal) &&
+                        !label.text.EndsWith(locale == LocalizationDB.LangZh ? " (你)" : " (You)", StringComparison.Ordinal))
+                        _report.errors.Add(context + ": missing local player marker");
+                    if (string.IsNullOrWhiteSpace(label.text)) _report.errors.Add(context + ": missing localized text");
+                }
+                if (string.IsNullOrWhiteSpace(label.text)) continue;
+
+                var rt = label.rectTransform;
+                var layout = label.cachedTextGenerator;
+                var settings = label.GetGenerationSettings(rt.rect.size);
+                if (settings.resizeTextForBestFit) settings.fontSize = layout.fontSizeUsedForBestFit;
+                settings.resizeTextForBestFit = false;
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                uncut.Populate(label.text, settings);
+                if (uncut.characterCountVisible > layout.characterCountVisible)
+                    _report.errors.Add(context + ": truncated text");
+
+                Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+                Vector2 max = new Vector2(float.MinValue, float.MinValue);
+                var vertices = layout.verts;
+                for (int i = 0; i + 3 < vertices.Count; i += 4)
+                {
+                    if ((vertices[i + 2].position - vertices[i].position).sqrMagnitude < 0.01f) continue;
+                    for (int j = 0; j < 4; j++)
+                    {
+                        Vector2 point = vertices[i + j].position / label.pixelsPerUnit;
+                        min = Vector2.Min(min, point);
+                        max = Vector2.Max(max, point);
+                    }
+                }
+                if (max.x < min.x) { _report.errors.Add(context + ": no rendered glyphs"); continue; }
+                // Fonts can legitimately draw the first glyph (e.g. a serif J) left of its pen.
+                // Use the font's measured bearing, not a blanket margin that could hide overflow.
+                float tolerance = 1f / label.pixelsPerUnit;
+                Rect box = rt.rect;
+                float leftBearing = 0f;
+                if (min.x < box.xMin - tolerance)
+                {
+                    // Measure through the same generator: GetCharacterInfo can miss a dynamic fallback glyph.
+                    settings.pivot = Vector2.up;
+                    settings.textAnchor = TextAnchor.UpperLeft;
+                    uncut.Populate(label.text.Substring(0, 1), settings);
+                    var glyph = uncut.verts;
+                    for (int i = 0; i < Mathf.Min(4, glyph.Count); i++)
+                        leftBearing = Mathf.Min(leftBearing, glyph[i].position.x / label.pixelsPerUnit);
+                }
+                if (min.x < box.xMin + leftBearing - tolerance || max.x > box.xMax + tolerance ||
+                    min.y < box.yMin - tolerance || max.y > box.yMax + tolerance)
+                    _report.errors.Add(context + ": ink outside label (" + min + " .. " + max + " vs " + box + ")");
+
+                // The canvas is ScreenSpaceOverlay. Project all four ink corners (buttons can be tilted).
+                Vector2 a = rt.TransformPoint(min), b = rt.TransformPoint(max);
+                Vector2 c = rt.TransformPoint(new Vector2(min.x, max.y)), d = rt.TransformPoint(new Vector2(max.x, min.y));
+                min = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
+                max = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
+                var ink = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                if (min.x < -1f || min.y < -1f || max.x > Screen.width + 1f || max.y > Screen.height + 1f)
+                    _report.errors.Add(context + ": offscreen");
+                foreach (var prior in footprints)
+                    if (ink.Overlaps(prior.bounds)) _report.errors.Add(context + ": overlaps " + prior.name);
+                footprints.Add((path, ink));
+            }
+            if (locale != LocalizationDB.LangRu)
+            {
+                foreach (var original in ruLabels)
+                    if (original.Key.StartsWith(page + "/", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(original.Value)
+                        && !IsLiveRoomLabel(original.Key)
+                        && !visibleLabels.Contains(original.Key))
+                        _report.errors.Add(locale + "/" + original.Key + ": label disappeared");
+            }
+        }
+
+        private static bool IsLiveRoomLabel(string path) =>
+            path.Contains("/LanRoom_") || path.EndsWith("/LanEmptyHint", StringComparison.Ordinal);
+
+        private static bool HasCyrillic(string text)
+        {
+            foreach (char c in text) if (c >= '\u0400' && c <= '\u04ff') return true;
+            return false;
+        }
+
         private IEnumerator CaptureShopAllTabsAndLocales(GameStateManager gsm)
         {
             string[] shopTabSuffixes = { "", "_upgrades", "_oc", "_badges" };
@@ -978,13 +1169,15 @@ namespace HowToVibeCoder.QA
             player.RestoreSavedPose(feetPos, yaw, pitch, player.Health, player.Stamina);
         }
 
-        private IEnumerator CaptureFrame(string fileName, string identityPrefix, F4LaserHazard requiredBrightLaser = null)
+        private IEnumerator CaptureFrame(string fileName, string identityPrefix, F4LaserHazard requiredBrightLaser = null, GameObject expectedPanel = null)
         {
             string first = Path.Combine(_folder, fileName);
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
             int h = Screen.height;
-            if (w != 1920 || h != 1080) { Fail("Audit requires 1920x1080 capture resolution"); yield break; }
+            if ((w != 1920 || h != 1080) && !(_onlyNonCombatPages && w == 1280 && h == 720))
+            { Fail("Unexpected audit capture resolution: " + w + "x" + h); yield break; }
+            if (File.Exists(first) || File.Exists(retry)) { Fail("Screenshot already exists: " + fileName); yield break; }
             string stamp = identityPrefix + "/" + SceneManager.GetActiveScene().handle + "/" + w + "x" + h;
 
             yield return new WaitForEndOfFrame();
@@ -998,6 +1191,8 @@ namespace HowToVibeCoder.QA
             while (true)
             {
                 yield return null;
+                if (!ReferenceEquals(expectedPanel, null) && (!expectedPanel || !expectedPanel.activeInHierarchy))
+                { Fail("Page changed during capture: " + fileName); yield break; }
                 string nowStamp = identityPrefix + "/" + SceneManager.GetActiveScene().handle + "/" + Screen.width + "x" + Screen.height;
                 StandalonePngWriteGate.Decision decision;
                 try
@@ -1073,7 +1268,10 @@ namespace HowToVibeCoder.QA
         private void OnLogMessage(string condition, string stackTrace, LogType type)
         {
             if (!_finished && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
+            {
                 _report.errors.Add("Player.log: " + condition);
+                if (type == LogType.Exception) _runtimeException = condition;
+            }
         }
 
         private void Fail(string error)
@@ -1088,16 +1286,27 @@ namespace HowToVibeCoder.QA
             if (_finished) return;
             _finished = true;
             Application.logMessageReceived -= OnLogMessage;
-            _report.status = pass ? "CAMPAIGN_AUDIT_PASS" : "CAMPAIGN_AUDIT_FAIL";
+            string suite = _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
+            _report.status = suite + (pass ? "_PASS" : "_FAIL");
             _report.error = error ?? "";
-            foreach (string suffix in new[] { "", ".tmp", ".bak" })
+            try { GameProfile.ClearAuditData(); }
+            catch (Exception ex)
             {
-                string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json" + suffix);
-                try { if (File.Exists(save)) File.Delete(save); }
-                catch (Exception ex) { _report.status = "CAMPAIGN_AUDIT_FAIL"; _report.errors.Add("Audit save cleanup failed: " + ex.Message); _report.error = "Audit save cleanup failed"; pass = false; }
+                pass = false;
+                _report.status = suite + "_FAIL";
+                _report.error = "Audit profile cleanup failed: " + ex.Message;
+                _report.errors.Add(_report.error);
             }
-            File.WriteAllText(Path.Combine(_folder, "campaign-audit.json"), JsonUtility.ToJson(_report, true));
-            Debug.Log("[CampaignAudit] " + _report.status + " " + _report.error);
+            try
+            {
+                File.WriteAllText(Path.Combine(_folder, "campaign-audit.json"), JsonUtility.ToJson(_report, true));
+                Debug.Log("[CampaignAudit] " + _report.status + " " + _report.error);
+            }
+            catch (Exception ex)
+            {
+                pass = false;
+                Debug.LogError("[CampaignAudit] Could not write receipt: " + ex.Message);
+            }
             Application.Quit(pass ? 0 : 12);
         }
     }

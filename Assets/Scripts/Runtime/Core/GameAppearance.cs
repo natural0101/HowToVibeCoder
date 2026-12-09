@@ -207,7 +207,7 @@ namespace HowToVibeCoder.Core
         public static GameAppearance Current { get; private set; } = new GameAppearance();
         public static event Action<GameAppearance> OnAppearanceChanged;
 
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "character.json");
+        public static string SavePath => Path.Combine(GameProfile.DataPath, "character.json");
 
         public static void NotifyChanged()
         {
