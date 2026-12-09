@@ -412,6 +412,11 @@ namespace HowToVibeCoder.UI
 
         private void HandleLanguageChanged(string lang)
         {
+            if (this == null || _canvas == null)
+            {
+                LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
+                return;
+            }
             string settingsIp = _coopIpInput ? _coopIpInput.text : null;
             string lobbyIp = _lobbyIpInput ? _lobbyIpInput.text : null;
             WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);

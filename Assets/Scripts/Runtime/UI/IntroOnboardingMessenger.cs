@@ -252,7 +252,13 @@ namespace HowToVibeCoder.UI
             if (_messagesContainer != null)
             {
                 for (int i = _messagesContainer.childCount - 1; i >= 0; i--)
-                    UnityEngine.Object.Destroy(_messagesContainer.GetChild(i).gameObject);
+                {
+                    var childGo = _messagesContainer.GetChild(i).gameObject;
+                    if (Application.isPlaying)
+                        UnityEngine.Object.Destroy(childGo);
+                    else
+                        UnityEngine.Object.DestroyImmediate(childGo);
+                }
             }
 
             if (_headerTitle != null)
@@ -497,25 +503,6 @@ namespace HowToVibeCoder.UI
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
             return go;
-        }
-
-        private Image CreateIndieIcon(Transform parent, string name, string iconFile, Vector2 pos, float size,
-            Vector2 anchor, Vector2 pivot)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>();
-            img.sprite = GetIndieSprite(iconFile, Vector4.zero);
-            img.preserveAspect = true;
-            img.color = Color.white;
-            img.raycastTarget = false;
-            var rt = img.rectTransform;
-            rt.anchorMin = anchor;
-            rt.anchorMax = anchor;
-            rt.pivot = pivot;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(size, size);
-            return img;
         }
 
         private void AddIndieTapeStrip(Transform parent, string name, Vector2 pos, Vector2 anchor, float angleDeg, float width = 148f)

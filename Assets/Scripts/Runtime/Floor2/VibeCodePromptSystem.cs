@@ -53,9 +53,15 @@ namespace HowToVibeCoder.Floor2
         private Canvas _canvas;
         private GameObject _menuRoot;
         private GameObject _hudChipRoot;
+        private Text _headerTitle;
         private Text _targetLabel;
         private Text _statusLabel;
         private Text _hudChipText;
+        private Text _execHintLabel;
+        private Text _closeHintLabel;
+        private readonly Text[] _promptBtnLabels = new Text[3];
+        private string _lastLang;
+        private int _lastChipCooldownDeci = -2;
 
         private bool _menuOpen;
         private float _cooldown;
@@ -119,12 +125,24 @@ namespace HowToVibeCoder.Floor2
 
             if (_hudChipRoot != null)
             {
-                _hudChipRoot.SetActive(playing && !_menuOpen);
-                if (_hudChipText != null)
+                bool showChip = playing && !_menuOpen;
+                if (_hudChipRoot.activeSelf != showChip)
+                    _hudChipRoot.SetActive(showChip);
+
+                string curLang = LocalizationDB.CurrentLanguage;
+                int cdDeci = _cooldown > 0.05f ? Mathf.CeilToInt(_cooldown * 10f) : 0;
+                if (curLang != _lastLang)
                 {
-                    _hudChipText.text = _cooldown > 0.05f
-                        ? LocalizationDB.FormatT("ИИ-промпт (кэш {0:0.0}с)", "AI Prompt (cache {0:0.0}s)", _cooldown)
-                        : LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod");
+                    RefreshLocalization();
+                    _lastChipCooldownDeci = -2;
+                }
+                if (cdDeci != _lastChipCooldownDeci && _hudChipText != null)
+                {
+                    _lastChipCooldownDeci = cdDeci;
+                    _hudChipText.font = GetHeavyFont();
+                    _hudChipText.text = cdDeci > 0
+                        ? string.Format(LocalizationDB.T("ИИ-промпт (кэш {0:0.0}с)", "AI Prompt (cache {0:0.0}s)", "AI提示词（冷却 {0:0.0}秒）"), cdDeci / 10f)
+                        : LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod", "一键AI提示词上生产");
                 }
             }
 
@@ -171,6 +189,7 @@ namespace HowToVibeCoder.Floor2
 
             if (open)
             {
+                RefreshLocalization();
                 UpdateTargetReadout();
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
@@ -577,14 +596,82 @@ namespace HowToVibeCoder.Floor2
         {
             if (_targetLabel == null) return;
             Transform cam = GetCameraTransform();
-            string targetName = LocalizationDB.T("Объект Этажа 2 (авто-поиск)", "Floor 2 Object (auto-target)");
+            string targetName = LocalizationDB.T("Объект Этажа 2 (авто-поиск)", "Floor 2 Object (auto-target)", "第2层对象（自动搜索）");
             if (cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
             {
-                targetName = hit.collider.gameObject.name;
+                targetName = SanitizeTargetName(hit.collider.gameObject.name);
             }
-            _targetLabel.text = LocalizationDB.FormatT("Цель промпта: {0}", "Prompt target: {0}", targetName);
+            _targetLabel.font = GetBoldFont();
+            _targetLabel.text = string.Format(LocalizationDB.T("Цель промпта: {0}", "Prompt target: {0}", "提示词目标：{0}"), targetName);
             if (_statusLabel != null)
-                _statusLabel.text = LocalizationDB.T("Предупреждение: риск галлюцинации в проде 65%", "Warning: 65% production hallucination risk");
+            {
+                _statusLabel.font = GetBoldFont();
+                _statusLabel.text = LocalizationDB.T(
+                    "Предупреждение: риск галлюцинации в проде 65%",
+                    "Warning: 65% production hallucination risk",
+                    "警告：生产环境幻觉风险 65%");
+            }
+        }
+
+        private static string SanitizeTargetName(string rawName)
+        {
+            if (string.IsNullOrWhiteSpace(rawName)) return "Object";
+            string clean = rawName.Trim();
+            const int maxLen = 34;
+            if (clean.Length > maxLen)
+                clean = clean.Substring(0, maxLen - 1) + "…";
+            return clean;
+        }
+
+        public void RefreshLocalization()
+        {
+            _lastLang = LocalizationDB.CurrentLanguage;
+            var heavy = GetHeavyFont();
+            var bold = GetBoldFont();
+
+            if (_headerTitle != null)
+            {
+                _headerTitle.font = heavy;
+                _headerTitle.text = LocalizationDB.T(
+                    "НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ",
+                    "ZERO PROMPT — AI ASSISTANT",
+                    "零号提示词 — AI 助手");
+            }
+
+            string[] btnTexts =
+            {
+                LocalizationDB.T("Почини объект (дверь / кофемашина)", "Fix object (door / coffee machine)", "修复对象（门 / 咖啡机）"),
+                LocalizationDB.T("Удали баг (жабычи на этаже)", "Delete bug (floor bug-frogs)", "删除Bug（楼层青蛙Bug）"),
+                LocalizationDB.T("Оптимизируй (босс / мебель)", "Optimize (boss / furniture)", "优化（Boss / 办公家具）")
+            };
+            for (int i = 0; i < _promptBtnLabels.Length; i++)
+            {
+                if (_promptBtnLabels[i] == null) continue;
+                _promptBtnLabels[i].font = heavy;
+                _promptBtnLabels[i].text = btnTexts[i];
+            }
+
+            if (_execHintLabel != null)
+            {
+                _execHintLabel.font = bold;
+                _execHintLabel.text = LocalizationDB.T("выполнить", "execute", "执行");
+                ResizeHintLabel(_execHintLabel);
+            }
+            if (_closeHintLabel != null)
+            {
+                _closeHintLabel.font = bold;
+                _closeHintLabel.text = LocalizationDB.T("закрыть", "close", "关闭");
+                ResizeHintLabel(_closeHintLabel);
+            }
+            if (_hudChipText != null)
+            {
+                _hudChipText.font = heavy;
+                _hudChipText.text = _cooldown > 0.05f
+                    ? string.Format(LocalizationDB.T("ИИ-промпт (кэш {0:0.0}с)", "AI Prompt (cache {0:0.0}s)", "AI提示词（冷却 {0:0.0}秒）"), _cooldown)
+                    : LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod", "一键AI提示词上生产");
+            }
+            if (_menuOpen)
+                UpdateTargetReadout();
         }
 
         private void BuildUi()
@@ -605,7 +692,7 @@ namespace HowToVibeCoder.Floor2
             // Corner HUD chip: indie_btn_amber.png + physical Q indie_keycap.png badge (zero flat dark boxes)
             _hudChipRoot = CreateIndieSliced(canvasGo.transform, "VibeCodeHudChip",
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28),
-                new Vector2(-28f, 114f), new Vector2(356f, 58f),
+                new Vector2(-28f, 114f), new Vector2(378f, 58f),
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f));
             _hudChipRoot.GetComponent<Image>().raycastTarget = false;
 
@@ -615,8 +702,9 @@ namespace HowToVibeCoder.Floor2
             qCapRt.anchoredPosition = new Vector2(16f, 3f);
 
             _hudChipText = MakeText(_hudChipRoot.transform, "ChipText",
-                LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod"),
+                LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod", "一键AI提示词上生产"),
                 16, IndieInk, GetHeavyFont(), TextAnchor.MiddleLeft);
+            _hudChipText.verticalOverflow = VerticalWrapMode.Truncate;
             SetRect(_hudChipText.rectTransform, Vector2.zero, Vector2.one,
                 new Vector2(24f + qCapW, 8f), new Vector2(-18f, -2f));
 
@@ -647,10 +735,10 @@ namespace HowToVibeCoder.Floor2
                 "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
                 new Vector2(30f, -24f), new Vector2(540f, 52f),
                 Vector2.up, Vector2.up, Vector2.up);
-            var title = MakeText(hdrPill.transform, "Title",
-                LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ", "ZERO PROMPT — AI ASSISTANT"),
+            _headerTitle = MakeText(hdrPill.transform, "Title",
+                LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ", "ZERO PROMPT — AI ASSISTANT", "零号提示词 — AI 助手"),
                 19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
-            SetRect(title.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
+            SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
             // Target readout row with green online dot
             var targetRow = new GameObject("TargetRow");
@@ -667,6 +755,7 @@ namespace HowToVibeCoder.Floor2
 
             _targetLabel = MakeText(targetRow.transform, "TargetLabel", "",
                 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            _targetLabel.verticalOverflow = VerticalWrapMode.Truncate;
             SetRect(_targetLabel.rectTransform, Vector2.zero, Vector2.one, new Vector2(26f, 0f), Vector2.zero);
 
             // Kraft paper inset section wrapping the 3 tactile 9-sliced action buttons
@@ -712,17 +801,18 @@ namespace HowToVibeCoder.Floor2
             footerHlg.childForceExpandHeight = false;
 
             CreateIndieKeycap(footer.transform, "1–3", 44f, out _);
-            MakeFooterHintLabel(footer.transform, "ExecHint",
-                LocalizationDB.T("выполнить", "execute"));
+            _execHintLabel = MakeFooterHintLabel(footer.transform, "ExecHint",
+                LocalizationDB.T("выполнить", "execute", "执行"));
 
             var spacer = new GameObject("Spacer");
             spacer.transform.SetParent(footer.transform, false);
             spacer.AddComponent<RectTransform>().sizeDelta = new Vector2(32f, 10f);
 
             CreateIndieKeycap(footer.transform, "ESC / Q", 44f, out _);
-            MakeFooterHintLabel(footer.transform, "CloseHint",
-                LocalizationDB.T("закрыть", "close"));
+            _closeHintLabel = MakeFooterHintLabel(footer.transform, "CloseHint",
+                LocalizationDB.T("закрыть", "close", "关闭"));
 
+            RefreshLocalization();
             _menuRoot.SetActive(false);
         }
 
@@ -747,6 +837,8 @@ namespace HowToVibeCoder.Floor2
             var txt = MakeText(go.transform, "Label", label, 18, textColor, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(txt.rectTransform, Vector2.zero, Vector2.one,
                 new Vector2(32f + capW, 10f), new Vector2(-22f, -4f));
+            if (idx >= 0 && idx < _promptBtnLabels.Length)
+                _promptBtnLabels[idx] = txt;
         }
 
         // ============================================================
@@ -895,9 +987,15 @@ namespace HowToVibeCoder.Floor2
         {
             var t = MakeText(parent, name, content, 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            ResizeHintLabel(t);
+            return t;
+        }
+
+        private static void ResizeHintLabel(Text t)
+        {
+            if (t == null) return;
             float w = Mathf.Ceil(t.preferredWidth) + 8f;
             t.rectTransform.sizeDelta = new Vector2(Mathf.Max(60f, w), 36f);
-            return t;
         }
 
         private static Text MakeText(Transform parent, string name, string content, int size, Color32 color, Font font, TextAnchor align)

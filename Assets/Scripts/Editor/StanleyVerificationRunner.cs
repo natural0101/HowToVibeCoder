@@ -106,12 +106,58 @@ namespace HowToVibeCoder.Editor
                 // Transition MainMenu -> IntroComic (verifies zero camera snap logic)
                 gsm.SetScreen(GameScreen.IntroComic, true);
 
-                // Reveal 3 more beats (total 4 bubbles visible) so layout & wrapping are thoroughly tested
+                // Reveal all 5 beats (4 chat bubbles + 5th green system badge "ПРОПУСК ВЫДАН") so every sprite & vertical fit is verified
                 var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
                 var intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
                 if (intro == null) throw new InvalidOperationException("IntroOnboardingMessenger not initialized on GameUIManager");
-                for (int b = 0; b < 3; b++)
+                for (int b = 0; b < 4; b++)
                     InvokePrivate(intro, "RevealNextBeat");
+
+                Canvas.ForceUpdateCanvases();
+                var feedField = typeof(IntroOnboardingMessenger).GetField("_messagesContainer", BindingFlags.Instance | BindingFlags.NonPublic);
+                var feedTf = feedField?.GetValue(intro) as RectTransform;
+                if (feedTf != null)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
+                    float prefH = LayoutUtility.GetPreferredHeight(feedTf);
+                    float availH = feedTf.rect.height;
+                    Debug.Log($"[StanleyVerify] Intro 5-beat RU layout: preferredH={prefH:F1}px / availH={availH:F1}px");
+                    if (availH > 10f && prefH > availH + 2f)
+                        throw new InvalidOperationException($"Intro 5-beat RU overflow! preferredH={prefH:F1} > availH={availH:F1}");
+
+                    // Also verify EN and ZH 5-beat fit without clipping
+                    // (LocalizationDB.SetLanguage triggers GameUIManager UI rebuild, so re-fetch _introMessenger & _messagesContainer)
+                    foreach (var lang in new[] { LocalizationDB.LangEn, LocalizationDB.LangZh })
+                    {
+                        LocalizationDB.SetLanguage(lang);
+                        gsm.SetScreen(GameScreen.IntroComic, true);
+                        intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
+                        feedTf = feedField?.GetValue(intro) as RectTransform;
+                        for (int b = 0; b < 4; b++)
+                            InvokePrivate(intro, "RevealNextBeat");
+                        Canvas.ForceUpdateCanvases();
+                        if (feedTf != null)
+                        {
+                            LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
+                            float lPrefH = LayoutUtility.GetPreferredHeight(feedTf);
+                            float lAvailH = feedTf.rect.height;
+                            Debug.Log($"[StanleyVerify] Intro 5-beat {lang} layout: preferredH={lPrefH:F1}px / availH={lAvailH:F1}px");
+                            if (lAvailH > 10f && lPrefH > lAvailH + 2f)
+                                throw new InvalidOperationException($"Intro 5-beat {lang} overflow! preferredH={lPrefH:F1} > availH={lAvailH:F1}");
+                        }
+                    }
+
+                    // Restore RU 5-beat state for the live screenshot
+                    LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                    gsm.SetScreen(GameScreen.IntroComic, true);
+                    intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
+                    feedTf = feedField?.GetValue(intro) as RectTransform;
+                    for (int b = 0; b < 4; b++)
+                        InvokePrivate(intro, "RevealNextBeat");
+                    Canvas.ForceUpdateCanvases();
+                    if (feedTf != null)
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
+                }
 
                 // Check camera local alignment if PlayerFPSController exists
                 var player = PlayerFPSController.Instance ?? UnityEngine.Object.FindFirstObjectByType<PlayerFPSController>();
@@ -150,7 +196,11 @@ namespace HowToVibeCoder.Editor
                 RenderTexture.ReleaseTemporary(rt);
                 UnityEngine.Object.DestroyImmediate(pixels);
                 if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
-                if (tempUiGo != null) UnityEngine.Object.DestroyImmediate(tempUiGo);
+                if (tempUiGo != null)
+                {
+                    InvokePrivate(tempUiGo.GetComponent<GameUIManager>(), "OnDestroy");
+                    UnityEngine.Object.DestroyImmediate(tempUiGo);
+                }
                 if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
                 RestoreRealtimeProbes(probes, prevProbes);
             }
@@ -210,11 +260,34 @@ namespace HowToVibeCoder.Editor
                 Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
                     new Vector3(0.0f, 2.20f, -9.2f), new Vector3(0.0f, 1.40f, 8.0f), 66f,
                     Path.Combine(ShotDir, "f2_vibecode_prompt_live.png"));
-                mainCam.cullingMask = origMask;
 
                 vc.SetMenuOpen(false);
                 if (VibeCodePromptSystem.IsModalOpen)
                     throw new InvalidOperationException("Expected VibeCodePromptSystem.IsModalOpen == false after SetMenuOpen(false)");
+
+                // Capture closed-modal state showing the bottom-right Q HUD chip (indie_btn_amber + Q indie_keycap)
+                Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
+                    new Vector3(0.0f, 2.20f, -9.2f), new Vector3(0.0f, 1.40f, 8.0f), 66f,
+                    Path.Combine(ShotDir, "f2_vibecode_hud_chip_live.png"));
+                mainCam.cullingMask = origMask;
+
+                // Verify mid-session language switching (RU -> EN -> ZH -> RU) updates VibeCode modal & HUD chip live
+                var hdrField = typeof(VibeCodePromptSystem).GetField("_headerTitle", BindingFlags.Instance | BindingFlags.NonPublic);
+                var chipField = typeof(VibeCodePromptSystem).GetField("_hudChipText", BindingFlags.Instance | BindingFlags.NonPublic);
+                var hdrTxt = hdrField?.GetValue(vc) as Text;
+                var chipTxt = chipField?.GetValue(vc) as Text;
+                LocalizationDB.SetLanguage(LocalizationDB.LangEn);
+                vc.RefreshLocalization();
+                if (hdrTxt == null || !hdrTxt.text.Contains("ZERO PROMPT"))
+                    throw new InvalidOperationException($"Expected EN header after RefreshLocalization, got '{hdrTxt?.text}'");
+                if (chipTxt == null || !chipTxt.text.Contains("VibeCode"))
+                    throw new InvalidOperationException($"Expected EN HUD chip after RefreshLocalization, got '{chipTxt?.text}'");
+                LocalizationDB.SetLanguage(LocalizationDB.LangZh);
+                vc.RefreshLocalization();
+                if (!hdrTxt.text.Contains("零号提示词"))
+                    throw new InvalidOperationException($"Expected ZH header after RefreshLocalization, got '{hdrTxt.text}'");
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                vc.RefreshLocalization();
 
                 // 2. Exercise all 5 hallucinations deterministically + verify GiantDoor hard scale cap + coffee cups + anti-gravity lift
                 int frogsBefore = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
