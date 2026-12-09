@@ -33,10 +33,12 @@ namespace HowToVibeCoder.QA
             public bool zhSettingsTabsVisited;
             public bool wardrobeSkinsTabVisited;
             public bool pauseResumeVerified;
+            public bool realCombatHitVerified;
+            public bool saveLoadRoundtripVerified;
             public List<int> floorsVisited = new List<int>();
             public bool northLiftDoorsOpen;
             public List<string> floorSignsLanguagesVerified = new List<string>();
-            public string auditModeNote = "Scene loads, silent audio routing, lift opening, flush/vacuum triggers, console and RU/EN/ZH UI/signage are checked using progression fast-forward helpers, not human combat playthroughs; screenshots require visual review.";
+            public string auditModeNote = "Scene loads, lift rides, interactions and screenshots are exercised directly; equipment, boss defeat, verdicts and floor nodes are fast-forwarded; combat invokes the weapon attack method without mouse input and UI screens are opened directly. Screenshots require visual review; this is not a full combat playthrough.";
             public int liftTransitionsTested;
             public bool liftMotorValidBeforeTransitions;
             public bool liftMotorStillValidAfterTransitions;
@@ -93,7 +95,7 @@ namespace HowToVibeCoder.QA
                     if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
                         throw new InvalidOperationException("Output directory cannot traverse a reparse point");
                 // Travel writes checkpoints. Never run over an existing user's campaign.
-                if (File.Exists(Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json")))
+                if (Array.Exists(new[] { "", ".tmp", ".bak" }, suffix => File.Exists(Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json" + suffix))))
                     throw new InvalidOperationException("Existing campaign save: run audit under an isolated OS user/profile");
                 if (File.Exists(Path.Combine(output, "campaign-audit.json")))
                     throw new InvalidOperationException("Receipt already exists");
@@ -174,7 +176,8 @@ namespace HowToVibeCoder.QA
                 for (int t = 1; t <= 3; t++)
                 {
                     var tab = FindUniqueActiveButton("FolderTab_" + t);
-                    if (tab != null) tab.onClick.Invoke();
+                    if (tab == null) { Fail("Missing Chinese settings tab " + t); yield break; }
+                    tab.onClick.Invoke();
                     yield return WaitSeconds(0.2f);
                 }
                 _report.zhSettingsTabsVisited = true;
@@ -194,6 +197,21 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_settings.png", "settings");
             if (_finished) yield break;
+            string[] settingsFiles = { "exe_settings_video.png", "exe_settings_controls.png", "exe_settings_lan.png" };
+            for (int t = 1; t <= 3; t++)
+            {
+                var tab = FindUniqueActiveButton("FolderTab_" + t);
+                if (tab == null) { Fail("Missing settings tab " + t); yield break; }
+                tab.onClick.Invoke();
+                yield return WaitSeconds(0.3f);
+                string[] pages = { "Page_Video", "Page_LangControls", "Page_Coop" };
+                bool visible = false;
+                foreach (var node in GameUIManager.Instance.GetComponentsInChildren<Transform>(false))
+                    if (node.name == pages[t - 1]) { visible = true; break; }
+                if (!visible) { Fail("Settings page not active: " + pages[t - 1]); yield break; }
+                yield return CaptureFrame(settingsFiles[t - 1], "settings_tab_" + t);
+                if (_finished) yield break;
+            }
             var settingsDone = FindUniqueActiveButton("Btn_SettingsDone");
             if (settingsDone != null) settingsDone.onClick.Invoke();
             yield return WaitSeconds(0.4f);
@@ -243,6 +261,58 @@ namespace HowToVibeCoder.QA
             // 3. Enter live Playing state on Floor 1 + repair elevator + capture Pause modal + Resume
             gsm.SetScreen(GameScreen.Playing);
             yield return WaitSeconds(0.8f);
+            // Exercise a real weapon hit before any progression bypass or cheat commands.
+            var attacker = WeaponSystem.Instance;
+            var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance);
+            foreach (var target in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
+            {
+                if (target == null || !target.gameObject.activeInHierarchy || target.Health <= 1f || target.IsSlacking ||
+                    target.State == CoderAIState.Subdued || target.State == CoderAIState.Carried || target.State == CoderAIState.SeatedAtDesk) continue;
+                var collider = target.GetComponentInChildren<Collider>();
+                if (collider == null || attacker == null || attackMethod == null) continue;
+                Vector3 center = collider.bounds.center;
+                Vector3 feet = center + Vector3.back * 1.4f;
+                feet.y = target.transform.position.y + 0.05f;
+                AimPlayerAt(PlayerFPSController.Instance, feet, center);
+                attacker.Equip(WeaponType.BareHands);
+                yield return null;
+                float beforeHealth = target.Health;
+                attackMethod.Invoke(attacker, new object[] { gsm });
+                yield return null;
+                if (target != null && target.Health < beforeHealth) { _report.realCombatHitVerified = true; break; }
+            }
+            if (!_report.realCombatHitVerified) { Fail("Real weapon damage check failed"); yield break; }
+
+            // Save/load under the guarded empty profile; wait for the new scene's deferred restore.
+            int originalCash = gsm.Cash;
+            int marker = 1234567;
+            gsm.Cash = marker;
+            if (!GameSaveSystem.SaveNow()) { Fail("Audit save failed"); yield break; }
+            gsm.Cash = marker - 1;
+            int oldScene = SceneManager.GetActiveScene().handle;
+            if (!GameSaveSystem.LoadNow()) { Fail("Audit load failed"); yield break; }
+            float loadDeadline = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < loadDeadline &&
+                (SceneManager.GetActiveScene().handle == oldScene || GameStateManager.Instance == null || GameStateManager.Instance.Cash != marker))
+                yield return null;
+            gsm = GameStateManager.Instance;
+            _report.saveLoadRoundtripVerified = gsm != null && SceneManager.GetActiveScene().handle != oldScene && gsm.Cash == marker;
+            if (!_report.saveLoadRoundtripVerified) { Fail("Audit save/load restore failed"); yield break; }
+            gsm.Cash = originalCash;
+            yield return CaptureSign("floor1_stair_exit", "en", "F1:EN", "exe_floor1_signs_en.png");
+            if (_finished) yield break;
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            var screenTests = new[] { GameScreen.Shop, GameScreen.SlotMachine, GameScreen.SolderingMinigame };
+            var screenFiles = new[] { "exe_arsenal.png", "exe_slots_777.png", "exe_solder_minigame.png" };
+            for (int i = 0; i < screenTests.Length; i++)
+            {
+                gsm.SetScreen(screenTests[i]);
+                yield return WaitSeconds(0.35f);
+                yield return CaptureFrame(screenFiles[i], "screen_" + screenTests[i]);
+                if (_finished) yield break;
+                gsm.SetScreen(GameScreen.Playing);
+                yield return null;
+            }
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron);
             gsm.HasElevatorKeycard = true;
             gsm.OnElevatorRepair();
@@ -323,30 +393,14 @@ namespace HowToVibeCoder.QA
 
             CheckMusicAndAmbientPlaying();
 
-            var middleBowl = GameObject.Find("WC_ToiletBowl_1");
-            var flush = middleBowl != null ? middleBowl.GetComponent<Floor2ToiletFlush>() : null;
-            var stallPivot = GameObject.Find("WC_StallDoorPivot_1");
-            var stall = stallPivot != null ? stallPivot.GetComponentInChildren<Floor2StallDoor>() : null;
-            if (flush == null || stall == null) { Fail("Middle restroom toilet or stall missing"); yield break; }
-            if (!stall.IsOpen) stall.Interact(PlayerFPSController.Instance.gameObject);
-            yield return WaitSeconds(0.8f);
-            if (flush != null && PlayerFPSController.Instance != null)
-            {
-                flush.Interact(PlayerFPSController.Instance.gameObject);
-                _report.toiletFlushed = flush.FlushCount > 0;
-                _report.toiletFlushCount = flush.FlushCount;
-                yield return WaitForAudioClip("SFX/toilet_flush", "toilet_flush", 0.5f, played => _report.toiletFlushAudioPlaying = played);
-                if (_report.toiletFlushAudioPlaying) _report.verifiedLiveSfx.Add("toilet_flush");
-            }
-
             var vacuum = FindFirstObjectByType<Floor2RobotVacuum>();
             _report.vacuumPresent = vacuum != null;
             if (vacuum != null)
             {
                 Vector3 beforePos = vacuum.transform.position;
                 vacuum.OnPlayerBumped(Vector3.forward, 4.8f);
-                var vacuumTarget = vacuum.transform.position + Vector3.up * 0.15f;
-                var vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 1.6f);
+                var vacuumTarget = vacuum.transform.position + Vector3.up * 0.12f;
+                var vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 2.5f);
                 vacuumFeet.y = 0.05f;
                 AimPlayerAt(PlayerFPSController.Instance, vacuumFeet, vacuumTarget);
                 bool chirpClick = false, chirpHover = false;
@@ -356,13 +410,55 @@ namespace HowToVibeCoder.QA
                 if (_report.vacuumAudioPlaying) _report.verifiedLiveSfx.Add(chirpClick ? "ui_click" : "ui_hover");
                 yield return WaitSeconds(1.4f);
                 _report.vacuumMoved = Vector3.Distance(beforePos, vacuum.transform.position) > 0.01f;
-                vacuumTarget = vacuum.transform.position + Vector3.up * 0.15f;
-                vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 1.6f);
+                vacuumTarget = vacuum.transform.position + Vector3.up * 0.12f;
+                vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 2.5f);
                 vacuumFeet.y = 0.05f;
                 AimPlayerAt(PlayerFPSController.Instance, vacuumFeet, vacuumTarget);
+                yield return null;
+                yield return null;
                 yield return CaptureFrame("exe_floor2_vacuum.png", "floor2_vacuum");
                 if (_finished) yield break;
             }
+
+            var middleBowl = GameObject.Find("WC_ToiletBowl_1");
+            var flush = middleBowl != null ? middleBowl.GetComponent<Floor2ToiletFlush>() : null;
+            var stallPivot = GameObject.Find("WC_StallDoorPivot_1");
+            var stall = stallPivot != null ? stallPivot.GetComponentInChildren<Floor2StallDoor>() : null;
+            if (flush == null || stall == null) { Fail("Middle restroom toilet or stall missing"); yield break; }
+            if (!stall.IsOpen) stall.Interact(PlayerFPSController.Instance.gameObject);
+            yield return WaitSeconds(0.8f);
+            if (Mathf.Abs(Mathf.DeltaAngle(0f, stallPivot.transform.localEulerAngles.y)) <= 75f)
+            { Fail("Middle stall did not swing wide open"); yield break; }
+            var toiletPlayer = PlayerFPSController.Instance;
+            var bowlCollider = middleBowl.GetComponentInChildren<Collider>();
+            if (bowlCollider == null) { Fail("Toilet collider missing"); yield break; }
+            bool toiletVisible = false;
+            Vector3[] offsets = { Vector3.right, Vector3.left, Vector3.forward, Vector3.back,
+                (Vector3.right + Vector3.forward).normalized, (Vector3.right + Vector3.back).normalized,
+                (Vector3.left + Vector3.forward).normalized, (Vector3.left + Vector3.back).normalized };
+            foreach (var offset in offsets)
+            {
+                Vector3 toiletFeet = bowlCollider.bounds.center + offset * 1.15f;
+                toiletFeet.y = middleBowl.transform.position.y + 0.05f;
+                AimPlayerAt(toiletPlayer, toiletFeet, bowlCollider.bounds.center);
+                yield return null;
+                yield return null;
+                if (ReferenceEquals(toiletPlayer.CurrentInteractable, flush) && toiletPlayer.CurrentPromptText.Contains("[E]"))
+                { toiletVisible = true; break; }
+            }
+            if (!toiletVisible) { Fail("Toilet or flush prompt obstructed"); yield break; }
+            yield return CaptureFrame("exe_floor2_restroom.png", "floor2_restroom");
+            if (_finished) yield break;
+            if (flush != null && toiletPlayer != null)
+            {
+                flush.Interact(PlayerFPSController.Instance.gameObject);
+                _report.toiletFlushed = flush.FlushCount > 0;
+                _report.toiletFlushCount = flush.FlushCount;
+                yield return WaitForAudioClip("SFX/toilet_flush", "toilet_flush", 0.5f, played => _report.toiletFlushAudioPlaying = played);
+                if (_report.toiletFlushAudioPlaying) _report.verifiedLiveSfx.Add("toilet_flush");
+            }
+
+            yield return WaitSeconds(4f); // flush banner must expire before other frames
 
             var sfxChecks = new[]
             {
@@ -417,13 +513,13 @@ namespace HowToVibeCoder.QA
                 yield return CaptureFrame("exe_floor2_kitchen.png", "floor2_kitchen");
                 if (_finished) yield break;
 
-                AimPlayerAt(PlayerFPSController.Instance, new Vector3(-8.1f, 0.05f, -10.8f), new Vector3(-10.8f, 1.05f, -11.35f));
-                yield return WaitSeconds(0.3f);
-                yield return CaptureFrame("exe_floor2_restroom.png", "floor2_restroom");
-                if (_finished) yield break;
             }
 
             yield return CaptureSign("F2_RetroPrompt", "en", "F2:EN", "exe_floor2_signs_en.png");
+            if (_finished) yield break;
+            yield return CaptureSign("F2_RetroPrompt", "zh", "F2:ZH", "exe_floor2_signs_zh.png");
+            if (_finished) yield break;
+            yield return CaptureSign("F2_PitchLabel", "ru", "F2:RU", "exe_floor2_pitch_ru.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
@@ -438,6 +534,8 @@ namespace HowToVibeCoder.QA
             yield return CaptureSign("F3_Trading", "ru", "F3:RU", "exe_floor3_playing.png");
             if (_finished) yield break;
             yield return CaptureSign("F3_Trading", "en", "F3:EN", "exe_floor3_signs_en.png");
+            if (_finished) yield break;
+            yield return CaptureSign("F3_Trading", "zh", "F3:ZH", "exe_floor3_signs_zh.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
@@ -485,7 +583,17 @@ namespace HowToVibeCoder.QA
             if (_finished) yield break;
             yield return CaptureSign("F4_PolygraphInscription", "zh", "F4:ZH", "exe_floor4_signs_zh.png");
             if (_finished) yield break;
+            yield return CaptureSign("F4_PolygraphInscription", "en", "F4:EN", "exe_floor4_signs_en.png");
+            if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+
+            gsm = GameStateManager.Instance;
+            gsm.SetScreen(GameScreen.Victory);
+            yield return WaitSeconds(0.4f);
+            yield return CaptureFrame("exe_victory.png", "victory");
+            if (_finished) yield break;
+            gsm.SetScreen(GameScreen.Playing);
+            yield return null;
 
             _report.liftMotorStillValidAfterTransitions =
                 GameAssetRegistry.Instance != null && GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") != null;
@@ -647,6 +755,7 @@ namespace HowToVibeCoder.QA
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
             int h = Screen.height;
+            if (w != 1920 || h != 1080) { Fail("Audit requires 1920x1080 capture resolution"); yield break; }
             string stamp = identityPrefix + "/" + SceneManager.GetActiveScene().handle + "/" + w + "x" + h;
 
             yield return new WaitForEndOfFrame();
@@ -750,6 +859,12 @@ namespace HowToVibeCoder.QA
             Application.logMessageReceived -= OnLogMessage;
             _report.status = pass ? "CAMPAIGN_AUDIT_PASS" : "CAMPAIGN_AUDIT_FAIL";
             _report.error = error ?? "";
+            foreach (string suffix in new[] { "", ".tmp", ".bak" })
+            {
+                string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json" + suffix);
+                try { if (File.Exists(save)) File.Delete(save); }
+                catch (Exception ex) { _report.status = "CAMPAIGN_AUDIT_FAIL"; _report.errors.Add("Audit save cleanup failed: " + ex.Message); _report.error = "Audit save cleanup failed"; pass = false; }
+            }
             File.WriteAllText(Path.Combine(_folder, "campaign-audit.json"), JsonUtility.ToJson(_report, true));
             Debug.Log("[CampaignAudit] " + _report.status + " " + _report.error);
             Application.Quit(pass ? 0 : 12);

@@ -13,3 +13,4 @@ DONE (Агент 5, этажи 3–4): отполированы локальны
 DONE: Updated entrance lettering and sign placement, floor sign translations, ENTROPIC branding and cobalt naming; Runtime Roslyn and JSON checks passed, visual review pending.
 DONE: Расширен silent standalone QA-сценарий: лифт, комнаты, таблички, станции и ошибки; Roslyn прошёл, кадры и прогон EXE ожидают проверки.
 DONE: Скрыта рейка вывески, повышен контраст F2/F3, исправлен бренд и расширен standalone-аудит; Roslyn Runtime/Editor проверены, визуальный и EXE-прогон не выполнялись.
+DONE: Expanded silent campaign audit with framing, settings, signage, UI, weapon-hit and guarded save/load checks; Roslyn runtime compilation passed, standalone execution and visual verification remain pending.
