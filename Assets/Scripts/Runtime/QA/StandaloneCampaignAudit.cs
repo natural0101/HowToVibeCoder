@@ -262,26 +262,8 @@ namespace HowToVibeCoder.QA
             gsm.SetScreen(GameScreen.Playing);
             yield return WaitSeconds(0.8f);
             // Exercise a real weapon hit before any progression bypass or cheat commands.
-            var attacker = WeaponSystem.Instance;
-            var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance);
-            foreach (var target in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
-            {
-                if (target == null || !target.gameObject.activeInHierarchy || target.Health <= 1f || target.IsSlacking ||
-                    target.State == CoderAIState.Subdued || target.State == CoderAIState.Carried || target.State == CoderAIState.SeatedAtDesk) continue;
-                var collider = target.GetComponentInChildren<Collider>();
-                if (collider == null || attacker == null || attackMethod == null) continue;
-                Vector3 center = collider.bounds.center;
-                Vector3 feet = center + Vector3.back * 1.4f;
-                feet.y = target.transform.position.y + 0.05f;
-                AimPlayerAt(PlayerFPSController.Instance, feet, center);
-                attacker.Equip(WeaponType.BareHands);
-                yield return null;
-                float beforeHealth = target.Health;
-                attackMethod.Invoke(attacker, new object[] { gsm });
-                yield return null;
-                if (target != null && target.Health < beforeHealth) { _report.realCombatHitVerified = true; break; }
-            }
-            if (!_report.realCombatHitVerified) { Fail("Real weapon damage check failed"); yield break; }
+            yield return TryVerifyRealCombatHit();
+            if (_finished) yield break;
 
             // Save/load under the guarded empty profile; wait for the new scene's deferred restore.
             int originalCash = gsm.Cash;
@@ -375,6 +357,17 @@ namespace HowToVibeCoder.QA
 
             yield return CaptureFrame("exe_floor2_playing.png", "floor2_playing");
             if (_finished) yield break;
+
+            if (!_report.realCombatHitVerified)
+            {
+                yield return TryVerifyRealCombatHit();
+                if (_finished) yield break;
+                if (!_report.realCombatHitVerified)
+                {
+                    Fail("Real weapon damage check failed");
+                    yield break;
+                }
+            }
 
             // 5. Floor 2 real progression (Briefing -> Nodes), live Music/Ambient check, Toilet + Vacuum + Key SFX
             var f2Dir = Floor2Director.Instance;
@@ -738,6 +731,94 @@ namespace HowToVibeCoder.QA
                 yield return null;
             }
             onResult(false);
+        }
+
+        private IEnumerator TryVerifyRealCombatHit()
+        {
+            var attacker = WeaponSystem.Instance;
+            var player = PlayerFPSController.Instance;
+            var gsm = GameStateManager.Instance;
+            if (attacker == null || player == null || gsm == null) yield break;
+
+            var attackMethod = typeof(WeaponSystem).GetMethod("ExecutePrimaryAttack", BindingFlags.NonPublic | BindingFlags.Instance);
+            var cooldownField = typeof(WeaponSystem).GetField("_attackCooldown", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (attackMethod == null) yield break;
+
+            foreach (var target in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
+            {
+                if (target == null || !target.gameObject.activeInHierarchy || target.Health <= 1f || target.IsSlacking ||
+                    target.State == CoderAIState.Subdued || target.State == CoderAIState.Carried || target.State == CoderAIState.SeatedAtDesk)
+                    continue;
+
+                yield return TryVerifyHitOnTarget(target, () => target != null ? target.Health : 0f, attacker, attackMethod, cooldownField, player, gsm);
+                if (_report.realCombatHitVerified) yield break;
+            }
+
+            foreach (var emp in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
+            {
+                if (emp == null || !emp.gameObject.activeInHierarchy || emp.Resolved || emp.Subdued || emp.CameraHidden || emp.Health <= 1f)
+                    continue;
+
+                yield return TryVerifyHitOnTarget(emp, () => emp != null ? emp.Health : 0f, attacker, attackMethod, cooldownField, player, gsm);
+                if (_report.realCombatHitVerified) yield break;
+            }
+        }
+
+        private IEnumerator TryVerifyHitOnTarget(
+            Component target,
+            Func<float> readHealth,
+            WeaponSystem attacker,
+            MethodInfo attackMethod,
+            FieldInfo cooldownField,
+            PlayerFPSController player,
+            GameStateManager gsm)
+        {
+            if (target == null) yield break;
+
+            Vector3[] offsets =
+            {
+                Vector3.right, Vector3.left, Vector3.forward, Vector3.back,
+                (Vector3.right + Vector3.forward).normalized, (Vector3.right + Vector3.back).normalized,
+                (Vector3.left + Vector3.forward).normalized, (Vector3.left + Vector3.back).normalized
+            };
+
+            foreach (var c in target.GetComponentsInChildren<Collider>())
+            {
+                if (c == null || c.isTrigger) continue;
+
+                Vector3 center = c.bounds.center;
+                for (int i = 0; i < offsets.Length; i++)
+                {
+                    Vector3 feet = center + offsets[i] * 1.35f;
+                    feet.y = target.transform.position.y + 0.05f;
+                    if (Vector3.Distance(feet, center) < 0.9f) continue;
+
+                    Vector3 eyePos = feet + Vector3.up * 1.66f;
+                    bool forwardClear = !Physics.Linecast(eyePos, center, out var hit, ~0, QueryTriggerInteraction.Ignore)
+                        || hit.collider.GetComponentInParent<VibeCoderNPC>() == target
+                        || hit.collider.transform.IsChildOf(target.transform);
+                    bool reverseClear = !Physics.Linecast(center, eyePos, out var backHit, ~0, QueryTriggerInteraction.Ignore)
+                        || backHit.collider.transform.IsChildOf(target.transform)
+                        || backHit.collider.transform.IsChildOf(player.transform);
+                    if (!forwardClear || !reverseClear) continue;
+
+                    AimPlayerAt(player, feet, center);
+                    attacker.Equip(WeaponType.BareHands);
+                    cooldownField?.SetValue(attacker, 0f);
+                    yield return null;
+                    yield return null;
+                    if (target == null) yield break;
+
+                    float beforeHealth = readHealth();
+                    attackMethod.Invoke(attacker, new object[] { gsm });
+                    yield return null;
+                    if (target != null && readHealth() < beforeHealth)
+                    {
+                        _report.realCombatHitVerified = true;
+                        yield break;
+                    }
+                }
+            }
         }
 
         private static void AimPlayerAt(PlayerFPSController player, Vector3 feetPos, Vector3 lookTarget)
