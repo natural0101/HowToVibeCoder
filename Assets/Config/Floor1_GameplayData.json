@@ -667,7 +667,7 @@
       "bioEn": "Reached enlightenment and a glowing halo without writing a line in seven years. Levitates over tickets."
     },
     {
-      "id": "skolkovo",
+      "id": "technopark",
       "nameRu": "Нейро-Шаман Технопарк",
       "nameEn": "Technopark Neural Shaman",
       "rarity": "Epic",
@@ -727,8 +727,8 @@
         255,
         255
       ],
-      "bonusPayout": 1,
-      "salePrice": 1,
+      "bonusPayout": 15,
+      "salePrice": 15,
       "hopDistance": 0.85,
       "hopHeight": 0.42,
       "hintRu": "Ловится голыми руками [E]. Сдай в Баг-трекер за $15.",
@@ -1113,8 +1113,8 @@
       "arsenalIndex": 0,
       "nameRu": "Сачок-ловушка",
       "nameEn": "Capture Net",
-      "detailRu": "Урон 12. Ловит жирных жабычей ($15–$65) и стажёров",
-      "detailEn": "12 damage. Catches hefty bug-frogs ($15–$65) and interns.",
+      "detailRu": "Урон 12. Ловит жирных жабычей ($15–$30) и стажёров",
+      "detailEn": "12 damage. Catches hefty bug-frogs ($15–$30) and interns.",
       "price": 15,
       "fixedPrice": true,
       "damage": 12,
@@ -1326,8 +1326,8 @@
       "id": "PortableCo2",
       "titleRu": "Карманный CO2-баллон",
       "titleEn": "Pocket CO2 Tank",
-      "detailRu": "[Q] Облако дыма и −15 ПРОД. Перезарядка 25 с.",
-      "detailEn": "[Q] Smoke cloud and −15 PROD. Recharges in 25s.",
+      "detailRu": "[C] Крио-импульс CO2: охлаждает паяльник, отбрасывает врагов и снижает СБ (12 с).",
+      "detailEn": "[C] CO2 cryo-blast cools the soldering iron, knocks back enemies and reduces security (12s).",
       "price": 190
     },
     {

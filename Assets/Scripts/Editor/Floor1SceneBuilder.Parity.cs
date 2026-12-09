@@ -724,7 +724,8 @@ namespace HowToVibeCoder.Editor
             CreatePointLight(root,"LandingWash",new Vector3(-5.3f,-.42f,4.20f),new Color(1,.84f,.67f),2.5f,5f);
             foreach(float x in new[]{-6.63f,-5.29f})
                 Tube("PlaqueStud",new Vector3(x,-.56f,4.76f),new Vector3(x,-.56f,4.73f),.035f,steel);
-            ArchPlate(root,"stair_mid_sign","ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →",new Vector3(-5.96f,-.56f,4.70f),0,1.56f,.28f,mats);
+            var stairMidSign = ArchPlate(root,"stair_mid_sign","ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →",new Vector3(-5.96f,-.56f,4.70f),0,1.56f,.28f,mats);
+            stairMidSign.transform.localScale = new Vector3(.9f, 1f, 1f);
 
             // 4. Floor 1 Stairwell Safety Guardrail & Concrete Exit Portal Frame around X=[-6.8..-3.2], Z=[0.6..4.8]
             // Guardrails protect South (Z=4.8), West (X=-6.8), and East-South (X=-3.2, Z=2.2..4.8), leaving wide open exit X=-3.2, Z=0.6..2.2 into Floor 1 Foyer!

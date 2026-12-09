@@ -18,3 +18,4 @@ DONE: Исправлены HUD при открытой консоли, конт�
 DONE: Expanded silent campaign audit with framing, settings, signage, UI, weapon-hit and guarded save/load checks; Roslyn runtime compilation passed, standalone execution and visual verification remain pending.
 DONE (Агент 7): Расширен `Lbl` (310px) и сдвинут `IndieSlider` (X=322, W=380) в `GameUIManager.CreateIndieSliderRow`, добавлен `TryVerifyRealCombatHit` (8 направлений + LOS + fallback на `Floor2_HR`) в `StandaloneCampaignAudit`; Roslyn Runtime/Editor 0 ошибок, `.meta` не тронуты, живой EXE-прогон и скриншоты ожидают проверки.
 DONE: Расширены silent QA-аудиты локализации, консоли и лазеров, проверка WAV и отчёт громкости; Roslyn Runtime/Editor без ошибок, живой EXE и визуальные кадры не проверены.
+DONE: Исправлены локализации, HUD, данные и материал вывески F1; Roslyn Runtime/Editor прошёл, визуальная проверка и часы F2 остаются незавершёнными.

@@ -915,7 +915,7 @@ namespace HowToVibeCoder.UI
             tagGo.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, -1.5f);
             tagGo.GetComponent<Image>().raycastTarget = false;
             CreateIndieText(tagGo.transform, "FloorTagText",
-                LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC", "第1层：熵控"),
+                LocalizationDB.T("ЭТАЖ 1: ЭНТРОПИК", "FLOOR 1: ENTROPIC", "第1层：熵能"),
                 19, IndieWhite, new Vector2(-3f, 3f), new Vector2(288f, 34f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
@@ -1043,7 +1043,7 @@ namespace HowToVibeCoder.UI
             CreateIndieText(card.transform, "ModeSub",
                 LocalizationDB.T("Этаж 1 — Башня «ЭНТРОПИК» — одиночный рейд или кооператив с друзьями",
                                  "Floor 1 — Entropic Tower — solo shift or co-op with friends",
-                                 "第1层 — 熵控大厦 — 单人挑战或好友联机合作"),
+                                 "第1层 — 熵能大厦 — 单人挑战或好友联机合作"),
                 16, IndieMuted, new Vector2(38f, -80f), new Vector2(716f, 28f), TextAnchor.MiddleLeft, heavy: false);
 
             // ---- LEFT CARD: SOLO (1 PLAYER) ----
@@ -1970,7 +1970,7 @@ namespace HowToVibeCoder.UI
                 string ammo = ws.GetAmmoDisplayString();
                 if (_hudWeaponText != null)
                 {
-                    _hudWeaponText.text = string.IsNullOrEmpty(ammo) ? wName : ammo;
+                    _hudWeaponText.text = string.IsNullOrEmpty(ammo) ? wName : $"{wName}  {ammo}";
                 }
 
                 if (_hitmarkerImg != null)
@@ -2015,7 +2015,7 @@ namespace HowToVibeCoder.UI
                 }
             }
             if (!gsm.MetVeronika)
-                return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен [E]", "Take the tech stairs from Ground Hall to HR reception [E]", "上到 1 楼并在前台与维罗妮卡交谈");
+                return LocalizationDB.T("Из нижнего холла по технической лестнице к Веронике на ресепшен", "Take the tech stairs to Floor 1 HR reception", "上到 1 楼并在前台与维罗妮卡交谈");
             if (!gsm.HasSolderingIron)
                 return LocalizationDB.FormatT("Лови жабычей и кодеров / бери контракты — купи Паяльник ($90) и Пропуск СБ (${0})", "Catch bug-frogs & coders / run contracts — buy Soldering Iron ($90) & Sec Pass (${0})", gsm.CurrentKeycardPrice);
             if (!gsm.HasElevatorKeycard)
@@ -6157,7 +6157,7 @@ namespace HowToVibeCoder.UI
             captionPlate.GetComponent<Image>().raycastTarget = false;
 
             var captionTitle = _victoryCaptionText = CreateIndieText(captionPlate.transform, "PosterCaption",
-                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ — БАШНЯ «ЭНТРОПИК»", "BREAKOUT TO FLOOR 2 — ENTROPIC TOWER", "突破至第2层 — 熵控大厦"),
+                LocalizationDB.T("ПРОРЫВ НА 2-Й ЭТАЖ — БАШНЯ «ЭНТРОПИК»", "BREAKOUT TO FLOOR 2 — ENTROPIC TOWER", "突破至第2层 — 熵能大厦"),
                 18, IndieInk, new Vector2(16f, -16f), new Vector2(548f, 34f), TextAnchor.MiddleCenter, heavy: true);
             captionTitle.resizeTextForBestFit = true;
             captionTitle.resizeTextMinSize = 14;
@@ -6192,7 +6192,7 @@ namespace HowToVibeCoder.UI
             stampLbl.resizeTextMaxSize = 28;
 
             _victoryVerdictSub = CreateIndieText(rightCol.transform, "VictorySub",
-                LocalizationDB.T("КВИТАНЦИЯ СМЕНЫ — БАШНЯ «ЭНТРОПИК»", "SHIFT RECEIPT — ENTROPIC TOWER", "班次结算单 — 熵控大厦"),
+                LocalizationDB.T("КВИТАНЦИЯ СМЕНЫ — БАШНЯ «ЭНТРОПИК»", "SHIFT RECEIPT — ENTROPIC TOWER", "班次结算单 — 熵能大厦"),
                 14, IndieMuted, new Vector2(0f, -72f), new Vector2(456f, 40f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
             _victoryVerdictSub.horizontalOverflow = HorizontalWrapMode.Wrap;

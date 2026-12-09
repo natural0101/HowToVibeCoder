@@ -50,6 +50,7 @@ namespace HowToVibeCoder.Core
         private readonly List<GameObject> _entranceLetters = new List<GameObject>();
         private readonly List<bool> _entranceLetterStates = new List<bool>();
         private readonly List<TextMesh> _entranceLocalizedLayers = new List<TextMesh>();
+        private Material _entranceFontMaterial;
         private GameObject _entranceRail;
         private bool _entranceRailState;
         private bool _scanned;
@@ -168,7 +169,7 @@ namespace HowToVibeCoder.Core
             { "ЗАПЕЧАТАТЬ ДЕЛО", ("SEAL THE CASE", "封存案件") },
             { "ОПУБЛИКОВАТЬ УЛИКИ", ("PUBLISH EVIDENCE", "公开证据") },
             { "ВЫХОД", ("EXIT", "出口") },
-            { "ЭНТРОПИК", ("ENTROPIC", "熵控") },
+            { "ЭНТРОПИК", ("ENTROPIC", "熵能") },
             { "ЭТАЖ 1 / ВХОД В ОФИС", ("FLOOR 1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
             { "ЭТАЖ 1  /  ВХОД В ОФИС", ("FLOOR 1  /  OFFICE ENTRANCE", "1楼  /  办公区入口") },
             { "СЕРВЕРНАЯ / NOC", ("SERVER ROOM / NOC", "服务器机房 / NOC") },
@@ -244,6 +245,7 @@ namespace HowToVibeCoder.Core
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(_entranceLetterStates[i]);
             foreach (var layer in _entranceLocalizedLayers)
                 if (layer) { if (Application.isPlaying) Destroy(layer.gameObject); else DestroyImmediate(layer.gameObject); }
+            if (_entranceFontMaterial) { if (Application.isPlaying) Destroy(_entranceFontMaterial); else DestroyImmediate(_entranceFontMaterial); }
             // Component removal must not leave renderers pointing at destroyed copies.
             var owned = new HashSet<Material>(_localizedMaterialCopies.Values);
             foreach (var binding in _originalSignBindings)
@@ -505,9 +507,18 @@ namespace HowToVibeCoder.Core
                 if (!localizedEntrance) continue;
                 text.font = LocalizationDB.GetWorldFont();
                 text.characterSize = isZh ? 0.035f : 0.031f;
-                text.text = isZh ? "熵控" : "ENTROPIC";
+                text.text = isZh ? "熵能" : "ENTROPIC";
                 var renderer = text.GetComponent<MeshRenderer>();
-                if (renderer && text.font) renderer.sharedMaterial = text.font.material;
+                if (renderer && text.font)
+                {
+                    var shader = Shader.Find("HowToVibeCoder/WorldFontDepth");
+                    if (shader != null)
+                    {
+                        if (!_entranceFontMaterial) _entranceFontMaterial = new Material(shader);
+                        _entranceFontMaterial.mainTexture = text.font.material.mainTexture;
+                        renderer.sharedMaterial = _entranceFontMaterial;
+                    }
+                }
             }
 
             // 1. Swap WorldSpace decal RawImages
