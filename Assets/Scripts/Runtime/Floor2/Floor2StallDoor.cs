@@ -1,0 +1,78 @@
+using HowToVibeCoder.Audio;
+using HowToVibeCoder.Core;
+using UnityEngine;
+
+namespace HowToVibeCoder.Floor2
+{
+    /// <summary>
+    /// Interactive swinging restroom stall door for Floor 2 WC stalls.
+    /// Allows the player to open/close any stall with [E] so all 3 flushable toilets are reachable.
+    /// </summary>
+    public sealed class Floor2StallDoor : MonoBehaviour, IInteractable
+    {
+        [SerializeField] private Transform pivot;
+        [SerializeField] private float closedYaw = 0f;
+        [SerializeField] private float openYaw = -82f;
+        [SerializeField] private bool isOpen;
+        [SerializeField] private float swingSpeed = 7.5f;
+
+        private float _currentYaw;
+
+        public bool IsOpen => isOpen;
+
+        public void Configure(Transform doorPivot, bool startOpen, float openAngleDeg = -82f)
+        {
+            pivot = doorPivot;
+            closedYaw = 0f;
+            openYaw = openAngleDeg;
+            isOpen = startOpen;
+            _currentYaw = isOpen ? openYaw : closedYaw;
+            if (pivot != null)
+                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
+        }
+
+        private void Awake()
+        {
+            if (pivot == null) pivot = transform.parent;
+            _currentYaw = isOpen ? openYaw : closedYaw;
+            if (pivot != null)
+                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
+        }
+
+        private void Update()
+        {
+            if (pivot == null) return;
+            float target = isOpen ? openYaw : closedYaw;
+            if (Mathf.Abs(_currentYaw - target) > 0.05f)
+            {
+                _currentYaw = Mathf.Lerp(_currentYaw, target, 1f - Mathf.Exp(-swingSpeed * Time.deltaTime));
+                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
+            }
+        }
+
+        public bool CanInteract()
+        {
+            var gsm = GameStateManager.Instance;
+            return gsm == null || gsm.CurrentScreen == GameScreen.Playing;
+        }
+
+        public string GetPromptText()
+        {
+            return isOpen
+                ? LocalizationDB.T("[E] Закрыть кабинку", "[E] Close stall", "[E] 关隔间门")
+                : LocalizationDB.T("[E] Открыть кабинку", "[E] Open stall", "[E] 开隔间门");
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            if (!CanInteract()) return;
+            isOpen = !isOpen;
+            StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, isOpen ? 1.05f : 0.85f);
+            if (!Application.isPlaying && pivot != null)
+            {
+                _currentYaw = isOpen ? openYaw : closedYaw;
+                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
+            }
+        }
+    }
+}

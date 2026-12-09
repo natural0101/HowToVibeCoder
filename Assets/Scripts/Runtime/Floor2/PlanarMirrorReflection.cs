@@ -5,10 +5,12 @@ namespace HowToVibeCoder.Floor2
 {
     /// <summary>
     /// Lightweight $0 URP Planar Mirror Reflection for Floor 2 restroom mirrors.
-    /// Uses a dedicated secondary camera rendering to a 512x512 RenderTexture with an oblique
-    /// near clip plane (positive-determinant right-handed matrix -> zero GL.invertCulling or
-    /// URP Forward+ ZBinningJob issues) and horizontal UV flip (-1, 1) on the mirror surface.
-    /// Only updates when the active camera is within maxActiveDistance (~12m) for zero FPS cost elsewhere.
+    /// Uses a dedicated secondary camera rendering to a 512x512 RenderTexture with an exact
+    /// off-axis frustum projection (Kooima generalized perspective) aligned parallel to the mirror plane:
+    ///  - Exact 1:1 perspective-correct reflection matching the mirror edges at every distance & angle.
+    ///  - Setting nearClipPlane = signedDist + clipPlaneOffset clips everything behind the mirror cleanly
+    ///    with ZERO oblique matrix collapse and ZERO GL.invertCulling / URP Forward+ ZBinningJob issues.
+    ///  - Only updates when the active camera is within maxActiveDistance (~12m) for zero FPS cost elsewhere.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlanarMirrorReflection : MonoBehaviour
@@ -16,14 +18,22 @@ namespace HowToVibeCoder.Floor2
         [SerializeField] private Vector3 localNormal = Vector3.back;
         [SerializeField] private int textureSize = 512;
         [SerializeField] private float maxActiveDistance = 12f;
-        [SerializeField] private float clipPlaneOffset = 0.04f;
-        [SerializeField] private Color mirrorTint = new Color(0.92f, 0.95f, 0.97f, 1f);
+        [SerializeField] private float clipPlaneOffset = 0.03f;
+        [SerializeField] private Color mirrorTint = new Color(0.94f, 0.96f, 0.98f, 1f);
+        [SerializeField] private Material mirrorTemplateMaterial;
 
         private Camera _mirrorCam;
         private RenderTexture _renderTexture;
         private Material _runtimeMat;
         private MeshRenderer _renderer;
         private bool _isRendering;
+
+        public bool HasTemplateMaterial => mirrorTemplateMaterial != null;
+
+        public void SetTemplateMaterial(Material templateMat)
+        {
+            mirrorTemplateMaterial = templateMat;
+        }
 
         private void Awake()
         {
@@ -66,7 +76,7 @@ namespace HowToVibeCoder.Floor2
 
             // Only render when the viewer is in front of the mirror plane
             float signedDist = Vector3.Dot(sourceCam.transform.position - planePos, planeNormal);
-            if (signedDist <= 0.02f) return;
+            if (signedDist <= 0.05f) return;
 
             EnsureResources();
             if (_mirrorCam == null || _renderTexture == null || _runtimeMat == null) return;
@@ -78,46 +88,49 @@ namespace HowToVibeCoder.Floor2
                 // Reflected virtual eye position across the mirror plane
                 Vector3 reflectedPos = sourceCam.transform.position - 2f * signedDist * planeNormal;
 
-                // Point the right-handed virtual camera from reflectedPos toward the mirror center
-                Vector3 toCenter = planePos - reflectedPos;
-                float distToCenter = Mathf.Max(0.25f, toCenter.magnitude);
-                Vector3 forward = toCenter / distToCenter;
+                // Orient virtual camera parallel to the mirror plane (looking straight out along planeNormal).
+                // Because forward == planeNormal, nearClipPlane = signedDist + offset clips the wall behind
+                // the mirror naturally with ZERO oblique matrix distortion!
+                Vector3 up = transform.up.normalized;
+                Vector3 camRight = Vector3.Cross(up, planeNormal).normalized;
+                up = Vector3.Cross(planeNormal, camRight).normalized;
 
-                // Keep vertical horizon aligned with mirror's up axis
-                Vector3 up = transform.up;
-                if (Mathf.Abs(Vector3.Dot(forward, up)) > 0.99f)
-                    up = Vector3.up;
+                _mirrorCam.transform.SetPositionAndRotation(reflectedPos, Quaternion.LookRotation(planeNormal, up));
 
-                _mirrorCam.transform.SetPositionAndRotation(reflectedPos, Quaternion.LookRotation(forward, up));
-
-                // Compute exact physical angular coverage of the mirror rectangle from the reflected eye
+                // Mirror physical half-extents in world space
                 Vector3 scale = transform.lossyScale;
-                float mirrorW = Mathf.Max(0.1f, Mathf.Abs(scale.x));
-                float mirrorH = Mathf.Max(0.1f, Mathf.Abs(scale.y));
+                float hw = Mathf.Max(0.05f, Mathf.Abs(scale.x) * 0.5f);
+                float hh = Mathf.Max(0.05f, Mathf.Abs(scale.y) * 0.5f);
 
-                _mirrorCam.aspect = mirrorW / mirrorH;
-                float exactVertFov = 2f * Mathf.Atan2(mirrorH * 0.5f, distToCenter) * Mathf.Rad2Deg;
-                _mirrorCam.fieldOfView = Mathf.Clamp(exactVertFov * 1.10f, 18f, 72f);
-                _mirrorCam.nearClipPlane = 0.08f;
-                _mirrorCam.farClipPlane = 35f;
+                // Vector from reflected eye to mirror center, projected onto camera basis
+                Vector3 toCenter = planePos - reflectedPos;
+                float d = Mathf.Max(0.05f, Vector3.Dot(toCenter, planeNormal));
+                float cx = Vector3.Dot(toCenter, camRight);
+                float cy = Vector3.Dot(toCenter, up);
+
+                float near = Mathf.Max(0.05f, d + clipPlaneOffset);
+                float far = near + 35f;
+                float nearScale = near / d;
+
+                float left = (cx - hw) * nearScale;
+                float right = (cx + hw) * nearScale;
+                float bottom = (cy - hh) * nearScale;
+                float top = (cy + hh) * nearScale;
+
+                _mirrorCam.nearClipPlane = near;
+                _mirrorCam.farClipPlane = far;
+                _mirrorCam.aspect = hw / hh;
                 _mirrorCam.clearFlags = sourceCam.clearFlags;
                 _mirrorCam.backgroundColor = sourceCam.backgroundColor;
 
-                // Exclude UI layer & self so the mirror cleanly reflects world geometry
+                // Exclude UI layer so the mirror cleanly reflects world geometry
                 int uiLayer = LayerMask.NameToLayer("UI");
                 int mask = sourceCam.cullingMask;
                 if (uiLayer >= 0) mask &= ~(1 << uiLayer);
                 _mirrorCam.cullingMask = mask;
 
-                // Standard right-handed perspective matrix with oblique near clip plane at the mirror surface
-                // This cleanly clips the wall behind the mirror without inverting culling!
-                _mirrorCam.ResetProjectionMatrix();
-                Vector4 clipPlane = CameraSpacePlane(_mirrorCam, planePos, planeNormal, clipPlaneOffset);
-                // Guard against degenerate grazing angles where oblique clipping could collapse frustum
-                if (clipPlane.w < -0.05f)
-                {
-                    _mirrorCam.projectionMatrix = _mirrorCam.CalculateObliqueMatrix(clipPlane);
-                }
+                // Exact off-axis perspective frustum matching the 4 corners of the mirror rectangle
+                _mirrorCam.projectionMatrix = Matrix4x4.Frustum(left, right, bottom, top, near, far);
 
                 // Hide self during mirror capture
                 _renderer.enabled = false;
@@ -175,19 +188,37 @@ namespace HowToVibeCoder.Floor2
 
             if (_runtimeMat == null)
             {
-                var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
-                if (shader != null)
+                if (mirrorTemplateMaterial != null)
                 {
-                    _runtimeMat = new Material(shader)
+                    _runtimeMat = new Material(mirrorTemplateMaterial)
                     {
                         name = $"Mat_PlanarMirror_{name}",
                         hideFlags = HideFlags.DontSave
                     };
-                    _runtimeMat.SetColor("_BaseColor", mirrorTint);
-                    _runtimeMat.SetTexture("_BaseMap", _renderTexture);
-                    // Horizontal UV flip so left-right reflection matches real mirror optics without GL.invertCulling
-                    _runtimeMat.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
-                    _runtimeMat.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
+                }
+                else
+                {
+                    var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
+                    if (shader != null)
+                    {
+                        _runtimeMat = new Material(shader)
+                        {
+                            name = $"Mat_PlanarMirror_{name}",
+                            hideFlags = HideFlags.DontSave
+                        };
+                    }
+                }
+
+                if (_runtimeMat != null)
+                {
+                    if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
+                    if (_runtimeMat.HasProperty("_BaseMap"))
+                    {
+                        _runtimeMat.SetTexture("_BaseMap", _renderTexture);
+                        // Horizontal UV flip so left-right reflection matches real mirror optics without GL.invertCulling
+                        _runtimeMat.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
+                        _runtimeMat.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
+                    }
                     if (_runtimeMat.HasProperty("_MainTex"))
                     {
                         _runtimeMat.SetTexture("_MainTex", _renderTexture);
@@ -201,15 +232,6 @@ namespace HowToVibeCoder.Floor2
             {
                 _renderer.sharedMaterial = _runtimeMat;
             }
-        }
-
-        private static Vector4 CameraSpacePlane(Camera cam, Vector3 pos, Vector3 normal, float offset)
-        {
-            Vector3 offsetPos = pos + normal * offset;
-            Matrix4x4 m = cam.worldToCameraMatrix;
-            Vector3 cPos = m.MultiplyPoint(offsetPos);
-            Vector3 cNormal = m.MultiplyVector(normal).normalized;
-            return new Vector4(cNormal.x, cNormal.y, cNormal.z, -Vector3.Dot(cPos, cNormal));
         }
 
         private void CleanupResources()

@@ -464,6 +464,25 @@ namespace HowToVibeCoder.Player
             }
         }
 
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.collider != null ? hit.collider.attachedRigidbody : null;
+            if (rb == null || rb.isKinematic) return;
+            if (hit.moveDirection.y < -0.35f) return;
+
+            Vector3 pushDir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+            if (pushDir.sqrMagnitude < 0.001f) return;
+            pushDir.Normalize();
+
+            float targetSpeed = Mathf.Clamp(HorizontalSpeed * 0.78f, 1.35f, 5.4f);
+            float currentAlongPush = Vector3.Dot(new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z), pushDir);
+            float neededDelta = targetSpeed - currentAlongPush;
+            if (neededDelta <= 0.01f) return;
+
+            float impulseStep = neededDelta * Mathf.Clamp01(Time.deltaTime * 11f);
+            rb.AddForceAtPosition(pushDir * impulseStep, hit.point, ForceMode.VelocityChange);
+        }
+
         private void HandleCameraEffects(float dt)
         {
             if (CameraPivot == null) return;
