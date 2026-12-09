@@ -474,6 +474,8 @@ namespace HowToVibeCoder.Player
             if (pushDir.sqrMagnitude < 0.001f) return;
             pushDir.Normalize();
 
+            hit.collider.GetComponentInParent<HowToVibeCoder.Floor2.Floor2RobotVacuum>()?.OnPlayerBumped(pushDir, HorizontalSpeed);
+
             float targetSpeed = Mathf.Clamp(HorizontalSpeed * 0.78f, 1.35f, 5.4f);
             float currentAlongPush = Vector3.Dot(new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z), pushDir);
             float neededDelta = targetSpeed - currentAlongPush;
