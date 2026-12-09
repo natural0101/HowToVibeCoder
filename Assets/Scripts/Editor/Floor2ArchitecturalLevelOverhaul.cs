@@ -632,8 +632,13 @@ namespace HowToVibeCoder.Editor
                 doorPivot.position = new Vector3(-9.85f, 0f, stallDivZ[s] + 0.26f);
                 doorPivot.rotation = Quaternion.Euler(0f, s == 1 ? -22f : 0f, 0f); // Middle stall slightly ajar!
                 CreateBox(doorPivot, $"WC_StallDoor_{s}", new Vector3(0f, 1.16f, 0.515f), new Vector3(0.04f, 1.94f, 0.99f), mats["hpl_stall"], true);
-                CreateBox(doorPivot, $"WC_StallHandle_{s}", new Vector3(0.035f, 1.05f, 0.86f), new Vector3(0.03f, 0.12f, 0.04f), mats["stainless"], false);
-                CreateCylinder(doorPivot, $"WC_StallLock_{s}", new Vector3(0.028f, 1.18f, 0.86f), new Vector3(0.045f, 0.015f, 0.045f), mats["brass"]);
+                // Seat the brass rose in the leaf's +X face and mount the oval turn on its rim plane.
+                var latchCenter = new Vector3(0.024f, 1.08f, 0.90f);
+                var latchRotation = Quaternion.Euler(0f, 0f, 90f);
+                var rose = CreateCylinder(doorPivot, $"WC_StallLock_{s}", latchCenter, new Vector3(0.064f, 0.005f, 0.064f), mats["brass"]);
+                rose.transform.localRotation = latchRotation;
+                var turn = CreateCylinder(doorPivot, $"WC_StallHandle_{s}", latchCenter + Vector3.right * 0.014f, new Vector3(0.018f, 0.010f, 0.050f), mats["stainless"]);
+                turn.transform.localRotation = latchRotation;
 
                 // Sculpted Porcelain Toilet inside stall
                 CreateBox(zone, $"WC_ToiletTank_{s}", new Vector3(-11.72f, 0.66f, cz), new Vector3(0.22f, 0.48f, 0.44f), mats["porcelain"], false);
