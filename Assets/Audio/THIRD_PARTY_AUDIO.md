@@ -15,3 +15,8 @@ filtered ventilation noise, electrical hum and the project's existing authored
 No external samples used in these three loops. No original music asset changed.
 F2: paper handling and quiet typing; F3: cooling fans, transformer and coolant;
 F4: restrained security-room ventilation and relay activity.
+
+# UI foley
+
+- `SFX/ui_click.wav`: "Computer Mouse Click.wav" by FlowgerWikiCommons, recorded computer mouse click. Source: https://commons.wikimedia.org/wiki/File:Computer_Mouse_Click.wav. License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/. Converted to mono PCM and normalized.
+- `SFX/ui_hover.wav`: "Computer mouse right click.ogg" by Darklanlan, recorded computer mouse click. Source: https://commons.wikimedia.org/wiki/File:Computer_mouse_right_click.ogg. License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/. Converted to mono PCM and normalized.
