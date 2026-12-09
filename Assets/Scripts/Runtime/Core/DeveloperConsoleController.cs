@@ -99,8 +99,7 @@ namespace HowToVibeCoder.Core
             BuildUI();
             LocalizationDB.OnLanguageChanged += OnLanguageChanged;
             RefreshLocalizedUI();
-            Log(LocalizationDB.T("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>", "<color=#E8B85C>How to Vibe Coder — Developer Console</color>", "<color=#E8B85C>How to Vibe Coder — 开发者控制台</color>"));
-            Log(LocalizationDB.T("Введи <color=#8EE8FF>help</color> для списка команд. Для полёта и этажей: <color=#8EE8FF>sv_cheats 1</color>, затем <color=#8EE8FF>noclip</color> или <color=#8EE8FF>floor 1..4</color>.", "Enter <color=#8EE8FF>help</color> for commands. For flight and floors, enter <color=#8EE8FF>sv_cheats 1</color>, then <color=#8EE8FF>noclip</color> or <color=#8EE8FF>floor 1..4</color>.", "输入 <color=#8EE8FF>help</color> 查看命令。飞行或切换楼层：先输入 <color=#8EE8FF>sv_cheats 1</color>，再输入 <color=#8EE8FF>noclip</color> 或 <color=#8EE8FF>floor 1..4</color>。"));
+            LogWelcomeHint();
         }
 
         private void OnDestroy()
@@ -116,7 +115,16 @@ namespace HowToVibeCoder.Core
 
         private void OnLanguageChanged(string languageCode)
         {
+            _lines.Clear();
+            if (_logText != null) _logText.text = string.Empty;
             RefreshLocalizedUI();
+            LogWelcomeHint();
+        }
+
+        private void LogWelcomeHint()
+        {
+            Log(LocalizationDB.T("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>", "<color=#E8B85C>How to Vibe Coder — Developer Console</color>", "<color=#E8B85C>How to Vibe Coder — 开发者控制台</color>"));
+            Log(LocalizationDB.T("Введи <color=#8EE8FF>help</color> для списка команд. Для полёта и этажей: <color=#8EE8FF>sv_cheats 1</color>, затем <color=#8EE8FF>noclip</color> или <color=#8EE8FF>floor 1..4</color>.", "Enter <color=#8EE8FF>help</color> for commands. For flight and floors, enter <color=#8EE8FF>sv_cheats 1</color>, then <color=#8EE8FF>noclip</color> or <color=#8EE8FF>floor 1..4</color>.", "输入 <color=#8EE8FF>help</color> 查看命令。飞行或切换楼层：先输入 <color=#8EE8FF>sv_cheats 1</color>，再输入 <color=#8EE8FF>noclip</color> 或 <color=#8EE8FF>floor 1..4</color>。"));
         }
 
         private void RefreshLocalizedUI()
@@ -510,14 +518,29 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static string GetLocalizedSceneLabel()
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+            return sceneName switch
+            {
+                "MainMenu" => LocalizationDB.T("Главное меню", "Main Menu", "主菜单"),
+                "Floor1_Entropic" => LocalizationDB.T("Этаж 1: Энтропик", "Floor 1: Entropic", "第1层：熵能"),
+                "Floor2_HR" => LocalizationDB.T("Этаж 2: HR", "Floor 2: HR", "第2层：人事"),
+                "Floor3_Fintech" => LocalizationDB.T("Этаж 3: Финтех", "Floor 3: Fintech", "第3层：金融科技"),
+                "Floor4_Security" => LocalizationDB.T("Этаж 4: СБ", "Floor 4: Security", "第4层：安保"),
+                _ => sceneName
+            };
+        }
+
         private void RefreshStatusPill()
         {
             if (_statusPill == null) return;
-            string flags = $"CHEATS:{(SvCheatsEnabled ? "ON" : "OFF")}  |  NOCLIP:{(NoclipEnabled ? "ON" : "OFF")}  |  GOD:{(GodModeEnabled ? "ON" : "OFF")}  |  SCENE:{SceneManager.GetActiveScene().name}";
+            string sceneLabel = GetLocalizedSceneLabel();
+            string flags = $"CHEATS:{(SvCheatsEnabled ? "ON" : "OFF")}  |  NOCLIP:{(NoclipEnabled ? "ON" : "OFF")}  |  GOD:{(GodModeEnabled ? "ON" : "OFF")}  |  SCENE:{sceneLabel}";
             _statusPill.text = LocalizationDB.T(
-                $"ЧИТЫ:{(SvCheatsEnabled ? "ВКЛ" : "ВЫКЛ")}  |  ПОЛЁТ:{(NoclipEnabled ? "ВКЛ" : "ВЫКЛ")}  |  БОГ:{(GodModeEnabled ? "ВКЛ" : "ВЫКЛ")}  |  СЦЕНА:{SceneManager.GetActiveScene().name}",
+                $"ЧИТЫ:{(SvCheatsEnabled ? "ВКЛ" : "ВЫКЛ")}  |  ПОЛЁТ:{(NoclipEnabled ? "ВКЛ" : "ВЫКЛ")}  |  БОГ:{(GodModeEnabled ? "ВКЛ" : "ВЫКЛ")}  |  СЦЕНА:{sceneLabel}",
                 flags,
-                $"作弊:{(SvCheatsEnabled ? "开" : "关")}  |  穿墙:{(NoclipEnabled ? "开" : "关")}  |  无敌:{(GodModeEnabled ? "开" : "关")}  |  场景:{SceneManager.GetActiveScene().name}");
+                $"作弊:{(SvCheatsEnabled ? "开" : "关")}  |  穿墙:{(NoclipEnabled ? "开" : "关")}  |  无敌:{(GodModeEnabled ? "开" : "关")}  |  场景:{sceneLabel}");
         }
 
         private void UpdateFpsBadge()
