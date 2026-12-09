@@ -345,6 +345,10 @@ namespace HowToVibeCoder.QA
             {
                 Vector3 beforePos = vacuum.transform.position;
                 vacuum.OnPlayerBumped(Vector3.forward, 4.8f);
+                var vacuumTarget = vacuum.transform.position + Vector3.up * 0.15f;
+                var vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 1.6f);
+                vacuumFeet.y = 0.05f;
+                AimPlayerAt(PlayerFPSController.Instance, vacuumFeet, vacuumTarget);
                 bool chirpClick = false, chirpHover = false;
                 yield return WaitForAudioClip("SFX/ui_click", "ui_click", 0.35f, p => chirpClick = p);
                 if (!chirpClick) yield return WaitForAudioClip("SFX/ui_hover", "ui_hover", 0.25f, p => chirpHover = p);
@@ -352,6 +356,12 @@ namespace HowToVibeCoder.QA
                 if (_report.vacuumAudioPlaying) _report.verifiedLiveSfx.Add(chirpClick ? "ui_click" : "ui_hover");
                 yield return WaitSeconds(1.4f);
                 _report.vacuumMoved = Vector3.Distance(beforePos, vacuum.transform.position) > 0.01f;
+                vacuumTarget = vacuum.transform.position + Vector3.up * 0.15f;
+                vacuumFeet = vacuum.transform.position + new Vector3(0f, 0f, 1.6f);
+                vacuumFeet.y = 0.05f;
+                AimPlayerAt(PlayerFPSController.Instance, vacuumFeet, vacuumTarget);
+                yield return CaptureFrame("exe_floor2_vacuum.png", "floor2_vacuum");
+                if (_finished) yield break;
             }
 
             var sfxChecks = new[]
@@ -445,7 +455,8 @@ namespace HowToVibeCoder.QA
             {
                 foreach (var candidate in FindObjectsByType<F4LaserHazard>(FindObjectsSortMode.None))
                 {
-                    if (candidate != null && candidate.Line != null && candidate.Line.enabled)
+                    if (candidate != null && candidate.Line != null && candidate.Line.enabled && candidate.Line.startWidth >= 0.04f
+                        && candidate.BeamStart != null && candidate.BeamEnd != null)
                     {
                         laser = candidate;
                         break;
@@ -457,9 +468,15 @@ namespace HowToVibeCoder.QA
             if (station4 == null || !station4.CanInteract() || laser == null)
             { Fail("Floor 4 station or active laser missing"); yield break; }
             var player4 = PlayerFPSController.Instance;
-            AimPlayerAt(player4, laser.transform.position + new Vector3(0f, 0.05f, 4f), laser.transform.position + Vector3.up * 1.2f);
-            yield return WaitSeconds(0.5f);
-            yield return CaptureFrame("exe_floor4_playing.png", "floor4_playing");
+            Vector3 beamMidpoint = (laser.BeamStart.position + laser.BeamEnd.position) * 0.5f;
+            Vector3 beamDirection = laser.BeamEnd.position - laser.BeamStart.position;
+            Vector3 perpendicular = Vector3.Cross(Vector3.up, beamDirection).normalized;
+            if (perpendicular.sqrMagnitude < 0.01f) perpendicular = Vector3.forward;
+            Vector3 laserFeet = beamMidpoint + perpendicular * 3.8f;
+            laserFeet.y = 0.05f;
+            AimPlayerAt(player4, laserFeet, beamMidpoint);
+            yield return null;
+            yield return CaptureFrame("exe_floor4_playing.png", "floor4_playing", laser);
             if (_finished) yield break;
             AimPlayerAt(player4, station4.transform.position + new Vector3(0f, 0.05f, 1.5f), station4.transform.position + Vector3.up);
             if (!station4.CanInteract()) { Fail("Floor 4 station unavailable"); yield break; }
@@ -479,8 +496,8 @@ namespace HowToVibeCoder.QA
                 _report.errors.Add("Lift motor AudioSource was not heard playing on all 3 rides");
             if (!_report.toiletFlushed || !_report.toiletFlushAudioPlaying)
                 _report.errors.Add("Floor2ToiletFlush or toilet_flush AudioSource did not play");
-            if (!_report.vacuumMoved || !_report.vacuumAudioPlaying)
-                _report.errors.Add("Floor2RobotVacuum bump did not move or play AudioSource");
+            if (!_report.vacuumMoved || !_report.vacuumAudioPlaying || !_report.screenshots.Contains(Path.Combine(_folder, "exe_floor2_vacuum.png")))
+                _report.errors.Add("Floor2RobotVacuum bump, AudioSource, or close-up capture failed");
             if (!_report.consoleOpenedAndCommandsRun || _report.consoleStatusPillText.IndexOf("CHEATS:ON", StringComparison.OrdinalIgnoreCase) < 0)
                 _report.errors.Add("Console status pill did not reflect CHEATS:ON (" + _report.consoleStatusPillText + ")");
             if (_report.floor2ObjectiveAfterBriefing == _report.floor2ObjectiveText)
@@ -624,7 +641,7 @@ namespace HowToVibeCoder.QA
             player.RestoreSavedPose(feetPos, yaw, pitch, player.Health, player.Stamina);
         }
 
-        private IEnumerator CaptureFrame(string fileName, string identityPrefix)
+        private IEnumerator CaptureFrame(string fileName, string identityPrefix, F4LaserHazard requiredBrightLaser = null)
         {
             string first = Path.Combine(_folder, fileName);
             string retry = Path.Combine(_folder, "retry_" + fileName);
@@ -633,6 +650,11 @@ namespace HowToVibeCoder.QA
             string stamp = identityPrefix + "/" + SceneManager.GetActiveScene().handle + "/" + w + "x" + h;
 
             yield return new WaitForEndOfFrame();
+            if (requiredBrightLaser != null && (requiredBrightLaser.Line == null || !requiredBrightLaser.Line.enabled || requiredBrightLaser.Line.startWidth < 0.04f))
+            {
+                Fail("Floor 4 laser left bright phase before capture");
+                yield break;
+            }
             ScreenCapture.CaptureScreenshot(first);
             var gate = new StandalonePngWriteGate(Time.realtimeSinceStartup, stamp, w, h, first, retry);
             while (true)
@@ -652,6 +674,11 @@ namespace HowToVibeCoder.QA
                 if (decision == StandalonePngWriteGate.Decision.Retry)
                 {
                     yield return new WaitForEndOfFrame();
+                    if (requiredBrightLaser != null && (requiredBrightLaser.Line == null || !requiredBrightLaser.Line.enabled || requiredBrightLaser.Line.startWidth < 0.04f))
+                    {
+                        Fail("Floor 4 laser left bright phase before retry capture");
+                        yield break;
+                    }
                     ScreenCapture.CaptureScreenshot(retry);
                 }
                 else if (decision == StandalonePngWriteGate.Decision.Ready)

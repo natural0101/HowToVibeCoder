@@ -195,7 +195,7 @@ namespace HowToVibeCoder.Editor
         static void Label(string name,string caption,Vector3 face,float yaw,float width,float height)
         {
             var surface=new Color32(210,215,203,255);
-            var ink=new Color32(30,48,42,255);
+            var ink=name=="F2_PitchLabel" ? new Color32(245,239,226,255) : new Color32(30,48,42,255);
             if(name=="F2_AlisaName")
                 OfficeSignageBuilder.DeskStand(_props,name,caption,new Vector3(-12,1.095f,9.25f),0,.48f,.10f,surface,ink);
             else if(name=="F2_EntranceTitle")
