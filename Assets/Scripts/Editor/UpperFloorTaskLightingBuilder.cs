@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
 {
-    /// <summary>Local task/navigation pools; no shared pipeline or post-exposure changes.</summary>
+    /// <summary>Local task and navigation pools for the upper offices.</summary>
     public static class UpperFloorTaskLightingBuilder
     {
         public static void Build(int floor)
@@ -94,6 +94,58 @@ namespace HowToVibeCoder.Editor
                         new Color(.86f,.94f,1),14,7,85,true);
             }
         }
+
+        public static void PolishReadability(int floor)
+        {
+            if(floor!=3 && floor!=4)return;
+            // Neutral room return lifts unbaked props and faces without replacing their keys.
+            RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor=new Color(.62f,.65f,.68f);
+            RenderSettings.ambientEquatorColor=new Color(.49f,.52f,.55f);
+            RenderSettings.ambientGroundColor=new Color(.34f,.36f,.39f);
+            RenderSettings.ambientIntensity=1f;
+            foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if(light.lightmapBakeType==LightmapBakeType.Baked || light.shadows!=LightShadows.None)continue;
+                var position=light.transform.position;
+                if(light.transform.parent && light.transform.parent.name.EndsWith("_OvernightLightRig",StringComparison.Ordinal))
+                {
+                    // Lower the old ceiling-level omnidirectional fill so it reads as room
+                    // return, not bright circles above the physical diffusers.
+                    light.transform.position=new Vector3(position.x,2.7f,position.z);
+                    light.color=new Color(.92f,.95f,1);
+                    light.range=13.5f;
+                    light.intensity=2.8f;
+                }
+                else if(floor==3 && light.name=="CryoWayfinding")
+                    Wash(light,position,new Vector3(-18,1.9f,-23.9f),6.5f,7.5f,108);
+                else if(floor==3 && light.name=="CeilingLight" && Mathf.Abs(position.x)==20f && position.z==-20f)
+                    Wash(light,position,new Vector3(position.x,1.5f,-23.8f),5f,9f,110);
+                else if(floor==4 && light.name=="ArchiveCabinetTask" && position.x>24f && position.z>-10f)
+                    Wash(light,new Vector3(21.3f,position.y,-7.5f),new Vector3(25.78f,2.35f,-9),7f,8.5f,100);
+                else if(floor==4 && light.name=="CeilingLight")
+                {
+                    // Existing fixture slots; no extra lights or shadow maps for hazards.
+                    if(position.x==-10f && position.z==10f)
+                        Wash(light,position,new Vector3(-7f,1.1f,8f),7f,11f,95);
+                    else if(position.x==10f && position.z==0f)
+                        Wash(light,position,new Vector3(7f,1.1f,2f),7f,11f,95);
+                    else if(position.x==0f && position.z==-10f)
+                        Wash(light,position,new Vector3(0f,1.1f,-8f),7f,11f,95);
+                }
+            }
+        }
+
+        static void Wash(Light light,Vector3 position,Vector3 target,float intensity,float range,float angle)
+        {
+            light.transform.SetPositionAndRotation(position,Quaternion.LookRotation(target-position));
+            light.color=new Color(1,.96f,.9f);
+            light.intensity=intensity;
+            light.range=range;
+            light.spotAngle=angle;
+            light.innerSpotAngle=angle*.62f;
+        }
+
         static readonly List<Bounds> diffusers=new();
         static void ReadActualDiffusers()
         {

@@ -29,7 +29,7 @@ namespace HowToVibeCoder.Floor4
                 {
                     Line.useWorldSpace = true; Line.positionCount = 2; Line.SetPosition(0, BeamStart.position); Line.SetPosition(1, BeamEnd.position);
                     Line.startWidth = Line.endWidth = live ? .05f : .015f;
-                    Line.startColor = Line.endColor = live ? new Color(1f, .1f, .08f) : new Color(1f, .65f, .1f, .5f);
+                    Line.startColor = Line.endColor = live ? new Color(1f, .1f, .08f) : new Color(.72f, .36f, .08f);
                 }
             }
             var p = PlayerFPSController.Instance;

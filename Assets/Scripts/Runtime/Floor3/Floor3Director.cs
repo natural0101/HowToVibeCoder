@@ -80,7 +80,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (index < 0 || index > 2 || (FuseMask & (1 << index)) != 0) return false;
             FuseMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
-            GameStateManager.Instance?.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered"));
+            GameStateManager.Instance?.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
             return true;
         }
         public void RepairPower()

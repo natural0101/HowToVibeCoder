@@ -5,3 +5,4 @@ DONE: Floor 2 corridor runner 2K woven PBR maps and four brass seating-bay outle
 DONE: Audio Part A removes synthesized SFX layers and beep fallback, adds clean WAV aliases and regression coverage; Roslyn compile verified, live audio pending.
 DONE: Replaced UI click and hover with credited CC0 mouse recordings; remaining Part B foley and standalone verification are outstanding.
 DONE: Replaced remaining 18 Part B SFX with credited CC0/PD source edits, registered new clips and checked WAV levels; listening and standalone verification remain outstanding.
+DONE (Агент 5, этажи 3–4): отполированы локальный свет, таблички RU/EN/ZH и лазеры; URP RenderGraph без Compatibility Mode, Bloom 0.12/0.08; 5 пар 1080p, 69 проверок табличек, Unity 0 ошибок, спавн/коллайдеры/бейк и .meta сохранены; Play Mode -noaudio: 20 FPS под лимитом редактора, 60 FPS в Player не подтверждены.
