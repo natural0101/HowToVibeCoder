@@ -657,8 +657,11 @@ namespace HowToVibeCoder.QA
                 _report.errors.Add("Floor2ToiletFlush or toilet_flush AudioSource did not play");
             if (!_report.vacuumMoved || !_report.vacuumAudioPlaying || !_report.screenshots.Contains(Path.Combine(_folder, "exe_floor2_vacuum.png")))
                 _report.errors.Add("Floor2RobotVacuum bump, AudioSource, or close-up capture failed");
-            if (!_report.consoleOpenedAndCommandsRun || _report.consoleStatusPillText.IndexOf("CHEATS:ON", StringComparison.OrdinalIgnoreCase) < 0)
-                _report.errors.Add("Console status pill did not reflect CHEATS:ON (" + _report.consoleStatusPillText + ")");
+            if (!_report.consoleOpenedAndCommandsRun ||
+                (_report.consoleStatusPillText.IndexOf("CHEATS:ON", StringComparison.OrdinalIgnoreCase) < 0 &&
+                 _report.consoleStatusPillText.IndexOf("ЧИТЫ:ВКЛ", StringComparison.OrdinalIgnoreCase) < 0 &&
+                 _report.consoleStatusPillText.IndexOf("作弊:开", StringComparison.OrdinalIgnoreCase) < 0))
+                _report.errors.Add("Console status pill did not reflect cheats enabled (" + _report.consoleStatusPillText + ")");
             if (_report.floor2ObjectiveAfterBriefing == _report.floor2ObjectiveText)
                 _report.errors.Add("Floor2Director.Briefing() did not advance HUD objective");
             if (_report.errors.Count > 0)
@@ -701,7 +704,7 @@ namespace HowToVibeCoder.QA
             Vector3 front = -text.transform.forward;
             front.y = 0f;
             if (front.sqrMagnitude < 0.01f) front = Vector3.back;
-            float dist = target.y > 2.3f ? 3.6f : 2.5f;
+            float dist = string.Equals(name, "F2_PitchLabel", StringComparison.Ordinal) ? 5.2f : (target.y > 2.3f ? 3.6f : 2.5f);
             Vector3 feet = target + front.normalized * dist;
             feet.y = target.y < 0f ? player.transform.position.y : 0.05f;
             AimPlayerAt(player, feet, target - Vector3.up * (target.y > 2.3f ? 0.45f : 0f));
@@ -973,7 +976,9 @@ namespace HowToVibeCoder.QA
         {
             if (dc == null) return "";
             foreach (var txt in dc.GetComponentsInChildren<Text>(true))
-                if (txt.text != null && txt.text.IndexOf("CHEATS:", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (txt.text != null && (txt.text.IndexOf("CHEATS:", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                         txt.text.IndexOf("ЧИТЫ:", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                         txt.text.IndexOf("作弊:", StringComparison.OrdinalIgnoreCase) >= 0))
                     return txt.text;
             return "";
         }
