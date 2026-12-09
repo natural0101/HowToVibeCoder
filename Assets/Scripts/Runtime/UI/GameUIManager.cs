@@ -1368,10 +1368,10 @@ namespace HowToVibeCoder.UI
             checkHlg.childForceExpandWidth = false;
             checkHlg.childForceExpandHeight = false;
             _checkIronBox = CreateChecklistBox(checkRow.transform, "CheckIronBox");
-            CreateChecklistLabel(checkRow.transform, "CheckIronLbl", LocalizationDB.T("Паяльник ($90)", "Iron ($90)", "电烙铁 ($90)"), 166f);
-            CreateHudSpacer(checkRow.transform, 10f);
+            CreateChecklistLabel(checkRow.transform, "CheckIronLbl", LocalizationDB.T("Паяльник ($90)", "Soldering Iron ($90)", "电烙铁 ($90)"), 196f);
+            CreateHudSpacer(checkRow.transform, 6f);
             _checkCardBox = CreateChecklistBox(checkRow.transform, "CheckCardBox");
-            CreateChecklistLabel(checkRow.transform, "CheckCardLbl", LocalizationDB.T("Пропуск СБ", "Security Pass", "安保通行证"), 182f);
+            CreateChecklistLabel(checkRow.transform, "CheckCardLbl", LocalizationDB.T("Пропуск СБ", "Security Pass", "安保通行证"), 154f);
 
             var divLine = CreateBox(objCard.transform, "ObjDivider", new Vector2(18f, -61f), new Vector2(400f, 1.5f),
                 Vector2.up, Vector2.up, Vector2.up, new Color32(250, 243, 224, 42));
