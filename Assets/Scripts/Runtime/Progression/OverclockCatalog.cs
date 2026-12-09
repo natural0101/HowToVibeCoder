@@ -247,7 +247,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Золото и неон топ-менеджмента",
                 NameEn = "Executive Gold & Neon",
                 StyleNotesRu = "Позолоченный кожух, неоновые трубки «Энтропик», лазерная гравировка",
-                StyleNotesEn = "Gold-plated shroud, Entropik neon tubes, laser executive engraving",
+                StyleNotesEn = "Gold-plated shroud, Entropic neon tubes, laser executive engraving",
                 AccentColor = new Color32(248, 196, 62, 255),
                 EmissionIntensity = 1.85f,
                 MetallicHint = 0.90f,

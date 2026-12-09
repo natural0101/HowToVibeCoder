@@ -494,7 +494,7 @@ namespace HowToVibeCoder.Core
             string suffix = isZh ? "_zh.png" : (isEn ? "_en.png" : "_ru.png");
 
             bool localizedEntrance = isEn || isZh;
-            if (_entranceRail) _entranceRail.SetActive(!localizedEntrance && _entranceRailState);
+            if (_entranceRail) _entranceRail.SetActive(false);
             for (int i = 0; i < _entranceLetters.Count; i++)
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(!localizedEntrance && _entranceLetterStates[i]);
             foreach (var text in _entranceLocalizedLayers)

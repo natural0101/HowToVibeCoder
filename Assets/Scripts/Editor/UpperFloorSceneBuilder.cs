@@ -192,7 +192,7 @@ namespace HowToVibeCoder.Editor
             }
             CommonPortals();
             OfficeSignageBuilder.Suspended(_props,"F3_Trading","БИРЖЕВАЯ ЛИНИЯ",new Vector3(-15,2.8f,15.2f),180,2.2f,.23f,4.745f,
-                new Color32(171,186,192,255),new Color32(18,30,38,255));
+                new Color32(171,186,192,255),new Color32(245,239,226,255));
             Label("F3_Server","ВЫЧИСЛИТЕЛЬНЫЙ КОНТУР",new Vector3(17,2.7f,14.016f),180,2.4f);
             Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
         }

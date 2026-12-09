@@ -12,3 +12,4 @@ DONE: Floor 2 kitchen/restroom/lounge detail pass saved in scene and repeatable 
 DONE (Агент 5, этажи 3–4): отполированы локальный свет, таблички RU/EN/ZH и лазеры; URP RenderGraph без Compatibility Mode, Bloom 0.12/0.08; 5 пар 1080p, 69 проверок табличек, Unity 0 ошибок, спавн/коллайдеры/бейк и .meta сохранены; Play Mode -noaudio: 20 FPS под лимитом редактора, 60 FPS в Player не подтверждены.
 DONE: Updated entrance lettering and sign placement, floor sign translations, ENTROPIC branding and cobalt naming; Runtime Roslyn and JSON checks passed, visual review pending.
 DONE: Расширен silent standalone QA-сценарий: лифт, комнаты, таблички, станции и ошибки; Roslyn прошёл, кадры и прогон EXE ожидают проверки.
+DONE: Скрыта рейка вывески, повышен контраст F2/F3, исправлен бренд и расширен standalone-аудит; Roslyn Runtime/Editor проверены, визуальный и EXE-прогон не выполнялись.
