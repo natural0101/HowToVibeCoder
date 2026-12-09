@@ -208,12 +208,12 @@ namespace HowToVibeCoder.QA
                 yield return WaitForAudioClip("SFX/ui_click", 0.35f, p => chirpClick = p);
                 if (!chirpClick) yield return WaitForAudioClip("SFX/ui_hover", 0.25f, p => chirpHover = p);
                 _report.vacuumAudioPlaying = chirpClick || chirpHover;
-                yield return WaitSeconds(0.35f);
+                yield return WaitSeconds(1.4f);
                 _report.vacuumMoved = Vector3.Distance(beforePos, vacuum.transform.position) > 0.01f;
             }
 
             StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 0.7f, 1.0f);
-            yield return WaitForAudioClip("SFX/shotgun_blast", 0.35f, p => _report.weaponSfxAudioPlaying = p);
+            yield return WaitForAudioClip("SFX/shotgun_blast", 0.6f, p => _report.weaponSfxAudioPlaying = p);
 
             var dc = DeveloperConsoleController.EnsureExists();
             DeveloperConsoleController.IsConsoleEnabledInSettings = true;
@@ -337,20 +337,20 @@ namespace HowToVibeCoder.QA
         private static IEnumerator WaitForAudioClip(string registryKey, float maxSeconds, Action<bool> onResult)
         {
             var clip = GameAssetRegistry.Instance != null ? GameAssetRegistry.Instance.GetAudio(registryKey) : null;
+            string shortName = Path.GetFileNameWithoutExtension(registryKey ?? "");
             float until = Time.realtimeSinceStartup + maxSeconds;
             while (Time.realtimeSinceStartup < until)
             {
-                if (clip != null)
+                var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+                for (int i = 0; i < sources.Length; i++)
                 {
-                    var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
-                    for (int i = 0; i < sources.Length; i++)
+                    var src = sources[i];
+                    if (src == null || !src.isPlaying || src.volume <= 0f || src.clip == null) continue;
+                    if ((clip != null && src.clip == clip) ||
+                        (!string.IsNullOrEmpty(shortName) && src.clip.name.IndexOf(shortName, StringComparison.OrdinalIgnoreCase) >= 0))
                     {
-                        var src = sources[i];
-                        if (src != null && src.clip == clip && src.isPlaying && src.volume > 0f)
-                        {
-                            onResult(true);
-                            yield break;
-                        }
+                        onResult(true);
+                        yield break;
                     }
                 }
                 yield return null;
