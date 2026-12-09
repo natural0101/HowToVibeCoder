@@ -40,9 +40,11 @@ namespace HowToVibeCoder.UI
             {
                 double refresh = Screen.currentResolution.refreshRateRatio.value;
                 if (double.IsNaN(refresh) || double.IsInfinity(refresh) || refresh <= 0) refresh = 60;
-                int divisor = Mathf.CeilToInt((float)(refresh / limit));
-                // Unity supports divisors 1..4. Faster displays use the software cap.
-                if (divisor <= 4) sync = Mathf.Max(1, divisor);
+                int divisor = Mathf.Max(1, Mathf.RoundToInt((float)(refresh / limit)));
+                // Use hardware pacing only if it can deliver the budget (allow e.g. 59.94 Hz).
+                // Rounding 165 Hz up to three refreshes would cap gameplay at 55 FPS.
+                if (refresh <= limit || (divisor <= 4 && Math.Abs(refresh / divisor - limit) < 0.1))
+                    sync = divisor;
             }
             if (QualitySettings.vSyncCount != sync) QualitySettings.vSyncCount = sync;
             if (Application.targetFrameRate != limit) Application.targetFrameRate = limit;

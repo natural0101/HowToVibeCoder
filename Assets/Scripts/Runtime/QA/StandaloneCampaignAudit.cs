@@ -83,6 +83,7 @@ namespace HowToVibeCoder.QA
             if (!GameProfile.IsCampaignAudit) return;
             var args = Environment.GetCommandLineArgs();
             int index = Array.FindIndex(args, a => a == "-reviewCampaignSuite");
+            if (index < 0) return;
 
             try
             {

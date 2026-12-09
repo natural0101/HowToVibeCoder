@@ -597,7 +597,7 @@ namespace HowToVibeCoder.Progression
                 LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: КОФЕ В СЕРВЕРНУЮ!", "SYNERGY: COFFEE TO SERVER ROOM!"),
                 LocalizedDetail = LocalizationDB.T(
                     "Паровое облако скрывает от турелей и камер СБ на 10 сек!",
-                    "Steam cloud conceals you from SB turrets and cameras for 10s!")
+                    "Steam cloud conceals you from SEC turrets and cameras for 10s!")
             };
             EmitSynergy(payload);
             return steam;
@@ -650,7 +650,7 @@ namespace HowToVibeCoder.Progression
                 LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: ПАЙКА ШЛЮЗА!", "SYNERGY: AIRLOCK WELDED!"),
                 LocalizedDetail = LocalizationDB.T(
                     $"Дверь СБ заварена на {Mathf.RoundToInt(durationSeconds)} сек — подкрепления задержаны.",
-                    $"SB door welded shut for {Mathf.RoundToInt(durationSeconds)}s — reinforcements blocked.")
+                    $"SEC door welded shut for {Mathf.RoundToInt(durationSeconds)}s — reinforcements blocked.")
             };
             EmitSynergy(payload);
             return true;
@@ -698,7 +698,7 @@ namespace HowToVibeCoder.Progression
                 LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: ТУРНИКЕТ ПОД ТОКОМ!", "SYNERGY: ELECTRIFIED TURNSTILE!"),
                 LocalizedDetail = LocalizationDB.T(
                     $"Турникет бьёт охрану СБ током на {Mathf.RoundToInt(durationSeconds)} сек!",
-                    $"Turnstile shocks passing SB guards for {Mathf.RoundToInt(durationSeconds)}s!")
+                    $"Turnstile shocks passing SEC guards for {Mathf.RoundToInt(durationSeconds)}s!")
             };
             EmitSynergy(payload);
             return true;

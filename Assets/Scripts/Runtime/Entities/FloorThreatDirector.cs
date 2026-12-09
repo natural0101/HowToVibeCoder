@@ -199,7 +199,7 @@ namespace HowToVibeCoder.Entities
                 _raidCooldown = Mathf.Max(_raidCooldown, 12f);
                 GameStateManager.Instance.RequestBanner(LocalizationDB.T(
                     "Пайка шлюза: дверь СБ заварена — рейд задержан!",
-                    "Airlock welded: SB door sealed — raid delayed!"), 3.2f);
+                    "Airlock welded: SEC door sealed — raid delayed!"), 3.2f);
                 return;
             }
 
@@ -207,7 +207,7 @@ namespace HowToVibeCoder.Entities
             {
                 GameStateManager.Instance.RequestBanner(LocalizationDB.T(
                     "Пайка шлюза задержала часть рейда СБ! Отбейся или вызови Крышу [P].",
-                    "Welded door blocked part of the SB raid! Fight them off or call your Roof [P]."), 3.2f);
+                    "Welded door blocked part of the SEC raid! Fight them off or call your Roof [P]."), 3.2f);
             }
             else if (spawned > 0)
             {

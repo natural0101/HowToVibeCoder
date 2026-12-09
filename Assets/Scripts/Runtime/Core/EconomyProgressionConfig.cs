@@ -172,9 +172,9 @@ namespace HowToVibeCoder.Core
         {
             return tier switch
             {
-                BugFrogTier.Syntax2Dollar => 20,
-                BugFrogTier.Crash4Dollar => 25,
-                BugFrogTier.Hotfix8Dollar => 30,
+                BugFrogTier.Syntax2Dollar => 25,
+                BugFrogTier.Crash4Dollar => 40,
+                BugFrogTier.Hotfix8Dollar => 65,
                 _ => 15
             };
         }

@@ -81,7 +81,7 @@ namespace HowToVibeCoder.Floor4
                 {
                     _tacticalHintShown = true;
                     Banner("Финал готов! Нажми K — Тактический пакет СБ ($1200: фулл HP, расходники, сброс СБ/Техдолга) или входи в архив NDA.",
-                        "Finale ready! Press K for SB Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.",
+                        "Finale ready! Press K for SEC Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.",
                         "最终战已就绪！按 K 购买安保战术包（$1200：回满生命值、补充消耗品、清零安保警戒和技术债），或进入 NDA 档案室。");
                 }
                 if (GameInput.GetKeyDown(KeyCode.K))
@@ -95,7 +95,7 @@ namespace HowToVibeCoder.Floor4
             var g = GameStateManager.Instance;
             if (g == null || !g.TrySpendCash(TacticalPrepCost))
             {
-                Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SB Tactical Kit ($1200).", "资金不足，无法购买安保战术包（$1200）。");
+                Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SEC Tactical Kit ($1200).", "资金不足，无法购买安保战术包（$1200）。");
                 return false;
             }
             var player = PlayerFPSController.Instance;
@@ -114,7 +114,7 @@ namespace HowToVibeCoder.Floor4
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
             Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",
-                "SB Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
+                "SEC Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
                 "已发放安保战术包：生命值和体力恢复至 100%，消耗品已补充，技术债清零！");
             return true;
         }
