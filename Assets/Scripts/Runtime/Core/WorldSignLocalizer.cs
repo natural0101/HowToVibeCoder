@@ -170,6 +170,7 @@ namespace HowToVibeCoder.Core
             { "ВЫХОД", ("EXIT", "出口") },
             { "ЭНТРОПИК", ("ENTROPIC", "熵控") },
             { "ЭТАЖ 1 / ВХОД В ОФИС", ("FLOOR 1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
+            { "ЭТАЖ 1  /  ВХОД В ОФИС", ("FLOOR 1  /  OFFICE ENTRANCE", "1楼  /  办公区入口") },
             { "СЕРВЕРНАЯ / NOC", ("SERVER ROOM / NOC", "服务器机房 / NOC") },
             { "ЛЕСТНИЦА", ("STAIRS", "楼梯") },
             { "<size=150%>↑ 01</size>\nЛЕСТНИЦА", ("<size=150%>↑ 01</size>\nSTAIRS", "<size=150%>↑ 01</size>\n楼梯") },

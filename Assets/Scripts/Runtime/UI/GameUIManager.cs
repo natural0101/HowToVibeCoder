@@ -5916,12 +5916,12 @@ namespace HowToVibeCoder.UI
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             row.GetComponent<Image>().raycastTarget = false;
 
-            CreateIndieText(row.transform, "Lbl", label, 21, IndieInk,
-                new Vector2(0f, 0f), new Vector2(310f, 40f), TextAnchor.MiddleLeft,
+            CreateIndieText(row.transform, "Lbl", label, 19, IndieInk,
+                new Vector2(0f, 0f), new Vector2(345f, 40f), TextAnchor.MiddleLeft,
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
 
-            float sliderW = 380f;
-            var sliderHost = CreateBox(row.transform, "IndieSlider", new Vector2(322f, 0f), new Vector2(sliderW, 48f),
+            float sliderW = 346f;
+            var sliderHost = CreateBox(row.transform, "IndieSlider", new Vector2(356f, 0f), new Vector2(sliderW, 48f),
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Color.clear);
 
             var track = CreateIndieSliced(sliderHost.transform, "Track", "indie_slider_track.png", new Vector4(18, 16, 18, 16),
