@@ -56,6 +56,8 @@ namespace HowToVibeCoder.Core
         private ScrollRect _scrollRect;
         private InputField _inputField;
         private Text _statusPill;
+        private Text _titleText;
+        private Text _placeholderText;
         private GameObject _fpsBadgeGo;
         private Text _fpsBadgeText;
 
@@ -95,18 +97,42 @@ namespace HowToVibeCoder.Core
             if (Application.isPlaying) DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += OnSceneLoaded;
             BuildUI();
-            Log("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>");
-            Log("Введи <color=#8EE8FF>help</color> для списка команд. Для полёта и этажей: <color=#8EE8FF>sv_cheats 1</color>, затем <color=#8EE8FF>noclip</color> или <color=#8EE8FF>floor 1..4</color>.");
+            LocalizationDB.OnLanguageChanged += OnLanguageChanged;
+            RefreshLocalizedUI();
+            Log(LocalizationDB.T("<color=#E8B85C>How to Vibe Coder — Консоль разработчика</color>", "<color=#E8B85C>How to Vibe Coder — Developer Console</color>", "<color=#E8B85C>How to Vibe Coder — 开发者控制台</color>"));
+            Log(LocalizationDB.T("Введи <color=#8EE8FF>help</color> для списка команд. Для полёта и этажей: <color=#8EE8FF>sv_cheats 1</color>, затем <color=#8EE8FF>noclip</color> или <color=#8EE8FF>floor 1..4</color>.", "Enter <color=#8EE8FF>help</color> for commands. For flight and floors, enter <color=#8EE8FF>sv_cheats 1</color>, then <color=#8EE8FF>noclip</color> or <color=#8EE8FF>floor 1..4</color>.", "输入 <color=#8EE8FF>help</color> 查看命令。飞行或切换楼层：先输入 <color=#8EE8FF>sv_cheats 1</color>，再输入 <color=#8EE8FF>noclip</color> 或 <color=#8EE8FF>floor 1..4</color>。"));
         }
 
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            LocalizationDB.OnLanguageChanged -= OnLanguageChanged;
             if (Instance == this)
             {
                 IsOpen = false;
                 Instance = null;
             }
+        }
+
+        private void OnLanguageChanged(string languageCode)
+        {
+            RefreshLocalizedUI();
+        }
+
+        private void RefreshLocalizedUI()
+        {
+            var font = LocalizationDB.GetMonoFont();
+            if (font != null)
+            {
+                if (_titleText != null) _titleText.font = font;
+                if (_placeholderText != null) _placeholderText.font = font;
+                if (_logText != null) _logText.font = font;
+                if (_statusPill != null) _statusPill.font = font;
+                if (_fpsBadgeText != null) _fpsBadgeText.font = font;
+                if (_inputField != null && _inputField.textComponent != null) _inputField.textComponent.font = font;
+            }
+            if (_titleText != null) _titleText.text = LocalizationDB.T("КОНСОЛЬ  (~ / Esc — закрыть, Tab — автодополнение)", "DEV CONSOLE  (~ / Esc — close, Tab — autocomplete)", "开发者控制台  (~ / Esc — 关闭，Tab — 自动补全)");
+            if (_placeholderText != null) _placeholderText.text = LocalizationDB.T("Введи команду (например: sv_cheats 1, noclip, floor 2, god)...", "Enter a command (e.g. sv_cheats 1, noclip, floor 2, god)...", "输入命令（例如 sv_cheats 1、noclip、floor 2、god）...");
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -231,18 +257,18 @@ namespace HowToVibeCoder.Core
             switch (cmd)
             {
                 case "help":
-                    Log("<color=#E8B85C>Доступные команды:</color>");
-                    Log("  <color=#8EE8FF>sv_cheats 1|0</color> — включить/выключить читы");
-                    Log("  <color=#8EE8FF>noclip</color> — полёт сквозь стены (WASD + Space вверх + Ctrl/C вниз + Shift быстро)");
-                    Log("  <color=#8EE8FF>floor 1|2|3|4</color> — мгновенный переход на Этаж 1 (Энтропик), 2 (HR), 3 (Финтех), 4 (СБ)");
-                    Log("  <color=#8EE8FF>god</color> — режим бога (бессмертие + бесконечная стамина)");
-                    Log("  <color=#8EE8FF>money <число></color> — выдать доллары (например: money 5000)");
-                    Log("  <color=#8EE8FF>speed <0.5..5></color> — множитель скорости ходьбы/полёта");
-                    Log("  <color=#8EE8FF>fov <60..110></color> — угол обзора камеры");
-                    Log("  <color=#8EE8FF>fps 1|0</color> — счётчик FPS в углу экрана");
-                    Log("  <color=#8EE8FF>unlock_all</color> — открыть всё оружие, моды и скины");
-                    Log("  <color=#8EE8FF>tp <x> <y> <z></color> / <color=#8EE8FF>pos</color> — телепорт / текущие координаты");
-                    Log("  <color=#8EE8FF>clear</color> — очистить консоль");
+                    Log(LocalizationDB.T("<color=#E8B85C>Доступные команды:</color>", "<color=#E8B85C>Available commands:</color>", "<color=#E8B85C>可用命令：</color>"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>sv_cheats 1|0</color> — включить/выключить читы", "  <color=#8EE8FF>sv_cheats 1|0</color> — enable/disable cheats", "  <color=#8EE8FF>sv_cheats 1|0</color> — 启用/禁用作弊"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>noclip</color> — полёт сквозь стены (WASD + Space вверх + Ctrl/C вниз + Shift быстро)", "  <color=#8EE8FF>noclip</color> — fly through walls (WASD, Space up, Ctrl/C down, Shift faster)", "  <color=#8EE8FF>noclip</color> — 穿墙飞行（WASD 移动，Space 上升，Ctrl/C 下降，Shift 加速）"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>floor 1|2|3|4</color> — мгновенный переход на Этаж 1 (Энтропик), 2 (HR), 3 (Финтех), 4 (СБ)", "  <color=#8EE8FF>floor 1|2|3|4</color> — instantly go to Floor 1 (Entropic), 2 (HR), 3 (Fintech), 4 (Security)", "  <color=#8EE8FF>floor 1|2|3|4</color> — 立即前往第1层（熵控）、第2层（人事）、第3层（金融科技）、第4层（安保）"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>god</color> — режим бога (бессмертие + бесконечная стамина)", "  <color=#8EE8FF>god</color> — god mode (invincibility + unlimited stamina)", "  <color=#8EE8FF>god</color> — 无敌模式（无敌及无限体力）"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>money amount</color> — выдать доллары (например: money 5000)", "  <color=#8EE8FF>money amount</color> — grant dollars (e.g. money 5000)", "  <color=#8EE8FF>money amount</color> — 获得美元（例如 money 5000）"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>speed 0.5..5</color> — множитель скорости ходьбы/полёта", "  <color=#8EE8FF>speed 0.5..5</color> — walking/flight speed multiplier", "  <color=#8EE8FF>speed 0.5..5</color> — 行走/飞行速度倍率"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>fov 60..110</color> — угол обзора камеры", "  <color=#8EE8FF>fov 60..110</color> — camera field of view", "  <color=#8EE8FF>fov 60..110</color> — 摄像机视野角度"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>fps 1|0</color> — счётчик FPS в углу экрана", "  <color=#8EE8FF>fps 1|0</color> — toggle FPS counter", "  <color=#8EE8FF>fps 1|0</color> — 显示/隐藏帧率计数器"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>unlock_all</color> — открыть всё оружие, моды и скины", "  <color=#8EE8FF>unlock_all</color> — unlock all weapons, mods and skins", "  <color=#8EE8FF>unlock_all</color> — 解锁所有武器、改装和皮肤"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>tp x y z / pos</color> — телепорт / текущие координаты", "  <color=#8EE8FF>tp x y z / pos</color> — teleport / current coordinates", "  <color=#8EE8FF>tp x y z / pos</color> — 传送 / 当前位置"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>clear</color> — очистить консоль", "  <color=#8EE8FF>clear</color> — clear console", "  <color=#8EE8FF>clear</color> — 清空控制台"));
                     break;
 
                 case "clear":
@@ -586,7 +612,7 @@ namespace HowToVibeCoder.Core
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.color = new Color(0.94f, 0.78f, 0.44f, 1f);
             titleTxt.alignment = TextAnchor.MiddleLeft;
-            titleTxt.text = "DEV CONSOLE  (~ / Esc — закрыть, Tab — автодополнение)";
+            _titleText = titleTxt;
             var titleRt = titleGo.GetComponent<RectTransform>();
             titleRt.anchorMin = new Vector2(0f, 0f); titleRt.anchorMax = new Vector2(0.55f, 1f);
             titleRt.offsetMin = new Vector2(18f, 0f); titleRt.offsetMax = Vector2.zero;
@@ -658,7 +684,7 @@ namespace HowToVibeCoder.Core
             phTxt.fontStyle = FontStyle.Italic;
             phTxt.color = new Color(0.50f, 0.56f, 0.65f, 0.85f);
             phTxt.alignment = TextAnchor.MiddleLeft;
-            phTxt.text = "Введи команду (например: sv_cheats 1, noclip, floor 2, god)...";
+            _placeholderText = phTxt;
             var phRt = phGo.GetComponent<RectTransform>();
             phRt.anchorMin = Vector2.zero; phRt.anchorMax = Vector2.one;
             phRt.offsetMin = new Vector2(14f, 0f); phRt.offsetMax = new Vector2(-14f, 0f);

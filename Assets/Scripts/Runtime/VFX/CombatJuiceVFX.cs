@@ -1552,7 +1552,7 @@ namespace HowToVibeCoder.VFX
             var go = new GameObject("HologramSpeechBubble_VFX");
             go.transform.position = worldPos;
             var bubble = go.AddComponent<HologramSpeechBubbleEffect>();
-            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("КУС НЕ ПРОЙДЕН", "KYC FAILED") : text, Mathf.Max(0.4f, duration));
+            bubble.Initialize(_quadMesh, string.IsNullOrWhiteSpace(text) ? LocalizationDB.T("KYC НЕ ПРОЙДЕН", "KYC FAILED", "KYC 验证失败") : text, Mathf.Max(0.4f, duration));
             return go;
         }
 

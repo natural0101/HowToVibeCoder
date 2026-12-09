@@ -1,6 +1,7 @@
 using HowToVibeCoder.Core;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.VFX;
 using UnityEditor;
@@ -587,9 +588,9 @@ namespace HowToVibeCoder.Editor
             Piece("ReaderPost",-9.22f,.52f,-3.35f,.15f,.98f,.13f,steel);
             Piece("BadgeReader",-9.22f,1.04f,-3.35f,.20f,.12f,.16f,graphite);
             Piece("BadgeReaderLED",-9.22f,1.106f,-3.35f,.11f,.008f,.024f,coldLedMat);
-            foreach(float x in new[]{-6.63f,-6.21f})
-                Tube("ExitDropRod",new Vector3(x,gy+3.01f,-.08f),new Vector3(x,gy+3.46f,-.08f),.015f,steel);
-            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-6.42f,gy+2.91f,-.09f),0,.55f,.20f,mats);
+            foreach(float x in new[]{-6.11f,-5.69f})
+                Tube("ExitDropRod",new Vector3(x,gy+2.76f,-.08f),new Vector3(x,gy+3.46f,-.08f),.015f,steel);
+            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-5.90f,gy+2.66f,-.09f),0,.55f,.20f,mats);
             foreach(float x in new[]{-6.59f,-6.29f}) Piece("TrayRail",x,3.14f,2.18f,.027f,.068f,2.95f,graphite);
             for(int i=0;i<10;i++) Piece("TrayRung",-6.44f,3.12f,.78f+.30f*i,.30f,.022f,.035f,graphite);
             CreatePointLight(root,"StreetGlazingFill",new Vector3(-9.55f,gy+2.42f,2.63f),new Color(.42f,.62f,1),4,5.2f);
@@ -1293,7 +1294,7 @@ namespace HowToVibeCoder.Editor
                     face=new Vector3(side*9.60f,3.55f,8.05f)-text.transform.forward*.128f;
                 }
                 if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
-                if(old.name=="ExitBlade")face=new Vector3(-6.42f,-3.8f+2.91f,-.09f);
+                if(old.name=="ExitBlade")face=new Vector3(-5.90f,-3.8f+2.66f,-.09f);
                 records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,text.transform.eulerAngles.y,w,h));
             }
             foreach(var record in records)
@@ -1307,12 +1308,14 @@ namespace HowToVibeCoder.Editor
                 bool framed=(node.name=="Backing" || node.name=="BrassBezel") && node.parent && node.parent.parent && node.parent.parent.name=="Floor1_ZoneArchPlaques";
                 if(obsolete || framed)UnityEngine.Object.DestroyImmediate(node.gameObject);
             }
-            foreach(var rod in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
-                if(rod.name=="ExitDropRod")
-                {
-                    var p=rod.position;p.z=-.08f;p.y=-3.8f+(3.01f+3.46f)*.5f;rod.position=p;
-                    var scale=rod.localScale;scale.y=.225f;rod.localScale=scale;
-                }
+            var exitRods=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(rod=>rod.name=="ExitDropRod").OrderBy(rod=>rod.position.x).ToArray();
+            for(int i=0;i<exitRods.Length;i++)
+            {
+                var rod=exitRods[i];
+                var p=rod.position;p.x=i==0 ? -6.11f : -5.69f;p.z=-.08f;p.y=-3.8f+(2.76f+3.46f)*.5f;rod.position=p;
+                var scale=rod.localScale;scale.y=.35f;rod.localScale=scale;
+            }
             var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture");
             if(sanctuary)
             {
@@ -1325,13 +1328,6 @@ namespace HowToVibeCoder.Editor
                 var nameplate=sanctuary.transform.Find("HRNameplate");
                 if(counter && nameplate)ConfigureReceptionNameplate(nameplate,counter);
             }
-            var hall=GameObject.Find("Floor1_GroundHallAndTechStairs");
-            if(hall)foreach(Transform child in hall.transform)
-                if(child.name=="ExitDropRod")
-                {
-                    child.position=new Vector3(child.position.x,-3.8f+3.355f,.20f);
-                    var scale=child.localScale;scale.y=.105f;child.localScale=scale;
-                }
             foreach(var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if(canvas.name!="buffet" || canvas.renderMode!=RenderMode.WorldSpace)continue;

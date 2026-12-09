@@ -7,3 +7,4 @@ DONE: Replaced UI click and hover with credited CC0 mouse recordings; remaining 
 DONE: Replaced remaining 18 Part B SFX with credited CC0/PD source edits, registered new clips and checked WAV levels; listening and standalone verification remain outstanding.
 
 DONE: Ground-hall broken-lift obstacles and ERR LEDs track repair/unlock state; agent review defaults to muted audio, with -audibleAudit opt-in; static Runtime/Editor compile passed, visual and gameplay verification pending.
+DONE: Исправлены строки KYC, локализация консоли и HUD, переключение вывески EN/ZH и положение таблички выхода; Roslyn Runtime/Editor без ошибок, проверка в Unity и визуальная приёмка ещё не выполнены.
