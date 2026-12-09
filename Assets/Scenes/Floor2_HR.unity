@@ -186415,7 +186415,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HowToVibeCoder.Floor2.Floor2StallDoor
   pivot: {fileID: 1350210764}
   closedYaw: 0
-  openYaw: -52
+  openYaw: -82
   isOpen: 1
   swingSpeed: 7.5
 --- !u!1001 &1231868171

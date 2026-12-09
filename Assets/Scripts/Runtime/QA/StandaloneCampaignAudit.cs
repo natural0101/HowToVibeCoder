@@ -281,7 +281,7 @@ namespace HowToVibeCoder.QA
             _report.saveLoadRoundtripVerified = gsm != null && SceneManager.GetActiveScene().handle != oldScene && gsm.Cash == marker;
             if (!_report.saveLoadRoundtripVerified) { Fail("Audit save/load restore failed"); yield break; }
             gsm.Cash = originalCash;
-            yield return CaptureSign("floor1_stair_exit", "en", "F1:EN", "exe_floor1_signs_en.png");
+            yield return CaptureSign("ExitBlade", "en", "F1:EN", "exe_floor1_signs_en.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             var screenTests = new[] { GameScreen.Shop, GameScreen.SlotMachine, GameScreen.SolderingMinigame };
@@ -645,7 +645,7 @@ namespace HowToVibeCoder.QA
             if (front.sqrMagnitude < 0.01f) front = Vector3.back;
             float dist = target.y > 2.3f ? 3.6f : 2.5f;
             Vector3 feet = target + front.normalized * dist;
-            feet.y = 0.05f;
+            feet.y = target.y < 0f ? player.transform.position.y : 0.05f;
             AimPlayerAt(player, feet, target - Vector3.up * (target.y > 2.3f ? 0.45f : 0f));
             yield return WaitSeconds(0.4f);
             yield return CaptureFrame(file, label);
