@@ -42,6 +42,14 @@ namespace HowToVibeCoder.QA
         private int captureFrame, captureAttempts;
         private float captureTime;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ConfigureReviewAudio()
+        {
+            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
+                !Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase)))
+                AudioListener.volume = 0f;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {

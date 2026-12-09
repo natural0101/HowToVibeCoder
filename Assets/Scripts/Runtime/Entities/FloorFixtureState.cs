@@ -16,4 +16,71 @@ namespace HowToVibeCoder.Entities
             if (After && After.activeSelf != changed) After.SetActive(changed);
         }
     }
+
+    // The broken lift set is part of the ground hall, not the north cabin assembly.
+    // Cache its exact children once so scattered props and their colliders disappear too.
+    public sealed class GroundLiftRepairVisuals : MonoBehaviour
+    {
+        private GameObject[] obstacles;
+        private GameObject[] faultLeds;
+        private GameObject readyDisplay;
+        private bool applied;
+        private bool lastReady;
+
+        private void Start()
+        {
+            var hall = GameObject.Find("Floor1_GroundHallAndTechStairs");
+            if (!hall) { enabled = false; return; }
+            var blocked = new System.Collections.Generic.List<GameObject>();
+            Transform indicator = null;
+            foreach (Transform child in hall.transform)
+            {
+                switch (child.name)
+                {
+                    case "f1_prop_stanchion_belt": case "f1_prop_safety_cone":
+                    case "f1_prop_aframe_repair": case "f1_prop_toolbox":
+                    case "CautionBelt": case "BeltStripe": case "CoiledServiceLead":
+                    case "MaintenanceMat": case "ServiceNotice": case "FaultIndicator":
+                        blocked.Add(child.gameObject); break;
+                    case "lift_indicator_err": indicator = child; break;
+                }
+            }
+            obstacles = blocked.ToArray();
+            if (indicator)
+            {
+                var leds = new System.Collections.Generic.List<GameObject>();
+                foreach (var t in indicator.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "LED" || t.name.StartsWith("LED.", System.StringComparison.Ordinal)) leds.Add(t.gameObject);
+                faultLeds = leds.ToArray();
+                readyDisplay = new GameObject("LiftReadyDisplay");
+                readyDisplay.transform.SetParent(hall.transform, false);
+                readyDisplay.transform.SetPositionAndRotation(indicator.position + new Vector3(-0.035f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f));
+                var text = readyDisplay.AddComponent<TextMesh>();
+                text.text = "02";
+                text.anchor = TextAnchor.MiddleCenter;
+                text.alignment = TextAlignment.Center;
+                text.fontSize = 48;
+                text.characterSize = 0.01f;
+                text.color = new Color(0.35f, 1f, 0.65f);
+                readyDisplay.SetActive(false);
+            }
+            ApplyState();
+        }
+
+        private void Update() { ApplyState(); }
+
+        private void ApplyState()
+        {
+            var state = GameStateManager.Instance;
+            if (!state || obstacles == null) return;
+            bool ready = state.ElevatorRepaired || state.IsFloor2Unlocked;
+            if (applied && lastReady == ready) return;
+            applied = true;
+            lastReady = ready;
+            foreach (var item in obstacles) if (item) item.SetActive(!ready);
+            if (faultLeds != null) foreach (var led in faultLeds) if (led) led.SetActive(!ready);
+            if (readyDisplay) readyDisplay.SetActive(ready);
+        }
+    }
+
 }

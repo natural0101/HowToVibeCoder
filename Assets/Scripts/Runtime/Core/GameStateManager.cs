@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
@@ -675,6 +675,7 @@ namespace HowToVibeCoder.Core
                 return;
             }
             Instance = this;
+            gameObject.AddComponent<GroundLiftRepairVisuals>();
             LocalizationDB.EnsureInitialized();
             GameAppearance.LoadFromDisk();
         }

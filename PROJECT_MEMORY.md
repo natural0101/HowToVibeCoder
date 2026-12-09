@@ -5,3 +5,5 @@ DONE: Floor 2 corridor runner 2K woven PBR maps and four brass seating-bay outle
 DONE: Audio Part A removes synthesized SFX layers and beep fallback, adds clean WAV aliases and regression coverage; Roslyn compile verified, live audio pending.
 DONE: Replaced UI click and hover with credited CC0 mouse recordings; remaining Part B foley and standalone verification are outstanding.
 DONE: Replaced remaining 18 Part B SFX with credited CC0/PD source edits, registered new clips and checked WAV levels; listening and standalone verification remain outstanding.
+
+DONE: Ground-hall broken-lift obstacles and ERR LEDs track repair/unlock state; agent review defaults to muted audio, with -audibleAudit opt-in; static Runtime/Editor compile passed, visual and gameplay verification pending.

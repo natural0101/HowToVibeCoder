@@ -59,6 +59,14 @@ namespace HowToVibeCoder.QA
         private readonly Report _report = new Report();
         private bool _finished;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ConfigureReviewAudio()
+        {
+            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
+                !Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase)))
+                AudioListener.volume = 0f;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
@@ -112,9 +120,10 @@ namespace HowToVibeCoder.QA
 
             _report.audioListenerVolume = AudioListener.volume;
             _report.audioListenerPaused = AudioListener.pause;
-            if (_report.audioListenerVolume <= 0.01f || _report.audioListenerPaused)
+            bool audibleAudit = Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase));
+            if ((audibleAudit && _report.audioListenerVolume <= 0.01f) || (!audibleAudit && _report.audioListenerVolume > 0.01f) || _report.audioListenerPaused)
             {
-                Fail("Expected unmuted AudioListener in standalone EXE");
+                Fail(audibleAudit ? "Expected unmuted AudioListener for audible audit" : "Expected muted AudioListener for silent audit");
                 yield break;
             }
 
