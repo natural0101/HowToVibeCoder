@@ -323,8 +323,8 @@ namespace HowToVibeCoder.UI
         {
             LocalizationDB.EnsureInitialized();
             GameVideoSettings.ApplySaved();
-            _latinBodyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Medium.ttf");
-            _latinDisplayFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf");
+            _latinBodyFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf");
+            _latinDisplayFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf");
             RefreshActiveFonts();
 
             BuildProceduralSprites();
@@ -684,8 +684,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieHeavyFont == null)
-                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf")
-                               ?? RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
+                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf")
+                               ?? LocalizationDB.GetDisplayFont()
                                ?? BodyFont;
             return _indieHeavyFont;
         }
@@ -694,8 +694,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieBoldFont == null)
-                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
-                              ?? GetIndieHeavyFont();
+                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf")
+                              ?? LocalizationDB.GetBodyFont();
             return _indieBoldFont;
         }
 
@@ -1408,6 +1408,7 @@ namespace HowToVibeCoder.UI
             _hudStyleText = CreateIndieText(_hudStylePill.transform, "StyleText", "D  ×0.85", 15, IndieAmber,
                 new Vector2(0f, 0f), new Vector2(304f, 30f), TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+            _hudStyleText.font = LocalizationDB.GetMonoFont();
             _hudStyleText.resizeTextForBestFit = true;
             _hudStyleText.resizeTextMinSize = 12;
             _hudStyleText.resizeTextMaxSize = 15;
@@ -1542,6 +1543,7 @@ namespace HowToVibeCoder.UI
             _hudCashText = CreateIndieText(cash, "Cash", "$0", 26, IndieEmerald,
                 new Vector2(2f, 0f), new Vector2(140f, 30f), TextAnchor.MiddleLeft,
                 new Vector2(0f, .5f), new Vector2(0f, .5f), heavy: true);
+            _hudCashText.font = LocalizationDB.GetMonoFont();
             _hudCashText.raycastTarget = false;
 
             var frogs = Group("FrogPocketBadge", new Vector2(174f, 60f), new Vector2(70f, 30f));
@@ -1564,6 +1566,7 @@ namespace HowToVibeCoder.UI
             _hudCashPopupText = CreateIndieText(parent, "CashGainPopup", "", 22, IndieEmerald,
                 new Vector2(250f, 60f), new Vector2(180f, 30f), TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.zero, heavy: true);
+            _hudCashPopupText.font = LocalizationDB.GetMonoFont();
             _hudCashPopupRect = _hudCashPopupText.rectTransform;
             _hudCashPopupText.gameObject.SetActive(false);
 
@@ -1594,8 +1597,9 @@ namespace HowToVibeCoder.UI
             dhlg.childForceExpandWidth = false;
             dhlg.childForceExpandHeight = false;
             CreateKeycapBadge(_hudDropCoderRow.transform, "F", 26f, 26f);
-            CreateHudRowValue(_hudDropCoderRow.transform, "DropLbl",
-                LocalizationDB.T("БРОСИТЬ КАДРА", "THROW CODER", "投掷程序员"), 220f, IndieAmber, 18);
+            CreateIndieText(_hudDropCoderRow.transform, "DropLbl",
+                LocalizationDB.T("БРОСИТЬ КАДРА", "THROW CODER", "投掷程序员"), 18, IndieAmber,
+                Vector2.zero, new Vector2(220f, 32f), heavy: false);
             _hudDropCoderRow.SetActive(false);
         }
 
@@ -2126,6 +2130,7 @@ namespace HowToVibeCoder.UI
             _hudDownedTimerText = CreateIndieText(_hudDownedBannerObj.transform, "DownedTimer",
                 "", 18, IndieAmber, new Vector2(0f, 10f), new Vector2(820f, 28f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: true);
+            _hudDownedTimerText.font = LocalizationDB.GetMonoFont();
 
             _hudDownedBannerObj.SetActive(false);
         }
@@ -6994,7 +6999,7 @@ namespace HowToVibeCoder.UI
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
-            txt.font = LocalizationDB.GetGameplayFont();
+            txt.font = LocalizationDB.GetMonoFont();
             txt.text = initial;
             txt.fontSize = fontSize > 0 ? fontSize : (name == "HudHpVal" || name == "HudStaminaVal" ? 26 : 20);
             txt.color = color;
@@ -7134,7 +7139,7 @@ namespace HowToVibeCoder.UI
             var txt = go.AddComponent<Text>();
             txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;
             txt.text = content;
-            if (IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
+            if (IsGameplayText(parent)) txt.font = displayFont ? LocalizationDB.GetDisplayFont(DisplayFont) : LocalizationDB.GetGameplayFont();
             txt.fontSize = fontSize;
             txt.lineSpacing = 1.08f;
             txt.color = color;

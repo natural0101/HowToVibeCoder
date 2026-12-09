@@ -507,7 +507,8 @@ namespace HowToVibeCoder.Core
 
         private void BuildUI()
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = LocalizationDB.GetMonoFont();
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (font == null) font = Font.CreateDynamicFontFromOSFont("Consolas", 16);
 
             var canvasGo = new GameObject("DevConsoleCanvas");

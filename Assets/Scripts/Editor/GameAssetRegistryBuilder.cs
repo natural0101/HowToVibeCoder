@@ -403,10 +403,16 @@ namespace HowToVibeCoder.Editor
 
         private static void PopulateFonts(GameAssetRegistry registry)
         {
-            string fontsDir = Path.Combine(Application.dataPath, "Fonts");
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // Prefer the same font object that Resources.Load uses in a player build.
+            PopulateFontsFromFolder(registry, Path.Combine(Application.dataPath, "Resources", "Fonts"), seen);
+            PopulateFontsFromFolder(registry, Path.Combine(Application.dataPath, "Fonts"), seen);
+        }
+
+        private static void PopulateFontsFromFolder(GameAssetRegistry registry, string fontsDir, HashSet<string> seen)
+        {
             if (!Directory.Exists(fontsDir)) return;
 
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string[] files = Directory.GetFiles(fontsDir, "*.*", SearchOption.AllDirectories);
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
 

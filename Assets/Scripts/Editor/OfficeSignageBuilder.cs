@@ -12,6 +12,31 @@ namespace HowToVibeCoder.Editor
     {
         const string Models = "Assets/Models/Floor1_AAA/Arch_Detail/";
         const float Thickness = .006f;
+        private const string PlateFontPath = "Assets/Fonts/Unbounded-Plate.asset";
+        private const string PlateSourcePath = "Assets/Resources/Fonts/01_Unbounded.ttf";
+
+        internal static TMP_FontAsset LoadUnboundedPlateFont()
+        {
+            var fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(PlateFontPath);
+            if (fontAsset != null) return fontAsset;
+
+            var source = AssetDatabase.LoadAssetAtPath<Font>(PlateSourcePath);
+            if (source == null) throw new InvalidOperationException($"Missing office signage font: {PlateSourcePath}");
+
+            fontAsset = TMP_FontAsset.CreateFontAsset(source);
+            if (fontAsset == null) throw new InvalidOperationException($"Could not create TMP font from {PlateSourcePath}.");
+
+            fontAsset.name = "Unbounded-Plate";
+            fontAsset.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+            fontAsset.atlasTexture.name = "Unbounded-Plate Atlas";
+            fontAsset.material.name = "Unbounded-Plate Material";
+            AssetDatabase.CreateAsset(fontAsset, PlateFontPath);
+            AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
+            AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+            EditorUtility.SetDirty(fontAsset);
+            AssetDatabase.SaveAssets();
+            return fontAsset;
+        }
 
         internal static Transform Plate(Transform parent, string name, string caption, Vector3 face,
             Quaternion rotation, float width, float height, Color32 surface, Color32 ink)
@@ -36,8 +61,7 @@ namespace HowToVibeCoder.Editor
             text.transform.SetParent(root, false);
             text.transform.localPosition = Vector3.back * .0037f;
             text.rectTransform.sizeDelta = new Vector2(width - .06f, height - .024f);
-            text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
-            if (!text.font) throw new InvalidOperationException("Office signage requires the Onest plate font.");
+            text.font = LoadUnboundedPlateFont();
             text.text = caption;
             text.alignment = TextAlignmentOptions.Center;
             text.characterSpacing = 1.2f;

@@ -1168,28 +1168,6 @@ namespace HowToVibeCoder.Editor
                 ChildModel(hall,"lift_call_station",new Vector3(1.766f,-2.55f,-3.78f),-90);
         }
 
-        static TMPro.TMP_FontAsset PlateFont()
-        {
-            const string path="Assets/Fonts/Onest-Plate.asset";
-            var font=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(path);
-            if(font)
-            {
-                if(!font.HasCharacter('→'))
-                {
-                    font.TryAddCharacters("→");EditorUtility.SetDirty(font);AssetDatabase.SaveAssets();
-                }
-                return font;
-            }
-            font=TMPro.TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Podkova-SemiBold.ttf"));
-            font.name="Office Plate";
-            AssetDatabase.CreateAsset(font,path);
-            AssetDatabase.AddObjectToAsset(font.material,font);
-            AssetDatabase.AddObjectToAsset(font.atlasTexture,font);
-            font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ↑→ /—«»");
-            EditorUtility.SetDirty(font); AssetDatabase.SaveAssets();
-            return font;
-        }
-
         static GameObject ArchPlate(Transform parent,string name,string caption,Vector3 face,float yaw,float w,float h,Dictionary<string,Material> mats)
         {
             var q=Quaternion.Euler(0,yaw,0);
@@ -1252,7 +1230,7 @@ namespace HowToVibeCoder.Editor
             text.transform.SetParent(parent,false);
             text.transform.SetPositionAndRotation(face+q*Vector3.back*(identity?.019f:.004f),q);
             text.rectTransform.sizeDelta=new Vector2(w-.075f,h-.035f);
-            text.font=PlateFont();text.text=CleanOfficeCaption(caption);text.alignment=TMPro.TextAlignmentOptions.Center;
+            text.font=OfficeSignageBuilder.LoadUnboundedPlateFont();text.text=CleanOfficeCaption(caption);text.alignment=TMPro.TextAlignmentOptions.Center;
             text.characterSpacing=2;text.enableAutoSizing=true;text.fontSizeMin=.1f;text.fontSizeMax=9;
             text.color=(exit||identity)?new Color32(245,238,214,255):new Color32(37,39,35,255);
             text.ForceMeshUpdate();

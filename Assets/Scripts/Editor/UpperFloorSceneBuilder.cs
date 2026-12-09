@@ -11,7 +11,6 @@ using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.UI;
 using HowToVibeCoder.VFX;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,7 +27,6 @@ namespace HowToVibeCoder.Editor
         static int _floor;
         static HowToVibeCoder.Narrative.LunEmergencyExitPresentation _lunExit;
         static Transform _root,_props;
-        static TMP_FontAsset _font;
         static Material _signMetal;
         static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
 
@@ -44,8 +42,7 @@ namespace HowToVibeCoder.Editor
                 if(!AssetDatabase.LoadAssetAtPath<GameObject>(Cad+name+".glb"))throw new FileNotFoundException(Cad+name);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             _root=new GameObject("Floor"+floor+"_Architecture").transform;_props=new GameObject("Floor"+floor+"_Props").transform;
-            _font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
-            if(!_font)throw new FileNotFoundException("Onest plate font");
+            OfficeSignageBuilder.LoadUnboundedPlateFont();
             _signMetal=RuntimeModelLoader.CreateUrpLitMaterial(new Color32(171,186,192,255),.72f,.30f);
             if(!AssetDatabase.IsValidFolder("Assets/Materials/UpperFloors"))AssetDatabase.CreateFolder("Assets/Materials","UpperFloors");
             const string signPath="Assets/Materials/UpperFloors/UpperFloorSignSatin.asset";
