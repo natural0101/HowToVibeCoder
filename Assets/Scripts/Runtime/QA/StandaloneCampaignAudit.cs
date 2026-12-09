@@ -171,17 +171,15 @@ namespace HowToVibeCoder.QA
                 yield return WaitSeconds(0.5f);
                 yield return CaptureFrame("exe_settings_zh.png", "settings_zh");
                 if (_finished) yield break;
+                string[] zhSettingsFiles = { "exe_settings_video_zh.png", "exe_settings_controls_zh.png", "exe_settings_lan_zh.png" };
                 for (int t = 1; t <= 3; t++)
                 {
                     var tab = FindUniqueActiveButton("FolderTab_" + t);
                     if (tab == null) { Fail("Missing Chinese settings tab " + t); yield break; }
                     tab.onClick.Invoke();
-                    yield return WaitSeconds(0.2f);
-                    if (t <= 2)
-                    {
-                        yield return CaptureFrame(t == 1 ? "exe_settings_video_zh.png" : "exe_settings_controls_zh.png", "settings_zh_tab_" + t);
-                        if (_finished) yield break;
-                    }
+                    yield return WaitSeconds(0.25f);
+                    yield return CaptureFrame(zhSettingsFiles[t - 1], "settings_zh_tab_" + t);
+                    if (_finished) yield break;
                 }
                 _report.zhSettingsTabsVisited = true;
                 var settingsDoneZh = FindUniqueActiveButton("Btn_SettingsDone");
@@ -199,13 +197,14 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_settings_en.png", "settings_en");
             if (_finished) yield break;
-            for (int t = 1; t <= 2; t++)
+            string[] enSettingsFiles = { "exe_settings_video_en.png", "exe_settings_controls_en.png", "exe_settings_lan_en.png" };
+            for (int t = 1; t <= 3; t++)
             {
                 var tab = FindUniqueActiveButton("FolderTab_" + t);
                 if (tab == null) { Fail("Missing English settings tab " + t); yield break; }
                 tab.onClick.Invoke();
                 yield return WaitSeconds(0.3f);
-                yield return CaptureFrame(t == 1 ? "exe_settings_video_en.png" : "exe_settings_controls_en.png", "settings_en_tab_" + t);
+                yield return CaptureFrame(enSettingsFiles[t - 1], "settings_en_tab_" + t);
                 if (_finished) yield break;
             }
             var settingsDoneEn = FindUniqueActiveButton("Btn_SettingsDone");
@@ -247,21 +246,13 @@ namespace HowToVibeCoder.QA
             if (wardrobeBtn == null) { Fail("Btn_Character not found"); yield break; }
             wardrobeBtn.onClick.Invoke();
             yield return WaitSeconds(0.5f);
-            yield return CaptureFrame("exe_wardrobe.png", "wardrobe");
-            if (_finished) yield break;
-
-            var skinsTab = FindUniqueActiveButton("WardrobeTab_1");
-            if (skinsTab != null)
+            foreach (var entry in AuditLocales)
             {
-                skinsTab.onClick.Invoke();
-                yield return WaitSeconds(0.4f);
-                _report.wardrobeSkinsTabVisited = true;
-                yield return CaptureFrame("exe_wardrobe_skins.png", "wardrobe_skins");
+                yield return CaptureWardrobeLocale(entry.lang, entry.suffix);
                 if (_finished) yield break;
-                var lookTab = FindUniqueActiveButton("WardrobeTab_0");
-                if (lookTab != null) lookTab.onClick.Invoke();
-                yield return WaitSeconds(0.25f);
             }
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            yield return WaitSeconds(0.3f);
             var wardrobeDone = FindUniqueActiveButton("BtnDone");
             if (wardrobeDone != null) wardrobeDone.onClick.Invoke();
             yield return WaitSeconds(0.4f);
@@ -282,7 +273,7 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
             yield return WaitSeconds(1.8f);
-            yield return CaptureFrame("exe_intro_chat.png", "intro_chat");
+            yield return CaptureScreenAcrossLocales("exe_intro_chat", "intro_chat", 1.8f);
             if (_finished) yield break;
 
             // 3. Enter live Playing state on Floor 1 + repair elevator + capture Pause modal + Resume
@@ -315,13 +306,19 @@ namespace HowToVibeCoder.QA
             yield return CaptureSign("ExitBlade", "en", "F1:EN", "exe_floor1_signs_en.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
-            var screenTests = new[] { GameScreen.Shop, GameScreen.SlotMachine, GameScreen.SolderingMinigame };
-            var screenFiles = new[] { "exe_arsenal.png", "exe_slots_777.png", "exe_solder_minigame.png" };
-            for (int i = 0; i < screenTests.Length; i++)
+            yield return CaptureShopAllTabsAndLocales(gsm);
+            if (_finished) yield break;
+
+            var extraScreens = new[]
             {
-                gsm.SetScreen(screenTests[i]);
+                (screen: GameScreen.SlotMachine, baseName: "exe_slots_777", identity: "screen_SlotMachine"),
+                (screen: GameScreen.SolderingMinigame, baseName: "exe_solder_minigame", identity: "screen_SolderingMinigame")
+            };
+            foreach (var item in extraScreens)
+            {
+                gsm.SetScreen(item.screen);
                 yield return WaitSeconds(0.35f);
-                yield return CaptureFrame(screenFiles[i], "screen_" + screenTests[i]);
+                yield return CaptureScreenAcrossLocales(item.baseName, item.identity, 0.35f);
                 if (_finished) yield break;
                 gsm.SetScreen(GameScreen.Playing);
                 yield return null;
@@ -348,7 +345,7 @@ namespace HowToVibeCoder.QA
 
             gsm.SetScreen(GameScreen.Pause);
             yield return WaitSeconds(0.4f);
-            yield return CaptureFrame("exe_pause.png", "pause");
+            yield return CaptureScreenAcrossLocales("exe_pause", "pause", 0.35f);
             if (_finished) yield break;
             var resumeBtn = FindUniqueActiveButton("Btn_Resume");
             if (resumeBtn != null)
@@ -649,7 +646,7 @@ namespace HowToVibeCoder.QA
             gsm = GameStateManager.Instance;
             gsm.SetScreen(GameScreen.Victory);
             yield return WaitSeconds(0.4f);
-            yield return CaptureFrame("exe_victory.png", "victory");
+            yield return CaptureScreenAcrossLocales("exe_victory", "victory", 0.4f);
             if (_finished) yield break;
             gsm.SetScreen(GameScreen.Playing);
             yield return null;
@@ -712,13 +709,95 @@ namespace HowToVibeCoder.QA
             Vector3 front = -text.transform.forward;
             front.y = 0f;
             if (front.sqrMagnitude < 0.01f) front = Vector3.back;
-            float dist = string.Equals(name, "F2_PitchLabel", StringComparison.Ordinal) ? 5.2f : (target.y > 2.3f ? 3.6f : 2.5f);
-            Vector3 feet = target + front.normalized * dist;
+            bool isExitBlade = string.Equals(name, "ExitBlade", StringComparison.Ordinal);
+            float dist = string.Equals(name, "F2_PitchLabel", StringComparison.Ordinal)
+                ? 5.2f
+                : (isExitBlade ? 2.9f : (target.y > 2.3f ? 3.6f : 2.5f));
+            Vector3 lateral = isExitBlade ? text.transform.right * 0.22f : Vector3.zero;
+            Vector3 feet = target + front.normalized * dist + lateral;
             feet.y = target.y < 0f ? player.transform.position.y : 0.05f;
-            AimPlayerAt(player, feet, target - Vector3.up * (target.y > 2.3f ? 0.45f : 0f));
+            Vector3 aimTarget = target - Vector3.up * (isExitBlade ? 0.42f : (target.y > 2.3f ? 0.45f : 0f));
+            AimPlayerAt(player, feet, aimTarget);
             yield return WaitSeconds(0.4f);
             yield return CaptureFrame(file, label);
             if (!_finished) _report.floorSignsLanguagesVerified.Add(label);
+        }
+
+        private IEnumerator CaptureWardrobeLocale(string language, string suffix)
+        {
+            if (!string.Equals(LocalizationDB.CurrentLanguage, language, StringComparison.OrdinalIgnoreCase))
+            {
+                LocalizationDB.SetLanguage(language);
+                yield return WaitSeconds(0.45f);
+            }
+            yield return CaptureFrame("exe_wardrobe" + suffix + ".png", "wardrobe" + suffix);
+            if (_finished) yield break;
+
+            var skinsTab = FindUniqueActiveButton("WardrobeTab_1");
+            if (skinsTab == null) { Fail("WardrobeTab_1 not found" + suffix); yield break; }
+            skinsTab.onClick.Invoke();
+            yield return WaitSeconds(0.4f);
+            _report.wardrobeSkinsTabVisited = true;
+            yield return CaptureFrame("exe_wardrobe_skins" + suffix + ".png", "wardrobe_skins" + suffix);
+            if (_finished) yield break;
+
+            var lookTab = FindUniqueActiveButton("WardrobeTab_0");
+            if (lookTab != null) lookTab.onClick.Invoke();
+            yield return WaitSeconds(0.25f);
+        }
+
+        private static readonly (string lang, string suffix)[] AuditLocales =
+        {
+            (LocalizationDB.LangRu, ""),
+            (LocalizationDB.LangEn, "_en"),
+            (LocalizationDB.LangZh, "_zh")
+        };
+
+        private IEnumerator CaptureShopAllTabsAndLocales(GameStateManager gsm)
+        {
+            string[] shopTabSuffixes = { "", "_upgrades", "_oc", "_badges" };
+
+            gsm.SetScreen(GameScreen.Shop);
+            yield return WaitSeconds(0.35f);
+            foreach (var entry in AuditLocales)
+            {
+                if (!string.Equals(LocalizationDB.CurrentLanguage, entry.lang, StringComparison.OrdinalIgnoreCase))
+                {
+                    LocalizationDB.SetLanguage(entry.lang);
+                    yield return WaitSeconds(0.35f);
+                }
+                for (int tab = 0; tab < shopTabSuffixes.Length; tab++)
+                {
+                    var tabBtn = FindUniqueActiveButton("CatalogTab_" + tab);
+                    if (tabBtn == null) { Fail("Missing CatalogTab_" + tab + entry.suffix); yield break; }
+                    tabBtn.onClick.Invoke();
+                    yield return WaitSeconds(0.3f);
+                    yield return CaptureFrame("exe_arsenal" + shopTabSuffixes[tab] + entry.suffix + ".png", "screen_Shop" + shopTabSuffixes[tab] + entry.suffix);
+                    if (_finished) yield break;
+                }
+            }
+            var resetShopTab = FindUniqueActiveButton("CatalogTab_0");
+            if (resetShopTab != null) resetShopTab.onClick.Invoke();
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            yield return WaitSeconds(0.2f);
+            gsm.SetScreen(GameScreen.Playing);
+            yield return null;
+        }
+
+        private IEnumerator CaptureScreenAcrossLocales(string baseFileName, string identityPrefix, float settleSeconds)
+        {
+            foreach (var entry in AuditLocales)
+            {
+                if (!string.Equals(LocalizationDB.CurrentLanguage, entry.lang, StringComparison.OrdinalIgnoreCase))
+                {
+                    LocalizationDB.SetLanguage(entry.lang);
+                    yield return WaitSeconds(settleSeconds);
+                }
+                yield return CaptureFrame(baseFileName + entry.suffix + ".png", identityPrefix + entry.suffix);
+                if (_finished) yield break;
+            }
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            yield return WaitSeconds(0.25f);
         }
 
         private void CheckMusicAndAmbientPlaying()

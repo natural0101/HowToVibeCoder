@@ -495,7 +495,7 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.Wardrobe)
             {
-                SelectWardrobeTab(_wardrobeTab);
+                SelectWardrobeTab(0);
                 RefreshWardrobeUI();
             }
             else if (screen == GameScreen.Shop)
