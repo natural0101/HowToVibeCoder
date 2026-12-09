@@ -37,7 +37,7 @@
     "rms": 0.1523,
     "sr": 24000,
     "bytes": 208294,
-    "text": "Cash in your pocket! Walk up to me and grab the Capture Net for three bucks."
+    "text": "Cash in your pocket! Walk up to me and grab the Capture Net for fifteen bucks."
   },
   "vo_veronika_bait": {
     "character": "veronika",
@@ -61,7 +61,7 @@
     "rms": 0.1241,
     "sr": 24000,
     "bytes": 486312,
-    "text": "Now we're cooking! To reach floor two, solder the North Elevator panel and bypass the security lock — buy my cloned keycard for a thousand bucks, or steal the original off a guard."
+    "text": "Now we're cooking! To reach floor two, solder the North Elevator panel and bypass the security lock — buy my cloned keycard for fifteen hundred bucks, or steal the original off a guard."
   },
   "vo_veronika_shop_open": {
     "character": "veronika",
