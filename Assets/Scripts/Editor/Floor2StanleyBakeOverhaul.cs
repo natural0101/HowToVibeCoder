@@ -1469,18 +1469,19 @@ namespace HowToVibeCoder.Editor
             {
                 float direction = i == 0 ? 1f : -1f;
                 var board = Part(sign.transform, "WarningPanel_" + i, PrimitiveType.Cube, new Vector3(0, 0, direction * 0.085f), new Vector3(0.36f, 0.61f, 0.018f), yellow, true);
-                board.transform.localRotation = Quaternion.Euler(direction * 15f, 0, 0);
+                board.transform.localRotation = Quaternion.Euler(-direction * 15f, 0, 0);
                 var label = new GameObject("WarningText");
                 label.transform.SetParent(board.transform, false);
-                label.transform.localPosition = new Vector3(0, 0.03f, -0.51f);
-                label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                label.transform.localPosition = new Vector3(0, 0.04f, direction * 0.56f);
+                label.transform.localRotation = direction > 0 ? Quaternion.Euler(0, 180f, 0) : Quaternion.identity;
                 label.transform.localScale = new Vector3(1f / 0.36f, 1f / 0.61f, 1f / 0.018f);
                 var text = label.AddComponent<TextMesh>();
                 text.text = "ОСТОРОЖНО:\nУТЕЧКА\nПАМЯТИ";
                 text.anchor = TextAnchor.MiddleCenter;
                 text.alignment = TextAlignment.Center;
                 text.fontSize = 48;
-                text.characterSize = 0.003f;
+                text.fontStyle = FontStyle.Bold;
+                text.characterSize = 0.0055f;
                 text.color = Color.black;
             }
 
@@ -1505,6 +1506,19 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             CaptureLivingCorridor();
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Capture Living Corridor and Main")]
+        public static void CaptureLivingCorridorAndMain()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildLivingCorridorProps();
+            ConfigureStaticGI();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            CaptureLivingCorridor();
+            CaptureScreenshots();
         }
 
         private static void CaptureLivingCorridor()
