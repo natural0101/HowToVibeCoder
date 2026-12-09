@@ -38,6 +38,14 @@ namespace HowToVibeCoder.Editor
             if (!condition) throw new InvalidOperationException(description);
             report.checks.Add(description);
         }
+        static bool SameAudio(AudioClip expected, AudioClip actual)
+        {
+            if (!expected || !actual || expected.samples != actual.samples || expected.channels != actual.channels || expected.frequency != actual.frequency) return false;
+            if (ReferenceEquals(expected, actual)) return true;
+            var a = new float[expected.samples * expected.channels];
+            var b = new float[a.Length];
+            return expected.GetData(a, 0) && actual.GetData(b, 0) && a.SequenceEqual(b);
+        }
         static void OnLog(string text, string stack, LogType type)
         {
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) report.errors.Add(text + "\n" + stack);
@@ -139,6 +147,21 @@ namespace HowToVibeCoder.Editor
                 Check(first.timeSamples > 0 && second.timeSamples > first.timeSamples, "Independent pitches produce distinct real sample rates");
                 Check(Math.Abs(second.volume - first.volume * 2f) < .001f, "Overlapping 2D sounds keep independent volume scales");
                 first.Stop(); second.Stop();
+                var loadSfx = typeof(StudioAudioSystem).GetMethod("LoadSfxClip", BindingFlags.NonPublic | BindingFlags.Instance);
+                var loadExact = typeof(StudioAudioSystem).GetMethod("TryLoadSfxExact", BindingFlags.NonPublic | BindingFlags.Static);
+                foreach (string name in new[] { "belt_whip", "galley_whack", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch" })
+                {
+                    var source = (AudioClip)loadExact.Invoke(null, new object[] { name });
+                    if (source == null && (name.EndsWith("_02") || name.EndsWith("_03"))) continue;
+                    Check(SameAudio(source, (AudioClip)loadSfx.Invoke(A, new object[] { name })), name + " uses its unmodified source clip");
+                }
+                foreach (var pair in new[] { ("solder_zap", "solder_sizzle"), ("bait_deploy", "macbook_bait"), ("toilet_flush", "water_splash"), ("slot_win_fanfare", "tarot_cash") })
+                {
+                    var expected = (AudioClip)loadExact.Invoke(null, new object[] { pair.Item1 }) ?? (AudioClip)loadExact.Invoke(null, new object[] { pair.Item2 });
+                    Check(SameAudio(expected, (AudioClip)loadSfx.Invoke(A, new object[] { pair.Item1 })), pair.Item1 + " resolves its authored clip or clean fallback");
+                }
+                var resolveSfx = typeof(StudioAudioSystem).GetMethod("ResolvePlaybackSfx", BindingFlags.NonPublic | BindingFlags.Instance);
+                Check(resolveSfx.Invoke(A, new object[] { "__missing_audio_regression_fixture__" }) == null, "Missing SFX returns null instead of a synthesized beep");
                 A.PlaySfx("glass_break");
                 Check(Sources2.Any(s => s.isPlaying && s.clip && s.clip.name == "glass_break" && s.clip.length > 1f), "Glass resolves the real 1.3-second shatter asset, never a procedural beep");
                 var overrideClip = A.LoadVoClip("vo_comic_1", "ru");
