@@ -4,6 +4,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,13 +37,18 @@ namespace HowToVibeCoder.Floor2
         private const float CooldownSeconds = 4.5f;
         private const float HallucinationChance = 0.65f; // High fun rate in Floor 2 prototype
 
-        private static readonly Color32 CardBg      = new Color32(16, 20, 28, 240);
-        private static readonly Color32 HeaderBg    = new Color32(24, 31, 44, 255);
-        private static readonly Color32 BtnBg       = new Color32(32, 42, 60, 255);
-        private static readonly Color32 TextPrimary = new Color32(244, 246, 250, 255);
-        private static readonly Color32 TextMuted   = new Color32(164, 176, 196, 255);
-        private static readonly Color32 AccentGreen = new Color32(74, 222, 128, 255);
-        private static readonly Color32 AccentAmber = new Color32(245, 194, 92, 255);
+        // Indie cardstock palette (matches GameUIManager.cs)
+        private static readonly Color32 ScrimColor  = new Color32(18, 15, 13, 108);
+        private static readonly Color32 IndieInk    = new Color32(20, 17, 15, 255);
+        private static readonly Color32 IndieMuted  = new Color32(82, 70, 58, 255);
+        private static readonly Color32 IndieCream  = new Color32(250, 243, 224, 255);
+        private static readonly Color32 IndieAmber  = new Color32(255, 174, 26, 255);
+        private static readonly Color32 IndieDanger = new Color32(162, 42, 34, 255);
+
+        private readonly Dictionary<string, Sprite> _indieSprites = new Dictionary<string, Sprite>();
+        private Font _heavyFont;
+        private Font _boldFont;
+        private Font _bodyFont;
 
         private Canvas _canvas;
         private GameObject _menuRoot;
@@ -117,8 +123,8 @@ namespace HowToVibeCoder.Floor2
                 if (_hudChipText != null)
                 {
                     _hudChipText.text = _cooldown > 0.05f
-                        ? LocalizationDB.FormatT("Q — ИИ-промпт (кэш {0:0.0}с)", "Q — AI Prompt (cache {0:0.0}s)", _cooldown)
-                        : LocalizationDB.T("Q — Вайбкод-промпт в прод", "Q — VibeCode Prompt to Prod");
+                        ? LocalizationDB.FormatT("ИИ-промпт (кэш {0:0.0}с)", "AI Prompt (cache {0:0.0}s)", _cooldown)
+                        : LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod");
                 }
             }
 
@@ -596,120 +602,318 @@ namespace HowToVibeCoder.Floor2
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
 
-            // Subtle corner HUD chip (modern 2026 pill, zero AI-slop)
-            _hudChipRoot = new GameObject("VibeCodeHudChip");
-            _hudChipRoot.transform.SetParent(canvasGo.transform, false);
-            var chipImg = _hudChipRoot.AddComponent<Image>();
-            chipImg.color = new Color32(16, 20, 28, 210);
-            var chipRt = _hudChipRoot.GetComponent<RectTransform>();
-            chipRt.anchorMin = chipRt.anchorMax = new Vector2(1f, 0f);
-            chipRt.pivot = new Vector2(1f, 0f);
-            chipRt.anchoredPosition = new Vector2(-28f, 118f);
-            chipRt.sizeDelta = new Vector2(316f, 44f);
-            _hudChipText = MakeText(_hudChipRoot.transform, "ChipText",
-                LocalizationDB.T("Q — Вайбкод-промпт в прод", "Q — VibeCode Prompt to Prod"),
-                15, AccentGreen, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Stretch(_hudChipText.rectTransform, 12f, 4f);
+            // Corner HUD chip: indie_btn_amber.png + physical Q indie_keycap.png badge (zero flat dark boxes)
+            _hudChipRoot = CreateIndieSliced(canvasGo.transform, "VibeCodeHudChip",
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28),
+                new Vector2(-28f, 114f), new Vector2(356f, 58f),
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f));
+            _hudChipRoot.GetComponent<Image>().raycastTarget = false;
 
-            // Centered 2026 corporate AI prompt card (clean slate, zero Outline green-bleed)
+            var qCap = CreateIndieKeycap(_hudChipRoot.transform, "Q", 38f, out float qCapW);
+            var qCapRt = qCap.GetComponent<RectTransform>();
+            qCapRt.anchorMin = qCapRt.anchorMax = qCapRt.pivot = new Vector2(0f, 0.5f);
+            qCapRt.anchoredPosition = new Vector2(16f, 3f);
+
+            _hudChipText = MakeText(_hudChipRoot.transform, "ChipText",
+                LocalizationDB.T("Вайбкод-промпт в прод", "VibeCode Prompt to Prod"),
+                16, IndieInk, GetHeavyFont(), TextAnchor.MiddleLeft);
+            SetRect(_hudChipText.rectTransform, Vector2.zero, Vector2.one,
+                new Vector2(24f + qCapW, 8f), new Vector2(-18f, -2f));
+
+            // Full-screen translucent warm scrim holding the hand-crafted indie cardstock modal
             _menuRoot = new GameObject("VibeCodePromptMenu");
             _menuRoot.transform.SetParent(canvasGo.transform, false);
-            var cardImg = _menuRoot.AddComponent<Image>();
-            cardImg.color = new Color32(18, 22, 30, 248);
-            var cardRt = _menuRoot.GetComponent<RectTransform>();
-            cardRt.anchorMin = cardRt.anchorMax = cardRt.pivot = new Vector2(0.5f, 0.5f);
-            cardRt.anchoredPosition = new Vector2(0f, 18f);
-            cardRt.sizeDelta = new Vector2(640f, 396f);
+            var menuRt = _menuRoot.AddComponent<RectTransform>();
+            menuRt.anchorMin = Vector2.zero;
+            menuRt.anchorMax = Vector2.one;
+            menuRt.offsetMin = Vector2.zero;
+            menuRt.offsetMax = Vector2.zero;
+            var scrimImg = _menuRoot.AddComponent<Image>();
+            scrimImg.color = ScrimColor;
+            scrimImg.raycastTarget = true;
 
-            var topBar = new GameObject("TopAccentBar");
-            topBar.transform.SetParent(_menuRoot.transform, false);
-            topBar.AddComponent<Image>().color = AccentGreen;
-            var barRt = topBar.GetComponent<RectTransform>();
-            barRt.anchorMin = new Vector2(0f, 1f);
-            barRt.anchorMax = new Vector2(1f, 1f);
-            barRt.pivot = new Vector2(0.5f, 1f);
-            barRt.anchoredPosition = Vector2.zero;
-            barRt.sizeDelta = new Vector2(0f, 3f);
+            // Main 9-sliced cream cardstock modal card (740 x 524)
+            var card = CreateIndieSliced(_menuRoot.transform, "VibeCodeCard",
+                "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
+                new Vector2(0f, 10f), new Vector2(740f, 524f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
 
-            var hdr = new GameObject("Header");
-            hdr.transform.SetParent(_menuRoot.transform, false);
-            hdr.AddComponent<Image>().color = HeaderBg;
-            var hdrRt = hdr.GetComponent<RectTransform>();
-            hdrRt.anchorMin = new Vector2(0f, 1f);
-            hdrRt.anchorMax = new Vector2(1f, 1f);
-            hdrRt.pivot = new Vector2(0.5f, 1f);
-            hdrRt.anchoredPosition = new Vector2(0f, -3f);
-            hdrRt.sizeDelta = new Vector2(0f, 62f);
+            // Diagonal masking tape strips on top-left and bottom-right corners
+            AddIndieTapeStrip(card.transform, "VibeTapeTL", new Vector2(32f, -12f), new Vector2(0f, 1f), 26f, 134f);
+            AddIndieTapeStrip(card.transform, "VibeTapeBR", new Vector2(-34f, 18f), new Vector2(1f, 0f), 24f, 130f);
 
-            var title = MakeText(hdr.transform, "Title",
-                LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ ЭНТРОПИК", "ZERO PROMPT — ENTROPIK AI ASSISTANT"),
-                19, TextPrimary, FontStyle.Bold, TextAnchor.MiddleLeft);
-            SetRect(title.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(22f, 0f), new Vector2(-22f, 0f));
+            // Top header ink pill (indie_btn_ink.png + IndieAmber bold title)
+            var hdrPill = CreateIndieSliced(card.transform, "HeaderPill",
+                "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
+                new Vector2(30f, -24f), new Vector2(540f, 52f),
+                Vector2.up, Vector2.up, Vector2.up);
+            var title = MakeText(hdrPill.transform, "Title",
+                LocalizationDB.T("НУЛЕВОЙ ПРОМПТ — ИИ-АССИСТЕНТ", "ZERO PROMPT — AI ASSISTANT"),
+                19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
+            SetRect(title.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
-            _targetLabel = MakeText(_menuRoot.transform, "TargetLabel", "",
-                15, AccentGreen, FontStyle.Normal, TextAnchor.MiddleLeft);
-            SetRect(_targetLabel.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(22f, -104f), new Vector2(-22f, -72f));
+            // Target readout row with green online dot
+            var targetRow = new GameObject("TargetRow");
+            targetRow.transform.SetParent(card.transform, false);
+            var targetRt = targetRow.AddComponent<RectTransform>();
+            targetRt.anchorMin = new Vector2(0f, 1f);
+            targetRt.anchorMax = new Vector2(1f, 1f);
+            targetRt.pivot = new Vector2(0.5f, 1f);
+            targetRt.offsetMin = new Vector2(34f, -110f);
+            targetRt.offsetMax = new Vector2(-34f, -82f);
 
-            CreatePromptButton(_menuRoot.transform, 0, -118f,
-                LocalizationDB.T("1 — Почини объект (дверь / кофемашина)", "1 — Fix object (door / coffee machine)"));
-            CreatePromptButton(_menuRoot.transform, 1, -184f,
-                LocalizationDB.T("2 — Удали баг (жабычи на этаже)", "2 — Delete bug (floor bug-frogs)"));
-            CreatePromptButton(_menuRoot.transform, 2, -250f,
-                LocalizationDB.T("3 — Оптимизируй (босс / мебель)", "3 — Optimize (boss / furniture)"));
+            CreateIndieIcon(targetRow.transform, "TargetDot", "indie_icon_dot_green.png",
+                new Vector2(0f, 0f), 18f, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
 
-            _statusLabel = MakeText(_menuRoot.transform, "StatusLabel", "",
-                14, AccentAmber, FontStyle.Italic, TextAnchor.MiddleCenter);
-            SetRect(_statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 40f), new Vector2(-20f, 68f));
+            _targetLabel = MakeText(targetRow.transform, "TargetLabel", "",
+                16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            SetRect(_targetLabel.rectTransform, Vector2.zero, Vector2.one, new Vector2(26f, 0f), Vector2.zero);
 
-            var hintLabel = MakeText(_menuRoot.transform, "HintLabel",
-                LocalizationDB.T("1 / 2 / 3 или клик — выполнить    ESC / Q — закрыть", "1 / 2 / 3 or click — execute    ESC / Q — close"),
-                13, TextMuted, FontStyle.Normal, TextAnchor.MiddleCenter);
-            SetRect(hintLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 12f), new Vector2(-20f, 36f));
+            // Kraft paper inset section wrapping the 3 tactile 9-sliced action buttons
+            var actionsWell = CreateIndieSliced(card.transform, "ActionsKraftWell",
+                "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
+                Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
+            var wellRt = actionsWell.GetComponent<RectTransform>();
+            SetRect(wellRt, Vector2.zero, Vector2.one, new Vector2(28f, 114f), new Vector2(-32f, -118f));
+
+            CreatePromptButton(actionsWell.transform, 0, -18f, "1",
+                "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
+                LocalizationDB.T("Почини объект (дверь / кофемашина)", "Fix object (door / coffee machine)"));
+            CreatePromptButton(actionsWell.transform, 1, -104f, "2",
+                "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
+                LocalizationDB.T("Удали баг (жабычи на этаже)", "Delete bug (floor bug-frogs)"));
+            CreatePromptButton(actionsWell.transform, 2, -190f, "3",
+                "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieCream,
+                LocalizationDB.T("Оптимизируй (босс / мебель)", "Optimize (boss / furniture)"));
+
+            // Hallucination risk / cooldown status line
+            _statusLabel = MakeText(card.transform, "StatusLabel", "",
+                15, IndieDanger, GetBoldFont(), TextAnchor.MiddleCenter);
+            _statusLabel.fontStyle = FontStyle.Italic;
+            SetRect(_statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(30f, 76f), new Vector2(-30f, 104f));
+
+            // Footer physical keycap hints bar (1-3 -> выполнить, ESC / Q -> закрыть)
+            var footer = new GameObject("KeycapFooter");
+            footer.transform.SetParent(card.transform, false);
+            var footerRt = footer.AddComponent<RectTransform>();
+            footerRt.anchorMin = new Vector2(0f, 0f);
+            footerRt.anchorMax = new Vector2(1f, 0f);
+            footerRt.pivot = new Vector2(0.5f, 0f);
+            footerRt.offsetMin = new Vector2(30f, 20f);
+            footerRt.offsetMax = new Vector2(-34f, 68f);
+
+            var footerHlg = footer.AddComponent<HorizontalLayoutGroup>();
+            footerHlg.spacing = 12f;
+            footerHlg.childAlignment = TextAnchor.MiddleCenter;
+            footerHlg.childControlWidth = false;
+            footerHlg.childControlHeight = false;
+            footerHlg.childForceExpandWidth = false;
+            footerHlg.childForceExpandHeight = false;
+
+            CreateIndieKeycap(footer.transform, "1–3", 44f, out _);
+            MakeFooterHintLabel(footer.transform, "ExecHint",
+                LocalizationDB.T("выполнить", "execute"));
+
+            var spacer = new GameObject("Spacer");
+            spacer.transform.SetParent(footer.transform, false);
+            spacer.AddComponent<RectTransform>().sizeDelta = new Vector2(32f, 10f);
+
+            CreateIndieKeycap(footer.transform, "ESC / Q", 44f, out _);
+            MakeFooterHintLabel(footer.transform, "CloseHint",
+                LocalizationDB.T("закрыть", "close"));
 
             _menuRoot.SetActive(false);
         }
 
-        private void CreatePromptButton(Transform parent, int idx, float topY, string label)
+        private void CreatePromptButton(Transform parent, int idx, float topY, string keyLabel,
+            string spriteFile, Vector4 border, Color32 textColor, string label)
         {
-            var go = new GameObject($"PromptBtn_{idx}");
-            go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>();
-            img.color = BtnBg;
+            var go = CreateIndieSliced(parent, $"PromptBtn_{idx}", spriteFile, border,
+                new Vector2(0f, topY), new Vector2(-36f, 74f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f));
+            var img = go.GetComponent<Image>();
             var btn = go.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
             btn.targetGraphic = img;
             btn.onClick.AddListener(() => ExecutePrompt(idx));
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, topY);
-            rt.sizeDelta = new Vector2(-44f, 54f);
+            go.AddComponent<MenuButtonHighlight>().ConfigureIndieJuice(0f);
 
-            var txt = MakeText(go.transform, "Label", label, 17, TextPrimary, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Stretch(txt.rectTransform, 18f, 4f);
+            var cap = CreateIndieKeycap(go.transform, keyLabel, 44f, out float capW);
+            var capRt = cap.GetComponent<RectTransform>();
+            capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0f, 0.5f);
+            capRt.anchoredPosition = new Vector2(20f, 3f);
+
+            var txt = MakeText(go.transform, "Label", label, 18, textColor, GetHeavyFont(), TextAnchor.MiddleLeft);
+            SetRect(txt.rectTransform, Vector2.zero, Vector2.one,
+                new Vector2(32f + capW, 10f), new Vector2(-22f, -4f));
         }
 
-        private static Text MakeText(Transform parent, string name, string content, int size, Color32 color, FontStyle style, TextAnchor align)
+        // ============================================================
+        // Indie Cardstock Helpers (matching GameUIManager.cs)
+        // ============================================================
+        private Font GetHeavyFont()
+        {
+            if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
+            if (_heavyFont == null)
+                _heavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf")
+                          ?? RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
+                          ?? LocalizationDB.GetGameplayFont();
+            return _heavyFont;
+        }
+
+        private Font GetBoldFont()
+        {
+            if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
+            if (_boldFont == null)
+                _boldFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
+                         ?? GetHeavyFont();
+            return _boldFont;
+        }
+
+        private Font GetBodyFont()
+        {
+            if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
+            if (_bodyFont == null)
+                _bodyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Medium.ttf")
+                         ?? GetBoldFont();
+            return _bodyFont;
+        }
+
+        private Sprite GetIndieSprite(string fileName, Vector4 border)
+        {
+            string key = fileName + "_" + border.x + "_" + border.y;
+            if (_indieSprites.TryGetValue(key, out var cached) && cached != null) return cached;
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", fileName);
+            if (tex == null) return null;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            _indieSprites[key] = sp;
+            return sp;
+        }
+
+        private GameObject CreateIndieSliced(Transform parent, string name, string spriteFile, Vector4 border,
+            Vector2 pos, Vector2 size, Vector2 ancMin, Vector2 ancMax, Vector2 pivot)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            var sp = GetIndieSprite(spriteFile, border);
+            if (sp != null)
+            {
+                img.sprite = sp;
+                img.type = Image.Type.Sliced;
+                float vSum = border.y + border.w;
+                float hSum = border.x + border.z;
+                float ppu = 1f;
+                if (vSum > size.y - 12f && size.y > 16f) ppu = Mathf.Max(ppu, vSum / (size.y - 12f));
+                if (hSum > size.x - 12f && size.x > 16f) ppu = Mathf.Max(ppu, hSum / (size.x - 12f));
+                img.pixelsPerUnitMultiplier = ppu;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = IndieCream;
+            }
+            var rt = img.rectTransform;
+            rt.anchorMin = ancMin;
+            rt.anchorMax = ancMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return go;
+        }
+
+        private Image CreateIndieIcon(Transform parent, string name, string iconFile, Vector2 pos, float size,
+            Vector2 anchor, Vector2 pivot)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = GetIndieSprite(iconFile, Vector4.zero);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = pivot;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(size, size);
+            return img;
+        }
+
+        private void AddIndieTapeStrip(Transform parent, string name, Vector2 pos, Vector2 anchor, float angleDeg, float width = 148f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = GetIndieSprite("indie_tape.png", Vector4.zero);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(width, width * 0.25f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+        }
+
+        private GameObject CreateIndieKeycap(Transform parent, string keyLabel, float height, out float measuredWidth)
+        {
+            var cap = CreateIndieSliced(parent, "Key_" + keyLabel, "indie_keycap.png", new Vector4(18, 28, 20, 18),
+                Vector2.zero, new Vector2(54f, height), Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+            cap.GetComponent<Image>().raycastTarget = false;
+
+            var txtGo = new GameObject("KeyText");
+            txtGo.transform.SetParent(cap.transform, false);
+            var txt = txtGo.AddComponent<Text>();
+            txt.text = keyLabel;
+            txt.font = GetHeavyFont();
+            txt.fontSize = height < 42f ? 15 : 16;
+            txt.color = IndieInk;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.raycastTarget = false;
+
+            float textW = Mathf.Ceil(txt.preferredWidth);
+            measuredWidth = Mathf.Clamp(textW + 34f, height + 6f, 136f);
+            cap.GetComponent<RectTransform>().sizeDelta = new Vector2(measuredWidth, height);
+
+            var trt = txt.rectTransform;
+            trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(0.5f, 0.5f);
+            trt.anchoredPosition = new Vector2(-1f, 4f);
+            trt.sizeDelta = new Vector2(measuredWidth - 12f, height - 14f);
+
+            return cap;
+        }
+
+        private Text MakeFooterHintLabel(Transform parent, string name, string content)
+        {
+            var t = MakeText(parent, name, content, 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float w = Mathf.Ceil(t.preferredWidth) + 8f;
+            t.rectTransform.sizeDelta = new Vector2(Mathf.Max(60f, w), 36f);
+            return t;
+        }
+
+        private static Text MakeText(Transform parent, string name, string content, int size, Color32 color, Font font, TextAnchor align)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Text>();
-            t.font = LocalizationDB.GetGameplayFont();
+            t.font = font != null ? font : LocalizationDB.GetGameplayFont();
             t.text = content;
             t.fontSize = size;
-            t.fontStyle = style;
             t.color = color;
             t.alignment = align;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
             return t;
-        }
-
-        private static void Stretch(RectTransform rt, float padX, float padY)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(padX, padY);
-            rt.offsetMax = new Vector2(-padX, -padY);
         }
 
         private static void SetRect(RectTransform rt, Vector2 min, Vector2 max, Vector2 offsetMin, Vector2 offsetMax)
