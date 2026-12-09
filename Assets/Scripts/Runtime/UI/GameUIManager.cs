@@ -443,11 +443,11 @@ namespace HowToVibeCoder.UI
             var gsm = GameStateManager.Instance;
             foreach (var kv in _panels)
             {
-                if (kv.Value != null) kv.Value.SetActive(kv.Key == screen);
+                if (kv.Value != null) kv.Value.SetActive(kv.Key == screen && (screen != GameScreen.Playing || !DeveloperConsoleController.IsOpen));
             }
             if (_crosshairDot != null)
             {
-                _crosshairDot.gameObject.SetActive(screen == GameScreen.Playing);
+                _crosshairDot.gameObject.SetActive(screen == GameScreen.Playing && !DeveloperConsoleController.IsOpen);
             }
 
             if (screen == GameScreen.MainMenu)
@@ -547,6 +547,15 @@ namespace HowToVibeCoder.UI
         {
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
+
+            if (gsm.CurrentScreen == GameScreen.Playing)
+            {
+                bool hudVisible = !DeveloperConsoleController.IsOpen;
+                if (_panels.TryGetValue(GameScreen.Playing, out var playingPanel) && playingPanel != null && playingPanel.activeSelf != hudVisible)
+                    playingPanel.SetActive(hudVisible);
+                if (_crosshairDot != null && _crosshairDot.gameObject.activeSelf != hudVisible)
+                    _crosshairDot.gameObject.SetActive(hudVisible);
+            }
 
             if (_bannerTimer > 0f && gsm.CurrentScreen == GameScreen.Playing)
             {

@@ -631,7 +631,7 @@ namespace HowToVibeCoder.Editor
                 doorPivot.SetParent(zone, false);
                 doorPivot.position = new Vector3(-9.85f, 0f, stallDivZ[s] + 0.26f);
                 doorPivot.rotation = Quaternion.Euler(0f, s == 1 ? -22f : 0f, 0f); // Middle stall slightly ajar!
-                CreateBox(doorPivot, $"WC_StallDoor_{s}", new Vector3(0f, 1.16f, 0.49f), new Vector3(0.04f, 1.94f, 0.94f), mats["hpl_stall"], true);
+                CreateBox(doorPivot, $"WC_StallDoor_{s}", new Vector3(0f, 1.16f, 0.515f), new Vector3(0.04f, 1.94f, 0.99f), mats["hpl_stall"], true);
                 CreateBox(doorPivot, $"WC_StallHandle_{s}", new Vector3(0.035f, 1.05f, 0.86f), new Vector3(0.03f, 0.12f, 0.04f), mats["stainless"], false);
                 CreateCylinder(doorPivot, $"WC_StallLock_{s}", new Vector3(0.028f, 1.18f, 0.86f), new Vector3(0.045f, 0.015f, 0.045f), mats["brass"]);
 

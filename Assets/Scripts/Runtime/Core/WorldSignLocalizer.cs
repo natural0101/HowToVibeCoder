@@ -380,7 +380,7 @@ namespace HowToVibeCoder.Core
                         text.fontSize = 100;
                         text.characterSize = 0.031f;
                         text.fontStyle = FontStyle.Bold;
-                        text.color = layer == 0 ? new Color(0.96f, 0.80f, 0.42f) : new Color(0.55f, 0.36f, 0.12f);
+                        text.color = layer == 0 ? new Color(0.72f, 0.50f, 0.14f) : new Color(0.22f, 0.13f, 0.03f);
                         _entranceLocalizedLayers.Add(text);
                     }
                 }
