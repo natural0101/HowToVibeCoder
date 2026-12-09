@@ -15,3 +15,4 @@ DONE: Расширен silent standalone QA-сценарий: лифт, комн
 DONE: Скрыта рейка вывески, повышен контраст F2/F3, исправлен бренд и расширен standalone-аудит; Roslyn Runtime/Editor проверены, визуальный и EXE-прогон не выполнялись.
 
 DONE: Исправлены HUD при открытой консоли, контраст EN/ZH вывески, примыкание дверей кабин и EN-локализация; Roslyn Runtime/Editor и JSON проверены, живой визуальный и EXE-прогон не выполнены.
+DONE: Expanded silent campaign audit with framing, settings, signage, UI, weapon-hit and guarded save/load checks; Roslyn runtime compilation passed, standalone execution and visual verification remain pending.
