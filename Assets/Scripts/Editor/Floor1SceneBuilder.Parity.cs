@@ -588,9 +588,9 @@ namespace HowToVibeCoder.Editor
             Piece("ReaderPost",-9.22f,.52f,-3.35f,.15f,.98f,.13f,steel);
             Piece("BadgeReader",-9.22f,1.04f,-3.35f,.20f,.12f,.16f,graphite);
             Piece("BadgeReaderLED",-9.22f,1.106f,-3.35f,.11f,.008f,.024f,coldLedMat);
-            foreach(float x in new[]{-6.11f,-5.69f})
+            foreach(float x in new[]{-4.81f,-4.39f})
                 Tube("ExitDropRod",new Vector3(x,gy+2.76f,-.08f),new Vector3(x,gy+3.46f,-.08f),.015f,steel);
-            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-5.90f,gy+2.66f,-.09f),0,.55f,.20f,mats);
+            ArchPlate(root,"ExitBlade","ВЫХОД",new Vector3(-4.60f,gy+2.66f,-.09f),0,.55f,.20f,mats);
             foreach(float x in new[]{-6.59f,-6.29f}) Piece("TrayRail",x,3.14f,2.18f,.027f,.068f,2.95f,graphite);
             for(int i=0;i<10;i++) Piece("TrayRung",-6.44f,3.12f,.78f+.30f*i,.30f,.022f,.035f,graphite);
             CreatePointLight(root,"StreetGlazingFill",new Vector3(-9.55f,gy+2.42f,2.63f),new Color(.42f,.62f,1),4,5.2f);
@@ -1294,7 +1294,7 @@ namespace HowToVibeCoder.Editor
                     face=new Vector3(side*9.60f,3.55f,8.05f)-text.transform.forward*.128f;
                 }
                 if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
-                if(old.name=="ExitBlade")face=new Vector3(-5.90f,-3.8f+2.66f,-.09f);
+                if(old.name=="ExitBlade")face=new Vector3(-4.60f,-3.8f+2.66f,-.09f);
                 records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,text.transform.eulerAngles.y,w,h));
             }
             foreach(var record in records)
@@ -1313,7 +1313,7 @@ namespace HowToVibeCoder.Editor
             for(int i=0;i<exitRods.Length;i++)
             {
                 var rod=exitRods[i];
-                var p=rod.position;p.x=i==0 ? -6.11f : -5.69f;p.z=-.08f;p.y=-3.8f+(2.76f+3.46f)*.5f;rod.position=p;
+                var p=rod.position;p.x=i==0 ? -4.81f : -4.39f;p.z=-.08f;p.y=-3.8f+(2.76f+3.46f)*.5f;rod.position=p;
                 var scale=rod.localScale;scale.y=.35f;rod.localScale=scale;
             }
             var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture");

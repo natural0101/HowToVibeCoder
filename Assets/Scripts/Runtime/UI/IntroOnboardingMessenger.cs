@@ -48,7 +48,7 @@ namespace HowToVibeCoder.UI
                 "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
                 "09:00",
                 "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
-                "Welcome to ENTROPIK Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
+                "Welcome to ENTROPIC Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
                 "欢迎来到熵控大厦。您真的是1998年这片地皮上电子厂的股东吗？",
                 4.0f),
             new ChatBeat(
@@ -80,7 +80,7 @@ namespace HowToVibeCoder.UI
                 "СИСТЕМА ДОСТУПА", "ACCESS SYSTEM", "门禁系统",
                 "09:02",
                 "ПРОПУСК ВЫДАН — ЭТАЖ 1 «ЭНТРОПИК» — СМЕНА НАЧАТА",
-                "BADGE ISSUED — FLOOR 1 'ENTROPIK' — SHIFT STARTED",
+                "BADGE ISSUED — FLOOR 1 'ENTROPIC' — SHIFT STARTED",
                 "门禁卡已发放 — 第1层“熵控大厦” — 开始行动",
                 2.2f),
         };
@@ -147,7 +147,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(34f, -24f), new Vector2(540f, 52f),
                 Vector2.up, Vector2.up, Vector2.up);
             _headerTitle = MakeText(headerPill.transform, "Title",
-                LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK — WORKSPACE CHAT", "ENTROPIK — 企业聊天"),
+                LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "ENTROPIC — 企业聊天"),
                 19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
@@ -264,7 +264,7 @@ namespace HowToVibeCoder.UI
             if (_headerTitle != null)
             {
                 _headerTitle.font = GetHeavyFont();
-                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIK — WORKSPACE CHAT", "ENTROPIK — 企业聊天");
+                _headerTitle.text = LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "ENTROPIC — 企业聊天");
             }
             if (_headerSub != null)
             {

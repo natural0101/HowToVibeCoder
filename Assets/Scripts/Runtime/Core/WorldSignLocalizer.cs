@@ -50,6 +50,8 @@ namespace HowToVibeCoder.Core
         private readonly List<GameObject> _entranceLetters = new List<GameObject>();
         private readonly List<bool> _entranceLetterStates = new List<bool>();
         private readonly List<TextMesh> _entranceLocalizedLayers = new List<TextMesh>();
+        private GameObject _entranceRail;
+        private bool _entranceRailState;
         private bool _scanned;
         // Only localized slots need mutable materials. Keep ordinary meshes shared.
         private readonly Dictionary<Material, Material> _localizedMaterialCopies = new Dictionary<Material, Material>();
@@ -123,6 +125,18 @@ namespace HowToVibeCoder.Core
         private static readonly Dictionary<string, (string En, string Zh)> WorldTextOverrides = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
             { "02  ДИЗАЙН И ПРОДУКТ", ("02  DESIGN AND PRODUCT", "02  设计与产品") },
+            { "OPEN-SPACE / ПРОДУКТ", ("OPEN SPACE / PRODUCT", "开放办公区 / 产品") },
+            { "OPEN-SPACE / РАЗРАБОТКА", ("OPEN SPACE / DEVELOPMENT", "开放办公区 / 开发") },
+            { "РЕСЕПШЕН / HR-ИНТЕЙК", ("RECEPTION / HR INTAKE", "前台 / 人事接待") },
+            { "РЕСЕПШЕН / HR-БУТИК", ("RECEPTION / HR BOUTIQUE", "前台 / 人事专区") },
+            { "ПЕРЕГОВОРНАЯ «ПРОД»", ("PRODUCT MEETING ROOM", "产品会议室") },
+            { "КУХНЯ / КОФЕ-ПОИНТ", ("KITCHEN / COFFEE POINT", "厨房 / 咖啡区") },
+            { "САНУЗЕЛ / WC", ("RESTROOM / WC", "卫生间 / WC") },
+            { "WC / САНУЗЕЛ", ("WC / RESTROOM", "WC / 卫生间") },
+            { "ЛАУНЖ И КУХНЯ", ("LOUNGE AND KITCHEN", "休息区与厨房") },
+            { "ЛАУНЖ И ОТДЫХ", ("LOUNGE / BREAK AREA", "休息区") },
+            { "АРХИВ И ПРИНТ-ЗОНА", ("ARCHIVE / PRINT AREA", "档案室 / 打印区") },
+            { "ОСТОРОЖНО:\nУТЕЧКА\nПАМЯТИ", ("CAUTION:\nMEMORY\nLEAK", "注意：\n内存\n泄漏") },
             { "АРХИВ КАНДИДАТОВ", ("CANDIDATE ARCHIVE", "候选人档案") },
             { "СОБЕСЕДОВАНИЯ", ("INTERVIEWS", "面试区") },
             { "ПИТЧ-АРЕНА", ("PITCH ARENA", "提案区") },
@@ -224,6 +238,7 @@ namespace HowToVibeCoder.Core
 
         private void OnDestroy()
         {
+            if (_entranceRail) _entranceRail.SetActive(_entranceRailState);
             for (int i = 0; i < _entranceLetters.Count; i++)
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(_entranceLetterStates[i]);
             foreach (var layer in _entranceLocalizedLayers)
@@ -343,6 +358,8 @@ namespace HowToVibeCoder.Core
             var entrance = GameObject.Find("Entropic3DSignRoot");
             if (entrance != null)
             {
+                var rail = entrance.transform.Find("SignMountingRail");
+                if (rail) { _entranceRail = rail.gameObject; _entranceRailState = rail.gameObject.activeSelf; }
                 foreach (Transform child in entrance.transform)
                     if (child.name.StartsWith("Letter3D_", StringComparison.Ordinal))
                     {
@@ -356,14 +373,14 @@ namespace HowToVibeCoder.Core
                     {
                         var go = new GameObject("LocalizedEntranceLettering_" + layer);
                         go.transform.SetParent(entrance.transform, false);
-                        go.transform.localPosition = new Vector3(0f, 0f, -0.075f + layer * 0.012f);
+                        go.transform.localPosition = new Vector3(0f, -0.02f, -0.082f + layer * 0.008f);
                         var text = go.AddComponent<TextMesh>();
                         text.anchor = TextAnchor.MiddleCenter;
                         text.alignment = TextAlignment.Center;
                         text.fontSize = 100;
-                        text.characterSize = 0.045f;
+                        text.characterSize = 0.031f;
                         text.fontStyle = FontStyle.Bold;
-                        text.color = layer == 0 ? new Color(0.93f, 0.78f, 0.50f) : new Color(0.53f, 0.35f, 0.13f);
+                        text.color = layer == 0 ? new Color(0.96f, 0.80f, 0.42f) : new Color(0.55f, 0.36f, 0.12f);
                         _entranceLocalizedLayers.Add(text);
                     }
                 }
@@ -477,6 +494,7 @@ namespace HowToVibeCoder.Core
             string suffix = isZh ? "_zh.png" : (isEn ? "_en.png" : "_ru.png");
 
             bool localizedEntrance = isEn || isZh;
+            if (_entranceRail) _entranceRail.SetActive(!localizedEntrance && _entranceRailState);
             for (int i = 0; i < _entranceLetters.Count; i++)
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(!localizedEntrance && _entranceLetterStates[i]);
             foreach (var text in _entranceLocalizedLayers)
@@ -485,6 +503,7 @@ namespace HowToVibeCoder.Core
                 text.gameObject.SetActive(localizedEntrance);
                 if (!localizedEntrance) continue;
                 text.font = LocalizationDB.GetWorldFont();
+                text.characterSize = isZh ? 0.035f : 0.031f;
                 text.text = isZh ? "熵控" : "ENTROPIC";
                 var renderer = text.GetComponent<MeshRenderer>();
                 if (renderer && text.font) renderer.sharedMaterial = text.font.material;
