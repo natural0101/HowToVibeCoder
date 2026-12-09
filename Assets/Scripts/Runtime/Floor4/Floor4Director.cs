@@ -81,7 +81,8 @@ namespace HowToVibeCoder.Floor4
                 {
                     _tacticalHintShown = true;
                     Banner("Финал готов! Нажми K — Тактический пакет СБ ($1200: фулл HP, расходники, сброс СБ/Техдолга) или входи в архив NDA.",
-                        "Finale ready! Press K for SB Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.");
+                        "Finale ready! Press K for SB Tactical Kit ($1200: full HP, consumables, zero heat) or enter the NDA archive.",
+                        "最终战已就绪！按 K 购买安保战术包（$1200：回满生命值、补充消耗品、清零安保警戒和技术债），或进入 NDA 档案室。");
                 }
                 if (GameInput.GetKeyDown(KeyCode.K))
                 {
@@ -94,7 +95,7 @@ namespace HowToVibeCoder.Floor4
             var g = GameStateManager.Instance;
             if (g == null || !g.TrySpendCash(TacticalPrepCost))
             {
-                Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SB Tactical Kit ($1200).");
+                Banner("Недостаточно кэша для тактического пакета СБ ($1200).", "Not enough cash for SB Tactical Kit ($1200).", "资金不足，无法购买安保战术包（$1200）。");
                 return false;
             }
             var player = PlayerFPSController.Instance;
@@ -113,7 +114,8 @@ namespace HowToVibeCoder.Floor4
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
             Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",
-                "SB Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!");
+                "SB Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
+                "已发放安保战术包：生命值和体力恢复至 100%，消耗品已补充，技术债清零！");
             return true;
         }
         public void Briefing()
@@ -128,7 +130,7 @@ namespace HowToVibeCoder.Floor4
             if (index < 0 || index > 2) return;
             bool firstRead = (AuditMask & (1 << index)) == 0;
             AuditMask |= 1 << index;
-            if (firstRead) GameStateManager.Instance?.AddCash(ScaleFloor4Payout(450), LocalizationDB.T("Журнал аудита изучен", "Audit log analyzed"));
+            if (firstRead) GameStateManager.Instance?.AddCash(ScaleFloor4Payout(450), LocalizationDB.T("Журнал аудита изучен", "Audit log analyzed", "已分析审计日志"));
             switch (index)
             {
                 case 0: Banner("Журнал 1/3: личные биоключи сотрудников не покидали сейф. Входы подписаны исправно.", "Log 1/3: employee biometric keys never left the safe. Personal sign-ins have valid signatures.", "日志 1/3：员工生物密钥从未离开保险柜。个人登录签名有效。"); break;
@@ -151,7 +153,7 @@ namespace HowToVibeCoder.Floor4
         {
             if (index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
             KeyMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick");
-            GameStateManager.Instance?.AddCash(ScaleFloor4Payout(550), LocalizationDB.T("Биоключ получен", "Biometric key acquired"));
+            GameStateManager.Instance?.AddCash(ScaleFloor4Payout(550), LocalizationDB.T("Биоключ получен", "Biometric key acquired", "已获得生物密钥"));
             return true;
         }
         public void VerifyIdentity()

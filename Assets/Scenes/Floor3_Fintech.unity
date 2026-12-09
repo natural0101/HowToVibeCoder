@@ -20,10 +20,10 @@ RenderSettings:
   m_FogDensity: 0.008
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.44705883, g: 0.5254902, b: 0.59607846, a: 1}
-  m_AmbientEquatorColor: {r: 0.42352942, g: 0.47843137, b: 0.5411765, a: 1}
-  m_AmbientGroundColor: {r: 0.25882354, g: 0.2901961, b: 0.3372549, a: 1}
-  m_AmbientIntensity: 1.25
+  m_AmbientSkyColor: {r: 0.62, g: 0.65, b: 0.68, a: 1}
+  m_AmbientEquatorColor: {r: 0.49, g: 0.52, b: 0.55, a: 1}
+  m_AmbientGroundColor: {r: 0.34, g: 0.36, b: 0.39, a: 1}
+  m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
@@ -11893,7 +11893,7 @@ Transform:
   m_GameObject: {fileID: 186648321}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11, y: 3.6, z: 10}
+  m_LocalPosition: {x: -11, y: 2.7, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11909,9 +11909,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -46556,11 +46556,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
-  m_Color: {r: 0.64, g: 0.76, b: 0.82, a: 1}
-  m_Intensity: 1.24
-  m_Range: 13
-  m_SpotAngle: 112
-  m_InnerSpotAngle: 78
+  m_Color: {r: 1, g: 0.96, b: 0.9, a: 1}
+  m_Intensity: 5
+  m_Range: 9
+  m_SpotAngle: 110
+  m_InnerSpotAngle: 68.2
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -46619,7 +46619,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616992935}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 1.80968624e-17, y: 0.955329069, z: -0.295544192, w: 5.84970343e-17}
   m_LocalPosition: {x: -20, y: 4.1, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -53788,7 +53788,7 @@ Transform:
   m_GameObject: {fileID: 719348905}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 3.6, z: 0}
+  m_LocalPosition: {x: 11, y: 2.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -53804,9 +53804,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -56070,7 +56070,7 @@ GameObject:
   m_Component:
   - component: {fileID: 756398265}
   m_Layer: 0
-  m_Name: F3_NightMoscowCity
+  m_Name: F3_NightCitySkyline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -59955,7 +59955,7 @@ Transform:
   m_GameObject: {fileID: 826939038}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11, y: 3.6, z: 0}
+  m_LocalPosition: {x: -11, y: 2.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -59971,9 +59971,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -72183,7 +72183,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1044659708}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9527773, z: -0.3036698, w: 0}
+  m_LocalRotation: {x: 2.3432602e-17, y: 0.923879533, z: -0.382683432, w: 5.65713056e-17}
   m_LocalPosition: {x: -18, y: 4.3, z: -21.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -72229,11 +72229,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
-  m_Color: {r: 0.8, g: 0.91, b: 1, a: 1}
-  m_Intensity: 7.5
-  m_Range: 5
-  m_SpotAngle: 70
-  m_InnerSpotAngle: 43.4
+  m_Color: {r: 1, g: 0.96, b: 0.9, a: 1}
+  m_Intensity: 6.5
+  m_Range: 7.5
+  m_SpotAngle: 108
+  m_InnerSpotAngle: 66.96
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -74832,7 +74832,7 @@ GameObject:
   - component: {fileID: 1078191350}
   - component: {fileID: 1078191352}
   m_Layer: 0
-  m_Name: RackAmberHeat
+  m_Name: RackAisleFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74848,9 +74848,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.33, b: 0.08, a: 1}
-  m_Intensity: 2.7899997
-  m_Range: 5
+  m_Color: {r: 1, g: 0.85, b: 0.68, a: 1}
+  m_Intensity: 3
+  m_Range: 6.2
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -74912,7 +74912,7 @@ Transform:
   m_GameObject: {fileID: 1078191349}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 1.4, z: 9}
+  m_LocalPosition: {x: 11, y: 2.7, z: 9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -78287,7 +78287,7 @@ Transform:
   m_GameObject: {fileID: 1133366760}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.6, z: 8}
+  m_LocalPosition: {x: 0, y: 2.7, z: 8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -78303,9 +78303,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -83573,7 +83573,7 @@ Transform:
   m_GameObject: {fileID: 1218368151}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.6, z: -2}
+  m_LocalPosition: {x: 0, y: 2.7, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -83589,9 +83589,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -95222,7 +95222,7 @@ Transform:
   m_GameObject: {fileID: 1412747319}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 3.6, z: 10}
+  m_LocalPosition: {x: 11, y: 2.7, z: 10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -95238,9 +95238,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -101427,7 +101427,7 @@ GameObject:
   - component: {fileID: 1500654788}
   - component: {fileID: 1500654790}
   m_Layer: 0
-  m_Name: RackAmberHeat
+  m_Name: RackAisleFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101443,9 +101443,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.33, b: 0.08, a: 1}
-  m_Intensity: 2.7899997
-  m_Range: 5
+  m_Color: {r: 1, g: 0.85, b: 0.68, a: 1}
+  m_Intensity: 3
+  m_Range: 6.2
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -101507,7 +101507,7 @@ Transform:
   m_GameObject: {fileID: 1500654787}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 1.4, z: -3}
+  m_LocalPosition: {x: 11, y: 2.7, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -119103,7 +119103,7 @@ Transform:
   m_GameObject: {fileID: 1643262465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.6, z: -12}
+  m_LocalPosition: {x: 0, y: 2.7, z: -12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -119119,9 +119119,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.84, g: 0.96, b: 1, a: 1}
-  m_Intensity: 3.1
-  m_Range: 16
+  m_Color: {r: 0.92, g: 0.95, b: 1, a: 1}
+  m_Intensity: 2.8
+  m_Range: 13.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -121523,7 +121523,7 @@ GameObject:
   - component: {fileID: 1670986936}
   - component: {fileID: 1670986938}
   m_Layer: 0
-  m_Name: RackAmberHeat
+  m_Name: RackAisleFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121539,9 +121539,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.33, b: 0.08, a: 1}
-  m_Intensity: 2.7899997
-  m_Range: 5
+  m_Color: {r: 1, g: 0.85, b: 0.68, a: 1}
+  m_Intensity: 3
+  m_Range: 6.2
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -121603,7 +121603,7 @@ Transform:
   m_GameObject: {fileID: 1670986935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 19, y: 1.4, z: 9}
+  m_LocalPosition: {x: 19, y: 2.7, z: 9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -128137,11 +128137,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
-  m_Color: {r: 0.64, g: 0.76, b: 0.82, a: 1}
-  m_Intensity: 1.24
-  m_Range: 13
-  m_SpotAngle: 112
-  m_InnerSpotAngle: 78
+  m_Color: {r: 1, g: 0.96, b: 0.9, a: 1}
+  m_Intensity: 5
+  m_Range: 9
+  m_SpotAngle: 110
+  m_InnerSpotAngle: 68.2
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -128200,7 +128200,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1773618277}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 1.80968624e-17, y: 0.955329069, z: -0.295544192, w: 5.84970343e-17}
   m_LocalPosition: {x: 20, y: 4.1, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -136543,7 +136543,7 @@ GameObject:
   - component: {fileID: 1909547609}
   - component: {fileID: 1909547611}
   m_Layer: 0
-  m_Name: RackAmberHeat
+  m_Name: RackAisleFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136559,9 +136559,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.33, b: 0.08, a: 1}
-  m_Intensity: 2.7899997
-  m_Range: 5
+  m_Color: {r: 1, g: 0.85, b: 0.68, a: 1}
+  m_Intensity: 3
+  m_Range: 6.2
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -136623,7 +136623,7 @@ Transform:
   m_GameObject: {fileID: 1909547608}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 19, y: 1.4, z: -3}
+  m_LocalPosition: {x: 19, y: 2.7, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

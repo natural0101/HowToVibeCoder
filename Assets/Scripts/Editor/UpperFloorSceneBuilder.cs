@@ -31,9 +31,9 @@ namespace HowToVibeCoder.Editor
         static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
 
         [MenuItem("HowToVibeCoder/Build Floor 3 Fintech Scene")]
-        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();DepartmentEnvironmentFitoutBuilder.Build(3,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(3);Save(Floor3Path);}
+        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();DepartmentEnvironmentFitoutBuilder.Build(3,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(3);UpperFloorTaskLightingBuilder.PolishReadability(3);Save(Floor3Path);}
         [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
-        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();DepartmentEnvironmentFitoutBuilder.Build(4,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(4);SecurityWorkZonesBuilder.Build();Save(Floor4Path);}
+        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();DepartmentEnvironmentFitoutBuilder.Build(4,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(4);SecurityWorkZonesBuilder.Build();UpperFloorTaskLightingBuilder.PolishReadability(4);Save(Floor4Path);}
 
         static void Begin(int floor)
         {
@@ -183,7 +183,7 @@ namespace HowToVibeCoder.Editor
             {
                 Place("f4_archive_cabinet",new Vector3(x,0,22.95f),180,collision:true,folder:"Assets/Models/Floor4_CAD/");
             }
-            var city=Anchor("F3_NightMoscowCity",Vector3.zero,_root);
+            var city=Anchor("F3_NightCitySkyline",Vector3.zero,_root);
             for(int i=0;i<7;i++)
             {
                 string model=i==3?"f1_skyline_evolution.glb":"f1_skyline_glass_tower.glb";
@@ -370,6 +370,10 @@ namespace HowToVibeCoder.Editor
             for(int i=0;i<2;i++){Place("f4_biometric_reader",keys[i],180,collision:true);S4(Floor4StationKind.BiometricKey,"Biometric_"+i,keys[i]+Vector3.forward*.3f,i);}
             S4(Floor4StationKind.Polygraph,"Polygraph",new Vector3(-15,0,-7));
             Vector3[] lasers={new Vector3(-7,0,8),new Vector3(7,0,2),new Vector3(0,0,-8)};
+            // Particles/Unlit reads the LineRenderer's vertex tint, without borrowing light or
+            // exposure from the corridor. Amber is warning; red is the damaging phase.
+            var laserMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/SecurityLaser.asset");
+            if(!laserMaterial)throw new FileNotFoundException("Missing the SecurityLaser beam material.");
             for(int i=0;i<3;i++)
             {
                 var p=lasers[i];Place("f4_laser_emitter",p+Vector3.left*2,90,collision:true);Place("f4_laser_emitter",p+Vector3.right*2,270,collision:true);
@@ -379,7 +383,7 @@ namespace HowToVibeCoder.Editor
                     var h=Anchor("F4_LaserBeam_"+i+"_"+j,p).gameObject.AddComponent<F4LaserHazard>();h.Index=i;
                     h.BeamStart=Anchor("BeamStart",p+new Vector3(-2,.4f+j*.55f,0),h.transform);h.BeamEnd=Anchor("BeamEnd",p+new Vector3(2,.4f+j*.55f,0),h.transform);
                     var line=h.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=line.endWidth=.025f;line.useWorldSpace=true;
-                    line.sharedMaterial=MaterialAsset("SecurityLaser",RuntimeModelLoader.CreateUrpLitMaterial(new Color(1,.04f,.02f),0,.1f,new Color(5,.1f,.02f)));h.Line=line;
+                    line.sharedMaterial=laserMaterial;h.Line=line;
                 }
             }
             Place("f4_contract_lectern",new Vector3(0,0,-6),180,collision:true);S4(Floor4StationKind.BossStart,"BossStart",new Vector3(0,0,-5.5f));
@@ -432,15 +436,19 @@ namespace HowToVibeCoder.Editor
             }
             if(night)foreach(float x in new[]{11f,19f})foreach(float z in new[]{9f,-3f})
             {
-                var l=new GameObject("RackAmberHeat").AddComponent<Light>();l.transform.position=new Vector3(x,1.4f,z);l.type=LightType.Point;l.color=new Color(1,.33f,.08f);l.intensity=1.8f;l.range=5;
+                // GPU fans already provide the orange accent. This wider, warmer-white fill
+                // separates the rack frames from the cage instead of tinting both orange.
+                var l=new GameObject("RackAisleFill").AddComponent<Light>();
+                l.transform.position=new Vector3(x,2.7f,z);
+                l.type=LightType.Point;l.color=new Color(1,.85f,.68f);l.intensity=3.0f;l.range=6.2f;
             }
             var volume=new GameObject("Floor"+_floor+"_Grade").AddComponent<Volume>();volume.isGlobal=true;
             string path="Assets/Settings/Floor"+_floor+"_PostProcessProfile.asset";var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if(!profile)
             {
                 profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,path);var tone=profile.Add<Tonemapping>(true);tone.mode.Override(TonemappingMode.ACES);AssetDatabase.AddObjectToAsset(tone,profile);
-                var color=profile.Add<ColorAdjustments>(true);color.postExposure.Override(night?.1f:.2f);color.contrast.Override(night?12:5);AssetDatabase.AddObjectToAsset(color,profile);
-                var bloom=profile.Add<Bloom>(true);bloom.intensity.Override(night?.22f:.10f);bloom.threshold.Override(1.1f);AssetDatabase.AddObjectToAsset(bloom,profile);
+                var color=profile.Add<ColorAdjustments>(true);color.postExposure.Override(night?.38f:.28f);color.contrast.Override(night?-5:-3);AssetDatabase.AddObjectToAsset(color,profile);
+                var bloom=profile.Add<Bloom>(true);bloom.intensity.Override(night?.12f:.08f);bloom.threshold.Override(1.25f);bloom.maxIterations.Override(4);AssetDatabase.AddObjectToAsset(bloom,profile);
             }
             volume.sharedProfile=profile;
             UpperFloorTaskLightingBuilder.Build(_floor);
