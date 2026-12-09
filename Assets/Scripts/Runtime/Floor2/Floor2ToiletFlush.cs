@@ -120,7 +120,7 @@ namespace HowToVibeCoder.Floor2
             FlushCount++;
 
             Vector3 splashPos = transform.position + splashOffset;
-            StudioAudioSystem.Instance?.PlaySfx("water_splash", 0.9f, 0.72f);
+            StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 0.72f);
             CombatJuiceVFX.Instance?.SpawnWaterSplash(splashPos, Vector3.up);
 
             GameStateManager.Instance?.RequestBanner(

@@ -58,6 +58,8 @@ namespace HowToVibeCoder.Editor
             PolishKitchenMicrowave();
             PolishKitchenCafeChairsAndPhysics();
 
+            BuildLivingCorridorProps();
+
             // 3. Configure static GI flags safely (Lightmap for primitives/UV2, LightProbes for GLBs without UV2)
             ConfigureStaticGI();
 
@@ -140,11 +142,20 @@ namespace HowToVibeCoder.Editor
             }
             if (runnerMat != null)
             {
-                runnerMat.SetColor("_BaseColor", new Color(0.68f, 0.65f, 0.60f, 1f));
-                runnerMat.SetTextureScale("_BaseMap", new Vector2(8f, 34f));
-                if (runnerMat.HasProperty("_BumpMap")) runnerMat.SetTextureScale("_BumpMap", new Vector2(8f, 34f));
-                if (runnerMat.HasProperty("_BumpScale")) runnerMat.SetFloat("_BumpScale", 0.55f);
-                if (runnerMat.HasProperty("_Smoothness")) runnerMat.SetFloat("_Smoothness", 0.08f);
+                // Dedicated full-runner UV maps retain the central wear path without tiling it across the floor.
+                runnerMat.SetColor("_BaseColor", Color.white);
+                runnerMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_Color.png"));
+                runnerMat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_Normal.png"));
+                runnerMat.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_MetallicSmoothness.png"));
+                runnerMat.SetTexture("_OcclusionMap", null);
+                runnerMat.SetTextureScale("_BaseMap", Vector2.one);
+                runnerMat.SetTextureScale("_BumpMap", Vector2.one);
+                runnerMat.SetTextureScale("_MetallicGlossMap", Vector2.one);
+                runnerMat.SetFloat("_BumpScale", 0.55f);
+                runnerMat.SetFloat("_Smoothness", 1f);
+                runnerMat.EnableKeyword("_NORMALMAP");
+                runnerMat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                runnerMat.DisableKeyword("_OCCLUSIONMAP");
                 EditorUtility.SetDirty(runnerMat);
             }
 
@@ -1382,6 +1393,158 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Floor2Stanley] Kitchen cafe chairs polished: repositioned {repositioned} cafe chairs naturally around tables, wired dynamic Rigidbody + BoxCollider physics on {physicsWired} movable chairs/stools.");
         }
 
+        // Recreated as a single named root so this operation is safe to repeat.
+        private static void BuildLivingCorridorProps()
+        {
+            var old = GameObject.Find("F2_LivingCorridor");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var root = new GameObject("F2_LivingCorridor");
+
+            Material Mat(string name)
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_" + name + ".mat");
+                if (mat == null) throw new InvalidOperationException("Missing living corridor material: " + name);
+                return mat;
+            }
+            GameObject Part(Transform parent, string name, PrimitiveType type, Vector3 pos, Vector3 scale, Material mat, bool collider = false)
+            {
+                var go = GameObject.CreatePrimitive(type);
+                go.name = name;
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = pos;
+                go.transform.localScale = scale;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = mat;
+                renderer.receiveGI = ReceiveGI.LightProbes;
+                GameObjectUtility.SetStaticEditorFlags(go, 0);
+                if (!collider) UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                return go;
+            }
+            GameObject Body(string name, Vector3 pos, float mass)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = pos;
+                var rb = go.AddComponent<Rigidbody>();
+                rb.mass = mass;
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                GameObjectUtility.SetStaticEditorFlags(go, 0);
+                return go;
+            }
+            var paper = Mat("A4Paper");
+            var kraft = Mat("KraftCardboard");
+            var cupMat = Mat("TakeawayCupPaper");
+            var yellow = Mat("SafetyYellowPlastic");
+            var puddleMat = Mat("CoffeePuddle");
+            var led = Mat("VacuumLedCyan");
+            var dark = Mat("ArchAnthraciteFrame");
+            var cheese = Mat("PizzaCheese");
+            var pepperoni = Mat("PizzaPepperoni");
+
+            var cup = Body("FallenTakeawayCup", new Vector3(7.4f, 0.075f, 12.5f), 0.12f);
+            var cupBody = Part(cup.transform, "Cup", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.085f, 0.07f, 0.085f), cupMat, true);
+            cupBody.transform.localRotation = Quaternion.Euler(0, 0, 78);
+            Part(cup.transform, "CupLid", PrimitiveType.Cylinder, new Vector3(-0.068f, 0.014f, 0), new Vector3(0.091f, 0.006f, 0.091f), kraft).transform.localRotation = Quaternion.Euler(0, 0, 78);
+            Part(root.transform, "CoffeePuddle", PrimitiveType.Cylinder, new Vector3(7.2f, 0.031f, 12.45f), new Vector3(0.46f, 0.0015f, 0.29f), puddleMat);
+
+            Vector3[] sheetPositions = { new Vector3(8.0f, 0.045f, 12.0f), new Vector3(8.35f, 0.05f, 11.8f), new Vector3(11.4f, 0.045f, -9.6f), new Vector3(11.1f, 0.045f, -9.9f) };
+            for (int i = 0; i < sheetPositions.Length; i++)
+            {
+                var sheet = Body("CrumpledA4_" + i, sheetPositions[i], 0.025f);
+                sheet.transform.rotation = Quaternion.Euler(0, i * 57f + 12f, i % 2 == 0 ? 2f : -2f);
+                Part(sheet.transform, "Paper", PrimitiveType.Cube, Vector3.zero, new Vector3(0.21f, 0.012f, 0.297f), paper, true);
+                Part(sheet.transform, "Fold", PrimitiveType.Cube, new Vector3(0.03f, 0.009f, 0.025f), new Vector3(0.1f, 0.008f, 0.14f), paper).transform.localRotation = Quaternion.Euler(0, 14f, 2f);
+            }
+
+            var box = Body("HalfOpenPizzaBox", new Vector3(14.5f, 0.045f, 14.4f), 0.3f);
+            Part(box.transform, "BoxBase", PrimitiveType.Cube, Vector3.zero, new Vector3(0.36f, 0.025f, 0.36f), kraft, true);
+            var lid = Part(box.transform, "RaisedLid", PrimitiveType.Cube, new Vector3(0, 0.09f, 0.26f), new Vector3(0.36f, 0.012f, 0.36f), kraft, true);
+            lid.transform.localRotation = Quaternion.Euler(-28f, 0, 0);
+            Part(box.transform, "Pizza", PrimitiveType.Cylinder, new Vector3(0, 0.021f, 0), new Vector3(0.27f, 0.006f, 0.27f), cheese);
+            for (int i = 0; i < 5; i++)
+                Part(box.transform, "Pepperoni_" + i, PrimitiveType.Cylinder, new Vector3(Mathf.Cos(i * 1.25f) * 0.075f, 0.029f, Mathf.Sin(i * 1.25f) * 0.075f), new Vector3(0.035f, 0.002f, 0.035f), pepperoni);
+
+            var sign = Body("MemoryLeakWarningSign", new Vector3(7.8f, 0.31f, 12.2f), 1.2f);
+            for (int i = 0; i < 2; i++)
+            {
+                float direction = i == 0 ? 1f : -1f;
+                var board = Part(sign.transform, "WarningPanel_" + i, PrimitiveType.Cube, new Vector3(0, 0, direction * 0.085f), new Vector3(0.36f, 0.61f, 0.018f), yellow, true);
+                board.transform.localRotation = Quaternion.Euler(direction * 15f, 0, 0);
+                var label = new GameObject("WarningText");
+                label.transform.SetParent(board.transform, false);
+                label.transform.localPosition = new Vector3(0, 0.03f, -0.51f);
+                label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                label.transform.localScale = new Vector3(1f / 0.36f, 1f / 0.61f, 1f / 0.018f);
+                var text = label.AddComponent<TextMesh>();
+                text.text = "ОСТОРОЖНО:\nУТЕЧКА\nПАМЯТИ";
+                text.anchor = TextAnchor.MiddleCenter;
+                text.alignment = TextAlignment.Center;
+                text.fontSize = 48;
+                text.characterSize = 0.003f;
+                text.color = Color.black;
+            }
+
+            var robot = Body("Floor2RobotVacuum", new Vector3(0, 0.10f, -4f), 4.2f);
+            Part(robot.transform, "VacuumBody", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.46f, 0.065f, 0.46f), dark, true);
+            Part(robot.transform, "LedStatusRing", PrimitiveType.Cylinder, new Vector3(0, 0.066f, 0), new Vector3(0.22f, 0.002f, 0.22f), led);
+            Part(robot.transform, "LedRingCenter", PrimitiveType.Cylinder, new Vector3(0, 0.069f, 0), new Vector3(0.195f, 0.002f, 0.195f), dark);
+            Part(robot.transform, "FrontBumper", PrimitiveType.Cube, new Vector3(0, 0, 0.21f), new Vector3(0.31f, 0.09f, 0.045f), dark);
+            robot.AddComponent<Floor2RobotVacuum>();
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Bake and Capture Living Corridor")]
+        public static void BakeAndCaptureLivingCorridor()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildLivingCorridorProps();
+            ConfigureStaticGI();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            BakeProgressiveGpuLightmaps();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            CaptureLivingCorridor();
+        }
+
+        private static void CaptureLivingCorridor()
+        {
+            Directory.CreateDirectory(ShotDir);
+            var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (camera == null) throw new InvalidOperationException("No camera available for living corridor capture.");
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            var fov = camera.fieldOfView;
+            var aspect = camera.aspect;
+            var originalTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            try
+            {
+                var pos = new Vector3(3.9f, 1.8f, 9.7f);
+                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(new Vector3(8.0f, 0.45f, 12.3f) - pos));
+                camera.fieldOfView = 65f;
+                camera.aspect = 16f / 9f;
+                camera.targetTexture = rt;
+                camera.Render();
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                pixels.Apply();
+                File.WriteAllBytes(Path.Combine(ShotDir, "Floor2_LivingCorridor_After.png"), pixels.EncodeToPNG());
+            }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(position, rotation);
+                camera.fieldOfView = fov;
+                camera.aspect = aspect;
+                camera.targetTexture = originalTarget;
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+            }
+        }
+
         private static void ConfigureStaticGI()
         {
             int lightmappedCount = 0;
@@ -1793,6 +1956,7 @@ namespace HowToVibeCoder.Editor
             bool ok = Lightmapping.Bake();
             double dt = EditorApplication.timeSinceStartup - t0;
             Debug.Log($"[Floor2Stanley] Lightmapping.Bake() finished: ok={ok}, elapsed={dt:F1}s, lightmaps={LightmapSettings.lightmaps.Length}");
+            if (!ok) throw new InvalidOperationException("Floor 2 GPU lightmap bake failed.");
         }
 
         [MenuItem("Tools/HowToVibeCoder/Verify Floor 2 Pass")]
