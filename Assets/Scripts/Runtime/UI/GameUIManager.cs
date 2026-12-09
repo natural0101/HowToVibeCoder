@@ -3548,9 +3548,10 @@ namespace HowToVibeCoder.UI
                 CreateIndieText(cardGo.transform, "OcName", oc.LocalizedName, 19, IndieInk,
                     new Vector2(210f, -8f), new Vector2(364f, 30f), TextAnchor.MiddleLeft, heavy: true);
 
-                string ocBody = "+ " + oc.LocalizedUpside;
-                if (!string.IsNullOrEmpty(oc.LocalizedDownside))
-                    ocBody += "\n- " + oc.LocalizedDownside;
+                string ocBody = FormatOverclockEffect(oc.LocalizedUpside, '+');
+                string downside = FormatOverclockEffect(oc.LocalizedDownside, '-');
+                if (downside.Length != 0)
+                    ocBody += "\n" + downside;
                 var bodyTxt = CreateIndieText(cardGo.transform, "OcDesc", ocBody, 14, new Color32(42, 34, 28, 255),
                     new Vector2(12f, -42f), new Vector2(564f, 84f), TextAnchor.UpperLeft, heavy: false);
                 bodyTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -3586,6 +3587,21 @@ namespace HowToVibeCoder.UI
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 36f;
+        }
+
+        private static string FormatOverclockEffect(string description, char defaultSign)
+        {
+            // A benefit can reduce spread and a penalty can increase recoil.
+            string prefix = defaultSign == '+' ? "+ " : "- ";
+            if (description == null) return string.Empty;
+            for (int i = 0; i < description.Length; i++)
+            {
+                char c = description[i];
+                if (c == '+') prefix = "+ ";
+                else if (c == '-' || c == '−') prefix = "- ";
+                else if (!char.IsWhiteSpace(c)) return prefix + description.Substring(i);
+            }
+            return string.Empty;
         }
 
         private void BuildModForkRow(Transform parent, WeaponProgressionState prog, WeaponType wt, WeaponModTier tier, float yPos, Color32 paper, Color32 selectedPaper)
@@ -4726,7 +4742,7 @@ namespace HowToVibeCoder.UI
                 19, new Color32(96, 78, 62, 255), new Vector2(88f, -44f), new Vector2(540f, 30f), TextAnchor.MiddleLeft, true);
 
             // Tilted wet-ink crimson rubber stamp
-            var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-103,-129), new Vector2(310f, 48f),
+            var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-150, -104), new Vector2(310f, 48f),
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), Color.clear);
             stampObj.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, 5.5f);
             var stOut = stampObj.AddComponent<Outline>();
@@ -4735,10 +4751,10 @@ namespace HowToVibeCoder.UI
             _dossierStampText = CreateText(stampObj.transform, "StampLbl", "", 21, ColStampRed,
                 Vector2.zero, new Vector2(290f, 42f), TextAnchor.MiddleCenter, true, anchorCenter: true);
 
-            _dossierTitleText = CreateText(paper.transform, "DossierTitle", "", 40, ColSepiaInk,
-                new Vector2(65,-180), new Vector2(590,90), TextAnchor.MiddleLeft, true);
+            _dossierTitleText = CreateText(paper.transform, "DossierTitle", "", 34, ColSepiaInk,
+                new Vector2(65, -184), new Vector2(590, 130), TextAnchor.UpperLeft, true);
             _dossierLeadText = CreateText(paper.transform, "DossierLead", "", 22, ColSepiaInk,
-                new Vector2(65,-286), new Vector2(590,175), TextAnchor.UpperLeft, false);
+                new Vector2(65, -312), new Vector2(590, 160), TextAnchor.UpperLeft, false);
 
             var b1 = CreateKeycapActionButton(paper.transform, "DossierOpt1", "1", "",
                 new Vector2(65,-480), new Vector2(590,150),

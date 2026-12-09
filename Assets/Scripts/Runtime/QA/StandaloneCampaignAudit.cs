@@ -782,8 +782,14 @@ namespace HowToVibeCoder.QA
 
         private IEnumerator CaptureNonCombatPages(GameStateManager gsm)
         {
-            string[] sections = { "chats", "tarot", "codex", "glossary" };
-            string[] titles = { "Переписка цеха", "Таро-досье HR", "Картотека", "Словарь цеха" };
+            (string section, string heading, string titleKey)[] pages =
+            {
+                ("verdict", "DossierTitle", gsm.BossEscapedPursuit ? "ЭКСТРЕННЫЙ ПРОРЫВ НА 2-Й ЭТАЖ" : "АКТ УТИЛИЗАЦИИ ИИ-АГЕНТА"),
+                ("chats", "PageTitle", "Переписка цеха"),
+                ("tarot", "PageTitle", "Таро-досье HR"),
+                ("codex", "PageTitle", "Картотека"),
+                ("glossary", "PageTitle", "Словарь цеха")
+            };
             var ruLabels = new Dictionary<string, string>();
             foreach (var locale in AuditLocales)
             {
@@ -796,13 +802,14 @@ namespace HowToVibeCoder.QA
                 if (_finished) yield break;
 
                 gsm.SetScreen(GameScreen.EscapeDossier);
-                for (int i = 0; i < sections.Length; i++)
+                for (int i = 0; i < pages.Length; i++)
                 {
-                    var tab = FindUniqueActiveButton("DossierTab_" + (i + 1));
-                    if (tab == null || !tab.IsInteractable()) { Fail("Missing dossier control: " + sections[i]); yield break; }
+                    var page = pages[i];
+                    var tab = FindUniqueActiveButton("DossierTab_" + i);
+                    if (tab == null || !tab.IsInteractable()) { Fail("Missing dossier control: " + page.section); yield break; }
                     tab.onClick.Invoke();
-                    yield return CaptureNonCombatPage(GameScreen.EscapeDossier, "dossier_" + sections[i], locale.lang,
-                        "PageTitle", LocalizationDB.Tr(titles[i]), ruLabels, "DossierPage_" + (i + 1));
+                    yield return CaptureNonCombatPage(GameScreen.EscapeDossier, "dossier_" + page.section, locale.lang,
+                        page.heading, LocalizationDB.Tr(page.titleKey), ruLabels, "DossierPage_" + i);
                     if (_finished) yield break;
                 }
 
