@@ -140,11 +140,20 @@ namespace HowToVibeCoder.Editor
             }
             if (runnerMat != null)
             {
-                runnerMat.SetColor("_BaseColor", new Color(0.68f, 0.65f, 0.60f, 1f));
-                runnerMat.SetTextureScale("_BaseMap", new Vector2(8f, 34f));
-                if (runnerMat.HasProperty("_BumpMap")) runnerMat.SetTextureScale("_BumpMap", new Vector2(8f, 34f));
-                if (runnerMat.HasProperty("_BumpScale")) runnerMat.SetFloat("_BumpScale", 0.55f);
-                if (runnerMat.HasProperty("_Smoothness")) runnerMat.SetFloat("_Smoothness", 0.08f);
+                // Dedicated full-runner UV maps retain the central wear path without tiling it across the floor.
+                runnerMat.SetColor("_BaseColor", Color.white);
+                runnerMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_Color.png"));
+                runnerMat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_Normal.png"));
+                runnerMat.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PbrTexDir + "/CorridorRunner_MetallicSmoothness.png"));
+                runnerMat.SetTexture("_OcclusionMap", null);
+                runnerMat.SetTextureScale("_BaseMap", Vector2.one);
+                runnerMat.SetTextureScale("_BumpMap", Vector2.one);
+                runnerMat.SetTextureScale("_MetallicGlossMap", Vector2.one);
+                runnerMat.SetFloat("_BumpScale", 0.55f);
+                runnerMat.SetFloat("_Smoothness", 1f);
+                runnerMat.EnableKeyword("_NORMALMAP");
+                runnerMat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                runnerMat.DisableKeyword("_OCCLUSIONMAP");
                 EditorUtility.SetDirty(runnerMat);
             }
 
