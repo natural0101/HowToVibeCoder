@@ -198,7 +198,7 @@ namespace HowToVibeCoder.Editor
             var signRoot = new GameObject("Entropic3DSignRoot").transform;
             signRoot.SetParent(facade.transform, false);
             // Entrance wall face is at Z = 5.20 - 0.14 = 5.06 (facing -Z toward foyer)
-            signRoot.localPosition = new Vector3(0f, 3.44f, 5.04f);
+            signRoot.localPosition = new Vector3(0f, 3.35f, 5.04f);
             signRoot.localRotation = Quaternion.identity;
 
             // Sleek concealed graphite mounting rail behind letters
