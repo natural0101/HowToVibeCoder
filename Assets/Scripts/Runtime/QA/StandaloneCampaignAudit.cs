@@ -284,7 +284,7 @@ namespace HowToVibeCoder.QA
             { Fail("North lift did not open cleanly or repair obstacles remain"); yield break; }
             _report.northLiftDoorsOpen = true;
             Vector3 doorCenter = (boss.NorthDoorLeft.position + boss.NorthDoorRight.position) * 0.5f;
-            AimPlayerAt(PlayerFPSController.Instance, new Vector3(doorCenter.x, 0.05f, doorCenter.z + 3f), doorCenter + Vector3.up * 1.3f);
+            AimPlayerAt(PlayerFPSController.Instance, new Vector3(doorCenter.x, 0.05f, doorCenter.z - 4.2f), new Vector3(doorCenter.x, 1.45f, doorCenter.z));
             yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_floor1_north_lift_open.png", "floor1_north_lift_open");
             if (_finished) yield break;
@@ -439,11 +439,25 @@ namespace HowToVibeCoder.QA
             RecordFloorVisit(4);
             yield return WaitSeconds(1.2f);
             var station4 = FindFirstObjectByType<Floor4Station>();
-            var laser = FindFirstObjectByType<F4LaserHazard>();
-            if (station4 == null || !station4.CanInteract() || laser == null || laser.Line == null || !laser.Line.enabled)
+            F4LaserHazard laser = null;
+            float laserDeadline = Time.realtimeSinceStartup + 6f;
+            while (Time.realtimeSinceStartup < laserDeadline)
+            {
+                foreach (var candidate in FindObjectsByType<F4LaserHazard>(FindObjectsSortMode.None))
+                {
+                    if (candidate != null && candidate.Line != null && candidate.Line.enabled)
+                    {
+                        laser = candidate;
+                        break;
+                    }
+                }
+                if (laser != null) break;
+                yield return null;
+            }
+            if (station4 == null || !station4.CanInteract() || laser == null)
             { Fail("Floor 4 station or active laser missing"); yield break; }
             var player4 = PlayerFPSController.Instance;
-            AimPlayerAt(player4, laser.transform.position + new Vector3(0f, 0.05f, 4f), laser.transform.position + Vector3.up);
+            AimPlayerAt(player4, laser.transform.position + new Vector3(0f, 0.05f, 4f), laser.transform.position + Vector3.up * 1.2f);
             yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_floor4_playing.png", "floor4_playing");
             if (_finished) yield break;
@@ -511,9 +525,10 @@ namespace HowToVibeCoder.QA
             Vector3 front = -text.transform.forward;
             front.y = 0f;
             if (front.sqrMagnitude < 0.01f) front = Vector3.back;
-            Vector3 feet = target + front.normalized * 2.5f;
+            float dist = target.y > 2.3f ? 3.6f : 2.5f;
+            Vector3 feet = target + front.normalized * dist;
             feet.y = 0.05f;
-            AimPlayerAt(player, feet, target);
+            AimPlayerAt(player, feet, target - Vector3.up * (target.y > 2.3f ? 0.45f : 0f));
             yield return WaitSeconds(0.4f);
             yield return CaptureFrame(file, label);
             if (!_finished) _report.floorSignsLanguagesVerified.Add(label);
