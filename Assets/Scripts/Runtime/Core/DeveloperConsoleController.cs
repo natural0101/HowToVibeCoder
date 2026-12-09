@@ -437,6 +437,7 @@ namespace HowToVibeCoder.Core
                     Log($"<color=#FF9C8A>Неизвестная команда: {cmd}. Введи help.</color>");
                     break;
             }
+            RefreshStatusPill();
         }
 
         private bool RequireCheats()

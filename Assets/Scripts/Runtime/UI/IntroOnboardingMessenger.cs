@@ -269,7 +269,7 @@ namespace HowToVibeCoder.UI
             if (_headerSub != null)
             {
                 _headerSub.font = GetBoldFont();
-                _headerSub.text = LocalizationDB.T("Вероника (HR) — в сети, Техно-Сити, Башня А", "Veronika (HR) — online, Techno-City, Tower A", "维罗妮卡 (HR) — 在线");
+                _headerSub.text = LocalizationDB.T("Вероника (HR) — в сети, Техно-Сити, Башня А", "Veronika (HR) — online, Techno-City, Tower A", "维罗妮卡 (HR) — 在线，科技城 A座");
             }
             if (_nextHintLabel != null)
             {

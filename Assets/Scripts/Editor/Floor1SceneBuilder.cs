@@ -96,8 +96,8 @@ namespace HowToVibeCoder.Editor
             };
 
             var uiMgr = systemsRoot.AddComponent<GameUIManager>();
-            uiMgr.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/03_Golos_Text.ttf");
-            uiMgr.DisplayFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/01_Unbounded.ttf");
+            uiMgr.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/03_Golos_Text.ttf");
+            uiMgr.DisplayFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/01_Unbounded.ttf");
 
             // 5. Player FPS Rig + Weapons
             BuildPlayerRig(layout);
@@ -894,7 +894,7 @@ namespace HowToVibeCoder.Editor
             var frame = PlaceModel(parent, city ? "prop_wall_art" : "prop_poster_frame", anchor, yaw);
             if (city) frame.transform.localScale = new Vector3(.75f, 1.47f, 1);
             BuildSign(parent, city ? "decal_poster_moscow_city" : "decal_poster_option",
-                city ? "МОСКВА-СИТИ" : "РАБОТАЕМ ЗА ОПЦИОН", anchor + normal * .046f, yaw + 180, .8f, 1.10f, mats);
+                city ? "ТЕХНО-СИТИ" : "РАБОТАЕМ ЗА ОПЦИОН", anchor + normal * .046f, yaw + 180, .8f, 1.10f, mats);
         }
 
         private static void BuildCeilingLightCoves(Transform parent, float h, Dictionary<string, Material> mats)

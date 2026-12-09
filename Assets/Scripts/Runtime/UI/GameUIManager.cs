@@ -3453,8 +3453,8 @@ namespace HowToVibeCoder.UI
 
             var agg = prog.GetAggregatedWeaponStats(wt);
             string statLine = LocalizationDB.FormatT(
-                "Урон ×{0:0.00}  •  Темп ×{1:0.00}  •  Отдача ×{2:0.00}  •  Перезарядка ×{3:0.00}",
-                "DMG ×{0:0.00}  •  RATE ×{1:0.00}  •  RECOIL ×{2:0.00}  •  RELOAD ×{3:0.00}",
+                "Урон ×{0:0.00}   Темп ×{1:0.00}   Отдача ×{2:0.00}   Перезарядка ×{3:0.00}",
+                "DMG ×{0:0.00}   RATE ×{1:0.00}   RECOIL ×{2:0.00}   RELOAD ×{3:0.00}",
                 agg.DamageMultiplier, agg.FireRateMultiplier, agg.RecoilMultiplier, agg.ReloadTimeMultiplier);
             CreateIndieText(leftCard.transform, "ProgStats", statLine, 15, new Color32(236, 224, 198, 255),
                 new Vector2(174f, -100f), new Vector2(680f, 30f), TextAnchor.MiddleLeft, heavy: false);
