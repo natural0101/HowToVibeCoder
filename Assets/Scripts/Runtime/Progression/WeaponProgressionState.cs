@@ -410,9 +410,9 @@ namespace HowToVibeCoder.Progression
 
             if (creditGameStateCash && GameStateManager.Instance != null)
             {
-                string reason = LocalizationDB.T(
-                    $"Шредер: {def.NameRu}",
-                    $"Shredded: {def.NameEn}");
+                string reason = string.Format(
+                    LocalizationDB.T("Шредер: {0}", "Shredded: {0}", "已粉碎：{0}"),
+                    def.LocalizedName);
                 GameStateManager.Instance.AddCash(cashAwarded, reason);
             }
 
@@ -518,7 +518,8 @@ namespace HowToVibeCoder.Progression
                         GameStateManager.Instance.TechDebt = Mathf.Max(0f, GameStateManager.Instance.TechDebt - 25f);
                         GameStateManager.Instance.RequestBanner(
                             LocalizationDB.T("Бэкап 1998 применён: авария P1 закрыта, −25 Техдолга!",
-                                             "1998 Backup applied: P1 outage resolved, -25 Tech Debt!"),
+                                             "1998 Backup applied: P1 outage resolved, -25 Tech Debt!",
+                                             "已使用 1998 年备份软盘：P1 事故已解决，技术债减少 25 点！"),
                             3.5f);
                     }
                     OnEmergencyHotfixTriggered?.Invoke(25);
@@ -534,7 +535,8 @@ namespace HowToVibeCoder.Progression
                     {
                         GameStateManager.Instance.RequestBanner(
                             LocalizationDB.T("Батончик «Дедлайн»: +45 HP и +20% скорости переноски!",
-                                             "Deadline Bar: +45 HP & +20% carry speed!"),
+                                             "Deadline Bar: +45 HP & +20% carry speed!",
+                                             "「死线」能量棒：恢复 45 点生命值，搬运速度提升 20%！"),
                             2.8f);
                     }
                     break;

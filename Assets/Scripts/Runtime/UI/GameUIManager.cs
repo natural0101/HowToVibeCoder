@@ -3433,8 +3433,9 @@ namespace HowToVibeCoder.UI
                     WeaponType.MicroUzi => LocalizationDB.T("Узи", "Uzi"),
                     _ => LocalizationDB.T("Обрез", "Shotgun")
                 };
+                string weaponLevel = LocalizationDB.FormatT("Ур.{0}", "Lv.{0}", wLv);
                 CreateIndieStickerButton(_shopListRoot, "ProgWeaponBtn_" + i,
-                    $"{shortName}\nLv.{wLv}",
+                    $"{shortName}\n{weaponLevel}",
                     sel ? "indie_btn_amber.png" : "indie_btn_cream.png",
                     new Vector4(28, 36, 32, 28), IndieInk,
                     new Vector2(998f + i * 124f, -10f), new Vector2(118f, 64f),
