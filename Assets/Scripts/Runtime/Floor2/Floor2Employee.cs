@@ -21,6 +21,9 @@ namespace HowToVibeCoder.Floor2
         private float _attack = 3f, _windup, _stun, _revealed, _lureTime, _hintTime;
         private bool _armor = true;
         private Vector3 _aim;
+        private Quaternion _visualRest;
+        private Vector3 _recoilAxis;
+        private float _recoilAngle;
         private Floor2OfficeRoutine _routine;
         private List<OfficePoint> _route;
         private int _officeStop, _routeStep;
@@ -34,6 +37,7 @@ namespace HowToVibeCoder.Floor2
         public bool CameraHidden => Role == Floor2EmployeeRole.CameraOffRemote && _revealed <= 0f && !Subdued && !Resolved;
         private void Start()
         {
+            if (VisualRoot) _visualRest = VisualRoot.localRotation;
             ResetOfficeRoutine();
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 1.8f; c.radius = .34f; c.center = Vector3.up * .9f; }
         }
@@ -221,10 +225,31 @@ namespace HowToVibeCoder.Floor2
             Health = Mathf.Max(1f, Health - info.Amount * armor);
             Ego = Mathf.Max(0f, Ego - info.Amount * Mathf.Max(1f, info.EgoBreakMultiplier) * armor);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 5, new Color(1f, .65f, .25f));
+            if (VisualRoot && VisualRoot != transform)
+            {
+                Vector3 localDirection = transform.InverseTransformDirection(info.HitDirection);
+                _recoilAxis = Vector3.Cross(Vector3.up, localDirection);
+                if (_recoilAxis.sqrMagnitude < .01f) _recoilAxis = Vector3.right;
+                _recoilAngle = info.Kind == DamageKind.Shotgun ? 11f : info.Kind == DamageKind.SolderingIron ? 3f : 7f;
+            }
             _stun = .18f;
             if (Health <= 1f || Ego <= 0f) Subdue();
             return true;
         }
+        private void LateUpdate()
+        {
+            if (!VisualRoot || _recoilAngle <= 0f || !GameStateManager.Instance ||
+                GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            VisualRoot.localRotation = Quaternion.AngleAxis(_recoilAngle, _recoilAxis) * _visualRest;
+            _recoilAngle *= Mathf.Exp(-14f * Time.deltaTime);
+            if (_recoilAngle < .12f) ClearRecoil();
+        }
+        private void ClearRecoil()
+        {
+            if (_recoilAngle > 0f && VisualRoot) VisualRoot.localRotation = _visualRest;
+            _recoilAngle = 0f;
+        }
+        private void OnDisable() => ClearRecoil();
         private void Subdue()
         {
             Subdued = true; _windup = 0f;
@@ -244,6 +269,7 @@ namespace HowToVibeCoder.Floor2
             Health = Health, Ego = Ego, Revealed = _revealed, Resolved = Resolved, Subdued = Subdued, Armor = _armor };
         public void RestoreState(Snapshot saved)
         {
+            ClearRecoil();
             Health = saved.Health; Ego = saved.Ego; _revealed = saved.Revealed; Resolved = saved.Resolved; Subdued = saved.Subdued; _armor = saved.Armor;
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 3f; _windup = 0f;
             ResetOfficeRoutine();

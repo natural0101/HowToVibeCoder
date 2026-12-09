@@ -17,12 +17,13 @@ namespace HowToVibeCoder.Floor2
         private void Awake() { if (Lamp) _lampRest = Lamp.intensity; }
         private void Update()
         {
+            if (_cooldown <= 0f) return;
             _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
-            if (_flashRemaining > 0f)
-            {
-                _flashRemaining -= Time.deltaTime;
-                if (Lamp) Lamp.intensity = _lampRest + 20f * Mathf.Clamp01(_flashRemaining / .2f);
-            }
+            if (Kind != Floor2StationKind.RingLight || !Lamp) return;
+            _flashRemaining = Mathf.Max(0f, _flashRemaining - Time.deltaTime);
+            // The pool of light briefly dies back, then returns as the capacitor recharges.
+            float recharge = Mathf.SmoothStep(.25f, 1f, 1f - _cooldown / 3f);
+            Lamp.intensity = _lampRest * recharge + 20f * _flashRemaining / .2f;
         }
         public bool CanInteract()
         {

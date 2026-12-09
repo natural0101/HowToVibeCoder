@@ -73,6 +73,10 @@ namespace HowToVibeCoder.Entities
         private readonly RaycastHit[] _movementHits = new RaycastHit[48];
         private static readonly float[] DetourAngles = { 55f, -55f, 90f, -90f };
         private float _chargeWindup;
+        private readonly AttackWindupCue _chargeCue = new();
+        private const float ChargeWarningSeconds = .65f;
+        private Coroutine _salvoWarning;
+        private LineRenderer _salvoSight;
         private bool _showcasePose;
         private bool _wallShattered;
         private bool _meltdownStarted;
@@ -676,6 +680,7 @@ namespace HowToVibeCoder.Entities
         public void RestoreState(SavedEncounter saved)
         {
             if (saved == null) return;
+            CancelSalvoWarning();
             EnsureVisuals();
             CacheDoorsIfNeeded();
             MaxHp = Mathf.Max(1f, saved.MaxHp);
@@ -729,8 +734,7 @@ namespace HowToVibeCoder.Entities
                 BossIntroCutsceneController.Instance.SkipCutscene();
             if (!IsActive || State == ElevatorBossState.EscapedPursuit) return;
             StopAllCoroutines();
-            var warning = GameObject.Find("Missile lock");
-            if (warning) Destroy(warning);
+            CancelSalvoWarning();
             foreach (var missile in FindObjectsByType<BossTokenMissile>(FindObjectsSortMode.None)) Destroy(missile.gameObject);
             foreach (var drone in FindObjectsByType<BossHunterDrone>(FindObjectsSortMode.None)) Destroy(drone.gameObject);
             foreach (var pulse in FindObjectsByType<HunterPulse>(FindObjectsSortMode.None)) Destroy(pulse.gameObject);
@@ -899,7 +903,12 @@ namespace HowToVibeCoder.Entities
         }
 
         private void OnEnable() => UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AlignRenderedFeet;
-        private void OnDisable() => UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
+        private void OnDisable()
+        {
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
+            _chargeCue.Hide();
+            CancelSalvoWarning();
+        }
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
         private void AlignRenderedFeet(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera) => AlignSoles();
@@ -923,6 +932,12 @@ namespace HowToVibeCoder.Entities
         private void LateUpdate()
         {
             AlignSoles();
+            if (State == ElevatorBossState.Charging && _chargeWindup > 0f)
+            {
+                Vector3 start = transform.position + Vector3.up * .09f;
+                _chargeCue.Aim(transform, start, start + _chargeDir * 6f, 1f - _chargeWindup / ChargeWarningSeconds);
+            }
+            else _chargeCue.Hide();
             if (PortalAlarms == null) return;
             bool lit = State == ElevatorBossState.IntroSpeech || IsInCombat || State == ElevatorBossState.Dying;
             if (PortalAlarms.gameObject.activeSelf != lit)
@@ -1107,7 +1122,7 @@ namespace HowToVibeCoder.Entities
                 }
                 else
                 {
-                    StartCoroutine(WarnSalvo(player.transform.position + Vector3.up * 1.1f));
+                    _salvoWarning = StartCoroutine(WarnSalvo(player.transform.position + Vector3.up * 1.1f));
                     _attackCooldown = Phase == 3 ? 2.1f : (Phase == 2 ? 2.7f : 3.3f);
                 }
             }
@@ -1182,7 +1197,7 @@ namespace HowToVibeCoder.Entities
             State = ElevatorBossState.Charging;
             _chargeDir = dir;
             StateTimer = 1.65f;
-            _chargeWindup = .65f;
+            _chargeWindup = ChargeWarningSeconds;
             StudioAudioSystem.Instance?.PlaySfx("boss_siren", 0.7f, 1.35f);
             CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.7f,
                 LocalizationDB.T("ТАРАН! В СТОРОНУ!", "CHARGE! DODGE!"), 1.2f);
@@ -1363,21 +1378,35 @@ namespace HowToVibeCoder.Entities
             }
         }
 
+        private void CancelSalvoWarning()
+        {
+            if (_salvoWarning != null) StopCoroutine(_salvoWarning);
+            _salvoWarning = null;
+            if (_salvoSight) Destroy(_salvoSight.gameObject);
+            _salvoSight = null;
+        }
+
         private System.Collections.IEnumerator WarnSalvo(Vector3 aim)
         {
             var origin=transform.position+Vector3.up*2.4f;
             var sight=new GameObject("Missile lock").AddComponent<LineRenderer>();
-            sight.sharedMaterial=BossOrdnance.Profile(1);
+            _salvoSight=sight;
+            sight.sharedMaterial=AttackWindupCue.Material;
+            sight.transform.SetParent(transform, true);
+            sight.useWorldSpace=true;
             sight.SetPosition(0,origin); sight.SetPosition(1,aim);
             StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",origin,.45f,1.7f);
             for(float t=0;t<.85f;t+=Time.deltaTime)
             {
                 if(State!=ElevatorBossState.Combat) break;
-                sight.startWidth=sight.endWidth=.012f+.035f*t;
+                sight.SetPosition(0,transform.position+Vector3.up*2.4f);
+                sight.startWidth=sight.endWidth=.032f+.055f*t;
                 sight.startColor=sight.endColor=new Color(1+t*3,.04f,.02f);
                 yield return null;
             }
             Destroy(sight.gameObject);
+            _salvoSight=null;
+            _salvoWarning=null;
             if(State==ElevatorBossState.Combat) FireMissileSalvo(aim);
         }
 

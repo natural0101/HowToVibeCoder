@@ -1,6 +1,7 @@
 using System;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
@@ -32,6 +33,11 @@ namespace HowToVibeCoder.Floor4
         private Vector3 _visualRest, _entranceLeftRest, _entranceRightRest;
         private float _intro, _landing, _attack = 2f, _windup, _charge, _elapsed;
         private int _attackIndex, _droneCursor;
+        private readonly AttackWindupCue _cue = new();
+        private bool _lockedCharge;
+        private int _lockedDrone = -1;
+        private float _windupDuration;
+        private const float SlamRadius = 5f, ChargeSpeed = 13f, ChargeSeconds = .6f;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
         private string _introBannerText;
@@ -87,7 +93,7 @@ namespace HowToVibeCoder.Floor4
             if (_charge > 0)
             {
                 _charge = Mathf.Max(0, _charge - dt);
-                Floor2Movement.Move(transform, _chargeDirection * dt * 13f, .65f, 3.1f);
+                Floor2Movement.Move(transform, _chargeDirection * dt * ChargeSpeed, .65f, 3.1f);
                 if (Vector3.Distance(player.transform.position, transform.position) < 1.7f)
                 {
                     player.TakeDamage(30f, transform.position); _charge = 0;
@@ -108,43 +114,62 @@ namespace HowToVibeCoder.Floor4
                 return;
             }
             if ((_attack -= dt) > 0) return;
-            _lockedAim = player.transform.position; _windup = Phase == 3 ? .85f : 1.1f;
-            bool charge = Phase == 3 && _attackIndex % 2 == 0;
+            _lockedAim = player.transform.position; _windup = _windupDuration = Phase == 3 ? .85f : 1.1f;
+            bool charge = _lockedCharge = Phase == 3 && _attackIndex % 2 == 0;
+            _lockedDrone = Phase == 1 ? NextFiringDrone() : -1;
+            _chargeDirection = Vector3.ProjectOnPlane(_lockedAim - transform.position, Vector3.up).normalized;
             string warning = Phase == 1 ? LocalizationDB.T("КАМЕРЫ НАВОДЯТСЯ!", "CAMERAS LOCKING ON!") : charge ? LocalizationDB.T("РЫВОК! В СТОРОНУ!", "CHARGE! DODGE!") : LocalizationDB.T("УДАР NDA! ПРЫГАЙ!", "NDA SLAM! JUMP!");
             CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.7f, warning, _windup);
             StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, Phase == 3 ? 1.2f : .85f);
+        }
+        private int NextFiringDrone()
+        {
+            for (int step = 0; step < _droneHealth.Length; step++)
+            {
+                int i = (_droneCursor + step) % _droneHealth.Length;
+                if (_droneHealth[i] > 0f && i < DroneAnchors.Length && DroneAnchors[i]) return i;
+            }
+            return -1;
+        }
+        private void LateUpdate()
+        {
+            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); return; }
+            float progress = 1f - _windup / _windupDuration;
             if (Phase == 1)
             {
-                for (int i = 0; i < 4; i++)
-                    if (_droneHealth[i] > 0 && i < DroneAnchors.Length && DroneAnchors[i])
-                        VolumetricLightningVFX.SpawnArc(DroneAnchors[i].position, _lockedAim + Vector3.up, .7f, .025f, 2);
+                if (_lockedDrone >= 0 && _droneHealth[_lockedDrone] > 0f && DroneAnchors[_lockedDrone])
+                    _cue.Aim(transform, DroneAnchors[_lockedDrone].position, _lockedAim + Vector3.up, progress);
+                else _cue.Hide();
             }
-            else CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .05f, charge ? 2f : 5f, _windup);
+            else if (_lockedCharge)
+            {
+                Vector3 start = transform.position + Vector3.up * .09f;
+                _cue.Aim(transform, start, start + _chargeDirection * (ChargeSpeed * ChargeSeconds), progress);
+            }
+            else _cue.Radius(transform, SlamRadius, progress);
         }
         private void Attack()
         {
             if (Phase == 1)
             {
-                for (int step = 0; step < 4; step++)
+                // Shooting down the marked camera interrupts this volley; another cannot fire unannounced.
+                if (_lockedDrone >= 0 && _droneHealth[_lockedDrone] > 0f && DroneAnchors[_lockedDrone])
                 {
-                    int i = (_droneCursor + step) % 4;
-                    if (_droneHealth[i] <= 0 || i >= DroneAnchors.Length || !DroneAnchors[i]) continue;
-                    Vector3 origin = DroneAnchors[i].position;
+                    Vector3 origin = DroneAnchors[_lockedDrone].position;
                     Floor2Projectile.Launch(origin, _lockedAim + Vector3.up - origin, 12, 17, gameObject, ProjectilePrefab);
-                    _droneCursor = (i + 1) % 4; break;
+                    _droneCursor = (_lockedDrone + 1) % _droneHealth.Length;
                 }
                 _attack = 1.6f;
             }
-            else if (Phase == 3 && _attackIndex % 2 == 0)
+            else if (_lockedCharge)
             {
-                _chargeDirection = _lockedAim - transform.position; _chargeDirection.y = 0; _chargeDirection.Normalize();
-                _charge = .6f; _attack = 2f;
+                _charge = ChargeSeconds; _attack = 2f;
             }
             else
             {
-                CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, 5f, .6f);
+                CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, SlamRadius, .6f);
                 var p = PlayerFPSController.Instance;
-                if (p && p.IsGrounded && Vector3.Distance(p.transform.position, transform.position) < 5f) p.TakeDamage(Phase == 3 ? 27 : 22, transform.position);
+                if (p && p.IsGrounded && Vector3.Distance(p.transform.position, transform.position) < SlamRadius) p.TakeDamage(Phase == 3 ? 27 : 22, transform.position);
                 _attack = 2.5f;
             }
             _attackIndex++;
@@ -231,7 +256,7 @@ namespace HowToVibeCoder.Floor4
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
-        private void OnDisable()=>ClearIntroBanner();
+        private void OnDisable() { _cue.Hide(); ClearIntroBanner(); }
         public void ResetEncounter()
         {
             ClearIntroBanner();

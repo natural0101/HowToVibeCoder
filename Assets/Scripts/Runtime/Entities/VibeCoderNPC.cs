@@ -60,6 +60,7 @@ namespace HowToVibeCoder.Entities
         private bool _isWindingUpThrow;
         private float _throwWindupTimer;
         private float _throwWindupDuration = 0.38f;
+        private readonly AttackWindupCue _throwCue = new();
         private Vector3 _pendingThrowTarget;
         private float _hitFlashTimer;
         private bool _hitFlashActive;
@@ -282,6 +283,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnDisable()
         {
+            _throwCue.Hide();
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
         }
 
@@ -682,6 +684,14 @@ namespace HowToVibeCoder.Entities
         private void LateUpdate()
         {
             OrientBadgeToCamera();
+            if (_isWindingUpThrow && State == CoderAIState.Combat &&
+                (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
+            {
+                Vector3 origin = ThrowOrigin;
+                Vector3 direction = (_pendingThrowTarget - origin).normalized;
+                _throwCue.Aim(transform, origin, origin + direction * 1.25f, 1f - _throwWindupTimer / _throwWindupDuration);
+            }
+            else _throwCue.Hide();
         }
 
         private void BuildVisualModel()
@@ -1862,9 +1872,11 @@ namespace HowToVibeCoder.Entities
             _patrolTarget = new Vector3(x, 0f, z);
         }
 
+        private Vector3 ThrowOrigin => transform.position + Vector3.up * 1.35f + transform.forward * .55f;
+
         private void ThrowOfficeProjectile(Vector3 aimWorldPos)
         {
-            Vector3 spawnPos = transform.position + Vector3.up * 1.35f + transform.forward * 0.55f;
+            Vector3 spawnPos = ThrowOrigin;
             Vector3 dir = (aimWorldPos - spawnPos).normalized;
             string asset = IsEnforcer || IsGuru ? "proj_taser_dart" : ProjectileAssets[SpeciesIndex % ProjectileAssets.Length];
             var shot = OfficeProjectile3D.Spawn(spawnPos, dir, 13.5f, IsGuru ? 8f : 12f, asset, gameObject);

@@ -28,8 +28,11 @@ namespace HowToVibeCoder.Floor4
                 if (BeamStart && BeamEnd)
                 {
                     Line.useWorldSpace = true; Line.positionCount = 2; Line.SetPosition(0, BeamStart.position); Line.SetPosition(1, BeamEnd.position);
-                    Line.startWidth = Line.endWidth = live ? .05f : .015f;
-                    Line.startColor = Line.endColor = live ? new Color(1f, .1f, .08f) : new Color(.72f, .36f, .08f);
+                    // The amber trace thickens toward the trip point; a steady full-width red beam is live.
+                    float charge = Mathf.SmoothStep(0f, 1f, cycle);
+                    Line.startWidth = Line.endWidth = live ? .05f : Mathf.Lerp(.012f, .032f, charge);
+                    Line.startColor = Line.endColor = live ? new Color(1f, .1f, .08f)
+                        : Color.Lerp(new Color(.72f, .36f, .08f), new Color(1f, .72f, .18f), charge);
                 }
             }
             var p = PlayerFPSController.Instance;

@@ -327,9 +327,16 @@ namespace HowToVibeCoder.Player
             // Spring-damper recoil recovery
             const float stiffness = 140f;
             const float damping = 18f;
-            Vector2 force = -stiffness * _recoilOffset - damping * _recoilVelocity;
-            _recoilVelocity += force * dt;
-            _recoilOffset += _recoilVelocity * dt;
+            // Keep the 60 Hz response on slow frames. One large Euler step can reverse
+            // a fresh kick or throw the sight past its resting angle after a hitch.
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 60f));
+            float step = dt / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                Vector2 force = -stiffness * _recoilOffset - damping * _recoilVelocity;
+                _recoilVelocity += force * step;
+                _recoilOffset += _recoilVelocity * step;
+            }
         }
 
         private void HandleMovement(float dt)

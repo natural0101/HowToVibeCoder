@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
@@ -29,6 +30,8 @@ namespace HowToVibeCoder.Floor2
         private float _intro, _attackTimer, _windup, _flash, _hintTime;
         private Vector3 _center, _visualRest, _lockedAim, _hatchRest;
         private LineRenderer _laser;
+        private float _windupDuration;
+        private bool _lockedLaserAttack;
         private Collider _bodyCollider;
         private int _attackIndex;
         private bool _initialized;
@@ -54,7 +57,7 @@ namespace HowToVibeCoder.Floor2
             var laserObject = new GameObject("F2_LaserPointer");
             laserObject.transform.SetParent(transform, false);
             _laser = laserObject.AddComponent<LineRenderer>();
-            _laser.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4f, .06f, .04f));
+            _laser.sharedMaterial = AttackWindupCue.Material;
             _laser.positionCount = 2; _laser.startWidth = .018f; _laser.endWidth = .008f; _laser.enabled = false;
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
             if (CeilingHatch && !Active && !Defeated) Park();
@@ -94,27 +97,38 @@ namespace HowToVibeCoder.Floor2
             if (_windup > 0)
             {
                 _windup -= dt;
-                _laser.enabled = true;
-                _laser.SetPosition(0, FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f);
-                _laser.SetPosition(1, _lockedAim);
+                UpdateAimLaser();
                 if (_windup <= 0) FireAttack();
                 return;
             }
             if ((_attackTimer -= dt) <= 0)
             {
-                _windup = Phase == 3 ? .85f : 1.15f;
+                _windup = _windupDuration = Phase == 3 ? .85f : 1.15f;
+                _lockedLaserAttack = Phase >= 2 && _attackIndex % 2 == 1;
                 _lockedAim = player.transform.position + Vector3.up;
+                UpdateAimLaser();
                 StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
-                if (Phase == 3 && _attackIndex % 3 == 2)
+                if (Phase == 3 && _lockedLaserAttack)
                     GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
             }
         }
+        private void UpdateAimLaser()
+        {
+            float progress = Mathf.Clamp01(1f - _windup / _windupDuration);
+            _laser.enabled = true;
+            _laser.startColor = _laser.endColor = Color.Lerp(new Color(1f, .12f, .05f), new Color(1f, .68f, .36f), progress);
+            _laser.startWidth = Mathf.Lerp(.026f, _lockedLaserAttack ? .108f : .057f, progress);
+            _laser.endWidth = _laser.startWidth * .75f;
+            _laser.SetPosition(0, FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f);
+            _laser.SetPosition(1, _lockedAim);
+        }
+
         private void FireAttack()
         {
             _laser.enabled = false;
             Vector3 origin = FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f;
             Vector3 direction = (_lockedAim - origin).normalized;
-            if (Phase >= 2 && _attackIndex % 2 == 1)
+            if (_lockedLaserAttack)
             {
                 if (Physics.Raycast(origin, direction, out var hit, 30f, ~0, QueryTriggerInteraction.Ignore))
                 {
@@ -216,7 +230,11 @@ namespace HowToVibeCoder.Floor2
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
-        private void OnDisable()=>ClearIntroBanner();
+        private void OnDisable()
+        {
+            if (_laser) _laser.enabled = false;
+            ClearIntroBanner();
+        }
         public void ResetEncounter()
         {
             ClearIntroBanner();
@@ -246,6 +264,7 @@ namespace HowToVibeCoder.Floor2
                 if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(MonitorHealth[i] > 0);
             }
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f; _windup = 0f;
+            _laser.enabled = false;
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
             if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
             else if (_intro > 0) AnimateEntrance();

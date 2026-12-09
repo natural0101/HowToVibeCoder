@@ -12,8 +12,28 @@ namespace HowToVibeCoder.Floor3
         public int Index;
         public Transform ValveHandle;
         private float _cooldown;
+        private Quaternion _closedRotation;
+        private float _handleAngle, _ventStroke;
+        private void Awake()
+        {
+            if (ValveHandle) _closedRotation = ValveHandle.localRotation;
+        }
         private void Start() => RefreshConsumedState();
-        private void Update() { _cooldown = Mathf.Max(0, _cooldown - Time.deltaTime); }
+        private void Update()
+        {
+            _cooldown = Mathf.Max(0, _cooldown - Time.deltaTime);
+            if (!ValveHandle || !Floor3Director.Instance) return;
+            _ventStroke = Mathf.MoveTowards(_ventStroke, 0f, Time.deltaTime * 2.5f);
+            float target = ValveOpenAngle() + 32f * Mathf.Sin(Mathf.PI * _ventStroke);
+            float angle = Mathf.MoveTowards(_handleAngle, target, 350f * Time.deltaTime);
+            if (angle != _handleAngle) SetHandleAngle(angle);
+        }
+        private float ValveOpenAngle() => (Floor3Director.Instance.CoolingMask & (1 << Index)) != 0 ? 90f : 0f;
+        private void SetHandleAngle(float angle)
+        {
+            _handleAngle = angle;
+            ValveHandle.localRotation = _closedRotation * Quaternion.AngleAxis(angle, Vector3.forward);
+        }
         public bool CanInteract() => Floor3Director.Instance && GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing && _cooldown <= 0;
         public string GetPromptText() => Kind switch
         {
@@ -60,7 +80,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (_cooldown > 0 || !Floor3Director.Instance) return;
             if (!Floor3Director.Instance.BossActive && !Floor3Director.Instance.RegisterCooling(Index)) return;
-            if (ValveHandle) ValveHandle.Rotate(Vector3.forward, 90f, Space.Self);
+            if (Floor3Director.Instance.BossActive || Floor3Director.Instance.CoolingMask == 7) _ventStroke = 1f;
             bool froze = Floor3Director.Instance.Boss && Floor3Director.Instance.Boss.VentCryo(transform.position);
             _cooldown = froze ? 8f : 2f;
             StudioAudioSystem.Instance?.PlaySfx("water_splash", .75f, .8f);
@@ -69,6 +89,11 @@ namespace HowToVibeCoder.Floor3
         public void Electrify(float duration) { if (Kind == Floor3StationKind.PowerPanel) Floor3Director.Instance?.RepairPower(); }
         public void RefreshConsumedState()
         {
+            if (ValveHandle && Floor3Director.Instance)
+            {
+                _ventStroke = 0f;
+                SetHandleAngle(ValveOpenAngle());
+            }
             if (Kind == Floor3StationKind.GpuFuse && Floor3Director.Instance && (Floor3Director.Instance.FuseMask & (1 << Index)) != 0) gameObject.SetActive(false);
         }
     }

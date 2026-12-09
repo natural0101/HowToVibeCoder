@@ -22,6 +22,31 @@ namespace HowToVibeCoder.Entities
 
         private GameObject _puddleObj;
         private VolumetricLightningVFX _puddleLightning;
+        private bool _rackInOutage;
+
+        private void SetRackFaultLights(bool outage)
+        {
+            // Only the green status lamps change; the telemetry screen and traffic LEDs stay readable.
+            foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var material = materials[i];
+                    if (!material || !material.name.StartsWith("LedGreen", StringComparison.Ordinal)) continue;
+                    if (!outage)
+                    {
+                        renderer.SetPropertyBlock(null, i);
+                        continue;
+                    }
+                    var block = new MaterialPropertyBlock();
+                    var fault = new Color(2.4f, .16f, .025f);
+                    block.SetColor("emissiveFactor", fault);
+                    block.SetColor("_EmissionColor", fault);
+                    renderer.SetPropertyBlock(block, i);
+                }
+            }
+        }
 
         [Serializable]
         public sealed class SavedStation
@@ -65,6 +90,12 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
+            if (Kind == StationKind.ServerRack && GameStateManager.Instance &&
+                _rackInOutage != GameStateManager.Instance.InOutage)
+            {
+                _rackInOutage = GameStateManager.Instance.InOutage;
+                SetRackFaultLights(_rackInOutage);
+            }
             if (ElectrifiedTimer > 0f)
             {
                 ElectrifiedTimer -= Time.deltaTime;
