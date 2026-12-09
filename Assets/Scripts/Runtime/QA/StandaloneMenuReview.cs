@@ -22,6 +22,7 @@ namespace HowToVibeCoder.QA
         {
             public string status = "RUNNING", error = "";
             public string coverage = "Real Button.onClick callbacks and center GraphicRaycaster checks; no native pointer/keyboard input. Playing/Pause entry is an explicit fixture.";
+            public float audioListenerVolume;
             public List<Row> rows = new List<Row>();
         }
         private sealed class Step
@@ -45,8 +46,7 @@ namespace HowToVibeCoder.QA
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ConfigureReviewAudio()
         {
-            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
-                !Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase)))
+            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1")
                 AudioListener.volume = 0f;
         }
 
@@ -210,6 +210,7 @@ namespace HowToVibeCoder.QA
                         width = Screen.width, height = Screen.height, timeScale = Time.timeScale, hitTarget = lastHit, captureIdentity = identity,
                         requestedFrame = captureFrame, completedFrame = Time.frameCount, captureAttempts = captureAttempts,
                         captureWaitSeconds = Time.realtimeSinceStartup - captureTime });
+                    report.audioListenerVolume = AudioListener.volume;
                     File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
                     phase = 0;
                 }
@@ -232,6 +233,7 @@ namespace HowToVibeCoder.QA
         private void Finish(bool pass, string error)
         {
             finished = true; report.status = pass ? "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING" : "FAIL"; report.error = error;
+            report.audioListenerVolume = AudioListener.volume;
             File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
             Debug.Log("[MenuReview] " + report.status + " " + error);
             Application.Quit(pass ? 0 : 12);

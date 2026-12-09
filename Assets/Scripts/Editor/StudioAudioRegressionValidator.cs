@@ -149,13 +149,13 @@ namespace HowToVibeCoder.Editor
                 first.Stop(); second.Stop();
                 var loadSfx = typeof(StudioAudioSystem).GetMethod("LoadSfxClip", BindingFlags.NonPublic | BindingFlags.Instance);
                 var loadExact = typeof(StudioAudioSystem).GetMethod("TryLoadSfxExact", BindingFlags.NonPublic | BindingFlags.Static);
-                foreach (string name in new[] { "belt_whip", "galley_whack", "slot_win_jackpot", "lift_motor", "footstep_carpet_1", "footstep_carpet_2", "footstep_marble_1", "footstep_marble_2", "land_thud", "ui_hover", "ui_click", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch" })
+                foreach (string name in new[] { "belt_whip", "galley_whack", "slot_win_jackpot", "lift_motor", "footstep_carpet_1", "footstep_carpet_2", "footstep_marble_1", "footstep_marble_2", "land_thud", "ui_hover", "ui_click", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch", "toilet_flush", "slot_win_fanfare" })
                 {
                     var source = (AudioClip)loadExact.Invoke(null, new object[] { name });
                     if (source == null && (name.EndsWith("_02") || name.EndsWith("_03"))) continue;
                     Check(SameAudio(source, (AudioClip)loadSfx.Invoke(A, new object[] { name })), name + " uses its unmodified source clip");
                 }
-                foreach (var pair in new[] { ("solder_zap", "solder_sizzle"), ("bait_deploy", "macbook_bait"), ("toilet_flush", "water_splash"), ("slot_win_fanfare", "tarot_cash") })
+                foreach (var pair in new[] { ("solder_zap", "solder_sizzle"), ("bait_deploy", "macbook_bait") })
                 {
                     var expected = (AudioClip)loadExact.Invoke(null, new object[] { pair.Item1 }) ?? (AudioClip)loadExact.Invoke(null, new object[] { pair.Item2 });
                     Check(SameAudio(expected, (AudioClip)loadSfx.Invoke(A, new object[] { pair.Item1 })), pair.Item1 + " resolves its authored clip or clean fallback");

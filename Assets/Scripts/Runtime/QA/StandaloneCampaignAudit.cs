@@ -70,8 +70,7 @@ namespace HowToVibeCoder.QA
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ConfigureReviewAudio()
         {
-            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
-                !Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase)))
+            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1")
                 AudioListener.volume = 0f;
         }
 
@@ -132,10 +131,9 @@ namespace HowToVibeCoder.QA
 
             _report.audioListenerVolume = AudioListener.volume;
             _report.audioListenerPaused = AudioListener.pause;
-            bool audibleAudit = Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-audibleAudit", StringComparison.OrdinalIgnoreCase));
-            if ((audibleAudit && _report.audioListenerVolume <= 0.01f) || (!audibleAudit && _report.audioListenerVolume > 0.01f) || _report.audioListenerPaused)
+            if (_report.audioListenerVolume != 0f || _report.audioListenerPaused)
             {
-                Fail(audibleAudit ? "Expected unmuted AudioListener for audible audit" : "Expected muted AudioListener for silent audit");
+                Fail("Expected muted AudioListener for silent audit");
                 yield break;
             }
 
@@ -179,12 +177,41 @@ namespace HowToVibeCoder.QA
                     if (tab == null) { Fail("Missing Chinese settings tab " + t); yield break; }
                     tab.onClick.Invoke();
                     yield return WaitSeconds(0.2f);
+                    if (t <= 2)
+                    {
+                        yield return CaptureFrame(t == 1 ? "exe_settings_video_zh.png" : "exe_settings_controls_zh.png", "settings_zh_tab_" + t);
+                        if (_finished) yield break;
+                    }
                 }
                 _report.zhSettingsTabsVisited = true;
                 var settingsDoneZh = FindUniqueActiveButton("Btn_SettingsDone");
                 if (settingsDoneZh != null) settingsDoneZh.onClick.Invoke();
                 yield return WaitSeconds(0.4f);
             }
+
+            langEnBtn = FindUniqueActiveButton("LangSticker_EN");
+            if (langEnBtn == null) { Fail("LangSticker_EN not found for settings"); yield break; }
+            langEnBtn.onClick.Invoke();
+            yield return WaitSeconds(0.4f);
+            var settingsBtnEn = FindUniqueActiveButton("Btn_Settings");
+            if (settingsBtnEn == null) { Fail("English settings button missing"); yield break; }
+            settingsBtnEn.onClick.Invoke();
+            yield return WaitSeconds(0.5f);
+            yield return CaptureFrame("exe_settings_en.png", "settings_en");
+            if (_finished) yield break;
+            for (int t = 1; t <= 2; t++)
+            {
+                var tab = FindUniqueActiveButton("FolderTab_" + t);
+                if (tab == null) { Fail("Missing English settings tab " + t); yield break; }
+                tab.onClick.Invoke();
+                yield return WaitSeconds(0.3f);
+                yield return CaptureFrame(t == 1 ? "exe_settings_video_en.png" : "exe_settings_controls_en.png", "settings_en_tab_" + t);
+                if (_finished) yield break;
+            }
+            var settingsDoneEn = FindUniqueActiveButton("Btn_SettingsDone");
+            if (settingsDoneEn == null) { Fail("English settings close button missing"); yield break; }
+            settingsDoneEn.onClick.Invoke();
+            yield return WaitSeconds(0.4f);
 
             var langRuBtn = FindUniqueActiveButton("LangSticker_RU");
             if (langRuBtn == null) { Fail("LangSticker_RU not found"); yield break; }
@@ -281,6 +308,10 @@ namespace HowToVibeCoder.QA
             _report.saveLoadRoundtripVerified = gsm != null && SceneManager.GetActiveScene().handle != oldScene && gsm.Cash == marker;
             if (!_report.saveLoadRoundtripVerified) { Fail("Audit save/load restore failed"); yield break; }
             gsm.Cash = originalCash;
+            yield return CaptureSign("ExitBlade", "ru", "F1:RU", "exe_floor1_signs_ru.png");
+            if (_finished) yield break;
+            yield return CaptureSign("ExitBlade", "zh", "F1:ZH", "exe_floor1_signs_zh.png");
+            if (_finished) yield break;
             yield return CaptureSign("ExitBlade", "en", "F1:EN", "exe_floor1_signs_en.png");
             if (_finished) yield break;
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
@@ -493,6 +524,16 @@ namespace HowToVibeCoder.QA
             _report.consoleStatusPillText = ReadConsolePillText(dc);
             yield return CaptureFrame("exe_floor2_hud_console.png", "floor2_console");
             if (_finished) yield break;
+            foreach (var language in new[] { LocalizationDB.LangEn, LocalizationDB.LangZh })
+            {
+                LocalizationDB.SetLanguage(language);
+                dc.ExecuteCommand("help");
+                dc.ExecuteCommand("sv_cheats 1");
+                yield return WaitSeconds(0.3f);
+                yield return CaptureFrame(language == LocalizationDB.LangEn ? "exe_floor2_hud_console_en.png" : "exe_floor2_hud_console_zh.png", "floor2_console_" + language);
+                if (_finished) yield break;
+            }
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             dc.ExecuteCommand("noclip");
             dc.ExecuteCommand("god");
             dc.ExecuteCommand("sv_cheats 0");
@@ -565,8 +606,23 @@ namespace HowToVibeCoder.QA
             Vector3 beamDirection = laser.BeamEnd.position - laser.BeamStart.position;
             Vector3 perpendicular = Vector3.Cross(Vector3.up, beamDirection).normalized;
             if (perpendicular.sqrMagnitude < 0.01f) perpendicular = Vector3.forward;
-            Vector3 laserFeet = beamMidpoint + perpendicular * 3.8f;
-            laserFeet.y = 0.05f;
+            Vector3 laserFeet = default;
+            bool clearLaserView = false;
+            foreach (float side in new[] { 1f, -1f })
+            {
+                foreach (float lateral in new[] { 0f, 2f, -2f })
+                {
+                    Vector3 candidate = beamMidpoint + perpendicular * (side * 3.6f) + beamDirection.normalized * lateral;
+                    candidate.y = 0.05f;
+                    Vector3 eyePos = candidate + Vector3.up * 1.66f;
+                    if (Physics.Linecast(eyePos, beamMidpoint, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    laserFeet = candidate;
+                    clearLaserView = true;
+                    break;
+                }
+                if (clearLaserView) break;
+            }
+            if (!clearLaserView) { Fail("No unobstructed Floor 4 laser viewpoint"); yield break; }
             AimPlayerAt(player4, laserFeet, beamMidpoint);
             yield return null;
             yield return CaptureFrame("exe_floor4_playing.png", "floor4_playing", laser);
