@@ -1447,6 +1447,12 @@ MonoBehaviour:
   - Key: shotgun_walnut_checkered
     Texture: {fileID: 2800000, guid: cbef6050d80659c4ba07969d4d37223a, type: 3}
   FontEntries:
+  - Key: 01_Unbounded
+    Font: {fileID: 12800000, guid: 80826b9a8b4c4c81944b880b91ae535e, type: 3}
+  - Key: 03_Golos_Text
+    Font: {fileID: 12800000, guid: 2adbe3b4d72c43e2b2ce493ad97246ab, type: 3}
+  - Key: 06_JetBrains_Mono
+    Font: {fileID: 12800000, guid: c2238881bd1a4e62b568ac871d64d077, type: 3}
   - Key: Bitter-Black
     Font: {fileID: 12800000, guid: 6693c036dbfd40b59c3080b05299ef54, type: 3}
   - Key: Bitter-Medium
