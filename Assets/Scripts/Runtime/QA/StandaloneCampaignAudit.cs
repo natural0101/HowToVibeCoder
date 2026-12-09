@@ -8,6 +8,9 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
+using HowToVibeCoder.Entities;
+using System.Reflection;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.UI;
 using UnityEngine;
@@ -31,6 +34,9 @@ namespace HowToVibeCoder.QA
             public bool wardrobeSkinsTabVisited;
             public bool pauseResumeVerified;
             public List<int> floorsVisited = new List<int>();
+            public bool northLiftDoorsOpen;
+            public List<string> floorSignsLanguagesVerified = new List<string>();
+            public string auditModeNote = "Scene loads, silent audio routing, lift opening, flush/vacuum triggers, console and RU/EN/ZH UI/signage are checked using progression fast-forward helpers, not human combat playthroughs; screenshots require visual review.";
             public int liftTransitionsTested;
             public bool liftMotorValidBeforeTransitions;
             public bool liftMotorStillValidAfterTransitions;
@@ -86,6 +92,9 @@ namespace HowToVibeCoder.QA
                 for (var dir = new DirectoryInfo(output); dir != null; dir = dir.Parent)
                     if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
                         throw new InvalidOperationException("Output directory cannot traverse a reparse point");
+                // Travel writes checkpoints. Never run over an existing user's campaign.
+                if (File.Exists(Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json")))
+                    throw new InvalidOperationException("Existing campaign save: run audit under an isolated OS user/profile");
                 if (File.Exists(Path.Combine(output, "campaign-audit.json")))
                     throw new InvalidOperationException("Receipt already exists");
 
@@ -106,6 +115,7 @@ namespace HowToVibeCoder.QA
 
         private void Start()
         {
+            Application.logMessageReceived += OnLogMessage;
             StartCoroutine(RunRoutine());
         }
 
@@ -237,6 +247,14 @@ namespace HowToVibeCoder.QA
             gsm.HasElevatorKeycard = true;
             gsm.OnElevatorRepair();
             WeaponSystem.Instance?.Equip(WeaponType.SolderingIron);
+            var boss = ElevatorBossController.Instance;
+            if (boss == null || boss.NorthDoorLeft == null || boss.NorthDoorRight == null)
+            { Fail("North lift boss/doors missing"); yield break; }
+            boss.TriggerBossSequenceAfterSoldering();
+            var encounter = boss.CaptureState();
+            encounter.State = ElevatorBossState.Defeated;
+            encounter.Hp = 0f;
+            boss.RestoreState(encounter);
             gsm.BossDefeated = true;
             gsm.ApplyBossVerdict(AgentVerdict.Contained);
             gsm.SetScreen(GameScreen.Playing);
@@ -256,6 +274,20 @@ namespace HowToVibeCoder.QA
                 yield return WaitSeconds(0.35f);
                 _report.pauseResumeVerified = gsm.CurrentScreen == GameScreen.Playing;
             }
+
+            var doorField = typeof(ElevatorBossController).GetField("_doorOpenT", BindingFlags.Instance | BindingFlags.NonPublic);
+            float doorDeadline = Time.realtimeSinceStartup + 5f;
+            while (doorField != null && (float)doorField.GetValue(boss) < 0.9f && Time.realtimeSinceStartup < doorDeadline)
+                yield return null;
+            var hall = GameObject.Find("Floor1_GroundHallAndTechStairs");
+            if (doorField == null || (float)doorField.GetValue(boss) < 0.9f || hall == null || HasLiftObstacles(hall.transform))
+            { Fail("North lift did not open cleanly or repair obstacles remain"); yield break; }
+            _report.northLiftDoorsOpen = true;
+            Vector3 doorCenter = (boss.NorthDoorLeft.position + boss.NorthDoorRight.position) * 0.5f;
+            AimPlayerAt(PlayerFPSController.Instance, new Vector3(doorCenter.x, 0.05f, doorCenter.z + 3f), doorCenter + Vector3.up * 1.3f);
+            yield return WaitSeconds(0.5f);
+            yield return CaptureFrame("exe_floor1_north_lift_open.png", "floor1_north_lift_open");
+            if (_finished) yield break;
 
             // 4. Ride real CampaignLiftTransition to Floor 2 and verify lift motor audio plays
             yield return RideLiftToFloor(2);
@@ -291,7 +323,13 @@ namespace HowToVibeCoder.QA
 
             CheckMusicAndAmbientPlaying();
 
-            var flush = FindFirstObjectByType<Floor2ToiletFlush>();
+            var middleBowl = GameObject.Find("WC_ToiletBowl_1");
+            var flush = middleBowl != null ? middleBowl.GetComponent<Floor2ToiletFlush>() : null;
+            var stallPivot = GameObject.Find("WC_StallDoorPivot_1");
+            var stall = stallPivot != null ? stallPivot.GetComponentInChildren<Floor2StallDoor>() : null;
+            if (flush == null || stall == null) { Fail("Middle restroom toilet or stall missing"); yield break; }
+            if (!stall.IsOpen) stall.Interact(PlayerFPSController.Instance.gameObject);
+            yield return WaitSeconds(0.8f);
             if (flush != null && PlayerFPSController.Instance != null)
             {
                 flush.Interact(PlayerFPSController.Instance.gameObject);
@@ -363,16 +401,21 @@ namespace HowToVibeCoder.QA
             // Live Floor 2 rooms with HUD
             if (PlayerFPSController.Instance != null)
             {
+                yield return WaitSeconds(4f); // let the restroom banner expire before the kitchen frame
                 AimPlayerAt(PlayerFPSController.Instance, new Vector3(14.3f, 0.05f, 9.9f), new Vector3(20.2f, 1.15f, 15.8f));
                 yield return WaitSeconds(0.3f);
                 yield return CaptureFrame("exe_floor2_kitchen.png", "floor2_kitchen");
                 if (_finished) yield break;
 
-                AimPlayerAt(PlayerFPSController.Instance, new Vector3(-5.95f, 0.05f, -13.15f), new Vector3(-9.25f, 1.22f, -8.35f));
+                AimPlayerAt(PlayerFPSController.Instance, new Vector3(-8.1f, 0.05f, -10.8f), new Vector3(-10.8f, 1.05f, -11.35f));
                 yield return WaitSeconds(0.3f);
                 yield return CaptureFrame("exe_floor2_restroom.png", "floor2_restroom");
                 if (_finished) yield break;
             }
+
+            yield return CaptureSign("F2_RetroPrompt", "en", "F2:EN", "exe_floor2_signs_en.png");
+            if (_finished) yield break;
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
             // 6. Ride second lift to Floor 3
             if (f2Dir != null) f2Dir.Verdict = 1;
@@ -380,8 +423,13 @@ namespace HowToVibeCoder.QA
             if (_finished) yield break;
             RecordFloorVisit(3);
             yield return WaitSeconds(1.2f);
-            yield return CaptureFrame("exe_floor3_playing.png", "floor3_playing");
+            var station3 = FindFirstObjectByType<Floor3Station>();
+            if (station3 == null || !station3.CanInteract()) { Fail("Floor 3 active station missing"); yield break; }
+            yield return CaptureSign("F3_Trading", "ru", "F3:RU", "exe_floor3_playing.png");
             if (_finished) yield break;
+            yield return CaptureSign("F3_Trading", "en", "F3:EN", "exe_floor3_signs_en.png");
+            if (_finished) yield break;
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
             // 7. Ride third lift to Floor 4
             var f3Dir = Floor3Director.Instance;
@@ -390,8 +438,23 @@ namespace HowToVibeCoder.QA
             if (_finished) yield break;
             RecordFloorVisit(4);
             yield return WaitSeconds(1.2f);
+            var station4 = FindFirstObjectByType<Floor4Station>();
+            var laser = FindFirstObjectByType<F4LaserHazard>();
+            if (station4 == null || !station4.CanInteract() || laser == null || laser.Line == null || !laser.Line.enabled)
+            { Fail("Floor 4 station or active laser missing"); yield break; }
+            var player4 = PlayerFPSController.Instance;
+            AimPlayerAt(player4, laser.transform.position + new Vector3(0f, 0.05f, 4f), laser.transform.position + Vector3.up);
+            yield return WaitSeconds(0.5f);
             yield return CaptureFrame("exe_floor4_playing.png", "floor4_playing");
             if (_finished) yield break;
+            AimPlayerAt(player4, station4.transform.position + new Vector3(0f, 0.05f, 1.5f), station4.transform.position + Vector3.up);
+            if (!station4.CanInteract()) { Fail("Floor 4 station unavailable"); yield break; }
+            station4.Interact(player4.gameObject);
+            yield return CaptureSign("F4_Polygraph", "ru", "F4:RU", "exe_floor4_signs_ru.png");
+            if (_finished) yield break;
+            yield return CaptureSign("F4_Polygraph", "zh", "F4:ZH", "exe_floor4_signs_zh.png");
+            if (_finished) yield break;
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
             _report.liftMotorStillValidAfterTransitions =
                 GameAssetRegistry.Instance != null && GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") != null;
@@ -415,6 +478,45 @@ namespace HowToVibeCoder.QA
             }
 
             Finish(true, "");
+        }
+
+        private static bool HasLiftObstacles(Transform hall)
+        {
+            foreach (Transform child in hall)
+            {
+                string n = child.name;
+                if ((n == "f1_prop_stanchion_belt" || n == "f1_prop_safety_cone" || n == "f1_prop_aframe_repair" || n == "CautionBelt" || n == "BeltStripe" || n == "ServiceNotice" || n == "FaultIndicator") && child.gameObject.activeInHierarchy) return true;
+                if (n == "lift_indicator_err")
+                    foreach (var t in child.GetComponentsInChildren<Transform>(false))
+                        if (t.name == "LED" || t.name.StartsWith("LED.", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        private IEnumerator CaptureSign(string name, string language, string label, string file)
+        {
+            var sign = GameObject.Find(name);
+            var player = PlayerFPSController.Instance;
+            if (sign == null || player == null) { Fail("Missing sign or player: " + name); yield break; }
+            var text = sign.GetComponentInChildren<TMPro.TextMeshPro>(true);
+            if (text == null || !text.gameObject.activeInHierarchy) { Fail("Missing active sign text: " + name); yield break; }
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            yield return WaitSeconds(0.3f);
+            string original = text.text;
+            LocalizationDB.SetLanguage(language);
+            yield return WaitSeconds(0.5f);
+            if (string.IsNullOrWhiteSpace(text.text) || (language != LocalizationDB.LangRu && text.text == original))
+            { Fail("Sign did not translate: " + label); yield break; }
+            Vector3 target = text.transform.position;
+            Vector3 front = -text.transform.forward;
+            front.y = 0f;
+            if (front.sqrMagnitude < 0.01f) front = Vector3.back;
+            Vector3 feet = target + front.normalized * 2.5f;
+            feet.y = 0.05f;
+            AimPlayerAt(player, feet, target);
+            yield return WaitSeconds(0.4f);
+            yield return CaptureFrame(file, label);
+            if (!_finished) _report.floorSignsLanguagesVerified.Add(label);
         }
 
         private void CheckMusicAndAmbientPlaying()
@@ -586,6 +688,12 @@ namespace HowToVibeCoder.QA
             return "";
         }
 
+        private void OnLogMessage(string condition, string stackTrace, LogType type)
+        {
+            if (!_finished && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
+                _report.errors.Add("Player.log: " + condition);
+        }
+
         private void Fail(string error)
         {
             if (_finished) return;
@@ -597,6 +705,7 @@ namespace HowToVibeCoder.QA
         {
             if (_finished) return;
             _finished = true;
+            Application.logMessageReceived -= OnLogMessage;
             _report.status = pass ? "CAMPAIGN_AUDIT_PASS" : "CAMPAIGN_AUDIT_FAIL";
             _report.error = error ?? "";
             File.WriteAllText(Path.Combine(_folder, "campaign-audit.json"), JsonUtility.ToJson(_report, true));
