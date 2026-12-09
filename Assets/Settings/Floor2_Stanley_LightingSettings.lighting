@@ -29,9 +29,9 @@ LightingSettings:
   m_XAtlasBlockAlign: 0
   m_XAtlasRepackUnderutilizedLightmaps: 1
   m_AO: 1
-  m_AOMaxDistance: 1.15
-  m_CompAOExponent: 1.25
-  m_CompAOExponentDirect: 0.55
+  m_AOMaxDistance: 0.72
+  m_CompAOExponent: 0.62
+  m_CompAOExponentDirect: 0.35
   m_ExtractAO: 0
   m_MixedBakeMode: 1
   m_LightmapsBakeMode: 1

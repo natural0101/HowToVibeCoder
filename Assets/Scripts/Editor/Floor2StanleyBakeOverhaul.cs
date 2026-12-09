@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HowToVibeCoder.Floor2;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,20 +14,25 @@ namespace HowToVibeCoder.Editor
     /// $0 "The Stanley Parable: Ultra Deluxe" visual quality overhaul for Floor 2 (Floor2_HR.unity):
     /// 1. Replaces pixelated 500mm mosaic corridor carpet (FittedCirculationCarpet) with a seamless 2K PBR woven runner + trim.
     /// 2. Refines broadloom PBR carpet & floor tile UV density so surfaces are crisp, never blocky.
-    /// 3. Upgrades exterior Floor 2 skyline towers to 2K MoscowCitySkyline materials.
-    /// 4. Replaces unshadowed ceiling PointLights (which caused round white ceiling blobs) with downward-facing Baked Area Lights,
-    ///    Baked ReflectionProbes (including Restroom mirror probe), a full LightProbeGroup grid, and Progressive GPU Lightmap Baking.
-    /// 5. Enables SMAA High anti-aliasing on Camera.main and captures 1920x1080 verification screenshots.
+    /// 3. Upgrades corridor glass partitions (brushed-anthracite double-profile frames, ajar glass doors with pull handles/pivots,
+    ///    and subtle translucent etched privacy bands) and restroom marble porcelain, lighting, planar mirrors, & flushable toilets.
+    /// 4. Upgrades exterior Floor 2 skyline towers to 2K MoscowCitySkyline materials.
+    /// 5. Replaces unshadowed ceiling PointLights with downward-facing Baked Area Lights, Baked ReflectionProbes,
+    ///    a full LightProbeGroup grid, and Progressive GPU Lightmap Baking.
+    /// 6. Enables SMAA High anti-aliasing on Camera.main and captures 1920x1080 verification screenshots.
     /// </summary>
     public static class Floor2StanleyBakeOverhaul
     {
         private const string ScenePath = "Assets/Scenes/Floor2_HR.unity";
         private const string PbrMatDir = "Assets/Materials/PBR_2026";
+        private const string PbrTexDir = "Assets/Textures/PBR_2026";
         private const string ProfilePath = "Assets/Settings/Floor2_HR_PostProcess.asset";
         private const string LightingSettingsPath = "Assets/Settings/Floor2_Stanley_LightingSettings.lighting";
         private const string ShotDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
 
         private const string RunnerRootName = "F2_Stanley_CorridorRunner";
+        private const string GlazingRootName = "F2_ArchGlazing_Overhaul";
+        private const string WcFixturesRootName = "F2_WC_ArchLightingFixtures";
         private const string BakedRigName = "F2_Stanley_BakedLighting";
 
         [MenuItem("Tools/HowToVibeCoder/Floor 2 Stanley Parable GPU GI Bake")]
@@ -41,9 +47,16 @@ namespace HowToVibeCoder.Editor
             // 1. Replace pixelated mosaic corridor carpet with seamless 2K PBR runner & refine floor tiling
             ReplaceMosaicCorridorCarpet();
 
-            // 2. Restore clean original GLB skyline facades (avoid UV-stretched overrides) and polish kitchen microwave
+            // 1b. Upgrade corridor glass partitions (chamfered brushed-anthracite frames, ajar glass doors, subtle etched privacy band)
+            UpgradeCorridorArchitecturalGlazing();
+
+            // 1c. Upgrade restroom large-format travertine/marble porcelain, ceiling downlights, mirror halos, planar reflections, & flushable toilets
+            UpgradeRestroomMarbleAndFixtures();
+
+            // 2. Restore clean original GLB skyline facades (avoid UV-stretched overrides), polish kitchen microwave & cafe chair physics
             UpgradeExteriorSkyline();
             PolishKitchenMicrowave();
+            PolishKitchenCafeChairsAndPhysics();
 
             // 3. Configure static GI flags safely (Lightmap for primitives/UV2, LightProbes for GLBs without UV2)
             ConfigureStaticGI();
@@ -64,10 +77,13 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
 
-            // 7. Capture fresh 1920x1080 verification screenshots
+            // 7. Automated verification of toilets, planar mirrors, glazing, & marble assets
+            VerifyFloor2Pass();
+
+            // 8. Capture fresh 1920x1080 verification screenshots (including live planar mirror reflections!)
             CaptureScreenshots();
 
-            Debug.Log("[Floor2Stanley] Overhaul + GPU GI bake + screenshots complete!");
+            Debug.Log("[Floor2Stanley] Overhaul + GPU GI bake + verification + screenshots complete!");
         }
 
         private static void ReplaceMosaicCorridorCarpet()
@@ -232,6 +248,757 @@ namespace HowToVibeCoder.Editor
                 if (brassMat != null) ar.sharedMaterial = brassMat;
                 ar.shadowCastingMode = ShadowCastingMode.Off;
             }
+        }
+
+        private static void UpgradeCorridorArchitecturalGlazing()
+        {
+            Directory.CreateDirectory(PbrTexDir);
+            var litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+
+            // 1. Brushed-Anthracite Architectural Aluminum Frame Material (replaces flat pitch-black boxes)
+            string anthracitePath = PbrMatDir + "/PBR_ArchAnthraciteFrame.mat";
+            var anthraciteMat = AssetDatabase.LoadAssetAtPath<Material>(anthracitePath);
+            if (anthraciteMat == null)
+            {
+                anthraciteMat = new Material(litShader);
+                AssetDatabase.CreateAsset(anthraciteMat, anthracitePath);
+            }
+            anthraciteMat.SetColor("_BaseColor", new Color(0.21f, 0.23f, 0.26f, 1f));
+            if (anthraciteMat.HasProperty("_Metallic")) anthraciteMat.SetFloat("_Metallic", 0.78f);
+            if (anthraciteMat.HasProperty("_Smoothness")) anthraciteMat.SetFloat("_Smoothness", 0.56f);
+            EditorUtility.SetDirty(anthraciteMat);
+
+            // Chamfered satin-nickel / stainless hardware material for pivot hinges & pull handles
+            var stainlessMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_StainlessSteel.mat")
+                            ?? AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_BrushedMetal.mat");
+            var brassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_SatinBrass.mat") ?? stainlessMat;
+            var clearGlassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_GlassClear.mat");
+            if (clearGlassMat != null)
+            {
+                // Keep tempered architectural glass crisp, lightly tinted, and clearly readable
+                clearGlassMat.SetColor("_BaseColor", new Color(0.84f, 0.91f, 0.95f, 0.16f));
+                if (clearGlassMat.HasProperty("_Smoothness")) clearGlassMat.SetFloat("_Smoothness", 0.96f);
+                if (clearGlassMat.HasProperty("_Metallic")) clearGlassMat.SetFloat("_Metallic", 0.05f);
+                clearGlassMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                EditorUtility.SetDirty(clearGlassMat);
+            }
+
+            // 2. Generate delicate translucent horizontal etched privacy band texture (NOT a solid white bar!)
+            Texture2D etchedTex = GenerateArchitecturalEtchedGlassTexture(PbrTexDir + "/Tex_ArchitecturalEtchedGlassBand.png");
+            string frostedPath = PbrMatDir + "/PBR_FrostedGlassBand.mat";
+            var frostedMat = AssetDatabase.LoadAssetAtPath<Material>(frostedPath);
+            if (frostedMat == null)
+            {
+                frostedMat = new Material(litShader);
+                AssetDatabase.CreateAsset(frostedMat, frostedPath);
+            }
+            frostedMat.SetFloat("_Surface", 1f);
+            frostedMat.SetFloat("_Blend", 0f);
+            frostedMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            frostedMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            frostedMat.SetFloat("_ZWrite", 0f);
+            frostedMat.SetFloat("_AlphaClip", 0f);
+            frostedMat.SetFloat("_Cull", 0f); // Double-sided so etched band reads cleanly from inside rooms too
+            frostedMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            frostedMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            frostedMat.SetOverrideTag("RenderType", "Transparent");
+            frostedMat.renderQueue = 3000;
+            frostedMat.SetTexture("_BaseMap", etchedTex);
+            frostedMat.SetTextureScale("_BaseMap", new Vector2(1f, 1f));
+            frostedMat.SetColor("_BaseColor", new Color(0.93f, 0.96f, 0.99f, 0.92f));
+            if (frostedMat.HasProperty("_Metallic")) frostedMat.SetFloat("_Metallic", 0.0f);
+            if (frostedMat.HasProperty("_Smoothness")) frostedMat.SetFloat("_Smoothness", 0.72f);
+            EditorUtility.SetDirty(frostedMat);
+
+            // 3. Upgrade existing corridor window bay / door portal frame materials from pitch black to brushed anthracite
+            int refinedBays = 0;
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                string nm = mr.name.ToLowerInvariant();
+                string pnm = mr.transform.parent != null ? mr.transform.parent.name.ToLowerInvariant() : "";
+                bool isCorridorGlazing = (nm.Contains("f2_window_bay") || nm.Contains("f2_door_portal") ||
+                                          pnm.Contains("f2_window_bay") || pnm.Contains("f2_door_portal")) &&
+                                         Mathf.Abs(mr.bounds.center.x) > 3.2f && Mathf.Abs(mr.bounds.center.x) < 4.9f &&
+                                         mr.bounds.center.z > -10.5f && mr.bounds.center.z < 18.5f;
+                if (!isCorridorGlazing) continue;
+
+                var mats = (Material[])mr.sharedMaterials.Clone();
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    string mnm = m.name.ToLowerInvariant();
+                    bool isGlass = mnm.Contains("glass") || (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f);
+                    if (isGlass) continue;
+
+                    Color col = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor")
+                              : (m.HasProperty("baseColorFactor") ? m.GetColor("baseColorFactor") : Color.gray);
+                    float lum = col.r * 0.299f + col.g * 0.587f + col.b * 0.114f;
+                    if (lum < 0.20f)
+                    {
+                        mats[i] = anthraciteMat;
+                        changed = true;
+                    }
+                }
+                if (changed)
+                {
+                    mr.sharedMaterials = mats;
+                    EditorUtility.SetDirty(mr);
+                    refinedBays++;
+                }
+            }
+
+            // 4. Refine existing Frosted_* corridor privacy bands (taller graceful etched louver profile, no shadows)
+            int refinedBands = 0;
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                if (!mr.name.StartsWith("Frosted_", StringComparison.OrdinalIgnoreCase)) continue;
+                mr.sharedMaterial = frostedMat;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                var pos = mr.transform.position;
+                pos.y = 1.24f;
+                mr.transform.position = pos;
+                var sc = mr.transform.localScale;
+                sc.y = 0.58f;
+                mr.transform.localScale = sc;
+                EditorUtility.SetDirty(mr.transform);
+                EditorUtility.SetDirty(mr);
+                refinedBands++;
+            }
+
+            // 5. Build bespoke 2026 architectural glazing double-profile frames, base plinths, & realistic ajar glass doors
+            var existing = GameObject.Find(GlazingRootName);
+            if (existing != null) UnityEngine.Object.DestroyImmediate(existing);
+            var root = new GameObject(GlazingRootName).transform;
+
+            GameObject MakePart(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat, Quaternion? rot = null)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = name;
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = pos;
+                go.transform.localRotation = rot ?? Quaternion.identity;
+                go.transform.localScale = scale;
+                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                var r = go.GetComponent<MeshRenderer>();
+                if (mat != null) r.sharedMaterial = mat;
+                r.shadowCastingMode = mat == frostedMat || mat == clearGlassMat ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                r.receiveShadows = mat != frostedMat && mat != clearGlassMat;
+                return go;
+            }
+
+            GameObject MakeCylinder(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat, Quaternion? rot = null)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                go.name = name;
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = pos;
+                go.transform.localRotation = rot ?? Quaternion.identity;
+                go.transform.localScale = scale;
+                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                var r = go.GetComponent<MeshRenderer>();
+                if (mat != null) r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                return go;
+            }
+
+            // Architectural base plinths + chamfered double-profile top/bottom channels along corridor glass spans
+            var glassSpans = new (string id, float x, float side, float zMin, float zMax)[]
+            {
+                // East corridor glazing (X = +3.96, faces -X into corridor -> side = +1)
+                ("E_Meet_S",   3.96f,  1f, -9.85f, -4.28f),
+                ("E_Meet_N",   3.96f,  1f, -1.72f,  1.95f),
+                ("E_Lounge_S", 3.96f,  1f,  2.15f,  7.72f),
+                ("E_Lounge_N", 3.96f,  1f, 10.28f, 17.85f),
+                // West corridor glazing (X = -3.96, faces +X into corridor -> side = -1)
+                ("W_Arch_S",  -3.96f, -1f, -5.85f, -2.28f),
+                ("W_Arch_N",  -3.96f, -1f,  0.28f,  3.95f),
+                ("W_Recep_S", -3.96f, -1f,  4.15f,  8.72f),
+                ("W_Recep_N", -3.96f, -1f, 11.28f, 17.85f),
+            };
+
+            foreach (var sp in glassSpans)
+            {
+                float len = sp.zMax - sp.zMin;
+                float cz = (sp.zMin + sp.zMax) * 0.5f;
+                float inward = -sp.side; // toward corridor centerline
+
+                // Stepped architectural base plinth shoe (bottom channel + subtle recessed brass shadow bead)
+                MakePart(root, $"Plinth_Base_{sp.id}", new Vector3(sp.x, 0.055f, cz), new Vector3(0.115f, 0.11f, len), anthraciteMat);
+                MakePart(root, $"Plinth_Step_{sp.id}", new Vector3(sp.x + inward * 0.048f, 0.122f, cz), new Vector3(0.032f, 0.026f, len), anthraciteMat);
+                MakePart(root, $"Plinth_Reveal_{sp.id}", new Vector3(sp.x + inward * 0.058f, 0.106f, cz), new Vector3(0.012f, 0.012f, len), brassMat);
+
+                // Slim double-profile architectural head channel at ceiling line
+                MakePart(root, $"Head_Outer_{sp.id}", new Vector3(sp.x, 4.30f, cz), new Vector3(0.11f, 0.09f, len), anthraciteMat);
+                MakePart(root, $"Head_Inner_{sp.id}", new Vector3(sp.x + inward * 0.052f, 4.245f, cz), new Vector3(0.028f, 0.026f, len), anthraciteMat);
+
+                // Slim intermediate horizontal transom reveal bar at door-head height (Y = 2.66m) for cohesive 2026 glazing rhythm
+                MakePart(root, $"Transom_Main_{sp.id}", new Vector3(sp.x, 2.66f, cz), new Vector3(0.075f, 0.042f, len), anthraciteMat);
+                MakePart(root, $"Transom_Bead_{sp.id}", new Vector3(sp.x + inward * 0.038f, 2.66f, cz), new Vector3(0.016f, 0.020f, len), stainlessMat);
+
+                // Double-profile chamfered vertical mullion beads at architectural ~2.4m rhythm
+                int divisions = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
+                for (int d = 0; d <= divisions; d++)
+                {
+                    float mz = Mathf.Lerp(sp.zMin + 0.06f, sp.zMax - 0.06f, d / (float)divisions);
+                    MakePart(root, $"Mullion_Core_{sp.id}_{d}", new Vector3(sp.x, 2.20f, mz), new Vector3(0.072f, 4.22f, 0.046f), anthraciteMat);
+                    MakePart(root, $"Mullion_CapA_{sp.id}_{d}", new Vector3(sp.x + inward * 0.040f, 2.20f, mz - 0.014f), new Vector3(0.018f, 4.20f, 0.014f), anthraciteMat);
+                    MakePart(root, $"Mullion_CapB_{sp.id}_{d}", new Vector3(sp.x + inward * 0.040f, 2.20f, mz + 0.014f), new Vector3(0.018f, 4.20f, 0.014f), anthraciteMat);
+                    MakePart(root, $"Mullion_Trim_{sp.id}_{d}", new Vector3(sp.x + inward * 0.046f, 2.20f, mz), new Vector3(0.008f, 4.18f, 0.007f), stainlessMat);
+                }
+            }
+
+            // Realistic ajar double-leaf frameless glass doors in all 4 glass corridor doorways
+            var doorways = new (string name, float x, float zCenter, float roomDirX, float leafAngleS, float leafAngleN)[]
+            {
+                ("Door_Archive",   -4.00f, -1.0f, -1f, 52f, 38f), // АРХИВ КАНДИДАТОВ (opens into -X room)
+                ("Door_Meeting",    4.00f, -3.0f,  1f, 48f, 36f), // ПЕРЕГОВОРНАЯ «МОСКВА» (opens into +X room)
+                ("Door_Reception", -4.00f, 10.0f, -1f, 56f, 44f), // РЕСЕПШЕН / HR-ИНТЕЙК
+                ("Door_Lounge",     4.00f,  9.0f,  1f, 54f, 42f), // ЛАУНЖ И КУХНЯ
+            };
+
+            const float doorHalfSpan = 1.18f; // 2.36m clear opening -> two 1.06m ajar glass leaves leave ~1.9m walkable gap
+            const float leafWidth = 1.04f;
+            const float leafHeight = 2.58f;
+
+            foreach (var dw in doorways)
+            {
+                var dRoot = new GameObject(dw.name).transform;
+                dRoot.SetParent(root, false);
+                dRoot.position = new Vector3(dw.x, 0f, dw.zCenter);
+
+                // Chamfered brushed-anthracite portal jambs & transom head bar
+                MakePart(dRoot, "Jamb_S", new Vector3(0f, 1.33f, -doorHalfSpan), new Vector3(0.11f, 2.66f, 0.065f), anthraciteMat);
+                MakePart(dRoot, "Jamb_N", new Vector3(0f, 1.33f,  doorHalfSpan), new Vector3(0.11f, 2.66f, 0.065f), anthraciteMat);
+                MakePart(dRoot, "Header_Transom", new Vector3(0f, 2.66f, 0f), new Vector3(0.115f, 0.07f, doorHalfSpan * 2f + 0.08f), anthraciteMat);
+                MakePart(dRoot, "Header_Reveal", new Vector3(-dw.roomDirX * 0.055f, 2.625f, 0f), new Vector3(0.014f, 0.014f, doorHalfSpan * 2f), brassMat);
+
+                // Transom glass pane above the doorway (Y = 2.70..4.25)
+                if (clearGlassMat != null)
+                {
+                    MakePart(dRoot, "Transom_Glass", new Vector3(0f, 3.47f, 0f), new Vector3(0.016f, 1.52f, doorHalfSpan * 2f - 0.06f), clearGlassMat);
+                }
+
+                // South leaf (hinged at -doorHalfSpan, swings into roomDirX) and North leaf (hinged at +doorHalfSpan)
+                for (int sideIdx = 0; sideIdx < 2; sideIdx++)
+                {
+                    bool isSouth = sideIdx == 0;
+                    float hingeZ = isSouth ? -(doorHalfSpan - 0.05f) : (doorHalfSpan - 0.05f);
+                    float zSign = isSouth ? 1f : -1f; // direction from hinge toward doorway center
+                    float openDeg = isSouth ? dw.leafAngleS : dw.leafAngleN;
+
+                    // Compute yaw so the leaf swings smoothly INTO the room (roomDirX)
+                    // Local +Z of pivot points toward center when zSign=+1; rotating around Y by +theta moves +Z toward +X.
+                    float yaw = dw.roomDirX * zSign * openDeg;
+
+                    var pivot = new GameObject(isSouth ? "GlassLeafPivot_S" : "GlassLeafPivot_N").transform;
+                    pivot.SetParent(dRoot, false);
+                    pivot.localPosition = new Vector3(0f, 0f, hingeZ);
+                    pivot.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+                    float midZ = zSign * (leafWidth * 0.5f);
+                    float handleZ = zSign * (leafWidth - 0.14f);
+
+                    // Tempered frameless glass door leaf (zero collider so player walks through freely!)
+                    MakePart(pivot, "GlassPane", new Vector3(0f, leafHeight * 0.5f + 0.02f, midZ),
+                        new Vector3(0.016f, leafHeight, leafWidth), clearGlassMat);
+
+                    // Subtle matching etched privacy band across the glass door leaf
+                    MakePart(pivot, "GlassDoor_EtchedBand", new Vector3(0f, 1.24f, midZ),
+                        new Vector3(0.020f, 0.54f, leafWidth - 0.04f), frostedMat);
+
+                    // Slim brushed-anthracite vertical edge profile on hinge & latch stiles
+                    MakePart(pivot, "EdgeStile_Hinge", new Vector3(0f, leafHeight * 0.5f + 0.02f, zSign * 0.014f),
+                        new Vector3(0.028f, leafHeight, 0.028f), anthraciteMat);
+                    MakePart(pivot, "EdgeStile_Latch", new Vector3(0f, leafHeight * 0.5f + 0.02f, zSign * (leafWidth - 0.012f)),
+                        new Vector3(0.024f, leafHeight, 0.022f), anthraciteMat);
+
+                    // Top & bottom brushed-stainless architectural pivot patch hinges
+                    MakePart(pivot, "PivotHinge_Bottom", new Vector3(0f, 0.055f, zSign * 0.085f),
+                        new Vector3(0.044f, 0.085f, 0.16f), stainlessMat);
+                    MakePart(pivot, "PivotHinge_Top", new Vector3(0f, leafHeight - 0.025f, zSign * 0.085f),
+                        new Vector3(0.044f, 0.085f, 0.16f), stainlessMat);
+
+                    // Vertical cylindrical satin-brass architectural ladder pull handles on BOTH faces of the glass
+                    foreach (float face in new[] { -1f, 1f })
+                    {
+                        float hx = face * 0.052f;
+                        MakeCylinder(pivot, face < 0 ? "PullHandle_Bar_A" : "PullHandle_Bar_B",
+                            new Vector3(hx, 1.18f, handleZ), new Vector3(0.024f, 0.44f, 0.024f), brassMat);
+                        // Top & bottom horizontal standoffs connecting handle bar to glass
+                        MakeCylinder(pivot, face < 0 ? "PullHandle_MountTop_A" : "PullHandle_MountTop_B",
+                            new Vector3(face * 0.028f, 1.48f, handleZ), new Vector3(0.018f, 0.028f, 0.018f), stainlessMat,
+                            Quaternion.Euler(0f, 0f, 90f));
+                        MakeCylinder(pivot, face < 0 ? "PullHandle_MountBot_A" : "PullHandle_MountBot_B",
+                            new Vector3(face * 0.028f, 0.88f, handleZ), new Vector3(0.018f, 0.028f, 0.018f), stainlessMat,
+                            Quaternion.Euler(0f, 0f, 90f));
+                    }
+                }
+            }
+
+            Debug.Log($"[Floor2Stanley] Corridor architectural glazing upgraded: {refinedBays} bay frames refined to brushed anthracite, {refinedBands} etched privacy bands upgraded, 4 doorways outfitted with ajar double-leaf glass doors & brass pull handles.");
+        }
+
+        private static void UpgradeRestroomMarbleAndFixtures()
+        {
+            Directory.CreateDirectory(PbrTexDir);
+            var litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+
+            // 1. Generate clean 2026 large-format light travertine/marble architectural porcelain textures
+            GenerateLargeFormatMarblePorcelainTextures(
+                PbrTexDir + "/Tex_WC_TravertineMarble_Albedo.png",
+                PbrTexDir + "/Tex_WC_TravertineMarble_Normal.png",
+                out Texture2D marbleAlbedo,
+                out Texture2D marbleNormal);
+
+            // Floor large-format porcelain material (updates PBR_CeramicTileWhite.mat)
+            string floorMarblePath = PbrMatDir + "/PBR_CeramicTileWhite.mat";
+            var floorMarbleMat = AssetDatabase.LoadAssetAtPath<Material>(floorMarblePath);
+            if (floorMarbleMat == null)
+            {
+                floorMarbleMat = new Material(litShader);
+                AssetDatabase.CreateAsset(floorMarbleMat, floorMarblePath);
+            }
+            floorMarbleMat.SetTexture("_BaseMap", marbleAlbedo);
+            floorMarbleMat.SetTexture("_BumpMap", marbleNormal);
+            floorMarbleMat.EnableKeyword("_NORMALMAP");
+            floorMarbleMat.SetColor("_BaseColor", new Color(0.84f, 0.83f, 0.81f, 1f));
+            floorMarbleMat.SetTextureScale("_BaseMap", new Vector2(3.0f, 3.0f));
+            floorMarbleMat.SetTextureScale("_BumpMap", new Vector2(3.0f, 3.0f));
+            if (floorMarbleMat.HasProperty("_BumpScale")) floorMarbleMat.SetFloat("_BumpScale", 0.28f);
+            if (floorMarbleMat.HasProperty("_Metallic")) floorMarbleMat.SetFloat("_Metallic", 0.0f);
+            if (floorMarbleMat.HasProperty("_Smoothness")) floorMarbleMat.SetFloat("_Smoothness", 0.56f);
+            EditorUtility.SetDirty(floorMarbleMat);
+
+            // Dedicated wall large-format porcelain material (sleek horizontal architectural slab aspect)
+            string wallMarblePath = PbrMatDir + "/PBR_WC_WallMarble.mat";
+            var wallMarbleMat = AssetDatabase.LoadAssetAtPath<Material>(wallMarblePath);
+            if (wallMarbleMat == null)
+            {
+                wallMarbleMat = new Material(floorMarbleMat);
+                AssetDatabase.CreateAsset(wallMarbleMat, wallMarblePath);
+            }
+            else
+            {
+                wallMarbleMat.CopyPropertiesFromMaterial(floorMarbleMat);
+            }
+            wallMarbleMat.SetColor("_BaseColor", new Color(0.91f, 0.90f, 0.88f, 1f));
+            wallMarbleMat.SetTextureScale("_BaseMap", new Vector2(2.8f, 1.5f));
+            wallMarbleMat.SetTextureScale("_BumpMap", new Vector2(2.8f, 1.5f));
+            if (wallMarbleMat.HasProperty("_Smoothness")) wallMarbleMat.SetFloat("_Smoothness", 0.60f);
+            EditorUtility.SetDirty(wallMarbleMat);
+
+            // Clean architectural matte-white ceiling plaster for restroom soffit
+            string wcCeilingPath = PbrMatDir + "/PBR_WC_CeilingPlaster.mat";
+            var wcCeilingMat = AssetDatabase.LoadAssetAtPath<Material>(wcCeilingPath);
+            if (wcCeilingMat == null)
+            {
+                wcCeilingMat = new Material(litShader);
+                AssetDatabase.CreateAsset(wcCeilingMat, wcCeilingPath);
+            }
+            wcCeilingMat.SetColor("_BaseColor", new Color(0.88f, 0.89f, 0.90f, 1f));
+            if (wcCeilingMat.HasProperty("_Metallic")) wcCeilingMat.SetFloat("_Metallic", 0.0f);
+            if (wcCeilingMat.HasProperty("_Smoothness")) wcCeilingMat.SetFloat("_Smoothness", 0.14f);
+            EditorUtility.SetDirty(wcCeilingMat);
+
+            // Crisp 4000K recessed ceiling downlight emissive material (BakedEmissive)
+            string downlightMatPath = PbrMatDir + "/PBR_WC_Downlight4000K.mat";
+            var downlightMat = AssetDatabase.LoadAssetAtPath<Material>(downlightMatPath);
+            if (downlightMat == null)
+            {
+                downlightMat = new Material(litShader);
+                AssetDatabase.CreateAsset(downlightMat, downlightMatPath);
+            }
+            downlightMat.SetColor("_BaseColor", new Color(0.98f, 0.99f, 1.0f, 1f));
+            downlightMat.EnableKeyword("_EMISSION");
+            downlightMat.SetColor("_EmissionColor", new Color(0.96f, 0.98f, 1.0f) * 3.0f);
+            downlightMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            EditorUtility.SetDirty(downlightMat);
+
+            // Upgrade Warm Mirror Halo material to true HDR BakedEmissive 2900K golden architectural LED glow!
+            string haloMatPath = PbrMatDir + "/PBR_WarmMirrorHalo.mat";
+            var haloMat = AssetDatabase.LoadAssetAtPath<Material>(haloMatPath);
+            if (haloMat != null)
+            {
+                haloMat.SetColor("_BaseColor", new Color(1.0f, 0.88f, 0.66f, 1f));
+                haloMat.EnableKeyword("_EMISSION");
+                haloMat.SetColor("_EmissionColor", new Color(1.0f, 0.78f, 0.44f) * 3.2f);
+                haloMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                EditorUtility.SetDirty(haloMat);
+            }
+
+            // Subtle clear-blue toilet bowl water material
+            string waterMatPath = PbrMatDir + "/PBR_ToiletWater.mat";
+            var waterMat = AssetDatabase.LoadAssetAtPath<Material>(waterMatPath);
+            if (waterMat == null)
+            {
+                waterMat = new Material(litShader);
+                AssetDatabase.CreateAsset(waterMat, waterMatPath);
+            }
+            waterMat.SetFloat("_Surface", 1f);
+            waterMat.SetFloat("_Blend", 0f);
+            waterMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            waterMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            waterMat.SetFloat("_ZWrite", 0f);
+            waterMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            waterMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            waterMat.SetOverrideTag("RenderType", "Transparent");
+            waterMat.renderQueue = 3000;
+            waterMat.SetColor("_BaseColor", new Color(0.58f, 0.84f, 0.96f, 0.72f));
+            if (waterMat.HasProperty("_Smoothness")) waterMat.SetFloat("_Smoothness", 0.95f);
+            EditorUtility.SetDirty(waterMat);
+
+            // 2. Assign wall marble material to WC walls, expand glowing mirror halos, & attach PlanarMirrorReflection
+            int wcWallCount = 0;
+            int mirrorCount = 0;
+            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
+                string nm = mr.name;
+                string nml = nm.ToLowerInvariant();
+
+                if (nml == "wc_floortile")
+                {
+                    mr.sharedMaterial = floorMarbleMat;
+                    EditorUtility.SetDirty(mr);
+                }
+                else if (nml == "wc_wallwest" || nml == "wc_wallnorth" || nml == "wc_wallsouth" ||
+                         nml.StartsWith("wc_walleasttile_") || nml == "wc_privacybaffle")
+                {
+                    mr.sharedMaterial = wallMarbleMat;
+                    EditorUtility.SetDirty(mr);
+                    wcWallCount++;
+                }
+                else if (nml.StartsWith("wc_mirrorhalo_"))
+                {
+                    if (haloMat != null) mr.sharedMaterial = haloMat;
+                    // Slightly widen halo behind frame so golden architectural LED rim glows cleanly around all 4 edges
+                    var sc = mr.transform.localScale;
+                    sc.x = 1.18f;
+                    sc.y = 1.38f;
+                    sc.z = 0.025f;
+                    mr.transform.localScale = sc;
+                    var pos = mr.transform.position;
+                    pos.z = -6.105f;
+                    mr.transform.position = pos;
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                    EditorUtility.SetDirty(mr.transform);
+                    EditorUtility.SetDirty(mr);
+                }
+                else if (nml.StartsWith("wc_mirrorglass_"))
+                {
+                    var planar = mr.GetComponent<PlanarMirrorReflection>();
+                    if (planar == null) planar = mr.gameObject.AddComponent<PlanarMirrorReflection>();
+                    EditorUtility.SetDirty(planar);
+                    EditorUtility.SetDirty(mr.gameObject);
+                    mirrorCount++;
+                }
+            }
+
+            // 3. Build clean architectural white restroom ceiling slab + 6 recessed 4000K LED downlight fixtures
+            var existingFixtures = GameObject.Find(WcFixturesRootName);
+            if (existingFixtures != null) UnityEngine.Object.DestroyImmediate(existingFixtures);
+            var fixRoot = new GameObject(WcFixturesRootName).transform;
+            var stainlessMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_StainlessSteel.mat")
+                            ?? AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_BrushedMetal.mat");
+
+            // Smooth matte-white restroom ceiling soffit (X in [-12, -4], Z in [-14, -6], Y = 4.35)
+            var soffit = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            soffit.name = "WC_ArchitecturalCeiling";
+            soffit.transform.SetParent(fixRoot, false);
+            soffit.transform.position = new Vector3(-8.0f, 4.35f, -10.0f);
+            soffit.transform.localScale = new Vector3(7.96f, 0.04f, 7.96f);
+            UnityEngine.Object.DestroyImmediate(soffit.GetComponent<Collider>());
+            var soffitMr = soffit.GetComponent<MeshRenderer>();
+            soffitMr.sharedMaterial = wcCeilingMat;
+            soffitMr.shadowCastingMode = ShadowCastingMode.Off;
+
+            // 6 recessed 4000K LED architectural downlight discs in 2x3 grid covering all corners & vanity
+            float[] dlXs = { -10.45f, -8.20f, -5.95f };
+            float[] dlZs = { -7.35f, -11.45f };
+            foreach (float dx in dlXs)
+            {
+                foreach (float dz in dlZs)
+                {
+                    var bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    bezel.name = $"WC_DownlightBezel_{dx:F1}_{dz:F1}";
+                    bezel.transform.SetParent(fixRoot, false);
+                    bezel.transform.position = new Vector3(dx, 4.325f, dz);
+                    bezel.transform.localScale = new Vector3(0.32f, 0.012f, 0.32f);
+                    UnityEngine.Object.DestroyImmediate(bezel.GetComponent<Collider>());
+                    var bmr = bezel.GetComponent<MeshRenderer>();
+                    if (stainlessMat != null) bmr.sharedMaterial = stainlessMat;
+                    bmr.shadowCastingMode = ShadowCastingMode.Off;
+
+                    var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    disc.name = $"WC_DownlightGlow_{dx:F1}_{dz:F1}";
+                    disc.transform.SetParent(fixRoot, false);
+                    disc.transform.position = new Vector3(dx, 4.316f, dz);
+                    disc.transform.localScale = new Vector3(0.26f, 0.008f, 0.26f);
+                    UnityEngine.Object.DestroyImmediate(disc.GetComponent<Collider>());
+                    var dmr = disc.GetComponent<MeshRenderer>();
+                    dmr.sharedMaterial = downlightMat;
+                    dmr.shadowCastingMode = ShadowCastingMode.Off;
+                    dmr.receiveShadows = false;
+                }
+            }
+
+            // 4. Wire interactive Floor2ToiletFlush + BoxCollider + water disc to all 3 toilets (s = 0, 1, 2)
+            int wiredToilets = 0;
+            for (int s = 0; s < 3; s++)
+            {
+                var bowlGo = GameObject.Find($"WC_ToiletBowl_{s}");
+                if (bowlGo == null) continue;
+
+                // Ensure reliable interaction collider covering the bowl + tank area
+                var col = bowlGo.GetComponent<BoxCollider>();
+                if (col == null) col = bowlGo.AddComponent<BoxCollider>();
+                col.isTrigger = false;
+                col.center = new Vector3(-0.18f, 3.0f, 0f);
+                col.size = new Vector3(1.85f, 12.0f, 1.15f);
+
+                // Clean water surface disc inside the bowl
+                var waterTransform = bowlGo.transform.Find($"WC_ToiletWater_{s}");
+                if (waterTransform == null)
+                {
+                    var waterGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    waterGo.name = $"WC_ToiletWater_{s}";
+                    waterGo.transform.SetParent(bowlGo.transform, false);
+                    waterGo.transform.localPosition = new Vector3(0.02f, 0.55f, 0f);
+                    waterGo.transform.localScale = new Vector3(0.72f, 0.16f, 0.72f);
+                    UnityEngine.Object.DestroyImmediate(waterGo.GetComponent<Collider>());
+                    var wmr = waterGo.GetComponent<MeshRenderer>();
+                    wmr.sharedMaterial = waterMat;
+                    wmr.shadowCastingMode = ShadowCastingMode.Off;
+                    wmr.receiveShadows = false;
+                    waterTransform = waterGo.transform;
+                }
+
+                var flushBtnGo = GameObject.Find($"WC_FlushButton_{s}");
+                var flushComp = bowlGo.GetComponent<Floor2ToiletFlush>();
+                if (flushComp == null) flushComp = bowlGo.AddComponent<Floor2ToiletFlush>();
+                flushComp.ConfigureReferences(flushBtnGo != null ? flushBtnGo.transform : null, waterTransform);
+                EditorUtility.SetDirty(flushComp);
+                EditorUtility.SetDirty(bowlGo);
+                wiredToilets++;
+            }
+
+            Debug.Log($"[Floor2Stanley] Restroom upgraded: large-format travertine/marble porcelain on floor + {wcWallCount} walls, 6 recessed 4000K downlights, {mirrorCount} PlanarMirrorReflection mirrors, and {wiredToilets} flushable Floor2ToiletFlush toilets.");
+        }
+
+        private static Texture2D GenerateArchitecturalEtchedGlassTexture(string assetPath)
+        {
+            const int w = 512;
+            const int h = 256;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            var pixels = new Color32[w * h];
+
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (float)(h - 1); // 0 = bottom, 1 = top
+                float distFromCenter = Mathf.Abs(v - 0.5f) * 2f; // 0 at center, 1 at top/bottom edge
+
+                // Soft architectural louver envelope: transparent at top & bottom borders, delicate frosted center
+                float alpha = 0f;
+                if (distFromCenter < 0.92f)
+                {
+                    // Base ultra-subtle frosted haze in center band (alpha ~0.08..0.14)
+                    float softEnvelope = Mathf.SmoothStep(0.92f, 0.25f, distFromCenter);
+                    alpha = 0.08f * softEnvelope;
+
+                    // Delicate horizontal etched architectural pinstripes (18 crisp fine lines graduated from center)
+                    float linePhase = Mathf.Sin(v * Mathf.PI * 36f);
+                    float lineMask = Mathf.SmoothStep(0.62f, 0.92f, linePhase);
+                    float lineWeight = Mathf.SmoothStep(0.92f, 0.12f, distFromCenter);
+                    alpha += 0.12f * lineMask * lineWeight;
+
+                    // Two crisp thin architectural border accent hairlines near top and bottom of the band
+                    float borderA = Mathf.Exp(-Mathf.Pow((v - 0.12f) / 0.008f, 2f));
+                    float borderB = Mathf.Exp(-Mathf.Pow((v - 0.88f) / 0.008f, 2f));
+                    alpha += 0.14f * (borderA + borderB);
+                }
+
+                // Clamp strictly around subtle translucent ~0.18-0.22 peak (NEVER opaque white!)
+                byte aByte = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(alpha, 0.23f) * 255f), 0, 255);
+                for (int x = 0; x < w; x++)
+                {
+                    // Tiny micro-frosted sandblast grain so it feels like real acid-etched glass
+                    int hash = ((x * 73856093) ^ (y * 19349663)) & 255;
+                    byte grain = (byte)(238 + (hash % 14));
+                    pixels[y * w + x] = new Color32(grain, (byte)Mathf.Min(255, grain + 4), (byte)Mathf.Min(255, grain + 8), aByte);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            File.WriteAllBytes(assetPath, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+
+            if (AssetImporter.GetAtPath(assetPath) is TextureImporter ti)
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.alphaIsTransparency = true;
+                ti.sRGBTexture = true;
+                ti.wrapMode = TextureWrapMode.Repeat;
+                ti.filterMode = FilterMode.Bilinear;
+                ti.maxTextureSize = 512;
+                ti.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+        }
+
+        private static void GenerateLargeFormatMarblePorcelainTextures(
+            string albedoPath, string normalPath, out Texture2D albedoTex, out Texture2D normalTex)
+        {
+            const int size = 1024;
+            var albedo = new Texture2D(size, size, TextureFormat.RGB24, true);
+            var normal = new Texture2D(size, size, TextureFormat.RGB24, true);
+            var aPix = new Color32[size * size];
+            var nPix = new Color32[size * size];
+            var heights = new float[size * size];
+
+            // Tileable 2D harmonic noise helper (strictly periodic over [0,1] -> zero seam!)
+            float TileNoise(float u, float v, float fx, float fy, float phase)
+            {
+                return Mathf.Sin((u * fx + v * fy) * Mathf.PI * 2f + phase);
+            }
+
+            float FbmPeriodic(float u, float v)
+            {
+                float n = 0f;
+                n += 0.45f * TileNoise(u, v, 1f, 1f, 0.4f);
+                n += 0.28f * TileNoise(u, v, 2f, -1f, 1.7f);
+                n += 0.18f * TileNoise(u, v, -1f, 3f, 2.9f);
+                n += 0.12f * TileNoise(u, v, 3f, 2f, 4.1f);
+                n += 0.08f * TileNoise(u, v, 5f, -3f, 0.8f);
+                n += 0.05f * TileNoise(u, v, -4f, 6f, 3.3f);
+                return n;
+            }
+
+            // 2x2 large-format architectural porcelain slabs per 1024px tile (rectified hairline grout!)
+            const int slabsX = 2;
+            const int slabsY = 2;
+            const float groutHalfWidth = 0.0028f; // ~3px crisp architectural rectified joint
+
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                int slabY = Mathf.FloorToInt(v * slabsY) % slabsY;
+                float localV = (v * slabsY) - Mathf.Floor(v * slabsY);
+                float distEdgeY = Mathf.Min(localV, 1f - localV);
+
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    // Subtle running-bond offset on alternating rows for realistic architectural stone masonry
+                    float uShifted = (u + (slabY == 1 ? 0.25f : 0f)) % 1f;
+                    int slabX = Mathf.FloorToInt(uShifted * slabsX) % slabsX;
+                    float localU = (uShifted * slabsX) - Mathf.Floor(uShifted * slabsX);
+                    float distEdgeX = Mathf.Min(localU, 1f - localU);
+
+                    // Subtle per-slab natural stone tonal variation (very clean, never blotchy)
+                    float slabSeed = ((slabX * 3 + slabY * 7) % 5) * 0.004f;
+
+                    // Domain-warped fine travertine / Calacatta-style veining
+                    float warp = FbmPeriodic(u + slabSeed * 12f, v + slabSeed * 8f);
+                    float primaryVeinWave = Mathf.Abs(Mathf.Sin((u * 2f + v * 3f + warp * 0.42f) * Mathf.PI));
+                    float fineVein = Mathf.Pow(1f - primaryVeinWave, 10f);
+
+                    float secondaryWave = Mathf.Abs(Mathf.Sin((u * 4f - v * 2f + warp * 0.30f + 0.5f) * Mathf.PI));
+                    float delicateVein = Mathf.Pow(1f - secondaryWave, 14f) * 0.55f;
+
+                    // Soft warm travertine mineral clouding (clean light alabaster / warm-white stone that won't clip under ACES)
+                    float softCloud = 0.5f + 0.5f * Mathf.Clamp(warp * 0.65f, -1f, 1f);
+                    float baseR = 0.875f + 0.042f * softCloud - slabSeed * 1.4f;
+                    float baseG = 0.865f + 0.040f * softCloud - slabSeed * 1.4f;
+                    float baseB = 0.845f + 0.036f * softCloud - slabSeed * 1.4f;
+
+                    // Blend refined warm-grey / champagne architectural marble veining (clearly readable!)
+                    float veinStrength = Mathf.Clamp01((fineVein * 0.65f + delicateVein * 0.48f) * 0.48f);
+                    float r = Mathf.Lerp(baseR, 0.60f, veinStrength);
+                    float g = Mathf.Lerp(baseG, 0.585f, veinStrength);
+                    float b = Mathf.Lerp(baseB, 0.565f, veinStrength);
+
+                    // Crisp rectified architectural grout joint (clean thin modern porcelain joint)
+                    float edgeDist = Mathf.Min(distEdgeX, distEdgeY);
+                    float groutMask = 1f - Mathf.SmoothStep(groutHalfWidth * 0.55f, groutHalfWidth * 1.65f, edgeDist);
+                    r = Mathf.Lerp(r, 0.62f, groutMask * 0.88f);
+                    g = Mathf.Lerp(g, 0.61f, groutMask * 0.88f);
+                    b = Mathf.Lerp(b, 0.59f, groutMask * 0.88f);
+
+                    int idx = y * size + x;
+                    aPix[idx] = new Color32(
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(r * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(g * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(b * 255f), 0, 255),
+                        255);
+
+                    // Height for subtle honed stone normal + crisp micro-chamfered grout joint
+                    heights[idx] = 1.0f - groutMask * 0.65f - veinStrength * 0.04f;
+                }
+            }
+
+            // Compute tangent-space normal map from height field
+            const float normalStrength = 2.4f;
+            for (int y = 0; y < size; y++)
+            {
+                int ym = (y - 1 + size) % size;
+                int yp = (y + 1) % size;
+                for (int x = 0; x < size; x++)
+                {
+                    int xm = (x - 1 + size) % size;
+                    int xp = (x + 1) % size;
+                    float dx = (heights[y * size + xp] - heights[y * size + xm]) * normalStrength;
+                    float dy = (heights[yp * size + x] - heights[ym * size + x]) * normalStrength;
+                    Vector3 n = new Vector3(-dx, -dy, 1f).normalized;
+                    nPix[y * size + x] = new Color32(
+                        (byte)Mathf.Clamp(Mathf.RoundToInt((n.x * 0.5f + 0.5f) * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt((n.y * 0.5f + 0.5f) * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt((n.z * 0.5f + 0.5f) * 255f), 0, 255),
+                        255);
+                }
+            }
+
+            albedo.SetPixels32(aPix);
+            albedo.Apply();
+            File.WriteAllBytes(albedoPath, albedo.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(albedo);
+
+            normal.SetPixels32(nPix);
+            normal.Apply();
+            File.WriteAllBytes(normalPath, normal.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(normal);
+
+            AssetDatabase.ImportAsset(albedoPath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+
+            if (AssetImporter.GetAtPath(albedoPath) is TextureImporter ati)
+            {
+                ati.textureType = TextureImporterType.Default;
+                ati.sRGBTexture = true;
+                ati.wrapMode = TextureWrapMode.Repeat;
+                ati.anisoLevel = 8;
+                ati.maxTextureSize = 1024;
+                ati.SaveAndReimport();
+            }
+            if (AssetImporter.GetAtPath(normalPath) is TextureImporter nti)
+            {
+                nti.textureType = TextureImporterType.NormalMap;
+                nti.wrapMode = TextureWrapMode.Repeat;
+                nti.anisoLevel = 8;
+                nti.maxTextureSize = 1024;
+                nti.SaveAndReimport();
+            }
+
+            albedoTex = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+            normalTex = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
         }
 
         private static void UpgradeExteriorSkyline()
@@ -417,6 +1184,130 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Floor2Stanley] Polished {touched} kitchen microwave renderer(s) with restored stainless/glass GLB materials & front orientation.");
         }
 
+        private static void PolishKitchenCafeChairsAndPhysics()
+        {
+            // 1. Place the 6 cafe chairs around the 2 round tables at natural, lived-in human clearances (1.06-1.14m radius, zero tabletop clipping!)
+            var tableCenters = new[]
+            {
+                new Vector3(16.30f, 0f, 14.55f),
+                new Vector3(20.40f, 0f, 14.55f),
+            };
+
+            // (chairName, tableIndex, angleDegFromEast, radiusMeters, casualYawTwistDeg)
+            var chairLayouts = new (string name, int tableIdx, float angleDeg, float radius, float twistDeg)[]
+            {
+                ("Kitchen_Chair_0_W", 0, 214f, 1.08f,  14f),
+                ("Kitchen_Chair_0_E", 0, 344f, 1.12f, -16f),
+                ("Kitchen_Chair_0_N", 0, 102f, 1.06f,  12f),
+                ("Kitchen_Chair_1_W", 1, 200f, 1.10f, -13f),
+                ("Kitchen_Chair_1_E", 1, 336f, 1.08f,  17f),
+                ("Kitchen_Chair_1_N", 1,  82f, 1.12f, -15f),
+            };
+
+            const float kitchenFloorTopY = 0.025f; // Kitchen_FloorTile top is at Y = 0.024f
+            int repositioned = 0;
+            int physicsWired = 0;
+
+            void ConfigureDynamicChairPhysics(GameObject chairRoot, float massKg)
+            {
+                if (chairRoot == null) return;
+
+                // Mark entire chair hierarchy non-static + probe-lit so GI never freezes physics chairs!
+                foreach (var t in chairRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                }
+                var renderers = chairRoot.GetComponentsInChildren<MeshRenderer>(true);
+                foreach (var r in renderers)
+                {
+                    if (r == null) continue;
+                    r.receiveGI = ReceiveGI.LightProbes;
+                    EditorUtility.SetDirty(r);
+                }
+
+                // Remove any duplicate child colliders so the root BoxCollider owns clean physics contacts
+                foreach (var childCol in chairRoot.GetComponentsInChildren<Collider>(true))
+                {
+                    if (childCol.gameObject != chairRoot)
+                        UnityEngine.Object.DestroyImmediate(childCol);
+                }
+
+                // Ground chair cleanly on kitchen floor using renderer bounds
+                if (renderers.Length > 0)
+                {
+                    Bounds worldBounds = renderers[0].bounds;
+                    for (int i = 1; i < renderers.Length; i++)
+                        worldBounds.Encapsulate(renderers[i].bounds);
+
+                    float lift = kitchenFloorTopY - worldBounds.min.y;
+                    if (Mathf.Abs(lift) > 0.001f)
+                    {
+                        chairRoot.transform.position += Vector3.up * lift;
+                        worldBounds.center += Vector3.up * lift;
+                    }
+
+                    var box = chairRoot.GetComponent<BoxCollider>();
+                    if (box == null) box = chairRoot.AddComponent<BoxCollider>();
+                    box.isTrigger = false;
+                    // Transform world bounds into chairRoot local space cleanly
+                    Vector3 localCenter = chairRoot.transform.InverseTransformPoint(worldBounds.center);
+                    Vector3 lossy = chairRoot.transform.lossyScale;
+                    Vector3 localSize = new Vector3(
+                        worldBounds.size.x / Mathf.Max(0.01f, Mathf.Abs(lossy.x)),
+                        worldBounds.size.y / Mathf.Max(0.01f, Mathf.Abs(lossy.y)),
+                        worldBounds.size.z / Mathf.Max(0.01f, Mathf.Abs(lossy.z)));
+                    // Slightly inset horizontal footprint by 8% so chairs glide cleanly without snagging
+                    box.center = localCenter;
+                    box.size = new Vector3(localSize.x * 0.92f, localSize.y, localSize.z * 0.92f);
+                    EditorUtility.SetDirty(box);
+                }
+
+                var rb = chairRoot.GetComponent<Rigidbody>();
+                if (rb == null) rb = chairRoot.AddComponent<Rigidbody>();
+                rb.mass = massKg;
+                rb.linearDamping = 2.2f;
+                rb.angularDamping = 3.2f;
+                rb.useGravity = true;
+                rb.isKinematic = false;
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                EditorUtility.SetDirty(rb);
+                EditorUtility.SetDirty(chairRoot);
+                physicsWired++;
+            }
+
+            foreach (var cl in chairLayouts)
+            {
+                var chairGo = GameObject.Find(cl.name);
+                if (chairGo == null) continue;
+
+                Vector3 tc = tableCenters[cl.tableIdx];
+                float rad = cl.angleDeg * Mathf.Deg2Rad;
+                Vector3 pos = new Vector3(
+                    tc.x + Mathf.Cos(rad) * cl.radius,
+                    kitchenFloorTopY,
+                    tc.z + Mathf.Sin(rad) * cl.radius);
+                Vector3 dirToTable = new Vector3(tc.x - pos.x, 0f, tc.z - pos.z).normalized;
+                Quaternion rot = Quaternion.LookRotation(dirToTable, Vector3.up) * Quaternion.Euler(0f, cl.twistDeg, 0f);
+
+                chairGo.transform.SetPositionAndRotation(pos, rot);
+                EditorUtility.SetDirty(chairGo.transform);
+                repositioned++;
+
+                ConfigureDynamicChairPhysics(chairGo, 7.5f);
+            }
+
+            // 2. Also wire dynamic Rigidbody physics onto the 4 kitchen bar stools!
+            for (int i = 0; i < 4; i++)
+            {
+                var stoolGo = GameObject.Find($"Kitchen_BarStool_{i}");
+                if (stoolGo == null) continue;
+                ConfigureDynamicChairPhysics(stoolGo, 6.5f);
+            }
+
+            Debug.Log($"[Floor2Stanley] Kitchen cafe chairs polished: repositioned {repositioned} cafe chairs naturally around tables, wired dynamic Rigidbody + BoxCollider physics on {physicsWired} movable chairs/stools.");
+        }
+
         private static void ConfigureStaticGI()
         {
             int lightmappedCount = 0;
@@ -426,7 +1317,15 @@ namespace HowToVibeCoder.Editor
             {
                 if (mr == null || !mr.gameObject.activeInHierarchy) continue;
 
-                // Skip characters, NPCs, player, UI, particles, glass, exterior skyline
+                // Skip characters, NPCs, player, UI, particles, glass, exterior skyline, and ANY dynamic Rigidbody hierarchy (e.g. physics chairs!)
+                if (mr.GetComponentInParent<Rigidbody>() != null)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(mr.gameObject, 0);
+                    mr.receiveGI = ReceiveGI.LightProbes;
+                    probeLitCount++;
+                    continue;
+                }
+
                 string nm = mr.name.ToLowerInvariant();
                 string rootNm = mr.transform.root.name.ToLowerInvariant();
                 if (nm.Contains("player") || nm.Contains("hero") || nm.Contains("npc") || nm.Contains("character") ||
@@ -444,8 +1343,11 @@ namespace HowToVibeCoder.Editor
                     continue;
                 }
 
-                // Skip transparent glass / frosted glass from baking lightmaps (keep them crisp & clean)
-                bool isTransparent = nm.Contains("glass") || nm.Contains("frosted") || nm.Contains("window") || nm.Contains("mirror");
+                // Skip transparent glass / frosted glass / mirror glass / toilet water from baking lightmaps (keep crisp & clean)
+                // Note: allow WC_MirrorHalo_* (emissive LED halo) to keep ContributeGI so it emits warm baked glow!
+                bool isTransparent = nm.Contains("glass") || nm.Contains("frosted") || nm.Contains("etched") ||
+                                     nm.Contains("window") || nm.Contains("toiletwater") ||
+                                     (nm.Contains("mirror") && !nm.Contains("halo") && !nm.Contains("frame"));
                 if (isTransparent)
                 {
                     GameObjectUtility.SetStaticEditorFlags(mr.gameObject, StaticEditorFlags.ReflectionProbeStatic);
@@ -574,9 +1476,12 @@ namespace HowToVibeCoder.Editor
                 ("BA_Meeting_N",    new Vector3(  6.9f, 4.20f,  0.2f), new Vector2(3.0f, 2.6f), neutral3700K, 5.8f, 11f),
                 ("BA_Meeting_S",    new Vector3(  6.9f, 3.90f, -8.2f), new Vector2(2.8f, 2.0f), warm3000K,    5.2f, 10f),
 
-                // Restroom / WC Block (crisp clean 4100K + warm vanity mirror halo)
-                ("BA_WC_Main",      new Vector3( -8.5f, 4.18f, -10.4f), new Vector2(3.4f, 4.4f), crisp4100K,  5.6f, 11f),
-                ("BA_WC_Vanity",    new Vector3( -8.6f, 2.55f,  -7.6f), new Vector2(3.2f, 0.8f), warm3000K,   4.4f,  8f),
+                // Restroom / WC Block (balanced crisp 4000K full-corner downlights + warm vanity mirror halo — zero blow-out, zero dark corners!)
+                ("BA_WC_Main",      new Vector3( -8.2f, 4.24f, -10.0f), new Vector2(5.2f, 5.2f), crisp4100K,  2.4f, 11f),
+                ("BA_WC_Corner_NW", new Vector3(-10.7f, 4.22f,  -7.3f), new Vector2(2.2f, 2.2f), crisp4100K,  1.4f,  8f),
+                ("BA_WC_Corner_NE", new Vector3( -5.6f, 4.22f,  -7.3f), new Vector2(2.2f, 2.2f), crisp4100K,  1.4f,  8f),
+                ("BA_WC_Corner_SW", new Vector3(-10.7f, 4.22f, -12.6f), new Vector2(2.2f, 2.2f), crisp4100K,  1.3f,  8f),
+                ("BA_WC_Vanity",    new Vector3( -8.7f, 2.65f,  -7.1f), new Vector2(4.0f, 0.9f), warm3000K,   1.6f,  7f),
 
                 // East Open-Space Work Clusters (crisp 4100K workplane)
                 ("BA_EastOS_NW",    new Vector3( 13.5f, 4.20f, -14.2f), new Vector2(4.4f, 4.0f), crisp4100K,  5.8f, 13f),
@@ -653,6 +1558,39 @@ namespace HowToVibeCoder.Editor
             islandFront.shadows = LightShadows.Soft;
             islandFront.bounceIntensity = 1.0f;
 
+            // Soft upward ceiling bounce inside the Restroom so upper wall/ceiling corners are luminous & crisp (zero dark corners!)
+            var wcCeilingBounceGo = new GameObject("BA_WC_CeilingBounce");
+            wcCeilingBounceGo.transform.SetParent(rig, false);
+            wcCeilingBounceGo.transform.position = new Vector3(-8.2f, 2.15f, -9.8f);
+            wcCeilingBounceGo.transform.rotation = Quaternion.Euler(-90f, 0f, 0f); // Straight UP to brighten ceiling & upper corners
+            var wcBounce = wcCeilingBounceGo.AddComponent<Light>();
+            wcBounce.type = LightType.Rectangle;
+            wcBounce.areaSize = new Vector2(5.4f, 5.4f);
+            wcBounce.lightmapBakeType = LightmapBakeType.Baked;
+            wcBounce.color = crisp4100K;
+            wcBounce.intensity = 1.05f;
+            wcBounce.range = 6.0f;
+            wcBounce.shadows = LightShadows.None;
+            wcBounce.bounceIntensity = 1.0f;
+
+            // Warm mirror halo wash lights aimed softly onto the marble vanity wall behind both mirrors
+            foreach (float mx in new[] { -9.75f, -7.65f })
+            {
+                var haloLightGo = new GameObject($"BA_WC_MirrorGlow_{mx:F1}");
+                haloLightGo.transform.SetParent(rig, false);
+                haloLightGo.transform.position = new Vector3(mx, 1.72f, -6.45f);
+                haloLightGo.transform.rotation = Quaternion.Euler(0f, 0f, 0f); // Faces +Z onto North marble wall around mirror
+                var hl = haloLightGo.AddComponent<Light>();
+                hl.type = LightType.Rectangle;
+                hl.areaSize = new Vector2(1.25f, 1.45f);
+                hl.lightmapBakeType = LightmapBakeType.Baked;
+                hl.color = new Color(1.0f, 0.82f, 0.54f);
+                hl.intensity = 1.65f;
+                hl.range = 2.8f;
+                hl.shadows = LightShadows.None;
+                hl.bounceIntensity = 1.0f;
+            }
+
             // --- 2. DOWNWARD-POINTING MIXED SPOT LIGHTS FOR DYNAMIC CHARACTERS (ZERO CEILING BLOBS!) ---
             var mixedKeys = new (string name, Vector3 pos, float intensity)[]
             {
@@ -713,10 +1651,15 @@ namespace HowToVibeCoder.Editor
                         probePositions.Add(new Vector3(x, y, z));
                 }
             }
-            // Local kitchen bar island probes so the probe-lit microwave & stools sample crisp warm island lighting
+            // Local kitchen bar island & dining probes so probe-lit microwave, stools & dynamic cafe chairs sample crisp lighting
             probePositions.Add(new Vector3(16.4f, 1.35f, 10.4f));
             probePositions.Add(new Vector3(17.0f, 1.45f, 10.9f));
             probePositions.Add(new Vector3(17.6f, 1.45f, 11.4f));
+            probePositions.Add(new Vector3(16.3f, 0.85f, 14.55f));
+            probePositions.Add(new Vector3(20.4f, 0.85f, 14.55f));
+            // Local restroom probes for crisp 4000K interior lighting
+            probePositions.Add(new Vector3(-8.5f, 1.45f, -8.5f));
+            probePositions.Add(new Vector3(-8.5f, 1.45f, -11.5f));
             lpg.probePositions = probePositions.ToArray();
             Debug.Log($"[Floor2Stanley] Built {areaLights.Length} baked Area lights, {probeSpecs.Length} baked ReflectionProbes, and {probePositions.Count} LightProbes.");
         }
@@ -755,9 +1698,9 @@ namespace HowToVibeCoder.Editor
             settings.environmentSampleCount = 64;
             settings.maxBounces = 2;
             settings.ao = true;
-            settings.aoMaxDistance = 1.15f;
-            settings.aoExponentIndirect = 1.25f;
-            settings.aoExponentDirect = 0.55f;
+            settings.aoMaxDistance = 0.72f;
+            settings.aoExponentIndirect = 0.62f;
+            settings.aoExponentDirect = 0.35f;
             settings.denoiserTypeDirect = LightingSettings.DenoiserType.Optix;
             settings.denoiserTypeIndirect = LightingSettings.DenoiserType.Optix;
             settings.denoiserTypeAO = LightingSettings.DenoiserType.Optix;
@@ -775,6 +1718,94 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Floor2Stanley] Lightmapping.Bake() finished: ok={ok}, elapsed={dt:F1}s, lightmaps={LightmapSettings.lightmaps.Length}");
         }
 
+        [MenuItem("Tools/HowToVibeCoder/Verify Floor 2 Pass")]
+        public static void VerifyFloor2Pass()
+        {
+            var errors = new List<string>();
+
+            // 1. Verify all 3 interactive flushable toilets exist, have colliders, prompt text, & working Interact() + cooldown
+            var toilets = UnityEngine.Object.FindObjectsByType<Floor2ToiletFlush>(FindObjectsSortMode.None);
+            if (toilets.Length != 3)
+            {
+                errors.Add($"Expected 3 Floor2ToiletFlush components in Floor2_HR.unity, found {toilets.Length}.");
+            }
+            foreach (var t in toilets)
+            {
+                if (t == null) continue;
+                var col = t.GetComponentInChildren<Collider>();
+                if (col == null || !col.enabled)
+                    errors.Add($"Toilet '{t.name}' is missing an enabled Collider for raycast interaction.");
+                string prompt = t.GetPromptText();
+                if (string.IsNullOrEmpty(prompt) || !prompt.StartsWith("[E]"))
+                    errors.Add($"Toilet '{t.name}' prompt '{prompt}' does not start with '[E]'.");
+                if (!t.CanInteract())
+                    errors.Add($"Toilet '{t.name}' CanInteract() returned false before flush.");
+
+                int before = t.FlushCount;
+                t.Interact(null);
+                if (t.FlushCount != before + 1)
+                    errors.Add($"Toilet '{t.name}' Interact() did not increment FlushCount.");
+                if (t.CanInteract())
+                    errors.Add($"Toilet '{t.name}' CanInteract() stayed true after flush (3.5s cooldown not active).");
+            }
+
+            // 2. Verify both restroom mirrors have PlanarMirrorReflection attached
+            var mirrors = UnityEngine.Object.FindObjectsByType<PlanarMirrorReflection>(FindObjectsSortMode.None);
+            if (mirrors.Length != 2)
+            {
+                errors.Add($"Expected 2 PlanarMirrorReflection components on restroom mirrors, found {mirrors.Length}.");
+            }
+
+            // 3. Verify corridor glazing overhaul root & ajar glass doors exist
+            var glazingRoot = GameObject.Find(GlazingRootName);
+            if (glazingRoot == null)
+            {
+                errors.Add($"Missing corridor glazing overhaul root '{GlazingRootName}'.");
+            }
+            else
+            {
+                foreach (string d in new[] { "Door_Archive", "Door_Meeting", "Door_Reception", "Door_Lounge" })
+                {
+                    if (glazingRoot.transform.Find(d) == null)
+                        errors.Add($"Missing ajar glass doorway '{d}' under '{GlazingRootName}'.");
+                }
+            }
+
+            // 4. Verify all 6 kitchen cafe chairs + 4 bar stools have non-static dynamic Rigidbody + BoxCollider
+            var expectedPhysicsChairs = new[]
+            {
+                "Kitchen_Chair_0_W", "Kitchen_Chair_0_E", "Kitchen_Chair_0_N",
+                "Kitchen_Chair_1_W", "Kitchen_Chair_1_E", "Kitchen_Chair_1_N",
+                "Kitchen_BarStool_0", "Kitchen_BarStool_1", "Kitchen_BarStool_2", "Kitchen_BarStool_3"
+            };
+            foreach (string cname in expectedPhysicsChairs)
+            {
+                var cgo = GameObject.Find(cname);
+                if (cgo == null)
+                {
+                    errors.Add($"Missing kitchen chair/stool '{cname}'.");
+                    continue;
+                }
+                var rb = cgo.GetComponent<Rigidbody>();
+                var col = cgo.GetComponent<BoxCollider>();
+                if (rb == null || rb.isKinematic)
+                    errors.Add($"Chair '{cname}' missing dynamic non-kinematic Rigidbody.");
+                if (col == null || !col.enabled)
+                    errors.Add($"Chair '{cname}' missing enabled BoxCollider.");
+                if (GameObjectUtility.GetStaticEditorFlags(cgo) != 0)
+                    errors.Add($"Chair '{cname}' still has StaticEditorFlags != 0.");
+            }
+
+            if (errors.Count > 0)
+            {
+                string msg = "[Floor2Verify] FAILED:\n - " + string.Join("\n - ", errors);
+                Debug.LogError(msg);
+                throw new Exception(msg);
+            }
+
+            Debug.Log($"[Floor2Verify] PASSED: {toilets.Length} flushable toilets verified (prompt + Interact() + 3.5s cooldown), {mirrors.Length} planar mirrors verified, 4 corridor ajar glass doorways verified, {expectedPhysicsChairs.Length} dynamic Rigidbody kitchen chairs/stools verified!");
+        }
+
         private static void CaptureScreenshots()
         {
             Directory.CreateDirectory(ShotDir);
@@ -789,6 +1820,8 @@ namespace HowToVibeCoder.Editor
                 prevEnabled[i] = probes[i].enabled;
                 if (probes[i].mode == ReflectionProbeMode.Realtime) probes[i].enabled = false;
             }
+
+            var planarMirrors = UnityEngine.Object.FindObjectsByType<PlanarMirrorReflection>(FindObjectsSortMode.None);
 
             Vector3 origPos = camera.transform.position;
             Quaternion origRot = camera.transform.rotation;
@@ -815,13 +1848,25 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            void Shot(string fileName, Vector3 pos, Vector3 aim, float fov)
+            void Shot(string fileName, Vector3 pos, Vector3 aim, float fov, bool renderPlanarMirrors = false)
             {
                 CompleteForwardPlusJobs();
                 camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-                camera.targetTexture = rt;
                 camera.aspect = 16f / 9f;
                 camera.fieldOfView = fov;
+
+                if (renderPlanarMirrors && planarMirrors != null)
+                {
+                    foreach (var mirror in planarMirrors)
+                    {
+                        if (mirror == null || !mirror.gameObject.activeInHierarchy) continue;
+                        CompleteForwardPlusJobs();
+                        mirror.RenderMirrorNow(camera);
+                        CompleteForwardPlusJobs();
+                    }
+                }
+
+                camera.targetTexture = rt;
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 CompleteForwardPlusJobs();
@@ -834,12 +1879,12 @@ namespace HowToVibeCoder.Editor
 
             // 1. Exact same corridor angle as the user's "Before" screenshot!
             Shot("f2_stanley_corridor_after.png", new Vector3(0.0f, 2.20f, -9.2f),  new Vector3(0.0f, 1.40f,  8.0f), 66f);
-            // 2. Kitchen / Coffee Point
+            // 2. Kitchen / Coffee Point (natural cafe chairs + physics!)
             Shot("f2_stanley_kitchen_after.png",  new Vector3(14.3f, 2.05f, 9.9f),  new Vector3(20.2f, 1.15f, 15.8f), 68f);
             // 3. Executive Meeting Room
             Shot("f2_stanley_meeting_after.png",  new Vector3( 5.0f, 1.95f, 0.6f),  new Vector3( 7.3f, 1.10f, -7.2f), 68f);
-            // 4. Restroom / WC with baked mirror reflections
-            Shot("f2_stanley_restroom_after.png", new Vector3(-6.3f, 1.85f, -12.6f),new Vector3(-9.8f, 1.15f, -7.8f), 70f);
+            // 4. Restroom / WC with LIVE planar mirror reflections + marble porcelain + bright 4000K lighting!
+            Shot("f2_stanley_restroom_after.png", new Vector3(-6.3f, 1.85f, -12.6f),new Vector3(-9.8f, 1.15f, -7.8f), 70f, renderPlanarMirrors: true);
 
             camera.transform.SetPositionAndRotation(origPos, origRot);
             camera.fieldOfView = origFov;
