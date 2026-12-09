@@ -1208,7 +1208,7 @@ namespace HowToVibeCoder.UI
             else _eyecatchImage.color = new Color32(22, 16, 18, 255);
 
             // Asymmetric editorial lower-left typography
-            var eyebrow = CreateText(root.transform, "EyeEyebrow", LocalizationDB.T("МОСКВА-СИТИ, 2026", "MOSCOW-CITY, 2026"),
+            var eyebrow = CreateText(root.transform, "EyeEyebrow", LocalizationDB.T("ТЕХНО-СИТИ, 2026", "TECHNO-CITY, 2026"),
                 22, ColBrass, new Vector2(108f, 260f), new Vector2(720f, 36f), TextAnchor.MiddleLeft, true, anchorBottomLeft: true);
             AddTextShadow(eyebrow);
 

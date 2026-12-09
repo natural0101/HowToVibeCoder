@@ -258,7 +258,7 @@ namespace HowToVibeCoder.Core
             en["ПЕРЕГРЕВ — БЕЙ!"] = "OVERHEATED — STRIKE!";
             en["КРИТИЧЕСКИЙ ПЕРЕГРЕВ"] = "CORE MELTDOWN";
             en["ОТОЙДИ ОТ ВЗРЫВА!"] = "STAND BACK — DETONATION!";
-            en["МОСКВА-СИТИ, 2026"] = "MOSCOW-CITY, 2026";
+            en["ТЕХНО-СИТИ, 2026"] = "TECHNO-CITY, 2026";
             en["ЭТАЖ 01"] = "FLOOR 01";
             en["БАШНЯ «ЭНТРОПИК»"] = "ENTROPIC TOWER";
             en["Пауза"] = "Paused";

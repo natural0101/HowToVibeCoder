@@ -436,7 +436,7 @@ namespace HowToVibeCoder.Editor
             // Clean corridor wayfinding signs
             AddSign(zone, "Sign_Corridor_Reception", "РЕСЕПШЕН / HR-ИНТЕЙК", new Vector3(-3.88f, 3.35f, 10.0f), 270f, 2.2f, 0.24f, SignSurface, SignInk);
             AddSign(zone, "Sign_Corridor_Lounge", "ЛАУНЖ И КУХНЯ", new Vector3(3.88f, 3.35f, 9.0f), 90f, 2.0f, 0.24f, SignSurface, SignInk);
-            AddSign(zone, "Sign_Corridor_Meeting", "ПЕРЕГОВОРНАЯ «МОСКВА»", new Vector3(3.88f, 3.35f, -3.0f), 90f, 2.5f, 0.24f, SignSurface, SignInk);
+            AddSign(zone, "Sign_Corridor_Meeting", "ПЕРЕГОВОРНАЯ «ПРОД»", new Vector3(3.88f, 3.35f, -3.0f), 90f, 2.5f, 0.24f, SignSurface, SignInk);
             AddSign(zone, "Sign_Corridor_WC", "WC / САНУЗЕЛ", new Vector3(-3.88f, 2.85f, -10.0f), 270f, 1.55f, 0.24f, DarkSignSurface, DarkSignInk);
         }
 
@@ -749,7 +749,7 @@ namespace HowToVibeCoder.Editor
             // Corner plants with >= 0.30m clearance from walls
             SpawnGlb(zone, "Assets/Models/Environment/prop_concrete_plant.glb", "Meeting_Plant_SW", new Vector3(4.65f, 0f, -9.15f), 30f, 1.05f, groundY: 0f);
             SpawnGlb(zone, "Assets/Models/Environment/prop_concrete_plant.glb", "Meeting_Plant_SE", new Vector3(9.10f, 0f, -9.15f), -45f, 1.05f, groundY: 0f);
-            AddSign(zone, "Sign_Meeting_Inside", "ПЕРЕГОВОРНАЯ «МОСКВА»", new Vector3(6.9f, 2.75f, -9.78f), 180f, 2.4f, 0.22f, DarkSignSurface, DarkSignInk);
+            AddSign(zone, "Sign_Meeting_Inside", "ПЕРЕГОВОРНАЯ «ПРОД»", new Vector3(6.9f, 2.75f, -9.78f), 180f, 2.4f, 0.22f, DarkSignSurface, DarkSignInk);
         }
 
         // =====================================================================

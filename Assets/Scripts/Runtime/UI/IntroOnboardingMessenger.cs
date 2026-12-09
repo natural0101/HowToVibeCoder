@@ -175,7 +175,7 @@ namespace HowToVibeCoder.UI
             dotRt.sizeDelta = new Vector2(20f, 20f);
 
             _headerSub = MakeText(card.transform, "Sub",
-                LocalizationDB.T("Вероника (HR) — в сети, Москва-Сити, Башня А", "Veronika (HR) — online, Moscow City, Tower A", "维罗妮卡 (HR) — 在线"),
+                LocalizationDB.T("Вероника (HR) — в сети, Техно-Сити, Башня А", "Veronika (HR) — online, Techno-City, Tower A", "维罗妮卡 (HR) — 在线"),
                 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
             SetRect(_headerSub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(66f, -108f), new Vector2(-38f, -80f));
 
