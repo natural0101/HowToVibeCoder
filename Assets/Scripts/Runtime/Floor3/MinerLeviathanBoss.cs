@@ -1,6 +1,7 @@
 using System;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
@@ -26,6 +27,8 @@ namespace HowToVibeCoder.Floor3
             : LocalizationDB.FormatT("ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.", "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.", Heat);
         private float _frozen, _intro, _attack = 2f, _windup;
         private int _attackIndex;
+        private readonly AttackWindupCue _cue = new();
+        private const float WindupSeconds = 1.15f, SweepRadius = 9f;
         private Vector3 _center, _visualRest, _lockedAim, _coverRest;
         private bool _initialized;
         private MaterialPropertyBlock _coreBlock;
@@ -84,6 +87,13 @@ namespace HowToVibeCoder.Floor3
             if (CoreRenderer)
             {
                 Color emission = CoreExposed ? new Color(.05f, 4f, 8f) : new Color(Heat * .06f, .05f, .01f);
+                // At close range the sweep boundary can be behind the player. The reactor
+                // also winds up on the boss itself; cyan stays exclusive to the frozen weak point.
+                if (!CoreExposed && _windup > 0f)
+                {
+                    float charge = 1f - Mathf.Clamp01(_windup / WindupSeconds);
+                    emission = Color.Lerp(emission, new Color(7f, 2.8f, .22f), .45f + .55f * charge);
+                }
                 _coreBlock.SetColor("_EmissionColor", emission); _coreBlock.SetColor("emissiveFactor", emission);
                 if (_coreMaterialIndex >= 0) CoreRenderer.SetPropertyBlock(_coreBlock, _coreMaterialIndex);
                 else CoreRenderer.SetPropertyBlock(_coreBlock);
@@ -108,26 +118,32 @@ namespace HowToVibeCoder.Floor3
             if ((_attack -= dt) <= 0)
             {
                 _lockedAim = player.transform.position;
-                _windup = 1.15f;
+                _windup = WindupSeconds;
                 CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
                     _attackIndex % 2 == 0 ? LocalizationDB.T("КАБЕЛИ! ПРЫГАЙ!", "CABLE SWEEP! JUMP!") : LocalizationDB.T("СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!", "POWER SURGE! DODGE!"), 1.2f);
                 StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, .7f);
-                for (int i = 0; i < CableTips.Length; i++)
-                    if (CableTips[i]) VolumetricLightningVFX.SpawnArc(CableTips[i].position, _lockedAim + Vector3.up * .15f, .8f, .04f, 2);
             }
         }
+        private void LateUpdate()
+        {
+            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); return; }
+            float progress = 1f - _windup / WindupSeconds;
+            if (_attackIndex % 2 == 0) _cue.Radius(transform, SweepRadius, progress);
+            else _cue.Aim(transform, SurgeOrigin, _lockedAim + Vector3.up, progress);
+        }
+        private Vector3 SurgeOrigin => CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 2f;
         private void Attack()
         {
             var player = PlayerFPSController.Instance;
             if (_attackIndex++ % 2 == 0)
             {
-                CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, 9f, .7f);
-                if (player && player.IsGrounded && Vector3.Distance(player.transform.position, transform.position) < 9f)
+                CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, SweepRadius, .7f);
+                if (player && player.IsGrounded && Vector3.Distance(player.transform.position, transform.position) < SweepRadius)
                     player.TakeDamage(18f + Phase * 2f, transform.position);
             }
             else
             {
-                Vector3 origin = CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 2f;
+                Vector3 origin = SurgeOrigin;
                 for (int i = 0; i < 2 + Phase; i++)
                 {
                     Vector3 aim = _lockedAim + Vector3.up + Vector3.right * (i - (1 + Phase) * .5f) * .8f;
@@ -200,7 +216,7 @@ namespace HowToVibeCoder.Floor3
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
-        private void OnDisable()=>ClearIntroBanner();
+        private void OnDisable() { _cue.Hide(); ClearIntroBanner(); }
         public void ResetEncounter()
         {
             ClearIntroBanner();

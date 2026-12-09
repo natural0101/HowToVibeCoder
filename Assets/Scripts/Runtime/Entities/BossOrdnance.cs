@@ -4,6 +4,62 @@ using HowToVibeCoder.Player;
 
 namespace HowToVibeCoder.Entities
 {
+    // One reusable, depth-tested world-space warning per attacker. No hitboxes or timers here:
+    // the attack state supplies its own origin, locked direction and remaining wind-up.
+    internal sealed class AttackWindupCue
+    {
+        private static Material _material;
+        private LineRenderer _line;
+        public static Material Material
+        {
+            get
+            {
+                if (!_material) _material = RuntimeModelLoader.CreateAdditiveHdrMaterial(Color.white);
+                return _material;
+            }
+        }
+
+        private void Prepare(Transform owner, int count, bool loop, float progress)
+        {
+            if (!_line)
+            {
+                var cue = new GameObject("Attack wind-up");
+                cue.transform.SetParent(owner, false);
+                _line = cue.AddComponent<LineRenderer>();
+                _line.sharedMaterial = Material;
+                _line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _line.receiveShadows = false;
+                _line.useWorldSpace = true;
+            }
+            _line.enabled = true;
+            _line.loop = loop;
+            _line.positionCount = count;
+            _line.startWidth = _line.endWidth = Mathf.Lerp(.055f, .14f, progress);
+            _line.startColor = _line.endColor = Color.Lerp(new Color(1f, .36f, .06f), new Color(1f, .8f, .42f), progress);
+        }
+
+        public void Aim(Transform owner, Vector3 start, Vector3 end, float progress)
+        {
+            Prepare(owner, 2, false, progress);
+            _line.SetPosition(0, start);
+            _line.SetPosition(1, end);
+        }
+
+        public void Radius(Transform owner, float radius, float progress)
+        {
+            const int segments = 48;
+            Prepare(owner, segments, true, progress);
+            Vector3 center = owner.position + Vector3.up * .09f;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = i * (2f * Mathf.PI / segments);
+                _line.SetPosition(i, center + radius * new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)));
+            }
+        }
+
+        public void Hide() { if (_line) _line.enabled = false; }
+    }
+
     public static class BossOrdnance
     {
         static readonly Material[] Profiles = new Material[4];
@@ -130,7 +186,7 @@ namespace HowToVibeCoder.Entities
             Instantiate(boss.DronePrefab,go.transform,false);
             go.AddComponent<BoxCollider>().size=new Vector3(.54f,.18f,.38f);
             drone.laser=go.AddComponent<LineRenderer>();
-            drone.laser.sharedMaterial=BossOrdnance.Profile(1);
+            drone.laser.sharedMaterial=AttackWindupCue.Material;
             drone.laser.startColor=new Color(3,.015f,.04f,.9f);
             drone.laser.endColor=new Color(2,.012f,.028f,.55f);
             drone.laser.startWidth=.022f; drone.laser.endWidth=.011f;

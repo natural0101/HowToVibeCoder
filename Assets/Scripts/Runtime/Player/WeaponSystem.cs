@@ -58,9 +58,12 @@ namespace HowToVibeCoder.Player
 
         private float _attackCooldown;
         private float _reloadTimer;
+        private float _hitmarkerHold;
+        private float _hitmarkerFadeRate;
         private Transform _beltWeaponTransform;
         private Quaternion _beltWeaponRestRot = Quaternion.identity;
         private Vector3 _beltWeaponRestScale = Vector3.one;
+        private const float BeltContactRemaining = .60f;
         private float _swingAnimT;
         private float _drawAnimT;
         private float _walkBobPhase;
@@ -618,7 +621,18 @@ namespace HowToVibeCoder.Player
             float dt = Time.deltaTime;
             _attackCooldown = Mathf.Max(0f, _attackCooldown - dt);
             _parryWindowTimer = Mathf.Max(0f, _parryWindowTimer - dt);
-            HitmarkerAlpha = Mathf.Max(0f, HitmarkerAlpha - dt * 3.8f);
+            float fadeTime = Mathf.Max(0f, dt - _hitmarkerHold);
+            _hitmarkerHold = Mathf.Max(0f, _hitmarkerHold - dt);
+            HitmarkerAlpha = Mathf.MoveTowards(HitmarkerAlpha, 0f, fadeTime * _hitmarkerFadeRate);
+            // Advance the previous attack before input: even a long frame presents a new shot at full kick.
+            float swingDuration = EquippedWeapon switch
+            {
+                WeaponType.CaptureNet => 0.30f,
+                WeaponType.MicroUzi => 0.09f,
+                WeaponType.SawedOff => 0.29f,
+                _ => 1f / 4.6f
+            };
+            _swingAnimT = Mathf.MoveTowards(_swingAnimT, 0f, dt / swingDuration);
             SolderingHeat = Mathf.Max(0f, SolderingHeat - dt * (gsm.HasUpgrade(Sidegrade.Tape) ? 26f : 16f));
 
             if (_parryWindowTimer > 0f && EquippedWeapon == WeaponType.Belt)
@@ -1020,7 +1034,7 @@ namespace HowToVibeCoder.Player
                 {
                     anyApplied = true;
                     RegisterHitFeedback(true);
-                    CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, -forward, 18, new Color(0.45f, 0.92f, 1f));
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, -forward, 18, new Color(0.45f, 0.92f, 1f), spawnScorch: false);
 
                     // Instant snare + cable rewind pull on subdued coders
                     if (dmg is VibeCoderNPC coder && !coder.IsEnforcer && !coder.IsGuru)
@@ -1334,7 +1348,10 @@ namespace HowToVibeCoder.Player
             {
                 SolderDamageApplications++;
                 SolderAppliedDamage += amount;
-                HitmarkerAlpha = Mathf.Max(HitmarkerAlpha, .35f);
+                // Damage arrives every 100 ms. Hold one steady contact mark between ticks.
+                HitmarkerAlpha = .68f;
+                _hitmarkerHold = .105f;
+                _hitmarkerFadeRate = 8f;
                 LastHitWasCrit = false; // No per-tick hitstop, beep, recoil, or electrical burst.
                 TouchCombatFreshness(gsm, DamageKind.SolderingIron);
             }
@@ -1354,7 +1371,7 @@ namespace HowToVibeCoder.Player
 
             UziAmmo--;
             _attackCooldown = 0.082f / Mathf.Max(0.25f, stats.FireRateMultiplier);
-            _swingAnimT = 0.45f;
+            _swingAnimT = 1f;
             StudioAudioSystem.Instance?.PlaySfx("uzi_shot", 0.85f, UnityEngine.Random.Range(0.985f, 1.015f));
 
             float spreadFactor = 0.022f * Mathf.Clamp(stats.RecoilMultiplier, 0.5f, 1.8f) * (stats.HasCaffeineTremor ? 1.35f : 1f);
@@ -1368,7 +1385,8 @@ namespace HowToVibeCoder.Player
                 end = hit.point;
                 var dmg = hit.collider.GetComponentInParent<IDamageable>();
                 bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
-                if (!isGlass) SurfaceImpact(hit, 10);
+                // Damage receivers own their reaction; wall bursts masked flinches and left decals in mid-air.
+                if (dmg == null) SurfaceImpact(hit, 10);
                 CheckProjectileSynergyHit(hit, WeaponType.MicroUzi);
                 if (dmg != null)
                 {
@@ -1448,7 +1466,6 @@ namespace HowToVibeCoder.Player
             bool anyHit = false;
 
             CombatJuiceVFX.Instance?.SpawnMuzzleFlash(muzzle, forward, 1.25f, true);
-            CombatJuiceVFX.Instance?.SpawnShockwaveRing(origin + forward * 1.4f - Vector3.up * 0.3f, 4.2f * Mathf.Max(0.8f, stats.RadiusOrRangeMultiplier), 0.26f);
 
             for (int p = 0; p < 8; p++)
             {
@@ -1459,7 +1476,7 @@ namespace HowToVibeCoder.Player
                     end = hit.point;
                     var dmg = hit.collider.GetComponentInParent<IDamageable>();
                     bool isGlass = dmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel;
-                    if (!isGlass) SurfaceImpact(hit, 7);
+                    if (dmg == null) SurfaceImpact(hit, 7);
                     if (p == 0) CheckProjectileSynergyHit(hit, WeaponType.SawedOff);
                     if (dmg != null)
                     {
@@ -1485,7 +1502,7 @@ namespace HowToVibeCoder.Player
                             }
                             else if (ricochetBadge && armored)
                             {
-                                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f));
+                                CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                             }
                         }
                     }
@@ -1515,7 +1532,7 @@ namespace HowToVibeCoder.Player
                                 }))
                                 {
                                     anyHit = true;
-                                    CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f));
+                                    CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                                 }
                             }
                         }
@@ -1603,7 +1620,6 @@ namespace HowToVibeCoder.Player
                         {
                             anyApplied = true;
                             SpawnMeleeHitFeedbackVfx(directDmg, baseDamage.Kind, info.HitPoint, directHit.normal, forward);
-                            RegisterHitFeedback(baseDamage.Kind == DamageKind.Belt);
                             if (knockbackToFreeChair && directDmg is VibeCoderNPC directCoder && directCoder.State == CoderAIState.Subdued && !directCoder.IsEnforcer && !directCoder.IsGuru)
                             {
                                 TryLaunchCoderToFreeChair(directCoder);
@@ -1656,13 +1672,19 @@ namespace HowToVibeCoder.Player
                 {
                     anyApplied = true;
                     SpawnMeleeHitFeedbackVfx(dmg, baseDamage.Kind, info.HitPoint, -dir, forward);
-                    RegisterHitFeedback(baseDamage.Kind == DamageKind.Belt);
 
                     if (knockbackToFreeChair && dmg is VibeCoderNPC coder && coder.State == CoderAIState.Subdued && !coder.IsEnforcer && !coder.IsGuru)
                     {
                         TryLaunchCoderToFreeChair(coder);
                     }
                 }
+            }
+            if (anyApplied)
+            {
+                bool beltImpact = baseDamage.Kind == DamageKind.Belt;
+                // Damage is immediate: freeze on the crack, not the wind-up. One hitstop per swing.
+                if (beltImpact) _swingAnimT = BeltContactRemaining;
+                RegisterHitFeedback(beltImpact);
             }
             return anyApplied;
         }
@@ -1969,6 +1991,8 @@ namespace HowToVibeCoder.Player
         {
             HitmarkerAlpha = 1f;
             LastHitWasCrit = crit;
+            _hitmarkerHold = crit ? .055f : .03f;
+            _hitmarkerFadeRate = crit ? 7f : 12f;
             StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.20f, crit ? 1.06f : 1.0f);
             if (crit) Player?.TriggerHitstop(0.038f);
         }
@@ -1976,7 +2000,6 @@ namespace HowToVibeCoder.Player
         private void UpdateViewmodelPose(float dt)
         {
             if (ViewmodelAnchor == null) return;
-            _swingAnimT = Mathf.Max(0f, _swingAnimT - dt * 4.6f);
             _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt / 0.20f);
 
             bool usesGlb = _slotUsesGlbHands.TryGetValue(EquippedWeapon, out bool glb) && glb;
@@ -2049,18 +2072,18 @@ namespace HowToVibeCoder.Player
                 float whipStretch = 1f;
                 if (_swingAnimT > 0.001f)
                 {
-                    if (u < 0.30f)
+                    if (u < 0.12f)
                     {
                         // Phase 1: Windup up-right (hand rises cleanly, cuff stays off-screen bottom-right)
-                        float k = Mathf.SmoothStep(0f, 1f, u / 0.30f);
+                        float k = Mathf.SmoothStep(0f, 1f, u / 0.12f);
                         beltPosOff = new Vector3(0.055f * k, 0.075f * k, -0.030f * k);
                         beltRotOff = new Vector3(-16f * k, 9f * k, -14f * k);
                         strapRotOff = new Vector3(-26f * k, 12f * k, -22f * k);
                     }
-                    else if (u < 0.68f)
+                    else if (u < 1f - BeltContactRemaining)
                     {
                         // Phase 2: Snappy diagonal whip crack — hand stays high & clean in frame, belt lashes across center!
-                        float k = Mathf.SmoothStep(0f, 1f, (u - 0.30f) / 0.38f);
+                        float k = Mathf.SmoothStep(0f, 1f, (u - 0.12f) / (1f - BeltContactRemaining - .12f));
                         beltPosOff = Vector3.Lerp(new Vector3(0.055f, 0.075f, -0.030f), new Vector3(-0.085f, 0.035f, 0.035f), k);
                         beltRotOff = Vector3.Lerp(new Vector3(-16f, 9f, -14f), new Vector3(12f, -20f, 24f), k);
                         strapRotOff = Vector3.Lerp(new Vector3(-26f, 12f, -22f), new Vector3(54f, -28f, 46f), k);
@@ -2069,7 +2092,7 @@ namespace HowToVibeCoder.Player
                     else
                     {
                         // Phase 3: Springy recovery back to natural bottom-right ready grip
-                        float k = Mathf.SmoothStep(0f, 1f, (u - 0.68f) / 0.32f);
+                        float k = Mathf.SmoothStep(0f, 1f, 1f - _swingAnimT / BeltContactRemaining);
                         beltPosOff = Vector3.Lerp(new Vector3(-0.085f, 0.035f, 0.035f), Vector3.zero, k);
                         beltRotOff = Vector3.Lerp(new Vector3(12f, -20f, 24f), Vector3.zero, k);
                         strapRotOff = Vector3.Lerp(new Vector3(54f, -28f, 46f), Vector3.zero, k);
@@ -2092,12 +2115,34 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
-            float kickZ = -0.065f * _swingAnimT;
-            float swingPitch = -16f * Mathf.Sin(_swingAnimT * Mathf.PI);
-            float parryRollDefault = _parryWindowTimer > 0f && EquippedWeapon == WeaponType.Belt ? 24f : 0f;
+            float kick = _swingAnimT * _swingAnimT;
+            Vector3 offset = Vector3.zero;
+            Vector3 turn = Vector3.zero;
+            switch (EquippedWeapon)
+            {
+                case WeaponType.CaptureNet:
+                    // Cast out and across, rather than recoiling into the shoulder like a gun.
+                    float sweep = Mathf.Sin(_swingAnimT * Mathf.PI);
+                    offset = new Vector3(-.055f * sweep, .025f * sweep, .075f * _swingAnimT);
+                    turn = new Vector3(-7f * _swingAnimT, -12f * sweep, 10f * sweep);
+                    break;
+                case WeaponType.MicroUzi:
+                    offset = new Vector3(0f, .009f, -.035f) * kick;
+                    turn = new Vector3(-5f, 0f, 2f) * kick;
+                    break;
+                case WeaponType.SawedOff:
+                    offset = new Vector3(0f, .022f, -.085f) * kick;
+                    turn = new Vector3(-13f, -2f, -3f) * kick;
+                    break;
+                case WeaponType.SolderingIron:
+                    // The held iron stays planted; only its optional ball-lightning discharge kicks.
+                    offset = Vector3.back * (.04f * kick);
+                    turn = new Vector3(-6f, 0f, 3f) * kick;
+                    break;
+            }
 
-            ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, kickZ);
-            ViewmodelAnchor.localRotation = Quaternion.Euler(swingPitch + drawPitch + lagPitch, _swingAnimT * -8f + lagYaw, drawRoll + lagRoll + parryRollDefault);
+            ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, 0f) + offset;
+            ViewmodelAnchor.localRotation = Quaternion.Euler(new Vector3(drawPitch + lagPitch, lagYaw, drawRoll + lagRoll) + turn);
         }
 
         public void SetSwingAnimForShowcase(float remaining01)
