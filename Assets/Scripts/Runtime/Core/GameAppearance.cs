@@ -52,7 +52,7 @@ namespace HowToVibeCoder.Core
             new AppearancePreset("Чёрный кашемир", "Black Cashmere", 32, 34, 40),
             new AppearancePreset("Синий дипломат", "Diplomat Navy", 35, 75, 142),
             new AppearancePreset("Изумрудный коммерс", "Emerald Founder", 31, 110, 74),
-            new AppearancePreset("Белый «Сочи-98»", "Sochi-98 White", 234, 228, 214),
+            new AppearancePreset("Белый «Курорт-98»", "Resort-98 White", 234, 228, 214),
             new AppearancePreset("Бордовый бархат", "Burgundy Velvet", 108, 24, 44),
             new AppearancePreset("Рыжий вельвет", "Rust Corduroy", 166, 86, 38),
             new AppearancePreset("Серый «Совет»", "Boardroom Grey", 96, 102, 112)
@@ -305,19 +305,21 @@ namespace HowToVibeCoder.Core
             foreach (var r in renderers)
             {
                 if (r == null) continue;
-                var mats = r.sharedMaterials;
+                var mats = r.materials;
                 var tint = new MaterialPropertyBlock();
                 for (int i = 0; i < mats.Length; i++)
                 {
                     Material m = mats[i];
                     if (m == null) continue;
-                    r.GetPropertyBlock(tint,i);
+                    r.GetPropertyBlock(tint, i);
                     string cleanName = StripInstanceSuffix(m.name);
                     string n = cleanName.ToLowerInvariant();
 
                     if (n == "mat_hero_shirt")
                     {
-                        SetMaterialColor(m, tint, new Color(0.95f, 0.94f, 0.91f, 1f));
+                        var shirtCol = new Color(0.95f, 0.94f, 0.91f, 1f);
+                        SetMaterialColor(m, tint, shirtCol);
+                        ApplyDirectMaterialColor(m, shirtCol);
                         r.SetPropertyBlock(tint, i);
                     }
                     if (n.Contains("shirt") || n.Contains("collar") || n.Contains("cuff") ||
@@ -329,30 +331,41 @@ namespace HowToVibeCoder.Core
                         n.Contains("skin") || n.Contains("face") || n.Contains("head_skin") || n.Contains("hand"))
                     {
                         SetMaterialColor(m, tint, skin);
+                        ApplyDirectMaterialColor(m, skin);
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Lapel", StringComparison.OrdinalIgnoreCase) ||
                              n.Contains("lapel"))
                     {
                         SetMaterialColor(m, tint, lapel);
+                        ApplyDirectMaterialColor(m, lapel);
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Blazer", StringComparison.OrdinalIgnoreCase) ||
                              n.Contains("blazer") || n.Contains("crimson") || n.Contains("jacket") ||
-                             n.Contains("sleeve") || n.Contains("suit_coat"))
+                             n.Contains("sleeve") || n.Contains("suit") || n.Contains("coat"))
                     {
                         SetMaterialColor(m, tint, blazer);
-                        // Restore the imported finish when switching away from crimson.
+                        ApplyDirectMaterialColor(m, blazer);
                         if (m.HasProperty("roughnessFactor"))
-                            tint.SetFloat("roughnessFactor", OutfitIndex == 0 ? 0.80f : m.GetFloat("roughnessFactor"));
+                        {
+                            float rf = OutfitIndex == 0 ? 0.80f : m.GetFloat("roughnessFactor");
+                            tint.SetFloat("roughnessFactor", rf);
+                            m.SetFloat("roughnessFactor", rf);
+                        }
                         if (m.HasProperty("_Smoothness"))
-                            tint.SetFloat("_Smoothness", OutfitIndex == 0 ? 0.20f : m.GetFloat("_Smoothness"));
+                        {
+                            float sm = OutfitIndex == 0 ? 0.20f : m.GetFloat("_Smoothness");
+                            tint.SetFloat("_Smoothness", sm);
+                            m.SetFloat("_Smoothness", sm);
+                        }
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Iris", StringComparison.OrdinalIgnoreCase) ||
                              n.Contains("iris") || n.Contains("eye_color"))
                     {
                         SetMaterialColor(m, tint, iris);
+                        ApplyDirectMaterialColor(m, iris);
                     }
                     else continue;
-                    r.SetPropertyBlock(tint,i);
+                    r.SetPropertyBlock(tint, i);
                 }
             }
         }
@@ -443,6 +456,19 @@ namespace HowToVibeCoder.Core
                 tint.SetColor(BaseColorId, col);
             if (m.HasProperty(ColorId))
                 tint.SetColor(ColorId, col);
+        }
+
+        private static void ApplyDirectMaterialColor(Material m, Color col)
+        {
+            if (m == null) return;
+            if (m.HasProperty(GltfBaseColorFactorId))
+                m.SetVector(GltfBaseColorFactorId, col.linear);
+            if (m.HasProperty(GltfDiffuseFactorId))
+                m.SetVector(GltfDiffuseFactorId, col.linear);
+            if (m.HasProperty(BaseColorId))
+                m.SetColor(BaseColorId, col);
+            if (m.HasProperty(ColorId))
+                m.SetColor(ColorId, col);
         }
     }
 }

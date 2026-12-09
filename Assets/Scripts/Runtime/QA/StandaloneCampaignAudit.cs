@@ -26,6 +26,7 @@ namespace HowToVibeCoder.QA
             public float audioListenerVolume;
             public bool audioListenerPaused;
             public string introChatScreenName = "";
+            public List<string> languagesVerified = new List<string>();
             public List<int> floorsVisited = new List<int>();
             public int liftTransitionsTested;
             public bool liftMotorValidBeforeTransitions;
@@ -33,6 +34,7 @@ namespace HowToVibeCoder.QA
             public List<bool> liftMotorHeardPerRide = new List<bool>();
             public string floor2ObjectiveTitle = "";
             public string floor2ObjectiveText = "";
+            public string floor2ObjectiveAfterNodes = "";
             public string floor2WeaponText = "";
             public string consoleStatusPillText = "";
             public bool toiletFlushed;
@@ -41,7 +43,7 @@ namespace HowToVibeCoder.QA
             public bool vacuumPresent;
             public bool vacuumMoved;
             public bool vacuumAudioPlaying;
-            public bool weaponSfxAudioPlaying;
+            public List<string> verifiedLiveSfx = new List<string>();
             public bool consoleOpenedAndCommandsRun;
             public List<string> screenshots = new List<string>();
             public List<string> errors = new List<string>();
@@ -113,10 +115,33 @@ namespace HowToVibeCoder.QA
             var registry = GameAssetRegistry.Instance;
             _report.liftMotorValidBeforeTransitions = registry != null && registry.GetAudio("SFX/lift_motor") != null;
 
-            // 1. MainMenu + Settings + Wardrobe modal screenshots
+            // 1. MainMenu RU + EN + ZH live language switching + Settings + Wardrobe
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             yield return WaitSeconds(1.2f);
+            _report.languagesVerified.Add("RU");
             yield return CaptureFrame("exe_main_menu.png", "main_menu");
             if (_finished) yield break;
+
+            var langEnBtn = FindUniqueActiveButton("LangSticker_EN");
+            if (langEnBtn == null) { Fail("LangSticker_EN not found"); yield break; }
+            langEnBtn.onClick.Invoke();
+            yield return WaitSeconds(0.5f);
+            _report.languagesVerified.Add("EN");
+            yield return CaptureFrame("exe_menu_en.png", "menu_en");
+            if (_finished) yield break;
+
+            var langZhBtn = FindUniqueActiveButton("LangSticker_ZH");
+            if (langZhBtn == null) { Fail("LangSticker_ZH not found"); yield break; }
+            langZhBtn.onClick.Invoke();
+            yield return WaitSeconds(0.5f);
+            _report.languagesVerified.Add("ZH");
+            yield return CaptureFrame("exe_menu_zh.png", "menu_zh");
+            if (_finished) yield break;
+
+            var langRuBtn = FindUniqueActiveButton("LangSticker_RU");
+            if (langRuBtn == null) { Fail("LangSticker_RU not found"); yield break; }
+            langRuBtn.onClick.Invoke();
+            yield return WaitSeconds(0.4f);
 
             var settingsBtn = FindUniqueActiveButton("Btn_Settings");
             if (settingsBtn == null) { Fail("Btn_Settings not found"); yield break; }
@@ -188,14 +213,25 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor2_playing.png", "floor2_playing");
             if (_finished) yield break;
 
-            // 5. Real Floor 2 interactive checks: Toilet Flush AudioSource + Vacuum bump + Weapon SFX + Console ~
+            // 5. Real Floor 2 interactive checks (sv_cheats OFF): nodes progression + toilet + vacuum + all key CC0 SFX
+            var f2Dir = Floor2Director.Instance;
+            if (f2Dir != null)
+            {
+                f2Dir.CompleteNode(0);
+                f2Dir.CompleteNode(1);
+                f2Dir.CompleteNode(2);
+                yield return WaitSeconds(0.25f);
+                _report.floor2ObjectiveAfterNodes = ReadUiText(floor2Ui, "ObjNextStep");
+            }
+
             var flush = FindFirstObjectByType<Floor2ToiletFlush>();
             if (flush != null && PlayerFPSController.Instance != null)
             {
                 flush.Interact(PlayerFPSController.Instance.gameObject);
                 _report.toiletFlushed = flush.FlushCount > 0;
                 _report.toiletFlushCount = flush.FlushCount;
-                yield return WaitForAudioClip("SFX/toilet_flush", 0.5f, played => _report.toiletFlushAudioPlaying = played);
+                yield return WaitForAudioClip("SFX/toilet_flush", "toilet_flush", 0.5f, played => _report.toiletFlushAudioPlaying = played);
+                if (_report.toiletFlushAudioPlaying) _report.verifiedLiveSfx.Add("toilet_flush");
             }
 
             var vacuum = FindFirstObjectByType<Floor2RobotVacuum>();
@@ -205,16 +241,38 @@ namespace HowToVibeCoder.QA
                 Vector3 beforePos = vacuum.transform.position;
                 vacuum.OnPlayerBumped(Vector3.forward, 4.8f);
                 bool chirpClick = false, chirpHover = false;
-                yield return WaitForAudioClip("SFX/ui_click", 0.35f, p => chirpClick = p);
-                if (!chirpClick) yield return WaitForAudioClip("SFX/ui_hover", 0.25f, p => chirpHover = p);
+                yield return WaitForAudioClip("SFX/ui_click", "ui_click", 0.35f, p => chirpClick = p);
+                if (!chirpClick) yield return WaitForAudioClip("SFX/ui_hover", "ui_hover", 0.25f, p => chirpHover = p);
                 _report.vacuumAudioPlaying = chirpClick || chirpHover;
+                if (_report.vacuumAudioPlaying) _report.verifiedLiveSfx.Add(chirpClick ? "ui_click" : "ui_hover");
                 yield return WaitSeconds(1.4f);
                 _report.vacuumMoved = Vector3.Distance(beforePos, vacuum.transform.position) > 0.01f;
             }
 
-            StudioAudioSystem.Instance?.PlaySfx("shotgun_blast", 0.7f, 1.0f);
-            yield return WaitForAudioClip("SFX/shotgun_blast", 0.6f, p => _report.weaponSfxAudioPlaying = p);
+            var sfxChecks = new[]
+            {
+                ("solder_zap", "solder_sizzle"),
+                ("bait_deploy", "macbook_bait"),
+                ("slot_win_fanfare", "slot_win_fanfare"),
+                ("slot_win_jackpot", "slot_win_jackpot"),
+                ("galley_whack", "galley_whack"),
+                ("belt_whip", "belt_whip"),
+                ("fist_punch", "fist_punch"),
+                ("uzi_shot", "uzi_shot"),
+                ("shotgun_blast", "shotgun_blast"),
+                ("footstep_carpet_1", "footstep_carpet_1"),
+                ("footstep_marble_1", "footstep_marble_1")
+            };
+            foreach (var (triggerKey, expectedClipName) in sfxChecks)
+            {
+                StudioAudioSystem.Instance?.PlaySfx(triggerKey, 0.45f, 1.0f);
+                bool okSfx = false;
+                yield return WaitForAudioClip("SFX/" + expectedClipName, expectedClipName, 0.5f, p => okSfx = p);
+                if (okSfx) _report.verifiedLiveSfx.Add(triggerKey);
+                else _report.errors.Add("Live AudioSource did not play " + triggerKey);
+            }
 
+            // Isolated console capture -> turn cheats back OFF afterward!
             var dc = DeveloperConsoleController.EnsureExists();
             DeveloperConsoleController.IsConsoleEnabledInSettings = true;
             dc.SetConsoleOpen(true);
@@ -230,6 +288,8 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor2_hud_console.png", "floor2_console");
             if (_finished) yield break;
             dc.ExecuteCommand("noclip");
+            dc.ExecuteCommand("god");
+            dc.ExecuteCommand("sv_cheats 0");
             dc.SetConsoleOpen(false);
             yield return WaitSeconds(0.25f);
 
@@ -247,8 +307,7 @@ namespace HowToVibeCoder.QA
                 if (_finished) yield break;
             }
 
-            // 6. Ride second lift to Floor 3 -> verifies per-ride audio & clip survival!
-            var f2Dir = Floor2Director.Instance;
+            // 6. Ride second lift to Floor 3 -> verifies per-ride audio & clip survival
             if (f2Dir != null) f2Dir.Verdict = 1;
             yield return RideLiftToFloor(3);
             if (_finished) yield break;
@@ -257,7 +316,7 @@ namespace HowToVibeCoder.QA
             yield return CaptureFrame("exe_floor3_playing.png", "floor3_playing");
             if (_finished) yield break;
 
-            // 7. Ride third lift to Floor 4 -> verifies per-ride audio on 3rd transition!
+            // 7. Ride third lift to Floor 4 -> verifies per-ride audio on 3rd transition
             var f3Dir = Floor3Director.Instance;
             if (f3Dir != null) f3Dir.Verdict = 1;
             yield return RideLiftToFloor(4);
@@ -278,8 +337,6 @@ namespace HowToVibeCoder.QA
                 _report.errors.Add("Floor2ToiletFlush or toilet_flush AudioSource did not play");
             if (!_report.vacuumMoved || !_report.vacuumAudioPlaying)
                 _report.errors.Add("Floor2RobotVacuum bump did not move or play AudioSource");
-            if (!_report.weaponSfxAudioPlaying)
-                _report.errors.Add("shotgun_blast AudioSource did not play");
             if (!_report.consoleOpenedAndCommandsRun || _report.consoleStatusPillText.IndexOf("CHEATS:ON", StringComparison.OrdinalIgnoreCase) < 0)
                 _report.errors.Add("Console status pill did not reflect CHEATS:ON (" + _report.consoleStatusPillText + ")");
             if (_report.errors.Count > 0)
@@ -334,10 +391,9 @@ namespace HowToVibeCoder.QA
             }
         }
 
-        private static IEnumerator WaitForAudioClip(string registryKey, float maxSeconds, Action<bool> onResult)
+        private static IEnumerator WaitForAudioClip(string registryKey, string shortName, float maxSeconds, Action<bool> onResult)
         {
             var clip = GameAssetRegistry.Instance != null ? GameAssetRegistry.Instance.GetAudio(registryKey) : null;
-            string shortName = Path.GetFileNameWithoutExtension(registryKey ?? "");
             float until = Time.realtimeSinceStartup + maxSeconds;
             while (Time.realtimeSinceStartup < until)
             {
