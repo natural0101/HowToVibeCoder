@@ -132,6 +132,7 @@ namespace HowToVibeCoder.Core
                 if (_inputField != null && _inputField.textComponent != null) _inputField.textComponent.font = font;
             }
             if (_titleText != null) _titleText.text = LocalizationDB.T("КОНСОЛЬ  (~ / Esc — закрыть, Tab — автодополнение)", "DEV CONSOLE  (~ / Esc — close, Tab — autocomplete)", "开发者控制台  (~ / Esc — 关闭，Tab — 自动补全)");
+            RefreshStatusPill();
             if (_placeholderText != null) _placeholderText.text = LocalizationDB.T("Введи команду (например: sv_cheats 1, noclip, floor 2, god)...", "Enter a command (e.g. sv_cheats 1, noclip, floor 2, god)...", "输入命令（例如 sv_cheats 1、noclip、floor 2、god）...");
         }
 
@@ -260,7 +261,7 @@ namespace HowToVibeCoder.Core
                     Log(LocalizationDB.T("<color=#E8B85C>Доступные команды:</color>", "<color=#E8B85C>Available commands:</color>", "<color=#E8B85C>可用命令：</color>"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>sv_cheats 1|0</color> — включить/выключить читы", "  <color=#8EE8FF>sv_cheats 1|0</color> — enable/disable cheats", "  <color=#8EE8FF>sv_cheats 1|0</color> — 启用/禁用作弊"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>noclip</color> — полёт сквозь стены (WASD + Space вверх + Ctrl/C вниз + Shift быстро)", "  <color=#8EE8FF>noclip</color> — fly through walls (WASD, Space up, Ctrl/C down, Shift faster)", "  <color=#8EE8FF>noclip</color> — 穿墙飞行（WASD 移动，Space 上升，Ctrl/C 下降，Shift 加速）"));
-                    Log(LocalizationDB.T("  <color=#8EE8FF>floor 1|2|3|4</color> — мгновенный переход на Этаж 1 (Энтропик), 2 (HR), 3 (Финтех), 4 (СБ)", "  <color=#8EE8FF>floor 1|2|3|4</color> — instantly go to Floor 1 (Entropic), 2 (HR), 3 (Fintech), 4 (Security)", "  <color=#8EE8FF>floor 1|2|3|4</color> — 立即前往第1层（熵控）、第2层（人事）、第3层（金融科技）、第4层（安保）"));
+                    Log(LocalizationDB.T("  <color=#8EE8FF>floor 1|2|3|4</color> — мгновенный переход на Этаж 1 (Энтропик), 2 (HR), 3 (Финтех), 4 (СБ)", "  <color=#8EE8FF>floor 1|2|3|4</color> — instantly go to Floor 1 (Entropic), 2 (HR), 3 (Fintech), 4 (Security)", "  <color=#8EE8FF>floor 1|2|3|4</color> — 立即前往第1层（熵能）、第2层（人事）、第3层（金融科技）、第4层（安保）"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>god</color> — режим бога (бессмертие + бесконечная стамина)", "  <color=#8EE8FF>god</color> — god mode (invincibility + unlimited stamina)", "  <color=#8EE8FF>god</color> — 无敌模式（无敌及无限体力）"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>money amount</color> — выдать доллары (например: money 5000)", "  <color=#8EE8FF>money amount</color> — grant dollars (e.g. money 5000)", "  <color=#8EE8FF>money amount</color> — 获得美元（例如 money 5000）"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>speed 0.5..5</color> — множитель скорости ходьбы/полёта", "  <color=#8EE8FF>speed 0.5..5</color> — walking/flight speed multiplier", "  <color=#8EE8FF>speed 0.5..5</color> — 行走/飞行速度倍率"));
@@ -291,23 +292,23 @@ namespace HowToVibeCoder.Core
                         SpeedMultiplier = 1f;
                     }
                     Log(on
-                        ? "<color=#7CFF8B>sv_cheats 1 — ЧИТЫ ВКЛЮЧЕНЫ. Теперь работают noclip, floor 1..4, god, money.</color>"
-                        : "<color=#FF9C8A>sv_cheats 0 — читы выключены (god/noclip сброшены).</color>");
+                        ? LocalizationDB.T("<color=#7CFF8B>sv_cheats 1 — ЧИТЫ ВКЛЮЧЕНЫ. Теперь работают noclip, floor 1..4, god, money.</color>", "<color=#7CFF8B>sv_cheats 1 — CHEATS ON. noclip, floor 1..4, god, money enabled.</color>", "<color=#7CFF8B>sv_cheats 1 — 作弊已开启。noclip、floor 1..4、god、money 可用。</color>")
+                        : LocalizationDB.T("<color=#FF9C8A>sv_cheats 0 — читы выключены (god/noclip сброшены).</color>", "<color=#FF9C8A>sv_cheats 0 — cheats off (god/noclip reset).</color>", "<color=#FF9C8A>sv_cheats 0 — 作弊已关闭（god/noclip 已重置）。</color>"));
                     break;
 
                 case "noclip":
                     if (!RequireCheats()) return;
                     NoclipEnabled = !NoclipEnabled;
                     Log(NoclipEnabled
-                        ? "<color=#7CFF8B>noclip ВКЛ — свободный полёт сквозь стены (WASD + Space/Ctrl + Shift).</color>"
-                        : "<color=#FFD27D>noclip ВЫКЛ — возврат к обычной физике.</color>");
+                        ? LocalizationDB.T("<color=#7CFF8B>noclip ВКЛ — свободный полёт сквозь стены (WASD + Space/Ctrl + Shift).</color>", "<color=#7CFF8B>noclip ON — fly through walls (WASD + Space/Ctrl + Shift).</color>", "<color=#7CFF8B>noclip 开启 — 穿墙飞行（WASD + Space/Ctrl + Shift）。</color>")
+                        : LocalizationDB.T("<color=#FFD27D>noclip ВЫКЛ — возврат к обычной физике.</color>", "<color=#FFD27D>noclip OFF — normal physics restored.</color>", "<color=#FFD27D>noclip 关闭 — 恢复正常物理。</color>"));
                     break;
 
                 case "vibecode":
                     var vc = FindFirstObjectByType<HowToVibeCoder.Floor2.VibeCodePromptSystem>();
                     if (vc == null)
                     {
-                        Log("<color=#FF9C8A>Вайбкод-промпт доступен на Этаже 2 (используй 'floor 2').</color>");
+                        Log(LocalizationDB.T("<color=#FF9C8A>Вайбкод-промпт доступен на Этаже 2 (используй 'floor 2').</color>", "<color=#FF9C8A>Vibecode prompt is available on Floor 2 (use 'floor 2').</color>", "<color=#FF9C8A>氛围编程终端位于二楼（使用 floor 2）。</color>"));
                         return;
                     }
                     string sub = parts.Length > 1 ? parts[1].ToLowerInvariant() : "menu";
@@ -318,7 +319,7 @@ namespace HowToVibeCoder.Core
                         case "coffee": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.BerserkCoffeeMachine)); break;
                         case "boss": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.RenameBossNaN)); break;
                         case "gravity": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.AntiGravityFurniture)); break;
-                        default: vc.SetMenuOpen(true); Log("Открыт терминал «Вайбкод-промпт в прод» (1/2/3 или door/frogs/coffee/boss/gravity)."); break;
+                        default: vc.SetMenuOpen(true); Log(LocalizationDB.T("Открыт терминал «Вайбкод-промпт в прод» (1/2/3 или door/frogs/coffee/boss/gravity).", "Vibecode prompt terminal opened (1/2/3 or door/frogs/coffee/boss/gravity).", "氛围编程终端已打开（1/2/3 或 door/frogs/coffee/boss/gravity）。")); break;
                     }
                     break;
 
@@ -331,15 +332,15 @@ namespace HowToVibeCoder.Core
                         PlayerFPSController.Instance.Stamina = PlayerFPSController.Instance.MaxStamina;
                     }
                     Log(GodModeEnabled
-                        ? "<color=#7CFF8B>god ВКЛ — режим бога (HP и стамина не падают).</color>"
-                        : "<color=#FFD27D>god ВЫКЛ.</color>");
+                        ? LocalizationDB.T("<color=#7CFF8B>god ВКЛ — режим бога (HP и стамина не падают).</color>", "<color=#7CFF8B>god ON — health and stamina do not decrease.</color>", "<color=#7CFF8B>god 开启 — 生命和耐力不会下降。</color>")
+                        : LocalizationDB.T("<color=#FFD27D>god ВЫКЛ.</color>", "<color=#FFD27D>god OFF.</color>", "<color=#FFD27D>god 关闭。</color>"));
                     break;
 
                 case "floor":
                     if (!RequireCheats()) return;
                     if (parts.Length < 2 || !int.TryParse(parts[1], out int floorNum) || floorNum < 1 || floorNum > 4)
                     {
-                        Log("<color=#FF9C8A>Использование: floor 1 | floor 2 | floor 3 | floor 4</color>");
+                        Log(LocalizationDB.T("<color=#FF9C8A>Использование: floor 1 | floor 2 | floor 3 | floor 4</color>", "<color=#FF9C8A>Usage: floor 1 | floor 2 | floor 3 | floor 4</color>", "<color=#FF9C8A>用法：floor 1 | floor 2 | floor 3 | floor 4</color>"));
                         return;
                     }
                     string sceneName = floorNum switch
@@ -352,10 +353,10 @@ namespace HowToVibeCoder.Core
                     };
                     if (!Application.CanStreamedLevelBeLoaded(sceneName))
                     {
-                        Log($"<color=#FF9C8A>Сцена {sceneName} не найдена в сборке.</color>");
+                        Log(LocalizationDB.T($"<color=#FF9C8A>Сцена {sceneName} не найдена в сборке.</color>", $"<color=#FF9C8A>Scene {sceneName} not found in build.</color>", $"<color=#FF9C8A>构建中找不到场景 {sceneName}。</color>"));
                         return;
                     }
-                    Log($"<color=#7CFF8B>Переход на Этаж {floorNum} ({sceneName})...</color>");
+                    Log(LocalizationDB.T($"<color=#7CFF8B>Переход на Этаж {floorNum} ({sceneName})...</color>", $"<color=#7CFF8B>Going to Floor {floorNum} ({sceneName})...</color>", $"<color=#7CFF8B>正在前往第 {floorNum} 层（{sceneName}）...</color>"));
                     SetConsoleOpen(false);
                     _pendingStartPlayingOnLoad = true;
                     Time.timeScale = 1f;
@@ -367,17 +368,17 @@ namespace HowToVibeCoder.Core
                     if (!RequireCheats()) return;
                     if (parts.Length < 2 || !int.TryParse(parts[1], out int amount))
                     {
-                        Log("<color=#FF9C8A>Использование: money 5000</color>");
+                        Log(LocalizationDB.T("<color=#FF9C8A>Использование: money 5000</color>", "<color=#FF9C8A>Usage: money 5000</color>", "<color=#FF9C8A>用法：money 5000</color>"));
                         return;
                     }
                     if (GameStateManager.Instance != null)
                     {
                         GameStateManager.Instance.AddCash(amount, "DevConsole");
-                        Log($"<color=#7CFF8B>Выдано ${amount}. Баланс: ${GameStateManager.Instance.Cash}</color>");
+                        Log(LocalizationDB.T($"<color=#7CFF8B>Выдано ${amount}. Баланс: ${GameStateManager.Instance.Cash}</color>", $"<color=#7CFF8B>Granted ${amount}. Balance: ${GameStateManager.Instance.Cash}</color>", $"<color=#7CFF8B>已获得 ${amount}。余额：${GameStateManager.Instance.Cash}</color>"));
                     }
                     else
                     {
-                        Log("<color=#FF9C8A>GameStateManager не найден в этой сцене.</color>");
+                        Log(LocalizationDB.T("<color=#FF9C8A>GameStateManager не найден в этой сцене.</color>", "<color=#FF9C8A>GameStateManager not found in this scene.</color>", "<color=#FF9C8A>此场景中找不到 GameStateManager。</color>"));
                     }
                     break;
 
@@ -389,7 +390,7 @@ namespace HowToVibeCoder.Core
                         return;
                     }
                     SpeedMultiplier = Mathf.Clamp(mult, 0.5f, 5.0f);
-                    Log($"<color=#7CFF8B>Множитель скорости: {SpeedMultiplier:F2}x</color>");
+                    Log(LocalizationDB.T($"<color=#7CFF8B>Множитель скорости: {SpeedMultiplier:F2}x</color>", $"<color=#7CFF8B>Speed multiplier: {SpeedMultiplier:F2}x</color>", $"<color=#7CFF8B>速度倍率：{SpeedMultiplier:F2}x</color>"));
                     break;
 
                 case "fov":
@@ -406,14 +407,14 @@ namespace HowToVibeCoder.Core
                         if (PlayerFPSController.Instance.PlayerCamera != null)
                             PlayerFPSController.Instance.PlayerCamera.fieldOfView = fovVal;
                     }
-                    Log($"<color=#7CFF8B>FOV установлен: {fovVal:F0}</color>");
+                    Log(LocalizationDB.T($"<color=#7CFF8B>FOV установлен: {fovVal:F0}</color>", $"<color=#7CFF8B>FOV set to: {fovVal:F0}</color>", $"<color=#7CFF8B>视野已设为：{fovVal:F0}</color>"));
                     break;
 
                 case "fps":
                     if (parts.Length < 2) ShowFpsCounter = !ShowFpsCounter;
                     else ShowFpsCounter = parts[1] == "1" || parts[1].Equals("true", StringComparison.OrdinalIgnoreCase);
                     if (_fpsBadgeGo != null) _fpsBadgeGo.SetActive(ShowFpsCounter);
-                    Log($"Счётчик FPS: {(ShowFpsCounter ? "ВКЛ" : "ВЫКЛ")}");
+                    Log(LocalizationDB.T($"Счётчик FPS: {(ShowFpsCounter ? "ВКЛ" : "ВЫКЛ")}", $"FPS counter: {(ShowFpsCounter ? "ON" : "OFF")}", $"帧率计数器：{(ShowFpsCounter ? "开" : "关")}"));
                     break;
 
                 case "unlock_all":
@@ -427,7 +428,7 @@ namespace HowToVibeCoder.Core
                             gsm.TryBuyWeapon(i);
                         }
                         gsm.TryBuyKeycard();
-                        Log("<color=#7CFF8B>Открыто всё оружие, пропуск СБ + выдано $50,000.</color>");
+                        Log(LocalizationDB.T("<color=#7CFF8B>Открыто всё оружие, пропуск СБ + выдано $50,000.</color>", "<color=#7CFF8B>All weapons and security pass unlocked; $50,000 granted.</color>", "<color=#7CFF8B>已解锁全部武器和安保通行证，获得 $50,000。</color>"));
                     }
                     break;
 
@@ -435,7 +436,7 @@ namespace HowToVibeCoder.Core
                     if (PlayerFPSController.Instance != null)
                     {
                         Vector3 p = PlayerFPSController.Instance.transform.position;
-                        Log($"Позиция: X={p.x:F2}, Y={p.y:F2}, Z={p.z:F2} (сцена: {SceneManager.GetActiveScene().name})");
+                        Log(LocalizationDB.T($"Позиция: X={p.x:F2}, Y={p.y:F2}, Z={p.z:F2} (сцена: {SceneManager.GetActiveScene().name})", $"Position: X={p.x:F2}, Y={p.y:F2}, Z={p.z:F2} (scene: {SceneManager.GetActiveScene().name})", $"位置：X={p.x:F2}, Y={p.y:F2}, Z={p.z:F2}（场景：{SceneManager.GetActiveScene().name}）"));
                     }
                     break;
 
@@ -446,7 +447,7 @@ namespace HowToVibeCoder.Core
                         !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ty) ||
                         !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float tz))
                     {
-                        Log("<color=#FF9C8A>Использование: tp <x> <y> <z></color>");
+                        Log(LocalizationDB.T("<color=#FF9C8A>Использование: tp <x> <y> <z></color>", "<color=#FF9C8A>Usage: tp <x> <y> <z></color>", "<color=#FF9C8A>用法：tp <x> <y> <z></color>"));
                         return;
                     }
                     if (PlayerFPSController.Instance != null)
@@ -455,12 +456,12 @@ namespace HowToVibeCoder.Core
                         if (cc != null) cc.enabled = false;
                         PlayerFPSController.Instance.transform.position = new Vector3(tx, ty, tz);
                         if (cc != null) cc.enabled = true;
-                        Log($"<color=#7CFF8B>Телепорт в ({tx:F1}, {ty:F1}, {tz:F1})</color>");
+                        Log(LocalizationDB.T($"<color=#7CFF8B>Телепорт в ({tx:F1}, {ty:F1}, {tz:F1})</color>", $"<color=#7CFF8B>Teleported to ({tx:F1}, {ty:F1}, {tz:F1})</color>", $"<color=#7CFF8B>已传送至 ({tx:F1}, {ty:F1}, {tz:F1})</color>"));
                     }
                     break;
 
                 default:
-                    Log($"<color=#FF9C8A>Неизвестная команда: {cmd}. Введи help.</color>");
+                    Log(LocalizationDB.T($"<color=#FF9C8A>Неизвестная команда: {cmd}. Введи help.</color>", $"<color=#FF9C8A>Unknown command: {cmd}. Enter help.</color>", $"<color=#FF9C8A>未知命令：{cmd}。请输入 help。</color>"));
                     break;
             }
             RefreshStatusPill();
@@ -469,7 +470,7 @@ namespace HowToVibeCoder.Core
         private bool RequireCheats()
         {
             if (SvCheatsEnabled) return true;
-            Log("<color=#FF9C8A>Читы выключены. Сначала введи: sv_cheats 1</color>");
+            Log(LocalizationDB.T("<color=#FF9C8A>Читы выключены. Сначала введи: sv_cheats 1</color>", "<color=#FF9C8A>Cheats are off. First enter: sv_cheats 1</color>", "<color=#FF9C8A>作弊已关闭。请先输入：sv_cheats 1</color>"));
             return false;
         }
 
@@ -513,7 +514,10 @@ namespace HowToVibeCoder.Core
         {
             if (_statusPill == null) return;
             string flags = $"CHEATS:{(SvCheatsEnabled ? "ON" : "OFF")}  |  NOCLIP:{(NoclipEnabled ? "ON" : "OFF")}  |  GOD:{(GodModeEnabled ? "ON" : "OFF")}  |  SCENE:{SceneManager.GetActiveScene().name}";
-            _statusPill.text = flags;
+            _statusPill.text = LocalizationDB.T(
+                $"ЧИТЫ:{(SvCheatsEnabled ? "ВКЛ" : "ВЫКЛ")}  |  ПОЛЁТ:{(NoclipEnabled ? "ВКЛ" : "ВЫКЛ")}  |  БОГ:{(GodModeEnabled ? "ВКЛ" : "ВЫКЛ")}  |  СЦЕНА:{SceneManager.GetActiveScene().name}",
+                flags,
+                $"作弊:{(SvCheatsEnabled ? "开" : "关")}  |  穿墙:{(NoclipEnabled ? "开" : "关")}  |  无敌:{(GodModeEnabled ? "开" : "关")}  |  场景:{SceneManager.GetActiveScene().name}");
         }
 
         private void UpdateFpsBadge()

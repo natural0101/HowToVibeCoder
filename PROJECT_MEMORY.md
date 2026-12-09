@@ -17,3 +17,4 @@ DONE: Скрыта рейка вывески, повышен контраст F2
 DONE: Исправлены HUD при открытой консоли, контраст EN/ZH вывески, примыкание дверей кабин и EN-локализация; Roslyn Runtime/Editor и JSON проверены, живой визуальный и EXE-прогон не выполнены.
 DONE: Expanded silent campaign audit with framing, settings, signage, UI, weapon-hit and guarded save/load checks; Roslyn runtime compilation passed, standalone execution and visual verification remain pending.
 DONE (Агент 7): Расширен `Lbl` (310px) и сдвинут `IndieSlider` (X=322, W=380) в `GameUIManager.CreateIndieSliderRow`, добавлен `TryVerifyRealCombatHit` (8 направлений + LOS + fallback на `Floor2_HR`) в `StandaloneCampaignAudit`; Roslyn Runtime/Editor 0 ошибок, `.meta` не тронуты, живой EXE-прогон и скриншоты ожидают проверки.
+DONE: Исправлены локализации, HUD, данные и материал вывески F1; Roslyn Runtime/Editor прошёл, визуальная проверка и часы F2 остаются незавершёнными.

@@ -49,7 +49,7 @@ namespace HowToVibeCoder.UI
                 "09:00",
                 "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
                 "Welcome to ENTROPIC Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
-                "欢迎来到熵控大厦。您真的是1998年这片地皮上电子厂的股东吗？",
+                "欢迎来到熵能大厦。您真的是1998年这片地皮上电子厂的股东吗？",
                 4.0f),
             new ChatBeat(
                 fromHero: true, isSystemBadge: false,
@@ -81,7 +81,7 @@ namespace HowToVibeCoder.UI
                 "09:02",
                 "ПРОПУСК ВЫДАН — ЭТАЖ 1 «ЭНТРОПИК» — СМЕНА НАЧАТА",
                 "BADGE ISSUED — FLOOR 1 'ENTROPIC' — SHIFT STARTED",
-                "门禁卡已发放 — 第1层“熵控大厦” — 开始行动",
+                "门禁卡已发放 — 第1层“熵能大厦” — 开始行动",
                 2.2f),
         };
 

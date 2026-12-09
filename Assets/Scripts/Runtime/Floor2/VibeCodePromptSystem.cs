@@ -306,7 +306,7 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.75f, 0.68f);
             string msg = LocalizationDB.T(
                 "ГАЛЛЮЦИНАЦИЯ ИИ: «Дверь починена — расширил проём на 240% (FIXED_DOOR_v99)!»",
-                "AI HALLUCINATION: \"Door fixed — expanded doorway by 240% (FIXED_DOOR_v99)!\"");
+                "AI HALLUCINATION: \"Door fixed — expanded doorway by 240% (FIXED_DOOR_v99)!\"", "AI 幻觉：门已修好，门洞扩大 240%（FIXED_DOOR_v99）！");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
@@ -334,7 +334,7 @@ namespace HowToVibeCoder.Floor2
 
             string msg = LocalizationDB.T(
                 "ГАЛЛЮЦИНАЦИЯ ИИ: «Удалил 1 баг -> заспавнил 4 мини-жабыча hotfix_final_v3 (двойной кэш)!»",
-                "AI HALLUCINATION: \"Deleted 1 bug -> spawned 4 mini-frogs hotfix_final_v3 (2x cash)!\"");
+                "AI HALLUCINATION: \"Deleted 1 bug -> spawned 4 mini-frogs hotfix_final_v3 (2x cash)!\"", "AI 幻觉：删除一个错误，生成四只迷你故障蛙（双倍现金）！");
             GameStateManager.Instance?.RequestBanner(msg, 5.2f);
             return msg;
         }
@@ -366,7 +366,7 @@ namespace HowToVibeCoder.Floor2
 
             string msg = LocalizationDB.T(
                 "ГАЛЛЮЦИНАЦИЯ ИИ: «Кофемашина разогнана до 9000 RPM — берегись горячих стаканов латте!»",
-                "AI HALLUCINATION: \"Coffee machine overclocked to 9000 RPM — watch out for flying hot lattes!\"");
+                "AI HALLUCINATION: \"Coffee machine overclocked to 9000 RPM — watch out for flying hot lattes!\"", "AI 幻觉：咖啡机超频至 9000 转，注意飞来的热拿铁！");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
@@ -390,7 +390,7 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.7f, 0.9f);
             string msg = LocalizationDB.T(
                 "ГАЛЛЮЦИНАЦИЯ ИИ: «Оптимизировал босса: -15% HP, имя заменено на NaN / undefined!»",
-                "AI HALLUCINATION: \"Optimized boss: -15% HP, boss name overwritten with NaN / undefined!\"");
+                "AI HALLUCINATION: \"Optimized boss: -15% HP, boss name overwritten with NaN / undefined!\"", "AI 幻觉：首领生命减少 15%，名字改为 NaN / undefined！");
             GameStateManager.Instance?.RequestBanner(msg, 5.2f);
             return msg;
         }
@@ -432,7 +432,7 @@ namespace HowToVibeCoder.Floor2
 
             string msg = LocalizationDB.T(
                 "ГАЛЛЮЦИНАЦИЯ ИИ: «Освободил 40% площади офиса — гравитация мебели признана legacy!»",
-                "AI HALLUCINATION: \"Freed 40% floor space — furniture gravity marked as legacy!\"");
+                "AI HALLUCINATION: \"Freed 40% floor space — furniture gravity marked as legacy!\"", "AI 幻觉：腾出 40% 办公面积，家具重力已被列为遗留功能！");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
