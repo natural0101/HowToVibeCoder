@@ -10,3 +10,5 @@ DONE: Ground-hall broken-lift obstacles and ERR LEDs track repair/unlock state; 
 DONE: Исправлены строки KYC, локализация консоли и HUD, переключение вывески EN/ZH и положение таблички выхода; Roslyn Runtime/Editor без ошибок, проверка в Unity и визуальная приёмка ещё не выполнены.
 DONE: Floor 2 kitchen/restroom/lounge detail pass saved in scene and repeatable baker; verified silent Unity compile, reload, basin cutouts and eight visual angles; existing .meta files unchanged.
 DONE (Агент 5, этажи 3–4): отполированы локальный свет, таблички RU/EN/ZH и лазеры; URP RenderGraph без Compatibility Mode, Bloom 0.12/0.08; 5 пар 1080p, 69 проверок табличек, Unity 0 ошибок, спавн/коллайдеры/бейк и .meta сохранены; Play Mode -noaudio: 20 FPS под лимитом редактора, 60 FPS в Player не подтверждены.
+
+DONE: Расширен silent standalone QA-сценарий: лифт, комнаты, таблички, станции и ошибки; Roslyn прошёл, кадры и прогон EXE ожидают проверки.
