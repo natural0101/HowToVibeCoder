@@ -47,6 +47,9 @@ namespace HowToVibeCoder.Core
         private readonly List<WorldTextEntry> _texts = new List<WorldTextEntry>();
         private readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         private TMPro.TMP_FontAsset _chinesePlateFont;
+        private readonly List<GameObject> _entranceLetters = new List<GameObject>();
+        private readonly List<bool> _entranceLetterStates = new List<bool>();
+        private readonly List<TextMesh> _entranceLocalizedLayers = new List<TextMesh>();
         private bool _scanned;
         // Only localized slots need mutable materials. Keep ordinary meshes shared.
         private readonly Dictionary<Material, Material> _localizedMaterialCopies = new Dictionary<Material, Material>();
@@ -146,7 +149,7 @@ namespace HowToVibeCoder.Core
             { "ЗАПЕЧАТАТЬ ДЕЛО", ("SEAL THE CASE", "封存案件") },
             { "ОПУБЛИКОВАТЬ УЛИКИ", ("PUBLISH EVIDENCE", "公开证据") },
             { "ВЫХОД", ("EXIT", "出口") },
-            { "ЭНТРОПИК", ("ENTROPIC", "熵能") },
+            { "ЭНТРОПИК", ("ENTROPIC", "熵控") },
             { "ЭТАЖ 1 / ВХОД В ОФИС", ("FLOOR 1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
             { "СЕРВЕРНАЯ / NOC", ("SERVER ROOM / NOC", "服务器机房 / NOC") },
             { "ЛЕСТНИЦА", ("STAIRS", "楼梯") },
@@ -216,6 +219,10 @@ namespace HowToVibeCoder.Core
 
         private void OnDestroy()
         {
+            for (int i = 0; i < _entranceLetters.Count; i++)
+                if (_entranceLetters[i]) _entranceLetters[i].SetActive(_entranceLetterStates[i]);
+            foreach (var layer in _entranceLocalizedLayers)
+                if (layer) { if (Application.isPlaying) Destroy(layer.gameObject); else DestroyImmediate(layer.gameObject); }
             // Component removal must not leave renderers pointing at destroyed copies.
             var owned = new HashSet<Material>(_localizedMaterialCopies.Values);
             foreach (var binding in _originalSignBindings)
@@ -326,6 +333,36 @@ namespace HowToVibeCoder.Core
                 _texts.Add(new WorldTextEntry { MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font });
             }
 
+            // The entrance word is assembled from individual mesh strokes, not text.
+            // Keep the authored Russian geometry and replace only those letter roots.
+            var entrance = GameObject.Find("Entropic3DSignRoot");
+            if (entrance != null)
+            {
+                foreach (Transform child in entrance.transform)
+                    if (child.name.StartsWith("Letter3D_", StringComparison.Ordinal))
+                    {
+                        _entranceLetters.Add(child.gameObject);
+                        _entranceLetterStates.Add(child.gameObject.activeSelf);
+                    }
+                if (_entranceLetters.Count > 0)
+                {
+                    // Offset several text faces in depth to retain dimensional lettering.
+                    for (int layer = 0; layer < 5; layer++)
+                    {
+                        var go = new GameObject("LocalizedEntranceLettering_" + layer);
+                        go.transform.SetParent(entrance.transform, false);
+                        go.transform.localPosition = new Vector3(0f, 0f, -0.075f + layer * 0.012f);
+                        var text = go.AddComponent<TextMesh>();
+                        text.anchor = TextAnchor.MiddleCenter;
+                        text.alignment = TextAlignment.Center;
+                        text.fontSize = 100;
+                        text.characterSize = 0.005f;
+                        text.color = layer == 0 ? new Color(0.93f, 0.78f, 0.50f) : new Color(0.53f, 0.35f, 0.13f);
+                        _entranceLocalizedLayers.Add(text);
+                    }
+                }
+            }
+
             // 3. 3D MeshRenderer materials (KYC barricade hologram, security shield, protest placards)
             var seenMats = new HashSet<Material>();
             var renderers = FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -432,6 +469,20 @@ namespace HowToVibeCoder.Core
             bool isEn = string.Equals(lang, LocalizationDB.LangEn, StringComparison.OrdinalIgnoreCase);
             bool isZh = string.Equals(lang, LocalizationDB.LangZh, StringComparison.OrdinalIgnoreCase);
             string suffix = isZh ? "_zh.png" : (isEn ? "_en.png" : "_ru.png");
+
+            bool localizedEntrance = isEn || isZh;
+            for (int i = 0; i < _entranceLetters.Count; i++)
+                if (_entranceLetters[i]) _entranceLetters[i].SetActive(!localizedEntrance && _entranceLetterStates[i]);
+            foreach (var text in _entranceLocalizedLayers)
+            {
+                if (!text) continue;
+                text.gameObject.SetActive(localizedEntrance);
+                if (!localizedEntrance) continue;
+                text.font = LocalizationDB.GetWorldFont();
+                text.text = isZh ? "熵控" : "ENTROPIC";
+                var renderer = text.GetComponent<MeshRenderer>();
+                if (renderer && text.font) renderer.sharedMaterial = text.font.material;
+            }
 
             // 1. Swap WorldSpace decal RawImages
             for (int i = 0; i < _decals.Count; i++)

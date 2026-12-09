@@ -1847,21 +1847,21 @@ namespace HowToVibeCoder.UI
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = new Color32(255, 96, 102, 255);
-                    _meters.text = LocalizationDB.FormatT("АВАРИЯ P1! ДОЛГ {0:0}% — ХОТФИКС В СЕРВЕРНОЙ!", "P1 OUTAGE! DEBT {0:0}% — HOTFIX SERVER!", gsm.TechDebt);
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("АВАРИЯ P1! ДОЛГ {0:0}% — ХОТФИКС В СЕРВЕРНОЙ!", "P1 OUTAGE! DEBT {0:0}% — HOTFIX SERVER!", "P1 故障！技术债务 {0:0}% — 前往服务器室修复！"), gsm.TechDebt);
                 }
                 else if (gsm.SecurityLevel >= 35f)
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = IndieAmber;
-                    _meters.text = LocalizationDB.FormatT("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", gsm.SecurityLevel, gsm.TechDebt);
+                    _meters.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТРЕВОГА СБ: {0:0}%   ДОЛГ: {1:0}%", "SEC ALERT: {0:0}%   DEBT: {1:0}%", "安保警报：{0:0}%   技术债务：{1:0}%"), gsm.SecurityLevel, gsm.TechDebt);
                 }
                 else if (gsm.TechDebt >= 30f || gsm.SeatedCodersCount > 0)
                 {
                     _hudMetersPill.SetActive(true);
                     _meters.color = gsm.TechDebt >= 75f ? new Color32(255, 132, 92, 255) : IndieAmber;
                     _meters.text = gsm.CodersAsleep
-                        ? LocalizationDB.FormatT("ТЕХДОЛГ: {0:0}% (КОДЕРЫ СПЯТ!)", "TECH DEBT: {0:0}% (CODERS ASLEEP!)", gsm.TechDebt)
-                        : LocalizationDB.FormatT("ТЕХДОЛГ: {0:0}%   СТАБИЛЬНОСТЬ: {1:0}%", "TECH DEBT: {0:0}%   PROD: {1:0}%", gsm.TechDebt, gsm.ProdStability);
+                        ? string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0}% (КОДЕРЫ СПЯТ!)", "TECH DEBT: {0:0}% (CODERS ASLEEP!)", "技术债务：{0:0}%（程序员睡着了！）"), gsm.TechDebt)
+                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ТЕХДОЛГ: {0:0}%   СТАБИЛЬНОСТЬ: {1:0}%", "TECH DEBT: {0:0}%   PROD: {1:0}%", "技术债务：{0:0}%   稳定性：{1:0}%"), gsm.TechDebt, gsm.ProdStability);
                 }
                 else
                 {
@@ -1876,9 +1876,10 @@ namespace HowToVibeCoder.UI
                 _hudStyleText.color = rank == "S+" || rank == "S"
                     ? IndieAmber
                     : (gsm.InOutage ? new Color32(255, 106, 106, 255) : IndieEmerald);
-                _hudStyleText.text = LocalizationDB.FormatT(
+                _hudStyleText.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T(
                     "СТИЛЬ {0} (×{1:0.00})   КЭШ ×{2:0.00}",
                     "STYLE {0} (×{1:0.00})   CASH ×{2:0.00}",
+                    "风格 {0} (×{1:0.00})   现金 ×{2:0.00}"),
                     rank, gsm.StyleMultiplier, payoutMult);
             }
 
@@ -1892,12 +1893,12 @@ namespace HowToVibeCoder.UI
                     if (cd > 0.1f)
                     {
                         _hudPagerText.color = IndieAmber;
-                        _hudPagerText.text = LocalizationDB.FormatT("ПЕЙДЖЕР (P): {0} с", "PAGER (P): {0}s", Mathf.CeilToInt(cd));
+                        _hudPagerText.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, LocalizationDB.T("ПЕЙДЖЕР (P): {0} с", "PAGER (P): {0}s", "呼叫器 (P)：{0}秒"), Mathf.CeilToInt(cd));
                     }
                     else
                     {
                         _hudPagerText.color = IndieEmerald;
-                        _hudPagerText.text = LocalizationDB.T("ПЕЙДЖЕР ГОТОВ (P)", "PAGER READY (P)");
+                        _hudPagerText.text = LocalizationDB.T("ПЕЙДЖЕР ГОТОВ (P)", "PAGER READY (P)", "呼叫器已就绪 (P)");
                     }
                 }
             }
