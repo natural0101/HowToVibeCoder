@@ -197,7 +197,7 @@ namespace HowToVibeCoder.Editor
             {
                 bool option=p.z<0; float yaw=p.x>-5?-90:180;
                 PlaceModel(parent,"prop_poster_frame",p,yaw);
-                BuildSign(parent,option?"decal_poster_option":"decal_poster_moscow_city",option?"РАБОТАЕМ\nЗА ОПЦИОН":"МОСКВА-СИТИ",p+Quaternion.Euler(0,yaw,0)*Vector3.forward*.037f,yaw+180,.8f,1.10f,mats);
+                BuildSign(parent,option?"decal_poster_option":"decal_poster_moscow_city",option?"РАБОТАЕМ\nЗА ОПЦИОН":"ТЕХНО-СИТИ",p+Quaternion.Euler(0,yaw,0)*Vector3.forward*.037f,yaw+180,.8f,1.10f,mats);
             }
         }
 

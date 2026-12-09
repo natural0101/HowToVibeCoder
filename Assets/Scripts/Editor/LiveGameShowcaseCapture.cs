@@ -44,6 +44,9 @@ namespace HowToVibeCoder.Editor
                 LocalizationDB.EnsureInitialized();
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
+                // 0. Rebuild Floor 2 props & capture all 5 fresh Floor 2 screenshots cleanly
+                Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain();
+
                 // 1. Settings -> "Язык и упр." tab over live Floor 1 scene
                 CaptureSettingsConsoleShot();
 
@@ -52,6 +55,186 @@ namespace HowToVibeCoder.Editor
                 CaptureFloor2AndConsoleShots();
 
                 Debug.Log("[LiveGameShowcaseCapture] ALL 3 SHOWCASE SHOTS CAPTURED SUCCESSFULLY.");
+            }
+            finally
+            {
+                DeveloperConsoleController.IsConsoleEnabledInSettings = prevConsolePref;
+                PlayerPrefs.SetString("htvc_lang", prevLang);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [MenuItem("HowToVibeCoder/Capture Full Audit Shots")]
+        public static void CaptureFullAuditShots()
+        {
+            const string AuditDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
+            Directory.CreateDirectory(AuditDir);
+
+            bool prevConsolePref = DeveloperConsoleController.IsConsoleEnabledInSettings;
+            string prevLang = PlayerPrefs.GetString("htvc_lang", "ru");
+            try
+            {
+                PlayerPrefs.SetString("htvc_lang", "ru");
+                PlayerPrefs.Save();
+                LocalizationDB.EnsureInitialized();
+                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+
+                // 0. Rebuild Floor 2 props & capture all 5 fresh Floor 2 screenshots cleanly
+                Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain();
+
+                // 1. Floor 1 clean 3D + Main Menu + Intro Chat («Техно-Сити»)
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
+                var cam1 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+                var probes1 = DisableRealtimeProbes(out bool[] prev1);
+                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                rt.hideFlags = HideFlags.HideAndDontSave;
+                var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                pixels.hideFlags = HideFlags.HideAndDontSave;
+                GameObject tempGsm = null, tempUi = null, uiCamGo = null;
+                try
+                {
+                    int uiLayer = LayerMask.NameToLayer("UI");
+                    if (uiLayer < 0) uiLayer = 5;
+                    cam1.cullingMask &= ~(1 << uiLayer);
+
+                    // Clean Floor 1 3D lobby shot
+                    Render3DIntoRT(cam1, rt, new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f);
+                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor1.png"));
+
+                    var gsm = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                    if (gsm == null) { tempGsm = new GameObject("_AuditGSM"); gsm = tempGsm.AddComponent<GameStateManager>(); }
+                    InvokePrivate(gsm, "Awake");
+                    var ui = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
+                    if (ui == null) { tempUi = new GameObject("_AuditUI"); ui = tempUi.AddComponent<GameUIManager>(); }
+                    InvokePrivate(ui, "Awake");
+                    InvokePrivate(ui, "Start");
+
+                    uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
+                    foreach (var c in ui.GetComponentsInChildren<Canvas>(true))
+                    {
+                        SetLayerRecursively(c.gameObject, uiLayer);
+                        c.renderMode = RenderMode.ScreenSpaceCamera;
+                        c.worldCamera = uiCam;
+                        c.planeDistance = 1f;
+                    }
+
+                    // Main Menu composite
+                    gsm.SetScreen(GameScreen.MainMenu, true);
+                    Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
+                        new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
+                        Path.Combine(AuditDir, "audit_main_menu.png"));
+
+                    // Intro Chat composite («Техно-Сити»)
+                    gsm.SetScreen(GameScreen.IntroComic, true);
+                    var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
+                    var intro = introField?.GetValue(ui);
+                    if (intro != null)
+                    {
+                        InvokePrivate(intro, "ResetAndStart");
+                        for (int b = 0; b < 4; b++) InvokePrivate(intro, "RevealNextBeat");
+                    }
+                    Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
+                        new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
+                        Path.Combine(AuditDir, "audit_intro_chat.png"));
+                }
+                finally
+                {
+                    if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
+                    if (tempUi != null) UnityEngine.Object.DestroyImmediate(tempUi);
+                    if (tempGsm != null) UnityEngine.Object.DestroyImmediate(tempGsm);
+                    RestoreRealtimeProbes(probes1, prev1);
+                }
+
+                // 2. Floor 2 Playing HUD + Developer Console (~)
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity", OpenSceneMode.Single);
+                var cam2 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+                var probes2 = DisableRealtimeProbes(out bool[] prev2);
+                GameObject tempGsm2 = null, tempUi2 = null, tempCon2 = null, uiCamGo2 = null;
+                try
+                {
+                    int uiLayer = LayerMask.NameToLayer("UI");
+                    if (uiLayer < 0) uiLayer = 5;
+                    cam2.cullingMask &= ~(1 << uiLayer);
+
+                    var gsm2 = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                    if (gsm2 == null) { tempGsm2 = new GameObject("_AuditGSM2"); gsm2 = tempGsm2.AddComponent<GameStateManager>(); }
+                    InvokePrivate(gsm2, "Awake");
+                    gsm2.CurrentFloor = 2;
+                    gsm2.HasStartedShift = true;
+                    gsm2.SetScreen(GameScreen.Playing, true);
+
+                    var ui2 = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
+                    if (ui2 == null) { tempUi2 = new GameObject("_AuditUI2"); ui2 = tempUi2.AddComponent<GameUIManager>(); }
+                    InvokePrivate(ui2, "Awake");
+                    InvokePrivate(ui2, "Start");
+                    gsm2.SetScreen(GameScreen.Playing, true);
+                    InvokePrivate(ui2, "Update");
+
+                    DeveloperConsoleController.IsConsoleEnabledInSettings = true;
+                    tempCon2 = new GameObject("_AuditConsole2");
+                    var console2 = tempCon2.AddComponent<DeveloperConsoleController>();
+                    InvokePrivate(console2, "Awake");
+                    console2.SetConsoleOpen(true);
+                    InvokePrivate(console2, "OnSubmitCommand", "sv_cheats 1");
+                    InvokePrivate(console2, "OnSubmitCommand", "noclip");
+                    InvokePrivate(console2, "OnSubmitCommand", "god");
+                    InvokePrivate(console2, "RefreshStatusPill");
+
+                    uiCamGo2 = CreateUiTransparentCamera(uiLayer, out Camera uiCam2);
+                    foreach (var c in ui2.GetComponentsInChildren<Canvas>(true))
+                    {
+                        SetLayerRecursively(c.gameObject, uiLayer);
+                        c.renderMode = RenderMode.ScreenSpaceCamera;
+                        c.worldCamera = uiCam2;
+                        c.planeDistance = 1f;
+                    }
+                    foreach (var c in console2.GetComponentsInChildren<Canvas>(true))
+                    {
+                        SetLayerRecursively(c.gameObject, uiLayer);
+                        c.renderMode = RenderMode.ScreenSpaceCamera;
+                        c.worldCamera = uiCam2;
+                        c.planeDistance = 1f;
+                        c.sortingOrder = 500;
+                    }
+
+                    Render3DAndCompositeUI(cam2, uiCam2, rt, pixels,
+                        new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
+                        Path.Combine(AuditDir, "audit_hud_console.png"));
+                }
+                finally
+                {
+                    if (uiCamGo2 != null) UnityEngine.Object.DestroyImmediate(uiCamGo2);
+                    if (tempCon2 != null) UnityEngine.Object.DestroyImmediate(tempCon2);
+                    if (tempUi2 != null) UnityEngine.Object.DestroyImmediate(tempUi2);
+                    if (tempGsm2 != null) UnityEngine.Object.DestroyImmediate(tempGsm2);
+                    RestoreRealtimeProbes(probes2, prev2);
+                }
+
+                // 3. Floor 3 & Floor 4 clean 3D shots
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor3_Fintech.unity", OpenSceneMode.Single);
+                var cam3 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+                var probes3 = DisableRealtimeProbes(out bool[] prev3);
+                try
+                {
+                    Render3DIntoRT(cam3, rt, new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
+                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor3.png"));
+                }
+                finally { RestoreRealtimeProbes(probes3, prev3); }
+
+                EditorSceneManager.OpenScene("Assets/Scenes/Floor4_Security.unity", OpenSceneMode.Single);
+                var cam4 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
+                var probes4 = DisableRealtimeProbes(out bool[] prev4);
+                try
+                {
+                    Render3DIntoRT(cam4, rt, new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f);
+                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor4.png"));
+                }
+                finally { RestoreRealtimeProbes(probes4, prev4); }
+
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(pixels);
+                Debug.Log("[LiveGameShowcaseCapture] ALL 6 AUDIT SHOTS CAPTURED SUCCESSFULLY.");
             }
             finally
             {

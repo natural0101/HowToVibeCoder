@@ -1436,10 +1436,57 @@ namespace HowToVibeCoder.Editor
             var cupMat = Mat("TakeawayCupPaper");
             var yellow = Mat("SafetyYellowPlastic");
             var puddleMat = Mat("CoffeePuddle");
-            puddleMat.SetColor("_BaseColor", new Color(0.18f, 0.09f, 0.04f, 1f));
-            if (puddleMat.HasProperty("_Smoothness")) puddleMat.SetFloat("_Smoothness", 0.94f);
-            if (puddleMat.HasProperty("_Metallic")) puddleMat.SetFloat("_Metallic", 0.05f);
+            puddleMat.SetColor("_BaseColor", new Color(0.28f, 0.14f, 0.06f, 1f));
+            if (puddleMat.HasProperty("_Smoothness")) puddleMat.SetFloat("_Smoothness", 0.96f);
+            if (puddleMat.HasProperty("_Metallic")) puddleMat.SetFloat("_Metallic", 0.08f);
             EditorUtility.SetDirty(puddleMat);
+
+            // Ensure Lounge rugs show clear woven carpet texture instead of smooth matte beige
+            var rugWeaveMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_MeetingRug.mat")
+                           ?? AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_RugWeave.mat");
+            if (rugWeaveMat != null)
+            {
+                foreach (var rugName in new[] { "Lounge_NorthRug", "Lounge_MainRug" })
+                {
+                    var rugGo = GameObject.Find(rugName);
+                    var rmr = rugGo != null ? rugGo.GetComponent<MeshRenderer>() : null;
+                    if (rmr != null)
+                    {
+                        rmr.sharedMaterial = rugWeaveMat;
+                        EditorUtility.SetDirty(rmr);
+                    }
+                }
+            }
+
+            // Ensure Restroom floor has subtle ceramic tile grain instead of blank white
+            var wcFloorMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_FloorTile.mat");
+            var wcFloor = GameObject.Find("WC_FloorTile");
+            if (wcFloor != null && wcFloorMat != null)
+            {
+                wcFloorMat.SetTextureScale("_BaseMap", new Vector2(6f, 6f));
+                if (wcFloorMat.HasProperty("_BumpMap")) wcFloorMat.SetTextureScale("_BumpMap", new Vector2(6f, 6f));
+                if (wcFloorMat.HasProperty("_BumpScale")) wcFloorMat.SetFloat("_BumpScale", 0.65f);
+                EditorUtility.SetDirty(wcFloorMat);
+                var wmr = wcFloor.GetComponent<MeshRenderer>();
+                if (wmr != null)
+                {
+                    wmr.sharedMaterial = wcFloorMat;
+                    EditorUtility.SetDirty(wmr);
+                }
+            }
+
+            // Nudge loose Lounge office chairs clear of the round table & rear brown sofa if overlapping
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (tr == null) continue;
+                if (tr.name.StartsWith("Chair_", StringComparison.OrdinalIgnoreCase) &&
+                    tr.position.x > 6.8f && tr.position.x < 9.5f &&
+                    tr.position.z > 12.6f && tr.position.z < 14.5f)
+                {
+                    tr.position = new Vector3(9.45f, tr.position.y, 12.85f);
+                    EditorUtility.SetDirty(tr);
+                }
+            }
             var led = Mat("VacuumLedCyan");
             var dark = Mat("ArchAnthraciteFrame");
             var cheese = Mat("PizzaCheese");

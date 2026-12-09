@@ -117,14 +117,8 @@ namespace HowToVibeCoder.Core
             BuildFloorIndicator(facade, controls);
             _motor = gameObject.AddComponent<AudioSource>(); _motor.spatialBlend = 0; _motor.loop = true;
             _effects = gameObject.AddComponent<AudioSource>(); _effects.spatialBlend = 0;
-            // A seamless motor tone; authored CAD geometry is never replaced with primitives.
-            const int rate = 24000; var samples = new float[rate * 2];
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float t = i / (float)rate;
-                samples[i] = (.23f * Mathf.Sin(2 * Mathf.PI * 55 * t) + .09f * Mathf.Sin(2 * Mathf.PI * 110 * t) + .035f * Mathf.Sin(2 * Mathf.PI * 220 * t)) * (1 + .07f * Mathf.Sin(2 * Mathf.PI * 3 * t));
-            }
-            _motorClip = AudioClip.Create("LiftMotorContinuous", samples.Length, 1, rate, false); _motorClip.SetData(samples, 0); _motor.clip = _motorClip;
+            _motorClip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") : null;
+            _motor.clip = _motorClip;
             SetDoors(1);
         }
         private void BuildFloorIndicator(GameObject facade, GameObject controls)
@@ -164,13 +158,13 @@ namespace HowToVibeCoder.Core
             var faceRenderer = face.AddComponent<MeshRenderer>(); faceRenderer.sharedMaterial = dark;
             faceRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var font = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetFont("SourceSans3-Semibold.ttf") : null;
-            if (!font) throw new InvalidOperationException("Missing registered SourceSans3-Semibold font");
+            var font = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetFont("06_JetBrains_Mono.ttf") : null;
+            if (!font) throw new InvalidOperationException("Missing registered 06_JetBrains_Mono font");
             _indicatorFont = TMP_FontAsset.CreateFontAsset(font, 90, 9,
                 UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 512, 512, AtlasPopulationMode.Dynamic, false);
             if (!_indicatorFont || !_indicatorFont.TryAddCharacters("0123456789\u2191 ", out string missing))
                 throw new InvalidOperationException("Lift font cannot supply all floor indicator glyphs");
-            _indicatorFont.name = "Lift Source Sans Semibold";
+            _indicatorFont.name = "Lift JetBrains Mono";
             _indicatorFont.atlasPopulationMode = AtlasPopulationMode.Static;
             var label = new GameObject("CabinFloorIndicator"); label.transform.SetParent(transform, false);
             label.transform.localPosition = new Vector3(0, 2.66f, -4.374f);

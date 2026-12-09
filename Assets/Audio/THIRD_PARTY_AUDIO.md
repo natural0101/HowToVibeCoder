@@ -33,6 +33,7 @@ All CC0 references use https://creativecommons.org/publicdomain/zero/1.0/. Sourc
 - `SFX/shotgun_blast.wav` — source `shot_01.ogg; slam_01.ogg; explosion.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).
 - `SFX/shotgun_blast_02.wav` — source `shot_02.ogg; slam_02.ogg; explosion.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).
 - `SFX/shotgun_blast_03.wav` — source `shot_01.ogg; slam_03.ogg; explosion.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).
+- `SFX/lift_motor.wav` — source `sfx100v2_loop_machine_03.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx-2 (archive: https://opengameart.org/sites/default/files/sfx_100_v2.zip).
 - `SFX/uzi_shot.wav` — source `shot_01.ogg; hit_03.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).
 - `SFX/uzi_shot_02.wav` — source `shot_02.ogg; hit_02.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).
 - `SFX/uzi_shot_03.wav` — source `shot_01.ogg; hit_01.ogg`; rubberduck, CC0 1.0, https://opengameart.org/content/100-cc0-sfx (archive: https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip).

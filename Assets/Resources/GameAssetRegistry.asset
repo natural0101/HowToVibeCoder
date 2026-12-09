@@ -1453,48 +1453,12 @@ MonoBehaviour:
     Font: {fileID: 12800000, guid: 2adbe3b4d72c43e2b2ce493ad97246ab, type: 3}
   - Key: 06_JetBrains_Mono
     Font: {fileID: 12800000, guid: c2238881bd1a4e62b568ac871d64d077, type: 3}
-  - Key: Bitter-Black
-    Font: {fileID: 12800000, guid: 6693c036dbfd40b59c3080b05299ef54, type: 3}
-  - Key: Bitter-Medium
-    Font: {fileID: 12800000, guid: 221ace8542a54621bd23e9be758bb88a, type: 3}
-  - Key: Bitter-SemiBold
-    Font: {fileID: 12800000, guid: 1fdc89f42df04d5ba53695c2e2d7d9e1, type: 3}
   - Key: NotoSansCJKsc-Bold
     Font: {fileID: 12800000, guid: 9f5ea1c63a6ca7843ae8970244c9397f, type: 3}
   - Key: NotoSerifCJKsc-Bold
     Font: {fileID: 12800000, guid: e2b7f6c2afb240f29cacf46ddfce497f, type: 3}
   - Key: NotoSerifCJKsc-Regular
     Font: {fileID: 12800000, guid: d97f33623764453bbe8aae1818302a73, type: 3}
-  - Key: Onest-Bold
-    Font: {fileID: 12800000, guid: 1f120293b1c693a40ad1c35c9393b09a, type: 3}
-  - Key: Onest-ExtraBold
-    Font: {fileID: 12800000, guid: 6c6c4c1f2bc3d3a47a53465e1ed08a7f, type: 3}
-  - Key: Onest-Medium
-    Font: {fileID: 12800000, guid: e4a771265e3852e47a998dff2b7efe5d, type: 3}
-  - Key: Onest-Regular
-    Font: {fileID: 12800000, guid: 802aba7e8ee4b0c43a2870d07a9e2180, type: 3}
-  - Key: Onest-SemiBold
-    Font: {fileID: 12800000, guid: ea7a781a99765014497179c0c2713f02, type: 3}
-  - Key: Onest-Variable
-    Font: {fileID: 12800000, guid: 3de5ee84ff6dded4ab120d2349c74c4b, type: 3}
-  - Key: Podkova-ExtraBold
-    Font: {fileID: 12800000, guid: 27e275e070134753a52ba272d2f2f8b2, type: 3}
-  - Key: Podkova-SemiBold
-    Font: {fileID: 12800000, guid: e2a0f63dfc1940628adea98a21819974, type: 3}
-  - Key: RussoOne-Regular
-    Font: {fileID: 12800000, guid: 3543636b0cab5a046a8538364791ec1e, type: 3}
-  - Key: SourceSans3-Regular
-    Font: {fileID: 12800000, guid: 0d23f347fbfd40ce9b01e626e2fb1932, type: 3}
-  - Key: SourceSans3-Semibold
-    Font: {fileID: 12800000, guid: f7159fb191514687a886a2da50a9817b, type: 3}
-  - Key: Unbounded-Bold
-    Font: {fileID: 12800000, guid: c3736bf536c5f8348983cd27524f1da1, type: 3}
-  - Key: Unbounded-ExtraBold
-    Font: {fileID: 12800000, guid: 2d52dc8d67a916345859cb95b942850f, type: 3}
-  - Key: Unbounded-SemiBold
-    Font: {fileID: 12800000, guid: b0f6ecb23bdf70241b30654cae2c0c9a, type: 3}
-  - Key: Unbounded-Variable
-    Font: {fileID: 12800000, guid: 05f8c3a70928ea24fbeae88dbc48b726, type: 3}
   AudioEntries:
   - Key: VO/en/vo_boss90s_0
     Clip: {fileID: 8300000, guid: cac2c84f92f246348b7d72519e459df1, type: 3}
@@ -1730,6 +1694,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 90b909d7f9b2b2247abf32b46a38c5f1, type: 3}
   - Key: SFX/land_thud
     Clip: {fileID: 8300000, guid: b3e20c8db22a45d4ca21f891609cd58b, type: 3}
+  - Key: SFX/lift_motor
+    Clip: {fileID: 8300000, guid: f8271b23248b4db418aff7742f750058, type: 3}
   - Key: SFX/macbook_bait
     Clip: {fileID: 8300000, guid: 1c4afca82ef9635439b90d1f216a2d32, type: 3}
   - Key: SFX/office_ambient_loop

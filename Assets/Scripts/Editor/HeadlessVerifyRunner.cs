@@ -1040,7 +1040,7 @@ namespace HowToVibeCoder.Editor
             var labelTextGo = new GameObject("BadgeText");
             labelTextGo.transform.SetParent(badgeGo.transform, false);
             var labelText = labelTextGo.AddComponent<Text>();
-            labelText.font = RuntimeModelLoader.LoadFontOrBuiltin("Onest-Bold.ttf") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            labelText.font = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             labelText.fontSize = 20;
             labelText.fontStyle = FontStyle.Bold;
             labelText.alignment = TextAnchor.MiddleCenter;

@@ -668,8 +668,8 @@
     },
     {
       "id": "skolkovo",
-      "nameRu": "Нейро-Шаман Сколково",
-      "nameEn": "Skolkovo Neural Shaman",
+      "nameRu": "Нейро-Шаман Технопарк",
+      "nameEn": "Technopark Neural Shaman",
       "rarity": "Epic",
       "archetype": "CryptoBro",
       "isFrog": false,
@@ -1421,8 +1421,8 @@
     },
     {
       "id": 3,
-      "nameRu": "Терракота Митино",
-      "nameEn": "Mitino Terracotta",
+      "nameRu": "Терракота 1995",
+      "nameEn": "Industrial-95 Terracotta",
       "tierIndex": 0,
       "tierNameRu": "Необычный",
       "tierNameEn": "Uncommon",
@@ -1821,8 +1821,8 @@
       },
       {
         "index": 4,
-        "nameRu": "Белый «Сочи-98»",
-        "nameEn": "Sochi-98 White",
+        "nameRu": "Белый «Курорт-98»",
+        "nameEn": "Resort-98 White",
         "swatchColor": [
           234,
           228,

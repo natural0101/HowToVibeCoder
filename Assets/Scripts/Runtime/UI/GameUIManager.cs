@@ -760,7 +760,7 @@ namespace HowToVibeCoder.UI
             var txt = go.AddComponent<Text>();
             txt.text = content;
             txt.font = overrideFont != null ? overrideFont : (heavy ? (fontSize >= 20 ? GetIndieHeavyFont() : GetIndieBoldFont()) : BodyFont);
-            if (IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
+            if (overrideFont == null && !heavy && IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
             txt.fontSize = fontSize;
             txt.lineSpacing = 1.08f;
             txt.color = color;
@@ -1420,7 +1420,7 @@ namespace HowToVibeCoder.UI
             var pgOut = _hudPagerPill.AddComponent<Outline>();
             pgOut.effectColor = IndieInk;
             pgOut.effectDistance = new Vector2(1.8f, -1.8f);
-            _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", "[P] ПЕЙДЖЕР", 13, IndieEmerald,
+            _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", "ПЕЙДЖЕР (P)", 13, IndieEmerald,
                 new Vector2(0f, 0f), new Vector2(194f, 24f), TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
             _hudPagerPill.SetActive(false);
@@ -1461,7 +1461,7 @@ namespace HowToVibeCoder.UI
                 _slotIcons[i] = iconImg;
 
                 var number = CreateIndieText(slot.transform, "Number", (i + 1).ToString(), 14, HotbarDockVisuals.NumberColor,
-                    new Vector2(7f, -3f), new Vector2(18f, 18f), TextAnchor.MiddleLeft);
+                    new Vector2(7f, -3f), new Vector2(18f, 18f), TextAnchor.MiddleLeft, overrideFont: LocalizationDB.GetMonoFont());
                 _slotNumberLabels[i] = number;
                 var numberShadow = number.gameObject.AddComponent<Shadow>();
                 numberShadow.effectColor = new Color(0f, 0f, 0f, .65f);
@@ -1891,12 +1891,12 @@ namespace HowToVibeCoder.UI
                     if (cd > 0.1f)
                     {
                         _hudPagerText.color = IndieAmber;
-                        _hudPagerText.text = LocalizationDB.FormatT("[P] ПЕЙДЖЕР: {0} с", "[P] PAGER: {0}s", Mathf.CeilToInt(cd));
+                        _hudPagerText.text = LocalizationDB.FormatT("ПЕЙДЖЕР (P): {0} с", "PAGER (P): {0}s", Mathf.CeilToInt(cd));
                     }
                     else
                     {
                         _hudPagerText.color = IndieEmerald;
-                        _hudPagerText.text = LocalizationDB.T("[P] ПЕЙДЖЕР ГОТОВ", "[P] PAGER READY");
+                        _hudPagerText.text = LocalizationDB.T("ПЕЙДЖЕР ГОТОВ (P)", "PAGER READY (P)");
                     }
                 }
             }
@@ -3041,7 +3041,7 @@ namespace HowToVibeCoder.UI
 
             _shopCashHeader = CreateIndieText(card.transform, "ShopCash", "$0",
                 36, IndieEmerald, new Vector2(-218f, -92f), new Vector2(320f, 46f),
-                TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), heavy: true);
+                TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(1f, 1f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
 
             var closeGo = CreateIndieSliced(card.transform, "CloseShop", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
                 new Vector2(-132f, -112f), new Vector2(62f, 62f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f));
@@ -5967,7 +5967,7 @@ namespace HowToVibeCoder.UI
 
             var valTxt = CreateIndieText(valBox.transform, "Value", "", 21, IndieAmber,
                 new Vector2(-2f, 2f), new Vector2(88f, 34f), TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), GetIndieHeavyFont(), heavy: true);
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), LocalizationDB.GetMonoFont(), heavy: true);
 
             void UpdateValLabel(float val)
             {
@@ -6198,7 +6198,7 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("ИТОГОВЫЙ РАНГ", "FINAL RANK", "最终评级"),
                 22, IndieInk, new Vector2(22f, -16f), new Vector2(306f, 32f), heavy: true);
             CreateIndieText(receipt.transform, "ResultRankValue", "D",
-                48, IndieInk, new Vector2(338f, -12f), new Vector2(100f, 62f), TextAnchor.MiddleCenter, heavy: true);
+                48, IndieInk, new Vector2(338f, -12f), new Vector2(100f, 62f), TextAnchor.MiddleCenter, overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
             CreateIndieText(receipt.transform, "ResultRankProgress", "",
                 16, IndieMuted, new Vector2(22f, -50f), new Vector2(310f, 28f), overrideFont: LocalizationDB.GetMonoFont(), heavy: false);
             var rankCriteria = CreateIndieText(receipt.transform, "ResultRankCriteria",
