@@ -140,7 +140,8 @@ namespace HowToVibeCoder.Player
             if (_cc != null) _cc.enabled = false;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             _pitch = Mathf.Clamp(pitch, -82f, 82f);
-            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            if (CameraPivot != null) CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.identity;
             if (_cc != null) _cc.enabled = true;
             Health = Mathf.Clamp(health, 1f, MaxHealth);
             Stamina = Mathf.Clamp(stamina, 0f, MaxStamina);
