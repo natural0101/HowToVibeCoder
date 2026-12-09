@@ -636,7 +636,7 @@ namespace HowToVibeCoder.Editor
             // Header divider line
             CreateBox(dirRoot, "DirHeaderRule", new Vector3(0f, 0.44f, -0.028f), new Vector3(2.26f, 0.012f, 0.010f), mats["brass_3d"], false);
 
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
+            var font = OfficeSignageBuilder.LoadUnboundedPlateFont();
 
             // Header Title
             CreateTmpLabel(dirRoot, "DirHeaderText", "ЭНТРОПИК   •   НАВИГАЦИЯ", new Vector3(0f, 0.59f, -0.032f),
@@ -793,7 +793,7 @@ namespace HowToVibeCoder.Editor
             foreach (float sx in new[] { -0.52f, 0.52f })
                 CreateBox(exitSign, "ExitSignStandoff", new Vector3(sx, 0f, 0.11f), new Vector3(0.028f, 0.028f, 0.20f), steel, false);
 
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Onest-Plate.asset");
+            var font = OfficeSignageBuilder.LoadUnboundedPlateFont();
             CreateTmpLabel(exitSign, "floor1_stair_exitInscription", "ЭТАЖ 1  /  ВХОД В ОФИС",
                 new Vector3(0f, 0f, -0.014f), new Vector2(signW - 0.10f, signH - 0.05f), font, 1.0f,
                 new Color32(242, 255, 246, 255), TextAlignmentOptions.Center);

@@ -5445,8 +5445,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0420\u0415\u041C\u041E\u041D\u0422"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5543,7 +5543,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8923,8 +8923,8 @@ MonoBehaviour:
   m_text: "\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A \u0411\u0423\u0424\u0415\u0422
     24/7"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9021,7 +9021,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16605,8 +16605,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "HR  \u0412\u0415\u0420\u041E\u041D\u0418\u041A\u0410"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -16703,7 +16703,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -49443,8 +49443,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u0422\u0410\u0416 2  \u2014  HR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -49541,7 +49541,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -128238,8 +128238,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0422\u0415\u0425\u041D\u0418\u0427\u0415\u0421\u041A\u0410\u042F \u0427\u0410\u0421\u0422\u042C"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -128336,7 +128336,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -177892,8 +177892,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "<size=150%>\u2191 01</size>\n\u041B\u0415\u0421\u0422\u041D\u0418\u0426\u0410"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -177990,7 +177990,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -191830,8 +191830,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0412\u042B\u0425\u041E\u0414"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -191928,7 +191928,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -212308,8 +212308,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041E\u0424\u0418\u0421 \xAB\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A\xBB"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -212406,7 +212406,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -369430,8 +369430,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u0422\u0410\u0416 3  \u2014  \u0424\u0418\u041D\u0422\u0415\u0425"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -369528,7 +369528,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -388088,8 +388088,8 @@ MonoBehaviour:
   m_text: "\u042D\u0422\u0410\u0416 1   /   \u041E\u0424\u0418\u0421 \xAB\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A\xBB
     \u2192"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -388186,7 +388186,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -400402,8 +400402,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u0422\u0410\u0416 1  \u2014  \u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -400500,7 +400500,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -459510,8 +459510,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041E\u0424\u0418\u0421 \xAB\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A\xBB"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -459608,7 +459608,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -501768,8 +501768,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 02
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -501866,7 +501866,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -589085,8 +589085,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 03
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -589183,7 +589183,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -616302,8 +616302,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u0422\u0410\u0416 4  \u2014  \u0421\u0411"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -616400,7 +616400,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -625983,8 +625983,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0422\u0415\u0425\u041D\u0418\u0427\u0415\u0421\u041A\u0410\u042F \u0427\u0410\u0421\u0422\u042C"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -626081,7 +626081,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -651708,8 +651708,8 @@ MonoBehaviour:
   m_text: "\u0422\u0415\u0425. \u0427\u0410\u0421\u0422\u042C\n\u0414\u041E\u0421\u0422\u0423\u041F
     \u0421\u0411"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -651806,7 +651806,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -678655,8 +678655,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0421\u0415\u0420\u0412\u0415\u0420\u041D\u0410\u042F / NOC"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -678753,7 +678753,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -712476,8 +712476,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A   \u2022   \u041D\u0410\u0412\u0418\u0413\u0410\u0426\u0418\u042F"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -712574,7 +712574,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -754252,8 +754252,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041E\u0424\u0418\u0421 \xAB\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A\xBB"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -754350,7 +754350,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -768745,8 +768745,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0421\u041B\u0423\u0416\u0415\u0411\u041D\u042B\u0419 \u0412\u0425\u041E\u0414"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -768843,7 +768843,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -818628,8 +818628,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u042D\u0422\u0410\u0416 1  /  \u0412\u0425\u041E\u0414 \u0412 \u041E\u0424\u0418\u0421"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -818726,7 +818726,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -858561,8 +858561,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0421\u041B\u0423\u0416\u0415\u0411\u041D\u042B\u0419 \u0412\u0425\u041E\u0414"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -858659,7 +858659,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -896118,8 +896118,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041E\u0422\u0414\u0415\u041B \u041A\u0410\u0414\u0420\u041E\u0412"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -896216,7 +896216,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -903030,8 +903030,8 @@ MonoBehaviour:
   m_text: "\u0422\u0415\u0425. \u0427\u0410\u0421\u0422\u042C\n\u0414\u041E\u0421\u0422\u0423\u041F
     \u0421\u0411"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -903128,7 +903128,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -912596,8 +912596,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0422\u0415\u0425. \u041F\u041E\u041C\u0415\u0429\u0415\u041D\u0418\u0415"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -912694,7 +912694,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -928476,8 +928476,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041A\u041E\u0412\u041E\u0420\u041A\u0418\u041D\u0413"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -928574,7 +928574,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -928772,8 +928772,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041F\u0415\u0420\u0415\u0413\u041E\u0412\u041E\u0420\u041D\u0410\u042F"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -928870,7 +928870,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -967960,8 +967960,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 01
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -968058,7 +968058,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1004186,8 +1004186,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0421\u0415\u0420\u0412\u0415\u0420\u041D\u0410\u042F / NOC"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1004284,7 +1004284,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1022051,8 +1022051,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041E\u0424\u0418\u0421 \xAB\u042D\u041D\u0422\u0420\u041E\u041F\u0418\u041A\xBB"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1022149,7 +1022149,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1077462,8 +1077462,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 04
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1077560,7 +1077560,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1084843,8 +1084843,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u041B\u0415\u0421\u0422\u041D\u0418\u0426\u0410"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
-  m_sharedMaterial: {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
+  m_sharedMaterial: {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1084941,7 +1084941,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8998947252081060829, guid: 275e7fc63c7c8bb4b83f65424213706a, type: 2}
+  - {fileID: -1831899478480027094, guid: ff7eb3e6c40f472468a727c4879189dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
