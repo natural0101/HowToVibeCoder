@@ -126,11 +126,13 @@ namespace HowToVibeCoder.Floor2
 
         private void EnsureNonStaticProbeLighting()
         {
+#if UNITY_EDITOR
             foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r == null) continue;
                 r.receiveGI = ReceiveGI.LightProbes;
             }
+#endif
         }
 
         private void Update()
