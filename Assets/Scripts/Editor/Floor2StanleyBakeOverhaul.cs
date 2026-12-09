@@ -1436,6 +1436,10 @@ namespace HowToVibeCoder.Editor
             var cupMat = Mat("TakeawayCupPaper");
             var yellow = Mat("SafetyYellowPlastic");
             var puddleMat = Mat("CoffeePuddle");
+            puddleMat.SetColor("_BaseColor", new Color(0.18f, 0.09f, 0.04f, 1f));
+            if (puddleMat.HasProperty("_Smoothness")) puddleMat.SetFloat("_Smoothness", 0.94f);
+            if (puddleMat.HasProperty("_Metallic")) puddleMat.SetFloat("_Metallic", 0.05f);
+            EditorUtility.SetDirty(puddleMat);
             var led = Mat("VacuumLedCyan");
             var dark = Mat("ArchAnthraciteFrame");
             var cheese = Mat("PizzaCheese");
@@ -1454,13 +1458,16 @@ namespace HowToVibeCoder.Editor
             Part(spillRoot, "DropletA", PrimitiveType.Cylinder, new Vector3(-0.26f, 0.0001f, 0.14f), new Vector3(0.055f, 0.001f, 0.042f), puddleMat);
             Part(spillRoot, "DropletB", PrimitiveType.Cylinder, new Vector3(0.22f, 0.0001f, -0.14f), new Vector3(0.045f, 0.001f, 0.038f), puddleMat);
 
-            Vector3[] sheetPositions = { new Vector3(8.0f, 0.045f, 12.0f), new Vector3(8.35f, 0.05f, 11.8f), new Vector3(11.4f, 0.045f, -9.6f), new Vector3(11.1f, 0.045f, -9.9f) };
+            Vector3[] sheetPositions = { new Vector3(8.0f, 0.033f, 12.0f), new Vector3(8.35f, 0.034f, 11.8f), new Vector3(11.4f, 0.033f, -9.6f), new Vector3(11.1f, 0.033f, -9.9f) };
             for (int i = 0; i < sheetPositions.Length; i++)
             {
                 var sheet = Body("CrumpledA4_" + i, sheetPositions[i], 0.025f);
-                sheet.transform.rotation = Quaternion.Euler(0, i * 57f + 12f, i % 2 == 0 ? 2f : -2f);
-                Part(sheet.transform, "Paper", PrimitiveType.Cube, Vector3.zero, new Vector3(0.21f, 0.012f, 0.297f), paper, true);
-                Part(sheet.transform, "Fold", PrimitiveType.Cube, new Vector3(0.03f, 0.009f, 0.025f), new Vector3(0.1f, 0.008f, 0.14f), paper).transform.localRotation = Quaternion.Euler(0, 14f, 2f);
+                sheet.transform.rotation = Quaternion.Euler(0, i * 57f + 12f, i % 2 == 0 ? 1.2f : -1.2f);
+                var p1 = Part(sheet.transform, "Paper", PrimitiveType.Cube, Vector3.zero, new Vector3(0.21f, 0.002f, 0.297f), paper, true);
+                p1.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                var p2 = Part(sheet.transform, "Fold", PrimitiveType.Cube, new Vector3(0.03f, 0.004f, 0.02f), new Vector3(0.11f, 0.002f, 0.14f), paper);
+                p2.transform.localRotation = Quaternion.Euler(-4f, 14f, 3f);
+                p2.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             }
 
             var box = Body("HalfOpenPizzaBox", new Vector3(14.5f, 0.045f, 14.4f), 0.3f);
@@ -1658,7 +1665,11 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Capture Living Corridor and Main")]
         public static void CaptureLivingCorridorAndMain()
         {
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildLivingCorridorProps();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
             CaptureLivingCorridor();
             CaptureScreenshots();
         }
@@ -2308,7 +2319,7 @@ namespace HowToVibeCoder.Editor
             // 3. Executive Meeting Room
             Shot("f2_stanley_meeting_after.png",  new Vector3( 5.0f, 1.95f, 0.6f),  new Vector3( 7.3f, 1.10f, -7.2f), 68f);
             // 4. Restroom / WC with LIVE planar mirror reflections + marble porcelain + bright 4000K lighting!
-            Shot("f2_stanley_restroom_after.png", new Vector3(-6.70f, 1.80f, -12.35f),new Vector3(-9.35f, 1.22f, -8.35f), 74f, renderPlanarMirrors: true);
+            Shot("f2_stanley_restroom_after.png", new Vector3(-5.95f, 1.82f, -13.15f),new Vector3(-9.25f, 1.22f, -8.35f), 74f, renderPlanarMirrors: true);
 
             camera.transform.SetPositionAndRotation(origPos, origRot);
             camera.fieldOfView = origFov;

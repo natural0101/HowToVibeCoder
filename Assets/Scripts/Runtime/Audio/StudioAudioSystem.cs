@@ -327,9 +327,7 @@ namespace HowToVibeCoder.Audio
         private static readonly Dictionary<string, string> SfxAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             { "solder_zap", "solder_sizzle" },
-            { "bait_deploy", "macbook_bait" },
-            { "slot_win_fanfare", "tarot_cash" },
-            { "toilet_flush", "water_splash" }
+            { "bait_deploy", "macbook_bait" }
         };
 
         private void DiscoverVoLanguages()

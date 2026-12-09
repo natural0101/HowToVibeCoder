@@ -1876,8 +1876,8 @@ namespace HowToVibeCoder.UI
                     ? IndieAmber
                     : (gsm.InOutage ? new Color32(255, 106, 106, 255) : IndieEmerald);
                 _hudStyleText.text = LocalizationDB.FormatT(
-                    "СТИЛЬ {0} (×{1:0.00})  •  КЭШ ×{2:0.00}",
-                    "STYLE {0} (×{1:0.00})  •  CASH ×{2:0.00}",
+                    "СТИЛЬ {0} (×{1:0.00})   КЭШ ×{2:0.00}",
+                    "STYLE {0} (×{1:0.00})   CASH ×{2:0.00}",
                     rank, gsm.StyleMultiplier, payoutMult);
             }
 
@@ -6200,7 +6200,7 @@ namespace HowToVibeCoder.UI
             CreateIndieText(receipt.transform, "ResultRankValue", "D",
                 48, IndieInk, new Vector2(338f, -12f), new Vector2(100f, 62f), TextAnchor.MiddleCenter, heavy: true);
             CreateIndieText(receipt.transform, "ResultRankProgress", "",
-                16, IndieMuted, new Vector2(22f, -50f), new Vector2(310f, 28f), heavy: false);
+                16, IndieMuted, new Vector2(22f, -50f), new Vector2(310f, 28f), overrideFont: LocalizationDB.GetMonoFont(), heavy: false);
             var rankCriteria = CreateIndieText(receipt.transform, "ResultRankCriteria",
                 LocalizationDB.T("Каждые $100: +1. Кадр, сданный в HR: +4.\nСияющий кадр: +12.",
                     "Each $100: +1. Coder handed to HR: +4.\nShiny coder: +12.",
