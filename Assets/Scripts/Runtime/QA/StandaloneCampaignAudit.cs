@@ -583,45 +583,53 @@ namespace HowToVibeCoder.QA
             RecordFloorVisit(4);
             yield return WaitSeconds(1.2f);
             var station4 = FindFirstObjectByType<Floor4Station>();
+            var player4 = PlayerFPSController.Instance;
             F4LaserHazard laser = null;
-            float laserDeadline = Time.realtimeSinceStartup + 6f;
-            while (Time.realtimeSinceStartup < laserDeadline)
+            Vector3 beamMidpoint = default;
+            Vector3 laserFeet = default;
+            bool clearLaserView = false;
+            bool anyBrightLaser = false;
+            float laserDeadline = Time.realtimeSinceStartup + 8f;
+            while (Time.realtimeSinceStartup < laserDeadline && !clearLaserView)
             {
                 foreach (var candidate in FindObjectsByType<F4LaserHazard>(FindObjectsSortMode.None))
                 {
-                    if (candidate != null && candidate.Line != null && candidate.Line.enabled && candidate.Line.startWidth >= 0.04f
-                        && candidate.BeamStart != null && candidate.BeamEnd != null)
+                    if (candidate == null || candidate.Line == null || !candidate.Line.enabled || candidate.Line.startWidth < 0.04f
+                        || candidate.BeamStart == null || candidate.BeamEnd == null)
+                        continue;
+
+                    anyBrightLaser = true;
+                    Vector3 mid = (candidate.BeamStart.position + candidate.BeamEnd.position) * 0.5f;
+                    Vector3 dir = candidate.BeamEnd.position - candidate.BeamStart.position;
+                    Vector3 perp = Vector3.Cross(Vector3.up, dir).normalized;
+                    if (perp.sqrMagnitude < 0.01f) perp = Vector3.forward;
+
+                    foreach (float side in new[] { 1f, -1f })
                     {
-                        laser = candidate;
-                        break;
+                        foreach (float dist in new[] { 3.6f, 2.8f })
+                        {
+                            foreach (float lateral in new[] { 0f, 1.8f, -1.8f })
+                            {
+                                Vector3 feet = mid + perp * (side * dist) + dir.normalized * lateral;
+                                feet.y = 0.05f;
+                                Vector3 eyePos = feet + Vector3.up * 1.66f;
+                                if (Physics.Linecast(eyePos, mid, ~0, QueryTriggerInteraction.Ignore)) continue;
+                                laser = candidate;
+                                beamMidpoint = mid;
+                                laserFeet = feet;
+                                clearLaserView = true;
+                                break;
+                            }
+                            if (clearLaserView) break;
+                        }
+                        if (clearLaserView) break;
                     }
+                    if (clearLaserView) break;
                 }
-                if (laser != null) break;
-                yield return null;
+                if (!clearLaserView) yield return null;
             }
-            if (station4 == null || !station4.CanInteract() || laser == null)
+            if (station4 == null || !station4.CanInteract() || !anyBrightLaser)
             { Fail("Floor 4 station or active laser missing"); yield break; }
-            var player4 = PlayerFPSController.Instance;
-            Vector3 beamMidpoint = (laser.BeamStart.position + laser.BeamEnd.position) * 0.5f;
-            Vector3 beamDirection = laser.BeamEnd.position - laser.BeamStart.position;
-            Vector3 perpendicular = Vector3.Cross(Vector3.up, beamDirection).normalized;
-            if (perpendicular.sqrMagnitude < 0.01f) perpendicular = Vector3.forward;
-            Vector3 laserFeet = default;
-            bool clearLaserView = false;
-            foreach (float side in new[] { 1f, -1f })
-            {
-                foreach (float lateral in new[] { 0f, 2f, -2f })
-                {
-                    Vector3 candidate = beamMidpoint + perpendicular * (side * 3.6f) + beamDirection.normalized * lateral;
-                    candidate.y = 0.05f;
-                    Vector3 eyePos = candidate + Vector3.up * 1.66f;
-                    if (Physics.Linecast(eyePos, beamMidpoint, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    laserFeet = candidate;
-                    clearLaserView = true;
-                    break;
-                }
-                if (clearLaserView) break;
-            }
             if (!clearLaserView) { Fail("No unobstructed Floor 4 laser viewpoint"); yield break; }
             AimPlayerAt(player4, laserFeet, beamMidpoint);
             yield return null;
