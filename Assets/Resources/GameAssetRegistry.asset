@@ -1752,6 +1752,10 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: d44120bac30abe1438b0912e6de3569e, type: 3}
   - Key: SFX/tarot_cash
     Clip: {fileID: 8300000, guid: 58580c9b8c27b4a439943aec4dee62f7, type: 3}
+  - Key: SFX/toilet_flush
+    Clip: {fileID: 8300000, guid: d263965cbe264ec4b324c57cd3525b44, type: 3}
+  - Key: SFX/slot_win_fanfare
+    Clip: {fileID: 8300000, guid: e59f44b46a4b47afae4a4033e71651b2, type: 3}
   - Key: SFX/ui_click
     Clip: {fileID: 8300000, guid: 91144bf1f9632384db1c32c4073745bb, type: 3}
   - Key: SFX/ui_hover
