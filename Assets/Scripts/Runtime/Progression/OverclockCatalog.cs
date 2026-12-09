@@ -403,7 +403,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Короткое замыкание",
                 NameEn = "Short Circuit",
                 UpsideRu = "Вместо луча — шаровая молния: бьёт все лужи в комнате и гасит камеры СБ на 8 сек.",
-                UpsideEn = "Fires ball lightning instead of a beam: shocks all room puddles and disables SB cameras for 8s.",
+                UpsideEn = "Fires ball lightning instead of a beam: shocks all room puddles and disables SEC cameras for 8s.",
                 DownsideRu = "Тратит 50% заряда тепла на каждый залп, −35% скорострельности.",
                 DownsideEn = "Consumes 50% heat charge per cast, -35% fire rate.",
                 UnlockCost = 1400,
@@ -461,7 +461,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Затвор «Митино-Тюнинг»",
                 NameEn = "Mitino-Tuned Bolt",
                 UpsideRu = "+28% урона и +25% пробития щитов СБ.",
-                UpsideEn = "+28% bullet damage and +25% SB shield penetration.",
+                UpsideEn = "+28% bullet damage and +25% SEC shield penetration.",
                 DownsideRu = "−18% скорострельности и +15% отдачи.",
                 DownsideEn = "-18% fire rate and +15% recoil.",
                 UnlockCost = 1250,
@@ -571,7 +571,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Картечь из бейджей",
                 NameEn = "Badge Buckshot",
                 UpsideRu = "Магнитные пропуска рикошетят в Серверной и срывают броню СБ (+75% по броне).",
-                UpsideEn = "Magnetic ID badges ricochet in Server Room and shred SB armor (+75% vs armor).",
+                UpsideEn = "Magnetic ID badges ricochet in Server Room and shred SEC armor (+75% vs armor).",
                 DownsideRu = "−50% урона по незащищённым целям без брони.",
                 DownsideEn = "-50% damage against unarmored targets.",
                 UnlockCost = 1400,
@@ -656,7 +656,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Клетка Фарадея",
                 NameEn = "Faraday Mesh",
                 UpsideRu = "Глушит дронов СБ и наносит ×2 урон по мокрым целям в лужах.",
-                UpsideEn = "Jams SB drones and deals 2x damage to wet targets in puddles.",
+                UpsideEn = "Jams SEC drones and deals 2x damage to wet targets in puddles.",
                 DownsideRu = "−30% радиуса захвата и +40% отката взмаха.",
                 DownsideEn = "-30% capture radius and +40% swing cooldown.",
                 UnlockCost = 1350,
@@ -791,7 +791,7 @@ namespace HowToVibeCoder.Progression
             {
                 Id = "uzi_lv8_a", Weapon = WeaponType.MicroUzi, Tier = WeaponModTier.Level8, Branch = ModBranchChoice.BranchA,
                 NameRu = "Бронебойная очередь", NameEn = "AP Burst",
-                DescriptionRu = "+35% урона по броне СБ и щитам боссов.", DescriptionEn = "+35% damage vs SB armor and boss shields.",
+                DescriptionRu = "+35% урона по броне СБ и щитам боссов.", DescriptionEn = "+35% damage vs SEC armor and boss shields.",
                 Modifiers = Mod(dmg: 1.15f, armor: 1.35f)
             },
             new WeaponModDef
@@ -821,7 +821,7 @@ namespace HowToVibeCoder.Progression
             {
                 Id = "shotgun_lv8_a", Weapon = WeaponType.SawedOff, Tier = WeaponModTier.Level8, Branch = ModBranchChoice.BranchA,
                 NameRu = "Вольфрамовая дробь", NameEn = "Tungsten Pellets",
-                DescriptionRu = "+40% урона по элите и броне СБ.", DescriptionEn = "+40% damage vs elites and SB armor.",
+                DescriptionRu = "+40% урона по элите и броне СБ.", DescriptionEn = "+40% damage vs elites and SEC armor.",
                 Modifiers = Mod(dmg: 1.15f, armor: 1.40f)
             },
             new WeaponModDef

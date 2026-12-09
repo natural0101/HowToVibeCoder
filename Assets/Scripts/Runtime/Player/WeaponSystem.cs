@@ -1243,7 +1243,7 @@ namespace HowToVibeCoder.Player
             {
                 gsm.RequestBanner(LocalizationDB.FormatT(
                     "Короткое замыкание: отключено камер/дронов СБ — {0} (8 сек)!",
-                    "Short Circuit: disabled {0} SB cameras/drones for 8s!",
+                    "Short Circuit: disabled {0} SEC cameras/drones for 8s!",
                     disabledElectronics), 2.6f);
             }
 

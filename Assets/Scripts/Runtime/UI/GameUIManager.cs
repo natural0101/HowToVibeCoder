@@ -4739,7 +4739,7 @@ namespace HowToVibeCoder.UI
             _dossierPages[0] = paper;
 
             CreateText(paper.transform, "DossierHeader", LocalizationDB.T("ЭТАЖ 01 — БАШНЯ «ЭНТРОПИК»", "FLOOR 01 — ENTROPIC TOWER"),
-                19, new Color32(96, 78, 62, 255), new Vector2(88f, -44f), new Vector2(540f, 30f), TextAnchor.MiddleLeft, true);
+                19, new Color32(96, 78, 62, 255), new Vector2(96f, -78f), new Vector2(540f, 30f), TextAnchor.MiddleLeft, true);
 
             // Tilted wet-ink crimson rubber stamp
             var stampObj = CreateBox(paper.transform, "CrimsonStamp", new Vector2(-150, -104), new Vector2(310f, 48f),
@@ -4752,9 +4752,9 @@ namespace HowToVibeCoder.UI
                 Vector2.zero, new Vector2(290f, 42f), TextAnchor.MiddleCenter, true, anchorCenter: true);
 
             _dossierTitleText = CreateText(paper.transform, "DossierTitle", "", 34, ColSepiaInk,
-                new Vector2(65, -184), new Vector2(590, 130), TextAnchor.UpperLeft, true);
+                new Vector2(65, -184), new Vector2(590, 120), TextAnchor.UpperLeft, true);
             _dossierLeadText = CreateText(paper.transform, "DossierLead", "", 22, ColSepiaInk,
-                new Vector2(65, -312), new Vector2(590, 160), TextAnchor.UpperLeft, false);
+                new Vector2(65, -314), new Vector2(590, 158), TextAnchor.UpperLeft, false);
 
             var b1 = CreateKeycapActionButton(paper.transform, "DossierOpt1", "1", "",
                 new Vector2(65,-480), new Vector2(590,150),
@@ -4813,8 +4813,10 @@ namespace HowToVibeCoder.UI
                 new Vector2(68f, -402f), new Vector2(584f, 181f), TextAnchor.UpperLeft, false);
             CreateText(page.transform, "SecondHeading", LocalizationDB.Tr(secondHeading), 22, ColStampRed,
                 new Vector2(68f, -603f), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true);
+            // Leave room for the Chinese glossary's closing punctuation at 720p.
+            float secondBodyWidth = tab == 4 && LocalizationDB.IsZh ? 608f : 584f;
             CreateText(page.transform, "SecondBody", LocalizationDB.Tr(secondBody), 24, ColSepiaInk,
-                new Vector2(68f, -673f), new Vector2(584f, 233f), TextAnchor.UpperLeft, false);
+                new Vector2(68f, -673f), new Vector2(secondBodyWidth, 233f), TextAnchor.UpperLeft, false);
         }
 
         public void SelectDossierTab(int tab)

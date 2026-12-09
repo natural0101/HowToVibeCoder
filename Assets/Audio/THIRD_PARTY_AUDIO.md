@@ -78,11 +78,12 @@ The eight U-only WAVs also match the copies in the pre-import `HowToVibeCoder_Un
 
 # Veronika VO: economy retakes
 
-The RU and EN `vo_manifest.json` files now contain the **target recording scripts**. The four installed WAVs below are unchanged. Their byte counts, levels and durations still describe the old takes, not the corrected lines.
+The RU and EN `vo_manifest.json` files now contain the **target recording scripts**. The six installed WAVs below are unchanged. Their byte counts, levels and durations still describe the old takes, not the corrected lines.
 
 | Clip (both RU and EN) | Old recording script | Required retake |
 |---|---|---|
+| `vo_veronika_frogs.wav` | Jabba-frog: $1–$2 | $15 — «по пятнадцать баксов» / “fifteen bucks each” |
 | `vo_veronika_buynet.wav` | Capture Net: $3 | $15 — «пятнадцать долларов» / “fifteen bucks” |
 | `vo_veronika_done.wav` | Cloned Security Keycard: $1000 | $1500 — «полторы тысячи долларов» / “fifteen hundred bucks” |
 
-The installed WAVs match their predecessors in [RU](https://github.com/natural0101/HowToVibeCoder/commit/f383564a8e1a3bf9a254680d7634dffb3b5cdc37) (`assets/sounds/vo/`) and [EN](https://github.com/natural0101/HowToVibeCoder/commit/af369f56555eabf10f7d4ac1a8855fba250efb56) (`assets/sounds/vo/en/`). Those recording scripts contain the old prices. Record or regenerate just these four takes from the **current** manifests; do not reuse the predecessor scripts unedited. After replacement, refresh the WAV measurements and check the spoken prices against the localized subtitles. ZH has localized text, not a separate take.
+The installed WAVs match their predecessors in [RU](https://github.com/natural0101/HowToVibeCoder/commit/f383564a8e1a3bf9a254680d7634dffb3b5cdc37) (`assets/sounds/vo/`) and [EN](https://github.com/natural0101/HowToVibeCoder/commit/af369f56555eabf10f7d4ac1a8855fba250efb56) (`assets/sounds/vo/en/`). Those recording scripts contain the old prices. Record or regenerate just these six takes from the **current** manifests; do not reuse the predecessor scripts unedited. After replacement, refresh the WAV measurements and check the spoken prices against the localized subtitles. ZH has localized text, not a separate take.

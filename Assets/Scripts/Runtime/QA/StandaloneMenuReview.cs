@@ -53,9 +53,9 @@ namespace HowToVibeCoder.QA
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
-            if (Application.isEditor || Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") != "1") return;
+            if (!GameProfile.IsCampaignAudit) return;
             var args = Environment.GetCommandLineArgs();
-            int index = Array.FindIndex(args, a => a == "-reviewMenuSuite");
+            int index = Array.FindIndex(args, GameProfile.IsMenuReviewArgument);
             if (index < 0) return;
             try
             {
@@ -232,11 +232,17 @@ namespace HowToVibeCoder.QA
         }
         private void Finish(bool pass, string error)
         {
-            finished = true; report.status = pass ? "CALLBACK_CAPTURE_PASS_VISUAL_REVIEW_PENDING" : "FAIL"; report.error = error;
+            finished = true; report.status = pass ? "CALLBACK_CAPTURE_PASS" : "FAIL"; report.error = error;
             report.audioListenerVolume = AudioListener.volume;
             File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
             Debug.Log("[MenuReview] " + report.status + " " + error);
             Application.Quit(pass ? 0 : 12);
+        }
+
+        private void OnApplicationQuit()
+        {
+            try { GameProfile.ClearAuditData(); }
+            catch (Exception ex) { Debug.LogError("[MenuReview] Could not clear temporary audit data: " + ex.Message); }
         }
     }
 

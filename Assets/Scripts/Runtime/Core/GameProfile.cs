@@ -5,16 +5,19 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Core
 {
-    // Keep an opt-in standalone campaign run isolated even if the player is killed
+    // Keep opt-in standalone reviews isolated even if the player is killed
     // before its exit callbacks. Normal gameplay continues to use Unity's profile.
     internal static class GameProfile
     {
+        internal static bool IsMenuReviewArgument(string arg) =>
+            arg == "-reviewMenus" || arg == "-reviewMenuSuite";
+
 #if UNITY_EDITOR
         internal static bool IsCampaignAudit => false;
 #else
         internal static bool IsCampaignAudit { get; } =
             Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1" &&
-            Array.IndexOf(Environment.GetCommandLineArgs(), "-reviewCampaignSuite") >= 0;
+            Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-reviewCampaignSuite" || IsMenuReviewArgument(arg));
 #endif
         private static readonly Dictionary<string, object> AuditPrefs =
             IsCampaignAudit ? new Dictionary<string, object>() : null;
