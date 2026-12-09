@@ -2906,9 +2906,9 @@ namespace HowToVibeCoder.Editor
             if (lockedLeavesBefore != northGate.Leaves.Length)
                 throw new InvalidOperationException($"[Sprint2QA] Not all North Tech Section leaves locked before keycard: {lockedLeavesBefore}/{northGate.Leaves.Length}");
 
-            gsm.AddCash(1000, "Contract Bounty");
+            gsm.AddCash(gsm.CurrentKeycardPrice + gsm.GetEffectivePrice(GameStateManager.WeaponCatalog[2]), "Contract Bounty");
             bool boughtSolder = gsm.TryBuyWeapon(2); // SolderingIron ($90)
-            bool boughtKeycard = gsm.TryBuyKeycard(); // Security Pass ($1000)
+            bool boughtKeycard = gsm.TryBuyKeycard(); // Security Pass
             if (!boughtSolder || !boughtKeycard || !gsm.NorthUnlocked)
                 throw new InvalidOperationException($"[Sprint2QA] E2E progression failed: solder={boughtSolder}, keycard={boughtKeycard}, NorthUnlocked={gsm.NorthUnlocked}");
             northGate.ForceOpenImmediate();
@@ -3611,8 +3611,8 @@ namespace HowToVibeCoder.Editor
             Call(ui, "FinishSlotMachine", true);
             bool beatWheel = (gsm.StoryBeatsMask & (1 << 3)) != 0;
 
-            // 6. Buy Security Pass ($1000) -> Tech Section Unlocked beat + Live Soldering Minigame completion (bit 6!) + Boss Verdict beat (bit 7!)
-            gsm.AddCash(1000, "Contract");
+            // 6. Buy Security Pass -> Tech Section Unlocked beat + Live Soldering Minigame completion (bit 6!) + Boss Verdict beat (bit 7!)
+            gsm.AddCash(gsm.CurrentKeycardPrice, "Contract");
             bool boughtKeycard = gsm.TryBuyKeycard();
             bool beatTechOpen = (gsm.StoryBeatsMask & (1 << 5)) != 0;
 

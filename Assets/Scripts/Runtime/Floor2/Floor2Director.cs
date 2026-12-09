@@ -133,7 +133,7 @@ namespace HowToVibeCoder.Floor2
             if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
             if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
             int candReward = ScaleFloor2Payout(180);
-            GameStateManager.Instance?.AddCash(candReward, LocalizationDB.T("Кандидат оформлен", "Candidate processed"));
+            GameStateManager.Instance?.AddCash(candReward, LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥"));
             Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.");
         }
         public bool SubmitArchive()
