@@ -47,6 +47,7 @@ namespace HowToVibeCoder.Floor2
 
         private Rigidbody _rb;
         private MaterialPropertyBlock _ledBlock;
+        private PhysicsMaterial _glideMaterial;
 
         private float _targetYaw;
         private float _avoidTurnCooldown;
@@ -102,13 +103,24 @@ namespace HowToVibeCoder.Floor2
         private void ConfigureRigidbody()
         {
             _rb.mass = 4.2f;
-            _rb.linearDamping = 2.8f;
+            _rb.linearDamping = 1.2f;
             _rb.angularDamping = 4.5f;
             _rb.useGravity = true;
             _rb.isKinematic = false;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
             _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             _rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+            _glideMaterial = new PhysicsMaterial("VacuumGlide")
+            {
+                dynamicFriction = 0f,
+                staticFriction = 0f,
+                frictionCombine = PhysicsMaterialCombine.Minimum
+            };
+            foreach (var col in GetComponentsInChildren<Collider>(true))
+            {
+                if (col != null) col.sharedMaterial = _glideMaterial;
+            }
         }
 
         private void EnsureNonStaticProbeLighting()
@@ -174,6 +186,7 @@ namespace HowToVibeCoder.Floor2
 
             EvaluateCorridorBoundsAndSensors();
             RotateTowardTargetYaw(dt, 1f);
+            _rb.WakeUp();
             SteerHorizontalVelocity(transform.forward * cruiseSpeed, dt, 6.5f);
         }
 
@@ -285,9 +298,14 @@ namespace HowToVibeCoder.Floor2
             // Deflect target patrol yaw away from the bump direction so it steers clear naturally
             _targetYaw = Quaternion.LookRotation(flatDir, Vector3.up).eulerAngles.y + UnityEngine.Random.Range(-28f, 28f);
 
-            if (hardKick && _bumpChirpTimer <= 0f && _rb != null && _rb.linearVelocity.y < 0.4f)
+            if (_rb != null)
             {
-                _rb.AddForce(Vector3.up * 0.55f, ForceMode.VelocityChange);
+                _rb.WakeUp();
+                _rb.AddForce(flatDir * (Mathf.Clamp(playerSpeed, 1.35f, 5.4f) * 0.45f), ForceMode.VelocityChange);
+                if (hardKick && _bumpChirpTimer <= 0f && _rb.linearVelocity.y < 0.4f)
+                {
+                    _rb.AddForce(Vector3.up * 0.55f, ForceMode.VelocityChange);
+                }
             }
 
             TriggerLedAlert(BumpLedColor, 0.75f);
@@ -381,6 +399,15 @@ namespace HowToVibeCoder.Floor2
             _ledBlock.SetColor(BaseColorId, color);
             _ledBlock.SetColor(EmissionColorId, color * emissionBoost);
             ledRingRenderer.SetPropertyBlock(_ledBlock);
+        }
+
+        private void OnDestroy()
+        {
+            if (_glideMaterial != null)
+            {
+                Destroy(_glideMaterial);
+                _glideMaterial = null;
+            }
         }
     }
 }
