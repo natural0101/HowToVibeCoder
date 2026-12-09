@@ -8,3 +8,4 @@ DONE: Replaced remaining 18 Part B SFX with credited CC0/PD source edits, regist
 
 DONE: Ground-hall broken-lift obstacles and ERR LEDs track repair/unlock state; agent review defaults to muted audio, with -audibleAudit opt-in; static Runtime/Editor compile passed, visual and gameplay verification pending.
 DONE: Исправлены строки KYC, локализация консоли и HUD, переключение вывески EN/ZH и положение таблички выхода; Roslyn Runtime/Editor без ошибок, проверка в Unity и визуальная приёмка ещё не выполнены.
+DONE: Floor 2 kitchen/restroom/lounge detail pass saved in scene and repeatable baker; verified silent Unity compile, reload, basin cutouts and eight visual angles; existing .meta files unchanged.

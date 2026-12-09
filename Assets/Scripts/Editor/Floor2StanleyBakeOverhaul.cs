@@ -59,6 +59,7 @@ namespace HowToVibeCoder.Editor
             PolishKitchenCafeChairsAndPhysics();
 
             BuildLivingCorridorProps();
+            PolishRoomDetails();
 
             // 3. Configure static GI flags safely (Lightmap for primitives/UV2, LightProbes for GLBs without UV2)
             ConfigureStaticGI();
@@ -86,6 +87,409 @@ namespace HowToVibeCoder.Editor
             CaptureScreenshots();
 
             Debug.Log("[Floor2Stanley] Overhaul + GPU GI bake + verification + screenshots complete!");
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Floor 2 Detail Pass (No Lighting Bake)")]
+        public static void ApplyDetailPass()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            PolishRoomDetails();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("Could not save Floor 2 detail pass.");
+        }
+
+        private const string DetailRootName = "F2_RoomDetails";
+
+        private static void PolishRoomDetails()
+        {
+            var old = GameObject.Find(DetailRootName);
+            // Paper and appliance graphics follow the moving prop or prefab, not the room root.
+            foreach (var transform in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (transform != null && transform.name == DetailRootName + "_Attached")
+                    UnityEngine.Object.DestroyImmediate(transform.gameObject);
+            }
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var root = new GameObject(DetailRootName).transform;
+
+            Material dark = DetailMaterial("ArchAnthraciteFrame");
+            Material metal = DetailMaterial("StainlessSteel");
+            Material brass = DetailMaterial("SatinBrass");
+            Material porcelain = DetailMaterial("PorcelainWhite");
+            Material coffee = DetailMaterial("CoffeePuddle");
+
+            var restSign = RequireDetailObject("Sign_Lounge_Zone").transform;
+            restSign.SetPositionAndRotation(new Vector3(3.895f, 2.66f, 5.35f), Quaternion.Euler(0, 90, 0));
+            // Both signs are on the corridor face, with the lounge plaque mounted to the glazing transom.
+            RequireDetailObject("Sign_Corridor_Lounge").transform.position = new Vector3(3.895f, 3.35f, 9f);
+
+            var cabinet = RequireDetailObject("Kitchen_UpperCabs").GetComponent<MeshRenderer>();
+            Bounds carcass = cabinet.bounds;
+            float doorWidth = carcass.size.x / 10f;
+            for (int i = 0; i < 10; i++)
+            {
+                float x = carcass.min.x + (i + 0.5f) * doorWidth;
+                float z = carcass.min.z;
+                DetailBox(root, $"Upper cabinet door {i + 1}", new Vector3(x, carcass.center.y, z - 0.011f),
+                    new Vector3(doorWidth - 0.008f, carcass.size.y - 0.022f, 0.022f), cabinet.sharedMaterial);
+                float y = carcass.min.y + 0.105f;
+                foreach (float end in new[] { -0.052f, 0.052f })
+                    DetailBox(root, "Pull mount", new Vector3(x + end, y, z - 0.033f), new Vector3(0.012f, 0.012f, 0.024f), brass);
+                DetailBox(root, "Satin brass pull", new Vector3(x, y, z - 0.047f), new Vector3(0.126f, 0.012f, 0.012f), brass);
+            }
+
+            var microwave = RequireDetailObject("f2_microwave").transform;
+            BuildMicrowaveFace(microwave, dark, metal);
+
+            foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                // There is a second, identical bar in reception. Leave it untouched.
+                var filter = r.GetComponent<MeshFilter>();
+                if (r.bounds.center.x < 14f || filter == null ||
+                    AssetDatabase.GetAssetPath(filter.sharedMesh) != "Assets/Models/Floor2_CAD/f2_matcha_bar.glb") continue;
+                var slots = r.sharedMaterials;
+                if (slots.Length != 4) continue;
+                slots[3] = slots[0]; // integrate the old bright plaster insert into the oak front
+                r.sharedMaterials = slots;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+            }
+            // The island GLB already includes a continuous countertop.
+            cabinet.transform.parent.Find("Kitchen_BarOverhangTop").gameObject.SetActive(false);
+            RequireDetailObject("HalfOpenPizzaBox").transform.position = new Vector3(18.47f, 1.064f, 10.96f);
+
+            BuildRecessedVanity(root, porcelain, metal, dark);
+            BuildDryerDetails(root, metal, dark);
+            BuildCoffeeDetail(root, coffee);
+            EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+        }
+
+        private static void BuildMicrowaveFace(Transform microwave, Material dark, Material metal)
+        {
+            var face = new GameObject(DetailRootName + "_Attached").transform;
+            face.SetParent(microwave, false);
+            var glass = new Material(dark) { name = "Microwave smoked glass" };
+            glass.SetTexture("_BaseMap", null);
+            glass.SetTexture("_BumpMap", null);
+            glass.SetColor("_BaseColor", new Color(0.035f, 0.055f, 0.066f));
+            glass.SetFloat("_Metallic", 0.04f);
+            glass.SetFloat("_Smoothness", 0.96f);
+            // glTFast mirrors X when importing; the original window is on local +X.
+            DetailBox(face, "Door gasket", new Vector3(0.034f, 0.17f, 0.228f), new Vector3(0.376f, 0.24f, 0.023f), dark);
+            DetailBox(face, "Smoked glass door", new Vector3(0.045f, 0.17f, 0.242f), new Vector3(0.323f, 0.193f, 0.008f), glass);
+            DetailBox(face, "Keypad faceplate", new Vector3(-0.213f, 0.169f, 0.247f), new Vector3(0.121f, 0.237f, 0.034f), dark);
+            DetailBox(face, "Display window", new Vector3(-0.213f, 0.250f, 0.266f), new Vector3(0.090f, 0.034f, 0.005f), glass);
+            Material display = DetailMaterial("VacuumLedCyan");
+            // Seven-segment clock: fixed standby display, independent of the interaction station.
+            string[] digits = { "bc", "abdeg", "abcdef", "abcdefg" }; // 12:08
+            Vector2[] segments =
+            {
+                new Vector2(0, 0.009f), new Vector2(0.004f, 0.0045f), new Vector2(0.004f, -0.0045f),
+                new Vector2(0, -0.009f), new Vector2(-0.004f, -0.0045f), new Vector2(-0.004f, 0.0045f),
+                Vector2.zero
+            };
+            for (int digit = 0; digit < digits.Length; digit++)
+            {
+                // Seen from local +Z, the viewer's right is local -X.
+                float x = -0.182f - digit * 0.017f - (digit >= 2 ? 0.011f : 0f);
+                foreach (char segment in digits[digit])
+                {
+                    Vector2 offset = segments[segment - 'a'];
+                    bool horizontal = offset.x == 0;
+                    DetailBox(face, "Clock segment", new Vector3(x - offset.x, 0.250f + offset.y, 0.269f),
+                        new Vector3(horizontal ? 0.007f : 0.0015f, horizontal ? 0.0015f : 0.007f, 0.001f), display);
+                }
+            }
+            foreach (float y in new[] { 0.246f, 0.254f })
+                DetailBox(face, "Clock colon", new Vector3(-0.213f, y, 0.269f), Vector3.one * 0.0018f, display);
+            for (int row = 0; row < 3; row++)
+            for (int column = 0; column < 3; column++)
+                DetailBox(face, "Key", new Vector3(-0.242f + column * 0.029f, 0.206f - row * 0.026f, 0.266f),
+                    new Vector3(0.018f, 0.014f, 0.005f), metal);
+            DetailBox(face, "Start button", new Vector3(-0.213f, 0.099f, 0.267f), new Vector3(0.080f, 0.023f, 0.007f), metal);
+        }
+
+        private static void BuildRecessedVanity(Transform root, Material porcelain, Material metal, Material dark)
+        {
+            var original = RequireDetailObject("WC_VanityCounter");
+            var counterRenderer = original.GetComponent<MeshRenderer>();
+            // The original box is retained as a dimension/material source for subsequent bakes.
+            var oldCollider = original.GetComponent<BoxCollider>();
+            var counter = new Bounds(original.transform.TransformPoint(oldCollider.center),
+                Vector3.Scale(oldCollider.size, original.transform.lossyScale));
+            counterRenderer.enabled = false;
+            oldCollider.enabled = false;
+
+            var vanity = new DetailSurface();
+            var glaze = new Material(porcelain) { name = "Vanity glazed ceramic" };
+            glaze.SetColor("_BaseColor", new Color(0.66f, 0.68f, 0.67f));
+            foreach (float x in new[] { -9.75f, -7.65f })
+            {
+                const float z = -6.415f;
+                const float rx = 0.258f;
+                const float rz = 0.201f;
+                float y = counter.max.y;
+                float left = x < counter.center.x ? counter.min.x : counter.center.x;
+                float right = x < counter.center.x ? counter.center.x : counter.max.x;
+                // Include rays through each section's corners so the cutout mesh exactly fills the rectangular slab.
+                var angles = new List<float>();
+                for (int i = 0; i < 64; i++) angles.Add(i * Mathf.PI * 2f / 64f);
+                foreach (float edgeX in new[] { left, right })
+                foreach (float edgeZ in new[] { counter.min.z, counter.max.z })
+                {
+                    float a = Mathf.Atan2(edgeZ - z, edgeX - x);
+                    angles.Add(a < 0f ? a + 2f * Mathf.PI : a);
+                }
+                angles.Sort();
+                var bowl = new DetailSurface();
+                int ringCount = angles.Count;
+                int first = vanity.Vertices.Count;
+                for (int i = 0; i < ringCount; i++)
+                {
+                    Vector2 d = Direction(angles[i]);
+                    float exitX = ((d.x >= 0f ? right : left) - x) / d.x;
+                    float exitZ = ((d.y >= 0f ? counter.max.z : counter.min.z) - z) / d.y;
+                    Vector2 outer = d * Mathf.Min(exitX, exitZ);
+                    // Ray/ellipse intersection shares the exact profile with the ceramic rim.
+                    float inner = 1f / new Vector2(d.x / rx, d.y / rz).magnitude;
+                    vanity.Add(new Vector3(x + outer.x, y, z + outer.y));
+                    vanity.Add(new Vector3(x + d.x * inner, y, z + d.y * inner));
+                    int next = (i + 1) % ringCount;
+                    vanity.Quad(first + i * 2, first + i * 2 + 1, first + next * 2 + 1, first + next * 2);
+
+                    // Gentle rolled lip, then a continuous curved descent to the waste.
+                    bowl.Add(new Vector3(d.x * inner, 0, d.y * inner));
+                    bowl.Add(new Vector3(d.x * inner * 0.953f, 0.003f, d.y * inner * 0.953f));
+                    bowl.Add(new Vector3(d.x * inner * 0.895f, -0.008f, d.y * inner * 0.895f));
+                    bowl.Add(new Vector3(d.x * inner * 0.79f, -0.044f, d.y * inner * 0.79f));
+                    bowl.Add(new Vector3(d.x * inner * 0.60f, -0.080f, d.y * inner * 0.60f));
+                    bowl.Add(new Vector3(d.x * inner * 0.32f, -0.096f, d.y * inner * 0.32f));
+                    bowl.Add(new Vector3(d.x * inner * 0.085f, -0.101f, d.y * inner * 0.085f));
+                    for (int r = 0; r < 6; r++)
+                        bowl.Quad(i * 7 + r, i * 7 + r + 1, next * 7 + r + 1, next * 7 + r);
+                }
+                var basin = DetailMesh(root, "Undermount ceramic basin", new Vector3(x, y, z), bowl.Build("Recessed porcelain"), glaze);
+                basin.AddComponent<MeshCollider>().sharedMesh = basin.GetComponent<MeshFilter>().sharedMesh;
+                DetailCylinder(root, "Steel waste fitting", new Vector3(x, y - 0.1f, z), new Vector3(0.054f, 0.003f, 0.054f), metal);
+                DetailCylinder(root, "Waste opening", new Vector3(x, y - 0.097f, z), new Vector3(0.025f, 0.001f, 0.025f), dark);
+            }
+            float minX = counter.min.x, maxX = counter.max.x, minZ = counter.min.z, maxZ = counter.max.z;
+            float top = counter.max.y, bottom = counter.min.y;
+            vanity.Face(new Vector3(minX, top, minZ), new Vector3(maxX, top, minZ),
+                new Vector3(maxX, bottom, minZ), new Vector3(minX, bottom, minZ));
+            vanity.Face(new Vector3(maxX, top, minZ), new Vector3(maxX, top, maxZ),
+                new Vector3(maxX, bottom, maxZ), new Vector3(maxX, bottom, minZ));
+            vanity.Face(new Vector3(maxX, top, maxZ), new Vector3(minX, top, maxZ),
+                new Vector3(minX, bottom, maxZ), new Vector3(maxX, bottom, maxZ));
+            vanity.Face(new Vector3(minX, top, maxZ), new Vector3(minX, top, minZ),
+                new Vector3(minX, bottom, minZ), new Vector3(minX, bottom, maxZ));
+            var slab = DetailMesh(root, "Quartz worktop with two cutouts", Vector3.zero, vanity.Build("Cut quartz"), counterRenderer.sharedMaterial);
+            slab.AddComponent<MeshCollider>().sharedMesh = slab.GetComponent<MeshFilter>().sharedMesh;
+            foreach (var transform in original.transform.parent)
+            {
+                var fixture = (Transform)transform;
+                if (fixture.name.StartsWith("WC_SinkInner_", StringComparison.Ordinal) ||
+                    fixture.name.StartsWith("WC_SinkBasin_", StringComparison.Ordinal))
+                    fixture.gameObject.SetActive(false);
+            }
+        }
+
+        private static void BuildDryerDetails(Transform root, Material metal, Material dark)
+        {
+            Bounds body = RequireDetailObject("WC_HandDryer").GetComponent<MeshRenderer>().bounds;
+            float x = body.center.x;
+            float face = body.min.z;
+            DetailBox(root, "Dryer service panel", new Vector3(x, body.center.y - 0.063f, face - 0.003f),
+                new Vector3(0.217f, 0.163f, 0.009f), dark);
+            DetailBox(root, "Dryer brushed steel face", new Vector3(x, body.center.y - 0.063f, face - 0.009f),
+                new Vector3(0.206f, 0.151f, 0.008f), metal);
+            for (int i = 0; i < 6; i++)
+                DetailBox(root, "Intake slot", new Vector3(x, body.center.y - 0.018f - i * 0.014f, face - 0.014f),
+                    new Vector3(0.137f, 0.0045f, 0.002f), dark);
+            DetailBox(root, "Infrared sensor window", new Vector3(x - 0.031f, body.min.y + 0.039f, face - 0.014f),
+                new Vector3(0.022f, 0.010f, 0.002f), dark);
+            DetailBox(root, "Dryer status LED", new Vector3(x + 0.027f, body.min.y + 0.039f, face - 0.014f),
+                new Vector3(0.007f, 0.004f, 0.002f), DetailMaterial("VacuumLedCyan"));
+            DetailBox(root, "Air outlet slit", new Vector3(x, body.min.y - 0.01f, face - 0.001f),
+                new Vector3(0.155f, 0.015f, 0.029f), dark);
+        }
+
+        private static void BuildCoffeeDetail(Transform root, Material coffee)
+        {
+            var legacy = GameObject.Find("CoffeePuddle");
+            if (legacy != null) UnityEngine.Object.DestroyImmediate(legacy);
+            // Curved edge normals give the connected wet surface a narrow, view-dependent meniscus.
+            var wet = new DetailSurface();
+            wet.Add(new Vector3(0, 0.0025f, 0));
+            const int count = 80;
+            for (int i = 0; i < count; i++)
+            {
+                float a = 2f * Mathf.PI * i / count;
+                float outline = 1f + 0.14f * Mathf.Cos(3f * a + 0.4f) + 0.08f * Mathf.Sin(5f * a);
+                Vector2 d = Direction(a);
+                Vector3 p = new Vector3(d.x * 0.23f * outline, 0, d.y * 0.117f * outline + d.x * 0.036f);
+                wet.Add(p * 0.89f + Vector3.up * 0.0025f);
+                wet.Add(p * 0.97f + Vector3.up * 0.0016f);
+                wet.Add(p);
+                int inner = 1 + i * 3;
+                int next = 1 + ((i + 1) % count) * 3;
+                wet.Triangle(0, next, inner);
+                wet.Quad(inner, next, next + 1, inner + 1);
+                wet.Quad(inner + 1, next + 1, next + 2, inner + 2);
+            }
+            var liquid = new Material(coffee) { name = "Fresh coffee dielectric" };
+            liquid.SetColor("_BaseColor", new Color(0.24f, 0.105f, 0.045f));
+            liquid.SetFloat("_Metallic", 0f);
+            liquid.SetFloat("_Smoothness", 0.92f);
+            DetailMesh(root, "Coffee spill - continuous meniscus", new Vector3(7.20f, 0.024f, 12.45f),
+                wet.Build("Wet coffee meniscus"), liquid, false);
+
+            var paper = DetailMaterial("A4Paper");
+            var ink = new Material(paper) { name = "Muted charcoal print" };
+            ink.SetColor("_BaseColor", new Color(0.25f, 0.29f, 0.29f));
+            var ring = new Material(paper) { name = "Dried coffee stain" };
+            ring.SetColor("_BaseColor", new Color(0.52f, 0.32f, 0.18f));
+            for (int i = 0; i < 4; i++)
+            {
+                var sheet = RequireDetailObject("CrumpledA4_" + i).transform;
+                sheet.Find("Fold").gameObject.SetActive(false);
+                var graphic = new GameObject(DetailRootName + "_Attached").transform;
+                graphic.SetParent(sheet, false);
+                BuildSheetPrint(graphic, ink, ring, i);
+            }
+        }
+
+        private static void BuildSheetPrint(Transform parent, Material ink, Material coffee, int variant)
+        {
+            var print = new DetailSurface();
+            const float y = 0.00135f;
+            void Stroke(Vector2 a, Vector2 b, float width)
+            {
+                Vector2 d = Vector2.Perpendicular((b - a).normalized) * (width * 0.5f);
+                Vector3 V(Vector2 p) => new Vector3(p.x, y, p.y);
+                print.Face(V(a + d), V(b + d), V(b - d), V(a - d));
+            }
+
+            Stroke(new Vector2(-0.078f, 0.116f), new Vector2(0.033f, 0.116f), 0.004f);
+            for (int row = 0; row < 8; row++)
+            {
+                float z = 0.097f - 0.011f * row;
+                float x = -0.078f;
+                for (int word = 0; word < 6 - row % 3; word++)
+                {
+                    float length = 0.012f + ((variant * 5 + row * 3 + word * 2) % 7) * 0.0018f;
+                    Stroke(new Vector2(x, z), new Vector2(x + length, z), 0.0017f);
+                    x += length + 0.005f;
+                }
+            }
+            Stroke(new Vector2(-0.076f, -0.106f), new Vector2(0.067f, -0.106f), 0.0015f);
+            Stroke(new Vector2(-0.076f, -0.106f), new Vector2(-0.076f, -0.014f), 0.0015f);
+            for (int bar = 0; bar < 6; bar++)
+            {
+                float x = -0.062f + bar * 0.021f;
+                float h = 0.025f + (bar * 7 + variant * 3) % 11 * 0.005f;
+                Stroke(new Vector2(x, -0.105f), new Vector2(x, -0.105f + h), 0.009f);
+            }
+            DetailMesh(parent, "Report print and chart", Vector3.zero, print.Build("Report ink"), ink, false);
+
+            var stain = new DetailSurface();
+            Vector2 center = new Vector2(0.039f, variant % 2 == 0 ? 0.005f : -0.052f);
+            const int arcSteps = 44;
+            for (int i = 0; i <= arcSteps; i++)
+            {
+                float a = (0.32f + i * 0.125f) + variant;
+                Vector2 d = Direction(a);
+                float r = 0.033f + 0.001f * Mathf.Sin(5f * a + variant);
+                float width = 0.0014f + 0.0014f * Mathf.Sin(a * 2f) * Mathf.Sin(a * 2f);
+                Vector2 outer = center + d * r;
+                Vector2 inner = center + d * (r - width);
+                stain.Add(new Vector3(outer.x, y + 0.00015f, outer.y));
+                stain.Add(new Vector3(inner.x, y + 0.00015f, inner.y));
+                if (i > 0) stain.Quad(2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i);
+            }
+            DetailMesh(parent, "Broken coffee cup ring", Vector3.zero, stain.Build("Coffee ring"), coffee, false);
+        }
+
+        private static Vector2 Direction(float angle) => new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+        private static GameObject RequireDetailObject(string name) =>
+            GameObject.Find(name) ?? throw new InvalidOperationException("Missing Floor 2 detail object: " + name);
+
+        private static Material DetailMaterial(string name) =>
+            AssetDatabase.LoadAssetAtPath<Material>($"{PbrMatDir}/PBR_{name}.mat") ??
+            throw new InvalidOperationException("Missing Floor 2 detail material: " + name);
+
+        private static void DetailBox(Transform parent, string name, Vector3 position, Vector3 scale, Material mat) =>
+            DetailPrimitive(parent, name, position, scale, mat, PrimitiveType.Cube);
+
+        private static void DetailCylinder(Transform parent, string name, Vector3 position, Vector3 scale, Material mat) =>
+            DetailPrimitive(parent, name, position, scale, mat, PrimitiveType.Cylinder);
+
+        private static void DetailPrimitive(Transform parent, string name, Vector3 position, Vector3 scale, Material mat, PrimitiveType type)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = mat;
+            renderer.receiveGI = ReceiveGI.LightProbes;
+        }
+
+        private static GameObject DetailMesh(Transform parent, string name, Vector3 position, Mesh mesh, Material material, bool shadow = true)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.receiveGI = ReceiveGI.LightProbes;
+            renderer.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            return go;
+        }
+
+        private sealed class DetailSurface
+        {
+            public readonly List<Vector3> Vertices = new List<Vector3>();
+            private readonly List<int> triangles = new List<int>();
+
+            public void Add(Vector3 position) => Vertices.Add(position);
+
+            public void Triangle(int a, int b, int c)
+            {
+                triangles.Add(a);
+                triangles.Add(b);
+                triangles.Add(c);
+            }
+
+            public void Quad(int a, int b, int c, int d)
+            {
+                Triangle(a, b, c);
+                Triangle(a, c, d);
+            }
+
+            public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int start = Vertices.Count;
+                Add(a);
+                Add(b);
+                Add(c);
+                Add(d);
+                Quad(start, start + 1, start + 2, start + 3);
+            }
+
+            public Mesh Build(string name)
+            {
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(Vertices);
+                mesh.SetTriangles(triangles, 0);
+                mesh.SetUVs(0, Vertices.ConvertAll(p => new Vector2(p.x, p.z)));
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
         }
 
         private static void ReplaceMosaicCorridorCarpet()
@@ -1435,12 +1839,6 @@ namespace HowToVibeCoder.Editor
             var kraft = Mat("KraftCardboard");
             var cupMat = Mat("TakeawayCupPaper");
             var yellow = Mat("SafetyYellowPlastic");
-            var puddleMat = Mat("CoffeePuddle");
-            puddleMat.SetColor("_BaseColor", new Color(0.28f, 0.14f, 0.06f, 1f));
-            if (puddleMat.HasProperty("_Smoothness")) puddleMat.SetFloat("_Smoothness", 0.96f);
-            if (puddleMat.HasProperty("_Metallic")) puddleMat.SetFloat("_Metallic", 0.08f);
-            EditorUtility.SetDirty(puddleMat);
-
             // Ensure Lounge rugs show clear woven carpet texture instead of smooth matte beige
             var rugWeaveMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_MeetingRug.mat")
                            ?? AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_RugWeave.mat");
@@ -1496,15 +1894,6 @@ namespace HowToVibeCoder.Editor
             var cupBody = Part(cup.transform, "Cup", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.085f, 0.07f, 0.085f), cupMat, true);
             cupBody.transform.localRotation = Quaternion.Euler(0, 0, 78);
             Part(cup.transform, "CupLid", PrimitiveType.Cylinder, new Vector3(-0.068f, 0.014f, 0), new Vector3(0.091f, 0.006f, 0.091f), kraft).transform.localRotation = Quaternion.Euler(0, 0, 78);
-            var spillRoot = new GameObject("CoffeePuddle").transform;
-            spillRoot.SetParent(root.transform, false);
-            spillRoot.localPosition = new Vector3(7.20f, 0.031f, 12.45f);
-            Part(spillRoot, "LobeMain", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.32f, 0.0014f, 0.24f), puddleMat).transform.localRotation = Quaternion.Euler(0, 22f, 0);
-            Part(spillRoot, "LobeTongue", PrimitiveType.Cylinder, new Vector3(-0.14f, 0.0002f, 0.07f), new Vector3(0.22f, 0.0012f, 0.11f), puddleMat).transform.localRotation = Quaternion.Euler(0, -34f, 0);
-            Part(spillRoot, "LobeSplash", PrimitiveType.Cylinder, new Vector3(0.13f, 0.0002f, -0.06f), new Vector3(0.16f, 0.0012f, 0.13f), puddleMat).transform.localRotation = Quaternion.Euler(0, 48f, 0);
-            Part(spillRoot, "DropletA", PrimitiveType.Cylinder, new Vector3(-0.26f, 0.0001f, 0.14f), new Vector3(0.055f, 0.001f, 0.042f), puddleMat);
-            Part(spillRoot, "DropletB", PrimitiveType.Cylinder, new Vector3(0.22f, 0.0001f, -0.14f), new Vector3(0.045f, 0.001f, 0.038f), puddleMat);
-
             Vector3[] sheetPositions = { new Vector3(8.0f, 0.033f, 12.0f), new Vector3(8.35f, 0.034f, 11.8f), new Vector3(11.4f, 0.033f, -9.6f), new Vector3(11.1f, 0.033f, -9.9f) };
             for (int i = 0; i < sheetPositions.Length; i++)
             {
