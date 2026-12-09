@@ -340,9 +340,16 @@ namespace HowToVibeCoder.Core
                         ApplyDirectMaterialColor(m, lapel);
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Blazer", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(cleanName, "Material_0.001", StringComparison.OrdinalIgnoreCase) ||
                              n.Contains("blazer") || n.Contains("crimson") || n.Contains("jacket") ||
                              n.Contains("sleeve") || n.Contains("suit") || n.Contains("coat"))
                     {
+                        if (string.Equals(cleanName, "Material_0.001", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (m.HasProperty(GltfBaseColorTextureId)) m.SetTexture(GltfBaseColorTextureId, Texture2D.whiteTexture);
+                            if (m.HasProperty(BaseMapId)) m.SetTexture(BaseMapId, Texture2D.whiteTexture);
+                            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", Texture2D.whiteTexture);
+                        }
                         SetMaterialColor(m, tint, blazer);
                         ApplyDirectMaterialColor(m, blazer);
                         if (m.HasProperty("roughnessFactor"))
