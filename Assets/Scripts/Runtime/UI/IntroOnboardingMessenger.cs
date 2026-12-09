@@ -436,9 +436,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_heavyFont == null)
-                _heavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf")
-                          ?? RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
-                          ?? LocalizationDB.GetGameplayFont();
+                _heavyFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf")
+                          ?? LocalizationDB.GetDisplayFont();
             return _heavyFont;
         }
 
@@ -446,8 +445,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_boldFont == null)
-                _boldFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
-                         ?? GetHeavyFont();
+                _boldFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf")
+                         ?? LocalizationDB.GetBodyFont();
             return _boldFont;
         }
 
@@ -455,7 +454,7 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_bodyFont == null)
-                _bodyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Medium.ttf")
+                _bodyFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf")
                          ?? GetBoldFont();
             return _bodyFont;
         }

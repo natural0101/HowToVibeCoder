@@ -176,13 +176,19 @@ namespace HowToVibeCoder.Core
             {
                 return RuntimeModelLoader.LoadFontOrBuiltin("NotoSansCJKsc-Bold.otf");
             }
-            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("SourceSans3-Regular.ttf");
+            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf");
         }
 
         public static Font GetGameplayFont()
         {
             EnsureInitialized();
-            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSansCJKsc-Bold.otf" : "SourceSans3-Semibold.ttf");
+            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSansCJKsc-Bold.otf" : "03_Golos_Text.ttf");
+        }
+
+        public static Font GetMonoFont()
+        {
+            EnsureInitialized();
+            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSansCJKsc-Bold.otf" : "06_JetBrains_Mono.ttf");
         }
 
         public static Font GetWorldFont()
@@ -198,7 +204,7 @@ namespace HowToVibeCoder.Core
             {
                 return RuntimeModelLoader.LoadFontOrBuiltin("NotoSerifCJKsc-Bold.otf");
             }
-            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf");
+            return latinFallback != null ? latinFallback : RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf");
         }
 
         public static Font GetCjkDisplayFont()

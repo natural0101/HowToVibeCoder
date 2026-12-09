@@ -323,8 +323,8 @@ namespace HowToVibeCoder.UI
         {
             LocalizationDB.EnsureInitialized();
             GameVideoSettings.ApplySaved();
-            _latinBodyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Medium.ttf");
-            _latinDisplayFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf");
+            _latinBodyFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf");
+            _latinDisplayFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf");
             RefreshActiveFonts();
 
             BuildProceduralSprites();
@@ -684,8 +684,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieHeavyFont == null)
-                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf")
-                               ?? RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
+                _indieHeavyFont = RuntimeModelLoader.LoadFontOrBuiltin("01_Unbounded.ttf")
+                               ?? LocalizationDB.GetDisplayFont()
                                ?? BodyFont;
             return _indieHeavyFont;
         }
@@ -694,8 +694,8 @@ namespace HowToVibeCoder.UI
         {
             if (LocalizationDB.IsZh) return LocalizationDB.GetCjkDisplayFont();
             if (_indieBoldFont == null)
-                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("Bitter-SemiBold.ttf")
-                              ?? GetIndieHeavyFont();
+                _indieBoldFont = RuntimeModelLoader.LoadFontOrBuiltin("03_Golos_Text.ttf")
+                              ?? LocalizationDB.GetBodyFont();
             return _indieBoldFont;
         }
 
@@ -6994,7 +6994,7 @@ namespace HowToVibeCoder.UI
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
-            txt.font = LocalizationDB.GetGameplayFont();
+            txt.font = LocalizationDB.GetMonoFont();
             txt.text = initial;
             txt.fontSize = fontSize > 0 ? fontSize : (name == "HudHpVal" || name == "HudStaminaVal" ? 26 : 20);
             txt.color = color;
@@ -7134,7 +7134,7 @@ namespace HowToVibeCoder.UI
             var txt = go.AddComponent<Text>();
             txt.font = displayFont && DisplayFont != null ? DisplayFont : BodyFont;
             txt.text = content;
-            if (IsGameplayText(parent)) txt.font = LocalizationDB.GetGameplayFont();
+            if (IsGameplayText(parent)) txt.font = displayFont ? LocalizationDB.GetDisplayFont(DisplayFont) : LocalizationDB.GetGameplayFont();
             txt.fontSize = fontSize;
             txt.lineSpacing = 1.08f;
             txt.color = color;
