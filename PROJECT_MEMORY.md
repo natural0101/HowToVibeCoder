@@ -3,3 +3,5 @@
 - DONE (повторный Review P1–P2): все 79 вывесок четырёх этажей и билдеры используют Unbounded-Plate; 4 числовых поля HUD используют моноширинный шрифт, подсказка броска — обычный; старых ссылок 0, компиляция Player/Editor без ошибок, `.meta` не изменены.
 DONE: Floor 2 corridor runner 2K woven PBR maps and four brass seating-bay outlets added; Unity compilation and in-scene visual verification remain pending.
 DONE: Audio Part A removes synthesized SFX layers and beep fallback, adds clean WAV aliases and regression coverage; Roslyn compile verified, live audio pending.
+DONE: Replaced UI click and hover with credited CC0 mouse recordings; remaining Part B foley and standalone verification are outstanding.
+DONE: Replaced remaining 18 Part B SFX with credited CC0/PD source edits, registered new clips and checked WAV levels; listening and standalone verification remain outstanding.
