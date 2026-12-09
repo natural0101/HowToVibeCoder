@@ -329,8 +329,7 @@ namespace HowToVibeCoder.Audio
             { "solder_zap", "solder_sizzle" },
             { "bait_deploy", "macbook_bait" },
             { "slot_win_fanfare", "tarot_cash" },
-            { "toilet_flush", "water_splash" },
-            { "slot_win_jackpot", "tarot_cash" }
+            { "toilet_flush", "water_splash" }
         };
 
         private void DiscoverVoLanguages()

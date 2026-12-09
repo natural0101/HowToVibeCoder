@@ -837,8 +837,8 @@ namespace HowToVibeCoder.Editor
 
                 var stallDoor = doorGo.GetComponent<Floor2StallDoor>();
                 if (stallDoor == null) stallDoor = doorGo.AddComponent<Floor2StallDoor>();
-                // Middle stall (#1) starts wide open (-82° -> 0.85m clear walkable entrance); stalls #0 & #2 openable with [E]!
-                stallDoor.Configure(pivotGo.transform, startOpen: s == 1, openAngleDeg: -82f);
+                // Middle stall (#1) starts ajar (-52° -> walkable entrance while keeping the dark-green door leaf clearly visible); stalls #0 & #2 openable with [E]!
+                stallDoor.Configure(pivotGo.transform, startOpen: s == 1, openAngleDeg: -52f);
                 EditorUtility.SetDirty(stallDoor);
                 EditorUtility.SetDirty(pivotGo.transform);
                 EditorUtility.SetDirty(doorGo);
@@ -1445,7 +1445,14 @@ namespace HowToVibeCoder.Editor
             var cupBody = Part(cup.transform, "Cup", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.085f, 0.07f, 0.085f), cupMat, true);
             cupBody.transform.localRotation = Quaternion.Euler(0, 0, 78);
             Part(cup.transform, "CupLid", PrimitiveType.Cylinder, new Vector3(-0.068f, 0.014f, 0), new Vector3(0.091f, 0.006f, 0.091f), kraft).transform.localRotation = Quaternion.Euler(0, 0, 78);
-            Part(root.transform, "CoffeePuddle", PrimitiveType.Cylinder, new Vector3(7.2f, 0.031f, 12.45f), new Vector3(0.46f, 0.0015f, 0.29f), puddleMat);
+            var spillRoot = new GameObject("CoffeePuddle").transform;
+            spillRoot.SetParent(root.transform, false);
+            spillRoot.localPosition = new Vector3(7.20f, 0.031f, 12.45f);
+            Part(spillRoot, "LobeMain", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.32f, 0.0014f, 0.24f), puddleMat).transform.localRotation = Quaternion.Euler(0, 22f, 0);
+            Part(spillRoot, "LobeTongue", PrimitiveType.Cylinder, new Vector3(-0.14f, 0.0002f, 0.07f), new Vector3(0.22f, 0.0012f, 0.11f), puddleMat).transform.localRotation = Quaternion.Euler(0, -34f, 0);
+            Part(spillRoot, "LobeSplash", PrimitiveType.Cylinder, new Vector3(0.13f, 0.0002f, -0.06f), new Vector3(0.16f, 0.0012f, 0.13f), puddleMat).transform.localRotation = Quaternion.Euler(0, 48f, 0);
+            Part(spillRoot, "DropletA", PrimitiveType.Cylinder, new Vector3(-0.26f, 0.0001f, 0.14f), new Vector3(0.055f, 0.001f, 0.042f), puddleMat);
+            Part(spillRoot, "DropletB", PrimitiveType.Cylinder, new Vector3(0.22f, 0.0001f, -0.14f), new Vector3(0.045f, 0.001f, 0.038f), puddleMat);
 
             Vector3[] sheetPositions = { new Vector3(8.0f, 0.045f, 12.0f), new Vector3(8.35f, 0.05f, 11.8f), new Vector3(11.4f, 0.045f, -9.6f), new Vector3(11.1f, 0.045f, -9.9f) };
             for (int i = 0; i < sheetPositions.Length; i++)
@@ -1457,12 +1464,141 @@ namespace HowToVibeCoder.Editor
             }
 
             var box = Body("HalfOpenPizzaBox", new Vector3(14.5f, 0.045f, 14.4f), 0.3f);
-            Part(box.transform, "BoxBase", PrimitiveType.Cube, Vector3.zero, new Vector3(0.36f, 0.025f, 0.36f), kraft, true);
-            var lid = Part(box.transform, "RaisedLid", PrimitiveType.Cube, new Vector3(0, 0.09f, 0.26f), new Vector3(0.36f, 0.012f, 0.36f), kraft, true);
-            lid.transform.localRotation = Quaternion.Euler(-28f, 0, 0);
-            Part(box.transform, "Pizza", PrimitiveType.Cylinder, new Vector3(0, 0.021f, 0), new Vector3(0.27f, 0.006f, 0.27f), cheese);
-            for (int i = 0; i < 5; i++)
-                Part(box.transform, "Pepperoni_" + i, PrimitiveType.Cylinder, new Vector3(Mathf.Cos(i * 1.25f) * 0.075f, 0.029f, Mathf.Sin(i * 1.25f) * 0.075f), new Vector3(0.035f, 0.002f, 0.035f), pepperoni);
+            box.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
+            Part(box.transform, "BoxBase", PrimitiveType.Cube, Vector3.zero, new Vector3(0.38f, 0.026f, 0.38f), kraft, true);
+            Part(box.transform, "BoxRimBack", PrimitiveType.Cube, new Vector3(0f, 0.022f, 0.18f), new Vector3(0.38f, 0.028f, 0.016f), kraft);
+            Part(box.transform, "BoxRimLeft", PrimitiveType.Cube, new Vector3(-0.18f, 0.022f, 0f), new Vector3(0.016f, 0.028f, 0.36f), kraft);
+            Part(box.transform, "BoxRimRight", PrimitiveType.Cube, new Vector3(0.18f, 0.022f, 0f), new Vector3(0.016f, 0.028f, 0.36f), kraft);
+            var lid = Part(box.transform, "RaisedLid", PrimitiveType.Cube, new Vector3(0, 0.105f, 0.27f), new Vector3(0.38f, 0.012f, 0.38f), kraft, true);
+            lid.transform.localRotation = Quaternion.Euler(-34f, 0, 0);
+            for (int sl = 0; sl < 5; sl++)
+            {
+                float ang = sl * 52f + 18f;
+                var slice = new GameObject("PizzaSlice_" + sl).transform;
+                slice.SetParent(box.transform, false);
+                slice.localRotation = Quaternion.Euler(0f, ang, 0f);
+                Part(slice, "CheeseWedge", PrimitiveType.Cube, new Vector3(0f, 0.021f, 0.055f), new Vector3(0.068f, 0.007f, 0.115f), cheese).transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+                Part(slice, "CrustRim", PrimitiveType.Cube, new Vector3(0f, 0.023f, 0.118f), new Vector3(0.088f, 0.014f, 0.026f), kraft);
+                Part(slice, "PepA", PrimitiveType.Cylinder, new Vector3(-0.014f, 0.026f, 0.062f), new Vector3(0.026f, 0.002f, 0.026f), pepperoni);
+                Part(slice, "PepB", PrimitiveType.Cylinder, new Vector3(0.016f, 0.026f, 0.088f), new Vector3(0.024f, 0.002f, 0.024f), pepperoni);
+            }
+
+            // Ensure all 4 brass floor outlets sit cleanly proud of the ribbed corridor carpet and are visible down the main corridor
+            var brassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_SatinBrass.mat");
+            Vector3[] outletPositions =
+            {
+                new Vector3(-2.35f, 0f, -3.60f),
+                new Vector3( 2.35f, 0f, -3.60f),
+                new Vector3(-2.35f, 0f,  4.80f),
+                new Vector3( 2.35f, 0f,  4.80f)
+            };
+            for (int o = 1; o <= 4; o++)
+            {
+                var outlet = GameObject.Find("OutletBox_" + o);
+                if (outlet == null) continue;
+                outlet.transform.position = outletPositions[o - 1];
+                var bf = outlet.transform.Find("BrassFrame");
+                if (bf != null)
+                {
+                    bf.localPosition = new Vector3(0f, 0.019f, 0f);
+                    bf.localScale = new Vector3(0.34f, 0.010f, 0.28f);
+                    var bmr = bf.GetComponent<MeshRenderer>();
+                    if (bmr != null && brassMat != null)
+                    {
+                        bmr.sharedMaterial = brassMat;
+                        bmr.shadowCastingMode = ShadowCastingMode.On;
+                        bmr.receiveGI = ReceiveGI.LightProbes;
+                    }
+                    GameObjectUtility.SetStaticEditorFlags(bf.gameObject, 0);
+                }
+                for (int cIdx = 0; cIdx < outlet.transform.childCount; cIdx++)
+                {
+                    var child = outlet.transform.GetChild(cIdx);
+                    if (child.name == "BrassFrame") continue;
+                    var cp = child.localPosition;
+                    if (cp.y < 0.024f) cp.y = 0.0245f;
+                    child.localPosition = cp;
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject, 0);
+                }
+                EditorUtility.SetDirty(outlet);
+            }
+
+            // Replace flat Meeting Room TV colored rectangles with crisp high-contrast code/observability display
+            foreach (var holderName in new[] { "Meeting_SlideHeader", "Meeting_SlideChart1", "Meeting_SlideChart2", "Meeting_SlideChart3" })
+            {
+                var ph = GameObject.Find(holderName);
+                if (ph != null) ph.SetActive(false);
+            }
+            var screenDisplay = GameObject.Find("Meeting_ScreenDisplay");
+            if (screenDisplay != null)
+            {
+                string tvMatPath = PbrMatDir + "/PBR_MeetingScreenSlide.mat";
+                var tvMat = AssetDatabase.LoadAssetAtPath<Material>(tvMatPath);
+                if (tvMat == null)
+                {
+                    tvMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                    AssetDatabase.CreateAsset(tvMat, tvMatPath);
+                }
+                var slideTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Decals/cad_monitor_wide_ru.png")
+                            ?? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/UI/MonitorScreens/screen_noc_server_telemetry.png");
+                if (slideTex != null)
+                {
+                    tvMat.SetTexture("_BaseMap", slideTex);
+                    tvMat.SetColor("_BaseColor", Color.white);
+                    tvMat.EnableKeyword("_EMISSION");
+                    tvMat.SetTexture("_EmissionMap", slideTex);
+                    tvMat.SetColor("_EmissionColor", new Color(0.85f, 0.85f, 0.85f, 1f));
+                    tvMat.SetFloat("_Smoothness", 0.25f);
+                    EditorUtility.SetDirty(tvMat);
+                }
+                var tvQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                tvQuad.name = "Meeting_ScreenSlideQuad";
+                tvQuad.transform.SetParent(root.transform, false);
+                tvQuad.transform.position = screenDisplay.transform.position + new Vector3(0f, 0f, 0.015f);
+                tvQuad.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                tvQuad.transform.localScale = new Vector3(1.68f, 0.90f, 1f);
+                UnityEngine.Object.DestroyImmediate(tvQuad.GetComponent<Collider>());
+                var tvMr = tvQuad.GetComponent<MeshRenderer>();
+                tvMr.sharedMaterial = tvMat;
+                tvMr.receiveGI = ReceiveGI.LightProbes;
+                GameObjectUtility.SetStaticEditorFlags(tvQuad, 0);
+            }
+
+            // Apply crisp woven broadloom texture to Meeting_CarpetRug (visible 4x7 tile density)
+            var meetingRug = GameObject.Find("Meeting_CarpetRug");
+            var broadloomCarpet = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_OfficeCarpet.mat");
+            if (meetingRug != null && broadloomCarpet != null)
+            {
+                string rugMatPath = PbrMatDir + "/PBR_MeetingRug.mat";
+                var rugMat = AssetDatabase.LoadAssetAtPath<Material>(rugMatPath);
+                if (rugMat == null)
+                {
+                    rugMat = new Material(broadloomCarpet);
+                    AssetDatabase.CreateAsset(rugMat, rugMatPath);
+                }
+                rugMat.SetTexture("_BaseMap", broadloomCarpet.GetTexture("_BaseMap"));
+                if (broadloomCarpet.HasProperty("_BumpMap")) rugMat.SetTexture("_BumpMap", broadloomCarpet.GetTexture("_BumpMap"));
+                rugMat.SetColor("_BaseColor", new Color(0.56f, 0.53f, 0.49f, 1f));
+                rugMat.SetTextureScale("_BaseMap", new Vector2(4.5f, 7.5f));
+                if (rugMat.HasProperty("_BumpMap")) rugMat.SetTextureScale("_BumpMap", new Vector2(4.5f, 7.5f));
+                if (rugMat.HasProperty("_BumpScale")) rugMat.SetFloat("_BumpScale", 0.75f);
+                EditorUtility.SetDirty(rugMat);
+
+                var rugMr = meetingRug.GetComponent<MeshRenderer>();
+                if (rugMr != null)
+                {
+                    rugMr.sharedMaterial = rugMat;
+                    EditorUtility.SetDirty(rugMr);
+                }
+            }
+
+            // Keep КУХНЯ / КОФЕ-ПОИНТ clear of the vertical window mullion
+            var kitchenSign = GameObject.Find("Sign_Kitchen_Back");
+            if (kitchenSign != null)
+            {
+                kitchenSign.transform.position = new Vector3(16.45f, 2.92f, 17.8f);
+                EditorUtility.SetDirty(kitchenSign);
+            }
 
             var sign = Body("MemoryLeakWarningSign", new Vector3(7.8f, 0.31f, 12.2f), 1.2f);
             for (int i = 0; i < 2; i++)
@@ -1472,7 +1608,7 @@ namespace HowToVibeCoder.Editor
                 board.transform.localRotation = Quaternion.Euler(-direction * 15f, 0, 0);
                 var label = new GameObject("WarningText");
                 label.transform.SetParent(board.transform, false);
-                label.transform.localPosition = new Vector3(0, 0.04f, direction * 0.56f);
+                label.transform.localPosition = new Vector3(0, 0.04f, direction * 0.78f);
                 label.transform.localRotation = direction > 0 ? Quaternion.Euler(0, 180f, 0) : Quaternion.identity;
                 label.transform.localScale = new Vector3(1f / 0.36f, 1f / 0.61f, 1f / 0.018f);
                 var text = label.AddComponent<TextMesh>();
@@ -1483,6 +1619,7 @@ namespace HowToVibeCoder.Editor
                 text.fontStyle = FontStyle.Bold;
                 text.characterSize = 0.0055f;
                 text.color = Color.black;
+                if (direction > 0f) label.SetActive(false); // Prevent GUI/Text Shader back-face bleed inside A-frame gap; keep front & side crisp
             }
 
             var robot = Body("Floor2RobotVacuum", new Vector3(0, 0.10f, -4f), 4.2f);
@@ -1497,7 +1634,16 @@ namespace HowToVibeCoder.Editor
         public static void BakeAndCaptureLivingCorridor()
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var pivot1 = GameObject.Find("WC_StallDoorPivot_1");
+            var door1 = GameObject.Find("WC_StallDoor_1")?.GetComponent<Floor2StallDoor>();
+            if (pivot1 != null && door1 != null)
+            {
+                door1.Configure(pivot1.transform, startOpen: true, openAngleDeg: -52f);
+                EditorUtility.SetDirty(door1);
+                EditorUtility.SetDirty(pivot1.transform);
+            }
             BuildLivingCorridorProps();
+            BuildBakedArchitecturalLighting();
             ConfigureStaticGI();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -1506,17 +1652,13 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             CaptureLivingCorridor();
+            CaptureScreenshots();
         }
 
         [MenuItem("Tools/HowToVibeCoder/Capture Living Corridor and Main")]
         public static void CaptureLivingCorridorAndMain()
         {
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            BuildLivingCorridorProps();
-            ConfigureStaticGI();
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             CaptureLivingCorridor();
             CaptureScreenshots();
         }
@@ -1536,9 +1678,9 @@ namespace HowToVibeCoder.Editor
             var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
             try
             {
-                var pos = new Vector3(3.9f, 1.8f, 9.7f);
-                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(new Vector3(8.0f, 0.45f, 12.3f) - pos));
-                camera.fieldOfView = 65f;
+                var pos = new Vector3(6.65f, 1.02f, 11.15f);
+                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(new Vector3(7.70f, 0.36f, 12.25f) - pos));
+                camera.fieldOfView = 52f;
                 camera.aspect = 16f / 9f;
                 camera.targetTexture = rt;
                 camera.Render();
@@ -1944,17 +2086,17 @@ namespace HowToVibeCoder.Editor
             settings.bakedGI = true;
             settings.realtimeGI = false;
             settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
-            settings.lightmapResolution = 16f;
+            settings.lightmapResolution = 18f;
             settings.lightmapMaxSize = 2048;
             settings.lightmapPadding = 4;
             settings.directSampleCount = 32;
-            settings.indirectSampleCount = 128;
+            settings.indirectSampleCount = 192;
             settings.environmentSampleCount = 64;
             settings.maxBounces = 2;
-            settings.ao = true;
-            settings.aoMaxDistance = 0.30f;
-            settings.aoExponentIndirect = 0.22f;
-            settings.aoExponentDirect = 0.08f;
+            settings.ao = false;
+            settings.aoMaxDistance = 0.25f;
+            settings.aoExponentIndirect = 0f;
+            settings.aoExponentDirect = 0f;
             settings.denoiserTypeDirect = LightingSettings.DenoiserType.Optix;
             settings.denoiserTypeIndirect = LightingSettings.DenoiserType.Optix;
             settings.denoiserTypeAO = LightingSettings.DenoiserType.Optix;
@@ -2166,7 +2308,7 @@ namespace HowToVibeCoder.Editor
             // 3. Executive Meeting Room
             Shot("f2_stanley_meeting_after.png",  new Vector3( 5.0f, 1.95f, 0.6f),  new Vector3( 7.3f, 1.10f, -7.2f), 68f);
             // 4. Restroom / WC with LIVE planar mirror reflections + marble porcelain + bright 4000K lighting!
-            Shot("f2_stanley_restroom_after.png", new Vector3(-6.3f, 1.85f, -12.6f),new Vector3(-9.8f, 1.15f, -7.8f), 70f, renderPlanarMirrors: true);
+            Shot("f2_stanley_restroom_after.png", new Vector3(-6.70f, 1.80f, -12.35f),new Vector3(-9.35f, 1.22f, -8.35f), 74f, renderPlanarMirrors: true);
 
             camera.transform.SetPositionAndRotation(origPos, origRot);
             camera.fieldOfView = origFov;

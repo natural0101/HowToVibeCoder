@@ -1756,6 +1756,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: d263965cbe264ec4b324c57cd3525b44, type: 3}
   - Key: SFX/slot_win_fanfare
     Clip: {fileID: 8300000, guid: e59f44b46a4b47afae4a4033e71651b2, type: 3}
+  - Key: SFX/slot_win_jackpot
+    Clip: {fileID: 8300000, guid: b167b5d292a3fc24baa2109c01866601, type: 3}
   - Key: SFX/ui_click
     Clip: {fileID: 8300000, guid: 91144bf1f9632384db1c32c4073745bb, type: 3}
   - Key: SFX/ui_hover

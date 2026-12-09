@@ -208,9 +208,9 @@ namespace HowToVibeCoder.Core
         private static readonly Dictionary<string, Font> FontCache =
             new Dictionary<string, Font>(StringComparer.OrdinalIgnoreCase);
 
-        public static Font LoadFontOrBuiltin(string preferredFileName = "Bitter-Medium.ttf")
+        public static Font LoadFontOrBuiltin(string preferredFileName = "03_Golos_Text.ttf")
         {
-            if (string.IsNullOrWhiteSpace(preferredFileName)) preferredFileName = "Bitter-Medium.ttf";
+            if (string.IsNullOrWhiteSpace(preferredFileName)) preferredFileName = "03_Golos_Text.ttf";
             if (FontCache.TryGetValue(preferredFileName, out var cached) && cached != null)
             {
                 return cached;

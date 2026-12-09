@@ -46,11 +46,7 @@ namespace HowToVibeCoder.Floor2
         [SerializeField] private Transform[] driveWheels = Array.Empty<Transform>();
 
         private Rigidbody _rb;
-        private AudioSource _localAudio;
         private MaterialPropertyBlock _ledBlock;
-        private AudioClip _happyChirpClip;
-        private AudioClip _startledChirpClip;
-        private AudioClip _softBumperClickClip;
 
         private float _targetYaw;
         private float _avoidTurnCooldown;
@@ -99,16 +95,7 @@ namespace HowToVibeCoder.Floor2
                 _hasBumperRest = true;
             }
 
-            _localAudio = GetComponent<AudioSource>();
-            if (_localAudio == null) _localAudio = gameObject.AddComponent<AudioSource>();
-            _localAudio.playOnAwake = false;
-            _localAudio.spatialBlend = 1f;
-            _localAudio.minDistance = 1.2f;
-            _localAudio.maxDistance = 14f;
-            _localAudio.volume = 0.65f;
-
             _targetYaw = transform.eulerAngles.y;
-            BuildProceduralChirps();
             ApplyLedVisual(PatrolLedColor, 1.35f);
         }
 
@@ -238,7 +225,7 @@ namespace HowToVibeCoder.Floor2
                 {
                     _backupTimer = 0.22f;
                     _bumperRecoil = 0.012f;
-                    PlayChirp(_softBumperClickClip, 0.32f, 1.0f);
+                    PlayChirp("land_thud", 0.32f, 1.15f);
                 }
             }
         }
@@ -344,7 +331,7 @@ namespace HowToVibeCoder.Floor2
                     _backupTimer = 0.16f;
                     _bumperRecoil = 0.014f;
                     TriggerLedAlert(AvoidLedColor, 0.45f);
-                    PlayChirp(_softBumperClickClip, 0.28f, 0.96f);
+                    PlayChirp("land_thud", 0.28f, 1.15f);
                 }
             }
         }
@@ -353,23 +340,17 @@ namespace HowToVibeCoder.Floor2
         {
             if (_bumpChirpTimer > 0f) return;
             _bumpChirpTimer = bumpChirpCooldown;
-            AudioClip clip = startled ? _startledChirpClip : _happyChirpClip;
+            string sfxName = startled ? "ui_click" : "ui_hover";
             float pitch = UnityEngine.Random.Range(0.95f, 1.07f);
-            PlayChirp(clip, 0.78f, pitch);
+            PlayChirp(sfxName, 0.78f, pitch);
         }
 
-        private void PlayChirp(AudioClip clip, float volumeScale, float pitch)
+        private void PlayChirp(string clipName, float volumeScale, float pitch)
         {
-            if (clip == null) return;
+            if (string.IsNullOrEmpty(clipName)) return;
             if (StudioAudioSystem.Instance != null)
             {
-                StudioAudioSystem.Instance.PlaySfxAtPoint(clip, transform.position, volumeScale, pitch);
-                return;
-            }
-            if (_localAudio != null)
-            {
-                _localAudio.pitch = pitch;
-                _localAudio.PlayOneShot(clip, volumeScale);
+                StudioAudioSystem.Instance.PlaySfxAtPoint(clipName, transform.position, volumeScale, pitch);
             }
         }
 
@@ -400,63 +381,6 @@ namespace HowToVibeCoder.Floor2
             _ledBlock.SetColor(BaseColorId, color);
             _ledBlock.SetColor(EmissionColorId, color * emissionBoost);
             ledRingRenderer.SetPropertyBlock(_ledBlock);
-        }
-
-        private void BuildProceduralChirps()
-        {
-            _happyChirpClip = CreateToneSequenceClip("vacuum_chirp_happy", 0.24f, (t) =>
-            {
-                // Crisp friendly ascending two-note robot beep (880 Hz -> 1318 Hz)
-                if (t < 0.095f)
-                {
-                    float env = Mathf.Sin((t / 0.095f) * Mathf.PI);
-                    return Mathf.Sin(2f * Mathf.PI * 880f * t) * env * 0.65f;
-                }
-                if (t >= 0.115f)
-                {
-                    float localT = t - 0.115f;
-                    float env = Mathf.Sin(Mathf.Clamp01(localT / 0.125f) * Mathf.PI);
-                    return Mathf.Sin(2f * Mathf.PI * 1318.5f * localT) * env * 0.72f;
-                }
-                return 0f;
-            });
-
-            _startledChirpClip = CreateToneSequenceClip("vacuum_chirp_startled", 0.28f, (t) =>
-            {
-                // Descending startled robot chirp (1180 Hz -> 520 Hz)
-                float env = Mathf.Exp(-t * 8.5f) * Mathf.Clamp01(t / 0.01f);
-                float freq = Mathf.Lerp(1180f, 520f, Mathf.Clamp01(t / 0.22f));
-                float mod = 1f + 0.12f * Mathf.Sin(2f * Mathf.PI * 36f * t);
-                return Mathf.Sin(2f * Mathf.PI * freq * mod * t) * env * 0.78f;
-            });
-
-            _softBumperClickClip = CreateToneSequenceClip("vacuum_bumper_click", 0.09f, (t) =>
-            {
-                float env = Mathf.Exp(-t * 42f);
-                return Mathf.Sin(2f * Mathf.PI * 640f * t) * env * 0.45f;
-            });
-        }
-
-        private void OnDestroy()
-        {
-            if (_happyChirpClip != null) Destroy(_happyChirpClip);
-            if (_startledChirpClip != null) Destroy(_startledChirpClip);
-            if (_softBumperClickClip != null) Destroy(_softBumperClickClip);
-        }
-
-        private static AudioClip CreateToneSequenceClip(string name, float durationSeconds, Func<float, float> sampleFn)
-        {
-            const int sampleRate = 22050;
-            int samplesCount = Mathf.Max(256, Mathf.RoundToInt(sampleRate * durationSeconds));
-            float[] data = new float[samplesCount];
-            for (int i = 0; i < samplesCount; i++)
-            {
-                float t = i / (float)sampleRate;
-                data[i] = Mathf.Clamp(sampleFn(t), -0.95f, 0.95f);
-            }
-            var clip = AudioClip.Create(name, samplesCount, 1, sampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
         }
     }
 }

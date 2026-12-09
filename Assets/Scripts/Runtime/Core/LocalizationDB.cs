@@ -194,7 +194,7 @@ namespace HowToVibeCoder.Core
         public static Font GetWorldFont()
         {
             EnsureInitialized();
-            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSerifCJKsc-Regular.otf" : "Podkova-SemiBold.ttf");
+            return RuntimeModelLoader.LoadFontOrBuiltin(IsZh ? "NotoSerifCJKsc-Regular.otf" : "01_Unbounded.ttf");
         }
 
         public static Font GetDisplayFont(Font latinFallback = null)

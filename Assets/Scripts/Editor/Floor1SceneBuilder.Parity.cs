@@ -1369,7 +1369,7 @@ namespace HowToVibeCoder.Editor
                 label.rectTransform.SetParent(rt,false);
                 label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;
                 label.rectTransform.offsetMin=new Vector2(10,4);label.rectTransform.offsetMax=new Vector2(-10,-4);
-                label.font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Podkova-SemiBold.ttf");
+                label.font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/01_Unbounded.ttf");
                 label.text=key.Contains("arcana")?"☾\nA R C A N A":caption;
                 label.resizeTextForBestFit=true;label.resizeTextMaxSize=Mathf.RoundToInt(Mathf.Min(rt.sizeDelta.y*.72f,rt.sizeDelta.x*.16f));
                 label.alignment=TextAnchor.MiddleCenter;label.color=new Color32(255,218,152,255);

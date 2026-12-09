@@ -883,10 +883,10 @@ namespace HowToVibeCoder.UI
 
             // Live type keeps the wordmark crisp at both supported resolutions.
             var titleLead = CreateIndieText(root.transform, "TitleLead", "HOW TO", 33,
-                IndieCream, new Vector2(62f, -39f), new Vector2(466f, 48f), overrideFont: RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
+                IndieCream, new Vector2(62f, -39f), new Vector2(466f, 48f), overrideFont: LocalizationDB.GetDisplayFont());
             var title = CreateIndieText(root.transform, "TitleLogoWordmark",
                 "VIBE\n<color=#D4484D>CODER</color>", 58, IndieCream,
-                new Vector2(58f, -80f), new Vector2(474f, 128f), overrideFont: RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
+                new Vector2(58f, -80f), new Vector2(474f, 128f), overrideFont: LocalizationDB.GetDisplayFont());
             title.lineSpacing = 0.88f;
             title.supportRichText = true;
             foreach (var wordmark in new[] { titleLead, title })
@@ -1325,7 +1325,7 @@ namespace HowToVibeCoder.UI
             // Bottom-right weapon + ammo readout
             _hudWeaponText = CreateIndieText(root.transform, "HudWeapon", "",
                 24, IndieCream, new Vector2(-38f, 32f), new Vector2(520f, 42f),
-                TextAnchor.MiddleRight, new Vector2(1f, 0f), new Vector2(1f, 0f), heavy: true);
+                TextAnchor.MiddleRight, new Vector2(1f, 0f), new Vector2(1f, 0f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
 
             // Top-left: SINGLE clean 2026 Indie dark-ink Objective Card (no stacked double boxes, no duplicate "Цель:")
             var objCard = CreateBox(root.transform, "ObjectiveCard", new Vector2(24f, -22f), new Vector2(436f, 118f),
@@ -1395,7 +1395,7 @@ namespace HowToVibeCoder.UI
             mOut.effectDistance = new Vector2(2f, -2f);
             _meters = CreateIndieText(_hudMetersPill.transform, "Metrics", "", 15, IndieAmber,
                 new Vector2(12f, 0f), new Vector2(336f, 30f), TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
             _hudMetersPill.SetActive(false);
 
             // Top-right Style Rank + Cash Multiplier + TechDebt pill
@@ -1422,7 +1422,7 @@ namespace HowToVibeCoder.UI
             pgOut.effectDistance = new Vector2(1.8f, -1.8f);
             _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", "[P] ПЕЙДЖЕР", 13, IndieEmerald,
                 new Vector2(0f, 0f), new Vector2(194f, 24f), TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
             _hudPagerPill.SetActive(false);
 
             // Co-op HUD Teammate Strip + Local Voice Pill (STRICTLY hidden in Solo!)
@@ -1559,7 +1559,7 @@ namespace HowToVibeCoder.UI
 
             _hudConsumableHint = CreateIndieText(parent, "HudConsumableHint", "", 18, IndieCream,
                 new Vector2(30f, 104f), new Vector2(350f, 26f), TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.zero, heavy: false);
+                Vector2.zero, Vector2.zero, overrideFont: LocalizationDB.GetMonoFont(), heavy: false);
             _hudConsumableHint.raycastTarget = false;
             _hudConsumableHint.gameObject.SetActive(false);
 
@@ -3976,7 +3976,7 @@ namespace HowToVibeCoder.UI
             badge.GetComponent<Image>().raycastTarget = false;
             CreateIndieText(badge.transform, "SlotBadgeLetters", "HR", 43,
                 new Color32(249, 214, 126, 255), Vector2.zero, new Vector2(108f, 58f),
-                TextAnchor.MiddleCenter, mid, mid, RuntimeModelLoader.LoadFontOrBuiltin("Bitter-Black.ttf"));
+                TextAnchor.MiddleCenter, mid, mid, LocalizationDB.GetDisplayFont());
 
             // 1. TOP DARK PLUM VELVET HEADER PLATE (measured exact anchors inside slot_cabinet_777.png)
             var headerArea = new GameObject("SlotHeaderPlate");
@@ -4807,14 +4807,14 @@ namespace HowToVibeCoder.UI
             pillTime.GetComponent<Image>().raycastTarget = false;
             _pauseTimeCellText = CreateIndieText(pillTime.transform, "Lbl", LocalizationDB.Format("СМЕНА {0:00}:{1:00}", 0, 0),
                 15, IndieAmber, new Vector2(-2f, 2f), new Vector2(124f, 30f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
 
             var pillCash = CreateIndieSliced(metaRow.transform, "PillCash", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
                 new Vector2(348f, 0f), new Vector2(124f, 44f), Vector2.up, Vector2.up, Vector2.up);
             pillCash.GetComponent<Image>().raycastTarget = false;
             _pauseCashCellText = CreateIndieText(pillCash.transform, "Lbl", LocalizationDB.Format("КАССА ${0}", 0),
                 15, new Color32(108, 236, 146, 255), new Vector2(-2f, 2f), new Vector2(110f, 30f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
 
             float bx = 36f;
             float bw = 462f;
@@ -6287,7 +6287,7 @@ namespace HowToVibeCoder.UI
 
             return CreateIndieText(pill.transform, "Value", initialValue, valSize, valueColor,
                 new Vector2(-2f, 2f), new Vector2(pillW - 16f, 34f), TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
         }
 
         private void RefreshVictoryScreen()

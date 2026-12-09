@@ -132,11 +132,11 @@ namespace HowToVibeCoder.Editor
                 EditorApplication.EnterPlaymode();
                 await WaitUntil(() => Application.isPlaying && A != null && G != null, 60, "Audio scene did not enter Play Mode");
                 await Delay(150);
-                Check(A.MasterVolume == .9f && A.MusicVolume == .45f && A.SfxVolume == 0f && A.VoiceVolume == 1f, "Nonfinite and out-of-range stored volumes normalize on load");
+                Check(A.MasterVolume == .82f && A.MusicVolume == .55f && A.SfxVolume == 0f && A.VoiceVolume == 1f, "Nonfinite and out-of-range stored volumes normalize on load");
                 A.MasterVolume = float.NegativeInfinity; A.MusicVolume = float.NaN; A.SfxVolume = 10; A.VoiceVolume = -1;
                 A.SaveVolumePrefs();
-                Check(PlayerPrefs.GetFloat(keys[0]) == .9f && PlayerPrefs.GetFloat(keys[1]) == .45f && PlayerPrefs.GetFloat(keys[2]) == 1f && PlayerPrefs.GetFloat(keys[3]) == 0f, "Save writes only finite clamped volumes");
-                A.MasterVolume = .9f; A.MusicVolume = .45f; A.SfxVolume = .85f; A.VoiceVolume = .95f;
+                Check(PlayerPrefs.GetFloat(keys[0]) == .82f && PlayerPrefs.GetFloat(keys[1]) == .55f && PlayerPrefs.GetFloat(keys[2]) == 1f && PlayerPrefs.GetFloat(keys[3]) == 0f, "Save writes only finite clamped volumes");
+                A.MasterVolume = .82f; A.MusicVolume = .55f; A.SfxVolume = .85f; A.VoiceVolume = .95f;
                 LocalizationDB.SetLanguage("ru"); G.SetScreen(GameScreen.Playing, true);
                 A.PlaySfx("office_ambient_loop", .25f, .6f);
                 var first = Sources2.First(s => s.isPlaying && s.clip.name == "office_ambient_loop");
@@ -149,7 +149,7 @@ namespace HowToVibeCoder.Editor
                 first.Stop(); second.Stop();
                 var loadSfx = typeof(StudioAudioSystem).GetMethod("LoadSfxClip", BindingFlags.NonPublic | BindingFlags.Instance);
                 var loadExact = typeof(StudioAudioSystem).GetMethod("TryLoadSfxExact", BindingFlags.NonPublic | BindingFlags.Static);
-                foreach (string name in new[] { "belt_whip", "galley_whack", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch" })
+                foreach (string name in new[] { "belt_whip", "galley_whack", "slot_win_jackpot", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch" })
                 {
                     var source = (AudioClip)loadExact.Invoke(null, new object[] { name });
                     if (source == null && (name.EndsWith("_02") || name.EndsWith("_03"))) continue;

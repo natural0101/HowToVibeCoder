@@ -19,7 +19,7 @@ LightingSettings:
   m_LightmapMaxSize: 2048
   m_LightmapSizeFixed: 0
   m_UseMipmapLimits: 1
-  m_BakeResolution: 16
+  m_BakeResolution: 18
   m_Padding: 4
   m_LightmapCompression: 3
   m_LightmapPackingMode: 0
@@ -28,10 +28,10 @@ LightingSettings:
   m_XAtlasBruteForce: 0
   m_XAtlasBlockAlign: 0
   m_XAtlasRepackUnderutilizedLightmaps: 1
-  m_AO: 1
-  m_AOMaxDistance: 0.3
-  m_CompAOExponent: 0.22
-  m_CompAOExponentDirect: 0.08
+  m_AO: 0
+  m_AOMaxDistance: 0.25
+  m_CompAOExponent: 0
+  m_CompAOExponentDirect: 0
   m_ExtractAO: 0
   m_MixedBakeMode: 1
   m_LightmapsBakeMode: 1
@@ -46,7 +46,7 @@ LightingSettings:
   m_PVRCulling: 1
   m_PVRSampling: 1
   m_PVRDirectSampleCount: 32
-  m_PVRSampleCount: 128
+  m_PVRSampleCount: 256
   m_PVREnvironmentSampleCount: 64
   m_PVREnvironmentReferencePointCount: 2048
   m_LightProbeSampleCountMultiplier: 4
