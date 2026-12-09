@@ -7,6 +7,7 @@ using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
 using HowToVibeCoder.Soul;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -214,6 +215,9 @@ namespace HowToVibeCoder.UI
         private Text _dossierLeadText;
         private Text _dossierOpt1Text;
         private Text _dossierOpt2Text;
+        private readonly GameObject[] _dossierPages = new GameObject[5];
+        private readonly Button[] _dossierTabs = new Button[5];
+        private int _dossierTab;
 
         // Victory & Knockout dynamic texts
         private RawImage _victoryPosterImage;
@@ -419,6 +423,7 @@ namespace HowToVibeCoder.UI
             }
             string settingsIp = _coopIpInput ? _coopIpInput.text : null;
             string lobbyIp = _lobbyIpInput ? _lobbyIpInput.text : null;
+            int dossierTab = _dossierTab;
             WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);
             GameScreen cur = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentScreen : GameScreen.MainMenu;
             RefreshActiveFonts();
@@ -436,6 +441,7 @@ namespace HowToVibeCoder.UI
             if (_coopIpInput && settingsIp != null) _coopIpInput.SetTextWithoutNotify(settingsIp);
             if (_lobbyIpInput && lobbyIp != null) _lobbyIpInput.SetTextWithoutNotify(lobbyIp);
             HandleScreenChanged(cur);
+            if (cur == GameScreen.EscapeDossier) SelectDossierTab(dossierTab);
         }
 
         private void HandleScreenChanged(GameScreen screen)
@@ -512,6 +518,7 @@ namespace HowToVibeCoder.UI
             }
             else if (screen == GameScreen.EscapeDossier)
             {
+                SelectDossierTab(0);
                 RefreshDossierTexts();
             }
             else if (screen == GameScreen.Contracts)
@@ -4708,9 +4715,12 @@ namespace HowToVibeCoder.UI
             _panels[GameScreen.EscapeDossier] = root;
 
             AddSubtleCardTexture(root.transform,"UI","archive_desk_bg.png",1);
-            var paper = CreateBox(root.transform, "ManilaPaper", Vector2.zero, new Vector2(720,976),
+            var folder = CreateBox(root.transform, "ManilaPaper", Vector2.zero, new Vector2(720,976),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Color.clear);
-            AddSubtleCardTexture(paper.transform, "UI", "archive_folder_sheet.png", 1f);
+            AddSubtleCardTexture(folder.transform, "UI", "archive_folder_sheet.png", 1f);
+            var paper = CreateBox(folder.transform, "DossierPage_0", Vector2.zero, new Vector2(720, 976),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            _dossierPages[0] = paper;
 
             CreateText(paper.transform, "DossierHeader", LocalizationDB.T("ЭТАЖ 01 — БАШНЯ «ЭНТРОПИК»", "FLOOR 01 — ENTROPIC TOWER"),
                 19, new Color32(96, 78, 62, 255), new Vector2(88f, -44f), new Vector2(540f, 30f), TextAnchor.MiddleLeft, true);
@@ -4743,6 +4753,64 @@ namespace HowToVibeCoder.UI
             CreateText(paper.transform, "SignOff",
                 LocalizationDB.T("УВИДИМСЯ НА ВТОРОМ ЭТАЖЕ, КОММЕРС...", "SEE YOU ON FLOOR TWO, FOUNDER..."),
                 20, ColSepiaInk, new Vector2(-84f, 54f), new Vector2(590,56), TextAnchor.MiddleRight, true, anchorBottomRight: true);
+
+            var left = new Vector2(0f, 0.5f);
+            var tabs = CreateBox(folder.transform, "DossierTabs", new Vector2(-8f, 52f), new Vector2(226f, 400f),
+                left, left, new Vector2(1f, 0.5f), Color.clear);
+            string[] labels = { "Акт", "Переписка", "Досье HR", "Коллекция", "Словарь" };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int tab = i;
+                _dossierTabs[i] = CreateIndieStickerButton(tabs.transform, "DossierTab_" + i, LocalizationDB.Tr(labels[i]),
+                    "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk, new Vector2(0f, -72f * i),
+                    new Vector2(226f, 68f), () => SelectDossierTab(tab), fontSize: 20, align: TextAnchor.MiddleCenter);
+            }
+
+            BuildDossierPage(folder.transform, 1, "Переписка цеха", "Стойка B12 и кулер",
+                "Петрович", "«В девяносто восьмом я для «ЭНТРОПИК» собрал отладчиков Jabba-98. Лапы приделал, чтобы по стойке лазили. Теперь как B12 перегреется — весь выводок у кулера.»",
+                "@buhgalter (инвентаризация)", "«Я их со счёта списать не могу, Петрович. Сдавайте в Баг-трекер: он считывает номер платы и платит за возврат. Новая плата всё равно дороже.»");
+            BuildDossierPage(folder.transform, 2, "Таро-досье HR", "Личный конверт Вероники",
+                "Для внутреннего пользования", "Копию наверх не посылать.",
+                "ЗАПИСЬ ВЕРОНИКИ", "Пока Босс был в отъезде, карты для собеседований раскладывала я. Типы MBTI вписаны моей рукой. Приказ о найме лежит в запечатанной папке под бархатом. За каждую освобождённую ставку наверху бухгалтерия начисляет мне премию.");
+            BuildDossierPage(folder.transform, 3, "Картотека", "Джаба-жаба",
+                "ИЗ ЛИЧНОГО ДЕЛА", "Справка цеха: материализовавшиеся баги из перегретых стоек, сбегающие через вентиляцию серверной.",
+                "ТАКТИКА ОТЛОВА", "Лови голыми руками [E] и сдавай в Баг-трекер у стойки.");
+            BuildDossierPage(folder.transform, 4, "Словарь цеха", "Техдолг (Шкала TD)",
+                "НА ЯЗЫКЕ ЦЕХА", "Косяки цеха в общаке",
+                "Опенспейс", "Когда техдолг достигает 100%, на этаже начинается авария. Примени хотфикс в серверной.");
+            SelectDossierTab(0);
+        }
+
+        private void BuildDossierPage(Transform folder, int tab, string title, string subject,
+            string firstHeading, string firstBody, string secondHeading, string secondBody)
+        {
+            var page = CreateBox(folder, "DossierPage_" + tab, Vector2.zero, new Vector2(720f, 976f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
+            _dossierPages[tab] = page;
+            CreateText(page.transform, "PageTitle", LocalizationDB.Tr(title), 25, ColStampRed,
+                new Vector2(68f, -78f), new Vector2(490f, 62f), TextAnchor.MiddleLeft, true);
+            CreateText(page.transform, "Subject", LocalizationDB.Tr(subject), 37, ColSepiaInk,
+                new Vector2(68f, -176f), new Vector2(584f, 122f), TextAnchor.MiddleLeft, true);
+            CreateText(page.transform, "FirstHeading", LocalizationDB.Tr(firstHeading), 22, ColStampRed,
+                new Vector2(68f, -334f), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true);
+            CreateText(page.transform, "FirstBody", LocalizationDB.Tr(firstBody), 24, ColSepiaInk,
+                new Vector2(68f, -402f), new Vector2(584f, 181f), TextAnchor.UpperLeft, false);
+            CreateText(page.transform, "SecondHeading", LocalizationDB.Tr(secondHeading), 22, ColStampRed,
+                new Vector2(68f, -603f), new Vector2(584f, 54f), TextAnchor.MiddleLeft, true);
+            CreateText(page.transform, "SecondBody", LocalizationDB.Tr(secondBody), 24, ColSepiaInk,
+                new Vector2(68f, -673f), new Vector2(584f, 233f), TextAnchor.UpperLeft, false);
+        }
+
+        public void SelectDossierTab(int tab)
+        {
+            if (tab < 0 || tab >= _dossierPages.Length) return;
+            _dossierTab = tab;
+            for (int i = 0; i < _dossierPages.Length; i++)
+            {
+                bool selected = i == tab;
+                _dossierPages[i].SetActive(selected);
+                ShellTheme.SetButton(_dossierTabs[i], selected);
+            }
         }
 
         private void RefreshDossierTexts()
@@ -4775,6 +4843,7 @@ namespace HowToVibeCoder.UI
 
         private void UpdateDossierHotkeys()
         {
+            if (_dossierTab != 0) return; // A verdict only belongs to the signed act.
             if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
                 GameStateManager.Instance?.ApplyBossVerdict(AgentVerdict.Contained);
             else if (GameInput.GetKeyDown(KeyCode.Alpha2) || GameInput.GetKeyDown(KeyCode.Keypad2))
@@ -5617,9 +5686,14 @@ namespace HowToVibeCoder.UI
                         gsm.StartNewShift(false);
                     }
                 },
-                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.6f, align: TextAnchor.MiddleCenter);
+                iconFile: "indie_icon_play.png", fontSize: 25, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft);
             _lobbyStartBtnBg = startBtn.GetComponent<Image>();
             _lobbyStartBtnLabel = startBtn.transform.Find("Label")?.GetComponent<Text>();
+            _lobbyStartBtnLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _lobbyStartBtnLabel.verticalOverflow = VerticalWrapMode.Truncate;
+            _lobbyStartBtnLabel.resizeTextForBestFit = true;
+            _lobbyStartBtnLabel.resizeTextMinSize = 17;
+            _lobbyStartBtnLabel.resizeTextMaxSize = 25;
         }
 
         private void CloseCoopLobbyToMenu()
@@ -5702,7 +5776,7 @@ namespace HowToVibeCoder.UI
                 if (hasMember)
                 {
                     var m = roster[i];
-                    string name = string.IsNullOrWhiteSpace(m.DisplayName) ? $"Player #{m.PlayerId}" : m.DisplayName;
+                    string name = string.IsNullOrWhiteSpace(m.DisplayName) ? LocalizationDB.Format("Игрок №{0}", m.PlayerId) : m.DisplayName;
                     if (m.IsLocal) name += LocalizationDB.T(" (Вы)", " (You)", " (你)");
                     ApplyLobbySlotVisual(i, true, m.IsHost, m.IsLocal, m.IsSpeaking, m.IsDowned, name);
                 }

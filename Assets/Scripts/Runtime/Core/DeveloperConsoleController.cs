@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
+using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;

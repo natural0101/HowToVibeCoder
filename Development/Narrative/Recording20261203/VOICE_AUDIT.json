@@ -1481,7 +1481,8 @@
       "language": "en",
       "panel": 1,
       "runtimeKey": "vo_comic_1",
-      "caption": "1998 -> 2026. You co-owned a Soviet electronics factory. Came back for your stake —\nfound a glass Moscow-City AI tower \"Entropic\" run by smoothie-drinking vibe coders.",
+      "caption": "1998 -> 2026. You co-owned a […] electronics factory. Came back for your stake —\nfound a glass […] AI tower \"Entropic\" run by smoothie-drinking vibe coders.",
+      "captionNote": "Excerpt of the archived caption; two setting labels omitted. Verbatim text: commit 98fe44197e382d3dc291ee0e67213eeb7c0ab940, this file, comicTextComparisons, EN panel 1. The comparison result below refers to the original.",
       "voiceManifestText": "2026. Entropic Tower. You came back to claim your factory stake — instead of a workshop, it's a glass office full of vibe coders. Week one almost looked respectable.",
       "normalizedTextEqual": false
     },

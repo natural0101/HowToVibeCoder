@@ -1143,7 +1143,8 @@ namespace HowToVibeCoder.Coop
     {
         public int PlayerId { get; private set; }
         public ulong SteamId { get; private set; }
-        public string DisplayName { get; private set; } = "Напарник";
+        public string DisplayName { get; private set; }
+        private bool _hasRemoteDisplayName;
         public bool IsDowned { get; private set; }
         public bool IsCarriedByLocal { get; private set; }
         public bool IsSpeaking { get; private set; }
@@ -1288,6 +1289,8 @@ namespace HowToVibeCoder.Coop
 
         private void HandleNameplateLanguageChanged(string _)
         {
+            if (!_hasRemoteDisplayName)
+                DisplayName = LocalizationDB.FormatT("Напарник #{0}", "Partner #{0}", PlayerId % 1000);
             ApplyNameplateFont();
             RefreshNameplateText();
         }
@@ -1348,6 +1351,7 @@ namespace HowToVibeCoder.Coop
         public void SetDisplayName(string displayName)
         {
             if (string.IsNullOrWhiteSpace(displayName)) return;
+            _hasRemoteDisplayName = true;
             if (DisplayName != displayName)
             {
                 DisplayName = displayName;
