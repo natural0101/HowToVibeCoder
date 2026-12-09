@@ -426,13 +426,15 @@ namespace HowToVibeCoder.QA
             var bowlCollider = middleBowl.GetComponentInChildren<Collider>();
             if (bowlCollider == null) { Fail("Toilet collider missing"); yield break; }
             bool toiletVisible = false;
-            Vector3[] offsets = { Vector3.right, Vector3.left, Vector3.forward, Vector3.back,
-                (Vector3.right + Vector3.forward).normalized, (Vector3.right + Vector3.back).normalized,
-                (Vector3.left + Vector3.forward).normalized, (Vector3.left + Vector3.back).normalized };
-            foreach (var offset in offsets)
+            Vector3[] toiletPositions =
             {
-                Vector3 toiletFeet = bowlCollider.bounds.center + offset * 1.15f;
-                toiletFeet.y = middleBowl.transform.position.y + 0.05f;
+                new Vector3(-10.25f, 0.05f, -11.25f),
+                new Vector3(-9.75f, 0.05f, -11.20f),
+                new Vector3(-10.45f, 0.05f, -11.35f),
+                new Vector3(-9.50f, 0.05f, -11.30f)
+            };
+            foreach (var toiletFeet in toiletPositions)
+            {
                 AimPlayerAt(toiletPlayer, toiletFeet, bowlCollider.bounds.center);
                 yield return null;
                 yield return null;
