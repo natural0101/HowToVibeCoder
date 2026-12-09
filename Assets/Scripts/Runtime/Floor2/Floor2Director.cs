@@ -74,8 +74,7 @@ namespace HowToVibeCoder.Floor2
         {
             EntryAnchor ??= GameObject.Find("F2_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
-            if (VibeCodePromptSystem.Instance == null && FindFirstObjectByType<VibeCodePromptSystem>() == null)
-                gameObject.AddComponent<VibeCodePromptSystem>();
+            // VibeCodePromptSystem popup removed per owner feedback; Q returns to weapon quick-toggle.
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
             gsm.CurrentFloor = 2;
