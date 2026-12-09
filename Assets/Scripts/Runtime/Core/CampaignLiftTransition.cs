@@ -345,7 +345,7 @@ namespace HowToVibeCoder.Core
         }
         private void OnDestroy()
         {
-            Cleanup(); if (_motorClip) Destroy(_motorClip);
+            Cleanup(); _motorClip = null;
             if (_indicatorFrame) Destroy(_indicatorFrame);
             if (_indicatorFont)
             {

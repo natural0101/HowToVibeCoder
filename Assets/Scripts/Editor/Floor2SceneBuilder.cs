@@ -211,7 +211,7 @@ namespace HowToVibeCoder.Editor
         static void BuildSystems()
         {
             var systems=new GameObject("GameSystems");systems.AddComponent<GameStateManager>();systems.AddComponent<StudioAudioSystem>();systems.AddComponent<CombatJuiceVFX>();systems.AddComponent<LanCoopSession>();systems.AddComponent<WorldSignLocalizer>();
-            var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/03_Golos_Text.ttf");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/01_Unbounded.ttf");
+            var ui=systems.AddComponent<GameUIManager>();ui.BodyFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/03_Golos_Text.ttf");ui.DisplayFont=AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/01_Unbounded.ttf");
             var director=new GameObject("F2_Gameplay").AddComponent<Floor2Director>();director.EntryAnchor=GameObject.Find("F2_Entry").transform;director.Boss=UnityEngine.Object.FindFirstObjectByType<HRDirectorBoss>();
             var player=new GameObject("Player_FPS");player.tag="Player";player.transform.position=new Vector3(0,.05f,20);player.transform.rotation=Quaternion.Euler(0,180,0);
             var cc=player.AddComponent<CharacterController>();cc.height=1.82f;cc.radius=.4f;cc.center=Vector3.up*.91f;

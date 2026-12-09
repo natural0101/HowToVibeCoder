@@ -15597,8 +15597,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3f476a2835cadb42a2918fc812b5aea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HowToVibeCoder.UI.GameUIManager
-  BodyFont: {fileID: 12800000, guid: 221ace8542a54621bd23e9be758bb88a, type: 3}
-  DisplayFont: {fileID: 12800000, guid: 6693c036dbfd40b59c3080b05299ef54, type: 3}
+  BodyFont: {fileID: 12800000, guid: 2adbe3b4d72c43e2b2ce493ad97246ab, type: 3}
+  DisplayFont: {fileID: 12800000, guid: 80826b9a8b4c4c81944b880b91ae535e, type: 3}
 --- !u!114 &100625751
 MonoBehaviour:
   m_ObjectHideFlags: 0

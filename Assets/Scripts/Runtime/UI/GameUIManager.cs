@@ -33,14 +33,14 @@ namespace HowToVibeCoder.UI
     {
         public static GameUIManager Instance { get; private set; }
 
-        [Header("Typography (Bitter / Noto Serif CJK)")]
+        [Header("Typography (Unbounded / Golos Text / JetBrains Mono / Noto CJK)")]
         public Font BodyFont;
         public Font DisplayFont;
 
         private Font _latinBodyFont;
         private Font _latinDisplayFont;
 
-        // Palette — 1998 Moscow-City Art-Deco Noir (zero neon AI-slop, zero middle dots)
+        // Palette — 1998 Techno-City Art-Deco Noir (zero neon AI-slop, zero middle dots)
         private static readonly Color32 ColWalnutDark = new Color32(28, 19, 16, 242);
         private static readonly Color32 ColWalnutMid = new Color32(46, 30, 24, 242);
         private static readonly Color32 ColBrass = new Color32(198, 158, 86, 255);
