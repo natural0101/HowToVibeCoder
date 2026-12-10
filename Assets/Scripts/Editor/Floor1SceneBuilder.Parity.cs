@@ -484,6 +484,7 @@ namespace HowToVibeCoder.Editor
         {
             var props = scene.GetRootGameObjects().Single(go => go.name == "Floor1_Props_And_Stations");
             var hall = RequireChild(props.transform, "Floor1_GroundHallAndTechStairs");
+            FitStairGuardCapJoints(hall);
             var brass = LobbyFinish("SatinBrass");
             var steel = LobbyFinish("BrushedMetal");
             var rubber = RequireChild(hall, "MaintenanceMat").GetComponent<Renderer>().sharedMaterial;
@@ -565,6 +566,44 @@ namespace HowToVibeCoder.Editor
                 UnityEngine.Object.DestroyImmediate(finish.gameObject);
                 throw;
             }
+        }
+
+        private static void FitStairGuardCapJoints(Transform hall)
+        {
+            // These wall and cap meshes are axis-aligned unit cubes under the same hall root.
+            Bounds Wall(string side)
+            {
+                var wall = RequireChild(hall, "Floor1_StairGuard_" + side);
+                return new Bounds(wall.localPosition, wall.localScale);
+            }
+
+            var south = Wall("South");
+            var west = Wall("West");
+            var east = Wall("East");
+            var cross = RequireChild(hall, "Floor1_StairGuard_RailTopS");
+            var left = RequireChild(hall, "Floor1_StairGuard_RailTopW");
+            var right = RequireChild(hall, "Floor1_StairGuard_RailTopE");
+            float startX = west.center.x - left.localScale.x * .5f;
+            float endX = east.center.x + right.localScale.x * .5f;
+            cross.localScale = new Vector3(endX - startX, cross.localScale.y, cross.localScale.z);
+            cross.localPosition = new Vector3((startX + endX) * .5f, south.max.y + cross.localScale.y * .5f, south.center.z);
+
+            // The cross-piece owns both corners. Butt each return to its inside face,
+            // keeping the open ends at their own parapets, clear of the stair exit.
+            float jointZ = south.center.z - cross.localScale.z * .5f;
+            void FitReturn(Transform cap, Bounds wall)
+            {
+                float overhang = (cap.localScale.x - wall.size.x) * .5f;
+                float openEndZ = wall.min.z - overhang;
+                if (!south.Intersects(wall) || Mathf.Abs(wall.max.y - south.max.y) > .001f ||
+                    overhang < 0f || openEndZ >= jointZ)
+                    throw new InvalidOperationException($"Floor 1: {cap.name} has no level, supported corner joint.");
+
+                cap.localScale = new Vector3(cap.localScale.x, cross.localScale.y, jointZ - openEndZ);
+                cap.localPosition = new Vector3(wall.center.x, wall.max.y + cap.localScale.y * .5f, (openEndZ + jointZ) * .5f);
+            }
+            FitReturn(left, west);
+            FitReturn(right, east);
         }
 
         private static Material LobbyFinish(string name) =>
