@@ -34,6 +34,9 @@ namespace HowToVibeCoder.Entities
         private float _hopElapsed;
         private const float HopDuration = 0.46f;
         private const float LandingSettle = 0.16f;
+        private const float WindupDuration = 0.30f;
+        private float _takeoffHeight = 1f;
+        private Quaternion _takeoffPitch = Quaternion.identity;
         private float _landingTimeLeft;
         private bool _caught;
         private Vector3 _spawnAnchor;
@@ -164,10 +167,16 @@ namespace HowToVibeCoder.Entities
                 if (_visualRoot != null)
                 {
                     float stretch = 1f + arc * 0.22f;
+                    if (!_departmentWander)
+                    {
+                        // Extend out of the actual crouch; an escape hop may start mid-pose.
+                        float pushOff = Mathf.SmoothStep(0f, 1f, t / 0.20f);
+                        stretch = Mathf.Lerp(_takeoffHeight, stretch, pushOff);
+                        Quaternion pitch = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
+                        _visualRoot.localRotation = Quaternion.Slerp(_takeoffPitch, pitch, pushOff);
+                    }
                     float inv = 1f / Mathf.Sqrt(stretch);
                     _visualRoot.localScale = new Vector3(inv, stretch, inv);
-                    if (!_departmentWander)
-                        _visualRoot.localRotation = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
                 }
 
                 if (t >= 1f)
@@ -194,10 +203,13 @@ namespace HowToVibeCoder.Entities
                     float idleSquash = 1f + Mathf.Sin(Time.time * 6.5f + GetInstanceID()) * 0.04f;
                     if (!_departmentWander)
                     {
-                        // The spring unwinds after touchdown, then compresses just before takeoff.
+                        // A brief rise breaks the idle silhouette before the frog loads its hind legs.
                         _landingTimeLeft = Mathf.Max(0f, _landingTimeLeft - dt);
-                        float windup = Mathf.SmoothStep(0f, 1f, 1f - _hopCooldown / 0.22f);
-                        idleSquash = Mathf.Lerp(idleSquash, 0.78f, windup);
+                        float windup = Mathf.Clamp01(1f - _hopCooldown / WindupDuration);
+                        float rise = Mathf.SmoothStep(0f, 1f, windup / 0.35f);
+                        float crouch = Mathf.SmoothStep(0f, 1f, (windup - 0.35f) / 0.65f);
+                        idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), 0.70f, crouch);
+                        _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 7f, crouch), 0f, 0f);
                         idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
                     }
                     _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
@@ -213,6 +225,11 @@ namespace HowToVibeCoder.Entities
         {
             _airborne = true;
             _hopElapsed = 0f;
+            if (!_departmentWander && _visualRoot != null)
+            {
+                _takeoffHeight = _visualRoot.localScale.y;
+                _takeoffPitch = _visualRoot.localRotation;
+            }
             _hopStart = transform.position;
             float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
             float dist = UnityEngine.Random.Range(1.2f, 2.6f);
