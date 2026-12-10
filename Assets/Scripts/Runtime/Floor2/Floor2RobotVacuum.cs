@@ -66,7 +66,7 @@ namespace HowToVibeCoder.Floor2
         private bool _hasBumperRest;
         private float _bumperRecoil;
 
-        private readonly RaycastHit[] _rayHits = new RaycastHit[16];
+        private RaycastHit[] _rayHits = new RaycastHit[16];
 
         private void Awake()
         {
@@ -88,13 +88,13 @@ namespace HowToVibeCoder.Floor2
             {
                 var bL = transform.Find("SideBrush_L");
                 var bR = transform.Find("SideBrush_R");
-                if (bL != null && bR != null) sideBrushes = new[] { bL, bR };
+                sideBrushes = new[] { bL, bR };
             }
             if (driveWheels == null || driveWheels.Length == 0)
             {
                 var wL = transform.Find("DriveWheel_L");
                 var wR = transform.Find("DriveWheel_R");
-                if (wL != null && wR != null) driveWheels = new[] { wL, wR };
+                driveWheels = new[] { wL, wR };
             }
             if (bumperVisual != null)
             {
@@ -278,13 +278,14 @@ namespace HowToVibeCoder.Floor2
             Vector3 origin = _rb.position + Vector3.up * (_hullBottomOffset + sensorHeight);
             // Sweep across the bumper rather than letting a chair leg miss a centre-line probe.
             Vector3 halfBumper = Vector3.Cross(Vector3.up, dir.normalized) * 0.15f;
-            int count = Physics.CapsuleCastNonAlloc(origin - halfBumper, origin + halfBumper,
-                bumperCheckRadius, dir, _rayHits, distance, obstacleMask, QueryTriggerInteraction.Ignore);
-            if (count == _rayHits.Length)
+            int count;
+            while (true)
             {
-                // NonAlloc does not guarantee that the reported hits are the nearest ones.
-                closestDist = 0f;
-                return true;
+                count = Physics.CapsuleCastNonAlloc(origin - halfBumper, origin + halfBumper,
+                    bumperCheckRadius, dir, _rayHits, distance, obstacleMask, QueryTriggerInteraction.Ignore);
+                if (count < _rayHits.Length) break;
+                // A full buffer can contain only floor/self hits or omit the nearest obstacle.
+                _rayHits = new RaycastHit[_rayHits.Length * 2];
             }
             bool hitAny = false;
             for (int i = 0; i < count; i++)
@@ -326,7 +327,7 @@ namespace HowToVibeCoder.Floor2
         public void OnPlayerBumped(Vector3 pushDir, float playerSpeed)
         {
             // The controller can report a contact every frame; one impact must not stack impulses.
-            if (_kickRecoverTimer > 0f) return;
+            if (!isActiveAndEnabled || _kickRecoverTimer > 0f) return;
             Vector3 flatDir = new Vector3(pushDir.x, 0f, pushDir.z);
             if (flatDir.sqrMagnitude < 0.001f) flatDir = transform.forward;
             flatDir.Normalize();
@@ -356,7 +357,7 @@ namespace HowToVibeCoder.Floor2
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision == null || collision.collider == null) return;
+            if (!isActiveAndEnabled || collision == null || collision.collider == null) return;
 
             var player = collision.collider.GetComponentInParent<PlayerFPSController>();
             if (player != null)

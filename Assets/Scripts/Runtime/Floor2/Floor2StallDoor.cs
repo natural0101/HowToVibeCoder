@@ -36,6 +36,12 @@ namespace HowToVibeCoder.Floor2
             SnapToTarget();
         }
 
+        private void OnDisable()
+        {
+            if (Application.isPlaying)
+                SnapToTarget();
+        }
+
         private void SnapToTarget()
         {
             _yawVelocity = 0f;
@@ -59,6 +65,7 @@ namespace HowToVibeCoder.Floor2
 
         public bool CanInteract()
         {
+            if (!enabled || !gameObject.activeInHierarchy || pivot == null) return false;
             var gsm = GameStateManager.Instance;
             return gsm == null || gsm.CurrentScreen == GameScreen.Playing;
         }
