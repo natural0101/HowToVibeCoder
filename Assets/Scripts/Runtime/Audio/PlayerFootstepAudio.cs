@@ -19,7 +19,7 @@ namespace HowToVibeCoder.Audio
         private const float PuddleRadius = 1.55f;
         private const float FootContactTolerance = 0.15f;
 
-        private static bool _sceneHooked;
+        private static FootstepAttachWatcher _watcher;
 
         private PlayerFPSController _player;
         private CharacterController _cc;
@@ -36,11 +36,9 @@ namespace HowToVibeCoder.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBootstrap()
         {
-            if (!_sceneHooked)
-            {
-                _sceneHooked = true;
-                SceneManager.sceneLoaded += HandleSceneLoaded;
-            }
+            // Play Mode can start again without a domain reload.
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
             TryAttachToPlayer();
         }
 
@@ -60,15 +58,21 @@ namespace HowToVibeCoder.Audio
                 {
                     player.gameObject.AddComponent<PlayerFootstepAudio>();
                 }
+                if (_watcher != null)
+                {
+                    Destroy(_watcher.gameObject);
+                    _watcher = null;
+                }
                 return;
             }
 
-            if (FindFirstObjectByType<FootstepAttachWatcher>() == null)
+            // HideAndDontSave objects are excluded from FindFirstObjectByType.
+            if (_watcher == null)
             {
                 var watcher = new GameObject("PlayerFootstepBootstrapWatcher");
                 watcher.hideFlags = HideFlags.HideAndDontSave;
                 DontDestroyOnLoad(watcher);
-                watcher.AddComponent<FootstepAttachWatcher>();
+                _watcher = watcher.AddComponent<FootstepAttachWatcher>();
             }
         }
 
@@ -82,17 +86,7 @@ namespace HowToVibeCoder.Audio
                 if (_checkTimer > 0f) return;
                 _checkTimer = 0.25f;
 
-                var player = PlayerFPSController.Instance != null
-                    ? PlayerFPSController.Instance
-                    : FindFirstObjectByType<PlayerFPSController>();
-                if (player != null)
-                {
-                    if (player.GetComponent<PlayerFootstepAudio>() == null)
-                    {
-                        player.gameObject.AddComponent<PlayerFootstepAudio>();
-                    }
-                    Destroy(gameObject);
-                }
+                TryAttachToPlayer();
             }
         }
 
@@ -122,8 +116,9 @@ namespace HowToVibeCoder.Audio
 
         private void Update()
         {
+            StudioAudioSystem.EnforceReviewSilence();
             var gsm = GameStateManager.Instance;
-            if (AudioListener.volume <= 0f || gsm == null || gsm.CurrentScreen != GameScreen.Playing)
+            if (AudioListener.volume <= 0f || AudioListener.pause || gsm == null || gsm.CurrentScreen != GameScreen.Playing)
             {
                 _hasLastPos = false;
                 _airTime = 0f;
