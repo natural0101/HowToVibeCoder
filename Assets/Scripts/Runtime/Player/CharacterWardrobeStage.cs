@@ -426,7 +426,7 @@ namespace HowToVibeCoder.Player
             blazer.transform.localPosition = new Vector3(0f, 1.12f, 0f);
             blazer.transform.localScale = new Vector3(0.46f, 0.56f, 0.26f);
             DestroyImmediateSafe(blazer.GetComponent<Collider>());
-            var blazerMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0.05f, 0.30f);
+            var blazerMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0f, 0.30f);
             blazerMat.name = "blazer_main_mat";
             blazer.GetComponent<Renderer>().material = blazerMat;
 
@@ -436,7 +436,7 @@ namespace HowToVibeCoder.Player
             head.transform.localPosition = new Vector3(0f, 1.56f, 0f);
             head.transform.localScale = new Vector3(0.22f, 0.26f, 0.23f);
             DestroyImmediateSafe(head.GetComponent<Collider>());
-            var skinMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0.02f, 0.28f);
+            var skinMat = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0f, 0.42f);
             skinMat.name = "head_skin_mat";
             head.GetComponent<Renderer>().material = skinMat;
 
@@ -826,12 +826,36 @@ namespace HowToVibeCoder.Player
             }
         }
 
+        // The studio hero's scanned blazer atlas encodes fabric as partly metallic;
+        // keep its weave and the selected outfit's roughness, not a tinted metal reflection.
+        // Face roughness is a multiplier on the scan, so its local variation survives.
+        private void ApplyScannedSurfaceFinish(string nodeName, float? skinRoughness = null)
+        {
+            var node = FindChildRecursive(HeroModelInstance.transform, nodeName);
+            var surface = node != null ? node.GetComponentInChildren<Renderer>(true) : null;
+            if (surface == null || surface.sharedMaterial == null) return;
+
+            var material = surface.sharedMaterial;
+            var finish = new MaterialPropertyBlock();
+            surface.GetPropertyBlock(finish, 0);
+            if (material.HasProperty("metallicFactor")) finish.SetFloat("metallicFactor", 0f);
+            if (material.HasProperty("_Metallic")) finish.SetFloat("_Metallic", 0f);
+            if (skinRoughness.HasValue)
+            {
+                if (material.HasProperty("roughnessFactor")) finish.SetFloat("roughnessFactor", skinRoughness.Value);
+                if (material.HasProperty("_Smoothness")) finish.SetFloat("_Smoothness", 1f - skinRoughness.Value);
+            }
+            surface.SetPropertyBlock(finish, 0);
+        }
+
         public void RefreshHeroAppearance(GameAppearance appearance)
         {
             if (appearance == null || HeroModelInstance == null) return;
             _displayedAppearance = appearance.Clone();
             ResolveAccessorySockets();
             appearance.ApplyWardrobeMaterialsToCharacter(HeroModelInstance, SocketHat, SocketEyewear);
+            ApplyScannedSurfaceFinish("Hero90s_Blazer_4K");
+            ApplyScannedSurfaceFinish("Hero90s_HeadBust_4K", 0.76f);
 
             string desiredHat = appearance.HatAsset;
             if (_mountedHatName != desiredHat)
