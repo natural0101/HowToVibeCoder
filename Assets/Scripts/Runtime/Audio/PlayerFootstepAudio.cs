@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
@@ -16,6 +17,7 @@ namespace HowToVibeCoder.Audio
         private const float SprintStrideMeters = 1.55f;
         private const float MinAirTimeForLanding = 0.15f;
         private const float PuddleRadius = 1.55f;
+        private const float FootContactTolerance = 0.15f;
 
         private static bool _sceneHooked;
 
@@ -29,6 +31,7 @@ namespace HowToVibeCoder.Audio
         private int _stepParity;
         private WaterPuddleHazard[] _cachedPuddles;
         private float _puddleRefreshTimer;
+        private readonly List<MeshRenderer> _carpets = new List<MeshRenderer>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBootstrap()
@@ -97,15 +100,34 @@ namespace HowToVibeCoder.Audio
         {
             _player = GetComponent<PlayerFPSController>();
             _cc = GetComponent<CharacterController>();
+            // Rugs and runners are thin visual overlays on one continuous hard-floor collider.
+            foreach (var surface in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (surface.gameObject.scene != gameObject.scene) continue;
+                Vector3 size = surface.bounds.size;
+                if (size.y > 0.1f || size.x < 0.5f || size.z < 0.5f) continue;
+                var material = surface.sharedMaterial;
+                if (material == null) continue;
+                switch (material.name)
+                {
+                    case "office_carpet_modular":
+                    case "PBR_OfficeCarpet":
+                    case "PBR_CorridorRunner":
+                    case "PBR_MeetingRug":
+                        _carpets.Add(surface);
+                        break;
+                }
+            }
         }
 
         private void Update()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing)
+            if (AudioListener.volume <= 0f || gsm == null || gsm.CurrentScreen != GameScreen.Playing)
             {
                 _hasLastPos = false;
                 _airTime = 0f;
+                _distanceAccum = 0f;
                 return;
             }
 
@@ -194,7 +216,7 @@ namespace HowToVibeCoder.Audio
             {
                 clipName = "footstep_water";
             }
-            else if (Mathf.Abs(pos.x) < 4.5f && pos.z > 2f)
+            else if (IsOnCarpet(pos))
             {
                 clipName = _stepParity == 0 ? "footstep_carpet_1" : "footstep_carpet_2";
             }
@@ -224,6 +246,19 @@ namespace HowToVibeCoder.Audio
             audio.PlaySfx(clipName, vol, pitch);
         }
 
+        private bool IsOnCarpet(Vector3 feet)
+        {
+            foreach (var carpet in _carpets)
+            {
+                if (carpet == null || !carpet.enabled || !carpet.gameObject.activeInHierarchy) continue;
+                Bounds bounds = carpet.bounds;
+                if (Mathf.Abs(feet.y - bounds.max.y) <= FootContactTolerance &&
+                    feet.x >= bounds.min.x && feet.x <= bounds.max.x &&
+                    feet.z >= bounds.min.z && feet.z <= bounds.max.z) return true;
+            }
+            return false;
+        }
+
         private bool IsNearWaterPuddle(Vector3 pos)
         {
             if (_cachedPuddles == null || _cachedPuddles.Length == 0) return false;
@@ -235,7 +270,7 @@ namespace HowToVibeCoder.Audio
                 Vector3 p = puddle.transform.position;
                 float dx = pos.x - p.x;
                 float dz = pos.z - p.z;
-                if (dx * dx + dz * dz <= maxSqr)
+                if (Mathf.Abs(pos.y - p.y) <= FootContactTolerance && dx * dx + dz * dz <= maxSqr)
                 {
                     return true;
                 }
