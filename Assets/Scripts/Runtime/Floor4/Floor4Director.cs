@@ -21,11 +21,19 @@ namespace HowToVibeCoder.Floor4
         public event Action OnCompleted;
         public int AuditMask, EvidenceChoice;
         public const int TacticalPrepCost = 1200;
+        private static readonly Vector3[] FrogNests =
+        {
+            new Vector3(-11f, 0f, 8f), new Vector3(11f, 0f, 6f), new Vector3(0f, 0f, -6f)
+        };
         private float _frogSpawnTimer;
         private int _frogSpawnIndex;
         private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
         private bool _tacticalHintShown;
         private readonly Floor4SecurityPanel _securityPanel = new Floor4SecurityPanel();
+        private (string template, int first, int second) _objectiveKey;
+        private string _objectiveText;
+        private (string template, int phase) _phaseKey;
+        private string _phaseText;
         public int AuditCount => (AuditMask & 1) + ((AuditMask >> 1) & 1) + ((AuditMask >> 2) & 1);
         public int FloorIndex => 4;
         public bool FloorFinished => Finished;
@@ -36,21 +44,49 @@ namespace HowToVibeCoder.Floor4
             : BossActive ? Boss.Hint
             : !Briefed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
             : ReadyForBoss ? LocalizationDB.T("Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.", "Leaks sealed, identity verified, network disabled. Open the NDA archive.")
-             : !LeaksSealed ? string.Format(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
-            : string.Format(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1));
+            : !LeaksSealed ? FormatObjective(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
+            : FormatObjective(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1));
+        private string FormatObjective(string template, int first, int second = -1)
+        {
+            var key = (template, first, second);
+            if (key != _objectiveKey)
+            {
+                _objectiveText = second < 0 ? string.Format(template, first) : string.Format(template, first, second);
+                _objectiveKey = key;
+            }
+            return _objectiveText;
+        }
         public bool BossActive => Boss && Boss.Active;
         public string BossTitle => LocalizationDB.T("ХРАНИТЕЛЬ NDA", "NDA WARDEN");
         public float BossHp => Boss ? Boss.Health : 0;
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1;
         public float BossShield => Boss ? Boss.RemainingDroneHealth : 0;
         public float BossMaxShield => Boss ? Boss.DroneMaxHealth * 4 : 1;
-        public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
+        public string BossPhaseText
+        {
+            get
+            {
+                if (!Boss) return string.Empty;
+                const string ru = "ФАЗА {0}", en = "PHASE {0}";
+                var key = (template: LocalizationDB.T(ru, en), phase: Boss.Phase);
+                if (key != _phaseKey)
+                {
+                    _phaseText = LocalizationDB.FormatT(ru, en, key.phase);
+                    _phaseKey = key;
+                }
+                return _phaseText;
+            }
+        }
         public string BossHint => Boss ? Boss.Hint : "";
         private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
         private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; if (ReferenceEquals(CampaignProgress.Active, this)) CampaignProgress.Active = null; }
         private void Start()
         {
-            if (!EntryAnchor) EntryAnchor = GameObject.Find("F4_Entry")?.transform;
+            if (!EntryAnchor)
+            {
+                var entry = GameObject.Find("F4_Entry");
+                if (entry) EntryAnchor = entry.transform;
+            }
             if (!Boss) Boss = FindFirstObjectByType<NDAWardenBoss>();
             _securityPanel.Bind(this);
             var g = GameStateManager.Instance;
@@ -66,19 +102,8 @@ namespace HowToVibeCoder.Floor4
             _securityPanel.Tick(Time.deltaTime, LaserMask);
             if (Finished) return;
             // Renewable pre-boss earnings: high-value audit bug-frogs patrol Floor 4 halls
-            _frogs.RemoveAll(f => !f);
             _frogSpawnTimer -= Time.deltaTime;
-            int maxFrogs = EconomyProgressionConfig.GetMaxConcurrentFrogs();
-            if (!BossActive && _frogSpawnTimer <= 0f && _frogs.Count < maxFrogs)
-            {
-                _frogSpawnTimer = 6.5f;
-                Vector3[] nests = { new Vector3(-11f, 0f, 8f), new Vector3(11f, 0f, 6f), new Vector3(0f, 0f, -6f) };
-                var tier = BugFrogTier.Hotfix8Dollar;
-                var frog = new GameObject("F4_AuditFrog").AddComponent<BugFrogNPC>();
-                frog.Initialize(tier, nests[(_frogSpawnIndex++) % nests.Length]);
-                frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
-                _frogs.Add(frog);
-            }
+            if (!BossActive && _frogSpawnTimer <= 0f) TrySpawnAuditFrog();
             if (ReadyForBoss && Boss && !Boss.Active && !Boss.Defeated)
             {
                 if (!_tacticalHintShown)
@@ -93,6 +118,18 @@ namespace HowToVibeCoder.Floor4
                     TryBuyTacticalPrepPackage();
                 }
             }
+        }
+        private void TrySpawnAuditFrog()
+        {
+            for (int i = _frogs.Count - 1; i >= 0; i--)
+                if (!_frogs[i]) _frogs.RemoveAt(i);
+            if (_frogs.Count >= EconomyProgressionConfig.GetMaxConcurrentFrogs()) return;
+
+            _frogSpawnTimer = 6.5f;
+            var frog = new GameObject("F4_AuditFrog").AddComponent<BugFrogNPC>();
+            frog.Initialize(BugFrogTier.Hotfix8Dollar, FrogNests[_frogSpawnIndex]);
+            _frogSpawnIndex = (_frogSpawnIndex + 1) % FrogNests.Length;
+            _frogs.Add(frog);
         }
         public bool TryBuyTacticalPrepPackage()
         {
@@ -116,7 +153,8 @@ namespace HowToVibeCoder.Floor4
             prog.AddConsumable(ConsumableId.AntiBugSpray, 1);
             prog.AddConsumable(ConsumableId.BackupFloppy1998, 1);
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
-            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
+            var audio = StudioAudioSystem.Instance;
+            if (audio && AudioListener.volume > 0f) audio.PlaySfx("slot_win_fanfare", 0.9f);
             Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",
                 "SEC Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
                 "已发放安保战术包：生命值和体力恢复至 100%，消耗品已补充，技术债清零！");
@@ -144,7 +182,7 @@ namespace HowToVibeCoder.Floor4
             if (index < 0 || index > 2) return;
             bool firstRead = (AuditMask & (1 << index)) == 0;
             AuditMask |= 1 << index;
-            if (firstRead) GameStateManager.Instance?.AddCash(ScaleFloor4Payout(450), LocalizationDB.T("Журнал аудита изучен", "Audit log analyzed", "已分析审计日志"));
+            if (firstRead) AwardCash(450, "Журнал аудита изучен", "Audit log analyzed", "已分析审计日志");
             switch (index)
             {
                 case 0: Banner("Журнал 1/3: личные биоключи сотрудников не покидали сейф. Входы подписаны исправно.", "Log 1/3: employee biometric keys never left the safe. Personal sign-ins have valid signatures.", "日志 1/3：员工生物密钥从未离开保险柜。个人登录签名有效。"); break;
@@ -167,8 +205,9 @@ namespace HowToVibeCoder.Floor4
         {
             if (index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
             KeyMask |= 1 << index;
-            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("case_tick");
-            GameStateManager.Instance?.AddCash(ScaleFloor4Payout(550), LocalizationDB.T("Биоключ получен", "Biometric key acquired", "已获得生物密钥"));
+            var audio = StudioAudioSystem.Instance;
+            if (audio && AudioListener.volume > 0f) audio.PlaySfx("case_tick");
+            AwardCash(550, "Биоключ получен", "Biometric key acquired", "已获得生物密钥");
             return true;
         }
         public void VerifyIdentity()
@@ -192,7 +231,12 @@ namespace HowToVibeCoder.Floor4
             if (!ReadyForBoss) { Banner("Архив закрыт: заверши утечки, полиграф и лазерную сеть.", "Archive locked: finish the leaks, polygraph and laser network."); return; }
             if (Boss) { ApplyBossCoopScaling(); if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
-        public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Хранитель обезврежен. Виктория ждёт решение по архиву и акт.", "Warden neutralized. Viktoria awaits the archive decision and report."); }
+        public void BossCompleted()
+        {
+            var audio = StudioAudioSystem.Instance;
+            if (audio) audio.PlayMusic(MusicTrack.Office90s);
+            Banner("Хранитель обезврежен. Виктория ждёт решение по архиву и акт.", "Warden neutralized. Viktoria awaits the archive decision and report.");
+        }
         public void SignVerdict(int choice)
         {
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
@@ -203,7 +247,8 @@ namespace HowToVibeCoder.Floor4
                 return;
             }
             if (choice < 1 || choice > 2) return;
-            Verdict = choice; GameStateManager.Instance?.AddCash(ScaleFloor4Payout(8100), LocalizationDB.T("Акт отдела безопасности", "Security department report"));
+            Verdict = choice;
+            AwardCash(8100, "Акт отдела безопасности", "Security department report");
             Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
                 choice == 1 ? "Archive sealed. Keys handed to Viktoria." : "Archive opened for internal audit. Decision entered in the report.");
         }
@@ -230,22 +275,27 @@ namespace HowToVibeCoder.Floor4
             Boss.MaxHealth = scaled;
             Boss.Health = scaled;
         }
-        private static int ScaleFloor4Payout(int baseSoloAmount)
+        private static void AwardCash(int baseSoloAmount, string ru, string en, string zh = null)
         {
             var gsm = GameStateManager.Instance;
+            if (!gsm) return;
             float coopScale = EconomyProgressionConfig.GetCashFlowScale();
             float pactMult = WeaponProgressionState.Instance != null ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().RewardMultiplier : 1f;
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
-            return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
+            gsm.AddCash(gsm.ComputeActivePayout(scaled, false), LocalizationDB.T(ru, en, zh));
         }
-        private static void Reward() => GameStateManager.Instance?.AddCash(ScaleFloor4Payout(2450), LocalizationDB.T("Контур защиты восстановлен", "Security circuit restored"));
-        private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
+        private static void Reward() => AwardCash(2450, "Контур защиты восстановлен", "Security circuit restored");
+        private static void Banner(string ru, string en, string zh = null)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.RequestBanner(LocalizationDB.T(ru, en, zh), 5f);
+        }
         [Serializable] private sealed class Save { public int FlowVersion, AuditMask, EvidenceChoice; public bool Briefed, LeaksSealed, IdentityVerified, Finished; public int FrogsDelivered, KeyMask, LaserMask, Verdict; public NDAWardenBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, AuditMask = AuditMask, EvidenceChoice = EvidenceChoice, Briefed = Briefed, LeaksSealed = LeaksSealed, IdentityVerified = IdentityVerified, Finished = Finished,
             FrogsDelivered = FrogsDelivered, KeyMask = KeyMask, LaserMask = LaserMask, Verdict = Verdict, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
-            if (string.IsNullOrWhiteSpace(json)) return;
+            if (!this || string.IsNullOrWhiteSpace(json)) return;
             var data = JsonUtility.FromJson<Save>(json);
             if (data == null) return;
             Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified; Finished = data.Finished;
@@ -257,7 +307,7 @@ namespace HowToVibeCoder.Floor4
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
             foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor4StationKind.BiometricKey))
+                if (station && station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor4StationKind.BiometricKey))
                     station.RefreshConsumedState();
             }
         }
@@ -271,12 +321,17 @@ namespace HowToVibeCoder.Floor4
         private readonly List<(MeshRenderer renderer, int slot, int index)> _readers = new();
         private readonly List<(HowToVibeCoder.Floor2.DepartmentArenaGate gate, MeshRenderer lamp)> _gates = new();
         private MaterialPropertyBlock _ink;
+        private int _baseColor, _baseColorFactor, _emissionColor, _emissiveFactor;
         private float _clock, _nextTick, _lineTestUntil;
         private bool _wasTesting;
 
         internal void Bind(Floor4Director director)
         {
             _ink = new MaterialPropertyBlock();
+            _baseColor = Shader.PropertyToID("_BaseColor");
+            _baseColorFactor = Shader.PropertyToID("baseColorFactor");
+            _emissionColor = Shader.PropertyToID("_EmissionColor");
+            _emissiveFactor = Shader.PropertyToID("emissiveFactor");
             foreach (var root in director.gameObject.scene.GetRootGameObjects())
             {
                 if (root.name == "Floor4_Props") BindLaserReaders(root.transform);
@@ -381,10 +436,10 @@ namespace HowToVibeCoder.Floor4
         {
             color.a = 1f;
             renderer.GetPropertyBlock(_ink, slot);
-            _ink.SetColor("_BaseColor", color);
-            _ink.SetColor("baseColorFactor", color);
-            _ink.SetColor("_EmissionColor", color);
-            _ink.SetColor("emissiveFactor", color);
+            _ink.SetColor(_baseColor, color);
+            _ink.SetColor(_baseColorFactor, color);
+            _ink.SetColor(_emissionColor, color);
+            _ink.SetColor(_emissiveFactor, color);
             renderer.SetPropertyBlock(_ink, slot);
         }
     }

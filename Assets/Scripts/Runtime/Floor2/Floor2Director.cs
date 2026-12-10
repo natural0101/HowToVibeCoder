@@ -24,6 +24,10 @@ namespace HowToVibeCoder.Floor2
         private float _frogSpawnTimer;
         private int _frogSpawnIndex;
         private readonly List<BugFrogNPC> _frogs = new();
+        private static readonly Vector3[] FrogNests =
+        {
+            new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f)
+        };
         public bool ReadyForDirector => (CompletedNodes & 7) == 7;
         public Vector3 EntryPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0f, .05f, 20f);
         public string ObjectiveText => Objective;
@@ -32,19 +36,45 @@ namespace HowToVibeCoder.Floor2
         public string BossTitle => !string.IsNullOrEmpty(BossTitleOverride) ? BossTitleOverride : LocalizationDB.T("МАКС СПРИНТ-МАСТЕР", "MAX, THE SPRINT MASTER");
         public float BossHp => Boss ? Boss.Health : 0f;
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1f;
-        public float BossShield => Boss && Boss.MonitorHealth != null ? Boss.MonitorHealth.Sum() : 0f;
+        public float BossShield
+        {
+            get
+            {
+                if (!Boss || Boss.MonitorHealth == null) return 0f;
+                double shield = 0;
+                foreach (float health in Boss.MonitorHealth) shield += health;
+                return (float)shield;
+            }
+        }
         public float BossMaxShield => HRDirectorBoss.MonitorMaxHealth * 3f;
-        public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
-        public string BossHint => Boss ? Boss.Hint : "";
+        private (int monitors, string language) _bossTextKey;
+        private string _bossHint, _bossPhaseText;
+        public string BossPhaseText => GetBossText(phase: true);
+        public string BossHint => GetBossText(phase: false);
+        private string GetBossText(bool phase)
+        {
+            if (!Boss || Boss.MonitorHealth == null) return string.Empty;
+            int remaining = 0;
+            foreach (float health in Boss.MonitorHealth)
+                if (health > 0f) remaining++;
+            var key = (remaining, LocalizationDB.CurrentLanguage);
+            if (_bossHint == null || _bossTextKey != key)
+            {
+                _bossTextKey = key;
+                _bossHint = Boss.Hint;
+                _bossPhaseText = LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase);
+            }
+            return phase ? _bossPhaseText : _bossHint;
+        }
         private (bool finished, bool defeated, bool briefed, int verdict, int nodes, int records, int frogs, bool interview, string language) _objectiveKey;
         private string _objectiveCache;
         public string Objective
         {
             get
             {
-                if (BossActive) return Boss.Hint;
+                if (BossActive) return BossHint;
                 var key = (Finished, Boss && Boss.Defeated, Briefed, Verdict, CompletedNodes, EmployeeRecords, FrogsDelivered, InterviewVerified, LocalizationDB.CurrentLanguage);
-                if (_objectiveCache == null || !_objectiveKey.Equals(key)) { _objectiveKey = key; _objectiveCache = BuildObjective(); }
+                if (_objectiveCache == null || _objectiveKey != key) { _objectiveKey = key; _objectiveCache = BuildObjective(); }
                 return _objectiveCache;
             }
         }
@@ -54,7 +84,6 @@ namespace HowToVibeCoder.Floor2
                 if (Boss && Boss.Defeated) return Verdict == 0
                     ? LocalizationDB.T("Подпиши акт у питч-арены: остановить созвоны или оставить запись.", "Sign the arena report: stop the calls or preserve the recording.")
                     : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift.");
-                if (BossActive) return Boss.Hint;
                 if (!Briefed) return LocalizationDB.T("Поговори с Алисой у входа в отдел.", "Talk to Alice at the department entrance.");
                 if (ReadyForDirector) return LocalizationDB.T("Три узла восстановлены. Запусти ретро-созвон на питч-арене.", "Three systems restored. Start the retrospective in the pitch arena.");
                 var tasks = new List<string>();
@@ -91,20 +120,24 @@ namespace HowToVibeCoder.Floor2
         {
             var gsm = GameStateManager.Instance;
             if (!gsm || gsm.CurrentScreen != GameScreen.Playing || Finished) return;
-            Elapsed += Time.deltaTime;
-            _frogs.RemoveAll(frog => !frog);
-            _frogSpawnTimer -= Time.deltaTime;
-            int maxFrogs = EconomyProgressionConfig.GetMaxConcurrentFrogs();
-            if (_frogSpawnTimer <= 0f && _frogs.Count < maxFrogs)
-            {
-                _frogSpawnTimer = 4f;
-                Vector3[] nests = { new Vector3(-10f, 0f, 9f), new Vector3(-15f, 0f, -1f), new Vector3(11f, 0f, -4f) };
-                var tier = (_frogSpawnIndex++ % 3) == 2 ? BugFrogTier.Crash4Dollar : BugFrogTier.Syntax2Dollar;
-                var frog = new GameObject("F2_JabaFrog").AddComponent<BugFrogNPC>();
-                frog.Initialize(tier, nests[(_frogSpawnIndex - 1) % nests.Length]);
-                frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
-                _frogs.Add(frog);
-            }
+            float dt = Time.deltaTime;
+            Elapsed += dt;
+            _frogSpawnTimer -= dt;
+            if (_frogSpawnTimer <= 0f) TrySpawnFrog();
+        }
+
+        private void TrySpawnFrog()
+        {
+            for (int i = _frogs.Count - 1; i >= 0; i--)
+                if (!_frogs[i]) _frogs.RemoveAt(i);
+            if (_frogs.Count >= EconomyProgressionConfig.GetMaxConcurrentFrogs()) return;
+
+            var tier = _frogSpawnIndex == 2 ? BugFrogTier.Crash4Dollar : BugFrogTier.Syntax2Dollar;
+            var frog = new GameObject("F2_JabaFrog").AddComponent<BugFrogNPC>();
+            frog.Initialize(tier, FrogNests[_frogSpawnIndex]);
+            _frogs.Add(frog);
+            _frogSpawnIndex = (_frogSpawnIndex + 1) % FrogNests.Length;
+            _frogSpawnTimer = 4f;
         }
         public void Briefing()
         {
@@ -136,8 +169,8 @@ namespace HowToVibeCoder.Floor2
             if (index < 3) EmployeeRecords |= 1 << index;
             if (role == Floor2EmployeeRole.CameraOffRemote) InterviewVerified = true;
             if (role == Floor2EmployeeRole.CatTeamLead) CatRecruited = true;
-            int candReward = ScaleFloor2Payout(180);
-            GameStateManager.Instance?.AddCash(candReward, LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥"));
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(ScaleFloor2Payout(180), LocalizationDB.T("Кандидат оформлен", "Candidate processed", "候选人手续已办妥"));
             Banner("Кандидат оформлен. Дело сохранено в планшете.", "Candidate processed. Their record is saved on your tablet.");
         }
         public bool SubmitArchive()
@@ -155,9 +188,10 @@ namespace HowToVibeCoder.Floor2
             int bit = 1 << node;
             if (node < 0 || node > 2 || (CompletedNodes & bit) != 0) return false;
             CompletedNodes |= bit;
-            int nodeReward = ScaleFloor2Payout(650);
-            GameStateManager.Instance?.AddCash(nodeReward, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
-            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(ScaleFloor2Payout(650), LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
+            var audio = StudioAudioSystem.Instance;
+            if (AudioListener.volume > 0f && audio) audio.PlaySfx("slot_win_fanfare", .75f);
             if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
             return true;
         }
@@ -170,7 +204,8 @@ namespace HowToVibeCoder.Floor2
         }
         public void BossCompleted()
         {
-            StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+            var audio = StudioAudioSystem.Instance;
+            if (audio) audio.PlayMusic(MusicTrack.Office90s);
             Banner("Созвон окончен. Подпиши акт у северного лифта.", "Meeting ended. Sign the report by the north lift.");
         }
         public bool ChooseVerdict(int choice)
@@ -179,8 +214,8 @@ namespace HowToVibeCoder.Floor2
             if (Verdict != 0) { Banner("Акт уже подписан. Северный лифт открыт.", "The report is already signed. The north lift is open."); return false; }
             if (choice != 1 && choice != 2) return false;
             Verdict = choice;
-            int verdictReward = ScaleFloor2Payout(choice == 1 ? 2400 : 1950);
-            GameStateManager.Instance?.AddCash(verdictReward,
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(ScaleFloor2Payout(choice == 1 ? 2400 : 1950),
                 LocalizationDB.T("Акт продуктового отдела", "Product department report"));
             Banner("Акт подписан. Северный лифт разблокирован.", "Report signed. North lift unlocked.");
             return true;
@@ -210,7 +245,11 @@ namespace HowToVibeCoder.Floor2
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
         }
-        private static void Banner(string ru, string en) => GameStateManager.Instance?.RequestBanner(LocalizationDB.T(ru, en), 4.5f);
+        private static void Banner(string ru, string en)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.RequestBanner(LocalizationDB.T(ru, en), 4.5f);
+        }
 
         [Serializable] public sealed class Snapshot
         {
@@ -226,7 +265,7 @@ namespace HowToVibeCoder.Floor2
             Boss = Boss ? Boss.CaptureState() : null, Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray() };
         public void RestoreState(Snapshot saved)
         {
-            if (saved == null) return;
+            if (!this || saved == null) return;
             Briefed = saved.Briefed; Finished = saved.Finished; InterviewVerified = saved.InterviewVerified;
             CatRecruited = saved.CatRecruited; CompletedNodes = saved.CompletedNodes & 7;
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
@@ -236,6 +275,7 @@ namespace HowToVibeCoder.Floor2
             if (Arena) Arena.RestoreAfterLoad();
             foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
             {
+                if (!employee) continue;
                 var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e != null && e.Role == employee.Role);
                 if (state != null) employee.RestoreState(state);
             }

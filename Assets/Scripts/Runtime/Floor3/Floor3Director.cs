@@ -27,14 +27,14 @@ namespace HowToVibeCoder.Floor3
         public bool ReadyForBoss => FeedOnline && PowerOnline && (CoolingMask & 7) == 7;
         public float TokenRate => MarketRateAt(Elapsed);
         private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * .13f) * .32f;
-        internal bool ThermalThrottle => BossActive && Boss.Heat >= 75f && !Boss.CoreExposed;
+        private const float VentHeat = 75f;
+        internal bool ThermalThrottle => BossActive && Boss.Heat >= VentHeat && !Boss.CoreExposed;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
             : Boss && Boss.Defeated ? (Verdict == 0 ? LocalizationDB.T("Кристина ждёт расчёт и акт у северного лифта.", "Kristina awaits settlement and the report by the north lift.") : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
-            : BossActive ? Boss.Hint
+            : BossActive ? BossHint
             : !Briefed ? LocalizationDB.T("Найди Кристину у биржевого терминала.", "Find Kristina by the exchange terminal.")
             : ReadyForBoss ? LocalizationDB.T("Питание, данные и охлаждение готовы. Запусти ферму.", "Power, data and cooling are ready. Start the farm.")
-             : !PowerOnline ? string.Format(LocalizationDB.T("Собери предохранители {0}/3 и включи питание у сервисной панели.", "Collect fuses {0}/3 and restore power at the service panel.", "收集保险丝 {0}/3，然后在检修面板接通电源。"), Count(FuseMask))
-            : CoolingMask != 7 ? string.Format(LocalizationDB.T("Охлаждение {0}/3. Порядок II → III → I. Следующий клапан: {1}.", "Cooling {0}/3. Order II → III → I. Next valve: {1}.", "冷却回路 {0}/3。顺序 II → III → I。下一个阀门：{1}。"), Count(CoolingMask), NextCoolingValve + 1)
+            : !PowerOnline || CoolingMask != 7 ? ProgressObjective()
             : LocalizationDB.T("Контуры синхронизированы. Подтверди биржевую линию у Кристины.", "Circuits synchronized. Confirm the exchange feed at Kristina's terminal.", "回路已同步。前往克里斯蒂娜的终端确认行情数据。" );
         private static int Count(int mask) => (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
         public bool BossActive => Boss && Boss.Active;
@@ -43,8 +43,49 @@ namespace HowToVibeCoder.Floor3
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1;
         public float BossShield => Boss && !Boss.CoreExposed ? Boss.Heat : 0;
         public float BossMaxShield => 100f;
-        public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
-        public string BossHint => Boss ? Boss.Hint : "";
+        private (string language, bool cooling, int count, string text) _progressObjective;
+        private (string language, int value, string text) _bossPhase, _bossHint;
+
+        private string ProgressObjective()
+        {
+            string language = LocalizationDB.CurrentLanguage;
+            int count = Count(PowerOnline ? CoolingMask : FuseMask);
+            if (_progressObjective.language != language || _progressObjective.cooling != PowerOnline || _progressObjective.count != count)
+            {
+                string text = PowerOnline
+                    ? string.Format(LocalizationDB.T("Охлаждение {0}/3. Порядок II → III → I. Следующий клапан: {1}.", "Cooling {0}/3. Order II → III → I. Next valve: {1}.", "冷却回路 {0}/3。顺序 II → III → I。下一个阀门：{1}。"), count, NextCoolingValve + 1)
+                    : string.Format(LocalizationDB.T("Собери предохранители {0}/3 и включи питание у сервисной панели.", "Collect fuses {0}/3 and restore power at the service panel.", "收集保险丝 {0}/3，然后在检修面板接通电源。"), count);
+                _progressObjective = (language, PowerOnline, count, text);
+            }
+            return _progressObjective.text;
+        }
+
+        public string BossPhaseText
+        {
+            get
+            {
+                if (!Boss) return string.Empty;
+                string language = LocalizationDB.CurrentLanguage;
+                int phase = Boss.Phase;
+                if (_bossPhase.language != language || _bossPhase.value != phase)
+                    _bossPhase = (language, phase, LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", phase));
+                return _bossPhase.text;
+            }
+        }
+
+        public string BossHint
+        {
+            get
+            {
+                if (!Boss) return string.Empty;
+                string language = LocalizationDB.CurrentLanguage;
+                // Hint shows one of two warnings, or heat formatted to a whole percent.
+                int state = Boss.CoreExposed ? -2 : Boss.Heat >= VentHeat ? -1 : Mathf.FloorToInt(Boss.Heat + .5f);
+                if (_bossHint.language != language || _bossHint.value != state)
+                    _bossHint = (language, state, Boss.Hint);
+                return _bossHint.text;
+            }
+        }
         private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
         private void OnDestroy()
         {
@@ -67,7 +108,8 @@ namespace HowToVibeCoder.Floor3
         }
         private void Update()
         {
-            if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            var gsm = GameStateManager.Instance;
+            if (!gsm || gsm.CurrentScreen != GameScreen.Playing) return;
             if (!Finished) Elapsed += Time.deltaTime;
             if (Time.time >= _nextFanRefresh)
             {
@@ -82,6 +124,14 @@ namespace HowToVibeCoder.Floor3
         private readonly List<(Renderer renderer, int slot)> _fanRings = new();
         private readonly List<(Renderer renderer, int slot, MaterialPropertyBlock original)> _marketScreens = new();
         private MaterialPropertyBlock _telemetryBlock;
+        private static readonly int BaseColorFactor = Shader.PropertyToID("baseColorFactor");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissiveFactor = Shader.PropertyToID("emissiveFactor");
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BaseColorTexture = Shader.PropertyToID("baseColorTexture");
+        private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+        private static readonly int EmissiveTexture = Shader.PropertyToID("emissiveTexture");
+        private static readonly int EmissionMap = Shader.PropertyToID("_EmissionMap");
         private Texture2D _quoteChart;
         private const int ChartWidth = 128, ChartHeight = 64;
         private Color32[] _chartPixels;
@@ -96,6 +146,12 @@ namespace HowToVibeCoder.Floor3
             BindTradingProps(props.transform);
             var fitout = props.transform.Find("DepartmentFunctionalFitout");
             if (fitout) BindTradingProps(fitout);
+            if (_marketScreens.Count > 0)
+            {
+                _quoteChart = new Texture2D(ChartWidth, ChartHeight, TextureFormat.RGBA32, false)
+                { name = "Exchange feed: rolling minute", wrapMode = TextureWrapMode.Clamp };
+                _chartPixels = new Color32[ChartWidth * ChartHeight];
+            }
         }
 
         private void BindTradingProps(Transform parent)
@@ -142,10 +198,10 @@ namespace HowToVibeCoder.Floor3
                 float glow = !PowerOnline ? .12f + .68f * activity * activity * activity
                     : throttled ? .45f + 1.55f * activity : .6f + .35f * activity;
                 renderer.GetPropertyBlock(_telemetryBlock, slot);
-                _telemetryBlock.SetColor("baseColorFactor", tint);
-                _telemetryBlock.SetColor("_BaseColor", tint);
-                _telemetryBlock.SetColor("emissiveFactor", tint * glow);
-                _telemetryBlock.SetColor("_EmissionColor", tint * glow);
+                _telemetryBlock.SetColor(BaseColorFactor, tint);
+                _telemetryBlock.SetColor(BaseColor, tint);
+                _telemetryBlock.SetColor(EmissiveFactor, tint * glow);
+                _telemetryBlock.SetColor(EmissionColor, tint * glow);
                 renderer.SetPropertyBlock(_telemetryBlock, slot);
             }
         }
@@ -159,9 +215,15 @@ namespace HowToVibeCoder.Floor3
             }
             if (Time.time < _nextChartRefresh) return;
             _nextChartRefresh = Time.time + .2f;
-            if (!_marketScreens.Exists(screen => screen.renderer && screen.renderer.isVisible)) return;
-            DrawQuoteChart();
-            SetChartDisplayed(true);
+            if (!_quoteChart) return;
+            for (int i = 0; i < _marketScreens.Count; i++)
+            {
+                var screen = _marketScreens[i].renderer;
+                if (!screen || !screen.isVisible) continue;
+                DrawQuoteChart();
+                SetChartDisplayed(true);
+                return;
+            }
         }
 
         internal void PreviewQuoteHistory()
@@ -180,10 +242,10 @@ namespace HowToVibeCoder.Floor3
                 if (visible)
                 {
                     renderer.GetPropertyBlock(_telemetryBlock, slot);
-                    _telemetryBlock.SetTexture("baseColorTexture", _quoteChart);
-                    _telemetryBlock.SetTexture("_BaseMap", _quoteChart);
-                    _telemetryBlock.SetTexture("emissiveTexture", _quoteChart);
-                    _telemetryBlock.SetTexture("_EmissionMap", _quoteChart);
+                    _telemetryBlock.SetTexture(BaseColorTexture, _quoteChart);
+                    _telemetryBlock.SetTexture(BaseMap, _quoteChart);
+                    _telemetryBlock.SetTexture(EmissiveTexture, _quoteChart);
+                    _telemetryBlock.SetTexture(EmissionMap, _quoteChart);
                     renderer.SetPropertyBlock(_telemetryBlock, slot);
                 }
                 else renderer.SetPropertyBlock(original, slot);
@@ -192,12 +254,6 @@ namespace HowToVibeCoder.Floor3
 
         private void DrawQuoteChart()
         {
-            if (!_quoteChart)
-            {
-                _quoteChart = new Texture2D(ChartWidth, ChartHeight, TextureFormat.RGBA32, false)
-                { name = "Exchange feed: rolling minute", wrapMode = TextureWrapMode.Clamp };
-                _chartPixels = new Color32[ChartWidth * ChartHeight];
-            }
             Color32 glass = new Color32(9, 26, 34, 255), grid = new Color32(22, 49, 56, 255);
             Color32 par = new Color32(137, 153, 143, 255), bid = new Color32(69, 224, 172, 255);
             Color32 ask = new Color32(251, 172, 86, 255);
@@ -240,8 +296,10 @@ namespace HowToVibeCoder.Floor3
         {
             if (index < 0 || index > 2 || (FuseMask & (1 << index)) != 0) return false;
             FuseMask |= 1 << index;
-            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
-            GameStateManager.Instance?.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
+            var audio = StudioAudioSystem.Instance;
+            if (AudioListener.volume > 0f && audio) audio.PlaySfx("case_tick", .8f);
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
             return true;
         }
         public void RepairPower()
@@ -269,7 +327,11 @@ namespace HowToVibeCoder.Floor3
             {
                 Reward(); Banner("Охлаждение синхронизировано. Подтверди котировки у биржевого терминала.", "Cooling synchronized. Confirm the quotes at the exchange terminal.", "冷却已同步。请在行情终端确认数据。");
             }
-            else GameStateManager.Instance?.RequestBanner(string.Format(LocalizationDB.T("Контур принят. Следующий клапан: {0}.", "Circuit accepted. Next valve: {0}.", "回路已确认。下一个阀门：{0}。"), NextCoolingValve + 1), 4f);
+            else
+            {
+                var gsm = GameStateManager.Instance;
+                if (gsm) gsm.RequestBanner(string.Format(LocalizationDB.T("Контур принят. Следующий клапан: {0}.", "Circuit accepted. Next valve: {0}.", "回路已确认。下一个阀门：{0}。"), NextCoolingValve + 1), 4f);
+            }
             return true;
         }
         public void BeginBoss()
@@ -277,7 +339,12 @@ namespace HowToVibeCoder.Floor3
             if (!ReadyForBoss) { Banner("Нужны питание, биржевая линия и три ветки охлаждения.", "Restore power, the exchange feed and all three cooling loops."); return; }
             if (Boss) { ApplyBossCoopScaling(); if (Arena) Arena.RequestStart(); else Boss.BeginEncounter(); }
         }
-        public void BossCompleted() { StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s); Banner("Ферма остыла. Забери расчёт у Кристины и подпиши акт.", "Farm cooled down. Settle with Kristina and sign the report."); }
+        public void BossCompleted()
+        {
+            var audio = StudioAudioSystem.Instance;
+            if (audio) audio.PlayMusic(MusicTrack.Office90s);
+            Banner("Ферма остыла. Забери расчёт у Кристины и подпиши акт.", "Farm cooled down. Settle with Kristina and sign the report.");
+        }
         public void Settle(int choice)
         {
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
@@ -286,7 +353,8 @@ namespace HowToVibeCoder.Floor3
             Verdict = choice;
             int baseAmount = choice == 1 ? 6000 : Mathf.RoundToInt(6000 * TokenRate);
             int amount = ScaleFloor3Payout(baseAmount);
-            GameStateManager.Instance?.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(amount, LocalizationDB.T("Расчёт финтех-отдела", "Fintech department settlement"));
         }
         public void CompleteFloor()
         {
@@ -311,14 +379,22 @@ namespace HowToVibeCoder.Floor3
             int scaled = Mathf.RoundToInt(baseSoloAmount * coopScale * pactMult);
             return gsm != null ? gsm.ComputeActivePayout(scaled, false) : scaled;
         }
-        private static void Reward() => GameStateManager.Instance?.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
-        private static void Banner(string ru, string en, string zh = null) => GameStateManager.Instance?.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
+        private static void Reward()
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.AddCash(ScaleFloor3Payout(1650), LocalizationDB.T("Контур фермы восстановлен", "Farm circuit restored"));
+        }
+        private static void Banner(string ru, string en, string zh = null)
+        {
+            var gsm = GameStateManager.Instance;
+            if (gsm) gsm.RequestBanner(zh == null ? LocalizationDB.T(ru, en) : LocalizationDB.T(ru, en, zh), 5f);
+        }
         [Serializable] private sealed class Save { public int FlowVersion; public bool Briefed, FeedOnline, PowerOnline, Finished; public int CoolingMask, FuseMask, FrogsDelivered, Verdict; public float Elapsed; public MinerLeviathanBoss.Snapshot Boss; }
         public string CaptureProgressJson() => JsonUtility.ToJson(new Save { FlowVersion = 2, Briefed = Briefed, FeedOnline = FeedOnline, PowerOnline = PowerOnline, Finished = Finished,
             CoolingMask = CoolingMask, FuseMask = FuseMask, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
-            if (string.IsNullOrWhiteSpace(json)) return;
+            if (!this || string.IsNullOrWhiteSpace(json)) return;
             var data = JsonUtility.FromJson<Save>(json);
             if (data == null) return;
             _quotePreviewUntil = 0f;
@@ -335,7 +411,7 @@ namespace HowToVibeCoder.Floor3
             if (Arena) Arena.RestoreAfterLoad();
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor3StationKind.GpuFuse))
+                if (station && station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor3StationKind.GpuFuse))
                     station.RefreshConsumedState();
             }
         }
