@@ -87,14 +87,7 @@ namespace HowToVibeCoder.UI
                 2.2f),
         };
 
-        // Indie cardstock palette (matches GameUIManager.cs)
-        private static readonly Color32 ScrimColor      = new Color32(18, 15, 13, 134);
-        private static readonly Color32 IndieInk        = new Color32(20, 17, 15, 255);
-        private static readonly Color32 IndieMuted      = new Color32(82, 70, 58, 255);
-        private static readonly Color32 IndieCream      = new Color32(250, 243, 224, 255);
-        private static readonly Color32 IndieAmber      = new Color32(255, 174, 26, 255);
-        private static readonly Color32 IndieOchre      = new Color32(146, 78, 8, 255);
-        private static readonly Color32 IndieHeroMeta   = new Color32(255, 222, 138, 255);
+        private const float ReceiptDelay = 0.65f;
 
         private readonly Func<string, Vector4, Sprite> _getIndieSprite;
         private Font _heavyFont;
@@ -105,7 +98,10 @@ namespace HowToVibeCoder.UI
         private RectTransform _cardRect;
         private CanvasGroup _canvasGroup;
         private Transform _messagesContainer;
-        private Text _typingIndicator;
+        private GameObject _typingRow;
+        private RawImage _onlineDot;
+        private RawImage _receiptDot;
+        private Text _pendingReceipt;
         private Text _headerTitle;
         private Text _headerSub;
         private Text _nextHintLabel;
@@ -115,6 +111,7 @@ namespace HowToVibeCoder.UI
         private int _openedFrame;
         private float _beatAge;
         private float _readingDelay;
+        private float _typingAt;
         private bool _dissolving;
         private float _dissolveTimer;
 
@@ -135,7 +132,7 @@ namespace HowToVibeCoder.UI
 
             // Warm translucent scrim so the LIVE 3D Floor 1 lobby stays visible behind the cardstock
             var scrim = _root.AddComponent<Image>();
-            scrim.color = ScrimColor;
+            scrim.color = ShellTheme.Scrim;
             scrim.raycastTarget = true;
 
             _canvasGroup = _root.AddComponent<CanvasGroup>();
@@ -152,50 +149,34 @@ namespace HowToVibeCoder.UI
             AddIndieTapeStrip(card.transform, "IntroTapeTL", new Vector2(36f, -12f), new Vector2(0f, 1f), 28f, 144f);
             AddIndieTapeStrip(card.transform, "IntroTapeTR", new Vector2(-36f, -12f), new Vector2(1f, 1f), -26f, 144f);
 
-            // Top header ink pill (indie_btn_ink.png + IndieAmber bold title)
+            // Top header ink pill
             var headerPill = CreateIndieSliced(card.transform, "HeaderPill",
                 "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
                 new Vector2(34f, -24f), new Vector2(540f, 52f),
                 Vector2.up, Vector2.up, Vector2.up);
             _headerTitle = MakeText(headerPill.transform, "Title",
                 LocalizationDB.T("ЭНТРОПИК — КОРПОРАТИВНЫЙ ЧАТ", "ENTROPIC — WORKSPACE CHAT", "熵能 — 企业聊天"),
-                19, IndieAmber, GetHeavyFont(), TextAnchor.MiddleLeft);
+                19, ShellTheme.Amber, GetHeavyFont(), TextAnchor.MiddleLeft);
             SetRect(_headerTitle.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-18f, -2f));
 
-            // Green online dot + Veronika status subtitle in crisp #14110F ink
-            var dotGo = new GameObject("OnlineDot");
-            dotGo.transform.SetParent(card.transform, false);
-            var dotRaw = dotGo.AddComponent<RawImage>();
-            var dotTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "indie_icon_dot_green.png");
-            if (dotTex != null)
-            {
-                dotTex.filterMode = FilterMode.Bilinear;
-                dotTex.wrapMode = TextureWrapMode.Clamp;
-                dotRaw.texture = dotTex;
-                dotRaw.color = Color.white;
-            }
-            else
-            {
-                dotRaw.color = new Color32(42, 196, 98, 255);
-            }
-            dotRaw.raycastTarget = false;
-            var dotRt = dotRaw.rectTransform;
+            _onlineDot = CreateStatusDot(card.transform, "OnlineDot");
+            var dotRt = _onlineDot.rectTransform;
             dotRt.anchorMin = dotRt.anchorMax = Vector2.up;
             dotRt.pivot = new Vector2(0f, 0.5f);
             dotRt.anchoredPosition = new Vector2(38f, -94f);
             dotRt.sizeDelta = new Vector2(20f, 20f);
 
-            _headerSub = MakeText(card.transform, "Sub",
-                LocalizationDB.T(HrRu, HrEn, HrZh),
-                16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            _headerSub = MakeText(card.transform, "Sub", string.Empty,
+                16, ShellTheme.Ink, GetBoldFont(), TextAnchor.MiddleLeft);
             SetRect(_headerSub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(66f, -108f), new Vector2(-38f, -80f));
+            SetChatOpen(true);
 
             // Inner kraft paper well (indie_section_kraft.png) with RectMask2D feed inside
             var well = CreateIndieSliced(card.transform, "MessagesWell",
                 "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
                 Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
             var wellRt = well.GetComponent<RectTransform>();
-            SetRect(wellRt, Vector2.zero, Vector2.one, new Vector2(30f, 108f), new Vector2(-34f, -116f));
+            SetRect(wellRt, Vector2.zero, Vector2.one, new Vector2(30f, 82f), new Vector2(-34f, -116f));
 
             var feed = new GameObject("MessagesFeed");
             feed.transform.SetParent(well.transform, false);
@@ -210,13 +191,6 @@ namespace HowToVibeCoder.UI
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
             _messagesContainer = feed.transform;
-
-            // Typing indicator just below the kraft well
-            _typingIndicator = MakeText(card.transform, "TypingIndicator", string.Empty,
-                15, IndieMuted, GetBodyFont(), TextAnchor.MiddleLeft);
-            _typingIndicator.fontStyle = FontStyle.Italic;
-            SetRect(_typingIndicator.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(36f, 74f), new Vector2(-36f, 102f));
 
             // Bottom physical keycap hints bar (SPACE -> далее, ESC -> сразу в холл)
             var footer = new GameObject("KeycapFooter");
@@ -247,7 +221,7 @@ namespace HowToVibeCoder.UI
 
             CreateIndieKeycap(footer.transform, "ESC", out _);
             _skipHintLabel = MakeFooterHintLabel(footer.transform, "SkipHint",
-                LocalizationDB.T("сразу в холл", "enter lobby", "跳过"));
+                LocalizationDB.T("сразу в холл", "enter lobby", "直接进入大厅"));
 
             return _root;
         }
@@ -257,6 +231,9 @@ namespace HowToVibeCoder.UI
             _shownCount = 0;
             _openedFrame = Time.frameCount;
             _beatAge = 0f;
+            _typingRow = null;
+            _pendingReceipt = null;
+            _receiptDot = null;
             _dissolving = false;
             _dissolveTimer = 0f;
             if (_canvasGroup != null) _canvasGroup.alpha = 1f;
@@ -265,12 +242,7 @@ namespace HowToVibeCoder.UI
             {
                 for (int i = _messagesContainer.childCount - 1; i >= 0; i--)
                 {
-                    var childGo = _messagesContainer.GetChild(i).gameObject;
-                    childGo.SetActive(false); // Destroy is deferred; old rows must leave the layout now.
-                    if (Application.isPlaying)
-                        UnityEngine.Object.Destroy(childGo);
-                    else
-                        UnityEngine.Object.DestroyImmediate(childGo);
+                    RemoveRow(_messagesContainer.GetChild(i).gameObject);
                 }
             }
 
@@ -282,7 +254,7 @@ namespace HowToVibeCoder.UI
             if (_headerSub != null)
             {
                 _headerSub.font = GetBoldFont();
-                _headerSub.text = LocalizationDB.T(HrRu, HrEn, HrZh);
+                SetChatOpen(true);
             }
             if (_nextHintLabel != null)
             {
@@ -293,7 +265,7 @@ namespace HowToVibeCoder.UI
             if (_skipHintLabel != null)
             {
                 _skipHintLabel.font = GetBoldFont();
-                _skipHintLabel.text = LocalizationDB.T("сразу в холл", "enter lobby", "跳过");
+                _skipHintLabel.text = LocalizationDB.T("сразу в холл", "enter lobby", "直接进入大厅");
                 ResizeHintLabel(_skipHintLabel);
             }
 
@@ -346,7 +318,13 @@ namespace HowToVibeCoder.UI
                     BeginDissolveIntoLobby();
                 else
                     RevealNextBeat();
+                return;
             }
+
+            if (_pendingReceipt != null && _beatAge >= ReceiptDelay)
+                MarkReplyRead();
+            if (_shownCount > 0 && _shownCount < Beats.Length && _typingRow == null && _beatAge >= _typingAt)
+                ShowTypingPreview(Beats[_shownCount]);
         }
 
         private void BeginDissolveIntoLobby()
@@ -354,12 +332,15 @@ namespace HowToVibeCoder.UI
             if (_dissolving) return;
             _dissolving = true;
             _dissolveTimer = 0f;
-            if (_typingIndicator != null) _typingIndicator.text = string.Empty;
+            ClearTypingPreview();
+            SetChatOpen(false);
         }
 
         private void RevealNextBeat()
         {
             if (_shownCount >= Beats.Length || _messagesContainer == null) return;
+            ClearTypingPreview();
+            MarkReplyRead(); // A manual advance can land before the usual receipt delay.
             var beat = Beats[_shownCount];
             _shownCount++;
             _beatAge = 0f;
@@ -370,28 +351,81 @@ namespace HowToVibeCoder.UI
             SpawnMessageBubble(beat, bodyText);
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.55f);
 
-            if (_typingIndicator != null)
+            if (_shownCount < Beats.Length)
             {
-                _typingIndicator.font = GetBodyFont();
-                if (_shownCount < Beats.Length)
-                {
-                    var next = Beats[_shownCount];
-                    _typingIndicator.text = next.FromHero
-                        ? LocalizationDB.T("Ты набираешь ответ...", "You are typing...", "正在输入...")
-                        : (next.IsSystemBadge
-                            ? LocalizationDB.T("Система активирует пропуск...", "Activating security badge...", "正在激活门禁...")
-                            : LocalizationDB.T("Вероника печатает...", "Veronika is typing...", "维罗妮卡正在输入..."));
-                }
-                else
-                {
-                    _typingIndicator.text = LocalizationDB.T("Вход в холл Этажа 1...", "Entering Floor 1 Lobby...", "正在进入一楼大厅...");
-                }
+                var next = Beats[_shownCount];
+                string draft = LocalizationDB.T(next.BodyRu, next.BodyEn, next.BodyZh);
+                float typingDuration = next.IsSystemBadge ? 0.7f :
+                    Mathf.Clamp(draft.Length / (3f * charactersPerSecond), 0.8f, 1.8f);
+                // Anticipation occupies the tail of the reading window, not extra waiting time.
+                _typingAt = _readingDelay - typingDuration;
+            }
+            else
+            {
+                SetChatOpen(false);
             }
         }
 
-        private void SpawnMessageBubble(ChatBeat beat, string bodyText)
+        private RawImage CreateStatusDot(Transform parent, string name)
         {
-            var row = new GameObject($"MsgRow_{_shownCount}");
+            var dot = new GameObject(name).AddComponent<RawImage>();
+            dot.transform.SetParent(parent, false);
+            var sprite = _getIndieSprite("indie_icon_dot_green.png", Vector4.zero);
+            dot.texture = sprite ? sprite.texture : null;
+            dot.color = sprite ? Color.white : Color.clear; // The label alone is preferable to a fallback square.
+            dot.raycastTarget = false;
+            return dot;
+        }
+
+        private void SetChatOpen(bool open)
+        {
+            if (_headerSub == null) return;
+            _onlineDot.enabled = open;
+            _headerSub.color = open ? ShellTheme.Online : ShellTheme.Muted;
+            _headerSub.text = open
+                ? LocalizationDB.T("Вероника, HR — в сети", "Veronika, HR — online", "维罗妮卡（人力资源）在线")
+                : LocalizationDB.T("Чат завершён. Вход в холл…", "Chat ended. Entering the lobby…", "聊天已结束，正在进入大厅…");
+        }
+
+        private void MarkReplyRead()
+        {
+            if (_pendingReceipt == null) return;
+            _pendingReceipt.text = LocalizationDB.T("Прочитано", "Read", "已读");
+            _receiptDot.enabled = true;
+            _pendingReceipt = null;
+        }
+
+        private static void RemoveRow(GameObject row)
+        {
+            row.SetActive(false); // Destroy is deferred; the layout must release its space now.
+            if (Application.isPlaying) UnityEngine.Object.Destroy(row);
+            else UnityEngine.Object.DestroyImmediate(row);
+        }
+
+        private void ClearTypingPreview()
+        {
+            if (_typingRow == null) return;
+            RemoveRow(_typingRow);
+            _typingRow = null;
+        }
+
+        private void ShowTypingPreview(ChatBeat next)
+        {
+            var bubble = CreateBubble(next, "TypingRow", true);
+            _typingRow = bubble.transform.parent.gameObject;
+            string action = next.IsSystemBadge
+                ? LocalizationDB.T("Оформляется пропуск…", "Issuing badge…", "正在办理门禁卡…")
+                : next.FromHero
+                    ? LocalizationDB.T("Ты набираешь ответ…", "You’re typing…", "你正在输入…")
+                    : LocalizationDB.T("Вероника печатает…", "Veronika is typing…", "维罗妮卡正在输入…");
+            var label = MakeText(bubble.transform, "TypingIndicator", action, 15,
+                next.FromHero ? ShellTheme.HeroMeta : ShellTheme.Ink, GetBodyFont(), TextAnchor.MiddleLeft);
+            FitBubbleWidth(bubble, label, 0f, 748f);
+        }
+
+        private VerticalLayoutGroup CreateBubble(ChatBeat beat, string rowName, bool preview)
+        {
+            var row = new GameObject(rowName);
             row.transform.SetParent(_messagesContainer, false);
             var rowHlg = row.AddComponent<HorizontalLayoutGroup>();
             rowHlg.childControlWidth = true;
@@ -402,9 +436,8 @@ namespace HowToVibeCoder.UI
                 ? TextAnchor.MiddleCenter
                 : (beat.FromHero ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
 
-            string spriteFile = beat.IsSystemBadge
-                ? "indie_btn_green.png"
-                : (beat.FromHero ? "indie_btn_crimson.png" : "indie_btn_cream.png");
+            string spriteFile = beat.IsSystemBadge ? (preview ? "indie_btn_amber.png" : "indie_btn_green.png")
+                : (beat.FromHero ? "indie_btn_ink.png" : "indie_btn_cream.png");
             var border = new Vector4(28, 36, 32, 28);
 
             var bubble = new GameObject("Bubble");
@@ -415,45 +448,76 @@ namespace HowToVibeCoder.UI
             {
                 img.sprite = sp;
                 img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 1.25f;
+                img.pixelsPerUnitMultiplier = preview ? 2f : 1.25f;
                 img.color = Color.white;
             }
             else
             {
-                img.color = IndieCream;
+                img.color = beat.FromHero ? ShellTheme.Ink : (beat.IsSystemBadge ? ShellTheme.Amber : ShellTheme.Cream);
             }
             img.raycastTarget = false;
 
-            var le = bubble.AddComponent<LayoutElement>();
-            le.preferredWidth = beat.IsSystemBadge ? 840f : 748f;
-            le.flexibleWidth = 0f;
-
             var innerVlg = bubble.AddComponent<VerticalLayoutGroup>();
-            // Extra bottom & right padding compensates for the hand-drawn 3D bottom lip and drop shadow
-            innerVlg.padding = beat.IsSystemBadge
-                ? new RectOffset(22, 26, 12, 18)
-                : new RectOffset(22, 26, 11, 18);
-            innerVlg.spacing = 4f;
+            // Pad the visible paper face, not the transparent edge and bottom-right printed shadow.
+            innerVlg.padding = preview ? new RectOffset(16, 20, 7, 11) : new RectOffset(22, 28, 12, 18);
+            innerVlg.spacing = 3f;
             innerVlg.childControlWidth = true;
             innerVlg.childControlHeight = true;
             innerVlg.childForceExpandWidth = true;
             innerVlg.childForceExpandHeight = false;
+            return innerVlg;
+        }
 
+        private void SpawnMessageBubble(ChatBeat beat, string bodyText)
+        {
+            var bubble = CreateBubble(beat, $"MsgRow_{_shownCount}", false);
+            float metaWidth = 0f;
             if (!beat.IsSystemBadge)
             {
+                var meta = new GameObject("Meta").AddComponent<HorizontalLayoutGroup>();
+                meta.transform.SetParent(bubble.transform, false);
+                meta.spacing = 8f;
+                meta.childAlignment = TextAnchor.MiddleLeft;
+                meta.childControlWidth = meta.childControlHeight = true;
+                meta.childForceExpandWidth = meta.childForceExpandHeight = false;
+                Color32 ink = beat.FromHero ? ShellTheme.HeroMeta : ShellTheme.Ochre;
                 string sender = LocalizationDB.T(beat.SenderRu, beat.SenderEn, beat.SenderZh);
-                var meta = MakeText(bubble.transform, "Meta", $"{sender}   {beat.TimeLabel}",
-                    13, beat.FromHero ? IndieHeroMeta : IndieOchre, GetHeavyFont(), TextAnchor.MiddleLeft);
-                meta.gameObject.AddComponent<LayoutElement>().minHeight = 18f;
+                var name = MakeText(meta.transform, "Sender", sender, 14, ink, GetHeavyFont(), TextAnchor.MiddleLeft);
+                name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                MakeText(meta.transform, "Time", beat.TimeLabel, 14, ink, GetBodyFont(), TextAnchor.MiddleRight);
+                if (beat.FromHero)
+                {
+                    _receiptDot = CreateStatusDot(meta.transform, "ReadDot");
+                    var slot = _receiptDot.gameObject.AddComponent<LayoutElement>();
+                    slot.preferredWidth = slot.preferredHeight = 16f;
+                    _receiptDot.enabled = false;
+                    _pendingReceipt = MakeText(meta.transform, "Receipt", LocalizationDB.T("Прочитано", "Read", "已读"),
+                        14, ShellTheme.HeroMeta, GetBodyFont(), TextAnchor.MiddleRight);
+                    // Reserve the longer label so the timestamp stays put when the receipt changes.
+                    float readWidth = _pendingReceipt.preferredWidth;
+                    _pendingReceipt.text = LocalizationDB.T("Отправлено", "Sent", "已发送");
+                    _pendingReceipt.gameObject.AddComponent<LayoutElement>().preferredWidth =
+                        Mathf.Ceil(Mathf.Max(readWidth, _pendingReceipt.preferredWidth)) + 2f;
+                }
+                meta.CalculateLayoutInputHorizontal();
+                metaWidth = meta.preferredWidth;
             }
 
             var body = MakeText(bubble.transform, "Body", bodyText,
                 beat.IsSystemBadge ? 16 : 17,
-                beat.IsSystemBadge ? IndieInk : (beat.FromHero ? IndieCream : IndieInk),
+                beat.FromHero ? ShellTheme.Cream : ShellTheme.Ink,
                 beat.IsSystemBadge ? GetHeavyFont() : GetBoldFont(),
                 beat.IsSystemBadge ? TextAnchor.MiddleCenter : TextAnchor.UpperLeft);
-            body.lineSpacing = 1.12f;
-            body.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            body.lineSpacing = LocalizationDB.IsZh ? 1.16f : 1.12f;
+            FitBubbleWidth(bubble, body, metaWidth, beat.IsSystemBadge ? 840f : 748f);
+        }
+
+        private static void FitBubbleWidth(VerticalLayoutGroup bubble, Text text, float metaWidth, float maxWidth)
+        {
+            float width = Mathf.Ceil(Mathf.Max(text.preferredWidth, metaWidth)) + bubble.padding.horizontal + 2f;
+            var size = bubble.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = Mathf.Min(width, maxWidth);
+            size.flexibleWidth = 0f; // Align the paper to its sender instead of stretching it across the row.
         }
 
         // ============================================================
@@ -507,7 +571,7 @@ namespace HowToVibeCoder.UI
             }
             else
             {
-                img.color = IndieCream;
+                img.color = spriteFile == "indie_btn_ink.png" ? ShellTheme.Ink : ShellTheme.Cream;
             }
             var rt = img.rectTransform;
             rt.anchorMin = ancMin;
@@ -547,7 +611,7 @@ namespace HowToVibeCoder.UI
             txt.text = keyLabel;
             txt.font = GetHeavyFont();
             txt.fontSize = 15;
-            txt.color = IndieInk;
+            txt.color = ShellTheme.Ink;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.horizontalOverflow = HorizontalWrapMode.Overflow;
             txt.verticalOverflow = VerticalWrapMode.Overflow;
@@ -567,7 +631,7 @@ namespace HowToVibeCoder.UI
 
         private Text MakeFooterHintLabel(Transform parent, string name, string content)
         {
-            var t = MakeText(parent, name, content, 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
+            var t = MakeText(parent, name, content, 16, ShellTheme.Ink, GetBoldFont(), TextAnchor.MiddleLeft);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             ResizeHintLabel(t);
             return t;
@@ -576,8 +640,7 @@ namespace HowToVibeCoder.UI
         private static void ResizeHintLabel(Text t)
         {
             if (t == null) return;
-            float w = Mathf.Ceil(t.preferredWidth) + 8f;
-            t.rectTransform.sizeDelta = new Vector2(Mathf.Max(60f, w), 36f);
+            t.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(t.preferredWidth) + 2f, 36f);
         }
 
         private static Text MakeText(Transform parent, string name, string content, int size, Color32 color, Font font, TextAnchor align)
