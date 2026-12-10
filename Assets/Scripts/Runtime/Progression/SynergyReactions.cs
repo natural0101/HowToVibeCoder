@@ -122,6 +122,7 @@ namespace HowToVibeCoder.Progression
 
         private static SynergyReactions _instance;
         public static SynergyReactions Instance => _instance;
+        private GameStateManager _gameState;
 
         private readonly List<ActiveSynergyZone> _zones = new List<ActiveSynergyZone>();
         private PendingBoostProjectile? _pendingProjectile;
@@ -167,17 +168,37 @@ namespace HowToVibeCoder.Progression
             }
             _instance = this;
             SceneManager.activeSceneChanged += OnSceneChanged;
+            BindGameState(GameStateManager.Instance);
         }
 
         private void OnDestroy()
         {
             if (_instance != this) return;
             SceneManager.activeSceneChanged -= OnSceneChanged;
+            BindGameState(null);
             ClearWorldEffects();
             _instance = null;
         }
 
-        private void OnSceneChanged(Scene previous, Scene next) => ClearWorldEffects();
+        private void OnSceneChanged(Scene previous, Scene next)
+        {
+            ClearWorldEffects();
+            BindGameState(GameStateManager.Instance);
+        }
+
+        private void BindGameState(GameStateManager gameState)
+        {
+            if (_gameState == gameState) return;
+            if (_gameState != null) _gameState.OnScreenChanged -= OnScreenChanged;
+            _gameState = gameState;
+            if (_gameState != null) _gameState.OnScreenChanged += OnScreenChanged;
+        }
+
+        private void OnScreenChanged(GameScreen screen)
+        {
+            if (screen == GameScreen.MainMenu || screen == GameScreen.Victory)
+                ClearWorldEffects();
+        }
 
         private void ClearWorldEffects()
         {

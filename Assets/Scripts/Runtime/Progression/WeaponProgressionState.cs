@@ -241,9 +241,8 @@ namespace HowToVibeCoder.Progression
 
         public int GetNextUpgradeCost(WeaponType weapon)
         {
-            int current = GetWeaponLevel(weapon);
-            if (current >= MaxWeaponLevel) return 0;
-            return CalculateLevelUpgradeCost(current + 1);
+            if (!_weapons.TryGetValue(weapon, out var entry) || entry.Level >= MaxWeaponLevel) return 0;
+            return CalculateLevelUpgradeCost(entry.Level + 1);
         }
 
         public bool TryUpgradeWeapon(WeaponType weapon, bool chargeGameStateCash = true)
@@ -251,10 +250,11 @@ namespace HowToVibeCoder.Progression
             if (!_weapons.TryGetValue(weapon, out var entry)) return false;
             if (entry.Level >= MaxWeaponLevel) return false;
 
-            int cost = CalculateLevelUpgradeCost(entry.Level + 1);
-            if (chargeGameStateCash && GameStateManager.Instance != null)
+            if (chargeGameStateCash)
             {
-                if (!GameStateManager.Instance.TrySpendCash(cost)) return false;
+                var game = GameStateManager.Instance;
+                int cost = CalculateLevelUpgradeCost(entry.Level + 1);
+                if (game == null || !game.HasWeapon(weapon) || !game.TrySpendCash(cost)) return false;
             }
 
             entry.Level = Mathf.Clamp(entry.Level + 1, MinWeaponLevel, MaxWeaponLevel);
