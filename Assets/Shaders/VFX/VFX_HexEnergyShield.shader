@@ -151,6 +151,17 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 return float2(edgeDist, cellHash);
             }
 
+            float HexBorderCoverage(float edgeDist, float footprint)
+            {
+                // Integrate both sides of the border so distant lines lose contrast, not gain width.
+                float radius = max(footprint * 0.5, 0.001);
+                float overlap = min(edgeDist + radius, _HexLineWidth) - max(edgeDist - radius, -_HexLineWidth);
+                float coverage = saturate(overlap / (2.0 * radius));
+                float innerScale = 1.0 - 2.0 * _HexLineWidth;
+                float meanCoverage = 1.0 - innerScale * innerScale;
+                return lerp(coverage, meanCoverage, smoothstep(0.25, 0.75, footprint));
+            }
+
             // Seam-free triplanar hex projection in object space (tight blend reduces 45-deg ghosting)
             void SampleTriplanarHex(float3 posOS, float3 normalOS, float scale, out half hexLines, out half cellHash)
             {
@@ -161,13 +172,10 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 float2 hY = EvalHexPlane(posOS.xz * scale);
                 float2 hZ = EvalHexPlane(posOS.xy * scale);
 
-                float aaX = max(fwidth(hX.x), 0.004);
-                float aaY = max(fwidth(hY.x), 0.004);
-                float aaZ = max(fwidth(hZ.x), 0.004);
-
-                float lX = 1.0 - smoothstep(_HexLineWidth, _HexLineWidth + aaX * 1.45, hX.x);
-                float lY = 1.0 - smoothstep(_HexLineWidth, _HexLineWidth + aaY * 1.45, hY.x);
-                float lZ = 1.0 - smoothstep(_HexLineWidth, _HexLineWidth + aaZ * 1.45, hZ.x);
+                float3 footprint = fwidth(posOS * scale);
+                float lX = HexBorderCoverage(hX.x, max(footprint.z, footprint.y));
+                float lY = HexBorderCoverage(hY.x, max(footprint.x, footprint.z));
+                float lZ = HexBorderCoverage(hZ.x, max(footprint.x, footprint.y));
 
                 hexLines = (half)saturate(lX * blend.x + lY * blend.y + lZ * blend.z);
                 cellHash = (half)(hX.y * blend.x + hY.y * blend.y + hZ.y * blend.z);
@@ -181,9 +189,12 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 float3 normalWS = normalize(i.normalWS);
                 float3 viewDirWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
 
-                // Tight grazing Fresnel rim so the Vanguard Boss inside stays crystal clear
+                // A blue inner shoulder gives way to a narrow green lip at grazing angles.
                 half ndotv = (half)saturate(dot(normalWS, viewDirWS));
                 half fresnel = pow(max(1.0h - ndotv, 1e-4h), _FresnelPower);
+                half rimAA = min(fwidth(fresnel) * 0.5h, 0.18h);
+                half rimLip = smoothstep(0.36h - rimAA, 0.49h + rimAA, fresnel);
+                half rimShoulder = fresnel * (1.0h - rimLip);
 
                 // Seam-free procedural hexagonal honeycomb
                 half hexLines;
@@ -194,11 +205,14 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 float2 driftUV = float2(atan2(i.normalOS.z, i.normalOS.x + 1e-5) * 0.31831, i.positionOS.y * 0.75 - t * 0.18);
                 half3 noise = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, driftUV).rgb;
 
-                // Animated vertical scanline wave illuminating individual hex tiles
-                float scanPhase = frac(i.positionWS.y * _ScanlineFrequency * 0.25 - t * _ScanlineSpeed * 0.35);
-                half scanBand = pow(max(saturate(1.0h - abs((half)scanPhase - 0.5h) * 3.8h), 1e-4h), 2.5h);
-                half cellShimmer = 0.65h + 0.35h * (half)sin(t * 2.4 + cellHash * 6.28318);
-                half scanGlow = scanBand * _ScanlineIntensity * (0.35h + 0.65h * hexLines + 0.25h * cellShimmer);
+                // A narrow moving front traces the cell borders, leaving tile interiors clear.
+                float scanPhase = i.positionWS.y * _ScanlineFrequency * 0.25 - t * _ScanlineSpeed * 0.35;
+                float scanDistance = abs(frac(scanPhase) - 0.5);
+                float scanFootprint = fwidth(scanPhase);
+                float scanAA = clamp(scanFootprint * 0.5, 0.001, 0.05);
+                half scanBand = 1.0h - smoothstep(0.055 - scanAA, 0.075 + scanAA, scanDistance);
+                scanBand = lerp(scanBand, 0.13h, smoothstep(0.15, 0.5, scanFootprint));
+                half scanGlow = scanBand * _ScanlineIntensity * (0.10h + hexLines * lerp(0.95h, 1.35h, cellHash));
 
                 // Expanding bullet impact ripple ring driven by _HitPos & _HitTime
                 float hitAge = t - _HitTime;
@@ -230,7 +244,7 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 half intersectRim = intersectMask * _IntersectionIntensity * (0.65h + 0.55h * hexLines);
 
                 // Low-shield health warning shift + slight instability flicker
-                half lowHpT = smoothstep(0.40h, 0.08h, _ShieldHealth);
+                half lowHpT = 1.0h - smoothstep(0.08h, 0.40h, _ShieldHealth);
                 half lowFlicker = lerp(1.0h, 0.78h + 0.22h * (half)sin(t * 28.0 + noise.b * 6.0), lowHpT);
                 half3 baseCyan = lerp(_ShieldColor.rgb, _LowHealthColor.rgb, lowHpT * 0.72h);
                 half3 edgeCyan = lerp(_RimColor.rgb, _LowHealthColor.rgb * 1.15h, lowHpT * 0.65h);
@@ -238,13 +252,14 @@ Shader "HowToVibeCoder/VFX/HexEnergyShield"
                 // Compose layers while preserving clear view of Vanguard Boss through center
                 half hexMask = hexLines * lerp(_HexBaseVisibility, _HexRimVisibility, saturate(fresnel * 1.35h + intersectMask + hitWave));
                 half3 bodyCol = baseCyan * (_CenterAlpha + hexMask * (0.75h + 0.35h * noise.g));
-                half3 rimCol = edgeCyan * (fresnel * _FresnelIntensity * (0.85h + 0.30h * hexLines));
+                half3 rimCol = (baseCyan * rimShoulder + edgeCyan * rimLip)
+                    * _FresnelIntensity * (0.85h + 0.30h * hexLines);
                 half3 scanCol = edgeCyan * scanGlow;
                 half3 intersectCol = edgeCyan * intersectRim;
                 half3 impactCol = _HitColor.rgb * (hitWave * _HitIntensity);
 
                 half3 finalRGB = (bodyCol + rimCol + scanCol + intersectCol + impactCol) * lowFlicker;
-                half finalAlpha = saturate(_CenterAlpha + fresnel * 0.72h + hexMask * 0.55h + scanGlow * 0.35h + intersectMask * 0.80h + hitWave * 0.85h);
+                half finalAlpha = saturate(_CenterAlpha + fresnel * 0.38h + rimLip * 0.38h + hexMask * 0.55h + scanGlow * 0.35h + intersectMask * 0.80h + hitWave * 0.85h);
 
                 finalRGB = MixFog(finalRGB, i.fogFactor);
                 return half4(finalRGB, finalAlpha);
