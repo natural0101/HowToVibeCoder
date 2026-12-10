@@ -447,6 +447,7 @@ namespace HowToVibeCoder.UI
             string settingsIp = _coopIpInput ? _coopIpInput.text : null;
             string lobbyIp = _lobbyIpInput ? _lobbyIpInput.text : null;
             bool hadBanner = _hudBannerObj && _hudBannerObj.activeSelf;
+            string prevBannerRaw = _hudBannerRawText;
             int dossierTab = _dossierTab;
             WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);
             GameScreen cur = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentScreen : GameScreen.MainMenu;
@@ -457,7 +458,20 @@ namespace HowToVibeCoder.UI
             if (_coopIpInput && settingsIp != null) _coopIpInput.SetTextWithoutNotify(settingsIp);
             if (_lobbyIpInput && lobbyIp != null) _lobbyIpInput.SetTextWithoutNotify(lobbyIp);
             HandleScreenChanged(cur);
-            if (hadBanner) RefreshHudBanner();
+            if (hadBanner && !string.IsNullOrEmpty(prevBannerRaw) &&
+                LocalizationDB.TryLookup(lang, prevBannerRaw, out var translatedBanner))
+            {
+                _hudBannerRawText = translatedBanner;
+                _bannerQueue.Clear();
+                RefreshHudBanner();
+            }
+            else
+            {
+                _hudBannerRawText = string.Empty;
+                _bannerTimer = 0f;
+                _bannerQueue.Clear();
+                if (_hudBannerObj) _hudBannerObj.SetActive(false);
+            }
             if (cur == GameScreen.EscapeDossier) SelectDossierTab(dossierTab);
         }
 
@@ -3592,7 +3606,7 @@ namespace HowToVibeCoder.UI
             irt.sizeDelta = new Vector2(132f, 132f);
 
             string title = LocalizationDB.Tr(GameStateManager.WeaponCatalog[_shopProgWeaponIndex].TitleRu).ToUpperInvariant();
-            string levelLabel = LocalizationDB.FormatT("[УР. {0}/10]", "[LV {0}/10]", level);
+            string levelLabel = LocalizationDB.FormatT("УР. {0}/10", "LV {0}/10", level);
             CreateIndieText(leftCard.transform, "ProgTitle", $"{title}   {levelLabel}", 26, IndieCream,
                 new Vector2(174f, -22f), new Vector2(680f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
@@ -3698,7 +3712,7 @@ namespace HowToVibeCoder.UI
                         : LocalizationDB.FormatT("КУПИТЬ OC — ${0}", "UNLOCK OC — ${0}", oc.UnlockCost));
                 string btnSpr = equipped ? "indie_btn_amber.png" : (unlocked || canUnlock ? "indie_btn_green.png" : "indie_btn_ink.png");
                 var ocBtn = CreateIndieStickerButton(cardGo.transform, "OcAction", btnLbl, btnSpr,
-                    new Vector4(28, 36, 32, 28), (unlocked || canUnlock || equipped) ? IndieInk : new Color32(210, 148, 142, 255),
+                    new Vector4(28, 36, 32, 28), (unlocked || canUnlock || equipped) ? IndieInk : IndieCream,
                     new Vector2(12f, -132f), new Vector2(564f, 44f), () =>
                     {
                         if (equipped) prog.EquipOverclock(wt, string.Empty);
@@ -4918,7 +4932,7 @@ namespace HowToVibeCoder.UI
                 "ЗАПИСЬ ВЕРОНИКИ", "Пока Босс был в отъезде, карты для собеседований раскладывала я. Типы MBTI вписаны моей рукой. Приказ о найме лежит в запечатанной папке под бархатом. За каждую освобождённую ставку наверху бухгалтерия начисляет мне премию.");
             BuildDossierPage(folder.transform, 3, "Картотека", "Джаба-жаба",
                 "ИЗ ЛИЧНОГО ДЕЛА", "Справка цеха: материализовавшиеся баги из перегретых стоек, сбегающие через вентиляцию серверной.",
-                "ТАКТИКА ОТЛОВА", "Лови голыми руками [E] и сдавай в Баг-трекер у стойки.");
+                "ТАКТИКА ОТЛОВА", "Лови голыми руками клавишей E и сдавай в Баг-трекер у стойки.");
             BuildDossierPage(folder.transform, 4, "Словарь цеха", "Техдолг (Шкала TD)",
                 "НА ЯЗЫКЕ ЦЕХА", "Косяки цеха в общаке",
                 "Опенспейс", "Когда техдолг достигает 100%, на этаже начинается авария. Примени хотфикс в серверной.");
@@ -5807,9 +5821,9 @@ namespace HowToVibeCoder.UI
 
             var controlsHint = CreateIndieText(card.transform, "LobbyControlsHint",
                 LocalizationDB.T(
-                    "[V] Голос — [E] Поднять напарника — [R] Нести\n[F] Бросить кадра — [F1–F4] Эмоции 90-х",
-                    "[V] Voice — [E] Revive Teammate — [R] Carry\n[F] Throw Coder — [F1–F4] 90s Emotes",
-                    "[V] 语音 — [E] 扶起队友 — [R] 扛起\n[F] 投掷程序员 — [F1–F4] 90年代动作"),
+                    "V — Голос  •  E — Поднять напарника  •  R — Нести\nF — Бросить кадра  •  F1–F4 — Эмоции 90-х",
+                    "V — Voice  •  E — Revive Teammate  •  R — Carry\nF — Throw Coder  •  F1–F4 — 90s Emotes",
+                    "V — 语音  •  E — 扶起队友  •  R — 扛起\nF — 投掷程序员  •  F1–F4 — 90年代动作"),
                 17, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
             FitLabelWithinCell(controlsHint, 15);
             controlsHint.lineSpacing = 1.18f;

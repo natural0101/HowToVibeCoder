@@ -48,7 +48,7 @@
     "Когда техдолг достигает 100%, на этаже начинается авария. Примени хотфикс в серверной.": "At 100% tech debt, the floor goes into outage. Apply a hotfix in the server room.",
     "Акт": "VERDICT",
     "Игрок №{0}": "Player #{0}",
-    "Лови голыми руками [E] и сдавай в Баг-трекер у стойки.": "Catch them by hand [E] and turn them in at the Bug Tracker by reception.",
+    "Лови голыми руками клавишей E и сдавай в Баг-трекер у стойки.": "Catch them by hand with E and turn them in at the Bug Tracker by reception.",
     "ЛОКАЛЬНАЯ СЕТЬ": "LOCAL NETWORK",
     "Поиск комнат в локальной сети...\nЗапусти комнату на другом ПК или введи IP выше.": "Finding local rooms...\nHost a room on another PC or enter an IP above.",
     "ДОСКА КОНТРАКТОВ": "CONTRACT BOARD",
