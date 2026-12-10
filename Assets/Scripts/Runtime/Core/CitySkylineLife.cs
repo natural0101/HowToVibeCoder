@@ -10,7 +10,8 @@ namespace HowToVibeCoder.Core
     /// Street traffic, low-flying couriers and rooftop signals outside the first-floor windows.
     /// The ground leaves the wardrobe stage below the office unobstructed.
     /// </summary>
-    [DisallowMultipleComponent]
+    // Editor audits explicitly build temporary previews; they need OnDestroy outside Play Mode.
+    [ExecuteAlways, DisallowMultipleComponent]
     public sealed class CitySkylineLife : MonoBehaviour
     {
         private const float GroundY = -38f;
@@ -207,7 +208,7 @@ namespace HowToVibeCoder.Core
 
         private void Start()
         {
-            if (!Application.isPlaying) return;
+            if (!Application.IsPlaying(gameObject)) return;
             BuildCityLifeIfNeeded();
         }
 
@@ -219,7 +220,7 @@ namespace HowToVibeCoder.Core
             var existingRoot = transform.Find("SkylineLifeRoot");
             if (existingRoot != null)
             {
-                Destroy(existingRoot.gameObject);
+                DestroyGeneratedObject(existingRoot.gameObject);
             }
 
             _mpb = new MaterialPropertyBlock();
@@ -251,15 +252,21 @@ namespace HowToVibeCoder.Core
             {
                 if (_ownedAssets[i] != null)
                 {
-                    Destroy(_ownedAssets[i]);
+                    DestroyGeneratedObject(_ownedAssets[i]);
                 }
             }
             _ownedAssets.Clear();
         }
 
+        private static void DestroyGeneratedObject(UnityEngine.Object target)
+        {
+            if (Application.isPlaying) Destroy(target);
+            else DestroyImmediate(target);
+        }
+
         private void Update()
         {
-            if (!_built) return;
+            if (!_built || !Application.IsPlaying(gameObject)) return;
             float t = Time.time;
             float dt = Time.deltaTime;
 
@@ -413,29 +420,21 @@ namespace HowToVibeCoder.Core
             _horizonOuterRingMesh = BuildHorizonRingMesh(490f, -44f, 185f, 64);
             _horizonInnerRingMesh = BuildHorizonRingMesh(265f, -42f, 96f, 64);
             _groundFadeSkirtMesh = BuildAnnulusMesh(135f, 540f, 64);
-            _ownedAssets.Add(_searchlightMesh);
-            _ownedAssets.Add(_aerialCraftMesh);
-            _ownedAssets.Add(_sedanMesh);
-            _ownedAssets.Add(_trafficSilhouette);
-            _ownedAssets.Add(_lampPair);
-            _ownedAssets.Add(_horizonOuterRingMesh);
-            _ownedAssets.Add(_horizonInnerRingMesh);
-            _ownedAssets.Add(_groundFadeSkirtMesh);
         }
 
         private static Mesh ExtractBuiltinMesh(PrimitiveType type)
         {
             var tmp = GameObject.CreatePrimitive(type);
             Mesh mesh = tmp.GetComponent<MeshFilter>().sharedMesh;
-            if (Application.isPlaying) Destroy(tmp);
-            else DestroyImmediate(tmp);
+            DestroyGeneratedObject(tmp);
             return mesh;
         }
 
-        private static Mesh BuildTaperedSearchlightMesh()
+        private Mesh BuildTaperedSearchlightMesh()
         {
             // Two crossed tapered quads rising from y=0 (width 0.9m) to y=110m (width 11m)
-            var mesh = new Mesh { name = "TwilightSearchlightBeam" };
+            var mesh = Track(new Mesh());
+            mesh.name = "TwilightSearchlightBeam";
             const float h = 110f;
             const float w0 = 0.45f;
             const float w1 = 5.6f;
@@ -467,7 +466,7 @@ namespace HowToVibeCoder.Core
             return mesh;
         }
 
-        private static Mesh BuildAerodynamicCraftMesh()
+        private Mesh BuildAerodynamicCraftMesh()
         {
             // Slender, sleek 2026 aerodynamic executive eVTOL / helicopter silhouette (+Z forward):
             // Tapered needle fuselage, swept thin wing fins, crisp dorsal tail fin, and slim rotor mast/disc.
@@ -563,7 +562,8 @@ namespace HowToVibeCoder.Core
             AddOutwardQuad(finBaseF + finL, finBaseF + finR, finTopF + finR, finTopF + finL, finCenter);
             AddOutwardQuad(finTopF + finL, finTopF + finR, finTopR + finR, finTopR + finL, finCenter);
 
-            var mesh = new Mesh { name = "AerodynamicAerialCraft" };
+            var mesh = Track(new Mesh());
+            mesh.name = "AerodynamicAerialCraft";
             mesh.SetVertices(verts);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
@@ -571,7 +571,7 @@ namespace HowToVibeCoder.Core
             return mesh;
         }
 
-        private static Mesh BuildLampPair()
+        private Mesh BuildLampPair()
         {
             // Slightly raked lenses catch the high window view; the rear pair is mounted in reverse.
             var vertices = new Vector3[8];
@@ -584,13 +584,15 @@ namespace HowToVibeCoder.Core
                 vertices[n + 2] = new Vector3(x + .15f, .06f, .025f);
                 vertices[n + 3] = new Vector3(x - .15f, .06f, .025f);
             }
-            var mesh = new Mesh { name = "SedanLampPair", vertices = vertices };
+            var mesh = Track(new Mesh());
+            mesh.name = "SedanLampPair";
+            mesh.vertices = vertices;
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 };
             mesh.RecalculateNormals();
             return mesh;
         }
 
-        private static Mesh BuildSedanMesh(out Mesh trafficSilhouette)
+        private Mesh BuildSedanMesh(out Mesh trafficSilhouette)
         {
             // Rear deck, sloping rear glass, cabin, windscreen and bonnet. +Z is forward.
             var sections = new (float z, float width, float roofWidth, float belt, float top)[]
@@ -662,7 +664,8 @@ namespace HowToVibeCoder.Core
             // At avenue distance the silhouette and lamps read; glass and tyres need no extra draw.
             var silhouetteFaces = new List<int>(paint);
             silhouetteFaces.AddRange(glass);
-            trafficSilhouette = new Mesh { name = "AvenueSedanSilhouette" };
+            trafficSilhouette = Track(new Mesh());
+            trafficSilhouette.name = "AvenueSedanSilhouette";
             trafficSilhouette.SetVertices(vertices);
             trafficSilhouette.SetTriangles(silhouetteFaces, 0);
             trafficSilhouette.RecalculateNormals();
@@ -689,7 +692,9 @@ namespace HowToVibeCoder.Core
                     }
                 }
 
-            var mesh = new Mesh { name = "LobbySedan", subMeshCount = 3 };
+            var mesh = Track(new Mesh());
+            mesh.name = "LobbySedan";
+            mesh.subMeshCount = 3;
             mesh.SetVertices(vertices);
             mesh.SetTriangles(paint, 0);
             mesh.SetTriangles(glass, 1);
@@ -698,9 +703,10 @@ namespace HowToVibeCoder.Core
             return mesh;
         }
 
-        private static Mesh BuildHorizonRingMesh(float radius, float bottomY, float topY, int segments)
+        private Mesh BuildHorizonRingMesh(float radius, float bottomY, float topY, int segments)
         {
-            var mesh = new Mesh { name = $"TwilightHorizonRing_{radius:F0}" };
+            var mesh = Track(new Mesh());
+            mesh.name = $"TwilightHorizonRing_{radius:F0}";
             int vCount = (segments + 1) * 2;
             var verts = new Vector3[vCount];
             var uvs = new Vector2[vCount];
@@ -739,9 +745,10 @@ namespace HowToVibeCoder.Core
             return mesh;
         }
 
-        private static Mesh BuildAnnulusMesh(float innerRadius, float outerRadius, int segments)
+        private Mesh BuildAnnulusMesh(float innerRadius, float outerRadius, int segments)
         {
-            var mesh = new Mesh { name = $"GroundHorizonFadeSkirt_{innerRadius:F0}_{outerRadius:F0}" };
+            var mesh = Track(new Mesh());
+            mesh.name = $"GroundHorizonFadeSkirt_{innerRadius:F0}_{outerRadius:F0}";
             int vCount = (segments + 1) * 2;
             var verts = new Vector3[vCount];
             var uvs = new Vector2[vCount];
@@ -788,13 +795,6 @@ namespace HowToVibeCoder.Core
             Texture2D horizonOuterTex = GenerateHorizonHazeTexture(isOuter: true);
             Texture2D horizonInnerTex = GenerateHorizonHazeTexture(isOuter: false);
             Texture2D groundFadeTex = GenerateGroundFadeSkirtTexture();
-            _ownedAssets.Add(cityGridTex);
-            _ownedAssets.Add(cityEmissionTex);
-            _ownedAssets.Add(beamTex);
-            _ownedAssets.Add(hazeTex);
-            _ownedAssets.Add(horizonOuterTex);
-            _ownedAssets.Add(horizonInnerTex);
-            _ownedAssets.Add(groundFadeTex);
 
             // City ground plane: dark twilight urban slate-plum + realistic subdued warm distant streetlights (NO Tron grid!)
             _groundMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
@@ -922,10 +922,10 @@ namespace HowToVibeCoder.Core
             _groundFadeSkirtMat.name = "CityGroundHorizonFadeSkirt";
         }
 
-        private Material Track(Material mat)
+        private T Track<T>(T asset) where T : UnityEngine.Object
         {
-            _ownedAssets.Add(mat);
-            return mat;
+            _ownedAssets.Add(asset);
+            return asset;
         }
 
         private static Material CreateUnlitHdrMaterial(Color hdrColor)
@@ -957,16 +957,14 @@ namespace HowToVibeCoder.Core
             return mat;
         }
 
-        private static Texture2D GenerateCityGridTexture()
+        private Texture2D GenerateCityGridTexture()
         {
             const int S = 256;
-            var tex = new Texture2D(S, S, TextureFormat.RGBA32, true)
-            {
-                name = "CityTwilightAsphaltAlbedo",
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear,
-                anisoLevel = 4
-            };
+            var tex = Track(new Texture2D(S, S, TextureFormat.RGBA32, true));
+            tex.name = "CityTwilightAsphaltAlbedo";
+            tex.wrapMode = TextureWrapMode.Repeat;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.anisoLevel = 4;
             var px = new Color32[S * S];
             var rng = new System.Random(4096);
 
@@ -1002,16 +1000,14 @@ namespace HowToVibeCoder.Core
             return tex;
         }
 
-        private static Texture2D GenerateCityEmissionTexture()
+        private Texture2D GenerateCityEmissionTexture()
         {
             const int S = 256;
-            var tex = new Texture2D(S, S, TextureFormat.RGBA32, true)
-            {
-                name = "CityTwilightAvenueEmission",
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear,
-                anisoLevel = 4
-            };
+            var tex = Track(new Texture2D(S, S, TextureFormat.RGBA32, true));
+            tex.name = "CityTwilightAvenueEmission";
+            tex.wrapMode = TextureWrapMode.Repeat;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.anisoLevel = 4;
             var px = new Color32[S * S];
             var rng = new System.Random(8192);
 
@@ -1076,17 +1072,15 @@ namespace HowToVibeCoder.Core
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, value));
         }
 
-        private static Texture2D GenerateHorizonHazeTexture(bool isOuter)
+        private Texture2D GenerateHorizonHazeTexture(bool isOuter)
         {
             const int W = 256;
             const int H = 128;
-            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false)
-            {
-                name = isOuter ? "MoscowTwilightHorizonOuterTex" : "MoscowTwilightHorizonInnerTex",
-                wrapModeU = TextureWrapMode.Repeat,
-                wrapModeV = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
+            var tex = Track(new Texture2D(W, H, TextureFormat.RGBA32, false));
+            tex.name = isOuter ? "MoscowTwilightHorizonOuterTex" : "MoscowTwilightHorizonInnerTex";
+            tex.wrapModeU = TextureWrapMode.Repeat;
+            tex.wrapModeV = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
 
             // Matches MoscowTwilight.shader sunset azimuth: normalize(float2(-0.76825, -0.60323))
             Vector2 sunDirXZ = new Vector2(-0.76825f, -0.60323f).normalized;
@@ -1151,17 +1145,15 @@ namespace HowToVibeCoder.Core
             return tex;
         }
 
-        private static Texture2D GenerateGroundFadeSkirtTexture()
+        private Texture2D GenerateGroundFadeSkirtTexture()
         {
             const int W = 128;
             const int H = 64;
-            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false)
-            {
-                name = "CityGroundHorizonFadeTex",
-                wrapModeU = TextureWrapMode.Repeat,
-                wrapModeV = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
+            var tex = Track(new Texture2D(W, H, TextureFormat.RGBA32, false));
+            tex.name = "CityGroundHorizonFadeTex";
+            tex.wrapModeU = TextureWrapMode.Repeat;
+            tex.wrapModeV = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
 
             Vector2 sunDirXZ = new Vector2(-0.76825f, -0.60323f).normalized;
             var px = new Color32[W * H];
@@ -1196,15 +1188,13 @@ namespace HowToVibeCoder.Core
             return tex;
         }
 
-        private static Texture2D GenerateBeamGradientTexture()
+        private Texture2D GenerateBeamGradientTexture()
         {
             const int S = 64;
-            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false)
-            {
-                name = "SearchlightBeamGradient",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
+            var tex = Track(new Texture2D(S, S, TextureFormat.RGBA32, false));
+            tex.name = "SearchlightBeamGradient";
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
             var px = new Color32[S * S];
             for (int y = 0; y < S; y++)
             {
@@ -1225,15 +1215,13 @@ namespace HowToVibeCoder.Core
             return tex;
         }
 
-        private static Texture2D GenerateSoftCloudTexture()
+        private Texture2D GenerateSoftCloudTexture()
         {
             const int S = 64;
-            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false)
-            {
-                name = "TwilightSoftCloud",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
+            var tex = Track(new Texture2D(S, S, TextureFormat.RGBA32, false));
+            tex.name = "TwilightSoftCloud";
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
             var px = new Color32[S * S];
             for (int y = 0; y < S; y++)
             {

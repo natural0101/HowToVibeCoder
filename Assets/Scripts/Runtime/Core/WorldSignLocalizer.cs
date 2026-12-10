@@ -354,7 +354,7 @@ namespace HowToVibeCoder.Core
                 {
                     var t = txts[i];
                     if (t == null || string.IsNullOrWhiteSpace(t.text) || IsControllerOwnedText(t)) continue;
-                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text.Trim(), OrigFont = t.font, AuthoredSize = t.fontSize });
+                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text, OrigFont = t.font, AuthoredSize = t.fontSize });
                 }
             }
 
@@ -374,7 +374,7 @@ namespace HowToVibeCoder.Core
                 var renderer = tm.GetComponent<MeshRenderer>();
                 _texts.Add(new WorldTextEntry
                 {
-                    MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font, AuthoredSize = tm.characterSize,
+                    MeshText = tm, OrigText = tm.text, OrigFont = tm.font, AuthoredSize = tm.characterSize,
                     MeshRenderer = renderer, AuthoredMeshBounds = renderer ? (Vector2)renderer.localBounds.size : Vector2.zero
                 });
             }
@@ -590,10 +590,13 @@ namespace HowToVibeCoder.Core
 
         public void ApplyLanguage(string lang)
         {
-            bool isEn = string.Equals(lang, LocalizationDB.LangEn, StringComparison.OrdinalIgnoreCase);
-            bool isZh = string.Equals(lang, LocalizationDB.LangZh, StringComparison.OrdinalIgnoreCase);
+            LocalizationDB.EnsureInitialized();
+            lang = LocalizationDB.ResolveLanguage(lang);
+            bool isEn = lang == LocalizationDB.LangEn;
+            bool isZh = lang == LocalizationDB.LangZh;
             string suffix = isZh ? "_zh.png" : (isEn ? "_en.png" : "_ru.png");
 
+            Font worldBodyFont = LocalizationDB.GetWorldFont(lang);
             bool localizedEntrance = isEn || isZh;
             if (_entranceRail) _entranceRail.SetActive(false);
             for (int i = 0; i < _entranceLetters.Count; i++)
@@ -603,7 +606,7 @@ namespace HowToVibeCoder.Core
                 if (!text) continue;
                 text.gameObject.SetActive(localizedEntrance);
                 if (!localizedEntrance) continue;
-                text.font = LocalizationDB.GetWorldFont();
+                text.font = worldBodyFont;
                 text.characterSize = isZh ? 0.035f : 0.031f;
                 text.text = isZh ? "熵能" : "ENTROPIC";
                 var renderer = text.GetComponent<MeshRenderer>();
@@ -650,11 +653,10 @@ namespace HowToVibeCoder.Core
             }
 
             // 3. Translate 3D WorldSpace Text & TextMesh signs
-            Font worldBodyFont = LocalizationDB.GetWorldFont();
             for (int i = 0; i < _texts.Count; i++)
             {
                 var te = _texts[i];
-                string translated = TranslateWorldString(te.OrigText, isEn, isZh);
+                string translated = TranslateWorldString(te.OrigText, lang);
                 bool fitTranslation = isEn || isZh || translated != te.OrigText;
                 if (te.Plate)
                 {
@@ -733,13 +735,26 @@ namespace HowToVibeCoder.Core
             return string.Equals(source, "МОСКВА-СИТИ", StringComparison.OrdinalIgnoreCase) ? "ТЕХНО-СИТИ" : source;
         }
 
-        private static string TranslateWorldString(string origRu, bool isEn, bool isZh)
+        private static string TranslateWorldString(string source, string language)
         {
-            origRu = CanonicalSignText(origRu);
-            if (!isEn && !isZh) return origRu;
-            if (WorldTextOverrides.TryGetValue(origRu, out var pair))
-                return isZh ? pair.Zh : pair.En;
-            return LocalizationDB.Tr(origRu);
+            if (string.IsNullOrWhiteSpace(source)) return source;
+            string trimmed = source.Trim();
+            bool padded = trimmed.Length != source.Length;
+            // Some catalog keys intentionally include leading spaces or a trailing newline.
+            if (padded && language != LocalizationDB.LangRu &&
+                LocalizationDB.TryLookup(language, source, out var exact)) return exact;
+
+            string key = CanonicalSignText(trimmed);
+            WorldTextOverrides.TryGetValue(key, out var pair);
+            if (padded && language != LocalizationDB.LangRu && language != LocalizationDB.LangEn)
+            {
+                string target = language == LocalizationDB.LangZh ? pair.Zh : null;
+                if (!string.IsNullOrWhiteSpace(target) || LocalizationDB.TryLookup(language, key, out target))
+                    return source.Replace(trimmed, target);
+                if (LocalizationDB.TryLookup(LocalizationDB.LangEn, source, out var english)) return english;
+            }
+            string translated = LocalizationDB.Translate(language, key, pair.En, pair.Zh);
+            return padded ? source.Replace(trimmed, translated) : translated;
         }
 
         private static Texture GetMainTex(Material mat)
