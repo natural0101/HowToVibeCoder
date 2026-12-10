@@ -9,13 +9,14 @@ using Object=UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
 {
-    /// <summary>Scoped authored ceiling volumes and task lighting. No characters, routes, colliders or exposure edits.</summary>
+    /// <summary>Wall relief, ceiling volumes and task lighting. No characters, routes, colliders or exposure edits.</summary>
     public static class DepartmentSpatialDepthBuilder
     {
         const string Marker="DepartmentSpatialDepth";
         sealed class LightState { public Light light; public string json,name; public Vector3 position; public Quaternion rotation; }
         static readonly List<LightState> lightStates=new();
-        static readonly Dictionary<Transform,Vector3> moved=new();
+        static readonly Dictionary<Transform,(Vector3 position,Vector3 scale)> moved=new();
+        static readonly List<GameObject> hiddenBatchSources=new();
         static readonly Dictionary<Collider,string> colliders=new();
         static GameObject created;
         static Color oldSky,oldEquator,oldGround;
@@ -53,13 +54,15 @@ namespace HowToVibeCoder.Editor
                 // Edit previews must survive the subsequent Play scene copy; discard is managed by the QA transaction.
                 if(preview && Application.isPlaying)created.hideFlags=HideFlags.DontSave;
                 if(floor==3)TradingArchitecture(architecture.transform);
+                int changedCeilingTiles=moved.Count,physicalClosures=created.transform.childCount;
+                WallRelief(architecture.transform,floor);
                 ReadDiffusers(architecture.transform,floor);
                 if(floor==3)TradingLights(lights);else SecurityLights(lights);
                 foreach(var pair in colliders)Require(pair.Key && EditorJsonUtility.ToJson(pair.Key)==pair.Value,"Collider changed: "+pair.Key);
                 int shadowSpots=lights.Count(l=>l.type==LightType.Spot && l.lightmapBakeType!=LightmapBakeType.Baked && l.shadows!=LightShadows.None);
                 int shadowPoints=lights.Count(l=>l.type==LightType.Point && l.lightmapBakeType!=LightmapBakeType.Baked && l.shadows!=LightShadows.None);
                 Require(shadowSpots<=4 && shadowPoints==0,"Punctual shadow budget changed");
-                var report=new {floor,preview,changedCeilingTiles=moved.Count,physicalClosures=created.transform.childCount,
+                var report=new {floor,preview,changedCeilingTiles,physicalClosures,acousticPanels=moved.Count-changedCeilingTiles,
                     shadowSpots,shadowPoints,lightCount=lights.Length,collidersPreserved=colliders.Count,
                     fixtureSources=diffusers.Count,staticBatchSources,scope="Environment only; no exposure, character, station or route changes"};
                 if(!preview)
@@ -96,16 +99,102 @@ namespace HowToVibeCoder.Editor
                 EditorJsonUtility.FromJsonOverwrite(state.json,state.light);
                 state.light.name=state.name;state.light.transform.SetPositionAndRotation(state.position,state.rotation);
             }
-            foreach(var pair in moved)if(pair.Key)pair.Key.position=pair.Value;
+            foreach(var pair in moved)if(pair.Key)
+            {
+                pair.Key.position=pair.Value.position;
+                pair.Key.localScale=pair.Value.scale;
+            }
             RenderSettings.ambientSkyColor=oldSky;RenderSettings.ambientEquatorColor=oldEquator;RenderSettings.ambientGroundColor=oldGround;
             if(created)Object.DestroyImmediate(created);
+            foreach(var source in hiddenBatchSources)if(source)source.SetActive(true);
             foreach(var state in lightStates)Require(!state.light || EditorJsonUtility.ToJson(state.light)==state.json,"Light restore mismatch");
             foreach(var pair in colliders)Require(pair.Key && EditorJsonUtility.ToJson(pair.Key)==pair.Value,"Collider restore mismatch");
             int restored=lightStates.Count;Retain();
             return new{restored=true,lights=restored};
         }
-        public static void Retain(){hasSnapshot=false;snapshotScene=default;created=null;lightStates.Clear();moved.Clear();colliders.Clear();}
-        static void Move(Transform tile,Vector3 position){moved.Add(tile,tile.position);tile.position=position;}
+        public static void Retain(){hasSnapshot=false;snapshotScene=default;created=null;lightStates.Clear();moved.Clear();colliders.Clear();hiddenBatchSources.Clear();}
+        static void Move(Transform part,Vector3 position){moved.Add(part,(part.position,part.localScale));part.position=position;}
+        static void WallRelief(Transform architecture,int floor)
+        {
+            bool security=floor==4;
+            string wallName=security?"f4_wall":"f3_wall";
+            var walls=architecture.Cast<Transform>().Where(t=>t.name==wallName && t.localPosition.y==0).ToArray();
+            var trim=walls.First().GetComponentsInChildren<MeshRenderer>().SelectMany(r=>r.sharedMaterials)
+                .First(m=>m && m.name==(security?"Security folded edge metal":"Brushed titanium"));
+            var face=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/"+
+                (security?"SecurityPartitionBacking.asset":"TradingAcousticSoffit.asset"));
+            DepartmentWallMaterialBuilder.RequirePbr(face,wallName);
+            var cube=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            Require(cube,"Missing shared wall profile mesh");
+            void Piece(Transform anchor,string name,Vector3 offset,Vector3 size,Material finish)
+            {
+                // Offsets and sizes are in metres, not scaled by narrow lift returns or double-height walls.
+                var part=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+                part.transform.SetParent(created.transform,false);
+                part.transform.SetPositionAndRotation(anchor.position+anchor.rotation*offset,anchor.rotation);
+                part.transform.localScale=size;
+                part.GetComponent<MeshFilter>().sharedMesh=cube;
+                part.GetComponent<MeshRenderer>().sharedMaterial=finish;
+                GameObjectUtility.SetStaticEditorFlags(part,StaticEditorFlags.BatchingStatic);
+            }
+            foreach(var wall in walls)
+            {
+                float span=4f*wall.localScale.x;
+                if(!security)
+                {
+                    // Stand the lower leaves off the basalt. The uncovered backing forms a real 30 mm joint.
+                    foreach(int side in new[]{-1,1})
+                        Piece(wall,"BasaltRevealPanel",new Vector3(side*span*.25f,1.30f,.118f),
+                            new Vector3(span*.5f-.030f,2.24f,.048f),face);
+                }
+                // Security already has folded cassettes on both faces. Keep their edges and joints visible.
+                Piece(wall,"MetalDadoRail",new Vector3(0,1.04f,security?.172f:.151f),
+                    new Vector3(span-.044f,.054f,.038f),trim);
+                if(security && Mathf.Abs(wall.localPosition.x)==7f)
+                    Piece(wall,"MetalDadoRailReverse",new Vector3(0,1.04f,-.112f),
+                        new Vector3(span-.044f,.054f,.038f),trim);
+            }
+
+            var props=architecture.gameObject.scene.GetRootGameObjects().Single(r=>r.name=="Floor"+floor+"_Props");
+            var fitout=props.transform.Find("DepartmentFunctionalFitout");
+            Require(fitout,"Missing department acoustic fitout");
+            var slats=architecture.Cast<Transform>().Concat(fitout.Cast<Transform>())
+                .Where(t=>t.name=="f2_oak_slat_panel" && t.gameObject.activeInHierarchy).ToArray();
+            Require(slats.Length>0,"Missing wall-mounted oak slats");
+            Require(!slats.Any(t=>t.GetComponentInChildren<Collider>(true)),"Expected non-colliding acoustic lining");
+            for(int i=0;i<slats.Length;i++)
+            {
+                var slat=slats[i];
+                if(Application.isPlaying && slat.GetComponentsInChildren<MeshRenderer>().Any(r=>r.isPartOfStaticBatch))
+                {
+                    // A batched renderer cannot move. Preview the source CAD, restoring the original on rollback.
+                    var source=PrefabUtility.GetCorrespondingObjectFromSource(slat.gameObject);
+                    Require(source,"Missing prefab source for batched acoustic panel");
+                    var copy=Object.Instantiate(source,slat.position,slat.rotation,created.transform);
+                    copy.transform.localScale=slat.localScale;
+                    hiddenBatchSources.Add(slat.gameObject);
+                    slat.gameObject.SetActive(false);
+                    slat=slats[i]=copy.transform;
+                }
+                // Deepen the flutes about the back of their CAD carrier; keep the mounting plane fixed.
+                var scale=slat.localScale;
+                float extra=scale.z*.65f;
+                Move(slat,slat.position+slat.forward*(.065f*extra));
+                slat.localScale=new Vector3(scale.x,scale.y,scale.z+extra);
+            }
+            foreach(var slat in slats)
+            {
+                // Contiguous two-metre panels share an open recess: jambs only at the two exposed ends.
+                Piece(slat,"AcousticAlcoveHead",new Vector3(0,3.24f,.035f),new Vector3(1.994f,.08f,.41f),face);
+                foreach(int side in new[]{-1,1})
+                {
+                    var neighbour=slat.position+slat.right*(side*2f);
+                    if(slats.Any(t=>(t.position-neighbour).sqrMagnitude<.001f))continue;
+                    Piece(slat,"AcousticAlcoveJamb",new Vector3(side*1.04f,1.64f,.035f),
+                        new Vector3(.08f,3.28f,.41f),face);
+                }
+            }
+        }
         static void TradingArchitecture(Transform architecture)
         {
             var tiles=architecture.Cast<Transform>().Where(t=>t.name=="f3_service_ceiling" || t.name=="f2_ceiling_plain").ToArray();

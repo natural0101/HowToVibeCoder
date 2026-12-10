@@ -36,10 +36,12 @@ namespace HowToVibeCoder.Editor
             if (!source) throw new InvalidOperationException($"Expected structural wall material absent: {id} / {expected}");
             var finish = LoadOrCreatePbrCopy(source, path);
             bool gltf = UsesGltfPbr(finish);
-            // Keep the authored linear-input tint and the two shaders' opposite roughness conventions.
-            finish.SetColor(gltf ? "baseColorFactor" : "_BaseColor", (security ? new Color(.14f, .16f, .18f) : new Color(.10f, .13f, .15f)).gamma);
-            finish.SetFloat(gltf ? "metallicFactor" : "_Metallic", security ? .20f : .12f);
-            finish.SetFloat(gltf ? "roughnessFactor" : "_Smoothness", gltf ? .62f : 1f - .62f);
+            // Dark satin gunmetal reads through the cassette joints; matte basalt sets off the titanium trim.
+            Color backing = security ? new Color(.055f, .075f, .09f) : new Color(.085f, .105f, .12f);
+            float roughness = security ? .43f : .73f;
+            finish.SetColor(gltf ? "baseColorFactor" : "_BaseColor", backing.gamma);
+            finish.SetFloat(gltf ? "metallicFactor" : "_Metallic", security ? .62f : .04f);
+            finish.SetFloat(gltf ? "roughnessFactor" : "_Smoothness", gltf ? roughness : 1f - roughness);
             EditorUtility.SetDirty(finish);
             foreach (var renderer in renderers)
             {
