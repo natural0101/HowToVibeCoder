@@ -95,16 +95,20 @@ namespace HowToVibeCoder.Coop
             }
         }
 
-        private void Start()
+        private void OnEnable()
         {
             BindTransport();
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             StopRecordingImmediate();
             UnbindTransport();
             ClearAllEmitters();
+        }
+
+        private void OnDestroy()
+        {
             if (Instance == this)
             {
                 Instance = null;
@@ -189,20 +193,10 @@ namespace HowToVibeCoder.Coop
                 return;
             }
 
-            ulong[] activeOthers = transport.GetOtherMemberIds();
             _staleEmitterKeys.Clear();
             foreach (var kv in _emitters)
             {
-                bool stillPresent = false;
-                for (int i = 0; i < activeOthers.Length; i++)
-                {
-                    if (activeOthers[i] == kv.Key)
-                    {
-                        stillPresent = true;
-                        break;
-                    }
-                }
-                if (!stillPresent)
+                if (!transport.IsOtherLobbyMember(kv.Key))
                 {
                     _staleEmitterKeys.Add(kv.Key);
                 }
@@ -217,7 +211,7 @@ namespace HowToVibeCoder.Coop
         private void UpdateLocalVoiceCapture()
         {
             var transport = SteamCoopTransport.Instance;
-            bool steamReady = transport != null && transport.IsSteamAvailable && transport.InSteamLobby;
+            bool steamReady = transport != null && transport.InSteamLobby && transport.LobbyMemberCount > 1;
 
             if (!PushToTalk && GameInput.GetKeyDown(KeyCode.V))
             {
@@ -303,10 +297,11 @@ namespace HowToVibeCoder.Coop
             bool wasRecording = _isRecording;
             _isRecording = false;
             IsLocalSpeaking = false;
+            _lastLocalVoiceTime = -10f;
 
             if (transport != null && transport.IsSteamAvailable)
             {
-                if (wasRecording || _localKnockedOut)
+                if (wasRecording)
                 {
                     try
                     {
