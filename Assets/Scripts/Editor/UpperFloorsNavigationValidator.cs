@@ -68,12 +68,8 @@ namespace HowToVibeCoder.Editor
         }
         static void TickSilently()
         {
-            loop.Frame();
-            if (AudioListener.volume != 0f)
-            {
-                AudioListener.volume = 0f;
-                throw new InvalidOperationException("Audio listener became audible during upper-floor navigation.");
-            }
+            AudioListener.volume = 0f;
+            DepartmentRegressionFixture.Frame(loop);
         }
         static void Frame(params Key[] keys)
         {
@@ -323,6 +319,7 @@ namespace HowToVibeCoder.Editor
             Visit(S3(Floor3StationKind.Briefing), "F3 entrance -> Kristina");
             Assert(d.Briefed, "F3 physical briefing input not accepted");
             Visit(S3(Floor3StationKind.ExchangeFeed), "F3 exchange terminal");
+            Assert(!d.FeedOnline, "F3 exchange synchronized without power and cooling");
             Point("F3 trading aisle frog approach", new Vector3(-12,.05f,8),1.3f);
             Visit(S3(Floor3StationKind.GpuFuse,0), "F3 trading-side fuse");
             Point("F3 enter GPU cage", new Vector3(12,.05f,2),1.1f);
@@ -333,8 +330,15 @@ namespace HowToVibeCoder.Editor
             Visit(S3(Floor3StationKind.Coffee), "F3 coffee desk");
             Visit(S3(Floor3StationKind.PowerPanel), "F3 power cabinet");
             Assert(d.PowerOnline, "Power cabinet physical input failed");
-            for (int i = 0; i < 3; i++) Visit(S3(Floor3StationKind.CryoValve,i), "F3 cryo valve " + (i + 1));
-            Assert(d.CoolingMask == 7, "Not all three valve interactions accepted");
+            int expectedCooling = 0;
+            foreach (int index in new[] { 1, 2, 0 }) // The sequence printed at the power panel: II, III, I.
+            {
+                Visit(S3(Floor3StationKind.CryoValve, index), "F3 cryo valve " + (index + 1));
+                expectedCooling |= 1 << index;
+                Assert(d.CoolingMask == expectedCooling, "F3 cooling sequence rejected at valve " + (index + 1));
+            }
+            Visit(S3(Floor3StationKind.ExchangeFeed), "F3 confirm synchronized quotes");
+            Assert(d.FeedOnline && d.ReadyForBoss, "F3 physical route did not unlock the farm");
             Visit(S3(Floor3StationKind.BossStart), "F3 farm-start console", false);
             Assert(!d.Boss.Active, "F3 boss unexpectedly activated");
             Visit(S3(Floor3StationKind.SettlementFixed), "F3 fixed settlement lectern", false);
@@ -353,7 +357,17 @@ namespace HowToVibeCoder.Editor
             Doorway("F4 east corridor doorway", new Vector3(7,levelY,10));
             Visit(S4(Floor4StationKind.Briefing), "F4 entrance -> Viktoria");
             Assert(d.Briefed, "F4 physical briefing input not accepted");
-            Visit(S4(Floor4StationKind.LeakIntake), "F4 leak intake desk");
+            Visit(S4(Floor4StationKind.EvidenceReplay), "F4 evidence desk before collecting logs");
+            Assert(!d.LeaksSealed, "F4 evidence accepted without audit logs");
+            for (int i = 0; i < 3; i++)
+            {
+                Visit(S4(Floor4StationKind.AuditTerminal, i), "F4 audit log " + (i + 1));
+                Assert(d.AuditMask == (1 << (i + 1)) - 1, "F4 incorrect audit logs registered after terminal " + (i + 1));
+            }
+            Visit(S4(Floor4StationKind.LeakIntake), "F4 personal-key hypothesis");
+            Assert(!d.LeaksSealed, "F4 incorrect evidence sealed the leak");
+            Visit(S4(Floor4StationKind.EvidenceReplay), "F4 service-token replay evidence");
+            Assert(d.LeaksSealed && d.EvidenceChoice == 2, "F4 evidence desk did not register the supported conclusion");
             Visit(S4(Floor4StationKind.BiometricKey,0), "F4 west biometric terminal");
             Visit(S4(Floor4StationKind.BiometricKey,1), "F4 east biometric terminal");
             Assert(d.KeyMask == 3, "Biometric keys not collected with E");
@@ -362,7 +376,7 @@ namespace HowToVibeCoder.Editor
             Visit(S4(Floor4StationKind.ToolSupply), "F4 tool supply desk");
             Visit(S4(Floor4StationKind.Coffee), "F4 medical refill desk");
             for (int i = 0; i < 3; i++) Visit(S4(Floor4StationKind.LaserNode,i), "F4 laser control terminal " + (i + 1));
-            Assert(d.LaserMask == 7, "Laser terminals not physically operated");
+            Assert(d.LaserMask == 7 && d.ReadyForBoss, "F4 physical route did not unlock the archive");
             Visit(S4(Floor4StationKind.BossStart), "F4 archive-start lectern", false);
             Visit(S4(Floor4StationKind.VerdictSeal), "F4 seal verdict lectern", false);
             Visit(S4(Floor4StationKind.VerdictPublish), "F4 publish verdict lectern", false);

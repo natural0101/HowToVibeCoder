@@ -24,7 +24,7 @@ namespace HowToVibeCoder.Editor
         private static PlayerFPSController P => PlayerFPSController.Instance;
         private static Floor2Director D => Floor2Director.Instance;
         private static HRDirectorBoss B => D.Boss;
-        private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
+        private static void Frames(int count) { for (int i = 0; i < count; i++) DepartmentRegressionFixture.Frame(loop); }
         private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); report.checks.Add(message); report.passed++; }
         private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, EgoBreakMultiplier = 1.8f, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
         private static Floor2Employee Employee(Floor2EmployeeRole role) => Object.FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).First(n => n.Role == role);
@@ -43,6 +43,7 @@ namespace HowToVibeCoder.Editor
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var originals = new Dictionary<string, byte[]>();
             foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            var restorePreferences = DepartmentRegressionFixture.CapturePreferences();
             Application.logMessageReceived += OnLog;
             try
             {
@@ -82,32 +83,63 @@ namespace HowToVibeCoder.Editor
                     G.BaitStock = 0; Station(Floor2StationKind.FoodBait).Interact(P.gameObject); Check(G.BaitStock >= 3, "Bait supply is renewable");
                     cash = G.Cash; D.SubmitArchive(); D.SubmitInterview(); Check(G.Cash == cash, "Completed branches remain idempotent");
                     G.SetScreen(GameScreen.Pause); Reload(); Check(D.ReadyForDirector && D.CatRecruited && G.Cash == cash, "All nodes and optional cat survive load");
-                    Check(D.BeginBoss(), "Completed nodes launch Sprint Master"); Frames(70);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
+                    Frames(70);
                     float hp = B.Health; Check(!B.ApplyDamage(Hit(500)) && B.Health == hp, "Three monitors shield boss body");
-                    B.DamageMonitor(0, Hit(100)); float monitor = B.MonitorHealth[0];
+                    float fullMonitor = B.MonitorHealth[0];
+                    Check(B.DamageMonitor(0, Hit(100)) && B.MonitorHealth[0] < fullMonitor, "Exposed monitor takes damage while the core is shielded");
+                    float monitor = B.MonitorHealth[0];
                     G.SetScreen(GameScreen.Pause); Reload(); Check(B.Active && Mathf.Abs(B.MonitorHealth[0] - monitor) < .1f && B.Health == hp, "Active boss and individual monitor damage survive load");
-                    B.Flash(6); B.DamageMonitor(1, Hit(100)); Check(Mathf.Abs(B.MonitorHealth[1] - (HRDirectorBoss.MonitorMaxHealth - 180)) < .1f, "Lamp exposure amplifies monitor damage");
+                    float previousWing = B.MonitorHealth[1];
+                    B.Flash(6);
+                    Check(B.DamageMonitor(1, Hit(100)) && Mathf.Abs(previousWing - B.MonitorHealth[1] - 1.8f * (fullMonitor - monitor)) < .1f, "Lamp exposure amplifies the same hit on a fresh monitor");
                     P.TakeDamage(10000, B.transform.position); Check(G.CurrentScreen == GameScreen.Knockout && !B.Active && D.ReadyForDirector, "Knockout resets encounter but preserves solved nodes");
+                    Frames(1);
+                    Check(!D.Arena.IsSealed, "Knockout releases the arena gates");
                     P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, D.EntryPosition) < .5f && P.Health == P.MaxHealth, "Knockout returns to department checkpoint with health");
                     Check(B.MonitorHealth.All(value => value == HRDirectorBoss.MonitorMaxHealth), "Retry restores all three monitor wings");
-                    D.BeginBoss(); Frames(70);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, D.Arena, Station(Floor2StationKind.BossStart), () => B.Active);
+                    Frames(70);
                     B.DamageMonitor(0, Hit(10000)); Frames(2); Check(B.Phase == 2, "First monitor loss enters phase two");
                     B.DamageMonitor(1, Hit(10000)); Frames(2); Check(B.Phase == 3, "Second monitor loss enters phase three");
+                    G.CoffeeCharges = 0;
                     B.DamageMonitor(2, Hit(10000)); Frames(2); Check(B.CoreExposed && G.CoffeeCharges == G.MaxCoffeeCharges, "All wings destroyed exposes body and replenishes coffee");
                     B.ApplyDamage(Hit(100000)); Check(B.Defeated && !B.Active, "Exposed Sprint Master can be defeated");
-                    Check(D.ChooseVerdict(2), "Physical verdict unlocks completed report"); cash = G.Cash; Check(!D.ChooseVerdict(1) && G.Cash == cash, "Verdict reward cannot be duplicated");
+                    Check(!GameSaveSystem.CanTravelToFloor(3, out _), "Boss defeat alone cannot unlock the lift");
+                    Station(Floor2StationKind.VerdictRelease).Interact(P.gameObject);
+                    Check(D.Verdict == 2, "Release station signs the selected report");
+                    cash = G.Cash;
+                    Station(Floor2StationKind.VerdictContain).Interact(P.gameObject);
+                    Check(D.Verdict == 2 && G.Cash == cash, "The other station cannot overwrite or pay the signed verdict again");
                     Check(D.CompleteFloor(), "Signed report completes Floor 2"); G.SetScreen(GameScreen.Pause); Reload();
                     Check(D.Finished && D.Verdict == 2 && B.Defeated && G.Cash == cash, "Completed Floor 2 and its reward survive load");
                     Check(!GameSaveSystem.CanTravelToFloor(4, out _), "Lift rejects skipping directly from Floor 2 to Floor 4");
                     G.StartNewShift(true); Frames(6); Check(G.CurrentFloor == 1 && !Floor2Director.Instance && P.transform.position.y < -3, "New game after Floor 2 returns to clean Floor 1 basement");
+                    Check(GameSaveSystem.LoadNow(), "Finished Floor 2 checkpoint remains loadable from a new shift");
+                    Frames(6);
+                    Check(G.CurrentFloor == 2 && D && D.Finished && D.Verdict == 2, "Checkpoint restores the signed departure");
+                    int arrivedFloor = 0;
+                    void OnArrival(int floor) => arrivedFloor = floor;
+                    CampaignLiftTransition.OnCompleted += OnArrival;
+                    try
+                    {
+                        Station(Floor2StationKind.Exit).Interact(P.gameObject);
+                        Check(CampaignLiftTransition.IsActive && CampaignLiftTransition.DestinationFloor == 3, "Floor 2 exit calls the Floor 3 lift");
+                        for (int frame = 0; frame < 240 && CampaignLiftTransition.IsActive; frame++) Frames(1);
+                    }
+                    finally { CampaignLiftTransition.OnCompleted -= OnArrival; }
+                    Check(arrivedFloor == 3 && !CampaignLiftTransition.IsActive && !D && G.CurrentFloor == 3 && G.CurrentScreen == GameScreen.Playing
+                        && G.Cash == cash && G.HasWeapon(WeaponType.CaptureNet), "Floor 3 arrival releases the player with their earnings and capture net");
                 }
                 Check(report.errors.Count == 0 && report.exceptions == 0, "No runtime errors or exceptions"); report.status = "PASS";
             }
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
             finally
             {
+                AudioListener.volume = 0f;
                 Application.logMessageReceived -= OnLog;
                 foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
+                restorePreferences();
                 string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
                 File.WriteAllText(Path.Combine(logDir, "floor2-regression.json"), JsonUtility.ToJson(report, true));
                 Debug.Log($"[Floor2Regression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");
