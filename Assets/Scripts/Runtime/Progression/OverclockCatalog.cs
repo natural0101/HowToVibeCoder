@@ -133,16 +133,18 @@ namespace HowToVibeCoder.Progression
         public string NameEn;
         public string UpsideRu;
         public string UpsideEn;
+        public string UpsideZh;
         public string DownsideRu;
         public string DownsideEn;
+        public string DownsideZh;
         public int UnlockCost;
         public WeaponStatModifiers Modifiers;
 
         public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
-        public string LocalizedUpside => LocalizationDB.T(UpsideRu, UpsideEn);
+        public string LocalizedUpside => LocalizationDB.T(UpsideRu, UpsideEn, UpsideZh);
         public string LocalizedDownside => string.IsNullOrEmpty(DownsideRu)
             ? string.Empty
-            : LocalizationDB.T(DownsideRu, DownsideEn);
+            : LocalizationDB.T(DownsideRu, DownsideEn, DownsideZh);
 
         public string LocalizedTierLabel => Tier switch
         {
@@ -489,6 +491,7 @@ namespace HowToVibeCoder.Progression
                 NameEn = "Turbo-Caching",
                 UpsideRu = "Высаживает весь магазин за 0.7 сек с отдачей-прыжком (как Special Powder).",
                 UpsideEn = "Dumps the entire magazine in 0.7s with rocket-jump recoil impulse.",
+                UpsideZh = "只需 0.7 秒就能打空弹匣，还能借后坐力起跳。",
                 DownsideRu = "Перезарядка на 60% дольше, +120% отдачи.",
                 DownsideEn = "+60% reload time and +120% recoil.",
                 UnlockCost = 1400,
@@ -628,8 +631,9 @@ namespace HowToVibeCoder.Progression
                 NameEn = "Nylon Bolas Net",
                 UpsideRu = "Метается на 12 м как болас для поимки редких и убегающих целей.",
                 UpsideEn = "Thrown up to 12m as a bolas to snare rare and fleeing targets.",
-                DownsideRu = "2.5 сек ручной подмотки троса после броска.",
-                DownsideEn = "2.5s manual cable rewind after each throw.",
+                DownsideRu = "После броска нужно 2,5 с, чтобы смотать трос.",
+                DownsideEn = "After each throw, rewinding the cable takes 2.5 seconds.",
+                DownsideZh = "每次投掷后需要 2.5 秒收线。",
                 UnlockCost = 1200,
                 Modifiers = new WeaponStatModifiers
                 {
