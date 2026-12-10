@@ -16,10 +16,12 @@ namespace HowToVibeCoder.Player
 
         void Awake()
         {
+            var particleShader = RuntimeModelLoader.UrpParticleShader;
+            if (!particleShader) return;
             CreateContactSparks();
             var texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
             if (!texture) return; // Do not replace missing authored smoke with opaque particles.
-            _material = new Material(RuntimeModelLoader.UrpParticleShader) { name = "Solder_RosinSmoke", renderQueue = 3015 };
+            _material = new Material(particleShader) { name = "Solder_RosinSmoke", renderQueue = 3015 };
             _material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             Set("_Surface", 1); Set("_Blend", 0); Set("_SrcBlend", (float)BlendMode.SrcAlpha);
             Set("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); Set("_ZWrite", 0); Set("_Cull", (float)CullMode.Off);

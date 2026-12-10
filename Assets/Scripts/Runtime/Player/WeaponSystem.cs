@@ -60,6 +60,9 @@ namespace HowToVibeCoder.Player
         private FirstPersonViewmodelCamera _viewmodelPresentation;
 
         private float _attackCooldown;
+        private float _bolasRewindRemaining;
+        private float EquippedCooldown => EquippedWeapon == WeaponType.CaptureNet
+            ? Mathf.Max(_attackCooldown, _bolasRewindRemaining) : _attackCooldown;
         private float _reloadTimer;
         private float _reloadDuration;
         private float _hitmarkerHold;
@@ -343,7 +346,7 @@ namespace HowToVibeCoder.Player
                     {
                         var materials = renderer.sharedMaterials;
                         for (int i = 0; i < materials.Length; i++)
-                            if (materials[i].name == "Forged copper" || materials[i].name == "POS-61")
+                            if (materials[i] != null && (materials[i].name == "Forged copper" || materials[i].name == "POS-61"))
                                 materials[i] = copper;
                         renderer.sharedMaterials = materials;
                     }
@@ -560,6 +563,7 @@ namespace HowToVibeCoder.Player
             StopSolderContact();
             _meleeContactPending = false;
             _swingAnimT = _parryWindowTimer = _attackCooldown = 0f;
+            _bolasRewindRemaining = 0f;
             _firstShotAfterSwapPending = false;
             IsReloading = false;
             _reloadTimer = 0f;
@@ -675,6 +679,7 @@ namespace HowToVibeCoder.Player
 
             float dt = Time.deltaTime;
             _attackCooldown = Mathf.Max(0f, _attackCooldown - dt);
+            _bolasRewindRemaining = Mathf.Max(0f, _bolasRewindRemaining - dt);
             _parryWindowTimer = Mathf.Max(0f, _parryWindowTimer - dt);
             float fadeTime = Mathf.Max(0f, dt - _hitmarkerHold);
             _hitmarkerHold = Mathf.Max(0f, _hitmarkerHold - dt);
@@ -886,7 +891,7 @@ namespace HowToVibeCoder.Player
                 ? GameInput.GetMouseButton(0)
                 : GameInput.GetMouseButtonDown(0);
 
-            if (primaryInput && _attackCooldown <= 0f && !IsReloading && !_meleeContactPending)
+            if (primaryInput && EquippedCooldown <= 0f && !IsReloading && !_meleeContactPending)
             {
                 if (EquippedWeapon == WeaponType.Belt || EquippedWeapon == WeaponType.BareHands)
                     BeginMeleeSwing(EquippedWeapon);
@@ -1036,10 +1041,10 @@ namespace HowToVibeCoder.Player
             var stats = GetWeaponStats(WeaponType.CaptureNet);
             float swapMult = ConsumeFirstShotSwapMultiplier(stats);
             bool bolasMode = (stats.SpecialFlags & OverclockSpecialFlags.BolasThrowMode) != 0;
-            float baseCd = bolasMode
-                ? (stats.SpecialCooldownSeconds > 0f ? stats.SpecialCooldownSeconds : 2.5f)
-                : 0.36f;
-            _attackCooldown = bolasMode ? baseCd : baseCd / Mathf.Max(0.25f, stats.FireRateMultiplier);
+            if (bolasMode)
+                _bolasRewindRemaining = stats.SpecialCooldownSeconds > 0f ? stats.SpecialCooldownSeconds : 2.5f;
+            else
+                _attackCooldown = 0.36f / Mathf.Max(0.25f, stats.FireRateMultiplier);
             _swingAnimT = 1f;
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", 0.85f, bolasMode ? 1.32f : 1.15f);
             SynergyReactions.EnsureInstance().RegisterProjectileLaunch(WeaponType.CaptureNet, origin, forward);
@@ -2191,7 +2196,7 @@ namespace HowToVibeCoder.Player
             // Stay slightly off the sight line while the action cycles. Only the ball-lightning
             // overclock locks on heat: ordinary thermal contact never shows a false lockout.
             float unavailable = EquippedWeapon == WeaponType.SolderingIron && !_ballLightningEquipped
-                ? 0f : Mathf.SmoothStep(0f, 1f, _attackCooldown / .16f) * (1f - _swingAnimT);
+                ? 0f : Mathf.SmoothStep(0f, 1f, EquippedCooldown / .16f) * (1f - _swingAnimT);
             if (EquippedWeapon == WeaponType.SolderingIron && _ballLightningEquipped && SolderingHeat > BallLightningHeatLimit)
             {
                 float heat = Mathf.InverseLerp(BallLightningHeatLimit, BallLightningHeatLimit + 6f, SolderingHeat);
