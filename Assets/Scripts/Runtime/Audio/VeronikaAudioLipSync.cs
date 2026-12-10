@@ -1,4 +1,3 @@
-using System;
 using HowToVibeCoder.Player;
 using UnityEngine;
 
@@ -50,6 +49,7 @@ namespace HowToVibeCoder.Audio
         public bool IsSpeaking { get; private set; }
 
         private AudioClip _analyzedClip;
+        private float _windowsPerSecond;
         private float[] _frameEnergies;
         private float[] _frameBrightness;
         private float _visemeHoldTimer;
@@ -121,6 +121,7 @@ namespace HowToVibeCoder.Audio
 
             float dt = Time.deltaTime;
             UpdateBlink(dt);
+            _fallbackSpeakTimer = Mathf.Max(0f, _fallbackSpeakTimer - dt);
 
             bool sourcePlaying = VoiceSource != null && VoiceSource.isPlaying && VoiceSource.clip != null;
             if (sourcePlaying)
@@ -135,8 +136,7 @@ namespace HowToVibeCoder.Audio
             }
             else if (_fallbackSpeakTimer > 0f)
             {
-                _fallbackSpeakTimer = Mathf.Max(0f, _fallbackSpeakTimer - dt);
-                IsSpeaking = _fallbackSpeakTimer > 0.02f;
+                IsSpeaking = true;
                 EvaluateFallbackOscillator(dt);
             }
             else
@@ -177,6 +177,10 @@ namespace HowToVibeCoder.Audio
         private void AnalyzeClipPcm(AudioClip clip)
         {
             _analyzedClip = clip;
+            CurrentViseme = MouthViseme.Closed;
+            _visemeHoldTimer = 0f;
+            SpeechEnergy = 0f;
+            SpeechBrightness = 0f;
             if (clip == null || clip.samples <= 0)
             {
                 _frameEnergies = null;
@@ -185,8 +189,9 @@ namespace HowToVibeCoder.Audio
             }
 
             int channels = Mathf.Max(1, clip.channels);
-            int sampleRate = Mathf.Max(8000, clip.frequency);
+            int sampleRate = clip.frequency;
             int totalFrames = clip.samples;
+            // Read clip PCM, not listener output: muted dialogue still animates.
             float[] interleaved = new float[totalFrames * channels];
             if (!clip.GetData(interleaved, 0))
             {
@@ -195,37 +200,17 @@ namespace HowToVibeCoder.Audio
                 return;
             }
 
-            // Downmix to mono + apply 2-stage RC high-pass filter (~280Hz) to strip room hum/plosives
-            float[] mono = new float[totalFrames];
             float rc = 1f / (2f * Mathf.PI * 280f);
             float dtSample = 1f / sampleRate;
             float alpha = rc / (rc + dtSample);
 
-            float prevIn1 = 0f, prevOut1 = 0f;
-            float prevIn2 = 0f, prevOut2 = 0f;
+            float previousSample = 0f, previousHp1 = 0f, previousHp2 = 0f;
 
-            for (int i = 0; i < totalFrames; i++)
-            {
-                float s = 0f;
-                int idx = i * channels;
-                for (int c = 0; c < channels; c++) s += interleaved[idx + c];
-                s /= channels;
-
-                float hp1 = alpha * (prevOut1 + s - prevIn1);
-                prevIn1 = s;
-                prevOut1 = hp1;
-
-                float hp2 = alpha * (prevOut2 + hp1 - prevIn2);
-                prevIn2 = hp1;
-                prevOut2 = hp2;
-
-                mono[i] = hp2;
-            }
-
-            int hop = Mathf.Max(64, Mathf.RoundToInt(sampleRate / AnalysisHz));
+            int hop = Mathf.Max(1, Mathf.RoundToInt(sampleRate / Mathf.Clamp(AnalysisHz, 15f, 45f)));
+            _windowsPerSecond = (float)sampleRate / hop;
             int winCount = Mathf.Max(1, (totalFrames + hop - 1) / hop);
-            float[] rawRms = new float[winCount];
-            float[] rawZcr = new float[winCount];
+            _frameEnergies = new float[winCount];
+            _frameBrightness = new float[winCount];
 
             float peakRms = 0.0001f;
             float minRms = float.MaxValue;
@@ -238,38 +223,40 @@ namespace HowToVibeCoder.Audio
 
                 double sumSq = 0.0;
                 int crossings = 0;
-                float prev = mono[start];
-
                 for (int i = start; i < end; i++)
                 {
-                    float v = mono[i];
-                    sumSq += v * v;
-                    if ((v >= 0f && prev < 0f) || (v < 0f && prev >= 0f)) crossings++;
-                    prev = v;
+                    float sample = 0f;
+                    int idx = i * channels;
+                    for (int c = 0; c < channels; c++) sample += interleaved[idx + c];
+                    sample /= channels;
+
+                    float hp1 = alpha * (previousHp1 + sample - previousSample);
+                    float hp2 = alpha * (previousHp2 + hp1 - previousHp1);
+                    sumSq += hp2 * hp2;
+                    if (i > start && (hp2 < 0f) != (previousHp2 < 0f)) crossings++;
+                    previousSample = sample;
+                    previousHp1 = hp1;
+                    previousHp2 = hp2;
                 }
 
                 float rms = Mathf.Sqrt((float)(sumSq / count));
                 float zcr = crossings / (float)count;
-                rawRms[w] = rms;
-                rawZcr[w] = zcr;
+                _frameEnergies[w] = rms;
+                // Normalize ZCR brightness into 0..1 across typical speech range (0.04 .. 0.34)
+                _frameBrightness[w] = Mathf.Clamp01((zcr - 0.04f) / 0.30f);
 
                 if (rms > peakRms) peakRms = rms;
                 if (rms < minRms) minRms = rms;
             }
 
-            // Adaptive noise floor gate + perceptual compression
-            float floor = minRms + (peakRms - minRms) * 0.08f;
+            // A one-window utterance has no separate quiet window to estimate its noise floor.
+            float floor = winCount == 1 ? 0.001f : minRms + (peakRms - minRms) * 0.08f;
             float span = Mathf.Max(0.0005f, peakRms - floor);
-
-            _frameEnergies = new float[winCount];
-            _frameBrightness = new float[winCount];
 
             for (int w = 0; w < winCount; w++)
             {
-                float norm = Mathf.Clamp01((rawRms[w] - floor) / span);
+                float norm = Mathf.Clamp01((_frameEnergies[w] - floor) / span);
                 _frameEnergies[w] = Mathf.Pow(norm, 0.72f);
-                // Normalize ZCR brightness into 0..1 across typical speech range (0.04 .. 0.34)
-                _frameBrightness[w] = Mathf.Clamp01((rawZcr[w] - 0.04f) / 0.30f);
             }
         }
 
@@ -281,12 +268,14 @@ namespace HowToVibeCoder.Audio
                 return;
             }
 
-            int idx = Mathf.Clamp(Mathf.FloorToInt(playbackTime * AnalysisHz), 0, _frameEnergies.Length - 1);
+            int idx = Mathf.Clamp(Mathf.FloorToInt(playbackTime * _windowsPerSecond), 0, _frameEnergies.Length - 1);
             float e = _frameEnergies[idx];
             float b = _frameBrightness[idx];
 
-            SpeechEnergy = Mathf.Lerp(SpeechEnergy, e, 1f - Mathf.Exp(-24f * dt));
-            SpeechBrightness = Mathf.Lerp(SpeechBrightness, b, 1f - Mathf.Exp(-20f * dt));
+            // Catch syllable attacks quickly, but bridge short dips within a vowel.
+            float energyRate = e > SpeechEnergy ? 60f : 32f;
+            SpeechEnergy = Mathf.Lerp(SpeechEnergy, e, 1f - Mathf.Exp(-energyRate * dt));
+            SpeechBrightness = Mathf.Lerp(SpeechBrightness, b, 1f - Mathf.Exp(-42f * dt));
 
             MouthViseme desired;
             if (SpeechEnergy < 0.14f)
@@ -333,7 +322,8 @@ namespace HowToVibeCoder.Audio
             if (_visemeHoldTimer <= 0f || desired == MouthViseme.Closed)
             {
                 CurrentViseme = desired;
-                _visemeHoldTimer = MinVisemeHoldSeconds;
+                // Hold vowel shapes, never silence: the next syllable can start immediately.
+                _visemeHoldTimer = desired == MouthViseme.Closed ? 0f : MinVisemeHoldSeconds;
             }
         }
 
