@@ -2,10 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
+using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -35,6 +37,125 @@ namespace HowToVibeCoder.Editor
                 DepartmentRegressionFixture.Frame(loop);
             }
         }
+        // The live line is .06 m wide. Test its full width, not just a point sampled at the doorway.
+        private const float BeamHalfWidth = .03f;
+
+        private static bool BeamMeetsTriangle(Vector3 a, Vector3 b, Vector3 c, Vector3 halfSize)
+        {
+            // Separating-axis test in beam space: three box normals, triangle normal and nine edge cross axes.
+            bool Separated(Vector3 axis)
+            {
+                float radius = Mathf.Abs(axis.x) * halfSize.x + Mathf.Abs(axis.y) * halfSize.y + Mathf.Abs(axis.z) * halfSize.z;
+                float p = Vector3.Dot(a, axis), q = Vector3.Dot(b, axis), r = Vector3.Dot(c, axis);
+                return Mathf.Min(p, Mathf.Min(q, r)) > radius || Mathf.Max(p, Mathf.Max(q, r)) < -radius;
+            }
+            bool EdgeSeparates(Vector3 edge) => Separated(Vector3.Cross(edge, Vector3.right)) ||
+                Separated(Vector3.Cross(edge, Vector3.up)) || Separated(Vector3.Cross(edge, Vector3.forward));
+            Vector3 ab = b - a, bc = c - b;
+            return !Separated(Vector3.right) && !Separated(Vector3.up) && !Separated(Vector3.forward) &&
+                !Separated(Vector3.Cross(ab, bc)) && !EdgeSeparates(ab) && !EdgeSeparates(bc) && !EdgeSeparates(a - c);
+        }
+
+        private static bool BeamMeetsMesh(MeshRenderer renderer, Matrix4x4 worldToBeam, Vector3 halfSize)
+        {
+            // Portal ribs and closure meshes can have no collider. Their overall bounds also include open doorways.
+            if (!renderer.TryGetComponent(out MeshFilter filter) || !filter.sharedMesh) return false;
+            using var snapshot = MeshUtility.AcquireReadOnlyMeshData(filter.sharedMesh);
+            var data = snapshot[0];
+            using var vertices = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
+            data.GetVertices(vertices);
+            var meshToBeam = worldToBeam * renderer.localToWorldMatrix;
+            int first = renderer.subMeshStartIndex;
+            int end = renderer.isPartOfStaticBatch ? Mathf.Min(first + renderer.sharedMaterials.Length, data.subMeshCount) : data.subMeshCount;
+            for (int sub = first; sub < end; sub++)
+            {
+                var part = data.GetSubMesh(sub);
+                if (part.topology != MeshTopology.Triangles) continue;
+                using var indices = new NativeArray<int>(part.indexCount, Allocator.Temp);
+                data.GetIndices(indices, sub);
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    if (BeamMeetsTriangle(meshToBeam.MultiplyPoint3x4(vertices[indices[i]]),
+                        meshToBeam.MultiplyPoint3x4(vertices[indices[i + 1]]),
+                        meshToBeam.MultiplyPoint3x4(vertices[indices[i + 2]]), halfSize)) return true;
+                }
+            }
+            return false;
+        }
+
+        private static Transform LegacyPost(Transform endpoint, Transform[] posts)
+        {
+            // Older baked scenes anchor each end on its beam and place the two CAD posts separately.
+            return posts.FirstOrDefault(post => post.GetComponentsInChildren<MeshRenderer>()
+                .Any(part => part.enabled && part.bounds.Contains(endpoint.position)));
+        }
+
+        private static string BeamObstruction(F4LaserHazard laser, Transform[] legacyPosts, MeshRenderer[] scenery)
+        {
+            var start = laser.BeamStart;
+            var end = laser.BeamEnd;
+            if (!start || !end) return "missing endpoint";
+            Transform emitter, receiver, gate;
+            if (start.parent == laser.transform && end.parent == laser.transform)
+            {
+                gate = laser.transform;
+                emitter = LegacyPost(start, legacyPosts);
+                receiver = LegacyPost(end, legacyPosts);
+            }
+            else
+            {
+                gate = laser.transform.parent;
+                emitter = gate ? gate.Find("EmitterHousing") : null;
+                receiver = gate ? gate.Find("ReceiverHousing") : null;
+                if (!emitter || !receiver || start.parent != emitter || end.parent != receiver ||
+                    !laser.EmitterLens || start != laser.EmitterLens.transform || !laser.ReceiverLens || end != laser.ReceiverLens.transform)
+                    return "endpoints must be the lenses on this gate's emitter and receiver posts";
+            }
+            if (!emitter || !receiver || emitter == receiver) return "missing distinct emitter and receiver posts";
+            Vector3 delta = end.position - start.position;
+            if (!float.IsFinite(delta.sqrMagnitude) || delta.sqrMagnitude < .000001f ||
+                Vector3.Dot(delta.normalized, gate.right) < .99999f) return "beam does not run left to right in gate space";
+
+            var center = (start.position + end.position) * .5f;
+            var rotation = Quaternion.LookRotation(delta, gate.up);
+            var halfSize = new Vector3(BeamHalfWidth, BeamHalfWidth, delta.magnitude * .5f);
+            bool IsBeamHardware(Transform t) => t.IsChildOf(emitter) || t.IsChildOf(receiver);
+            // Overlap includes a wall containing an endpoint (a ray starting inside that wall can miss it).
+            foreach (var solid in Physics.OverlapBox(center, halfSize, rotation, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (solid.gameObject.scene == laser.gameObject.scene && !IsBeamHardware(solid.transform) &&
+                    !solid.GetComponentInParent<PlayerFPSController>() && !solid.GetComponentInParent<BugFrogNPC>())
+                    return "intersects collider " + solid.name;
+
+            var bounds = new Bounds(start.position, Vector3.zero);
+            bounds.Encapsulate(end.position);
+            bounds.Expand(BeamHalfWidth * 2f * Mathf.Sqrt(2f));
+            var worldToBeam = Matrix4x4.TRS(center, rotation, Vector3.one).inverse;
+            foreach (var renderer in scenery)
+                if (renderer.enabled && bounds.Intersects(renderer.bounds) && !IsBeamHardware(renderer.transform) &&
+                    !renderer.GetComponentInParent<PlayerFPSController>() && !renderer.GetComponentInParent<BugFrogNPC>() &&
+                    BeamMeetsMesh(renderer, worldToBeam, halfSize))
+                    return "intersects visible mesh " + renderer.name;
+            return null;
+        }
+
+        internal static void VerifyLaserSightlines(Scene scene, Action<bool, string> check)
+        {
+            var roots = scene.GetRootGameObjects();
+            var lasers = roots.SelectMany(root => root.GetComponentsInChildren<F4LaserHazard>(true)).ToArray();
+            var legacyPosts = roots.SelectMany(root => root.GetComponentsInChildren<Transform>())
+                .Where(t => t.name == "f4_laser_emitter").ToArray();
+            var scenery = roots.SelectMany(root => root.GetComponentsInChildren<MeshRenderer>()).ToArray();
+            Physics.SyncTransforms();
+            var failures = new List<string>();
+            foreach (var laser in lasers)
+            {
+                var obstruction = BeamObstruction(laser, legacyPosts, scenery);
+                if (obstruction != null) failures.Add(laser.name + ": " + obstruction);
+            }
+            check(lasers.Length > 0 && failures.Count == 0, lasers.Length == 0 ? "No authored F4 lasers found" :
+                failures.Count == 0 ? $"All {lasers.Length} F4 beams have clear emitter-to-receiver sightlines" : string.Join("; ", failures));
+        }
+
         private static void VerifyBeamPulse(F4LaserHazard laser, PlayerFPSController player, bool crouched)
         {
             bool sawWarning = false, sawLive = false;
@@ -125,6 +246,7 @@ namespace HowToVibeCoder.Editor
                     for (int i = 0; i < frogs.Length; i++)
                         Check(landed[i], $"Department frog {i + 1} took off and landed inside its own nest bounds");
                     SceneManager.LoadScene("Floor4_Security"); Frames(8);
+                    VerifyLaserSightlines(SceneManager.GetActiveScene(), Check);
                     var p = PlayerFPSController.Instance;
                     var director = Floor4Director.Instance;
                     Check(p && director && (director.LaserMask & 1) == 0, "Security player and enabled laser bank are available");
