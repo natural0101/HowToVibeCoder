@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using HowToVibeCoder.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -35,7 +36,11 @@ namespace HowToVibeCoder.Editor
             root.transform.position = facade.TransformPoint(Vector3.back * PortalToCabinCenter);
             var cabin=Model(root.transform,"elevator_cabin_interior",Vector3.zero);
             cabin.transform.localScale=new Vector3(1,1.24f,1);
+            CampaignLiftTransition.FinishCabinHandrails(cabin.transform);
             Model(root.transform,"elevator_cabin_upper_shell",Vector3.zero);
+            var brushedMetal = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/PBR_2026/PBR_BrushedMetal.mat");
+            if (!brushedMetal) throw new InvalidOperationException("Missing brushed metal lift finish.");
+            CampaignLiftTransition.FinishDoorwayReveal(facade, brushedMetal, PrefabUtility.RecordPrefabInstancePropertyModifications);
             foreach(int side in new[]{-1,1})
             {
                 var front = Model(root.transform, "elevator_door_leaf",
@@ -45,7 +50,9 @@ namespace HowToVibeCoder.Editor
                     new Vector3(side * LandingLeafHalfSpacing, LandingLeafHeight, PortalToCabinCenter));
                 Box(rear.transform,"ClosedRearDoorCollider",Vector3.zero,new Vector3(1.204f,2.496f,.103f));
             }
+            CampaignLiftTransition.FinishDoorwayReveal(root.transform, brushedMetal, PrefabUtility.RecordPrefabInstancePropertyModifications);
             Model(root.transform,"prop_elevator_cabin_panel",new Vector3(1.52f,1.38f,-4.166f));
+            AddFloorIndicator(root.transform, portal);
             // Collision follows the authored shell; the public hallway and interaction stations stay clear.
             Box(root.transform,"CabinFloorCollider",new Vector3(0,.03f,-2.25f),new Vector3(8.56f,.16f,4.6f));
             Box(root.transform,"CabinLeftWallCollider",new Vector3(-4.31f,1.73f,-2.25f),new Vector3(.12f,3.46f,4.6f));
@@ -60,6 +67,18 @@ namespace HowToVibeCoder.Editor
                 light.intensity=2;light.range=5;light.shadows=LightShadows.None;
             }
             return root;
+        }
+        static void AddFloorIndicator(Transform cabin, GameObject portal)
+        {
+            // Builders select a floor-specific facade for both the arrival and departure portals.
+            string model = portal.name;
+            int suffix = model.LastIndexOf("_floor", StringComparison.Ordinal);
+            if (suffix < 0 || !int.TryParse(model.Substring(suffix + 6), out int floor)) return;
+
+            // The rear of the spacers meets the CAD header at z = -4.41, above the sliding leaves.
+            OfficeSignageBuilder.StandoffPlate(cabin, "CabinFloorDisplay", floor.ToString("00"),
+                cabin.TransformPoint(new Vector3(0, 2.66f, -4.378f)), cabin.rotation * Quaternion.Euler(0, 180, 0),
+                .72f, .20f, new Color32(34, 42, 40, 255), new Color32(255, 212, 110, 255), .029f);
         }
         static GameObject Model(Transform parent,string name,Vector3 position,float yaw=0)
         {

@@ -31,13 +31,14 @@ namespace HowToVibeCoder.Core
         private TextMeshPro _indicator;
         private TMP_FontAsset _indicatorFont;
         private Mesh _indicatorFrame;
+        private Material _doorReveal;
         private AudioSource _motor, _effects;
         private AudioClip _motorClip;
         private readonly Dictionary<Behaviour, bool> _behaviours = new();
         private readonly Dictionary<Renderer, bool> _renderers = new();
         private const float DoorTravel = 1.21f;
         private const float CloseSeconds = .85f, TravelSeconds = 3.55f, LevelSeconds = .45f;
-        private const float OpenSeconds = .80f, ExitSeconds = .70f;
+        private const float OpenSeconds = 1f, ExitSeconds = 1.15f;
         private static readonly Vector3 ArrivalCenter = new Vector3(0, 0, 27.2f);
 
         public static bool TryBegin(int nextFloor)
@@ -91,7 +92,9 @@ namespace HowToVibeCoder.Core
             // Same geometry, scale and door pockets as Floor1SceneBuilder.BuildLiftPortals.
             transform.position = _departureFloor == 1 ? new Vector3(0, 0, -4) : new Vector3(0, 0, -27.5f);
             if (_departureFloor > 1) transform.rotation = Quaternion.Euler(0, 180, 0);
-            Model("elevator_cabin_interior", Vector3.zero).transform.localScale = new Vector3(1, 1.24f, 1);
+            var interior = Model("elevator_cabin_interior", Vector3.zero).transform;
+            interior.localScale = new Vector3(1, 1.24f, 1);
+            FinishCabinHandrails(interior);
             Model("elevator_cabin_upper_shell", Vector3.zero);
             var facade = Model("elevator_lobby_facade", new Vector3(0, 0, -4.5f), 180);
             foreach (var renderer in facade.GetComponentsInChildren<Renderer>())
@@ -102,6 +105,16 @@ namespace HowToVibeCoder.Core
             // Close the rear end of the through-cabin using the same finished doors.
             Model("elevator_door_leaf", new Vector3(-.603f, 1.264f, 4.5f));
             Model("elevator_door_leaf", new Vector3(.603f, 1.264f, 4.5f));
+            // Keep the leaf's directional grain and normal map; tint only the recessed returns.
+            var steel = FindCadRenderer(_left, "_steel");
+            if (steel && steel.sharedMaterial)
+            {
+                _doorReveal = new Material(steel.sharedMaterial) { name = "Lift brushed graphite reveal" };
+                var tint = new Color(.20f, .22f, .25f);
+                if (_doorReveal.HasProperty("baseColorFactor")) _doorReveal.SetColor("baseColorFactor", tint);
+                else _doorReveal.color = tint;
+                FinishDoorwayReveal(transform, _doorReveal);
+            }
             var cameraObject = new GameObject("LiftPassengerCamera"); cameraObject.transform.SetParent(transform, false);
             _camera = cameraObject.AddComponent<Camera>();
             if (PlayerFPSController.Instance && PlayerFPSController.Instance.PlayerCamera) _camera.CopyFrom(PlayerFPSController.Instance.PlayerCamera);
@@ -125,6 +138,48 @@ namespace HowToVibeCoder.Core
             _motor.playOnAwake = false;
             _motor.clip = _motorClip;
             SetDoors(1);
+        }
+
+        private static MeshRenderer FindCadRenderer(Transform model, string suffix)
+        {
+            foreach (var part in model.GetComponentsInChildren<MeshRenderer>(true))
+                if (part.name.EndsWith(suffix, StringComparison.Ordinal)) return part;
+            return null;
+        }
+
+        public static void FinishDoorwayReveal(Transform model, Material finish, Action<MeshRenderer> recordOverride = null)
+        {
+            foreach (var part in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!part.name.EndsWith("_reveal", StringComparison.Ordinal)) continue;
+                part.sharedMaterial = finish;
+                recordOverride?.Invoke(part);
+            }
+        }
+
+        public static void FinishCabinHandrails(Transform interior)
+        {
+            // The CAD already has Ø48 mm brass grips. Seat them on short wall returns
+            // with a crimp collar at each end, in the unscaled interior's coordinate system.
+            var railRenderer = FindCadRenderer(interior, "_brass_hi");
+            if (!railRenderer) return;
+            var cylinder = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+            foreach (int side in new[] { -1, 1 })
+                foreach (float z in new[] { -3.67f, -.73f })
+                {
+                    Fitting("Grip collar", side * 4.10f, z, new Vector3(.060f, .022f, .060f), Quaternion.Euler(90, 0, 0));
+                    Fitting("Wall return", side * 4.166f, z, new Vector3(.034f, .058f, .034f), Quaternion.Euler(0, 0, 90));
+                }
+
+            void Fitting(string name, float x, float z, Vector3 scale, Quaternion rotation)
+            {
+                var part = new GameObject(name).transform;
+                part.SetParent(interior, false);
+                part.SetLocalPositionAndRotation(new Vector3(x, .94f, z), rotation);
+                part.localScale = scale;
+                part.gameObject.AddComponent<MeshFilter>().sharedMesh = cylinder;
+                part.gameObject.AddComponent<MeshRenderer>().sharedMaterial = railRenderer.sharedMaterial;
+            }
         }
         private void BuildFloorIndicator(GameObject facade, GameObject controls)
         {
@@ -263,6 +318,12 @@ namespace HowToVibeCoder.Core
             _left.localPosition = new Vector3(-.603f - DoorTravel * open, 1.264f, -4.605f);
             _right.localPosition = new Vector3(.603f + DoorTravel * open, 1.264f, -4.605f);
         }
+        // Zero velocity and acceleration at the stops, including the handoff to the player camera.
+        private static float EaseTravel(float progress)
+        {
+            float t = Mathf.Clamp01(progress);
+            return t * t * t * (10f + t * (6f * t - 15f));
+        }
         private void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _discoverAfterSceneStart = true;
@@ -295,7 +356,7 @@ namespace HowToVibeCoder.Core
             switch (_stage)
             {
                 case Stage.Closing:
-                    SetDoors(1 - Mathf.SmoothStep(0, 1, _time / CloseSeconds));
+                    SetDoors(1 - EaseTravel(_time / CloseSeconds));
                     if (_time < CloseSeconds) break;
                     SetDoors(0); _stage = Stage.Moving; _time = _wait = 0;
                     _indicator.text = "↑  " + _nextFloor.ToString("00");
@@ -331,11 +392,11 @@ namespace HowToVibeCoder.Core
                     PlayDoor();
                     break;
                 case Stage.Opening:
-                    SetDoors(Mathf.SmoothStep(0, 1, _time / OpenSeconds));
+                    SetDoors(EaseTravel(_time / OpenSeconds));
                     if (_time >= OpenSeconds) { _stage = Stage.Leaving; _time = 0; }
                     break;
                 case Stage.Leaving:
-                    _camera.transform.localPosition = Vector3.Lerp(new Vector3(0, 1.65f, -2.05f), new Vector3(0, 1.65f, -7.2f), Mathf.SmoothStep(0, 1, _time / ExitSeconds));
+                    _camera.transform.localPosition = Vector3.Lerp(new Vector3(0, 1.65f, -2.05f), new Vector3(0, 1.65f, -7.2f), EaseTravel(_time / ExitSeconds));
                     if (_time >= ExitSeconds) Finish();
                     break;
                 case Stage.Returning:
@@ -389,6 +450,7 @@ namespace HowToVibeCoder.Core
         private void OnDestroy()
         {
             Cleanup(); _motorClip = null;
+            if (_doorReveal) Destroy(_doorReveal);
             if (_indicatorFrame) Destroy(_indicatorFrame);
             if (_indicatorFont)
             {
