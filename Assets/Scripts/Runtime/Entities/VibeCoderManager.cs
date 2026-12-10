@@ -12,6 +12,8 @@ namespace HowToVibeCoder.Entities
     /// Maintains Floor 1 Vibe Coder population across all 12 species.
     /// Host-authoritative in LAN/Steam Co-op (skips local spawning on Guest).
     /// </summary>
+    // Sample the finished desk/bait pose after the individual NPC has animated its head.
+    [DefaultExecutionOrder(100)]
     public sealed class VibeCoderManager : MonoBehaviour
     {
         public static VibeCoderManager Instance { get; private set; }
@@ -24,6 +26,15 @@ namespace HowToVibeCoder.Entities
         private bool _baitWaveStarted;
         private float _lastBaitRemaining;
         private Vector3 _lastBaitPosition;
+        private readonly DeskGlance _speaker = new DeskGlance();
+        private readonly DeskGlance _listener = new DeskGlance();
+        private float _conversationTimer = 2.5f;
+        private float _exchangeAge = -1f;
+        private int _conversationCursor;
+
+        private const float ConversationRange = 7f;
+        private const float GlanceDuration = 1.65f;
+        private const float ReplyDelay = .48f;
 
         private const float SafeBaitDistance = 7.5f;
         private const float BaitTooCloseHintInterval = 4.0f;
@@ -126,11 +137,144 @@ namespace HowToVibeCoder.Entities
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
-        internal static bool CanPopulateFloor(GameStateManager gsm)
+        private static bool IsOfficeActive(GameStateManager gsm)
         {
             return gsm && gsm.CurrentFloor == 1 && !LevelDesignStageConfig.HideAllCharacters &&
-                !CampaignLiftTransition.IsActive && !GameSaveSystem.IsLoadPending && !DeveloperConsoleController.IsFloorChangePending &&
+                !CampaignLiftTransition.IsActive && !GameSaveSystem.IsLoadPending && !DeveloperConsoleController.IsFloorChangePending;
+        }
+
+        internal static bool CanPopulateFloor(GameStateManager gsm)
+        {
+            return IsOfficeActive(gsm) &&
                 !(LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest);
+        }
+
+        private static bool CanGlance(VibeCoderNPC npc, GameStateManager gsm)
+        {
+            if (!npc || !npc.isActiveAndEnabled || !npc.VisualRoot || npc.IsThrown || npc.IsGuru || npc.IsEnforcer) return false;
+            if (npc.State == CoderAIState.SeatedAtDesk) return true;
+            if (npc.State != CoderAIState.LuredAtBait || !gsm.FreeWifiBaitActive) return false;
+            Vector3 offset = npc.transform.position - gsm.ActiveBaitPosition;
+            return offset.x * offset.x + offset.z * offset.z <= 1.75f * 1.75f;
+        }
+
+        private void LateUpdate()
+        {
+            var gsm = GameStateManager.Instance;
+            if (!IsOfficeActive(gsm) || gsm.CurrentScreen != GameScreen.Playing)
+            {
+                EndExchange();
+                return;
+            }
+            if (_exchangeAge >= 0f)
+            {
+                _exchangeAge += Time.deltaTime;
+                if (_exchangeAge >= GlanceDuration + ReplyDelay || !CanGlance(_speaker.Coder, gsm) ||
+                    !CanGlance(_listener.Coder, gsm) || !_speaker.Head || !_listener.Head)
+                    EndExchange();
+                else
+                {
+                    _speaker.Pose(_exchangeAge, false);
+                    _listener.Pose(_exchangeAge - ReplyDelay, true);
+                }
+                return;
+            }
+            _conversationTimer -= Time.deltaTime;
+            if (_conversationTimer > 0f) return;
+            _conversationTimer = 3f;
+            var player = PlayerFPSController.Instance;
+            if (!player) return;
+
+            // Seated and guest replicas are deliberately absent from the host spawn-quota list.
+            var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            for (int i = 0; i < coders.Length; i++)
+            {
+                int index = (_conversationCursor + i) % coders.Length;
+                var first = coders[index];
+                if (!CanGlance(first, gsm) || (first.transform.position - player.transform.position).sqrMagnitude > 18f * 18f) continue;
+                for (int j = 1; j < coders.Length; j++)
+                {
+                    var second = coders[(index + j) % coders.Length];
+                    if (!CanGlance(second, gsm) || first.State != second.State) continue;
+                    Vector3 between = second.transform.position - first.transform.position;
+                    if (between.sqrMagnitude < .04f || between.sqrMagnitude > ConversationRange * ConversationRange) continue;
+                    Vector3 eye = Vector3.up * (first.State == CoderAIState.SeatedAtDesk ? 1.2f : 1.55f);
+                    if (Physics.Linecast(first.transform.position + eye, second.transform.position + eye, out var hit,
+                        ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(second.transform)) continue;
+                    if (!_speaker.Begin(first, between) || !_listener.Begin(second, -between))
+                    {
+                        EndExchange();
+                        continue;
+                    }
+                    _conversationCursor = index + 1;
+                    _exchangeAge = 0f;
+                    _conversationTimer = 5f;
+                    return;
+                }
+            }
+        }
+
+        private void OnDisable() => EndExchange();
+
+        private void EndExchange()
+        {
+            _speaker.Clear();
+            _listener.Clear();
+            _exchangeAge = -1f;
+        }
+
+        private sealed class DeskGlance
+        {
+            public VibeCoderNPC Coder { get; private set; }
+            public Transform Head { get; private set; }
+            private Quaternion _startFacing, _before, _applied;
+            private float _turn;
+            private bool _posed;
+
+            public bool Begin(VibeCoderNPC coder, Vector3 toward)
+            {
+                foreach (var bone in coder.VisualRoot.GetComponentsInChildren<Transform>())
+                {
+                    if (!string.Equals(bone.name, "Head", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(bone.name, "Head_Mesh", StringComparison.OrdinalIgnoreCase)) continue;
+                    Head = bone;
+                    Coder = coder;
+                    Vector3 local = coder.transform.InverseTransformDirection(toward);
+                    _turn = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -44f, 44f);
+                    _startFacing = Quaternion.Inverse(coder.transform.rotation) * bone.rotation;
+                    return true;
+                }
+                return false;
+            }
+
+            public void Pose(float age, bool replying)
+            {
+                ReleasePose();
+                if (age <= 0f || age >= GlanceDuration) return;
+                float weight = Mathf.SmoothStep(0f, 1f, age / .30f) *
+                    Mathf.SmoothStep(0f, 1f, (GlanceDuration - age) / .44f);
+                float beat = Mathf.Clamp01((age - .35f) / .75f);
+                float nod = replying ? Mathf.Sin(beat * Mathf.PI) * 13f : -4f;
+                Quaternion target = Coder.transform.rotation * Quaternion.Euler(nod, _turn, _turn * .07f) * _startFacing;
+                _before = Head.localRotation;
+                Head.rotation = Quaternion.Slerp(Head.rotation, target, weight);
+                _applied = Head.localRotation;
+                _posed = true;
+            }
+
+            private void ReleasePose()
+            {
+                // Never undo a new pose authored by an animation, pickup or state transition.
+                if (_posed && Head && Head.localRotation == _applied) Head.localRotation = _before;
+                _posed = false;
+            }
+
+            public void Clear()
+            {
+                ReleasePose();
+                Coder = null;
+                Head = null;
+            }
         }
 
         private void Update()
