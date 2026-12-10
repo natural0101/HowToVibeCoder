@@ -17,9 +17,16 @@ namespace HowToVibeCoder.Narrative
         public Light ThresholdLight;
         enum Phase { Idle, Dialogue, Opening, Open, Complete }
         const float FarewellSeconds = 6.3f;
+        const float DialogueSeconds = 9.5f;
+        const float OpenGlowSeconds = .8f;
+        static readonly Color CautionAmber = new Color(.88f, .34f, .07f);
+        static readonly Color TravellingIvory = new Color(1f, .85f, .56f);
+        static readonly Color PassageGreen = new Color(.15f, .78f, .50f);
         Phase phase;
         MeshRenderer signalRenderer;
-        Color authoredLightColor;
+        Color authoredLightColor, authoredLensColor, authoredEmission;
+        float authoredIntensity;
+        int lensColorId, emissionId;
         MaterialPropertyBlock authoredFinish, signalFinish;
         float elapsed, activeTotal, openElapsed, lastInteraction=-10f;
         bool failureReported, passageRequested;
@@ -55,9 +62,24 @@ namespace HowToVibeCoder.Narrative
                 authoredFinish = new MaterialPropertyBlock();
                 signalFinish = new MaterialPropertyBlock();
                 signalRenderer.GetPropertyBlock(authoredFinish);
+                var finish = signalRenderer.sharedMaterial;
+                lensColorId = Shader.PropertyToID(finish && finish.HasProperty("baseColorFactor") ? "baseColorFactor" : "_BaseColor");
+                emissionId = Shader.PropertyToID(finish && finish.HasProperty("emissiveFactor") ? "emissiveFactor" : "_EmissionColor");
+                authoredLensColor = ReadFinishColor(finish, lensColorId, Color.white);
+                authoredEmission = ReadFinishColor(finish, emissionId, Color.black);
             }
-            if (ThresholdLight) authoredLightColor = ThresholdLight.color;
+            if (ThresholdLight)
+            {
+                authoredLightColor = ThresholdLight.color;
+                authoredIntensity = ThresholdLight.intensity;
+            }
             ShowSignal();
+        }
+
+        Color ReadFinishColor(Material material, int id, Color fallback)
+        {
+            if (authoredFinish.HasColor(id)) return authoredFinish.GetColor(id);
+            return material && material.HasProperty(id) ? material.GetColor(id) : fallback;
         }
 
         void OnDisable()
@@ -68,28 +90,57 @@ namespace HowToVibeCoder.Narrative
         void RestoreSignal()
         {
             if (signalRenderer) signalRenderer.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
-            if (ThresholdLight) ThresholdLight.color = authoredLightColor;
+            if (ThresholdLight)
+            {
+                ThresholdLight.color = authoredLightColor;
+                ThresholdLight.intensity = authoredIntensity;
+            }
         }
 
         void ShowSignal()
         {
             if (!isActiveAndEnabled) return;
-            bool clear = DoorOpen;
-            if (phase != Phase.Dialogue && phase != Phase.Opening && !clear)
+            if (phase == Phase.Idle || (phase == Phase.Complete && !DoorOpen))
             {
                 RestoreSignal();
                 return;
             }
 
-            Color tint = clear ? new Color(.15f, .78f, .50f)
-                : phase == Phase.Opening ? new Color(.95f, .82f, .55f) : new Color(.88f, .34f, .07f);
-            if (ThresholdLight) ThresholdLight.color = tint;
+            float powerUp = phase == Phase.Complete ? 1f : Mathf.SmoothStep(0f, 1f, (activeTotal + openElapsed) / .65f);
+            Color tint;
+            float gain;
+            if (phase == Phase.Dialogue)
+            {
+                // A slow amber breath returns to rest before the leaves start moving.
+                float breath = .5f - .5f * Mathf.Cos(elapsed * (Mathf.PI * 2f / 2.4f));
+                tint = CautionAmber;
+                gain = 1f + .24f * breath * Mathf.SmoothStep(0f, 1f, (DialogueSeconds - elapsed) / .7f);
+            }
+            else if (phase == Phase.Opening)
+            {
+                float aperture = Mathf.SmoothStep(0f, 1f, elapsed / OpenDuration);
+                tint = Color.Lerp(CautionAmber, TravellingIvory, aperture);
+                gain = Mathf.Lerp(1f, 1.35f, aperture);
+            }
+            else
+            {
+                // Green follows the physical end stop, never precedes it.
+                float settle = phase == Phase.Complete ? 1f : Mathf.SmoothStep(0f, 1f, openElapsed / OpenGlowSeconds);
+                tint = Color.Lerp(TravellingIvory, PassageGreen, settle);
+                gain = Mathf.Lerp(1.35f, 1.05f, settle);
+            }
+
+            if (ThresholdLight)
+            {
+                ThresholdLight.color = Color.Lerp(authoredLightColor, tint, powerUp);
+                ThresholdLight.intensity = authoredIntensity * Mathf.Lerp(1f, gain, powerUp);
+            }
             if (!signalRenderer) return;
             signalRenderer.GetPropertyBlock(signalFinish);
-            signalFinish.SetColor("baseColorFactor", tint);
-            signalFinish.SetColor("emissiveFactor", tint);
-            signalFinish.SetColor("_BaseColor", tint);
-            signalFinish.SetColor("_EmissionColor", tint);
+            Color face = Color.Lerp(authoredLensColor, tint, powerUp);
+            face.a = authoredLensColor.a;
+            signalFinish.SetColor(lensColorId, face);
+            signalFinish.SetColor(emissionId, Color.Lerp(authoredEmission, tint * (1.45f * gain), powerUp));
             signalRenderer.SetPropertyBlock(signalFinish);
         }
 
@@ -129,7 +180,9 @@ namespace HowToVibeCoder.Narrative
             if (!ReferencesValid) { Fallback("door reference lost during presentation"); return; }
             if (phase==Phase.Open)
             {
-                openElapsed+=Mathf.Min(Time.unscaledDeltaTime,.1f);
+                bool settling = openElapsed < OpenGlowSeconds;
+                openElapsed+=Mathf.Min(Time.unscaledDeltaTime,.1f);
+                if (settling) ShowSignal();
                 var player=PlayerFPSController.Instance;
                 if (player)
                 {
@@ -143,13 +196,18 @@ namespace HowToVibeCoder.Narrative
             // Menus/pause do not advance dialogue, door movement or watchdog.
             float dt=Mathf.Min(Time.unscaledDeltaTime,.1f); elapsed+=dt; activeTotal+=dt;
             if (activeTotal>20f) { Fallback("opening watchdog exceeded"); return; }
-            if (phase == Phase.Dialogue && elapsed >= 9.5f) BeginOpening();
+            if (phase == Phase.Dialogue && elapsed >= DialogueSeconds) BeginOpening();
             if (phase==Phase.Opening)
             {
                 float t=Mathf.Clamp01(elapsed/OpenDuration);
                 SetDoorFraction(t*t*(3-2*t));
-                if (t>=1) ConfirmOpen();
+                if (t >= 1f)
+                {
+                    ConfirmOpen();
+                    return;
+                }
             }
+            ShowSignal();
         }
         Vector3 DoorCenter => (LeftLeaf.position + RightLeaf.position) * .5f;
 
@@ -188,7 +246,9 @@ namespace HowToVibeCoder.Narrative
         void Finish()
         {
             if (!Eligible || Director.Finished || phase!=Phase.Open) return;
-            phase=Phase.Complete; Director.CompleteFloor();
+            phase=Phase.Complete;
+            ShowSignal();
+            Director.CompleteFloor();
         }
         void Fallback(string reason)
         {

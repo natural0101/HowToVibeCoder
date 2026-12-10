@@ -19,7 +19,20 @@ namespace HowToVibeCoder.EnvironmentFX
         private const int MaxImpactSites = 3;
         private const int MaxDynamicShards = 24;
         private const int MaxLiveShards = 72;
+        private const float GlassIndex = 1.52f;
         private static readonly Queue<GameObject> liveShards = new Queue<GameObject>(MaxLiveShards);
+        private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+        private Texture2D _veinProfile;
+        private Material _crackGlass;
+        private Material _faceGlass;
+        private BoxCollider _opticalPane;
+        private MeshRenderer _faceRenderer;
+        private int _faceSlot, _thinAxis;
+        private Color _faceTint;
+        private MaterialPropertyBlock _faceFinish;
+        private float _lastIncidence = -1f;
         private float _health;
         private int _crackStage;
         private Transform _cracks;
@@ -28,6 +41,65 @@ namespace HowToVibeCoder.EnvironmentFX
         private void Awake()
         {
             _health = Mathf.Max(1f, MaxHealth);
+        }
+
+        private void Start()
+        {
+            _opticalPane = PaneCollider();
+            if (!_opticalPane || broken) return;
+            Vector3 size = Vector3.Scale(_opticalPane.size, _opticalPane.transform.lossyScale);
+            _thinAxis = Mathf.Abs(size.x) < Mathf.Abs(size.y) ? 0 : 1;
+            if (Mathf.Abs(size.z) < Mathf.Abs(size[_thinAxis])) _thinAxis = 2;
+
+            var root = Intact ? Intact.transform : transform;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (renderer.sortingOrder != 0) continue; // Keep the applied safety film as authored.
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var mat = slots[i];
+                    if (!mat || mat.renderQueue < 3000 || !mat.HasProperty(BaseColor)) continue;
+                    var color = mat.GetColor(BaseColor);
+                    if (_faceRenderer && color.a >= _faceTint.a) continue;
+                    _faceRenderer = renderer;
+                    _faceGlass = mat;
+                    _faceSlot = i;
+                    _faceTint = color;
+                }
+            }
+            if (_faceRenderer) _faceFinish = new MaterialPropertyBlock();
+        }
+
+        private void LateUpdate()
+        {
+            if (broken || !_opticalPane || !_faceRenderer || !_faceRenderer.isVisible) return;
+            var camera = Camera.main;
+            if (!camera) return;
+            var pane = _opticalPane.transform;
+            Vector3 view = camera.orthographic ? -camera.transform.forward
+                : (camera.transform.position - pane.TransformPoint(_opticalPane.center)).normalized;
+            float cosine = Mathf.Clamp01(Mathf.Abs(pane.InverseTransformDirection(view)[_thinAxis]));
+            if (Mathf.Abs(cosine - _lastIncidence) < .008f) return;
+            _lastIncidence = cosine;
+
+            // Thin dielectric sheet: keep the transmitted scene clear head-on and pick up
+            // the green edge at grazing angles. The authored Lit material supplies reflections.
+            float grazing = Mathf.Pow(1f - cosine, 5f);
+            float damage = _crackStage == 0 ? 0f : _crackStage == 1 ? .05f : .12f;
+            Color tint = _faceTint;
+            tint.a = Mathf.Lerp(tint.a, 1f, damage + .24f * grazing);
+            _faceRenderer.GetPropertyBlock(_faceFinish, _faceSlot);
+            if (_faceFinish.isEmpty) _faceRenderer.GetPropertyBlock(_faceFinish);
+            _faceFinish.SetColor(BaseColor, tint);
+            _faceRenderer.SetPropertyBlock(_faceFinish, _faceSlot);
+
+            if (!_cracks) return;
+            // Snell's law: apparent depth / normal-incidence depth for a parallel sheet.
+            float depthScale = GlassIndex * cosine / Mathf.Sqrt(GlassIndex * GlassIndex - 1f + cosine * cosine);
+            var scale = Vector3.one;
+            scale[_thinAxis] = Mathf.Max(.01f, depthScale);
+            for (int i = 0; i < _cracks.childCount; i++) _cracks.GetChild(i).localScale = scale;
         }
 
         public bool ApplyDamage(DamageInfo info)
@@ -46,8 +118,12 @@ namespace HowToVibeCoder.EnvironmentFX
                 Vector3 hitPt = PaneHitPoint(info.HitPoint);
                 var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
                 audio?.PlaySfxAtPoint("glass_break", hitPt, 0.60f, UnityEngine.Random.Range(1.25f, 1.42f));
-                var pane = Intact ? Intact.GetComponentInChildren<MeshRenderer>() : GetComponentInChildren<MeshRenderer>();
-                Material glass = pane ? pane.sharedMaterial : null;
+                var glass = _faceGlass;
+                if (!glass)
+                {
+                    var pane = Intact ? Intact.GetComponentInChildren<MeshRenderer>() : GetComponentInChildren<MeshRenderer>();
+                    glass = pane ? pane.sharedMaterial : null;
+                }
                 int stage = _health > MaxHealth * 0.45f ? 1 : 2;
                 ShowCracks(hitPt, hitDir, glass, stage);
                 EmitGlints(hitPt, -hitDir, glass, false);
@@ -70,23 +146,39 @@ namespace HowToVibeCoder.EnvironmentFX
             return pane && pane.enabled ? pane.ClosestPoint(worldPoint) : worldPoint;
         }
 
-        private void TintPane(Transform intactRoot, MaterialPropertyBlock block, int stage)
+        private Texture2D VeinProfile()
         {
-            foreach (var renderer in intactRoot.GetComponentsInChildren<MeshRenderer>())
+            if (_veinProfile) return _veinProfile;
+            // Across the cut: a light-absorbing flank touching a narrow, polished lip.
+            // Both are in one ribbon, so contrast survives either a bright or a dark office.
+            _veinProfile = new Texture2D(1, 8, TextureFormat.RGBA32, false)
             {
-                var slots = renderer.sharedMaterials;
-                for (int i = 0; i < slots.Length; i++)
-                {
-                    var mat = slots[i];
-                    if (!mat || mat.renderQueue < 3000 || !mat.HasProperty("_BaseColor")) continue;
-                    var tint = mat.GetColor("_BaseColor");
-                    float alpha = tint.a;
-                    tint *= stage == 1 ? 0.77f : 0.52f;
-                    tint.a = Mathf.Lerp(alpha, 1f, stage == 1 ? 0.10f : 0.23f);
-                    renderer.GetPropertyBlock(block, i);
-                    block.SetColor("_BaseColor", tint);
-                    renderer.SetPropertyBlock(block, i);
-                }
+                name = "Glass cut profile",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            _veinProfile.SetPixels32(new[]
+            {
+                new Color32(18, 50, 49, 0), new Color32(18, 50, 49, 210),
+                new Color32(22, 61, 58, 244), new Color32(43, 95, 88, 245),
+                new Color32(177, 229, 217, 240), new Color32(237, 255, 249, 253),
+                new Color32(186, 230, 219, 180), new Color32(186, 230, 219, 0)
+            });
+            _veinProfile.Apply(false, true);
+            return _veinProfile;
+        }
+
+        private void OnDestroy()
+        {
+            if (Application.isPlaying)
+            {
+                if (_veinProfile) Destroy(_veinProfile);
+                if (_crackGlass) Destroy(_crackGlass);
+            }
+            else
+            {
+                if (_veinProfile) DestroyImmediate(_veinProfile);
+                if (_crackGlass) DestroyImmediate(_crackGlass);
             }
         }
 
@@ -94,13 +186,23 @@ namespace HowToVibeCoder.EnvironmentFX
         {
             var intactRoot = Intact ? Intact.transform : transform;
             var block = new MaterialPropertyBlock();
-            if (stage > _crackStage)
-            {
-                TintPane(intactRoot, block, stage);
-                _crackStage = stage;
-            }
+            _crackStage = stage;
+            _lastIncidence = -1f;
             var pane = PaneCollider();
             if (!pane || !glass) return;
+            if (!_crackGlass)
+            {
+                _crackGlass = new Material(glass) { name = "Glass cut faces" };
+                if (_crackGlass.HasProperty(BaseMap))
+                {
+                    _crackGlass.SetTexture(BaseMap, VeinProfile());
+                    _crackGlass.SetTextureScale(BaseMap, Vector2.one);
+                    _crackGlass.SetTextureOffset(BaseMap, Vector2.zero);
+                }
+                if (_crackGlass.HasProperty(Smoothness)) _crackGlass.SetFloat(Smoothness, .92f);
+                // A zero-thickness fracture ribbon is visible from either side of the partition.
+                if (_crackGlass.HasProperty("_Cull")) _crackGlass.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            }
             if (!_cracks)
             {
                 _cracks = new GameObject("Impact cracks").transform;
@@ -116,10 +218,17 @@ namespace HowToVibeCoder.EnvironmentFX
             if (size.z < size[thin]) thin = 2;
             int u = (thin + 1) % 3, v = (thin + 2) % 3;
             if (size[u] < 0.01f || size[v] < 0.01f) return;
+            Vector3 paneNormal = Vector3.zero, paneUp = Vector3.zero;
+            paneNormal[thin] = 1f;
+            paneUp[v] = 1f;
+            Quaternion ribbonRotation = Quaternion.LookRotation(paneNormal, paneUp);
+            Quaternion intoRibbon = Quaternion.Inverse(ribbonRotation);
             Vector3 origin = pane.transform.InverseTransformPoint(hit) - pane.center;
             Vector3 half = pane.size * .5f;
             float approach = pane.transform.InverseTransformVector(hitDir)[thin];
-            origin[thin] = (approach > 0f ? -1f : 1f) * (half[thin] + .001f / Mathf.Max(.001f, Mathf.Abs(scale[thin])));
+            float face = approach > 0f ? -1f : 1f;
+            float thicknessScale = Mathf.Max(.001f, Mathf.Abs(scale[thin]));
+            origin[thin] = face * (half[thin] + .001f / thicknessScale);
             // Reuse the oldest impact site on high-health panes rather than growing line objects.
             Transform site;
             if (_cracks.childCount < MaxImpactSites)
@@ -132,18 +241,18 @@ namespace HowToVibeCoder.EnvironmentFX
                 site = _cracks.GetChild(0);
                 site.SetAsLastSibling();
             }
+            site.localPosition = _cracks.InverseTransformPoint(pane.transform.TransformPoint(pane.center + origin));
             int strokeIndex = 0;
-            Vector3 OnPane(Vector2 offset)
+            Vector3 OnPane(Vector2 offset, float depth)
             {
                 Vector3 p = origin;
+                p[thin] -= face * depth / thicknessScale;
                 p[u] = Mathf.Clamp(p[u] + offset.x / Mathf.Abs(scale[u]), -half[u], half[u]);
                 p[v] = Mathf.Clamp(p[v] + offset.y / Mathf.Abs(scale[v]), -half[v], half[v]);
-                return _cracks.InverseTransformPoint(pane.transform.TransformPoint(pane.center + p));
+                return _cracks.InverseTransformPoint(pane.transform.TransformPoint(pane.center + p)) - site.localPosition;
             }
 
-            block.Clear();
-            block.SetColor("_BaseColor", new Color(.73f, .90f, .90f, .86f));
-            void Stroke(Vector2 start, Vector2 bend, Vector2 end, float width)
+            void Stroke(Vector2 start, Vector2 bend, Vector2 end, float width, float depth = 0f)
             {
                 LineRenderer line;
                 if (strokeIndex < site.childCount)
@@ -152,21 +261,26 @@ namespace HowToVibeCoder.EnvironmentFX
                 {
                     line = new GameObject("Fracture vein").AddComponent<LineRenderer>();
                     line.transform.SetParent(site, false);
-                    line.sharedMaterial = glass;
-                    line.SetPropertyBlock(block);
+                    line.sharedMaterial = _crackGlass;
                     line.useWorldSpace = false;
+                    // Keep the ribbon in the pane instead of turning it like a billboard.
+                    line.transform.localRotation = ribbonRotation;
+                    line.alignment = LineAlignment.TransformZ;
                     line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     line.receiveShadows = false;
                     line.generateLightingData = true;
-                    line.sortingOrder = 1;
                     line.positionCount = 3;
                 }
                 strokeIndex++;
+                bool buried = depth > 0f;
+                line.sortingOrder = buried ? 2 : 3;
+                block.SetColor(BaseColor, buried ? new Color(.28f, .66f, .57f, .54f) : Color.white);
+                line.SetPropertyBlock(block);
                 line.startWidth = width;
                 line.endWidth = width * .18f;
-                line.SetPosition(0, OnPane(start));
-                line.SetPosition(1, OnPane(bend));
-                line.SetPosition(2, OnPane(end));
+                line.SetPosition(0, intoRibbon * OnPane(start, depth));
+                line.SetPosition(1, intoRibbon * OnPane(bend, depth));
+                line.SetPosition(2, intoRibbon * OnPane(end, depth));
             }
 
             int rays = stage == 1 ? 4 : 6;
@@ -179,7 +293,14 @@ namespace HowToVibeCoder.EnvironmentFX
                 Vector2 across = new Vector2(-along.y, along.x);
                 float reach = (stage == 1 ? .24f : .52f) * (.8f + .2f * Mathf.Cos(i * 3f));
                 Vector2 kink = (along * .52f + across * .08f) * reach;
-                Stroke(Vector2.zero, kink, along * reach, .009f);
+                Stroke(Vector2.zero, kink, along * reach, stage == 1 ? .012f : .017f);
+                if (i % 2 == 0)
+                {
+                    // A second split inside the laminate sits at its apparent optical depth.
+                    // Head-on the lips coincide; a moving observer separates them by parallax.
+                    float apparentDepth = Mathf.Min(size[thin] * .72f, .035f) / GlassIndex;
+                    Stroke(kink * .28f, kink, along * reach * .93f, .009f, apparentDepth);
+                }
                 if (stage == 2 && i % 2 == 0)
                     Stroke(kink, kink + across * reach * .14f, kink + (along + across) * reach * .26f, .006f);
                 if (stage == 2 && i % 2 == 1)
