@@ -39,6 +39,12 @@ namespace HowToVibeCoder.Core
             public TextMesh MeshText;
             public TMPro.TextMeshPro Plate;
             public TMPro.TMP_FontAsset PlateFont;
+            public TMPro.TextAlignmentOptions PlateAlignment;
+            public TMPro.TextWrappingModes PlateWrapping;
+            public bool PlateAutoSize;
+            public float PlateMinSize, PlateMaxSize;
+            public int UiMinSize;
+            public bool UiAlignByGeometry;
             public string OrigText;
             public string AppliedText;
             public Font OrigFont;
@@ -274,12 +280,19 @@ namespace HowToVibeCoder.Core
                 {
                     entry.Plate.font = entry.PlateFont;
                     entry.Plate.text = entry.OrigText;
-                    if (!entry.Plate.enableAutoSizing) entry.Plate.fontSize = entry.AuthoredSize;
+                    entry.Plate.alignment = entry.PlateAlignment;
+                    entry.Plate.textWrappingMode = entry.PlateWrapping;
+                    entry.Plate.enableAutoSizing = entry.PlateAutoSize;
+                    entry.Plate.fontSizeMin = entry.PlateMinSize;
+                    entry.Plate.fontSizeMax = entry.PlateMaxSize;
+                    if (!entry.PlateAutoSize) entry.Plate.fontSize = entry.AuthoredSize;
                 }
                 if (entry.UiText && entry.UiText.text == entry.AppliedText)
                 {
                     entry.UiText.font = entry.OrigFont;
                     entry.UiText.text = entry.OrigText;
+                    entry.UiText.alignByGeometry = entry.UiAlignByGeometry;
+                    entry.UiText.resizeTextMinSize = entry.UiMinSize;
                     if (!entry.UiText.resizeTextForBestFit) entry.UiText.fontSize = (int)entry.AuthoredSize;
                 }
                 if (entry.MeshText && entry.MeshText.text == entry.AppliedText)
@@ -378,15 +391,28 @@ namespace HowToVibeCoder.Core
                 {
                     var t = txts[i];
                     if (t == null || string.IsNullOrWhiteSpace(t.text) || IsControllerOwnedText(t)) continue;
-                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text, OrigFont = t.font, AuthoredSize = t.fontSize });
+                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text, OrigFont = t.font, AuthoredSize = t.fontSize,
+                        UiMinSize = t.resizeTextMinSize, UiAlignByGeometry = t.alignByGeometry });
                 }
             }
 
             foreach (var plate in FindObjectsByType<TMPro.TextMeshPro>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (string.IsNullOrWhiteSpace(plate.text) || IsControllerOwnedText(plate)) continue;
-                if (plate.name.EndsWith("Inscription", StringComparison.Ordinal) || WorldTextOverrides.ContainsKey(CanonicalSignText(plate.text)))
-                    _texts.Add(new WorldTextEntry { Plate = plate, PlateFont = plate.font, OrigText = plate.text, AuthoredSize = plate.fontSize });
+                if (!plate.name.EndsWith("Inscription", StringComparison.Ordinal) && !WorldTextOverrides.ContainsKey(CanonicalSignText(plate.text))) continue;
+                _texts.Add(new WorldTextEntry
+                {
+                    Plate = plate, PlateFont = plate.font, OrigText = plate.text, AuthoredSize = plate.fontSize,
+                    PlateAlignment = plate.alignment, PlateWrapping = plate.textWrappingMode,
+                    PlateAutoSize = plate.enableAutoSizing, PlateMinSize = plate.fontSizeMin, PlateMaxSize = plate.fontSizeMax
+                });
+                // Fit the actual SDF glyphs to this rectangle. Keep authored line breaks and directory columns.
+                if (plate.alignment == TMPro.TextAlignmentOptions.Center)
+                    plate.alignment = TMPro.TextAlignmentOptions.MidlineGeoAligned;
+                plate.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                if (!plate.enableAutoSizing) plate.fontSizeMax = plate.fontSize;
+                plate.fontSizeMin = Mathf.Min(.1f, plate.fontSizeMin, plate.fontSizeMax);
+                plate.enableAutoSizing = true;
             }
 
             // 2. 3D TextMesh signs (e.g., desk nameplates, wall labels)
@@ -715,41 +741,24 @@ namespace HowToVibeCoder.Core
                 string translated = TranslateWorldString(te.OrigText, lang);
                 te.AppliedText = translated;
                 _texts[i] = te;
-                bool fitTranslation = isEn || isZh || translated != te.OrigText;
                 if (te.Plate)
                 {
                     if (isZh && worldBodyFont && !_chinesePlateFont)
                         _chinesePlateFont = TMPro.TMP_FontAsset.CreateFontAsset(worldBodyFont);
                     te.Plate.font = isZh && _chinesePlateFont ? _chinesePlateFont : te.PlateFont;
                     te.Plate.text = translated;
-                    // The authored office plaques already fit their own rectangles.
-                    if (!te.Plate.enableAutoSizing && IsUsableDimension(te.AuthoredSize))
-                    {
-                        te.Plate.fontSize = te.AuthoredSize;
-                        if (fitTranslation && te.Plate.font)
-                        {
-                            var rect = te.Plate.rectTransform.rect.size;
-                            var margin = te.Plate.margin;
-                            rect -= new Vector2(margin.x + margin.z, margin.y + margin.w);
-                            if (IsUsableSize(rect))
-                            {
-                                var preferred = te.Plate.GetPreferredValues(translated, rect.x, Mathf.Infinity);
-                                // TMP includes positive outer margins in its preferred size.
-                                preferred.x -= Mathf.Max(0f, margin.x) + Mathf.Max(0f, margin.z);
-                                preferred.y -= Mathf.Max(0f, margin.y) + Mathf.Max(0f, margin.w);
-                                te.Plate.fontSize *= FitScale(rect, preferred);
-                            }
-                        }
-                    }
                 }
                 if (te.UiText != null)
                 {
                     te.UiText.text = translated;
                     te.UiText.font = worldBodyFont != null ? worldBodyFont : te.OrigFont;
-                    if (!te.UiText.resizeTextForBestFit && te.AuthoredSize > 0f)
+                    if (te.UiText.alignment == TextAnchor.MiddleCenter) te.UiText.alignByGeometry = true;
+                    if (te.UiText.resizeTextForBestFit)
+                        te.UiText.resizeTextMinSize = 1;
+                    else if (te.AuthoredSize > 0f)
                     {
                         te.UiText.fontSize = (int)te.AuthoredSize;
-                        if (fitTranslation && te.UiText.font && te.UiText.font.dynamic)
+                        if (te.UiText.font && te.UiText.font.dynamic)
                         {
                             var rect = te.UiText.rectTransform.rect.size;
                             // preferredHeight respects wrapping; preferredWidth is always unwrapped.
@@ -768,7 +777,7 @@ namespace HowToVibeCoder.Core
                     if (IsUsableDimension(te.AuthoredSize))
                     {
                         te.MeshText.characterSize = te.AuthoredSize;
-                        if (fitTranslation && te.MeshRenderer)
+                        if (te.MeshRenderer)
                             te.MeshText.characterSize *= FitScale(te.AuthoredMeshBounds, te.MeshRenderer.localBounds.size);
                     }
                 }

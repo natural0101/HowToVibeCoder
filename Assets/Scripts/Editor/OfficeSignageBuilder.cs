@@ -43,7 +43,7 @@ namespace HowToVibeCoder.Editor
         }
 
         internal static Transform Plate(Transform parent, string name, string caption, Vector3 face,
-            Quaternion rotation, float width, float height, Color32 surface, Color32 ink)
+            Quaternion rotation, float width, float height, Color32 surface, Color32 ink, float spacerDepth = 0f)
         {
             var root = new GameObject(name).transform;
             root.SetPositionAndRotation(face, rotation);
@@ -51,15 +51,28 @@ namespace HowToVibeCoder.Editor
             var material = Finish(surface);
             Part(root, name + "SatinPlate", Vector3.zero, Quaternion.identity,
                 new Vector3(width, height, Thickness), material);
+            var brass = spacerDepth > 0f ? MountFinish("PBR_2026/PBR_SatinBrass") : null;
+            var steel = spacerDepth > 0f ? MountFinish("Generated/brushed_steel") : null;
             float margin = Mathf.Min(.018f, height * .12f);
             foreach (int side in new[] { -1, 1 })
             foreach (int end in new[] { -1, 1 })
             {
                 var fastener = Model("plaque_pin", root, name + "Fastener");
-                fastener.localPosition = new Vector3(side * (width * .5f - margin), end * (height * .5f - margin), -.0035f);
+                var axis = new Vector3(side * (width * .5f - margin), end * (height * .5f - margin), 0);
+                fastener.localPosition = axis + Vector3.back * .0035f;
                 fastener.localRotation = Quaternion.Euler(0, 180, 0);
-                fastener.localScale = Vector3.one * .35f;
-                foreach (var renderer in fastener.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
+                if (spacerDepth > 0f)
+                {
+                    // The pin keeps its stainless head and dark slot. Its face sits proud of the brass seat.
+                    fastener.localScale = Vector3.one * .85f;
+                    MountCylinder(root, name + "BrassSeat", axis, -Thickness * .5f - .0015f, -Thickness * .5f, .018f, brass);
+                    MountCylinder(root, name + "TurnedSpacer", axis, Thickness * .5f, Thickness * .5f + spacerDepth, .016f, steel);
+                }
+                else
+                {
+                    fastener.localScale = Vector3.one * .35f;
+                    foreach (var renderer in fastener.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
+                }
             }
             var text = new GameObject(name + "Inscription", typeof(RectTransform)).AddComponent<TextMeshPro>();
             text.transform.SetParent(root, false);
@@ -67,7 +80,8 @@ namespace HowToVibeCoder.Editor
             text.rectTransform.sizeDelta = new Vector2(width - .06f, height - .024f);
             text.font = LoadUnboundedPlateFont();
             text.text = caption;
-            text.alignment = TextAlignmentOptions.Center;
+            text.alignment = TextAlignmentOptions.MidlineGeoAligned;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.characterSpacing = 1.2f;
             text.enableAutoSizing = true;
             text.fontSizeMin = .1f;
@@ -77,20 +91,33 @@ namespace HowToVibeCoder.Editor
             return root;
         }
 
-        internal static Transform StandoffPlate(Transform parent,string name,string caption,Vector3 face,Quaternion rotation,float width,float height,Color32 surface,Color32 ink,float spacerDepth=.104f)
+        internal static Transform StandoffPlate(Transform parent, string name, string caption, Vector3 face,
+            Quaternion rotation, float width, float height, Color32 surface, Color32 ink, float spacerDepth = .104f)
         {
-            var root=Plate(parent,name,caption,face,rotation,width,height,surface,ink);
-            // Four turned spacers reach the measured architectural mounting plane. Default preserves the F2 mounting depth. A full-width block
-            // behind a thin sign reads as a floating brick rather than office hardware.
-            foreach(int x in new[]{-1,1}) foreach(int y in new[]{-1,1})
-            {
-                var spacer=Model("plaque_pin",root,name+"TurnedSpacer");
-                spacer.localPosition=new Vector3(x*(width*.5f-.018f),y*(height*.5f-.018f),.003f+spacerDepth*.5f);
-                spacer.localScale=new Vector3(1,1,spacerDepth/.006f);
-                foreach(var renderer in spacer.GetComponentsInChildren<Renderer>())
-                    renderer.sharedMaterial=Finish(new Color32(132,137,139,255));
-            }
-            return root;
+            if (spacerDepth <= 0f) throw new ArgumentOutOfRangeException(nameof(spacerDepth));
+            return Plate(parent, name, caption, face, rotation, width, height, surface, ink, spacerDepth);
+        }
+
+        static Material MountFinish(string relativePath)
+        {
+            string path = "Assets/Materials/" + relativePath + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material) throw new InvalidOperationException("Missing sign mount finish: " + path);
+            return material;
+        }
+
+        static void MountCylinder(Transform parent, string name, Vector3 axis, float startZ, float endZ,
+            float diameter, Material finish)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = axis + Vector3.forward * ((startZ + endZ) * .5f);
+            part.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            // Unity's unit cylinder is one metre across and two metres high along Y.
+            part.transform.localScale = new Vector3(diameter, (endZ - startZ) * .5f, diameter);
+            part.GetComponent<Renderer>().sharedMaterial = finish;
         }
 
         internal static Transform DeskStand(Transform parent, string name, string caption, Vector3 tablePoint,
