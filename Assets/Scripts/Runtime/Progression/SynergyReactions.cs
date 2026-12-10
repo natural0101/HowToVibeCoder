@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.VFX;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -580,6 +581,12 @@ namespace HowToVibeCoder.Progression
                     "目标触电，捕虫网伤害提高50%。")
             };
             EmitSynergy(payload);
+            if (Application.isPlaying && target && _wetCapturesThisThrow.Count <= 3)
+            {
+                Vector3 contact = CameraSideOf(target.transform.position + Vector3.up * 0.65f, 0.35f);
+                VolumetricLightningVFX.SpawnArc(contact - Vector3.up * 0.28f, contact + Vector3.up * 0.22f,
+                    lifetime: 0.16f, width: 0.032f, forks: 1);
+            }
             return true;
         }
 
@@ -652,6 +659,12 @@ namespace HowToVibeCoder.Progression
                     : LocalizationDB.T("Щелчок ремня послал вперёд ударную волну.",
                         "Your belt strike sent a shockwave forward.", "皮带一甩，冲击波直冲前方。")
             });
+            if (precise && Application.isPlaying)
+            {
+                // Link the buckle to the existing blast ring, rather than drawing a second explosion.
+                Vector3 start = beltOrigin + direction * 0.9f - Vector3.up * 0.22f;
+                CombatJuiceVFX.Instance?.SpawnBulletTracer(start, beltOrigin + direction * 5f, lifetime: 0.12f);
+            }
             return result;
         }
 
@@ -730,6 +743,11 @@ namespace HowToVibeCoder.Progression
                     "咖啡沸腾了，蒸汽幕持续{0}秒。"), Mathf.RoundToInt(duration))
             };
             EmitSynergy(payload);
+            if (Application.isPlaying)
+            {
+                Vector3 vent = CameraSideOf(position + Vector3.up * 0.85f, 0.5f);
+                CombatJuiceVFX.Instance?.SpawnWaterSplash(vent, Vector3.up + (vent - position).normalized * 0.2f);
+            }
             return steam;
         }
 
@@ -785,6 +803,7 @@ namespace HowToVibeCoder.Progression
                     "安保增援在{0}秒内无法通过这扇门。"), Mathf.RoundToInt(durationSeconds))
             };
             EmitSynergy(payload);
+            ShowLockContact(doorObject, false);
             return true;
         }
 
@@ -835,6 +854,7 @@ namespace HowToVibeCoder.Progression
                     "闸杆带电，持续{0}秒。"), Mathf.RoundToInt(durationSeconds))
             };
             EmitSynergy(payload);
+            ShowLockContact(turnstileObject, true);
             return true;
         }
 
@@ -916,6 +936,11 @@ namespace HowToVibeCoder.Progression
                     "Gunfire lit the gas. Coders in the cloud take burn damage.",
                     "子弹点燃了气雾，雾里的程序员会受到灼烧伤害。")
             });
+            if (Application.isPlaying)
+            {
+                // Gunfire already marks the bullet contact; show where the burning cloud reaches.
+                CombatJuiceVFX.Instance?.SpawnShockwaveRing(cloud.Position, cloud.Radius, 0.26f);
+            }
             return true;
         }
 
@@ -924,6 +949,39 @@ namespace HowToVibeCoder.Progression
         // =========================================================================
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private static Vector3 CameraSideOf(Vector3 center, float offset)
+        {
+            var camera = Camera.main;
+            return camera ? Vector3.MoveTowards(center, camera.transform.position, offset) : center;
+        }
+
+        private static void ShowLockContact(GameObject target, bool electrified)
+        {
+            if (!Application.isPlaying || !target) return;
+            Vector3 point = CameraSideOf(target.transform.position + Vector3.up * 0.75f, 0.22f);
+            Vector3 normal = Vector3.up;
+            var camera = Camera.main;
+            if (camera && Physics.Raycast(camera.transform.position, camera.transform.forward, out var hit,
+                6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.collider.transform.IsChildOf(target.transform))
+            {
+                normal = hit.normal;
+                point = hit.point + normal * 0.03f;
+            }
+
+            if (electrified)
+            {
+                Vector3 across = Vector3.Cross(normal, Vector3.up);
+                if (across.sqrMagnitude < 0.001f) across = Vector3.Cross(normal, Vector3.forward);
+                across.Normalize();
+                VolumetricLightningVFX.SpawnArc(point - across * 0.18f, point + across * 0.18f,
+                    lifetime: 0.14f, width: 0.035f, forks: 1);
+            }
+            else
+            {
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal, 12, new Color(1f, 0.55f, 0.18f), spawnScorch: false);
+            }
+        }
 
         private void EmitSynergy(in SynergyReactionEvent payload)
         {
