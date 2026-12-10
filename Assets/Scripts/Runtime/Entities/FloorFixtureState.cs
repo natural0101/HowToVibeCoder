@@ -73,6 +73,12 @@ namespace HowToVibeCoder.Entities
 
         private void Update() { ApplyState(); }
 
+        private void OnDestroy()
+        {
+            // The generated sign lives under the hall, not under this controller.
+            if (readyDisplay) Destroy(readyDisplay);
+        }
+
         private void ApplyState()
         {
             var state = GameStateManager.Instance;

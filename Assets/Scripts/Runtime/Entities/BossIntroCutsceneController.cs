@@ -174,10 +174,18 @@ namespace HowToVibeCoder.Entities
         private bool _prevPlayerControllerEnabled = true;
         private bool _prevWeaponSystemEnabled = true;
         private bool _prevViewmodelActive = true;
+        private Pose _prevViewmodelPose;
+        private Camera _cutsceneCamera;
+        private Pose _prevCameraPose;
+        private float _prevCameraFov;
+        private ElevatorBossState _previewBossState;
+        private float _previewBossTimer;
+        private readonly List<(Transform target, Pose pose, bool active)> _previewTargets = new();
         private float _elapsed;
         private int _currentBeatIndex = 1;
         private float _lastLetterboxProgress;
         private int _audioCueMask;
+        private AudioClip _cutsceneVoice;
         private int _vfxCueMask;
         private bool _shotgunEquippedInCutscene;
         private bool _wallShatteredInCutscene;
@@ -238,6 +246,7 @@ namespace HowToVibeCoder.Entities
         private Sprite _leftGradientSprite;
         private Sprite _rightGradientSprite;
         private CanvasGroup _playingHudGroup;
+        private float _prevHudAlpha;
 
         // Procedural materials tracked for clean teardown
         private readonly List<Material> _ownedMaterials = new List<Material>();
@@ -259,7 +268,8 @@ namespace HowToVibeCoder.Entities
         {
             if (Instance != null && Instance != this)
             {
-                DestroySafe(gameObject);
+                enabled = false;
+                DestroySafe(this);
                 return;
             }
             Instance = this;
@@ -284,19 +294,15 @@ namespace HowToVibeCoder.Entities
 
         private void OnDisable()
         {
-            if (IsPlaying)
-            {
-                RestorePlayerControl(relocateToCombatStand: false, equipShotgun: false);
-                IsPlaying = false;
-            }
-            SetPlayingHudAlpha(1f);
-            if (_overlayRoot != null) _overlayRoot.SetActive(false);
+            CancelCutscene();
         }
 
         private void OnDestroy()
         {
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
             if (Instance == this) Instance = null;
+            DestroySafe(_propsRoot);
+            DestroySafe(_overlayRoot);
             CleanupRuntimeResources();
         }
 
@@ -315,6 +321,7 @@ namespace HowToVibeCoder.Entities
                 }
                 return;
             }
+            if (CancelIfEncounterEnded()) return;
 
             // Localized skip via Space or Escape
             if (GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetKeyDown(KeyCode.Escape))
@@ -337,7 +344,9 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
-            if (!IsPlaying && !_isScreenshotPreview) return;
+            if (!IsPlaying || CancelIfEncounterEnded()) return;
+            var gsm = GameStateManager.Instance;
+            if (!_isScreenshotPreview && gsm != null && gsm.CurrentScreen != GameScreen.Playing) return;
             // Re-assert camera, boss walkout/articulation, doors, and viewmodel after ElevatorBossController.Update
             ApplyFrameEvaluation(_elapsed, triggerOneShots: false);
         }
@@ -348,6 +357,8 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void StartCutscene(ElevatorBossController boss, PlayerFPSController player, Action onComplete = null)
         {
+            if (!isActiveAndEnabled) return;
+            CancelCutscene();
             _boss = boss != null ? boss : ElevatorBossController.Instance;
             _player = player != null ? player : PlayerFPSController.Instance;
             _weaponSystem = _player != null ? _player.GetComponent<WeaponSystem>() : WeaponSystem.Instance;
@@ -356,6 +367,7 @@ namespace HowToVibeCoder.Entities
             _isScreenshotPreview = false;
             _skippedCurrentEncounter = false;
             _elapsed = 0f;
+            _doorsCached = false;
             _audioCueMask = 0;
             _vfxCueMask = 0;
             _shotgunEquippedInCutscene = false;
@@ -393,7 +405,13 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void SkipCutscene()
         {
-            if (!IsPlaying && !_isScreenshotPreview) return;
+            if (!IsPlaying || CancelIfEncounterEnded()) return;
+            // ResetAfterKnockout also calls SkipCutscene, before switching the screen.
+            if (_isScreenshotPreview || (_player != null && _player.Health <= 0f))
+            {
+                CancelCutscene();
+                return;
+            }
             _skippedCurrentEncounter = true;
             FinishCutscene(wasSkipped: true);
         }
@@ -405,20 +423,29 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void SeekForScreenshot(float secondsFromStart)
         {
+            if (!isActiveAndEnabled || float.IsNaN(secondsFromStart)) return;
+            if (IsPlaying && !_isScreenshotPreview) CancelCutscene();
             if (_boss == null) _boss = ElevatorBossController.Instance != null ? ElevatorBossController.Instance : FindFirstObjectByType<ElevatorBossController>();
             if (_player == null) _player = PlayerFPSController.Instance != null ? PlayerFPSController.Instance : FindFirstObjectByType<PlayerFPSController>();
             if (_weaponSystem == null)
                 _weaponSystem = _player != null ? _player.GetComponent<WeaponSystem>() : (WeaponSystem.Instance != null ? WeaponSystem.Instance : FindFirstObjectByType<WeaponSystem>());
             if (_boss != null) _boss.EnsureVisuals();
 
-            _isScreenshotPreview = true;
-            IsPlaying = true;
+            if (!_isScreenshotPreview)
+            {
+                _doorsCached = false;
+                CacheBossRigAndDoors();
+                CapturePreviewTargets();
+                _shotgunEquippedInCutscene = false;
+                _wallShatteredInCutscene = false;
+                _isScreenshotPreview = true;
+                IsPlaying = true;
+            }
             _elapsed = Mathf.Clamp(secondsFromStart, 0f, TotalDuration);
             Array.Clear(_missileOriginLocked, 0, _missileOriginLocked.Length);
 
             EnsureOverlayUi();
             EnsureSceneProps();
-            CacheBossRigAndDoors();
             SuspendPlayerControl();
 
             if (_overlayRoot != null) _overlayRoot.SetActive(true);
@@ -448,13 +475,7 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void EndScreenshotPreview()
         {
-            if (!_isScreenshotPreview) return;
-            _isScreenshotPreview = false;
-            IsPlaying = false;
-            HideCutsceneProps();
-            if (_overlayRoot != null) _overlayRoot.SetActive(false);
-            SetPlayingHudAlpha(1f);
-            RestorePlayerControl(relocateToCombatStand: false, equipShotgun: false);
+            if (_isScreenshotPreview) CancelCutscene();
         }
 
         /// <summary>
@@ -462,12 +483,13 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void SyncFromBossState(ElevatorBossController boss, PlayerFPSController player)
         {
-            if (boss == null) return;
-            if (!boss.IsActive || (boss.State != ElevatorBossState.Repairing && boss.State != ElevatorBossState.IntroSpeech))
+            if (!isActiveAndEnabled || _isScreenshotPreview || boss == null) return;
+            if (boss.State != ElevatorBossState.Repairing && boss.State != ElevatorBossState.IntroSpeech)
             {
-                if (IsPlaying && !_isScreenshotPreview)
+                if (IsPlaying && _boss == boss)
                 {
-                    FinishCutscene(wasSkipped: false);
+                    if (boss.State == ElevatorBossState.Combat) FinishCutscene(wasSkipped: false);
+                    else CancelCutscene();
                 }
                 if (boss.State == ElevatorBossState.Inactive) _skippedCurrentEncounter = false;
                 return;
@@ -475,23 +497,12 @@ namespace HowToVibeCoder.Entities
 
             if (_skippedCurrentEncounter) return;
 
-            if (!IsPlaying)
-            {
-                StartCutscene(boss, player, null);
-            }
+            bool repairing = boss.State == ElevatorBossState.Repairing;
+            float phaseDuration = repairing ? ElevatorBossController.RepairDuration : ElevatorBossController.IntroDuration;
+            float progress = float.IsNaN(boss.StateTimer) ? 0f : 1f - Mathf.Clamp01(boss.StateTimer / phaseDuration);
+            float mappedElapsed = repairing ? progress * RepairPhaseDuration : RepairPhaseDuration + progress * IntroPhaseDuration;
 
-            float mappedElapsed;
-            if (boss.State == ElevatorBossState.Repairing)
-            {
-                float r = 1f - Mathf.Clamp01(boss.StateTimer / Mathf.Max(0.01f, ElevatorBossController.RepairDuration));
-                mappedElapsed = r * RepairPhaseDuration;
-            }
-            else
-            {
-                float u = 1f - Mathf.Clamp01(boss.StateTimer / Mathf.Max(0.01f, ElevatorBossController.IntroDuration));
-                mappedElapsed = RepairPhaseDuration + u * IntroPhaseDuration;
-            }
-
+            if (!IsPlaying || _boss != boss) StartCutscene(boss, player, null);
             _elapsed = Mathf.Clamp(mappedElapsed, 0f, TotalDuration);
             EvaluateTimeline(_elapsed, isLivePlayback: true);
         }
@@ -515,14 +526,9 @@ namespace HowToVibeCoder.Entities
 
             if (_skippedCurrentEncounter) return;
 
-            if (boss.State == ElevatorBossState.Repairing)
+            if (boss.State == ElevatorBossState.Repairing || boss.State == ElevatorBossState.IntroSpeech)
             {
-                StartCutscene(boss, PlayerFPSController.Instance, null);
-            }
-            else if (boss.State == ElevatorBossState.IntroSpeech)
-            {
-                StartCutscene(boss, PlayerFPSController.Instance, null);
-                _elapsed = RepairPhaseDuration;
+                SyncFromBossState(boss, PlayerFPSController.Instance);
             }
         }
 
@@ -604,8 +610,9 @@ namespace HowToVibeCoder.Entities
             }
             else
             {
-                _boss.State = u >= 0.999f ? ElevatorBossState.Combat : ElevatorBossState.IntroSpeech;
-                _boss.StateTimer = u >= 0.999f ? 0f : Mathf.Max(0.05f, ElevatorBossController.IntroDuration * (1f - u));
+                // Combat takes ownership only after FinishCutscene has released player control.
+                _boss.State = ElevatorBossState.IntroSpeech;
+                _boss.StateTimer = Mathf.Max(0.05f, ElevatorBossController.IntroDuration * (1f - u));
 
                 if (_boss.BossVisualRoot != null && !_boss.BossVisualRoot.activeSelf)
                     _boss.BossVisualRoot.SetActive(true);
@@ -793,7 +800,8 @@ namespace HowToVibeCoder.Entities
             if (!isRepair && u >= ShotgunVanishU && !_shotgunEquippedInCutscene)
             {
                 _shotgunEquippedInCutscene = true;
-                EquipShotgunInWeaponSystem();
+                if (_isScreenshotPreview) ShowPreviewShotgun();
+                else EquipShotgunInWeaponSystem();
             }
             else if ((isRepair || u < ShotgunVanishU) && _shotgunEquippedInCutscene && _isScreenshotPreview)
             {
@@ -1001,7 +1009,7 @@ namespace HowToVibeCoder.Entities
 
         private void ApplyCutsceneCamera(float elapsed, bool isRepair, float r, float u, IntroWalkSample walk)
         {
-            Camera cam = ResolveCamera();
+            Camera cam = GetCutsceneCamera();
             if (cam == null) return;
 
             Vector3 pos;
@@ -1501,6 +1509,7 @@ namespace HowToVibeCoder.Entities
                 {
                     _audioCueMask |= 1;
                     audio.PlayNarratorVo("vo_petrovich_quarantine");
+                    _cutsceneVoice = audio.NarrationVoiceSource != null ? audio.NarrationVoiceSource.clip : null;
                 }
                 if (r >= EyeSnapR && (_audioCueMask & 2) == 0)
                 {
@@ -1534,6 +1543,7 @@ namespace HowToVibeCoder.Entities
             {
                 _audioCueMask |= 64;
                 audio.PlayBossVo("vo_boss_reveal");
+                _cutsceneVoice = audio.NarrationVoiceSource != null ? audio.NarrationVoiceSource.clip : null;
             }
             if (u >= 0.37f && (_audioCueMask & 128) == 0)
             {
@@ -1574,9 +1584,11 @@ namespace HowToVibeCoder.Entities
 
         private void FinishCutscene(bool wasSkipped)
         {
+            var cb = _onComplete;
+            _onComplete = null;
             IsPlaying = false;
-            _isScreenshotPreview = false;
-            _lastLetterboxProgress = 0f;
+            _elapsed = TotalDuration;
+            _currentBeatIndex = 8;
 
             // Ensure final Beat 8 combat state is cleanly established
             if (_boss != null)
@@ -1601,16 +1613,9 @@ namespace HowToVibeCoder.Entities
                 }
             }
 
-            if (wasSkipped)
-            {
-                StudioAudioSystem.Instance?.StopComicNarration();
-            }
+            if (wasSkipped) StopCutsceneVoice();
 
-            HideCutsceneProps();
-            if (_overlayRoot != null) _overlayRoot.SetActive(false);
-            SetPlayingHudAlpha(1f);
-
-            RestorePlayerControl(relocateToCombatStand: true, equipShotgun: true);
+            ReleaseCutscene(enterCombat: true);
 
             // Force-refresh Playing screen so Esc-skip suppresses same-frame Pause and locks cursor cleanly.
             var gsm = GameStateManager.Instance;
@@ -1619,9 +1624,110 @@ namespace HowToVibeCoder.Entities
                 gsm.SetScreen(GameScreen.Playing, force: true);
             }
 
-            var cb = _onComplete;
-            _onComplete = null;
             cb?.Invoke();
+        }
+
+        private bool CancelIfEncounterEnded()
+        {
+            // A load or encounter reset can change the boss between Update and LateUpdate.
+            // A deliberately boss-less cutscene can still play; a destroyed boss cannot.
+            if (_isScreenshotPreview || ReferenceEquals(_boss, null)) return false;
+            if (_boss != null && (_boss.State == ElevatorBossState.Repairing || _boss.State == ElevatorBossState.IntroSpeech)) return false;
+            CancelCutscene();
+            return true;
+        }
+
+        private void StopCutsceneVoice()
+        {
+            var audio = StudioAudioSystem.Instance;
+            if (_cutsceneVoice != null && audio != null && audio.NarrationVoiceSource != null &&
+                audio.NarrationVoiceSource.clip == _cutsceneVoice)
+                audio.StopComicNarration();
+        }
+
+        private void CancelCutscene()
+        {
+            if (!IsPlaying) return;
+            IsPlaying = false;
+            _onComplete = null;
+            if (_isScreenshotPreview)
+            {
+                if (_boss != null)
+                {
+                    _boss.State = _previewBossState;
+                    _boss.StateTimer = _previewBossTimer;
+                }
+                foreach (var (target, pose, active) in _previewTargets)
+                {
+                    if (target == null) continue;
+                    target.SetLocalPositionAndRotation(pose.position, pose.rotation);
+                    target.gameObject.SetActive(active);
+                }
+                _previewTargets.Clear();
+                _isScreenshotPreview = false;
+            }
+            else
+            {
+                StopCutsceneVoice();
+            }
+            ReleaseCutscene(enterCombat: false);
+        }
+
+        private void ReleaseCutscene(bool enterCombat)
+        {
+            _lastLetterboxProgress = 0f;
+            _cutsceneVoice = null;
+            HideCutsceneProps();
+            if (_overlayRoot != null) _overlayRoot.SetActive(false);
+            if (_playingHudGroup != null) _playingHudGroup.alpha = _prevHudAlpha;
+            _playingHudGroup = null;
+            RestorePlayerControl(enterCombat);
+        }
+
+        private void CapturePreviewTargets()
+        {
+            if (_boss != null)
+            {
+                _previewBossState = _boss.State;
+                _previewBossTimer = _boss.StateTimer;
+                Capture(_boss.transform);
+                if (_boss.BossVisualRoot != null) Capture(_boss.BossVisualRoot.transform);
+                if (_boss.EnergyShieldMesh != null) Capture(_boss.EnergyShieldMesh.transform);
+                if (_boss.DestructibleArenaWall != null) Capture(_boss.DestructibleArenaWall.transform);
+                Capture(_boss.PortalAlarms);
+                Capture(_boss.NorthDoorLeft);
+                Capture(_boss.NorthDoorRight);
+                Capture(_bossPelvis);
+                Capture(_bossTorso);
+                Capture(_bossHead);
+                Capture(_bossUpperArmL);
+                Capture(_bossForearmL);
+                Capture(_bossUpperArmR);
+                Capture(_bossForearmR);
+                Capture(_bossThighL);
+                Capture(_bossShinL);
+                Capture(_bossThighR);
+                Capture(_bossShinR);
+            }
+            if (_weaponSystem != null && _weaponSystem.ViewmodelAnchor != null)
+                foreach (Transform slot in _weaponSystem.ViewmodelAnchor)
+                    if (slot.name.StartsWith("VM_", StringComparison.Ordinal)) Capture(slot);
+
+            void Capture(Transform target)
+            {
+                if (target != null)
+                    _previewTargets.Add((target, new Pose(target.localPosition, target.localRotation), target.gameObject.activeSelf));
+            }
+        }
+
+        private void ShowPreviewShotgun()
+        {
+            // WeaponSystem builds a VM_<WeaponType> child per slot. Show it without granting ammo,
+            // altering the save's unlock mask, or firing gameplay equip events during a screenshot.
+            if (_weaponSystem == null || _weaponSystem.ViewmodelAnchor == null) return;
+            foreach (Transform slot in _weaponSystem.ViewmodelAnchor)
+                if (slot.name.StartsWith("VM_", StringComparison.Ordinal))
+                    slot.gameObject.SetActive(slot.name == "VM_" + nameof(WeaponType.SawedOff));
         }
 
         private void SuspendPlayerControl()
@@ -1642,12 +1748,13 @@ namespace HowToVibeCoder.Entities
                 if (_weaponSystem.ViewmodelAnchor != null)
                 {
                     _prevViewmodelActive = _weaponSystem.ViewmodelAnchor.gameObject.activeSelf;
+                    _prevViewmodelPose = new Pose(_weaponSystem.ViewmodelAnchor.localPosition, _weaponSystem.ViewmodelAnchor.localRotation);
                     _weaponSystem.ViewmodelAnchor.gameObject.SetActive(false);
                 }
             }
         }
 
-        private void RestorePlayerControl(bool relocateToCombatStand, bool equipShotgun)
+        private void RestorePlayerControl(bool enterCombat)
         {
             if (_bossEyeLight != null)
             {
@@ -1657,14 +1764,14 @@ namespace HowToVibeCoder.Entities
             if (_bossVisorRenderer != null && _visorProperties != null)
                 _bossVisorRenderer.SetPropertyBlock(_restVisorProperties.isEmpty ? null : _restVisorProperties);
 
-            if (equipShotgun)
+            if (enterCombat && !_shotgunEquippedInCutscene)
             {
                 EquipShotgunInWeaponSystem();
             }
 
             if (_player != null)
             {
-                if (relocateToCombatStand)
+                if (enterCombat)
                 {
                     var cc = _player.GetComponent<CharacterController>();
                     bool hadCc = cc != null && cc.enabled;
@@ -1683,35 +1790,34 @@ namespace HowToVibeCoder.Entities
                     Physics.SyncTransforms();
                 }
 
-                if (_player.CameraPivot != null)
+                if (enterCombat && _player.CameraPivot != null)
                 {
                     _player.CameraPivot.localPosition = new Vector3(0f, _player.StandEyeY, 0f);
                     _player.CameraPivot.localRotation = Quaternion.Euler(_player.CurrentPitch, 0f, 0f);
                 }
 
-                if (_player.PlayerCamera != null)
-                {
-                    _player.PlayerCamera.transform.localPosition = Vector3.zero;
-                    _player.PlayerCamera.transform.localRotation = Quaternion.identity;
-                    _player.PlayerCamera.fieldOfView = _player.FieldOfView;
-                }
-
-                if (_controlsSuspended || relocateToCombatStand)
-                {
-                    _player.enabled = relocateToCombatStand ? true : _prevPlayerControllerEnabled;
-                }
+                if (_controlsSuspended) _player.enabled = _prevPlayerControllerEnabled;
             }
 
-            if (_weaponSystem != null && (_controlsSuspended || relocateToCombatStand))
+            if (_cutsceneCamera != null)
             {
-                _weaponSystem.enabled = relocateToCombatStand ? true : _prevWeaponSystemEnabled;
+                bool combatCamera = enterCombat && _player != null && _cutsceneCamera == _player.PlayerCamera;
+                var pose = combatCamera ? Pose.identity : _prevCameraPose;
+                _cutsceneCamera.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
+                _cutsceneCamera.fieldOfView = combatCamera ? _player.FieldOfView : _prevCameraFov;
+            }
+            _cutsceneCamera = null;
+
+            if (_weaponSystem != null && _controlsSuspended)
+            {
+                _weaponSystem.enabled = _prevWeaponSystemEnabled;
                 if (_weaponSystem.ViewmodelAnchor != null)
                 {
-                    _weaponSystem.ViewmodelAnchor.localPosition = new Vector3(0f, -0.107f, -0.175f);
-                    _weaponSystem.ViewmodelAnchor.localRotation = Quaternion.identity;
+                    var pose = enterCombat ? new Pose(new Vector3(0f, -0.107f, -0.175f), Quaternion.identity) : _prevViewmodelPose;
+                    _weaponSystem.ViewmodelAnchor.SetLocalPositionAndRotation(pose.position, pose.rotation);
                     var gsm = GameStateManager.Instance;
                     bool playing = gsm == null || gsm.CurrentScreen == GameScreen.Playing;
-                    _weaponSystem.ViewmodelAnchor.gameObject.SetActive(playing && (_prevViewmodelActive || equipShotgun || relocateToCombatStand));
+                    _weaponSystem.ViewmodelAnchor.gameObject.SetActive(playing && (_prevViewmodelActive || enterCombat));
                 }
             }
 
@@ -2071,21 +2177,30 @@ namespace HowToVibeCoder.Entities
                 {
                     _playingHudGroup = hudScreen.GetComponent<CanvasGroup>();
                     if (_playingHudGroup == null) _playingHudGroup = hudScreen.gameObject.AddComponent<CanvasGroup>();
+                    _prevHudAlpha = _playingHudGroup.alpha;
                 }
             }
 
             if (_playingHudGroup != null)
             {
-                _playingHudGroup.alpha = Mathf.Clamp01(alpha);
+                _playingHudGroup.alpha = _prevHudAlpha * Mathf.Clamp01(alpha);
             }
         }
 
-        private Camera ResolveCamera()
+        private Camera GetCutsceneCamera()
         {
-            if (_player != null && _player.PlayerCamera != null) return _player.PlayerCamera;
-            if (PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null)
-                return PlayerFPSController.Instance.PlayerCamera;
-            return Camera.main;
+            if (_cutsceneCamera != null) return _cutsceneCamera;
+            if (_player != null) _cutsceneCamera = _player.PlayerCamera;
+            if (_cutsceneCamera == null && PlayerFPSController.Instance != null)
+                _cutsceneCamera = PlayerFPSController.Instance.PlayerCamera;
+            if (_cutsceneCamera == null) _cutsceneCamera = Camera.main;
+            if (_cutsceneCamera != null)
+            {
+                var cameraTransform = _cutsceneCamera.transform;
+                _prevCameraPose = new Pose(cameraTransform.localPosition, cameraTransform.localRotation);
+                _prevCameraFov = _cutsceneCamera.fieldOfView;
+            }
+            return _cutsceneCamera;
         }
 
         private void CleanupRuntimeResources()
