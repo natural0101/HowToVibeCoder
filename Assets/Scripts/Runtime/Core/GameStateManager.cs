@@ -1029,6 +1029,7 @@ namespace HowToVibeCoder.Core
         }
 
         public int ScreenChangedFrame { get; private set; } = -1;
+        private bool _inPauseMenu;
 
         public void SetScreen(GameScreen next, bool force = false)
         {
@@ -1037,16 +1038,20 @@ namespace HowToVibeCoder.Core
                 (BossDefeated || BossEscapedPursuit))
                 next = GameScreen.EscapeDossier;
             if (!force && CurrentScreen == next) return;
-            PreviousScreen = CurrentScreen;
+            if (CurrentScreen != next) PreviousScreen = CurrentScreen;
             CurrentScreen = next;
             ScreenChangedFrame = Time.frameCount;
 
-            bool gameplayActive = next == GameScreen.Playing;
-            Cursor.lockState = gameplayActive ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !gameplayActive;
-            Time.timeScale = (next == GameScreen.Pause) ? 0f : 1f;
+            bool lockCursor = next == GameScreen.Playing && !DeveloperConsoleController.IsOpen;
+            Cursor.lockState = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !lockCursor;
+            _inPauseMenu = next == GameScreen.Pause || (_inPauseMenu &&
+                (next is GameScreen.Settings or GameScreen.Wardrobe or GameScreen.CoopLobby));
+            Time.timeScale = _inPauseMenu ? 0f : 1f;
 
             OnScreenChanged?.Invoke(next);
+            if (DeveloperConsoleController.IsOpen)
+                DeveloperConsoleController.Instance.SyncScreenUnderConsole(CurrentScreen);
         }
 
         private static bool? _newShiftAfterReload;
