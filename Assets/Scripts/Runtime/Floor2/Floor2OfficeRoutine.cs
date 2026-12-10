@@ -17,10 +17,17 @@ namespace HowToVibeCoder.Floor2
         public bool Contains(OfficePoint p)=>p.X>=MinX && p.X<=MaxX && p.Z>=MinZ && p.Z<=MaxZ;
         public OfficeArea Include(OfficePoint p)=>new OfficeArea(Math.Min(MinX,p.X-.5f),Math.Max(MaxX,p.X+.5f),Math.Min(MinZ,p.Z-.5f),Math.Max(MaxZ,p.Z+.5f));
     }
+    internal enum OfficeGesture { None, Typing, Coffee }
+
     internal readonly struct OfficeStop
     {
         public readonly string Activity;public readonly OfficePoint Position,LookAt;public readonly float Seconds;
-        public OfficeStop(string activity,float x,float z,float lookX,float lookZ,float seconds){Activity=activity;Position=new OfficePoint(x,z);LookAt=new OfficePoint(lookX,lookZ);Seconds=seconds;}
+        public readonly OfficeGesture Gesture;
+        public OfficeStop(string activity,float x,float z,float lookX,float lookZ,float seconds, OfficeGesture gesture = OfficeGesture.None)
+        {
+            Activity = activity; Position = new OfficePoint(x,z); LookAt = new OfficePoint(lookX,lookZ);
+            Seconds = seconds; Gesture = gesture;
+        }
         public bool IsOccupiedBy(OfficePoint employee) => Position.DistanceSquared(employee) <= .20f * .20f;
     }
     internal sealed class Floor2OfficeRoutine
@@ -40,15 +47,15 @@ namespace HowToVibeCoder.Floor2
         public static Floor2OfficeRoutine ForRole(int role)=>role switch
         {
             0=>new Floor2OfficeRoutine(new OfficeArea(-23.3f,-4.7f,4.7f,17.1f), 1.4f,
-                new OfficeStop("Intake paperwork",-14,11.3f,-12,10,38),new OfficeStop("Coffee break",-18,8,-18,9,24)),
+                new OfficeStop("Intake paperwork",-14,11.3f,-12,10,38, OfficeGesture.Typing),new OfficeStop("Coffee break",-18,8,-18,9,24, OfficeGesture.Coffee)),
             1=>new Floor2OfficeRoutine(new OfficeArea(4.7f,23.3f,2.7f,17.2f), 2f,
-                new OfficeStop("Pitch table",13,8,13,6,42),new OfficeStop("Coffee break",19,9.7f,19,11,18)),
+                new OfficeStop("Pitch table",13,8,13,6,42),new OfficeStop("Coffee break",19,9.7f,19,11,18, OfficeGesture.Coffee)),
             2=>new Floor2OfficeRoutine(new OfficeArea(18.5f,23.3f,2.7f,4.0f), .8f,
-                new OfficeStop("Design review",21,3,20.7f,5,50)),
+                new OfficeStop("Design review",21,3,20.7f,5,50, OfficeGesture.Typing)),
             3=>new Floor2OfficeRoutine(new OfficeArea(-23.3f,-8.7f,-23.3f,-14.7f), 2.8f,
                 new OfficeStop("Team lead rest",-18,-16,-18.4f,-18,48),new OfficeStop("Inspect meeting table",-19,-20.8f,-19,-19.5f,14)),
             _=>new Floor2OfficeRoutine(new OfficeArea(10.5f,15.5f,-7.5f,-3.5f), 0f,
-                new OfficeStop("Laptop work",13,-6,13,-6.8f,44),new OfficeStop("Interview check-in",13,-4.5f,13,-3,24))
+                new OfficeStop("Laptop work",13,-6,13,-6.8f,44, OfficeGesture.Typing),new OfficeStop("Interview check-in",13,-4.5f,13,-3,24))
         };
         public static bool CanAct(bool playing,bool resolved,bool subdued,bool stunned)=>playing&&!resolved&&!subdued&&!stunned;
         public static bool CanEngage(float distance,bool clearSight)=>distance<13f && clearSight;
