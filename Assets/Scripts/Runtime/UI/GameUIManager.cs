@@ -293,7 +293,7 @@ namespace HowToVibeCoder.UI
         private Text _videoFullscreenBtnLbl;
         private Image _videoVsyncBtnBg;
         private Text _videoVsyncBtnLbl;
-        private readonly Dictionary<string, Sprite> _indieSprites = new Dictionary<string, Sprite>();
+        private readonly Dictionary<(string, Vector4), Sprite> _indieSprites = new Dictionary<(string, Vector4), Sprite>();
         private Font _indieHeavyFont;
         private Font _indieBoldFont;
         private static readonly Color32 IndieInk = new Color32(20, 17, 15, 255);
@@ -364,6 +364,7 @@ namespace HowToVibeCoder.UI
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
             if (GameStateManager.Instance != null)
             {
@@ -371,6 +372,21 @@ namespace HowToVibeCoder.UI
                 GameStateManager.Instance.OnBannerRequested -= ShowBanner;
                 GameStateManager.Instance.OnBannerQueued -= EnqueueBanner;
                 GameStateManager.Instance.OnEconomyChanged -= RefreshShopIfOpen;
+            }
+            // Art textures belong to the loader; only the sprite wrappers belong to this UI.
+            foreach (var sprite in _indieSprites.Values) DestroyUiObject(sprite);
+            var proceduralSprites = new[]
+            {
+                _heartSprite, _boltSprite, _coffeeSprite, _tapeReelSprite, _checkBoxEmptySprite,
+                _checkBoxCheckedSprite, _knobSprite, _slotNeedleDownSprite, _slotNeedleUpSprite,
+                _hitmarkerSprite, _damageVignetteSprite, _frogBadgeSprite, _solderGlowSprite
+            };
+            foreach (var sprite in proceduralSprites)
+            {
+                if (!sprite) continue;
+                var texture = sprite.texture;
+                DestroyUiObject(sprite);
+                DestroyUiObject(texture);
             }
         }
 
@@ -430,24 +446,18 @@ namespace HowToVibeCoder.UI
             }
             string settingsIp = _coopIpInput ? _coopIpInput.text : null;
             string lobbyIp = _lobbyIpInput ? _lobbyIpInput.text : null;
+            bool hadBanner = _hudBannerObj && _hudBannerObj.activeSelf;
             int dossierTab = _dossierTab;
             WorldSignLocalizer.EnsureInScene()?.ApplyLanguage(lang);
             GameScreen cur = GameStateManager.Instance != null ? GameStateManager.Instance.CurrentScreen : GameScreen.MainMenu;
             RefreshActiveFonts();
-            foreach (var kv in _panels)
-            {
-                if (kv.Value != null)
-                {
-                    kv.Value.SetActive(false);
-                    if (Application.isPlaying) Destroy(kv.Value);
-                    else DestroyImmediate(kv.Value);
-                }
-            }
+            foreach (var panel in _panels.Values) RetireUiElement(panel);
             _panels.Clear();
             BuildAllScreens();
             if (_coopIpInput && settingsIp != null) _coopIpInput.SetTextWithoutNotify(settingsIp);
             if (_lobbyIpInput && lobbyIp != null) _lobbyIpInput.SetTextWithoutNotify(lobbyIp);
             HandleScreenChanged(cur);
+            if (hadBanner) RefreshHudBanner();
             if (cur == GameScreen.EscapeDossier) SelectDossierTab(dossierTab);
         }
 
@@ -727,7 +737,7 @@ namespace HowToVibeCoder.UI
 
         private Sprite GetIndieSprite(string fileName, Vector4 border)
         {
-            string key = fileName + "_" + border.x + "_" + border.y;
+            var key = (fileName, border);
             if (_indieSprites.TryGetValue(key, out var cached) && cached != null) return cached;
             var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", fileName);
             if (tex == null) return null;
@@ -1308,7 +1318,7 @@ namespace HowToVibeCoder.UI
         // ============================================================
         private void BuildIntroComicScreen()
         {
-            _introMessenger = new IntroOnboardingMessenger();
+            _introMessenger = new IntroOnboardingMessenger(GetIndieSprite);
             var root = _introMessenger.Build(_canvas.transform);
             _panels[GameScreen.IntroComic] = root;
         }
@@ -2900,6 +2910,8 @@ namespace HowToVibeCoder.UI
 
             // Rebuilding replaces the actual Buttons. Keep navigation on the same item, not an inactive copy.
             var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            string selectedPill = selected && selected.transform.parent == _wardrobeWeaponPillsRoot ? selected.name : null;
+            string selectedSkin = selected && selected.transform.parent == _wardrobeSkinsGridRoot ? selected.name : null;
             ClearChildren(_wardrobeWeaponPillsRoot);
             ClearChildren(_wardrobeSkinsGridRoot);
 
@@ -2927,7 +2939,7 @@ namespace HowToVibeCoder.UI
                         _wardrobeSkinWeaponIdx = idx;
                         RebuildWardrobeWeaponSkinsUI();
                     }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-                if (selected && selected.transform.parent == _wardrobeWeaponPillsRoot && selected.name == pill.name)
+                if (selectedPill == pill.name)
                     pill.Select();
             }
 
@@ -3082,7 +3094,7 @@ namespace HowToVibeCoder.UI
                 if (isUnlocked)
                 {
                     MenuFocusOutline.Attach(btn);
-                    if (selected && selected.transform.parent == _wardrobeSkinsGridRoot && selected.name == cardGo.name)
+                    if (selectedSkin == cardGo.name)
                         btn.Select();
                     int capturedSkin = skinId;
                     btn.onClick.AddListener(() =>
@@ -3139,12 +3151,23 @@ namespace HowToVibeCoder.UI
         {
             if (parent == null) return;
             for (int i = parent.childCount - 1; i >= 0; i--)
-            {
-                var old = parent.GetChild(i).gameObject;
-                old.SetActive(false);
-                if (Application.isPlaying) Destroy(old);
-                else DestroyImmediate(old);
-            }
+                RetireUiElement(parent.GetChild(i).gameObject);
+        }
+
+        private static void RetireUiElement(GameObject element)
+        {
+            if (!element) return;
+            element.SetActive(false);
+            // Destroy is deferred during play. Same-frame lookups must only see the replacement.
+            element.transform.SetParent(null, false);
+            DestroyUiObject(element);
+        }
+
+        private static void DestroyUiObject(UnityEngine.Object owned)
+        {
+            if (!owned) return;
+            if (Application.isPlaying) Destroy(owned);
+            else DestroyImmediate(owned);
         }
 
         // ============================================================
@@ -4179,7 +4202,7 @@ namespace HowToVibeCoder.UI
             _slotStripRoot.sizeDelta = new Vector2(SlotCardCount * SlotCardStride, 246f);
 
             var foilTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_card_foil_bg.png");
-            var glowTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_card_glow.png");
+            var glowSprite = GetIndieSprite("slot_card_glow.png", Vector4.zero);
             var glassVignetteTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", "slot_glass_vignette.png");
 
             // Pre-build 40 rich dark-obsidian collectible foil cards (tinted weapon + radial rarity spotlight!)
@@ -4205,10 +4228,7 @@ namespace HowToVibeCoder.UI
                 var auraGo = new GameObject("SkinAura");
                 auraGo.transform.SetParent(foilGo.transform, false);
                 var auraImg = auraGo.AddComponent<Image>();
-                if (glowTex != null)
-                {
-                    auraImg.sprite = Sprite.Create(glowTex, new Rect(0, 0, glowTex.width, glowTex.height), mid);
-                }
+                auraImg.sprite = glowSprite;
                 auraImg.color = new Color(1f, 0.72f, 0.2f, 0.58f);
                 auraImg.raycastTarget = false;
                 var auraRt = auraImg.rectTransform;
@@ -5657,9 +5677,8 @@ namespace HowToVibeCoder.UI
                 // Center Name + Subline
                 var nameTxt = CreateIndieText(slotGo.transform, "PlayerName", "", 21, IndieInk,
                     new Vector2(124f, -15f), new Vector2(308f, 30f), TextAnchor.MiddleLeft, heavy: true);
-                nameTxt.resizeTextForBestFit = true;
-                nameTxt.resizeTextMinSize = 15;
-                nameTxt.resizeTextMaxSize = 21;
+                nameTxt.supportRichText = false;
+                FitLabelWithinCell(nameTxt, 15);
 
                 var subTxt = CreateIndieText(slotGo.transform, "PlayerSub", "", 14, IndieMuted,
                     new Vector2(124f, -49f), new Vector2(308f, 24f), TextAnchor.MiddleLeft, heavy: false);
@@ -6030,6 +6049,7 @@ namespace HowToVibeCoder.UI
                     var h = hosts[i];
                     if (h == null) continue;
                     hash = hash * 31 + (h.Address != null ? h.Address.GetHashCode() : 0) + h.Players * 17;
+                    hash = hash * 31 + (h.HostName != null ? h.HostName.GetHashCode() : 0);
                 }
             }
 
@@ -6059,8 +6079,10 @@ namespace HowToVibeCoder.UI
                 rOut.effectColor = IndieInk;
                 rOut.effectDistance = new Vector2(1.8f, -1.8f);
 
-                CreateIndieText(rowGo.transform, "HostLbl", $"{hostName} ({host.Players}/3)", 15, IndieInk,
+                var hostLabel = CreateIndieText(rowGo.transform, "HostLbl", $"{hostName} ({host.Players}/3)", 15, IndieInk,
                     new Vector2(12f, -4f), new Vector2(246f, 22f), TextAnchor.MiddleLeft, heavy: true);
+                hostLabel.supportRichText = false;
+                FitLabelWithinCell(hostLabel, 12);
                 CreateIndieText(rowGo.transform, "IpSub", capturedIp, 12, IndieMuted,
                     new Vector2(12f, -25f), new Vector2(246f, 18f), TextAnchor.MiddleLeft, heavy: false);
 
@@ -6671,8 +6693,14 @@ namespace HowToVibeCoder.UI
         {
             if (_hudBannerObj == null || _hudBannerText == null) return;
             _hudBannerRawText = text;
+            _bannerTimer = Mathf.Max(1.2f, duration);
+            RefreshHudBanner();
+        }
+
+        private void RefreshHudBanner()
+        {
             _hudBannerText.supportRichText = true;
-            _hudBannerText.text = FormatSubtitleRichText(text);
+            _hudBannerText.text = FormatSubtitleRichText(_hudBannerRawText);
             _hudBannerObj.SetActive(true);
 
             if (_hudBannerObj.activeInHierarchy)
@@ -6686,8 +6714,6 @@ namespace HowToVibeCoder.UI
                 // Hidden Text has no active Canvas for font metrics. Reflow when the HUD returns.
                 _hudMessageScale = 0f;
             }
-
-            _bannerTimer = Mathf.Max(1.2f, duration);
         }
 
         private static string FormatSubtitleRichText(string raw)
