@@ -22,6 +22,7 @@ namespace HowToVibeCoder.UI
         bool allowPosOffset;
 
         bool _hovered;
+        bool _selected;
         bool _pressed;
         float _currentTiltZ;
         float _currentTextX;
@@ -31,8 +32,18 @@ namespace HowToVibeCoder.UI
         RectTransform rt;
         Button btn;
 
-        private bool IsInteractable => btn == null || btn.IsInteractable();
+        private bool IsInteractable => btn == null || (btn.isActiveAndEnabled && btn.IsInteractable());
         private bool UsesNativeTint => indieJuiceMode && btn && btn.transition == Selectable.Transition.ColorTint;
+
+        private void Awake()
+        {
+            MenuFocusOutline.Attach(GetComponent<Button>());
+        }
+
+        private void OnEnable()
+        {
+            _selected = EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject;
+        }
 
         public void ConfigureCalm(Color bg, Color fg)
         {
@@ -92,6 +103,7 @@ namespace HowToVibeCoder.UI
         private void OnDisable()
         {
             _hovered = false;
+            _selected = false;
             _pressed = false;
             if (UsesNativeTint) return;
             if (indieJuiceMode && rt != null)
@@ -126,7 +138,7 @@ namespace HowToVibeCoder.UI
             float dt = Mathf.Clamp(GameStateManager.UnscaledStep, 0.001f, 0.05f);
             float t = 1f - Mathf.Exp(-18f * dt);
 
-            bool activeHover = _hovered && IsInteractable;
+            bool activeHover = (_hovered || _selected) && IsInteractable;
             bool activePress = _pressed && IsInteractable;
 
             if (indieJuiceMode)
@@ -209,13 +221,140 @@ namespace HowToVibeCoder.UI
 
         public void OnSelect(BaseEventData e)
         {
-            if (!IsInteractable) return;
-            _hovered = true;
+            _selected = true;
         }
 
         public void OnDeselect(BaseEventData e)
         {
-            _hovered = false;
+            _selected = false;
+        }
+    }
+
+    // Keep focus separate from the authored sticker, its ColorTint and its pointer hit area.
+    internal sealed class MenuFocusOutline : MonoBehaviour, ISelectHandler, IDeselectHandler
+    {
+        private MenuFocusFrame frame;
+
+        internal static void Attach(Selectable target)
+        {
+            if (target && !target.GetComponent<MenuFocusOutline>())
+                target.gameObject.AddComponent<MenuFocusOutline>();
+        }
+
+        private void OnEnable()
+        {
+            if (EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject)
+                ShowFocus();
+        }
+
+        public void OnSelect(BaseEventData e)
+        {
+            ShowFocus();
+            if (e is AxisEventData) frame.RevealInVerticalScroll();
+        }
+
+        public void OnDeselect(BaseEventData e) => HideFocus();
+        private void OnDisable() => HideFocus();
+
+        private void HideFocus()
+        {
+            if (frame) frame.enabled = false;
+        }
+
+        private void ShowFocus()
+        {
+            if (!frame)
+            {
+                var child = new GameObject("FocusOutline", typeof(RectTransform), typeof(MenuFocusFrame));
+                child.layer = gameObject.layer;
+                frame = child.GetComponent<MenuFocusFrame>();
+                frame.raycastTarget = false;
+                var rect = frame.rectTransform;
+                rect.SetParent(transform, false);
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                frame.Control = GetComponent<Selectable>();
+            }
+            frame.enabled = true;
+        }
+    }
+
+    internal sealed class MenuFocusFrame : MaskableGraphic, ILayoutIgnorer
+    {
+        private static readonly Vector3[] Corners = new Vector3[4];
+        internal Selectable Control { get; set; }
+        public bool ignoreLayout => true;
+
+        // Only the selected control has an active frame. CanvasGroup or interactable can change without a deselect.
+        private void LateUpdate()
+        {
+            float opacity = Control && Control.isActiveAndEnabled && Control.IsInteractable() ? 1f : 0f;
+            if (canvasRenderer.GetAlpha() != opacity) canvasRenderer.SetAlpha(opacity);
+        }
+
+        internal void RevealInVerticalScroll()
+        {
+            var scroll = GetComponentInParent<ScrollRect>();
+            if (!scroll || !scroll.isActiveAndEnabled || !scroll.vertical || !scroll.content ||
+                !rectTransform.IsChildOf(scroll.content)) return;
+            var view = scroll.viewport ? scroll.viewport : (RectTransform)scroll.transform;
+            Canvas.ForceUpdateCanvases();
+            VerticalRange(rectTransform, view, out float bottom, out float top);
+            if (bottom <= view.rect.yMin && top >= view.rect.yMax) return;
+            float delta = bottom < view.rect.yMin ? bottom - view.rect.yMin :
+                Mathf.Max(0f, top - view.rect.yMax);
+            if (Mathf.Abs(delta) < 0.01f) return;
+
+            VerticalRange(scroll.content, view, out float contentBottom, out float contentTop);
+            float travel = contentTop - contentBottom - view.rect.height;
+            if (travel <= 0f) return;
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + delta / travel);
+        }
+
+        private static void VerticalRange(RectTransform rect, RectTransform view, out float bottom, out float top)
+        {
+            rect.GetWorldCorners(Corners);
+            bottom = top = view.InverseTransformPoint(Corners[0]).y;
+            for (int i = 1; i < Corners.Length; i++)
+            {
+                float y = view.InverseTransformPoint(Corners[i]).y;
+                bottom = Mathf.Min(bottom, y);
+                top = Mathf.Max(top, y);
+            }
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            var rect = GetPixelAdjustedRect();
+            float band = Mathf.Min(3f, Mathf.Min(rect.width, rect.height) * 0.25f);
+            if (band <= 0f) return;
+            AddBand(mesh, rect, band, new Color32(30, 25, 28, 255));
+            rect = Rect.MinMaxRect(rect.xMin + band, rect.yMin + band, rect.xMax - band, rect.yMax - band);
+            AddBand(mesh, rect, band, new Color32(255, 244, 214, 255));
+        }
+
+        private static void AddBand(VertexHelper mesh, Rect rect, float width, Color32 color)
+        {
+            int start = mesh.currentVertCount;
+            for (int i = 0; i < 4; i++)
+            {
+                bool left = i < 2;
+                bool bottom = i == 0 || i == 3;
+                float x = left ? rect.xMin : rect.xMax;
+                float y = bottom ? rect.yMin : rect.yMax;
+                mesh.AddVert(new Vector2(x, y), color, Vector2.zero);
+                mesh.AddVert(new Vector2(x + (left ? width : -width), y + (bottom ? width : -width)), color, Vector2.zero);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                int outer = start + i * 2;
+                int next = start + ((i + 1) % 4) * 2;
+                mesh.AddTriangle(outer, next, next + 1);
+                mesh.AddTriangle(outer, next + 1, outer + 1);
+            }
         }
     }
 }

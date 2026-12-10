@@ -98,13 +98,16 @@ namespace HowToVibeCoder.UI
         private Text _hudStyleText;
         private GameObject _hudPagerPill;
         private Text _hudPagerText;
+        private const float HudPromptBottom = 188f;
+        private const float HudMessageGap = 12f;
+        private const float HudDownedGap = 10f;
         private RectTransform _hudPromptRow;
         private RectTransform _hudPromptKeycap;
         private Text _hudPromptKeycapText;
         private Text _hudPromptText;
         private string _hudPromptRawText;
-        private float _hudPromptWidthLimit;
-        private float _hudPromptScale;
+        private Vector2 _hudMessageViewport;
+        private float _hudMessageScale;
         private Text _hudBannerText;
         private GameObject _hudBannerObj;
         private RectTransform _hudBannerRect;
@@ -859,6 +862,8 @@ namespace HowToVibeCoder.UI
             TextAnchor align = TextAnchor.MiddleLeft, Font overrideFont = null)
         {
             var go = CreateIndieSliced(parent, name, spriteFile, border, pos, size, Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+            if (spriteFile == "indie_btn_crimson.png" && textColor == Color.white)
+                go.GetComponent<Image>().color = new Color32(248, 248, 248, 255);
             var rt = go.GetComponent<RectTransform>();
             rt.anchoredPosition = new Vector2(pos.x + size.x * 0.5f, pos.y - size.y * 0.5f);
 
@@ -1485,6 +1490,8 @@ namespace HowToVibeCoder.UI
                     Vector2.zero, Vector2.one, hotbarCenter, Color.clear);
                 _slotFrames[i] = frame.GetComponent<UnityEngine.UI.Image>();
                 HotbarDockVisuals.Style(_slotFrames[i], edge: true);
+                // The atlas rim is one texel: give it at least one display pixel at 720p.
+                _slotFrames[i].pixelsPerUnitMultiplier = 2f / 3f;
 
                 var iconGo = new GameObject("WeaponIcon");
                 iconGo.transform.SetParent(slot.transform, false);
@@ -1516,7 +1523,7 @@ namespace HowToVibeCoder.UI
             // Bottom-centered dialogue & subtitle panel strictly ABOVE the weapon hotbar
             var subtitleBottom = new Vector2(0.5f, 0f);
             _hudBannerObj = CreateBox(root.transform, "HudBannerPanel", new Vector2(0f, 110f), new Vector2(920f, 58f),
-                subtitleBottom, subtitleBottom, subtitleBottom, new Color(10f / 255f, 12f / 255f, 16f / 255f, 0.78f));
+                subtitleBottom, subtitleBottom, subtitleBottom, new Color32(10, 12, 16, 252));
             var bannerBg = _hudBannerObj.GetComponent<Image>();
             HotbarDockVisuals.Style(bannerBg);
             _hudBannerRect = _hudBannerObj.GetComponent<RectTransform>();
@@ -1531,7 +1538,7 @@ namespace HowToVibeCoder.UI
             _hudBannerText.supportRichText = true;
             _hudBannerText.lineSpacing = 1.14f;
             _hudBannerText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _hudBannerText.verticalOverflow = VerticalWrapMode.Overflow;
+            _hudBannerText.verticalOverflow = VerticalWrapMode.Truncate;
             var captionShadow = _hudBannerText.gameObject.AddComponent<Shadow>();
             captionShadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             captionShadow.effectDistance = new Vector2(1.2f, -1.5f);
@@ -1675,7 +1682,7 @@ namespace HowToVibeCoder.UI
         {
             var bottom = new Vector2(0.5f, 0f);
             var left = new Vector2(0f, 0.5f);
-            var row = CreateBox(parent, "HudPromptRow", new Vector2(0f, 188f), new Vector2(820f, 44f),
+            var row = CreateBox(parent, "HudPromptRow", new Vector2(0f, HudPromptBottom), new Vector2(820f, 44f),
                 bottom, bottom, bottom, new Color32(23, 17, 20, 242));
             _hudPromptRow = (RectTransform)row.transform;
             row.GetComponent<Image>().raycastTarget = false;
@@ -1690,6 +1697,7 @@ namespace HowToVibeCoder.UI
             _hudPromptText = CreateIndieText(_hudPromptRow, "HudPromptText", string.Empty, 22, IndieCream,
                 Vector2.zero, Vector2.zero, TextAnchor.MiddleLeft, left, left, heavy: false);
             _hudPromptText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _hudPromptText.verticalOverflow = VerticalWrapMode.Truncate;
             _hudPromptRawText = null;
             row.SetActive(false);
         }
@@ -2128,7 +2136,7 @@ namespace HowToVibeCoder.UI
         {
             var mid = new Vector2(0.5f, 0.5f);
             _hudDownedBannerObj = CreateBox(parent, "HudDownedBanner", new Vector2(0f, 242f), new Vector2(880f, 78f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(146, 18, 28, 240));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(146, 18, 28, 248));
             _hudDownedBannerObj.GetComponent<Image>().raycastTarget = false;
             _hudDownedBannerOutline = _hudDownedBannerObj.AddComponent<Outline>();
             _hudDownedBannerOutline.effectColor = IndieAmber;
@@ -2146,7 +2154,7 @@ namespace HowToVibeCoder.UI
             mainLbl.resizeTextMaxSize = 21;
 
             _hudDownedTimerText = CreateIndieText(_hudDownedBannerObj.transform, "DownedTimer",
-                "", 18, IndieAmber, new Vector2(0f, 10f), new Vector2(820f, 28f),
+                "", 18, new Color32(255, 207, 102, 255), new Vector2(0f, 10f), new Vector2(820f, 28f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: true);
             _hudDownedTimerText.font = GetLocalizedReadoutFont();
 
@@ -2301,6 +2309,8 @@ namespace HowToVibeCoder.UI
 
         private void UpdateInteractionPrompt(string rawPrompt)
         {
+            if (!_hudPromptRow.parent.gameObject.activeInHierarchy) return;
+            if (RefreshHudMessageViewport() && _hudBannerObj.activeSelf) FitHudBanner();
             if (string.IsNullOrWhiteSpace(rawPrompt))
             {
                 _hudPromptRow.gameObject.SetActive(false);
@@ -2308,13 +2318,8 @@ namespace HowToVibeCoder.UI
             }
 
             _hudPromptRow.gameObject.SetActive(true);
-            float widthLimit = Mathf.Min(820f, ((RectTransform)_hudPromptRow.parent).rect.width - 32f);
-            float scale = _canvas.scaleFactor;
-            if (rawPrompt == _hudPromptRawText && Mathf.Approximately(widthLimit, _hudPromptWidthLimit)
-                && Mathf.Approximately(scale, _hudPromptScale)) return;
+            if (rawPrompt == _hudPromptRawText) return;
             _hudPromptRawText = rawPrompt;
-            _hudPromptWidthLimit = widthLimit;
-            _hudPromptScale = scale;
 
             string body = rawPrompt.Trim();
             string key = string.Empty;
@@ -2335,13 +2340,47 @@ namespace HowToVibeCoder.UI
             _hudPromptText.text = body;
             float gap = key.Length > 0 && body.Length > 0 ? 10f : 0f;
             float chromeWidth = padding * 2f + keyWidth + gap;
-            float textWidth = Mathf.Min(Mathf.Ceil(_hudPromptText.preferredWidth), Mathf.Max(1f, widthLimit - chromeWidth));
-            var textRect = _hudPromptText.rectTransform;
-            textRect.anchoredPosition = new Vector2(padding + keyWidth + gap, 0f);
-            textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, textWidth);
-            float textHeight = Mathf.Ceil(_hudPromptText.preferredHeight);
-            textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, textHeight);
-            _hudPromptRow.sizeDelta = new Vector2(chromeWidth + textWidth, Mathf.Max(44f, textHeight + 12f));
+            _hudPromptText.rectTransform.anchoredPosition = new Vector2(padding + keyWidth + gap, 0f);
+            float rowWidthLimit = Mathf.Min(820f, _hudMessageViewport.x - 32f);
+            var size = FitHudMessage(_hudPromptText, 0f, rowWidthLimit - chromeWidth, 12f);
+            _hudPromptRow.sizeDelta = new Vector2(chromeWidth + size.x, Mathf.Max(44f, size.y + 12f));
+        }
+
+        private bool RefreshHudMessageViewport()
+        {
+            var viewport = ((RectTransform)_hudPromptRow.parent).rect.size;
+            if (_hudMessageViewport == viewport && Mathf.Approximately(_hudMessageScale, _canvas.scaleFactor)) return false;
+            _hudMessageViewport = viewport;
+            _hudMessageScale = _canvas.scaleFactor;
+            _hudPromptRawText = null;
+            return true;
+        }
+
+        private Vector2 FitHudMessage(Text label, float minWidth, float maxWidth, float verticalPadding)
+        {
+            // Both messages may be visible together above the hotbar and below the downed notice.
+            float noticeHeight = ((RectTransform)_hudDownedBannerObj.transform).rect.height;
+            float maxRowHeight = (_hudMessageViewport.y - HudPromptBottom - HudMessageGap - HudDownedGap - noticeHeight - 16f) * 0.5f;
+            float maxHeight = Mathf.Max(32f, maxRowHeight - verticalPadding);
+            float scale = Mathf.Max(0.01f, _hudMessageScale);
+            var rect = label.rectTransform;
+            label.resizeTextForBestFit = false;
+            maxWidth = Mathf.Max(1f, maxWidth);
+            float width = Mathf.Clamp(Mathf.Ceil(label.preferredWidth * scale) / scale, Mathf.Min(minWidth, maxWidth), maxWidth);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            float height = Mathf.Ceil(label.preferredHeight * scale) / scale;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Clamp(height, 28f, maxHeight));
+            if (height > maxHeight) FitLabelWithinCell(label, 16);
+            return rect.rect.size;
+        }
+
+        private void FitHudBanner()
+        {
+            const float padX = 28f;
+            const float padY = 12f;
+            float maxWidth = Mathf.Min(884f, _hudMessageViewport.x - 32f - padX * 2f);
+            var size = FitHudMessage(_hudBannerText, 200f, maxWidth, padY * 2f);
+            _hudBannerRect.sizeDelta = size + new Vector2(padX * 2f, padY * 2f);
         }
 
         private void AlignHudPromptAndDownedBanner()
@@ -2349,14 +2388,14 @@ namespace HowToVibeCoder.UI
             float top = _hudBannerObj.activeSelf ? _hudBannerRect.anchoredPosition.y + _hudBannerRect.rect.height : 0f;
             if (_hudPromptRow.gameObject.activeSelf)
             {
-                float bottom = Mathf.Max(188f, top + 12f);
+                float bottom = Mathf.Max(HudPromptBottom, top + HudMessageGap);
                 _hudPromptRow.anchoredPosition = new Vector2(0f, bottom);
                 top = bottom + _hudPromptRow.rect.height;
             }
             if (_hudDownedBannerObj.activeSelf)
             {
                 var downedRect = (RectTransform)_hudDownedBannerObj.transform;
-                downedRect.anchoredPosition = new Vector2(0f, Mathf.Max(242f, top + 10f));
+                downedRect.anchoredPosition = new Vector2(0f, Mathf.Max(242f, top + HudDownedGap));
             }
         }
 
@@ -3027,7 +3066,7 @@ namespace HowToVibeCoder.UI
                 else
                 {
                     var badge = CreateBox(cardGo.transform, "LockBadge", new Vector2(0f, 9f), new Vector2(cardW - 24f, 24f),
-                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(102, 92, 82, 210));
+                        new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Color32(91, 80, 70, 245));
                     HotbarDockVisuals.Style(badge.GetComponent<Image>());
                     CreateIndieText(badge.transform, "Lbl", LocalizationDB.T("Открыть в 777", "Unlock in 777", "在777解锁"),
                         12, IndieCream, Vector2.zero, new Vector2(cardW - 28f, 22f),
@@ -3042,6 +3081,7 @@ namespace HowToVibeCoder.UI
                     selectedWeapon, skinId, equippedSkinId, isUnlocked);
                 if (isUnlocked)
                 {
+                    MenuFocusOutline.Attach(btn);
                     if (selected && selected.transform.parent == _wardrobeSkinsGridRoot && selected.name == cardGo.name)
                         btn.Select();
                     int capturedSkin = skinId;
@@ -5679,6 +5719,7 @@ namespace HowToVibeCoder.UI
             _lobbyIpInput = ipWell.AddComponent<InputField>();
             _lobbyIpInput.textComponent = ipTxt;
             _lobbyIpInput.text = "127.0.0.1";
+            MenuFocusOutline.Attach(_lobbyIpInput);
 
             CreateIndieStickerButton(rightCard.transform, "Btn_LobbyJoinIp",
                 LocalizationDB.T("ВОЙТИ", "JOIN", "加入"),
@@ -5750,8 +5791,8 @@ namespace HowToVibeCoder.UI
                     "[V] Голос — [E] Поднять напарника — [R] Нести\n[F] Бросить кадра — [F1–F4] Эмоции 90-х",
                     "[V] Voice — [E] Revive Teammate — [R] Carry\n[F] Throw Coder — [F1–F4] 90s Emotes",
                     "[V] 语音 — [E] 扶起队友 — [R] 扛起\n[F] 投掷程序员 — [F1–F4] 90年代动作"),
-                14, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
-            controlsHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+                17, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
+            FitLabelWithinCell(controlsHint, 15);
             controlsHint.lineSpacing = 1.18f;
 
             var startBtn = CreateIndieStickerButton(card.transform, "Btn_LobbyStartShift",
@@ -6634,22 +6675,16 @@ namespace HowToVibeCoder.UI
             _hudBannerText.text = FormatSubtitleRichText(text);
             _hudBannerObj.SetActive(true);
 
-            // Fit dark translucent subtitle backdrop cleanly around the text above the weapon hotbar
-            if (_hudBannerRect != null)
+            if (_hudBannerObj.activeInHierarchy)
             {
-                const float maxTextW = 884f;
-                const float padX = 28f;
-                const float padY = 12f;
-
-                var textRt = _hudBannerText.rectTransform;
-                float singleLineW = _hudBannerText.preferredWidth;
-                float finalTextW = Mathf.Clamp(singleLineW, 200f, maxTextW);
-                textRt.sizeDelta = new Vector2(finalTextW, 44f);
-                float wrappedH = _hudBannerText.preferredHeight;
-                float finalTextH = Mathf.Max(28f, Mathf.Ceil(wrappedH));
-                textRt.sizeDelta = new Vector2(finalTextW, finalTextH);
-                _hudBannerRect.sizeDelta = new Vector2(finalTextW + padX * 2f, finalTextH + padY * 2f);
+                RefreshHudMessageViewport();
+                FitHudBanner();
                 AlignHudPromptAndDownedBanner();
+            }
+            else
+            {
+                // Hidden Text has no active Canvas for font metrics. Reflow when the HUD returns.
+                _hudMessageScale = 0f;
             }
 
             _bannerTimer = Mathf.Max(1.2f, duration);

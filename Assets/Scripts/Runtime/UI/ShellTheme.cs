@@ -11,7 +11,7 @@ namespace HowToVibeCoder.UI
     {
         public static readonly Color32 Brass = new Color32(190, 163, 111, 255);
         private static readonly Color32 Ink = new Color32(30, 25, 28, 255);
-        private static readonly Color32 Muted = new Color32(100, 87, 75, 255);
+        private static readonly Color32 Muted = new Color32(66, 51, 43, 255);
         private static readonly Dictionary<string, Sprite> Sprites = new();
 
         public static void Apply(GameObject panel, Font font)
@@ -76,6 +76,7 @@ namespace HowToVibeCoder.UI
 
         private static void SetFocusTint(Selectable control)
         {
+            MenuFocusOutline.Attach(control);
             var graphic = control.targetGraphic ? control.targetGraphic : control.GetComponent<Graphic>();
             if (!graphic) return;
             var colors = control.colors;
