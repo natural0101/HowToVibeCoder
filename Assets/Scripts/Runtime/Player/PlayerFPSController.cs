@@ -102,6 +102,7 @@ namespace HowToVibeCoder.Player
         private float _groundGraceUntil = float.NegativeInfinity;
         private float _bobPhase;
         private float _bobAmplitude;
+        private float _strafeRoll;
         private float _currentEyeY;
         private float _airTime;
         private float _landDipOffset;
@@ -109,6 +110,8 @@ namespace HowToVibeCoder.Player
 
         // Recoil spring, camera shake, FOV kick & real Time.timeScale hitstop
         private const float HitstopTimeScale = 0.06f;
+        private const float ImpactShakeSeconds = 0.065f;
+        private float _impactShakeUntil;
         private Vector2 _recoilOffset;
         private Vector2 _recoilVelocity;
         private float _shakeTrauma;
@@ -373,19 +376,12 @@ namespace HowToVibeCoder.Player
             transform.Rotate(Vector3.up, delta.x);
             _pitch = Mathf.Clamp(_pitch - delta.y, -82f, 82f);
 
-            // Spring-damper recoil recovery
-            const float stiffness = 140f;
-            const float damping = 18f;
-            // Keep the 60 Hz response on slow frames. One large Euler step can reverse
-            // a fresh kick or throw the sight past its resting angle after a hitch.
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 60f));
-            float step = dt / steps;
-            for (int i = 0; i < steps; i++)
-            {
-                Vector2 force = -stiffness * _recoilOffset - damping * _recoilVelocity;
-                _recoilVelocity += force * step;
-                _recoilOffset += _recoilVelocity * step;
-            }
+            // Apply the kick at fire time; only its critically damped return runs here.
+            const float returnRate = 26f;
+            float decay = Mathf.Exp(-returnRate * dt);
+            Vector2 spring = _recoilVelocity + returnRate * _recoilOffset;
+            _recoilOffset = (_recoilOffset + spring * dt) * decay;
+            _recoilVelocity = (_recoilVelocity - returnRate * spring * dt) * decay;
         }
 
         private void HandleMovement(float dt)
@@ -541,6 +537,8 @@ namespace HowToVibeCoder.Player
             float stride = Mathf.Clamp(Vector3.Dot(travel, moveDir.normalized), 0f, speed * dt);
             HorizontalSpeed = dt > 0f ? stride / dt : 0f;
             float gait = groundedNow ? Mathf.Clamp01(HorizontalSpeed / Mathf.Max(WalkSpeed, 0.1f)) : 0f;
+            float leanDegrees = IsDowned ? 0f : IsCrouching ? 1f : IsSprinting ? 3f : 1.8f;
+            _strafeRoll = Mathf.Lerp(_strafeRoll, -input.x * gait * leanDegrees, 1f - Mathf.Exp(-16f * dt));
             float amplitude = IsDowned || IsCrouching ? 0.010f : IsSprinting ? 0.029f : 0.020f;
             _bobAmplitude = Mathf.Lerp(_bobAmplitude, amplitude * gait, 1f - Mathf.Exp(-12f * dt));
             if (groundedNow)
@@ -575,7 +573,7 @@ namespace HowToVibeCoder.Player
             _verticalVel = 0f;
             _airTime = 0f;
             _landDipOffset = _landDipVelocity = 0f;
-            _bobPhase = _bobAmplitude = 0f;
+            _bobPhase = _bobAmplitude = _strafeRoll = 0f;
             _pushSpeed = HorizontalSpeed = 0f;
             _externalImpulseVel = Vector3.zero;
             IsCrouching = false;
@@ -631,22 +629,28 @@ namespace HowToVibeCoder.Player
                 shakeRoll = (Mathf.PerlinNoise(Time.time * 24f, 7.7f) * 2f - 1f) * 2.4f * shakeSq;
             }
 
+            // Roll only: the impact stays visible during hitstop without moving the center ray.
+            float impactRemaining = (_impactShakeUntil - Time.unscaledTime) / ImpactShakeSeconds;
+            if (impactRemaining > 0f)
+                shakeRoll += 0.75f * impactRemaining * Mathf.Cos(2f * Mathf.PI * impactRemaining);
+
             _comedyRollTilt = Mathf.Lerp(_comedyRollTilt, 0f, 1f - Mathf.Exp(-8f * dt));
             float downedRoll = IsDowned ? 9.5f : 0f;
 
             CameraPivot.localPosition = new Vector3(bobX, _currentEyeY + bobY + _landDipOffset, 0f);
             float finalPitch = Mathf.Clamp(_pitch - _recoilOffset.y + shakePitch, -86f, 86f);
-            CameraPivot.localRotation = Quaternion.Euler(finalPitch, _recoilOffset.x + shakeYaw, shakeRoll + _comedyRollTilt + downedRoll);
+            CameraPivot.localRotation = Quaternion.Euler(finalPitch, _recoilOffset.x + shakeYaw, _strafeRoll + shakeRoll + _comedyRollTilt + downedRoll);
 
             _fovKick = Mathf.Lerp(_fovKick, 0f, 1f - Mathf.Exp(-14f * dt));
             if (PlayerCamera != null)
             {
                 float sprintWeight = IsSprinting ? Mathf.Clamp01(HorizontalSpeed / Mathf.Max(0.1f, SprintSpeed)) : 0f;
-                float targetFov = FieldOfView + 3f * sprintWeight + _fovKick;
+                float stanceFov = IsCrouching ? -2f : 4.5f * sprintWeight;
+                float targetFov = FieldOfView + stanceFov + _fovKick;
                 float currentFov = PlayerCamera.fieldOfView;
                 if (currentFov != targetFov)
                     PlayerCamera.fieldOfView = Mathf.Abs(currentFov - targetFov) < 0.001f
-                        ? targetFov : Mathf.Lerp(currentFov, targetFov, 1f - Mathf.Exp(-10f * dt));
+                        ? targetFov : Mathf.Lerp(currentFov, targetFov, 1f - Mathf.Exp(-16f * dt));
             }
         }
 
@@ -1190,7 +1194,7 @@ namespace HowToVibeCoder.Player
 
         public void AddRecoil(float pitchKick, float yawKick)
         {
-            _recoilVelocity += new Vector2(yawKick * 6f, pitchKick * 10f);
+            _recoilOffset += new Vector2(yawKick * 0.4f, pitchKick * 0.5f);
         }
 
         public void AddCameraShake(float trauma)
@@ -1208,6 +1212,7 @@ namespace HowToVibeCoder.Player
             var gsm = GameStateManager.Instance;
             if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
             float dur = Mathf.Clamp(seconds, 0.025f, 0.055f);
+            _impactShakeUntil = Time.unscaledTime + ImpactShakeSeconds;
             if (_hitstopRoutine != null) StopCoroutine(_hitstopRoutine);
             _hitstopRoutine = StartCoroutine(HitstopCoroutine(dur));
         }
@@ -1222,6 +1227,7 @@ namespace HowToVibeCoder.Player
 
         private void CancelHitstop()
         {
+            _impactShakeUntil = 0f;
             if (_hitstopRoutine == null) return;
             StopCoroutine(_hitstopRoutine);
             _hitstopRoutine = null;

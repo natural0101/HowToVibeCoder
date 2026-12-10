@@ -708,8 +708,8 @@ namespace HowToVibeCoder.Player
             float swingDuration = EquippedWeapon switch
             {
                 WeaponType.CaptureNet => 0.30f,
-                WeaponType.MicroUzi => 0.09f,
-                WeaponType.SawedOff => 0.29f,
+                WeaponType.MicroUzi => 0.08f,
+                WeaponType.SawedOff => 0.24f,
                 _ => 1f / 4.6f
             };
             _swingAnimT = Mathf.MoveTowards(_swingAnimT, 0f, dt / swingDuration);
@@ -2236,9 +2236,11 @@ namespace HowToVibeCoder.Player
                     ViewmodelAnchor.localRotation = Quaternion.identity;
                     return;
                 }
+                // Accelerate into the contact frame, then retract quickly without moving the hit window.
                 float jab = _swingAnimT > PunchContactRemaining
-                    ? Mathf.SmoothStep(0f, 1f, (1f - _swingAnimT) / (1f - PunchContactRemaining))
-                    : Mathf.SmoothStep(0f, 1f, _swingAnimT / PunchContactRemaining);
+                    ? (1f - _swingAnimT) / (1f - PunchContactRemaining)
+                    : _swingAnimT / PunchContactRemaining;
+                jab *= jab;
                 float side = _punchLeftNext ? -1f : 1f;
                 Vector3 jabOffset = new Vector3(side * 0.055f * jab, 0.032f * jab, 0.19f * jab);
                 SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + jabOffset,
@@ -2268,7 +2270,8 @@ namespace HowToVibeCoder.Player
                     else if (u < 1f - BeltContactRemaining)
                     {
                         // Phase 2: Snappy diagonal whip crack — hand stays high & clean in frame, belt lashes across center!
-                        float k = Mathf.SmoothStep(0f, 1f, (u - 0.12f) / (1f - BeltContactRemaining - .12f));
+                        float k = (u - 0.12f) / (1f - BeltContactRemaining - .12f);
+                        k *= k;
                         beltPosOff = Vector3.Lerp(new Vector3(0.055f, 0.075f, -0.030f), new Vector3(-0.085f, 0.035f, 0.035f), k);
                         beltRotOff = Vector3.Lerp(new Vector3(-16f, 9f, -14f), new Vector3(12f, -20f, 24f), k);
                         strapRotOff = Vector3.Lerp(new Vector3(-26f, 12f, -22f), new Vector3(54f, -28f, 46f), k);
@@ -2300,7 +2303,8 @@ namespace HowToVibeCoder.Player
             }
 
             // Instant kick, quick release, one small counterstroke before settling exactly at rest.
-            float kick = _swingAnimT * _swingAnimT * (1f - 2.4f * (1f - _swingAnimT));
+            float release = 1f - _swingAnimT;
+            float kick = _swingAnimT * _swingAnimT * (1f - 4f * release * release);
             Vector3 offset = Vector3.zero;
             Vector3 turn = Vector3.zero;
             switch (EquippedWeapon)
@@ -2312,11 +2316,11 @@ namespace HowToVibeCoder.Player
                     turn = new Vector3(-7f * _swingAnimT, -12f * sweep, 10f * sweep);
                     break;
                 case WeaponType.MicroUzi:
-                    offset = new Vector3(0f, .009f, -.035f) * kick;
+                    offset = new Vector3(0f, .009f, -.042f) * kick;
                     turn = new Vector3(-5f, 0f, 2f) * kick;
                     break;
                 case WeaponType.SawedOff:
-                    offset = new Vector3(0f, .022f, -.085f) * kick;
+                    offset = new Vector3(0f, .022f, -.095f) * kick;
                     turn = new Vector3(-13f, -2f, -3f) * kick;
                     break;
                 case WeaponType.SolderingIron:
