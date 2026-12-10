@@ -1301,7 +1301,7 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < cams.Length; i++)
             {
                 Camera cam = cams[i];
-                if (cam == null || cam.orthographic) continue;
+                if (cam == null || cam.orthographic || cam.gameObject.scene != gameObject.scene) continue;
                 // Only extend main/world perspective cameras (never touch the 40m wardrobe camera or 2m UI camera)
                 if (cam.farClipPlane >= 100f && cam.farClipPlane < 1150f)
                 {

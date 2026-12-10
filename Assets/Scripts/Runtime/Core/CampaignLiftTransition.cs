@@ -268,7 +268,7 @@ namespace HowToVibeCoder.Core
             _discoverAfterSceneStart = true;
             if (_stage == Stage.Returning)
             {
-                if (scene.name == _departureScene) { _arrived = true; _time = 0; }
+                if (scene.name == _departureScene) _arrived = true;
                 HoldScene(); return;
             }
             transform.SetPositionAndRotation(ArrivalCenter, Quaternion.identity);
@@ -278,11 +278,18 @@ namespace HowToVibeCoder.Core
         private void LateUpdate()
         {
             if (_cleaned) return;
-            if (_discoverAfterSceneStart) { HoldScene(); _discoverAfterSceneStart = false; }
+            float dt = Mathf.Min(.1f, GameStateManager.UnscaledStep);
+            _time += dt;
+            if (_discoverAfterSceneStart)
+            {
+                HoldScene();
+                _discoverAfterSceneStart = false;
+            }
+            // A blocking scene load is not time spent waiting for its Start coroutine.
+            else _wait += dt;
             foreach (var entry in _behaviours) if (entry.Key && entry.Key.enabled) entry.Key.enabled = false;
             foreach (var entry in _renderers) if (entry.Key && entry.Key.enabled) entry.Key.enabled = false;
             Time.timeScale = 0;
-            float dt = Mathf.Min(.1f, GameStateManager.UnscaledStep); _time += dt; _wait += dt;
             float volume = SfxVolume;
             _effects.volume = volume;
             switch (_stage)
@@ -303,7 +310,7 @@ namespace HowToVibeCoder.Core
                     float envelope = Mathf.SmoothStep(0, 1, _time / .6f);
                     _motor.volume = volume * .65f * envelope; _motor.pitch = 1 + .13f * envelope;
                     _camera.transform.localPosition = new Vector3(Mathf.Sin(_time * 39) * .003f * envelope, 1.65f + Mathf.Sin(_time * 27) * .006f * envelope, -2.05f);
-                    if (_wait > 20) { Abort(true); return; }
+                    if (!_arrived && (GameSaveSystem.TravelFailureReason != null || _wait > 20)) { Abort(true); return; }
                     if (_time >= TravelSeconds && _arrived)
                     {
                         _stage = Stage.Leveling;
@@ -332,7 +339,7 @@ namespace HowToVibeCoder.Core
                     if (_time >= ExitSeconds) Finish();
                     break;
                 case Stage.Returning:
-                    if ((_arrived && _time > .3f) || _wait > 20) FinishAbort();
+                    if ((_arrived && !GameSaveSystem.IsLoadPending) || _wait > 20) FinishAbort();
                     break;
             }
         }

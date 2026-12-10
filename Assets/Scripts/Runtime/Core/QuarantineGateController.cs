@@ -18,19 +18,18 @@ namespace HowToVibeCoder.Core
         private bool _playedOpenSfx;
         public bool IsOpen => _travel >= 1f;
 
-        public bool Unlocked(GameStateManager state) => Zone switch
+        public bool Unlocked(GameStateManager state) => state && (Zone switch
         {
             QuarantineZone.West => state.WestUnlocked,
             QuarantineZone.East => state.EastUnlocked,
             QuarantineZone.North => state.NorthUnlocked,
             _ => false
-        };
+        });
 
         public void ForceOpenImmediate() => ApplyImmediate(true);
 
         public void ApplyImmediate(bool unlocked)
         {
-            Awake();
             _playedOpenSfx = unlocked;
             _travel = unlocked ? 1f : 0f;
             ApplyPose();
@@ -39,8 +38,18 @@ namespace HowToVibeCoder.Core
 
         private void Awake()
         {
+            if (Leaves?.Length > 0) CacheLeaves();
+        }
+
+        private void Start()
+        {
+            ApplyPose();
+            SetClearSignal(IsOpen);
+        }
+
+        private void CacheLeaves()
+        {
             if (_closed != null) return;
-            Leaves ??= System.Array.Empty<Transform>();
             _closed = new Vector3[Leaves.Length];
             _solids = new Collider[Leaves.Length];
             for (int i = 0; i < Leaves.Length; i++)
@@ -59,7 +68,7 @@ namespace HowToVibeCoder.Core
             float target = unlocked ? 1f : 0f;
             if (_travel == target || Time.deltaTime <= 0f) return;
             bool wasOpen = IsOpen;
-            if (unlocked && !_playedOpenSfx && Leaves.Length > 0)
+            if (unlocked && !_playedOpenSfx && Leaves?.Length > 0)
             {
                 Transform nearest = null;
                 var listener = Camera.main;
@@ -83,6 +92,8 @@ namespace HowToVibeCoder.Core
 
         private void ApplyPose()
         {
+            if (Leaves == null || Leaves.Length == 0) return;
+            CacheLeaves();
             float height = Mathf.SmoothStep(0f, 3.7f, _travel);
             for (int i = 0; i < Leaves.Length; i++)
             {
@@ -95,6 +106,9 @@ namespace HowToVibeCoder.Core
 
         private void SetClearSignal(bool clear)
         {
+            if (ClearedSigns != null)
+                foreach (var sign in ClearedSigns)
+                    if (sign) sign.SetActive(clear);
             if (StatusLights != null)
                 foreach (var lamp in StatusLights)
                 {
