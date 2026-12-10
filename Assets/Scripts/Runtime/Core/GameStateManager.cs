@@ -370,9 +370,9 @@ namespace HowToVibeCoder.Core
         public static readonly ContractDef[] Contracts =
         {
             new ContractDef("Срочный MVP до обеда", "Посадить двоих в Опенспейс и заработать $450", 150, 220),
-            new ContractDef("Тихий хантинг Сеньора", "Доставить кадра Rare+ при СБ ниже 45", 120, 280),
+            new ContractDef("Тихий хантинг Сеньора", "Доставить кадра Rare+ при СБ ниже 45", 120, 300),
             new ContractDef("Финтех-спринт без СБ", "Доставить Крипто-Бро или заработать $400", 100, 240),
-            new ContractDef("Релиз в Пятницу", "Защищать Опенспейс 45 секунд", 110, 320),
+            new ContractDef("Релиз в Пятницу", "Защищать Опенспейс 45 секунд", 110, 360),
             new ContractDef("Техническая шахта", "Вернуть Северный лифт в строй в Технической части", 180, 380)
         };
 
@@ -398,7 +398,7 @@ namespace HowToVibeCoder.Core
 
         [Header("Economy & Meters")]
         public int Cash = 0;
-        public int PersonalQuotaCash { get; private set; }
+        public int PersonalQuotaCash => EconomyProgressionConfig.ComputePersonalQuota(TotalEarned);
         public int SlotCoupons = 0;
         public float TechDebt = 12f;
         public float ProdStability = 100f;
@@ -512,12 +512,16 @@ namespace HowToVibeCoder.Core
         public int ComputeActivePayout(int baseAmount, bool includeOpenSpace = true, bool isCommonCoder = false)
         {
             if (baseAmount <= 0) return 0;
+            // F2–F4 directors already include the unconditional pact bonus in their department payouts.
+            var departmentProgress = CurrentFloor > 1 && !includeOpenSpace ? WeaponProgressionState.Instance : null;
             var passives = GetActivePassiveStats();
             float mult = EconomyProgressionConfig.ComputeActivePayoutMultiplier(
                 StyleMultiplier,
                 includeOpenSpace ? SeatedCodersCount : 0,
                 InOutage);
             mult *= passives.RewardMultiplier;
+            if (departmentProgress != null)
+                mult /= departmentProgress.GetAggregatedPassiveStats().RewardMultiplier;
             if (isCommonCoder)
             {
                 mult *= passives.CommonCoderCashMultiplier;
@@ -528,7 +532,7 @@ namespace HowToVibeCoder.Core
         public int ApplySoftWipe()
         {
             float retention = Mathf.Clamp(GetActivePassiveStats().SoftWipeRetention, 0.25f, 1f);
-            int kept = Cash > 0 ? Mathf.RoundToInt(Cash * retention) : 0;
+            int kept = EconomyProgressionConfig.ComputeSoftWipeRemainingCash(Cash, retention);
             int lost = Mathf.Max(0, Cash - kept);
             Cash = kept;
             TechDebt = 12f;
@@ -704,6 +708,7 @@ namespace HowToVibeCoder.Core
 
             float dt = Time.deltaTime;
             ShiftTimer += dt;
+            TickContract(dt);
 
             if (_comboFuse > 0f)
             {
@@ -809,7 +814,7 @@ namespace HowToVibeCoder.Core
                 int grant = CurrentFloor <= 1
                     ? EconomyProgressionConfig.MicroGrantFloor1Amount
                     : EconomyProgressionConfig.MicroGrantUpperFloorAmount;
-                AddCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"));
+                ChangeCash(grant, LocalizationDB.T("Аварийный микро-грант HR", "HR Emergency Micro-Grant", "人事部应急小额补贴"), earned: false);
             }
 
             if (FreeWifiBaitActive)
@@ -819,19 +824,6 @@ namespace HowToVibeCoder.Core
                 {
                     FreeWifiBaitActive = false;
                     FreeWifiBaitTimer = 0f;
-                }
-            }
-
-            if (ActiveContractIndex >= 0)
-            {
-                ActiveContractTimer -= dt;
-                if(ActiveContractIndex==3 && InDefenseZone) DefenseElapsed+=dt;
-                if (ActiveContractIndex == 3 && DefenseElapsed >= 45f)
-                    CompleteContract();
-                else if (ActiveContractTimer <= 0f)
-                {
-                    ActiveContractIndex = -1;
-                    RequestBanner(LocalizationDB.T("Срок контракта истёк.", "Contract timer expired."), 3.2f);
                 }
             }
         }
@@ -851,27 +843,49 @@ namespace HowToVibeCoder.Core
         {
             public int TotalEarned, CompletedContracts, CompletedMask, EarnedAtAcceptance;
             public int ActiveIndex = -1;
-            public float Remaining, DefenseElapsed;
+            public float Remaining, DefenseElapsed, MicroGrantCooldown;
+            public float OpenSpaceIncomePerSec, SeatedTechDebtPerSec, OpenSpaceCashBuffer, AfkTimer;
         }
 
         public ContractSaveState CaptureContracts() => new ContractSaveState
         {
             TotalEarned = TotalEarned, CompletedContracts = CompletedContracts, CompletedMask = CompletedMask,
             EarnedAtAcceptance = _earnedAtAcceptance, ActiveIndex = ActiveContractIndex,
-            Remaining = ActiveContractTimer, DefenseElapsed = DefenseElapsed
+            Remaining = ActiveContractTimer, DefenseElapsed = DefenseElapsed, MicroGrantCooldown = _microGrantCooldown,
+            OpenSpaceIncomePerSec = _openSpaceIncomePerSec, SeatedTechDebtPerSec = _seatedTechDebtPerSec,
+            OpenSpaceCashBuffer = _openSpaceCashBuffer, AfkTimer = _afkTimer
         };
 
         public void RestoreContracts(ContractSaveState saved)
         {
             TotalEarned = Mathf.Max(0, saved?.TotalEarned ?? Cash);
             CompletedMask = (saved?.CompletedMask ?? 0) & ((1 << Contracts.Length) - 1);
-            CompletedContracts = Mathf.Clamp(saved?.CompletedContracts ?? 0, 0, Contracts.Length);
-            _earnedAtAcceptance = Mathf.Clamp(saved?.EarnedAtAcceptance ?? TotalEarned, 0, TotalEarned);
-            ActiveContractIndex = saved == null ? -1 : Mathf.Clamp(saved.ActiveIndex, -1, Contracts.Length - 1);
-            if (ActiveContractIndex >= 0 && (CompletedMask & (1 << ActiveContractIndex)) != 0) ActiveContractIndex = -1;
-            ActiveContractTimer = Mathf.Max(0f, saved?.Remaining ?? 0f);
-            DefenseElapsed = Mathf.Clamp(saved?.DefenseElapsed ?? 0f, 0f, 45f);
+            CompletedContracts = 0;
+            for (int i = 0; i < Contracts.Length; i++)
+                if ((CompletedMask & (1 << i)) != 0) CompletedContracts++;
+
+            _microGrantCooldown = saved != null && saved.MicroGrantCooldown > 0f
+                ? Mathf.Min(saved.MicroGrantCooldown, EconomyProgressionConfig.MicroGrantCooldownSeconds) : 0f;
+            // Older saves kept the desk count but not the workers' individual rates.
+            _openSpaceIncomePerSec = saved != null && saved.OpenSpaceIncomePerSec > 0f && !float.IsInfinity(saved.OpenSpaceIncomePerSec)
+                ? saved.OpenSpaceIncomePerSec : SeatedCodersCount * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common);
+            _seatedTechDebtPerSec = saved != null && saved.SeatedTechDebtPerSec > 0f && !float.IsInfinity(saved.SeatedTechDebtPerSec)
+                ? saved.SeatedTechDebtPerSec : SeatedCodersCount * EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f;
+            _openSpaceCashBuffer = saved != null && saved.OpenSpaceCashBuffer > 0f && saved.OpenSpaceCashBuffer < 5f
+                ? saved.OpenSpaceCashBuffer : 0f;
+            _afkTimer = saved != null && saved.AfkTimer > 0f
+                ? Mathf.Min(saved.AfkTimer, EconomyProgressionConfig.AntiAfkTimeoutSeconds) : 0f;
+            ClearActiveContract();
+            if (saved == null || !CanAcceptContract(saved.ActiveIndex) ||
+                !(saved.Remaining > 0f) || float.IsInfinity(saved.Remaining)) return;
+
+            ActiveContractIndex = saved.ActiveIndex;
+            ActiveContractTimer = Mathf.Min(saved.Remaining, Contracts[saved.ActiveIndex].DurationSeconds);
+            _earnedAtAcceptance = Mathf.Clamp(saved.EarnedAtAcceptance, 0, TotalEarned);
+            if (ActiveContractIndex == 3 && saved.DefenseElapsed > 0f && !float.IsInfinity(saved.DefenseElapsed))
+                DefenseElapsed = Mathf.Min(saved.DefenseElapsed, DefenseSecondsRequired);
         }
+        private const float DefenseSecondsRequired = 45f;
         public float DefenseElapsed { get; private set; }
         public bool InDefenseZone
         {
@@ -887,7 +901,7 @@ namespace HowToVibeCoder.Core
         // Shared read-only eligibility. Keep acceptance and board controls on one rule.
         public bool CanAcceptContract(int index)
         {
-            return index >= 0 && index < Contracts.Length && ActiveContractIndex < 0 &&
+            return CurrentFloor == 1 && index >= 0 && index < Contracts.Length && ActiveContractIndex < 0 &&
                 (CompletedMask & (1 << index)) == 0 && !(index == 4 && ElevatorRepaired);
         }
 
@@ -895,7 +909,6 @@ namespace HowToVibeCoder.Core
         {
             if (!CanAcceptContract(index)) return false;
             ActiveContractIndex = index;
-            if(index==3) DefenseElapsed=0;
             ActiveContractTimer = Contracts[index].DurationSeconds;
             _earnedAtAcceptance = TotalEarned;
             RequestBanner(LocalizationDB.FormatT("Контракт принят: {0}", "Contract accepted: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
@@ -907,6 +920,33 @@ namespace HowToVibeCoder.Core
         {
             if ((ActiveContractIndex == 0 && SeatedCodersCount >= 2 && TotalEarned >= 450) ||
                 (ActiveContractIndex == 2 && TotalEarned - _earnedAtAcceptance >= 400)) CompleteContract();
+        }
+
+        private void TickContract(float dt)
+        {
+            if (ActiveContractIndex < 0) return;
+            float timeOnContract = Mathf.Min(dt, ActiveContractTimer);
+            if (ActiveContractIndex == 3 && InDefenseZone)
+            {
+                DefenseElapsed += timeOnContract;
+                if (DefenseElapsed >= DefenseSecondsRequired)
+                {
+                    CompleteContract();
+                    return;
+                }
+            }
+            ActiveContractTimer -= timeOnContract;
+            if (ActiveContractTimer > 0f) return;
+            ClearActiveContract();
+            RequestBanner(LocalizationDB.T("Срок контракта истёк.", "Contract timer expired."), 3.2f);
+        }
+
+        private void ClearActiveContract()
+        {
+            ActiveContractIndex = -1;
+            ActiveContractTimer = 0f;
+            DefenseElapsed = 0f;
+            _earnedAtAcceptance = TotalEarned;
         }
 
         public void OnCoderHandled(VibeCoderSpeciesDef species, bool sold)
@@ -938,19 +978,19 @@ namespace HowToVibeCoder.Core
         public void FailDefense()
         {
             if (ActiveContractIndex != 3) return;
-            ActiveContractIndex = -1;
+            ClearActiveContract();
             RequestBanner(LocalizationDB.T("Оборона сорвана. Контракт можно взять повторно.", "Defense failed. You can accept the contract again."));
         }
 
         private void CompleteContract()
         {
             int index = ActiveContractIndex;
-            ActiveContractIndex = -1;
+            var passives = GetActivePassiveStats();
+            int reward = Mathf.Max(1, Mathf.RoundToInt(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier));
+            ClearActiveContract();
             CompletedMask |= 1 << index;
             CompletedContracts++;
-            var passives = GetActivePassiveStats();
             if (index == 3) SecurityLevel = Mathf.Min(100f, SecurityLevel + 18f * passives.SecurityMultiplier);
-            int reward = Mathf.Max(1, Mathf.RoundToInt(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier));
             AddCash(reward, LocalizationDB.FormatT("Контракт выполнен: {0}", "Contract completed: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
             OnContractPaid?.Invoke(index, reward);
             StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 1);
@@ -991,6 +1031,10 @@ namespace HowToVibeCoder.Core
 
         public void SetScreen(GameScreen next, bool force = false)
         {
+            // Legacy saves could unlock the lift before the player signed a verdict.
+            if (next == GameScreen.Victory && CurrentFloor == 1 && Verdict == AgentVerdict.Pending &&
+                (BossDefeated || BossEscapedPursuit))
+                next = GameScreen.EscapeDossier;
             if (!force && CurrentScreen == next) return;
             PreviousScreen = CurrentScreen;
             CurrentScreen = next;
@@ -1022,19 +1066,23 @@ namespace HowToVibeCoder.Core
             SetScreen(skipIntroComic ? GameScreen.Playing : GameScreen.Eyecatch);
         }
 
-        public void AddCash(int amount, string reason = null)
+        public void AddCash(int amount, string reason = null) => ChangeCash(amount, reason, earned: true);
+
+        private void ChangeCash(int amount, string reason, bool earned)
         {
             if (amount == 0) return;
-            Cash = Mathf.Max(0, Cash + amount);
+            Cash = (int)Math.Max(0L, Math.Min(int.MaxValue, (long)Cash + amount));
             if (amount > 0)
             {
-                TotalEarned += amount;
-                PersonalQuotaCash += Mathf.RoundToInt(amount * EconomyProgressionConfig.PersonalQuotaShare);
                 LastCashGainAmount = amount;
                 LastCashGainTime = Time.unscaledTime;
-                OnCashEarned?.Invoke(amount, reason);
+                if (earned)
+                {
+                    TotalEarned = (int)Math.Min(int.MaxValue, (long)TotalEarned + amount);
+                    OnCashEarned?.Invoke(amount, reason);
+                    CheckCashObjective();
+                }
             }
-            CheckCashObjective();
             if (!string.IsNullOrEmpty(reason))
             {
                 RequestBanner($"+${amount} — {reason}", 2.8f);
@@ -1044,7 +1092,7 @@ namespace HowToVibeCoder.Core
 
         public bool TrySpendCash(int amount)
         {
-            if (Cash < amount) return false;
+            if (amount < 0 || Cash < amount) return false;
             Cash -= amount;
             OnEconomyChanged?.Invoke();
             return true;
@@ -1173,11 +1221,11 @@ namespace HowToVibeCoder.Core
 
         public void ApplyBossVerdict(AgentVerdict verdict)
         {
-            if (verdict == AgentVerdict.Pending) return;
+            if (CurrentFloor != 1 || (verdict != AgentVerdict.Contained && verdict != AgentVerdict.Released)) return;
             if (Verdict != AgentVerdict.Pending)
             {
                 IsFloor2Unlocked = true;
-                SetScreen(GameScreen.Victory);
+                if (CurrentScreen == GameScreen.EscapeDossier) SetScreen(GameScreen.Victory);
                 return;
             }
             if (!BossDefeated && !BossEscapedPursuit) return;
@@ -1216,9 +1264,9 @@ namespace HowToVibeCoder.Core
         public string GetCurrentObjectiveText()
         {
             if (CurrentFloor > 1 && CampaignHud.Source != null) return CampaignHud.Source.ObjectiveText;
-            if (IsFloor2Unlocked)
+            if (IsFloor2Unlocked && Verdict != AgentVerdict.Pending)
                 return LocalizationDB.T("2-й этаж разблокирован — смена закрыта", "Floor 2 unlocked — shift complete", "2 楼已解锁——班次完成");
-            if (BossDefeated)
+            if (BossDefeated || BossEscapedPursuit)
                 return LocalizationDB.T("Выбери вердикт для ИИ-Агента v0.1 у Северного лифта", "Choose a verdict for AI Agent v0.1 at North Elevator", "在北电梯为 AI 特工 v0.1 做出裁决");
             if (ActiveContractIndex >= 0) return ContractProgress();
             if (!MetVeronika)
