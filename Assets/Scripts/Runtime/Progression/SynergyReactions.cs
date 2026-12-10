@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Progression
 {
@@ -43,6 +44,7 @@ namespace HowToVibeCoder.Progression
         public float Radius;
         public float RemainingSeconds;
         public float MaxDuration;
+        internal float WaterChargeRemaining;
         public float DamagePerSecond;
         public bool ConcealsFromSecurity;
         public bool SlowsTargets;
@@ -85,14 +87,12 @@ namespace HowToVibeCoder.Progression
     internal struct PendingBoostProjectile
     {
         public WeaponType SourceWeapon;
-        public Vector3 Position;
         public Vector3 Direction;
         public float ExpireTime;
-        public bool Consumed;
     }
 
     /// <summary>
-    /// Tracks welded SB doors and electrified turnstiles.
+    /// Tracks welded SEC doors and electrified turnstiles.
     /// </summary>
     internal struct InteractiveLockState
     {
@@ -106,12 +106,13 @@ namespace HowToVibeCoder.Progression
     /// Central physical-elemental environmental synergy system for How to Vibe Coder:
     /// 1) «Мокрый промпт» (SolderingIron × Water Cooler Puddle × CaptureNet)
     /// 2) «Буст от пряжки» (Belt swing × SawedOff shot / CaptureNet throw)
-    /// 3) «Кофе в серверную» (Coffee Machine shot → Hot Puddle → SolderingIron = Steam Cloud vs Turrets/SB)
-    /// 4) «Пайка шлюза» (SolderingIron welds SB door for 15s or electrifies turnstile)
+    /// 3) «Кофе в серверную» (Coffee Machine shot → Hot Puddle → SolderingIron = Steam Cloud vs Turrets/SEC)
+    /// 4) «Пайка шлюза» (SolderingIron welds SEC door for 15s or electrifies turnstile)
     /// </summary>
     public sealed class SynergyReactions : MonoBehaviour
     {
-        public const float BuckleBoostWindowSeconds = 0.30f;
+        // Covers the shared attack recovery after a net throw (0.36s) or shotgun blast (0.56s).
+        public const float BuckleBoostWindowSeconds = 0.80f;
         public const float DefaultDoorWeldSeconds = 15f;
         public const float DefaultTurnstileShockSeconds = 15f;
         public const float SteamCloudDurationSeconds = 10f;
@@ -123,7 +124,7 @@ namespace HowToVibeCoder.Progression
         public static SynergyReactions Instance => _instance;
 
         private readonly List<ActiveSynergyZone> _zones = new List<ActiveSynergyZone>();
-        private readonly List<PendingBoostProjectile> _pendingProjectiles = new List<PendingBoostProjectile>();
+        private PendingBoostProjectile? _pendingProjectile;
         private readonly Dictionary<int, InteractiveLockState> _weldedDoors = new Dictionary<int, InteractiveLockState>();
         private readonly Dictionary<int, InteractiveLockState> _electrifiedTurnstiles = new Dictionary<int, InteractiveLockState>();
         private readonly Dictionary<int, float> _wetShockedTargets = new Dictionary<int, float>();
@@ -164,11 +165,31 @@ namespace HowToVibeCoder.Progression
                 return;
             }
             _instance = this;
+            SceneManager.activeSceneChanged += OnSceneChanged;
         }
 
         private void OnDestroy()
         {
-            if (_instance == this) _instance = null;
+            if (_instance != this) return;
+            SceneManager.activeSceneChanged -= OnSceneChanged;
+            ClearWorldEffects();
+            _instance = null;
+        }
+
+        private void OnSceneChanged(Scene previous, Scene next) => ClearWorldEffects();
+
+        private void ClearWorldEffects()
+        {
+            foreach (var kv in _baseNpcMoveSpeeds)
+                if (kv.Key != null) kv.Key.MoveSpeed = kv.Value;
+            _baseNpcMoveSpeeds.Clear();
+            _slowedThisTick.Clear();
+            _wetShockedTargets.Clear();
+            _weldedDoors.Clear();
+            _electrifiedTurnstiles.Clear();
+            _pendingProjectile = null;
+            _zoneEffectTickTimer = 0f;
+            _zones.Clear();
         }
 
         private void Update()
@@ -180,6 +201,16 @@ namespace HowToVibeCoder.Progression
             for (int i = _zones.Count - 1; i >= 0; i--)
             {
                 var zone = _zones[i];
+                if (zone.Kind == SynergyZoneKind.ElectrifiedPuddle)
+                {
+                    zone.WaterChargeRemaining -= dt;
+                    if (zone.WaterChargeRemaining <= 0f)
+                    {
+                        zone.Kind = SynergyZoneKind.WaterCoolerPuddle;
+                        zone.StunsTargets = false;
+                        zone.DamagePerSecond = 0f;
+                    }
+                }
                 if (zone.MaxDuration <= 0f) continue; // persistent puddle
                 zone.RemainingSeconds -= dt;
                 if (zone.RemainingSeconds <= 0f)
@@ -187,13 +218,6 @@ namespace HowToVibeCoder.Progression
                     _zones.RemoveAt(i);
                     OnZoneExpired?.Invoke(zone);
                 }
-            }
-
-            // Expire pending Buckle Boost projectiles
-            for (int i = _pendingProjectiles.Count - 1; i >= 0; i--)
-            {
-                if (_pendingProjectiles[i].Consumed || now > _pendingProjectiles[i].ExpireTime)
-                    _pendingProjectiles.RemoveAt(i);
             }
 
             // Expire welded doors & electrified turnstiles
@@ -376,7 +400,7 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public int ApplySolderDischarge(Vector3 position, float reachRadius = 3.0f, bool roomWideBallLightning = false)
         {
-            float synergyMult = GetSynergyDamageMultiplier();
+            float synergyMult = GetWaterCoffeeDamageMultiplier();
             float effectiveRadius = roomWideBallLightning ? Mathf.Max(reachRadius, 14f) : reachRadius;
             int reactions = 0;
 
@@ -389,8 +413,7 @@ namespace HowToVibeCoder.Progression
                 if (zone.Kind == SynergyZoneKind.WaterCoolerPuddle || zone.Kind == SynergyZoneKind.ElectrifiedPuddle)
                 {
                     zone.Kind = SynergyZoneKind.ElectrifiedPuddle;
-                    zone.RemainingSeconds = ElectrifiedPuddleDurationSeconds;
-                    zone.MaxDuration = ElectrifiedPuddleDurationSeconds;
+                    zone.WaterChargeRemaining = ElectrifiedPuddleDurationSeconds;
                     zone.DamagePerSecond = 22f * synergyMult;
                     zone.StunsTargets = true;
                     reactions++;
@@ -460,7 +483,7 @@ namespace HowToVibeCoder.Progression
                 Type = SynergyType.WetPrompt,
                 WorldPosition = target.transform.position,
                 Radius = 2.8f,
-                BonusDamage = 25f * GetSynergyDamageMultiplier(),
+                BonusDamage = 25f * GetWaterCoffeeDamageMultiplier(),
                 CaptureSpeedMultiplier = captureSpeedMultiplier,
                 StylePointsAwarded = styleBonus,
                 DurationSeconds = 0f,
@@ -484,30 +507,29 @@ namespace HowToVibeCoder.Progression
         {
             if (weapon != WeaponType.SawedOff && weapon != WeaponType.CaptureNet) return;
 
-            _pendingProjectiles.Add(new PendingBoostProjectile
+            var overclock = WeaponProgressionState.Instance?.GetEquippedOverclock(weapon);
+            float window = BuckleBoostWindowSeconds;
+            if (overclock != null && (overclock.Modifiers.SpecialFlags & OverclockSpecialFlags.BolasThrowMode) != 0)
+                window += overclock.Modifiers.SpecialCooldownSeconds;
+
+            _pendingProjectile = new PendingBoostProjectile
             {
                 SourceWeapon = weapon,
-                Position = origin,
                 Direction = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.forward,
-                ExpireTime = Time.time + BuckleBoostWindowSeconds,
-                Consumed = false
-            });
+                ExpireTime = Time.time + window
+            };
         }
 
         /// <summary>
-        /// Call when Belt swings. If a SawedOff shot or CaptureNet throw happened within 0.30s,
+        /// Call when Belt swings. If the last SawedOff shot or CaptureNet throw is still eligible,
         /// triggers Ultrakill-style «Буст от пряжки» (Projectile Boost).
         /// </summary>
         public BuckleBoostResult TryTriggerBuckleBoost(Vector3 beltOrigin, Vector3 beltForward)
         {
-            float now = Time.time;
-            for (int i = _pendingProjectiles.Count - 1; i >= 0; i--)
+            if (_pendingProjectile.HasValue && Time.time <= _pendingProjectile.Value.ExpireTime)
             {
-                var p = _pendingProjectiles[i];
-                if (p.Consumed || now > p.ExpireTime) continue;
-
-                p.Consumed = true;
-                _pendingProjectiles[i] = p;
+                var p = _pendingProjectile.Value;
+                _pendingProjectile = null;
 
                 float synergyMult = GetSynergyDamageMultiplier();
                 Vector3 dir = beltForward.sqrMagnitude > 0.001f ? beltForward.normalized : p.Direction;
@@ -528,14 +550,14 @@ namespace HowToVibeCoder.Progression
                     Type = SynergyType.BuckleBoost,
                     WorldPosition = beltOrigin,
                     Radius = result.BlastRadius,
-                    BonusDamage = 45f * synergyMult,
+                    BonusDamage = 45f * result.DamageMultiplier,
                     CaptureSpeedMultiplier = 1f,
                     StylePointsAwarded = 45f * GetStylePointsMultiplier(),
                     DurationSeconds = 0f,
                     LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: БУСТ ОТ ПРЯЖКИ!", "SYNERGY: BUCKLE BOOST!"),
                     LocalizedDetail = LocalizationDB.T(
                         "Удар Ремнём разогнал снаряд: ×2.2 скорость и ударная волна!",
-                        "Belt snap boosted projectile: 2.2x velocity & shockwave!")
+                        "The belt turned your shot into a forward shockwave!")
                 };
                 EmitSynergy(payload);
                 return result;
@@ -554,6 +576,16 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public ActiveSynergyZone TriggerCoffeeMachineShot(Vector3 machinePosition, WeaponType sourceWeapon)
         {
+            // Repeated shots at one machine refresh its spill instead of stacking damage.
+            float damage = 8f * GetWaterCoffeeDamageMultiplier();
+            foreach (var spill in _zones)
+            {
+                if (spill.Kind != SynergyZoneKind.HotCoffeePuddle || spill.Position != machinePosition) continue;
+                spill.RemainingSeconds = HotCoffeeDurationSeconds;
+                spill.DamagePerSecond = damage;
+                return spill;
+            }
+
             var zone = new ActiveSynergyZone
             {
                 ZoneId = _nextZoneId++,
@@ -562,7 +594,7 @@ namespace HowToVibeCoder.Progression
                 Radius = 3.2f,
                 RemainingSeconds = HotCoffeeDurationSeconds,
                 MaxDuration = HotCoffeeDurationSeconds,
-                DamagePerSecond = 8f * GetSynergyDamageMultiplier(),
+                DamagePerSecond = damage,
                 SlowsTargets = true
             };
             _zones.Add(zone);
@@ -590,7 +622,7 @@ namespace HowToVibeCoder.Progression
                 Type = SynergyType.CoffeeToServerRoom,
                 WorldPosition = position,
                 Radius = radius,
-                BonusDamage = 20f * GetSynergyDamageMultiplier(),
+                BonusDamage = 20f * GetWaterCoffeeDamageMultiplier(),
                 CaptureSpeedMultiplier = 1f,
                 StylePointsAwarded = 42f * GetStylePointsMultiplier(),
                 DurationSeconds = duration,
@@ -605,7 +637,7 @@ namespace HowToVibeCoder.Progression
 
         /// <summary>
         /// Returns true if the given world position is hidden inside an active steam cloud
-        /// (turrets and SB cameras lose target lock).
+        /// (turrets and SEC cameras lose target lock).
         /// </summary>
         public bool IsConcealedBySteam(Vector3 worldPosition)
         {
@@ -623,7 +655,7 @@ namespace HowToVibeCoder.Progression
         // =========================================================================
 
         /// <summary>
-        /// Welds a security door shut for 15s (default) to block SB reinforcements.
+        /// Welds a security door shut for 15s (default) to block SEC reinforcements.
         /// </summary>
         public bool TryWeldSecurityDoor(GameObject doorObject, float durationSeconds = DefaultDoorWeldSeconds)
         {
@@ -670,7 +702,7 @@ namespace HowToVibeCoder.Progression
         }
 
         /// <summary>
-        /// Reprograms an office turnstile with the Soldering Iron to shock SB guards passing through.
+        /// Reprograms an office turnstile with the Soldering Iron to shock SEC guards passing through.
         /// </summary>
         public bool TryElectrifyTurnstile(GameObject turnstileObject, float durationSeconds = DefaultTurnstileShockSeconds)
         {
@@ -750,6 +782,8 @@ namespace HowToVibeCoder.Progression
                 if (Vector3.Distance(hitPosition, z.Position) > z.Radius + 1.0f) continue;
 
                 z.Kind = SynergyZoneKind.IgnitedGasCloud;
+                z.ConcealsFromSecurity = false;
+                z.Radius *= 1.2f;
                 z.RemainingSeconds = Mathf.Min(z.RemainingSeconds, 4.5f);
                 z.DamagePerSecond = 40f * GetSynergyDamageMultiplier();
 
@@ -757,7 +791,7 @@ namespace HowToVibeCoder.Progression
                 {
                     Type = SynergyType.AntiBugIgnition,
                     WorldPosition = z.Position,
-                    Radius = z.Radius * 1.2f,
+                    Radius = z.Radius,
                     BonusDamage = 55f * GetSynergyDamageMultiplier(),
                     CaptureSpeedMultiplier = 1f,
                     StylePointsAwarded = 36f * GetStylePointsMultiplier(),
@@ -791,6 +825,13 @@ namespace HowToVibeCoder.Progression
             return WeaponProgressionState.Instance != null
                 ? WeaponProgressionState.Instance.GetAggregatedPassiveStats().SynergyDamageMultiplier
                 : 1f;
+        }
+
+        private static float GetWaterCoffeeDamageMultiplier()
+        {
+            float bonus = WeaponProgressionState.Instance != null &&
+                          WeaponProgressionState.Instance.IsConsumableBuffActive(ConsumableId.RosinFlux) ? 0.50f : 0f;
+            return GetSynergyDamageMultiplier() + bonus;
         }
 
         private static float GetStylePointsMultiplier()

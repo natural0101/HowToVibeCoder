@@ -37,7 +37,7 @@ namespace HowToVibeCoder.Progression
         None = 0,
         TeamProximityBonus = 1 << 0,     // Best Teamlead Mug: bonus near ally or solo drone
         Lucky777DoubleChance = 1 << 1,   // Lucky 3.5" Floppy: 25% double 777/rig, 75% Windows error SFX
-        CameraGrace10s = 1 << 2,         // Expired NDA: SB cameras ignore first 10s of alarm
+        CameraGrace10s = 1 << 2,         // Expired NDA: SEC cameras ignore first 10s of alarm
         HighStyleStaticDash = 1 << 3,    // Cooler-Punk 90s: S/S+ dashes shock with static
         FirstShotSwapBonus = 1 << 4,     // Dialup Card: +25% first shot after weapon switch
         Last3MinPayoutBonus = 1 << 5,    // Overtime Voucher: +18% cash in final 3 minutes
@@ -123,7 +123,7 @@ namespace HowToVibeCoder.Progression
         public string DescriptionRu;
         public string DescriptionEn;
         public float RewardMultiplierDelta;     // e.g. +0.25f => +25% reward
-        public float SecurityMultiplierDelta;   // e.g. +0.30f => +30% SB pressure
+        public float SecurityMultiplierDelta;   // e.g. +0.30f => +30% SEC pressure
         public float TechDebtMultiplierDelta;   // e.g. +0.30f => +30% TechDebt speed
         public float ConsumablePriceDelta;      // e.g. +0.35f => +35% consumable price
         public float EliteHpMultiplierDelta;    // e.g. +0.25f => +25% elite HP
@@ -277,7 +277,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Брелок из Pentium MMX",
                 NameEn = "Pentium MMX Keychain",
                 EffectRu = "−15% перегрева Паяльника и +15% урона элементальных синергий.",
-                EffectEn = "-15% Soldering Iron overheat and +15% elemental synergy damage.",
+                EffectEn = "-15% Soldering Iron heat buildup and +15% synergy damage, including electrified puddles.",
                 ShopPrice = 370,
                 ShredCashValue = 250,
                 Modifiers = new BadgePassiveModifiers
@@ -406,7 +406,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Спрей «Анти-Баг»",
                 NameEn = "\"Anti-Bug\" Gas Spray",
                 EffectRu = "Газовое облако (8 сек) замедляет кодеров и слепит дронов СБ; поджигается очередью Узи.",
-                EffectEn = "Gas cloud (8s) slows coders and blinds SEC drones; ignites when shot with Micro-Uzi.",
+                EffectEn = "Slow coders in gas for 8s. Fire the Micro-Uzi or Sawed-Off into the cloud to ignite it.",
                 ShopPrice = 95,
                 MaxCarry = 3,
                 DurationSeconds = 8f,
@@ -507,7 +507,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Замороженный бюджет",
                 NameEn = "Frozen Budget",
                 DescriptionRu = "+45% к наградам. Расходники на 35% дороже, СБ и Техдолг +25%.",
-                DescriptionEn = "+45% rewards. Consumables cost +35% more, SEC & Tech Debt +25%.",
+                DescriptionEn = "+45% rewards and gold skins. Consumable prices +35%, SEC and Tech Debt +25%, elite HP +10%.",
                 RewardMultiplierDelta = 0.45f,
                 SecurityMultiplierDelta = 0.25f,
                 TechDebtMultiplierDelta = 0.25f,

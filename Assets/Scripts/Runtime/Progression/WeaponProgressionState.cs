@@ -269,18 +269,25 @@ namespace HowToVibeCoder.Progression
         public ModBranchChoice GetModChoice(WeaponType weapon, WeaponModTier tier)
         {
             if (!_weapons.TryGetValue(weapon, out var entry)) return ModBranchChoice.None;
-            return tier == WeaponModTier.Level4 ? entry.Level4Mod : entry.Level8Mod;
+            return tier switch
+            {
+                WeaponModTier.Level4 => entry.Level4Mod,
+                WeaponModTier.Level8 => entry.Level8Mod,
+                _ => ModBranchChoice.None
+            };
         }
 
         public bool CanSelectModTier(WeaponType weapon, WeaponModTier tier)
         {
-            return GetWeaponLevel(weapon) >= (int)tier;
+            return (tier == WeaponModTier.Level4 || tier == WeaponModTier.Level8) &&
+                   _weapons.TryGetValue(weapon, out var entry) && entry.Level >= (int)tier;
         }
 
         public bool SetModChoice(WeaponType weapon, WeaponModTier tier, ModBranchChoice branch)
         {
             if (!_weapons.TryGetValue(weapon, out var entry)) return false;
             if (!CanSelectModTier(weapon, tier)) return false;
+            if (branch != ModBranchChoice.None && OverclockCatalog.GetMod(weapon, tier, branch) == null) return false;
 
             if (tier == WeaponModTier.Level4) entry.Level4Mod = branch;
             else entry.Level8Mod = branch;
@@ -459,7 +466,7 @@ namespace HowToVibeCoder.Progression
             int current = GetConsumableCount(id);
             if (current >= def.MaxCarry) return false;
 
-            _consumables[id] = Mathf.Min(def.MaxCarry, current + amount);
+            _consumables[id] = current + Mathf.Min(amount, def.MaxCarry - current);
             OnProgressionChanged?.Invoke();
             return true;
         }
@@ -505,17 +512,16 @@ namespace HowToVibeCoder.Progression
                     break;
 
                 case ConsumableId.AntiBugSpray:
-                    if (SynergyReactions.Instance != null)
-                    {
-                        Vector3 pos = worldOrigin ?? (Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2.5f : Vector3.zero);
-                        SynergyReactions.Instance.SpawnAntiBugGasCloud(pos, effectiveDuration);
-                    }
+                    Vector3 pos = worldOrigin ?? (Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2.5f : Vector3.zero);
+                    SynergyReactions.EnsureInstance().SpawnAntiBugGasCloud(pos, effectiveDuration);
                     break;
 
                 case ConsumableId.BackupFloppy1998:
                     if (GameStateManager.Instance != null)
                     {
-                        GameStateManager.Instance.TechDebt = Mathf.Max(0f, GameStateManager.Instance.TechDebt - 25f);
+                        var state = GameStateManager.Instance;
+                        state.TechDebt = Mathf.Max(0f, state.TechDebt - 25f);
+                        state.ProdStability = Mathf.Max(state.ProdStability, 100f - state.TechDebt * 0.65f);
                         GameStateManager.Instance.RequestBanner(
                             LocalizationDB.T("Бэкап 1998 применён: авария P1 закрыта, −25 Техдолга!",
                                              "1998 Backup applied: P1 outage resolved, -25 Tech Debt!",
@@ -555,6 +561,7 @@ namespace HowToVibeCoder.Progression
 
         public void SetKpiPactActive(KpiPactId pactId, bool active)
         {
+            if (CorporateBadgeCatalog.GetKpiPact(pactId) == null) return;
             bool changed = active ? _activeKpiPacts.Add(pactId) : _activeKpiPacts.Remove(pactId);
             if (!changed) return;
             OnKpiPactChanged?.Invoke();
@@ -565,7 +572,7 @@ namespace HowToVibeCoder.Progression
         {
             bool nowActive = !_activeKpiPacts.Contains(pactId);
             SetKpiPactActive(pactId, nowActive);
-            return nowActive;
+            return IsKpiPactActive(pactId);
         }
 
         public void ClearAllKpiPacts()
@@ -767,8 +774,6 @@ namespace HowToVibeCoder.Progression
 
             if (IsConsumableBuffActive(ConsumableId.Coffee3In1))
                 staminaMult += 0.40f;
-            if (IsConsumableBuffActive(ConsumableId.RosinFlux))
-                synergyDamageMult += 0.50f;
             if (IsConsumableBuffActive(ConsumableId.DeadlineBar))
                 carrySpeedMult += 0.20f;
 
@@ -855,18 +860,34 @@ namespace HowToVibeCoder.Progression
             {
                 foreach (var entry in snap.Weapons)
                 {
-                    if (entry == null) continue;
-                    _weapons[entry.Weapon] = new WeaponProgressEntry
+                    if (entry == null || !_weapons.ContainsKey(entry.Weapon)) continue;
+                    var restored = new WeaponProgressEntry
                     {
                         Weapon = entry.Weapon,
-                        Level = Mathf.Clamp(entry.Level, MinWeaponLevel, MaxWeaponLevel),
-                        Level4Mod = entry.Level4Mod,
-                        Level8Mod = entry.Level8Mod,
-                        EquippedOverclockId = entry.EquippedOverclockId ?? string.Empty,
-                        UnlockedOverclockIds = entry.UnlockedOverclockIds != null
-                            ? new List<string>(entry.UnlockedOverclockIds)
-                            : new List<string>()
+                        Level = Mathf.Clamp(entry.Level, MinWeaponLevel, MaxWeaponLevel)
                     };
+                    if (restored.Level >= (int)WeaponModTier.Level4 &&
+                        OverclockCatalog.GetMod(entry.Weapon, WeaponModTier.Level4, entry.Level4Mod) != null)
+                        restored.Level4Mod = entry.Level4Mod;
+                    if (restored.Level >= (int)WeaponModTier.Level8 &&
+                        OverclockCatalog.GetMod(entry.Weapon, WeaponModTier.Level8, entry.Level8Mod) != null)
+                        restored.Level8Mod = entry.Level8Mod;
+                    if (entry.UnlockedOverclockIds != null)
+                    {
+                        foreach (var id in entry.UnlockedOverclockIds)
+                            if (OverclockCatalog.GetOverclockById(id)?.Weapon == entry.Weapon && !restored.UnlockedOverclockIds.Contains(id))
+                                restored.UnlockedOverclockIds.Add(id);
+                    }
+
+                    // Older saves can have an equipped overclock without an unlock list.
+                    var equipped = OverclockCatalog.GetOverclockById(entry.EquippedOverclockId);
+                    if (equipped != null && equipped.Weapon == entry.Weapon)
+                    {
+                        restored.EquippedOverclockId = equipped.Id;
+                        if (!restored.UnlockedOverclockIds.Contains(equipped.Id))
+                            restored.UnlockedOverclockIds.Add(equipped.Id);
+                    }
+                    _weapons[entry.Weapon] = restored;
                 }
             }
 
@@ -901,7 +922,8 @@ namespace HowToVibeCoder.Progression
             if (snap.ActiveKpiPacts != null)
             {
                 foreach (var pact in snap.ActiveKpiPacts)
-                    _activeKpiPacts.Add(pact);
+                    if (CorporateBadgeCatalog.GetKpiPact(pact) != null)
+                        _activeKpiPacts.Add(pact);
             }
 
             _totalBadgesShredded = Mathf.Max(0, snap.TotalBadgesShredded);

@@ -90,12 +90,22 @@ namespace HowToVibeCoder.Coop
         public const int DiscoveryPort = 27915;
         public const int GameplayPort = 27916;
         public const int MaxPlayers = 3;
+        private const float PeerTimeout = 18f;
 
         public CoopRole Role { get; private set; } = CoopRole.Offline;
         public int LocalPlayerId { get; private set; }
         private CoopStatusMessage _statusText;
         public string StatusText => _statusText.Text;
-        public int ConnectedPlayerCount => Role == CoopRole.Offline ? 1 : Mathf.Min(MaxPlayers, 1 + _remoteAvatars.Count);
+        public int ConnectedPlayerCount
+        {
+            get
+            {
+                if (Role == CoopRole.Offline) return 1;
+                var steam = SteamCoopTransport.Instance;
+                int reserved = steam != null && steam.InSteamLobby ? steam.LobbyMemberCount + _guestEndpoints.Count : 1;
+                return Mathf.Clamp(Mathf.Max(1 + _remoteAvatars.Count, reserved), 1, MaxPlayers);
+            }
+        }
         public bool IsCoopActive => Role != CoopRole.Offline;
 
         public string TransportModeLabel
@@ -122,10 +132,7 @@ namespace HowToVibeCoder.Coop
 
         private UdpClient _gameSocket;
         private UdpClient _discoverySocket;
-        private Thread _receiveThread;
-        private volatile bool _running;
-
-        private readonly ConcurrentQueue<(IPEndPoint ep, CoopPacketDto pkt)> _incoming =
+        private ConcurrentQueue<(IPEndPoint ep, CoopPacketDto pkt)> _incoming =
             new ConcurrentQueue<(IPEndPoint, CoopPacketDto)>();
         private readonly Dictionary<int, IPEndPoint> _guestEndpoints = new Dictionary<int, IPEndPoint>();
         private readonly Dictionary<int, RemotePartnerAvatar> _remoteAvatars = new Dictionary<int, RemotePartnerAvatar>();
@@ -135,6 +142,11 @@ namespace HowToVibeCoder.Coop
 
         private IPEndPoint _hostEndpoint;
         private int _hostPlayerId;
+        private int _remoteCarrierId;
+        private ulong _steamLobbyId;
+        private ulong _steamOwnerId;
+        private float _joinDeadline;
+        private float _nextHelloTime;
         private float _syncSendTimer;
         private float _beaconTimer;
         private bool _localFiredSinceLastSend;
@@ -189,6 +201,7 @@ namespace HowToVibeCoder.Coop
             }
             if (string.IsNullOrEmpty(_cliLanTestRole)) return;
 
+            AudioListener.volume = 0f;
             OnWorldSnapshotJson += _ => _cliLanTestSnapshots++;
             GameStateManager.Instance?.StartNewShift(false);
             if (_cliLanTestRole == "HOST")
@@ -207,12 +220,6 @@ namespace HowToVibeCoder.Coop
         {
             if (string.IsNullOrEmpty(_cliLanTestRole) || _cliLanTestDone) return;
             _cliLanTestElapsed += dt;
-
-            // Client retries hello until host responds
-            if (_cliLanTestRole == "CLIENT" && _remoteAvatars.Count == 0 && _cliLanTestElapsed > 0.35f)
-            {
-                SendHelloPacket();
-            }
 
             bool passed = _cliLanTestRole == "HOST"
                 ? (_remoteAvatars.Count >= 1 && _cliLanTestRxPackets >= 2 && _cliLanTestElapsed >= 1.5f)
@@ -238,12 +245,14 @@ namespace HowToVibeCoder.Coop
 
         private void OnDestroy()
         {
+            if (Instance != this) return;
             if (WeaponSystem.Instance != null)
             {
                 WeaponSystem.Instance.OnWeaponFired -= HandleLocalWeaponFired;
             }
             UnsubscribeSteam();
             ShutdownSession();
+            Instance = null;
         }
 
         private void EnsureSteamSubscriptions()
@@ -254,6 +263,7 @@ namespace HowToVibeCoder.Coop
             steam.OnJsonPacketReceived += HandleSteamJsonPacket;
             steam.OnLobbyMembersChanged += HandleSteamLobbyMembersChanged;
             _steamSubscribed = true;
+            if (steam.InSteamLobby) HandleSteamLobbyMembersChanged(steam.LobbyMemberCount);
         }
 
         private void UnsubscribeSteam()
@@ -279,14 +289,16 @@ namespace HowToVibeCoder.Coop
             try
             {
                 var dto = JsonUtility.FromJson<CoopPacketDto>(json);
-                if (string.IsNullOrEmpty(dto.kind) || dto.playerId == LocalPlayerId) return;
-                if (dto.steamId == 0) dto.steamId = steamId;
-
                 var steam = SteamCoopTransport.Instance;
-                if (Role == CoopRole.Offline && steam != null && steam.InSteamLobby)
+                if (Role == CoopRole.Offline || steam == null || !steam.IsOtherLobbyMember(steamId)) return;
+                if (steamId != steam.LobbyOwnerId)
                 {
-                    Role = steam.IsLobbyOwner ? CoopRole.Host : CoopRole.Guest;
+                    if (dto.kind == "world") return;
+                    if (dto.kind == "hello" || dto.kind == "pose") dto.boolArg = false;
+                    dto.steamId = steamId;
                 }
+                else if (dto.boolArg && (dto.kind == "hello" || dto.kind == "pose"))
+                    dto.steamId = steamId;
 
                 _incoming.Enqueue((null, dto));
             }
@@ -301,21 +313,71 @@ namespace HowToVibeCoder.Coop
             var steam = SteamCoopTransport.Instance;
             if (steam == null) return;
 
-            if (steam.InSteamLobby)
+            if (!steam.InSteamLobby)
             {
-                if (Role == CoopRole.Offline)
+                if (Role == CoopRole.Host && _gameSocket != null)
                 {
-                    Role = steam.IsLobbyOwner ? CoopRole.Host : CoopRole.Guest;
+                    RemoveDepartedSteamPeers(steam);
+                    _statusText = new CoopStatusMessage("Комната в локальной сети открыта. Порт {0}.", "LAN room is open. Port {0}.", "局域网房间已开启，端口 {0}。", GameplayPort);
                 }
-                else if (steam.IsLobbyOwner && Role != CoopRole.Host)
+                else if (_hostEndpoint == null)
                 {
-                    Role = CoopRole.Host;
+                    ResetSessionState();
+                    _statusText = steam.RoomStatus;
                 }
-
-                _statusText = new CoopStatusMessage("Комната Steam: игроков {0}/{1}", "Steam room: {0}/{1} players", "Steam 房间：{0}/{1} 名玩家", Mathf.Clamp(count, 1, MaxPlayers), MaxPlayers);
-
-                SendHelloPacket();
+                _steamLobbyId = _steamOwnerId = 0;
+                return;
             }
+
+            if ((_steamLobbyId != 0 && (_steamLobbyId != steam.CurrentLobbyId || _steamOwnerId != steam.LobbyOwnerId)) ||
+                (_gameSocket != null && (!steam.IsLobbyOwner || _hostEndpoint != null)))
+            {
+                if (_gameSocket != null && Role != CoopRole.Offline)
+                {
+                    var leave = new CoopPacketDto { kind = "bye", playerId = LocalPlayerId };
+                    byte[] bytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(leave));
+                    if (_hostEndpoint != null) SendRawUdp(_hostEndpoint, bytes);
+                    foreach (var endpoint in _guestEndpoints.Values) SendRawUdp(endpoint, bytes);
+                }
+                ResetSessionState();
+            }
+
+            if (_steamOwnerId != steam.LobbyOwnerId)
+            {
+                GetComponent<CoopWorldSync>()?.ResetSessionState();
+                _hostPlayerId = 0;
+                _joinDeadline = Time.unscaledTime + PeerTimeout;
+            }
+            _steamLobbyId = steam.CurrentLobbyId;
+            _steamOwnerId = steam.LobbyOwnerId;
+            Role = steam.IsLobbyOwner ? CoopRole.Host : CoopRole.Guest;
+            if (steam.IsLobbyOwner)
+            {
+                _hostPlayerId = LocalPlayerId;
+                // A Steam member may have joined just before the LAN reservation reached Steam.
+                _stalePeerIds.Clear();
+                foreach (int id in _guestEndpoints.Keys) _stalePeerIds.Add(id);
+                for (int i = _stalePeerIds.Count - 1; i >= 0 && count + _guestEndpoints.Count > MaxPlayers; i--)
+                {
+                    int id = _stalePeerIds[i];
+                    SendRoomFull(_guestEndpoints[id], id);
+                    RemovePeer(id);
+                }
+                steam.SetLanGuestCount(_guestEndpoints.Count);
+            }
+            RemoveDepartedSteamPeers(steam);
+            _statusText = new CoopStatusMessage("Комната Steam: игроков {0}/{1}", "Steam room: {0}/{1} players", "Steam 房间：{0}/{1} 名玩家", ConnectedPlayerCount, MaxPlayers);
+            SendHelloPacket();
+        }
+
+        private void RemoveDepartedSteamPeers(SteamCoopTransport steam)
+        {
+            _stalePeerIds.Clear();
+            foreach (var kv in _remoteAvatars)
+                if (!_guestEndpoints.ContainsKey(kv.Key) && kv.Value != null && kv.Value.SteamId != 0 &&
+                    !steam.IsOtherLobbyMember(kv.Value.SteamId))
+                    _stalePeerIds.Add(kv.Key);
+            foreach (int id in _stalePeerIds) RemovePeer(id);
         }
 
         public void StartSoloShift()
@@ -329,29 +391,28 @@ namespace HowToVibeCoder.Coop
             ShutdownSession();
             EnsureSteamSubscriptions();
 
-            bool steamHosted = false;
+            bool lanBound = TryStartLanHostSockets();
+            Role = lanBound ? CoopRole.Host : CoopRole.Offline;
+            _hostPlayerId = lanBound ? LocalPlayerId : 0;
+            bool steamRequested = false;
             if (preferSteam)
             {
                 var steam = SteamCoopTransport.EnsureInstance();
                 if (steam != null && steam.IsSteamAvailable)
                 {
                     steam.CreateFriendsLobby(MaxPlayers);
-                    steamHosted = true;
+                    steamRequested = steam.IsRoomPending || steam.InSteamLobby;
                 }
             }
 
-            bool lanBound = TryStartLanHostSockets(out string lanError);
-            if (!steamHosted && !lanBound)
+            if (!steamRequested && !lanBound)
             {
-                _statusText = new CoopStatusMessage("Не удалось создать комнату: {0}", "Could not create the room: {0}", "无法创建房间：{0}", lanError);
-                ShutdownSession();
+                _statusText = new CoopStatusMessage("Не удалось открыть комнату. Проверь сетевое подключение и порт {0}.", "Could not open the room. Check the network connection and port {0}.", "无法开启房间，请检查网络连接和端口 {0}。", GameplayPort);
                 return;
             }
 
-            Role = CoopRole.Host;
-            _hostPlayerId = LocalPlayerId;
-            _statusText = steamHosted
-                ? new CoopStatusMessage("Комната Steam / LAN: до 3 игроков", "Steam / LAN room: up to 3 players", "Steam / 局域网房间：最多 3 名玩家")
+            _statusText = steamRequested
+                ? new CoopStatusMessage("Создаём комнату Steam для друзей…", "Creating a Steam room for friends…", "正在创建 Steam 好友房间…")
                 : new CoopStatusMessage("Комната в локальной сети открыта. Порт {0}.", "LAN room is open. Port {0}.", "局域网房间已开启，端口 {0}。", GameplayPort);
             GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
         }
@@ -362,10 +423,6 @@ namespace HowToVibeCoder.Coop
             var steam = SteamCoopTransport.EnsureInstance();
             if (steam != null && steam.IsSteamAvailable)
             {
-                if (!steam.InSteamLobby)
-                {
-                    steam.CreateFriendsLobby(MaxPlayers);
-                }
                 steam.OpenInviteOverlay();
                 return;
             }
@@ -379,9 +436,8 @@ namespace HowToVibeCoder.Coop
             StartCoopHost(false);
         }
 
-        private bool TryStartLanHostSockets(out string error)
+        private bool TryStartLanHostSockets()
         {
-            error = string.Empty;
             try
             {
                 _gameSocket = new UdpClient(GameplayPort);
@@ -389,53 +445,43 @@ namespace HowToVibeCoder.Coop
                 _discoverySocket = new UdpClient();
                 _discoverySocket.EnableBroadcast = true;
 
-                _running = true;
-                _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
-                _receiveThread.Start();
+                StartReceiver();
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                error = ex.Message;
                 try { _gameSocket?.Close(); } catch { }
                 try { _discoverySocket?.Close(); } catch { }
                 _gameSocket = null;
                 _discoverySocket = null;
-                _running = false;
                 return false;
             }
         }
 
         public void JoinHost(string ipAddress)
         {
+            if (!IPAddress.TryParse(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress.Trim(), out var ip) ||
+                ip.AddressFamily != AddressFamily.InterNetwork || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.Broadcast))
+            {
+                _statusText = new CoopStatusMessage("Неверный IP-адрес. Проверь IPv4-адрес ведущего.", "Invalid IP address. Check the host's IPv4 address.", "IP 地址无效，请检查房主的 IPv4 地址。");
+                return;
+            }
             ShutdownSession();
             EnsureSteamSubscriptions();
             try
             {
-                if (!IPAddress.TryParse(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress.Trim(), out var ip))
-                {
-                    _statusText = new CoopStatusMessage("Неверный IP-адрес. Проверь адрес ведущего.", "Invalid IP address. Check the host address.", "IP 地址无效，请检查房主的地址。");
-                    return;
-                }
-
                 _hostEndpoint = new IPEndPoint(ip, GameplayPort);
                 _gameSocket = new UdpClient(0);
-
-                Role = CoopRole.Guest;
-                _hostPlayerId = 0;
-                _running = true;
-                _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
-                _receiveThread.Start();
-
+                StartReceiver();
+                _joinDeadline = Time.unscaledTime + PeerTimeout;
                 SendHelloPacket();
-
-                _statusText = new CoopStatusMessage("Подключено к {0}", "Connected to {0}", "已连接到 {0}", ip);
+                _statusText = new CoopStatusMessage("Подключаемся к {0}…", "Connecting to {0}…", "正在连接到 {0}…", ip);
                 GameStateManager.Instance?.RequestBanner(StatusText, 3.0f);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                _statusText = new CoopStatusMessage("Не удалось подключиться: {0}", "Could not connect: {0}", "无法连接：{0}", ex.Message);
-                ShutdownSession();
+                ResetSessionState();
+                _statusText = new CoopStatusMessage("Не удалось открыть сетевое подключение.", "Could not open the network connection.", "无法打开网络连接。");
             }
         }
 
@@ -443,7 +489,7 @@ namespace HowToVibeCoder.Coop
         {
             try
             {
-                if (_discoverySocket != null) return;
+                if (_discoverySocket != null || _gameSocket != null || Role != CoopRole.Offline) return;
                 _discoverySocket = new UdpClient(DiscoveryPort);
                 _discoverySocket.EnableBroadcast = true;
                 _discoverySocket.Client.ReceiveTimeout = 20;
@@ -456,22 +502,34 @@ namespace HowToVibeCoder.Coop
 
         public void ShutdownSession()
         {
-            _running = false;
+            if (Role != CoopRole.Offline)
+                SendCustomPacket(new CoopPacketDto { kind = "bye", playerId = LocalPlayerId }, true);
+            ResetSessionState();
+            SteamCoopTransport.Instance?.LeaveLobby();
+        }
+
+        private void ResetSessionState()
+        {
             try { _gameSocket?.Close(); } catch { }
             try { _discoverySocket?.Close(); } catch { }
             _gameSocket = null;
             _discoverySocket = null;
+            // A receive already in flight can only enqueue into the old room's queue.
+            _incoming = new ConcurrentQueue<(IPEndPoint, CoopPacketDto)>();
             _guestEndpoints.Clear();
             _peerLastSeenTime.Clear();
+            _discoveredHosts.Clear();
             _hostEndpoint = null;
             _hostPlayerId = 0;
-
-            var steam = SteamCoopTransport.Instance;
-            if (steam != null && steam.InSteamLobby)
-            {
-                steam.LeaveLobby();
-            }
-
+            _remoteCarrierId = 0;
+            _steamLobbyId = _steamOwnerId = 0;
+            _nextHelloTime = _syncSendTimer = _beaconTimer = 0f;
+            _localFiredSinceLastSend = false;
+            _statusText = default;
+            GetComponent<CoopWorldSync>()?.ResetSessionState();
+            var local = PlayerFPSController.Instance;
+            local?.ReleaseCarriedPartner(false);
+            local?.SetCarriedByRemotePartner(false, Vector3.zero);
             foreach (var kv in _remoteAvatars)
             {
                 if (kv.Value != null) Destroy(kv.Value.gameObject);
@@ -496,11 +554,7 @@ namespace HowToVibeCoder.Coop
                 IsSpeaking = voice != null && voice.IsLocalSpeaking
             });
 
-            var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                roster[0].DisplayName
-            };
-
+            var seenSteamIds = new HashSet<ulong>();
             foreach (var kv in _remoteAvatars)
             {
                 if (roster.Count >= MaxPlayers) break;
@@ -511,7 +565,7 @@ namespace HowToVibeCoder.Coop
                 string name = string.IsNullOrWhiteSpace(avatar.DisplayName)
                     ? LocalizationDB.FormatT("Напарник #{0}", "Partner #{0}", avatar.PlayerId % 1000)
                     : avatar.DisplayName;
-                seenNames.Add(name);
+                seenSteamIds.Add(avatar.SteamId);
 
                 roster.Add(new CoopLobbyMemberInfo
                 {
@@ -528,24 +582,16 @@ namespace HowToVibeCoder.Coop
             var steam = SteamCoopTransport.Instance;
             if (steam != null && steam.InSteamLobby && roster.Count < MaxPlayers)
             {
-                string[] steamNames = steam.GetMemberNames();
-                if (steamNames != null)
+                foreach (var member in steam.GetLobbyMembers())
                 {
-                    int syntheticIdx = 1;
-                    for (int i = 0; i < steamNames.Length && roster.Count < MaxPlayers; i++)
+                    if (roster.Count >= MaxPlayers) break;
+                    if (member.Id == steam.LocalSteamId || !seenSteamIds.Add(member.Id)) continue;
+                    roster.Add(new CoopLobbyMemberInfo
                     {
-                        string n = steamNames[i];
-                        if (string.IsNullOrWhiteSpace(n) || !seenNames.Add(n)) continue;
-                        roster.Add(new CoopLobbyMemberInfo
-                        {
-                            PlayerId = -(syntheticIdx++),
-                            DisplayName = n,
-                            IsHost = false,
-                            IsLocal = false,
-                            IsDowned = false,
-                            IsSpeaking = false
-                        });
-                    }
+                        PlayerId = -roster.Count,
+                        DisplayName = member.Name,
+                        IsHost = member.Id == steam.LobbyOwnerId
+                    });
                 }
             }
 
@@ -682,7 +728,7 @@ namespace HowToVibeCoder.Coop
         private void SendHelloPacket()
         {
             var player = PlayerFPSController.Instance;
-            SendCustomPacket(new CoopPacketDto
+            var hello = new CoopPacketDto
             {
                 kind = "hello",
                 playerId = LocalPlayerId,
@@ -696,7 +742,12 @@ namespace HowToVibeCoder.Coop
                 downed = player != null && player.IsDowned,
                 boolArg = Role == CoopRole.Host,
                 displayName = GetLocalDisplayName()
-            }, true);
+            };
+            if (Role == CoopRole.Offline && _hostEndpoint != null)
+                SendRawUdp(_hostEndpoint, Encoding.UTF8.GetBytes(JsonUtility.ToJson(hello)));
+            else
+                SendCustomPacket(hello, true);
+            _nextHelloTime = Time.unscaledTime + 1f;
         }
 
         private string GetLocalDisplayName()
@@ -710,26 +761,33 @@ namespace HowToVibeCoder.Coop
             return string.IsNullOrWhiteSpace(machine) ? LocalizationDB.T("Игрок", "Player") : machine;
         }
 
-        private void ReceiveLoop()
+        private void StartReceiver()
         {
-            IPEndPoint any = new IPEndPoint(IPAddress.Any, 0);
-            while (_running && _gameSocket != null)
+            var socket = _gameSocket;
+            var queue = _incoming;
+            new Thread(() => ReceiveLoop(socket, queue)) { IsBackground = true }.Start();
+        }
+
+        private static void ReceiveLoop(UdpClient socket, ConcurrentQueue<(IPEndPoint, CoopPacketDto)> queue)
+        {
+            var any = new IPEndPoint(IPAddress.Any, 0);
+            while (true)
             {
                 try
                 {
-                    byte[] raw = _gameSocket.Receive(ref any);
+                    byte[] raw = socket.Receive(ref any);
                     if (raw == null || raw.Length == 0) continue;
                     string json = Encoding.UTF8.GetString(raw);
                     var dto = JsonUtility.FromJson<CoopPacketDto>(json);
-                    if (!string.IsNullOrEmpty(dto.kind) && dto.playerId != LocalPlayerId)
+                    if (!string.IsNullOrEmpty(dto.kind) && dto.playerId > 0)
                     {
-                        _incoming.Enqueue((new IPEndPoint(any.Address, any.Port), dto));
+                        queue.Enqueue((new IPEndPoint(any.Address, any.Port), dto));
                     }
                 }
-                catch
-                {
-                    if (!_running) break;
-                }
+                catch (ObjectDisposedException) { return; }
+                catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionReset) { }
+                catch (SocketException) { return; }
+                catch (ArgumentException) { } // Malformed JSON datagram.
             }
         }
 
@@ -741,9 +799,27 @@ namespace HowToVibeCoder.Coop
             UpdateVoicePeerPositions();
             PruneStalePeers();
 
-            if (Role == CoopRole.Offline) return;
-
             float dt = GameStateManager.UnscaledStep;
+            TickCliLanSelfTest(dt);
+            if (Role == CoopRole.Offline)
+            {
+                if (_hostEndpoint != null)
+                {
+                    if (Time.unscaledTime >= _joinDeadline)
+                        EndLanJoin(new CoopStatusMessage("Ведущий не ответил. Проверь адрес и попробуй снова.", "The host did not respond. Check the address and try again.", "房主未响应，请检查地址后重试。"));
+                    else if (Time.unscaledTime >= _nextHelloTime)
+                        SendHelloPacket();
+                }
+                return;
+            }
+            if (Role == CoopRole.Guest && _hostPlayerId == 0 && Time.unscaledTime >= _joinDeadline)
+            {
+                ShutdownSession();
+                _statusText = HostDisconnected;
+                return;
+            }
+            if (PlayerFPSController.Instance == null && Time.unscaledTime >= _nextHelloTime)
+                SendHelloPacket();
             _syncSendTimer -= dt;
             if (_syncSendTimer <= 0f)
             {
@@ -760,20 +836,32 @@ namespace HowToVibeCoder.Coop
                     SendDiscoveryBeacon();
                 }
             }
+        }
 
-            TickCliLanSelfTest(dt);
+        private void EndLanJoin(CoopStatusMessage reason)
+        {
+            ResetSessionState();
+            _statusText = reason;
+            GameStateManager.Instance?.RequestBanner(StatusText, 3f);
+        }
+
+        private void SendRoomFull(IPEndPoint endpoint, int playerId)
+        {
+            var full = new CoopPacketDto { kind = "full", playerId = LocalPlayerId, targetPlayerId = playerId };
+            SendRawUdp(endpoint, Encoding.UTF8.GetBytes(JsonUtility.ToJson(full)));
         }
 
         private void UpdateVoicePeerPositions()
         {
             var voice = SteamProximityVoice.Instance;
-            if (voice == null) return;
+            var steam = SteamCoopTransport.Instance;
+            if (voice == null || steam == null || !steam.InSteamLobby) return;
 
             foreach (var kv in _remoteAvatars)
             {
                 var avatar = kv.Value;
                 if (avatar == null) continue;
-                if (avatar.SteamId != 0)
+                if (steam.IsOtherLobbyMember(avatar.SteamId))
                 {
                     voice.UpdatePeerPosition(avatar.SteamId, avatar.transform.position);
                     avatar.SetSpeakingState(voice.IsPeerSpeaking(avatar.SteamId));
@@ -789,7 +877,7 @@ namespace HowToVibeCoder.Coop
             _stalePeerIds.Clear();
             foreach (var kv in _peerLastSeenTime)
             {
-                if (now - kv.Value > 18f)
+                if (now - kv.Value > PeerTimeout)
                 {
                     _stalePeerIds.Add(kv.Key);
                 }
@@ -798,21 +886,35 @@ namespace HowToVibeCoder.Coop
             for (int i = 0; i < _stalePeerIds.Count; i++)
             {
                 int id = _stalePeerIds[i];
-                _peerLastSeenTime.Remove(id);
-                _guestEndpoints.Remove(id);
-                if (_remoteAvatars.TryGetValue(id, out var avatar))
+                if (Role == CoopRole.Guest && id == _hostPlayerId)
                 {
-                    if (avatar != null)
-                    {
-                        if (PlayerFPSController.Instance != null && PlayerFPSController.Instance.CarriedPartner == avatar)
-                        {
-                            avatar.SetCarriedByLocal(false);
-                        }
-                        Destroy(avatar.gameObject);
-                    }
-                    _remoteAvatars.Remove(id);
+                    ShutdownSession();
+                    _statusText = HostDisconnected;
+                    GameStateManager.Instance?.RequestBanner(StatusText, 3f);
+                    return;
                 }
+                RemovePeer(id);
             }
+        }
+
+        private static CoopStatusMessage HostDisconnected => new CoopStatusMessage("Связь с ведущим потеряна. Можно подключиться заново.", "Disconnected from the host. You can join again.", "已与房主断开连接，可重新加入。");
+
+        private void RemovePeer(int id)
+        {
+            _peerLastSeenTime.Remove(id);
+            if (_guestEndpoints.Remove(id))
+                SteamCoopTransport.Instance?.SetLanGuestCount(_guestEndpoints.Count);
+            var local = PlayerFPSController.Instance;
+            if (_remoteCarrierId == id)
+            {
+                local?.SetCarriedByRemotePartner(false, Vector3.zero);
+                _remoteCarrierId = 0;
+            }
+            if (!_remoteAvatars.TryGetValue(id, out var avatar)) return;
+            _remoteAvatars.Remove(id);
+            if (avatar == null) return;
+            if (local != null && local.CarriedPartner == avatar) local.ReleaseCarriedPartner(false);
+            Destroy(avatar.gameObject);
         }
 
         private void ProcessIncomingPackets()
@@ -823,20 +925,54 @@ namespace HowToVibeCoder.Coop
             {
                 var ep = item.ep;
                 var pkt = item.pkt;
-
-                if (pkt.playerId != 0 && pkt.playerId != LocalPlayerId)
+                if (pkt.playerId <= 0 || pkt.playerId == LocalPlayerId) continue;
+                bool presence = pkt.kind == "hello" || pkt.kind == "pose";
+                if (_hostEndpoint != null && !Equals(_hostEndpoint, ep)) continue;
+                if (_hostEndpoint != null && pkt.kind == "full" && pkt.targetPlayerId == LocalPlayerId &&
+                    (_hostPlayerId == 0 || _hostPlayerId == pkt.playerId))
                 {
-                    _peerLastSeenTime[pkt.playerId] = Time.unscaledTime;
-                    _cliLanTestRxPackets++;
+                    EndLanJoin(new CoopStatusMessage("Комната заполнена (3/3).", "Room full (3/3).", "房间已满（3/3）。"));
+                    return;
                 }
-
-                if (Role == CoopRole.Host && pkt.playerId != 0)
+                if (Role == CoopRole.Offline)
                 {
-                    if (ep != null && !_guestEndpoints.ContainsKey(pkt.playerId) && _remoteAvatars.Count < MaxPlayers - 1)
+                    if (_hostEndpoint == null) continue;
+                    if (!presence || !pkt.boolArg) continue;
+                    Role = CoopRole.Guest;
+                    _statusText = new CoopStatusMessage("Подключено к {0}", "Connected to {0}", "已连接到 {0}", _hostEndpoint.Address);
+                }
+                if (Role == CoopRole.Host)
+                {
+                    // A guest never authors the world, even when bridging two transports.
+                    if (pkt.kind == "world" || pkt.kind == "full") continue;
+                    if (presence) pkt.boolArg = false;
+                    if (ep != null)
                     {
-                        _guestEndpoints[pkt.playerId] = ep;
+                        if (_guestEndpoints.TryGetValue(pkt.playerId, out var previous))
+                        {
+                            if (!previous.Equals(ep))
+                            {
+                                // Same player retrying from a fresh ephemeral port.
+                                if (pkt.kind != "hello" || !previous.Address.Equals(ep.Address)) continue;
+                                _guestEndpoints[pkt.playerId] = ep;
+                            }
+                        }
+                        else
+                        {
+                            if (pkt.kind != "hello" || _remoteAvatars.ContainsKey(pkt.playerId)) continue;
+                            if (ConnectedPlayerCount >= MaxPlayers)
+                            {
+                                SendRoomFull(ep, pkt.playerId);
+                                continue;
+                            }
+                            _guestEndpoints.Add(pkt.playerId, ep);
+                            steam?.SetLanGuestCount(_guestEndpoints.Count);
+                        }
+                        pkt.steamId = 0; // LAN peers have no Steam voice session in this room.
                     }
-
+                    else if (_guestEndpoints.ContainsKey(pkt.playerId) ||
+                             (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
+                        continue;
                     // Relay LAN packets to other LAN guests AND to Steam peers if hybrid
                     if (ep != null)
                     {
@@ -861,13 +997,26 @@ namespace HowToVibeCoder.Coop
                     }
                 }
 
-                if (Role == CoopRole.Guest && pkt.boolArg && (pkt.kind == "hello" || pkt.kind == "pose"))
+                if (Role == CoopRole.Guest && pkt.boolArg && presence)
                 {
+                    if (_hostPlayerId != 0 && _hostPlayerId != pkt.playerId) continue;
                     _hostPlayerId = pkt.playerId;
                 }
+                if (pkt.kind == "world" && pkt.playerId != _hostPlayerId) continue;
+                if (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)) continue;
+                _peerLastSeenTime[pkt.playerId] = Time.unscaledTime;
+                _cliLanTestRxPackets++;
 
                 switch (pkt.kind)
                 {
+                    case "bye":
+                        if (_hostEndpoint != null && pkt.playerId == _hostPlayerId)
+                        {
+                            EndLanJoin(HostDisconnected);
+                            return;
+                        }
+                        RemovePeer(pkt.playerId);
+                        break;
                     case "hello":
                     case "pose":
                     {
@@ -940,6 +1089,8 @@ namespace HowToVibeCoder.Coop
                     {
                         if (pkt.targetPlayerId == LocalPlayerId)
                         {
+                            if (!pkt.boolArg && _remoteCarrierId != pkt.playerId) break;
+                            _remoteCarrierId = pkt.boolArg ? pkt.playerId : 0;
                             PlayerFPSController.Instance?.SetCarriedByRemotePartner(pkt.boolArg, new Vector3(pkt.px, pkt.py, pkt.pz));
                         }
                         break;
@@ -1079,6 +1230,9 @@ namespace HowToVibeCoder.Coop
         private void PollDiscoveryBeacon()
         {
             if (Role != CoopRole.Offline || _discoverySocket == null) return;
+            float now = Time.unscaledTime;
+            for (int i = _discoveredHosts.Count - 1; i >= 0; i--)
+                if (now - _discoveredHosts[i].LastSeenTime > 5f) _discoveredHosts.RemoveAt(i);
             try
             {
                 while (_discoverySocket.Available > 0)

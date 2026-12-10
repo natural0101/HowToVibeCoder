@@ -26,6 +26,8 @@ namespace HowToVibeCoder.Coop
     [Serializable]
     public sealed class WorldSnapshotDto
     {
+        public long sequence;
+        public string sceneName;
         public int cash;
         public int seated;
         public bool hasKeycard;
@@ -60,7 +62,7 @@ namespace HowToVibeCoder.Coop
 
         private LanCoopSession _session;
         private float _sendTimer;
-        private int _nextCoderNetId = 100;
+        private long _lastReceivedSequence;
 
         private readonly List<InteractableStation> _waterCoolers = new List<InteractableStation>();
         private readonly Dictionary<int, VibeCoderNPC> _coderLookup = new Dictionary<int, VibeCoderNPC>();
@@ -100,6 +102,15 @@ namespace HowToVibeCoder.Coop
             }
         }
 
+        internal void ResetSessionState()
+        {
+            _lastReceivedSequence = 0;
+            _sendTimer = 0f;
+            _hasBossTarget = false;
+            _coderLookup.Clear();
+            _coolersCached = false;
+        }
+
         private void Update()
         {
             if (_session == null) _session = LanCoopSession.Instance;
@@ -107,6 +118,7 @@ namespace HowToVibeCoder.Coop
 
             if (_session.Role == CoopRole.Host)
             {
+                if (_session.ConnectedPlayerCount < 2) return;
                 _sendTimer -= GameStateManager.UnscaledStep;
                 if (_sendTimer <= 0f)
                 {
@@ -152,7 +164,7 @@ namespace HowToVibeCoder.Coop
         public VibeCoderNPC FindCoderByNetId(int netId)
         {
             if (netId <= 0) return null;
-            if (_coderLookup.TryGetValue(netId, out var cached) && cached != null)
+            if (_coderLookup.TryGetValue(netId, out var cached) && cached != null && cached.isActiveAndEnabled)
             {
                 return cached;
             }
@@ -171,20 +183,20 @@ namespace HowToVibeCoder.Coop
         private void BroadcastWorldSnapshot()
         {
             var gsm = GameStateManager.Instance;
+            if (gsm == null) return;
             var boss = ElevatorBossController.Instance;
             CacheWaterCoolersIfNeeded();
 
-            _outgoingSnapshot.cash = gsm != null ? gsm.Cash : 0;
-            _outgoingSnapshot.seated = gsm != null ? gsm.SeatedCodersCount : 0;
-            _outgoingSnapshot.hasKeycard = gsm != null && gsm.HasElevatorKeycard;
-            _outgoingSnapshot.elevatorRepaired = gsm != null && gsm.ElevatorRepaired;
-            _outgoingSnapshot.wifiActive = gsm != null && gsm.FreeWifiBaitActive;
-            if (gsm != null)
-            {
-                _outgoingSnapshot.baitX = gsm.ActiveBaitPosition.x;
-                _outgoingSnapshot.baitY = gsm.ActiveBaitPosition.y;
-                _outgoingSnapshot.baitZ = gsm.ActiveBaitPosition.z;
-            }
+            _outgoingSnapshot.sequence++;
+            _outgoingSnapshot.sceneName = gameObject.scene.name;
+            _outgoingSnapshot.cash = gsm.Cash;
+            _outgoingSnapshot.seated = gsm.SeatedCodersCount;
+            _outgoingSnapshot.hasKeycard = gsm.HasElevatorKeycard;
+            _outgoingSnapshot.elevatorRepaired = gsm.ElevatorRepaired;
+            _outgoingSnapshot.wifiActive = gsm.FreeWifiBaitActive;
+            _outgoingSnapshot.baitX = gsm.ActiveBaitPosition.x;
+            _outgoingSnapshot.baitY = gsm.ActiveBaitPosition.y;
+            _outgoingSnapshot.baitZ = gsm.ActiveBaitPosition.z;
 
             int coolerMask = 0;
             for (int i = 0; i < _waterCoolers.Count && i < 31; i++)
@@ -216,15 +228,17 @@ namespace HowToVibeCoder.Coop
             }
 
             _outgoingSnapshot.coders.Clear();
+            _coderLookup.Clear();
             var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
+            int highestId = 0;
+            foreach (var npc in coders)
+                if (npc != null) highestId = Mathf.Max(highestId, npc.NetId);
             for (int i = 0; i < coders.Length; i++)
             {
                 var npc = coders[i];
-                if (npc == null) continue;
-                if (npc.NetId <= 0)
-                {
-                    npc.NetId = _nextCoderNetId++;
-                }
+                if (npc == null || npc.NetId <= 0) continue;
+                // After host migration, local spawns can reuse IDs inherited from the old host.
+                if (_coderLookup.ContainsKey(npc.NetId)) npc.NetId = ++highestId;
                 _coderLookup[npc.NetId] = npc;
 
                 Vector3 p = npc.transform.position;
@@ -270,18 +284,24 @@ namespace HowToVibeCoder.Coop
             {
                 return;
             }
-            if (snap == null) return;
+            if (snap == null || snap.coders == null || snap.sequence < 0 || snap.bossPhase < 1 || snap.bossPhase > 3) return;
+            if (!string.IsNullOrEmpty(snap.sceneName) && snap.sceneName != gameObject.scene.name) return;
+            // Legacy hosts send no sequence; accept them until the first sequenced snapshot.
+            if (_lastReceivedSequence > 0 && snap.sequence <= _lastReceivedSequence) return;
+            foreach (var coder in snap.coders)
+            {
+                if (coder.netId <= 0 || coder.speciesIdx < 0 || coder.speciesIdx >= GameStateManager.VibeCoderSpecies.Length) return;
+            }
 
             var gsm = GameStateManager.Instance;
-            if (gsm != null)
-            {
-                gsm.Cash = snap.cash;
-                gsm.SeatedCodersCount = snap.seated;
-                gsm.HasElevatorKeycard = snap.hasKeycard;
-                gsm.ElevatorRepaired = snap.elevatorRepaired;
-                gsm.FreeWifiBaitActive = snap.wifiActive;
-                gsm.ActiveBaitPosition = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
-            }
+            if (gsm == null) return;
+            _lastReceivedSequence = snap.sequence;
+            gsm.Cash = snap.cash;
+            gsm.SeatedCodersCount = snap.seated;
+            gsm.HasElevatorKeycard = snap.hasKeycard;
+            gsm.ElevatorRepaired = snap.elevatorRepaired;
+            gsm.FreeWifiBaitActive = snap.wifiActive;
+            gsm.ActiveBaitPosition = new Vector3(snap.baitX, snap.baitY, snap.baitZ);
 
             ApplyCoolerBitmask(snap.spilledCoolersMask);
             ApplyBossSnapshot(snap);
@@ -355,33 +375,37 @@ namespace HowToVibeCoder.Coop
             }
 
             _seenNetIds.Clear();
-            if (coders != null)
+            for (int i = 0; i < coders.Count; i++)
             {
-                for (int i = 0; i < coders.Count; i++)
+                var c = coders[i];
+                if (!_seenNetIds.Add(c.netId)) continue;
+
+                _coderLookup.TryGetValue(c.netId, out var npc);
+                if (npc != null)
                 {
-                    var c = coders[i];
-                    if (c.netId <= 0) continue;
-                    _seenNetIds.Add(c.netId);
-
-                    if (!_coderLookup.TryGetValue(c.netId, out var npc) || npc == null)
-                    {
-                        var go = new GameObject($"NetVibeCoder_{c.netId}");
-                        npc = go.AddComponent<VibeCoderNPC>();
-                        npc.Initialize(c.speciesIdx, new Vector3(c.px, c.py, c.pz), c.isGuru, c.isEnforcer, c.isShiny);
-                        npc.NetId = c.netId;
-                        _coderLookup[c.netId] = npc;
-                    }
-
-                    // Keep smooth local shoulder carry if this guest is carrying the coder right now
+                    // A guest may already have rolled a different NPC with the same local ID.
                     if (gsm != null && gsm.CarriedCoder == npc) continue;
-
-                    npc.ApplyNetworkSnapshot(
-                        new Vector3(c.px, c.py, c.pz),
-                        c.yaw,
-                        (CoderAIState)Mathf.Clamp(c.state, 0, 6),
-                        c.hp,
-                        c.isShiny);
+                    if (npc.SpeciesIndex != c.speciesIdx || npc.IsGuru != c.isGuru ||
+                        npc.IsEnforcer != c.isEnforcer || (npc.IsShiny && !c.isShiny))
+                    {
+                        npc.gameObject.SetActive(false);
+                        Destroy(npc.gameObject);
+                        npc = null;
+                    }
                 }
+
+                var position = new Vector3(c.px, c.py, c.pz);
+                if (npc == null)
+                {
+                    var go = new GameObject($"NetVibeCoder_{c.netId}");
+                    npc = go.AddComponent<VibeCoderNPC>();
+                    npc.Initialize(c.speciesIdx, position, c.isGuru, c.isEnforcer, c.isShiny);
+                    npc.NetId = c.netId;
+                    _coderLookup[c.netId] = npc;
+                }
+
+                npc.ApplyNetworkSnapshot(position, c.yaw,
+                    (CoderAIState)Mathf.Clamp(c.state, 0, (int)CoderAIState.SeatedAtDesk), c.hp, c.isShiny);
             }
 
             for (int i = 0; i < existing.Length; i++)
@@ -391,6 +415,7 @@ namespace HowToVibeCoder.Coop
                 if (gsm != null && gsm.CarriedCoder == npc) continue;
                 if (npc.NetId <= 0 || !_seenNetIds.Contains(npc.NetId))
                 {
+                    npc.gameObject.SetActive(false);
                     Destroy(npc.gameObject);
                 }
             }

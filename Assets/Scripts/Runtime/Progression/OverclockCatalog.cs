@@ -54,9 +54,9 @@ namespace HowToVibeCoder.Progression
         KnockbackToFreeChair = 1 << 0,   // Versace Buckle: knocked coder flies toward free openspace chair
         BallLightningMode = 1 << 1,      // Short Circuit: shoots ball lightning hitting all puddles & disabling cameras 8s
         RecoilJumpImpulse = 1 << 2,      // Turbo-Caching: empties mag in 0.7s with rocket-jump recoil
-        RicochetBadgeArmorRip = 1 << 3,  // Badge Buckshot: magnetic badges ricochet & strip SB armor
+        RicochetBadgeArmorRip = 1 << 3,  // Badge Buckshot: magnetic badges ricochet & strip SEC armor
         BolasThrowMode = 1 << 4,         // Nylon Net: 12m bolas throw with 2.5s manual cable rewind
-        FaradayEmpCapture = 1 << 5,      // Faraday Cage: disrupts SB electronics & 2x damage vs wet targets
+        FaradayEmpCapture = 1 << 5,      // Faraday Cage: 2x net damage vs targets shocked in puddles
         ArcWhipShock = 1 << 6,           // Electric Whip: belt strike arcs across puddles
         FastPanelBreach = 1 << 7         // KPT-8 Paste: faster electrical panel & hotfix breach
     }
@@ -266,7 +266,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Пряжка от Версаче",
                 NameEn = "Versace Buckle",
                 UpsideRu = "+20% скорости и +15% дальности; сбитый кодер отлетает прямо к свободному креслу.",
-                UpsideEn = "+20% swing speed and +15% reach; knocked coders launch toward a free openspace chair.",
+                UpsideEn = "+20% swing speed and +15% reach. Knock subdued coders toward a free desk chair.",
                 DownsideRu = "",
                 DownsideEn = "",
                 UnlockCost = 1100,
@@ -320,7 +320,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Электрический хлыст",
                 NameEn = "Arc-Whip Belt",
                 UpsideRu = "Щелчок пускает разряд по лужам и глушит толпу в радиусе +40%.",
-                UpsideEn = "Crack discharges across puddles and stuns crowds in +40% radius.",
+                UpsideEn = "+40% reach. Whip water to electrify it, then switch to the net for a faster capture.",
                 DownsideRu = "−20% прямого урона по одиночной цели, +25% пауза между замахами.",
                 DownsideEn = "-20% direct single-target damage, +25% recovery between swings.",
                 UnlockCost = 1350,
@@ -376,7 +376,7 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Термопаста КПТ-8",
                 NameEn = "KPT-8 Thermal Paste",
                 UpsideRu = "На 40% дольше без перегрева и быстрее вскрывает щитки.",
-                UpsideEn = "40% longer runtime before overheat and faster electrical panel breach.",
+                UpsideEn = "-40% heat buildup and faster electrical panel breaches.",
                 DownsideRu = "−30% радиуса электрической дуги по воде.",
                 DownsideEn = "-30% electric arc radius across water puddles.",
                 UnlockCost = 1200,
@@ -403,9 +403,9 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Короткое замыкание",
                 NameEn = "Short Circuit",
                 UpsideRu = "Вместо луча — шаровая молния: бьёт все лужи в комнате и гасит камеры СБ на 8 сек.",
-                UpsideEn = "Fires ball lightning instead of a beam: shocks all room puddles and disables SEC cameras for 8s.",
+                UpsideEn = "Ball lightning electrifies nearby puddles, turns coffee into steam and disables SEC electronics for 8s.",
                 DownsideRu = "Тратит 50% заряда тепла на каждый залп, −35% скорострельности.",
-                DownsideEn = "Consumes 50% heat charge per cast, -35% fire rate.",
+                DownsideEn = "+50 heat per shot and -35% fire rate.",
                 UnlockCost = 1400,
                 Modifiers = new WeaponStatModifiers
                 {
@@ -490,7 +490,7 @@ namespace HowToVibeCoder.Progression
                 UpsideRu = "Высаживает весь магазин за 0.7 сек с отдачей-прыжком (как Special Powder).",
                 UpsideEn = "Dumps the entire magazine in 0.7s with rocket-jump recoil impulse.",
                 DownsideRu = "Перезарядка на 60% дольше, +120% отдачи.",
-                DownsideEn = "+60% longer reload time and +120% recoil kick.",
+                DownsideEn = "+60% reload time and +120% recoil.",
                 UnlockCost = 1400,
                 Modifiers = new WeaponStatModifiers
                 {
@@ -656,9 +656,9 @@ namespace HowToVibeCoder.Progression
                 NameRu = "Клетка Фарадея",
                 NameEn = "Faraday Mesh",
                 UpsideRu = "Глушит дронов СБ и наносит ×2 урон по мокрым целям в лужах.",
-                UpsideEn = "Jams SEC drones and deals 2x damage to wet targets in puddles.",
+                UpsideEn = "Deal double net damage to targets shocked by electrified puddles.",
                 DownsideRu = "−30% радиуса захвата и +40% отката взмаха.",
-                DownsideEn = "-30% capture radius and +40% swing cooldown.",
+                DownsideEn = "-30% capture radius and -30% swing rate.",
                 UnlockCost = 1350,
                 Modifiers = new WeaponStatModifiers
                 {
