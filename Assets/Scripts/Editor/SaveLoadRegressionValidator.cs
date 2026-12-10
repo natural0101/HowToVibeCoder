@@ -6,6 +6,7 @@ using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace HowToVibeCoder.Editor
         private static PlayerFPSController P => PlayerFPSController.Instance;
         private static WeaponSystem W => WeaponSystem.Instance;
         private static ElevatorBossController B => ElevatorBossController.Instance;
-        private static string CheckpointPath => Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+        internal static string CheckpointPath => Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
 
         internal static IDisposable PreserveCheckpointFiles() => new CheckpointScope();
 
@@ -128,6 +129,38 @@ namespace HowToVibeCoder.Editor
             throw new InvalidOperationException("The saved shift did not resume in a fresh scene.");
         }
 
+        private static void VerifyCheckpointRecovery(string save, int victoryCash)
+        {
+            string backup = save + ".bak";
+            byte[] victoryCheckpoint = File.ReadAllBytes(save);
+            G.SetScreen(GameScreen.Pause);
+            Check(GameSaveSystem.SaveNow() && File.ReadAllBytes(backup).SequenceEqual(victoryCheckpoint),
+                "Saving the new shift leaves the completed shift available as a backup");
+
+            var future = JObject.Parse(File.ReadAllText(save));
+            future["Version"] = int.MaxValue;
+            File.WriteAllText(save, future.ToString());
+            byte[] futureBytes = File.ReadAllBytes(save);
+            var pausedShift = G;
+            Check(!GameSaveSystem.LoadNow(), "A newer checkpoint does not silently roll back to an older backup");
+            Check(!GameSaveSystem.SaveNow(), "This build refuses to overwrite a newer checkpoint");
+            Frames(2);
+            Check(G == pausedShift && G.CurrentScreen == GameScreen.Pause && G.Cash == 0 &&
+                File.ReadAllBytes(save).SequenceEqual(futureBytes) && File.ReadAllBytes(backup).SequenceEqual(victoryCheckpoint),
+                "Rejecting a newer checkpoint preserves the paused shift and both files");
+
+            File.WriteAllText(save, "{");
+            var recovered = LoadCheckpoint(loop);
+            Check(recovered.CurrentScreen == GameScreen.Victory && recovered.Verdict == AgentVerdict.Contained &&
+                recovered.Cash == victoryCash, "A truncated primary restores the completed shift from backup");
+            Check(GameSaveSystem.SaveNow() && File.ReadAllBytes(backup).SequenceEqual(victoryCheckpoint),
+                "Saving after recovery repairs the primary without rotating corrupt data into the backup");
+            File.Delete(backup); // Prove the repaired primary loads without a fallback.
+            var primary = LoadCheckpoint(loop);
+            Check(primary.CurrentScreen == GameScreen.Victory && primary.Verdict == AgentVerdict.Contained &&
+                primary.Cash == victoryCash, "The repaired primary independently resumes the same verdict and reward");
+        }
+
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
@@ -141,6 +174,9 @@ namespace HowToVibeCoder.Editor
                 using (PreserveCheckpointFiles())
                 using (loop = new BatchPlayModeLoop())
                 {
+                    string directory = Path.GetDirectoryName(save);
+                    string temporaryPattern = Path.GetFileName(save) + ".*.tmp";
+                    var existingTemporaries = new HashSet<string>(Directory.GetFiles(directory, temporaryPattern));
                     EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                     loop.Enter(); Frames(3); G.StartNewShift(true); Frames(2);
                     G.AddCash(2000);
@@ -156,8 +192,8 @@ namespace HowToVibeCoder.Editor
                     float shift = G.ShiftTimer;
                     Reload();
                     Check(firstCheckpoint.Length > 0 && File.Exists(save + ".bak") &&
-                        File.ReadAllBytes(save + ".bak").SequenceEqual(firstCheckpoint) && !File.Exists(save + ".tmp"),
-                        "Replacing a checkpoint preserved the previous bytes as backup and left no temporary file");
+                        File.ReadAllBytes(save + ".bak").SequenceEqual(firstCheckpoint),
+                        "Replacing a checkpoint retained the previous bytes as backup");
                     Check(G.Cash == savedCash && G.HasWeapon(WeaponType.CaptureNet), "Cash and purchased inventory survived");
                     Check(P.transform.position.y < -3.2f && Mathf.Abs(Mathf.DeltaAngle(P.CurrentYaw, savedYaw)) < .1f &&
                         Mathf.Abs(P.CurrentPitch + 12f) < .1f, "Basement height, yaw and pitch survived");
@@ -234,6 +270,9 @@ namespace HowToVibeCoder.Editor
                         "New game resets money, inventory, contracts and desks");
                     Check(!G.BossDefeated && !G.ElevatorRepaired && B.State == ElevatorBossState.Inactive && P.transform.position.y < -3f,
                         "New game resets boss and returns to ground hall");
+                    VerifyCheckpointRecovery(save, finalCash);
+                    Check(existingTemporaries.SetEquals(Directory.GetFiles(directory, temporaryPattern)) && !File.Exists(save + ".tmp"),
+                        "Successful, rejected and recovery saves left no temporary checkpoints behind");
                 }
                 Check(report.errors.Count == 0 && report.exceptions == 0, "No runtime errors or exceptions");
                 report.status = "PASS";

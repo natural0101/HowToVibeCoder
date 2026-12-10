@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Floor3;
@@ -50,6 +51,43 @@ namespace HowToVibeCoder.Editor
                 label + ": departure scene and controls remain intact");
         }
 
+        private static void CheckAbortedDeparture(string save)
+        {
+            var scene = SceneManager.GetActiveScene();
+            var passenger = P;
+            var screen = G.CurrentScreen;
+            var verdict = G.Verdict;
+            Check(GameSaveSystem.SaveNow(), "Signed departure checkpoint is available before boarding");
+            byte[] checkpoint = File.ReadAllBytes(save);
+            int notifications = 0;
+            void UnexpectedArrival(int floor) => notifications++;
+            GameSaveSystem.OnTravelArrived += UnexpectedArrival;
+            CampaignLiftTransition.OnCompleted += UnexpectedArrival;
+            try
+            {
+                Check(CampaignLiftTransition.TryBegin(2), "Cabin accepts the signed departure");
+                // Invalidate the permit between boarding and the second check at door closure.
+                G.Verdict = AgentVerdict.Pending;
+                Check(!GameSaveSystem.LoadNow(), "Manual load cannot replace a passenger's scene mid-ride");
+                for (int i = 0; CampaignLiftTransition.IsActive && i < 80; i++) Frames(1);
+                Check(!CampaignLiftTransition.IsActive && CampaignLiftTransition.DestinationFloor == 0 &&
+                    !GameSaveSystem.IsTravelPending && !string.IsNullOrEmpty(GameSaveSystem.TravelFailureReason),
+                    "Revoked departure cancels the cabin and clears the travel request");
+                Frames(1);
+                Check(notifications == 0 && SceneManager.GetActiveScene() == scene && P == passenger &&
+                    G.CurrentFloor == 1 && G.CurrentScreen == screen && P.enabled && P.PlayerCamera.enabled &&
+                    WeaponSystem.Instance.enabled && Time.timeScale == 1f,
+                    "Cancelled departure restores controls without replacing the passenger or announcing arrival");
+                Check(checkpoint.SequenceEqual(File.ReadAllBytes(save)), "Cancelled departure leaves the signed checkpoint unchanged");
+            }
+            finally
+            {
+                G.Verdict = verdict;
+                GameSaveSystem.OnTravelArrived -= UnexpectedArrival;
+                CampaignLiftTransition.OnCompleted -= UnexpectedArrival;
+            }
+        }
+
         private static void Ride(int next, string destinationScene)
         {
             int departure = G.CurrentFloor, cash = G.Cash, inventory = G.OwnedWeaponsMask;
@@ -70,7 +108,17 @@ namespace HowToVibeCoder.Editor
                     !GameSaveSystem.IsTravelPending && events.Count == 0, "Scene remains at departure while doors close");
                 Check(!P.enabled && !P.PlayerCamera.enabled && !WeaponSystem.Instance.enabled && Time.timeScale == 0f,
                     "Passenger controls, game camera and clock are suspended");
+                var cabin = UnityEngine.Object.FindFirstObjectByType<CampaignLiftTransition>();
+                var cabinCamera = cabin.GetComponentInChildren<Camera>();
+                Check(cabinCamera && cabinCamera.isActiveAndEnabled && !cabinCamera.targetTexture,
+                    "Cabin camera supplies the passenger view while the gameplay camera is suspended");
                 int frames = 10;
+                while (events.Count == 0 && CampaignLiftTransition.IsActive && frames < 600) { Frames(1); frames++; }
+                Check(events.Count == 1 && events[0] == ("committed", next) &&
+                    SceneManager.GetActiveScene().name == destinationScene && CampaignLiftTransition.IsActive &&
+                    cabinCamera && cabinCamera.isActiveAndEnabled && !P.enabled && !P.PlayerCamera.enabled &&
+                    !WeaponSystem.Instance.enabled && !GameSaveSystem.LoadNow(),
+                    "Destination checkpoint commits behind closed doors without returning input or allowing reload");
                 while (CampaignLiftTransition.IsActive && frames < 600) { Frames(1); frames++; }
                 Check(!CampaignLiftTransition.IsActive && frames >= 125, "Complete physical ride takes at least six seconds and releases transition");
                 Check(events.Count == 2 && events[0] == ("committed", next) && events[1] == ("completed", next),
@@ -81,10 +129,10 @@ namespace HowToVibeCoder.Editor
                 Check(P.enabled && P.PlayerCamera.enabled && WeaponSystem.Instance.enabled && Time.timeScale == 1, "Arrival restores real player, camera and game clock");
                 Check(Vector3.Distance(P.transform.position, new Vector3(0, .05f, 20)) < .5f, "Passenger exits at new floor entrance");
                 Check(G.Cash == cash && G.OwnedWeaponsMask == inventory && Mathf.Abs(P.Health - health) < .1f, "Travel preserves cash, inventory and health");
-                int before = G.GetInstanceID();
-                Check(GameSaveSystem.LoadNow(), "Arrival checkpoint loads");
-                Frames(6);
-                Check(G.GetInstanceID() != before && SceneManager.GetActiveScene().name == destinationScene &&
+                Frames(1); // Destroy is deferred; the cabin must not keep rendering over the released player.
+                Check(!cabinCamera && !cabin, "Completed trip removes its temporary cabin and camera");
+                SaveLoadRegressionValidator.LoadCheckpoint(loop);
+                Check(SceneManager.GetActiveScene().name == destinationScene &&
                     G.CurrentFloor == next && !CampaignLiftTransition.IsActive && !GameSaveSystem.IsTravelPending && events.Count == 2,
                     "Checkpoint reload stays on arrived floor without replaying ride or arrival events");
                 Check(G.Cash == cash && G.OwnedWeaponsMask == inventory && Mathf.Abs(P.Health - health) < .1f,
@@ -100,8 +148,6 @@ namespace HowToVibeCoder.Editor
         {
             BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
-            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json"); var originals = new Dictionary<string, byte[]>();
-            foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
             Application.logMessageReceived += OnLog;
             try
             {
@@ -113,15 +159,17 @@ namespace HowToVibeCoder.Editor
                     Check(prefab && prefab.GetComponentsInChildren<Renderer>(true).Length > 0,
                         "Standalone registry includes cabin geometry: " + model);
                 }
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity");
+                using (SaveLoadRegressionValidator.PreserveCheckpointFiles())
                 using (loop = new BatchPlayModeLoop())
                 {
+                    EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                     loop.Enter(); Frames(4); G.StartNewShift(true); Frames(2);
                     CheckRejected(2, "Unsigned Floor 1 cannot depart");
                     // Signed-report fixture. Boss combat and payout are certified in separate regressions.
                     G.IsFloor2Unlocked = true; G.Verdict = AgentVerdict.Contained; G.BossDefeated = true;
                     G.Cash = 731; G.OwnedWeaponsMask |= (1 << (int)WeaponType.CaptureNet) | (1 << (int)WeaponType.SolderingIron); P.Health = 67;
                     CheckRejected(4, "Even a signed report cannot skip floors");
+                    CheckAbortedDeparture(SaveLoadRegressionValidator.CheckpointPath);
                     Ride(2, "Floor2_HR");
                     CheckRejected(3, "Unsigned Floor 2 cannot depart");
                     Floor2Director.Instance.Verdict = 1; Floor2Director.Instance.Finished = true;
@@ -138,7 +186,6 @@ namespace HowToVibeCoder.Editor
             {
                 AudioListener.volume = 0f;
                 Application.logMessageReceived -= OnLog;
-                foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
                 string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
                 File.WriteAllText(Path.Combine(logDir, "lift-transition-regression.json"), JsonUtility.ToJson(report, true));
                 Debug.Log($"[LiftTransitionRegression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");

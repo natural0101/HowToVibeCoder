@@ -126,6 +126,7 @@ namespace HowToVibeCoder.Editor
         {
             var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int excludedStaticCount = 0;
+            int modelCount = 0;
 
             foreach (string subFolder in ModelFolders)
             {
@@ -175,13 +176,57 @@ namespace HowToVibeCoder.Editor
                     string baseName = sortedNames[i];
                     string unityPath = ToUnityAssetPath(bestByBase[baseName]);
                     var prefab = LoadRequired<GameObject>(unityPath);
+                    ValidateModelBindings(prefab, unityPath);
 
+                    // Keep the shipped short keys, and let callers address the selected sculpt by
+                    // its authored path (e.g. Floor1_AAA/Arch_Detail/porcelain_cup) in a player.
+                    string relativeModel = StripExtension(GetRelativeSubPath(absDir, bestByBase[baseName]));
+                    AddModelKey(registry, seenKeys, $"{subFolder}/{relativeModel}", prefab);
                     AddModelKey(registry, seenKeys, $"{subFolder}/{baseName}", prefab);
                     AddModelKey(registry, seenKeys, baseName, prefab);
+                    modelCount++;
                 }
             }
 
-            Debug.Log($"[GameAssetRegistryBuilder] PopulateModels: kept {registry.ModelEntries.Count / 2} runtime models, excluded {excludedStaticCount} static/unused models.");
+            // These gameplay paths fall back to primitives or omit the prop entirely on a miss.
+            // Check scoped keys, not a leaf lookup that could resolve a different folder.
+            foreach (string key in GameStateManager.WeaponModelNames.Select(name => "Weapons/" + name).Concat(new[]
+            {
+                "Floor1_AAA/intake_folders", "Floor1_AAA/porcelain_cup", "Floor2_CAD/f2_laptop",
+                "Weapons/fps_hands_bare", "Weapons/fps_hands_net", "Weapons/fps_hands_belt",
+                "Weapons/fps_hands_solder", "Weapons/fps_hands_uzi", "Weapons/fps_hands_shotgun"
+            }))
+                if (!seenKeys.Contains(key)) throw new InvalidOperationException($"Missing runtime model: {key}.");
+
+            Debug.Log($"[GameAssetRegistryBuilder] PopulateModels: kept {modelCount} runtime models, excluded {excludedStaticCount} static/unused models.");
+        }
+
+        private static void ValidateModelBindings(GameObject prefab, string path)
+        {
+            // Materials and scripts travel with the prefab, not as loose Resources entries.
+            foreach (var node in prefab.GetComponentsInChildren<Transform>(true))
+                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(node.gameObject) != 0)
+                    throw new InvalidOperationException($"{path}: missing script on {node.name}.");
+
+            foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(true))
+            {
+                Mesh mesh;
+                if (renderer is SkinnedMeshRenderer skin) mesh = skin.sharedMesh;
+                else if (renderer is MeshRenderer) mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
+                else continue;
+                if (!mesh && !renderer.enabled) continue; // Unbound socket/helper, not a surface.
+                if (!mesh) throw new InvalidOperationException($"{path}: missing mesh on {renderer.name}.");
+
+                var slots = renderer.sharedMaterials;
+                if (slots.Length < mesh.subMeshCount)
+                    throw new InvalidOperationException($"{path}: {renderer.name} has {mesh.subMeshCount} submeshes but only {slots.Length} material slots.");
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var material = slots[i];
+                    if (!material || !material.shader || material.shader.name == "Hidden/InternalErrorShader")
+                        throw new InvalidOperationException($"{path}: broken material or shader on {renderer.name}, slot {i}.");
+                }
+            }
         }
 
         /// <summary>
@@ -396,14 +441,35 @@ namespace HowToVibeCoder.Editor
         private static int EnsureVfxShadersAlwaysIncluded()
         {
             string vfxShadersDir = Path.Combine(Application.dataPath, "Shaders", "VFX");
-            if (!Directory.Exists(vfxShadersDir)) return 0;
+
+            // These shaders are bundled by Resources: do not force their variants into GraphicsSettings.
+            foreach (var (key, name) in new[]
+            {
+                ("FpsSkin", "Floor1/FPS Skin"),
+                ("Shaders/AtriumParticles", "NorthLift/Atmosphere"),
+                ("Shaders/BossFresnelShield", "HowToVibeCoder/Boss Fresnel Shield"),
+                ("Shaders/WorldFontDepth", "HowToVibeCoder/WorldFontDepth"),
+                ("Shaders/AviationBeacon", "HowToVibeCoder/AviationBeacon"),
+                ("Shaders/MoscowTwilight", "Skybox/Moscow City Twilight")
+            })
+            {
+                var shader = Resources.Load<Shader>(key);
+                if (!shader || shader.name != name || ShaderUtil.ShaderHasError(shader))
+                    throw new InvalidOperationException($"Missing or invalid shader {name} at Resources/{key}.");
+            }
+            // The window shaft and dust use scene-baked materials, not Resources or Shader.Find.
+            const string godrayPath = "Assets/Shaders/SunsetGodray.shader";
+            if (ShaderUtil.ShaderHasError(LoadRequired<Shader>(godrayPath)))
+                throw new InvalidOperationException("Shader import error: " + godrayPath);
 
             var graphicsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
-            if (graphicsAssets == null || graphicsAssets.Length == 0) return 0;
+            if (graphicsAssets == null || graphicsAssets.Length == 0)
+                throw new InvalidOperationException("Cannot verify standalone shader inclusion: GraphicsSettings is unavailable.");
 
             var serialized = new SerializedObject(graphicsAssets[0]);
             var arrayProp = serialized.FindProperty("m_AlwaysIncludedShaders");
-            if (arrayProp == null || !arrayProp.isArray) return 0;
+            if (arrayProp == null || !arrayProp.isArray)
+                throw new InvalidOperationException("Cannot verify the always-included shader list in GraphicsSettings.");
 
             var existing = new HashSet<Shader>();
             for (int i = 0; i < arrayProp.arraySize; i++)
@@ -413,12 +479,21 @@ namespace HowToVibeCoder.Editor
             }
 
             int added = 0;
+            var requiredNames = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "HowToVibeCoder/VFX/BlackbodyExplosion", "HowToVibeCoder/VFX/RealisticFire",
+                "HowToVibeCoder/VFX/ElectricArc", "HowToVibeCoder/VFX/HexEnergyShield",
+                "HowToVibeCoder/VFX/HologramBubble"
+            };
             string[] shaderFiles = Directory.GetFiles(vfxShadersDir, "*.shader", SearchOption.AllDirectories);
             Array.Sort(shaderFiles, StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < shaderFiles.Length; i++)
             {
                 string unityPath = ToUnityAssetPath(shaderFiles[i]);
                 var shader = LoadRequired<Shader>(unityPath);
+                if (ShaderUtil.ShaderHasError(shader))
+                    throw new InvalidOperationException("Shader import error: " + unityPath);
+                requiredNames.Remove(shader.name);
                 if (existing.Contains(shader)) continue;
 
                 int idx = arrayProp.arraySize;
@@ -427,6 +502,9 @@ namespace HowToVibeCoder.Editor
                 existing.Add(shader);
                 added++;
             }
+
+            if (requiredNames.Count != 0)
+                throw new InvalidOperationException("Missing shaders requested by runtime effects: " + string.Join(", ", requiredNames));
 
             if (added > 0)
             {
