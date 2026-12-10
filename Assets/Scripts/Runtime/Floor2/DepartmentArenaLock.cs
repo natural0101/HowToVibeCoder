@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
@@ -18,11 +20,20 @@ namespace HowToVibeCoder.Floor2
         bool pending, wasActive, restorePending = true;
         PlayerFPSController cachedPlayer;
         CharacterController cachedCapsule;
-        public bool IsSealed { get { if (Gates == null || Gates.Length == 0) return false; foreach (var gate in Gates) if (!gate || !gate.IsClosed) return false; return true; } }
+        readonly List<Bounds> partyCapsules = new List<Bounds>(LanCoopSession.MaxPlayers);
+        public bool IsSealed => GatesAtEnd(false);
         public bool IsClosing => pending;
         bool BossActive => Max ? Max.Active : Leviathan ? Leviathan.Active : Warden && Warden.Active;
         bool BossDefeated => Max ? Max.Defeated : Leviathan ? Leviathan.Defeated : Warden && Warden.Defeated;
         bool Valid { get { if (Footprint == null || Footprint.Length < 3 || Gates == null || Gates.Length == 0) return false; foreach (var gate in Gates) if (!gate || !gate.IsValid) return false; return Max || Leviathan || Warden; } }
+
+        bool GatesAtEnd(bool open)
+        {
+            if (Gates == null || Gates.Length == 0) return false;
+            foreach (var gate in Gates)
+                if (!gate || !(open ? gate.IsOpen : gate.IsClosed)) return false;
+            return true;
+        }
 
         public bool Contains(Vector3 world)
         {
@@ -42,10 +53,13 @@ namespace HowToVibeCoder.Floor2
             if (pending || BossActive || BossDefeated) return;
             var g = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
-            if (!g || g.CurrentScreen != GameScreen.Playing || !player || !Valid) return;
-            if (!Contains(player.transform.position) || Occupied(PlayerCapsule(player)))
+            if (!g || g.CurrentScreen != GameScreen.Playing || !player || player.IsDowned || !Valid) return;
+            if (!CollectPartyBoundsAndCheckInside(player) || Occupied())
             {
-                g.RequestBanner(LocalizationDB.T("Войди на арену и отойди от створок.", "Enter the arena and stand clear of the doors.", "请进入竞技场并远离门扇。"), 3f);
+                var session = LanCoopSession.Instance;
+                g.RequestBanner(session && session.RemoteAvatars.Count > 0
+                    ? LocalizationDB.T("Вся команда должна войти на арену и отойти от створок.", "Everyone must enter the arena and stand clear of the doors.", "所有队员都必须进入竞技场并远离门扇。")
+                    : LocalizationDB.T("Войди на арену и отойди от створок.", "Enter the arena and stand clear of the doors.", "请进入竞技场并远离门扇。"), 3f);
                 return;
             }
             pending = true;
@@ -69,19 +83,38 @@ namespace HowToVibeCoder.Floor2
             return cachedCapsule;
         }
 
-        bool Occupied(CharacterController capsule)
+        // Only spawned partners participate; a reserved lobby slot has no body to lock out.
+        bool CollectPartyBoundsAndCheckInside(PlayerFPSController player)
         {
-            foreach (var gate in Gates) if (gate.Occupied(capsule)) return true;
+            partyCapsules.Clear();
+            var local = PlayerCapsule(player);
+            if (local && local.enabled) partyCapsules.Add(local.bounds);
+            bool inside = Contains(player.transform.position);
+            var session = LanCoopSession.Instance;
+            if (!session || session.RemoteAvatars.Count == 0) return inside;
+            foreach (var partner in session.RemoteAvatars)
+            {
+                if (!partner || !partner.isActiveAndEnabled || partner.gameObject.scene != gameObject.scene) continue;
+                inside &= Contains(partner.transform.position);
+                if (partner.TryGetComponent(out CapsuleCollider body) && body.enabled) partyCapsules.Add(body.bounds);
+            }
+            return inside;
+        }
+
+        bool Occupied()
+        {
+            foreach (var gate in Gates)
+                foreach (var capsule in partyCapsules)
+                    if (gate.Occupied(capsule)) return true;
             return false;
         }
 
-        void Awake() { SetImmediate(true); }
-        void SetImmediate(bool open)
+        void Awake()
         {
             if (Gates == null) return;
             bool moved = false;
             foreach (var gate in Gates)
-                if (gate) moved |= gate.SetPose(open ? 1f : 0f);
+                if (gate) moved |= gate.SetPose(1f);
             if (moved) Physics.SyncTransforms();
         }
 
@@ -91,29 +124,26 @@ namespace HowToVibeCoder.Floor2
             var player = PlayerFPSController.Instance;
             if (!g || !player || !Valid) return;
             bool active = BossActive;
-            bool inside = Contains(player.transform.position);
-            var capsule = PlayerCapsule(player);
-            if (restorePending)
-            {
-                // Legacy saves may contain an active boss with the player outside. Allow re-entry,
-                // never teleport or close a solid leaf through that saved player.
-                SetImmediate(!active || !inside || Occupied(capsule));
-                wasActive = active && IsSealed;
-                restorePending = false;
-            }
-            if (!active && wasActive)
-            {
-                pending = false;
-                wasActive = false;
-                if (g.CurrentScreen != GameScreen.Playing) SetImmediate(true);
-            }
-            if (g.CurrentScreen != GameScreen.Playing) return;
-            if (pending && (!inside || Occupied(capsule))) pending = false;
-            bool close = pending || active && (wasActive || inside && !Occupied(capsule));
+            bool ended = wasActive && !active;
+            wasActive = active;
+            bool playing = g.CurrentScreen == GameScreen.Playing;
+            bool knockout = g.CurrentScreen == GameScreen.Knockout;
+            if (knockout || player.IsDowned || ended) pending = false;
+            if (!playing && !knockout && !restorePending && !ended) return;
+            if (!pending && !active && !restorePending && GatesAtEnd(true)) return;
+
+            bool inside = CollectPartyBoundsAndCheckInside(player);
+            // Touching a sealed gate from inside is not an exit request. A respawn or a
+            // late arrival outside is: reopen, then seal again only after everyone is clear.
+            bool close = (pending || active) && !knockout && !player.IsDowned && inside &&
+                ((active && IsSealed && !restorePending) || !Occupied());
+            if (!close) pending = false;
+            float dt = knockout ? Time.unscaledDeltaTime : Time.deltaTime;
+            if (restorePending || (ended && !playing)) dt = float.PositiveInfinity;
+            restorePending = false;
             bool moved = false;
-            foreach (var gate in Gates) moved |= gate.Advance(!close, Time.deltaTime, capsule);
+            foreach (var gate in Gates) moved |= gate.Advance(!close, dt, partyCapsules);
             if (moved) Physics.SyncTransforms();
-            if (active && IsSealed) wasActive = true;
             if (pending && IsSealed)
             {
                 pending = false;
