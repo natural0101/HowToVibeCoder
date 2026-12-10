@@ -102,17 +102,26 @@ namespace HowToVibeCoder.EnvironmentFX
             body.Sleep(); body.isKinematic=true;
         }
 
-        public static void Blast(Vector3 center,float radius)
+        public static void Blast(Vector3 center, float radius)
         {
-            var seen=new HashSet<Component>();
-            foreach(var col in Physics.OverlapSphere(center,radius,~0,QueryTriggerInteraction.Ignore))
+            if (!(radius > 0f) || float.IsInfinity(radius)) return;
+            var seen = new HashSet<Component>();
+            foreach (var col in Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore))
             {
-                var point=col.bounds.ClosestPoint(center);
-                var dir=(col.bounds.center-center).normalized;
-                var prop=col.GetComponentInParent<DestructibleOfficeProp>();
-                if(prop && seen.Add(prop)) prop.Scatter(point,dir,Mathf.Lerp(6,2,Vector3.Distance(point,center)/radius));
-                var glass=col.GetComponentInParent<BreakableGlassPanel>();
-                if(glass && seen.Add(glass)) glass.Shatter(point,dir);
+                var prop = col.GetComponentInParent<DestructibleOfficeProp>();
+                var glass = col.GetComponentInParent<BreakableGlassPanel>();
+                if (!prop && !glass) continue;
+
+                // World AABBs include empty space around rotated panes and furniture.
+                // ClosestPoint is supported only on primitives and convex meshes.
+                bool supportsClosestPoint = col is BoxCollider || col is SphereCollider ||
+                    col is CapsuleCollider || (col is MeshCollider mesh && mesh.convex);
+                var point = supportsClosestPoint ? col.ClosestPoint(center) : col.bounds.ClosestPoint(center);
+                var dir = (col.bounds.center - center).normalized;
+                if (prop && seen.Add(prop))
+                    prop.Scatter(point, dir, Mathf.Lerp(6f, 2f, Vector3.Distance(point, center) / radius));
+                if (glass && seen.Add(glass))
+                    glass.Shatter(point, dir);
             }
         }
     }

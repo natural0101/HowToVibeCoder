@@ -31,11 +31,11 @@ namespace HowToVibeCoder.EnvironmentFX
             float dmg = Mathf.Max(info.Amount, 12f);
             _health -= dmg;
 
-            Vector3 hitPt = info.HitPoint.sqrMagnitude > 0.0001f ? info.HitPoint : transform.position;
             Vector3 hitDir = info.HitDirection.sqrMagnitude > 0.0001f ? info.HitDirection.normalized : transform.forward;
 
             if (_health > 0f)
             {
+                Vector3 hitPt = PaneHitPoint(info.HitPoint);
                 var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
                 audio?.PlaySfxAtPoint("glass_break", hitPt, 0.60f, UnityEngine.Random.Range(1.25f, 1.42f));
                 var pane = Intact ? Intact.GetComponentInChildren<Renderer>() : GetComponentInChildren<Renderer>();
@@ -43,13 +43,21 @@ namespace HowToVibeCoder.EnvironmentFX
                 return true;
             }
 
-            Shatter(hitPt, hitDir, 6.8f);
+            Shatter(info.HitPoint, hitDir, 6.8f);
             return true;
+        }
+
+        private Vector3 PaneHitPoint(Vector3 worldPoint)
+        {
+            var pane = Intact ? Intact.GetComponentInChildren<BoxCollider>() : null;
+            if (!pane) pane = GetComponent<BoxCollider>();
+            return pane && pane.enabled ? pane.ClosestPoint(worldPoint) : worldPoint;
         }
 
         public void Shatter(Vector3 hitWorldPoint, Vector3 impactDirection, float impulse = 6.8f)
         {
             if (broken) return;
+            hitWorldPoint = PaneHitPoint(hitWorldPoint);
             broken = true;
             Vector3 dir = impactDirection.sqrMagnitude > 0.0001f ? impactDirection.normalized : transform.forward;
 
@@ -59,18 +67,20 @@ namespace HowToVibeCoder.EnvironmentFX
                 var intactRend = Intact.GetComponentInChildren<Renderer>(true);
                 if (intactRend != null) glassMat = intactRend.sharedMaterial;
                 Intact.SetActive(false);
+                // MeetingGlass can keep its solid pane collider on the panel root.
+                if (TryGetComponent<BoxCollider>(out var rootPane) && !rootPane.isTrigger)
+                    rootPane.enabled = false;
             }
             else
             {
+                var fractureRoot = Fracture ? Fracture.transform : null;
                 foreach (var col in GetComponentsInChildren<Collider>(true))
-                    if (col != null) col.enabled = false;
+                    if (!fractureRoot || !col.transform.IsChildOf(fractureRoot)) col.enabled = false;
                 foreach (var rend in GetComponentsInChildren<Renderer>(true))
                 {
-                    if (rend != null)
-                    {
-                        if (glassMat == null) glassMat = rend.sharedMaterial;
-                        rend.enabled = false;
-                    }
+                    if (fractureRoot && rend.transform.IsChildOf(fractureRoot)) continue;
+                    if (glassMat == null) glassMat = rend.sharedMaterial;
+                    rend.enabled = false;
                 }
             }
 
@@ -98,7 +108,7 @@ namespace HowToVibeCoder.EnvironmentFX
                     body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
                     body.AddTorque(UnityEngine.Random.insideUnitSphere * (shardImpulse * 3.2f), ForceMode.VelocityChange);
                     if (Application.isPlaying)
-                        RetireShard(shard);
+                        RetireShard(body);
                 }
             }
 
@@ -171,16 +181,19 @@ namespace HowToVibeCoder.EnvironmentFX
                 body.AddForce(vel, ForceMode.VelocityChange);
                 body.AddTorque(UnityEngine.Random.insideUnitSphere * 16f, ForceMode.VelocityChange);
 
-                RetireShard(shardGo.transform);
+                RetireShard(body);
             }
         }
 
-        private void RetireShard(Transform shard)
+        private void RetireShard(Rigidbody body)
         {
-            // Detached bodies must expire even if disabling the panel stops its coroutine.
-            Destroy(shard.gameObject, ShardHoldTime + ShardShrinkTime);
+            // Only the visual shrinks. Both deadlines survive deactivation of the panel.
+            foreach (var col in body.GetComponentsInChildren<Collider>())
+                Destroy(col, ShardHoldTime);
+            Destroy(body, ShardHoldTime);
+            Destroy(body.gameObject, ShardHoldTime + ShardShrinkTime);
             if (gameObject.activeInHierarchy)
-                StartCoroutine(ShrinkShard(shard));
+                StartCoroutine(ShrinkShard(body.transform));
         }
 
         private static IEnumerator ShrinkShard(Transform shard)
