@@ -74,6 +74,8 @@ namespace HowToVibeCoder.Entities
         private float _raidCooldown;
         private const float BreachWarningSeconds = .8f;
         private float _breachElapsed;
+        private int _breachEntrances = -1;
+        private float _guruSpawnRetry;
         private readonly AttackWindupCue _serviceWarning = new();
         private readonly AttackWindupCue _westWarning = new();
         private float _fieldSupport;
@@ -95,9 +97,8 @@ namespace HowToVibeCoder.Entities
 
         public void RestoreState(SavedThreats saved)
         {
-            ResetBreachWarning();
-            _raid.Clear();
-            Guru = null;
+            DespawnFloorThreats();
+            _guruSpawnRetry = 0f;
             GuruDefeated = saved?.GuruDefeated ?? false;
             DefenseWaves = Mathf.Clamp(saved?.DefenseWaves ?? 0, 0, 2);
             _raidCooldown = Mathf.Max(0f, saved?.RaidCooldown ?? 0f);
@@ -107,8 +108,9 @@ namespace HowToVibeCoder.Entities
 
         public void RegisterRestoredActor(VibeCoderNPC npc)
         {
+            if (!npc) return;
             if (npc.IsGuru) Guru = npc;
-            if (npc.IsEnforcer) _raid.Add(npc);
+            if (npc.IsEnforcer && !_raid.Contains(npc)) _raid.Add(npc);
         }
         public void FieldWork() => _fieldSupport = 45;
         public InteractableStation[] CommissionStations;
@@ -125,45 +127,52 @@ namespace HowToVibeCoder.Entities
 
         public void Commission(InteractableStation station) { }
 
-        private void Awake() => Instance = this;
+        private void Awake()
+        {
+            if (Instance && Instance != this)
+            {
+                enabled = false;
+                Destroy(this);
+                return;
+            }
+            Instance = this;
+        }
         private void OnDisable() => ResetBreachWarning();
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnDestroy()
+        {
+            DespawnFloorThreats();
+            if (Instance == this) Instance = null;
+        }
 
         private void Update()
         {
             var state = GameStateManager.Instance;
-            if (!state || state.CurrentScreen != GameScreen.Playing || state.IsFloor2Unlocked)
+            if (state && (state.IsFloor2Unlocked || state.CurrentFloor != 1))
             {
-                _serviceWarning.Hide();
-                _westWarning.Hide();
+                if (Guru || _raid.Count > 0 || _breachEntrances != -1) DespawnFloorThreats();
+                return;
+            }
+            if (!VibeCoderManager.CanPopulateFloor(state) || state.CurrentScreen != GameScreen.Playing || Time.deltaTime <= 0f)
+            {
+                if (_breachEntrances != -1) ResetBreachWarning();
                 return;
             }
             float dt = Time.deltaTime;
             _fieldSupport = Mathf.Max(0f, _fieldSupport - dt);
-            _raidCooldown = Mathf.Max(0, _raidCooldown - dt);
-            if (state.ActiveContractIndex != 3) DefenseWaves = 0;
-            bool securityDue = state.SecurityLevel >= 45 && _raidCooldown == 0;
-            bool defenseDue = state.ActiveContractIndex == 3 &&
-                (DefenseWaves == 0 || (DefenseWaves == 1 && state.DefenseElapsed >= 22));
-            if (BreachReady(securityDue || defenseDue, state.WestUnlocked, dt))
-            {
-                if (securityDue)
-                {
-                    SpawnRaid(state.SecurityLevel >= 75 ? 3 : 2);
-                    _raidCooldown = 65;
-                }
-                if (defenseDue)
-                {
-                    SpawnRaid(2);
-                    DefenseWaves++;
-                }
-            }
+            _raid.RemoveAll(guard => !guard);
+            UpdateRaids(state, dt);
+            _guruSpawnRetry = Mathf.Max(0f, _guruSpawnRetry - dt);
             int players = EconomyProgressionConfig.GetPlayerCount();
             int guruCashThreshold = EconomyProgressionConfig.GetGuruSpawnCashThreshold(players);
-            if (state.EastUnlocked && !Guru && !GuruDefeated &&
+            if (_guruSpawnRetry == 0f && state.EastUnlocked && !Guru && !GuruDefeated &&
                 (state.CompletedContracts >= EconomyProgressionConfig.GuruSpawnContractsRequired || state.TotalEarned >= guruCashThreshold))
             {
-                Guru = Spawn("Гуру Табсора", 11, new Vector3(-15,0,7), true, false);
+                if (!VibeCoderManager.TryFindSpawnPosition(new Vector3(-15,0,7), out var position))
+                {
+                    _guruSpawnRetry = 1f;
+                    return;
+                }
+                Guru = Spawn("Гуру Табсора", 11, position, true, false);
                 state.RequestBanner(LocalizationDB.T(
                     "ГУРУ ТАБСОРА: Я СОБРАЛ СЕРВИС ЗА 2 ЧАСА НА ПРОМПТАХ! СЧЁТ ЗА ОБЛАКО — $50,000!",
                     "TABSOR GURU: I BUILT A SERVICE IN 2 HOURS WITH PROMPTS! MY CLOUD BILL IS $50,000!"), 6);
@@ -173,29 +182,54 @@ namespace HowToVibeCoder.Entities
         private static bool IsSealed(Transform door) =>
             door && SynergyReactions.Instance && SynergyReactions.Instance.IsDoorWelded(door.gameObject);
 
-        private bool BreachReady(bool raidDue, bool westUnlocked, float dt)
+        private void UpdateRaids(GameStateManager state, float dt)
         {
-            if (!raidDue)
+            _raidCooldown = Mathf.Max(0f, _raidCooldown - dt);
+            if (state.ActiveContractIndex != 3) DefenseWaves = 0;
+            bool securityDue = state.SecurityLevel >= 45 && _raidCooldown == 0f;
+            bool defenseDue = state.ActiveContractIndex == 3 &&
+                (DefenseWaves == 0 || (DefenseWaves == 1 && state.DefenseElapsed >= 22));
+            if (!securityDue && !defenseDue)
             {
-                if (_breachElapsed > 0f) ResetBreachWarning();
-                return false;
+                if (_breachEntrances != -1) ResetBreachWarning();
+                return;
             }
-            if (dt <= 0f) return false;
-            _breachElapsed += dt;
-            if (_breachElapsed >= BreachWarningSeconds)
+
+            Transform west = state.WestUnlocked ? WestServiceDoor : null;
+            bool westWelded = IsSealed(west), serviceWelded = IsSealed(ServiceDoor);
+            Transform service = serviceWelded ? null : ServiceDoor;
+            if (westWelded) west = null;
+            int entrances = (service ? 1 : 0) | (west ? 2 : 0);
+            if (_breachEntrances != entrances)
             {
+                // A newly available door must show its own full warning before anyone exits.
                 ResetBreachWarning();
-                return true;
+                _breachEntrances = entrances;
+                if (entrances == 0 && (westWelded || serviceWelded))
+                    state.RequestBanner(LocalizationDB.T(
+                        "Пайка шлюза: дверь СБ заварена — рейд задержан!",
+                        "Airlock welded: SEC door sealed — raid delayed!"), 3.2f);
             }
-            float progress = _breachElapsed / BreachWarningSeconds;
-            ShowBreachWarning(_serviceWarning, ServiceDoor, progress);
-            ShowBreachWarning(_westWarning, westUnlocked ? WestServiceDoor : null, progress);
-            return false;
+            if (entrances == 0) return;
+            _breachElapsed += dt;
+            if (_breachElapsed < BreachWarningSeconds)
+            {
+                float progress = _breachElapsed / BreachWarningSeconds;
+                ShowBreachWarning(_serviceWarning, service, progress);
+                ShowBreachWarning(_westWarning, west, progress);
+                return;
+            }
+            ResetBreachWarning();
+            // Coincident triggers get separate warnings; a blocked doorway consumes neither trigger.
+            int count = !defenseDue && state.SecurityLevel >= 75 ? 3 : 2;
+            if (!TrySpawnRaid(count, service, west, serviceWelded || westWelded)) return;
+            if (defenseDue) DefenseWaves++;
+            else _raidCooldown = 65f;
         }
 
         private void ShowBreachWarning(AttackWindupCue cue, Transform door, float progress)
         {
-            if (!door || IsSealed(door))
+            if (!door)
             {
                 cue.Hide();
                 return;
@@ -209,6 +243,7 @@ namespace HowToVibeCoder.Entities
         private void ResetBreachWarning()
         {
             _breachElapsed = 0f;
+            _breachEntrances = -1;
             _serviceWarning.Hide();
             _westWarning.Hide();
         }
@@ -217,64 +252,52 @@ namespace HowToVibeCoder.Entities
         {
             var npc = new GameObject(name).AddComponent<VibeCoderNPC>();
             npc.Initialize(species, position, guru, security);
-            if (guru || security)
-            {
-                float hpScale = EconomyProgressionConfig.GetEnemyHpScale();
-                npc.MaxHealth *= hpScale;
-                npc.Health = npc.MaxHealth;
-            }
+            InitializeThreatHealth(npc);
             return npc;
         }
 
-        private void SpawnRaid(int count)
+        internal static void InitializeThreatHealth(VibeCoderNPC npc)
+        {
+            if (!npc.IsGuru && !npc.IsEnforcer) return;
+            npc.MaxHealth *= EconomyProgressionConfig.GetEnemyHpScale();
+            npc.Health = npc.MaxHealth;
+        }
+
+        private static bool TryFindDoorExit(Transform door, float offset, out Vector3 position)
+        {
+            position = default;
+            return door && VibeCoderManager.TryFindSpawnPosition(
+                door.position + door.forward * 1.3f + door.right * offset, out position);
+        }
+
+        private bool TrySpawnRaid(int count, Transform service, Transform west, bool doorWelded)
         {
             int players = EconomyProgressionConfig.GetPlayerCount();
             int scaledCount = Mathf.Clamp(Mathf.RoundToInt(count * EconomyProgressionConfig.GetSpawnScale(players)), count, 6);
             int spawned = 0;
-            int blockedByWeld = 0;
             for (int i = 0; i < scaledCount; i++)
             {
-                Transform door = i == 0 && GameStateManager.Instance.WestUnlocked ? WestServiceDoor : ServiceDoor;
-                if (IsSealed(door))
-                {
-                    Transform altDoor = door == WestServiceDoor ? ServiceDoor : (GameStateManager.Instance.WestUnlocked ? WestServiceDoor : null);
-                    if (altDoor != null && !IsSealed(altDoor))
-                    {
-                        door = altDoor;
-                    }
-                    else
-                    {
-                        blockedByWeld++;
-                        continue;
-                    }
-                }
-                if (door == null) continue;
-                Vector3 position = door.position + door.forward * 1.3f + door.right * ((i - (scaledCount - 1) * 0.5f) * 0.65f);
+                float offset = (i - (scaledCount - 1) * .5f) * .65f;
+                if (!TryFindDoorExit(i == 0 ? west : service, offset, out var position) &&
+                    !TryFindDoorExit(i == 0 ? service : west, offset, out position)) continue;
                 _raid.Add(Spawn("СБ: группа задержания", 9, position, false, true));
                 spawned++;
             }
 
-            if (spawned == 0 && blockedByWeld > 0)
-            {
-                _raidCooldown = Mathf.Max(_raidCooldown, 12f);
-                GameStateManager.Instance.RequestBanner(LocalizationDB.T(
-                    "Пайка шлюза: дверь СБ заварена — рейд задержан!",
-                    "Airlock welded: SEC door sealed — raid delayed!"), 3.2f);
-                return;
-            }
-
-            if (blockedByWeld > 0)
+            if (spawned == 0) return false;
+            if (doorWelded && spawned < scaledCount)
             {
                 GameStateManager.Instance.RequestBanner(LocalizationDB.T(
                     "Пайка шлюза задержала часть рейда СБ! Отбейся или вызови Крышу [P].",
                     "Welded door blocked part of the SEC raid! Fight them off or call your Roof [P]."), 3.2f);
             }
-            else if (spawned > 0)
+            else
             {
                 GameStateManager.Instance.RequestBanner(LocalizationDB.T(
                     "Служебный вход: рейд СБ! Отбейся или вызови Крышу [P].",
                     "Service entrance: Security raid! Fight them off or call your Roof [P]."));
             }
+            return true;
         }
 
         public void Defeated(VibeCoderNPC npc)
@@ -316,6 +339,17 @@ namespace HowToVibeCoder.Entities
                 if (guard) { guard.gameObject.SetActive(false); Destroy(guard.gameObject); }
             _raid.Clear();
             _raidCooldown = 65;
+        }
+
+        private void DespawnFloorThreats()
+        {
+            ClearRaid();
+            if (Guru)
+            {
+                Guru.gameObject.SetActive(false);
+                Destroy(Guru.gameObject);
+                Guru = null;
+            }
         }
 
         public void Hotfix()

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace HowToVibeCoder.Entities
 {
     /// <summary>
-    /// Enforces the strict Floor 1 cap of maximum 3 active Bug Frogs spawned from the 3 vent mouths.
+    /// Spawns Floor 1 frogs from the three vents, within the current party's floor and concurrent limits.
     /// </summary>
     public sealed class BugFrogManager : MonoBehaviour
     {
@@ -38,17 +38,26 @@ namespace HowToVibeCoder.Entities
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                enabled = false;
+                Destroy(this);
                 return;
             }
             Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var frog in _frogs)
+                if (frog) { frog.gameObject.SetActive(false); Destroy(frog.gameObject); }
+            if (Instance == this) Instance = null;
         }
 
         private void Update()
         {
             if (LevelDesignStageConfig.HideAllCharacters) return;
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
+            if (gsm == null || gsm.CurrentFloor != 1 || gsm.CurrentScreen != GameScreen.Playing ||
+                CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return;
 
             _frogs.RemoveAll(f => f == null);
             int players = EconomyProgressionConfig.GetPlayerCount();
@@ -102,7 +111,11 @@ namespace HowToVibeCoder.Entities
                     direction = Quaternion.Euler(0f, (step % 8) * 45f, 0f) * Vector3.forward;
                     landing = mouth + direction * (step < 8 ? 0.6f : 1.6f);
                     Vector3 center = landing + Vector3.up * 0.4f;
-                    if (!Physics.CheckCapsule(center - direction * EmergenceDistance,
+                    // The outer fallback must not put a catchable frog on the far side of a blocked vent exit.
+                    if (step >= 8 && Physics.CheckCapsule(mouth + direction * 0.6f + Vector3.up * 0.4f,
+                        center, 0.32f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.Raycast(landing + Vector3.up * 0.08f, Vector3.down, 0.16f, ~0, QueryTriggerInteraction.Ignore) &&
+                        !Physics.CheckCapsule(center - direction * EmergenceDistance,
                         center + Vector3.up * EmergenceHeight, 0.32f, ~0, QueryTriggerInteraction.Ignore))
                         return true;
                 }
