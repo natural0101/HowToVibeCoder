@@ -20,14 +20,19 @@ namespace HowToVibeCoder.Coop
 
         private const int ChannelJson = 0;
         private const int ChannelVoice = 1;
-        private const int MaxPacketsPerChannelPerFrame = 64;
-        private const int MaxPacketBufferSize = 262144;
+        private const int MaxPacketsPerChannelPerFrame = 16;
+        private const int MaxUnreliablePacketBytes = 1200;
+        internal const int MaxVoicePacketBytes = 64 * 1024;
+        private const int MaxRoomAttempts = 3;
+        private const float RoomTimeoutSeconds = 15f;
+        private static readonly UTF8Encoding PacketEncoding = new UTF8Encoding(false, true);
 
         public bool IsSteamAvailable { get; private set; }
         public bool InSteamLobby { get; private set; }
         public bool IsLobbyOwner => InSteamLobby && LobbyOwnerId != 0 && LobbyOwnerId == LocalSteamId;
         public ulong LobbyOwnerId { get; private set; }
         public bool IsRoomPending => _requestedRoom.HasValue;
+        internal bool IsCreatingRoom => _requestedRoom == 0;
         public ulong CurrentLobbyId { get; private set; }
         public ulong LocalSteamId { get; private set; }
         public string LocalSteamName { get; private set; } = string.Empty;
@@ -46,9 +51,10 @@ namespace HowToVibeCoder.Coop
 
         // Only one native operation at a time; null = no room, zero = create, otherwise join by ID.
         private ulong? _requestedRoom;
+        private int _roomAttempts;
+        private float _nextRoomAttemptAt;
         private RoomOperation _inFlight;
-        private ulong _unclaimedLobby;
-        private readonly List<IDisposable> _roomCallbacks = new List<IDisposable>();
+        private readonly HashSet<ulong> _enteredLobbies = new HashSet<ulong>();
 
         private sealed class RoomOperation
         {
@@ -62,12 +68,13 @@ namespace HowToVibeCoder.Coop
 
         private Callback<SteamServersDisconnected_t> _cbDisconnected;
         private Callback<GameLobbyJoinRequested_t> _cbGameLobbyJoinRequested;
+        private Callback<LobbyEnter_t> _cbLobbyEnter;
         private Callback<LobbyChatUpdate_t> _cbLobbyChatUpdate;
         private Callback<P2PSessionRequest_t> _cbP2PSessionRequest;
         private Callback<P2PSessionConnectFail_t> _cbP2PSessionConnectFail;
 
-        private byte[] _jsonRecvBuffer = new byte[16384];
-        private byte[] _voiceRecvBuffer = new byte[16384];
+        private readonly byte[] _jsonRecvBuffer = new byte[LanCoopSession.MaxJsonPacketBytes];
+        private readonly byte[] _voiceRecvBuffer = new byte[MaxVoicePacketBytes];
 
         private readonly List<ulong> _otherMemberIds = new List<ulong>(3);
         private readonly List<(ulong Id, string Name)> _members = new List<(ulong, string)>(3);
@@ -174,7 +181,8 @@ namespace HowToVibeCoder.Coop
                 if (_steamInitialized)
                 {
                     DisposeCallbacks();
-                    SteamAPI.Shutdown();
+                    try { SteamAPI.Shutdown(); }
+                    catch (Exception shutdownError) { Debug.LogWarning($"[SteamCoopTransport] Steam shutdown: {shutdownError.Message}"); }
                 }
                 _steamInitialized = false;
                 IsSteamAvailable = false;
@@ -187,6 +195,7 @@ namespace HowToVibeCoder.Coop
         {
             _cbDisconnected = Callback<SteamServersDisconnected_t>.Create(OnSteamDisconnected);
             _cbGameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnGameLobbyJoinRequested);
+            _cbLobbyEnter = Callback<LobbyEnter_t>.Create(OnNativeLobbyEnter);
             _cbLobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
             _cbP2PSessionRequest = Callback<P2PSessionRequest_t>.Create(OnP2PSessionRequest);
             _cbP2PSessionConnectFail = Callback<P2PSessionConnectFail_t>.Create(OnP2PSessionConnectFail);
@@ -224,9 +233,11 @@ namespace HowToVibeCoder.Coop
 
             if (IsLobbyOwner || _requestedRoom == 0) return;
             if (InSteamLobby) LeaveLobby();
+            if (_inFlight != null) _inFlight.Cancelled = true;
             _roomCapacity = Mathf.Clamp(maxMembers, 1, LanCoopSession.MaxPlayers);
             _lastStatus = new CoopStatusMessage("Создаём комнату Steam для друзей…", "Creating a Steam room for friends…", "正在创建 Steam 好友房间…");
             _requestedRoom = 0;
+            _roomAttempts = 0;
             StartRequestedRoom();
         }
 
@@ -246,19 +257,23 @@ namespace HowToVibeCoder.Coop
 
             if (CurrentLobbyId == lobbyId || _requestedRoom == lobbyId) return;
             if (InSteamLobby) LeaveLobby();
+            if (_inFlight != null) _inFlight.Cancelled = true;
             _pendingOpenInviteOverlay = false;
             _roomCapacity = LanCoopSession.MaxPlayers;
             _lastStatus = new CoopStatusMessage("Подключаемся к комнате Steam…", "Joining the Steam room…", "正在加入 Steam 房间…");
             _requestedRoom = lobbyId;
+            _roomAttempts = 0;
             StartRequestedRoom();
         }
 
         private void StartRequestedRoom()
         {
-            ReleaseUnclaimedLobby();
-            if (!_requestedRoom.HasValue || _inFlight != null) return;
-            var operation = new RoomOperation { Target = _requestedRoom.Value, Deadline = Time.realtimeSinceStartup + 15f };
+            if (!_requestedRoom.HasValue || _inFlight != null || _shuttingDown) return;
+            float now = Time.realtimeSinceStartup;
+            if (now < _nextRoomAttemptAt) return;
+            var operation = new RoomOperation { Target = _requestedRoom.Value, Deadline = now + RoomTimeoutSeconds };
             _inFlight = operation;
+            _roomAttempts++;
             try
             {
                 bool creating = operation.Target == 0;
@@ -267,16 +282,17 @@ namespace HowToVibeCoder.Coop
                     : SteamMatchmaking.JoinLobby(new CSteamID(operation.Target));
                 if (handle == SteamAPICall_t.Invalid)
                 {
-                    FinishRoomRequest(operation, 0);
+                    FinishRoomRequest(operation, 0, retryable: true);
                     return;
                 }
 
                 if (creating)
                 {
                     var result = CallResult<LobbyCreated_t>.Create((cb, failed) =>
-                        FinishRoomRequest(operation, !failed && cb.m_eResult == EResult.k_EResultOK ? cb.m_ulSteamIDLobby : 0));
+                        FinishRoomRequest(operation, !failed && cb.m_eResult == EResult.k_EResultOK ? cb.m_ulSteamIDLobby : 0,
+                            retryable: failed || cb.m_eResult == EResult.k_EResultBusy || cb.m_eResult == EResult.k_EResultTimeout ||
+                                cb.m_eResult == EResult.k_EResultNoConnection || cb.m_eResult == EResult.k_EResultServiceUnavailable));
                     operation.Callback = result;
-                    _roomCallbacks.Add(result);
                     result.Set(handle);
                 }
                 else
@@ -286,10 +302,10 @@ namespace HowToVibeCoder.Coop
                         var response = (EChatRoomEnterResponse)cb.m_EChatRoomEnterResponse;
                         FinishRoomRequest(operation,
                             !failed && response == EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess ? cb.m_ulSteamIDLobby : 0,
-                            !failed && response == EChatRoomEnterResponse.k_EChatRoomEnterResponseFull);
+                            !failed && response == EChatRoomEnterResponse.k_EChatRoomEnterResponseFull,
+                            retryable: failed || response == EChatRoomEnterResponse.k_EChatRoomEnterResponseError);
                     });
                     operation.Callback = result;
-                    _roomCallbacks.Add(result);
                     result.Set(handle);
                 }
             }
@@ -312,16 +328,10 @@ namespace HowToVibeCoder.Coop
             if (!InSteamLobby && !IsRoomPending) return;
             if (_inFlight != null) _inFlight.Cancelled = true;
             _requestedRoom = null;
-            ReleaseUnclaimedLobby();
-            if (!IsSteamAvailable)
-            {
-                ResetLobbyState();
-                return;
-            }
-
+            ReleaseUnclaimedLobbies();
             try
             {
-                if (InSteamLobby && CurrentLobbyId != 0)
+                if (IsSteamAvailable && InSteamLobby && CurrentLobbyId != 0)
                 {
                     for (int i = 0; i < _otherMemberIds.Count; i++)
                     {
@@ -335,7 +345,7 @@ namespace HowToVibeCoder.Coop
                         }
                     }
 
-                    SteamMatchmaking.LeaveLobby(new CSteamID(CurrentLobbyId));
+                    LeaveNativeLobby(CurrentLobbyId);
                 }
             }
             catch (Exception ex)
@@ -381,12 +391,13 @@ namespace HowToVibeCoder.Coop
 
         public void BroadcastJson(string json, bool reliable = false)
         {
-            if (!IsSteamAvailable || !InSteamLobby || string.IsNullOrEmpty(json)) return;
+            if (!IsSteamAvailable || !InSteamLobby || _otherMemberIds.Count == 0) return;
 
             try
             {
-                byte[] bytes = Encoding.UTF8.GetBytes(json);
-                EP2PSend sendType = reliable ? EP2PSend.k_EP2PSendReliable : EP2PSend.k_EP2PSendUnreliableNoDelay;
+                byte[] bytes = EncodeJsonPacket(json);
+                if (bytes == null) return;
+                EP2PSend sendType = GetSendType(reliable, bytes.Length);
 
                 for (int i = 0; i < _otherMemberIds.Count; i++)
                 {
@@ -410,8 +421,9 @@ namespace HowToVibeCoder.Coop
                 CSteamID owner = SteamMatchmaking.GetLobbyOwner(new CSteamID(CurrentLobbyId));
                 if (owner.m_SteamID == 0 || owner.m_SteamID == LocalSteamId) return;
 
-                byte[] bytes = Encoding.UTF8.GetBytes(json);
-                EP2PSend sendType = reliable ? EP2PSend.k_EP2PSendReliable : EP2PSend.k_EP2PSendUnreliableNoDelay;
+                byte[] bytes = EncodeJsonPacket(json);
+                if (bytes == null) return;
+                EP2PSend sendType = GetSendType(reliable, bytes.Length);
                 SteamNetworking.SendP2PPacket(owner, bytes, (uint)bytes.Length, sendType, ChannelJson);
             }
             catch (Exception ex)
@@ -420,11 +432,20 @@ namespace HowToVibeCoder.Coop
             }
         }
 
+        private static byte[] EncodeJsonPacket(string json)
+        {
+            if (string.IsNullOrEmpty(json) || json.Length > LanCoopSession.MaxJsonPacketBytes ||
+                PacketEncoding.GetByteCount(json) > LanCoopSession.MaxJsonPacketBytes) return null;
+            return PacketEncoding.GetBytes(json);
+        }
+
+        private static EP2PSend GetSendType(bool reliable, int length) =>
+            reliable || length > MaxUnreliablePacketBytes ? EP2PSend.k_EP2PSendReliable : EP2PSend.k_EP2PSendUnreliableNoDelay;
+
         public void BroadcastVoiceCompressed(byte[] buffer, int length)
         {
-            if (!IsSteamAvailable || !InSteamLobby || buffer == null || length <= 0) return;
-
-            int sendLen = Mathf.Min(length, buffer.Length);
+            if (!IsSteamAvailable || !InSteamLobby || buffer == null || length <= 0 ||
+                length > buffer.Length || length > MaxVoicePacketBytes) return;
             try
             {
                 for (int i = 0; i < _otherMemberIds.Count; i++)
@@ -434,8 +455,8 @@ namespace HowToVibeCoder.Coop
                     SteamNetworking.SendP2PPacket(
                         new CSteamID(targetId),
                         buffer,
-                        (uint)sendLen,
-                        EP2PSend.k_EP2PSendUnreliableNoDelay,
+                        (uint)length,
+                        GetSendType(false, length),
                         ChannelVoice);
                 }
             }
@@ -485,9 +506,6 @@ namespace HowToVibeCoder.Coop
         {
             if (!IsSteamAvailable || !_steamInitialized || _shuttingDown) return;
 
-            if (_inFlight != null && Time.realtimeSinceStartup >= _inFlight.Deadline)
-                FinishRoomRequest(_inFlight, 0, timedOut: true);
-
             try
             {
                 SteamAPI.RunCallbacks();
@@ -495,86 +513,80 @@ namespace HowToVibeCoder.Coop
             catch (Exception ex)
             {
                 Debug.LogWarning($"[SteamCoopTransport] RunCallbacks error: {ex.Message}");
-                return;
             }
 
-            DrainJsonPackets();
-            DrainVoicePackets();
+            if (_inFlight != null && Time.realtimeSinceStartup >= _inFlight.Deadline)
+                FinishRoomRequest(_inFlight, 0, timedOut: true);
+            ReleaseUnclaimedLobbies();
+            StartRequestedRoom();
+            DrainChannel(ChannelJson, _jsonRecvBuffer);
+            DrainChannel(ChannelVoice, _voiceRecvBuffer);
         }
 
-        private void DrainJsonPackets()
+        private void DrainChannel(int channel, byte[] buffer)
         {
             try
             {
                 int processed = 0;
                 while (processed < MaxPacketsPerChannelPerFrame &&
-                       SteamNetworking.IsP2PPacketAvailable(out uint msgSize, ChannelJson))
+                       SteamNetworking.IsP2PPacketAvailable(out uint msgSize, channel))
                 {
                     processed++;
-                    if (msgSize > MaxPacketBufferSize)
+                    // Steam consumes and truncates oversized packets. Never dispatch a truncated payload.
+                    if (!SteamNetworking.ReadP2PPacket(buffer, (uint)buffer.Length, out uint bytesRead, out CSteamID sender, channel)) break;
+                    if (msgSize == 0 || msgSize > buffer.Length || bytesRead != msgSize || !IsOtherLobbyMember(sender.m_SteamID)) continue;
+                    if (channel == ChannelVoice)
                     {
-                        SteamNetworking.ReadP2PPacket(_jsonRecvBuffer, (uint)_jsonRecvBuffer.Length, out _, out _, ChannelJson);
+                        OnVoicePacketReceived?.Invoke(sender.m_SteamID, buffer, (int)bytesRead);
                         continue;
                     }
 
-                    EnsureBufferCapacity(ref _jsonRecvBuffer, (int)msgSize);
-                    if (SteamNetworking.ReadP2PPacket(_jsonRecvBuffer, (uint)_jsonRecvBuffer.Length, out uint bytesRead, out CSteamID sender, ChannelJson))
-                    {
-                        if (bytesRead == 0 || !IsOtherLobbyMember(sender.m_SteamID)) continue;
-                        string json = Encoding.UTF8.GetString(_jsonRecvBuffer, 0, (int)bytesRead);
-                        OnJsonPacketReceived?.Invoke(sender.m_SteamID, json);
-                    }
+                    string json;
+                    try { json = PacketEncoding.GetString(buffer, 0, (int)bytesRead); }
+                    catch (DecoderFallbackException) { continue; }
+                    OnJsonPacketReceived?.Invoke(sender.m_SteamID, json);
                 }
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[SteamCoopTransport] DrainJsonPackets error: {ex.Message}");
+                Debug.LogWarning($"[SteamCoopTransport] Packet channel {channel}: {ex.Message}");
             }
         }
 
-        private void DrainVoicePackets()
+        private void OnNativeLobbyEnter(LobbyEnter_t cb)
         {
-            try
-            {
-                int processed = 0;
-                while (processed < MaxPacketsPerChannelPerFrame &&
-                       SteamNetworking.IsP2PPacketAvailable(out uint msgSize, ChannelVoice))
-                {
-                    processed++;
-                    if (msgSize > MaxPacketBufferSize)
-                    {
-                        SteamNetworking.ReadP2PPacket(_voiceRecvBuffer, (uint)_voiceRecvBuffer.Length, out _, out _, ChannelVoice);
-                        continue;
-                    }
-
-                    EnsureBufferCapacity(ref _voiceRecvBuffer, (int)msgSize);
-                    if (SteamNetworking.ReadP2PPacket(_voiceRecvBuffer, (uint)_voiceRecvBuffer.Length, out uint bytesRead, out CSteamID sender, ChannelVoice))
-                    {
-                        if (bytesRead == 0 || !IsOtherLobbyMember(sender.m_SteamID)) continue;
-                        OnVoicePacketReceived?.Invoke(sender.m_SteamID, _voiceRecvBuffer, (int)bytesRead);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[SteamCoopTransport] DrainVoicePackets error: {ex.Message}");
-            }
+            // Steam sends this global notification even if its per-request CallResult has expired.
+            if (cb.m_ulSteamIDLobby != 0 && (EChatRoomEnterResponse)cb.m_EChatRoomEnterResponse ==
+                EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+                _enteredLobbies.Add(cb.m_ulSteamIDLobby);
         }
 
-        private void ReleaseUnclaimedLobby()
+        private void ReleaseUnclaimedLobbies()
         {
-            if (_unclaimedLobby == 0 || _requestedRoom == _unclaimedLobby) return;
-            if (CurrentLobbyId != _unclaimedLobby)
-                SteamMatchmaking.LeaveLobby(new CSteamID(_unclaimedLobby));
-            _unclaimedLobby = 0;
+            if (_enteredLobbies.Count == 0) return;
+            _enteredLobbies.RemoveWhere(ReleaseUnclaimedLobby);
         }
 
-        private void FinishRoomRequest(RoomOperation operation, ulong lobbyId, bool full = false, bool timedOut = false)
+        private bool ReleaseUnclaimedLobby(ulong lobbyId)
         {
-            // Keep a timed-out result registered: Steam may still complete its native join later.
-            if (!timedOut && operation.Callback != null)
+            if (CurrentLobbyId == lobbyId) return true;
+            // The global event can precede the matching CallResult; a create has no known ID yet.
+            if (_requestedRoom == lobbyId || (_inFlight != null && !_inFlight.Cancelled && _inFlight.Target == 0))
+                return false;
+            LeaveNativeLobby(lobbyId);
+            return true;
+        }
+
+        private static void LeaveNativeLobby(ulong lobbyId)
+        {
+            try { SteamMatchmaking.LeaveLobby(new CSteamID(lobbyId)); }
+            catch (Exception ex) { Debug.LogWarning($"[SteamCoopTransport] LeaveLobby error: {ex.Message}"); }
+        }
+
+        private void FinishRoomRequest(RoomOperation operation, ulong lobbyId, bool full = false, bool timedOut = false, bool retryable = false)
+        {
+            if (operation.Callback != null)
             {
-                _roomCallbacks.Remove(operation.Callback);
                 operation.Callback.Dispose();
                 operation.Callback = null;
             }
@@ -583,21 +595,21 @@ namespace HowToVibeCoder.Coop
             if (current) _inFlight = null;
             if (!current || operation.Cancelled || operation.Target != _requestedRoom)
             {
-                if (lobbyId != 0 && CurrentLobbyId != lobbyId)
-                {
-                    // A retry into the same lobby may already own this native membership.
-                    if (_requestedRoom == lobbyId) _unclaimedLobby = lobbyId;
-                    else SteamMatchmaking.LeaveLobby(new CSteamID(lobbyId));
-                }
-                StartRequestedRoom();
+                if (lobbyId != 0) _enteredLobbies.Add(lobbyId);
                 return;
+            }
+
+            if (lobbyId == 0 && (retryable || timedOut))
+            {
+                // Back off even after the final attempt so repeated clicks cannot spin a failed native call.
+                _nextRoomAttemptAt = Time.realtimeSinceStartup + (1 << (_roomAttempts - 1));
+                if (_roomAttempts < MaxRoomAttempts) return;
             }
 
             _requestedRoom = null;
             if (lobbyId == 0)
             {
                 _pendingOpenInviteOverlay = false;
-                ReleaseUnclaimedLobby();
                 if (operation.Target == 0)
                     _lastStatus = new CoopStatusMessage("Не удалось создать комнату Steam. Попробуй ещё раз.", "Could not create the Steam room. Try again.", "无法创建 Steam 房间，请重试。");
                 else if (full)
@@ -609,8 +621,8 @@ namespace HowToVibeCoder.Coop
             }
 
             CurrentLobbyId = lobbyId;
+            _nextRoomAttemptAt = 0f;
             InSteamLobby = true;
-            ReleaseUnclaimedLobby();
             if (operation.Target == 0)
             {
                 var lobby = new CSteamID(lobbyId);
@@ -770,17 +782,6 @@ namespace HowToVibeCoder.Coop
             _members.Clear();
         }
 
-        private static void EnsureBufferCapacity(ref byte[] buffer, int needed)
-        {
-            if (buffer != null && buffer.Length >= needed) return;
-            int nextSize = buffer != null ? buffer.Length : 4096;
-            while (nextSize < needed && nextSize < MaxPacketBufferSize)
-            {
-                nextSize *= 2;
-            }
-            buffer = new byte[Mathf.Min(Mathf.Max(nextSize, needed), MaxPacketBufferSize)];
-        }
-
         private void ShutdownSteam()
         {
             if (_shuttingDown) return;
@@ -819,15 +820,20 @@ namespace HowToVibeCoder.Coop
         {
             try { _cbDisconnected?.Dispose(); } catch { }
             try { _cbGameLobbyJoinRequested?.Dispose(); } catch { }
+            try { _cbLobbyEnter?.Dispose(); } catch { }
             try { _cbLobbyChatUpdate?.Dispose(); } catch { }
             try { _cbP2PSessionRequest?.Dispose(); } catch { }
             try { _cbP2PSessionConnectFail?.Dispose(); } catch { }
-            foreach (var callback in _roomCallbacks) callback.Dispose();
-            _roomCallbacks.Clear();
+            try { _inFlight?.Callback?.Dispose(); } catch { }
             _inFlight = null;
+            _requestedRoom = null;
+            ReleaseUnclaimedLobbies();
+            _pendingOpenInviteOverlay = false;
+            ResetLobbyState();
 
             _cbDisconnected = null;
             _cbGameLobbyJoinRequested = null;
+            _cbLobbyEnter = null;
             _cbLobbyChatUpdate = null;
             _cbP2PSessionRequest = null;
             _cbP2PSessionConnectFail = null;

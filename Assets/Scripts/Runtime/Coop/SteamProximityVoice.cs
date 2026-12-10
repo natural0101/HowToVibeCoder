@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
 using Steamworks;
@@ -25,6 +26,7 @@ namespace HowToVibeCoder.Coop
 
         private const int DefaultSampleRate = 24000;
         private const int RingBufferSeconds = 2;
+        private const float CaptureRetrySeconds = 1f;
         private const float SpeakingHoldSeconds = 0.3f;
         private const float ClearCutoffHz = 22000f;
         private const float OccludedCutoffHz = 950f;
@@ -37,6 +39,7 @@ namespace HowToVibeCoder.Coop
         private bool _localKnockedOut;
         private bool _steamSpeakingFlag;
         private float _lastLocalVoiceTime = -10f;
+        private float _nextCaptureAttempt;
 
         private byte[] _compressedCaptureBuffer = new byte[8192];
         private byte[] _decompressedPcmBuffer = new byte[32768];
@@ -97,6 +100,7 @@ namespace HowToVibeCoder.Coop
 
         private void OnEnable()
         {
+            StudioAudioSystem.EnforceReviewSilence();
             BindTransport();
         }
 
@@ -147,7 +151,7 @@ namespace HowToVibeCoder.Coop
 
         public void UpdatePeerPosition(ulong steamId, Vector3 worldPos)
         {
-            if (steamId == 0) return;
+            if (!isActiveAndEnabled || steamId == 0) return;
 
             var emitter = GetOrCreateEmitter(steamId);
             if (emitter == null || emitter.Root == null) return;
@@ -167,9 +171,16 @@ namespace HowToVibeCoder.Coop
         private void BindTransport()
         {
             var transport = SteamCoopTransport.Instance;
-            if (transport == null || transport == _subscribedTransport) return;
+            if (ReferenceEquals(transport, _subscribedTransport)) return;
 
-            UnbindTransport();
+            if (!ReferenceEquals(_subscribedTransport, null))
+            {
+                StopRecordingImmediate();
+                UnbindTransport();
+                ClearAllEmitters();
+                _sampleRateResolved = false;
+            }
+            if (transport == null) return;
             _subscribedTransport = transport;
             _subscribedTransport.OnVoicePacketReceived += HandleVoicePacketReceived;
             _subscribedTransport.OnLobbyMembersChanged += HandleLobbyMembersChanged;
@@ -177,7 +188,7 @@ namespace HowToVibeCoder.Coop
 
         private void UnbindTransport()
         {
-            if (_subscribedTransport == null) return;
+            if (ReferenceEquals(_subscribedTransport, null)) return;
             _subscribedTransport.OnVoicePacketReceived -= HandleVoicePacketReceived;
             _subscribedTransport.OnLobbyMembersChanged -= HandleLobbyMembersChanged;
             _subscribedTransport = null;
@@ -211,7 +222,7 @@ namespace HowToVibeCoder.Coop
         private void UpdateLocalVoiceCapture()
         {
             var transport = SteamCoopTransport.Instance;
-            bool steamReady = transport != null && transport.InSteamLobby && transport.LobbyMemberCount > 1;
+            bool steamReady = transport != null && transport.IsSteamAvailable && transport.InSteamLobby && transport.LobbyMemberCount > 1;
 
             if (!PushToTalk && GameInput.GetKeyDown(KeyCode.V))
             {
@@ -239,6 +250,7 @@ namespace HowToVibeCoder.Coop
 
             if (!_isRecording)
             {
+                if (Time.unscaledTime < _nextCaptureAttempt) return;
                 try
                 {
                     SteamUser.StartVoiceRecording();
@@ -246,7 +258,7 @@ namespace HowToVibeCoder.Coop
                 }
                 catch (Exception ex)
                 {
-                    _isRecording = false;
+                    _nextCaptureAttempt = Time.unscaledTime + CaptureRetrySeconds;
                     Debug.LogWarning($"[SteamProximityVoice] StartVoiceRecording failed: {ex.Message}");
                     return;
                 }
@@ -255,11 +267,17 @@ namespace HowToVibeCoder.Coop
             try
             {
                 EVoiceResult avail = SteamUser.GetAvailableVoice(out uint compressedBytes);
+                if ((avail != EVoiceResult.k_EVoiceResultOK && avail != EVoiceResult.k_EVoiceResultNoData) ||
+                    compressedBytes > SteamCoopTransport.MaxVoicePacketBytes)
+                {
+                    StopRecordingAfterError();
+                    return;
+                }
                 if (avail == EVoiceResult.k_EVoiceResultOK && compressedBytes > 0)
                 {
                     if (compressedBytes > _compressedCaptureBuffer.Length)
                     {
-                        _compressedCaptureBuffer = new byte[Mathf.Min((int)compressedBytes * 2, 65536)];
+                        _compressedCaptureBuffer = new byte[Mathf.Min((int)compressedBytes * 2, SteamCoopTransport.MaxVoicePacketBytes)];
                     }
 
                     EVoiceResult voiceRes = SteamUser.GetVoice(
@@ -268,7 +286,14 @@ namespace HowToVibeCoder.Coop
                         (uint)_compressedCaptureBuffer.Length,
                         out uint bytesWritten);
 
-                    if (voiceRes == EVoiceResult.k_EVoiceResultOK && bytesWritten > 0)
+                    if (voiceRes != EVoiceResult.k_EVoiceResultOK && voiceRes != EVoiceResult.k_EVoiceResultNoData &&
+                        voiceRes != EVoiceResult.k_EVoiceResultBufferTooSmall)
+                    {
+                        StopRecordingAfterError();
+                        return;
+                    }
+                    if (voiceRes == EVoiceResult.k_EVoiceResultOK && bytesWritten > 0 &&
+                        bytesWritten <= _compressedCaptureBuffer.Length && bytesWritten <= SteamCoopTransport.MaxVoicePacketBytes)
                     {
                         transport.BroadcastVoiceCompressed(_compressedCaptureBuffer, (int)bytesWritten);
                         _lastLocalVoiceTime = Time.unscaledTime;
@@ -279,7 +304,7 @@ namespace HowToVibeCoder.Coop
             catch (Exception ex)
             {
                 Debug.LogWarning($"[SteamProximityVoice] Voice capture error: {ex.Message}");
-                StopRecordingImmediate();
+                StopRecordingAfterError();
                 return;
             }
 
@@ -291,9 +316,17 @@ namespace HowToVibeCoder.Coop
             SyncSteamVoiceSpeakingFlag(transport, IsLocalSpeaking);
         }
 
+        private void StopRecordingAfterError()
+        {
+            _nextCaptureAttempt = Time.unscaledTime + CaptureRetrySeconds;
+            StopRecordingImmediate();
+        }
+
         private void StopRecordingImmediate()
         {
-            var transport = SteamCoopTransport.Instance;
+            // Stop only against the transport that started this capture; a shut-down API
+            // has already released its native recorder and must not be called again.
+            var transport = _subscribedTransport;
             bool wasRecording = _isRecording;
             _isRecording = false;
             IsLocalSpeaking = false;
@@ -338,11 +371,12 @@ namespace HowToVibeCoder.Coop
 
         private void HandleVoicePacketReceived(ulong senderSteamId, byte[] compressedData, int length)
         {
-            var transport = SteamCoopTransport.Instance;
-            if (transport == null || !transport.IsSteamAvailable) return;
-            if (senderSteamId == 0 || compressedData == null || length <= 0) return;
+            if (!IsCurrentPeer(senderSteamId)) return;
+            if (compressedData == null || length <= 0 || length > compressedData.Length ||
+                length > SteamCoopTransport.MaxVoicePacketBytes) return;
 
             ResolveOptimalSampleRate();
+            int maxPcmBytes = _sampleRate * RingBufferSeconds * sizeof(short);
 
             try
             {
@@ -354,9 +388,10 @@ namespace HowToVibeCoder.Coop
                     out uint bytesWritten,
                     (uint)_sampleRate);
 
-                if (res == EVoiceResult.k_EVoiceResultBufferTooSmall && bytesWritten > 0 && bytesWritten <= 262144)
+                if (res == EVoiceResult.k_EVoiceResultBufferTooSmall &&
+                    _decompressedPcmBuffer.Length < maxPcmBytes && bytesWritten <= maxPcmBytes)
                 {
-                    _decompressedPcmBuffer = new byte[Mathf.Max((int)bytesWritten * 2, _decompressedPcmBuffer.Length * 2)];
+                    _decompressedPcmBuffer = new byte[maxPcmBytes];
                     res = SteamUser.DecompressVoice(
                         compressedData,
                         (uint)length,
@@ -366,7 +401,8 @@ namespace HowToVibeCoder.Coop
                         (uint)_sampleRate);
                 }
 
-                if (res != EVoiceResult.k_EVoiceResultOK || bytesWritten < 2) return;
+                if (res != EVoiceResult.k_EVoiceResultOK || bytesWritten < 2 || (bytesWritten & 1u) != 0 ||
+                    bytesWritten > _decompressedPcmBuffer.Length || bytesWritten > maxPcmBytes) return;
 
                 var emitter = GetOrCreateEmitter(senderSteamId);
                 if (emitter == null) return;
@@ -390,14 +426,16 @@ namespace HowToVibeCoder.Coop
                 sampleCount = emitter.RingSamples;
             }
 
-            float[] samples = new float[sampleCount];
+            // Keep the speaking indicator, but do not allocate or queue PCM when muted.
+            StudioAudioSystem.EnforceReviewSilence();
+            float[] samples = AudioListener.volume > 0f ? new float[sampleCount] : null;
             float peak = 0f;
             for (int i = 0; i < sampleCount; i++)
             {
                 int idx = i * 2;
                 short pcm16 = (short)(pcmBytes[idx] | (pcmBytes[idx + 1] << 8));
                 float sample = pcm16 / 32768f;
-                samples[i] = sample;
+                if (samples != null) samples[i] = sample;
                 float abs = Mathf.Abs(sample);
                 if (abs > peak) peak = abs;
             }
@@ -406,6 +444,8 @@ namespace HowToVibeCoder.Coop
             {
                 emitter.LastVoiceTime = Time.unscaledTime;
             }
+
+            if (samples == null) return;
 
             int playHead = emitter.Source.isPlaying ? emitter.Source.timeSamples : 0;
             int bufferedAhead = (emitter.WritePos - playHead + emitter.RingSamples) % emitter.RingSamples;
@@ -552,13 +592,28 @@ namespace HowToVibeCoder.Coop
             return col.transform == localPlayer.transform || col.transform.IsChildOf(localPlayer.transform);
         }
 
+        private bool IsCurrentPeer(ulong steamId)
+        {
+            return _subscribedTransport != null && _subscribedTransport == SteamCoopTransport.Instance &&
+                   _subscribedTransport.IsSteamAvailable && _subscribedTransport.InSteamLobby &&
+                   _subscribedTransport.IsOtherLobbyMember(steamId);
+        }
+
         private PeerVoiceEmitter GetOrCreateEmitter(ulong steamId)
         {
+            // The edit-mode acoustic preview positions a synthetic peer without opening a lobby.
+            if (Application.isPlaying && !IsCurrentPeer(steamId))
+            {
+                RemoveEmitter(steamId);
+                return null;
+            }
             if (_emitters.TryGetValue(steamId, out var existing) && existing != null && existing.Root != null)
             {
                 return existing;
             }
 
+            RemoveEmitter(steamId);
+            if (_emitters.Count >= LanCoopSession.MaxPlayers - 1) return null;
             ResolveOptimalSampleRate();
 
             var root = new GameObject($"SteamVoice_{steamId}");
@@ -572,6 +627,7 @@ namespace HowToVibeCoder.Coop
             source.dopplerLevel = 0f;
             source.loop = true;
             source.playOnAwake = false;
+            source.ignoreListenerVolume = false;
             source.volume = 1f;
 
             var lowPass = root.AddComponent<AudioLowPassFilter>();
