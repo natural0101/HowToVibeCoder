@@ -14,7 +14,73 @@ namespace HowToVibeCoder.Floor4
         public HowToVibeCoder.Narrative.LunEmergencyExitPresentation ExitPresentation;
         private GameObject _fileStamp;
         private bool _hiddenAfterCollection;
+        private MeshRenderer _statusLens;
+        private int _lensSlot;
+        private MaterialPropertyBlock _lensTint;
+        private Color _lastSignal;
+        private bool _searchedForLens;
         private void Start() => RefreshConsumedState();
+
+        private void BindStatusLens()
+        {
+            _searchedForLens = true;
+            string propName = Kind switch
+            {
+                Floor4StationKind.AuditTerminal when (uint)Index < 3 => "audit_terminal_" + Index,
+                Floor4StationKind.BiometricKey when (uint)Index < 2 => "f4_biometric_reader",
+                Floor4StationKind.Polygraph => "f4_polygraph",
+                Floor4StationKind.UpgradeTerminal => "upgrade_terminal",
+                _ => null
+            };
+            if (propName == null || !transform.parent) return;
+            // Interaction triggers stand beside the CAD props; the nearest polygraph is 1 m away.
+            string lensName = Kind == Floor4StationKind.BiometricKey ? "Cryogenic status" : "Reactor ceramic channels";
+            foreach (Transform prop in transform.parent)
+            {
+                if (prop.name != propName || (prop.position - transform.position).sqrMagnitude > 1.21f) continue;
+                foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
+                {
+                    int slot = System.Array.FindIndex(renderer.sharedMaterials,
+                        m => m && m.name.StartsWith(lensName, System.StringComparison.Ordinal));
+                    if (slot < 0) continue;
+                    _statusLens = renderer;
+                    _lensSlot = slot;
+                    _lensTint = new MaterialPropertyBlock();
+                    return;
+                }
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_statusLens && Floor4Director.Instance) RefreshStatusLens(Floor4Director.Instance);
+        }
+
+        private void RefreshStatusLens(Floor4Director director)
+        {
+            if (!_statusLens) return;
+            Color ready = new Color(.06f, .84f, .54f);
+            Color locked = new Color(.96f, .35f, .045f);
+            Color recorded = new Color(.09f, .25f, .32f);
+            Color signal = Kind switch
+            {
+                Floor4StationKind.AuditTerminal when (director.AuditMask & (1 << Index)) != 0 => recorded,
+                Floor4StationKind.BiometricKey when (director.KeyMask & (1 << Index)) != 0 => recorded,
+                Floor4StationKind.Polygraph when director.IdentityVerified => recorded,
+                Floor4StationKind.Polygraph when (director.KeyMask & 3) != 3 => locked,
+                Floor4StationKind.UpgradeTerminal when director.BossActive => locked,
+                _ => ready
+            };
+            if (signal == _lastSignal) return;
+            _lastSignal = signal;
+            _statusLens.GetPropertyBlock(_lensTint, _lensSlot);
+            _lensTint.SetColor("_BaseColor", signal);
+            _lensTint.SetColor("baseColorFactor", signal);
+            _lensTint.SetColor("_EmissionColor", signal);
+            _lensTint.SetColor("emissiveFactor", signal);
+            _statusLens.SetPropertyBlock(_lensTint, _lensSlot);
+        }
+
         public bool CanInteract()
         {
             var director = Floor4Director.Instance;
@@ -113,6 +179,8 @@ namespace HowToVibeCoder.Floor4
         {
             var director = Floor4Director.Instance;
             if (!director) return;
+            if (!_searchedForLens) BindStatusLens();
+            RefreshStatusLens(director);
             if (Kind == Floor4StationKind.BiometricKey && (uint)Index < 2)
             {
                 bool collected = (director.KeyMask & (1 << Index)) != 0;

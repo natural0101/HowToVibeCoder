@@ -1,3 +1,4 @@
+using System.Linq;
 using HowToVibeCoder.Audio;
 using UnityEngine;
 
@@ -14,6 +15,10 @@ namespace HowToVibeCoder.Core
         public GameObject[] ClearedSigns;
         private Vector3[] _closed;
         private Collider[] _solids;
+        private (Light lamp, MeshRenderer lens)[] _indicators;
+        private MaterialPropertyBlock _sweepTint;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly Color MovingAmber = new Color(1f, .52f, .045f);
         private float _travel;
         private bool _playedOpenSfx;
         public bool IsOpen => _travel >= 1f;
@@ -33,7 +38,7 @@ namespace HowToVibeCoder.Core
             _playedOpenSfx = unlocked;
             _travel = unlocked ? 1f : 0f;
             ApplyPose();
-            SetClearSignal(IsOpen);
+            ApplySignals();
         }
 
         private void Awake()
@@ -44,7 +49,7 @@ namespace HowToVibeCoder.Core
         private void Start()
         {
             ApplyPose();
-            SetClearSignal(IsOpen);
+            ApplySignals();
         }
 
         private void CacheLeaves()
@@ -67,7 +72,6 @@ namespace HowToVibeCoder.Core
             bool unlocked = Unlocked(state);
             float target = unlocked ? 1f : 0f;
             if (_travel == target || Time.deltaTime <= 0f) return;
-            bool wasOpen = IsOpen;
             if (unlocked && !_playedOpenSfx && Leaves?.Length > 0)
             {
                 Transform nearest = null;
@@ -87,7 +91,7 @@ namespace HowToVibeCoder.Core
             _playedOpenSfx = unlocked;
             _travel = Mathf.MoveTowards(_travel, target, Time.deltaTime * 1.25f);
             ApplyPose();
-            if (wasOpen != IsOpen) SetClearSignal(IsOpen);
+            ApplySignals();
         }
 
         private void ApplyPose()
@@ -104,19 +108,40 @@ namespace HowToVibeCoder.Core
             }
         }
 
-        private void SetClearSignal(bool clear)
+        private void ApplySignals()
         {
+            bool clear = IsOpen;
             if (ClearedSigns != null)
                 foreach (var sign in ClearedSigns)
-                    if (sign) sign.SetActive(clear);
-            if (StatusLights != null)
-                foreach (var lamp in StatusLights)
+                    if (sign && sign.activeSelf != clear) sign.SetActive(clear);
+            if (StatusLights == null) return;
+            // North spans X; the wing interlocks run along Z. Builder order is not spatial.
+            _indicators ??= StatusLights.Where(lamp => lamp)
+                .OrderBy(lamp => Zone == QuarantineZone.North ? lamp.transform.localPosition.x : lamp.transform.localPosition.z)
+                .Select(lamp => (lamp, lamp.GetComponentInChildren<MeshRenderer>())).ToArray();
+            bool moving = _travel > 0f && !clear;
+            for (int i = 0; i < _indicators.Length; i++)
+            {
+                var (lamp, lens) = _indicators[i];
+                if (!lamp) continue;
+                if (moving)
                 {
-                    if (!lamp) continue;
-                    lamp.color = clear ? Color.green : Color.red;
-                    var lens = lamp.GetComponentInChildren<MeshRenderer>();
-                    if (lens) lens.sharedMaterial = clear ? OpenLens : LockedLens;
+                    float delay = .65f * i / Mathf.Max(1, _indicators.Length - 1);
+                    float sweep = Mathf.SmoothStep(0f, 1f, (_travel - delay) / .35f);
+                    lamp.color = Color.Lerp(Color.red, MovingAmber, sweep);
+                    if (!lens) continue;
+                    _sweepTint ??= new MaterialPropertyBlock();
+                    _sweepTint.SetColor(BaseColor, lamp.color);
+                    lens.SetPropertyBlock(_sweepTint);
                 }
+                else
+                {
+                    lamp.color = clear ? Color.green : Color.red;
+                    if (!lens) continue;
+                    lens.SetPropertyBlock(null);
+                    lens.sharedMaterial = clear ? OpenLens : LockedLens;
+                }
+            }
         }
     }
 }
