@@ -68,6 +68,12 @@ namespace HowToVibeCoder.Coop
 
         private readonly List<InteractableStation> _waterCoolers = new List<InteractableStation>();
         private readonly Dictionary<int, VibeCoderNPC> _coderLookup = new Dictionary<int, VibeCoderNPC>();
+        private readonly Dictionary<int, VibeCoderNPC> _rosterCandidates = new Dictionary<int, VibeCoderNPC>();
+        // Keep the first unused positive ID and only the sparse reservations above it.
+        // Replicas may inherit IDs far beyond the new host's local NPC counter.
+        private readonly HashSet<int> _reservedIds = new HashSet<int>();
+        private long _firstUnusedId = 1;
+        private bool _hasSessionRoster;
         private readonly HashSet<int> _seenNetIds = new HashSet<int>();
         private readonly WorldSnapshotDto _outgoingSnapshot = new WorldSnapshotDto();
 
@@ -104,12 +110,20 @@ namespace HowToVibeCoder.Coop
             }
         }
 
-        internal void ResetSessionState()
+        internal void ResetSessionState(bool preserveRosterIds = false)
         {
             _lastReceivedSequence = 0;
             _sendTimer = 0f;
             _hasBossTarget = false;
-            _coderLookup.Clear();
+            // A new owner adopts the old identities; a new room has no such history.
+            _hasSessionRoster = false;
+            if (!preserveRosterIds)
+            {
+                _coderLookup.Clear();
+                _reservedIds.Clear();
+                _firstUnusedId = 1;
+            }
+            _rosterCandidates.Clear();
             _seenNetIds.Clear();
             _outgoingSnapshot.coders.Clear();
             _coolersCached = false;
@@ -167,21 +181,28 @@ namespace HowToVibeCoder.Coop
 
         public VibeCoderNPC FindCoderByNetId(int netId)
         {
-            if (netId <= 0) return null;
-            if (_coderLookup.TryGetValue(netId, out var cached) && cached != null && cached.isActiveAndEnabled)
-            {
-                return cached;
-            }
+            return _hasSessionRoster && netId > 0 && _coderLookup.TryGetValue(netId, out var npc) &&
+                npc != null && npc.isActiveAndEnabled && npc.NetId == netId ? npc : null;
+        }
 
-            var all = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
-            for (int i = 0; i < all.Length; i++)
-            {
-                var npc = all[i];
-                if (npc == null) continue;
-                if (npc.NetId > 0) _coderLookup[npc.NetId] = npc;
-                if (npc.NetId == netId) return npc;
-            }
-            return null;
+        internal bool CanBroadcastCoderThrow(int netId)
+        {
+            var target = FindCoderByNetId(netId);
+            if (target == null) return false;
+            // Local input supplies an ID, not the object. A fresh spawn can collide between snapshots.
+            foreach (var npc in FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None))
+                if (npc != null && npc != target && npc.NetId == netId) return false;
+            return true;
+        }
+
+        private bool IsReservedId(int id) => id < _firstUnusedId || _reservedIds.Contains(id);
+
+        private void ReserveId(int id)
+        {
+            if (id < _firstUnusedId) return;
+            _reservedIds.Add(id);
+            while (_firstUnusedId <= int.MaxValue && _reservedIds.Remove((int)_firstUnusedId))
+                _firstUnusedId++;
         }
 
         private void BroadcastWorldSnapshot()
@@ -232,20 +253,22 @@ namespace HowToVibeCoder.Coop
             }
 
             _outgoingSnapshot.coders.Clear();
-            _coderLookup.Clear();
             var coders = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
-            int highestId = 0;
-            foreach (var npc in coders)
-                if (npc != null) highestId = Mathf.Max(highestId, npc.NetId);
+            // Guests remove absent coders. Never publish or partially reassign an oversized roster.
+            if (coders.Length > MaxSnapshotCoders) return;
+            _rosterCandidates.Clear();
             for (int i = 0; i < coders.Length; i++)
             {
                 var npc = coders[i];
-                if (npc == null || npc.NetId <= 0) continue;
-                // Guests remove absent coders. Never send a truncated roster as a full snapshot.
-                if (_outgoingSnapshot.coders.Count == MaxSnapshotCoders) return;
-                // After host migration, local spawns can reuse IDs inherited from the old host.
-                if (_coderLookup.ContainsKey(npc.NetId)) npc.NetId = ++highestId;
-                _coderLookup[npc.NetId] = npc;
+                if (npc == null) continue;
+                if (npc.NetId <= 0 || IsReservedId(npc.NetId) &&
+                    (!_coderLookup.TryGetValue(npc.NetId, out var owner) || owner != npc))
+                {
+                    if (_firstUnusedId > int.MaxValue) return;
+                    npc.NetId = (int)_firstUnusedId;
+                }
+                ReserveId(npc.NetId);
+                _rosterCandidates.Add(npc.NetId, npc);
 
                 Vector3 p = npc.transform.position;
                 _outgoingSnapshot.coders.Add(new CoderSnapshotDto
@@ -264,6 +287,9 @@ namespace HowToVibeCoder.Coop
                 });
             }
 
+            _coderLookup.Clear();
+            foreach (var entry in _rosterCandidates) _coderLookup.Add(entry.Key, entry.Value);
+            _hasSessionRoster = true;
             string payload = JsonUtility.ToJson(_outgoingSnapshot);
             _session.SendCustomPacket(new CoopPacketDto
             {
@@ -395,14 +421,17 @@ namespace HowToVibeCoder.Coop
 
         private void ApplyCodersSnapshot(List<CoderSnapshotDto> coders, GameStateManager gsm)
         {
-            _coderLookup.Clear();
+            _rosterCandidates.Clear();
             var existing = FindObjectsByType<VibeCoderNPC>(FindObjectsSortMode.None);
             for (int i = 0; i < existing.Length; i++)
             {
                 var npc = existing[i];
                 if (npc != null && npc.NetId > 0)
                 {
-                    _coderLookup[npc.NetId] = npc;
+                    // A local spawn can share a replica's ID. Keep the known replica regardless of scan order.
+                    if (!_rosterCandidates.ContainsKey(npc.NetId) ||
+                        (_coderLookup.TryGetValue(npc.NetId, out var known) && known == npc))
+                        _rosterCandidates[npc.NetId] = npc;
                 }
             }
 
@@ -410,13 +439,20 @@ namespace HowToVibeCoder.Coop
             {
                 var c = coders[i];
 
-                _coderLookup.TryGetValue(c.netId, out var npc);
+                _rosterCandidates.TryGetValue(c.netId, out var npc);
                 if (npc != null)
                 {
                     // A guest may already have rolled a different NPC with the same local ID.
-                    if (gsm != null && gsm.CarriedCoder == npc) continue;
-                    if (npc.SpeciesIndex != c.speciesIdx || npc.IsGuru != c.isGuru ||
-                        npc.IsEnforcer != c.isEnforcer || (npc.IsShiny && !c.isShiny))
+                    bool matches = npc.SpeciesIndex == c.speciesIdx && npc.IsGuru == c.isGuru &&
+                        npc.IsEnforcer == c.isEnforcer && (!npc.IsShiny || c.isShiny);
+                    if (gsm.CarriedCoder == npc)
+                    {
+                        if (matches && _coderLookup.TryGetValue(c.netId, out var previous) && previous == npc)
+                            continue;
+                        npc.NetId = 0;
+                        npc = null;
+                    }
+                    else if (!matches)
                     {
                         npc.gameObject.SetActive(false);
                         Destroy(npc.gameObject);
@@ -431,7 +467,7 @@ namespace HowToVibeCoder.Coop
                     npc = go.AddComponent<VibeCoderNPC>();
                     npc.Initialize(c.speciesIdx, position, c.isGuru, c.isEnforcer, c.isShiny);
                     npc.NetId = c.netId;
-                    _coderLookup[c.netId] = npc;
+                    _rosterCandidates[c.netId] = npc;
                 }
 
                 npc.ApplyNetworkSnapshot(position, c.yaw,
@@ -441,14 +477,26 @@ namespace HowToVibeCoder.Coop
             for (int i = 0; i < existing.Length; i++)
             {
                 var npc = existing[i];
-                if (npc == null) continue;
-                if (gsm != null && gsm.CarriedCoder == npc) continue;
-                if (npc.NetId <= 0 || !_seenNetIds.Contains(npc.NetId))
+                if (npc == null || !npc.gameObject.activeSelf) continue;
+                if (!_seenNetIds.Contains(npc.NetId) ||
+                    !_rosterCandidates.TryGetValue(npc.NetId, out var survivor) || survivor != npc)
                 {
+                    if (gsm.CarriedCoder == npc)
+                    {
+                        npc.NetId = 0;
+                        continue;
+                    }
                     npc.gameObject.SetActive(false);
                     Destroy(npc.gameObject);
                 }
             }
+            _coderLookup.Clear();
+            foreach (var coder in coders)
+            {
+                ReserveId(coder.netId);
+                _coderLookup.Add(coder.netId, _rosterCandidates[coder.netId]);
+            }
+            _hasSessionRoster = true;
         }
 
         /// <summary>
