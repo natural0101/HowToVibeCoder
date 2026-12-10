@@ -25,9 +25,18 @@ namespace HowToVibeCoder.Editor
         {
             try
             {
-                string summary = null;
-                SilentEditorAudit.Run(() => summary = BuildWindowsPlayer(), restorePause: true);
-                Debug.Log(summary);
+                bool wasPaused = AudioListener.pause;
+                try
+                {
+                    BatchPlayModeLoop.MuteAudio();
+                    string summary = BuildWindowsPlayer();
+                    Debug.Log(summary);
+                }
+                finally
+                {
+                    AudioListener.volume = 0f;
+                    AudioListener.pause = wasPaused;
+                }
             }
             catch (Exception exception) when (Application.isBatchMode)
             {
