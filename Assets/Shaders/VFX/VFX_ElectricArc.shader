@@ -109,6 +109,16 @@ Shader "HowToVibeCoder/VFX/ElectricArc"
                 return o;
             }
 
+            // A view-facing LineRenderer has no curved mesh normals. Approximate a
+            // cylindrical Fresnel rim with |x/r|^4, averaged across the pixel.
+            float FilamentRim(float across, float radius, float halfPixel)
+            {
+                float2 edges = clamp((across + float2(-halfPixel, halfPixel)) / radius, -1.0, 1.0);
+                float2 squared = edges * edges;
+                float2 integral = edges * squared * squared;
+                return saturate((integral.y - integral.x) * radius / (10.0 * halfPixel));
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -132,21 +142,32 @@ Shader "HowToVibeCoder/VFX/ElectricArc"
                 half texBend = (n1.r - 0.5h) * 2.0h;
                 half displacement = (texBend * 0.8h + procJitter * 0.2h) * _DisplacementAmount * endTaper;
 
-                // Distance from displaced bolt centerline (0 = core, 1 = ribbon edge)
-                half rawAcross = (half)((i.uv.y - 0.5) * 2.0);
-                half distCenter = abs(rawAcross + displacement);
+                float rawAcross = (i.uv.y - 0.5) * 2.0;
+                float across = rawAcross + displacement;
+                float distCenter = abs(across);
+                float halfPixel = max(0.5 * fwidth(across), 0.0001);
+                half ribbonEdgeFade = 1.0h - smoothstep(0.72h, 1.0h, abs(rawAcross));
 
-                // Protect against clipping at ribbon top/bottom boundaries
-                half ribbonEdgeFade = smoothstep(1.0h, 0.72h, abs(rawAcross));
-
-                // Razor-thin pure-white core filament (NaN-safe pow base)
-                half coreSigma = max(_CoreWidth * lerp(0.55h, 1.0h, endTaper), 0.015h);
-                half coreMask = exp(-pow(max(distCenter / coreSigma, 1e-4h), 2.2h));
+                // Filter the actual width, rather than snapping distant forks to a whole pixel.
+                float coreRadius = max(_CoreWidth * lerp(0.55h, 1.0h, endTaper), 0.015h);
+                float coreAA = max(halfPixel, 0.12 * coreRadius);
+                float covered = min(across + coreAA, coreRadius) - max(across - coreAA, -coreRadius);
+                half coreMask = (half)saturate(covered / (2.0 * coreAA));
 
                 // Controlled electric cyan-blue corona + crackle micro-veins
                 half coronaSigma = max(_CoronaWidth * lerp(0.60h, 1.0h, endTaper), 0.04h);
                 half crackleMod = lerp(1.0h, saturate(0.45h + n2.g * 1.15h), _CrackleStrength);
                 half coronaMask = exp(-pow(max(distCenter / coronaSigma, 1e-4h), 1.65h)) * crackleMod;
+
+                // A narrow packet runs along the corona without breaking the white conductor.
+                float phase = i.uv.x * _NoiseScale * 1.5 - t * _ScrollSpeed * 0.3;
+                float phaseAA = max(0.5 * fwidth(phase), 0.02);
+                float2 phaseEdges = frac(phase) + float2(-phaseAA, phaseAA);
+                float2 pulseIntegral = floor(phaseEdges) * 0.18 + min(frac(phaseEdges), 0.18);
+                half pulse = (half)saturate((pulseIntegral.y - pulseIntegral.x) / (2.0 * phaseAA));
+                half rim = (half)FilamentRim(across, coronaSigma, halfPixel);
+                half side = (half)saturate(0.5 + 0.5 * across / coronaSigma);
+                half3 rimTint = lerp(half3(0.86h, 1.16h, 0.96h), half3(1.10h, 0.78h, 1.12h), side);
 
                 // Subtle high-voltage micro-shimmer (no blinding flash wash)
                 half voltagePulse = lerp(0.82h, 1.18h, n2.b);
@@ -167,11 +188,13 @@ Shader "HowToVibeCoder/VFX/ElectricArc"
 
                 // Assemble HDR electric bolt (pure white core + #38B6FF electric cyan corona, zero yellow wash)
                 half3 coreRGB = _CoreColor.rgb * (_CoreIntensity * coreMask * endHotspot);
-                half3 coronaRGB = _CoronaColor.rgb * (_CoronaIntensity * coronaMask * (1.0h + (nearEndA + nearEndB) * _EndpointFlare * 0.65h));
+                half packet = pulse * _CrackleStrength;
+                half3 coronaProfile = coronaMask * (1.0h + 0.65h * packet) + rimTint * rim * (0.55h + packet);
+                half3 coronaRGB = _CoronaColor.rgb * coronaProfile * _CoronaIntensity * lerp(1.0h, endHotspot, 0.65h);
                 half3 boltRGB = (coreRGB + coronaRGB) * i.color.rgb * voltagePulse;
 
-                half alpha = saturate((coreMask + coronaMask * 0.75h) * endTaper * ribbonEdgeFade * i.color.a * softFade);
-                boltRGB = MixFog(boltRGB, i.fogFactor);
+                half alpha = saturate((coreMask + coronaMask * 0.75h + rim * 0.25h) * endTaper * ribbonEdgeFade * i.color.a * softFade);
+                boltRGB = MixFogColor(boltRGB, half3(0.0h, 0.0h, 0.0h), i.fogFactor);
 
                 return half4(boltRGB, alpha);
             }

@@ -135,6 +135,14 @@ Shader "HowToVibeCoder/VFX/HologramBubble"
                 return -sqrt(max(d.x, 1e-8)) * sign(d.y);
             }
 
+            // Pixel coverage of a stroke centred on an SDF contour, including subpixel strokes.
+            float StrokeCoverage(float distanceToLine, float halfWidth, float pixelWidth)
+            {
+                float pixelNear = distanceToLine - 0.5 * pixelWidth;
+                float pixelFar = distanceToLine + 0.5 * pixelWidth;
+                return saturate((min(pixelFar, halfWidth) - max(pixelNear, -halfWidth)) / pixelWidth);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -165,27 +173,30 @@ Shader "HowToVibeCoder/VFX/HologramBubble"
                     dBubble = min(dBox, dTail);
                 }
 
-                float aa = max(fwidth(dBubble), 0.0025);
+                float pixelWidth = max(fwidth(dBubble), 1e-5);
+                half insideMask = (half)saturate(0.5 - dBubble / pixelWidth);
+                half primaryBorder = (half)StrokeCoverage(dBubble, _BorderWidth * 0.5, pixelWidth);
+                half innerRim = (half)StrokeCoverage(dBubble + _InnerRimOffset, _BorderWidth * 0.19, pixelWidth);
 
-                // Interior translucent dark-cyan glass fill
-                half insideMask = (half)(1.0 - smoothstep(-aa, aa, dBubble));
+                // The mesh is a billboard. Model a rounded glass bevel from its silhouette:
+                // the surface normal turns from grazing at the edge to face-on inside.
+                float bevelDepth = saturate(-dBubble / max(_InnerRimOffset + _BorderWidth, 0.001));
+                float grazing = 1.0 - sqrt(bevelDepth * (2.0 - bevelDepth));
+                half fresnel = (half)(grazing * grazing * grazing) * insideMask;
+                half outerHalo = (1.0h - insideMask) *
+                    (half)(1.0 - smoothstep(0.0, _OuterGlowWidth, max(dBubble, 0.0)));
 
-                // Crisp glowing primary border + subtle secondary inner tech rim
-                float borderDist = abs(dBubble);
-                half primaryBorder = (half)(1.0 - smoothstep((float)_BorderWidth * 0.5, (float)_BorderWidth * 0.5 + aa * 1.4, borderDist));
-
-                float innerDist = abs(dBubble + (float)_InnerRimOffset);
-                half innerRim = (half)(1.0 - smoothstep((float)_BorderWidth * 0.25, (float)_BorderWidth * 0.25 + aa * 1.4, innerDist)) * insideMask * 0.35h;
-
-                // Soft outer holographic cyan halo glow
-                half outerHalo = (half)exp(-pow(max(max(dBubble, 0.0) / max((float)_OuterGlowWidth, 0.01), 1e-4), 1.45)) * 0.52h;
-                // Subtle inner edge gradient glow
-                half innerEdgeGlow = (half)exp(-max(-dBubble, 0.0) * 14.0) * insideMask * 0.38h;
-
-                // Animated holographic scanlines + gentle shimmer
+                // Fine rows dissolve before their spacing goes subpixel; the wider sweep
+                // remains legible on a distant boss without flickering under the lettering.
                 float t = _Time.y;
-                half scan = (half)(0.5 + 0.5 * sin(i.uv.y * _ScanlineDensity * PI * 2.0 - t * _ScanlineSpeed * 4.0));
-                half scanMod = lerp(1.0h - _ScanlineStrength, 1.0h + _ScanlineStrength * 0.5h, scan);
+                float rowPhase = i.uv.y * _ScanlineDensity - t * _ScanlineSpeed * (2.0 / PI);
+                float rowFootprint = max(fwidth(rowPhase), 1e-5);
+                half row = (half)StrokeCoverage(frac(rowPhase + 0.5) - 0.5, 0.11, rowFootprint);
+                half resolvedRows = (half)(1.0 - smoothstep(0.28, 0.5, rowFootprint));
+                half scanContrast = (row - 0.22h) * resolvedRows * _ScanlineStrength;
+                float sweepPhase = abs(frac(rowPhase * 0.0625 + 0.5) - 0.5);
+                half sweep = (half)(1.0 - smoothstep(0.0, 0.16, sweepPhase)) *
+                    (half)(1.0 - smoothstep(0.28, 0.5, rowFootprint * 0.0625)) * _ScanlineStrength;
                 half flicker = 1.0h + (half)(sin(t * 23.0) * 0.6 + sin(t * 41.0) * 0.4) * _FlickerAmount;
 
                 // Optional crisp backlit Cyrillic text texture mapped cleanly inside box rect
@@ -204,22 +215,22 @@ Shader "HowToVibeCoder/VFX/HologramBubble"
                     }
                 }
 
-                // Compose translucent dark glass + glowing HDR cyan border + crisp backlit text
-                half3 glassCol = _GlassColor.rgb * scanMod + _BorderColor.rgb * (innerEdgeGlow * 0.85h);
-                half3 rimCol = _BorderColor.rgb * (_BorderIntensity * (primaryBorder + innerRim + outerHalo * 0.65h));
+                // A cooler inner reflection sits behind the bright cyan front lip.
+                // Leave the central glass dark and the optional glyphs outside the shimmer.
+                half3 rimColor = _BorderColor.rgb * _BorderIntensity;
+                half3 reflectionColor = rimColor * half3(0.76h, 0.84h, 1.08h);
+                half3 glassCol = _GlassColor.rgb * (1.0h + scanContrast + 0.35h * sweep);
+                half3 combinedRGB = glassCol * insideMask + reflectionColor * (innerRim * 0.38h + fresnel * 0.20h);
+                combinedRGB += rimColor * (primaryBorder * (1.0h + sweep) + outerHalo * 0.32h);
+                combinedRGB = lerp(combinedRGB * flicker, textRGB, textAlpha);
 
-                half glassAlpha = insideMask * _GlassColor.a;
-                half rimAlpha = saturate(primaryBorder + innerRim + outerHalo * 0.55h);
-                half baseAlpha = saturate(max(glassAlpha, rimAlpha));
-
-                half3 combinedRGB = lerp(glassCol, rimCol, saturate(primaryBorder + outerHalo * (1.0h - insideMask)));
-                combinedRGB += _BorderColor.rgb * (innerRim * _BorderIntensity * 0.6h);
-                combinedRGB = lerp(combinedRGB, textRGB, textAlpha);
+                half baseAlpha = saturate(max(insideMask * _GlassColor.a,
+                    primaryBorder + innerRim * 0.32h + outerHalo * 0.40h));
 
                 half finalAlpha = saturate(max(baseAlpha, textAlpha)) * _GlobalAlpha * i.color.a;
                 clip(finalAlpha - 0.003h);
 
-                return half4(combinedRGB * i.color.rgb * flicker, finalAlpha);
+                return half4(combinedRGB * i.color.rgb, finalAlpha);
             }
             ENDHLSL
         }
