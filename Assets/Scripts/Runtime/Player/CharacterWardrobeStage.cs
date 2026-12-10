@@ -69,7 +69,9 @@ namespace HowToVibeCoder.Player
         private bool _dragging;
         private Vector2 _lastMousePos;
         private GameScreen _returnScreen = GameScreen.MainMenu;
-        private Camera _mainGameplayCamera;
+        private GameStateManager _screenManager;
+        private Camera _suppressedGameplayCamera;
+        private bool _initialized;
         private bool _studioAmbientActive;
         private Color _floorSky, _floorEquator, _floorGround;
 
@@ -85,26 +87,43 @@ namespace HowToVibeCoder.Player
 
         private void Start()
         {
+            if (_initialized || Instance != this) return;
             BuildStageIfNeeded();
-            RefreshHeroAppearance(GameAppearance.Current);
+            _initialized = true;
+            BindStage();
+        }
 
-            var gsm = GameStateManager.Instance;
-            if (gsm != null)
+        private void OnEnable()
+        {
+            if (_initialized) BindStage();
+        }
+
+        private void BindStage()
+        {
+            RefreshHeroAppearance(GameAppearance.Current);
+            _screenManager = GameStateManager.Instance;
+            if (_screenManager != null)
             {
-                gsm.OnScreenChanged += HandleScreenChanged;
-                HandleScreenChanged(gsm.CurrentScreen);
+                _screenManager.OnScreenChanged += HandleScreenChanged;
+                HandleScreenChanged(_screenManager.CurrentScreen);
             }
             GameAppearance.OnAppearanceChanged += RefreshHeroAppearance;
         }
 
+        private void OnDisable()
+        {
+            if (!_initialized) return;
+            SetStageView(false);
+            _dragging = false;
+            _yawVel = 0f;
+            GameAppearance.OnAppearanceChanged -= RefreshHeroAppearance;
+            if (_screenManager != null) _screenManager.OnScreenChanged -= HandleScreenChanged;
+            _screenManager = null;
+        }
+
         private void OnDestroy()
         {
-            SetStudioAmbient(false);
-            GameAppearance.OnAppearanceChanged -= RefreshHeroAppearance;
-            if (GameStateManager.Instance != null)
-            {
-                GameStateManager.Instance.OnScreenChanged -= HandleScreenChanged;
-            }
+            if (Instance == this) Instance = null;
         }
 
         public void BuildStageIfNeeded()
@@ -317,7 +336,7 @@ namespace HowToVibeCoder.Player
             WardrobeCamera.clearFlags = CameraClearFlags.SolidColor;
             WardrobeCamera.backgroundColor = new Color32(20, 14, 14, 255);
             WardrobeCamera.depth = 10f;
-            WardrobeCamera.enabled = Application.isPlaying && GameStateManager.Instance?.CurrentScreen == GameScreen.Wardrobe;
+            WardrobeCamera.enabled = Application.isPlaying && isActiveAndEnabled && GameStateManager.Instance?.CurrentScreen == GameScreen.Wardrobe;
 
             var urpCam = WardrobeCamera.GetComponent<UniversalAdditionalCameraData>();
             if (urpCam == null) urpCam = WardrobeCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
@@ -442,6 +461,28 @@ namespace HowToVibeCoder.Player
             _studioAmbientActive = active;
         }
 
+        private void SetStageView(bool active)
+        {
+            SetStudioAmbient(active);
+            if (WardrobeCamera != null) WardrobeCamera.enabled = active;
+
+            if (active)
+            {
+                var player = PlayerFPSController.Instance;
+                var camera = player != null ? player.PlayerCamera : null;
+                if (_suppressedGameplayCamera == null && camera != null && camera.enabled)
+                {
+                    _suppressedGameplayCamera = camera;
+                    camera.enabled = false;
+                }
+            }
+            else if (_suppressedGameplayCamera != null)
+            {
+                _suppressedGameplayCamera.enabled = true;
+                _suppressedGameplayCamera = null;
+            }
+        }
+
         private void HandleScreenChanged(GameScreen screen)
         {
             bool active = screen == GameScreen.Wardrobe;
@@ -449,18 +490,7 @@ namespace HowToVibeCoder.Player
             if (active && gsm != null && gsm.PreviousScreen != GameScreen.Wardrobe)
                 _returnScreen = gsm.PreviousScreen == GameScreen.Pause ? GameScreen.Pause
                     : gsm.HasStartedShift && gsm.PreviousScreen != GameScreen.MainMenu ? GameScreen.Playing : GameScreen.MainMenu;
-            SetStudioAmbient(active);
-            if (WardrobeCamera != null) WardrobeCamera.enabled = active;
-
-            if (_mainGameplayCamera == null && PlayerFPSController.Instance != null)
-            {
-                _mainGameplayCamera = PlayerFPSController.Instance.PlayerCamera;
-            }
-            if (_mainGameplayCamera != null)
-            {
-                _mainGameplayCamera.enabled = !active;
-            }
-
+            SetStageView(active);
             if (active)
             {
                 RefreshHeroAppearance(GameAppearance.Current);
