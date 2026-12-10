@@ -20,6 +20,7 @@ namespace HowToVibeCoder.Player
         UniversalAdditionalCameraData _worldData;
         int _layerMask, _originalLayerBit;
         float _clearGraceRemaining;
+        bool _wasVisible;
 
         public void Initialize(Camera world, Transform anchor, Transform owner)
         {
@@ -67,12 +68,19 @@ namespace HowToVibeCoder.Player
             return Mathf.SmoothStep(0f, 1f, (.65f - nearest) / .55f);
         }
 
+        internal void ResetForRelocation()
+        {
+            if (isActiveAndEnabled) UpdatePresentation(0f);
+        }
+
         void LateUpdate() => UpdatePresentation(Time.unscaledDeltaTime);
         void UpdatePresentation(float dt)
         {
             if (!_world || !_anchor || !OverlayCamera) return;
             bool visible = _world.enabled && _anchor.gameObject.activeInHierarchy;
-            bool wasVisible = OverlayCamera.enabled;
+            // The lift restores Camera.enabled itself; it isn't a record of the last clearance sample.
+            bool wasVisible = _wasVisible && OverlayCamera.enabled;
+            _wasVisible = visible;
             OverlayCamera.enabled = visible;
             OverlayCamera.rect = _world.rect;
             OverlayCamera.targetDisplay = _world.targetDisplay;
@@ -105,7 +113,11 @@ namespace HowToVibeCoder.Player
             _presentation.localPosition = grip - rotation * grip + new Vector3(-.03f, -.025f, -.12f) * ObstructionWeight;
         }
 
-        void OnDisable() { if (OverlayCamera) OverlayCamera.enabled = false; }
+        void OnDisable()
+        {
+            _wasVisible = false;
+            if (OverlayCamera) OverlayCamera.enabled = false;
+        }
         void OnDestroy()
         {
             if (_worldData && OverlayCamera) _worldData.cameraStack.Remove(OverlayCamera);
