@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -88,42 +89,77 @@ namespace HowToVibeCoder.Editor
 
         public static void FitActualGeometry(GameObject model, Vector3 foot, float height, bool grounded = true)
         {
+            if (!model) throw new ArgumentNullException(nameof(model));
+            if (!float.IsFinite(height) || height <= 0f) throw new ArgumentOutOfRangeException(nameof(height));
+            if (grounded && !float.IsFinite(foot.y)) throw new ArgumentOutOfRangeException(nameof(foot));
             // Skinned renderer bounds include a conservative import margin. Fit the posed
             // vertices themselves so footwear stays on the floor and authored height is exact.
             var animator = model.GetComponentInChildren<Animator>(true);
             var clip = animator && animator.runtimeAnimatorController
                 ? animator.runtimeAnimatorController.animationClips.FirstOrDefault() : null;
-            if (clip) clip.SampleAnimation(model, 0);
+            if (clip) clip.SampleAnimation(animator.gameObject, 0);
             Bounds bounds = GeometryBounds(model);
-            model.transform.localScale *= height / Mathf.Max(.01f, bounds.size.y);
+            if (!float.IsFinite(bounds.size.y) || bounds.size.y <= 0f)
+                throw new InvalidOperationException("Character has no measurable height: " + model.name);
+
+            var pivot = model.transform.position;
+            float factor = height / bounds.size.y;
+            Vector3 scale = model.transform.localScale * factor;
+            if (!FiniteVector(scale) || factor <= 0f)
+                throw new InvalidOperationException("Character scale is out of range: " + model.name);
             if (grounded)
             {
-                bounds = GeometryBounds(model);
-                model.transform.position += Vector3.up * (foot.y - bounds.min.y);
+                // Uniform scaling about the pivot multiplies the posed foot offset by the same factor.
+                pivot.y = foot.y - (bounds.min.y - pivot.y) * factor;
+                if (!FiniteVector(pivot))
+                    throw new InvalidOperationException("Character grounding is out of range: " + model.name);
             }
+            model.transform.localScale = scale;
+            if (grounded) model.transform.position = pivot;
         }
+
+        static bool FiniteVector(Vector3 value) =>
+            float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
 
         static Bounds GeometryBounds(GameObject model)
         {
+            // A prefab may already have authored LODs. A distant proxy must not determine
+            // the height or foot position, but a renderer shared with LOD0 still counts.
+            var farOnly = new HashSet<Renderer>();
+            foreach (var group in model.GetComponentsInChildren<LODGroup>(true))
+            {
+                var levels = group.GetLODs();
+                if (levels.Length < 2) continue;
+                var levelZero = new HashSet<Renderer>(levels[0].renderers);
+                foreach (var level in levels.Skip(1))
+                    foreach (var renderer in level.renderers)
+                        if (renderer && !levelZero.Contains(renderer)) farOnly.Add(renderer);
+            }
             bool first = true;
             Bounds bounds = default;
-            void Include(Transform frame, Vector3[] vertices)
+            var vertices = new List<Vector3>();
+            void Include(Transform frame, Mesh mesh)
             {
+                mesh.GetVertices(vertices);
                 foreach (var vertex in vertices)
                 {
                     Vector3 world = frame.TransformPoint(vertex);
+                    if (!FiniteVector(world))
+                        throw new InvalidOperationException("Non-finite character geometry: " + frame.name);
                     if (first) { bounds = new Bounds(world, Vector3.zero); first = false; }
                     else bounds.Encapsulate(world);
                 }
             }
             foreach (var renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (!renderer.sharedMesh || farOnly.Contains(renderer)) continue;
                 var mesh = new Mesh();
-                try { renderer.BakeMesh(mesh); Include(renderer.transform, mesh.vertices); }
+                try { renderer.BakeMesh(mesh); Include(renderer.transform, mesh); }
                 finally { UnityEngine.Object.DestroyImmediate(mesh); }
             }
             foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
-                if (filter.sharedMesh) Include(filter.transform, filter.sharedMesh.vertices);
+                if (filter.sharedMesh && filter.TryGetComponent<MeshRenderer>(out var renderer) && !farOnly.Contains(renderer))
+                    Include(filter.transform, filter.sharedMesh);
             if (first) throw new InvalidOperationException("Character has no readable geometry: " + model.name);
             return bounds;
         }
