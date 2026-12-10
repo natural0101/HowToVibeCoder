@@ -103,20 +103,33 @@ namespace HowToVibeCoder.Progression
         {
             return new WeaponStatModifiers
             {
-                DamageMultiplier = DamageMultiplier * (other.DamageMultiplier > 0f ? other.DamageMultiplier : 1f),
-                FireRateMultiplier = FireRateMultiplier * (other.FireRateMultiplier > 0f ? other.FireRateMultiplier : 1f),
-                RecoilMultiplier = RecoilMultiplier * (other.RecoilMultiplier > 0f ? other.RecoilMultiplier : 1f),
-                RadiusOrRangeMultiplier = RadiusOrRangeMultiplier * (other.RadiusOrRangeMultiplier > 0f ? other.RadiusOrRangeMultiplier : 1f),
-                OverheatRateMultiplier = OverheatRateMultiplier * (other.OverheatRateMultiplier > 0f ? other.OverheatRateMultiplier : 1f),
-                ReloadTimeMultiplier = ReloadTimeMultiplier * (other.ReloadTimeMultiplier > 0f ? other.ReloadTimeMultiplier : 1f),
-                ArmorDamageMultiplier = ArmorDamageMultiplier * (other.ArmorDamageMultiplier > 0f ? other.ArmorDamageMultiplier : 1f),
-                UnarmoredDamageMultiplier = UnarmoredDamageMultiplier * (other.UnarmoredDamageMultiplier > 0f ? other.UnarmoredDamageMultiplier : 1f),
-                MagazineMultiplier = MagazineMultiplier * (other.MagazineMultiplier > 0f ? other.MagazineMultiplier : 1f),
-                ProjectileSpeedMultiplier = ProjectileSpeedMultiplier * (other.ProjectileSpeedMultiplier > 0f ? other.ProjectileSpeedMultiplier : 1f),
-                SpecialCooldownSeconds = SpecialCooldownSeconds + other.SpecialCooldownSeconds,
-                SpecialRangeMeters = Mathf.Max(SpecialRangeMeters, other.SpecialRangeMeters),
+                DamageMultiplier = CombineMultiplier(DamageMultiplier, other.DamageMultiplier),
+                FireRateMultiplier = CombineMultiplier(FireRateMultiplier, other.FireRateMultiplier),
+                RecoilMultiplier = CombineMultiplier(RecoilMultiplier, other.RecoilMultiplier),
+                RadiusOrRangeMultiplier = CombineMultiplier(RadiusOrRangeMultiplier, other.RadiusOrRangeMultiplier),
+                OverheatRateMultiplier = CombineMultiplier(OverheatRateMultiplier, other.OverheatRateMultiplier),
+                ReloadTimeMultiplier = CombineMultiplier(ReloadTimeMultiplier, other.ReloadTimeMultiplier),
+                ArmorDamageMultiplier = CombineMultiplier(ArmorDamageMultiplier, other.ArmorDamageMultiplier),
+                UnarmoredDamageMultiplier = CombineMultiplier(UnarmoredDamageMultiplier, other.UnarmoredDamageMultiplier),
+                MagazineMultiplier = CombineMultiplier(MagazineMultiplier, other.MagazineMultiplier),
+                ProjectileSpeedMultiplier = CombineMultiplier(ProjectileSpeedMultiplier, other.ProjectileSpeedMultiplier),
+                SpecialCooldownSeconds = Mathf.Min(float.MaxValue,
+                    PositiveOr(SpecialCooldownSeconds, 0f) + PositiveOr(other.SpecialCooldownSeconds, 0f)),
+                SpecialRangeMeters = Mathf.Max(PositiveOr(SpecialRangeMeters, 0f), PositiveOr(other.SpecialRangeMeters, 0f)),
                 SpecialFlags = SpecialFlags | other.SpecialFlags
             };
+        }
+
+        private static float PositiveOr(float value, float fallback)
+        {
+            return value > 0f && !float.IsInfinity(value) ? value : fallback;
+        }
+
+        private static float CombineMultiplier(float current, float modifier)
+        {
+            current = PositiveOr(current, 1f);
+            // Ignore an unusable modifier rather than zeroing or overflowing the accumulated stat.
+            return PositiveOr(current * PositiveOr(modifier, 1f), current);
         }
     }
 

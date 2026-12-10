@@ -412,8 +412,8 @@ namespace HowToVibeCoder.Progression
 
             _equippedBadges.Remove(badgeId);
             _ownedBadges.Remove(badgeId);
-            _totalBadgesShredded++;
-            _totalShredCashEarned += cashAwarded;
+            _totalBadgesShredded = (int)Math.Min((long)_totalBadgesShredded + 1, int.MaxValue);
+            _totalShredCashEarned = (int)Math.Min((long)_totalShredCashEarned + cashAwarded, int.MaxValue);
 
             if (creditGameStateCash && GameStateManager.Instance != null)
             {
@@ -677,7 +677,7 @@ namespace HowToVibeCoder.Progression
                 BossAndSbDamageMultiplier = 1f + bossSbDmgBonus,
                 MagazineMultiplier = combined.MagazineMultiplier,
                 ProjectileSpeedMultiplier = combined.ProjectileSpeedMultiplier,
-                MeleeCritChanceBonus = meleeCritBonus,
+                MeleeCritChanceBonus = Mathf.Clamp01(meleeCritBonus),
                 SpecialCooldownSeconds = combined.SpecialCooldownSeconds,
                 SpecialRangeMeters = combined.SpecialRangeMeters,
                 SpecialFlags = combined.SpecialFlags,

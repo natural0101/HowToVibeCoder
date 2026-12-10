@@ -348,7 +348,8 @@ namespace HowToVibeCoder.Progression
                     {
                         if (!_baseNpcMoveSpeeds.ContainsKey(npc))
                             _baseNpcMoveSpeeds[npc] = npc.MoveSpeed;
-                        npc.MoveSpeed = Mathf.Max(0.45f, _baseNpcMoveSpeeds[npc] * strongestSlowMult);
+                        float baseSpeed = _baseNpcMoveSpeeds[npc];
+                        npc.MoveSpeed = Mathf.Min(baseSpeed, Mathf.Max(0.45f, baseSpeed * strongestSlowMult));
                         _slowedThisTick.Add(npc);
                     }
                 }
@@ -381,6 +382,7 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public ActiveSynergyZone RegisterWaterCoolerPuddle(Vector3 position, float radius = 2.6f, float duration = 0f)
         {
+            if (!IsFinite(radius) || !IsFinite(duration)) return null;
             var zone = new ActiveSynergyZone
             {
                 ZoneId = _nextZoneId++,
@@ -402,8 +404,9 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public int ApplySolderDischarge(Vector3 position, float reachRadius = 3.0f, bool roomWideBallLightning = false)
         {
+            if (!IsFinite(reachRadius)) return 0;
             float synergyMult = GetWaterCoffeeDamageMultiplier();
-            float effectiveRadius = roomWideBallLightning ? Mathf.Max(reachRadius, 14f) : reachRadius;
+            float effectiveRadius = Mathf.Max(reachRadius, roomWideBallLightning ? 14f : 0f);
             int reactions = 0;
 
             for (int i = _zones.Count - 1; i >= 0; i--)
@@ -440,7 +443,7 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public void MarkTargetShockedInPuddle(GameObject target, float windowSeconds = 4.5f)
         {
-            if (target == null) return;
+            if (target == null || !IsFinite(windowSeconds)) return;
             int id = target.GetInstanceID();
             float until = Time.time + Mathf.Max(0.5f, windowSeconds);
             if (!_wetShockedTargets.TryGetValue(id, out float previous) || until > previous)
@@ -680,7 +683,7 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public bool TryWeldSecurityDoor(GameObject doorObject, float durationSeconds = DefaultDoorWeldSeconds)
         {
-            if (doorObject == null || IsDoorWelded(doorObject)) return false;
+            if (doorObject == null || !IsFinite(durationSeconds) || IsDoorWelded(doorObject)) return false;
             int id = doorObject.GetInstanceID();
             durationSeconds = Mathf.Max(2f, durationSeconds);
 
@@ -728,7 +731,7 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public bool TryElectrifyTurnstile(GameObject turnstileObject, float durationSeconds = DefaultTurnstileShockSeconds)
         {
-            if (turnstileObject == null || IsTurnstileElectrified(turnstileObject, out _)) return false;
+            if (turnstileObject == null || !IsFinite(durationSeconds) || IsTurnstileElectrified(turnstileObject, out _)) return false;
             int id = turnstileObject.GetInstanceID();
             durationSeconds = Mathf.Max(2f, durationSeconds);
             float shockDamage = 35f * GetSynergyDamageMultiplier();
@@ -778,6 +781,9 @@ namespace HowToVibeCoder.Progression
 
         public ActiveSynergyZone SpawnAntiBugGasCloud(Vector3 position, float durationSeconds = 8f, float radius = 4.2f)
         {
+            if (!IsFinite(durationSeconds) || durationSeconds <= 0f || !IsFinite(radius) || radius <= 0f)
+                return null;
+
             var cloud = new ActiveSynergyZone
             {
                 ZoneId = _nextZoneId++,
@@ -833,6 +839,8 @@ namespace HowToVibeCoder.Progression
         // =========================================================================
         // HELPERS
         // =========================================================================
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private void EmitSynergy(in SynergyReactionEvent payload)
         {
