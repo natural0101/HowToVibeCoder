@@ -4,21 +4,30 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HowToVibeCoder.Editor
 {
     /// <summary>
     /// CLI & Menu Windows x64 Standalone build pipeline exporting Builds/Win64/HowToVibeCoder.exe.
-    /// Automatically stages runtime Config/Audio/Art into StreamingAssets so RU/EN VO, Localization,
-    /// Eyecatch, and Comic Panels work identically in both Editor Play Mode and Standalone EXE.
+    /// Packages the campaign, its runtime shaders and external JSON configs.
     /// </summary>
     public static class WindowsBuildPipeline
     {
         public const string OutputExeRelative = "Builds/Win64/HowToVibeCoder.exe";
+        private const string MirrorTemplatePath = "Assets/Materials/PBR_2026/PBR_PlanarMirrorTemplate.mat";
+        private const string ConfigRoot = "Assets/Config";
+        private static readonly string[] RuntimeVfxNames =
+        {
+            "HowToVibeCoder/VFX/BlackbodyExplosion", "HowToVibeCoder/VFX/ElectricArc",
+            "HowToVibeCoder/VFX/HexEnergyShield", "HowToVibeCoder/VFX/HologramBubble",
+            "HowToVibeCoder/VFX/RealisticFire"
+        };
 
         [MenuItem("HowToVibeCoder/Build Windows x64 Standalone")]
         public static void BuildWindowsStandalone()
@@ -65,7 +74,6 @@ namespace HowToVibeCoder.Editor
                 if (!File.Exists(scene)) throw new BuildFailedException("Missing campaign scene: " + scene);
             EditorBuildSettings.scenes = campaignScenes.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
 
-            SyncStreamingAssetsRuntimeData();
             ConfigurePlayerSettings();
 
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
@@ -82,7 +90,17 @@ namespace HowToVibeCoder.Editor
                 options = BuildOptions.CleanBuildCache | BuildOptions.DetailedBuildReport
             };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            var configs = ReadRuntimeConfigs();
+            var mirror = AssetDatabase.LoadAssetAtPath<Material>(MirrorTemplatePath);
+            if (!mirror || !mirror.shader || mirror.shader.name != "Universal Render Pipeline/Unlit")
+                throw new BuildFailedException("Missing URP/Unlit planar mirror template: " + MirrorTemplatePath);
+            var vfxShaders = RuntimeVfxNames.Select(name => Shader.Find(name)
+                ?? throw new BuildFailedException("Missing runtime VFX shader: " + name)).ToArray();
+            // Normally the serialized material keeps precisely the opaque mirror variant.
+            // If the scene relies on the component's Shader.Find fallback, pin URP/Unlit too.
+            bool usesMirrorTemplate = AssetDatabase.GetDependencies(Floor2SceneBuilder.ScenePath).Contains(MirrorTemplatePath);
+            var visualShaders = vfxShaders.Append(mirror.shader).ToArray();
+            BuildReport report = BuildWithRuntimeShaders(options, usesMirrorTemplate ? vfxShaders : visualShaders);
             if (report == null) throw new BuildFailedException("Windows build returned no report.");
             BuildSummary summary = report.summary;
             if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
@@ -105,7 +123,13 @@ namespace HowToVibeCoder.Editor
                 if (!packedPaths.Contains(source)) throw new BuildFailedException($"Missing soundtrack in player data: {source}");
                 Debug.Log($"[WindowsBuildPipeline] Packed {source}");
             }
+            if (usesMirrorTemplate && !packedPaths.Contains(MirrorTemplatePath))
+                throw new BuildFailedException("Missing packed planar mirror template: " + MirrorTemplatePath);
+            foreach (string path in visualShaders.Select(shader => AssetDatabase.GetAssetPath(shader)))
+                if (!packedPaths.Contains(path)) throw new BuildFailedException("Missing packed visual asset: " + path);
             if (!File.Exists(outputPath)) throw new BuildFailedException("Windows build did not produce the launcher: " + outputPath);
+            string playerData = Path.GetFileNameWithoutExtension(outputPath) + "_Data";
+            StageRuntimeConfigs(configs, Path.Combine(outputDir, playerData, "StreamingAssets", "Config"));
             CopySteamRuntimeArtifacts(projectRoot, outputDir);
             // Unity retains the template launcher timestamp during incremental exports.
             File.SetLastWriteTimeUtc(outputPath, DateTime.UtcNow);
@@ -135,11 +159,97 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void SyncStreamingAssetsRuntimeData()
+        private static BuildReport BuildWithRuntimeShaders(BuildPlayerOptions options, Shader[] shaders)
         {
-            string streamingRoot = Path.Combine(Application.dataPath, "StreamingAssets");
-            CopyFolderIfPresent(Path.Combine(Application.dataPath, "Config"), Path.Combine(streamingRoot, "Config"));
-            AssetDatabase.Refresh();
+            // Fire and smoke enable _FLIPBOOKBLENDING_ON at runtime; packing just the
+            // shader's default variant would leave the flipbooks visibly stepping.
+            var graphics = GraphicsSettings.GetGraphicsSettings();
+            using var settings = new SerializedObject(graphics);
+            var included = settings.FindProperty("m_AlwaysIncludedShaders");
+            if (included == null || !included.isArray)
+                throw new BuildFailedException("Cannot read the always-included shader list.");
+            int originalSize = included.arraySize;
+            var existing = new HashSet<Shader>();
+            for (int i = 0; i < originalSize; i++)
+                existing.Add(included.GetArrayElementAtIndex(i).objectReferenceValue as Shader);
+            foreach (var shader in shaders)
+            {
+                if (!existing.Add(shader)) continue;
+                int index = included.arraySize;
+                included.arraySize = index + 1;
+                included.GetArrayElementAtIndex(index).objectReferenceValue = shader;
+            }
+            if (included.arraySize == originalSize) return BuildPipeline.BuildPlayer(options);
+
+            try
+            {
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssetIfDirty(graphics);
+                return BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                settings.Update();
+                included.arraySize = originalSize;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssetIfDirty(graphics);
+            }
+        }
+
+        private static Dictionary<string, byte[]> ReadRuntimeConfigs()
+        {
+            var configs = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { ConfigRoot }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) continue;
+                byte[] bytes = File.ReadAllBytes(path);
+                try
+                {
+                    using var reader = new StreamReader(new MemoryStream(bytes));
+                    JToken.Parse(reader.ReadToEnd());
+                }
+                catch (Newtonsoft.Json.JsonException error)
+                {
+                    throw new BuildFailedException($"Invalid runtime config {path}: {error.Message}");
+                }
+                configs.Add(Path.GetRelativePath(ConfigRoot, path), bytes);
+            }
+            if (configs.Count == 0) throw new BuildFailedException("No runtime JSON configs found in " + ConfigRoot);
+            return configs;
+        }
+
+        private static void StageRuntimeConfigs(Dictionary<string, byte[]> configs, string destination)
+        {
+            // Replace only the exported Config directory. The tracked StreamingAssets
+            // mirror and its Unity metadata must not be changed by packaging.
+            string staging = destination + "." + Guid.NewGuid().ToString("N");
+            string previous = staging + ".previous";
+            Directory.CreateDirectory(staging);
+            try
+            {
+                foreach (var config in configs)
+                {
+                    string path = Path.Combine(staging, config.Key);
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    File.WriteAllBytes(path, config.Value);
+                }
+                if (Directory.Exists(destination)) Directory.Move(destination, previous);
+                try
+                {
+                    Directory.Move(staging, destination);
+                }
+                catch
+                {
+                    if (Directory.Exists(previous)) Directory.Move(previous, destination);
+                    throw;
+                }
+                if (Directory.Exists(previous)) Directory.Delete(previous, true);
+            }
+            finally
+            {
+                if (Directory.Exists(staging)) Directory.Delete(staging, true);
+            }
         }
 
         private static void CopySteamRuntimeArtifacts(string projectRoot, string outputDir)
@@ -168,23 +278,6 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[WindowsBuildPipeline] Staged steam_appid.txt -> {appIdDst}");
         }
 
-        private static void CopyFolderIfPresent(string srcDir, string dstDir)
-        {
-            if (!Directory.Exists(srcDir)) return;
-            Directory.CreateDirectory(dstDir);
-
-            foreach (string file in Directory.GetFiles(srcDir))
-            {
-                if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
-                string dstFile = Path.Combine(dstDir, Path.GetFileName(file));
-                File.Copy(file, dstFile, true);
-            }
-
-            foreach (string sub in Directory.GetDirectories(srcDir))
-            {
-                CopyFolderIfPresent(sub, Path.Combine(dstDir, Path.GetFileName(sub)));
-            }
-        }
     }
 }
 #endif
