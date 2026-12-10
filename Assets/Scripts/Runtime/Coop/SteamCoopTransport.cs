@@ -686,12 +686,16 @@ namespace HowToVibeCoder.Coop
 
         private void OnP2PSessionConnectFail(P2PSessionConnectFail_t cb)
         {
-            if (!IsOtherLobbyMember(cb.m_steamIDRemote.m_SteamID)) return;
-            Debug.LogWarning($"[SteamCoopTransport] P2P connect fail with {cb.m_steamIDRemote.m_SteamID} (err={cb.m_eP2PSessionError})");
-            if (cb.m_steamIDRemote.m_SteamID == LobbyOwnerId)
-                CloseRoom(new CoopStatusMessage("Связь с ведущим потеряна. Войди в комнату Steam снова.", "Lost contact with the host. Rejoin the Steam room.", "与房主的连接已断开，请重新加入 Steam 房间。"));
-            else
-                SteamNetworking.CloseP2PSessionWithUser(cb.m_steamIDRemote);
+            var peer = cb.m_steamIDRemote;
+            if (!IsOtherLobbyMember(peer.m_SteamID)) return;
+            // The callback identifies a peer, not the room or connection attempt that failed.
+            if (SteamNetworking.GetP2PSessionState(peer, out var state) && state.m_eP2PSessionError == 0 &&
+                (state.m_bConnectionActive != 0 || state.m_bConnecting != 0)) return;
+
+            Debug.LogWarning($"[SteamCoopTransport] P2P connect fail with {peer.m_SteamID} (err={cb.m_eP2PSessionError})");
+            SteamNetworking.CloseP2PSessionWithUser(peer);
+            // An owner's P2P failure can arrive before Steam reports the new owner.
+            // Keep the lobby for migration; LanCoopSession times out a genuinely unreachable host.
         }
 
         private void TryOpenPendingInviteOverlay()

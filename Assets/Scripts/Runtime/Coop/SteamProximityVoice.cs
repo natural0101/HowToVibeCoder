@@ -38,6 +38,10 @@ namespace HowToVibeCoder.Coop
         private bool _isRecording;
         private bool _localKnockedOut;
         private bool _steamSpeakingFlag;
+        // Steam's native recorder outlives this component if voice is disabled or recreated.
+        private static SteamCoopTransport _captureTailOwner;
+        private static bool _retryCaptureStop;
+        private static bool _discardRestartBacklog;
         private float _lastLocalVoiceTime = -10f;
         private float _nextCaptureAttempt;
 
@@ -229,6 +233,15 @@ namespace HowToVibeCoder.Coop
                 IsMuted = !IsMuted;
             }
 
+            if (!ReferenceEquals(_captureTailOwner, null))
+            {
+                if (_captureTailOwner != null && _captureTailOwner == transport && transport.IsSteamAvailable)
+                {
+                    if (Time.unscaledTime < _nextCaptureAttempt || !DiscardStoppedCapture()) return;
+                }
+                _captureTailOwner = null;
+            }
+
             bool wantRecord = steamReady && !_localKnockedOut && !IsMuted &&
                               (!PushToTalk || GameInput.GetKey(KeyCode.V));
 
@@ -295,11 +308,18 @@ namespace HowToVibeCoder.Coop
                     if (voiceRes == EVoiceResult.k_EVoiceResultOK && bytesWritten > 0 &&
                         bytesWritten <= _compressedCaptureBuffer.Length && bytesWritten <= SteamCoopTransport.MaxVoicePacketBytes)
                     {
+                        // After a failed drain, this first batch can still contain the previous recording.
+                        if (_discardRestartBacklog)
+                        {
+                            _discardRestartBacklog = false;
+                            return;
+                        }
                         transport.BroadcastVoiceCompressed(_compressedCaptureBuffer, (int)bytesWritten);
                         _lastLocalVoiceTime = Time.unscaledTime;
                         IsLocalSpeaking = true;
                     }
                 }
+                else _discardRestartBacklog = false; // The SDK confirmed there is no queued audio.
             }
             catch (Exception ex)
             {
@@ -322,6 +342,46 @@ namespace HowToVibeCoder.Coop
             StopRecordingImmediate();
         }
 
+        private bool DiscardStoppedCapture()
+        {
+            // StopVoiceRecording keeps a short microphone tail. Never send it after
+            // a knockout, mute, PTT release or room change, even on an immediate rejoin.
+            try
+            {
+                if (_retryCaptureStop)
+                {
+                    SteamUser.StopVoiceRecording();
+                    _retryCaptureStop = false;
+                }
+                EVoiceResult result = SteamUser.GetVoice(true, _compressedCaptureBuffer,
+                    (uint)_compressedCaptureBuffer.Length, out _);
+                if (result == EVoiceResult.k_EVoiceResultNotRecording)
+                {
+                    _discardRestartBacklog = false;
+                    return true;
+                }
+                if (result == EVoiceResult.k_EVoiceResultOK || result == EVoiceResult.k_EVoiceResultNoData)
+                    return false;
+                if (result == EVoiceResult.k_EVoiceResultBufferTooSmall &&
+                    SteamUser.GetAvailableVoice(out uint available) == EVoiceResult.k_EVoiceResultOK &&
+                    available > _compressedCaptureBuffer.Length && available <= int.MaxValue)
+                {
+                    // This is the size of the local SDK backlog, not a network packet.
+                    _compressedCaptureBuffer = new byte[(int)available];
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SteamProximityVoice] Voice drain error: {ex.Message}");
+            }
+
+            // A failed read (including a buffer that cannot grow) may never report NotRecording.
+            _nextCaptureAttempt = Time.unscaledTime + CaptureRetrySeconds;
+            _discardRestartBacklog = true;
+            return !_retryCaptureStop; // If StopVoiceRecording itself threw, retry the stop first.
+        }
+
         private void StopRecordingImmediate()
         {
             // Stop only against the transport that started this capture; a shut-down API
@@ -336,13 +396,16 @@ namespace HowToVibeCoder.Coop
             {
                 if (wasRecording)
                 {
+                    _captureTailOwner = transport;
+                    _retryCaptureStop = false;
                     try
                     {
                         SteamUser.StopVoiceRecording();
                     }
                     catch
                     {
-                        // Ignore cleanup error
+                        _retryCaptureStop = true;
+                        _nextCaptureAttempt = Time.unscaledTime + CaptureRetrySeconds;
                     }
                 }
                 SyncSteamVoiceSpeakingFlag(transport, false);
@@ -487,6 +550,8 @@ namespace HowToVibeCoder.Coop
         {
             if (_emitters.Count == 0) return;
 
+            StudioAudioSystem.EnforceReviewSilence();
+            bool muted = AudioListener.volume <= 0f;
             float dt = Time.unscaledDeltaTime;
             float smooth = 1f - Mathf.Exp(-10f * Mathf.Clamp(dt, 0.001f, 0.1f));
             float clampedMaxDist = Mathf.Max(3f, MaxHearDistance);
@@ -512,7 +577,14 @@ namespace HowToVibeCoder.Coop
 
                 if (emitter.Source.isPlaying && emitter.Clip != null)
                 {
-                    ClearPlayedRingSamples(emitter);
+                    if (muted)
+                    {
+                        // Drop queued speech so it cannot resume when the listener is unmuted.
+                        emitter.Source.Stop();
+                        emitter.Clip.SetData(new float[emitter.RingSamples], 0);
+                        emitter.WritePos = emitter.LastPlayHead = 0;
+                    }
+                    else ClearPlayedRingSamples(emitter);
                 }
             }
         }
@@ -658,36 +730,36 @@ namespace HowToVibeCoder.Coop
             return emitter;
         }
 
-        private void RemoveEmitter(ulong steamId)
+        internal void RemoveEmitter(ulong steamId)
         {
             if (!_emitters.TryGetValue(steamId, out var emitter)) return;
             _emitters.Remove(steamId);
+            ReleaseEmitter(emitter);
+        }
 
+        private static void ReleaseEmitter(PeerVoiceEmitter emitter)
+        {
             if (emitter == null) return;
             if (emitter.Source != null)
             {
                 emitter.Source.Stop();
+                emitter.Source.clip = null;
             }
             if (emitter.Clip != null)
             {
-                Destroy(emitter.Clip);
+                if (Application.isPlaying) Destroy(emitter.Clip);
+                else DestroyImmediate(emitter.Clip);
             }
             if (emitter.Root != null)
             {
-                Destroy(emitter.Root);
+                if (Application.isPlaying) Destroy(emitter.Root);
+                else DestroyImmediate(emitter.Root);
             }
         }
 
         private void ClearAllEmitters()
         {
-            foreach (var kv in _emitters)
-            {
-                var emitter = kv.Value;
-                if (emitter == null) continue;
-                if (emitter.Source != null) emitter.Source.Stop();
-                if (emitter.Clip != null) Destroy(emitter.Clip);
-                if (emitter.Root != null) Destroy(emitter.Root);
-            }
+            foreach (var emitter in _emitters.Values) ReleaseEmitter(emitter);
             _emitters.Clear();
         }
 
