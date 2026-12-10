@@ -7,8 +7,7 @@ namespace HowToVibeCoder.Core
 {
     /// <summary>
     /// Standalone-safe master asset registry bundled at Assets/Resources/GameAssetRegistry.asset.
-    /// Guarantees zero primitive fallbacks and zero missing-asset errors in Windows x64 standalone builds
-    /// for all 3D models (.glb/.fbx), UI/Comic/Weapon textures, TTF fonts, VO/SFX/Music AudioClips, and JSON configs.
+    /// Keeps model, texture, font, audio and configuration references available without AssetDatabase.
     /// </summary>
     [CreateAssetMenu(fileName = "GameAssetRegistry", menuName = "HowToVibeCoder/Game Asset Registry")]
     public sealed class GameAssetRegistry : ScriptableObject
@@ -61,6 +60,7 @@ namespace HowToVibeCoder.Core
         private static bool _loadAttempted;
 
         private Dictionary<string, GameObject> _modelMap;
+        private Dictionary<string, GameObject> _modelAliases;
         private Dictionary<string, Texture2D> _textureMap;
         private Dictionary<string, Font> _fontMap;
         private Dictionary<string, AudioClip> _audioMap;
@@ -108,90 +108,88 @@ namespace HowToVibeCoder.Core
         private void BuildCachesIfNeeded()
         {
             if (_cachesBuilt) return;
+            _modelMap = BuildMap(ModelEntries, e => NormalizeModelKey(e.Key), e => e.Prefab);
+            _modelAliases = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+            foreach (var pair in _modelMap)
+            {
+                int slash = pair.Key.LastIndexOf('/');
+                if (slash < 0) continue;
+                string leaf = pair.Key.Substring(slash + 1);
+                // Old registries may have only scoped entries. Derive a leaf alias only
+                // when it identifies a single prefab across all the registered folders.
+                if (_modelAliases.TryGetValue(leaf, out var previous) && previous != pair.Value)
+                    _modelAliases[leaf] = null;
+                else
+                    _modelAliases[leaf] = pair.Value;
+            }
+
+            foreach (var pair in _modelMap)
+            {
+                if (pair.Key.IndexOf('/') >= 0) continue;
+                if (!_modelAliases.TryGetValue(pair.Key, out var scoped) || scoped != null)
+                    _modelAliases[pair.Key] = pair.Value;
+            }
+
+            _textureMap = BuildMap(TextureEntries, e => NormalizeKey(e.Key), e => e.Texture);
+            _fontMap = BuildMap(FontEntries, e => NormalizeKey(e.Key), e => e.Font);
+            _audioMap = BuildMap(AudioEntries, e => NormalizeKey(e.Key), e => e.Clip);
+            _configMap = BuildMap(ConfigEntries, e => NormalizeKey(e.Key), e => e.TextAsset);
             _cachesBuilt = true;
+        }
 
-            _modelMap = new Dictionary<string, GameObject>(ModelEntries.Count, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < ModelEntries.Count; i++)
+        private static Dictionary<string, TAsset> BuildMap<TEntry, TAsset>(
+            List<TEntry> entries, Func<TEntry, string> keyOf, Func<TEntry, TAsset> assetOf)
+            where TAsset : UnityEngine.Object
+        {
+            var map = new Dictionary<string, TAsset>(entries?.Count ?? 0, StringComparer.OrdinalIgnoreCase);
+            if (entries == null) return map;
+            foreach (var entry in entries)
             {
-                var e = ModelEntries[i];
-                if (!string.IsNullOrEmpty(e.Key) && e.Prefab != null)
-                {
-                    _modelMap[NormalizeKey(e.Key)] = e.Prefab;
-                }
+                var asset = assetOf(entry);
+                var key = keyOf(entry);
+                if (asset != null && key.Length != 0) map[key] = asset;
             }
-
-            _textureMap = new Dictionary<string, Texture2D>(TextureEntries.Count, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < TextureEntries.Count; i++)
-            {
-                var e = TextureEntries[i];
-                if (!string.IsNullOrEmpty(e.Key) && e.Texture != null)
-                {
-                    _textureMap[NormalizeKey(e.Key)] = e.Texture;
-                }
-            }
-
-            _fontMap = new Dictionary<string, Font>(FontEntries.Count, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < FontEntries.Count; i++)
-            {
-                var e = FontEntries[i];
-                if (!string.IsNullOrEmpty(e.Key) && e.Font != null)
-                {
-                    _fontMap[NormalizeKey(e.Key)] = e.Font;
-                }
-            }
-
-            _audioMap = new Dictionary<string, AudioClip>(AudioEntries.Count, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < AudioEntries.Count; i++)
-            {
-                var e = AudioEntries[i];
-                if (!string.IsNullOrEmpty(e.Key) && e.Clip != null)
-                {
-                    _audioMap[NormalizeKey(e.Key)] = e.Clip;
-                }
-            }
-
-            _configMap = new Dictionary<string, TextAsset>(ConfigEntries.Count, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < ConfigEntries.Count; i++)
-            {
-                var e = ConfigEntries[i];
-                if (!string.IsNullOrEmpty(e.Key) && e.TextAsset != null)
-                {
-                    _configMap[NormalizeKey(e.Key)] = e.TextAsset;
-                }
-            }
+            return map;
         }
 
         public GameObject GetModel(string subFolder, string assetName)
         {
-            if (string.IsNullOrWhiteSpace(assetName)) return null;
-            BuildCachesIfNeeded();
+            var candidate = GetModelForRepair(subFolder, assetName);
+            if (candidate == null || AaaGlbMeshFixer.IsModelReady(candidate)) return candidate;
 
-            string clean = StripExtension(assetName);
-            if (!string.IsNullOrWhiteSpace(subFolder))
-            {
-                string scoped = NormalizeKey(subFolder + "/" + clean);
-                if (_modelMap.TryGetValue(scoped, out var scopedPrefab) && scopedPrefab != null)
-                {
-                    return scopedPrefab;
-                }
-            }
-
-            string baseKey = NormalizeKey(clean);
-            if (_modelMap.TryGetValue(baseKey, out var fallbackPrefab) && fallbackPrefab != null)
-            {
-                return fallbackPrefab;
-            }
-
-            return null;
+            var alias = GetModelForRepair(subFolder, assetName, candidate);
+            return alias != null && AaaGlbMeshFixer.IsModelReady(alias) ? alias : null;
         }
 
-        public GameObject GetModel(string key)
+        public GameObject GetModel(string key) => GetModel(null, key);
+
+        // Only the loader may consume an unverified prefab; it repairs the instance
+        // before exposing it. Direct GetModel callers instantiate without that step.
+        internal GameObject GetModelForRepair(string subFolder, string assetName, GameObject rejected = null)
         {
-            if (string.IsNullOrWhiteSpace(key)) return null;
+            string key = NormalizeModelKey(assetName);
+            if (key.Length == 0) return null;
             BuildCachesIfNeeded();
 
-            string norm = NormalizeKey(StripExtension(key));
-            return _modelMap.TryGetValue(norm, out var prefab) ? prefab : null;
+            string folder = NormalizeKey(subFolder);
+            string scoped = folder.Length == 0 ? key : folder + "/" + key;
+            if (scoped.IndexOf('/') >= 0 && _modelMap.TryGetValue(scoped, out var prefab)
+                && prefab != null && prefab != rejected)
+                return prefab;
+
+            string leaf = key.Substring(key.LastIndexOf('/') + 1);
+            return _modelAliases.TryGetValue(leaf, out var alias) && alias != rejected ? alias : null;
+        }
+
+        internal static string NormalizeModelKey(string raw)
+        {
+            string key = NormalizeKey(raw);
+            if (key.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)
+                || key.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase)
+                || key.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)
+                || key.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+                return key.Substring(0, key.LastIndexOf('.'));
+            return key;
         }
 
         public Texture2D GetTexture(string subFolder, string fileName)

@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace HowToVibeCoder.Core
 {
     /// <summary>
-    /// Clean runtime & editor GLB/Prefab loader with URP material safety.
-    /// Uses glTFast when available (via compile define or reflection) or pre-imported Unity prefabs/Resources,
-    /// falling back to clean stylized placeholder geometry so runtime never fails on missing assets.
+    /// Loads imported models synchronously. Loose GLBs require the asynchronous entry point.
+    /// A successful result always contains validated, instantiated geometry.
     /// </summary>
     public static class RuntimeModelLoader
     {
@@ -16,15 +17,32 @@ namespace HowToVibeCoder.Core
         private static Shader _cachedUrpUnlit;
         private static Shader _cachedParticleUnlit;
 
+        static RuntimeModelLoader()
+        {
+            RenderPipelineManager.activeRenderPipelineTypeChanged += () =>
+            {
+                _cachedUrpLit = _cachedUrpUnlit = _cachedParticleUnlit = null;
+            };
+        }
+
+        private static Shader FindSupportedShader(string name)
+        {
+            var shader = Shader.Find(name);
+            return shader != null && shader.isSupported ? shader : null;
+        }
+
         public static Shader UrpLitShader
         {
             get
             {
                 if (_cachedUrpLit == null)
                 {
-                    _cachedUrpLit = Shader.Find("Universal Render Pipeline/Lit")
-                        ?? Shader.Find("Standard")
-                        ?? Shader.Find("Sprites/Default");
+                    _cachedUrpLit = GraphicsSettings.currentRenderPipeline != null
+                        ? FindSupportedShader("Universal Render Pipeline/Lit")
+                            ?? FindSupportedShader("Universal Render Pipeline/Simple Lit")
+                            ?? FindSupportedShader("Universal Render Pipeline/Unlit")
+                        : FindSupportedShader("Standard");
+                    if (_cachedUrpLit == null) _cachedUrpLit = FindSupportedShader("Sprites/Default");
                 }
                 return _cachedUrpLit;
             }
@@ -36,9 +54,10 @@ namespace HowToVibeCoder.Core
             {
                 if (_cachedUrpUnlit == null)
                 {
-                    _cachedUrpUnlit = Shader.Find("Universal Render Pipeline/Unlit")
-                        ?? Shader.Find("Unlit/Color")
-                        ?? Shader.Find("Sprites/Default");
+                    _cachedUrpUnlit = GraphicsSettings.currentRenderPipeline != null
+                        ? FindSupportedShader("Universal Render Pipeline/Unlit")
+                        : FindSupportedShader("Unlit/Color");
+                    if (_cachedUrpUnlit == null) _cachedUrpUnlit = FindSupportedShader("Sprites/Default") ?? UrpLitShader;
                 }
                 return _cachedUrpUnlit;
             }
@@ -50,9 +69,10 @@ namespace HowToVibeCoder.Core
             {
                 if (_cachedParticleUnlit == null)
                 {
-                    _cachedParticleUnlit = Shader.Find("Universal Render Pipeline/Particles/Unlit")
-                        ?? Shader.Find("Particles/Standard Unlit")
-                        ?? Shader.Find("Sprites/Default");
+                    _cachedParticleUnlit = GraphicsSettings.currentRenderPipeline != null
+                        ? FindSupportedShader("Universal Render Pipeline/Particles/Unlit")
+                        : FindSupportedShader("Particles/Standard Unlit");
+                    if (_cachedParticleUnlit == null) _cachedParticleUnlit = UrpUnlitShader;
                 }
                 return _cachedParticleUnlit;
             }
@@ -89,78 +109,169 @@ namespace HowToVibeCoder.Core
         }
 
         /// <summary>
-        /// Tries to instantiate a model from GameAssetRegistry (standalone-safe), Resources/Models, or GLTFast disk fallback.
-        /// Returns null if not found so caller can instantiate a tailored fallback mesh.
+        /// Returns a usable model now or null, so callers can immediately try their next model.
+        /// Never returns a glTFast holder that will acquire renderers on a later frame.
         /// </summary>
         public static GameObject TryInstantiateModel(string subFolder, string assetName, Transform parent)
         {
-            if (string.IsNullOrEmpty(assetName)) return null;
-            string cleanName = assetName;
-            if (cleanName.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ||
-                cleanName.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+            if (!TryNormalizeLocation(ref subFolder, ref assetName)) return null;
+            string cleanName = GameAssetRegistry.NormalizeModelKey(assetName);
+            if (cleanName.Length == 0 || cleanName.EndsWith("/", StringComparison.Ordinal)) return null;
+
+            HashSet<GameObject> rejected = null;
+            GameObject TryCandidate(GameObject prefab)
             {
-                cleanName = cleanName.Substring(0, cleanName.Length - 4);
+                if (prefab == null || (rejected != null && rejected.Contains(prefab))) return null;
+                GameObject instance = null;
+                bool ready = false;
+                try
+                {
+                    instance = UnityEngine.Object.Instantiate(prefab, parent, false);
+                    instance.name = Path.GetFileName(cleanName);
+                    instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    instance.transform.localScale = Vector3.one;
+                    ready = AaaGlbMeshFixer.TryPrepareModel(instance);
+                    if (ready) return instance;
+                    Debug.LogWarning($"[RuntimeModelLoader] Rejected incomplete model: {subFolder}/{cleanName}", prefab);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[RuntimeModelLoader] Could not instantiate {subFolder}/{cleanName}: {ex.Message}", prefab);
+                }
+                finally
+                {
+                    if (!ready && instance != null) DiscardInstance(instance);
+                }
+                (rejected ??= new HashSet<GameObject>()).Add(prefab);
+                return null;
             }
 
-            GameObject prefab = null;
             var registry = GameAssetRegistry.Instance;
             if (registry != null)
             {
-                prefab = registry.GetModel(subFolder, cleanName);
+                var prefab = registry.GetModelForRepair(subFolder, cleanName);
+                if (prefab != null)
+                {
+                    var model = TryCandidate(prefab) ?? TryCandidate(registry.GetModelForRepair(subFolder, cleanName, prefab));
+                    if (model != null) return model;
+                }
             }
 
-            if (prefab == null)
+            if (subFolder.Length != 0)
             {
-                prefab = Resources.Load<GameObject>($"Models/{subFolder}/{cleanName}");
+                var scoped = TryCandidate(Resources.Load<GameObject>($"Models/{subFolder}/{cleanName}"));
+                if (scoped != null) return scoped;
             }
-            if (prefab == null)
-            {
-                prefab = Resources.Load<GameObject>($"Models/{cleanName}");
-            }
+            return TryCandidate(Resources.Load<GameObject>($"Models/{cleanName}"));
+        }
 
-            if (prefab != null)
-            {
-                var inst = UnityEngine.Object.Instantiate(prefab, parent);
-                inst.name = cleanName;
-                inst.transform.localPosition = Vector3.zero;
-                inst.transform.localRotation = Quaternion.identity;
-                inst.transform.localScale = Vector3.one;
-                return inst;
-            }
+        /// <summary>Also tries loose GLBs from disk, keeping partial imports out of the visible hierarchy.</summary>
+        public static async Task<GameObject> TryInstantiateModelAsync(string subFolder, string assetName, Transform parent)
+        {
+            var imported = TryInstantiateModel(subFolder, assetName, parent);
+            if (imported != null) return imported;
+            if (!TryNormalizeLocation(ref subFolder, ref assetName)) return null;
+            string key = GameAssetRegistry.NormalizeModelKey(assetName);
+            if (key.Length == 0 || key.EndsWith("/", StringComparison.Ordinal)) return null;
 
-#if GLTFAST
-            string glbPath = FindGlbPath(subFolder, cleanName + ".glb");
-            if (!string.IsNullOrEmpty(glbPath))
+            bool needsParent = parent != null;
+            foreach (string path in ModelPaths(subFolder, key + ".glb"))
             {
-                var holder = new GameObject(cleanName);
-                holder.transform.SetParent(parent, false);
+                if (needsParent && parent == null) return null;
+                if (!File.Exists(path)) continue;
+                var holder = new GameObject(Path.GetFileName(key));
                 var gltf = holder.AddComponent<GLTFast.GltfAsset>();
-                gltf.Url = "file://" + glbPath.Replace("\\", "/");
-                return holder;
+                gltf.LoadOnStartup = false;
+                holder.SetActive(false);
+                bool ready = false;
+                try
+                {
+                    // glTFast can instantiate a scene even after failing to decode a referenced texture.
+                    var log = new GLTFast.Logging.CollectingLogger();
+                    bool loaded = await gltf.Load(new Uri(Path.GetFullPath(path)).AbsoluteUri, logger: log);
+                    if (log.Count != 0)
+                    {
+                        log.LogAll();
+                        foreach (var item in log.Items)
+                            if (item.Type == LogType.Error || item.Type == LogType.Exception) loaded = false;
+                    }
+                    if (!loaded) continue;
+                    if (holder == null || (needsParent && parent == null)) return null;
+                    if (!AaaGlbMeshFixer.TryPrepareModel(holder))
+                    {
+                        Debug.LogWarning($"[RuntimeModelLoader] Rejected incomplete GLB: {path}");
+                        continue;
+                    }
+                    holder.transform.SetParent(parent, false);
+                    holder.SetActive(true);
+                    ready = true;
+                    return holder;
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[RuntimeModelLoader] Could not load {path}: {ex.Message}");
+                }
+                finally
+                {
+                    if (!ready && holder != null)
+                    {
+                        gltf.Dispose();
+                        DiscardInstance(holder);
+                    }
+                }
             }
-#endif
             return null;
+        }
+
+        private static void DiscardInstance(GameObject instance)
+        {
+            instance.SetActive(false);
+            instance.transform.SetParent(null, false);
+            if (Application.isPlaying) UnityEngine.Object.Destroy(instance);
+            else UnityEngine.Object.DestroyImmediate(instance);
         }
 
         public static string FindGlbPath(string subFolder, string fileName)
         {
-            string[] roots =
+            if (!TryNormalizeLocation(ref subFolder, ref fileName)) return null;
+            foreach (string path in ModelPaths(subFolder, fileName))
             {
-                Path.Combine(Application.streamingAssetsPath, "Models", subFolder, fileName),
-                Path.Combine(Application.dataPath, "Models", subFolder, fileName),
-                Path.Combine(Application.streamingAssetsPath, "Models", fileName),
-                Path.Combine(Application.dataPath, "Models", fileName)
-            };
-            for (int i = 0; i < roots.Length; i++)
-            {
-                if (File.Exists(roots[i])) return roots[i];
+                if (File.Exists(path)) return path;
             }
             return null;
         }
 
+        private static IEnumerable<string> ModelPaths(string subFolder, string fileName)
+        {
+            if (subFolder.Length != 0)
+            {
+                yield return Path.Combine(Application.streamingAssetsPath, "Models", subFolder, fileName);
+                yield return Path.Combine(Application.dataPath, "Models", subFolder, fileName);
+            }
+            yield return Path.Combine(Application.streamingAssetsPath, "Models", fileName);
+            yield return Path.Combine(Application.dataPath, "Models", fileName);
+        }
+
+        private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
+
+        private static bool TryNormalizeLocation(ref string folder, ref string fileName)
+        {
+            folder = (folder ?? string.Empty).Trim().Replace('\\', '/');
+            fileName = (fileName ?? string.Empty).Trim().Replace('\\', '/');
+            if (folder.StartsWith("/", StringComparison.Ordinal)) return false;
+            folder = folder.TrimEnd('/');
+            string path = folder.Length == 0 ? fileName : folder + "/" + fileName;
+            foreach (string part in path.Split('/'))
+            {
+                if (part.Length == 0 || part == "." || part == ".." || part.IndexOf(':') >= 0
+                    || part.IndexOfAny(InvalidNameChars) >= 0) return false;
+            }
+            return true;
+        }
+
         public static Texture2D LoadTextureFromDiskOrResources(string subFolder, string fileName)
         {
-            if (string.IsNullOrEmpty(fileName)) return null;
+            if (!TryNormalizeLocation(ref subFolder, ref fileName)) return null;
 
             var registry = GameAssetRegistry.Instance;
             if (registry != null)
@@ -170,8 +281,10 @@ namespace HowToVibeCoder.Core
             }
 
             string clean = Path.GetFileNameWithoutExtension(fileName);
-            var res = Resources.Load<Texture2D>($"Art/{subFolder}/{clean}")
-                ?? Resources.Load<Texture2D>($"Textures/{subFolder}/{clean}");
+            string relativeKey = Path.ChangeExtension(fileName, null);
+            if (subFolder.Length != 0) relativeKey = subFolder + "/" + relativeKey;
+            var res = Resources.Load<Texture2D>($"Art/{relativeKey}")
+                ?? Resources.Load<Texture2D>($"Textures/{relativeKey}");
             if (res != null) return res;
 
             string[] paths =
@@ -185,21 +298,29 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < paths.Length; i++)
             {
                 if (!File.Exists(paths[i])) continue;
+                Texture2D texture = null;
+                bool decoded = false;
                 try
                 {
                     byte[] bytes = File.ReadAllBytes(paths[i]);
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
-                    if (tex.LoadImage(bytes))
-                    {
-                        tex.name = clean;
-                        tex.filterMode = FilterMode.Trilinear;
-                        return tex;
-                    }
-                    UnityEngine.Object.Destroy(tex);
+                    texture = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+                    if (!texture.LoadImage(bytes)) continue;
+                    texture.name = clean;
+                    texture.filterMode = FilterMode.Trilinear;
+                    decoded = true;
+                    return texture;
                 }
                 catch (Exception ex)
                 {
                     Debug.LogWarning($"[RuntimeModelLoader] Failed loading texture {paths[i]}: {ex.Message}");
+                }
+                finally
+                {
+                    if (!decoded && texture != null)
+                    {
+                        if (Application.isPlaying) UnityEngine.Object.Destroy(texture);
+                        else UnityEngine.Object.DestroyImmediate(texture);
+                    }
                 }
             }
             return null;

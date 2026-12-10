@@ -1,17 +1,257 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace HowToVibeCoder.Core
 {
     /// <summary>
-    /// Fixes inverted triangle winding / inward normals and enables double-sided URP rendering
-    /// on runtime- and editor-instantiated Floor1_AAA .glb assets from Pixal3D / TRELLIS.2.
+    /// Validates imported model instances and applies the Floor1_AAA material calibration.
     /// </summary>
     public static class AaaGlbMeshFixer
     {
+        private static readonly ShaderTagId LightMode = new ShaderTagId("LightMode");
+
+        internal static bool IsModelReady(GameObject root) => PrepareModel(root, false);
+        internal static bool TryPrepareModel(GameObject root) => PrepareModel(root, true);
+
+        private static bool PrepareModel(GameObject root, bool repair)
+        {
+            if (!root) return false;
+            bool hasGeometry = false;
+            Dictionary<Renderer, Material[]> changedSlots = null;
+            Dictionary<Material, Material> repairs = null;
+            Dictionary<Renderer, Mesh> normalRepairs = null;
+            Dictionary<Mesh, Mesh> meshCopies = null;
+            bool committed = false;
+            try
+            {
+                foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer)) continue;
+                    var mesh = RenderedMesh(renderer);
+                    // An explicitly disabled, unbound renderer can be a socket/helper. Empty bound LODs are defects.
+                    if (!mesh && !renderer.enabled) continue;
+                    if (!mesh || mesh.vertexCount == 0 || mesh.subMeshCount == 0) return false;
+                    var materials = renderer.sharedMaterials;
+                    if (materials.Length < mesh.subMeshCount) return false;
+                    bool changed = false;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var source = materials[i];
+                        if (!source || IsPlaceholder(source, mesh) || MissingExpectedTexture(source, mesh)) return false;
+                        if (UsesSupportedShader(source)) continue;
+                        if (!repair || mesh.HasVertexAttribute(VertexAttribute.Color) ||
+                            !mesh.HasVertexAttribute(VertexAttribute.TexCoord0)) return false;
+                        repairs ??= new Dictionary<Material, Material>();
+                        if (!repairs.TryGetValue(source, out var replacement))
+                        {
+                            replacement = RecoverOpaqueMaterial(source);
+                            if (!replacement) return false;
+                            repairs.Add(source, replacement);
+                        }
+                        materials[i] = replacement;
+                        changed = true;
+                    }
+                    if (changed) (changedSlots ??= new Dictionary<Renderer, Material[]>()).Add(renderer, materials);
+
+                    bool needsNormals = false;
+                    bool trianglesOnly = true;
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                    {
+                        if (mesh.GetIndexCount(sub) == 0) return false;
+                        bool triangles = mesh.GetTopology(sub) == MeshTopology.Triangles;
+                        trianglesOnly &= triangles;
+                        if (triangles && !mesh.HasVertexAttribute(VertexAttribute.Normal) &&
+                            materials[sub].shader.name.IndexOf("unlit", System.StringComparison.OrdinalIgnoreCase) < 0)
+                            needsNormals = true;
+                    }
+                    if (needsNormals)
+                    {
+                        if (!repair || !trianglesOnly || !mesh.isReadable || mesh.blendShapeCount != 0) return false;
+                        (normalRepairs ??= new Dictionary<Renderer, Mesh>()).Add(renderer, mesh);
+                    }
+                    hasGeometry |= renderer.enabled;
+                }
+                if (!hasGeometry) return false;
+                if (normalRepairs != null)
+                {
+                    meshCopies = new Dictionary<Mesh, Mesh>();
+                    foreach (var pair in normalRepairs)
+                    {
+                        if (meshCopies.ContainsKey(pair.Value)) continue;
+                        var clone = Object.Instantiate(pair.Value);
+                        meshCopies.Add(pair.Value, clone);
+                        clone.RecalculateNormals();
+                        if (clone.HasVertexAttribute(VertexAttribute.TexCoord0)) clone.RecalculateTangents();
+                    }
+                    foreach (var pair in normalRepairs)
+                    {
+                        var clone = meshCopies[pair.Value];
+                        if (pair.Key is SkinnedMeshRenderer skinned) skinned.sharedMesh = clone;
+                        else pair.Key.GetComponent<MeshFilter>().sharedMesh = clone;
+                    }
+                    foreach (var clone in meshCopies.Values) TrackInstanceAsset(root, clone);
+                }
+                if (changedSlots != null)
+                {
+                    foreach (var pair in changedSlots) pair.Key.sharedMaterials = pair.Value;
+                    foreach (var replacement in repairs.Values) TrackInstanceAsset(root, replacement);
+                }
+                committed = true;
+                return true;
+            }
+            finally
+            {
+                if (!committed && repairs != null)
+                    foreach (var replacement in repairs.Values) DestroyCopy(replacement);
+                if (!committed && meshCopies != null)
+                    foreach (var clone in meshCopies.Values) DestroyCopy(clone);
+            }
+        }
+
+        private static Mesh RenderedMesh(Renderer renderer)
+        {
+            return renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh : renderer.GetComponent<MeshFilter>()?.sharedMesh;
+        }
+
+        private static bool MissingExpectedTexture(Material material, Mesh mesh)
+        {
+            // A plain glTF baseColorFactor is valid. Only reject absent maps when the material
+            // explicitly requests one (for instance a texture transform or a normal-map keyword).
+            if (material.HasProperty("baseColorTexture"))
+            {
+                var atlas = material.GetTexture("baseColorTexture");
+                if (!atlas && (UsesAlternateBaseUv(material) || material.GetTextureScale("baseColorTexture") != Vector2.one ||
+                    material.GetTextureOffset("baseColorTexture") != Vector2.zero)) return true;
+                if (atlas && atlas != Texture2D.whiteTexture)
+                {
+                    int uv = material.HasProperty("baseColorTexture_texCoord") ? (int)material.GetFloat("baseColorTexture_texCoord") : 0;
+                    if (uv < 0 || uv > 7 || !mesh.HasVertexAttribute((VertexAttribute)((int)VertexAttribute.TexCoord0 + uv))) return true;
+                }
+            }
+            else if (!mesh.HasVertexAttribute(VertexAttribute.TexCoord0) && material.shader &&
+                (material.shader.name == "Standard" || material.shader.name.StartsWith("Universal Render Pipeline/", System.StringComparison.Ordinal)))
+            {
+                string map = BaseMapProperty(material);
+                if (map != null && material.GetTexture(map) != Texture2D.whiteTexture) return true;
+            }
+            return material.IsKeywordEnabled("_NORMALMAP") && material.HasProperty("_BumpMap") && !material.GetTexture("_BumpMap")
+                && !(material.HasProperty("normalTexture") && material.GetTexture("normalTexture"));
+        }
+
+        private static bool IsPlaceholder(Material source, Mesh mesh)
+        {
+            // glTF permits COLOR_0 as the entire surface appearance, without an authored material.
+            if (source.name == "glTF-Default-Material")
+                return !mesh.HasVertexAttribute(VertexAttribute.Color);
+            var pipeline = GraphicsSettings.currentRenderPipeline;
+            // URP's shipped grey material is named simply "Lit"; compare the asset, not the name.
+            if (pipeline && source == pipeline.defaultMaterial) return true;
+            return source.name == "Default-Material" || source.name == "Default-Diffuse"
+                || source.name == "Default-Material (Instance)" || source.name == "Default-Diffuse (Instance)";
+        }
+
+        private static bool UsesSupportedShader(Material source)
+        {
+            var shader = source.shader;
+            if (!shader || !shader.isSupported || shader.name.StartsWith("Hidden/Internal", System.StringComparison.Ordinal)
+                || shader.name.EndsWith("/FallbackError", System.StringComparison.Ordinal)
+                || shader.name.EndsWith("/FallbackLoading", System.StringComparison.Ordinal))
+                return false;
+            var pipeline = GraphicsSettings.currentRenderPipeline;
+            var tag = source.GetTag("RenderPipeline", false);
+            if (!string.IsNullOrEmpty(tag)) return pipeline && tag == pipeline.renderPipelineShaderTag;
+            if (!pipeline) return true;
+            // Hardware support does not imply a drawable pass (e.g. built-in Mobile/Diffuse).
+            for (int i = 0; i < shader.passCount; i++)
+            {
+                string pass = shader.FindPassTagValue(i, LightMode).name;
+                if (string.IsNullOrEmpty(pass) || pass == "SRPDefaultUnlit" ||
+                    (pipeline.renderPipelineShaderTag == "UniversalPipeline" &&
+                     (pass == "UniversalForward" || pass == "UniversalForwardOnly"))) return true;
+            }
+            return false;
+        }
+
+        private static Material RecoverOpaqueMaterial(Material source)
+        {
+            // Only recover an opaque surface with an actual, transferable atlas.
+            var lit = SupportedUrpLit();
+            if (!lit || UsesAlternateBaseUv(source) ||
+                source.renderQueue >= (int)RenderQueue.AlphaTest || source.IsKeywordEnabled("_ALPHATEST_ON") ||
+                source.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) return null;
+            string map = BaseMapProperty(source);
+            if (map == null) return null;
+            var material = new Material(lit) { name = source.name + "_Recovered" };
+            CopyBaseMap(source, map, material);
+            if (source.HasProperty("_Metallic")) material.SetFloat("_Metallic", source.GetFloat("_Metallic"));
+            else if (source.HasProperty("metallicFactor")) material.SetFloat("_Metallic", source.GetFloat("metallicFactor"));
+            if (source.HasProperty("_Glossiness")) material.SetFloat("_Smoothness", source.GetFloat("_Glossiness"));
+            else if (source.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", source.GetFloat("_Smoothness"));
+            else if (source.HasProperty("roughnessFactor")) material.SetFloat("_Smoothness", 1f - source.GetFloat("roughnessFactor"));
+            var normal = ExtractTexture(source, "normalTexture", "_BumpMap");
+            if (normal)
+            {
+                material.SetTexture("_BumpMap", normal);
+                material.EnableKeyword("_NORMALMAP");
+                if (source.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", source.GetFloat("_BumpScale"));
+            }
+            if (UsesSupportedShader(material)) return material;
+            DestroyCopy(material);
+            return null;
+        }
+
+        private static string BaseMapProperty(Material source)
+        {
+            if (source.HasProperty("baseColorTexture") && source.GetTexture("baseColorTexture")) return "baseColorTexture";
+            if (source.HasProperty("_BaseMap") && source.GetTexture("_BaseMap")) return "_BaseMap";
+            if (source.HasProperty("_MainTex") && source.GetTexture("_MainTex")) return "_MainTex";
+            return null;
+        }
+
+        private static Shader SupportedUrpLit()
+        {
+            var pipeline = GraphicsSettings.currentRenderPipeline;
+            if (!pipeline || pipeline.renderPipelineShaderTag != "UniversalPipeline") return null;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            return lit && lit.isSupported ? lit : null;
+        }
+
+        private static void CopyBaseMap(Material source, string property, Material target)
+        {
+            target.SetTexture("_BaseMap", source.GetTexture(property));
+            target.SetTextureScale("_BaseMap", source.GetTextureScale(property));
+            target.SetTextureOffset("_BaseMap", source.GetTextureOffset(property));
+            if (source.HasProperty("baseColorFactor")) target.SetColor("_BaseColor", source.GetColor("baseColorFactor"));
+            else if (source.HasProperty("_BaseColor")) target.SetColor("_BaseColor", source.GetColor("_BaseColor"));
+            else if (source.HasProperty("_Color")) target.SetColor("_BaseColor", source.GetColor("_Color"));
+        }
+
+        private static void DestroyCopy(Object copy)
+        {
+            if (Application.isPlaying) Object.Destroy(copy);
+            else Object.DestroyImmediate(copy);
+        }
+
+        private static void TrackInstanceAsset(GameObject root, Object asset)
+        {
+            if (!Application.isPlaying) return;
+            var owner = root.GetComponent<GlbInstanceAssets>() ?? root.AddComponent<GlbInstanceAssets>();
+            owner.Track(asset);
+        }
+
         public static void FixWindingAndMaterials(GameObject root, string label = null)
         {
-            if (root == null) return;
+            if (!root) return;
+            if (!TryPrepareModel(root))
+            {
+                string message = $"[AaaGlbFix] Rejected incomplete model {label ?? root.name}.";
+                if (root.scene.IsValid()) root.SetActive(false);
+                // The editor ingestor has no result to check. Don't let it bake an empty replacement.
+                if (!Application.isPlaying) throw new System.InvalidOperationException(message);
+                Debug.LogWarning(message, root);
+                return;
+            }
             int flippedMeshes = 0;
             int totalMeshes = 0;
             int fixedMats = 0;
@@ -23,6 +263,7 @@ namespace HowToVibeCoder.Core
                 if (EnsureOutwardWinding(mf.sharedMesh, out Mesh fixedMesh))
                 {
                     mf.sharedMesh = fixedMesh;
+                    TrackInstanceAsset(root, fixedMesh);
                     flippedMeshes++;
                 }
             }
@@ -35,6 +276,7 @@ namespace HowToVibeCoder.Core
                 if (EnsureOutwardWinding(smr.sharedMesh, out Mesh fixedMesh))
                 {
                     smr.sharedMesh = fixedMesh;
+                    TrackInstanceAsset(root, fixedMesh);
                     flippedMeshes++;
                 }
             }
@@ -45,10 +287,11 @@ namespace HowToVibeCoder.Core
             bool isMonitor = key.Contains("monitor_");
             bool isSkyline = key.Contains("skyline_");
             bool isFurnitureMatte = key.Contains("desk_") || key.Contains("ergo_chair") || key.Contains("keyboard") || key.Contains("mouse") || key.Contains("reception");
-            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            Shader urpLit = SupportedUrpLit();
 
             foreach (var rend in root.GetComponentsInChildren<Renderer>(true))
             {
+                if (!(rend is MeshRenderer) && !(rend is SkinnedMeshRenderer)) continue;
                 if (rend.name == "veronika_GoldChoker" || rend.name == "VibeCoder_CAD_Headphones")
                 {
                     rend.gameObject.SetActive(false);
@@ -60,6 +303,9 @@ namespace HowToVibeCoder.Core
                     rend.receiveShadows = false;
                 }
 
+                var mesh = RenderedMesh(rend);
+                if (!mesh) continue;
+                bool hasVertexColors = mesh.HasVertexAttribute(VertexAttribute.Color);
                 var mats = rend.sharedMaterials;
                 if (mats == null || mats.Length == 0) continue;
                 var newMats = new Material[mats.Length];
@@ -67,7 +313,13 @@ namespace HowToVibeCoder.Core
                 {
                     if (mats[i] == null) continue;
                     Material src = mats[i];
-                    Texture baseTex = ExtractTexture(src, "baseColorTexture", "_BaseMap", "_MainTex");
+                    if (src.name.EndsWith("_URPCalibrated", System.StringComparison.Ordinal))
+                    {
+                        newMats[i] = src;
+                        continue;
+                    }
+                    string baseProperty = BaseMapProperty(src);
+                    Texture baseTex = baseProperty != null ? src.GetTexture(baseProperty) : null;
                     Texture normTex = ExtractTexture(src, "normalTexture", "_BumpMap");
 
                     Material m;
@@ -83,18 +335,18 @@ namespace HowToVibeCoder.Core
                         || srcLower.Contains("flyaway");
                     bool isGlassOrCornea = srcLower.Contains("lens") || srcLower.Contains("cornea");
 
-                    if (urpLit != null && (isCharacterMatte || isMonitor || isSkyline) && baseTex != null && !isGlassOrCornea)
+                    if (urpLit && !hasVertexColors &&
+                        (isCharacterMatte || isMonitor || isSkyline) && baseTex != null && !isGlassOrCornea &&
+                        src.renderQueue < (int)RenderQueue.Transparent && !UsesAlternateBaseUv(src))
                     {
                         m = new Material(urpLit);
-                        m.name = src.name + "_URPCalibrated";
-                        m.SetTexture("_BaseMap", baseTex);
+                        CopyBaseMap(src, baseProperty, m);
                         if (normTex != null && !isCharacterMatte)
                         {
                             m.SetTexture("_BumpMap", normTex);
                             m.EnableKeyword("_NORMALMAP");
                             m.SetFloat("_BumpScale", 0.7f);
                         }
-                        m.SetColor("_BaseColor", Color.white);
                         if (isAlphaCard)
                         {
                             // Preserve crisp alpha-cutout hair cards, brows & eyelashes in URP Lit (higher cutoff on groom ends kills needle pixels!)
@@ -109,7 +361,7 @@ namespace HowToVibeCoder.Core
                         else
                         {
                             // 0%-magenta watertight TRELLIS.2 characters stay single-sided (CullMode.Back) so no inner faces bleed through
-                            m.SetFloat("_Cull", isWatertightCharacter ? (float)CullMode.Back : (float)CullMode.Off);
+                            m.SetFloat("_Cull", isWatertightCharacter || !src.HasProperty("_CullMode") ? (float)CullMode.Back : src.GetFloat("_CullMode"));
                         }
 
                         if (isCharacterMatte)
@@ -145,10 +397,6 @@ namespace HowToVibeCoder.Core
                     else
                     {
                         m = new Material(src);
-                        CullMode desiredCull = isWatertightCharacter ? CullMode.Back : CullMode.Off;
-                        if (m.HasProperty("_Cull")) m.SetFloat("_Cull", (float)desiredCull);
-                        if (m.HasProperty("_CullMode")) m.SetFloat("_CullMode", (float)desiredCull);
-                        if (m.HasProperty("_DoubleSidedEnable")) m.SetFloat("_DoubleSidedEnable", isWatertightCharacter ? 0f : 1f);
                         if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 1f);
 
                         if (isFurnitureMatte)
@@ -166,7 +414,9 @@ namespace HowToVibeCoder.Core
                         }
                     }
 
+                    m.name = src.name + "_URPCalibrated";
                     newMats[i] = m;
+                    TrackInstanceAsset(root, m);
                     fixedMats++;
                 }
                 rend.sharedMaterials = newMats;
@@ -463,6 +713,12 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static bool UsesAlternateBaseUv(Material source)
+        {
+            return (source.HasProperty("baseColorTexture_texCoord") && source.GetFloat("baseColorTexture_texCoord") != 0f)
+                || (source.HasProperty("baseColorTexture_Rotation") && source.GetVector("baseColorTexture_Rotation") != Vector4.zero);
+        }
+
         private static Texture ExtractTexture(Material mat, params string[] propNames)
         {
             if (mat == null) return null;
@@ -485,56 +741,134 @@ namespace HowToVibeCoder.Core
             if (verts == null || verts.Length < 3) return false;
 
             double signedVol = 0.0;
-            Vector3 centroid = Vector3.zero;
-            for (int i = 0; i < verts.Length; i++) centroid += verts[i];
-            centroid /= verts.Length;
+            var normals = src.normals;
+            bool missingNormals = normals.Length != verts.Length;
+            if (!missingNormals)
+            {
+                foreach (var normal in normals)
+                {
+                    float length = normal.sqrMagnitude;
+                    if (length > 1e-10f && !float.IsInfinity(length)) continue;
+                    missingNormals = true;
+                    break;
+                }
+            }
+            double agreement = 0.0;
+            double surfaceArea = 0.0;
+            Vector3 center = src.bounds.center;
 
             for (int sub = 0; sub < src.subMeshCount; sub++)
             {
-                if (src.GetTopology(sub) != MeshTopology.Triangles) continue;
+                if (src.GetTopology(sub) != MeshTopology.Triangles) return false;
                 var tris = src.GetTriangles(sub);
                 for (int i = 0; i + 2 < tris.Length; i += 3)
                 {
-                    Vector3 v0 = verts[tris[i]] - centroid;
-                    Vector3 v1 = verts[tris[i + 1]] - centroid;
-                    Vector3 v2 = verts[tris[i + 2]] - centroid;
-                    signedVol += Vector3.Dot(v0, Vector3.Cross(v1, v2)) / 6.0;
+                    int a = tris[i], b = tris[i + 1], c = tris[i + 2];
+                    var face = Vector3.Cross(verts[b] - verts[a], verts[c] - verts[a]);
+                    signedVol += Vector3.Dot(verts[a] - center, face) / 6.0;
+                    surfaceArea += face.magnitude;
+                    if (!missingNormals) agreement += Vector3.Dot(face, (normals[a] + normals[b] + normals[c]).normalized);
                 }
             }
 
-            // Also check outward normal alignment
-            var norms = src.normals;
-            double outwardDot = 0.0;
-            if (norms != null && norms.Length == verts.Length)
-            {
-                for (int i = 0; i < verts.Length; i++)
-                {
-                    outwardDot += Vector3.Dot(norms[i], (verts[i] - centroid).normalized);
-                }
-            }
-
-            bool needsFlip = signedVol < -1e-5 || (Mathf.Abs((float)signedVol) <= 1e-5f && outwardDot < 0.0);
-            if (!needsFlip) return false;
+            // Signed volume has no orientation meaning for open hair, clothing and disconnected shells.
+            Vector3 size = src.bounds.size;
+            bool flip = signedVol < -1e-6 * size.x * size.y * size.z && IsSingleClosedShell(src, verts);
+            bool invertNormals = !missingNormals && (flip ? agreement > 0.5 * surfaceArea : agreement < -0.5 * surfaceArea);
+            if (!flip && !missingNormals && !invertNormals) return false;
+            // Never replace a morph target's normal basis independently of its authored deltas.
+            if ((missingNormals || invertNormals) && src.blendShapeCount != 0) return false;
 
             var clone = Object.Instantiate(src);
-            clone.name = src.name + "_OutwardFixed";
-            for (int sub = 0; sub < clone.subMeshCount; sub++)
+            clone.name = src.name + "_NormalsFixed";
+            for (int sub = 0; flip && sub < clone.subMeshCount; sub++)
             {
-                if (clone.GetTopology(sub) != MeshTopology.Triangles) continue;
-                var tris = clone.GetTriangles(sub);
+                var tris = clone.GetTriangles(sub, false);
                 for (int i = 0; i + 2 < tris.Length; i += 3)
                 {
                     int tmp = tris[i + 1];
                     tris[i + 1] = tris[i + 2];
                     tris[i + 2] = tmp;
                 }
-                clone.SetTriangles(tris, sub);
+                clone.SetTriangles(tris, sub, false, (int)src.GetBaseVertex(sub));
             }
-            clone.RecalculateNormals();
-            clone.RecalculateTangents();
-            clone.RecalculateBounds();
+            if (missingNormals) clone.RecalculateNormals();
+            else if (invertNormals)
+            {
+                for (int i = 0; i < normals.Length; i++) normals[i] = -normals[i];
+                clone.normals = normals;
+                var tangents = clone.tangents;
+                for (int i = 0; i < tangents.Length; i++) tangents[i].w *= -1f;
+                if (tangents.Length != 0) clone.tangents = tangents;
+            }
+            if ((missingNormals || !clone.HasVertexAttribute(VertexAttribute.Tangent)) && clone.HasVertexAttribute(VertexAttribute.TexCoord0))
+                clone.RecalculateTangents();
             outMesh = clone;
             return true;
+        }
+
+        private static bool IsSingleClosedShell(Mesh mesh, Vector3[] vertices)
+        {
+            var edges = new Dictionary<ulong, int>();
+            var parents = new int[mesh.vertexCount];
+            // UV seams and hard shading split vertex indices without opening the actual surface.
+            // Match exact positions for the inspection only; never weld the imported geometry.
+            var positionIds = new Dictionary<Vector3, int>();
+            int components = 0;
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                var tris = mesh.GetTriangles(sub);
+                for (int i = 0; i < tris.Length; i += 3)
+                {
+                    for (int e = 0; e < 3; e++)
+                    {
+                        int a = PositionId(tris[i + e]), b = PositionId(tris[i + (e + 1) % 3]);
+                        if (a == b) return false;
+                        int direction = a < b ? 1 : -1;
+                        ulong key = ((ulong)Mathf.Min(a, b) << 32) | (uint)Mathf.Max(a, b);
+                        if (edges.TryGetValue(key, out int seen) && seen != -direction) return false;
+                        edges[key] = seen + direction;
+                        int first = FindRoot(a), second = FindRoot(b);
+                        if (first == second) continue;
+                        parents[first] = second;
+                        components--;
+                    }
+                }
+            }
+            return components == 1 && !edges.ContainsValue(1) && !edges.ContainsValue(-1);
+
+            int PositionId(int vertex)
+            {
+                var point = vertices[vertex];
+                if (positionIds.TryGetValue(point, out int id)) return id;
+                id = positionIds.Count;
+                positionIds.Add(point, id);
+                parents[id] = id;
+                components++;
+                return id;
+            }
+
+            int FindRoot(int index)
+            {
+                while (index != parents[index])
+                {
+                    parents[index] = parents[parents[index]];
+                    index = parents[index];
+                }
+                return index;
+            }
+        }
+    }
+
+    // Imported assets are shared. Destroy only the copies created for this model instance.
+    internal sealed class GlbInstanceAssets : MonoBehaviour
+    {
+        private readonly List<Object> _copies = new List<Object>();
+        internal void Track(Object asset) => _copies.Add(asset);
+
+        private void OnDestroy()
+        {
+            foreach (var asset in _copies) if (asset) Destroy(asset);
         }
     }
 }
