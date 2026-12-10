@@ -14,6 +14,8 @@ namespace HowToVibeCoder.Floor2
     {
         public const float MonitorMaxHealth = 900f;
         private const float CeilingParkHeight = 5.1f;
+        private const float BeamRange = 30f;
+        private const int MaxSalvoShots = 4;
         public Transform VisualRoot, FrontCamera, CeilingHatch;
         public Transform[] MonitorAnchors = new Transform[3];
         public GameObject ProjectilePrefab;
@@ -28,8 +30,10 @@ namespace HowToVibeCoder.Floor2
             ? LocalizationDB.T("КРЕСЛО НА ПОЛУ! БЕЙ В КОРПУС МАКСА!", "CHAIR GROUNDED! HIT MAX'S BODY!")
             : LocalizationDB.FormatT("СБЕЙ МОНИТОРЫ-КРЫЛЬЯ: {0}/3. ЛАМПА ОСЛАБЛЯЕТ ЗАЩИТУ.", "BREAK THE MONITOR WINGS: {0}/3. RING LIGHTS WEAKEN THEM.", 3 - MonitorsRemaining);
         private float _intro, _attackTimer, _windup, _flash, _hintTime;
-        private Vector3 _center, _visualRest, _lockedAim, _hatchRest;
-        private LineRenderer _laser;
+        private Vector3 _center, _visualRest, _hatchRest;
+        private readonly Ray[] _shotPaths = new Ray[MaxSalvoShots];
+        private readonly LineRenderer[] _tellLines = new LineRenderer[MaxSalvoShots];
+        private int ShotCount => _lockedLaserAttack ? 1 : _salvoPhase + 1;
         private float _windupDuration;
         private bool _lockedLaserAttack;
         private readonly HRDirectorMonitor[] _wings = new HRDirectorMonitor[3];
@@ -58,11 +62,18 @@ namespace HowToVibeCoder.Floor2
                 monitor.Bind(this, i);
                 if (!anchor.GetComponent<Collider>()) { var col = anchor.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(.82f, .56f, .2f); }
             }
-            var laserObject = new GameObject("F2_LaserPointer");
-            laserObject.transform.SetParent(transform, false);
-            _laser = laserObject.AddComponent<LineRenderer>();
-            _laser.sharedMaterial = AttackWindupCue.Material;
-            _laser.positionCount = 2; _laser.startWidth = .018f; _laser.endWidth = .008f; _laser.enabled = false;
+            for (int i = 0; i < _tellLines.Length; i++)
+            {
+                var cue = new GameObject(i == 0 ? "F2_LaserPointer" : $"F2_SalvoLane_{i}");
+                cue.transform.SetParent(transform, false);
+                var line = cue.AddComponent<LineRenderer>();
+                line.sharedMaterial = AttackWindupCue.Material;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                line.positionCount = 2;
+                line.enabled = false;
+                _tellLines[i] = line;
+            }
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
             if (CeilingHatch && !Active && !Defeated) Park();
         }
@@ -113,8 +124,8 @@ namespace HowToVibeCoder.Floor2
             if (_windup > 0)
             {
                 _windup -= dt;
-                UpdateAimLaser();
                 if (_windup <= 0) FireAttack();
+                else UpdateTellIntensity();
                 return;
             }
             if ((_attackTimer -= dt) <= 0)
@@ -126,8 +137,7 @@ namespace HowToVibeCoder.Floor2
                 _windupDuration = 1.15f - .15f * (_salvoPhase - 1);
                 if (_lockedLaserAttack) _windupDuration += .4f;
                 _windup = _windupDuration;
-                _lockedAim = player.transform.position + Vector3.up;
-                UpdateAimLaser();
+                LockShotPaths(player.transform);
                 if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
                 if (_salvoPhase == 3 && _lockedLaserAttack)
                     GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
@@ -146,50 +156,80 @@ namespace HowToVibeCoder.Floor2
         private Vector3 AttackOrigin => _firingWing >= 0 ? _wings[_firingWing].transform.position :
             FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f;
 
-        private void UpdateAimLaser()
+        private void LockShotPaths(Transform player)
+        {
+            Vector3 origin = AttackOrigin;
+            Vector3 toAim = player.position + Vector3.up - origin;
+            Vector3 direction = toAim.normalized;
+            float range = _lockedLaserAttack ? BeamRange : toAim.magnitude;
+            for (int i = 0; i < ShotCount; i++)
+            {
+                float offset = _lockedLaserAttack ? 0f : i - _salvoPhase * .5f;
+                var ray = new Ray(origin + transform.right * (offset * .3f), Quaternion.Euler(0, offset * 6f, 0) * direction);
+                _shotPaths[i] = ray;
+                // Show the lane past the player's current body, but not through solid cover.
+                var blocker = FirstShotHit(ray, range, player);
+                var line = _tellLines[i];
+                line.SetPosition(0, ray.origin);
+                line.SetPosition(1, blocker.collider ? blocker.point : ray.GetPoint(range));
+                line.enabled = true;
+            }
+            UpdateTellIntensity();
+        }
+
+        private RaycastHit FirstShotHit(Ray ray, float range, Transform ignorePlayer = null)
+        {
+            RaycastHit nearest = default;
+            foreach (var hit in Physics.RaycastAll(ray, range, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var target = hit.collider.transform;
+                if (target.IsChildOf(transform) || (ignorePlayer && target.IsChildOf(ignorePlayer))) continue;
+                if (!nearest.collider || hit.distance < nearest.distance) nearest = hit;
+            }
+            return nearest;
+        }
+
+        private void UpdateTellIntensity()
         {
             float progress = Mathf.Clamp01(1f - _windup / _windupDuration);
-            _laser.enabled = true;
-            _laser.startColor = _laser.endColor = Color.Lerp(new Color(1f, .12f, .05f), new Color(1f, .68f, .36f), progress);
-            _laser.startWidth = Mathf.Lerp(.026f, _lockedLaserAttack ? .108f : .057f, progress);
-            _laser.endWidth = _laser.startWidth * .75f;
-            _laser.SetPosition(0, AttackOrigin);
-            _laser.SetPosition(1, _lockedAim);
+            Color start = _lockedLaserAttack ? new Color(1f, .12f, .05f) : new Color(1f, .52f, .08f);
+            Color tint = Color.Lerp(start, new Color(1f, .8f, .45f), progress);
+            float width = Mathf.Lerp(.026f, _lockedLaserAttack ? .108f : .057f, progress);
+            for (int i = 0; i < ShotCount; i++)
+            {
+                var line = _tellLines[i];
+                line.startColor = line.endColor = tint;
+                line.startWidth = width;
+                line.endWidth = width * .75f;
+            }
         }
 
         private void FireAttack()
         {
-            _laser.enabled = false;
-            Vector3 origin = AttackOrigin;
-            Vector3 direction = (_lockedAim - origin).normalized;
             if (_firingWing >= 0) _wings[_firingWing].Recoil();
-            _firingWing = -1;
+            CancelWindup();
             _attackIndex++;
             _attackTimer = CoreExposed ? 3f : 2.8f - .55f * (_salvoPhase - 1);
             if (_lockedLaserAttack) _attackTimer += .65f;
             if (_lockedLaserAttack)
             {
-                // Other monitor wings can cross the sightline. Ignore only the director's own rig.
-                RaycastHit hit = default;
-                foreach (var candidate in Physics.RaycastAll(origin, direction, 30f, ~0, QueryTriggerInteraction.Ignore))
-                    if (!candidate.transform.IsChildOf(transform) && (!hit.collider || candidate.distance < hit.distance))
-                        hit = candidate;
+                var ray = _shotPaths[0];
+                var hit = FirstShotHit(ray, BeamRange);
                 if (hit.collider)
                 {
                     var player = hit.collider.GetComponentInParent<PlayerFPSController>();
                     if (player)
                     {
-                        player.TakeDamage(14f, origin);
+                        player.TakeDamage(14f, ray.origin);
                         if (_salvoPhase == 3) (player.GetComponent<Floor2PlayerDebuff>() ?? player.gameObject.AddComponent<Floor2PlayerDebuff>()).Slow(2.5f);
                     }
                     CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 10, new Color(1f, .2f, .05f));
                 }
-                CombatJuiceVFX.Instance?.SpawnBulletTracer(origin, hit.collider ? hit.point : origin + direction * 30f, .055f, .16f);
+                CombatJuiceVFX.Instance?.SpawnBulletTracer(ray.origin, hit.collider ? hit.point : ray.GetPoint(BeamRange), .055f, .16f);
             }
             else
-                for (int i = 0; i < _salvoPhase + 1; i++)
-                    Floor2Projectile.Launch(origin + transform.right * (i - _salvoPhase * .5f) * .3f,
-                        Quaternion.Euler(0, (i - _salvoPhase * .5f) * 6f, 0) * direction, 12f, 13f, gameObject, ProjectilePrefab);
+                for (int i = 0; i < ShotCount; i++)
+                    Floor2Projectile.Launch(_shotPaths[i].origin, _shotPaths[i].direction, 12f, 13f, gameObject, ProjectilePrefab);
         }
         private void AnimateEntrance()
         {
@@ -220,7 +260,8 @@ namespace HowToVibeCoder.Floor2
         {
             _windup = 0f;
             _firingWing = -1;
-            if (_laser) _laser.enabled = false;
+            foreach (var line in _tellLines)
+                if (line) line.enabled = false;
         }
         private static float GetBossDamageMultiplier()
         {
@@ -268,7 +309,7 @@ namespace HowToVibeCoder.Floor2
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 7, new Color(1f, .6f, .25f));
             if (Health <= 0)
             {
-                Defeated = true; Active = false; if (_laser) _laser.enabled = false;
+                Defeated = true; Active = false; CancelWindup();
                 _presentation.PowerDown();
                 Floor2Director.Instance?.BossCompleted();
             }
@@ -320,13 +361,15 @@ namespace HowToVibeCoder.Floor2
             if (saved == null) return;
             ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
+            ResetAttackState();
             for (int i = 0; i < 3; i++)
             {
                 MonitorHealth[i] = saved.Monitors != null && i < saved.Monitors.Length ? Mathf.Clamp(saved.Monitors[i], 0, MonitorMaxHealth) : MonitorMaxHealth;
                 if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(MonitorHealth[i] > 0);
+                if (_wings[i] && MonitorHealth[i] > 0f && MonitorHealth[i] < MonitorMaxHealth)
+                    _wings[i].Pose(MonitorHealth[i] / MonitorMaxHealth, 0f, false, 0f);
             }
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f;
-            ResetAttackState();
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
             if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
             else if (_intro > 0) AnimateEntrance();
