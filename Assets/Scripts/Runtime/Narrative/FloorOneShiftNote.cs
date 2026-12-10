@@ -22,7 +22,8 @@ namespace HowToVibeCoder.Narrative
                     var face = notice.gameObject.AddComponent<BoxCollider>();
                     face.isTrigger = true;
                     face.center = new Vector3(0f, 0f, -0.02f);
-                    face.size = new Vector3(0.34f, 0.13f, 0.04f);
+                    // Give the narrow sign a little aim tolerance without covering the call panel below.
+                    face.size = new Vector3(0.42f, 0.19f, 0.04f);
                     notice.gameObject.AddComponent<FloorOneShiftNote>();
                 }
 
@@ -41,22 +42,22 @@ namespace HowToVibeCoder.Narrative
         }
 
         public string GetPromptText() => _isPrintout
-            ? LocalizationDB.T("[E] Прочитать распечатку", "[E] Read the printout", "[E] 阅读打印件")
-            : LocalizationDB.T("[E] Прочитать заявку", "[E] Read the repair ticket", "[E] 阅读维修工单");
+            ? LocalizationDB.T("[E] Прочитать пометку на копии", "[E] Read the handwritten note", "[E] 阅读复印件上的批注")
+            : LocalizationDB.T("[E] Прочитать заявку № 17", "[E] Read ticket #17", "[E] 阅读 17 号维修工单");
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
             string text = _isPrintout
                 ? LocalizationDB.T(
-                    "В лотке шесть копий заявки № 17. На верхней от руки: «Седьмую не печатай. Пришли механика. Вероника».",
-                    "Six copies of ticket #17 sit in the tray. On top, in pen: “Don't print a seventh. Send a mechanic. Veronika.”",
-                    "出纸盘里有六份 17 号工单。最上面那张手写着：“别印第七份了。派个维修工来。维罗妮卡”")
+                    "В лотке шесть копий заявки № 17. На верхней от руки:\n«Седьмую не печатай. Пришли механика. Вероника».",
+                    "Six copies of ticket #17 sit in the tray. On top, in pen:\n“Don't print a seventh. Send a mechanic. Veronika.”",
+                    "出纸盘里有六份 17 号工单。最上面那张手写着：\n“别印第七份了。派个维修工来。维罗妮卡”")
                 : LocalizationDB.T(
-                    "Заявка № 17. 08:42 — лифт встал. 08:43 — «Исправлено». На полях: «Не исправлено. Идите по лестнице. В.»",
-                    "Ticket #17. 08:42: Lift stopped. 08:43: “Fixed.” In the margin: “It isn't. Take the stairs. V.”",
-                    "17 号工单。08:42：电梯停运。08:43：“已修复”。旁边有人写道：“没修好。请走楼梯。维。”");
-            GameStateManager.Instance.RequestBanner(text, 6f);
+                    "Заявка № 17\n08:42 — лифт встал. 08:43 — «Исправлено».\nНа полях — «Не исправлено. Идите по лестнице. В.»",
+                    "Ticket #17\n08:42: Lift stopped. 08:43: “Fixed.”\nIn the margin — “It isn't. Take the stairs. V.”",
+                    "17 号工单\n08:42：电梯停运。08:43：“已修复”。\n旁边有人写道：“没修好。请走楼梯。维。”");
+            GameStateManager.Instance.RequestBanner(text, 7f);
         }
     }
 }

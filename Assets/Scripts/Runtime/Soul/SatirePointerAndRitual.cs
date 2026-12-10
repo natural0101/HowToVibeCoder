@@ -300,8 +300,11 @@ namespace HowToVibeCoder.Soul
             string phrase = NextPhraseFor(category);
             gsm.RequestBanner(phrase, 3.6f);
 
-            float pitch = category == PingTargetCategory.Boss || category == PingTargetCategory.ServerOrP1 ? 0.92f : 1.18f;
-            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.72f, pitch);
+            if (AudioListener.volume > 0f && !AudioListener.pause)
+            {
+                float pitch = category == PingTargetCategory.Boss || category == PingTargetCategory.ServerOrP1 ? 0.92f : 1.18f;
+                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.72f, pitch);
+            }
 
             ShowPingMarker(markerPos, category);
 
@@ -397,6 +400,8 @@ namespace HowToVibeCoder.Soul
         {
             if (_syncCooldownTimer > 0f)
             {
+                // A second tap during the salute must not replace the successful toast.
+                if (_syncCooldownTimer > SyncCooldown - MugSaluteDuration) return;
                 gsm.RequestBanner(LocalizationDB.FormatT(
                     "Синхронизация [J] перезаряжается ({0:0} с)",
                     "Synchronize [J] cooling down ({0:0}s)", Mathf.Ceil(_syncCooldownTimer)), 1.6f);
@@ -404,8 +409,8 @@ namespace HowToVibeCoder.Soul
             }
 
             _syncCooldownTimer = SyncCooldown;
-            _syncBuffTimer = SyncBuffDuration;
             ApplySpeedBuff(player);
+            _syncBuffTimer = SyncBuffDuration;
 
             // Toast banner
             BilingualLine toast = SyncToastLines[_toastCursor % SyncToastLines.Length];
@@ -413,8 +418,11 @@ namespace HowToVibeCoder.Soul
             gsm.RequestBanner(toast.Text, 3.2f);
 
             // Audio + Drone reaction + Co-op gesture
-            StudioAudioSystem.Instance?.PlaySfx("coffee_sip", 0.85f, 1.12f);
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.45f, 1.25f);
+            if (AudioListener.volume > 0f && !AudioListener.pause)
+            {
+                StudioAudioSystem.Instance?.PlaySfx("coffee_sip", 0.85f, 1.12f);
+                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.45f, 1.25f);
+            }
             InternDroneCompanion.Instance?.TriggerHappySpin();
 
             var coop = LanCoopSession.Instance;
@@ -478,6 +486,7 @@ namespace HowToVibeCoder.Soul
 
             _mugRoot.SetActive(true);
             _mugAnimTimer = MugSaluteDuration;
+            UpdateMugSaluteAnimation(0f);
         }
 
         private void UpdateMugSaluteAnimation(float dt)
@@ -492,20 +501,17 @@ namespace HowToVibeCoder.Soul
             }
 
             float t = 1f - (_mugAnimTimer / MugSaluteDuration); // 0 -> 1
-            // Smooth raise -> clink pause -> lower
-            float raise;
-            if (t < 0.28f)
-                raise = Mathf.SmoothStep(0f, 1f, t / 0.28f);
-            else if (t < 0.72f)
-                raise = 1f + Mathf.Sin((t - 0.28f) * Mathf.PI * 4.5f) * 0.05f;
-            else
-                raise = Mathf.SmoothStep(1f, 0f, (t - 0.72f) / 0.28f);
+            float raise = Mathf.SmoothStep(0f, 1f, t / 0.28f)
+                        - Mathf.SmoothStep(0f, 1f, (t - 0.72f) / 0.28f);
+            // Tip the raised mug once, independently of the clamped raise interpolation.
+            float tip = Mathf.SmoothStep(0f, 1f, (t - 0.28f) / 0.16f)
+                      - Mathf.SmoothStep(0f, 1f, (t - 0.48f) / 0.20f);
 
             Vector3 lowPos = new Vector3(0.32f, -0.42f, 0.50f);
             Vector3 highPos = new Vector3(0.24f, -0.13f, 0.56f);
             _mugRoot.transform.localPosition = Vector3.Lerp(lowPos, highPos, raise);
             _mugRoot.transform.localRotation = Quaternion.Euler(
-                Mathf.Lerp(28f, -12f, raise),
+                Mathf.Lerp(28f, -12f, raise) - 12f * tip,
                 Mathf.Lerp(-35f, -16f, raise),
                 Mathf.Lerp(-12f, 8f, raise));
         }
