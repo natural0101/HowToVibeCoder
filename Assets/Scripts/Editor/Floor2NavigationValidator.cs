@@ -42,6 +42,8 @@ namespace HowToVibeCoder.Editor
             public List<string> replanReasons = new();
         }
         const float Cell = .4f;
+        const float GridMargin = .07f;
+        const float WalkingMargin = .02f;
         static readonly Vector2Int[] Directions = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down,
             new(1,1), new(1,-1), new(-1,1), new(-1,-1) };
         static readonly FieldInfo Pitch = typeof(PlayerFPSController).GetField("_pitch", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -67,7 +69,7 @@ namespace HowToVibeCoder.Editor
             if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
             if (mouse != null) InputSystem.QueueStateEvent(mouse, new MouseState());
             Vector3 before = P ? P.transform.position : Vector3.zero;
-            loop.Frame(); report.frames++;
+            SilentFrame(); report.frames++;
             if (P)
             {
                 Vector3 delta = P.transform.position - before; delta.y = 0;
@@ -76,6 +78,15 @@ namespace HowToVibeCoder.Editor
                 Assert(P.transform.position.y > -.25f && P.transform.position.y < .45f, "Lost floor contact: " + P.transform.position);
             }
             Assert(report.errors.Count == 0, report.errors.FirstOrDefault());
+        }
+        static void SilentFrame()
+        {
+            loop.Frame();
+            if (AudioListener.volume != 0f)
+            {
+                AudioListener.volume = 0f;
+                throw new InvalidOperationException("Audio listener became audible during floor 2 navigation.");
+            }
         }
         static void Aim(Vector3 focus)
         {
@@ -89,29 +100,34 @@ namespace HowToVibeCoder.Editor
         static Vector2Int Grid(Vector3 p) => new(Mathf.RoundToInt(p.x / Cell), Mathf.RoundToInt(p.z / Cell));
         static Vector3 World(Vector2Int p) => new(p.x * Cell, .05f, p.y * Cell);
         static bool Own(Collider c) => c.transform.IsChildOf(P.transform);
-        static void Capsule(Vector3 foot, out Vector3 lower, out Vector3 upper, out float radius)
+        static void Capsule(Vector3 foot, float margin, out Vector3 lower, out Vector3 upper, out float radius)
         {
             var cc = P.GetComponent<CharacterController>();
-            radius = cc.radius + .07f;
+            radius = cc.radius + margin;
             lower = foot + Vector3.up * (radius + .025f);
-            upper = foot + Vector3.up * (cc.height - radius);
+            upper = foot + Vector3.up * (P.StandHeight - radius);
         }
-        static bool Clear(Vector3 foot)
+        static bool HasSupport(Vector3 foot)
         {
-            Capsule(foot, out var a, out var b, out float radius);
-            return !Physics.OverlapCapsule(a, b, radius, ~0, QueryTriggerInteraction.Ignore).Any(c => !Own(c));
+            // F2 is a single flat level. A trigger, shaft or steep side face is not a walking surface.
+            return Physics.RaycastAll(foot + Vector3.up * .15f, Vector3.down, .30f, ~0, QueryTriggerInteraction.Ignore)
+                .Any(hit => !Own(hit.collider) && hit.normal.y > .7f);
+        }
+        static bool Clear(Vector3 foot, float margin)
+        {
+            Capsule(foot, margin, out var a, out var b, out float radius);
+            return !Physics.OverlapCapsule(a, b, radius, ~0, QueryTriggerInteraction.Ignore).Any(c => !Own(c))
+                && HasSupport(foot);
         }
         static bool Edge(Vector3 from, Vector3 to, bool actualStep = false)
         {
-            Capsule(from, out var a, out var b, out float radius);
-            if (actualStep)
-            {
-                // The grid has 7 cm clearance. Check actual movement with the real capsule
-                // plus 2 cm, so rounding tolerance cannot cut a corner between grid segments.
-                var cc = P.GetComponent<CharacterController>(); radius = cc.radius + .02f;
-                a = from + Vector3.up * (radius + .025f); b = from + Vector3.up * (cc.height - radius);
-            }
-            Vector3 delta = to - from; delta.y = 0;
+            // CapsuleCast misses existing overlaps. Planned nodes were checked and cached;
+            // execution must recheck both ends because actors may have moved since planning.
+            float margin = actualStep ? WalkingMargin : GridMargin;
+            if (actualStep && (!Clear(from, margin) || !Clear(to, margin))) return false;
+            if (!HasSupport((from + to) * .5f)) return false;
+            Capsule(from, margin, out var a, out var b, out float radius);
+            Vector3 delta = to - from;
             return !Physics.CapsuleCastAll(a, b, radius, delta.normalized, delta.magnitude, ~0,
                 QueryTriggerInteraction.Ignore).Any(h => !Own(h.collider));
         }
@@ -135,6 +151,8 @@ namespace HowToVibeCoder.Editor
         static List<Vector3> Plan(Func<Vector3, bool> goal)
         {
             Physics.SyncTransforms();
+            if (!Clear(P.transform.position, WalkingMargin))
+                throw new RouteChanged("Start lacks standing clearance or support at " + P.transform.position + "; nearby=" + Nearby());
             Vector2Int start = Grid(P.transform.position);
             var parent = new Dictionary<Vector2Int, Vector2Int> { [start] = start };
             var passable = new Dictionary<Vector2Int, bool>();
@@ -152,8 +170,8 @@ namespace HowToVibeCoder.Editor
                 {
                     var next = here + direction;
                     if (Mathf.Abs(next.x * Cell) > 25.3f || Mathf.Abs(next.y * Cell) > 23.3f || parent.ContainsKey(next)) continue;
-                    if (!passable.TryGetValue(next, out bool clear)) passable[next] = clear = Clear(World(next));
-                    if (!clear || !Edge(point, World(next))) continue;
+                    if (!passable.TryGetValue(next, out bool clear)) passable[next] = clear = Clear(World(next), GridMargin);
+                    if (!clear || !Edge(point, World(next), here == start)) continue;
                     parent[next] = here; queue.Enqueue(next);
                 }
             }
@@ -204,6 +222,9 @@ namespace HowToVibeCoder.Editor
                     throw new RouteChanged("Failed waypoint " + waypoint + " actual=" + P.transform.position + "; nearby=" + Nearby());
             }
             Frame();
+            Physics.SyncTransforms();
+            if (!Clear(P.transform.position, WalkingMargin))
+                throw new RouteChanged("Arrival lacks standing clearance or support at " + P.transform.position + "; nearby=" + Nearby());
         }
         static void Record(string name, Vector3 target, Action action)
         {
@@ -296,14 +317,15 @@ namespace HowToVibeCoder.Editor
                     keyboard = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>();
                     InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent(); InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
                     // Enter can advance Start before first Frame. Exclude only the initial automatic spawn from distance checks.
-                    for (int i = 0; i < 6; i++) loop.Frame();
+                    for (int i = 0; i < 6; i++) SilentFrame();
                     CampaignRoute();
-                    Assert(report.errors.Count == 0 && report.exceptions == 0, "Runtime errors during walking"); report.status = "PASS";
                 }
+                Assert(report.errors.Count == 0 && report.exceptions == 0, "Runtime errors during walking or leaving Play Mode"); report.status = "PASS";
             }
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); Debug.LogWarning(report.failure); }
             finally
             {
+                AudioListener.volume = 0f;
                 if (keyboard != null) InputSystem.RemoveDevice(keyboard);
                 if (mouse != null) InputSystem.RemoveDevice(mouse);
                 InputSystem.settings.editorInputBehaviorInPlayMode = oldRouting; InputSystem.settings.backgroundBehavior = oldBackground;
