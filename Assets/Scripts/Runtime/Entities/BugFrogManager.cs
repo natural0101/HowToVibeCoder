@@ -1,7 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
-using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
-using HowToVibeCoder.VFX;
 using UnityEngine;
 
 namespace HowToVibeCoder.Entities
@@ -20,6 +19,8 @@ namespace HowToVibeCoder.Entities
         private float _spawnTimer = 0.35f;
         private int _ventIndex;
         private int _totalSpawnedOnFloor;
+        private const float EmergenceDistance = 0.2f;
+        private const float EmergenceHeight = 0.19f;
 
         public void ResetFloorFrogQuota()
         {
@@ -58,29 +59,13 @@ namespace HowToVibeCoder.Entities
             _spawnTimer -= Time.deltaTime;
             if (_spawnTimer <= 0f)
             {
-                _spawnTimer = 5.5f / EconomyProgressionConfig.GetSpawnScale(players);
-                SpawnOneFrog(gsm);
+                _spawnTimer = SpawnOneFrog(gsm) ? 5.5f / EconomyProgressionConfig.GetSpawnScale(players) : 0.5f;
             }
         }
 
-        private void SpawnOneFrog(GameStateManager gsm)
+        private bool SpawnOneFrog(GameStateManager gsm)
         {
-            int players = EconomyProgressionConfig.GetPlayerCount();
-            if (_frogs.Count >= EconomyProgressionConfig.GetMaxConcurrentFrogs(players) ||
-                _totalSpawnedOnFloor >= EconomyProgressionConfig.GetMaxFrogsPerFloor(players))
-            {
-                return;
-            }
-            Vector3 pos = VentMouths[_ventIndex % VentMouths.Length];
-            _ventIndex++;
-            // Choose a clear landing just outside the vent, never inside a bench.
-            for (int step=0; step<16; step++)
-            {
-                Vector3 landing=pos + Quaternion.Euler(0,step*45,0)*Vector3.forward*(.6f+step/8);
-                if (Physics.CheckSphere(landing+Vector3.up*.40f,.32f,~0,QueryTriggerInteraction.Ignore)) continue;
-                pos=landing;
-                break;
-            }
+            if (!TryFindLanding(out Vector3 pos, out Vector3 direction)) return false;
 
             BugFrogTier tier = BugFrogTier.Hopper1Dollar;
             float roll = UnityEngine.Random.value;
@@ -98,9 +83,51 @@ namespace HowToVibeCoder.Entities
             var go = new GameObject($"BugFrog_{tier}");
             var frog = go.AddComponent<BugFrogNPC>();
             frog.Initialize(tier, pos);
-            frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
+            go.transform.rotation = Quaternion.LookRotation(direction);
+            var visual = go.transform.Find("FrogVisualRoot");
+            if (visual != null) frog.StartCoroutine(EmergeFromVent(visual, gsm));
             _totalSpawnedOnFloor++;
             _frogs.Add(frog);
+            return true;
+        }
+
+        private bool TryFindLanding(out Vector3 landing, out Vector3 direction)
+        {
+            for (int vent = 0; vent < VentMouths.Length; vent++)
+            {
+                Vector3 mouth = VentMouths[_ventIndex];
+                _ventIndex = (_ventIndex + 1) % VentMouths.Length;
+                for (int step = 0; step < 16; step++)
+                {
+                    direction = Quaternion.Euler(0f, (step % 8) * 45f, 0f) * Vector3.forward;
+                    landing = mouth + direction * (step < 8 ? 0.6f : 1.6f);
+                    Vector3 center = landing + Vector3.up * 0.4f;
+                    if (!Physics.CheckCapsule(center - direction * EmergenceDistance,
+                        center + Vector3.up * EmergenceHeight, 0.32f, ~0, QueryTriggerInteraction.Ignore))
+                        return true;
+                }
+            }
+            landing = direction = Vector3.zero;
+            return false;
+        }
+
+        private static IEnumerator EmergeFromVent(Transform visual, GameStateManager gsm)
+        {
+            // Only offset the model: the catch collider stays at the landing and the NPC owns its hop timing.
+            const float duration = 0.28f;
+            float elapsed = 0f;
+            visual.localPosition = Vector3.back * EmergenceDistance;
+            while (elapsed < duration)
+            {
+                yield return null;
+                if (gsm == null) break;
+                if (gsm.CurrentScreen != GameScreen.Playing) continue;
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                visual.localPosition = Vector3.back * (EmergenceDistance * (1f - t))
+                    + Vector3.up * (4f * EmergenceHeight * t * (1f - t));
+            }
+            visual.localPosition = Vector3.zero;
         }
     }
 }
