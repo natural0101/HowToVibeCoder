@@ -153,8 +153,8 @@ namespace HowToVibeCoder.Editor
             Place("f"+_floor+"_wall_closure",Vector3.zero,parent:_root);
             var entry=Place("elevator_lobby_facade_floor"+_floor,new Vector3(0,0,22.7f),180,parent:_root,folder:"Assets/Models/Environment/");
             var exit=Place("elevator_lobby_facade_floor"+_floor,new Vector3(0,0,-23),0,parent:_root,folder:"Assets/Models/Environment/");
-            UpperLiftCabinBuilder.Attach(entry);
-            var exitCabin=UpperLiftCabinBuilder.Attach(exit);
+            UpperLiftCabinBuilder.Attach(entry, brassPortal: true);
+            var exitCabin=UpperLiftCabinBuilder.Attach(exit, brassPortal: true);
             if(_floor==4)_lunExit=LunSceneBuilder.AttachExit(exit,exitCabin);
             foreach(var portal in new[]{entry,exit})foreach(var r in portal.GetComponentsInChildren<Renderer>())
                 if(r.name.IndexOf("marquee",StringComparison.OrdinalIgnoreCase)>=0)r.enabled=false;
@@ -221,6 +221,7 @@ namespace HowToVibeCoder.Editor
                 Place("f2_window_bay",new Vector3(26,0,z),90,new Vector3(1,1.1f,1),true,_root,"Assets/Models/Floor2_CAD/");
             }
             DepartmentEnvironmentFitoutBuilder.BuildCeiling(3,_root);
+            BuildCityRooflight(24, -6, 3);
 
             const string deskware = "Assets/Models/Floor1_AAA/Arch_Detail/";
             const string plants = "Assets/Models/OfficePlants/";
@@ -347,13 +348,7 @@ namespace HowToVibeCoder.Editor
             {
                 Place("f4_archive_cabinet",new Vector3(x,0,22.95f),180,collision:true,folder:"Assets/Models/Floor4_CAD/");
             }
-            var city=Anchor("F3_NightCitySkyline",Vector3.zero,_root);
-            for(int i=0;i<7;i++)
-            {
-                string model=i==3?"f1_skyline_evolution.glb":"f1_skyline_glass_tower.glb";
-                var tower=Floor1AAAUpgradeIngestor.TryInstantiateNormalized(model,city,145f+i%3*16f,i*17f);
-                if(tower){tower.transform.position=new Vector3(150+i%2*35,-90,-100+i*33);tower.transform.localScale=Vector3.Scale(tower.transform.localScale,new Vector3(.65f,1,.65f));}
-            }
+            BuildEastSkyline();
             CommonPortals();
             var header = OfficeSignageBuilder.Suspended(_props,"F3_Trading","БИРЖЕВАЯ ЛИНИЯ",new Vector3(-15,2.8f,15.2f),180,2.2f,.23f,4.065f,
                 new Color32(171,186,192,255),new Color32(245,239,226,255));
@@ -372,6 +367,68 @@ namespace HowToVibeCoder.Editor
             Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
             return lid;
         }
+
+        static void BuildCityRooflight(int columnX, int firstBayZ, int bayCount)
+        {
+            const float bay = 4f, windowHeight = 4.4f, rise = .90f;
+            const float slabDepth = .12f, frameDepth = .13f;
+            const string windows = "Assets/Models/Floor2_CAD/";
+            var lantern = Anchor("EastRoofLantern", Vector3.zero, _root);
+            for (int i = 0; i < bayCount; i++)
+            {
+                float z = firstBayZ + bay * i;
+                var slab = _root.Cast<Transform>().Single(t => t.name == "f2_ceiling_plain" &&
+                    Mathf.Approximately(t.position.x, columnX) && Mathf.Approximately(t.position.z, z));
+                float sill = slab.position.y - slabDepth * .5f;
+                float west = columnX - bay * .5f, east = columnX + bay * .5f;
+                // Stand the original acoustic slab on edge as the west reveal. The hall keeps
+                // its registered ceiling bays, but there is no opaque tile behind the roof glass.
+                slab.SetPositionAndRotation(new Vector3(west + slabDepth * .5f, sill + rise * .5f, z),
+                    Quaternion.Euler(0, 0, 90));
+                slab.localScale = new Vector3(rise * .5f, 1, bay * .5f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(slab);
+
+                Place("f2_window_bay", new Vector3(east - frameDepth * .5f, sill, z), 90,
+                    new Vector3(1, rise / windowHeight, 1), parent: lantern, folder: windows);
+                var roof = Place("f2_window_bay", new Vector3(west, sill + rise + frameDepth * .5f, z),
+                    scale: new Vector3(1, bay / windowHeight, 1), parent: lantern, folder: windows);
+                roof.transform.rotation = Quaternion.LookRotation(Vector3.up, Vector3.right);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(roof.transform);
+
+                var lining = slab.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+                if (i == 0) CloseEnd(-1);
+                if (i == bayCount - 1) CloseEnd(1);
+                void CloseEnd(int side)
+                {
+                    float clearWidth = bay - slabDepth - frameDepth;
+                    GatePart(lantern, "LanternEndReveal",
+                        new Vector3(west + slabDepth + clearWidth * .5f, sill + rise * .5f,
+                            z + side * (bay - slabDepth) * .5f), new Vector3(clearWidth, rise, slabDepth), lining);
+                }
+            }
+        }
+
+        static void BuildEastSkyline()
+        {
+            // Both floors look onto the same district, one storey apart. The near spiral crown
+            // sits in the balcony rooflight; the lower shoulders read through the trading windows.
+            var city = Anchor("F" + _floor + "_NightCitySkyline", Vector3.down * (_floor == 4 ? 4.8f : 0f), _root);
+            const string glass = "f1_skyline_glass_tower.glb", spiral = "f1_skyline_evolution.glb";
+            Tower(glass,  new Vector3(130, -95, -82), 118,  .69f, -21);
+            Tower(glass,  new Vector3(105, -87, -32),  98,  .77f,  14);
+            Tower(spiral, new Vector3( 91, -80,   5), 122,  .62f, -19);
+            Tower(glass,  new Vector3(145, -87,  45), 107,  .80f,  27);
+            Tower(glass,  new Vector3(112, -94,  80), 100,  .72f,  -8);
+
+            void Tower(string model, Vector3 basePosition, float height, float girth, float yaw)
+            {
+                var tower = Floor1AAAUpgradeIngestor.TryInstantiateNormalized(model, city, height, yaw);
+                if (!tower) throw new InvalidOperationException("Missing skyline model: " + model);
+                tower.transform.localPosition = basePosition;
+                tower.transform.localScale = new Vector3(girth, 1, girth);
+            }
+        }
+
         static void FinishTradingDisplays()
         {
             // Share one scene-owned finish per LCD, including the desks facing the opposite aisle.
@@ -508,6 +565,8 @@ namespace HowToVibeCoder.Editor
             }
             for(int z=-22;z<=22;z+=4)foreach(int side in new[]{-1,1})Place("f4_wall",new Vector3(side*26,0,z),side<0?90:270,new Vector3(1,1.5f,1),true,_root);
             DepartmentEnvironmentFitoutBuilder.BuildCeiling(4,_root);
+            BuildCityRooflight(8, -18, 2);
+            BuildEastSkyline();
             // Controlled entry and two side corridors, with four-metre thresholds.
             foreach(float z in new[]{16f,8f,0f,-8f})Place("f4_portal_rib",new Vector3(0,0,z),parent:_root);
             foreach(float x in new[]{-7f,7f})foreach(float z in new[]{18f,14f,6f,2f,-6f})Place("f4_wall",new Vector3(x,0,z),90,collision:true,parent:_root);
@@ -518,16 +577,13 @@ namespace HowToVibeCoder.Editor
                 for(int i=0;i<20;i++)Physics("BalconyStairTread",at+new Vector3(0,.08f+i*.16f,-i*.27f),new Vector3(2.2f,.12f,.27f));
                 Place("f4_floor",new Vector3(side*11,3.2f,-14.75f),0,new Vector3(1.1f,1,.5f),parent:_root);
                 Physics("BalconyLanding",new Vector3(side*11,3.10f,-14.75f),new Vector3(2.2f,.2f,1f));
-                for(int z=-16;z>=-22;z-=2)
+                for(int section=0;section<4;section++)
                 {
-                    Place("f4_floor",new Vector3(side*10,3.2f,z),0,new Vector3(2,1,1),parent:_root);
-                    Physics("BalconyDeck",new Vector3(side*10,3.10f,z),new Vector3(4,.2f,2));
-                }
-                for(int z=-16;z>=-22;z-=3)
-                {
-                    // Leave the rear connection open between each side gallery and the crosswalk.
-                    if(z>-22)Place("f4_glass_rail",new Vector3(side*8,3.2f,z),90,collision:true,parent:_root);
-                    Place("f4_glass_rail",new Vector3(side*12,3.2f,z),90,collision:true,parent:_root);
+                    // Finish against the rear wall, not over a one-metre slot behind the guard.
+                    float depth = section == 3 ? 3f : 2f;
+                    float z = -15f - section * 2f - depth * .5f;
+                    Place("f4_floor",new Vector3(side*10,3.2f,z),0,new Vector3(2,1,depth*.5f),parent:_root);
+                    Physics("BalconyDeck",new Vector3(side*10,3.10f,z),new Vector3(4,.2f,depth));
                 }
             }
             for(int x=-7;x<=7;x+=2)
@@ -535,7 +591,7 @@ namespace HowToVibeCoder.Editor
                 Place("f4_floor",new Vector3(x,3.2f,-22),0,new Vector3(1,1,2),parent:_root);
                 Physics("BalconyRearDeck",new Vector3(x,3.1f,-22),new Vector3(2,.2f,4));
             }
-            for(int x=-6;x<=6;x+=3)Place("f4_glass_rail",new Vector3(x,3.2f,-20),0,collision:true,parent:_root);
+            BuildBalconyRails();
             // Glass polygraph suite, law archive and operator desks are distinct side rooms.
             foreach(float x in new[]{-20f,-17f,-14f})Place("f3_server_cage",new Vector3(x,0,-10),0,collision:true,parent:_root,folder:"Assets/Models/Floor3_CAD/");
             foreach(float z in new[]{-8.5f,-5.5f})Place("f3_server_cage",new Vector3(-22,0,z),90,collision:true,parent:_root,folder:"Assets/Models/Floor3_CAD/");
@@ -567,6 +623,38 @@ namespace HowToVibeCoder.Editor
                 new Color32(171,186,192,255),new Color32(18,30,38,255),spacerDepth:.0535f);
             Label("F4_Balcony","НАБЛЮДЕНИЕ / ВЕРХНИЙ ЯРУС",new Vector3(0,4.45f,-23.896f),180,2.8f);
         }
+
+        static void BuildBalconyRails()
+        {
+            const float deckY = 3.2f, halfShoe = .0475f;
+            var ink = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/OfficeSign_Enamel_ABBAC0.mat");
+            if (!ink) throw new InvalidOperationException("Missing balcony glass marking finish.");
+            // Butt each return against the shoe, keeping the stair mouths and rear crossing open.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Run(new Vector2(side*12, -23.8f), new Vector2(side*12, -14.25f), 3);
+                Run(new Vector2(side*8, -20), new Vector2(side*8, -15 - 2*halfShoe), 2);
+                Run(new Vector2(side*(8 - halfShoe), -15 - halfShoe), new Vector2(side*9.9f, -15 - halfShoe), 1);
+            }
+            Run(new Vector2(-8 - halfShoe, -20 - halfShoe), new Vector2(8 + halfShoe, -20 - halfShoe), 5);
+
+            void Run(Vector2 start, Vector2 end, int panels)
+            {
+                Vector2 span = (end - start) / panels;
+                float yaw = Mathf.Atan2(-span.y, span.x) * Mathf.Rad2Deg;
+                for (int i = 0; i < panels; i++)
+                {
+                    Vector2 center = start + (i + .5f) * span;
+                    var rail = Place("f4_glass_rail", new Vector3(center.x, deckY, center.y), yaw,
+                        new Vector3(span.magnitude / 3f, 1, 1), collision: true, parent: _root);
+                    // One interrupted ceramic frit line makes each clear pane readable from both
+                    // levels without frosting out drones or covering the machined posts and cap.
+                    GatePart(rail.transform, "GlassSightBand", new Vector3(0, .84f, 0),
+                        new Vector3(2.64f, .036f, .031f), ink);
+                }
+            }
+        }
+
         static Floor4Station S4(Floor4StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)
         {
             var s=Anchor("F4_"+name,p).gameObject.AddComponent<Floor4Station>();s.Kind=kind;s.Index=index;
@@ -773,6 +861,7 @@ namespace HowToVibeCoder.Editor
         {
             // Interior diffuse return remains present at night; the city sky and moon retain their own values.
             bool night=_floor==3;RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=night?new Color(.74f,.76f,.78f):new Color(.76f,.78f,.80f);RenderSettings.ambientEquatorColor=night?new Color(.62f,.66f,.69f):new Color(.64f,.67f,.70f);RenderSettings.ambientGroundColor=new Color(.43f,.46f,.50f);RenderSettings.ambientIntensity=1;
+            RenderSettings.skybox=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/MoscowTwilightSky.mat");
             RenderSettings.fog=night;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.025f,.055f,.07f);RenderSettings.fogDensity=.008f;
             var sun=new GameObject(night?"NightCityMoon":"SecurityAmbient").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=night?.28f:.65f;sun.color=night?new Color(.60f,.76f,1):new Color(.82f,.88f,.94f);sun.shadows=LightShadows.Soft;sun.transform.rotation=Quaternion.Euler(30,120,0);RenderSettings.sun=sun;
             for(int x=-20;x<=20;x+=10)for(int z=-20;z<=20;z+=10)

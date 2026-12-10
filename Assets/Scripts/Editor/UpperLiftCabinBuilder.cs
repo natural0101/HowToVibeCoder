@@ -15,7 +15,7 @@ namespace HowToVibeCoder.Editor
         internal const float LandingLeafOffset = .105f;
         internal const float LandingLeafHalfSpacing = .603f;
 
-        public static GameObject Attach(GameObject portal)
+        public static GameObject Attach(GameObject portal, bool brassPortal = false)
         {
             if(!portal)throw new ArgumentNullException(nameof(portal));
             var facade = portal.transform;
@@ -41,6 +41,7 @@ namespace HowToVibeCoder.Editor
             var brushedMetal = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/PBR_2026/PBR_BrushedMetal.mat");
             if (!brushedMetal) throw new InvalidOperationException("Missing brushed metal lift finish.");
             CampaignLiftTransition.FinishDoorwayReveal(facade, brushedMetal, PrefabUtility.RecordPrefabInstancePropertyModifications);
+            if (brassPortal) AddBrassPortalLining(facade);
             foreach(int side in new[]{-1,1})
             {
                 var front = Model(root.transform, "elevator_door_leaf",
@@ -68,6 +69,47 @@ namespace HowToVibeCoder.Editor
             }
             return root;
         }
+
+        static void AddBrassPortalLining(Transform facade)
+        {
+            // Reuse the facade's textured brass: the sheet grain follows each jamb and turns at the head.
+            var brassTrim = Array.Find(facade.GetComponentsInChildren<MeshRenderer>(true),
+                part => part.name == "elevator_lobby_facade_aaa_brass");
+            if (!brassTrim || !brassTrim.sharedMaterial)
+                throw new InvalidOperationException("Missing CAD brass on " + facade.name);
+            var mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var finish = brassTrim.sharedMaterial;
+
+            const float jambFace = 1.189f, headFace = 2.509f, gauge = .012f;
+            const float sill = .025f, back = .183f, front = .737f;
+            float jambLength = headFace - sill;
+            foreach (int side in new[] { -1, 1 })
+            {
+                Sheet(side < 0 ? "LeftBrassJamb" : "RightBrassJamb",
+                    new Vector3(side * (jambFace + gauge / 2), sill + jambLength / 2, (back + front) / 2),
+                    new Vector3(jambLength, gauge, front - back), side * 90f);
+            }
+
+            // Leave the existing recessed cove lens exposed across the soffit.
+            HeadSheet("RearBrassSoffit", back, .532f);
+            HeadSheet("FrontBrassSoffit", .628f, front);
+            void HeadSheet(string name, float start, float end)
+            {
+                Sheet(name, new Vector3(0, headFace + gauge / 2, (start + end) / 2),
+                    new Vector3(2 * (jambFace + gauge), gauge, end - start), 0);
+            }
+            void Sheet(string name, Vector3 center, Vector3 size, float roll)
+            {
+                var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+                part.transform.SetParent(facade, false);
+                part.transform.localPosition = center;
+                part.transform.localRotation = Quaternion.Euler(0, 0, roll);
+                part.transform.localScale = size;
+                part.GetComponent<MeshFilter>().sharedMesh = mesh;
+                part.GetComponent<MeshRenderer>().sharedMaterial = finish;
+            }
+        }
+
         static void AddFloorIndicator(Transform cabin, GameObject portal)
         {
             // Builders select a floor-specific facade for both the arrival and departure portals.
