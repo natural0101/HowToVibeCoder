@@ -1200,11 +1200,9 @@ namespace HowToVibeCoder.Editor
             var acc = new GameObject("ArchitecturalAccentLights");
             acc.transform.SetParent(parent, false);
 
-            // 1. HR Veronika Tarot Reception Hero Key & Warm Walnut Wall Wash
+            // Baked canopy bounce. DressReception aims the two live sources once the booth exists.
             Area(acc.transform, "Canopy front return", new Vector3(-.6f, 4.30f, 11.1f),
                 new Vector3(.15f, -.64f, 1f).normalized, new Vector2(4.2f, .65f), WarmStrip, 4.5f);
-            CreatePointLight(acc.transform, "Accent_VeronikaReceptionKey", new Vector3(0f, 3.35f, 13.15f), Color.white, 6.6f, 5.5f, 2950);
-            CreatePointLight(acc.transform, "Accent_VeronikaBackdropWash", new Vector3(0f, 2.75f, 14.95f), new Color(1.0f, 0.78f, 0.48f), 1.25f, 3.2f);
 
             // 2. Espresso Coffee Bar — bright golden-warm cafe glow
             CreatePointLight(acc.transform, "Accent_EspressoCoffeeBar", new Vector3(2.96f, 2.45f, 12.10f), Color.white, 4f, 5f, 2800);
@@ -1750,8 +1748,12 @@ namespace HowToVibeCoder.Editor
 
         private static void DressReception(Scene scene)
         {
-            var sanctuary = Array.Find(scene.GetRootGameObjects(), go => go.name == "HR_Veronika_SanctuaryArchitecture");
+            var roots = scene.GetRootGameObjects();
+            var sanctuary = Array.Find(roots, go => go.name == "HR_Veronika_SanctuaryArchitecture");
             if (!sanctuary) throw new InvalidOperationException("Floor 1 is missing Veronika's sanctuary.");
+            if (RequireChild(sanctuary.transform, "HRDepartmentPlate/HRDepartmentPlateInscription") is not RectTransform lettering)
+                throw new InvalidOperationException("Floor 1 reception: missing department lettering bounds.");
+            FinishReceptionSpotlights(roots, lettering);
             var counter = sanctuary.transform.Find("f1_reception_desk");
             if (!counter) return; // The legacy tarot table has a different footprint and candle layout.
 
@@ -1790,6 +1792,89 @@ namespace HowToVibeCoder.Editor
                 {
                     SetFixtureLight(light, .09f, .85f, 2850f);
                 }
+            }
+        }
+
+        private static void FinishReceptionSpotlights(GameObject[] roots, RectTransform lettering)
+        {
+            var boothRoot = Array.Find(roots, go => go.name == "HR_Veronika_TarotBooth");
+            var props = Array.Find(roots, go => go.name == "Floor1_Props_And_Stations");
+            if (!boothRoot || !props) throw new InvalidOperationException("Floor 1 reception is missing its booth or fixtures.");
+            var booth = boothRoot.transform;
+            var fixtures = RequireChild(props.transform, "ArchitecturalAccentLights");
+            var body = booth.Find("Veronika_AAA_Body");
+            var face = body ? body.position + booth.up * 1.57f
+                : RequireChild(booth, "VeronikaHeadPivot").position + booth.up * .12f;
+            var keyboard = booth.Find("f1_keyboard_75");
+            var desk = keyboard ? keyboard.position : booth.TransformPoint(new Vector3(0f, .97f, .15f));
+
+            // Warm face key; feather the cooler cross-fill down onto the working surface.
+            var key = Aim("Accent_VeronikaReceptionKey", new Vector3(1.15f, .90f, 1.78f),
+                face, 2.4f, 3.8f, 3750f, 54f, 32f);
+            var fill = Aim("Accent_VeronikaBackdropWash", new Vector3(-1.30f, .55f, 1.48f),
+                Vector3.Lerp(face, desk, .44f), .68f, 3.2f, 4650f, 68f, 46f);
+
+            // Old in-place scenes can have a third frontal key that flattens the face.
+            var oldRig = Array.Find(roots, go => go.name == "Floor1_BrightOfficeLightRig");
+            var oldKey = oldRig ? oldRig.transform.Find("VeronikaFaceHeroKey") : null;
+            if (oldKey && oldKey.TryGetComponent<Light>(out var redundant)) redundant.enabled = false;
+
+            if (!InsideCone(key, face, key.innerSpotAngle) || !InsideCone(fill, face, fill.innerSpotAngle) ||
+                !InsideCone(fill, desk, fill.innerSpotAngle))
+                throw new InvalidOperationException("Floor 1 reception: spotlights miss the face or work surface.");
+            var corners = new Vector3[4];
+            lettering.GetWorldCorners(corners);
+            if (!ClearsLettering(key) || !ClearsLettering(fill))
+                throw new InvalidOperationException("Floor 1 reception: both beams must cut off below the department lettering.");
+
+            float keyAtFace = LevelAtFace(key);
+            float fillAtFace = LevelAtFace(fill);
+            if (!(fillAtFace > 0f && keyAtFace >= 2f * fillAtFace && keyAtFace <= 4f * fillAtFace))
+                throw new InvalidOperationException("Floor 1 reception: face key must be two to four times the cross-fill.");
+
+            // If all four corners lie above the cone's upper tangent plane, the whole sign is clear.
+            bool ClearsLettering(Light spot)
+            {
+                float slope = Mathf.Tan(.5f * spot.spotAngle * Mathf.Deg2Rad);
+                var planeNormal = spot.transform.up - spot.transform.forward * slope;
+                return Array.TrueForAll(corners, corner => Vector3.Dot(corner - spot.transform.position, planeNormal) > 0f);
+            }
+
+            // Inside the inner cones only URP's inverse-square falloff and smooth range cutoff apply.
+            float LevelAtFace(Light spot)
+            {
+                float distanceSq = (face - spot.transform.position).sqrMagnitude;
+                float relativeSq = distanceSq / (spot.range * spot.range);
+                float fade = Mathf.Clamp01(1f - relativeSq * relativeSq);
+                return spot.intensity * fade * fade / distanceSq;
+            }
+
+            Light Aim(string name, Vector3 offset, Vector3 target, float power, float range, float kelvin, float outer, float inner)
+            {
+                var mount = fixtures.Find(name);
+                if (!mount)
+                {
+                    mount = new GameObject(name, typeof(Light)).transform;
+                    mount.SetParent(fixtures, false);
+                }
+                if (!mount.TryGetComponent<Light>(out var light))
+                    throw new InvalidOperationException($"Floor 1 reception: {name} has no light.");
+                var source = face + booth.rotation * offset;
+                mount.SetPositionAndRotation(source, Quaternion.LookRotation(target - source, booth.up));
+                light.type = LightType.Spot;
+                light.lightmapBakeType = LightmapBakeType.Realtime;
+                light.enabled = true;
+                light.spotAngle = outer;
+                light.innerSpotAngle = inner;
+                SetFixtureLight(light, power, range, kelvin);
+                return light;
+            }
+
+            static bool InsideCone(Light spot, Vector3 target, float angle)
+            {
+                var ray = target - spot.transform.position;
+                return spot.isActiveAndEnabled && ray.sqrMagnitude < spot.range * spot.range &&
+                    Vector3.Angle(spot.transform.forward, ray) <= angle * .5f;
             }
         }
 
