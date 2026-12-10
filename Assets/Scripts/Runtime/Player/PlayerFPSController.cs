@@ -105,6 +105,8 @@ namespace HowToVibeCoder.Player
         private readonly float _damageSlowDuration = 0.25f;
         private bool _sprintExhausted;
         private bool _wasSprinting;
+        private const float SprintResumeDelay = 0.10f;
+        private float _sprintResumeAt;
         private float _staticDashCooldown;
         private float _baseMaxHealth = 100f;
         private float _baseMaxStamina = 100f;
@@ -395,7 +397,12 @@ namespace HowToVibeCoder.Player
             bool wantsSprint = shiftHeld && input.y > 0.1f && !IsCrouching && !_sprintExhausted && Stamina > 0f;
             bool carryingCoder = gsm != null && gsm.CarriedCoder != null && !gsm.HasUpgrade(Sidegrade.CarryHarness);
             bool carryingAny = carryingCoder || CarriedPartner != null;
-            IsSprinting = wantsSprint && !carryingAny && !IsDowned;
+            bool canSprint = wantsSprint && !carryingAny && !IsDowned;
+            float now = Time.time;
+            // Read the same input frame as the weapon, including a press and release between updates.
+            if (GameInput.GetMouseButton(0) || GameInput.GetMouseButtonDown(0))
+                _sprintResumeAt = now + SprintResumeDelay;
+            IsSprinting = canSprint && now >= _sprintResumeAt;
 
             float staminaMult = passives.StaminaMultiplier > 0.01f ? passives.StaminaMultiplier : 1f;
             float carrySpeedMult = passives.CarrySpeedMultiplier > 0.01f ? passives.CarrySpeedMultiplier : 1f;
@@ -405,7 +412,8 @@ namespace HowToVibeCoder.Player
             {
                 TriggerHighStyleStaticDash(passives);
             }
-            _wasSprinting = IsSprinting;
+            // Returning from a shot while Shift stays held is not a new dash.
+            _wasSprinting = IsSprinting || (canSprint && _wasSprinting);
 
             if (IsSprinting)
             {
@@ -427,7 +435,6 @@ namespace HowToVibeCoder.Player
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
             _pushSpeed = moveDir.magnitude * speed;
 
-            float now = Time.time;
             if (_cc.isGrounded && _verticalVel <= 0f)
             {
                 _verticalVel = -2.5f;
@@ -509,6 +516,7 @@ namespace HowToVibeCoder.Player
             _externalImpulseVel = Vector3.zero;
             IsCrouching = false;
             IsSprinting = _wasSprinting = false;
+            _sprintResumeAt = 0f;
         }
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
@@ -615,6 +623,7 @@ namespace HowToVibeCoder.Player
         private void ClearGameplayInput()
         {
             _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
+            _sprintResumeAt = 0f;
             ClearInteraction();
         }
 

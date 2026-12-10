@@ -69,8 +69,13 @@ namespace HowToVibeCoder.Player
         private Vector3 _beltWeaponRestScale = Vector3.one;
         private const float BeltContactRemaining = .60f;
         private const float PunchContactRemaining = .78f;
+        private bool _meleeContactPending;
         private float _swingAnimT;
+        private const float DrawTuckEnd = 0.30f;
+        private WeaponType _visibleWeapon = WeaponType.Belt;
         private float _drawAnimT;
+        private Vector3 _drawStartOffset;
+        private Quaternion _drawStartRotation = Quaternion.identity;
         private float _walkBobPhase;
         private float _walkBobWeight;
         private Vector2 _mouseLag;
@@ -146,7 +151,11 @@ namespace HowToVibeCoder.Player
             GameAppearance.OnAppearanceChanged += HandleAppearanceChanged;
         }
 
-        private void OnDisable() => StopSolderContact();
+        private void OnDisable()
+        {
+            _meleeContactPending = false;
+            StopSolderContact();
+        }
 
         private void OnDestroy()
         {
@@ -192,7 +201,11 @@ namespace HowToVibeCoder.Player
 
         private void SetScreenVisibility(GameScreen screen)
         {
-            if (screen != GameScreen.Playing) StopSolderContact();
+            if (screen != GameScreen.Playing)
+            {
+                _meleeContactPending = false;
+                StopSolderContact();
+            }
             if (screen == GameScreen.Playing) UpdateViewmodelPose(0f);
             ViewmodelAnchor.gameObject.SetActive(screen == GameScreen.Playing);
         }
@@ -467,13 +480,25 @@ namespace HowToVibeCoder.Player
             }
         }
 
-        public void Equip(WeaponType weapon)
+        public void Equip(WeaponType weapon) => ApplyEquippedWeapon(weapon, holsterFirst: false);
+
+        private void ApplyEquippedWeapon(WeaponType weapon, bool holsterFirst)
         {
             var gsm = GameStateManager.Instance;
             if (gsm != null && !gsm.HasWeapon(weapon) && weapon != WeaponType.BareHands) return;
 
             bool changed = EquippedWeapon != weapon;
-            if (changed) StopSolderContact();
+            if (changed)
+            {
+                StopSolderContact();
+                _meleeContactPending = false;
+                _parryWindowTimer = 0f;
+                if (ViewmodelAnchor != null)
+                {
+                    _drawStartOffset = ViewmodelAnchor.localPosition - ViewmodelRestPosition(_visibleWeapon);
+                    _drawStartRotation = ViewmodelAnchor.localRotation;
+                }
+            }
             if (EquippedWeapon != WeaponType.BareHands && changed)
             {
                 _lastNonBareWeapon = EquippedWeapon;
@@ -486,21 +511,26 @@ namespace HowToVibeCoder.Player
             }
             if (changed)
             {
-                _drawAnimT = 1f;
+                _drawAnimT = holsterFirst ? 1f : 1f - DrawTuckEnd;
                 _swingAnimT = 0f;
                 _ballLightningEquipped = false;
                 _firstShotAfterSwapPending = weapon != WeaponType.BareHands;
-            }
-            IsReloading = false;
-            _reloadTimer = 0f;
-
-            foreach (var kv in _viewmodels)
-            {
-                if (kv.Value != null) kv.Value.SetActive(kv.Key == weapon);
+                IsReloading = false;
+                _reloadTimer = 0f;
             }
 
+            if (!holsterFirst) ShowEquippedViewmodel();
             RefreshEquippedSkin();
             OnWeaponEquipped?.Invoke(weapon);
+        }
+
+        private void ShowEquippedViewmodel()
+        {
+            _visibleWeapon = EquippedWeapon;
+            foreach (var kv in _viewmodels)
+            {
+                if (kv.Value != null) kv.Value.SetActive(kv.Key == _visibleWeapon);
+            }
         }
 
         public void RestoreWeaponAfterCarry()
@@ -516,6 +546,10 @@ namespace HowToVibeCoder.Player
         public void RestoreSavedWeapon(WeaponType weapon, int uziAmmo, int shotgunAmmo, float heat)
         {
             Equip(weapon);
+            _meleeContactPending = false;
+            _swingAnimT = _parryWindowTimer = 0f;
+            IsReloading = false;
+            _reloadTimer = 0f;
             UziAmmo = Mathf.Clamp(uziAmmo, 0, UziMaxAmmo);
             SawedOffAmmo = Mathf.Clamp(shotgunAmmo, 0, SawedOffMaxAmmo);
             SolderingHeat = Mathf.Clamp(heat, 0f, 100f);
@@ -660,6 +694,7 @@ namespace HowToVibeCoder.Player
                 HandleWeaponSwitching(gsm);
                 HandleCombatInput(gsm);
             }
+            else _meleeContactPending = false;
             UpdateViewmodelPose(dt);
         }
 
@@ -672,12 +707,14 @@ namespace HowToVibeCoder.Player
                 if (!_wasCarrying)
                 {
                     _wasCarrying = true;
+                    _meleeContactPending = false;
                     if (EquippedWeapon != WeaponType.BareHands)
                     {
                         _weaponBeforeCarry = EquippedWeapon;
                     }
                 }
                 if (EquippedWeapon != WeaponType.BareHands) Equip(WeaponType.BareHands);
+                else if (_visibleWeapon != WeaponType.BareHands) ShowEquippedViewmodel();
                 return;
             }
             else if (_wasCarrying)
@@ -690,7 +727,7 @@ namespace HowToVibeCoder.Player
             if (GameInput.GetKeyDown(KeyCode.Alpha0) || GameInput.GetKeyDown(KeyCode.Keypad0))
             {
                 SelectedHotbarSlot = -1;
-                Equip(WeaponType.BareHands);
+                ApplyEquippedWeapon(WeaponType.BareHands, holsterFirst: true);
             }
             else if (GameInput.GetKeyDown(KeyCode.Alpha1) || GameInput.GetKeyDown(KeyCode.Keypad1))
                 TrySelectWeaponSlot(gsm, WeaponType.CaptureNet);
@@ -722,12 +759,12 @@ namespace HowToVibeCoder.Player
 
             if (weapon == WeaponType.BareHands || gsm.HasWeapon(weapon))
             {
-                Equip(weapon);
+                ApplyEquippedWeapon(weapon, holsterFirst: true);
                 return;
             }
 
             // Empty inventory slot: switch cleanly to Bare Hands (fists ready!) with zero shop-price spam!
-            Equip(WeaponType.BareHands);
+            ApplyEquippedWeapon(WeaponType.BareHands, holsterFirst: true);
         }
 
         private void QuickToggleWeapon(GameStateManager gsm)
@@ -746,7 +783,7 @@ namespace HowToVibeCoder.Player
 
             if (ownedNonBare <= 1)
             {
-                Equip(EquippedWeapon == WeaponType.BareHands ? singleNonBare : WeaponType.BareHands);
+                ApplyEquippedWeapon(EquippedWeapon == WeaponType.BareHands ? singleNonBare : WeaponType.BareHands, holsterFirst: true);
                 return;
             }
 
@@ -754,7 +791,7 @@ namespace HowToVibeCoder.Player
                 _lastNonBareWeapon != WeaponType.BareHands &&
                 gsm.HasWeapon(_lastNonBareWeapon))
             {
-                Equip(_lastNonBareWeapon);
+                ApplyEquippedWeapon(_lastNonBareWeapon, holsterFirst: true);
                 return;
             }
 
@@ -765,7 +802,7 @@ namespace HowToVibeCoder.Player
                 WeaponType cand = (WeaponType)idx;
                 if (cand != EquippedWeapon && gsm.HasWeapon(cand))
                 {
-                    Equip(cand);
+                    ApplyEquippedWeapon(cand, holsterFirst: true);
                     return;
                 }
             }
@@ -773,8 +810,24 @@ namespace HowToVibeCoder.Player
 
         private void HandleCombatInput(GameStateManager gsm)
         {
-            if (Player == null || Player.IsDowned || Player.Health <= 0f || Player.CarriedPartner != null)
-            { StopSolderContact(); return; }
+            if (Player == null || !Player.isActiveAndEnabled || Player.IsDowned || Player.Health <= 0f || Player.CarriedPartner != null)
+            {
+                _meleeContactPending = false;
+                StopSolderContact();
+                return;
+            }
+
+            // Crossing the contact pose commits exactly once, even if a long frame skips over it.
+            if (_meleeContactPending && _swingAnimT <= MeleeContactRemaining(EquippedWeapon))
+                ExecutePrimaryAttack(gsm);
+
+            // A shot or parry wins over the cosmetic holster; never fire from the previous model.
+            if (_visibleWeapon != EquippedWeapon && (GameInput.GetMouseButton(0) || GameInput.GetMouseButtonDown(0)
+                || (EquippedWeapon == WeaponType.Belt && GameInput.GetMouseButtonDown(1))))
+            {
+                _drawAnimT = 0f;
+                UpdateViewmodelPose(0f);
+            }
 
             bool lookingAtDownedPartner = Player != null
                 && Player.CurrentInteractable is RemotePartnerAvatar downedPartner
@@ -789,7 +842,7 @@ namespace HowToVibeCoder.Player
             if (GameInput.GetMouseButtonDown(1) && EquippedWeapon == WeaponType.Belt)
             {
                 _parryWindowTimer = gsm.HasUpgrade(Sidegrade.DirectorBelt) ? 0.42f : 0.26f;
-                _swingAnimT = 1f;
+                if (!_meleeContactPending) _swingAnimT = 1f;
                 StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.7f, 1.25f);
                 TryParryProjectiles();
             }
@@ -818,16 +871,50 @@ namespace HowToVibeCoder.Player
                 ? GameInput.GetMouseButton(0)
                 : GameInput.GetMouseButtonDown(0);
 
-            if (primaryInput && _attackCooldown <= 0f && !IsReloading)
+            if (primaryInput && _attackCooldown <= 0f && !IsReloading && !_meleeContactPending)
             {
-                ExecutePrimaryAttack(gsm);
+                if (EquippedWeapon == WeaponType.Belt || EquippedWeapon == WeaponType.BareHands)
+                    BeginMeleeSwing(EquippedWeapon);
+                else
+                    ExecutePrimaryAttack(gsm);
             }
+        }
+
+        private static float MeleeContactRemaining(WeaponType weapon) =>
+            weapon == WeaponType.Belt ? BeltContactRemaining : PunchContactRemaining;
+
+        private void BeginMeleeSwing(WeaponType weapon)
+        {
+            _meleeContactPending = true;
+            _swingAnimT = 1f;
+            if (weapon == WeaponType.BareHands)
+            {
+                _punchLeftNext = !_punchLeftNext;
+                _attackCooldown = 0.26f;
+                StudioAudioSystem.Instance?.PlaySfx("fist_punch", 0.72f, UnityEngine.Random.Range(0.92f, 1.08f));
+            }
+            else
+            {
+                _attackCooldown = 0.40f / Mathf.Max(0.25f, GetWeaponStats(weapon).FireRateMultiplier);
+                StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.95f, UnityEngine.Random.Range(0.94f, 1.08f));
+            }
+        }
+
+        private void CommitMeleeContact(WeaponType weapon)
+        {
+            if (!_meleeContactPending) BeginMeleeSwing(weapon);
+            _meleeContactPending = false;
+            _swingAnimT = MeleeContactRemaining(weapon);
         }
 
         private void ExecutePrimaryAttack(GameStateManager gsm)
         {
             Camera cam = Player != null ? Player.PlayerCamera : Camera.main;
-            if (cam == null) return;
+            if (cam == null)
+            {
+                _meleeContactPending = false;
+                return;
+            }
             Vector3 origin = cam.transform.position;
             Vector3 forward = cam.transform.forward;
 
@@ -857,10 +944,7 @@ namespace HowToVibeCoder.Player
 
         private void FireBareHandsPunch(Vector3 origin, Vector3 forward)
         {
-            _punchLeftNext = !_punchLeftNext;
-            _attackCooldown = 0.26f;
-            _swingAnimT = 1f;
-            StudioAudioSystem.Instance?.PlaySfx("fist_punch", 0.72f, UnityEngine.Random.Range(0.92f, 1.08f));
+            CommitMeleeContact(WeaponType.BareHands);
 
             const float range = 2.45f;
             RaycastHit[] hits = Physics.SphereCastAll(origin, 0.22f, forward, range, ~0, QueryTriggerInteraction.Ignore);
@@ -913,7 +997,6 @@ namespace HowToVibeCoder.Player
                     });
                     if (applied)
                     {
-                        _swingAnimT = PunchContactRemaining;
                         RegisterHitFeedback(false);
                         Player?.AddCameraShake(0.11f);
                         Player?.AddFovKick(1.1f);
@@ -1069,11 +1152,9 @@ namespace HowToVibeCoder.Player
 
         private void FireBeltWhip(GameStateManager gsm, Vector3 origin, Vector3 forward, Vector3 right)
         {
+            CommitMeleeContact(WeaponType.Belt);
             var stats = GetWeaponStats(WeaponType.Belt);
             float swapMult = ConsumeFirstShotSwapMultiplier(stats);
-            _attackCooldown = 0.40f / Mathf.Max(0.25f, stats.FireRateMultiplier);
-            _swingAnimT = 1f;
-            StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.95f, UnityEngine.Random.Range(0.94f, 1.08f));
             float reach = 3.45f * Mathf.Max(0.6f, stats.RadiusOrRangeMultiplier);
             CombatJuiceVFX.Instance?.SpawnBeltWhipTrail(origin + forward * 0.45f, forward, right, 2.25f * Mathf.Max(0.8f, stats.RadiusOrRangeMultiplier));
             TryParryProjectiles();
@@ -1652,7 +1733,7 @@ namespace HowToVibeCoder.Player
                 if (Player != null && col.transform.IsChildOf(Player.transform)) continue;
 
                 var dmg = col.GetComponentInParent<IDamageable>();
-                if (dmg == null || !hitSet.Add(dmg)) continue;
+                if (dmg == null || hitSet.Contains(dmg)) continue;
 
                 Vector3 closestPt = col.ClosestPoint(origin);
                 Vector3 samplePoint = (closestPt - origin).sqrMagnitude > 0.0001f ? closestPt : col.bounds.center;
@@ -1665,6 +1746,7 @@ namespace HowToVibeCoder.Player
 
                 // Never hit targets through solid office walls!
                 if (IsBlockedByWall(origin, samplePoint, col, dmg)) continue;
+                hitSet.Add(dmg);
 
                 var info = baseDamage;
                 info.HitPoint = closestPt;
@@ -1697,8 +1779,6 @@ namespace HowToVibeCoder.Player
             if (anyApplied)
             {
                 bool beltImpact = baseDamage.Kind == DamageKind.Belt;
-                // Damage is immediate: freeze on the crack, not the wind-up. One hitstop per swing.
-                if (beltImpact) _swingAnimT = BeltContactRemaining;
                 RegisterHitFeedback(beltImpact);
             }
             return anyApplied;
@@ -1909,7 +1989,7 @@ namespace HowToVibeCoder.Player
                 var col = cols[i];
                 if (col == null) continue;
                 var partner = col.GetComponentInParent<RemotePartnerAvatar>();
-                if (partner == null || partner.IsCarriedByLocal || !hitPartners.Add(partner)) continue;
+                if (partner == null || partner.IsCarriedByLocal || hitPartners.Contains(partner)) continue;
 
                 Vector3 targetCenter = col.bounds.center;
                 Vector3 toTarget = targetCenter - origin;
@@ -1920,6 +2000,7 @@ namespace HowToVibeCoder.Player
                 if (Vector3.Dot(forward, dir) < cosThresh) continue;
                 if (IsBlockedByWall(origin, targetCenter, col, null)) continue;
 
+                hitPartners.Add(partner);
                 ApplyComedyFriendlyFireHit(coop, partner, origin, forward, col.ClosestPoint(origin), weapon);
                 anyHit = true;
             }
@@ -2015,19 +2096,42 @@ namespace HowToVibeCoder.Player
             if (crit) Player?.TriggerHitstop(0.038f);
         }
 
+        private Vector3 ViewmodelRestPosition(WeaponType weapon)
+        {
+            return _slotUsesGlbHands.TryGetValue(weapon, out bool glb) && glb
+                ? new Vector3(0f, -0.107f, -0.175f) : _fallbackAnchorRestPos;
+        }
+
+        private void SetViewmodelPose(Vector3 restPos, Vector3 offset, Quaternion rotation)
+        {
+            if (_drawAnimT > 0f)
+            {
+                // Tuck from the actual outgoing pose, including when another switch interrupts the lift.
+                float progress = 1f - _drawAnimT;
+                float tuck = Mathf.SmoothStep(0f, 1f, progress / DrawTuckEnd);
+                float lift = Mathf.SmoothStep(0f, 1f, (progress - DrawTuckEnd) / (1f - DrawTuckEnd));
+                float dip = tuck * (1f - lift);
+                offset = Vector3.Lerp(_drawStartOffset, offset, tuck) + Vector3.down * (0.15f * dip);
+                rotation = Quaternion.Slerp(_drawStartRotation, rotation, tuck) * Quaternion.Euler(13f * dip, 0f, -6f * dip);
+            }
+            ViewmodelAnchor.localPosition = restPos + offset;
+            ViewmodelAnchor.localRotation = rotation;
+        }
+
         private void UpdateViewmodelPose(float dt)
         {
             if (ViewmodelAnchor == null) return;
             _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt / 0.20f);
-
-            bool usesGlb = _slotUsesGlbHands.TryGetValue(EquippedWeapon, out bool glb) && glb;
-            Vector3 restPos = usesGlb ? new Vector3(0f, -0.107f, -0.175f) : _fallbackAnchorRestPos;
-
-            // Smooth draw slide-in animation
-            float drawEase = _drawAnimT * _drawAnimT * (3f - 2f * _drawAnimT);
-            float drawY = -0.22f * drawEase;
-            float drawPitch = 18f * drawEase;
-            float drawRoll = -8f * drawEase;
+            if (_visibleWeapon != EquippedWeapon)
+            {
+                if (_drawAnimT > 1f - DrawTuckEnd)
+                {
+                    SetViewmodelPose(ViewmodelRestPosition(_visibleWeapon), Vector3.zero, Quaternion.identity);
+                    return;
+                }
+                ShowEquippedViewmodel();
+            }
+            Vector3 restPos = ViewmodelRestPosition(EquippedWeapon);
 
             // Velocity-driven walk/sprint bob + idle breathing sway
             float horizSpeed = Player != null ? Player.HorizontalSpeed : 0f;
@@ -2045,15 +2149,18 @@ namespace HowToVibeCoder.Player
             float walkX = Mathf.Cos(_walkBobPhase * 0.5f) * 0.018f * _walkBobWeight;
             float walkY = -Mathf.Abs(Mathf.Sin(_walkBobPhase * 0.5f)) * 0.016f * _walkBobWeight;
 
-            // Mouse-look weapon lag/sway
-            Vector2 mouseDelta = GameInput.MouseDelta;
-            Vector2 targetLag = new Vector2(
-                Mathf.Clamp(-mouseDelta.x * 0.0045f, -0.032f, 0.032f),
-                Mathf.Clamp(-mouseDelta.y * 0.0038f, -0.026f, 0.026f));
-            _mouseLag = Vector2.Lerp(_mouseLag, targetLag, 1f - Mathf.Exp(-11f * dt));
+            // Mouse delta is per rendered frame. Tune against a 60 Hz sample, not the current FPS.
+            if (dt > 0f && Time.unscaledDeltaTime > 0f)
+            {
+                Vector2 lookStep = GameInput.MouseDelta / (60f * Time.unscaledDeltaTime);
+                Vector2 targetLag = new Vector2(
+                    Mathf.Clamp(-lookStep.x * 0.0045f, -0.032f, 0.032f),
+                    Mathf.Clamp(-lookStep.y * 0.0038f, -0.026f, 0.026f));
+                _mouseLag = Vector2.Lerp(_mouseLag, targetLag, 1f - Mathf.Exp(-16f * dt));
+            }
 
             float swayX = idleX + walkX + _mouseLag.x;
-            float swayY = idleY + walkY + _mouseLag.y + drawY;
+            float swayY = idleY + walkY + _mouseLag.y;
             // Lower, hold while loading, then seat the magazine and return to aim.
             float reloadPose = 0f;
             if (IsReloading)
@@ -2064,7 +2171,7 @@ namespace HowToVibeCoder.Player
             }
             float reloadDip = -.13f * reloadPose;
             bool emptyReload = EquippedWeapon == WeaponType.MicroUzi ? UziAmmo == 0 : SawedOffAmmo == 0;
-            drawRoll -= (emptyReload ? 17f : 10f) * reloadPose;
+            float actionRoll = -(emptyReload ? 17f : 10f) * reloadPose;
 
             // Stay slightly off the sight line while the action cycles. Only the ball-lightning
             // overclock locks on heat: ordinary thermal contact never shows a false lockout.
@@ -2075,8 +2182,8 @@ namespace HowToVibeCoder.Player
                 float heat = Mathf.InverseLerp(BallLightningHeatLimit, BallLightningHeatLimit + 6f, SolderingHeat);
                 unavailable = Mathf.Max(unavailable, Mathf.Lerp(.5f, 1f, heat));
             }
-            drawPitch += 4f * unavailable;
-            drawRoll += 7f * unavailable;
+            float actionPitch = 4f * unavailable;
+            actionRoll += 7f * unavailable;
 
             float lagPitch = _mouseLag.y * 170f;
             float lagYaw = _mouseLag.x * -220f;
@@ -2098,8 +2205,8 @@ namespace HowToVibeCoder.Player
                     : Mathf.SmoothStep(0f, 1f, _swingAnimT / PunchContactRemaining);
                 float side = _punchLeftNext ? -1f : 1f;
                 Vector3 jabOffset = new Vector3(side * 0.055f * jab, 0.032f * jab, 0.19f * jab);
-                ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, 0f) + jabOffset;
-                ViewmodelAnchor.localRotation = Quaternion.Euler(-8f * jab + drawPitch + lagPitch, side * 9f * jab + lagYaw, side * -14f * jab + drawRoll + lagRoll);
+                SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + jabOffset,
+                    Quaternion.Euler(-8f * jab + actionPitch + lagPitch, side * 9f * jab + lagYaw, side * -14f * jab + actionRoll + lagRoll));
                 return;
             }
 
@@ -2142,11 +2249,10 @@ namespace HowToVibeCoder.Player
                 }
 
                 float parryRoll = _parryWindowTimer > 0f ? 22f : 0f;
-                ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, 0f) + beltPosOff;
-                ViewmodelAnchor.localRotation = Quaternion.Euler(
-                    beltRotOff.x + drawPitch + lagPitch,
+                SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + beltPosOff, Quaternion.Euler(
+                    beltRotOff.x + actionPitch + lagPitch,
                     beltRotOff.y + lagYaw,
-                    beltRotOff.z + drawRoll + lagRoll + parryRoll);
+                    beltRotOff.z + actionRoll + lagRoll + parryRoll));
 
                 if (_beltWeaponTransform != null)
                 {
@@ -2184,8 +2290,8 @@ namespace HowToVibeCoder.Player
                     break;
             }
 
-            ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, 0f) + offset;
-            ViewmodelAnchor.localRotation = Quaternion.Euler(new Vector3(drawPitch + lagPitch, lagYaw, drawRoll + lagRoll) + turn);
+            SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + offset,
+                Quaternion.Euler(new Vector3(actionPitch + lagPitch, lagYaw, actionRoll + lagRoll) + turn));
         }
 
         public void SetSwingAnimForShowcase(float remaining01)
