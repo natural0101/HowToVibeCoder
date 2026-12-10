@@ -66,15 +66,35 @@ namespace HowToVibeCoder.Editor
             if(replaced==0) throw new InvalidOperationException("Lun CAD embedded display material missing");
             EditorUtility.SetDirty(material);
         }
-        public static LunEmergencyExitPresentation AttachExit(GameObject portal,GameObject cabin)
+        public static LunEmergencyExitPresentation AttachExit(GameObject portal, GameObject cabin)
         {
-            var leaves=cabin.GetComponentsInChildren<BoxCollider>(true)
-                .Where(c=>c.name=="ClosedLandingDoorCollider").Select(c=>c.transform.parent)
-                .OrderBy(t=>t.localPosition.x).ToArray();
-            if(leaves.Length!=2) throw new InvalidOperationException("Lun exit needs exactly two landing leaves on explicit exit cabin");
-            var presenter=portal.AddComponent<LunEmergencyExitPresentation>();
-            presenter.Portal=portal.transform;presenter.LeftLeaf=leaves[0];presenter.RightLeaf=leaves[1];
-            presenter.LeftClosed=leaves[0].localPosition;presenter.RightClosed=leaves[1].localPosition;
+            if (!portal) throw new ArgumentNullException(nameof(portal));
+            if (!cabin) throw new ArgumentNullException(nameof(cabin));
+
+            var stops = cabin.GetComponentsInChildren<BoxCollider>(true)
+                .Where(c => c.name == "ClosedLandingDoorCollider").ToArray();
+            if (stops.Length != 2 || stops.Any(c => !c.enabled || c.isTrigger || c.transform.parent?.parent != cabin.transform))
+                throw new InvalidOperationException("Lun exit requires one solid landing collider under each cabin leaf.");
+
+            const float tolerance = 0.005f;
+            if (stops.Any(c => Vector3.Distance(c.transform.TransformPoint(c.center), c.transform.parent.position) > tolerance))
+                throw new InvalidOperationException("Landing colliders must be centred on their moving leaves.");
+
+            var leaves = stops.Select(c => c.transform.parent).OrderBy(t => t.localPosition.x).ToArray();
+            // The cabin faces the facade. Its local left closes on the facade's positive X side.
+            var offset = new Vector3(UpperLiftCabinBuilder.LandingLeafHalfSpacing,
+                UpperLiftCabinBuilder.LandingLeafHeight, UpperLiftCabinBuilder.LandingLeafOffset);
+            if (Vector3.Distance(portal.transform.InverseTransformPoint(leaves[0].position), offset) > tolerance ||
+                Vector3.Distance(portal.transform.InverseTransformPoint(leaves[1].position), new Vector3(-offset.x, offset.y, offset.z)) > tolerance)
+                throw new InvalidOperationException($"Landing leaves are not aligned with exit facade '{portal.name}'.");
+
+            var presenter = portal.GetComponent<LunEmergencyExitPresentation>();
+            if (!presenter) presenter = portal.AddComponent<LunEmergencyExitPresentation>();
+            presenter.Portal = portal.transform;
+            presenter.LeftLeaf = leaves[0];
+            presenter.RightLeaf = leaves[1];
+            presenter.LeftClosed = leaves[0].localPosition;
+            presenter.RightClosed = leaves[1].localPosition;
             return presenter;
         }
     }
