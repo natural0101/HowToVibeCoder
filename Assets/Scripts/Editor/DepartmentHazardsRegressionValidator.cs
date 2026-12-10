@@ -32,8 +32,41 @@ namespace HowToVibeCoder.Editor
                     InputSystem.QueueStateEvent(keyboard, holdControl
                         ? new KeyboardState(Key.LeftCtrl) : new KeyboardState());
                 }
-                loop.Frame();
+                DepartmentRegressionFixture.Frame(loop);
             }
+        }
+        private static void VerifyBeamPulse(F4LaserHazard laser, PlayerFPSController player, bool crouched)
+        {
+            bool sawWarning = false, sawLive = false;
+            int hits = 0;
+            for (int frame = 0; frame < 150; frame++)
+            {
+                float health = player.Health;
+                Frames(1);
+                bool visible = laser.Line && laser.Line.enabled;
+                // The same visible width boundary used by the standalone campaign audit.
+                bool live = visible && laser.Line.startWidth >= .04f;
+                if (player.IsCrouching != crouched)
+                    throw new InvalidOperationException("Player stance changed during the beam probe");
+                if (player.Health != health)
+                {
+                    if (crouched || !live || !(player.Health < health))
+                        throw new InvalidOperationException("Unexpected health change outside standing live-beam contact");
+                    hits++;
+                }
+                if (live && !sawWarning)
+                    throw new InvalidOperationException("Beam became live without a visible warning");
+                sawWarning |= visible && !live;
+                sawLive |= live;
+                if (sawLive && !visible)
+                {
+                    Check(hits == (crouched ? 0 : 1), crouched
+                        ? "Crouched player remains unharmed through a complete high-beam pulse"
+                        : "Standing in the same beam takes one hit per pulse");
+                    return;
+                }
+            }
+            throw new InvalidOperationException("Did not observe a complete warning, live beam and dark interval");
         }
         private static void VerifyControlDelivery(bool pressed)
         {
@@ -52,6 +85,7 @@ namespace HowToVibeCoder.Editor
         {
             BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
             report = new Report { utc = DateTime.UtcNow.ToString("o") }; keyboard = null; holdControl = false;
+            var restorePreferences = DepartmentRegressionFixture.CapturePreferences();
             var oldRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
             var oldBackground = InputSystem.settings.backgroundBehavior;
             Application.logMessageReceived += OnLog;
@@ -65,25 +99,36 @@ namespace HowToVibeCoder.Editor
                     InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                     keyboard = InputSystem.AddDevice<Keyboard>(); InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent();
                     Frames(6);
+                    Check(GameStateManager.Instance && GameStateManager.Instance.CurrentFloor == 2 &&
+                        GameStateManager.Instance.CurrentScreen == GameScreen.Playing, "Frog probes run in the active HR department");
                     var nests = new[] { new Vector3(-15, 0, -4), new Vector3(15, 0, -6), new Vector3(-12, 0, 9) };
                     var frogs = new BugFrogNPC[nests.Length]; var previous = new Vector3[nests.Length];
                     for (int i = 0; i < nests.Length; i++)
                     { frogs[i] = new GameObject("RegressionDepartmentFrog").AddComponent<BugFrogNPC>(); frogs[i].Initialize(BugFrogTier.Syntax2Dollar, nests[i]); previous[i] = frogs[i].transform.position; }
-                    int airborne = 0;
+                    var airborne = new bool[frogs.Length];
+                    var landed = new bool[frogs.Length];
                     for (int frame = 0; frame < 220; frame++)
                     {
                         Frames(1);
                         for (int i = 0; i < frogs.Length; i++)
                         {
                             var pos = frogs[i].transform.position; var step = pos - previous[i]; step.y = 0;
-                            if (step.magnitude > .7f) throw new InvalidOperationException("Department frog teleported toward Floor 1 atrium");
-                            if (Mathf.Abs(pos.x - nests[i].x) > 3.25f || Mathf.Abs(pos.z - nests[i].z) > 3.25f) throw new InvalidOperationException("Department frog escaped its local nest bounds");
-                            if (pos.y > .1f) airborne++; previous[i] = pos;
+                            if (!(step.magnitude <= .7f && Mathf.Abs(pos.x - nests[i].x) <= 3.25f && Mathf.Abs(pos.z - nests[i].z) <= 3.25f))
+                                throw new InvalidOperationException($"Department frog {i + 1} teleported or escaped its nest");
+                            if (!(pos.y >= -.05f && pos.y <= .8f))
+                                throw new InvalidOperationException($"Department frog {i + 1} left its hop height range");
+                            if (pos.y > .1f) airborne[i] = true;
+                            if (airborne[i] && pos.y <= .03f) landed[i] = true;
+                            previous[i] = pos;
                         }
                     }
-                    Check(airborne > 30, "Three department frogs complete actual hops without atrium teleport or nest escape");
+                    for (int i = 0; i < frogs.Length; i++)
+                        Check(landed[i], $"Department frog {i + 1} took off and landed inside its own nest bounds");
                     SceneManager.LoadScene("Floor4_Security"); Frames(8);
-                    var p = PlayerFPSController.Instance; p.RestoreSavedPose(new Vector3(0, .05f, 20), 180, 0, 100, 100);
+                    var p = PlayerFPSController.Instance;
+                    var director = Floor4Director.Instance;
+                    Check(p && director && (director.LaserMask & 1) == 0, "Security player and enabled laser bank are available");
+                    p.RestoreSavedPose(new Vector3(0, .05f, 20), 180, 0, 100, 100);
                     var root = new GameObject("RegressionHighLaser"); root.SetActive(false);
                     var laser = root.AddComponent<F4LaserHazard>(); laser.Index = 0;
                     var a = new GameObject("BeamStart").transform; var b = new GameObject("BeamEnd").transform;
@@ -91,23 +136,36 @@ namespace HowToVibeCoder.Editor
                     laser.BeamStart = a; laser.BeamEnd = b;
                     holdControl = true; Frames(15); VerifyControlDelivery(true);
                     Check(p.IsCrouching && p.GetComponent<CharacterController>().height < 1.25f, "Actual Ctrl input lowers physical player capsule");
-                    root.SetActive(true); float health = p.Health; Frames(105);
-                    Check(Mathf.Abs(p.Health - health) < .1f, "Crouched player passes beneath live 1.5m beam without damage");
-                    holdControl = false; Frames(15); VerifyControlDelivery(false); p.Health = p.MaxHealth; Frames(105);
-                    Check(!p.IsCrouching && p.Health < p.MaxHealth, "Standing in the same live beam causes damage");
-                    Floor4Director.Instance.DisableLaser(0); p.Health = p.MaxHealth; Frames(105);
-                    Check(p.Health == p.MaxHealth, "Completing the laser node safely disables its beam");
+                    root.SetActive(true);
+                    VerifyBeamPulse(laser, p, true);
+                    holdControl = false; Frames(15); VerifyControlDelivery(false);
+                    VerifyBeamPulse(laser, p, false);
+                    int oldMask = director.LaserMask;
+                    director.DisableLaser(laser.Index);
+                    Check(director.LaserMask == (oldMask | (1 << laser.Index)), "Only the completed laser node is disabled");
+                    float health = p.Health;
+                    bool stayedDark = true;
+                    for (int frame = 0; frame < 130; frame++)
+                    {
+                        Frames(1);
+                        stayedDark &= laser.Line && !laser.Line.enabled;
+                        if (p.Health != health)
+                            throw new InvalidOperationException("Player took damage after disabling the beam");
+                    }
+                    Check(stayedDark, "Disabled beam stays dark and harmless beyond a full pulse cycle");
                 }
                 Check(report.errors.Count == 0 && report.exceptions == 0, "No runtime errors or exceptions"); report.status = "PASS";
             }
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
             finally
             {
-                if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+                AudioListener.volume = 0f;
+                if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
                 keyboard = null; holdControl = false;
                 InputSystem.settings.editorInputBehaviorInPlayMode = oldRouting;
                 InputSystem.settings.backgroundBehavior = oldBackground;
                 Application.logMessageReceived -= OnLog;
+                restorePreferences();
                 string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
                 File.WriteAllText(Path.Combine(logDir, "department-hazards-regression.json"), JsonUtility.ToJson(report, true));
                 Debug.Log($"[DepartmentHazardsRegression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");
