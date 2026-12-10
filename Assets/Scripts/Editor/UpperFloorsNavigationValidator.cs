@@ -347,11 +347,55 @@ namespace HowToVibeCoder.Editor
             Point("F3 inside exit approach", new Vector3(0,.05f,-22));
             Visit(S3(Floor3StationKind.Briefing), "F3 exit -> Kristina reverse route", false);
         }
+        internal static void VerifyFrogNestKioskClearance(Floor4Director director, Action<bool, string> check)
+        {
+            var nestField = typeof(Floor4Director).GetField("FrogNests", BindingFlags.Static | BindingFlags.NonPublic);
+            var nests = nestField?.GetValue(null) as Vector3[];
+            Assert(nests != null && nests.Length > 0, "F4 director has no frog nests to validate");
+
+            const string readerName = "f4_biometric_reader";
+            var readers = director.gameObject.scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                // The imported mesh can repeat its prefab root's name.
+                .Where(t => t.name == readerName && (!t.parent || t.parent.name != readerName)).ToArray();
+            Assert(readers.Length > 0, "F4 has no biometric kiosks to validate");
+            Physics.SyncTransforms();
+            // BugFrogNPC clamps each axis independently; its spherical body extends past the square.
+            const float roamHalfWidth = 3.2f, bodyRadius = .36f;
+            float minimumGap = float.PositiveInfinity;
+            int closestNest = 0;
+            Transform closestReader = null;
+            foreach (var reader in readers)
+            {
+                var box = reader.GetComponent<BoxCollider>();
+                Assert(box && box.enabled && !box.isTrigger && box.gameObject.activeInHierarchy,
+                    $"F4 biometric kiosk at {reader.position} has no active solid footprint");
+                var footprint = box.bounds;
+                for (int i = 0; i < nests.Length; i++)
+                {
+                    var nest = nests[i];
+                    float dx = Mathf.Max(0f, Mathf.Abs(nest.x - footprint.center.x) - footprint.extents.x - roamHalfWidth);
+                    float dz = Mathf.Max(0f, Mathf.Abs(nest.z - footprint.center.z) - footprint.extents.z - roamHalfWidth);
+                    float gap = Mathf.Sqrt(dx * dx + dz * dz) - bodyRadius;
+                    Assert(float.IsFinite(gap), $"F4 frog nest {i} or biometric kiosk at {reader.position} has invalid geometry");
+                    if (gap < minimumGap)
+                    {
+                        minimumGap = gap;
+                        closestNest = i;
+                        closestReader = reader;
+                    }
+                }
+            }
+            check(minimumGap > 0f, $"F4 frog clearance ({nests.Length} nests, {readers.Length} biometric kiosks): " +
+                $"minimum {minimumGap:F3} m from nest {closestNest} at {nests[closestNest]} to kiosk at {closestReader.position}; must be positive");
+        }
+
         static void Route4()
         {
             var d = Floor4Director.Instance;
             Assert(d && G.CurrentFloor == 4, "Floor 4 missing");
             Assert(Vector3.Distance(P.transform.position, d.RespawnPosition) < .6f, "F4 did not start at entrance");
+            Record("F4 frog nesting areas clear biometric kiosks", d.RespawnPosition, () => VerifyFrogNestKioskClearance(d, Assert));
             foreach (var h in All<F4LaserHazard>()) h.enabled = false;
             Doorway("F4 west corridor doorway", new Vector3(-7,levelY,10));
             Doorway("F4 east corridor doorway", new Vector3(7,levelY,10));

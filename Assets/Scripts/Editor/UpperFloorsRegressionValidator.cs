@@ -116,6 +116,8 @@ namespace HowToVibeCoder.Editor
                     Check(F3.Finished && F3.Verdict == 1 && G.Cash == cash, "Completed floor 3 and settlement survive reload");
                     Check(GameSaveSystem.QueueTravelToFloor(4), "Signed floor 3 permits real travel to floor 4"); Frames(8);
                     Check(G.CurrentFloor == 4 && F4 && F4.Boss && ReferenceEquals(CampaignProgress.Active, F4) && G.Cash == cash, "Floor 4 arrival carries cash and selects correct campaign director");
+                    UpperFloorsNavigationValidator.VerifyFrogNestKioskClearance(F4, Check);
+                    DepartmentHazardsRegressionValidator.VerifyLaserSightlines(F4.gameObject.scene, Check);
                     Check(!F4.ReadyForBoss && F4.Verdict == 0, "New floor does not inherit old encounter progress");
                     F4.BeginBoss(); Check(!F4.Boss.Active, "Incomplete security objectives block Warden");
                     Station4(Floor4StationKind.Briefing).Interact(P.gameObject);
