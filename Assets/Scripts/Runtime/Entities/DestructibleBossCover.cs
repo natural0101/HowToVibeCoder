@@ -41,9 +41,10 @@ namespace HowToVibeCoder.Entities
         private Material _walnutMat;
         private Material _steelMat;
         private Material _glassMat;
-        private BoxCollider _collider;
+        private Material _slatMat;
+        private Material _crackMat;
 
-        private int _damageStage; // 0 = pristine, 1 = cracked (<70%), 2 = critical (<35%)
+        private int _damageStage; // 0 = pristine, 1 = cracked (<=70%), 2 = critical (<=35%)
         private const float HitKickDuration = 0.18f;
         private const float StripWidth = 2.22f;
         private float _hitShakeTimer;
@@ -96,6 +97,19 @@ namespace HowToVibeCoder.Entities
         private void OnDestroy()
         {
             _activeCovers.Remove(this);
+            ReleaseOwnedMaterial(_glassMat);
+            ReleaseOwnedMaterial(_ledStripMat);
+            ReleaseOwnedMaterial(_steelMat);
+            ReleaseOwnedMaterial(_walnutMat);
+            ReleaseOwnedMaterial(_slatMat);
+            ReleaseOwnedMaterial(_crackMat);
+        }
+
+        private static void ReleaseOwnedMaterial(Material material)
+        {
+            if (!material) return;
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
         }
 
         private void BuildVisuals()
@@ -134,43 +148,43 @@ namespace HowToVibeCoder.Entities
             CreatePart(_visualPivot, "WalnutCore", new Vector3(0f, 0.64f, 0f), new Vector3(2.26f, 1.00f, 0.34f), _walnutMat);
 
             // 3. Architectural vertical walnut acoustic slats (front & back detail)
-            var slatMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(52, 33, 23, 255), 0.06f, 0.30f);
+            _slatMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(52, 33, 23, 255), 0.06f, 0.30f);
             for (int s = -4; s <= 4; s++)
             {
                 float sx = s * 0.24f;
-                CreatePart(_visualPivot, $"SlatF_{s}", new Vector3(sx, 0.64f, 0.18f), new Vector3(0.055f, 0.94f, 0.03f), slatMat);
-                CreatePart(_visualPivot, $"SlatB_{s}", new Vector3(sx, 0.64f, -0.18f), new Vector3(0.055f, 0.94f, 0.03f), slatMat);
+                CreatePart(_visualPivot, $"SlatF_{s}", new Vector3(sx, 0.64f, 0.18f), new Vector3(0.055f, 0.94f, 0.03f), _slatMat);
+                CreatePart(_visualPivot, $"SlatB_{s}", new Vector3(sx, 0.64f, -0.18f), new Vector3(0.055f, 0.94f, 0.03f), _slatMat);
             }
 
             // 4. Brushed-steel side structural frame posts & top rail
-            CreatePart(_visualPivot, "PostLeft", new Vector3(-1.16f, 0.78f, 0f), new Vector3(0.09f, 1.48f, 0.38f), _steelMat);
-            CreatePart(_visualPivot, "PostRight", new Vector3(1.16f, 0.78f, 0f), new Vector3(0.09f, 1.48f, 0.38f), _steelMat);
+            CreatePart(_visualPivot, "PostLeft", new Vector3(-1.16f, 0.78f, 0f), new Vector3(0.09f, 1.48f, 0.38f), _steelMat, keepCollider: true);
+            CreatePart(_visualPivot, "PostRight", new Vector3(1.16f, 0.78f, 0f), new Vector3(0.09f, 1.48f, 0.38f), _steelMat, keepCollider: true);
             CreatePart(_visualPivot, "TopRail", new Vector3(0f, 1.15f, 0f), new Vector3(2.38f, 0.06f, 0.40f), _steelMat);
 
             // 5. Smoked glass upper shield (can see Boss silhouettes over cover!)
-            _glassPanel = CreatePart(_visualPivot, "SmokedGlassUpper", new Vector3(0f, 1.35f, 0f), new Vector3(2.18f, 0.34f, 0.05f), _glassMat);
+            _glassPanel = CreatePart(_visualPivot, "SmokedGlassUpper", new Vector3(0f, 1.35f, 0f), new Vector3(2.18f, 0.34f, 0.05f), _glassMat, keepCollider: true);
 
             // 6. Subtle executive LED accent strip
             var led = CreatePart(_visualPivot, "LedAccentStrip", new Vector3(0f, 1.10f, 0f), new Vector3(StripWidth, 0.04f, 0.408f), _ledStripMat);
             _ledStripRenderer = led.GetComponent<Renderer>();
 
             // 7. Hidden damage crack / scorch plates activated at Stage 1 & 2
-            var crackMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(18, 16, 15, 255), 0.1f, 0.12f);
-            _crackOverlayA = CreatePart(_visualPivot, "DamageCrackA", new Vector3(-0.35f, 0.72f, 0f), new Vector3(0.68f, 0.08f, 0.41f), crackMat);
+            _crackMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(18, 16, 15, 255), 0.1f, 0.12f);
+            _crackOverlayA = CreatePart(_visualPivot, "DamageCrackA", new Vector3(-0.35f, 0.72f, 0f), new Vector3(0.68f, 0.08f, 0.41f), _crackMat);
             _crackOverlayA.transform.localRotation = Quaternion.Euler(0f, 0f, 24f);
             _crackOverlayA.SetActive(false);
 
-            _crackOverlayB = CreatePart(_visualPivot, "DamageCrackB", new Vector3(0.42f, 0.56f, 0f), new Vector3(0.84f, 0.10f, 0.41f), crackMat);
+            _crackOverlayB = CreatePart(_visualPivot, "DamageCrackB", new Vector3(0.42f, 0.56f, 0f), new Vector3(0.84f, 0.10f, 0.41f), _crackMat);
             _crackOverlayB.transform.localRotation = Quaternion.Euler(0f, 0f, -31f);
             _crackOverlayB.SetActive(false);
 
-            // Single clean root collider for bullets, missiles, charge raycasts, and player cover
-            _collider = gameObject.AddComponent<BoxCollider>();
-            _collider.center = new Vector3(0f, 0.76f, 0f);
-            _collider.size = new Vector3(2.42f, 1.54f, 0.48f);
+            // Only the pane and posts block fire above the top rail. All follow the visible lean.
+            var body = _visualPivot.gameObject.AddComponent<BoxCollider>();
+            body.center = new Vector3(0f, 0.59f, 0f);
+            body.size = new Vector3(2.42f, 1.18f, 0.46f);
         }
 
-        private static GameObject CreatePart(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat)
+        private static GameObject CreatePart(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat, bool keepCollider = false)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -178,7 +192,11 @@ namespace HowToVibeCoder.Entities
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;
             var col = go.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (!keepCollider && col)
+            {
+                col.enabled = false;
+                Destroy(col);
+            }
             var rend = go.GetComponent<Renderer>();
             if (rend != null) rend.sharedMaterial = mat;
             return go;
@@ -261,6 +279,12 @@ namespace HowToVibeCoder.Entities
 
             CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPos, -hitDir, 12, new Color(1f, 0.68f, 0.28f));
 
+            if (Hp <= 0.01f)
+            {
+                ShatterImmediate(hitDir);
+                return true;
+            }
+
             float frac = Hp / Mathf.Max(1f, MaxHp);
             if (_ledStripRenderer)
             {
@@ -270,34 +294,25 @@ namespace HowToVibeCoder.Entities
                 scale.x = StripWidth * Mathf.Lerp(0.18f, 1f, frac);
                 strip.localScale = scale;
             }
-            if (_damageStage < 1 && frac <= 0.70f)
+            int nextStage = frac <= 0.35f ? 2 : frac <= 0.70f ? 1 : 0;
+            if (nextStage > _damageStage)
             {
-                _damageStage = 1;
-                _tiltAngle = 3.8f;
+                _damageStage = nextStage;
                 if (_crackOverlayA != null) _crackOverlayA.SetActive(true);
-                if (_glassPanel != null)
+                BreakGlass(hitDir);
+                if (nextStage == 2)
                 {
-                    // Upper smoked glass shatters on first heavy damage threshold
-                    SpawnGlassShards(_glassPanel.transform.position, hitDir);
-                    _glassPanel.SetActive(false);
+                    _tiltAngle = 8.5f;
+                    if (_crackOverlayB != null) _crackOverlayB.SetActive(true);
+                    StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", hitPos, 0.90f, 0.85f);
                 }
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("galley_whack", hitPos, 0.85f, 1.18f);
+                else
+                {
+                    _tiltAngle = 3.8f;
+                    StudioAudioSystem.Instance?.PlaySfxAtPoint("galley_whack", hitPos, 0.85f, 1.18f);
+                }
             }
-
-            if (_damageStage < 2 && frac <= 0.35f)
-            {
-                _damageStage = 2;
-                _tiltAngle = 8.5f;
-                if (_crackOverlayB != null) _crackOverlayB.SetActive(true);
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", hitPos, 0.90f, 0.85f);
-            }
-
-            if (Hp <= 0.01f)
-            {
-                ShatterImmediate(hitDir);
-            }
-            else UpdateStripSignal();
-
+            UpdateStripSignal();
             return true;
         }
 
@@ -314,10 +329,15 @@ namespace HowToVibeCoder.Entities
             Vector3 center = transform.position + Vector3.up * 0.85f;
             Vector3 dir = blastDir.sqrMagnitude > 0.001f ? blastDir.normalized : Vector3.forward;
 
-            if (_collider != null) _collider.enabled = false;
+            BreakGlass(dir);
             if (_visualPivot != null) _visualPivot.gameObject.SetActive(false);
 
-            SpawnShatterDebris(center, dir);
+            if (_glassPanel)
+            {
+                Mesh cube = _glassPanel.GetComponent<MeshFilter>().sharedMesh;
+                EmitFragments(cube, _walnutMat, dir, false);
+                EmitFragments(cube, _steelMat, dir, true);
+            }
 
             CombatJuiceVFX.Instance?.SpawnExplosionBurst(center, 0.95f);
             CombatJuiceVFX.Instance?.SpawnImpactSparks(center, dir, 28, new Color(1f, 0.62f, 0.22f));
@@ -332,62 +352,63 @@ namespace HowToVibeCoder.Entities
                 player.AddCameraShake(0.32f);
             }
 
-            Destroy(gameObject, 0.05f);
+            // Debris uses this cover's materials but never participates in gameplay physics.
+            Destroy(gameObject, 2.6f);
         }
 
-        private void SpawnGlassShards(Vector3 glassCenter, Vector3 hitDir)
+        private void BreakGlass(Vector3 direction)
         {
-            for (int i = 0; i < 6; i++)
-            {
-                var shard = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                shard.name = "CoverGlassShard";
-                shard.transform.position = glassCenter + transform.right * UnityEngine.Random.Range(-0.9f, 0.9f);
-                shard.transform.rotation = UnityEngine.Random.rotation;
-                shard.transform.localScale = new Vector3(
-                    UnityEngine.Random.Range(0.12f, 0.28f),
-                    UnityEngine.Random.Range(0.08f, 0.20f),
-                    0.025f);
-                var col = shard.GetComponent<Collider>();
-                if (col != null) Destroy(col);
-                shard.GetComponent<Renderer>().sharedMaterial = _glassMat;
-
-                var rb = shard.AddComponent<Rigidbody>();
-                rb.mass = 0.25f;
-                rb.linearVelocity = hitDir * UnityEngine.Random.Range(2.5f, 5.5f) +
-                                    Vector3.up * UnityEngine.Random.Range(1.4f, 3.6f) +
-                                    UnityEngine.Random.insideUnitSphere * 1.8f;
-                rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 14f;
-                Destroy(shard, 1.8f);
-            }
+            if (!_glassPanel || !_glassPanel.activeSelf) return;
+            Vector3 center = _glassPanel.transform.position;
+            _glassPanel.SetActive(false);
+            CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(center, -direction, direction);
         }
 
-        private void SpawnShatterDebris(Vector3 center, Vector3 blastDir)
+        private void EmitFragments(Mesh mesh, Material material, Vector3 direction, bool steel)
         {
-            for (int i = 0; i < 12; i++)
+            var debris = new GameObject(steel ? "Broken steel frame" : "Walnut splinters");
+            debris.transform.SetParent(transform, false);
+            var particles = debris.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var emission = particles.emission;
+            emission.enabled = false;
+            var main = particles.main;
+            main.loop = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = 1f;
+            main.startSize3D = true;
+            main.startRotation3D = true;
+            var spin = particles.rotationOverLifetime;
+            spin.enabled = true;
+            spin.z = new ParticleSystem.MinMaxCurve(-5f, 5f);
+            var collision = particles.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.World;
+            collision.quality = ParticleSystemCollisionQuality.Low;
+            collision.bounce = steel ? 0.3f : 0.12f;
+            collision.dampen = 0.65f;
+            var renderer = debris.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.alignment = ParticleSystemRenderSpace.World;
+            renderer.mesh = mesh;
+            renderer.sharedMaterial = material;
+            particles.Play();
+
+            int count = steel ? 4 : 8;
+            for (int i = 0; i < count; i++)
             {
-                var chunk = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                chunk.name = "CoverDebrisChunk";
-                chunk.transform.position = center + new Vector3(
-                    UnityEngine.Random.Range(-0.95f, 0.95f),
-                    UnityEngine.Random.Range(-0.45f, 0.45f),
-                    UnityEngine.Random.Range(-0.25f, 0.25f));
-                chunk.transform.rotation = UnityEngine.Random.rotation;
-
-                bool isSteel = i % 3 == 0;
-                chunk.transform.localScale = isSteel
-                    ? new Vector3(UnityEngine.Random.Range(0.12f, 0.32f), UnityEngine.Random.Range(0.08f, 0.16f), UnityEngine.Random.Range(0.10f, 0.22f))
-                    : new Vector3(UnityEngine.Random.Range(0.18f, 0.46f), UnityEngine.Random.Range(0.06f, 0.14f), UnityEngine.Random.Range(0.10f, 0.24f));
-
-                var rend = chunk.GetComponent<Renderer>();
-                if (rend != null) rend.sharedMaterial = isSteel ? _steelMat : _walnutMat;
-
-                var rb = chunk.AddComponent<Rigidbody>();
-                rb.mass = isSteel ? 2.2f : 1.1f;
-                rb.linearVelocity = blastDir * UnityEngine.Random.Range(4.0f, 9.5f) +
-                                    Vector3.up * UnityEngine.Random.Range(2.4f, 6.2f) +
-                                    UnityEngine.Random.insideUnitSphere * 3.2f;
-                rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 12f;
-                Destroy(chunk, 2.6f);
+                // Steel comes from the two posts; splinters span the slatted face.
+                float x = steel ? (i % 2 == 0 ? -1.16f : 1.16f) : Mathf.Lerp(-1f, 1f, i / (count - 1f));
+                float height = Random.Range(0.35f, steel ? 1.4f : 1.05f);
+                var piece = new ParticleSystem.EmitParams
+                {
+                    position = _visualPivot.TransformPoint(x, height, 0f),
+                    rotation3D = _visualPivot.eulerAngles,
+                    startSize3D = new Vector3(steel ? 0.09f : 0.055f, Random.Range(0.2f, 0.48f), steel ? 0.15f : 0.06f),
+                    velocity = direction * Random.Range(2f, 4f) + Vector3.up * Random.Range(1.4f, 3f) + Random.insideUnitSphere,
+                    startLifetime = Random.Range(1.6f, 2.5f)
+                };
+                particles.Emit(piece, 1);
             }
         }
     }
