@@ -169,10 +169,10 @@ namespace HowToVibeCoder.Progression
 
         public Color32 TierBadgeColor => Tier switch
         {
-            OverclockTier.Clean => new Color32(78, 214, 134, 255),
-            OverclockTier.Balanced => new Color32(246, 194, 68, 255),
-            OverclockTier.Unstable => new Color32(236, 76, 92, 255),
-            _ => new Color32(200, 200, 200, 255)
+            OverclockTier.Clean => new Color32(26, 107, 64, 255),
+            OverclockTier.Balanced => new Color32(156, 90, 8, 255),
+            OverclockTier.Unstable => new Color32(168, 35, 52, 255),
+            _ => new Color32(83, 80, 82, 255)
         };
     }
 
