@@ -72,7 +72,16 @@ namespace HowToVibeCoder.Player
         private const float DownedCrawlSpeed = 1.4f;
         private const float DownedBleedoutDuration = EconomyProgressionConfig.CoopDownedWindowSeconds;
         private float TargetCapsuleHeight => IsDowned ? DownedCapsuleHeight : (IsCrouching ? CrouchHeight : StandHeight);
-        private float TargetEyeY => IsDowned ? DownedEyeY : (IsCrouching ? CrouchEyeY : StandEyeY);
+        private float TargetEyeY
+        {
+            get
+            {
+                if (IsDowned) return DownedEyeY;
+                if (!IsCrouching) return StandEyeY;
+                float clearance = Mathf.InverseLerp(DownedCapsuleHeight, CrouchHeight, _cc.height);
+                return Mathf.Lerp(DownedEyeY, CrouchEyeY, clearance);
+            }
+        }
 
         public float PagerCooldownRemaining => _pagerCooldown;
         public float ReviveHoldProgress => Mathf.Clamp01(_reviveHoldTimer / EconomyProgressionConfig.CoopReviveHoldSeconds);
@@ -159,8 +168,9 @@ namespace HowToVibeCoder.Player
             if (_cc != null)
             {
                 _cc.enabled = false;
-                IsCrouching = !IsDowned && StandingBlockedAt(position);
-                _cc.height = TargetCapsuleHeight;
+                IsCrouching = !IsDowned && ExpansionBlockedAt(position, CrouchHeight, StandHeight);
+                _cc.height = IsCrouching && ExpansionBlockedAt(position, DownedCapsuleHeight, CrouchHeight)
+                    ? DownedCapsuleHeight : TargetCapsuleHeight;
                 _cc.center = Vector3.up * (_cc.height * 0.5f);
             }
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
@@ -413,8 +423,9 @@ namespace HowToVibeCoder.Player
             }
 
             Vector2 input = GameInput.MoveAxis;
-            bool crouchHeld = !IsDowned && GameInput.GetKey(KeyCode.LeftControl);
-            IsCrouching = crouchHeld || (!IsDowned && IsCrouching && StandingBlockedAt(transform.position));
+            // Clearance can change while rising or when a downed player is revived.
+            IsCrouching = !IsDowned && (GameInput.GetKey(KeyCode.LeftControl)
+                || ExpansionBlockedAt(transform.position, _cc.height, StandHeight));
 
             bool shiftHeld = !IsDowned && (GameInput.GetKey(KeyCode.LeftShift) || GameInput.GetKey(KeyCode.RightShift));
             if (Stamina <= 0f) _sprintExhausted = true;
@@ -481,6 +492,8 @@ namespace HowToVibeCoder.Player
             // Smooth crouch / downed height transition
             float targetHeight = TargetCapsuleHeight;
             float height = _cc.height;
+            if (IsCrouching && ExpansionBlockedAt(transform.position, height, CrouchHeight))
+                targetHeight = height;
             if (height != targetHeight)
             {
                 height = Mathf.Lerp(height, targetHeight, 1f - Mathf.Exp(-14f * dt));
@@ -530,13 +543,13 @@ namespace HowToVibeCoder.Player
                 _bobPhase = Mathf.Repeat(_bobPhase + stride * (IsSprinting ? 2.0f : 2.6f), 4f * Mathf.PI);
         }
 
-        private bool StandingBlockedAt(Vector3 feet)
+        private bool ExpansionBlockedAt(Vector3 feet, float currentHeight, float targetHeight)
         {
-            if (StandHeight <= CrouchHeight) return false;
-            // Inset the sides to tolerate a flush wall, but keep the top at full standing height.
+            if (targetHeight <= currentHeight) return false;
+            // Inset the sides to tolerate a flush wall, but keep the top at full target height.
             float radius = Mathf.Max(0.001f, _cc.radius - 0.02f);
-            Vector3 from = feet + Vector3.up * (CrouchHeight - radius);
-            Vector3 to = feet + Vector3.up * (StandHeight - radius);
+            Vector3 from = feet + Vector3.up * (currentHeight - radius);
+            Vector3 to = feet + Vector3.up * (targetHeight - radius);
             while (true)
             {
                 int count = Physics.OverlapCapsuleNonAlloc(from, to, radius, _headroomHits,
@@ -1313,17 +1326,13 @@ namespace HowToVibeCoder.Player
                 Stamina = MaxStamina;
                 return;
             }
-            if (amount <= 0f || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
-            if (IsDowned) return;
-
             var gsm = GameStateManager.Instance;
-            if (gsm != null)
+            if (amount <= 0f || gsm == null || gsm.CurrentScreen != GameScreen.Playing || IsDowned) return;
+
+            float turretMult = gsm.GetActivePassiveStats().TurretDamageTakenMultiplier;
+            if (!Mathf.Approximately(turretMult, 1f) && IsTurretOrHazardSource(sourceWorldPos))
             {
-                float turretMult = gsm.GetActivePassiveStats().TurretDamageTakenMultiplier;
-                if (!Mathf.Approximately(turretMult, 1f) && IsTurretOrHazardSource(sourceWorldPos))
-                {
-                    amount *= turretMult;
-                }
+                amount *= turretMult;
             }
 
             _damageSlowTimer = _damageSlowDuration;

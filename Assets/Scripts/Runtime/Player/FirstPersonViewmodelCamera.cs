@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -17,19 +18,22 @@ namespace HowToVibeCoder.Player
         readonly Collider[] _overlaps = new Collider[24];
         Camera _world;
         Transform _anchor, _presentation, _owner;
-        UniversalAdditionalCameraData _worldData;
+        List<Camera> _cameraStack;
         int _layerMask, _originalLayerBit;
         float _clearGraceRemaining;
         bool _wasVisible;
 
         public void Initialize(Camera world, Transform anchor, Transform owner)
         {
-            if (OverlayCamera || !world || !anchor) return;
+            if (OverlayCamera || !world || !anchor || !owner) return;
             int layer = LayerMask.NameToLayer(LayerName);
             if (layer < 0) throw new InvalidOperationException("The Viewmodel layer must be configured before building the player.");
+            var worldData = world.GetUniversalAdditionalCameraData();
+            if (worldData.renderType != CameraRenderType.Base || worldData.scriptableRenderer == null) return;
+            _cameraStack = worldData.cameraStack;
+            if (_cameraStack == null) return;
             _world = world; _anchor = anchor; _owner = owner; _layerMask = 1 << layer;
             _originalLayerBit = world.cullingMask & _layerMask;
-            _worldData = world.GetUniversalAdditionalCameraData();
             var cameraObject = new GameObject("FirstPersonOverlayCamera");
             cameraObject.transform.SetParent(world.transform, false);
             OverlayCamera = cameraObject.AddComponent<Camera>();
@@ -45,7 +49,7 @@ namespace HowToVibeCoder.Player
             data.renderType = CameraRenderType.Overlay;
             data.renderShadows = false;
             data.renderPostProcessing = false;
-            _worldData.cameraStack.Add(OverlayCamera);
+            _cameraStack.Add(OverlayCamera);
             world.cullingMask &= ~_layerMask;
             _presentation = new GameObject("ViewmodelWallAvoidance").transform;
             _presentation.SetParent(world.transform, false);
@@ -120,7 +124,7 @@ namespace HowToVibeCoder.Player
         }
         void OnDestroy()
         {
-            if (_worldData && OverlayCamera) _worldData.cameraStack.Remove(OverlayCamera);
+            _cameraStack?.Remove(OverlayCamera);
             if (_world) _world.cullingMask = (_world.cullingMask & ~_layerMask) | _originalLayerBit;
             if (OverlayCamera) Destroy(OverlayCamera.gameObject);
         }
