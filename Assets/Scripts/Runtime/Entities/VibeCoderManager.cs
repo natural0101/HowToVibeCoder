@@ -70,14 +70,16 @@ namespace HowToVibeCoder.Entities
             _baitWaveStarted = gsm.FreeWifiBaitActive;
             _lastBaitRemaining = gsm.FreeWifiBaitTimer;
             _lastBaitPosition = gsm.ActiveBaitPosition;
-            _spawnTimer = 6.5f;
+            _spawnTimer = 6.5f / EconomyProgressionConfig.GetSpawnScale();
             _baitTooCloseHintTimer = 0f;
             if (saved == null) return;
             foreach (var data in saved)
             {
+                if (data == null) continue;
                 var npc = new GameObject(data.BossRogue ? "RogueCoder" : "VibeCoder_Restored").AddComponent<VibeCoderNPC>();
                 npc.Initialize(data.SpeciesIndex, data.Position, data.Guru, data.Enforcer, data.Shiny);
                 npc.transform.SetPositionAndRotation(data.Position, data.Rotation);
+                FloorThreatDirector.InitializeThreatHealth(npc);
                 npc.Health = Mathf.Clamp(data.Health, 1f, npc.MaxHealth);
                 npc.Ego = Mathf.Clamp(data.Ego, 0f, 100f);
                 if (data.State == CoderAIState.SeatedAtDesk)
@@ -89,7 +91,13 @@ namespace HowToVibeCoder.Entities
                     if (npc.VisualRoot) npc.VisualRoot.localScale = Vector3.one * .62f;
                     foreach (var collider in npc.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
                 }
-                else npc.State = data.State == CoderAIState.Carried ? CoderAIState.Subdued : data.State;
+                else if (data.State == CoderAIState.Subdued || data.State == CoderAIState.Carried)
+                {
+                    // A mid-throw save has no flight velocity; land upright and catchable on reload.
+                    // The same applies to extra carried actors when only one can return to the player's hands.
+                    npc.DropFromCarry(new Vector3(data.Position.x, .01f, data.Position.z));
+                }
+                else npc.State = data.State;
                 if (!data.Guru && !data.Enforcer && !data.BossRogue && npc.State != CoderAIState.SeatedAtDesk) _active.Add(npc);
                 if (data.BossRogue && ElevatorBossController.Instance) ElevatorBossController.Instance.RegisterRestoredRogue(npc);
                 FloorThreatDirector.Instance?.RegisterRestoredActor(npc);
@@ -109,7 +117,8 @@ namespace HowToVibeCoder.Entities
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                enabled = false;
+                Destroy(this);
                 return;
             }
             Instance = this;
@@ -117,22 +126,22 @@ namespace HowToVibeCoder.Entities
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
+        internal static bool CanPopulateFloor(GameStateManager gsm)
+        {
+            return gsm && gsm.CurrentFloor == 1 && !LevelDesignStageConfig.HideAllCharacters &&
+                !CampaignLiftTransition.IsActive && !GameSaveSystem.IsLoadPending && !DeveloperConsoleController.IsFloorChangePending &&
+                !(LanCoopSession.Instance && LanCoopSession.Instance.Role == CoopRole.Guest);
+        }
+
         private void Update()
         {
-            if (LevelDesignStageConfig.HideAllCharacters) return;
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
-
-            // Host is authoritative for Vibe Coder spawning in Co-op
-            if (LanCoopSession.Instance != null && LanCoopSession.Instance.Role == CoopRole.Guest)
-            {
-                return;
-            }
+            if (!CanPopulateFloor(gsm) || gsm.CurrentScreen != GameScreen.Playing) return;
 
             _active.RemoveAll(c => c == null || c.State == CoderAIState.SeatedAtDesk);
 
             // Core hunting rule: NO spontaneous timer-based spawning without an active Free Wi-Fi bait!
-            if (!gsm.FreeWifiBaitActive)
+            if (!gsm.FreeWifiBaitActive || gsm.FreeWifiBaitTimer <= 0f)
             {
                 _baitWaveStarted = false;
                 _lastBaitRemaining = 0f;
@@ -148,27 +157,22 @@ namespace HowToVibeCoder.Entities
 
             // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
             var player = PlayerFPSController.Instance;
-            if (player != null)
+            if (!player) return;
+            Vector3 offset = player.transform.position - gsm.ActiveBaitPosition;
+            if (offset.x * offset.x + offset.z * offset.z < SafeBaitDistance * SafeBaitDistance)
             {
-                Vector3 baitPos = gsm.ActiveBaitPosition;
-                Vector3 playerPos = player.transform.position;
-                float dx = playerPos.x - baitPos.x;
-                float dz = playerPos.z - baitPos.z;
-                if (dx * dx + dz * dz < SafeBaitDistance * SafeBaitDistance)
+                _baitTooCloseHintTimer -= Time.deltaTime;
+                if (_baitTooCloseHintTimer <= 0f)
                 {
-                    _baitTooCloseHintTimer -= Time.deltaTime;
-                    if (_baitTooCloseHintTimer <= 0f)
-                    {
-                        _baitTooCloseHintTimer = BaitTooCloseHintInterval;
-                        gsm.RequestBanner(
-                            LocalizationDB.T(
-                                "Отойди подальше от приманки, чтобы вайб-кодеры вышли!",
-                                "Step further away from the bait so vibe coders come out!",
-                                "离诱饵远一点，程序员才会出来！"),
-                            2.5f);
-                    }
-                    return;
+                    _baitTooCloseHintTimer = BaitTooCloseHintInterval;
+                    gsm.RequestBanner(
+                        LocalizationDB.T(
+                            "Отойди подальше от приманки, чтобы вайб-кодеры вышли!",
+                            "Step further away from the bait so vibe coders come out!",
+                            "离诱饵远一点，程序员才会出来！"),
+                        2.5f);
                 }
+                return;
             }
 
             _baitTooCloseHintTimer = 0f;
@@ -183,19 +187,44 @@ namespace HowToVibeCoder.Entities
             _spawnTimer -= Time.deltaTime;
             if (_spawnTimer <= 0f && _active.Count < MaxActiveCoders)
             {
-                _spawnTimer = spawnInterval;
-                SpawnNextCoder();
+                _spawnTimer = SpawnNextCoder() ? spawnInterval : .5f;
             }
+        }
+
+        internal static bool TryFindSpawnPosition(Vector3 origin, out Vector3 position)
+        {
+            // Same footprint as VibeCoderNPC.Initialize. Return failure rather than forcing an occupied spawn.
+            origin.y = .02f;
+            for (int ring = 0; ring <= 3; ring++)
+            {
+                int samples = ring == 0 ? 1 : 8;
+                for (int step = 0; step < samples; step++)
+                {
+                    Vector3 direction = Quaternion.Euler(0f, step * 45f, 0f) * Vector3.forward;
+                    position = origin + direction * (ring * .52f);
+                    if (!Physics.CheckCapsule(position + Vector3.up * .48f, position + Vector3.up * 1.4f,
+                        .42f, ~0, QueryTriggerInteraction.Ignore) &&
+                        Physics.Raycast(position + Vector3.up * .08f, Vector3.down, .16f, ~0, QueryTriggerInteraction.Ignore))
+                        return true;
+                }
+            }
+            position = default;
+            return false;
         }
 
         public VibeCoderNPC SpawnNextCoder()
         {
             var gsm = GameStateManager.Instance;
+            if (!CanPopulateFloor(gsm)) return null;
             // Lobby exits first, then the west and east wings as their gates open.
             int doorCount = SpawnDoors.Length;
-            if (gsm != null && !gsm.WestUnlocked) doorCount = 2;
-            else if (gsm != null && !gsm.EastUnlocked) doorCount = 3;
-            Vector3 pos = SpawnDoors[_nextSpeciesCursor % doorCount];
+            if (!gsm.WestUnlocked) doorCount = 2;
+            else if (!gsm.EastUnlocked) doorCount = 3;
+            Vector3 pos = default;
+            int door = 0;
+            for (; door < doorCount; door++)
+                if (TryFindSpawnPosition(SpawnDoors[(_nextSpeciesCursor + door) % doorCount], out pos)) break;
+            if (door == doorCount) return null;
             int species = _nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length;
             float rareLuckBonus = HubDecorProgression.Instance?.RareCoderLuckBonus ?? 0f;
             if (rareLuckBonus > 0f &&

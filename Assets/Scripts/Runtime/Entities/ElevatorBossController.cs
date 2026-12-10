@@ -65,6 +65,8 @@ namespace HowToVibeCoder.Entities
         public bool IsActive => State != ElevatorBossState.Inactive && State != ElevatorBossState.Defeated;
         public bool IsInCombat => State == ElevatorBossState.Combat || State == ElevatorBossState.Charging || State == ElevatorBossState.StunnedWallCrash;
         public bool IsDefeated => State == ElevatorBossState.Defeated;
+        internal static bool AttacksPaused => (GameStateManager.Instance && GameStateManager.Instance.CurrentScreen != GameScreen.Playing) ||
+            CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending || DeveloperConsoleController.IsFloorChangePending;
         internal bool IsWindingAttack =>
             (State == ElevatorBossState.Charging && _chargeWindup > 0f) ||
             (State == ElevatorBossState.Combat && (_isLeapingSlam || _salvoLaneCount > 0));
@@ -762,10 +764,7 @@ namespace HowToVibeCoder.Entities
                 BossIntroCutsceneController.Instance.SkipCutscene();
             if (!IsActive || State == ElevatorBossState.EscapedPursuit) return;
             StopAllCoroutines();
-            CancelSalvoWarning();
-            foreach (var missile in FindObjectsByType<BossTokenMissile>(FindObjectsSortMode.None)) Destroy(missile.gameObject);
-            foreach (var drone in FindObjectsByType<BossHunterDrone>(FindObjectsSortMode.None)) Destroy(drone.gameObject);
-            foreach (var pulse in FindObjectsByType<HunterPulse>(FindObjectsSortMode.None)) Destroy(pulse.gameObject);
+            ClearEncounterAttacks(keepSubdued: false);
             _wallShattered = false;
             _meltdownStarted = false;
             State = ElevatorBossState.Inactive;
@@ -776,13 +775,40 @@ namespace HowToVibeCoder.Entities
             PositionDoors();
             foreach (var fire in _atriumFires) if (fire) Destroy(fire);
             _atriumFires.Clear();
-            foreach (var npc in _rogues) if (npc && npc.State != CoderAIState.Carried && npc.State != CoderAIState.SeatedAtDesk) Destroy(npc.gameObject);
-            _rogues.Clear();
             if (DestructibleArenaWall) DestructibleArenaWall.SetActive(true);
             if (BossVisualRoot) BossVisualRoot.SetActive(false);
             if (EnergyShieldMesh) EnergyShieldMesh.SetActive(false);
             GameStateManager.Instance.ElevatorRepaired = false;
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+        }
+
+        private void ClearEncounterAttacks(bool keepSubdued = true)
+        {
+            CancelSalvoWarning();
+            _chargeCue.Hide();
+            _isLeapingSlam = false;
+            RemoveArenaObjects<BossTokenMissile>();
+            RemoveArenaObjects<BossHunterDrone>();
+            RemoveArenaObjects<HunterPulse>();
+            RemoveArenaObjects<BossSlamShockwaveRing>();
+            foreach (var rogue in _rogues)
+            {
+                if (!rogue || rogue.State == CoderAIState.Carried || rogue.State == CoderAIState.SeatedAtDesk ||
+                    (keepSubdued && rogue.State == CoderAIState.Subdued)) continue;
+                rogue.gameObject.SetActive(false);
+                Destroy(rogue.gameObject);
+            }
+            _rogues.Clear();
+        }
+
+        private void RemoveArenaObjects<T>() where T : Component
+        {
+            foreach (var attack in FindObjectsByType<T>(FindObjectsSortMode.None))
+            {
+                if (attack.gameObject.scene != gameObject.scene) continue;
+                attack.gameObject.SetActive(false);
+                Destroy(attack.gameObject);
+            }
         }
 
         private void EnsureArenaCoversSpawned()
@@ -841,7 +867,7 @@ namespace HowToVibeCoder.Entities
             if (gsm == null) return;
             if (State == ElevatorBossState.EscapedPursuit && gsm.CurrentScreen == GameScreen.EscapeDossier)
                 UpdateElevatorDoors(HowToVibeCoder.Core.GameStateManager.UnscaledStep);
-            if (gsm.CurrentScreen != GameScreen.Playing) return;
+            if (AttacksPaused) return;
 
             float dt = Time.deltaTime;
             UpdateElevatorDoors(dt);
@@ -1335,7 +1361,10 @@ namespace HowToVibeCoder.Entities
 
             if (hitWall)
             {
-                EnterOverheatStun(4.5f, LocalizationDB.T("Босс впечатался в стену — ПЕРЕГРЕВ! Бей в ядро!", "Boss crashed into the wall — OVERHEATED! Strike the core!"));
+                string warning = ShieldHp > .01f
+                    ? LocalizationDB.T("ПЕРЕГРЕВ — БЕЙ!", "OVERHEATED — STRIKE!")
+                    : LocalizationDB.T("Босс впечатался в стену — ПЕРЕГРЕВ! Бей в ядро!", "Boss crashed into the wall — OVERHEATED! Strike the core!");
+                EnterOverheatStun(4.5f, warning);
                 return;
             }
 
@@ -1548,9 +1577,11 @@ namespace HowToVibeCoder.Entities
 
         public void NotifyEnteredWaterPuddle(bool electrified)
         {
-            if (State == ElevatorBossState.StunnedWallCrash || State == ElevatorBossState.Dying) return;
+            if (!IsInCombat || (State == ElevatorBossState.StunnedWallCrash && ShieldHp <= .01f)) return;
             ShieldHp = 0f;
-            EnterOverheatStun(electrified ? 6.0f : 4.2f, LocalizationDB.T(
+            float duration = electrified ? 6.0f : 4.2f;
+            if (State == ElevatorBossState.StunnedWallCrash) duration = Mathf.Max(StateTimer, duration);
+            EnterOverheatStun(duration, LocalizationDB.T(
                 "КОРОТКОЕ ЗАМЫКАНИЕ В ЛУЖЕ! Щит сорван, ядро открыто (×2 урон)!",
                 "SHORT-CIRCUIT IN WATER PUDDLE! Shield stripped, core exposed (2× damage)!"));
         }
@@ -1613,6 +1644,13 @@ namespace HowToVibeCoder.Entities
                 CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, coreHit ? 14 : 7,
                     coreHit ? new Color(.35f, .95f, 1f) : new Color(1f, .56f, .18f), spawnScorch: false);
             Hp = Mathf.Max(0f, Hp - dmg);
+            if (Hp <= 0.01f)
+            {
+                State = ElevatorBossState.Dying;
+                StateTimer = MeltdownDuration;
+                ClearEncounterAttacks();
+                return true;
+            }
 
             // Check phase escalations (66% -> Phase 2, 33% -> Phase 3)
             int previousPhase = Phase;
@@ -1623,8 +1661,10 @@ namespace HowToVibeCoder.Entities
                 _slamCooldown = 2.8f;
                 for (int side = -1; side <= 1; side += 2)
                 {
+                    Vector3 origin = transform.position + Vector3.right * (3 * side);
+                    if (!VibeCoderManager.TryFindSpawnPosition(origin, out var spawnPosition)) continue;
                     var rogue = new GameObject("RogueCoder").AddComponent<VibeCoderNPC>();
-                    rogue.Initialize(7, transform.position + Vector3.right * (3 * side));
+                    rogue.Initialize(7, spawnPosition);
                     rogue.State = CoderAIState.Combat;
                     _rogues.Add(rogue);
                 }
@@ -1639,14 +1679,7 @@ namespace HowToVibeCoder.Entities
                 StudioAudioSystem.Instance?.PlayBossVo("vo_boss_mock_2");
             }
 
-            if (Hp <= 0.01f)
-            {
-                CancelSalvoWarning();
-                _isLeapingSlam = false;
-                State = ElevatorBossState.Dying;
-                StateTimer = MeltdownDuration;
-            }
-            else if (Phase != previousPhase)
+            if (Phase != previousPhase)
             {
                 // Signal the new shield on the boss, not with a floor ring that reads as incoming damage.
                 Vector3 chest = transform.position + Vector3.up * 1.65f + transform.forward * .9f;
@@ -1683,8 +1716,8 @@ namespace HowToVibeCoder.Entities
 
             if (IsInCombat)
             {
-                CancelSalvoWarning();
                 State = ElevatorBossState.EscapedPursuit;
+                ClearEncounterAttacks();
                 gsm.IsFloor2Unlocked = true;
                 gsm.BossEscapedPursuit = true;
                 gsm.BossDefeated = false;
@@ -1775,6 +1808,7 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
+            if (ElevatorBossController.AttacksPaused) return;
             float dt = Time.deltaTime;
             _age += dt;
             transform.position += _velocity * dt;
@@ -1786,7 +1820,7 @@ namespace HowToVibeCoder.Entities
 
         private void OnTriggerEnter(Collider other)
         {
-            if (detonated || other.isTrigger) return;
+            if (detonated || !isActiveAndEnabled || ElevatorBossController.AttacksPaused || other.isTrigger) return;
             if (!_parried)
             {
                 if (other.GetComponentInParent<ElevatorBossController>() != null) return;
@@ -1845,7 +1879,7 @@ namespace HowToVibeCoder.Entities
         private bool detonated;
         private void Detonate()
         {
-            if(detonated) return;
+            if (detonated || !isActiveAndEnabled) return;
             detonated=true;
             Vector3 p=transform.position;
             BossOrdnance.Impact(p,-_velocity.normalized);
@@ -1926,8 +1960,7 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
-            var gsm = GameStateManager.Instance;
-            if (gsm != null && gsm.CurrentScreen != GameScreen.Playing) return;
+            if (ElevatorBossController.AttacksPaused) return;
 
             float dt = Time.deltaTime;
             _age += dt;
@@ -1955,6 +1988,7 @@ namespace HowToVibeCoder.Entities
                         {
                             _hitLocalPlayer = true;
                             player.TakeDamage(_damage, transform.position);
+                            if (!isActiveAndEnabled) return; // A knockout cleared this wave and moved the player.
                             player.AddCameraShake(0.45f);
                             Vector3 pushDir = delta.sqrMagnitude > 0.01f ? delta.normalized : Vector3.forward;
                             var cc = player.GetComponent<CharacterController>();
