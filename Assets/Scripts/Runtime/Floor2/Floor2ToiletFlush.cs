@@ -13,6 +13,7 @@ namespace HowToVibeCoder.Floor2
     public sealed class Floor2ToiletFlush : MonoBehaviour, IInteractable
     {
         public const float FlushCooldownSeconds = 3.5f;
+        private const float PulseDuration = 1.1f;
 
         [SerializeField] private Transform flushButton;
         [SerializeField] private Transform waterDisc;
@@ -22,35 +23,33 @@ namespace HowToVibeCoder.Floor2
         private float _pulseTimer;
         private Vector3 _buttonRestLocalPos;
         private Vector3 _waterRestLocalScale;
-        private bool _buttonRestCaptured;
-        private bool _waterRestCaptured;
+        private Quaternion _waterRestRotation;
 
         public int FlushCount { get; private set; }
         public float CooldownRemaining => _cooldown;
 
         public void ConfigureReferences(Transform button, Transform water = null)
         {
+            StopPulse();
             flushButton = button;
             waterDisc = water;
-            CaptureRestTransforms();
         }
 
-        private void Awake()
+        private void OnDisable()
         {
-            CaptureRestTransforms();
+            StopPulse();
         }
 
-        private void CaptureRestTransforms()
+        private void StopPulse()
         {
-            if (flushButton != null && !_buttonRestCaptured)
+            if (_pulseTimer <= 0f) return;
+            _pulseTimer = 0f;
+            if (flushButton != null)
+                flushButton.localPosition = _buttonRestLocalPos;
+            if (waterDisc != null)
             {
-                _buttonRestLocalPos = flushButton.localPosition;
-                _buttonRestCaptured = true;
-            }
-            if (waterDisc != null && !_waterRestCaptured)
-            {
-                _waterRestLocalScale = waterDisc.localScale;
-                _waterRestCaptured = true;
+                waterDisc.localScale = _waterRestLocalScale;
+                waterDisc.localRotation = _waterRestRotation;
             }
         }
 
@@ -59,39 +58,27 @@ namespace HowToVibeCoder.Floor2
             if (_cooldown > 0f)
                 _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
 
-            if (_pulseTimer > 0f)
+            if (_pulseTimer <= 0f || Time.deltaTime <= 0f) return;
+            if (Time.deltaTime >= _pulseTimer)
             {
-                _pulseTimer = Mathf.Max(0f, _pulseTimer - Time.deltaTime);
-                float normalized = 1f - (_pulseTimer / 1.1f);
+                StopPulse();
+                return;
+            }
 
-                // Brief flush button depress and spring-back
-                if (flushButton != null && _buttonRestCaptured)
-                {
-                    float press = normalized < 0.25f
-                        ? Mathf.Sin((normalized / 0.25f) * Mathf.PI)
-                        : 0f;
-                    flushButton.localPosition = _buttonRestLocalPos + Vector3.down * (0.014f * press);
-                }
-
-                // Subtle water swirl/pulse inside the bowl
-                if (waterDisc != null && _waterRestCaptured)
-                {
-                    float wave = Mathf.Sin(normalized * Mathf.PI * 5f) * (1f - normalized);
-                    float s = 1f + 0.12f * wave;
-                    waterDisc.localScale = new Vector3(
-                        _waterRestLocalScale.x * s,
-                        _waterRestLocalScale.y,
-                        _waterRestLocalScale.z * s);
-                    waterDisc.Rotate(Vector3.up, 320f * Time.deltaTime, Space.Self);
-                }
-
-                if (_pulseTimer <= 0f)
-                {
-                    if (flushButton != null && _buttonRestCaptured)
-                        flushButton.localPosition = _buttonRestLocalPos;
-                    if (waterDisc != null && _waterRestCaptured)
-                        waterDisc.localScale = _waterRestLocalScale;
-                }
+            _pulseTimer -= Time.deltaTime;
+            float t = 1f - _pulseTimer / PulseDuration;
+            if (flushButton != null)
+            {
+                float press = Mathf.Sin(Mathf.Clamp01(t / 0.25f) * Mathf.PI);
+                flushButton.localPosition = _buttonRestLocalPos + Vector3.down * (0.014f * press * press);
+            }
+            if (waterDisc != null)
+            {
+                float wave = Mathf.Sin(t * Mathf.PI * 2f);
+                float scale = 1f - 0.12f * wave * wave * (1f - t);
+                waterDisc.localScale = new Vector3(_waterRestLocalScale.x * scale, _waterRestLocalScale.y, _waterRestLocalScale.z * scale);
+                float turn = Mathf.SmoothStep(0f, 360f, t);
+                waterDisc.localRotation = _waterRestRotation * Quaternion.AngleAxis(turn, Vector3.up);
             }
         }
 
@@ -114,12 +101,18 @@ namespace HowToVibeCoder.Floor2
         {
             if (!CanInteract()) return;
 
-            CaptureRestTransforms();
+            if (flushButton != null)
+                _buttonRestLocalPos = flushButton.localPosition;
+            if (waterDisc != null)
+            {
+                _waterRestLocalScale = waterDisc.localScale;
+                _waterRestRotation = waterDisc.localRotation;
+            }
             _cooldown = FlushCooldownSeconds;
-            _pulseTimer = 1.1f;
+            _pulseTimer = PulseDuration;
             FlushCount++;
 
-            Vector3 splashPos = transform.position + splashOffset;
+            Vector3 splashPos = waterDisc != null ? waterDisc.position : transform.position + splashOffset;
             StudioAudioSystem.Instance?.PlaySfx("toilet_flush", 0.9f, 0.72f);
             CombatJuiceVFX.Instance?.SpawnWaterSplash(splashPos, Vector3.up);
 

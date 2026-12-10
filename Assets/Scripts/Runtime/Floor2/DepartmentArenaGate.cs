@@ -12,41 +12,63 @@ namespace HowToVibeCoder.Floor2
         public float TravelSeconds = 1f;
         float openness = 1f;
         public bool IsValid => Leaf && LeafCollider && LeafCollider.transform == Leaf && TravelSeconds > 0;
-        public bool IsClosed => IsValid && openness <= .001f;
-        public bool IsOpen => IsValid && openness >= .999f;
+        public bool IsClosed => IsValid && openness == 0f;
+        public bool IsOpen => IsValid && openness == 1f;
 
         public bool Occupied(CharacterController player)
         {
             if (!IsValid || !player) return false;
             // Swept volume of the whole closing path, including the player's capsule bounds.
-            var current = LeafCollider.bounds;
-            Vector3 closed = Leaf.parent ? Leaf.parent.TransformPoint(ClosedLocalPosition) : ClosedLocalPosition;
-            var swept = new Bounds(current.center, current.size);
-            swept.Encapsulate(new Bounds(current.center + closed - Leaf.position, current.size));
+            var swept = LeafCollider.bounds;
+            Vector3 toClosed = WorldTravel(ClosedLocalPosition);
+            swept.Encapsulate(new Bounds(swept.center + toClosed, swept.size));
             swept.Expand(.12f);
             return swept.Intersects(player.bounds);
         }
 
         public void SetImmediate(bool open)
         {
-            openness = open ? 1f : 0f;
-            Apply();
+            if (SetPose(open ? 1f : 0f)) Physics.SyncTransforms();
         }
 
         public void Tick(bool open, float dt)
         {
-            float next = Mathf.MoveTowards(openness, open ? 1f : 0f, dt / Mathf.Max(.1f, TravelSeconds));
-            if (Mathf.Approximately(next, openness)) return;
-            openness = next;
-            Apply();
+            if (Advance(open, dt, null)) Physics.SyncTransforms();
         }
 
-        void Apply()
+        internal bool Advance(bool open, float dt, CharacterController player)
         {
-            if (!IsValid) return;
-            Leaf.localPosition = ClosedLocalPosition + OpenOffset * Mathf.SmoothStep(0, 1, openness);
-            // It remains visible and solid in both positions, including throughout travel.
-            Physics.SyncTransforms();
+            if (!IsValid || dt <= 0f) return false;
+            float next = Mathf.MoveTowards(openness, open ? 1f : 0f, dt / TravelSeconds);
+            if (next == openness) return false;
+            // A player can stand in a sliding leaf's pocket when the fight ends.
+            if (open && player)
+            {
+                var leaf = LeafCollider.bounds;
+                var capsule = player.bounds;
+                Vector3 travel = WorldTravel(LocalPosition(next));
+                if (!leaf.Intersects(capsule) || Vector3.Dot(travel, capsule.center - leaf.center) > 0f)
+                {
+                    leaf.Encapsulate(new Bounds(leaf.center + travel, leaf.size));
+                    if (leaf.Intersects(capsule)) return false;
+                }
+            }
+            return SetPose(next);
+        }
+
+        Vector3 LocalPosition(float progress) => ClosedLocalPosition + OpenOffset * Mathf.SmoothStep(0f, 1f, progress);
+
+        Vector3 WorldTravel(Vector3 localDestination) =>
+            (Leaf.parent ? Leaf.parent.TransformPoint(localDestination) : localDestination) - Leaf.position;
+
+        internal bool SetPose(float progress)
+        {
+            if (!IsValid) return false;
+            openness = progress;
+            Vector3 position = LocalPosition(progress);
+            if (Leaf.localPosition.Equals(position)) return false;
+            Leaf.localPosition = position;
+            return true;
         }
     }
 }

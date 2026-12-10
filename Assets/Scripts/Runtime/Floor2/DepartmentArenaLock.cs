@@ -43,7 +43,7 @@ namespace HowToVibeCoder.Floor2
             var g = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
             if (!g || g.CurrentScreen != GameScreen.Playing || !player || !Valid) return;
-            if (!Contains(player.transform.position) || Occupied(player))
+            if (!Contains(player.transform.position) || Occupied(PlayerCapsule(player)))
             {
                 g.RequestBanner(LocalizationDB.T("Войди на арену и отойди от створок.", "Enter the arena and stand clear of the doors.", "请进入竞技场并远离门扇。"), 3f);
                 return;
@@ -59,16 +59,31 @@ namespace HowToVibeCoder.Floor2
             restorePending = true;
         }
 
-        bool Occupied(PlayerFPSController player)
+        CharacterController PlayerCapsule(PlayerFPSController player)
         {
-            if (cachedPlayer != player) { cachedPlayer = player; cachedCapsule = player.GetComponent<CharacterController>(); }
-            foreach (var gate in Gates) if (gate.Occupied(cachedCapsule)) return true;
+            if (cachedPlayer != player)
+            {
+                cachedPlayer = player;
+                cachedCapsule = player.GetComponent<CharacterController>();
+            }
+            return cachedCapsule;
+        }
+
+        bool Occupied(CharacterController capsule)
+        {
+            foreach (var gate in Gates) if (gate.Occupied(capsule)) return true;
             return false;
         }
 
         void Awake() { SetImmediate(true); }
-        void SetImmediate(bool open) { if (Gates != null) foreach (var gate in Gates) if (gate) gate.SetImmediate(open); }
-        void Tick(bool open, float dt) { foreach (var gate in Gates) gate.Tick(open, dt); }
+        void SetImmediate(bool open)
+        {
+            if (Gates == null) return;
+            bool moved = false;
+            foreach (var gate in Gates)
+                if (gate) moved |= gate.SetPose(open ? 1f : 0f);
+            if (moved) Physics.SyncTransforms();
+        }
 
         void Update()
         {
@@ -77,11 +92,12 @@ namespace HowToVibeCoder.Floor2
             if (!g || !player || !Valid) return;
             bool active = BossActive;
             bool inside = Contains(player.transform.position);
+            var capsule = PlayerCapsule(player);
             if (restorePending)
             {
                 // Legacy saves may contain an active boss with the player outside. Allow re-entry,
                 // never teleport or close a solid leaf through that saved player.
-                SetImmediate(!active || !inside || Occupied(player));
+                SetImmediate(!active || !inside || Occupied(capsule));
                 wasActive = active && IsSealed;
                 restorePending = false;
             }
@@ -92,14 +108,23 @@ namespace HowToVibeCoder.Floor2
                 if (g.CurrentScreen != GameScreen.Playing) SetImmediate(true);
             }
             if (g.CurrentScreen != GameScreen.Playing) return;
-            if (pending && (!inside || Occupied(player))) pending = false;
-            bool close = pending || active && (wasActive || inside && !Occupied(player));
-            Tick(!close, Time.deltaTime);
+            if (pending && (!inside || Occupied(capsule))) pending = false;
+            bool close = pending || active && (wasActive || inside && !Occupied(capsule));
+            bool moved = false;
+            foreach (var gate in Gates) moved |= gate.Advance(!close, Time.deltaTime, capsule);
+            if (moved) Physics.SyncTransforms();
             if (active && IsSealed) wasActive = true;
             if (pending && IsSealed)
             {
                 pending = false;
-                if (Max) Max.BeginEncounter();
+                if (Max)
+                {
+                    // Present all three monitor wings to the player during the descent.
+                    Vector3 facing = player.transform.position - Max.transform.position;
+                    facing.y = 0f;
+                    if (facing.sqrMagnitude > .01f) Max.transform.rotation = Quaternion.LookRotation(facing);
+                    Max.BeginEncounter();
+                }
                 else if (Leviathan) Leviathan.BeginEncounter();
                 else if (Warden) Warden.BeginEncounter();
                 wasActive = BossActive;
