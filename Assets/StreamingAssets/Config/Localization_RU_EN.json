@@ -1861,7 +1861,7 @@
     "Сканирование LAN (UDP 27915)...\nЗапусти комнату на другом ПК или введи IP выше.": "Scanning LAN (UDP 27915)...\nHost a room on another PC or enter an IP above.",
     "СОЗДАТЬ / ОБНОВИТЬ ХОСТ": "CREATE / RESET HOST",
     "НАЗАД В МЕНЮ": "BACK TO MENU",
-    "[V] Голос — [E] Поднять напарника — [R] Нести\n[F] Бросить кадра — [F1–F4] Эмоции 90-х": "[V] Voice — [E] Revive Teammate — [R] Carry\n[F] Throw Coder — [F1–F4] 90s Emotes",
+    "V — Голос  •  E — Поднять напарника  •  R — Нести\nF — Бросить кадра  •  F1–F4 — Эмоции 90-х": "V — Voice  •  E — Revive Teammate  •  R — Carry\nF — Throw Coder  •  F1–F4 — 90s Emotes",
     "НАЧАТЬ СМЕНУ": "START SHIFT",
     "STEAM P2P (ДРУЗЬЯ)": "STEAM P2P (FRIENDS)",
     "Комната готова — пригласи друзей или начинай смену.": "Room ready — invite friends or start shift.",
