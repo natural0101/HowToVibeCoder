@@ -526,8 +526,11 @@ namespace HowToVibeCoder.Core
             {
                 mult *= passives.CommonCoderCashMultiplier;
             }
-            return Mathf.Max(1, Mathf.RoundToInt(baseAmount * mult));
+            return RoundPositivePayout(baseAmount * mult);
         }
+
+        private static int RoundPositivePayout(float amount) =>
+            amount >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(amount));
 
         public int ApplySoftWipe()
         {
@@ -688,13 +691,13 @@ namespace HowToVibeCoder.Core
         {
             // All scene components finish Start before snapshots restore weapons, audio and actors.
             yield return null;
+            bool? newShift = _newShiftAfterReload;
+            _newShiftAfterReload = null;
             if (GameSaveSystem.ApplyPendingLoad()) yield break;
-            if (_newShiftAfterReload.HasValue)
+            if (newShift.HasValue)
             {
-                bool skipIntro = _newShiftAfterReload.Value;
-                _newShiftAfterReload = null;
                 HasStartedShift = false;
-                StartNewShift(skipIntro);
+                StartNewShift(newShift.Value);
                 yield break;
             }
             SetScreen(CurrentScreen, true);
@@ -757,8 +760,8 @@ namespace HowToVibeCoder.Core
                 float baseDebtPerSec = _seatedTechDebtPerSec > 0.001f
                     ? _seatedTechDebtPerSec
                     : SeatedCodersCount * (EconomyProgressionConfig.CommonEconomy.TechDebtPerMinute / 60f);
-                float debtRate = baseDebtPerSec * EconomyProgressionConfig.GetTechDebtScale() * passives.TechDebtMultiplier * (asleep ? 1.25f : 1f);
-                TechDebt = Mathf.Min(100f, TechDebt + debtRate * dt);
+                double debtRate = (double)baseDebtPerSec * EconomyProgressionConfig.GetTechDebtScale() * passives.TechDebtMultiplier * (asleep ? 1.25f : 1f);
+                TechDebt = (float)Math.Min(100d, TechDebt + debtRate * dt);
 
                 if (TechDebt >= 100f)
                 {
@@ -780,17 +783,14 @@ namespace HowToVibeCoder.Core
 
                 if (!asleep && !InOutage)
                 {
-                    float incomePerSec = (_openSpaceIncomePerSec > 0.001f
+                    double incomePerSec = (double)(_openSpaceIncomePerSec > 0.001f
                         ? _openSpaceIncomePerSec
                         : SeatedCodersCount * EconomyProgressionConfig.GetOpenSpaceIncomePerSecond(VibeCoderRarity.Common))
                         * passives.DeskIncomeMultiplier;
-                    _openSpaceCashBuffer += incomePerSec * dt;
-                    if (_openSpaceCashBuffer >= 5f)
-                    {
-                        int whole = Mathf.FloorToInt(_openSpaceCashBuffer);
-                        _openSpaceCashBuffer -= whole;
-                        AddCash(whole, null);
-                    }
+                    double payable = Math.Min(_openSpaceCashBuffer + incomePerSec * dt, int.MaxValue);
+                    int whole = payable >= 5d ? (int)payable : 0;
+                    _openSpaceCashBuffer = (float)(payable - whole);
+                    if (whole > 0) AddCash(whole, null);
                 }
             }
             else if (!InOutage)
@@ -837,7 +837,7 @@ namespace HowToVibeCoder.Core
         public bool WestUnlocked => MetVeronika && (HasWeapon(WeaponType.CaptureNet) || Onboarding >= OnboardingStep.ActivateBait);
         public bool EastUnlocked => Onboarding >= OnboardingStep.SeatFirstGalley || TotalCodersSoldToHr > 0 || SeatedCodersCount > 0;
         public bool NorthUnlocked => HasSolderingIron && HasElevatorKeycard;
-        private int _earnedAtAcceptance;
+        private int _earningsSinceAcceptance;
         [Serializable]
         public sealed class ContractSaveState
         {
@@ -850,7 +850,8 @@ namespace HowToVibeCoder.Core
         public ContractSaveState CaptureContracts() => new ContractSaveState
         {
             TotalEarned = TotalEarned, CompletedContracts = CompletedContracts, CompletedMask = CompletedMask,
-            EarnedAtAcceptance = _earnedAtAcceptance, ActiveIndex = ActiveContractIndex,
+            // Keep the existing save format even when lifetime income has hit its cap.
+            EarnedAtAcceptance = TotalEarned - _earningsSinceAcceptance, ActiveIndex = ActiveContractIndex,
             Remaining = ActiveContractTimer, DefenseElapsed = DefenseElapsed, MicroGrantCooldown = _microGrantCooldown,
             OpenSpaceIncomePerSec = _openSpaceIncomePerSec, SeatedTechDebtPerSec = _seatedTechDebtPerSec,
             OpenSpaceCashBuffer = _openSpaceCashBuffer, AfkTimer = _afkTimer
@@ -881,7 +882,7 @@ namespace HowToVibeCoder.Core
 
             ActiveContractIndex = saved.ActiveIndex;
             ActiveContractTimer = Mathf.Min(saved.Remaining, Contracts[saved.ActiveIndex].DurationSeconds);
-            _earnedAtAcceptance = Mathf.Clamp(saved.EarnedAtAcceptance, 0, TotalEarned);
+            _earningsSinceAcceptance = TotalEarned - Mathf.Clamp(saved.EarnedAtAcceptance, 0, TotalEarned);
             if (ActiveContractIndex == 3 && saved.DefenseElapsed > 0f && !float.IsInfinity(saved.DefenseElapsed))
                 DefenseElapsed = Mathf.Min(saved.DefenseElapsed, DefenseSecondsRequired);
         }
@@ -910,7 +911,7 @@ namespace HowToVibeCoder.Core
             if (!CanAcceptContract(index)) return false;
             ActiveContractIndex = index;
             ActiveContractTimer = Contracts[index].DurationSeconds;
-            _earnedAtAcceptance = TotalEarned;
+            _earningsSinceAcceptance = 0;
             RequestBanner(LocalizationDB.FormatT("Контракт принят: {0}", "Contract accepted: {0}", LocalizationDB.Tr(Contracts[index].TitleRu)));
             CheckCashObjective();
             return true;
@@ -919,7 +920,7 @@ namespace HowToVibeCoder.Core
         private void CheckCashObjective()
         {
             if ((ActiveContractIndex == 0 && SeatedCodersCount >= 2 && TotalEarned >= 450) ||
-                (ActiveContractIndex == 2 && TotalEarned - _earnedAtAcceptance >= 400)) CompleteContract();
+                (ActiveContractIndex == 2 && _earningsSinceAcceptance >= 400)) CompleteContract();
         }
 
         private void TickContract(float dt)
@@ -946,7 +947,7 @@ namespace HowToVibeCoder.Core
             ActiveContractIndex = -1;
             ActiveContractTimer = 0f;
             DefenseElapsed = 0f;
-            _earnedAtAcceptance = TotalEarned;
+            _earningsSinceAcceptance = 0;
         }
 
         public void OnCoderHandled(VibeCoderSpeciesDef species, bool sold)
@@ -986,7 +987,7 @@ namespace HowToVibeCoder.Core
         {
             int index = ActiveContractIndex;
             var passives = GetActivePassiveStats();
-            int reward = Mathf.Max(1, Mathf.RoundToInt(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier));
+            int reward = RoundPositivePayout(ComputeActivePayout(Contracts[index].BaseReward, true) * passives.ContractPayoutMultiplier);
             ClearActiveContract();
             CompletedMask |= 1 << index;
             CompletedContracts++;
@@ -1003,7 +1004,7 @@ namespace HowToVibeCoder.Core
             {
                 0 => LocalizationDB.FormatT("Столы {0}/2   Заработано ${1}/450", "Desks {0}/2   Earned ${1}/450", SeatedCodersCount, TotalEarned),
                 1 => LocalizationDB.FormatT("Кадр Rare+ при СБ <45   СБ {0:0}", "Rare+ coder at SEC <45   SEC {0:0}", SecurityLevel),
-                2 => LocalizationDB.FormatT("Крипто-бро или доход ${0}/400", "Crypto-Bro or earn ${0}/400", TotalEarned - _earnedAtAcceptance),
+                2 => LocalizationDB.FormatT("Крипто-бро или доход ${0}/400", "Crypto-Bro or earn ${0}/400", _earningsSinceAcceptance),
                 3 => InDefenseZone
                     ? LocalizationDB.FormatT("Оборона {0:0}/45 с", "Defense {0:0}/45s", DefenseElapsed)
                     : LocalizationDB.T("Иди к столам западного крыла", "Head to the West Wing desks"),
@@ -1052,14 +1053,15 @@ namespace HowToVibeCoder.Core
 
         public void StartNewShift(bool skipIntroComic = false)
         {
+            GameSaveSystem.CancelPendingLoad();
             if (HasStartedShift || CurrentFloor != 1)
             {
-                GameSaveSystem.CancelPendingLoad();
                 _newShiftAfterReload = skipIntroComic;
                 Time.timeScale = 1f;
                 UnityEngine.SceneManagement.SceneManager.LoadScene("Floor1_Entropic");
                 return;
             }
+            _newShiftAfterReload = null;
             HasStartedShift = true;
             ShiftTimer = 0f;
             HowToVibeCoder.Player.PlayerFPSController.Instance?.TeleportToEntranceSpawn();
@@ -1068,17 +1070,22 @@ namespace HowToVibeCoder.Core
 
         public void AddCash(int amount, string reason = null) => ChangeCash(amount, reason, earned: true);
 
+        private static int AddClamped(int balance, int amount) =>
+            (int)Math.Max(0L, Math.Min(int.MaxValue, (long)balance + amount));
+
         private void ChangeCash(int amount, string reason, bool earned)
         {
             if (amount == 0) return;
-            Cash = (int)Math.Max(0L, Math.Min(int.MaxValue, (long)Cash + amount));
+            Cash = AddClamped(Cash, amount);
             if (amount > 0)
             {
                 LastCashGainAmount = amount;
                 LastCashGainTime = Time.unscaledTime;
                 if (earned)
                 {
-                    TotalEarned = (int)Math.Min(int.MaxValue, (long)TotalEarned + amount);
+                    TotalEarned = AddClamped(TotalEarned, amount);
+                    if (ActiveContractIndex >= 0)
+                        _earningsSinceAcceptance = AddClamped(_earningsSinceAcceptance, amount);
                     OnCashEarned?.Invoke(amount, reason);
                     CheckCashObjective();
                 }
@@ -1184,8 +1191,8 @@ namespace HowToVibeCoder.Core
 
         public void AddPocketFrog(int dollarValue)
         {
-            PocketFrogCount++;
-            PocketFrogValue += Mathf.Max(1, dollarValue);
+            PocketFrogCount = AddClamped(PocketFrogCount, 1);
+            PocketFrogValue = AddClamped(PocketFrogValue, Mathf.Max(1, dollarValue));
             if (Onboarding == OnboardingStep.CatchFrogs) AdvanceOnboarding(OnboardingStep.DepositFrogs);
             TryTriggerStoryBeat(1 << 0, LocalizationDB.T(
                 "Герой: Опа, жирный жабыч! Прыгает как баг в пятницу — сдам в Баг-трекер на ресепшене за кэш!",
@@ -1194,7 +1201,8 @@ namespace HowToVibeCoder.Core
             OnEconomyChanged?.Invoke();
         }
 
-        public int PocketFrogPayout => PocketFrogValue + (PocketFrogCount >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
+        public int PocketFrogPayout => AddClamped(PocketFrogValue,
+            PocketFrogCount >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
 
         public int DepositPocketFrogs()
         {

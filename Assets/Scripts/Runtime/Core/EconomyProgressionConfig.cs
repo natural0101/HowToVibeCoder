@@ -285,9 +285,9 @@ namespace HowToVibeCoder.Core
 
         public static int ComputeSoftWipeRemainingCash(int currentCash, float retention)
         {
-            if (currentCash <= 0 || retention <= 0f) return 0;
+            if (currentCash <= 0 || float.IsNaN(retention) || retention <= 0f) return 0;
             if (retention >= 1f) return currentCash;
-            return Mathf.RoundToInt(currentCash * retention);
+            return (int)Math.Round(currentCash * (decimal)retention, MidpointRounding.ToEven);
         }
     }
 }
