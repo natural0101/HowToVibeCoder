@@ -1,7 +1,7 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
-using HowToVibeCoder.VFX;
 using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
@@ -22,6 +22,7 @@ namespace HowToVibeCoder.Floor2
         private float _scannerPhase, _scannerActivity;
         private Transform _magnet;
         private LineRenderer[] _coffeeStreams;
+        private ParticleSystem _steam;
         private Vector3 _magnetTarget;
         private Transform _promptProp;
         private Vector3 _promptRestPosition;
@@ -135,6 +136,72 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        internal Transform PromptSurface => _promptProp;
+
+        private void PlayKitchenSteam()
+        {
+            if (!_steam)
+            {
+                bool espresso = Kind == Floor2StationKind.Espresso;
+                var outlet = new GameObject("Kitchen steam").transform;
+                outlet.SetParent(transform, false);
+                if (espresso)
+                {
+                    var head = _coffeeStreams != null ? _coffeeStreams[0].transform : transform;
+                    outlet.position = head.TransformPoint(new Vector3(0f, .14f, .21f));
+                    outlet.rotation = Quaternion.LookRotation(Vector3.up + head.forward * .85f);
+                }
+                else
+                {
+                    // The station trigger is on the floor in front of the island, not on the oven.
+                    const string kitchen = "Floor2_ArchitecturalOverhaul/Zone_01_KitchenCoffeePoint/";
+                    var rebuiltOven = GameObject.Find(kitchen + "F2_KitchenVisuals/Island microwave");
+                    var oven = rebuiltOven ? rebuiltOven.transform : transform.parent?.Find("f2_microwave");
+                    Vector3 vent = rebuiltOven ? new Vector3(.33f, .24f, .046f) : new Vector3(.18f, .32f, .14f);
+                    outlet.position = oven ? oven.TransformPoint(vent) : transform.position + Vector3.up * 1.4f;
+                    outlet.rotation = Quaternion.LookRotation(Vector3.up + (oven ? oven.right : transform.right) * .75f);
+                }
+
+                _steam = outlet.gameObject.AddComponent<ParticleSystem>();
+                _steam.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = _steam.main;
+                main.playOnAwake = false;
+                main.loop = false;
+                main.duration = 1.15f;
+                main.maxParticles = 24;
+                main.scalingMode = ParticleSystemScalingMode.Shape;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(.65f, .95f);
+                main.startSpeed = espresso ? .23f : .45f;
+                main.startSize = espresso ? .075f : .14f;
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = espresso ? new Color(1f, .91f, .80f, .78f) : new Color(.90f, .97f, .92f, .82f);
+                var cone = _steam.shape;
+                cone.shapeType = ParticleSystemShapeType.Cone;
+                cone.radius = espresso ? .009f : .022f;
+                cone.angle = espresso ? 9f : 20f;
+                var emission = _steam.emission;
+                emission.rateOverTime = 0f;
+                short count = (short)(espresso ? 3 : 6);
+                emission.SetBursts(new[] { new ParticleSystem.Burst(0f, count, count, 3, espresso ? .45f : .22f) });
+                var noise = _steam.noise;
+                noise.enabled = true;
+                noise.strength = .065f;
+                noise.frequency = 1.3f;
+                var size = _steam.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, .55f, 1f, 2.2f));
+                var fade = _steam.colorOverLifetime;
+                fade.enabled = true;
+                var gradient = new Gradient();
+                gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(.3f, 0f), new GradientAlphaKey(1f, .18f), new GradientAlphaKey(0f, 1f) });
+                fade.color = gradient;
+                _steam.GetComponent<ParticleSystemRenderer>().sharedMaterial = BossOrdnance.Profile(0);
+            }
+            _steam.Play(false);
+        }
+
         internal void PlayPromptJitter()
         {
             if (!_promptProp) return;
@@ -156,6 +223,7 @@ namespace HowToVibeCoder.Floor2
 
         private void OnDisable()
         {
+            if (_steam) _steam.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (_promptProp && _jitterRemaining > 0f)
                 _promptProp.SetLocalPositionAndRotation(_promptRestPosition, _promptRestRotation);
             _jitterRemaining = 0f;
@@ -285,6 +353,7 @@ namespace HowToVibeCoder.Floor2
                     break;
                 case Floor2StationKind.Espresso:
                     _cooldown = 2.1f;
+                    PlayKitchenSteam();
                     gsm.RequestBanner(LocalizationDB.T("Эспрессо для дежурного. Чашку оставь под носиком.", "Espresso for the person on duty. Leave the cup under the spout.", "这杯浓缩给值班的人。请把杯子留在出液口下方。"), 3f);
                     break;
                 case Floor2StationKind.UpgradeTerminal:
@@ -313,7 +382,7 @@ namespace HowToVibeCoder.Floor2
                     foreach (var actor in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
                         if (Vector3.Distance(actor.transform.position, transform.position) < 12f || actor.Role == Floor2EmployeeRole.OfficeManager)
                             actor.ApplyCounter(Floor2Counter.Fish, transform.position);
-                    CombatJuiceVFX.Instance?.SpawnWaterSplash(transform.position + Vector3.up, Vector3.up);
+                    PlayKitchenSteam();
                     if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("water_splash", .6f);
                     _cooldown = 7f; break;
                 case Floor2StationKind.Foosball:
