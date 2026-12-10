@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
 {
-    public enum Floor2StationKind { Briefing, Intake, Archive, Interview, Coffee, FoodBait, Microwave, Foosball, Blanket, RingLight, BossStart, VerdictContain, VerdictRelease, Exit, UpgradeTerminal }
+    public enum Floor2StationKind { Briefing, Intake, Archive, Interview, Coffee, FoodBait, Microwave, Foosball, Blanket, RingLight, BossStart, VerdictContain, VerdictRelease, Exit, UpgradeTerminal, ArchivePrinter, ReviewBoard, Espresso }
     public sealed class Floor2InteractableStation : MonoBehaviour, IInteractable, IDamageable, IElectrifiable
     {
         public Floor2StationKind Kind;
@@ -14,9 +14,133 @@ namespace HowToVibeCoder.Floor2
         public Transform AimPivot;
         public Light Lamp;
         private float _cooldown, _flashRemaining, _lampRest;
+        private BoxCollider _detailCollider;
+        private Renderer _scanner;
+        private int _scannerSlot, _reviewCard = -1;
+        private MaterialPropertyBlock _scannerBlock;
+        private Transform _magnet;
+        private LineRenderer[] _coffeeStreams;
+        private Vector3 _magnetTarget;
+
+        internal static void BindOfficeDetails(UnityEngine.SceneManagement.Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name != "Floor2_ArchitecturalOverhaul") continue;
+                Bind(root.transform.Find("Zone_06_ArchivePrintServer/Archive_MFD"),
+                    Floor2StationKind.ArchivePrinter, "ScannerGreenBar");
+                Bind(root.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_Whiteboard"),
+                    Floor2StationKind.ReviewBoard, "AccentYellow");
+                Bind(root.transform.Find("Zone_01_KitchenCoffeePoint/Kitchen_EspressoAuto"),
+                    Floor2StationKind.Espresso, "Auto_Coffee");
+            }
+
+            static void Bind(Transform model, Floor2StationKind kind, string materialName)
+            {
+                if (!model) return;
+                var renderers = model.GetComponentsInChildren<MeshRenderer>();
+                if (renderers.Length == 0) return;
+                var bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+
+                // The authored whiteboard has a sibling collision proxy, not a child of its mesh.
+                var sibling = model.parent ? model.parent.Find(model.name + "_Col") : null;
+                var hit = sibling ? sibling.GetComponent<BoxCollider>() : null;
+                if (hit && hit.GetComponent<Floor2InteractableStation>()) return;
+                if (!hit && model.GetComponentInChildren<Floor2InteractableStation>()) return;
+                foreach (var renderer in renderers)
+                {
+                    var materials = renderer.sharedMaterials;
+                    int slot = System.Array.FindIndex(materials, m => m && m.name.StartsWith(materialName, System.StringComparison.Ordinal));
+                    if (slot < 0) continue;
+                    if (!hit)
+                    {
+                        // Keep the visual model and the original walkable geometry intact.
+                        var proxy = new GameObject(model.name + "_Interaction");
+                        proxy.transform.position = bounds.center;
+                        proxy.transform.SetParent(model, true);
+                        hit = proxy.AddComponent<BoxCollider>();
+                        hit.size = bounds.size;
+                        hit.isTrigger = true;
+                    }
+                    var station = hit.gameObject.AddComponent<Floor2InteractableStation>();
+                    station.Kind = kind;
+                    station.StationId = model.name;
+                    station._detailCollider = hit;
+                    station.ConfigureDetail(renderer, slot, materials[slot]);
+                    return;
+                }
+            }
+        }
+
+        private void ConfigureDetail(Renderer renderer, int slot, Material material)
+        {
+            if (Kind == Floor2StationKind.ArchivePrinter)
+            {
+                _scanner = renderer;
+                _scannerSlot = slot;
+                _scannerBlock = new MaterialPropertyBlock();
+            }
+            else if (Kind == Floor2StationKind.ReviewBoard)
+            {
+                // A coloured review magnet rests on the marker tray between sessions.
+                var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                marker.name = "Review magnet";
+                var collider = marker.GetComponent<Collider>();
+                collider.enabled = false;
+                Destroy(collider);
+                marker.GetComponent<MeshRenderer>().sharedMaterial = material;
+                _magnet = marker.transform;
+                _magnet.SetParent(renderer.transform, false);
+                _magnet.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                _magnet.localScale = new Vector3(.075f, .008f, .075f);
+                _magnet.localPosition = _magnetTarget = new Vector3(.55f, .925f, .044f);
+            }
+            else
+            {
+                // Twin outlets and the porcelain demitasse are already part of the authored mesh.
+                _coffeeStreams = new LineRenderer[2];
+                for (int i = 0; i < _coffeeStreams.Length; i++)
+                {
+                    var pour = new GameObject("Espresso pour").AddComponent<LineRenderer>();
+                    pour.transform.SetParent(renderer.transform, false);
+                    pour.useWorldSpace = false;
+                    pour.generateLightingData = true;
+                    pour.sharedMaterial = material;
+                    pour.positionCount = 2;
+                    float side = i == 0 ? -1f : 1f;
+                    pour.SetPosition(0, new Vector3(side * .031f, .207f, .186f));
+                    pour.SetPosition(1, new Vector3(side * .024f, .131f, .186f));
+                    pour.startWidth = .006f;
+                    pour.endWidth = .003f;
+                    pour.enabled = false;
+                    _coffeeStreams[i] = pour;
+                }
+            }
+        }
+
         private void Awake() { if (Lamp) _lampRest = Lamp.intensity; }
         private void Update()
         {
+            if (_detailCollider)
+            {
+                if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+                _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
+                if (_scanner)
+                {
+                    float wave = .5f + .5f * Mathf.Sin(Time.time * (_cooldown > 0f ? 12f : 1.6f));
+                    var color = new Color(.14f, 1f, .5f) * (_cooldown > 0f ? .8f + 2.4f * wave : .15f + .3f * wave);
+                    _scanner.GetPropertyBlock(_scannerBlock, _scannerSlot);
+                    _scannerBlock.SetColor("emissiveFactor", color);
+                    _scannerBlock.SetColor("_EmissionColor", color);
+                    _scanner.SetPropertyBlock(_scannerBlock, _scannerSlot);
+                }
+                if (_magnet) _magnet.localPosition = Vector3.MoveTowards(_magnet.localPosition, _magnetTarget, 3f * Time.deltaTime);
+                if (_coffeeStreams != null)
+                    foreach (var stream in _coffeeStreams)
+                        if (stream) stream.enabled = _cooldown > .22f;
+                return;
+            }
             if (_cooldown <= 0f) return;
             _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
             if (Kind != Floor2StationKind.RingLight || !Lamp) return;
@@ -28,10 +152,20 @@ namespace HowToVibeCoder.Floor2
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
+            if (_detailCollider)
+            {
+                var player = PlayerFPSController.Instance;
+                if (!player || !player.PlayerCamera) return false;
+                var eye = player.PlayerCamera.transform.position;
+                if ((_detailCollider.ClosestPoint(eye) - eye).sqrMagnitude > 2.5f * 2.5f) return false;
+            }
             return gsm && gsm.CurrentScreen == GameScreen.Playing && Floor2Director.Instance && _cooldown <= 0f;
         }
         public string GetPromptText() => Kind switch
         {
+            Floor2StationKind.ArchivePrinter => LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册"),
+            Floor2StationKind.ReviewBoard => LocalizationDB.T("[E] Отметить следующую карточку разбора", "[E] Mark the next review card", "[E] 标记下一张评审卡"),
+            Floor2StationKind.Espresso => LocalizationDB.T("[E] Сварить эспрессо", "[E] Pull an espresso", "[E] 萃取一杯浓缩咖啡"),
             Floor2StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
             Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing"),
             Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей онбординга", "[E] Submit onboarding bug-frogs"),
@@ -56,6 +190,29 @@ namespace HowToVibeCoder.Floor2
             var gsm = GameStateManager.Instance;
             switch (Kind)
             {
+                case Floor2StationKind.ArchivePrinter:
+                    string register = (director.CompletedNodes & 2) != 0
+                        ? LocalizationDB.T("Архивная копия: все три дела приняты.", "Archive copy: all three records filed.", "归档副本：三份档案均已入库。")
+                        : string.Format(LocalizationDB.T("Реестр кандидатов: к передаче в архив готово {0} из 3 дел.",
+                            "Candidate register: {0} of 3 records ready to file.", "候选人名册：3 份档案中有 {0} 份可归档。"), director.RecordCount);
+                    gsm.RequestBanner(register, 3f);
+                    _cooldown = 1.8f;
+                    break;
+                case Floor2StationKind.ReviewBoard:
+                    _reviewCard = (_reviewCard + 1) % 3;
+                    _magnetTarget = new Vector3(.55f * (1 - _reviewCard), 1.77f, .044f);
+                    gsm.RequestBanner(_reviewCard switch
+                    {
+                        0 => LocalizationDB.T("Записка коуча: «Кто опять поставил рыбу в микроволновку?»", "Coach’s note: “Who put fish in the microwave again?”", "教练便条：“谁又用微波炉热鱼了？”"),
+                        1 => LocalizationDB.T("Чемпион оставил счёт на доске: «Обыграешь меня — вернусь на встречу».", "The champion left the score on the board: “Beat me and I’ll come back to the meeting.”", "冠军在板上留了比分：“赢了我，我就回来开会。”"),
+                        _ => LocalizationDB.T("Записка лида: «Если разбор затянется, принесите плед».", "Design lead’s note: “If the review runs late, bring a blanket.”", "设计主管便条：“评审要是拖晚了，给我带条毯子。”")
+                    }, 4f);
+                    _cooldown = .65f;
+                    break;
+                case Floor2StationKind.Espresso:
+                    _cooldown = 2.1f;
+                    gsm.RequestBanner(LocalizationDB.T("Эспрессо для дежурного. Чашку оставь под носиком.", "Espresso for the person on duty. Leave the cup under the spout.", "这杯浓缩给值班的人。请把杯子留在出液口下方。"), 3f);
+                    break;
                 case Floor2StationKind.UpgradeTerminal:
                     if (director.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Арсенал закрыт на время боя.", "The arsenal is locked during combat.", "战斗期间军械库关闭。"), 3f); break; }
                     GameStateManager.Instance.SetScreen(GameScreen.Shop); break;
@@ -72,7 +229,7 @@ namespace HowToVibeCoder.Floor2
                     if (director.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Запас станции закрыт на время боя. Используй кофе, который уже взял.", "Station supplies are locked during combat. Use the coffee you already carry."), 3f); break; }
                     if (PlayerFPSController.Instance) PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth;
                     gsm.CoffeeCharges = gsm.MaxCoffeeCharges;
-                    StudioAudioSystem.Instance?.PlaySfx("coffee_sip", .8f);
+                    if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("coffee_sip", .8f);
                     _cooldown = 1f; break;
                 case Floor2StationKind.FoodBait:
                     gsm.BaitStock = Mathf.Max(3, gsm.BaitStock);
@@ -83,12 +240,14 @@ namespace HowToVibeCoder.Floor2
                         if (Vector3.Distance(actor.transform.position, transform.position) < 12f || actor.Role == Floor2EmployeeRole.OfficeManager)
                             actor.ApplyCounter(Floor2Counter.Fish, transform.position);
                     CombatJuiceVFX.Instance?.SpawnWaterSplash(transform.position + Vector3.up, Vector3.up);
-                    StudioAudioSystem.Instance?.PlaySfx("water_splash", .6f); _cooldown = 7f; break;
+                    if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("water_splash", .6f);
+                    _cooldown = 7f; break;
                 case Floor2StationKind.Foosball:
                     foreach (var actor in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
                         if (actor.Role == Floor2EmployeeRole.FoosballChampion && Vector3.Distance(actor.transform.position, transform.position) < 12f)
                             actor.ApplyCounter(Floor2Counter.Match, transform.position);
-                    StudioAudioSystem.Instance?.PlaySfx("galley_whack", .8f); _cooldown = 5f; break;
+                    if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("galley_whack", .8f);
+                    _cooldown = 5f; break;
                 case Floor2StationKind.Blanket:
                     foreach (var actor in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
                         if (Vector3.Distance(actor.transform.position, transform.position) < 4.5f) actor.ApplyCounter(Floor2Counter.Blanket, transform.position);
@@ -116,7 +275,7 @@ namespace HowToVibeCoder.Floor2
             if (boss && boss.Active && InFlashCone(pivot, boss.transform.position + Vector3.up * 1.8f)) boss.Flash(6f);
             _flashRemaining = .2f; _cooldown = 3f;
             if (Lamp) Lamp.intensity = _lampRest + 20f;
-            StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.5f);
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.5f);
         }
         private static bool InFlashCone(Transform pivot, Vector3 point)
         {
