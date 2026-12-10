@@ -880,6 +880,14 @@ namespace HowToVibeCoder.Editor
                 BuildDecoSconce(root, root.TransformPoint(new Vector3(lampX, 2.72f, surface)), normal, mats);
                 if (panels >= 4)
                     BuildDecoSconce(root, root.TransformPoint(new Vector3(-lampX - pitch * .53f, 2.72f, surface)), normal, mats);
+                // Only the two long partitions have a spare travertine panel over a lobby sofa.
+                bool westLounge = bay.zone == "west_atrium_partition" && face == 1;
+                bool eastLounge = bay.zone == "east_atrium_partition" && face == -1;
+                if (panels == 4 && (westLounge || eastLounge))
+                {
+                    var mount = root.TransformPoint(new Vector3(-pitch / 2, 2.15f, surface + face * .002f));
+                    BuildLoungeManifesto(root, mount, normal, eastLounge);
+                }
                 if (length > 4)
                 {
                     float artX = panels == 1 ? -1 : -lampX;
@@ -917,6 +925,42 @@ namespace HowToVibeCoder.Editor
             if (city) frame.transform.localScale = new Vector3(.75f, 1.47f, 1);
             BuildSign(parent, city ? "decal_poster_moscow_city" : "decal_poster_option",
                 city ? "ТЕХНО-СИТИ" : "РАБОТАЕМ ЗА ОПЦИОН", anchor + normal * .046f, yaw + 180, .8f, 1.10f, mats);
+        }
+
+        private static void BuildLoungeManifesto(Transform wall, Vector3 mount, Vector3 normal, bool promptEdition)
+        {
+            var frame = PlaceModel(wall, "prop_poster_frame", mount, Quaternion.LookRotation(normal).eulerAngles.y);
+            frame.name = promptEdition ? "Manifesto_Prompts" : "Manifesto_StockOptions";
+            if (!promptEdition) return; // The framed payroll print has its own RU/EN/ZH artwork.
+
+            // Same brass fillet and matboard, with a second broadside printed in midnight blue.
+            Floor1AAAUpgradeIngestor.ReplaceFinish(frame, "Poster_EditorialPrint", LobbyFinish("BookNavy"));
+            var paper = frame.transform;
+            var ivory = LobbyFinish("A4Paper");
+            FixtureBox(paper, "TabShadow", new Vector3(-.018f, .14f, .021f), new Vector3(.45f, .25f, .002f), LobbyFinish("BookTerra"));
+            FixtureBox(paper, "TabKey", new Vector3(0, .16f, .024f), new Vector3(.45f, .25f, .002f), ivory);
+
+            var font = OfficeSignageBuilder.LoadUnboundedPlateFont();
+            void PrintLine(string name, string copy, float y, float width, float height, float typeSize, Color32 ink)
+            {
+                var line = new GameObject(name, typeof(RectTransform)).AddComponent<TMPro.TextMeshPro>();
+                line.transform.SetParent(paper, false);
+                line.transform.localPosition = new Vector3(0, y, .028f);
+                line.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                line.rectTransform.sizeDelta = new Vector2(width, height);
+                line.font = font;
+                line.fontSizeMax = line.fontSize = typeSize;
+                line.fontSizeMin = .1f;
+                line.enableAutoSizing = true;
+                line.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                line.alignment = TMPro.TextAlignmentOptions.Center;
+                line.color = ink;
+                line.text = copy;
+                line.ForceMeshUpdate();
+            }
+            PrintLine("KeyLegend", "TAB", .16f, .37f, .19f, 1.8f, new Color32(32, 44, 58, 255));
+            PrintLine("TitleInscription", "ПИШИ КОД ПРОМПТАМИ", -.16f, .66f, .10f, .65f, new Color32(249, 235, 203, 255));
+            PrintLine("FooterInscription", "ДУМАТЬ ВРЕДНО - ЖМИ TAB!", -.34f, .63f, .07f, .40f, new Color32(226, 204, 172, 255));
         }
 
         private static void BuildCeilingLightCoves(Transform parent, float h, Dictionary<string, Material> mats)
@@ -1711,6 +1755,9 @@ namespace HowToVibeCoder.Editor
             var counter = sanctuary.transform.Find("f1_reception_desk");
             if (!counter) return; // The legacy tarot table has a different footprint and candle layout.
 
+            if (!sanctuary.transform.Find("ReceptionQueue"))
+                BuildReceptionQueue(sanctuary.transform, counter);
+
             // Preserve baked renderer bindings when patching a scene that is already dressed.
             if (!sanctuary.transform.Find("ReceptionIntakeFurniture"))
             {
@@ -1743,6 +1790,39 @@ namespace HowToVibeCoder.Editor
                 {
                     SetFixtureLight(light, .09f, .85f, 2850f);
                 }
+            }
+        }
+
+        private static void BuildReceptionQueue(Transform sanctuary, Transform counter)
+        {
+            var queue = FixtureRoot(sanctuary, "ReceptionQueue", counter.position, -counter.forward);
+            try
+            {
+                // A single short belt along the west wing, never across the approach to HR or coffee.
+                var steel = LobbyFinish("StainlessSteel");
+                var webbing = LobbyFinish("AcousticFeltDark");
+                const float x = -1.60f, runnerTop = .023f, nearZ = -2.04f, farZ = -.84f;
+                foreach (float z in new[] { nearZ, farZ })
+                {
+                    var foot = queue.TransformPoint(new Vector3(x, runnerTop, z));
+                    var post = PlaceStageProp(queue, "stanchion_belt", foot, queue.eulerAngles.y + 90f);
+                    post.name = "ReceptionStanchion";
+                    Floor1AAAUpgradeIngestor.ReplaceFinish(post, "Stanchion_Base", steel);
+                    Floor1AAAUpgradeIngestor.ReplaceFinish(post, "Stanchion_Steel", steel);
+                    Floor1AAAUpgradeIngestor.ReplaceFinish(post, "Stanchion_Yellow", webbing);
+                }
+                FixtureBox(queue, "RetractableWebbing", new Vector3(x, runnerTop + .89f, (nearZ + farZ) / 2),
+                    new Vector3(.006f, .050f, farZ - nearZ), webbing);
+
+                // The counter GLB already has a curved LED at its toe. Give it a grazing wash
+                // on the runner rather than drawing a second straight line across the bronze.
+                Area(queue, "ReceptionPlinthWash", queue.TransformPoint(new Vector3(0, .078f, -.51f)),
+                    (-queue.forward - .28f * queue.up).normalized, new Vector2(2.46f, .035f), WarmStrip, 4.5f, .95f);
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(queue.gameObject);
+                throw;
             }
         }
 
@@ -1977,7 +2057,7 @@ namespace HowToVibeCoder.Editor
         }
 
         private static void Area(Transform parent, string name, Vector3 center, Vector3 inward,
-            Vector2 size, Color color, float radiance)
+            Vector2 size, Color color, float radiance, float range = 38f)
         {
             var light = new GameObject(name).AddComponent<Light>();
             light.transform.SetParent(parent, false);
@@ -1988,7 +2068,7 @@ namespace HowToVibeCoder.Editor
             light.areaSize = size;
             light.color = color;
             light.intensity = radiance;
-            light.range = 38f;
+            light.range = range;
             light.shadows = LightShadows.Soft;
         }
 
@@ -2233,6 +2313,7 @@ namespace HowToVibeCoder.Editor
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
             if (prefab == null) return null;
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            Floor1AAAUpgradeIngestor.FinishPlanterRim(inst, assetPath);
             return inst;
         }
 
