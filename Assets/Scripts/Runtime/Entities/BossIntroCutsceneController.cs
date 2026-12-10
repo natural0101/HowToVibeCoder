@@ -41,6 +41,7 @@ namespace HowToVibeCoder.Entities
         private const float GrabConnectU = 0.065f;
         private const float ThrowWindupU = 0.165f;
         private const float ShoveImpactU = 0.195f;
+        private const float VisorCloseupFov = 40f;
         // Front of the glass, just before the camera near plane reaches the pane on the throw.
         private const float GlassImpactU = 0.226f;
         private const float FloorLandU = 0.270f;
@@ -234,6 +235,7 @@ namespace HowToVibeCoder.Entities
         private Image _flashOverlay;
         private Image _leftVignette;
         private Image _rightVignette;
+        private Text _bossTitleText;
         private Text _subtitleSpeakerText;
         private Text _subtitleLineText;
         private CanvasGroup _subtitleGroup;
@@ -283,6 +285,7 @@ namespace HowToVibeCoder.Entities
 
         private void RefreshOverlayFonts()
         {
+            if (_bossTitleText != null) _bossTitleText.font = LocalizationDB.GetDisplayFont();
             Font font = LocalizationDB.GetBodyFont();
             if (font == null) return;
             if (_subtitleSpeakerText != null) _subtitleSpeakerText.font = font;
@@ -1129,7 +1132,7 @@ namespace HowToVibeCoder.Entities
 
                 tgt = bossPos + new Vector3(-0.02f, Mathf.Lerp(1.88f, 2.26f, hoist), -0.10f);
                 rollRad = Mathf.Lerp(-0.08f, 0.105f, hoist) + Mathf.Sin(f * Mathf.PI * 2.2f) * 0.055f * sway;
-                fov = Mathf.Lerp(56f, 44f, hoist);
+                fov = Mathf.Lerp(56f, VisorCloseupFov, hoist);
             }
             else if (u < ShoveImpactU)
             {
@@ -1138,7 +1141,7 @@ namespace HowToVibeCoder.Entities
                 pos = Vector3.Lerp(liftedInAir, windupPull, f);
                 tgt = bossPos + Vector3.Lerp(new Vector3(-0.02f, 2.26f, -0.10f), new Vector3(0.06f, 2.24f, -0.05f), f);
                 rollRad = Mathf.Lerp(0.105f, 0.26f, f);
-                fov = Mathf.Lerp(44f, 52f, f);
+                fov = Mathf.Lerp(VisorCloseupFov, 52f, f);
             }
             else if (u < FloorLandU)
             {
@@ -1420,6 +1423,10 @@ namespace HowToVibeCoder.Entities
             string speaker = string.Empty;
             string line = string.Empty;
             float subAlpha = 0f;
+            // Hold the name on the collar close-up; clear it before the throw and the first boss line.
+            float titleAlpha = SmoothStep((u - GrabConnectU) / 0.015f)
+                * (1f - SmoothStep((u - ThrowWindupU) / (ShoveImpactU - ThrowWindupU)));
+            _bossTitleText.canvasRenderer.SetAlpha(titleAlpha);
 
             if (isRepair)
             {
@@ -1439,6 +1446,7 @@ namespace HowToVibeCoder.Entities
             else
             {
                 speaker = LocalizationDB.T("ИИ-АГЕНТ v0.1", "AI AGENT v0.1");
+                if (titleAlpha > 0f) _bossTitleText.text = speaker;
                 if (u < 0.28f)
                 {
                     subAlpha = 0f;
@@ -2104,6 +2112,9 @@ namespace HowToVibeCoder.Entities
             _topBar.pivot = new Vector2(0.5f, 1f);
             _topBar.anchoredPosition = Vector2.zero;
             _topBar.sizeDelta = new Vector2(0f, 0f);
+
+            _bossTitleText = CreateUiText(_topBar, "BossTitle", LocalizationDB.GetDisplayFont(), 40,
+                new Color32(224, 186, 114, 255), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(960f, 72f));
 
             var botImg = CreatePanelImage(_overlayRoot.transform, "LetterboxBottom", cinemaBlack);
             _bottomBar = botImg.rectTransform;
