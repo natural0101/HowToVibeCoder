@@ -10,11 +10,13 @@ namespace HowToVibeCoder.UI
         internal static readonly Color32 IdleSlotColor = new Color32(235, 241, 248, 7);
         internal static readonly Color32 SelectedSlotColor = new Color32(234, 196, 128, 36);
         internal static readonly Color32 SelectionColor = new Color32(245, 196, 116, 229);
-        internal static readonly Color32 NumberColor = new Color32(225, 230, 238, 240);
-        internal static readonly Color32 EmptyNumberColor = new Color32(210, 217, 226, 240);
-        internal static readonly Color32 SelectedNumberColor = new Color32(234, 196, 128, 255);
+        internal static readonly Color32 NumberColor = new Color32(248, 249, 246, 255);
+        internal static readonly Color32 EmptyNumberColor = new Color32(196, 204, 211, 255);
+        internal static readonly Color32 SelectedNumberColor = new Color32(38, 29, 21, 255);
+        private static readonly Color32 RaisedFace = new Color32(49, 59, 68, 255);
+        private static readonly Color32 PressedFace = new Color32(247, 204, 132, 255);
 
-        // Even two adjacent slots at peak fit the 76-unit pitch.
+        // Even two adjacent 84-unit slots at peak fit the 92-unit pitch.
         private const float RestScale = 1.035f;
         private const float PeakScale = 1.09f;
         private const float AttackTime = .065f;
@@ -24,6 +26,8 @@ namespace HowToVibeCoder.UI
         private bool _selected;
         private float _fromScale;
         private float _elapsed;
+        private Image _badgeFace;
+        private Shadow _badgeLip;
 
         internal static void Style(UnityEngine.UI.Image image, bool edge = false)
         {
@@ -45,6 +49,44 @@ namespace HowToVibeCoder.UI
                 image.gameObject.AddComponent<HotbarDockVisuals>();
         }
 
+        internal static void BindNumberBadge(Image frame, Text number)
+        {
+            var visuals = frame.GetComponent<HotbarDockVisuals>();
+            var face = new GameObject("NumberKeycap", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var faceRect = face.rectTransform;
+            faceRect.SetParent(frame.transform.parent, false);
+            faceRect.anchorMin = faceRect.anchorMax = faceRect.pivot = Vector2.up;
+            faceRect.sizeDelta = new Vector2(24f, 24f);
+            Style(face);
+            face.pixelsPerUnitMultiplier = 3f;
+            visuals._badgeFace = face;
+            visuals._badgeLip = face.gameObject.AddComponent<Shadow>();
+
+            var digit = number.rectTransform;
+            digit.SetParent(faceRect, false);
+            digit.anchorMin = Vector2.zero;
+            digit.anchorMax = Vector2.one;
+            digit.offsetMin = new Vector2(2f, 0f);
+            digit.offsetMax = new Vector2(-2f, 0f);
+            number.alignment = TextAnchor.MiddleCenter;
+            number.fontSize = 16;
+            number.lineSpacing = 1f;
+            var inkShadow = number.gameObject.AddComponent<Shadow>();
+            inkShadow.effectColor = new Color(0f, 0f, 0f, .22f);
+            inkShadow.effectDistance = new Vector2(0f, -.6f);
+            visuals.SetBadgePressed(frame.color.a > 0f);
+        }
+
+        private void SetBadgePressed(bool pressed)
+        {
+            if (!_badgeFace) return;
+            // Same footprint in both states: the face travels into its lip like a key.
+            _badgeFace.rectTransform.anchoredPosition = new Vector2(5f, pressed ? -7f : -5f);
+            _badgeFace.color = pressed ? PressedFace : RaisedFace;
+            _badgeLip.effectColor = pressed ? new Color32(112, 77, 42, 255) : new Color32(12, 17, 22, 255);
+            _badgeLip.effectDistance = new Vector2(0f, pressed ? -1f : -3f);
+        }
+
         protected override void OnEnable()
         {
             if (Application.isPlaying && graphic != null)
@@ -52,6 +94,7 @@ namespace HowToVibeCoder.UI
                 _slot = transform.parent;
                 _frameOpacity = graphic.color.a;
                 _selected = _frameOpacity > 0f;
+                SetBadgePressed(_selected);
                 _elapsed = AttackTime + SettleTime;
                 _slot.localScale = Vector3.one * (_selected ? RestScale : 1f);
             }
@@ -75,6 +118,7 @@ namespace HowToVibeCoder.UI
             if (selected != _selected)
             {
                 _selected = selected;
+                SetBadgePressed(selected);
                 _fromScale = _slot.localScale.x;
                 _elapsed = 0f;
             }
