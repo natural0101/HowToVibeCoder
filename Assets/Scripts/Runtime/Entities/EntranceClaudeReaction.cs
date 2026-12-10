@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
@@ -25,6 +27,54 @@ namespace HowToVibeCoder.Entities
         private float _nextAutoLineAt;
         private float _entranceVisibleTime;
         private int _inspectLineIndex;
+        private readonly List<(Renderer renderer, int slot, int emission, Color color, bool red)> _leds = new();
+        private MaterialPropertyBlock _ledBlock;
+        private float _scanEndsAt;
+        private float _lastCyan = -1f, _lastRed = -1f;
+
+        private void Start()
+        {
+            // Both guards and the two barricade halves are multi-material meshes.
+            int gltfEmission = Shader.PropertyToID("emissiveFactor");
+            int urpEmission = Shader.PropertyToID("_EmissionColor");
+            foreach (var renderer in GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var mat = slots[i];
+                    if (!mat) continue;
+                    bool red = mat.name.StartsWith("Mat_Beacon_Red", StringComparison.Ordinal);
+                    if (!red && !mat.name.StartsWith("Mat_Cyan_LED", StringComparison.Ordinal)) continue;
+                    int emission = mat.HasProperty(gltfEmission) ? gltfEmission : urpEmission;
+                    if (mat.HasProperty(emission))
+                        _leds.Add((renderer, i, emission, mat.GetColor(emission), red));
+                }
+            }
+            _ledBlock = new MaterialPropertyBlock();
+        }
+
+        private void UpdateKioskLeds(Vector3 visitor)
+        {
+            if (_leds.Count == 0) return;
+            // Steady cyan when approached; two short red denial flashes on inspection.
+            float near = Mathf.InverseLerp(6f, 2f, Vector3.Distance(visitor, transform.position));
+            float remaining = Mathf.Max(0f, _scanEndsAt - _playingElapsed);
+            float flash = Mathf.Max(Mathf.Clamp01((remaining - 0.31f) / 0.17f),
+                Mathf.Clamp01(1f - Mathf.Abs(remaining - 0.18f) / 0.12f));
+            float cyan = (0.50f + 0.85f * near) * (1f - 0.65f * flash);
+            float red = 0.40f + 2.4f * flash;
+            if (Mathf.Abs(cyan - _lastCyan) < 0.015f && Mathf.Abs(red - _lastRed) < 0.015f) return;
+            _lastCyan = cyan;
+            _lastRed = red;
+            foreach (var led in _leds)
+            {
+                if (!led.renderer) continue;
+                led.renderer.GetPropertyBlock(_ledBlock, led.slot);
+                _ledBlock.SetColor(led.emission, led.color * (led.red ? red : cyan));
+                led.renderer.SetPropertyBlock(_ledBlock, led.slot);
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void RegisterSceneHook()
@@ -69,7 +119,6 @@ namespace HowToVibeCoder.Entities
         {
             var gsm = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
-            if (_autoTriggered && _groundHallLineTriggered) return;
             if (gsm == null || gsm.CurrentScreen != GameScreen.Playing || player == null || !player.isActiveAndEnabled || player.IsDowned)
             {
                 _entranceVisibleTime = 0f;
@@ -78,6 +127,8 @@ namespace HowToVibeCoder.Entities
 
             float step = GameStateManager.UnscaledStep; // Same clock as the HUD banner.
             _playingElapsed += step;
+            UpdateKioskLeds(player.transform.position);
+            if (_autoTriggered && _groundHallLineTriggered) return;
 
             // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
             if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && _playingElapsed >= _nextAutoLineAt && player.transform.position.y < -2.0f)
@@ -101,6 +152,7 @@ namespace HowToVibeCoder.Entities
             if (_entranceVisibleTime < AutoTriggerDelaySeconds || _playingElapsed < _nextAutoLineAt) return;
 
             _autoTriggered = true;
+            _scanEndsAt = _playingElapsed + 0.50f;
             _nextAutoLineAt = _playingElapsed + EntranceBannerSeconds;
             PlayEntranceReaction(gsm);
         }
@@ -164,6 +216,7 @@ namespace HowToVibeCoder.Entities
             if (gsm == null || !CanInteract()) return;
 
             _autoTriggered = true;
+            _scanEndsAt = _playingElapsed + 0.50f;
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.82f, 0.96f + 0.08f * (_inspectLineIndex % 3));
 
             string line = (_inspectLineIndex % 3) switch

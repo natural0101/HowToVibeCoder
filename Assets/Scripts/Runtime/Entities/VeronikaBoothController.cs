@@ -30,6 +30,10 @@ namespace HowToVibeCoder.Entities
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private const float MaxVisitorYaw = 18f;
         private Transform _receptionBody;
+        private Animation _bodyAnimation;
+        private Transform _keyboard, _lowerSpine, _head, _leftHand, _rightHand, _leftIndexTip, _rightIndexTip;
+        private bool KeyboardAtCounter => _keyboard != null && _keyboard.parent == transform && _keyboard.gameObject.activeInHierarchy;
+        private float _typingWeight;
         private Quaternion _bodyRestRotation;
         private string _receptionClip;
         private bool _visitorAtCounter;
@@ -49,7 +53,24 @@ namespace HowToVibeCoder.Entities
             }
             Instance = this;
             _receptionBody = transform.Find("Veronika_AAA_Body");
-            if (_receptionBody != null) _bodyRestRotation = _receptionBody.localRotation;
+            if (_receptionBody != null)
+            {
+                _bodyRestRotation = _receptionBody.localRotation;
+                _keyboard = transform.Find("f1_keyboard_75");
+                _bodyAnimation = _receptionBody.GetComponentInChildren<Animation>(true);
+                foreach (var bone in _receptionBody.GetComponentsInChildren<Transform>(true))
+                {
+                    switch (bone.name)
+                    {
+                        case "spine_01": _lowerSpine = bone; break;
+                        case "Head": _head = bone; break;
+                        case "hand_l": _leftHand = bone; break;
+                        case "hand_r": _rightHand = bone; break;
+                        case "index_04_leaf_l": _leftIndexTip = bone; break;
+                        case "index_04_leaf_r": _rightIndexTip = bone; break;
+                    }
+                }
+            }
             if (LipSync == null) LipSync = GetComponentInChildren<VeronikaAudioLipSync>();
             if (LevelDesignStageConfig.HideAllCharacters)
             {
@@ -191,17 +212,74 @@ namespace HowToVibeCoder.Entities
                 Vector3 toVisitor = transform.InverseTransformDirection(player.transform.position - _receptionBody.position);
                 yaw = Mathf.Clamp(Mathf.Atan2(toVisitor.x, toVisitor.z) * Mathf.Rad2Deg, -MaxVisitorYaw, MaxVisitorYaw);
             }
-            Quaternion facing = Quaternion.Euler(0f, yaw, 0f) * _bodyRestRotation;
+            bool speaking = LipSync != null && LipSync.IsSpeaking;
+            // A short bout at the physical keyboard between longer waits at the counter.
+            bool typing = counterOpen && !_visitorAtCounter && !speaking && KeyboardAtCounter
+                && _leftHand != null && _rightHand != null && _leftIndexTip != null && _rightIndexTip != null
+                && Mathf.Repeat(_crystalPhase, 13.7f) < 4.2f;
+            _typingWeight = Mathf.MoveTowards(_typingWeight, typing ? 1f : 0f, dt * (typing ? 0.9f : 1.8f));
+            Quaternion facing = Quaternion.Euler(8f * _typingWeight, yaw, 0f) * _bodyRestRotation;
             _receptionBody.localRotation = Quaternion.Slerp(_receptionBody.localRotation, facing, 1f - Mathf.Exp(-4f * dt));
             if (!counterOpen) return;
 
-            string clip = _visitorAtCounter ? ReadyIdleClip : "idle_foldarms";
-            if (LipSync != null && LipSync.IsSpeaking) clip = "idle_talking";
+            string clip = _visitorAtCounter || _typingWeight > 0f ? ReadyIdleClip : "idle_foldarms";
+            if (speaking) clip = "idle_talking";
             if (_receptionClip == clip) return;
 
             // Crossfade the authored body clips only. The split-head rig owns its own gestures.
             AaaGlbMeshFixer.EnsureAnimationPlaying(_receptionBody.gameObject, clip);
             _receptionClip = clip;
+        }
+
+        private void LateUpdate()
+        {
+            // Legacy clips key these bones every frame. Layer only on that freshly sampled
+            // pose; the alternate split-head rig keeps its own breathing and speech gestures.
+            if (Time.deltaTime <= 0f || _bodyAnimation == null || !_bodyAnimation.isPlaying) return;
+            float t = _crystalPhase;
+            float breath = Mathf.Sin(t * 1.63f);
+            // The work shelf sits at 0.855 m: hinge at the waist to reach it, not by stretching the arms.
+            if (_lowerSpine != null)
+                _lowerSpine.rotation = Quaternion.AngleAxis(breath * 0.85f + 35f * _typingWeight, transform.right) * _lowerSpine.rotation;
+            if (_head != null && !_visitorAtCounter && (LipSync == null || !LipSync.IsSpeaking))
+            {
+                float glance = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(Mathf.Repeat(t, 9.2f) - 6.4f) / 1.3f);
+                float yaw = 8f * glance * (1f - _typingWeight);
+                float pitch = 9f * _typingWeight - breath * 0.5f;
+                _head.rotation = Quaternion.AngleAxis(yaw, transform.up) * Quaternion.AngleAxis(pitch, transform.right) * _head.rotation;
+            }
+            if (_typingWeight <= 0f || !KeyboardAtCounter) return;
+            ReachKeyboard(_leftHand, _leftIndexTip, Mathf.Max(0f, Mathf.Sin(t * 15f)));
+            ReachKeyboard(_rightHand, _rightIndexTip, Mathf.Max(0f, Mathf.Sin(t * 17f + 1.6f)));
+        }
+
+        private void ReachKeyboard(Transform hand, Transform fingertip, float keystroke)
+        {
+            if (hand == null || fingertip == null || hand.parent == null || hand.parent.parent == null) return;
+            Transform elbow = hand.parent;
+            Transform shoulder = elbow.parent;
+            float side = Mathf.Sign(Vector3.Dot(shoulder.position - _receptionBody.position, transform.right));
+            Vector3 key = _keyboard.position + transform.right * (side * 0.085f)
+                - transform.forward * 0.055f + transform.up * (0.05f - 0.012f * keystroke);
+            Vector3 wrist = key - (transform.forward - transform.up).normalized * Vector3.Distance(hand.position, fingertip.position);
+            Vector3 reach = wrist - shoulder.position;
+            float upper = Vector3.Distance(shoulder.position, elbow.position);
+            float lower = Vector3.Distance(elbow.position, hand.position);
+            if (upper < 0.01f || lower < 0.01f || reach.sqrMagnitude < 0.0001f) return;
+
+            // Keep a soft elbow when the far keys fall outside the arm span.
+            float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.008f);
+            Vector3 axis = reach.normalized;
+            float along = (upper * upper - lower * lower + length * length) / (2f * length);
+            Vector3 bend = Vector3.ProjectOnPlane(-transform.up + transform.right * (side * 0.32f), axis).normalized;
+            Vector3 toElbow = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+            Quaternion shoulderTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, toElbow);
+            shoulder.rotation = Quaternion.Slerp(Quaternion.identity, shoulderTurn, _typingWeight) * shoulder.rotation;
+            Vector3 reachableWrist = shoulder.position + axis * length;
+            Quaternion elbowTurn = Quaternion.FromToRotation(hand.position - elbow.position, reachableWrist - elbow.position);
+            elbow.rotation = Quaternion.Slerp(Quaternion.identity, elbowTurn, _typingWeight) * elbow.rotation;
+            Quaternion handTurn = Quaternion.FromToRotation(fingertip.position - hand.position, key - hand.position);
+            hand.rotation = Quaternion.Slerp(Quaternion.identity, handTurn, _typingWeight) * hand.rotation;
         }
 
         public bool CanInteract()
