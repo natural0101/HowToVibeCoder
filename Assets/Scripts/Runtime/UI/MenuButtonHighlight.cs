@@ -31,7 +31,8 @@ namespace HowToVibeCoder.UI
         RectTransform rt;
         Button btn;
 
-        private bool IsInteractable => btn == null || btn.interactable;
+        private bool IsInteractable => btn == null || btn.IsInteractable();
+        private bool UsesNativeTint => indieJuiceMode && btn && btn.transition == Selectable.Transition.ColorTint;
 
         public void ConfigureCalm(Color bg, Color fg)
         {
@@ -92,6 +93,7 @@ namespace HowToVibeCoder.UI
         {
             _hovered = false;
             _pressed = false;
+            if (UsesNativeTint) return;
             if (indieJuiceMode && rt != null)
             {
                 rt.localScale = baseScale;
@@ -119,6 +121,8 @@ namespace HowToVibeCoder.UI
 
         private void Update()
         {
+            // Dense panels use the Button's fade instead of moving the sticker or its hit area.
+            if (UsesNativeTint) return;
             float dt = Mathf.Clamp(GameStateManager.UnscaledStep, 0.001f, 0.05f);
             float t = 1f - Mathf.Exp(-18f * dt);
 

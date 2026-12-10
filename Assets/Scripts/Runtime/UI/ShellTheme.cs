@@ -53,12 +53,39 @@ namespace HowToVibeCoder.UI
             }
             foreach (var text in button.GetComponentsInChildren<Text>(true))
                 text.color = selected || !tab ? Ink : Muted;
-            button.transition = Selectable.Transition.None;
             if (!tab && !button.GetComponent<MenuButtonHighlight>())
             {
                 var highlight = button.gameObject.AddComponent<MenuButtonHighlight>();
                 highlight.ConfigureIndieJuice(0f);
             }
+            if ((tab || button.name.StartsWith("SkinWeaponPill_", StringComparison.Ordinal))
+                && button.transition == Selectable.Transition.None)
+                SetFocusTint(button);
+        }
+
+        public static void ConfigurePanelFocus(GameObject panel)
+        {
+            foreach (var control in panel.GetComponentsInChildren<Selectable>(true))
+            {
+                // Skin preview cards own their pointer feedback; folder tabs opt in via SetButton.
+                if (control is Button && control.transition == Selectable.Transition.None &&
+                    !control.GetComponent<MenuButtonHighlight>()) continue;
+                SetFocusTint(control);
+            }
+        }
+
+        private static void SetFocusTint(Selectable control)
+        {
+            var graphic = control.targetGraphic ? control.targetGraphic : control.GetComponent<Graphic>();
+            if (!graphic) return;
+            var colors = control.colors;
+            colors.highlightedColor = new Color32(255, 237, 211, 255);
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = new Color32(236, 210, 178, 255);
+            colors.fadeDuration = 0.12f;
+            control.targetGraphic = graphic;
+            control.colors = colors;
+            control.transition = Selectable.Transition.ColorTint;
         }
     }
 }

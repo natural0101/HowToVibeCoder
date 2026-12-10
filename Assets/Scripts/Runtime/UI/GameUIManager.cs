@@ -98,10 +98,13 @@ namespace HowToVibeCoder.UI
         private Text _hudStyleText;
         private GameObject _hudPagerPill;
         private Text _hudPagerText;
-        private GameObject _hudPromptRow;
-        private GameObject _hudPromptKeycap;
+        private RectTransform _hudPromptRow;
+        private RectTransform _hudPromptKeycap;
         private Text _hudPromptKeycapText;
         private Text _hudPromptText;
+        private string _hudPromptRawText;
+        private float _hudPromptWidthLimit;
+        private float _hudPromptScale;
         private Text _hudBannerText;
         private GameObject _hudBannerObj;
         private RectTransform _hudBannerRect;
@@ -259,6 +262,7 @@ namespace HowToVibeCoder.UI
         private GameScreen _settingsReturnScreen = GameScreen.MainMenu;
         private GameObject _mainMenuContinueBtnObj;
         private RectTransform _mainMenuLowerGroup;
+        private Button _pauseResumeButton;
         private Text _pauseSaveBtnLabel;
         private float _pauseSaveFeedbackTimer;
         private Text _coopStatusText;
@@ -503,6 +507,7 @@ namespace HowToVibeCoder.UI
             {
                 SelectWardrobeTab(0);
                 RefreshWardrobeUI();
+                _wardrobeTabBgs[0].GetComponent<Button>().Select();
             }
             else if (screen == GameScreen.Shop)
             {
@@ -533,10 +538,12 @@ namespace HowToVibeCoder.UI
                 }
                 SelectSettingsTab(_settingsTab);
                 RefreshVideoSettingsUI();
+                _settingsTabBgs[_settingsTab].GetComponent<Button>().Select();
             }
             else if (screen == GameScreen.Pause)
             {
                 RefreshPauseMeta();
+                _pauseResumeButton.Select();
             }
             else if (screen == GameScreen.Victory)
             {
@@ -812,6 +819,20 @@ namespace HowToVibeCoder.UI
             rt.anchoredPosition = pos;
             rt.sizeDelta = new Vector2(size, size);
             return img;
+        }
+
+        private static void FitLabelWithinCell(Text label, int minSize)
+        {
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = minSize;
+            label.resizeTextMaxSize = label.fontSize;
+        }
+
+        private static Font GetLocalizedReadoutFont()
+        {
+            return LocalizationDB.IsZh ? LocalizationDB.GetGameplayFont() : LocalizationDB.GetMonoFont();
         }
 
         private void AddIndieTapeStrip(Transform parent, string name, Vector2 pos, Vector2 anchor, float angleDeg, float width = 148f)
@@ -1342,7 +1363,7 @@ namespace HowToVibeCoder.UI
             // Bottom-right weapon + ammo readout
             _hudWeaponText = CreateIndieText(root.transform, "HudWeapon", "",
                 24, IndieCream, new Vector2(-38f, 32f), new Vector2(520f, 42f),
-                TextAnchor.MiddleRight, new Vector2(1f, 0f), new Vector2(1f, 0f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+                TextAnchor.MiddleRight, new Vector2(1f, 0f), new Vector2(1f, 0f), overrideFont: GetLocalizedReadoutFont(), heavy: true);
 
             // Top-left: SINGLE clean 2026 Indie dark-ink Objective Card (no stacked double boxes, no duplicate "Цель:")
             var objCard = CreateBox(root.transform, "ObjectiveCard", new Vector2(24f, -22f), new Vector2(436f, 118f),
@@ -1412,7 +1433,8 @@ namespace HowToVibeCoder.UI
             mOut.effectDistance = new Vector2(2f, -2f);
             _meters = CreateIndieText(_hudMetersPill.transform, "Metrics", "", 15, IndieAmber,
                 new Vector2(12f, 0f), new Vector2(336f, 30f), TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), overrideFont: GetLocalizedReadoutFont(), heavy: true);
+            FitLabelWithinCell(_meters, 12);
             _hudMetersPill.SetActive(false);
 
             // Top-right Style Rank + Cash Multiplier + TechDebt pill
@@ -1425,10 +1447,8 @@ namespace HowToVibeCoder.UI
             _hudStyleText = CreateIndieText(_hudStylePill.transform, "StyleText", "D  ×0.85", 15, IndieAmber,
                 new Vector2(0f, 0f), new Vector2(304f, 30f), TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
-            _hudStyleText.font = LocalizationDB.GetMonoFont();
-            _hudStyleText.resizeTextForBestFit = true;
-            _hudStyleText.resizeTextMinSize = 12;
-            _hudStyleText.resizeTextMaxSize = 15;
+            _hudStyleText.font = GetLocalizedReadoutFont();
+            FitLabelWithinCell(_hudStyleText, 12);
 
             // Top-right Pager [P] Cooldown pill (visible when Pager upgrade owned)
             _hudPagerPill = CreateBox(root.transform, "PagerCooldownPill", new Vector2(-24f, -66f), new Vector2(210f, 30f),
@@ -1437,9 +1457,9 @@ namespace HowToVibeCoder.UI
             var pgOut = _hudPagerPill.AddComponent<Outline>();
             pgOut.effectColor = IndieInk;
             pgOut.effectDistance = new Vector2(1.8f, -1.8f);
-            _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", "ПЕЙДЖЕР (P)", 13, IndieEmerald,
+            _hudPagerText = CreateIndieText(_hudPagerPill.transform, "PagerText", string.Empty, 13, IndieEmerald,
                 new Vector2(0f, 0f), new Vector2(194f, 24f), TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: GetLocalizedReadoutFont(), heavy: true);
             _hudPagerPill.SetActive(false);
 
             // Co-op HUD Teammate Strip + Local Voice Pill (STRICTLY hidden in Solo!)
@@ -1576,7 +1596,7 @@ namespace HowToVibeCoder.UI
 
             _hudConsumableHint = CreateIndieText(parent, "HudConsumableHint", "", 18, IndieCream,
                 new Vector2(30f, 104f), new Vector2(350f, 26f), TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.zero, overrideFont: LocalizationDB.GetMonoFont(), heavy: false);
+                Vector2.zero, Vector2.zero, heavy: false);
             _hudConsumableHint.raycastTarget = false;
             _hudConsumableHint.gameObject.SetActive(false);
 
@@ -1653,45 +1673,25 @@ namespace HowToVibeCoder.UI
 
         private void BuildInteractionPromptRow(Transform parent)
         {
-            _hudPromptRow = new GameObject("HudPromptRow");
-            _hudPromptRow.transform.SetParent(parent, false);
-            var rt = _hudPromptRow.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 188f);
-            _hudPromptRow.AddComponent<Image>().color = new Color32(23, 17, 20, 226);
-            var promptOut = _hudPromptRow.AddComponent<Outline>();
+            var bottom = new Vector2(0.5f, 0f);
+            var left = new Vector2(0f, 0.5f);
+            var row = CreateBox(parent, "HudPromptRow", new Vector2(0f, 188f), new Vector2(820f, 44f),
+                bottom, bottom, bottom, new Color32(23, 17, 20, 242));
+            _hudPromptRow = (RectTransform)row.transform;
+            row.GetComponent<Image>().raycastTarget = false;
+            var promptOut = row.AddComponent<Outline>();
             promptOut.effectColor = IndieInk;
             promptOut.effectDistance = new Vector2(2f, -2f);
-            var fit = _hudPromptRow.AddComponent<ContentSizeFitter>(); fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            rt.sizeDelta = new Vector2(820f, 44f);
 
-            var hlg = _hudPromptRow.AddComponent<HorizontalLayoutGroup>();
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.padding = new RectOffset(14, 14, 4, 4);
-            hlg.spacing = 10f;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = false;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = false;
-
-            _hudPromptKeycap = CreateKeycapBadge(_hudPromptRow.transform, "E", 32f, 30f, out _hudPromptKeycapText);
-            _hudPromptKeycap.AddComponent<LayoutElement>().preferredWidth = 32f;
-            _hudPromptKeycap.SetActive(false);
-
-            var txtGo = new GameObject("HudPromptText");
-            txtGo.transform.SetParent(_hudPromptRow.transform, false);
-            _hudPromptText = txtGo.AddComponent<Text>();
-            _hudPromptText.font = LocalizationDB.GetGameplayFont();
-            _hudPromptText.text = string.Empty;
-            _hudPromptText.fontSize = 22;
-            _hudPromptText.color = IndieCream;
-            _hudPromptText.alignment = TextAnchor.MiddleCenter;
-            _hudPromptText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _hudPromptText.verticalOverflow = VerticalWrapMode.Overflow;
-            _hudPromptText.raycastTarget = false;
-            _hudPromptText.rectTransform.sizeDelta = new Vector2(0f, 40f);
-
-            _hudPromptRow.SetActive(false);
+            var keycap = CreateKeycapBadge(_hudPromptRow, "E", 32f, 30f, out _hudPromptKeycapText);
+            _hudPromptKeycap = (RectTransform)keycap.transform;
+            _hudPromptKeycap.anchorMin = _hudPromptKeycap.anchorMax = _hudPromptKeycap.pivot = left;
+            StretchFull(_hudPromptKeycapText.rectTransform, 2f);
+            _hudPromptText = CreateIndieText(_hudPromptRow, "HudPromptText", string.Empty, 22, IndieCream,
+                Vector2.zero, Vector2.zero, TextAnchor.MiddleLeft, left, left, heavy: false);
+            _hudPromptText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _hudPromptRawText = null;
+            row.SetActive(false);
         }
 
         private void BuildBorderlessSoulsBossBar(Transform parent)
@@ -1961,8 +1961,6 @@ namespace HowToVibeCoder.UI
                     _slotNumberLabels[i].color = selectedSlot ? HotbarDockVisuals.SelectedNumberColor
                         : owned ? HotbarDockVisuals.NumberColor : HotbarDockVisuals.EmptyNumberColor;
             }
-            UpdateInteractionPrompt(player.CurrentPromptText);
-
             if (ws != null)
             {
                 string wName = ws.EquippedWeapon switch
@@ -1996,6 +1994,8 @@ namespace HowToVibeCoder.UI
 
             UpdateCoopHudStrip();
             UpdateDownedBanner(player);
+            UpdateInteractionPrompt(player.CurrentPromptText);
+            AlignHudPromptAndDownedBanner();
         }
 
         private static string GetCleanObjectiveCardText(GameStateManager gsm)
@@ -2148,7 +2148,7 @@ namespace HowToVibeCoder.UI
             _hudDownedTimerText = CreateIndieText(_hudDownedBannerObj.transform, "DownedTimer",
                 "", 18, IndieAmber, new Vector2(0f, 10f), new Vector2(820f, 28f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: true);
-            _hudDownedTimerText.font = LocalizationDB.GetMonoFont();
+            _hudDownedTimerText.font = GetLocalizedReadoutFont();
 
             _hudDownedBannerObj.SetActive(false);
         }
@@ -2301,35 +2301,63 @@ namespace HowToVibeCoder.UI
 
         private void UpdateInteractionPrompt(string rawPrompt)
         {
-            if (_hudPromptRow == null || _hudPromptText == null) return;
             if (string.IsNullOrWhiteSpace(rawPrompt))
             {
-                _hudPromptRow.SetActive(false);
+                _hudPromptRow.gameObject.SetActive(false);
                 return;
             }
 
-            _hudPromptRow.SetActive(true);
-            string trimmed = rawPrompt.Trim();
-            if (trimmed.StartsWith("[", StringComparison.Ordinal))
+            _hudPromptRow.gameObject.SetActive(true);
+            float widthLimit = Mathf.Min(820f, ((RectTransform)_hudPromptRow.parent).rect.width - 32f);
+            float scale = _canvas.scaleFactor;
+            if (rawPrompt == _hudPromptRawText && Mathf.Approximately(widthLimit, _hudPromptWidthLimit)
+                && Mathf.Approximately(scale, _hudPromptScale)) return;
+            _hudPromptRawText = rawPrompt;
+            _hudPromptWidthLimit = widthLimit;
+            _hudPromptScale = scale;
+
+            string body = rawPrompt.Trim();
+            string key = string.Empty;
+            int close = body.IndexOf(']');
+            if (body[0] == '[' && close > 1 && close <= 8)
             {
-                int closeIdx = trimmed.IndexOf(']');
-                if (closeIdx > 1 && closeIdx <= 8)
-                {
-                    string key = trimmed.Substring(1, closeIdx - 1).Trim();
-                    string rest = trimmed.Substring(closeIdx + 1).Trim();
-                    if (_hudPromptKeycap != null && _hudPromptKeycapText != null)
-                    {
-                        _hudPromptKeycap.SetActive(true);
-                        _hudPromptKeycapText.text = key;
-                        _hudPromptKeycap.GetComponent<LayoutElement>().preferredWidth = Mathf.Max(32f, 16f + key.Length * 11f);
-                    }
-                    _hudPromptText.text = rest;
-                    return;
-                }
+                key = body.Substring(1, close - 1).Trim();
+                if (key.Length > 0) body = body.Substring(close + 1).TrimStart();
             }
 
-            if (_hudPromptKeycap != null) _hudPromptKeycap.SetActive(false);
-            _hudPromptText.text = trimmed;
+            const float padding = 14f;
+            _hudPromptKeycap.gameObject.SetActive(key.Length > 0);
+            _hudPromptKeycapText.text = key;
+            float keyWidth = key.Length == 0 ? 0f : Mathf.Max(32f, Mathf.Ceil(_hudPromptKeycapText.preferredWidth) + 12f);
+            _hudPromptKeycap.sizeDelta = new Vector2(keyWidth, 30f);
+            _hudPromptKeycap.anchoredPosition = new Vector2(padding, 0f);
+
+            _hudPromptText.text = body;
+            float gap = key.Length > 0 && body.Length > 0 ? 10f : 0f;
+            float chromeWidth = padding * 2f + keyWidth + gap;
+            float textWidth = Mathf.Min(Mathf.Ceil(_hudPromptText.preferredWidth), Mathf.Max(1f, widthLimit - chromeWidth));
+            var textRect = _hudPromptText.rectTransform;
+            textRect.anchoredPosition = new Vector2(padding + keyWidth + gap, 0f);
+            textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, textWidth);
+            float textHeight = Mathf.Ceil(_hudPromptText.preferredHeight);
+            textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, textHeight);
+            _hudPromptRow.sizeDelta = new Vector2(chromeWidth + textWidth, Mathf.Max(44f, textHeight + 12f));
+        }
+
+        private void AlignHudPromptAndDownedBanner()
+        {
+            float top = _hudBannerObj.activeSelf ? _hudBannerRect.anchoredPosition.y + _hudBannerRect.rect.height : 0f;
+            if (_hudPromptRow.gameObject.activeSelf)
+            {
+                float bottom = Mathf.Max(188f, top + 12f);
+                _hudPromptRow.anchoredPosition = new Vector2(0f, bottom);
+                top = bottom + _hudPromptRow.rect.height;
+            }
+            if (_hudDownedBannerObj.activeSelf)
+            {
+                var downedRect = (RectTransform)_hudDownedBannerObj.transform;
+                downedRect.anchoredPosition = new Vector2(0f, Mathf.Max(242f, top + 10f));
+            }
         }
 
         private void UpdateBossBar()
@@ -2617,6 +2645,7 @@ namespace HowToVibeCoder.UI
 
             _wardrobeSkinsCountText = CreateIndieText(pageSkins.transform, "SkinsCount", "", 16, IndieMuted,
                 new Vector2(4f, -64f), new Vector2(640f, 26f), TextAnchor.MiddleLeft, heavy: true);
+            FitLabelWithinCell(_wardrobeSkinsCountText, 13);
 
             // Scrollable Kraft Tray for Skin Cards (exact 3 full visible rows + tactile vertical scrollbar!)
             var skinsTray = CreateIndieSliced(pageSkins.transform, "SkinsScrollTray", "indie_section_kraft.png", new Vector4(22, 26, 26, 22),
@@ -2681,6 +2710,7 @@ namespace HowToVibeCoder.UI
 
             SelectWardrobeTab(_wardrobeTab);
             RefreshWardrobeUI();
+            ShellTheme.ConfigurePanelFocus(root);
         }
 
         private void RefreshWardrobeShell()
@@ -2743,7 +2773,8 @@ namespace HowToVibeCoder.UI
             RefreshWardrobeShell();
         }
 
-        private sealed class WardrobeSkinCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        private sealed class WardrobeSkinCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+            ISelectHandler, IDeselectHandler
         {
             private Image _bgImage;
             private Image _frameImage;
@@ -2755,6 +2786,8 @@ namespace HowToVibeCoder.UI
             private int _previewSkinId;
             private int _equippedSkinId;
             private bool _isUnlocked;
+            private bool _hovered;
+            private bool _focused;
 
             public void Configure(
                 Image bgImage, Image frameImage,
@@ -2772,20 +2805,51 @@ namespace HowToVibeCoder.UI
                 _previewSkinId = previewSkinId;
                 _equippedSkinId = equippedSkinId;
                 _isUnlocked = isUnlocked;
+                _bgImage.color = _frameImage.color = Color.white;
+                SetTint(0f);
+            }
+
+            private void OnEnable()
+            {
+                if (_bgImage != null) SetTint(0f);
+            }
+
+            private void OnDisable()
+            {
+                _hovered = _focused = false;
+            }
+
+            private void SetTint(float duration)
+            {
+                bool active = _hovered || _focused;
+                _bgImage.CrossFadeColor(active ? _hoverBg : _baseBg, duration, true, true);
+                _frameImage.CrossFadeColor(active ? _hoverFrame : _baseFrame, duration, true, true);
+            }
+
+            public void OnSelect(BaseEventData eventData)
+            {
+                _focused = _isUnlocked;
+                SetTint(0.12f);
+            }
+
+            public void OnDeselect(BaseEventData eventData)
+            {
+                _focused = false;
+                SetTint(0.12f);
             }
 
             public void OnPointerEnter(PointerEventData eventData)
             {
-                if (_bgImage != null) _bgImage.color = _hoverBg;
-                if (_frameImage != null) _frameImage.color = _hoverFrame;
+                _hovered = true;
+                SetTint(0.12f);
                 if (_isUnlocked) StudioAudioSystem.Instance?.PlaySfx("ui_hover", 0.30f, 1.08f);
                 CharacterWardrobeStage.Instance?.ShowWeaponPreview(_weapon, _previewSkinId);
             }
 
             public void OnPointerExit(PointerEventData eventData)
             {
-                if (_bgImage != null) _bgImage.color = _baseBg;
-                if (_frameImage != null) _frameImage.color = _baseFrame;
+                _hovered = false;
+                SetTint(0.12f);
                 CharacterWardrobeStage.Instance?.ShowWeaponPreview(_weapon, _equippedSkinId);
             }
         }
@@ -2795,6 +2859,8 @@ namespace HowToVibeCoder.UI
             var gsm = GameStateManager.Instance;
             if (gsm == null || _wardrobeWeaponPillsRoot == null || _wardrobeSkinsGridRoot == null) return;
 
+            // Rebuilding replaces the actual Buttons. Keep navigation on the same item, not an inactive copy.
+            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             ClearChildren(_wardrobeWeaponPillsRoot);
             ClearChildren(_wardrobeSkinsGridRoot);
 
@@ -2813,7 +2879,7 @@ namespace HowToVibeCoder.UI
             {
                 int idx = i;
                 bool active = i == _wardrobeSkinWeaponIdx;
-                CreateIndieStickerButton(_wardrobeWeaponPillsRoot, $"SkinWeaponPill_{i}", shortNames[i],
+                var pill = CreateIndieStickerButton(_wardrobeWeaponPillsRoot, $"SkinWeaponPill_{i}", shortNames[i],
                     active ? "indie_btn_amber.png" : "indie_btn_cream.png",
                     active ? new Vector4(28, 38, 34, 28) : new Vector4(28, 36, 32, 28),
                     IndieInk, new Vector2(i * (pillW + pillGap), 0f), new Vector2(pillW, 52f),
@@ -2822,6 +2888,8 @@ namespace HowToVibeCoder.UI
                         _wardrobeSkinWeaponIdx = idx;
                         RebuildWardrobeWeaponSkinsUI();
                     }, fontSize: 17, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
+                if (selected && selected.transform.parent == _wardrobeWeaponPillsRoot && selected.name == pill.name)
+                    pill.Select();
             }
 
             WeaponType selectedWeapon = WardrobeSkinWeapons[Mathf.Clamp(_wardrobeSkinWeaponIdx, 0, WardrobeSkinWeapons.Length - 1)];
@@ -2966,16 +3034,16 @@ namespace HowToVibeCoder.UI
                         TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
                 }
 
-                // Live 3D weapon skin preview on hover (zero rotation, zero scale overlap!)
-                var hover = cardGo.AddComponent<WardrobeSkinCardHover>();
-                hover.Configure(cardBgImg, frameImg, baseBg, hoverBg, baseFrame, hoverFrame,
-                    selectedWeapon, skinId, equippedSkinId, isUnlocked);
-
                 var btn = cardGo.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 btn.interactable = isUnlocked;
+                var hover = cardGo.AddComponent<WardrobeSkinCardHover>();
+                hover.Configure(cardBgImg, frameImg, baseBg, hoverBg, baseFrame, hoverFrame,
+                    selectedWeapon, skinId, equippedSkinId, isUnlocked);
                 if (isUnlocked)
                 {
+                    if (selected && selected.transform.parent == _wardrobeSkinsGridRoot && selected.name == cardGo.name)
+                        btn.Select();
                     int capturedSkin = skinId;
                     btn.onClick.AddListener(() =>
                     {
@@ -4891,35 +4959,36 @@ namespace HowToVibeCoder.UI
             hdr.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.0f);
 
             // Roomy dark-ink telemetry pills (uppercase cohesive ExtraBold!)
-            var metaRow = CreateBox(card.transform, "PauseMetaRow", new Vector2(-4f, -106f), new Vector2(472f, 44f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Color.clear);
+            const float bx = 32f;
+            const float bw = 472f;
+            var metaRow = CreateBox(card.transform, "PauseMetaRow", new Vector2(bx, -106f), new Vector2(bw, 44f),
+                Vector2.up, Vector2.up, Vector2.up, Color.clear);
             metaRow.GetComponent<Image>().raycastTarget = false;
 
             var pillFloor = CreateIndieSliced(metaRow.transform, "PillFloor", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(0f, 0f), new Vector2(198f, 44f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, 0f), new Vector2(156f, 44f), Vector2.up, Vector2.up, Vector2.up);
             pillFloor.GetComponent<Image>().raycastTarget = false;
             _pauseFloorCellText = CreateIndieText(pillFloor.transform, "Lbl", FloorLabel(),
-                15, IndieCream, new Vector2(-2f, 2f), new Vector2(182f, 30f),
+                15, IndieCream, new Vector2(-2f, 2f), new Vector2(140f, 30f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
             var pillTime = CreateIndieSliced(metaRow.transform, "PillTime", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(204f, 0f), new Vector2(138f, 44f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(162f, 0f), new Vector2(138f, 44f), Vector2.up, Vector2.up, Vector2.up);
             pillTime.GetComponent<Image>().raycastTarget = false;
             _pauseTimeCellText = CreateIndieText(pillTime.transform, "Lbl", LocalizationDB.Format("СМЕНА {0:00}:{1:00}", 0, 0),
                 15, IndieAmber, new Vector2(-2f, 2f), new Vector2(124f, 30f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: GetLocalizedReadoutFont(), heavy: true);
 
             var pillCash = CreateIndieSliced(metaRow.transform, "PillCash", "indie_btn_ink.png", new Vector4(26, 32, 30, 26),
-                new Vector2(348f, 0f), new Vector2(124f, 44f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(306f, 0f), new Vector2(166f, 44f), Vector2.up, Vector2.up, Vector2.up);
             pillCash.GetComponent<Image>().raycastTarget = false;
             _pauseCashCellText = CreateIndieText(pillCash.transform, "Lbl", LocalizationDB.Format("КАССА ${0}", 0),
-                15, new Color32(108, 236, 146, 255), new Vector2(-2f, 2f), new Vector2(110f, 30f),
-                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: LocalizationDB.GetMonoFont(), heavy: true);
+                15, new Color32(108, 236, 146, 255), new Vector2(-2f, 2f), new Vector2(152f, 30f),
+                TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), overrideFont: GetLocalizedReadoutFont(), heavy: true);
+            FitLabelWithinCell(_pauseCashCellText, 12);
 
-            float bx = 36f;
-            float bw = 462f;
             float y = -168f;
-            CreateIndieStickerButton(card.transform, "Btn_Resume",
+            _pauseResumeButton = CreateIndieStickerButton(card.transform, "Btn_Resume",
                 LocalizationDB.T("ПРОДОЛЖИТЬ", "RESUME"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
                 new Vector2(bx, y), new Vector2(bw, 72f),
@@ -4970,6 +5039,7 @@ namespace HowToVibeCoder.UI
                 new Vector2(bx, y), new Vector2(bw, 64f),
                 () => GameStateManager.Instance?.SetScreen(GameScreen.MainMenu),
                 iconFile: "indie_icon_exit.png", fontSize: 21, tiltDeg: -0.6f, align: TextAnchor.MiddleLeft);
+            ShellTheme.ConfigurePanelFocus(root);
         }
 
         private void RefreshPauseMeta()
@@ -5131,7 +5201,7 @@ namespace HowToVibeCoder.UI
 
             // Bold crimson corner close [X] sticker button
             var closeGo = CreateIndieSliced(holder.transform, "CloseXSticker", "indie_btn_crimson.png", new Vector4(28, 36, 32, 28),
-                new Vector2(944f, -48f), new Vector2(68f, 68f), Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
+                new Vector2(932f, -48f), new Vector2(68f, 68f), Vector2.up, Vector2.up, new Vector2(0.5f, 0.5f));
             CreateIndieIcon(closeGo.transform, "CloseIcon", "indie_icon_close.png", new Vector2(-3f, 3f), 26f,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             var closeBtn = closeGo.AddComponent<Button>();
@@ -5393,6 +5463,7 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("Статус: Одиночная смена", "Status: Solo Shift"),
                 20, IndieCream, new Vector2(54f, 3f), new Vector2(760f, 36f), TextAnchor.MiddleLeft,
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), heavy: true);
+            FitLabelWithinCell(_coopStatusText, 14);
 
             CreateIndieStickerButton(hostCard.transform, "HostLanBtn",
                 LocalizationDB.T("Открыть лобби (Steam / LAN)", "Open Co-op Lobby (Steam / LAN)", "打开联机大厅 (Steam / LAN)"),
@@ -5450,6 +5521,7 @@ namespace HowToVibeCoder.UI
 
             SelectSettingsTab(_settingsTab);
             RefreshVideoSettingsUI();
+            ShellTheme.ConfigurePanelFocus(root);
         }
 
         // ============================================================
@@ -6574,9 +6646,10 @@ namespace HowToVibeCoder.UI
                 float finalTextW = Mathf.Clamp(singleLineW, 200f, maxTextW);
                 textRt.sizeDelta = new Vector2(finalTextW, 44f);
                 float wrappedH = _hudBannerText.preferredHeight;
-                float finalTextH = Mathf.Clamp(wrappedH, 28f, 112f);
+                float finalTextH = Mathf.Max(28f, Mathf.Ceil(wrappedH));
                 textRt.sizeDelta = new Vector2(finalTextW, finalTextH);
                 _hudBannerRect.sizeDelta = new Vector2(finalTextW + padX * 2f, finalTextH + padY * 2f);
+                AlignHudPromptAndDownedBanner();
             }
 
             _bannerTimer = Mathf.Max(1.2f, duration);
