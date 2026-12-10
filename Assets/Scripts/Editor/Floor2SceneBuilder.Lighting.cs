@@ -20,31 +20,35 @@ namespace HowToVibeCoder.Editor
 
             // These are pools on the floor, not emitter positions. The first eight retain
             // their key indices for SceneShadowBudget; the others only receive diffuse fill.
-            const int arenaKey=6,keyCount=8;
+            const int arenaKey=6,keyCount=8,loungeTable=14,conferenceTable=15;
             var floorTargets=new[]{
                 new Vector2(-12,10),new Vector2(-21,11),new Vector2(13,9),new Vector2(13,-6),
                 new Vector2(-19,-9),new Vector2(19,-16),new Vector2(0,-15),new Vector2(-1,15),
                 new Vector2(-18,-19),new Vector2(-13,-2),new Vector2(-13,21),new Vector2(13,21),
-                new Vector2(20,5),new Vector2(20,-3),new Vector2(2,3),new Vector2(-1,-5)
+                new Vector2(20,5),new Vector2(20,-3),new Vector2(7.1f,5.14f),new Vector2(6.9f,-4.5f)
             };
             for(int i=0;i<floorTargets.Length;i++)
             {
                 var target=new Vector3(floorTargets[i].x,0,floorTargets[i].y);
+                bool meeting=i==loungeTable || i==conferenceTable;
                 // The arena has an emissive ring on the fixed slab, not on the moving lid.
                 var fixture=i==arenaKey ? _architecture.Find("f2_hatch_ceiling_panel") : NearestCeilingStrip(target);
                 if(!fixture)throw new System.InvalidOperationException("Missing Floor 2 light fixture for "+target);
                 var source=fixture.TransformPoint(i==arenaKey ? new Vector3(2.19f,-.14f,0) : Vector3.down*.06f);
                 var bounce=new GameObject("Floor2_CeilingFill").AddComponent<Light>();
                 bounce.transform.SetParent(fixture,false);
-                bounce.transform.position=Vector3.Lerp(target,source,2.6f/source.y);
-                bounce.type=LightType.Point;bounce.color=new Color(1,.98f,.95f);
-                bounce.intensity=.35f;bounce.range=9f;bounce.shadows=LightShadows.None;
+                // Keep the table fills inside the rooms, not across the glass at the nearest strip.
+                bounce.transform.position=meeting ? target+Vector3.up*2.6f : Vector3.Lerp(target,source,2.6f/source.y);
+                bounce.type=LightType.Point;
+                bounce.color=meeting || i==arenaKey ? new Color(1,.86f,.69f) : new Color(1,.98f,.95f);
+                bounce.intensity=meeting ? .85f : .35f;bounce.range=meeting ? 5.5f : 9f;bounce.shadows=LightShadows.None;
                 if(i>=keyCount)continue;
                 var light=new GameObject("Floor2_InteriorKey_"+i).AddComponent<Light>();
                 light.transform.SetParent(fixture,false);
                 light.transform.SetPositionAndRotation(source,Quaternion.FromToRotation(Vector3.forward,target-source));
                 light.type=LightType.Spot;light.spotAngle=92;light.innerSpotAngle=62;
-                light.range=9;light.intensity=14f;light.color=new Color(1,.95f,.85f);
+                light.range=9;light.intensity=14f;
+                light.color=i==arenaKey ? new Color(1,.83f,.63f) : new Color(1,.95f,.85f);
                 light.shadows=LightShadows.Soft;light.shadowStrength=.65f;
                 light.shadowBias=.035f;light.shadowNormalBias=.14f;
                 light.GetUniversalAdditionalLightData().usePipelineSettings=false;

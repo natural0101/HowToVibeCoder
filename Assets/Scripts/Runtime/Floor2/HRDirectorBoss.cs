@@ -43,6 +43,8 @@ namespace HowToVibeCoder.Floor2
         private int _attackIndex;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
+        private Light _phaseGlow;
+        private MaterialPropertyBlock _auraBlock;
         private string _introBannerText;
         private void Start() => Initialize();
         private void Initialize()
@@ -74,6 +76,17 @@ namespace HowToVibeCoder.Floor2
                 line.enabled = false;
                 _tellLines[i] = line;
             }
+            if (VisualRoot)
+            {
+                var glow = new GameObject("Max hover underglow");
+                glow.transform.SetParent(VisualRoot, false);
+                glow.transform.localPosition = Vector3.up * .32f;
+                _phaseGlow = glow.AddComponent<Light>();
+                _phaseGlow.type = LightType.Point;
+                _phaseGlow.shadows = LightShadows.None;
+                _phaseGlow.enabled = false;
+                _auraBlock = new MaterialPropertyBlock();
+            }
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
             RestoreMonitors(MonitorHealth);
             if (CeilingHatch && !Active && !Defeated) Park();
@@ -82,11 +95,44 @@ namespace HowToVibeCoder.Floor2
         {
             if (Active || Defeated) return;
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
+            ApplyPhaseAura();
             AnimateEntrance();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
             _introBannerText=LocalizationDB.T("МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!", "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!");
             GameStateManager.Instance?.RequestBanner(_introBannerText, _intro);
         }
+        private void ApplyPhaseAura()
+        {
+            if (!_phaseGlow) return;
+            int wings = MonitorsRemaining;
+            Color tint = wings switch
+            {
+                3 => new Color(.18f, .8f, 1f),
+                2 => new Color(1f, .58f, .12f),
+                1 => new Color(1f, .16f, .06f),
+                _ => Color.black
+            };
+            // The pool contracts with each lost wing; the grounded chair has no hover power.
+            _phaseGlow.color = tint;
+            _phaseGlow.range = 1.2f + .7f * wings;
+            _phaseGlow.intensity = .8f + .4f * wings;
+            _phaseGlow.enabled = wings > 0;
+            foreach (var renderer in VisualRoot.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var material = slots[i];
+                    if (!material || !material.name.StartsWith("Warm white diffuser", StringComparison.Ordinal)) continue;
+                    string emission = material.HasProperty("emissiveFactor") ? "emissiveFactor" : "_EmissionColor";
+                    if (!material.HasProperty(emission)) continue;
+                    renderer.GetPropertyBlock(_auraBlock, i);
+                    _auraBlock.SetColor(emission, tint * 2f);
+                    renderer.SetPropertyBlock(_auraBlock, i);
+                }
+            }
+        }
+
         private void Update()
         {
             if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
@@ -279,6 +325,7 @@ namespace HowToVibeCoder.Floor2
             if (MonitorHealth[index] == 0)
             {
                 if (_wings[index]) _wings[index].gameObject.SetActive(false);
+                ApplyPhaseAura();
                 StudioAudioSystem.Instance?.PlaySfx("glass_break", .85f);
                 PlayerFPSController.Instance?.AddCameraShake(.18f);
                 PlayerFPSController.Instance?.TriggerHitstop(.04f);
@@ -327,8 +374,13 @@ namespace HowToVibeCoder.Floor2
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
+        private void OnEnable()
+        {
+            if (Active) ApplyPhaseAura();
+        }
         private void OnDisable()
         {
+            if (_phaseGlow) _phaseGlow.enabled = false;
             if (Active) Floor2Projectile.ClearFrom(gameObject);
             CancelWindup();
             ClearIntroBanner();
@@ -387,6 +439,7 @@ namespace HowToVibeCoder.Floor2
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             ResetAttackState();
             RestoreMonitors(saved.Monitors);
+            if (Active) ApplyPhaseAura();
             // Only the visual changes height. A missing legacy position must not strand Max outside the gates.
             Vector3 position = saved.Position;
             position.y = _center.y;
