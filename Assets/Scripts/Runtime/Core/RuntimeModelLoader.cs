@@ -114,72 +114,60 @@ namespace HowToVibeCoder.Core
         /// </summary>
         public static GameObject TryInstantiateModel(string subFolder, string assetName, Transform parent)
         {
-            if (!TryNormalizeLocation(ref subFolder, ref assetName)) return null;
-            string cleanName = GameAssetRegistry.NormalizeModelKey(assetName);
-            if (cleanName.Length == 0 || cleanName.EndsWith("/", StringComparison.Ordinal)) return null;
-
+            if (!TryNormalizeModelLocation(ref subFolder, ref assetName)) return null;
             HashSet<GameObject> rejected = null;
-            GameObject TryCandidate(GameObject prefab)
+            foreach (var candidate in ModelCandidates(subFolder, assetName, includeLoose: false))
             {
-                if (prefab == null || (rejected != null && rejected.Contains(prefab))) return null;
-                GameObject instance = null;
-                bool ready = false;
-                try
-                {
-                    instance = UnityEngine.Object.Instantiate(prefab, parent, false);
-                    instance.name = Path.GetFileName(cleanName);
-                    instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                    instance.transform.localScale = Vector3.one;
-                    ready = AaaGlbMeshFixer.TryPrepareModel(instance);
-                    if (ready) return instance;
-                    Debug.LogWarning($"[RuntimeModelLoader] Rejected incomplete model: {subFolder}/{cleanName}", prefab);
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning($"[RuntimeModelLoader] Could not instantiate {subFolder}/{cleanName}: {ex.Message}", prefab);
-                }
-                finally
-                {
-                    if (!ready && instance != null) DiscardInstance(instance);
-                }
-                (rejected ??= new HashSet<GameObject>()).Add(prefab);
-                return null;
+                var model = TryInstantiatePrefab(candidate.prefab, assetName, parent, ref rejected);
+                if (model != null) return model;
             }
+            return null;
+        }
 
-            var registry = GameAssetRegistry.Instance;
-            if (registry != null)
+        private static GameObject TryInstantiatePrefab(GameObject prefab, string key, Transform parent, ref HashSet<GameObject> rejected)
+        {
+            if (prefab == null || (rejected != null && rejected.Contains(prefab))) return null;
+            GameObject instance = null;
+            bool ready = false;
+            try
             {
-                var prefab = registry.GetModelForRepair(subFolder, cleanName);
-                if (prefab != null)
-                {
-                    var model = TryCandidate(prefab) ?? TryCandidate(registry.GetModelForRepair(subFolder, cleanName, prefab));
-                    if (model != null) return model;
-                }
+                instance = UnityEngine.Object.Instantiate(prefab, parent, false);
+                instance.name = Path.GetFileName(key);
+                instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                instance.transform.localScale = Vector3.one;
+                ready = AaaGlbMeshFixer.TryPrepareModel(instance);
+                if (ready) return instance;
+                Debug.LogWarning($"[RuntimeModelLoader] Rejected incomplete model: {key}", prefab);
             }
-
-            if (subFolder.Length != 0)
+            catch (Exception ex)
             {
-                var scoped = TryCandidate(Resources.Load<GameObject>($"Models/{subFolder}/{cleanName}"));
-                if (scoped != null) return scoped;
+                Debug.LogWarning($"[RuntimeModelLoader] Could not instantiate {key}: {ex.Message}", prefab);
             }
-            return TryCandidate(Resources.Load<GameObject>($"Models/{cleanName}"));
+            finally
+            {
+                if (!ready && instance != null) DiscardInstance(instance);
+            }
+            (rejected ??= new HashSet<GameObject>()).Add(prefab);
+            return null;
         }
 
         /// <summary>Also tries loose GLBs from disk, keeping partial imports out of the visible hierarchy.</summary>
         public static async Task<GameObject> TryInstantiateModelAsync(string subFolder, string assetName, Transform parent)
         {
-            var imported = TryInstantiateModel(subFolder, assetName, parent);
-            if (imported != null) return imported;
-            if (!TryNormalizeLocation(ref subFolder, ref assetName)) return null;
-            string key = GameAssetRegistry.NormalizeModelKey(assetName);
-            if (key.Length == 0 || key.EndsWith("/", StringComparison.Ordinal)) return null;
-
+            if (!TryNormalizeModelLocation(ref subFolder, ref assetName)) return null;
+            HashSet<GameObject> rejected = null;
             bool needsParent = parent != null;
-            foreach (string path in ModelPaths(subFolder, key + ".glb"))
+            foreach (var candidate in ModelCandidates(subFolder, assetName, includeLoose: true))
             {
                 if (needsParent && parent == null) return null;
-                if (!File.Exists(path)) continue;
-                var holder = new GameObject(Path.GetFileName(key));
+                if (candidate.path == null)
+                {
+                    var model = TryInstantiatePrefab(candidate.prefab, assetName, parent, ref rejected);
+                    if (model != null) return model;
+                    continue;
+                }
+                string path = candidate.path;
+                var holder = new GameObject(Path.GetFileName(assetName));
                 var gltf = holder.AddComponent<GLTFast.GltfAsset>();
                 gltf.LoadOnStartup = false;
                 holder.SetActive(false);
@@ -234,22 +222,51 @@ namespace HowToVibeCoder.Core
         public static string FindGlbPath(string subFolder, string fileName)
         {
             if (!TryNormalizeLocation(ref subFolder, ref fileName)) return null;
-            foreach (string path in ModelPaths(subFolder, fileName))
-            {
-                if (File.Exists(path)) return path;
-            }
+            foreach (string location in ModelLocations(subFolder, fileName))
+                foreach (string path in ModelPaths(location))
+                    if (File.Exists(path)) return path;
             return null;
         }
 
-        private static IEnumerable<string> ModelPaths(string subFolder, string fileName)
+        private static IEnumerable<(GameObject prefab, string path)> ModelCandidates(string folder, string key, bool includeLoose)
         {
-            if (subFolder.Length != 0)
+            var registry = GameAssetRegistry.Instance;
+            // Exhaust each requested location before considering a legacy short-name alias.
+            foreach (string location in ModelLocations(folder, key))
             {
-                yield return Path.Combine(Application.streamingAssetsPath, "Models", subFolder, fileName);
-                yield return Path.Combine(Application.dataPath, "Models", subFolder, fileName);
+                var prefab = registry != null ? registry.GetModelForRepair(location) : null;
+                if (prefab != null) yield return (prefab, null);
+                var resource = Resources.Load<GameObject>("Models/" + location);
+                if (resource != null) yield return (resource, null);
+                if (!includeLoose) continue;
+                foreach (string path in ModelPaths(location + ".glb"))
+                    if (File.Exists(path)) yield return (null, path);
             }
-            yield return Path.Combine(Application.streamingAssetsPath, "Models", fileName);
-            yield return Path.Combine(Application.dataPath, "Models", fileName);
+            if (registry != null && key.IndexOf('/') >= 0)
+            {
+                var alias = registry.GetModelForRepair(Path.GetFileName(key));
+                if (alias != null) yield return (alias, null);
+            }
+        }
+
+        private static IEnumerable<string> ModelLocations(string folder, string key)
+        {
+            if (folder.Length != 0) yield return folder + "/" + key;
+            yield return key;
+        }
+
+        private static IEnumerable<string> ModelPaths(string location)
+        {
+            yield return Path.Combine(Application.streamingAssetsPath, "Models", location);
+            yield return Path.Combine(Application.dataPath, "Models", location);
+        }
+
+        private static bool TryNormalizeModelLocation(ref string folder, ref string fileName)
+        {
+            if (!TryNormalizeLocation(ref folder, ref fileName)) return false;
+            fileName = GameAssetRegistry.NormalizeModelKey(fileName);
+            string leaf = Path.GetFileName(fileName);
+            return leaf.Length != 0 && leaf != "." && leaf != "..";
         }
 
         private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
