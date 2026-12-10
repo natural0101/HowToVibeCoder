@@ -128,6 +128,7 @@ namespace HowToVibeCoder.Progression
         private readonly Dictionary<int, InteractiveLockState> _weldedDoors = new Dictionary<int, InteractiveLockState>();
         private readonly Dictionary<int, InteractiveLockState> _electrifiedTurnstiles = new Dictionary<int, InteractiveLockState>();
         private readonly Dictionary<int, float> _wetShockedTargets = new Dictionary<int, float>();
+        private readonly HashSet<int> _wetCapturesThisThrow = new HashSet<int>();
         private readonly Dictionary<VibeCoderNPC, float> _baseNpcMoveSpeeds = new Dictionary<VibeCoderNPC, float>();
         private readonly HashSet<VibeCoderNPC> _slowedThisTick = new HashSet<VibeCoderNPC>();
         private float _zoneEffectTickTimer;
@@ -185,6 +186,7 @@ namespace HowToVibeCoder.Progression
             _baseNpcMoveSpeeds.Clear();
             _slowedThisTick.Clear();
             _wetShockedTargets.Clear();
+            _wetCapturesThisThrow.Clear();
             _weldedDoors.Clear();
             _electrifiedTurnstiles.Clear();
             _pendingProjectile = null;
@@ -230,7 +232,7 @@ namespace HowToVibeCoder.Progression
                 var expired = new List<int>();
                 foreach (var kv in _wetShockedTargets)
                 {
-                    if (now > kv.Value) expired.Add(kv.Key);
+                    if (now >= kv.Value) expired.Add(kv.Key);
                 }
                 for (int i = 0; i < expired.Count; i++)
                     _wetShockedTargets.Remove(expired[i]);
@@ -275,9 +277,9 @@ namespace HowToVibeCoder.Progression
                         }
 
                         Vector3 delta = npcPos - zone.Position;
-                        delta.y = 0f;
-                        if (delta.sqrMagnitude > (zone.Radius + 0.5f) * (zone.Radius + 0.5f))
+                        if (!TouchesZone(zone, delta))
                             continue;
+                        delta.y = 0f; // Damage direction stays horizontal, contact does not.
 
                         if (zone.Kind == SynergyZoneKind.HotCoffeePuddle)
                         {
@@ -439,14 +441,23 @@ namespace HowToVibeCoder.Progression
         public void MarkTargetShockedInPuddle(GameObject target, float windowSeconds = 4.5f)
         {
             if (target == null) return;
-            _wetShockedTargets[target.GetInstanceID()] = Time.time + Mathf.Max(0.5f, windowSeconds);
+            int id = target.GetInstanceID();
+            float until = Time.time + Mathf.Max(0.5f, windowSeconds);
+            if (!_wetShockedTargets.TryGetValue(id, out float previous) || until > previous)
+                _wetShockedTargets[id] = until;
+        }
+
+        private static bool TouchesZone(ActiveSynergyZone zone, Vector3 offset)
+        {
+            float contactRadius = zone.Radius + (zone.Kind == SynergyZoneKind.ElectrifiedPuddle ? 0.6f : 0.5f);
+            return offset.sqrMagnitude <= contactRadius * contactRadius;
         }
 
         public bool IsTargetWetShocked(GameObject target)
         {
             if (target == null) return false;
             int id = target.GetInstanceID();
-            if (_wetShockedTargets.TryGetValue(id, out float expire) && Time.time <= expire)
+            if (_wetShockedTargets.TryGetValue(id, out float expire) && Time.time < expire)
                 return true;
 
             // Also check live proximity to any electrified puddle
@@ -455,7 +466,7 @@ namespace HowToVibeCoder.Progression
             {
                 var z = _zones[i];
                 if (z.Kind == SynergyZoneKind.ElectrifiedPuddle &&
-                    Vector3.Distance(pos, z.Position) <= z.Radius + 0.6f)
+                    TouchesZone(z, pos - z.Position))
                 {
                     return true;
                 }
@@ -472,9 +483,10 @@ namespace HowToVibeCoder.Progression
             captureSpeedMultiplier = 1f;
             styleBonus = 0f;
 
-            if (!IsTargetWetShocked(target)) return false;
+            if (!IsTargetWetShocked(target) || !_wetCapturesThisThrow.Add(target.GetInstanceID())) return false;
 
-            captureSpeedMultiplier = 2.0f;
+            // Damage and style are per target; the throw has only one recovery timer.
+            if (_wetCapturesThisThrow.Count == 1) captureSpeedMultiplier = 2f;
             styleBonus = 38f * GetStylePointsMultiplier();
             _wetShockedTargets.Remove(target.GetInstanceID());
 
@@ -506,6 +518,7 @@ namespace HowToVibeCoder.Progression
         public void RegisterProjectileLaunch(WeaponType weapon, Vector3 origin, Vector3 direction)
         {
             if (weapon != WeaponType.SawedOff && weapon != WeaponType.CaptureNet) return;
+            if (weapon == WeaponType.CaptureNet) _wetCapturesThisThrow.Clear();
 
             var overclock = WeaponProgressionState.Instance?.GetEquippedOverclock(weapon);
             float window = BuckleBoostWindowSeconds;
@@ -604,6 +617,14 @@ namespace HowToVibeCoder.Progression
 
         private ActiveSynergyZone SpawnSteamCloud(Vector3 position, float radius, float duration)
         {
+            // A fresh spill at the same machine renews the cloud, not its style award.
+            foreach (var cloud in _zones)
+            {
+                if (cloud.Kind != SynergyZoneKind.SteamCloudConcealment || cloud.Position != position) continue;
+                cloud.RemainingSeconds = duration;
+                return cloud;
+            }
+
             var steam = new ActiveSynergyZone
             {
                 ZoneId = _nextZoneId++,
@@ -659,13 +680,14 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public bool TryWeldSecurityDoor(GameObject doorObject, float durationSeconds = DefaultDoorWeldSeconds)
         {
-            if (doorObject == null) return false;
+            if (doorObject == null || IsDoorWelded(doorObject)) return false;
             int id = doorObject.GetInstanceID();
+            durationSeconds = Mathf.Max(2f, durationSeconds);
 
             _weldedDoors[id] = new InteractiveLockState
             {
                 Target = doorObject,
-                ExpireTime = Time.time + Mathf.Max(2f, durationSeconds),
+                ExpireTime = Time.time + durationSeconds,
                 IsElectrifiedTurnstile = false,
                 ShockDamage = 0f
             };
@@ -706,14 +728,15 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public bool TryElectrifyTurnstile(GameObject turnstileObject, float durationSeconds = DefaultTurnstileShockSeconds)
         {
-            if (turnstileObject == null) return false;
+            if (turnstileObject == null || IsTurnstileElectrified(turnstileObject, out _)) return false;
             int id = turnstileObject.GetInstanceID();
+            durationSeconds = Mathf.Max(2f, durationSeconds);
             float shockDamage = 35f * GetSynergyDamageMultiplier();
 
             _electrifiedTurnstiles[id] = new InteractiveLockState
             {
                 Target = turnstileObject,
-                ExpireTime = Time.time + Mathf.Max(2f, durationSeconds),
+                ExpireTime = Time.time + durationSeconds,
                 IsElectrifiedTurnstile = true,
                 ShockDamage = shockDamage
             };
