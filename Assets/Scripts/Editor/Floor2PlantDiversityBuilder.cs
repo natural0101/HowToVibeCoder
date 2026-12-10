@@ -30,6 +30,7 @@ namespace HowToVibeCoder.Editor
             var root=new GameObject(desktopName).transform;
             var replacements=new GameObject[plants.Length];
             var originals=new Renderer[plants.Length][];
+            var finishes = new PlantFinishes();
             try
             {
                 // Stage every LOD before removing an existing plant or hiding its source renderers.
@@ -43,10 +44,10 @@ namespace HowToVibeCoder.Editor
                     if(i%3==0)continue; // Retain four existing mature trees.
                     string species=i%3==1?"calathea_orbifolia_01":"pachira_aquatica_01";
                     var foot=new Vector3(plant.position.x,bounds.min.y,plant.position.z);
-                    replacements[i]=Plant(root,species,foot,i%3==1?1.05f:1.65f,(i*67)%360);
+                    replacements[i]=Plant(root,species,foot,i%3==1?1.05f:1.65f,(i*67)%360,finishes);
                 }
                 foreach(var p in new[]{new Vector3(-10.2f,1.025f,4.76f),new Vector3(10.65f,1.025f,2.76f)})
-                    Plant(root,"potted_plant_04",p,.23f,p.x<0?35:210);
+                    Plant(root,"potted_plant_04",p,.23f,p.x<0?35:210,finishes);
             }
             catch { Object.DestroyImmediate(root.gameObject);throw; }
             for(int i=0;i<plants.Length;i++)
@@ -60,7 +61,7 @@ namespace HowToVibeCoder.Editor
             if(prior)Object.DestroyImmediate(prior);
             return "Four ficus, eight clustered floor plants in ribbed ceramic and two desktop haworthia; three LOD levels per new plant";
         }
-        static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw)
+        static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw,PlantFinishes finishes)
         {
             var go=new GameObject(species);
             go.transform.SetParent(staging,false);
@@ -89,7 +90,7 @@ namespace HowToVibeCoder.Editor
                     renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>materials.TryGetValue(m.name,out var shared)
                         ? shared : throw new InvalidOperationException("Missing LOD0 material for "+species+": "+m.name)).ToArray();
                 if (species != "potted_plant_04")
-                    rs = DressFloorPlant(rs, species, level);
+                    rs = DressFloorPlant(rs, species, level, finishes);
                 levels[level]=new LOD(new[]{.16f,.065f,.012f}[level],rs);
             }
             go.transform.localScale=Vector3.one*(height/bounds.size.y);
@@ -99,10 +100,12 @@ namespace HowToVibeCoder.Editor
             return go;
         }
 
-        static Renderer[] DressFloorPlant(Renderer[] source, string species, int level)
+        static Renderer[] DressFloorPlant(Renderer[] source, string species, int level, PlantFinishes finishes)
         {
             var dressed = new List<Renderer>(source);
             var pot = source.Single(r => r.sharedMaterial.name == "MatteCeramic");
+            var soil = source.Single(r => r.sharedMaterial.name == "DarkSoil");
+            finishes.DressSoil(soil, species == "calathea_orbifolia_01");
             var potBounds = pot.localBounds;
             float radius = potBounds.extents.x;
 
@@ -110,6 +113,7 @@ namespace HowToVibeCoder.Editor
             // copies of that hollow profile into raised throwing rings; leave the soil open.
             if (level == 0)
             {
+                dressed.Add(finishes.AddPebbles(soil));
                 for (int i = 0; i < 4; i++)
                 {
                     float band = .16f + .18f * i;
@@ -135,10 +139,178 @@ namespace HowToVibeCoder.Editor
                     crown.transform.localPosition += twist * Vector3.forward * (.39f * radius);
                     crown.transform.localRotation = twist * shoot.transform.localRotation;
                     crown.transform.localScale *= i == 0 ? .73f : .52f;
+                    if (calathea || shoot.sharedMaterial.name == species + "_leaves")
+                        finishes.DressNewLeaves(crown, calathea, i);
                     dressed.Add(crown);
                 }
             }
             return dressed.ToArray();
+        }
+
+        // Build-local shared resources: saved with the scene, never written into imported GLBs.
+        sealed class PlantFinishes
+        {
+            readonly Dictionary<(Material, int), Material> leafMaterials = new Dictionary<(Material, int), Material>();
+            readonly Dictionary<Mesh, Mesh> leafMeshes = new Dictionary<Mesh, Mesh>();
+            readonly Dictionary<Material, Material> soilMaterials = new Dictionary<Material, Material>();
+            Texture2D soilGrain;
+            Material gravel;
+            Mesh stones;
+
+            public void DressNewLeaves(Renderer crown, bool calathea, int shoot)
+            {
+                var source = crown.sharedMaterial;
+                var filter = crown.GetComponent<MeshFilter>();
+                var imported = filter.sharedMesh;
+                if (!leafMeshes.TryGetValue(imported, out var mesh))
+                {
+                    // glTFast stores the atlas UV flip in the material. SpeedTree samples UV0 directly.
+                    mesh = Object.Instantiate(imported);
+                    mesh.name = imported.name + " leaf cutout";
+                    var uv = mesh.uv;
+                    var scale = source.GetTextureScale("baseColorTexture");
+                    var offset = source.GetTextureOffset("baseColorTexture");
+                    for (int i = 0; i < uv.Length; i++)
+                        uv[i] = Vector2.Scale(uv[i], scale) + offset;
+                    mesh.uv = uv;
+                    mesh.RecalculateTangents();
+                    // This is a fixed mesh LOD, not a SpeedTree morph target.
+                    mesh.SetUVs(2, new List<Vector3>(mesh.vertices));
+                    // SpeedTree reads vertex red as AO and alpha as coverage; the source has neither.
+                    mesh.colors32 = Enumerable.Repeat(new Color32(255,255,255,255), mesh.vertexCount).ToArray();
+                    leafMeshes.Add(imported, mesh);
+                }
+                if (!leafMaterials.TryGetValue((source, shoot), out var leaf))
+                {
+                    const string shaderPath = "Packages/com.unity.render-pipelines.universal/Shaders/Nature/SpeedTree8.shader";
+                    var shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
+                    if (!shader) throw new FileNotFoundException(shaderPath);
+                    leaf = new Material(shader) { name = source.name + " new growth " + shoot, doubleSidedGI = true };
+                    var atlas = source.GetTexture("baseColorTexture");
+                    leaf.SetTexture("_MainTex", atlas);
+                    leaf.SetTexture("_BumpMap", source.GetTexture("normalTexture"));
+                    leaf.SetTexture("_SubsurfaceTex", atlas);
+                    leaf.SetFloat("_NormalMapKwToggle", 1f);
+                    leaf.SetFloat("_SubsurfaceKwToggle", 1f);
+                    leaf.EnableKeyword("EFFECT_BUMP");
+                    leaf.EnableKeyword("EFFECT_SUBSURFACE");
+                    leaf.EnableKeyword("_WINDQUALITY_NONE");
+                    leaf.SetInt("_TwoSided", (int)UnityEngine.Rendering.CullMode.Off);
+                    leaf.SetFloat("_Glossiness", calathea ? .30f : .39f);
+                    float cutoff = source.GetFloat("alphaCutoff");
+                    // SpeedTree clips at 1/3; scale coverage to preserve the original cutout.
+                    float coverage = cutoff > 0f ? Mathf.Min(1f, (1f / 3f) / cutoff) : 1f;
+                    leaf.SetColor("_Color", new Color(.98f, 1f, calathea ? .92f : .96f, coverage));
+                    Color transmitted = calathea
+                        ? Color.Lerp(new Color(.54f,.66f,.30f), new Color(.72f,.72f,.36f), shoot)
+                        : new Color(.40f,.69f,.37f);
+                    leaf.SetColor("_SubsurfaceColor", transmitted);
+                    leaf.SetFloat("_SubsurfaceIndirect", .17f);
+                    leafMaterials.Add((source, shoot), leaf);
+                }
+                filter.sharedMesh = mesh;
+                crown.sharedMaterial = leaf;
+                if (PrefabUtility.IsPartOfPrefabInstance(crown))
+                {
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(crown);
+                }
+            }
+
+            public void DressSoil(Renderer soil, bool calathea)
+            {
+                var source = soil.sharedMaterial;
+                if (!soilMaterials.TryGetValue(source, out var mix))
+                {
+                    if (!soilGrain)
+                    {
+                        const int size = 64;
+                        var pixels = new Color32[size * size];
+                        var random = new System.Random(814);
+                        for (int i = 0; i < pixels.Length; i++)
+                        {
+                            byte tone = (byte)random.Next(155, 242);
+                            pixels[i] = new Color32(tone, tone, tone, 255);
+                        }
+                        soilGrain = new Texture2D(size, size, TextureFormat.RGBA32, true)
+                            { name = "Potting mix grain", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Repeat };
+                        soilGrain.SetPixels32(pixels);
+                        soilGrain.Apply(true, false);
+                    }
+                    mix = new Material(source) { name = calathea ? "Moist potting mix" : "Sandy potting mix" };
+                    mix.SetTexture("baseColorTexture", soilGrain);
+                    mix.SetColor("baseColorFactor", calathea ? new Color(.30f,.22f,.16f) : new Color(.40f,.32f,.24f));
+                    mix.SetFloat("roughnessFactor", calathea ? .82f : .96f);
+                    soilMaterials.Add(source, mix);
+                }
+                soil.sharedMaterial = mix;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(soil);
+            }
+
+            public Renderer AddPebbles(Renderer soil)
+            {
+                if (!gravel)
+                {
+                    gravel = new Material(soil.sharedMaterial) { name = "Washed river gravel" };
+                    gravel.SetTexture("baseColorTexture", null);
+                    gravel.SetColor("baseColorFactor", new Color(.55f,.49f,.42f));
+                    gravel.SetFloat("roughnessFactor", .79f);
+                    stones = PebbleScatter();
+                }
+                var bed = soil.localBounds;
+                var detail = new GameObject("River pebbles in exposed soil");
+                detail.transform.SetParent(soil.transform, false);
+                detail.transform.localPosition = new Vector3(bed.center.x, bed.max.y, bed.center.z);
+                detail.transform.localScale = new Vector3(bed.extents.x, bed.extents.x, bed.extents.z);
+                detail.AddComponent<MeshFilter>().sharedMesh = stones;
+                var renderer = detail.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = gravel;
+                return renderer;
+            }
+
+            static Mesh PebbleScatter()
+            {
+                var vertices = new List<Vector3>();
+                var colors = new List<Color32>();
+                var triangles = new List<int>();
+                var random = new System.Random(2719);
+                // Distribute stones away from the stem flare and keep exposed patches of soil.
+                for (int i = 0; i < 19; i++)
+                {
+                    float angle = i * 2.39996f;
+                    float radius = Mathf.Lerp(.34f, .84f, (float)random.NextDouble());
+                    var center = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                    float width = Mathf.Lerp(.047f, .088f, (float)random.NextDouble());
+                    float turn = (float)random.NextDouble() * Mathf.PI;
+                    var longAxis = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * width;
+                    var shortAxis = new Vector3(-longAxis.z, 0f, longAxis.x) * .68f;
+                    byte tone = (byte)random.Next(105, 241);
+                    var color = new Color32(tone, tone, tone, 255);
+                    int start = vertices.Count;
+                    vertices.Add(center + Vector3.up * (.44f * width) + shortAxis * .13f);
+                    colors.Add(color);
+                    const int sides = 7;
+                    for (int j = 0; j < sides; j++)
+                    {
+                        float a = j * (2f * Mathf.PI / sides);
+                        var edge = longAxis * Mathf.Cos(a) + shortAxis * Mathf.Sin(a);
+                        vertices.Add(center + edge * .66f + Vector3.up * (.30f * width));
+                        vertices.Add(center + edge - Vector3.up * (.07f * width));
+                        colors.Add(color);
+                        colors.Add(color);
+                        int upper = start + 1 + j * 2;
+                        int next = start + 1 + ((j + 1) % sides) * 2;
+                        triangles.AddRange(new[] { start, next, upper, upper, next, next + 1, upper, next + 1, upper + 1 });
+                    }
+                }
+                var mesh = new Mesh { name = "Loose river gravel" };
+                mesh.SetVertices(vertices);
+                mesh.SetColors(colors);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
         }
 
         static Bounds PlantBounds(Renderer[] renderers,string source)

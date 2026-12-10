@@ -57,6 +57,16 @@ namespace HowToVibeCoder.Editor
                 if (!runnerSurface || !runnerSurface.gameObject.activeInHierarchy ||
                     !runnerSurface.TryGetComponent<Renderer>(out var renderer) || !renderer.enabled)
                     BuildCarpet();
+                // These seats belong to other scene roots; roll back their overrides if the fitout fails.
+                Undo.IncrementCurrentGroup();
+                int upholsteryUndo = Undo.GetCurrentGroup();
+                try
+                {
+                    DressLoungeUpholstery(sceneRoots);
+                    Floor2CloudChairBuilder.RefreshInstalledFabric(scene);
+                    Undo.CollapseUndoOperations(upholsteryUndo);
+                }
+                catch { Undo.RevertAllDownToGroup(upholsteryUndo); throw; }
                 if (old)
                 {
                     root.gameObject.SetActive(old.activeSelf);
@@ -125,6 +135,53 @@ namespace HowToVibeCoder.Editor
                 new Vector3(side*2.58f,bounds.max.y,z+.15f),side<0?100:280);
             documents.transform.localScale=Vector3.one*.70f;
             Ground(documents,bounds.max.y+.002f);
+        }
+
+        static void DressLoungeUpholstery(GameObject[] sceneRoots)
+        {
+            var props = sceneRoots.FirstOrDefault(go => go.name == "Floor2_HR_Props");
+            if (!props) return;
+            var seats = props.GetComponentsInChildren<Transform>(true);
+            // The CAD bouclé has tileable yarn roughness, not a chair-specific colour atlas.
+            const string sample = "Assets/Models/Floor2_Taxelle/f2_taxelle_boucle_chair_CAD.glb";
+            var boucle = AssetDatabase.LoadAllAssetsAtPath(sample).OfType<Material>()
+                .Single(m => m.name == "Taxelle sage boucle wool");
+            const string roughnessMap = "metallicRoughnessTexture";
+            var yarn = boucle.GetTexture(roughnessMap);
+            if (!yarn) throw new InvalidOperationException("Missing Taxelle yarn roughness map");
+            Dress("f2_lounge_sofa", "Sage acoustic textile", new Color(1f, .97f, .89f), .91f);
+            Dress("f2_beanbag", "Oat wool upholstery", new Color(1f, .96f, .88f), .97f);
+
+            void Dress(string model, string cloth, Color tint, float roughness)
+            {
+                string path = "Assets/Models/Floor2_CAD/" + model + ".glb";
+                var source = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().Single(m => m.name == cloth);
+                string finishName = "F2 lounge / " + cloth;
+                bool IsSceneFinish(Material m) => m && m.name == finishName &&
+                    (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m)) || AssetDatabase.GetAssetPath(m) == props.scene.path);
+                bool IsUpholstery(Material m) => m == source || IsSceneFinish(m);
+
+                var cushions = seats.Where(t => t.name == model)
+                    .SelectMany(t => t.GetComponentsInChildren<MeshRenderer>(true)).Distinct()
+                    .Select(r => (renderer: r, slots: r.sharedMaterials))
+                    .Where(pair => pair.slots.Any(IsUpholstery)).ToArray();
+                if (cushions.Length == 0) return;
+
+                var existing = cushions.SelectMany(pair => pair.slots).FirstOrDefault(IsSceneFinish);
+                var fabric = Floor2CloudChairBuilder.WarmFabric(source, tint, roughness, existing);
+                fabric.name = finishName;
+                fabric.SetTexture(roughnessMap, yarn);
+                if (fabric != existing) Undo.RegisterCreatedObjectUndo(fabric, "Dress lounge upholstery");
+                foreach (var (renderer, slots) in cushions)
+                {
+                    if (!slots.Any(m => m != fabric && IsUpholstery(m))) continue;
+                    Undo.RecordObject(renderer, "Dress lounge upholstery");
+                    for (int i = 0; i < slots.Length; i++)
+                        if (IsUpholstery(slots[i])) slots[i] = fabric;
+                    renderer.sharedMaterials = slots;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            }
         }
 
         static GameObject Model(string name,Vector3 position,float yaw=0,float height=0)
