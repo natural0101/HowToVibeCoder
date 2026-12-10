@@ -138,7 +138,8 @@ namespace HowToVibeCoder.UI
             float dt = Mathf.Clamp(GameStateManager.UnscaledStep, 0.001f, 0.05f);
             float t = 1f - Mathf.Exp(-24f * dt);
 
-            bool activeHover = (_hovered || _selected) && IsInteractable;
+            // Navigation gets a stable outline. Only the pointer lifts and tilts a sticker.
+            bool activeHover = (_hovered || (_selected && !indieJuiceMode)) && IsInteractable;
             bool activePress = _pressed && IsInteractable;
 
             if (indieJuiceMode)
@@ -276,16 +277,24 @@ namespace HowToVibeCoder.UI
                 rect.offsetMin = rect.offsetMax = Vector2.zero;
                 frame.Control = GetComponent<Selectable>();
             }
-            frame.enabled = true;
-            frame.canvasRenderer.SetAlpha(0f);
+            frame.BeginFocus();
         }
     }
 
     internal sealed class MenuFocusFrame : MaskableGraphic, ILayoutIgnorer
     {
         private static readonly Vector3[] Corners = new Vector3[4];
+        private const float EntryOpacity = 0.76f;
+        private const float SettleSeconds = 0.07f;
         internal Selectable Control { get; set; }
         public bool ignoreLayout => true;
+
+        internal void BeginFocus()
+        {
+            enabled = true;
+            transform.SetAsLastSibling();
+            canvasRenderer.SetAlpha(Control && Control.isActiveAndEnabled && Control.IsInteractable() ? EntryOpacity : 0f);
+        }
 
         // Only the selected control has an active frame. CanvasGroup or interactable can change without a deselect.
         private void LateUpdate()
@@ -293,7 +302,8 @@ namespace HowToVibeCoder.UI
             var cr = canvasRenderer;
             float alpha = cr.GetAlpha();
             float opacity = Control && Control.isActiveAndEnabled && Control.IsInteractable()
-                ? Mathf.MoveTowards(alpha, 1f, GameStateManager.UnscaledStep / 0.08f)
+                ? Mathf.MoveTowards(Mathf.Max(alpha, EntryOpacity), 1f,
+                    GameStateManager.UnscaledStep * (1f - EntryOpacity) / SettleSeconds)
                 : 0f;
             if (alpha != opacity) cr.SetAlpha(opacity);
         }
@@ -306,9 +316,12 @@ namespace HowToVibeCoder.UI
             var view = scroll.viewport ? scroll.viewport : (RectTransform)scroll.transform;
             Canvas.ForceUpdateCanvases();
             VerticalRange(rectTransform, view, out float bottom, out float top);
-            if (bottom <= view.rect.yMin && top >= view.rect.yMax) return;
-            float delta = bottom < view.rect.yMin ? bottom - view.rect.yMin :
-                Mathf.Max(0f, top - view.rect.yMax);
+            // Leave a little paper around the ring without chasing a row taller than the viewport.
+            float margin = Mathf.Clamp((view.rect.height - (top - bottom)) * 0.5f, 0f, 5f);
+            float min = view.rect.yMin + margin;
+            float max = view.rect.yMax - margin;
+            if (bottom <= min && top >= max) return;
+            float delta = bottom < min ? bottom - min : Mathf.Max(0f, top - max);
             if (Mathf.Abs(delta) < 0.01f) return;
 
             VerticalRange(scroll.content, view, out float contentBottom, out float contentTop);
@@ -334,11 +347,15 @@ namespace HowToVibeCoder.UI
         {
             mesh.Clear();
             var rect = GetPixelAdjustedRect();
-            float band = Mathf.Min(3f, Mathf.Min(rect.width, rect.height) * 0.25f);
-            if (band <= 0f) return;
-            AddBand(mesh, rect, band, new Color32(30, 25, 28, 255));
-            rect = Rect.MinMaxRect(rect.xMin + band, rect.yMin + band, rect.xMax - band, rect.yMax - band);
-            AddBand(mesh, rect, band, new Color32(255, 244, 214, 255));
+            float limit = Mathf.Min(rect.width, rect.height) * 0.25f;
+            if (limit <= 0f) return;
+            // Quantise the two strokes at CanvasScaler resolutions, including the 720p menu.
+            float scale = canvas && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            float keyline = Mathf.Min(limit, Mathf.Max(1f, Mathf.Round(1.5f * scale)) / scale);
+            float highlight = Mathf.Min(limit, Mathf.Max(2f, Mathf.Round(2.5f * scale)) / scale);
+            AddBand(mesh, rect, keyline, ShellTheme.Ink);
+            rect = Rect.MinMaxRect(rect.xMin + keyline, rect.yMin + keyline, rect.xMax - keyline, rect.yMax - keyline);
+            AddBand(mesh, rect, highlight, ShellTheme.Cream);
         }
 
         private static void AddBand(VertexHelper mesh, Rect rect, float width, Color32 color)

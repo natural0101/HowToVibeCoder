@@ -88,6 +88,9 @@ namespace HowToVibeCoder.UI
         };
 
         private const float ReceiptDelay = 0.65f;
+        private const float ExitDuration = 0.45f;
+        private const float SkipExitDuration = 0.26f;
+        private static readonly Vector2 CardAtRest = new Vector2(0f, 4f);
 
         private readonly Func<string, Vector4, Sprite> _getIndieSprite;
         private Font _heavyFont;
@@ -95,8 +98,10 @@ namespace HowToVibeCoder.UI
         private Font _bodyFont;
 
         private GameObject _root;
+        private Image _scrim;
         private RectTransform _cardRect;
-        private CanvasGroup _canvasGroup;
+        private CanvasGroup _cardGroup;
+        private CanvasGroup _footerGroup;
         private Transform _messagesContainer;
         private GameObject _typingRow;
         private RawImage _onlineDot;
@@ -114,6 +119,7 @@ namespace HowToVibeCoder.UI
         private float _typingAt;
         private bool _dissolving;
         private float _dissolveTimer;
+        private float _dissolveDuration;
 
         public IntroOnboardingMessenger(Func<string, Vector4, Sprite> getIndieSprite)
         {
@@ -131,19 +137,17 @@ namespace HowToVibeCoder.UI
             rootRt.offsetMax = Vector2.zero;
 
             // Warm translucent scrim so the LIVE 3D Floor 1 lobby stays visible behind the cardstock
-            var scrim = _root.AddComponent<Image>();
-            scrim.color = ShellTheme.Scrim;
-            scrim.raycastTarget = true;
-
-            _canvasGroup = _root.AddComponent<CanvasGroup>();
-            _canvasGroup.alpha = 1f;
+            _scrim = _root.AddComponent<Image>();
+            _scrim.color = ShellTheme.Scrim;
+            _scrim.raycastTarget = true;
 
             // Main 9-sliced cream cardstock panel (1020 x 820) matching showcase_settings_console.png
             var card = CreateIndieSliced(_root.transform, "OnboardingMessengerCard",
                 "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
-                new Vector2(0f, 4f), new Vector2(1020f, 820f),
+                CardAtRest, new Vector2(1020f, 820f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             _cardRect = card.GetComponent<RectTransform>();
+            _cardGroup = card.AddComponent<CanvasGroup>();
 
             // Diagonal masking tape strips on top corners
             AddIndieTapeStrip(card.transform, "IntroTapeTL", new Vector2(36f, -12f), new Vector2(0f, 1f), 28f, 144f);
@@ -201,6 +205,7 @@ namespace HowToVibeCoder.UI
             footerRt.pivot = new Vector2(0.5f, 0f);
             footerRt.offsetMin = new Vector2(34f, 20f);
             footerRt.offsetMax = new Vector2(-38f, 68f);
+            _footerGroup = footer.AddComponent<CanvasGroup>();
 
             var footerHlg = footer.AddComponent<HorizontalLayoutGroup>();
             footerHlg.spacing = 12f;
@@ -236,7 +241,7 @@ namespace HowToVibeCoder.UI
             _receiptDot = null;
             _dissolving = false;
             _dissolveTimer = 0f;
-            if (_canvasGroup != null) _canvasGroup.alpha = 1f;
+            ApplyExitPose(0f);
 
             if (_messagesContainer != null)
             {
@@ -291,8 +296,8 @@ namespace HowToVibeCoder.UI
             if (_dissolving)
             {
                 _dissolveTimer += unscaledDt;
-                float t = Mathf.Clamp01(_dissolveTimer / 0.45f);
-                if (_canvasGroup != null) _canvasGroup.alpha = 1f - t;
+                float t = Mathf.Clamp01(_dissolveTimer / _dissolveDuration);
+                ApplyExitPose(t);
                 if (t >= 1f)
                 {
                     _dissolving = false;
@@ -304,7 +309,7 @@ namespace HowToVibeCoder.UI
 
             if (GameInput.GetKeyDown(KeyCode.Escape))
             {
-                BeginDissolveIntoLobby();
+                BeginDissolveIntoLobby(SkipExitDuration);
                 return;
             }
 
@@ -315,7 +320,7 @@ namespace HowToVibeCoder.UI
             if (manualAdvance || _beatAge >= _readingDelay)
             {
                 if (_shownCount >= Beats.Length)
-                    BeginDissolveIntoLobby();
+                    BeginDissolveIntoLobby(ExitDuration);
                 else
                     RevealNextBeat();
                 return;
@@ -327,13 +332,25 @@ namespace HowToVibeCoder.UI
                 ShowTypingPreview(Beats[_shownCount]);
         }
 
-        private void BeginDissolveIntoLobby()
+        private void BeginDissolveIntoLobby(float duration)
         {
             if (_dissolving) return;
             _dissolving = true;
             _dissolveTimer = 0f;
+            _dissolveDuration = duration;
             ClearTypingPreview();
             SetChatOpen(false);
+        }
+
+        private void ApplyExitPose(float progress)
+        {
+            if (!_cardRect) return;
+            // Reveal the live lobby around the still-readable paper before putting the chat away.
+            _scrim.canvasRenderer.SetAlpha(Mathf.SmoothStep(1f, 0f, progress / 0.72f));
+            _footerGroup.alpha = Mathf.SmoothStep(1f, 0f, progress / 0.4f);
+            float paper = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 1f, progress));
+            _cardGroup.alpha = 1f - paper;
+            _cardRect.anchoredPosition = CardAtRest + Vector2.down * (22f * _cardRect.localScale.y * paper);
         }
 
         private void RevealNextBeat()
