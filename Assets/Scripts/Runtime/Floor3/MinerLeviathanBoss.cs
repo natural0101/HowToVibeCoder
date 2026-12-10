@@ -171,6 +171,8 @@ namespace HowToVibeCoder.Floor3
         private void Attack()
         {
             HideWindup();
+            // A lethal sweep calls ResetEncounter synchronously through TakeDamage.
+            _attack = Phase == 3 ? 2.2f : 3f;
             var player = PlayerFPSController.Instance;
             if (_attackIndex++ % 2 == 0)
             {
@@ -184,7 +186,6 @@ namespace HowToVibeCoder.Floor3
                 for (int i = 0; i < SurgeCount; i++)
                     Floor2Projectile.Launch(origin, SurgeTarget(i) - origin, 11f, 16f, gameObject, ProjectilePrefab);
             }
-            _attack = Phase == 3 ? 2.2f : 3f;
         }
         public bool VentCryo(Vector3 valvePosition)
         {
@@ -218,7 +219,7 @@ namespace HowToVibeCoder.Floor3
             if (Health == 0)
             {
                 Active = false; Defeated = true; _presentation.PowerDown();
-                foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+                Floor2Projectile.ClearFrom(gameObject);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up, 1.5f);
                 Floor3Director.Instance?.BossCompleted();
             }
@@ -261,6 +262,7 @@ namespace HowToVibeCoder.Floor3
         }
         private void OnDisable()
         {
+            if (Active) Floor2Projectile.ClearFrom(gameObject);
             SetRackWarmth(0f);
             _windup = 0f;
             HideWindup();
@@ -274,17 +276,28 @@ namespace HowToVibeCoder.Floor3
             _attackIndex = 0; HideWindup();
             transform.position = _center; Park();
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
-            foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+            Floor2Projectile.ClearFrom(gameObject);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
         [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Heat, Frozen, Intro; public int AttackIndex; public Vector3 Position; public Quaternion Rotation; }
         public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, AttackIndex = _attackIndex, Position = transform.position, Rotation = transform.rotation };
         public void RestoreState(Snapshot saved)
         {
+            if (saved == null)
+            {
+                if (Active || Defeated) ResetEncounter();
+                return;
+            }
             ClearIntroBanner();
-            if (saved == null) return; Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
+            Floor2Projectile.ClearFrom(gameObject);
+            Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
             Health = Mathf.Clamp(saved.Health, 0, MaxHealth); Heat = Mathf.Clamp(saved.Heat, 0, 100); _frozen = Mathf.Max(0, saved.Frozen);
-            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
+            // Only the visual descends into the shaft. Never restore the combat body outside the sealed arena.
+            Vector3 position = saved.Position;
+            position.y = _center.y;
+            var arena = Floor3Director.Instance ? Floor3Director.Instance.Arena : null;
+            if (arena && arena.Contains(_center) && !arena.Contains(position)) position = _center;
+            transform.SetPositionAndRotation(position, saved.Rotation.normalized); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
             _attackIndex = saved.AttackIndex; HideWindup();
             if (VisualRoot) VisualRoot.localPosition = _visualRest;
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
