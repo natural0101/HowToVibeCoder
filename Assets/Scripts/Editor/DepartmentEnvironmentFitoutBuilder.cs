@@ -17,8 +17,10 @@ namespace HowToVibeCoder.Editor
     public static class DepartmentEnvironmentFitoutBuilder
     {
         const string Models="Assets/Models/";
+        const string Deskware="Floor1_AAA/Arch_Detail/";
         static Transform root;
         static readonly List<(GameObject go, Bounds bounds)> solids=new();
+        static readonly List<Mesh> generatedMeshes=new();
         static Collider[] originalColliders;
         static Vector3[] stations;
         [Serializable] public sealed class Item { public string asset, hierarchy; public Vector3 position, size; public bool collision; }
@@ -44,13 +46,12 @@ namespace HowToVibeCoder.Editor
             solids.Clear();report=new Report { floor=floor,status="BUILDING" };
             root=new GameObject("DepartmentFunctionalFitout").transform;
             var rackPanels=new List<GameObject>();
-            Mesh hazardSleeve = null;
             try
             {
                 root.SetParent(parent,false);
                 if(floor==2)Floor2();else if(floor==3)Floor3(rackPanels);else Floor4();
                 DepartmentArenaBuilder.BuildPerimeterMarkings(floor, root);
-                BreakawayPillars(floor, out hazardSleeve);
+                BreakawayPillars(floor);
                 foreach(var pair in snapshots)
                 {
                     var c=pair.Key;var s=pair.Value;
@@ -65,7 +66,7 @@ namespace HowToVibeCoder.Editor
             {
                 foreach(var panel in rackPanels)Object.DestroyImmediate(panel);
                 Object.DestroyImmediate(root.gameObject);
-                if (hazardSleeve) Object.DestroyImmediate(hazardSleeve);
+                foreach(var mesh in generatedMeshes)Object.DestroyImmediate(mesh);
                 report.status="FAIL";
                 if(report.failures.Count==0)report.failures.Add(error.Message);
                 File.WriteAllText(reportPath,JsonUtility.ToJson(report,true));
@@ -73,7 +74,7 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                solids.Clear();originalColliders=null;stations=null;root=null;report=null;
+                solids.Clear();generatedMeshes.Clear();originalColliders=null;stations=null;root=null;report=null;
             }
         }
 
@@ -159,7 +160,13 @@ namespace HowToVibeCoder.Editor
         }
         static void Paperwork(Vector3 table,float yaw=0)
         {
-            Place("Floor1_AAA/Arch_Detail/intake_folders",table,yaw,false);
+            Place(Deskware+"intake_folders",table,yaw,false);
+        }
+
+        static void SurfaceProp(Transform desk,string asset,Vector3 contact,float yaw=0)
+        {
+            // These CAD props have bottom pivots. Keep ownership under the fitout for rollback.
+            Place(asset,desk.TransformPoint(contact),desk.eulerAngles.y+yaw,collision:false);
         }
         static void Floor2()
         {
@@ -199,7 +206,7 @@ namespace HowToVibeCoder.Editor
             return part;
         }
 
-        static void BreakawayPillars(int floor, out Mesh cuffMesh)
+        static void BreakawayPillars(int floor)
         {
             // Pairs guard the bench ends, shaft service walk and stair approaches, not the doorways.
             Vector3 site = floor == 2 ? new Vector3(2.7f, .015f, -12.1f)
@@ -208,7 +215,7 @@ namespace HowToVibeCoder.Editor
             var trim = DetailFinish("DepartmentArenas/ArenaFrame_F" + floor);
             var inks = new[] { DetailFinish("Generated/FixGraphiteMetal"), DetailFinish("Generated/GroundHazardYellow") };
             const float width = .48f, depth = .24f, height = 1.25f;
-            cuffMesh = StripedCuffMesh(width, depth);
+            var cuffMesh = StripedCuffMesh(width, depth);
             foreach (int side in new[] { -1, 1 })
             {
                 var post = new GameObject(side < 0 ? "BreakawayPillarWest" : "BreakawayPillarEast").transform;
@@ -261,6 +268,7 @@ namespace HowToVibeCoder.Editor
                 }
             }
             var mesh = new Mesh { name = "Breakaway pillar hazard sleeve", subMeshCount = 2 };
+            generatedMeshes.Add(mesh);
             mesh.SetVertices(vertices);
             for (int slot = 0; slot < bands.Length; slot++) mesh.SetTriangles(bands[slot], slot);
             mesh.RecalculateNormals();
@@ -289,12 +297,21 @@ namespace HowToVibeCoder.Editor
             var tray=new GameObject("OverheadCableTray").transform;
             tray.SetParent(root,false);tray.position=ceilingAnchor-Vector3.up*.38f;
             var steel=DetailFinish("PBR_2026/PBR_BrushedMetal");
-            var jacket=DetailFinish("Generated/FixGraphiteMetal");
+            var jacket=AssetDatabase.LoadAllAssetsAtPath(Models+"Floor3_CAD/f3_live_cable.glb")
+                .OfType<Material>().Single(m=>m.name=="Soft touch black");
+            var sleeve=DetailFinish("PBR_2026/PBR_SafetyYellowPlastic");
             foreach(int side in new[]{-1,1})
             {
                 DetailBox(tray,"SideRail",new Vector3(side*.19f,.04f,0),new Vector3(.025f,.105f,length),steel);
-                DetailBox(tray,"CableLoom",new Vector3(side*.075f,.039f,0),new Vector3(.09f,.055f,length),jacket);
+                // Feed ducts conceal the cut ends and carry both circuits up through the soffit.
+                DetailBox(tray,"CeilingFeedDuct",new Vector3(0,.19f,side*(length*.5f-.06f)),
+                    new Vector3(.34f,.40f,.13f),steel);
             }
+            var loom=new GameObject("PowerAndSignalBundle",typeof(MeshFilter),typeof(MeshRenderer));
+            loom.transform.SetParent(tray,false);
+            loom.GetComponent<MeshFilter>().sharedMesh=CableBundleMesh(length);
+            loom.GetComponent<MeshRenderer>().sharedMaterials=new[]{jacket,sleeve};
+            GameObjectUtility.SetStaticEditorFlags(loom,StaticEditorFlags.BatchingStatic);
             for(int i=0;i<length;i++)
             {
                 float z=i-(length-1)*.5f;
@@ -303,6 +320,53 @@ namespace HowToVibeCoder.Editor
                     foreach(int side in new[]{-1,1})
                         DetailBox(tray,"Hanger",new Vector3(side*.19f,.19f,z),new Vector3(.022f,.38f,.035f),steel);
             }
+        }
+
+        static Mesh CableBundleMesh(int length)
+        {
+            const int sides=8, samplesPerMetre=4;
+            int segments=length*samplesPerMetre;
+            var vertices=new List<Vector3>();
+            var jackets=new List<int>();
+            var idSleeves=new List<int>();
+            // Two heavier feeds on one side of the ladder, three slimmer signal leads on the other.
+            float[] offsets={-.112f,-.058f,.038f,.072f,.104f};
+            float[] radii={.025f,.021f,.014f,.013f,.012f};
+            for(int cable=0;cable<offsets.Length;cable++)
+            {
+                int first=vertices.Count;
+                float radius=radii[cable];
+                for(int ring=0;ring<=segments;ring++)
+                {
+                    float run=(float)ring/samplesPerMetre;
+                    // The rung tops are at 13 mm, at every half-integer along the run.
+                    float sag=(.5f+.5f*Mathf.Cos(run*2f*Mathf.PI))*(cable<2?.023f:.038f);
+                    sag*=Mathf.Clamp01(2f*Mathf.Min(run,length-run));
+                    float x=offsets[cable]+.007f*Mathf.Sin(.82f*run+cable*.21f);
+                    var centre=new Vector3(x,.013f+radius-sag,run-length*.5f);
+                    for(int side=0;side<sides;side++)
+                    {
+                        float angle=side*(2f*Mathf.PI/sides);
+                        vertices.Add(centre+new Vector3(Mathf.Cos(angle)*radius,Mathf.Sin(angle)*radius,0));
+                    }
+                    if(ring==0)continue;
+                    // Short identification sleeves distinguish the power feeds at both service entries.
+                    var faces=cable<2 && (ring==2 || ring==segments-1)?idSleeves:jackets;
+                    int previous=first+(ring-1)*sides;
+                    for(int side=0;side<sides;side++)
+                    {
+                        int a=previous+side, b=previous+(side+1)%sides;
+                        faces.Add(a);faces.Add(b);faces.Add(b+sides);
+                        faces.Add(a);faces.Add(b+sides);faces.Add(a+sides);
+                    }
+                }
+            }
+            var mesh=new Mesh { name="Suspended cable bundle", subMeshCount=2 };
+            generatedMeshes.Add(mesh);
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(jackets,0);mesh.SetTriangles(idSleeves,1);
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         static void RackTelemetry(List<GameObject> rackPanels)
@@ -329,14 +393,31 @@ namespace HowToVibeCoder.Editor
         static void Floor3(List<GameObject> rackPanels)
         {
             // Paired trading desks: backs face one another, chairs open onto the existing cross aisles.
-            foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{11.4f,5.4f,-.6f})
+            for(int bank=0;bank<3;bank++)for(int row=0;row<3;row++)
             {
+                float x=-20f+5f*bank, z=11.4f-6f*row;
                 // Keep 1.40 m from the upgrade-terminal approach; shift this entire desk group together.
-                float deskX=x==-20f && z<0f ? -19.2f : x;
-                Place("Floor3_CAD/f3_trading_terminal_"+(z>6?1:0),new Vector3(deskX,0,z),180);
+                float deskX=bank==0 && row==2 ? -19.2f : x;
+                var desk=Place("Floor3_CAD/f3_trading_terminal_"+(z>6?1:0),new Vector3(deskX,0,z),180).transform;
                 Place("Floor1_AAA/f1_ergo_chair",new Vector3(deskX,0,z-1.10f),0,true,.98f);
                 Place("Floor1_AAA/f1_pc_tower",new Vector3(deskX+1.02f,0,z),180,false,.53f);
-                Paperwork(new Vector3(deskX-.65f,.865f,z-.20f),180);
+                // Rotate roles across both axes. The .795 m top already has a keyboard and mouse in the middle.
+                const float top=.795f;
+                switch((bank+row)%3)
+                {
+                    case 0: // Voice dealing: handset and a scratch pad within reach.
+                        SurfaceProp(desk,"Floor1_AAA/f1_prop_desk_phone",new Vector3(-.96f,top,.20f),12f);
+                        SurfaceProp(desk,Deskware+"memo_pad",new Vector3(-.76f,top,.27f),-7f);
+                        break;
+                    case 1: // Settlement: the lamp faces across the outstanding tickets.
+                        SurfaceProp(desk,Deskware+"f1_cad_desk_lamp",new Vector3(1.15f,top,.14f),-90f);
+                        SurfaceProp(desk,Deskware+"intake_folders",new Vector3(.84f,top,.23f),78f);
+                        break;
+                    default: // Research: a bound ledger at the writing hand; keep the cup off the paperwork.
+                        SurfaceProp(desk,Deskware+"spiral_ledger",new Vector3(.83f,top,.25f),-12f);
+                        SurfaceProp(desk,Deskware+"porcelain_cup",new Vector3(1.13f,top,.16f),28f);
+                        break;
+                }
             }
             // CAD acoustic wall lining gives the trading perimeter a readable human-scale lower band.
             foreach(float z in new[]{17f,15f,9f,7f,1f,-1f})
@@ -354,6 +435,16 @@ namespace HowToVibeCoder.Editor
         }
         static void Floor4()
         {
+            foreach(Transform desk in root.parent)
+            {
+                if(desk.name!="Floor1_AAA_Workstation")continue;
+                // Headsets already occupy the left wing of the dispatch desks. Leave them undisturbed.
+                if(desk.Find("f1_acc_vibecoder_headphones"))continue;
+                if(desk.localPosition.z>9f)
+                    SurfaceProp(desk,Deskware+"spiral_ledger",new Vector3(-.62f,.75f,-.24f),12f);
+                else
+                    SurfaceProp(desk,Deskware+"intake_folders",new Vector3(-.58f,.75f,-.23f),84f);
+            }
             // Acoustic lining belongs to the examination suite; leave the archive lighting/materials intact.
             foreach(float z in new[]{-10f,-8f,-6f,-4f})
                 Place("Floor2_CAD/f2_oak_slat_panel",new Vector3(-25.80f,0,z),90,false);
@@ -373,11 +464,38 @@ namespace HowToVibeCoder.Editor
             {
                 var cabinet=Place("Floor2_CAD/f2_credenza",new Vector3(x,0,-21.5f));
                 BinderRow(cabinet.transform,-.62f,x==17f?"Ochre":"Terra");
-                Paperwork(new Vector3(x,1.025f,-21.4f));
+                // One archive counter sorts incoming files; the other is for inspecting originals.
+                const float top=1.02f;
+                if(x==17f)
+                {
+                    ArchiveLetterRack(cabinet.transform,new Vector3(.20f,top,0));
+                    SurfaceProp(cabinet.transform,Deskware+"spiral_ledger",new Vector3(.59f,top,.05f),-9f);
+                }
+                else
+                {
+                    SurfaceProp(cabinet.transform,Deskware+"intake_folders",new Vector3(.20f,top,.025f),82f);
+                    SurfaceProp(cabinet.transform,Deskware+"f1_cad_desk_lamp",new Vector3(.55f,top,-.04f),-90f);
+                }
             }
             Place("Environment/prop_xerox_printer",new Vector3(25.0f,0,-13),270,true,1.05f);
             Place("Environment/prop_server_cart",new Vector3(14.4f,0,-13),0,true,1.05f);
             CableTray(new Vector3(18.5f,3.40f,-12),10);
+        }
+
+        static void ArchiveLetterRack(Transform cabinet,Vector3 position)
+        {
+            var rack=new GameObject("IncomingFileRack").transform;
+            rack.SetParent(cabinet,false);
+            rack.localPosition=position;
+            var steel=DetailFinish("PBR_2026/PBR_BrushedMetal");
+            var enamel=DetailFinish("Generated/FixGraphiteMetal");
+            foreach(int side in new[]{-1,1})
+                DetailBox(rack,"FoldedCheek",new Vector3(side*.155f,.078f,-.035f),new Vector3(.009f,.156f,.31f),steel);
+            DetailBox(rack,"Backstop",new Vector3(0,.078f,-.194f),new Vector3(.319f,.156f,.008f),steel);
+            // The shorter upper shelf leaves the folder tabs on the lower shelf visible and reachable.
+            DetailBox(rack,"LowerShelf",new Vector3(0,.005f,.015f),new Vector3(.301f,.010f,.41f),enamel);
+            DetailBox(rack,"UpperShelf",new Vector3(0,.105f,-.035f),new Vector3(.301f,.010f,.31f),enamel);
+            SurfaceProp(rack,Deskware+"intake_folders",new Vector3(0,.010f,.05f),3f);
         }
 
         public static void BuildCeiling(int floor,Transform parent)

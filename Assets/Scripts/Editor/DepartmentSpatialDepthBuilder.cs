@@ -124,6 +124,9 @@ namespace HowToVibeCoder.Editor
             var face=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/"+
                 (security?"SecurityPartitionBacking.asset":"TradingAcousticSoffit.asset"));
             DepartmentWallMaterialBuilder.RequirePbr(face,wallName);
+            var floorEdge=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/PBR_2026/"+
+                (security?"PBR_StainlessSteel.mat":"PBR_SatinBrass.mat"));
+            DepartmentWallMaterialBuilder.RequirePbr(floorEdge,"Acoustic bay floor trim");
             var cube=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             Require(cube,"Missing shared wall profile mesh");
             void Piece(Transform anchor,string name,Vector3 offset,Vector3 size,Material finish)
@@ -184,6 +187,16 @@ namespace HowToVibeCoder.Editor
             }
             foreach(var slat in slats)
             {
+                // Seat a scuff plate in the flutes and finish its foot with a contrasting metal shoe.
+                // The slat CAD's oak fronts are 43 mm forward of its origin before deepening.
+                float rear=-.012f*slat.localScale.z;
+                float front=.043f*slat.localScale.z+.012f;
+                float depth=front-rear;
+                const float shoeHeight=.018f, shoeLip=.055f;
+                Piece(slat,"AcousticBayKickPlate",new Vector3(0,shoeHeight+.058f,(front+rear)*.5f),
+                    new Vector3(1.994f,.116f,depth),trim);
+                Piece(slat,"AcousticBayFloorShoe",new Vector3(0,shoeHeight*.5f,(front+rear+shoeLip)*.5f),
+                    new Vector3(1.994f,shoeHeight,depth+shoeLip),floorEdge);
                 // Contiguous two-metre panels share an open recess: jambs only at the two exposed ends.
                 Piece(slat,"AcousticAlcoveHead",new Vector3(0,3.24f,.035f),new Vector3(1.994f,.08f,.41f),face);
                 foreach(int side in new[]{-1,1})
