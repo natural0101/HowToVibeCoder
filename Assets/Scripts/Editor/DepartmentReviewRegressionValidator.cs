@@ -38,7 +38,7 @@ namespace HowToVibeCoder.Editor
         static Floor2Director D2 => Floor2Director.Instance;
         static Floor3Director D3 => Floor3Director.Instance;
         static Floor4Director D4 => Floor4Director.Instance;
-        static void Frames(int n) { for (int i = 0; i < n; i++) loop.Frame(); }
+        static void Frames(int n) { for (int i = 0; i < n; i++) DepartmentRegressionFixture.Frame(loop); }
         static void Check(bool ok, string description)
         { if (!ok) throw new InvalidOperationException(description); report.passed++; report.checks.Add(description); }
         static void OnLog(string message, string stack, LogType type)
@@ -87,7 +87,8 @@ namespace HowToVibeCoder.Editor
                 && !visual.GetComponentsInChildren<Animation>(true).Any(a => a.enabled), label + " stops character animation");
             Check(!boss.GetComponentsInChildren<Light>(true).Any(l => l.enabled), label + " switches off boss lights");
             Check(Quaternion.Angle(initial, visual.localRotation) > 45, label + $" reaches a fallen pose (angle={Quaternion.Angle(initial, visual.localRotation)}, delta={Time.deltaTime}, capture={Time.captureDeltaTime}, scale={Time.timeScale}, active={boss.isActiveAndEnabled}, screen={G.CurrentScreen})");
-            var renderers = visual.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
+            var renderers = visual.GetComponentsInChildren<Renderer>()
+                .Where(r => r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer)).ToArray();
             Check(renderers.Length > 0 && renderers.Min(r => r.bounds.min.y) >= boss.transform.position.y - .1f,
                 label + " keeps the defeated model above the floor");
         }
@@ -96,7 +97,8 @@ namespace HowToVibeCoder.Editor
             var ui = Object.FindFirstObjectByType<GameUIManager>();
             return ((Dictionary<GameScreen, GameObject>)typeof(GameUIManager).GetField("_panels", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ui))[screen];
         }
-        static Button Button(string name) => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).First(b => b.name == name);
+        static Button FinaleButton(string name) => Panel(GameScreen.Victory).GetComponentsInChildren<Button>()
+            .Single(b => b.name == name && b.isActiveAndEnabled && b.IsInteractable());
         static void Finale(int verdict)
         {
             var panel = Panel(GameScreen.Victory);
@@ -104,11 +106,12 @@ namespace HowToVibeCoder.Editor
             Check(!Panel(GameScreen.Playing).activeInHierarchy, "Finale hides gameplay HUD");
             var poster = panel.transform.Find("VictoryReceiptCard/VictoryPosterColumn");
             Check(poster && !poster.gameObject.activeInHierarchy, "Finale excludes the Floor 1 ending illustration");
-            string text = string.Join(" ", panel.GetComponentsInChildren<Text>().Select(t => t.text)).ToLowerInvariant();
-            Check(text.Contains(verdict == 1 ? "seal" : "audit"), "Finale recaps the selected archive verdict " + verdict);
-            var next = Button("Btn_VictoryFreeRoam");
-            Check(next.interactable && next.GetComponentInChildren<Text>().text == "NEW GAME", "Finale presents a working New Game button");
-            Check(Button("Btn_VictoryMainMenu").interactable, "Finale presents a working Main Menu button");
+            Check(D4.Finished && D4.Verdict == verdict, "Finale retains the chosen archive verdict " + verdict);
+            var recap = panel.GetComponentsInChildren<Text>().Single(t => t.name == "VictorySub");
+            string expected = verdict == 1 ? "ARCHIVE SEALED." : "ARCHIVE OPENED FOR AUDIT.";
+            Check(recap.isActiveAndEnabled && recap.text.Split('\n')[0] == expected, "Finale shows the selected verdict on the receipt");
+            Check(FinaleButton("Btn_VictoryFreeRoam").GetComponentInChildren<Text>().text == "NEW GAME", "Finale presents the New Game button");
+            Check(FinaleButton("Btn_VictoryMainMenu").GetComponentInChildren<Text>().text == "MAIN MENU", "Finale presents the Main Menu button");
         }
         static void Floor2()
         {
@@ -120,6 +123,8 @@ namespace HowToVibeCoder.Editor
             Check(!D2.Finished && D2.Verdict == 0 && !CampaignLiftTransition.IsActive, "Unsigned Floor 2 cannot leave");
             G.PocketFrogCount = 1; G.PocketFrogValue = 2;
             Feedback(() => S2(Floor2StationKind.Intake).Interact(P.gameObject), "Partial onboarding delivery");
+            Check(D2.FrogsDelivered == 1 && (D2.CompletedNodes & 1) == 0 && G.PocketFrogCount == 0 && G.PocketFrogValue == 0,
+                "Onboarding credits only the delivered frog and consumes its inventory value");
             D2.Briefed = true;
             _ = D2.Objective; long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 1000; i++) _ = D2.Objective;
@@ -129,13 +134,20 @@ namespace HowToVibeCoder.Editor
             Check(D2.Objective != oldObjective, "Objective cache invalidates when delivery progress changes");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), true, "F2 precombat station"); Frames(25);
             // Fixture: independent objective progression is covered by Floor2RegressionValidator.
-            D2.CompletedNodes = 7; S2(Floor2StationKind.BossStart).Interact(P.gameObject); Frames(70);
+            D2.CompletedNodes = 7;
+            var start = S2(Floor2StationKind.BossStart);
+            DepartmentRegressionFixture.StartArenaEncounter(loop, D2.Arena, start, () => b.Active);
+            Frames(70);
             Check(b.Active && b.VisualRoot.gameObject.activeInHierarchy, "Max emerges through his real entrance update");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), false, "F2 combat station");
             Reload(); b = D2.Boss;
             Check(b.Active, "F2 active encounter survives reload");
             Supply(() => S2(Floor2StationKind.Coffee).Interact(P.gameObject), false, "F2 combat station after load");
-            for (int i = 0; i < 3; i++) b.DamageMonitor(i, Hit(10000)); Frames(3);
+            float protectedHealth = b.Health;
+            Check(!b.CoreExposed && !b.ApplyDamage(Hit(100000)) && b.Health == protectedHealth, "Max rejects body damage while monitors are intact");
+            for (int i = 0; i < 3; i++)
+                Check(b.DamageMonitor(i, Hit(10000)) && b.MonitorsRemaining == 2 - i, $"Destroying Max monitor {i} removes exactly one shield");
+            Frames(3);
             Check(b.ApplyDamage(Hit(100000)) && b.Defeated, "Max is defeated through monitor and body damage gates"); Frames(32);
             Down(b, b.VisualRoot, rest, "Max"); Reload(); b = D2.Boss;
             Down(b, b.VisualRoot, rest, "Reloaded Max");
@@ -152,21 +164,30 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S3(Floor3StationKind.Exit).Interact(P.gameObject), "Premature Floor 3 exit");
             Check(!D3.Finished && D3.Verdict == 0 && !CampaignLiftTransition.IsActive, "Unsigned Floor 3 cannot leave");
             G.PocketFrogCount = 1; G.PocketFrogValue = 2;
-            Feedback(() => S3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject), "Partial exchange delivery");
+            Feedback(() => S3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject), "Exchange before power and cooling");
+            Check(!D3.FeedOnline && G.PocketFrogCount == 1 && G.PocketFrogValue == 2, "Unpowered exchange rejects synchronization without consuming frogs");
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), true, "F3 precombat station"); Frames(25);
             D3.FeedOnline = D3.PowerOnline = true; D3.CoolingMask = 7;
-            Vector3 cover = b.ShaftCover.localPosition;
-            S3(Floor3StationKind.BossStart).Interact(P.gameObject); Frames(3);
+            var hatch = b.ShaftHatch;
+            Check(hatch && hatch.isActiveAndEnabled && hatch.Left && hatch.Right &&
+                hatch.Left.localPosition == hatch.LeftClosed && hatch.Right.localPosition == hatch.RightClosed,
+                "Both shaft leaves start in their closed positions");
+            var start = S3(Floor3StationKind.BossStart);
+            DepartmentRegressionFixture.StartArenaEncounter(loop, D3.Arena, start, () => b.Active);
+            Frames(3);
             Check(b.Active && !b.VisualRoot.gameObject.activeInHierarchy, "Leviathan stays hidden while shaft begins opening");
             Frames(16);
-            Check(b.VisualRoot.gameObject.activeInHierarchy && Vector3.Distance(cover, b.ShaftCover.localPosition) > 7.5f,
-                "Leviathan rises only after shaft cover has opened");
+            Check(b.VisualRoot.gameObject.activeInHierarchy &&
+                hatch.LeftClosed.x - hatch.Left.localPosition.x >= 4f && hatch.Right.localPosition.x - hatch.RightClosed.x >= 4f,
+                "Leviathan rises after both shaft leaves clear the four-metre half-opening");
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), false, "F3 combat station");
             Reload(); b = D3.Boss;
             Check(b.Active && b.CaptureState().Intro > 0 && !b.GetComponent<Collider>().enabled,
                 "Leviathan intro position and collision gate survive reload"); Frames(70);
             Supply(() => S3(Floor3StationKind.Coffee).Interact(P.gameObject), false, "F3 combat station after load");
             // Fixture heat reaches the actual valve gate; no defeated flag or health bypass.
+            float protectedHealth = b.Health;
+            Check(!b.CoreExposed && !b.DamageCore(Hit(100000)) && b.Health == protectedHealth, "Leviathan rejects damage to the armored core");
             b.Heat = 80; S3(Floor3StationKind.CryoValve).Interact(P.gameObject);
             Check(b.CoreExposed && b.DamageCore(Hit(100000)) && b.Defeated, "Leviathan defeated through station cryo and exposed core damage"); Frames(32);
             Down(b, b.VisualRoot, rest, "Leviathan"); Reload(); b = D3.Boss;
@@ -184,15 +205,23 @@ namespace HowToVibeCoder.Editor
             Feedback(() => S4(Floor4StationKind.Exit).Interact(P.gameObject), "Premature final exit");
             Check(!D4.Finished && D4.Verdict == 0 && G.CurrentScreen == GameScreen.Playing, "Unsigned final exit cannot end campaign");
             G.PocketFrogCount = 1; G.PocketFrogValue = 2;
-            Feedback(() => S4(Floor4StationKind.LeakIntake).Interact(P.gameObject), "Partial leak delivery");
+            Feedback(() => S4(Floor4StationKind.LeakIntake).Interact(P.gameObject), "Archive conclusion without evidence");
+            Check(!D4.LeaksSealed && D4.EvidenceChoice == 0 && G.PocketFrogCount == 1 && G.PocketFrogValue == 2,
+                "Incomplete audit cannot seal the leak or consume frogs");
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), true, "F4 precombat station"); Frames(25);
             D4.LeaksSealed = D4.IdentityVerified = true; D4.LaserMask = 7;
-            Vector3 staged = b.transform.position; S4(Floor4StationKind.BossStart).Interact(P.gameObject);
+            Vector3 staged = b.transform.position;
+            var start = S4(Floor4StationKind.BossStart);
+            DepartmentRegressionFixture.StartArenaEncounter(loop, D4.Arena, start, () => b.Active);
             Check(b.Active && Vector3.Distance(staged, b.transform.position) < .01f, "Starting Warden does not teleport visible body to balcony"); Frames(65);
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), false, "F4 combat station"); Reload(); b = D4.Boss;
             Check(b.Active, "F4 active encounter survives reload");
             Supply(() => S4(Floor4StationKind.Coffee).Interact(P.gameObject), false, "F4 combat station after load");
-            for (int i = 0; i < 4; i++) b.DamageDrone(i, Hit(10000)); Frames(45);
+            float protectedHealth = b.Health;
+            Check(!b.Grounded && !b.ApplyDamage(Hit(100000)) && b.Health == protectedHealth, "Airborne Warden rejects body damage");
+            for (int i = 0; i < 4; i++)
+                Check(b.DamageDrone(i, Hit(10000)), $"Warden drone {i} accepts its disabling hit");
+            Frames(45);
             Check(b.Grounded && b.ApplyDamage(Hit(100000)) && b.Defeated, "Warden defeated through all drones, landing and body damage"); Frames(32);
             Down(b, b.VisualRoot, rest, "Warden"); Reload(); b = D4.Boss;
             Down(b, b.VisualRoot, rest, "Reloaded Warden");
@@ -200,12 +229,12 @@ namespace HowToVibeCoder.Editor
             S4(verdict == 1 ? Floor4StationKind.VerdictSeal : Floor4StationKind.VerdictPublish).Interact(P.gameObject);
             Feedback(() => S4(Floor4StationKind.Exit).Interact(P.gameObject), "Final campaign exit"); Frames(2);
             Check(D4.Finished && D4.Verdict == verdict, "Final exit records chosen verdict"); Finale(verdict);
-            Button("Btn_VictoryMainMenu").onClick.Invoke(); Frames(2);
+            FinaleButton("Btn_VictoryMainMenu").onClick.Invoke(); Frames(2);
             Check(G.CurrentScreen == GameScreen.MainMenu && Panel(GameScreen.MainMenu).activeInHierarchy && !Panel(GameScreen.Victory).activeInHierarchy,
                 "Actual finale Main Menu button displays main menu");
             // Load the exit's own autosave rather than overwriting it from Main Menu.
             Check(GameSaveSystem.LoadNow(), "Final exit autosave can be loaded"); Frames(6); Finale(verdict);
-            Button("Btn_VictoryFreeRoam").onClick.Invoke(); Frames(6);
+            FinaleButton("Btn_VictoryFreeRoam").onClick.Invoke(); Frames(6);
             Check(SceneManager.GetActiveScene().name == "Floor1_Entropic" && G.CurrentFloor == 1 && CampaignProgress.Active == null,
                 "Actual finale New Game button loads fresh Floor 1");
             Check(G.Cash == 0 && G.TotalEarned == 0 && !G.BossDefeated && !G.IsFloor2Unlocked && G.Verdict == AgentVerdict.Pending,
@@ -220,11 +249,7 @@ namespace HowToVibeCoder.Editor
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var files = new Dictionary<string, byte[]>();
             foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) files[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
-            string[] floats = { "HTVC_FOV", "HTVC_MouseSens", "HTVC_Vol_Master", "HTVC_Vol_Music", "HTVC_Vol_Sfx", "HTVC_Vol_Voice" };
-            string[] ints = { "HTVC_ResW", "HTVC_ResH", "HTVC_Fullscreen", "HTVC_VSync", "HTVC_Quality" };
-            var floatPrefs = floats.ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetFloat(k)));
-            var intPrefs = ints.ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetInt(k)));
-            bool hadLanguage = PlayerPrefs.HasKey("HTVC_Language"); string language = PlayerPrefs.GetString("HTVC_Language");
+            var restorePreferences = DepartmentRegressionFixture.CapturePreferences();
             Application.logMessageReceived += OnLog;
             try
             {
@@ -239,13 +264,10 @@ namespace HowToVibeCoder.Editor
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
             finally
             {
+                AudioListener.volume = 0f;
                 Application.logMessageReceived -= OnLog;
-                LocalizationDB.SetLanguage(hadLanguage ? language : "ru");
-                if (!hadLanguage) PlayerPrefs.DeleteKey("HTVC_Language");
-                foreach (var p in floatPrefs) { if (p.Value.exists) PlayerPrefs.SetFloat(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); }
-                foreach (var p in intPrefs) { if (p.Value.exists) PlayerPrefs.SetInt(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); }
-                PlayerPrefs.Save();
                 foreach (var f in files) { if (f.Value != null) File.WriteAllBytes(f.Key, f.Value); else if (File.Exists(f.Key)) File.Delete(f.Key); }
+                restorePreferences();
                 string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "department-review-regression.json"), JsonUtility.ToJson(report, true));
                 Debug.Log($"[DepartmentReviewRegression] {report.status}: {report.passed} checks");

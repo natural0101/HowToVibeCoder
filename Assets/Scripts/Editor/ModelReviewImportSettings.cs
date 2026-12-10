@@ -15,11 +15,13 @@ namespace HowToVibeCoder.Editor
     // Explicit entry points only. No automatic import hook, model rewrite or raw .meta edit.
     public static class ModelReviewImportSettings
     {
+        const int PlanVersion = 2;
         [Serializable] public sealed class Item
         {
             public string path, sourceHash, metaHash, importerType, boundsStatus;
             public int oldAniso = -1;
             public bool glb, hasOffscreen, oldOffscreen, disableOffscreen;
+            public bool disableTextureReadback, importRulesChecked;
             public int skins, compatibleClips, sampledPoses;
             public List<string> boundsFailures = new();
             public List<string> sampledClips = new();
@@ -37,7 +39,8 @@ namespace HowToVibeCoder.Editor
         [Serializable] public sealed class Evidence { public string path, sourceHash, metaHash; }
         [Serializable] public sealed class Plan
         {
-            public string utc, status, note = "Only raises anisotropy to at least 4. Offscreen skinning is disabled only where imported localBounds contain baked rest and all sampled compatible imported/generated animation clips. Sampling does not prove arbitrary future procedural animation. Unsafe or unanimated/unproven skins remain unchanged and are reported.";
+            public int version;
+            public string utc, status, note = "Raises anisotropy to at least 4 and disables forced GLB texture readback. Mesh readability is preserved; gameplay and scene builders own colliders, not the visual GLB. Offscreen skinning is disabled only where imported localBounds contain baked rest and all sampled compatible imported/generated animation clips. Sampling does not prove arbitrary future procedural animation. Unsafe or unanimated/unproven skins remain unchanged and are reported.";
             public List<Item> items = new(); public List<string> failures = new(), applied = new();
             public List<Evidence> animationEvidence = new();
         }
@@ -244,20 +247,55 @@ namespace HowToVibeCoder.Editor
             catch (Exception ex) { item.boundsStatus = "VALIDATION_ERROR"; item.boundsFailures.Add(ex.ToString()); }
             finally { if (baked) Object.DestroyImmediate(baked); if (instance) Object.DestroyImmediate(instance); EditorSceneManager.ClosePreviewScene(preview); }
         }
+        static bool CheckGlbGeometry(GameObject prefab, string path, List<string> failures)
+        {
+            int before = failures.Count;
+            foreach (var collider in prefab.GetComponentsInChildren<Collider>(true))
+                failures.Add(path + ": unexpected imported " + collider.GetType().Name + " on " + collider.name);
+
+            // These runtime consumers read character vertices or cook new shard hulls in the player.
+            if (CpuMeshAssets.Contains(path))
+            {
+                var meshes = prefab.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh)
+                    .Concat(prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(s => s.sharedMesh))
+                    .Where(m => m).Distinct().ToArray();
+                if (meshes.Length == 0) failures.Add(path + ": no geometry for CPU mesh processing");
+                foreach (var mesh in meshes)
+                    if (!mesh.isReadable) failures.Add(path + ": CPU mesh processing requires readable mesh " + mesh.name);
+            }
+            return before == failures.Count;
+        }
+        static readonly HashSet<string> CpuMeshAssets = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Assets/Models/Floor1_AAA/f1_boss_ai_agent_v01.glb",
+            "Assets/Models/Floor1_AAA/f1_char_vibecoder.glb",
+            "Assets/Models/Floor1_AAA/f1_char_vibecoder_v2.glb",
+            "Assets/Models/Floor1_CAD/Glass/f1_glass_pane_shattered.glb"
+        };
         public static void Preview()
         {
             if (Application.isPlaying) throw new InvalidOperationException("Import preview must run outside Play Mode");
-            var plan = new Plan { utc = DateTime.UtcNow.ToString("o"), status = "PREVIEW" }; var clips = Clips(); var external = new HashSet<string>();
+            AudioListener.volume = 0f;
+            var plan = new Plan { version = PlanVersion, utc = DateTime.UtcNow.ToString("o"), status = "PREVIEW" }; var clips = Clips(); var external = new HashSet<string>();
             foreach (string path in clips.Select(AssetDatabase.GetAssetPath).Where(p => !string.IsNullOrEmpty(p)).Distinct())
                 plan.animationEvidence.Add(new Evidence { path = path, sourceHash = Hash(path), metaHash = Hash(path + ".meta") });
             var paths = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/Models/", StringComparison.Ordinal) && p.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)).OrderBy(p => p).ToArray();
+            if (paths.Length == 0) plan.failures.Add("No GLB assets found under Assets/Models");
             foreach (string path in paths)
             {
                 var importer = AssetImporter.GetAtPath(path); if (!importer) { plan.failures.Add(path + ": importer missing"); continue; }
                 var so = new SerializedObject(importer); var aniso = so.FindProperty("importSettings.anisotropicFilterLevel"); var offscreen = so.FindProperty("instantiationSettings.skinUpdateWhenOffscreen");
+                var textureReadback = so.FindProperty("importSettings.texturesReadable");
                 var item = new Item { path = path, glb = true, importerType = importer.GetType().FullName, sourceHash = Hash(path), metaHash = Hash(path + ".meta"), oldAniso = aniso != null ? aniso.intValue : -1, hasOffscreen = offscreen != null, oldOffscreen = offscreen != null && offscreen.boolValue };
                 plan.items.Add(item); var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (!prefab || aniso == null || offscreen == null) { item.boundsStatus = "MISSING_IMPORTED_OBJECT_OR_SETTING"; plan.failures.Add(path + ": unsupported importer or missing prefab"); continue; }
+                if (!prefab || aniso == null || offscreen == null || textureReadback?.propertyType != SerializedPropertyType.Boolean) { item.boundsStatus = "MISSING_IMPORTED_OBJECT_OR_SETTING"; plan.failures.Add(path + ": unsupported importer or missing prefab"); continue; }
+                if (!CheckGlbGeometry(prefab, path, plan.failures))
+                {
+                    item.boundsStatus = "SKIPPED_INVALID_GEOMETRY";
+                    continue;
+                }
+                item.importRulesChecked = true;
+                item.disableTextureReadback = textureReadback.boolValue;
                 ValidateBounds(prefab, clips, item);
                 if (!item.disableOffscreen && item.oldOffscreen) plan.failures.Add(path + ": offscreen setting preserved: " + item.boundsStatus);
                 foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(true)) foreach (var material in renderer.sharedMaterials) if (material)
@@ -278,8 +316,11 @@ namespace HowToVibeCoder.Editor
         public static void Apply()
         {
             if (Application.isPlaying) throw new InvalidOperationException("Import settings must be applied outside Play Mode");
+            AudioListener.volume = 0f;
             if (!File.Exists(PlanPath)) throw new InvalidOperationException("Run Preview first and inspect the concrete plan");
             var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(PlanPath));
+            if (plan == null || plan.version != PlanVersion || plan.items == null || !plan.items.Any(i => i.glb))
+                throw new InvalidOperationException("Run Preview again: no current GLB import plan");
             foreach (var evidence in plan.animationEvidence)
                 if (Hash(evidence.path) != evidence.sourceHash || Hash(evidence.path + ".meta") != evidence.metaHash)
                     throw new InvalidOperationException("Animation evidence changed after Preview; regenerate before applying: " + evidence.path);
@@ -296,7 +337,19 @@ namespace HowToVibeCoder.Editor
                 var importer = AssetImporter.GetAtPath(item.path); bool dirty = false;
                 if (item.glb)
                 {
+                    if (!item.importRulesChecked)
+                    {
+                        plan.failures.Add(item.path + ": no passing GLB import review; importer preserved, regenerate Preview");
+                        continue;
+                    }
                     var so = new SerializedObject(importer); var aniso = so.FindProperty("importSettings.anisotropicFilterLevel"); var offscreen = so.FindProperty("instantiationSettings.skinUpdateWhenOffscreen");
+                    var textureReadback = so.FindProperty("importSettings.texturesReadable");
+                    if (textureReadback?.propertyType != SerializedPropertyType.Boolean)
+                    {
+                        plan.failures.Add(item.path + ": texture readback setting unavailable; importer preserved");
+                        continue;
+                    }
+                    if (item.disableTextureReadback && textureReadback.boolValue) { textureReadback.boolValue = false; dirty = true; }
                     if (aniso != null && aniso.intValue < 4) { aniso.intValue = 4; dirty = true; }
                     if (offscreen != null && offscreen.boolValue && item.disableOffscreen) { offscreen.boolValue = false; dirty = true; }
                     if (dirty) so.ApplyModifiedPropertiesWithoutUndo();
@@ -311,6 +364,11 @@ namespace HowToVibeCoder.Editor
                 if (!item.glb) { var t = AssetDatabase.LoadAssetAtPath<Texture2D>(item.path); if (!t || t.anisoLevel < 4) plan.failures.Add(item.path + ": actual imported texture anisotropy remains below 4"); continue; }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(item.path);
                 if (!prefab) { plan.failures.Add(item.path + ": prefab missing after import"); continue; }
+                CheckGlbGeometry(prefab, item.path, plan.failures);
+                var importer = AssetImporter.GetAtPath(item.path);
+                var textureReadback = importer ? new SerializedObject(importer).FindProperty("importSettings.texturesReadable") : null;
+                if (textureReadback?.propertyType != SerializedPropertyType.Boolean || textureReadback.boolValue)
+                    plan.failures.Add(item.path + ": GLB importer did not confirm disabled forced texture readback");
                 var skins = prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
                 if (item.disableOffscreen && skins.Any(s => s.updateWhenOffscreen)) plan.failures.Add(item.path + ": actual imported skin still updates offscreen");
                 if (item.disableOffscreen)
