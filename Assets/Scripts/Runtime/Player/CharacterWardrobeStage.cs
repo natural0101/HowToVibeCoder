@@ -10,7 +10,7 @@ namespace HowToVibeCoder.Player
     /// - Showcases Hero90s_Unity (grounded at Y=0, facing +Z toward camera) on the LEFT half of the viewport
     ///   while keeping the RIGHT half clear for the Wardrobe UI panel.
     /// - Sculpted burgundy-velvet & brushed-brass circular plinth + Art-Deco fluted walnut salon backdrop.
-    /// - 4-point URP studio lighting (Key, Cool Fill, Brass Rim, Floor Bounce) + URP Post-Processing & SMAA.
+    /// - Three-point URP studio lighting (warm key, cool fill, brass rim) + URP Post-Processing & SMAA.
     /// - Perfect Socket_Hat & Socket_Eyewear alignment matching hero_mpfb_meta.json.
     /// - Live skin/blazer/eye/eyewear/hat swapping, mouse drag & [A]/[D] turntable rotation, [R] randomize, [Esc] save.
     /// </summary>
@@ -149,11 +149,12 @@ namespace HowToVibeCoder.Player
                 BuildTailorSalonArchitecture();
             }
 
-            // The face reads from the key; fill and floor bounce lift dark cloth without flattening it.
-            ConfigureStudioLight("StudioLight_Key", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.94f, 0.87f), 3.2f, 11f);
-            ConfigureStudioLight("StudioLight_Fill", new Vector3(-2.55f, 2.05f, 2.25f), new Color(0.82f, 0.89f, 1.0f), 2.1f, 11f);
-            ConfigureStudioLight("StudioLight_Rim", new Vector3(-0.95f, 2.55f, -1.55f), new Color(1.0f, 0.82f, 0.50f), 2.6f, 12f);
-            ConfigureStudioLight("StudioLight_FloorBounce", new Vector3(0.20f, 0.28f, 1.40f), new Color(0.96f, 0.82f, 0.67f), 1.25f, 5.5f);
+            // Camera faces -Z: key from screen left, fill across the face, rim behind the far shoulder.
+            ConfigureStudioLight("StudioLight_Key", new Vector3(1.80f, 2.50f, 2.20f), new Color(1f, 0.96f, 0.91f), 6.4f, 5.6f, 52f);
+            ConfigureStudioLight("StudioLight_Fill", new Vector3(-2.20f, 1.70f, 2.10f), new Color(0.83f, 0.91f, 1f), 1.8f, 5.5f, 66f);
+            ConfigureStudioLight("StudioLight_Rim", new Vector3(-1.30f, 2.30f, -1.50f), new Color(1f, 0.86f, 0.67f), 3.9f, 4.6f, 54f);
+            var oldBounce = transform.Find("StudioLight_FloorBounce");
+            if (oldBounce != null) oldBounce.gameObject.SetActive(false);
 
             ConfigureWardrobeCamera();
 
@@ -344,7 +345,7 @@ namespace HowToVibeCoder.Player
             urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         }
 
-        private void ConfigureStudioLight(string label, Vector3 localPos, Color col, float intensity, float range)
+        private void ConfigureStudioLight(string label, Vector3 localPos, Color col, float intensity, float range, float coneAngle)
         {
             var mount = transform.Find(label);
             if (mount == null)
@@ -353,9 +354,12 @@ namespace HowToVibeCoder.Player
                 mount.SetParent(transform, false);
             }
             mount.localPosition = localPos;
+            mount.localRotation = Quaternion.LookRotation(new Vector3(0f, 1.28f, 0f) - localPos);
             var l = mount.GetComponent<Light>();
             if (l == null) l = mount.gameObject.AddComponent<Light>();
-            l.type = LightType.Point;
+            l.type = LightType.Spot;
+            l.spotAngle = coneAngle;
+            l.innerSpotAngle = coneAngle * 0.72f;
             l.color = col;
             l.intensity = intensity;
             l.range = range;
@@ -455,9 +459,9 @@ namespace HowToVibeCoder.Player
                 _floorEquator = RenderSettings.ambientEquatorColor;
                 _floorGround = RenderSettings.ambientGroundColor;
             }
-            RenderSettings.ambientSkyColor = active ? new Color(.76f, .78f, .84f) : _floorSky;
-            RenderSettings.ambientEquatorColor = active ? new Color(.66f, .61f, .56f) : _floorEquator;
-            RenderSettings.ambientGroundColor = active ? new Color(.48f, .42f, .39f) : _floorGround;
+            RenderSettings.ambientSkyColor = active ? new Color(.56f, .59f, .65f) : _floorSky;
+            RenderSettings.ambientEquatorColor = active ? new Color(.40f, .38f, .36f) : _floorEquator;
+            RenderSettings.ambientGroundColor = active ? new Color(.26f, .22f, .20f) : _floorGround;
             _studioAmbientActive = active;
         }
 
@@ -826,8 +830,8 @@ namespace HowToVibeCoder.Player
         {
             if (appearance == null || HeroModelInstance == null) return;
             _displayedAppearance = appearance.Clone();
-            appearance.ApplyMaterialsToCharacter(HeroModelInstance);
             ResolveAccessorySockets();
+            appearance.ApplyWardrobeMaterialsToCharacter(HeroModelInstance, SocketHat, SocketEyewear);
 
             string desiredHat = appearance.HatAsset;
             if (_mountedHatName != desiredHat)
