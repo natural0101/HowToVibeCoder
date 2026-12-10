@@ -27,6 +27,34 @@ namespace HowToVibeCoder.Audio
     {
         public static StudioAudioSystem Instance { get; private set; }
 
+        private static bool _silentReview;
+        private static float _firstUnexpectedReviewVolume;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ConfigureReviewAudio()
+        {
+            _silentReview = Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1";
+            _firstUnexpectedReviewVolume = 0f;
+            if (_silentReview) AudioListener.volume = 0f;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void CheckReviewAudioBeforeSceneLoad() => EnforceReviewSilence();
+
+        // Keep the first violation for both QA receipts even if the audio owner observes it first.
+        // Never pause the listener: regression checks need the actual DSP and source clocks.
+        internal static float EnforceReviewSilence()
+        {
+            if (!_silentReview) return 0f;
+            float volume = AudioListener.volume;
+            if (volume != 0f)
+            {
+                AudioListener.volume = 0f;
+                if (_firstUnexpectedReviewVolume == 0f) _firstUnexpectedReviewVolume = volume;
+            }
+            return _firstUnexpectedReviewVolume;
+        }
+
         [Header("Mixer Volumes (0..1)")]
         [Range(0f, 1f)] public float MasterVolume = 0.82f;
         [Range(0f, 1f)] public float MusicVolume = 0.55f;
@@ -84,6 +112,7 @@ namespace HowToVibeCoder.Audio
 
         private void Awake()
         {
+            EnforceReviewSilence();
             if (_initialized) return;
             if (Instance != null && Instance != this)
             {
@@ -124,6 +153,7 @@ namespace HowToVibeCoder.Audio
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            EnforceReviewSilence();
             if (mode == LoadSceneMode.Additive) return;
             // Music and ambience keep their sample positions through the lift.
             StopSource(_veronikaVoiceSource);
@@ -214,6 +244,7 @@ namespace HowToVibeCoder.Audio
         private void Update()
         {
             if (!_initialized) return;
+            EnforceReviewSilence();
             NormalizeVolumes();
             ApplyGameplayPause(ShouldPauseGameplay());
             if (_crossfadeT < 1f)

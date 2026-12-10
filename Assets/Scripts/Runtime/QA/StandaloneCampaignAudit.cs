@@ -66,17 +66,14 @@ namespace HowToVibeCoder.QA
             public List<string> errors = new List<string>();
         }
 
+        // Leave the standalone launcher's 180-second watchdog time to collect the receipt.
+        private const double SuiteDeadlineSeconds = 170.0;
         private string _folder;
         private readonly Report _report = new Report();
+        private readonly StandaloneAuditLog _log = new StandaloneAuditLog();
         private bool _finished;
-        private string _runtimeException;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ConfigureReviewAudio()
-        {
-            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1")
-                AudioListener.volume = 0f;
-        }
+        private string _pendingCapture;
+        private double _captureDeadline;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -84,7 +81,7 @@ namespace HowToVibeCoder.QA
             if (!GameProfile.IsCampaignAudit) return;
             var args = Environment.GetCommandLineArgs();
             int index = Array.FindIndex(args, a => a == "-reviewCampaignSuite");
-            if (index < 0) return;
+            if (index < 0 || Array.Exists(args, GameProfile.IsMenuReviewArgument)) return;
 
             try
             {
@@ -104,7 +101,7 @@ namespace HowToVibeCoder.QA
                 DontDestroyOnLoad(go);
                 var audit = go.AddComponent<StandaloneCampaignAudit>();
                 audit._folder = output;
-                Application.logMessageReceived += audit.OnLogMessage;
+                audit._log.Start();
                 Application.targetFrameRate = 30;
                 QualitySettings.vSyncCount = 0;
                 Application.runInBackground = true;
@@ -123,22 +120,29 @@ namespace HowToVibeCoder.QA
 
         private void LateUpdate()
         {
-            if (AudioListener.volume != 0f)
-            {
-                _report.audioListenerVolume = AudioListener.volume;
-                AudioListener.volume = 0f;
-                Fail("AudioListener was unmuted during the silent campaign audit");
-                return;
-            }
-            // An exception can stop the very coroutine that would write the failure receipt.
-            if (!_finished && _runtimeException != null) Finish(false, _runtimeException);
+            if (_finished) return;
+            // Independent of the coroutine: an exception or a missed end-of-frame must still produce a receipt.
+            string error = CheckRunHealth();
+            if (error != null) Fail(error);
+        }
+
+        private string CheckRunHealth()
+        {
+            _report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
+            if (_report.audioListenerVolume != 0f) return "AudioListener was unmuted during the silent campaign audit";
+            string loggedError = _log.FirstError;
+            if (loggedError != null) return loggedError;
+            double elapsed = Time.realtimeSinceStartupAsDouble;
+            if (elapsed >= SuiteDeadlineSeconds) return $"Campaign suite exceeded {SuiteDeadlineSeconds:0} seconds";
+            if (_pendingCapture != null && elapsed >= _captureDeadline) return "Timed out waiting for the screenshot frame/write";
+            return null;
         }
 
         private void OnApplicationQuit()
         {
-            Application.logMessageReceived -= OnLogMessage;
-            try { GameProfile.ClearAuditData(); }
-            catch (Exception ex) { Debug.LogError("[CampaignAudit] Could not clear temporary audit data: " + ex.Message); }
+            if (_finished || string.IsNullOrEmpty(_folder)) return;
+            _report.errors.Add("Player quit before the audit completed");
+            Finish(requestQuit: false);
         }
 
         private IEnumerator RunRoutine()
@@ -150,11 +154,10 @@ namespace HowToVibeCoder.QA
                 yield return null;
             }
 
-            _report.audioListenerVolume = AudioListener.volume;
+            _report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
             _report.audioListenerPaused = AudioListener.pause;
             if (_report.audioListenerVolume != 0f || _report.audioListenerPaused)
             {
-                AudioListener.volume = 0f;
                 Fail("Expected muted AudioListener for silent audit");
                 yield break;
             }
@@ -166,7 +169,7 @@ namespace HowToVibeCoder.QA
             if (_finished) yield break;
             if (_onlyNonCombatPages)
             {
-                Finish(_report.errors.Count == 0, string.Join("; ", _report.errors));
+                Finish();
                 yield break;
             }
 
@@ -705,13 +708,7 @@ namespace HowToVibeCoder.QA
                 _report.errors.Add("Console status pill did not reflect cheats enabled (" + _report.consoleStatusPillText + ")");
             if (_report.floor2ObjectiveAfterBriefing == _report.floor2ObjectiveText)
                 _report.errors.Add("Floor2Director.Briefing() did not advance HUD objective");
-            if (_report.errors.Count > 0)
-            {
-                Fail(string.Join("; ", _report.errors));
-                yield break;
-            }
-
-            Finish(true, "");
+            Finish();
         }
 
         private static bool HasLiftObstacles(Transform hall)
@@ -1238,6 +1235,9 @@ namespace HowToVibeCoder.QA
 
         private IEnumerator CaptureFrame(string fileName, string identityPrefix, F4LaserHazard requiredBrightLaser = null, GameObject expectedPanel = null)
         {
+            _pendingCapture = fileName;
+            // Covers both end-of-frame yields, including the first one before the PNG gate starts.
+            _captureDeadline = Time.realtimeSinceStartupAsDouble + 8.0;
             string first = Path.Combine(_folder, fileName);
             string retry = Path.Combine(_folder, "retry_" + fileName);
             int w = Screen.width;
@@ -1289,6 +1289,7 @@ namespace HowToVibeCoder.QA
                         File.Delete(gate.ReadyPath);
                     }
                     _report.screenshots.Add(first);
+                    _pendingCapture = null;
                     yield break;
                 }
             }
@@ -1332,49 +1333,43 @@ namespace HowToVibeCoder.QA
             return "";
         }
 
-        private void OnLogMessage(string condition, string stackTrace, LogType type)
-        {
-            if (!_finished && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
-            {
-                _report.errors.Add("Player.log: " + condition);
-                if (type == LogType.Exception) _runtimeException = condition;
-            }
-        }
-
         private void Fail(string error)
         {
             if (_finished) return;
             _report.errors.Add(error);
-            Finish(false, error);
+            Finish();
         }
 
-        private void Finish(bool pass, string error)
+        private void Finish(bool requestQuit = true)
         {
             if (_finished) return;
             _finished = true;
-            Application.logMessageReceived -= OnLogMessage;
+            StopAllCoroutines();
+            try { GameProfile.ClearAuditData(); }
+            catch (Exception ex) { _report.errors.Add("Audit profile cleanup failed: " + ex); }
+            _log.Stop();
+            string healthError = CheckRunHealth();
+            if (healthError != null && !_report.errors.Contains(healthError)) _report.errors.Add(healthError);
+            string loggedError = _log.FirstError;
+            if (loggedError != null && !_report.errors.Contains(loggedError)) _report.errors.Add(loggedError);
+            bool pass = _report.errors.Count == 0;
             string suite = _onlyNonCombatPages ? "NON_COMBAT_UI_AUDIT" : "CAMPAIGN_AUDIT";
             _report.status = suite + (pass ? "_PASS" : "_FAIL");
-            _report.error = error ?? "";
-            try { GameProfile.ClearAuditData(); }
-            catch (Exception ex)
-            {
-                pass = false;
-                _report.status = suite + "_FAIL";
-                _report.error = "Audit profile cleanup failed: " + ex.Message;
-                _report.errors.Add(_report.error);
-            }
+            _report.error = pass ? "" : string.Join("; ", _report.errors) + $" [scene={SceneManager.GetActiveScene().name}, " +
+                $"screen={GameStateManager.Instance?.CurrentScreen}, capture={_pendingCapture ?? "none"}, " +
+                $"screenshots={_report.screenshots.Count}, elapsed={Time.realtimeSinceStartupAsDouble:F1}s]";
+            if (!pass) Debug.LogError("[CampaignAudit] " + _report.status + " " + _report.error);
             try
             {
                 File.WriteAllText(Path.Combine(_folder, "campaign-audit.json"), JsonUtility.ToJson(_report, true));
-                Debug.Log("[CampaignAudit] " + _report.status + " " + _report.error);
+                if (pass) Debug.Log("[CampaignAudit] " + _report.status);
             }
             catch (Exception ex)
             {
                 pass = false;
                 Debug.LogError("[CampaignAudit] Could not write receipt: " + ex.Message);
             }
-            Application.Quit(pass ? 0 : 12);
+            if (requestQuit) Application.Quit(pass ? 0 : 12);
         }
     }
 }

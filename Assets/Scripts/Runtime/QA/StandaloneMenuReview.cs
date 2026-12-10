@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.UI;
 using UnityEngine;
@@ -33,10 +35,15 @@ namespace HowToVibeCoder.QA
         }
         private readonly Queue<Step> steps = new Queue<Step>();
         private readonly Report report = new Report();
+        private readonly StandaloneAuditLog playerLog = new StandaloneAuditLog();
+        private const float StartupTimeout = 30f;
+        private const float RouteTimeout = 85f;
+        private enum Phase { Action, Settle, Capture }
         private string folder, pendingShot, lastHit;
         private Step current;
         private float startTime, nextTime;
-        private int phase, minFrame;
+        private Phase phase;
+        private int minFrame;
         private bool finished, initialized;
         private StandalonePngWriteGate captureGate;
         private string captureAttempt1, captureAttempt2;
@@ -44,13 +51,6 @@ namespace HowToVibeCoder.QA
         private float captureTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void ConfigureReviewAudio()
-        {
-            if (Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1")
-                AudioListener.volume = 0f;
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
             if (!GameProfile.IsCampaignAudit) return;
@@ -59,8 +59,10 @@ namespace HowToVibeCoder.QA
             if (index < 0) return;
             try
             {
-                if (index + 1 >= args.Length || Array.Exists(args, a => string.Equals(a, "-captureMenuShot", StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidOperationException("Missing output directory or conflicting legacy capture hook");
+                if (index + 1 >= args.Length)
+                    throw new InvalidOperationException("Missing menu review output directory");
+                if (Array.Exists(args, a => a == "-reviewCampaignSuite" || string.Equals(a, "-captureMenuShot", StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException("Menu review cannot run with a second capture suite");
                 string allowed = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "teamon-codex-artifacts")) + Path.DirectorySeparatorChar;
                 string output = Path.GetFullPath(args[index + 1]).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 if (!output.StartsWith(allowed, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(output))
@@ -74,11 +76,12 @@ namespace HowToVibeCoder.QA
                 var review = go.AddComponent<StandaloneMenuReview>();
                 review.folder = output;
                 review.startTime = Time.realtimeSinceStartup;
+                review.playerLog.Start();
                 Application.targetFrameRate = 20;
                 QualitySettings.vSyncCount = 0;
                 Application.runInBackground = true;
             }
-            catch (Exception ex) { Debug.LogError("[MenuReview] Gate failed: " + ex.Message); Application.Quit(11); }
+            catch (Exception ex) { Debug.LogError("[MenuReview] Gate failed: " + ex); Application.Quit(11); }
         }
 
         private void Add(string name, GameScreen screen, Action run, string action, string page = null)
@@ -150,37 +153,44 @@ namespace HowToVibeCoder.QA
             lastHit = hits[0].gameObject.name;
             button.onClick.Invoke();
         }
-        private void Update()
+        private void LateUpdate()
         {
             if (finished || string.IsNullOrEmpty(folder)) return;
             try
             {
-                report.audioListenerVolume = AudioListener.volume;
-                if (report.audioListenerVolume != 0f)
+                report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
+                if (report.audioListenerVolume != 0f || playerLog.FirstError != null)
                 {
-                    AudioListener.volume = 0f;
-                    throw new InvalidOperationException("AudioListener was unmuted during the silent menu review");
+                    Finish(false, "");
+                    return;
                 }
-                if (Time.realtimeSinceStartup - startTime > 85f) throw new TimeoutException("Menu route exceeded 85 seconds");
+                float elapsed = Time.realtimeSinceStartup - startTime;
+                if (elapsed >= RouteTimeout) throw new TimeoutException($"Menu route exceeded {RouteTimeout}s");
                 if (!initialized)
                 {
-                    if (GameUIManager.Instance == null || GameStateManager.Instance == null || Time.realtimeSinceStartup - startTime < 4f) return;
+                    if (GameUIManager.Instance == null || GameStateManager.Instance == null)
+                    {
+                        if (elapsed >= StartupTimeout)
+                            throw new TimeoutException($"Managers not ready after {StartupTimeout}s (UI={GameUIManager.Instance != null}, state={GameStateManager.Instance != null})");
+                        return;
+                    }
+                    if (elapsed < 4f) return;
                     if (GameStateManager.Instance.CurrentScreen != GameScreen.MainMenu) throw new InvalidOperationException("Expected initial MainMenu");
                     if (!((Screen.width == 1920 && Screen.height == 1080) || (Screen.width == 1280 && Screen.height == 720)))
                         throw new InvalidOperationException("Actual resolution must be 1920x1080 or 1280x720");
                     BuildRoute(); initialized = true;
                 }
                 // Check identity every waiting frame, even before the next filesystem poll.
-                if (phase == 2) captureGate.CheckIdentity(CurrentCaptureIdentity());
+                if (phase == Phase.Capture) captureGate.CheckIdentity(CurrentCaptureIdentity());
                 if (Time.realtimeSinceStartup < nextTime || Time.frameCount < minFrame) return;
-                if (phase == 0)
+                if (phase == Phase.Action)
                 {
                     if (steps.Count == 0) { Finish(true, ""); return; }
                     current = steps.Dequeue(); lastHit = "";
-                    current.run(); phase = 1;
+                    current.run(); phase = Phase.Settle;
                     nextTime = Time.realtimeSinceStartup + 0.7f; minFrame = Time.frameCount + 4;
                 }
-                else if (phase == 1)
+                else if (phase == Phase.Settle)
                 {
                     string identity = CurrentCaptureIdentity();
                     Canvas.ForceUpdateCanvases();
@@ -193,7 +203,7 @@ namespace HowToVibeCoder.QA
                     captureGate = new StandalonePngWriteGate(captureTime, identity, Screen.width, Screen.height, captureAttempt1, captureAttempt2);
                     ScreenCapture.CaptureScreenshot(captureAttempt1);
                     Debug.Log("[MenuReviewCapture] Requested " + current.name + " frame=" + captureFrame + " identity=" + identity);
-                    phase = 2; nextTime = Time.realtimeSinceStartup + 0.1f; minFrame = Time.frameCount + 1;
+                    phase = Phase.Capture; nextTime = Time.realtimeSinceStartup + 0.1f; minFrame = Time.frameCount + 1;
                 }
                 else
                 {
@@ -217,7 +227,7 @@ namespace HowToVibeCoder.QA
                         requestedFrame = captureFrame, completedFrame = Time.frameCount, captureAttempts = captureAttempts,
                         captureWaitSeconds = Time.realtimeSinceStartup - captureTime });
                     File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
-                    phase = 0;
+                    phase = Phase.Action;
                 }
             }
             catch (Exception ex) { Finish(false, ex.ToString()); }
@@ -235,18 +245,60 @@ namespace HowToVibeCoder.QA
             return UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle + "/" + state.GetInstanceID() + "/" + ui.GetInstanceID()
                 + "/" + state.CurrentScreen + "/" + state.ScreenChangedFrame + "/" + Screen.width + "x" + Screen.height + "/" + (current.page ?? "");
         }
-        private void Finish(bool pass, string error)
+        private void Finish(bool pass, string error, bool requestQuit = true)
         {
-            finished = true; report.status = pass ? "CALLBACK_CAPTURE_PASS" : "FAIL"; report.error = error;
-            File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
-            Debug.Log("[MenuReview] " + report.status + " " + error);
-            Application.Quit(pass ? 0 : 12);
+            if (finished) return;
+            finished = true;
+            report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
+            try { GameProfile.ClearAuditData(); }
+            catch (Exception ex) { error += "\nCould not clear temporary audit data: " + ex; }
+            playerLog.Stop();
+            if (playerLog.FirstError != null) error += "\n" + playerLog.FirstError;
+            if (report.audioListenerVolume != 0f)
+                error += "\nAudioListener was unmuted during the silent menu review: " + report.audioListenerVolume;
+            pass = pass && string.IsNullOrEmpty(error);
+            report.status = pass ? "CALLBACK_CAPTURE_PASS" : "FAIL";
+            if (!pass)
+            {
+                var state = GameStateManager.Instance;
+                string screen = state != null ? state.CurrentScreen.ToString() : "none";
+                report.error = $"step={current?.name ?? "startup"}, phase={phase}, screen={screen}, " +
+                    $"frame={Time.frameCount}, elapsed={Time.realtimeSinceStartup - startTime:F1}s: {error.Trim()}";
+                Debug.LogError("[MenuReview] FAIL " + report.error);
+            }
+            try
+            {
+                File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
+                if (pass) Debug.Log("[MenuReview] " + report.status);
+            }
+            catch (Exception ex)
+            {
+                pass = false;
+                Debug.LogError("[MenuReview] Could not write final receipt: " + ex);
+            }
+            if (requestQuit) Application.Quit(pass ? 0 : 12);
         }
 
         private void OnApplicationQuit()
         {
-            try { GameProfile.ClearAuditData(); }
-            catch (Exception ex) { Debug.LogError("[MenuReview] Could not clear temporary audit data: " + ex.Message); }
+            if (!finished && !string.IsNullOrEmpty(folder))
+                Finish(false, "Player quit before the route completed", false);
+        }
+    }
+
+    // Unity can report errors from worker threads. Only the main thread touches the receipt.
+    internal sealed class StandaloneAuditLog
+    {
+        private string firstError;
+        internal string FirstError => Volatile.Read(ref firstError);
+        internal void Start() => Application.logMessageReceivedThreaded += OnLog;
+        internal void Stop() => Application.logMessageReceivedThreaded -= OnLog;
+
+        private void OnLog(string condition, string stackTrace, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Assert && type != LogType.Exception) return;
+            if (FirstError != null) return;
+            Interlocked.CompareExchange(ref firstError, $"Player.log {type}: {condition}\n{stackTrace}", null);
         }
     }
 
@@ -270,7 +322,9 @@ namespace HowToVibeCoder.QA
         internal Decision Observe(double now, int frame, string current)
         {
             CheckIdentity(current);
-            if (now - started > 5.0) throw new TimeoutException("Screenshot did not become complete and stable within 5 seconds");
+            if (now - started >= 5.0)
+                throw new TimeoutException($"Screenshot {Path.GetFileName(paths[0])} did not stabilize within 5s " +
+                    $"({width}x{height}, attempts={(retried ? 2 : 1)}, frame={frame})");
             for (int i = 0; i < (retried ? 2 : 1); i++)
             {
                 long length, ticks;
