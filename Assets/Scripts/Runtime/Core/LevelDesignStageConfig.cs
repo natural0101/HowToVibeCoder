@@ -3,16 +3,38 @@ using UnityEngine;
 namespace HowToVibeCoder.Core
 {
     /// <summary>
-    /// Stage switch for incremental Floor 1 production:
-    /// - Stage 1 (Level Design / Floor Architecture): HideAllCharacters = true
-    ///   Hides all characters (HR Veronika, Vibe-Coders, Boss AI-Agent v0.1, Bug Frogs,
-    ///   and Entrance Voxel Mascots) non-destructively so floor architecture, lighting,
-    ///   furniture, workstations, zoning, and navigation can be iterated in isolation.
-    /// - Stage 2 (Characters & Combat): flip HideAllCharacters = false to restore every hero.
+    /// Floor 1 scene builders and character controllers read the same production stage.
+    /// Choose the stage before building the scene or initializing its characters.
     /// </summary>
     public static class LevelDesignStageConfig
     {
-        public static bool HideAllCharacters = false;
+        public enum Stage
+        {
+            FloorArchitecture = 1,
+            CharactersAndCombat = 2
+        }
+
+        private static Stage _currentStage = Stage.CharactersAndCombat;
+
+        public static Stage CurrentStage
+        {
+            get => _currentStage;
+            set
+            {
+                if (value != Stage.FloorArchitecture && value != Stage.CharactersAndCombat)
+                {
+                    Debug.LogWarning($"Ignoring unknown Floor 1 production stage {(int)value}; keeping {_currentStage}.");
+                    return;
+                }
+                _currentStage = value;
+            }
+        }
+
+        public static bool HideAllCharacters
+        {
+            get => CurrentStage == Stage.FloorArchitecture;
+            set => CurrentStage = value ? Stage.FloorArchitecture : Stage.CharactersAndCombat;
+        }
 
         public static void HideGameObjectIfStageActive(GameObject go)
         {
