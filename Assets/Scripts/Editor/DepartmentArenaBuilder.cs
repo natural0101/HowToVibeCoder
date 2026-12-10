@@ -8,6 +8,7 @@ using HowToVibeCoder.Floor4;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
@@ -15,7 +16,7 @@ namespace HowToVibeCoder.Editor
     public static class DepartmentArenaBuilder
     {
         const string RootName = "DepartmentArenaAuthored";
-        static Material glass, metal, accent;
+        static Material glass, metal, accent, serviceSteel;
         static readonly List<DepartmentArenaGate> gates = new();
         static Transform root;
         static int floor;
@@ -23,29 +24,49 @@ namespace HowToVibeCoder.Editor
         public static string BuildCurrent(bool persistMaterials = false)
         {
             if (Application.isPlaying) throw new InvalidOperationException("Build authored arena in Edit Mode only");
-            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            floor = scene == "Floor2_HR" ? 2 : scene == "Floor3_Fintech" ? 3 : scene == "Floor4_Security" ? 4 : 0;
-            if (floor == 0) throw new InvalidOperationException("Expected saved Floor2, Floor3 or Floor4 scene");
-            if (GameObject.Find(RootName)) throw new InvalidOperationException("Arena candidate already present; review or explicitly discard before rebuilding");
-            CreateMaterials();
-            root = new GameObject(RootName).transform;
+            var scene = SceneManager.GetActiveScene();
+            floor = scene.name == "Floor2_HR" ? 2 : scene.name == "Floor3_Fintech" ? 3 : scene.name == "Floor4_Security" ? 4 : 0;
+            if (floor == 0 || !scene.isLoaded || string.IsNullOrEmpty(scene.path)) throw new InvalidOperationException("Expected saved Floor2, Floor3 or Floor4 scene");
+            if (scene.GetRootGameObjects().Any(go => go.name == RootName)) throw new InvalidOperationException("Arena candidate already present; review or explicitly discard before rebuilding");
+            glass = metal = accent = serviceSteel = null;
+            root = null;
             gates.Clear();
-            var arena = root.gameObject.AddComponent<DepartmentArenaLock>();
-            if (floor == 2) BuildPitch(arena);
-            else if (floor == 3) BuildFarm(arena);
-            else BuildSecurity(arena);
-            arena.Gates = gates.ToArray();
-            foreach (var gate in gates) gate.SetImmediate(true);
-            if (persistMaterials) PersistMaterials();
+            var createdAssets = new List<string>();
+            try
+            {
+                CreateMaterials();
+                root = new GameObject(RootName).transform;
+                var arena = root.gameObject.AddComponent<DepartmentArenaLock>();
+                // Link and move existing scene objects only after the candidate passes validation.
+                Action applyToScene = floor == 2 ? BuildPitch(arena) : floor == 3 ? BuildFarm(arena) : BuildSecurity(arena);
+                arena.Gates = gates.ToArray();
+                foreach (var gate in gates)
+                {
+                    if (!gate || !gate.IsValid) throw new InvalidOperationException("Arena gate has no matching leaf and collider");
+                    gate.SetImmediate(true);
+                }
+                if (persistMaterials) PersistMaterials(root.gameObject, createdAssets);
+                applyToScene();
+            }
+            catch
+            {
+                if (root) UnityEngine.Object.DestroyImmediate(root.gameObject);
+                foreach (string path in createdAssets)
+                    if (!AssetDatabase.DeleteAsset(path)) Debug.LogWarning("Could not roll back new arena material: " + path);
+                foreach (var material in new[] { glass, metal, accent, serviceSteel })
+                    if (material && !AssetDatabase.Contains(material)) UnityEngine.Object.DestroyImmediate(material);
+                gates.Clear();
+                throw;
+            }
             EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
             return "Transient arena F" + floor + ": " + gates.Count + " visible gates. Scene NOT saved; review fresh pixels and collision before saving.";
         }
 
-        static void BuildPitch(DepartmentArenaLock arena)
+        static Action BuildPitch(DepartmentArenaLock arena)
         {
-            var d = UnityEngine.Object.FindFirstObjectByType<Floor2Director>();
-            if (!d || !d.Boss) throw new InvalidOperationException("F2 director/boss missing");
-            arena.Max = d.Boss; d.Arena = arena;
+            var d = FindDirector<Floor2Director>();
+            if (!d.Boss || d.Boss.gameObject.scene != root.gameObject.scene) throw new InvalidOperationException("F2 director/boss missing from active scene");
+            arena.Max = d.Boss;
             MaxServiceVolume(d.Boss);
             const float h = 3.15f;
             Wall(new Vector3(-4.676f,0,-11.099f), new Vector3(-1.6f,0,-9.2f), h);
@@ -63,12 +84,18 @@ namespace HowToVibeCoder.Editor
             // together; no employee, verdict desk, material or character geometry is touched.
             var objects = root.gameObject.scene.GetRootGameObjects().SelectMany(go=>go.GetComponentsInChildren<Transform>(true)).ToArray();
             string[] names={"F2_Station_start_retrospective","f2_credenza","f2_retro_terminal","F2_RetroPrompt"};
+            var startPieces = new List<Transform>();
             foreach(string name in names)
             {
                 var match=objects.Where(t=>t.name==name && Mathf.Abs(t.position.x)<1f && Mathf.Abs(t.position.z+7f)<.3f).ToArray();
                 if(match.Length!=1) throw new InvalidOperationException("Expected one authored F2 start piece: "+name);
-                match[0].position+=Vector3.back*4.2f;
+                startPieces.Add(match[0]);
             }
+            return () =>
+            {
+                foreach (var piece in startPieces) piece.position += Vector3.back * 4.2f;
+                d.Arena = arena;
+            };
         }
 
         static void MaxServiceVolume(HRDirectorBoss boss)
@@ -84,18 +111,19 @@ namespace HowToVibeCoder.Editor
             float roof=Mathf.Max(8.5f,visual.max.y+5.1f+.5f),height=roof-4.4f;
             if(visual.min.x<at.x-2.5f || visual.max.x>at.x+2.5f || visual.min.z<at.z-2.5f || visual.max.z>at.z+2.5f)
                 throw new InvalidOperationException("Max exceeds planned service chamber; inspect actual model before resizing");
-            var service=new Material(metal){name="MaxServiceSteel"};service.SetColor("_BaseColor",new Color(.19f,.22f,.24f));
-            Box("ServiceRoof",chamber,new Vector3(2.2f,height+.06f,0),new Vector3(10.24f,.12f,5.84f),service,true);
-            Box("ServiceWest",chamber,new Vector3(-2.86f,height*.5f,0),new Vector3(.12f,height,5.84f),service,true);
-            Box("ServiceEast",chamber,new Vector3(7.26f,height*.5f,0),new Vector3(.12f,height,5.84f),service,true);
-            foreach(int side in new[]{-1,1})Box("ServiceEnd"+side,chamber,new Vector3(2.2f,height*.5f,side*2.86f),new Vector3(10f,height,.12f),service,true);
+            serviceSteel=new Material(metal){name="MaxServiceSteel"};serviceSteel.SetColor("_BaseColor",new Color(.19f,.22f,.24f));
+            Box("ServiceRoof",chamber,new Vector3(2.2f,height+.06f,0),new Vector3(10.24f,.12f,5.84f),serviceSteel,true);
+            Box("ServiceWest",chamber,new Vector3(-2.86f,height*.5f,0),new Vector3(.12f,height,5.84f),serviceSteel,true);
+            Box("ServiceEast",chamber,new Vector3(7.26f,height*.5f,0),new Vector3(.12f,height,5.84f),serviceSteel,true);
+            foreach(int side in new[]{-1,1})Box("ServiceEnd"+side,chamber,new Vector3(2.2f,height*.5f,side*2.86f),new Vector3(10f,height,.12f),serviceSteel,true);
             // Lid rails sit beside the swept disk, never across Max's descent aperture.
             foreach(int side in new[]{-1,1})Box("HatchRunner"+side,chamber,new Vector3(2.25f,.31f,side*2.34f),new Vector3(9f,.12f,.1f),metal,true);
         }
 
-        static void LeviathanHatch(MinerLeviathanBoss boss)
+        static DepartmentShaftHatch LeviathanHatch(MinerLeviathanBoss boss)
         {
-            if(!boss.ShaftCover)throw new InvalidOperationException("Original shaft cover missing");
+            if(!boss.ShaftCover || boss.ShaftCover.gameObject.scene != root.gameObject.scene)
+                throw new InvalidOperationException("Original shaft cover missing from active scene");
             var mechanism=new GameObject("LeviathanShaftHatch").transform;mechanism.SetParent(root,false);mechanism.position=boss.ShaftCover.position;
             var hatch=mechanism.gameObject.AddComponent<DepartmentShaftHatch>();
             foreach(int side in new[]{-1,1})
@@ -119,16 +147,16 @@ namespace HowToVibeCoder.Editor
                 Box("RecessedGuide"+side,mechanism,new Vector3(0,-.52f,side*4.15f),new Vector3(16.6f,.10f,.12f),metal,true);
                 Box("ShaftRim"+side,mechanism,new Vector3(0,-.08f,side*4.10f),new Vector3(8.3f,.14f,.12f),metal,true);
             }
-            // Keep the original editable assembly in the scene, explicitly inactive.
-            boss.ShaftCover.gameObject.SetActive(false);boss.ShaftHatch=hatch;hatch.SetOpen(0);
+            hatch.SetOpen(0);
+            return hatch;
         }
 
-        static void BuildFarm(DepartmentArenaLock arena)
+        static Action BuildFarm(DepartmentArenaLock arena)
         {
-            var d=UnityEngine.Object.FindFirstObjectByType<Floor3Director>();
-            if(!d || !d.Boss)throw new InvalidOperationException("F3 director/boss missing");
-            arena.Leviathan=d.Boss;d.Arena=arena;
-            LeviathanHatch(d.Boss);
+            var d=FindDirector<Floor3Director>();
+            if(!d.Boss || d.Boss.gameObject.scene != root.gameObject.scene) throw new InvalidOperationException("F3 director/boss missing from active scene");
+            arena.Leviathan=d.Boss;
+            var hatch = LeviathanHatch(d.Boss);
             Rectangle(arena,8f,-22.7f,-3.5f);
             const float h=3.6f;
             Wall(new Vector3(-8,0,-3.5f),new Vector3(-2,0,-3.5f),h);
@@ -149,13 +177,19 @@ namespace HowToVibeCoder.Editor
             Box("ShaftLampHousing",root,new Vector3(0,3.78f,-15),new Vector3(.8f,.12f,.25f),metal,false);
             intro.EntranceLight=IntroLight("ShaftInspectionLight",new Vector3(0,3.64f,-15),new Color(1f,.70f,.38f),8f);
             intro.LightIntensity=3.8f;
+            return () =>
+            {
+                d.Boss.ShaftHatch = hatch;
+                d.Boss.ShaftCover.gameObject.SetActive(false);
+                d.Arena = arena;
+            };
         }
 
-        static void BuildSecurity(DepartmentArenaLock arena)
+        static Action BuildSecurity(DepartmentArenaLock arena)
         {
-            var d=UnityEngine.Object.FindFirstObjectByType<Floor4Director>();
-            if(!d || !d.Boss)throw new InvalidOperationException("F4 director/boss missing");
-            arena.Warden=d.Boss;d.Arena=arena;Rectangle(arena,13f,-24.4f,-3.5f);
+            var d=FindDirector<Floor4Director>();
+            if(!d.Boss || d.Boss.gameObject.scene != root.gameObject.scene) throw new InvalidOperationException("F4 director/boss missing from active scene");
+            arena.Warden=d.Boss;Rectangle(arena,13f,-24.4f,-3.5f);
             const float h=6.6f;
             // Glass stays transparent through both storeys; the 3.2m transom aligns with the balcony.
             Wall(new Vector3(-13,0,-3.5f),new Vector3(-2,0,-3.5f),h);
@@ -173,14 +207,22 @@ namespace HowToVibeCoder.Editor
             // a new gate on the authored Lun exit or obstruct its leaf travel/cabin passage.
             // The facade reaches z=-21.995. Put the complete reveal in FRONT of it,
             // on the existing rear deck, with the collider clear of the front glass rail.
-            if(!d.Boss.UpperAnchor)throw new InvalidOperationException("F4 upper anchor missing");
-            d.Boss.UpperAnchor.position=new Vector3(0,3.2f,-20.8f);
-            WardenEntrance(d.Boss);
+            if(!d.Boss.UpperAnchor || d.Boss.UpperAnchor.gameObject.scene != root.gameObject.scene)
+                throw new InvalidOperationException("F4 upper anchor missing from active scene");
+            var doors = WardenEntrance();
             var intro=CreateIntro(new Vector3(4.4f,5.5f,-15.8f),new Vector3(2.8f,5.1f,-17.3f),new Vector3(0,4.8f,-20.9f),new Vector3(0,6.6f,-21.1f));
             intro.Warden=d.Boss;
             Box("AlcoveLampHousing",root,new Vector3(0,6.45f,-20.85f),new Vector3(.7f,.12f,.22f),metal,false);
             intro.EntranceLight=IntroLight("WardenActivationLight",new Vector3(0,6.32f,-20.65f),new Color(.65f,.83f,1f),8f);
             intro.LightIntensity=3.5f;
+            return () =>
+            {
+                d.Boss.UpperAnchor.position = new Vector3(0,3.2f,-20.8f);
+                d.Boss.EntranceLeft = doors.left;
+                d.Boss.EntranceRight = doors.right;
+                d.Boss.EntranceTravel = 1.65f;
+                d.Arena = arena;
+            };
         }
 
         static DepartmentBossIntro CreateIntro(Vector3 start,Vector3 end,Vector3 target,Vector3 motor)
@@ -201,7 +243,7 @@ namespace HowToVibeCoder.Editor
             lamp.intensity=0;lamp.enabled=false;lamp.shadows=LightShadows.None;return lamp;
         }
 
-        static void WardenEntrance(NDAWardenBoss boss)
+        static (Transform left, Transform right) WardenEntrance()
         {
             var housing=new GameObject("WardenActivationAlcove").transform;housing.SetParent(root,false);
             housing.position=new Vector3(0,3.2f,-21.1f);
@@ -216,7 +258,7 @@ namespace HowToVibeCoder.Editor
             // have native colliders matching their visible opaque surfaces.
             left.gameObject.AddComponent<BoxCollider>().size=new Vector3(1.68f,3.3f,.14f);
             right.gameObject.AddComponent<BoxCollider>().size=new Vector3(1.68f,3.3f,.14f);
-            boss.EntranceLeft=left;boss.EntranceRight=right;boss.EntranceTravel=1.65f;
+            return (left, right);
         }
 
         static void Rectangle(DepartmentArenaLock arena,float halfWidth,float north,float south)
@@ -305,16 +347,27 @@ namespace HowToVibeCoder.Editor
 
         static GameObject Box(string name,Transform parent,Vector3 at,Vector3 size,Material material,bool solid)
         {
-            var go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name=name;go.transform.SetParent(parent,false);go.transform.localPosition=at;go.transform.localScale=size;
-            go.GetComponent<MeshRenderer>().sharedMaterial=material;
-            if(!solid)UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            if (!parent || !material) throw new InvalidOperationException("Arena part lacks a parent or material: " + name);
+            var go=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            if (!go) throw new InvalidOperationException("Could not create arena part: " + name);
+            go.name=name;go.transform.SetParent(parent,false);go.transform.localPosition=at;go.transform.localScale=size;
+            if (!go.TryGetComponent<MeshRenderer>(out var renderer) || !go.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh)
+                throw new InvalidOperationException("Arena part lacks its cube mesh: " + name);
+            renderer.sharedMaterial=material;
+            if (!go.TryGetComponent<BoxCollider>(out var collider)) throw new InvalidOperationException("Arena part lacks its box collider: " + name);
+            if(!solid)UnityEngine.Object.DestroyImmediate(collider);
             return go;
         }
 
         static void CreateMaterials()
         {
-            var shader=Shader.Find("Universal Render Pipeline/Lit");if(!shader)throw new InvalidOperationException("URP Lit missing");
-            glass=new Material(shader){name="ArenaGlass_F"+floor};glass.SetColor("_BaseColor",floor==3?new Color(.44f,.67f,.69f,.18f):new Color(.67f,.83f,.86f,.13f));
+            var shader=Shader.Find("Universal Render Pipeline/Lit");
+            if(!shader || !shader.isSupported) throw new InvalidOperationException("Arena requires supported URP Lit");
+            glass=new Material(shader){name="ArenaGlass_F"+floor};
+            DepartmentWallMaterialBuilder.RequirePbr(glass, glass.name);
+            foreach (string property in new[] { "_Surface", "_Blend", "_SrcBlend", "_DstBlend", "_ZWrite" })
+                if (!glass.HasProperty(property)) throw new InvalidOperationException("Arena glass lacks " + property);
+            glass.SetColor("_BaseColor",floor==3?new Color(.44f,.67f,.69f,.18f):new Color(.67f,.83f,.86f,.13f));
             glass.SetFloat("_Surface",1);glass.SetFloat("_Blend",0);glass.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);glass.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);glass.SetFloat("_ZWrite",0);glass.SetFloat("_Smoothness",.8f);glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");glass.renderQueue=3000;
             metal=new Material(shader){name="ArenaFrame_F"+floor};metal.SetColor("_BaseColor",floor==2?new Color(.32f,.25f,.17f):floor==3?new Color(.16f,.23f,.25f):new Color(.22f,.26f,.30f));metal.SetFloat("_Metallic",.65f);metal.SetFloat("_Smoothness",.55f);
             accent=new Material(shader){name="ArenaSafety_F"+floor};accent.SetColor("_BaseColor",floor==3?new Color(.9f,.53f,.12f):new Color(.55f,.72f,.73f));accent.SetFloat("_Metallic",.25f);
@@ -322,15 +375,43 @@ namespace HowToVibeCoder.Editor
 
         public static void PersistMaterials()
         {
-            var authored=GameObject.Find(RootName);if(!authored)throw new InvalidOperationException("No arena candidate to persist");
+            if (Application.isPlaying) throw new InvalidOperationException("Persist authored arena in Edit Mode only");
+            var candidates = SceneManager.GetActiveScene().GetRootGameObjects().Where(go => go.name == RootName).ToArray();
+            if (candidates.Length != 1) throw new InvalidOperationException("Expected one arena candidate in the active scene");
+            // On a standalone save failure the reviewed candidate stays intact: retry skips assets already written.
+            PersistMaterials(candidates[0], null);
+            EditorSceneManager.MarkSceneDirty(candidates[0].scene);
+        }
+
+        static void PersistMaterials(GameObject authored, List<string> createdAssets)
+        {
+            DepartmentWallMaterialBuilder.RequireAuthoredMesh(authored, RootName);
             const string folder="Assets/Materials/DepartmentArenas";
-            if(!AssetDatabase.IsValidFolder(folder))AssetDatabase.CreateFolder("Assets/Materials","DepartmentArenas");
-            foreach(var material in authored.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials).Where(m=>m).Distinct())
+            var materials = authored.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Distinct().ToArray();
+            foreach (var material in materials)
+            {
+                if (!material) throw new InvalidOperationException("Arena candidate has an empty material slot");
+                if (!AssetDatabase.Contains(material) || AssetDatabase.GetAssetPath(material).StartsWith(folder + "/", StringComparison.Ordinal))
+                    DepartmentWallMaterialBuilder.RequirePbr(material, RootName);
+            }
+            if(!AssetDatabase.IsValidFolder(folder) && string.IsNullOrEmpty(AssetDatabase.CreateFolder("Assets/Materials","DepartmentArenas")))
+                throw new InvalidOperationException("Could not create arena material folder: " + folder);
+            foreach(var material in materials)
             {
                 if(AssetDatabase.Contains(material))continue;
                 string path=AssetDatabase.GenerateUniqueAssetPath(folder+"/"+material.name+".mat");AssetDatabase.CreateAsset(material,path);
+                if (AssetDatabase.GetAssetPath(material) == path) createdAssets?.Add(path);
+                if (AssetDatabase.LoadAssetAtPath<Material>(path) != material) throw new InvalidOperationException("Could not persist arena material: " + path);
+                AssetDatabase.SaveAssetIfDirty(material);
             }
-            AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(authored.scene);
+        }
+
+        static T FindDirector<T>() where T : Component
+        {
+            var directors = root.gameObject.scene.GetRootGameObjects()
+                .SelectMany(go => go.GetComponentsInChildren<T>(true)).Where(d => d.gameObject.activeInHierarchy).ToArray();
+            if (directors.Length != 1) throw new InvalidOperationException("Expected one active " + typeof(T).Name + " in the arena scene");
+            return directors[0];
         }
     }
 }

@@ -26,33 +26,84 @@ namespace HowToVibeCoder.Editor
 
         public static void Build(int floor,Transform parent)
         {
-            if(Application.isPlaying)throw new InvalidOperationException("Fitout generation must run outside Play Mode");
+            RequireEditorParent(parent);
+            if(floor<2 || floor>4)throw new ArgumentOutOfRangeException(nameof(floor));
+            if(parent.Find("DepartmentFunctionalFitout"))throw new InvalidOperationException("Functional fitout already exists under "+parent.name);
             Physics.SyncTransforms();
-            root=new GameObject("DepartmentFunctionalFitout").transform;root.SetParent(parent,false);
-            solids.Clear();report=new Report { floor=floor,status="BUILDING" };
-            originalColliders=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+            var scene=parent.gameObject.scene;
+            originalColliders=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None)
+                .Where(c=>c.gameObject.scene==scene).ToArray();
             var snapshots=originalColliders.ToDictionary(c=>c,c=>(c.enabled,c.isTrigger,c.bounds,c.transform.localToWorldMatrix));
-            stations=Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform.position)
-                .Concat(Object.FindObjectsByType<Floor3Station>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform.position))
-                .Concat(Object.FindObjectsByType<Floor4Station>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform.position)).ToArray();
-            if(floor==2)Floor2();else if(floor==3)Floor3();else if(floor==4)Floor4();else throw new ArgumentOutOfRangeException(nameof(floor));
-            foreach(var pair in snapshots)
-            {
-                var c=pair.Key;var s=pair.Value;
-                if(!c || c.enabled!=s.enabled || c.isTrigger!=s.isTrigger || c.bounds!=s.bounds || c.transform.localToWorldMatrix!=s.localToWorldMatrix)
-                    report.failures.Add("Existing collider was changed: "+(c?c.name:"destroyed"));
-            }
-            report.status=report.failures.Count==0?"PASS_PLACEMENT_CONSTRAINTS":"FAIL";
+            stations=Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform)
+                .Concat(Object.FindObjectsByType<Floor3Station>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform))
+                .Concat(Object.FindObjectsByType<Floor4Station>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(s=>s.transform))
+                .Where(t=>t.gameObject.scene==scene).Select(t=>t.position).ToArray();
+            string reportPath="Logs/environment-density/floor"+floor+".json";
             Directory.CreateDirectory("Logs/environment-density");
-            File.WriteAllText("Logs/environment-density/floor"+floor+".json",JsonUtility.ToJson(report,true));
-            if(report.failures.Count>0)throw new InvalidOperationException("Functional fitout overlaps reserved geometry/approaches. See Logs/environment-density/floor"+floor+".json: "+report.failures[0]);
+            solids.Clear();report=new Report { floor=floor,status="BUILDING" };
+            root=new GameObject("DepartmentFunctionalFitout").transform;
+            try
+            {
+                root.SetParent(parent,false);
+                if(floor==2)Floor2();else if(floor==3)Floor3();else Floor4();
+                foreach(var pair in snapshots)
+                {
+                    var c=pair.Key;var s=pair.Value;
+                    if(!c || c.enabled!=s.enabled || c.isTrigger!=s.isTrigger || c.bounds!=s.bounds || c.transform.localToWorldMatrix!=s.localToWorldMatrix)
+                        report.failures.Add("Existing collider was changed: "+(c?c.name:"destroyed"));
+                }
+                if(report.failures.Count>0)throw new InvalidOperationException("Functional fitout placement failed: "+report.failures[0]);
+                report.status="PASS_PLACEMENT_CONSTRAINTS";
+                File.WriteAllText(reportPath,JsonUtility.ToJson(report,true));
+            }
+            catch(Exception error)
+            {
+                Object.DestroyImmediate(root.gameObject);
+                report.status="FAIL";
+                if(report.failures.Count==0)report.failures.Add(error.Message);
+                File.WriteAllText(reportPath,JsonUtility.ToJson(report,true));
+                throw;
+            }
+            finally
+            {
+                solids.Clear();originalColliders=null;stations=null;root=null;report=null;
+            }
+        }
+
+        static void RequireEditorParent(Transform parent)
+        {
+            if(Application.isPlaying)throw new InvalidOperationException("Fitout generation must run outside Play Mode");
+            if(!parent)throw new ArgumentNullException(nameof(parent));
+            if(!parent.gameObject.scene.IsValid() || !parent.gameObject.scene.isLoaded)
+                throw new ArgumentException("Fitout parent must belong to a loaded scene",nameof(parent));
+        }
+
+        static GameObject LoadModel(string asset)
+        {
+            string path=Models+asset+".glb";
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if(!prefab)throw new FileNotFoundException("Required fitout model missing or not imported",path);
+            DepartmentWallMaterialBuilder.RequireAuthoredMesh(prefab,path,true);
+            return prefab;
+        }
+
+        static GameObject InstantiateModel(GameObject prefab,Transform parent)
+        {
+            var instance=PrefabUtility.InstantiatePrefab(prefab,parent) as GameObject;
+            if(!instance)throw new InvalidOperationException("Could not instantiate fitout model: "+prefab.name);
+            return instance;
         }
 
         static Bounds BoundsOf(GameObject go)
         {
             var renderers=go.GetComponentsInChildren<Renderer>(true).Where(r=>r.enabled).ToArray();
             if(renderers.Length==0)throw new InvalidOperationException("No rendered geometry: "+go.name);
-            var b=renderers[0].bounds;foreach(var r in renderers.Skip(1))b.Encapsulate(r.bounds);return b;
+            var b=renderers[0].bounds;foreach(var r in renderers.Skip(1))b.Encapsulate(r.bounds);
+            var size=b.size;
+            if(!(size.x>0 && size.y>0 && size.z>0) || float.IsInfinity(size.sqrMagnitude) ||
+                float.IsNaN(b.center.sqrMagnitude) || float.IsInfinity(b.center.sqrMagnitude))
+                throw new InvalidOperationException("Invalid placement bounds: "+go.name);
+            return b;
         }
         static bool Overlap(Bounds a,Bounds b)
         {
@@ -61,9 +112,7 @@ namespace HowToVibeCoder.Editor
         }
         static GameObject Place(string asset,Vector3 position,float yaw=0,bool collision=true,float height=0)
         {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Models+asset+".glb");
-            if(!prefab)throw new FileNotFoundException(Models+asset+".glb");
-            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.transform.SetParent(root,false);
+            var go=InstantiateModel(LoadModel(asset),root);
             go.transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));
             if(height>0)
             {
@@ -168,64 +217,69 @@ namespace HowToVibeCoder.Editor
 
         public static void BuildCeiling(int floor,Transform parent)
         {
-            string asset="Floor"+floor+"_CAD/f"+floor+"_service_ceiling";
-            for(int x=-24;x<=24;x+=4)for(int z=-22;z<=22;z+=4)
+            RequireEditorParent(parent);
+            if(floor!=3 && floor!=4)throw new ArgumentOutOfRangeException(nameof(floor));
+            var service=LoadModel("Floor"+floor+"_CAD/f"+floor+"_service_ceiling");
+            var plain=LoadModel("Floor2_CAD/f2_ceiling_plain");
+            if(parent.Find(service.name))throw new InvalidOperationException("Service ceiling already exists under "+parent.name);
+            string sourceName=floor==3?"Matte graphite soffit":"Matte security soffit";
+            var source=service.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials)
+                .FirstOrDefault(m=>m && m.name==sourceName);
+            DepartmentWallMaterialBuilder.RequirePbr(source,service.name+" / "+sourceName);
+            var finish=floor==3?TradingSoffit(source):source;
+            var created=new List<GameObject>();
+
+            void PlaceTile(Vector3 position,bool lamp)
             {
-                bool lamp=floor==3?
-                    ((x==-20 || x==-12) && (z==14 || z==6 || z==-2)) || (x==0 && (z==18 || z==10 || z==2 || z==-6 || z==-14 || z==-22)) || ((x==12 || x==20) && (z==10 || z==2 || z==-6)) || ((Mathf.Abs(x)==12 || Mathf.Abs(x)==20) && z==-18):
-                    (x==0 && (z==18 || z==10 || z==2 || z==-6 || z==-14 || z==-22)) || (Mathf.Abs(x)==16 && (z==18 || z==10 || z==2));
-                CeilingTile(asset,parent,new Vector3(x,floor==3?4.8f:7.2f,z),lamp);
+                var tile=InstantiateModel(lamp?service:plain,parent);
+                created.Add(tile);
+                tile.transform.position=position;
+                if(!lamp)
+                {
+                    tile.transform.localScale=new Vector3(2,1,2);
+                    if(floor==3)tile.transform.position+=Vector3.down*.075f;
+                }
+                if(lamp && floor==4)return;
+                // Preserve service fixtures; plain spans use the authored slab with the actual soffit finish.
+                foreach(var renderer in tile.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>!lamp || m==source?finish:m).ToArray();
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
             }
-            if(floor!=4)return;
-            // Human-scale ceilings only over ground-floor workrooms; stairs, arena and galleries remain open.
-            foreach(float x in new[]{-22f,-18f,-14f})foreach(float z in new[]{-10f,-6f})
-                CeilingTile(asset,parent,new Vector3(x,3.35f,z),z==-6);
-            foreach(float x in new[]{16f,20f,24f})foreach(float z in new[]{-8f,-12f,-16f})
-                CeilingTile(asset,parent,new Vector3(x,3.45f,z),true);
+
+            try
+            {
+                for(int x=-24;x<=24;x+=4)for(int z=-22;z<=22;z+=4)
+                {
+                    bool lamp=floor==3?
+                        ((x==-20 || x==-12) && (z==14 || z==6 || z==-2)) || (x==0 && (z==18 || z==10 || z==2 || z==-6 || z==-14 || z==-22)) || ((x==12 || x==20) && (z==10 || z==2 || z==-6)) || ((Mathf.Abs(x)==12 || Mathf.Abs(x)==20) && z==-18):
+                        (x==0 && (z==18 || z==10 || z==2 || z==-6 || z==-14 || z==-22)) || (Mathf.Abs(x)==16 && (z==18 || z==10 || z==2));
+                    PlaceTile(new Vector3(x,floor==3?4.8f:7.2f,z),lamp);
+                }
+                if(floor!=4)return;
+                // Human-scale ceilings only over ground-floor workrooms; stairs, arena and galleries remain open.
+                foreach(float x in new[]{-22f,-18f,-14f})foreach(float z in new[]{-10f,-6f})
+                    PlaceTile(new Vector3(x,3.35f,z),z==-6);
+                foreach(float x in new[]{16f,20f,24f})foreach(float z in new[]{-8f,-12f,-16f})
+                    PlaceTile(new Vector3(x,3.45f,z),true);
+            }
+            catch
+            {
+                foreach(var tile in created)if(tile)Object.DestroyImmediate(tile);
+                throw;
+            }
         }
         static Material TradingSoffit(Material source)
         {
             const string folder="Assets/Materials/UpperFloors";
             const string path=folder+"/TradingAcousticSoffit.asset";
             if(!AssetDatabase.IsValidFolder(folder))AssetDatabase.CreateFolder("Assets/Materials","UpperFloors");
-            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
-            if(!material){material=new Material(source){name="Trading acoustic graphite"};AssetDatabase.CreateAsset(material,path);}
-            string property=material.HasProperty("baseColorFactor")?"baseColorFactor":material.HasProperty("_BaseColor")?"_BaseColor":null;
-            if(property==null)throw new InvalidOperationException("Soffit shader has no verified base-color property");
+            var material=DepartmentWallMaterialBuilder.LoadOrCreatePbrCopy(source,path);
+            string property=DepartmentWallMaterialBuilder.UsesGltfPbr(material)?"baseColorFactor":"_BaseColor";
             // glTF PBR input is linear. Existing graphite is only .024/.031/.036 linear.
             material.SetColor(property,new Color(.22f,.25f,.28f,1).gamma);
             EditorUtility.SetDirty(material);return material;
-        }
-        static void CeilingTile(string asset,Transform parent,Vector3 position,bool lamp)
-        {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Models+asset+".glb");if(!prefab)throw new FileNotFoundException(asset);
-            // These CADs are merged meshes: hiding by Blender object names would do nothing.
-            // Plain spans reuse the existing plain slab with the actual service-soffit material.
-            Material soffit=null;
-            if(!lamp)
-            {
-                soffit=prefab.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials)
-                    .FirstOrDefault(m=>m && (m.name=="Matte graphite soffit" || m.name=="Matte security soffit"));
-                if(!soffit)throw new InvalidOperationException("Actual imported soffit material missing: "+asset);
-                prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Floor2_CAD/f2_ceiling_plain.glb");
-                if(!prefab)throw new FileNotFoundException("f2_ceiling_plain");
-            }
-            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.transform.SetParent(parent,false);go.transform.position=position;
-            if(asset.StartsWith("Floor3_",StringComparison.Ordinal))
-            {
-                // Separate grey acoustic spans from dark metal fixture recesses without adding lamps.
-                var source=soffit ? soffit : go.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials)
-                    .First(m=>m && m.name=="Matte graphite soffit");
-                var graphite=TradingSoffit(source);
-                foreach(var renderer in go.GetComponentsInChildren<Renderer>(true))
-                    renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>m && m.name=="Matte graphite soffit" ? graphite : m).ToArray();
-                if(!lamp){soffit=graphite;go.transform.position+=Vector3.down*.075f;}
-            }
-            if(!lamp)
-            {
-                go.transform.localScale=new Vector3(2,1,2);
-                foreach(var r in go.GetComponentsInChildren<Renderer>(true))r.sharedMaterials=r.sharedMaterials.Select(m=>soffit).ToArray();
-            }
         }
     }
 }
