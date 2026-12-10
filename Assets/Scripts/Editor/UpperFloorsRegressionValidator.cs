@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HowToVibeCoder.Core;
-using HowToVibeCoder.Entities;
 using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
@@ -26,7 +25,7 @@ namespace HowToVibeCoder.Editor
         private static Floor3Director F3 => Floor3Director.Instance;
         private static Floor4Director F4 => Floor4Director.Instance;
         private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
-        private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
+        private static void Frames(int count) { for (int i = 0; i < count; i++) DepartmentRegressionFixture.Frame(loop); }
         private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); report.checks.Add(message); report.passed++; }
         private static void OnLog(string message, string stack, LogType type)
         {
@@ -36,18 +35,13 @@ namespace HowToVibeCoder.Editor
         private static void Reload()
         {
             Check(GameSaveSystem.SaveNow(), "Atomic save succeeds");
+            LoadCheckpoint();
+        }
+        private static void LoadCheckpoint()
+        {
             int previous = G.GetInstanceID();
             Check(GameSaveSystem.LoadNow(), "Load accepts current save"); Frames(6);
             Check(G.GetInstanceID() != previous, "Load recreates the scene");
-        }
-        private static void CatchThree()
-        {
-            for (int frame = 0; frame < 360 && G.PocketFrogCount < 3; frame++)
-            {
-                foreach (var frog in Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None)) frog.Interact(P.gameObject);
-                Frames(1);
-            }
-            Check(G.PocketFrogCount >= 3, "Renewable live bug-frogs can be captured");
         }
         private static Floor3Station Station3(Floor3StationKind kind, int index = 0) => Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
         private static Floor4Station Station4(Floor4StationKind kind, int index = 0) => Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).First(s => s.Kind == kind && s.Index == index);
@@ -58,6 +52,7 @@ namespace HowToVibeCoder.Editor
             string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
             var originals = new Dictionary<string, byte[]>();
             foreach (string path in new[] { save, save + ".bak", save + ".tmp" }) originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            var restorePreferences = DepartmentRegressionFixture.CapturePreferences();
             Application.logMessageReceived += OnLog;
             try
             {
@@ -70,8 +65,17 @@ namespace HowToVibeCoder.Editor
                     F3.BeginBoss(); Check(!F3.Boss.Active, "Incomplete farm cannot start boss");
                     Check(!GameSaveSystem.QueueTravelToFloor(4), "Unfinished floor 3 cannot travel to floor 4");
                     Station3(Floor3StationKind.Briefing).Interact(P.gameObject);
+                    Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
+                    Check(!F3.PowerOnline, "Power panel requires the fuses");
                     for (int i = 0; i < 3; i++) Station3(Floor3StationKind.GpuFuse, i).Interact(P.gameObject);
                     Station3(Floor3StationKind.PowerPanel).Interact(P.gameObject);
+                    Station3(Floor3StationKind.CryoValve, 1).Interact(P.gameObject);
+                    Check(F3.CoolingMask == 2, "Valve II starts the cooling sequence");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F3.CoolingMask == 2 && F3.NextCoolingValve == 2, "Reload resumes the unfinished sequence at valve III");
+                    Station3(Floor3StationKind.CryoValve, 0).Interact(P.gameObject);
+                    Station3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject);
+                    Check(F3.PowerOnline && F3.CoolingMask == 0 && !F3.FeedOnline, "Wrong valve resets only the sequence and leaves the exchange locked");
                     foreach (int i in new[] { 1, 2, 0 }) Station3(Floor3StationKind.CryoValve, i).Interact(P.gameObject);
                     Station3(Floor3StationKind.ExchangeFeed).Interact(P.gameObject);
                     Check(F3.FeedOnline, "Exchange confirms the synchronized power and cooling circuits");
@@ -83,19 +87,27 @@ namespace HowToVibeCoder.Editor
                     Check(!Object.FindObjectsByType<Floor3Station>(FindObjectsSortMode.None).Any(s => s.Kind == Floor3StationKind.GpuFuse), "Collected GPU fuses stay consumed");
                     P.Health = 21; G.CoffeeCharges = 0; Station3(Floor3StationKind.Coffee).Interact(P.gameObject);
                     Check(P.Health == P.MaxHealth && G.CoffeeCharges == G.MaxCoffeeCharges, "Farm supplies restore health and coffee without money");
-                    F3.BeginBoss(); Frames(75);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, F3.Arena, Station3(Floor3StationKind.BossStart), () => F3.Boss.Active);
+                    Frames(75);
                     float hp = F3.Boss.Health; F3.Boss.ApplyDamage(Hit(300));
                     Check(F3.Boss.Health == hp && !F3.Boss.VentCryo(Vector3.zero), "Cold armor blocks damage and premature cryo");
                     for (int frame = 0; frame < 360 && F3.Boss.Heat < 75; frame++) Frames(1);
                     Check(F3.Boss.Heat >= 75 && F3.Boss.VentCryo(new Vector3(-5, 0, -12)), "Natural overheating allows cryo opening");
-                    F3.Boss.DamageCore(Hit(100)); hp = F3.Boss.Health;
-                    Check(Mathf.Abs(hp - (F3.Boss.MaxHealth - 300)) < .1f, "Exposed core applies its weak-point multiplier");
+                    Check(F3.Boss.ApplyDamage(Hit(10)), "Exposed body accepts damage");
+                    float bodyDamage = hp - F3.Boss.Health;
+                    hp = F3.Boss.Health;
+                    Check(F3.Boss.DamageCore(Hit(10)) && bodyDamage > 0 && Mathf.Abs(hp - F3.Boss.Health - 3f * bodyDamage) < .1f,
+                        "Exposed core takes three times the damage of an equal body hit");
+                    hp = F3.Boss.Health;
                     G.SetScreen(GameScreen.Pause); Reload();
                     Check(F3.Boss.Active && F3.Boss.CoreExposed && Mathf.Abs(F3.Boss.Health - hp) < .1f, "Active Leviathan health and cryo exposure survive reload");
                     P.TakeDamage(10000, F3.Boss.transform.position);
                     Check(G.CurrentScreen == GameScreen.Knockout && !F3.Boss.Active && F3.ReadyForBoss, "Leviathan knockout resets encounter but preserves solved nodes");
+                    Frames(1);
+                    Check(!F3.Arena.IsSealed, "Knockout reopens the farm before retry");
                     P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, F3.RespawnPosition) < .5f, "Floor 3 knockout returns to its own checkpoint");
-                    F3.BeginBoss(); Frames(75);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, F3.Arena, Station3(Floor3StationKind.BossStart), () => F3.Boss.Active);
+                    Frames(75);
                     for (int frame = 0; frame < 360 && F3.Boss.Heat < 75; frame++) Frames(1);
                     Check(F3.Boss.VentCryo(Vector3.zero), "Leviathan retry remains winnable");
                     F3.Boss.DamageCore(Hit(100000)); Check(F3.Boss.Defeated, "Leviathan defeat unlocks settlement");
@@ -109,29 +121,54 @@ namespace HowToVibeCoder.Editor
                     Station4(Floor4StationKind.Briefing).Interact(P.gameObject);
                     Station4(Floor4StationKind.BiometricKey, 0).Interact(P.gameObject); F4.VerifyIdentity();
                     Check(!F4.IdentityVerified, "One biometric key cannot pass polygraph");
+                    Station4(Floor4StationKind.AuditTerminal, 1).Interact(P.gameObject);
+                    cash = G.Cash;
+                    Station4(Floor4StationKind.AuditTerminal, 1).Interact(P.gameObject);
+                    Station4(Floor4StationKind.EvidenceReplay).Interact(P.gameObject);
+                    Check(F4.AuditMask == 2 && !F4.LeaksSealed && F4.EvidenceChoice == 0 && G.Cash == cash,
+                        "Rereading one log cannot pay twice or authorize the replay conclusion");
                     G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F4.AuditMask == 2 && !F4.LeaksSealed && G.Cash == cash, "Partial audit and its reward survive reload");
                     Check(F4.KeyMask == 1 && !Object.FindObjectsByType<Floor4Station>(FindObjectsSortMode.None).Any(s => s.Kind == Floor4StationKind.BiometricKey && s.Index == 0), "Partial biometric progress and consumed key survive");
                     Station4(Floor4StationKind.BiometricKey, 1).Interact(P.gameObject); Station4(Floor4StationKind.Polygraph).Interact(P.gameObject);
-                    for (int i = 0; i < 3; i++) Station4(Floor4StationKind.AuditTerminal, i).Interact(P.gameObject);
+                    Station4(Floor4StationKind.AuditTerminal, 0).Interact(P.gameObject);
+                    Station4(Floor4StationKind.AuditTerminal, 2).Interact(P.gameObject);
+                    cash = G.Cash;
+                    Station4(Floor4StationKind.LeakIntake).Interact(P.gameObject);
+                    Check(F4.AuditMask == 7 && !F4.LeaksSealed && F4.EvidenceChoice == 0 && G.Cash == cash,
+                        "Incorrect conclusion leaves the completed audit retryable without reward");
                     Station4(Floor4StationKind.EvidenceReplay).Interact(P.gameObject);
                     for (int i = 0; i < 3; i++) Station4(Floor4StationKind.LaserNode, i).Interact(P.gameObject);
                     Check(F4.ReadyForBoss && F4.LaserMask == 7, "Security nodes unlock archive and disable laser network");
                     cash = G.Cash; F4.VerifyIdentity(); F4.SubmitFrogs(); F4.DisableLaser(2); Check(G.Cash == cash, "Security nodes cannot pay twice");
-                    F4.BeginBoss(); Frames(65);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, F4.Arena, Station4(Floor4StationKind.BossStart), () => F4.Boss.Active);
+                    Frames(65);
                     hp = F4.Boss.Health; F4.Boss.ApplyDamage(Hit(300)); Check(F4.Boss.Health == hp, "Camera shield blocks body damage");
-                    F4.Boss.DamageDrone(0, Hit(123)); float droneHp = F4.Boss.RemainingDroneHealth;
-                    G.SetScreen(GameScreen.Pause); Reload(); Check(Mathf.Abs(F4.Boss.RemainingDroneHealth - droneHp) < .1f && F4.Boss.Active, "Active Warden and individual drone damage survive");
+                    Check(F4.Boss.DamageDrone(0, Hit(123)), "First Warden camera accepts damage behind the body shield");
+                    var droneHealth = F4.Boss.CaptureState().DroneHealth;
+                    Check(droneHealth[0] < F4.Boss.DroneMaxHealth && droneHealth.Skip(1).All(h => h == F4.Boss.DroneMaxHealth),
+                        "Camera damage is confined to the targeted channel");
+                    G.SetScreen(GameScreen.Pause); Reload();
+                    Check(F4.Boss.Active && droneHealth.SequenceEqual(F4.Boss.CaptureState().DroneHealth), "Active Warden and each camera's damage survive reload");
                     P.TakeDamage(10000, F4.Boss.transform.position);
                     Check(G.CurrentScreen == GameScreen.Knockout && !F4.Boss.Active && F4.ReadyForBoss, "Warden knockout resets fight but preserves objectives");
+                    Frames(1);
+                    Check(!F4.Arena.IsSealed, "Knockout reopens the archive before retry");
                     P.RecoverFromKnockout(); Check(Vector3.Distance(P.transform.position, F4.RespawnPosition) < .5f, "Floor 4 knockout returns to security checkpoint");
                     Check(F4.Boss.RemainingDroneHealth == F4.Boss.DroneMaxHealth * 4, "Retry restores all four cameras");
-                    F4.BeginBoss(); Frames(65); for (int i = 0; i < 4; i++) F4.Boss.DamageDrone(i, Hit(10000)); Frames(45);
+                    DepartmentRegressionFixture.StartArenaEncounter(loop, F4.Arena, Station4(Floor4StationKind.BossStart), () => F4.Boss.Active);
+                    Frames(65); for (int i = 0; i < 4; i++) F4.Boss.DamageDrone(i, Hit(10000)); Frames(45);
                     Check(F4.Boss.Grounded && F4.Boss.Phase == 2, "Destroying four cameras brings Warden to lower arena");
-                    F4.Boss.ApplyDamage(Hit(2000)); Check(F4.Boss.Phase == 3, "Low health enters charge phase");
+                    for (int i = 0; i < 50 && F4.Boss.Phase == 2; i++)
+                        F4.Boss.ApplyDamage(Hit(F4.Boss.MaxHealth * .02f));
+                    Check(F4.Boss.Active && F4.Boss.Phase == 3, "Low health enters charge phase before defeat");
                     F4.Boss.ApplyDamage(Hit(100000)); Check(F4.Boss.Defeated, "Ground combat can defeat Warden");
                     F4.SignVerdict(2); cash = G.Cash; F4.SignVerdict(1); Check(G.Cash == cash && F4.Verdict == 2, "Security verdict is idempotent");
-                    F4.CompleteFloor(); G.SetScreen(GameScreen.Pause); Reload();
-                    Check(F4.Finished && F4.Verdict == 2 && F4.Boss.Defeated && G.Cash == cash, "Completed floor 4 persists with its verdict and reward");
+                    F4.CompleteFloor();
+                    Check(F4.Finished && G.CurrentScreen == GameScreen.Victory, "Signed final report opens the victory screen");
+                    LoadCheckpoint();
+                    Check(F4.Finished && F4.Verdict == 2 && F4.Boss.Defeated && G.Cash == cash && G.CurrentScreen == GameScreen.Victory,
+                        "Finale autosave restores victory, verdict and reward without a manual save");
                     Check(!GameSaveSystem.QueueTravelToFloor(5), "Unbuilt floor 5 is not entered");
                     G.StartNewShift(true); Frames(6); Check(G.CurrentFloor == 1 && CampaignProgress.Active == null && P.transform.position.y < -3, "New game after floor 4 returns cleanly to floor 1 basement");
                 }
@@ -140,8 +177,10 @@ namespace HowToVibeCoder.Editor
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
             finally
             {
+                AudioListener.volume = 0f;
                 Application.logMessageReceived -= OnLog;
                 foreach (var entry in originals) { if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); } else File.WriteAllBytes(entry.Key, entry.Value); }
+                restorePreferences();
                 string logDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs")); Directory.CreateDirectory(logDir);
                 File.WriteAllText(Path.Combine(logDir, "upper-floors-regression.json"), JsonUtility.ToJson(report, true));
                 Debug.Log($"[UpperFloorsRegression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");

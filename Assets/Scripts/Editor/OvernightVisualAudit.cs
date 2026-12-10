@@ -4,14 +4,81 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
     public static class OvernightVisualAudit
     {
+        private static void MuteAudio()
+        {
+            AudioListener.volume = 0f;
+            AudioListener.pause = true;
+        }
+
+        private static Scene OpenAuditScene(string path)
+        {
+            MuteAudio();
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            MuteAudio();
+            if (!scene.IsValid() || !scene.isLoaded)
+                throw new System.InvalidOperationException($"Could not open required audit scene: {path}");
+            return scene;
+        }
+
+        private static void CaptureShots(Camera camera, float? farClip,
+            params (string name, Vector3 position, Vector3 aim, float fov)[] shots)
+        {
+            const string dir = "Screenshots/Overnight_Audit";
+            if (!camera)
+                throw new System.InvalidOperationException($"No capture camera in {SceneManager.GetActiveScene().path}");
+            Directory.CreateDirectory(dir);
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            var target = camera.targetTexture;
+            var active = RenderTexture.active;
+            float fov = camera.fieldOfView, clip = camera.farClipPlane, aspect = camera.aspect;
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            Texture2D pixels = null;
+            try
+            {
+                pixels = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                camera.targetTexture = rt;
+                camera.aspect = (float)rt.width / rt.height;
+                if (farClip.HasValue) camera.farClipPlane = farClip.Value;
+                foreach (var shot in shots)
+                {
+                    MuteAudio();
+                    camera.transform.SetPositionAndRotation(shot.position, Quaternion.LookRotation(shot.aim - shot.position));
+                    camera.fieldOfView = shot.fov;
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    if (AudioListener.volume != 0f)
+                        throw new System.InvalidOperationException($"Audio unmuted while capturing {shot.name}");
+                    RenderTexture.active = rt;
+                    pixels.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(dir, shot.name + ".png"), pixels.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                MuteAudio();
+                camera.targetTexture = target;
+                camera.ResetAspect();
+                if (!Mathf.Approximately(camera.aspect, aspect)) camera.aspect = aspect;
+                camera.transform.SetPositionAndRotation(position, rotation);
+                camera.fieldOfView = fov;
+                camera.farClipPlane = clip;
+                RenderTexture.active = active;
+                RenderTexture.ReleaseTemporary(rt);
+                if (pixels != null) Object.DestroyImmediate(pixels);
+            }
+        }
+
         public static void PolishAndCaptureF1()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
+            var scene = OpenAuditScene("Assets/Scenes/Floor1_Entropic.unity");
 
             // 1. Shift LobbyFloorDirectory_2026 cleanly away from stair wall & move blocking plant
             var dirStand = GameObject.Find("LobbyFloorDirectory_2026");
@@ -60,58 +127,27 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
 
             // 3. Render 5 crisp 1920x1080 verification frames
-            string dir = "Screenshots/Overnight_Audit";
-            Directory.CreateDirectory(dir);
             var camera = Camera.main;
             if (camera == null) camera = Object.FindFirstObjectByType<Camera>();
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-
-            void Shot(string name, Vector3 pos, Vector3 aim, float fov)
-            {
-                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-                camera.targetTexture = rt;
-                camera.aspect = 16f / 9f;
-                camera.fieldOfView = fov;
-                Canvas.ForceUpdateCanvases();
-                camera.Render();
-                RenderTexture.active = rt;
-                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                pixels.Apply();
-                File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
-            }
-
-            // Shot 1: Entrance 3D sign «ЭНТРОПИК» + glass + mascots
             var sign = GameObject.Find("Entropic3DSignRoot");
             Vector3 signPos = sign != null ? sign.transform.position : new Vector3(0f, 3.2f, 5.2f);
-            Shot("01_entrance_3d_sign_and_glass", signPos + new Vector3(0.4f, -0.7f, -4.6f), signPos + new Vector3(0f, -0.3f, 0f), 62f);
-
-            // Shot 2: Lobby directory unblocked + stairs
-            Shot("02_lobby_directory_unblocked", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-8.8f, -2.0f, 0.2f), 62f);
-
-            // Shot 3: Reception & Veronika soft light
-            Shot("03_reception_veronika_light", new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f);
-
-            // Shot 4: Panoramic East/South wing fitout
-            Shot("04_panoramic_wing_fitout", new Vector3(12.5f, 1.75f, 8.0f), new Vector3(18.5f, 1.15f, -6.0f), 68f);
-
-            // Shot 5: Ceiling LEDs & mezzanine underside
-            Shot("05_ceiling_leds_and_mezzanine", new Vector3(8.0f, 1.65f, 4.0f), new Vector3(13.5f, 4.8f, -2.5f), 72f);
-
-            camera.targetTexture = null;
-            RenderTexture.active = null;
-            RenderTexture.ReleaseTemporary(rt);
-            Object.DestroyImmediate(pixels);
+            CaptureShots(camera, null,
+                ("01_entrance_3d_sign_and_glass", signPos + new Vector3(0.4f, -0.7f, -4.6f), signPos + new Vector3(0f, -0.3f, 0f), 62f),
+                ("02_lobby_directory_unblocked", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-8.8f, -2.0f, 0.2f), 62f),
+                ("03_reception_veronika_light", new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f),
+                ("04_panoramic_wing_fitout", new Vector3(12.5f, 1.75f, 8.0f), new Vector3(18.5f, 1.15f, -6.0f), 68f),
+                ("05_ceiling_leds_and_mezzanine", new Vector3(8.0f, 1.65f, 4.0f), new Vector3(13.5f, 4.8f, -2.5f), 72f));
             Debug.Log("[OvernightVisualAudit] PolishAndCaptureF1 complete: 5 shots saved.");
         }
 
         public static void ApplySkylineAndCapture()
         {
+            MuteAudio();
             AssetDatabase.ImportAsset("Assets/Materials/Generated/SkylineWindows.png", ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset("Assets/Models/Hero/Hero90s_Unity.glb", ImportAssetOptions.ForceUpdate);
             Floor1VisualFixPatcher.ApplyAll();
 
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
+            var scene = OpenAuditScene("Assets/Scenes/Floor1_Entropic.unity");
             // Keep LobbyFloorDirectory_2026 clean offset
             var dirStand = GameObject.Find("LobbyFloorDirectory_2026");
             if (dirStand != null)
@@ -124,90 +160,45 @@ namespace HowToVibeCoder.Editor
 
             // Spawn temporary CitySkylineLife preview so screenshots show runtime media facades, aerial craft & lobby traffic
             var tempGo = new GameObject("_TempSkylinePreview");
-            var life = tempGo.AddComponent<HowToVibeCoder.Core.CitySkylineLife>();
-            life.BuildCityLifeIfNeeded();
-
-            string dir = "Screenshots/Overnight_Audit";
-            Directory.CreateDirectory(dir);
-            var camera = Camera.main;
-            if (camera == null) camera = Object.FindFirstObjectByType<Camera>();
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-
-            void Shot(string name, Vector3 pos, Vector3 aim, float fov)
+            try
             {
-                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-                camera.targetTexture = rt;
-                camera.aspect = 16f / 9f;
-                camera.fieldOfView = fov;
-                camera.farClipPlane = 1150f;
-                Canvas.ForceUpdateCanvases();
-                camera.Render();
-                RenderTexture.active = rt;
-                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                pixels.Apply();
-                File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
+                var life = tempGo.AddComponent<HowToVibeCoder.Core.CitySkylineLife>();
+                life.BuildCityLifeIfNeeded();
+                var camera = Camera.main;
+                if (camera == null) camera = Object.FindFirstObjectByType<Camera>();
+                CaptureShots(camera, 1150f,
+                    ("skyline_lobby_glass", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-18.0f, -2.1f, -0.5f), 64f),
+                    ("reception_veronika_calm", new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f),
+                    ("skyline_panoramic_view", new Vector3(11.5f, 1.80f, 6.5f), new Vector3(36.0f, 4.5f, -22.0f), 62f));
             }
-
-            // 1. Lobby entrance glass looking out at rich living night street (portico, trees, bus stop, traffic light, storefronts, cars)
-            Shot("skyline_lobby_glass", new Vector3(-5.8f, -1.9f, -4.2f), new Vector3(-18.0f, -2.1f, -0.5f), 64f);
-            // 2. Reception & Veronika with calm balanced lighting (zero yellow glare!)
-            Shot("reception_veronika_calm", new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f);
-            // 3. Panoramic wing looking directly out at crisp 2K skyscrapers + calm office lighting
-            Shot("skyline_panoramic_view", new Vector3(11.5f, 1.80f, 6.5f), new Vector3(36.0f, 4.5f, -22.0f), 62f);
-
-            camera.targetTexture = null;
-            RenderTexture.active = null;
-            RenderTexture.ReleaseTemporary(rt);
-            Object.DestroyImmediate(pixels);
-            Object.DestroyImmediate(tempGo);
+            finally
+            {
+                Object.DestroyImmediate(tempGo);
+            }
             Debug.Log("[OvernightVisualAudit] ApplySkylineAndCapture complete: 3 shots saved.");
         }
 
         public static void CaptureUpperFloors()
         {
-            string dir = "Screenshots/Overnight_Audit";
-            Directory.CreateDirectory(dir);
             var scenes = new[]
             {
-                ("F2_HR", "Assets/Scenes/Floor2_HR.unity"),
-                ("F3_Fintech", "Assets/Scenes/Floor3_Fintech.unity"),
-                ("F4_Security", "Assets/Scenes/Floor4_Security.unity")
+                ("F2_HR", Floor2SceneBuilder.ScenePath),
+                ("F3_Fintech", UpperFloorSceneBuilder.Floor3Path),
+                ("F4_Security", UpperFloorSceneBuilder.Floor4Path)
             };
 
             foreach (var (tag, path) in scenes)
             {
-                if (!File.Exists(path)) { Debug.LogWarning($"[OvernightVisualAudit] Missing scene {path}"); continue; }
-                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                var camera = Camera.main ?? Object.FindFirstObjectByType<Camera>();
-                if (camera == null) continue;
-
-                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-                var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-
-                void Shot(string name, Vector3 pos, Vector3 aim, float fov)
-                {
-                    camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-                    camera.targetTexture = rt;
-                    camera.aspect = 16f / 9f;
-                    camera.fieldOfView = fov;
-                    Canvas.ForceUpdateCanvases();
-                    camera.Render();
-                    RenderTexture.active = rt;
-                    pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                    pixels.Apply();
-                    File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
-                }
+                var scene = OpenAuditScene(path);
+                var camera = Camera.main;
+                if (camera == null || camera.gameObject.scene != scene)
+                    throw new System.InvalidOperationException($"No active main camera in {path}");
 
                 Vector3 spawnPos = camera.transform.position;
                 Vector3 spawnFwd = camera.transform.forward;
-                Shot($"{tag}_01_spawn", spawnPos, spawnPos + spawnFwd * 10f, 66f);
-                Shot($"{tag}_02_overview", new Vector3(0f, 3.2f, -10f), new Vector3(0f, 1.2f, 8f), 72f);
-
-                camera.targetTexture = null;
-                RenderTexture.active = null;
-                RenderTexture.ReleaseTemporary(rt);
-                Object.DestroyImmediate(pixels);
+                CaptureShots(camera, null,
+                    ($"{tag}_01_spawn", spawnPos, spawnPos + spawnFwd * 10f, 66f),
+                    ($"{tag}_02_overview", new Vector3(0f, 3.2f, -10f), new Vector3(0f, 1.2f, 8f), 72f));
 
                 int lightCount = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length;
                 Debug.Log($"[OvernightVisualAudit] Captured {tag}: lights={lightCount}");
@@ -225,8 +216,7 @@ namespace HowToVibeCoder.Editor
 
             foreach (var (tag, path, amb, fillColor, fillIntensity, boostMul) in configs)
             {
-                if (!File.Exists(path)) continue;
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var scene = OpenAuditScene(path);
 
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                 RenderSettings.ambientLight = amb;
