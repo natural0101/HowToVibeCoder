@@ -28,12 +28,15 @@ namespace HowToVibeCoder.Floor4
             : Phase == 3 ? LocalizationDB.T("ПРОТОКОЛ ЛИКВИДАЦИИ! УКЛОНИСЬ ОТ РЫВКА И БЕЙ В ПАУЗЕ!", "PURGE PROTOCOL! DODGE THE CHARGE AND STRIKE DURING RECOVERY!")
             : LocalizationDB.T("ЩИТ СНЯТ. ПЕРЕПРЫГНИ УДАР И АТАКУЙ ХРАНИТЕЛЯ!", "SHIELD DOWN. JUMP THE SLAM AND ATTACK THE WARDEN!");
         private readonly float[] _droneHealth = new float[4];
+        private readonly NDAWardenDrone[] _drones = new NDAWardenDrone[4];
         private Vector3 _home, _ground, _upper, _lockedAim, _landingFrom, _chargeDirection;
         private Quaternion _homeRotation;
         private Vector3 _visualRest, _entranceLeftRest, _entranceRightRest;
         private float _intro, _landing, _attack = 2f, _windup, _charge, _elapsed;
         private int _attackIndex, _droneCursor;
         private readonly AttackWindupCue _cue = new();
+        private readonly AttackWindupCue _cameraLock = new();
+        private GameObject _attackWarning;
         private bool _lockedCharge;
         private int _lockedDrone = -1;
         private float _windupDuration;
@@ -58,7 +61,8 @@ namespace HowToVibeCoder.Floor4
                 if (i >= DroneAnchors.Length || !DroneAnchors[i]) continue;
                 var drone = DroneAnchors[i].GetComponent<NDAWardenDrone>();
                 if (!drone) drone = DroneAnchors[i].gameObject.AddComponent<NDAWardenDrone>();
-                drone.Owner = this; drone.Index = i;
+                drone.Bind(this, i);
+                _drones[i] = drone;
                 if (!DroneAnchors[i].GetComponentInChildren<Collider>()) { var c = DroneAnchors[i].gameObject.AddComponent<SphereCollider>(); c.radius = .55f; }
             }
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 3.2f; c.radius = .65f; c.center = Vector3.up * 1.6f; }
@@ -89,18 +93,28 @@ namespace HowToVibeCoder.Floor4
             }
             var player = PlayerFPSController.Instance;
             if (!player) return;
+            if (Phase == 1)
+            {
+                for (int i = 0; i < _drones.Length; i++)
+                {
+                    if (_drones[i] && _droneHealth[i] > 0 && !(_windup > 0 && i == _lockedDrone))
+                        _drones[i].FlyPatrol(_elapsed, dt);
+                }
+            }
             Vector3 delta = player.transform.position - transform.position; delta.y = 0;
             if (_charge > 0)
             {
+                float step = Mathf.Min(dt, _charge);
                 _charge = Mathf.Max(0, _charge - dt);
-                Floor2Movement.Move(transform, _chargeDirection * dt * ChargeSpeed, .65f, 3.1f);
+                Floor2Movement.Move(transform, _chargeDirection * step * ChargeSpeed, .65f, 3.1f);
                 if (Vector3.Distance(player.transform.position, transform.position) < 1.7f)
                 {
                     player.TakeDamage(30f, transform.position); _charge = 0;
                 }
                 return;
             }
-            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * 3);
+            Vector3 facing = _windup > 0f && _lockedCharge ? _chargeDirection : delta;
+            if (facing.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(facing), dt * 3);
             if (Phase > 1 && _windup <= 0 && delta.magnitude > 3.8f)
             {
                 Vector3 target = transform.position + delta.normalized * dt * (Phase == 3 ? 2.8f : 1.8f);
@@ -115,11 +129,12 @@ namespace HowToVibeCoder.Floor4
             }
             if ((_attack -= dt) > 0) return;
             _lockedAim = player.transform.position; _windup = _windupDuration = Phase == 3 ? .85f : 1.1f;
-            bool charge = _lockedCharge = Phase == 3 && _attackIndex % 2 == 0;
+            bool charge = _lockedCharge = Phase == 3 && _attackIndex % 2 == 0 && delta.sqrMagnitude > .01f;
             _lockedDrone = Phase == 1 ? NextFiringDrone() : -1;
             _chargeDirection = Vector3.ProjectOnPlane(_lockedAim - transform.position, Vector3.up).normalized;
             string warning = Phase == 1 ? LocalizationDB.T("КАМЕРЫ НАВОДЯТСЯ!", "CAMERAS LOCKING ON!") : charge ? LocalizationDB.T("РЫВОК! В СТОРОНУ!", "CHARGE! DODGE!") : LocalizationDB.T("УДАР NDA! ПРЫГАЙ!", "NDA SLAM! JUMP!");
-            CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.7f, warning, _windup);
+            Vector3 warningPosition = _lockedDrone >= 0 ? DroneAnchors[_lockedDrone].position + Vector3.up : transform.position + Vector3.up * 3.7f;
+            _attackWarning = CombatJuiceVFX.Instance?.SpawnHologramBubble(warningPosition, warning, _windup);
             StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, Phase == 3 ? 1.2f : .85f);
         }
         private int NextFiringDrone()
@@ -133,13 +148,17 @@ namespace HowToVibeCoder.Floor4
         }
         private void LateUpdate()
         {
-            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); return; }
+            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); _cameraLock.Hide(); return; }
             float progress = 1f - _windup / _windupDuration;
             if (Phase == 1)
             {
                 if (_lockedDrone >= 0 && _droneHealth[_lockedDrone] > 0f && DroneAnchors[_lockedDrone])
-                    _cue.Aim(transform, DroneAnchors[_lockedDrone].position, _lockedAim + Vector3.up, progress);
-                else _cue.Hide();
+                {
+                    Vector3 origin = DroneAnchors[_lockedDrone].position;
+                    _cameraLock.RadiusAt(transform, origin, Mathf.Lerp(1.25f, .65f, progress), progress);
+                    _cue.Aim(transform, origin, _lockedAim + Vector3.up, progress);
+                }
+                else { _cue.Hide(); _cameraLock.Hide(); }
             }
             else if (_lockedCharge)
             {
@@ -174,6 +193,15 @@ namespace HowToVibeCoder.Floor4
             }
             _attackIndex++;
         }
+        private void CancelWindup()
+        {
+            _windup = 0;
+            _lockedDrone = -1;
+            _lockedCharge = false;
+            _cue.Hide();
+            _cameraLock.Hide();
+            if (_attackWarning) Destroy(_attackWarning);
+        }
         private static float GetBossDamageMultiplier()
         {
             var prog = WeaponProgressionState.EnsureInstance();
@@ -192,6 +220,11 @@ namespace HowToVibeCoder.Floor4
                     CombatJuiceVFX.Instance?.SpawnExplosionBurst(DroneAnchors[index].position, .55f);
                     DroneAnchors[index].gameObject.SetActive(false);
                 }
+                if (_windup > 0 && index == _lockedDrone)
+                {
+                    CancelWindup();
+                    _attack = 1.6f;
+                }
                 if (RemainingDroneHealth <= 0)
                 {
                     _landingFrom = transform.position; _landing = 2; _windup = 0; _attack = 2.5f;
@@ -207,13 +240,22 @@ namespace HowToVibeCoder.Floor4
             if (!Grounded) return false;
             // A missed slam/charge leaves the exoskeleton's joints exposed during recovery.
             float opening = _windup <= 0 && _charge <= 0 && _attack > .5f ? 2.5f : 1f;
+            int previousPhase = Phase;
             Health = Mathf.Max(0, Health - info.Amount * opening * GetBossDamageMultiplier());
             if (Health == 0)
             {
-                Active = false; Defeated = true; _charge = _windup = 0; _presentation.PowerDown();
+                Active = false; Defeated = true; _charge = 0; CancelWindup(); _presentation.PowerDown();
                 ClearProjectiles();
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up * 1.5f, 1.4f);
                 Floor4Director.Instance?.BossCompleted();
+            }
+            else if (previousPhase == 2 && Phase == 3)
+            {
+                // Don't release a slam from the old protocol under a charge warning.
+                CancelWindup();
+                _attackIndex = 0;
+                _attack = 1.5f;
+                GameStateManager.Instance?.RequestBanner(Hint, _attack);
             }
             return true;
         }
@@ -256,12 +298,14 @@ namespace HowToVibeCoder.Floor4
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
-        private void OnDisable() { _cue.Hide(); ClearIntroBanner(); }
+        private void OnDisable() { CancelWindup(); ClearIntroBanner(); }
         public void ResetEncounter()
         {
             ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = Defeated = false; Health = MaxHealth;
-            _intro = _landing = _windup = _charge = _elapsed = 0; _attack = 2; _attackIndex = _droneCursor = 0;
+            CancelWindup();
+            _intro = _landing = _charge = _elapsed = 0; _attack = 2; _attackIndex = _droneCursor = 0;
+            foreach (var drone in _drones) if (drone) drone.ReturnToStation();
             transform.SetPositionAndRotation(_upper, _homeRotation); _presentation.SetColliders(false);
             for (int i = 0; i < 4; i++) { _droneHealth[i] = DroneMaxHealth; if (i < DroneAnchors.Length && DroneAnchors[i]) DroneAnchors[i].gameObject.SetActive(false); }
             ParkEntrance();
@@ -274,6 +318,10 @@ namespace HowToVibeCoder.Floor4
             if (saved == null) return;
             ClearIntroBanner();
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
+            CancelWindup();
+            _elapsed = 0;
+            _attackIndex = _droneCursor = 0;
+            foreach (var drone in _drones) if (drone) drone.ReturnToStation();
             for (int i = 0; i < 4; i++)
             {
                 _droneHealth[i] = saved.DroneHealth != null && i < saved.DroneHealth.Length ? Mathf.Clamp(saved.DroneHealth[i], 0, DroneMaxHealth) : DroneMaxHealth;
