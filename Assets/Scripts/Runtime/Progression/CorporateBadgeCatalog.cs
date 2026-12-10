@@ -122,6 +122,7 @@ namespace HowToVibeCoder.Progression
         public string NameEn;
         public string DescriptionRu;
         public string DescriptionEn;
+        public string DescriptionZh;
         public float RewardMultiplierDelta;     // e.g. +0.25f => +25% reward
         public float SecurityMultiplierDelta;   // e.g. +0.30f => +30% SEC pressure
         public float TechDebtMultiplierDelta;   // e.g. +0.30f => +30% TechDebt speed
@@ -131,7 +132,7 @@ namespace HowToVibeCoder.Progression
         public bool UnlocksGoldenSkins;
 
         public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
-        public string LocalizedDescription => LocalizationDB.T(DescriptionRu, DescriptionEn);
+        public string LocalizedDescription => LocalizationDB.T(DescriptionRu, DescriptionEn, DescriptionZh);
     }
 
     /// <summary>
@@ -506,8 +507,9 @@ namespace HowToVibeCoder.Progression
                 Id = KpiPactId.ZeroBudget,
                 NameRu = "Замороженный бюджет",
                 NameEn = "Frozen Budget",
-                DescriptionRu = "+45% к наградам. Расходники на 35% дороже, СБ и Техдолг +25%.",
-                DescriptionEn = "+45% rewards and gold skins. Consumable prices +35%, SEC and Tech Debt +25%, elite HP +10%.",
+                DescriptionRu = "+45% к наградам и право на золотые скины. Расходники дороже на 35%, внимание СБ и Техдолг растут на 25% быстрее, здоровье элиты +10%.",
+                DescriptionEn = "+45% rewards. Qualifies you for gold skins. Consumables cost 35% more, security heat and Tech Debt rise 25% faster, elite HP +10%.",
+                DescriptionZh = "奖励 +45%，可解锁金色皮肤。消耗品价格 +35%，安保警戒与技术债的增长速度 +25%，精英生命值 +10%。",
                 RewardMultiplierDelta = 0.45f,
                 SecurityMultiplierDelta = 0.25f,
                 TechDebtMultiplierDelta = 0.25f,
