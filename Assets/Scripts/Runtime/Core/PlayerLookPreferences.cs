@@ -1,4 +1,3 @@
-using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 
 namespace HowToVibeCoder.Core
@@ -13,14 +12,14 @@ namespace HowToVibeCoder.Core
         static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         static float Read(string key, float fallback, float min, float max)
         {
-            float value = PlayerPrefs.GetFloat(key, fallback);
+            float value = GameProfile.GetFloat(key, fallback);
             return Finite(value) && value >= min && value <= max ? value : fallback;
         }
         static float Store(string key, float value, float fallback, float min, float max)
         {
             value = Finite(value) ? Mathf.Clamp(value, min, max) : fallback;
-            PlayerPrefs.SetFloat(key, value);
-            PlayerPrefs.Save();
+            GameProfile.SetFloat(key, value);
+            GameProfile.Save();
             return value;
         }
         // Reading never silently overwrites the owner's stored values.
