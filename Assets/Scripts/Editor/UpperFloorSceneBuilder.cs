@@ -220,15 +220,116 @@ namespace HowToVibeCoder.Editor
                 Place("f2_window_bay",new Vector3(26,0,z),90,new Vector3(1,1.1f,1),true,_root,"Assets/Models/Floor2_CAD/");
             }
             DepartmentEnvironmentFitoutBuilder.BuildCeiling(3,_root);
-            // Trading side: staggered multi-monitor desks and clear 3 m aisles.
+
+            const string deskware = "Assets/Models/Floor1_AAA/Arch_Detail/";
+            const string plants = "Assets/Models/OfficePlants/";
+            var marketFinishes = AssetDatabase.LoadAllAssetsAtPath(Cad + "f3_trading_terminal_0.glb").OfType<Material>().ToArray();
+            var candles = marketFinishes.Single(m => m.name == "LCD market_0.png");
+            var orderBook = marketFinishes.Single(m => m.name == "LCD market_1.png");
+            var succulentFinish = AssetDatabase.LoadAllAssetsAtPath(plants + "potted_plant_04_LOD0.glb").OfType<Material>()
+                .Single(m => m.name == "potted_plant_04");
+            var heatSignal = AssetDatabase.LoadAllAssetsAtPath(Cad + "f3_gpu_rack.glb").OfType<Material>()
+                .Single(m => m.name == "GPU heat");
+            var graphite = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/FixGraphiteMetal.mat");
+            var amberLed = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/EntropicOrangeLedLine.mat");
+            var lettering = OfficeSignageBuilder.LoadUnboundedPlateFont();
+
+            void Print(Transform parent, string caption, Vector3 localPosition, Quaternion rotation, Vector2 size)
+            {
+                var text = new GameObject(caption, typeof(RectTransform)).AddComponent<TMPro.TextMeshPro>();
+                text.transform.SetParent(parent, false);
+                text.transform.localPosition = localPosition;
+                text.transform.localRotation = rotation;
+                text.rectTransform.sizeDelta = size;
+                text.font = lettering;
+                text.text = caption;
+                text.color = new Color32(239, 230, 199, 255);
+                text.alignment = TMPro.TextAlignmentOptions.Center;
+                text.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                text.fontSizeMin = .05f;
+                text.fontSizeMax = 1.5f;
+                text.enableAutoSizing = true;
+                text.ForceMeshUpdate();
+            }
+
+            int deskIndex = 0;
             foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{13f,7f,1f})
             {
-                Place(((int)(x+z)&1)==0?"f3_trading_terminal_0":"f3_trading_terminal_1",new Vector3(x,0,z),0,collision:true);
+                bool riskDesk = deskIndex % 2 == 0;
+                var terminal = Place(riskDesk ? "f3_trading_terminal_0" : "f3_trading_terminal_1", new Vector3(x,0,z), collision:true);
+                // Both banks show candles and bid/ask columns. Keep one localized live-preview
+                // slot in the middle; the third LCD retains its risk or cooling dashboard.
+                if (!riskDesk)
+                {
+                    foreach (var screen in terminal.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        var original = screen.sharedMaterials;
+                        var slots = original.Select(m => m.name switch
+                        {
+                            "LCD market_3.png" => candles,
+                            "LCD market_4.png" => orderBook,
+                            _ => m
+                        }).ToArray();
+                        if (original.SequenceEqual(slots)) continue;
+                        screen.sharedMaterials = slots;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(screen);
+                    }
+                }
+
+                // Both CAD variants already have individual keycaps and a wheeled mouse at +Z.
+                // Keep that input area open. All deskware rests on the .795 m composite top.
+                var top = new Vector3(x, .795f, z);
+                float side = riskDesk ? 1f : -1f;
+                var folders = Place("intake_folders", top + new Vector3(side * 1.01f, 0, .25f),
+                    side * 86f, parent:terminal.transform, folder:deskware);
+                Print(folders.transform, riskDesk ? "IPO" : "ISDA", new Vector3(-.008f, .030f, .035f),
+                    Quaternion.Euler(90, 180, 0), new Vector2(.115f, .039f));
+                Place("f1_cad_desk_lamp", top + new Vector3(side * 1.01f, 0, .038f),
+                    scale:Vector3.one * .71f, parent:terminal.transform, folder:deskware);
+                Place("porcelain_cup", top + new Vector3(-side * (.88f + .07f * (deskIndex % 3)), 0, .22f),
+                    35f * deskIndex, parent:terminal.transform, folder:deskware);
+                Place("memo_pad", top + new Vector3(-side * .74f, 0, .32f),
+                    side * 8f, parent:terminal.transform, folder:deskware);
+                if (deskIndex % 3 != 1)
+                {
+                    // This small prop uses the low mesh with the species' original UV atlas.
+                    var plant = Place("potted_plant_04_LOD2", top + new Vector3(-side * 1.21f, 0, .03f),
+                        deskIndex * 51f, Vector3.one * .62f, parent:terminal.transform, folder:plants);
+                    foreach (var renderer in plant.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        renderer.sharedMaterial = succulentFinish;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                    }
+                }
                 Place("f1_ergo_chair",new Vector3(x,0,z+1.1f),180,new Vector3(.9f,.9f,.9f),true,folder:"Assets/Models/Floor1_AAA/");
+                deskIndex++;
+            }
+
+            void ThermalGauge(Transform rack, string name, string caption, Vector3 position, Quaternion rotation)
+            {
+                // The rack owns its remote pipe probe too: both lenses follow its actual
+                // power/cooling state through Floor3Director, not a painted temperature.
+                var gauge = Anchor(name, position, rack);
+                gauge.rotation = rotation;
+                GatePart(gauge, "InstrumentHousing", Vector3.zero, new Vector3(.30f,.115f,.036f), graphite);
+                GatePart(gauge, "ThermalTellTale", new Vector3(-.105f,0,-.021f), new Vector3(.045f,.061f,.009f),
+                    heatSignal, animatedFinish:true);
+                Print(gauge, caption, new Vector3(.032f,0,-.019f), Quaternion.identity, new Vector2(.172f,.070f));
             }
             // GPU cages: physically separated rows, amber rack fans and copper trunks.
             foreach(float x in new[]{11f,15f,19f,23f})foreach(float z in new[]{11f,5f,-1f,-7f})
-                Place("f3_gpu_rack",new Vector3(x,0,z),0,collision:true);
+            {
+                var rack = Place("f3_gpu_rack",new Vector3(x,0,z),0,collision:true);
+                ThermalGauge(rack.transform, "ExhaustProbe", "GPU °C",
+                    new Vector3(x, 2.141f, z + .486f), Quaternion.Euler(0, 180, 0));
+                if (x == 11f)
+                {
+                    // East supply pipe runs towards -Z in four-metre sections; mount on its middle collar.
+                    float collarZ = Mathf.Round((z + 2f) / 4f) * 4f - 2f;
+                    ThermalGauge(rack.transform, "SupplyPipeProbe", "IN °C",
+                        new Vector3(7.22f, .311f, collarZ), Quaternion.Euler(68, -90, 0));
+                }
+            }
             foreach(float x in new[]{9f,25f})foreach(float z in new[]{11f,8f,2f,-1f,-7f})Place("f3_server_cage",new Vector3(x,0,z),90,collision:true);
             foreach(float x in new[]{10.5f,13.5f,16.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,14),0,collision:true);
             foreach(float x in new[]{10.5f,13.5f,19.5f,22.5f})Place("f3_server_cage",new Vector3(x,0,-10),0,collision:true);
@@ -253,8 +354,19 @@ namespace HowToVibeCoder.Editor
                 if(tower){tower.transform.position=new Vector3(150+i%2*35,-90,-100+i*33);tower.transform.localScale=Vector3.Scale(tower.transform.localScale,new Vector3(.65f,1,.65f));}
             }
             CommonPortals();
-            OfficeSignageBuilder.Suspended(_props,"F3_Trading","БИРЖЕВАЯ ЛИНИЯ",new Vector3(-15,2.8f,15.2f),180,2.2f,.23f,4.745f,
+            var header = OfficeSignageBuilder.Suspended(_props,"F3_Trading","БИРЖЕВАЯ ЛИНИЯ",new Vector3(-15,2.8f,15.2f),180,2.2f,.23f,4.065f,
                 new Color32(171,186,192,255),new Color32(245,239,226,255));
+            var ticker = OfficeSignageBuilder.Plate(header, "F3_QuoteTape",
+                "EXCHANGE FEED / FINTECH     ENT/USD     BID 1.2849     ASK 1.2852",
+                header.position + Vector3.down * .275f, header.rotation, 5.65f, .245f,
+                new Color32(34,42,40,255), new Color32(255,206,125,255));
+            var tapeText = ticker.GetComponentInChildren<TMPro.TextMeshPro>();
+            tapeText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            tapeText.ForceMeshUpdate();
+            GatePart(ticker, "QuoteTapeChassis", new Vector3(0,0,.033f), new Vector3(5.67f,.25f,.062f), graphite);
+            GatePart(ticker, "AmberLens", new Vector3(0,-.112f,-.004f), new Vector3(5.57f,.008f,.004f), amberLed);
+            foreach (int side in new[]{-1,1})
+                GatePart(header, "TapeHanger", new Vector3(side * .792f,-.137f,.012f), new Vector3(.032f,.058f,.030f), graphite);
             Label("F3_Server","ВЫЧИСЛИТЕЛЬНЫЙ КОНТУР",new Vector3(17,2.7f,14.016f),180,2.4f);
             Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
             return lid;

@@ -26,11 +26,31 @@ namespace HowToVibeCoder.Editor
                     // keep their X=-15 identity for the root-owned four-map shadow budget.
                     var origin=x==-15f ? new Vector3(x,4.56f,z-.8f) : DiffuserBelow(target,4,5);
                     Spot(root,"TradingTask",origin,target,new Color(1,.95f,.86f),x==-15f?20:28,7,62,true);
+
+                    // The centre LCD faces its keyboard (+Z); stop the spill at this desk.
+                    Spot(root, "TradingScreenBounce", new Vector3(x, 1.18f, z - .07f),
+                        new Vector3(x, .81f, z + .24f), new Color(.57f, .86f, 1f), .55f, .95f, 92, false);
                 }
-                // Low-energy return from the light trading tabletops reveals ceiling depth at night.
-                foreach(float x in new[]{-20f,-10f})foreach(float z in new[]{12.2f,6.2f,.2f})
-                    Spot(root,"TradingCeilingReturn",new Vector3(x,1.05f,z),new Vector3(x,4.6f,z),
-                        new Color(.86f,.91f,1),4f,5.4f,112,false);
+                var props = root.gameObject.scene.GetRootGameObjects().Single(go => go.name == "Floor3_Props");
+                foreach (Transform desk in props.transform)
+                {
+                    var lamp = desk.Find("f1_cad_desk_lamp");
+                    if (!lamp) continue;
+                    // The CAD lens underside is at (.0, .202, .042) before scaling.
+                    var origin = lamp.TransformPoint(new Vector3(0, .200f, .042f));
+                    Spot(root, "TradingDeskLamp", origin, origin + new Vector3(0, -.4f, .06f),
+                        new Color(1f, .76f, .50f), .065f, .55f, 77, false);
+                }
+
+                // Graze the low acoustic canopy from the west wall; the aisle side of
+                // its stepped fascia sends a cooler wash up onto the higher service soffit.
+                foreach (float z in new[] { 13f, 7f, 1f })
+                {
+                    Spot(root, "TradingWestCove", new Vector3(-25.68f, 3.32f, z),
+                        new Vector3(-23.25f, 4.08f, z), new Color(1f, .78f, .56f), 5f, 5.2f, 98, false);
+                    Spot(root, "TradingAisleCove", new Vector3(-5.90f, 4.15f, z),
+                        new Vector3(-3.55f, 4.68f, z), new Color(.60f, .79f, 1f), 4f, 5f, 96, false);
+                }
                 foreach(float z in new[]{15f,7f,-1f})
                     Spot(root,"TradingAcousticWall",new Vector3(-23.6f,3.8f,z),new Vector3(-25.75f,1.6f,z),
                         new Color(1,.90f,.76f),14,5.5f,84,false);
@@ -38,7 +58,11 @@ namespace HowToVibeCoder.Editor
                     Spot(root,"CoolingServiceTask",new Vector3(x,4.35f,-19.5f),new Vector3(x,1f,-21),
                         new Color(.82f,.90f,.93f),11,7,75,false);
                 Spot(root,"KristinaBriefingKey",new Vector3(-6.5f,2.9f,13.4f),new Vector3(-8,1.58f,16),
-                    new Color(.90f,.95f,1),24,5.2f,48,true);
+                    new Color(1f,.84f,.68f),24,5.2f,48,true);
+                // Pick out the approach-side arc of the 3.8 m rim, not the dark shaft below it.
+                var rim = new Vector3(0, .06f, -12.2f);
+                Spot(root, "CryptoShaftRim", DiffuserBelow(rim, 4, 5), rim,
+                    new Color(1f, .76f, .50f), 18f, 7f, 48, false);
                 Spot(root,"EntryWayfinding",new Vector3(0,4.1f,19),new Vector3(0,3.2f,21.958f),
                     new Color(.80f,.91f,1),7,5,70,false);
                 Spot(root,"GpuWayfinding",new Vector3(17,4.4f,16),new Vector3(17,2.7f,14.016f),
