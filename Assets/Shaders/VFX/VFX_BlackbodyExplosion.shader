@@ -49,7 +49,7 @@ Shader "HowToVibeCoder/VFX/BlackbodyExplosion"
             Name "BlackbodyExplosionForward"
             Tags { "LightMode" = "UniversalForward" }
 
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend One OneMinusSrcAlpha
             ZWrite Off
             ZTest LEqual
             Cull Off
@@ -107,7 +107,7 @@ Shader "HowToVibeCoder/VFX/BlackbodyExplosion"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
+                float eyeDepth : TEXCOORD0;
                 float2 uv : TEXCOORD1;
                 half4 color : COLOR;
                 float fogFactor : TEXCOORD2;
@@ -125,7 +125,7 @@ Shader "HowToVibeCoder/VFX/BlackbodyExplosion"
 
                 VertexPositionInputs posInputs = GetVertexPositionInputs(v.positionOS.xyz);
                 o.positionCS = posInputs.positionCS;
-                o.positionWS = posInputs.positionWS;
+                o.eyeDepth = -posInputs.positionVS.z;
                 o.color = v.color;
                 o.fogFactor = ComputeFogFactor(posInputs.positionCS.z);
 
@@ -137,20 +137,6 @@ Shader "HowToVibeCoder/VFX/BlackbodyExplosion"
                 #endif
 
                 return o;
-            }
-
-            // ACES-tuned physical blackbody ramp: dark soot -> crimson -> burnt orange -> crisp warm-white core.
-            // Deliberately avoids high-green acid yellow tones that blow out under ACES + warm Bloom.
-            half3 EvaluateBlackbody(half t)
-            {
-                half deepT = saturate(t * 2.3h);
-                half midT = smoothstep(0.28h, 0.74h, t);
-                half coreT = pow(max(smoothstep(0.68h, 1.0h, t), 1e-4h), _CorePower);
-
-                half3 col = lerp(half3(0.0h, 0.0h, 0.0h), _FireDeepColor.rgb, deepT);
-                col = lerp(col, _FireMidColor.rgb, midT);
-                col = lerp(col, _FireCoreColor.rgb, coreT);
-                return col;
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -174,49 +160,46 @@ Shader "HowToVibeCoder/VFX/BlackbodyExplosion"
                 float sceneZ = (unity_OrthoParams.w == 0.0)
                     ? LinearEyeDepth(rawDepth, _ZBufferParams)
                     : LinearDepthToEyeDepth(rawDepth);
-                float thisZ = LinearEyeDepth(i.positionWS, GetWorldToViewMatrix());
+                float thisZ = i.eyeDepth;
                 half softFade = (half)saturate((sceneZ - thisZ) / max(_SoftParticleFade, 0.001));
                 half camFade = (half)saturate((thisZ - _CameraFadeNear) / max(_CameraFadeFar - _CameraFadeNear, 0.001));
 
-                // Soft feathered volumetric cloud alpha: preserve texture feathering (never hard sticker cutout!)
                 half lifeAlpha = saturate(i.color.a);
-                half softCloud = pow(max(baseAlpha, 1e-4h), 1.35h);
                 half erodeThreshold = (1.0h - lifeAlpha) * _ErosionStrength;
                 half erodeField = erodeNoise * 0.68h + baseAlpha * 0.48h;
-                half erodeMask = smoothstep(erodeThreshold, erodeThreshold + max(_ErosionSoftness, 0.08h), erodeField);
-                half erodedAlpha = softCloud * lerp(1.0h, erodeMask, smoothstep(0.96h, 0.18h, lifeAlpha));
-                half finalAlpha = saturate(erodedAlpha * smoothstep(0.0h, 0.12h, lifeAlpha) * _SmokeOpacity) * softFade * camFade;
+                half erodeWidth = max(_ErosionSoftness, fwidth(erodeField));
+                half erodeMask = smoothstep(erodeThreshold, erodeThreshold + erodeWidth, erodeField);
+                half cloud = baseAlpha * lerp(0.35h, 1.0h, baseAlpha);
+                cloud *= lerp(erodeMask, 1.0h, smoothstep(0.18h, 0.96h, lifeAlpha));
+                half visibility = lifeAlpha * softFade * camFade;
+                clip(cloud * visibility - 0.0001h);
 
-                clip(finalAlpha - 0.004h);
-
-                // Particle vertex color luminance cools fire -> lush volumetric smoke over lifetime
-                // Curl-noise breakup prevents circular "fried-egg" bullseyes inside puffs
+                // The first atlas frames plateau in red; use the shaded folds to localize peak heat.
                 half vertexHeat = max(i.color.r, max(i.color.g, i.color.b));
                 half heatDriver = vertexHeat * saturate(lifeAlpha * 1.35h - 0.08h);
-                half turbulentTemp = tempMask * lerp(0.76h, 1.18h, erodeNoise);
-                half temperature = saturate(turbulentTemp * _HeatIntensity * heatDriver);
-
-                // Volumetric 3D shaded smoke (lush cool-slate crests + deep charcoal crevices, never blooms)
-                half3 smokeColor = lerp(_SmokeShadowColor.rgb, _SmokeLitColor.rgb, saturate(smokeShade));
-
-                // Subtle cool cyan-slate rim light on billowing upper/outer smoke crests (matches benchmark contrast)
-                half coolRim = smoothstep(0.42h, 0.95h, smokeShade) * (1.0h - smoothstep(0.10h, 0.55h, temperature));
-                smokeColor += _RimLightColor.rgb * (coolRim * _RimLightStrength);
-
-                // Warm orange-amber under-glow illuminating the smoke belly around the incandescent ignition heart
-                half internalScatter = smoothstep(0.04h, 0.60h, temperature) * (1.0h - smokeShade * 0.52h);
-                smokeColor += _InternalGlowColor.rgb * (internalScatter * _InternalGlow);
-
-                // Smooth blackbody incandescent fire heart (wide ramp -> organic fiery transition, no hard ring)
-                half fireMask = smoothstep(_FireThreshold, saturate(_FireThreshold + 0.50h), temperature);
-                half3 fireEmission = EvaluateBlackbody(temperature) * (_EmissionStrength * fireMask);
-
-                // Tint fire gently by vertex hue while keeping smoke natural volumetric grey
+                half temperature = saturate(tempMask * lerp(0.76h, 1.10h, erodeNoise) * _HeatIntensity * heatDriver);
+                half fireMask = smoothstep(_FireThreshold, _FireThreshold + 0.18h, temperature);
+                half orange = smoothstep(_FireThreshold + 0.06h, 0.90h, temperature);
+                half fold = smoothstep(0.42h, 0.77h, smokeShade * 0.64h + erodeNoise * 0.36h);
+                half coreHeat = temperature * lerp(0.78h, 1.04h, fold) * lerp(0.7h, 1.0h, baseAlpha);
+                half core = pow(smoothstep(0.65h, 1.0h, coreHeat), _CorePower);
+                half3 fireColor = lerp(_FireDeepColor.rgb * 0.55h, _FireMidColor.rgb, orange);
+                fireColor = lerp(fireColor, _FireCoreColor.rgb * 1.65h, core);
                 half3 fireTint = lerp(half3(1.0h, 1.0h, 1.0h), saturate(i.color.rgb / max(vertexHeat, 0.001h)), 0.55h);
-                half3 finalRGB = lerp(smokeColor, smokeColor * 0.52h + fireEmission * fireTint, saturate(fireMask * 1.08h));
 
-                finalRGB = MixFog(finalRGB, i.fogFactor);
-                return half4(finalRGB, finalAlpha);
+                half3 smokeColor = lerp(_SmokeShadowColor.rgb, _SmokeLitColor.rgb, smokeShade * smokeShade);
+                half coolRim = smoothstep(0.58h, 0.95h, smokeShade) * (1.0h - smoothstep(0.10h, 0.55h, temperature));
+                smokeColor += _RimLightColor.rgb * (coolRim * _RimLightStrength);
+                half scatter = smoothstep(0.04h, 0.48h, temperature) * (1.0h - smokeShade);
+                smokeColor += _InternalGlowColor.rgb * (scatter * _InternalGlow * 0.5h);
+
+                // Smoke obscures the scene; incandescent pockets emit more than they absorb.
+                half smokeCover = saturate(cloud * _SmokeOpacity) * (1.0h - fireMask);
+                half fireCover = cloud * fireMask;
+                half opacity = smokeCover + fireCover * lerp(0.95h, 0.65h, core);
+                half3 radiance = smokeColor * smokeCover + fireColor * fireTint * (_EmissionStrength * fireCover);
+                half3 fogged = MixFogColor(radiance, (half3)unity_FogColor.rgb * opacity, (half)i.fogFactor);
+                return half4(fogged * visibility, opacity * visibility);
             }
             ENDHLSL
         }
