@@ -18,13 +18,15 @@ namespace HowToVibeCoder.Core
         {
             public readonly long Score;
             public readonly string Rank;
+            public readonly int MinimumScore;
             public readonly string NextRank;
             public readonly long PointsToNextRank;
 
-            internal Result(long score, string rank, string nextRank, long pointsToNextRank)
+            internal Result(long score, (string Rank, int MinimumScore) band, string nextRank, long pointsToNextRank)
             {
                 Score = score;
-                Rank = rank;
+                Rank = band.Rank;
+                MinimumScore = band.MinimumScore;
                 NextRank = nextRank;
                 PointsToNextRank = pointsToNextRank;
             }
@@ -41,9 +43,9 @@ namespace HowToVibeCoder.Core
             {
                 var next = Bands[i];
                 if (score < next.MinimumScore)
-                    return new Result(score, Bands[i - 1].Rank, next.Rank, next.MinimumScore - score);
+                    return new Result(score, Bands[i - 1], next.Rank, next.MinimumScore - score);
             }
-            return new Result(score, Bands[Bands.Length - 1].Rank, null, 0);
+            return new Result(score, Bands[Bands.Length - 1], null, 0);
         }
     }
 }
