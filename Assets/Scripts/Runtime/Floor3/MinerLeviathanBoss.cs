@@ -31,12 +31,13 @@ namespace HowToVibeCoder.Floor3
         private int _attackIndex;
         private readonly AttackWindupCue _sweepCue = new();
         private readonly AttackWindupCue[] _surgeLanes = { new(), new(), new(), new(), new() };
-        private GameObject _attackWarning;
+        private GameObject _combatNotice;
         private const float WindupSeconds = 1.15f, SweepRadius = 9f;
         private const float VentHeat = 75f, CryoOpening = 11f, ThawWarning = 2f;
         private readonly List<(Light light, Color restColor)> _rackLights = new();
         private float _displayedRackWarmth;
         private Vector3 _center, _visualRest, _lockedAim, _surgeRight, _coverRest;
+        private Quaternion _homeRotation;
         private bool _initialized;
         private MaterialPropertyBlock _coreBlock;
         private int _coreMaterialIndex = -1;
@@ -48,6 +49,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (_initialized) return;
             _initialized = true; _center = transform.position;
+            _homeRotation = transform.rotation;
             foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (light.gameObject.scene == gameObject.scene && light.name == "RackAisleFill")
                     _rackLights.Add((light, light.color));
@@ -74,7 +76,7 @@ namespace HowToVibeCoder.Floor3
         }
         public void BeginEncounter()
         {
-            if (Active || Defeated) return;
+            if (!isActiveAndEnabled || Active || Defeated) return;
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.4f; Heat = 0;
             Park();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
@@ -136,7 +138,7 @@ namespace HowToVibeCoder.Floor3
                 Vector3 side = Vector3.Cross(Vector3.up, _lockedAim - SurgeOrigin);
                 _surgeRight = side.sqrMagnitude > .0001f ? side.normalized : transform.right;
                 _windup = WindupSeconds;
-                _attackWarning = CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
+                _combatNotice = CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
                     _attackIndex % 2 == 0 ? LocalizationDB.T("КАБЕЛИ! ПРЫГАЙ!", "CABLE SWEEP! JUMP!") : LocalizationDB.T("СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!", "POWER SURGE! DODGE!"), WindupSeconds);
                 StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, .7f);
             }
@@ -166,7 +168,16 @@ namespace HowToVibeCoder.Floor3
         {
             _sweepCue.Hide();
             foreach (var lane in _surgeLanes) lane.Hide();
-            if (_attackWarning) Destroy(_attackWarning);
+            ClearCombatNotice();
+        }
+        private void ClearCombatNotice()
+        {
+            if (_combatNotice)
+            {
+                _combatNotice.SetActive(false);
+                Destroy(_combatNotice);
+            }
+            _combatNotice = null;
         }
         private void Attack()
         {
@@ -189,7 +200,7 @@ namespace HowToVibeCoder.Floor3
         }
         public bool VentCryo(Vector3 valvePosition)
         {
-            if (!Active || Defeated || _intro > 0 || Heat < VentHeat || CoreExposed) return false;
+            if (!isActiveAndEnabled || !Active || Defeated || _intro > 0 || Heat < VentHeat || CoreExposed) return false;
             // Timing the valve to interrupt a telegraphed attack earns an extra windup's worth of hits.
             _frozen = CryoOpening + (_windup > 0f ? WindupSeconds : 0f);
             Heat = 0; _windup = 0; _attack = 2.5f;
@@ -211,29 +222,32 @@ namespace HowToVibeCoder.Floor3
         }
         private bool ReceiveDamage(DamageInfo info, float multiplier)
         {
-            if (!Active || Defeated || _intro > 0) return false;
+            if (!isActiveAndEnabled || !Active || Defeated || _intro > 0 || !float.IsFinite(info.Amount) || info.Amount < 0f) return false;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 8, CoreExposed ? Color.cyan : new Color(1f, .4f, .05f));
             if (!CoreExposed) return false;
             int previousPhase = Phase;
             Health = Mathf.Max(0, Health - info.Amount * multiplier * GetBossDamageMultiplier());
             if (Health == 0)
             {
-                Active = false; Defeated = true; _presentation.PowerDown();
+                Active = false; Defeated = true; _frozen = 0f;
+                HideWindup();
+                _presentation.PowerDown();
                 Floor2Projectile.ClearFrom(gameObject);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up, 1.5f);
                 Floor3Director.Instance?.BossCompleted();
             }
             else if (Phase != previousPhase)
             {
+                ClearCombatNotice();
                 string phaseText = LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Phase);
-                CombatJuiceVFX.Instance?.SpawnHologramBubble(SurgeOrigin + Vector3.up * 1.5f, phaseText, 1.3f);
+                _combatNotice = CombatJuiceVFX.Instance?.SpawnHologramBubble(SurgeOrigin + Vector3.up * 1.5f, phaseText, 1.3f);
             }
             return true;
         }
-        public float IntroRemaining => _intro;
+        public float IntroRemaining => isActiveAndEnabled ? _intro : 0f;
         public void SkipEntrance()
         {
-            if (!Active || Defeated || _intro <= 0) return;
+            if (!Active || Defeated || IntroRemaining <= 0f) return;
             _intro = 0;
             AnimateEntrance();
         }
@@ -274,13 +288,13 @@ namespace HowToVibeCoder.Floor3
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth; Heat = _frozen = _windup = _intro = 0; _attack = 2f;
             _attackIndex = 0; HideWindup();
-            transform.position = _center; Park();
+            transform.SetPositionAndRotation(_center, _homeRotation); Park();
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
             Floor2Projectile.ClearFrom(gameObject);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
-        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Heat, Frozen, Intro; public int AttackIndex; public Vector3 Position; public Quaternion Rotation; }
-        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, AttackIndex = _attackIndex, Position = transform.position, Rotation = transform.rotation };
+        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float MaxHealth, Health, Heat, Frozen, Intro; public int AttackIndex; public Vector3 Position; public Quaternion Rotation; }
+        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, MaxHealth = MaxHealth, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, AttackIndex = _attackIndex, Position = transform.position, Rotation = transform.rotation };
         public void RestoreState(Snapshot saved)
         {
             if (saved == null)
@@ -291,13 +305,22 @@ namespace HowToVibeCoder.Floor3
             ClearIntroBanner();
             Floor2Projectile.ClearFrom(gameObject);
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
-            Health = Mathf.Clamp(saved.Health, 0, MaxHealth); Heat = Mathf.Clamp(saved.Heat, 0, 100); _frozen = Mathf.Max(0, saved.Frozen);
+            if (float.IsFinite(saved.MaxHealth) && saved.MaxHealth > 0f) MaxHealth = saved.MaxHealth;
+            // Legacy snapshots did not record the scaled maximum. Keep at least the surviving HP.
+            else if (Active && float.IsFinite(saved.Health)) MaxHealth = Mathf.Max(MaxHealth, saved.Health);
+            Health = Defeated ? 0f : float.IsFinite(saved.Health) ? Mathf.Clamp(saved.Health, 0f, MaxHealth) : MaxHealth;
+            Heat = Active && float.IsFinite(saved.Heat) ? Mathf.Clamp(saved.Heat, 0f, 100f) : 0f;
+            _frozen = Active && float.IsFinite(saved.Frozen) ? Mathf.Clamp(saved.Frozen, 0f, CryoOpening + WindupSeconds) : 0f;
             // Only the visual descends into the shaft. Never restore the combat body outside the sealed arena.
             Vector3 position = saved.Position;
             position.y = _center.y;
             var arena = Floor3Director.Instance ? Floor3Director.Instance.Arena : null;
-            if (arena && arena.Contains(_center) && !arena.Contains(position)) position = _center;
-            transform.SetPositionAndRotation(position, saved.Rotation.normalized); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
+            if (!float.IsFinite(position.sqrMagnitude) || (arena && arena.Contains(_center) && !arena.Contains(position))) position = _center;
+            float rotationLengthSq = Quaternion.Dot(saved.Rotation, saved.Rotation);
+            var rotation = float.IsFinite(rotationLengthSq) && rotationLengthSq > 1e-8f ? saved.Rotation.normalized : _homeRotation;
+            transform.SetPositionAndRotation(position, rotation);
+            _attack = 2f; _windup = 0f;
+            _intro = Active && float.IsFinite(saved.Intro) ? Mathf.Clamp(saved.Intro, 0f, 3.4f) : 0f;
             _attackIndex = saved.AttackIndex; HideWindup();
             if (VisualRoot) VisualRoot.localPosition = _visualRest;
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
