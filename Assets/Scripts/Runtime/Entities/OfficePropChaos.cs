@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.EnvironmentFX;
 using HowToVibeCoder.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -40,7 +41,6 @@ namespace HowToVibeCoder.Entities
             "prop_office_chair",
             "prop_reception_chair",
             "prop_pizza_stack",
-            "proj_coffee_cup",
             "prop_node_modules_crate",
             "prop_trash_bin",
             "prop_extinguisher",
@@ -50,7 +50,6 @@ namespace HowToVibeCoder.Entities
             "officechair",
             "receptionchair",
             "pizzastack",
-            "coffeecup",
             "nodemodules",
             "trashbin",
             "extinguisher",
@@ -92,12 +91,16 @@ namespace HowToVibeCoder.Entities
             "ceiling"
         };
 
+        private enum Deskware { None, Mug, Folder }
+
         private sealed class ChaosPropEntry
         {
             public GameObject Go;
             public Transform Tr;
             public Rigidbody Rb;
             public float Mass;
+            public Deskware Item;
+            public Vector3 LocalCenter;
             public Vector3 RestPosition;
             public Quaternion RestRotation;
             public bool PhysicsReady;
@@ -255,10 +258,12 @@ namespace HowToVibeCoder.Entities
                 if (!go.activeInHierarchy) continue;
                 if (go.scene.name == null) continue;
 
-                HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp.Bind(t);
-                if (go.GetComponentInParent<HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp>()) continue;
-                if (!MatchesAllowedToken(go.name)) continue;
-                if (IsExcludedHierarchy(t)) continue;
+                DestructibleOfficeProp.Bind(t);
+                string lower = go.name.ToLowerInvariant();
+                Deskware item = ClassifyDeskware(lower);
+                if (item == Deskware.None && !MatchesAllowedToken(lower)) continue;
+                if (go.GetComponentInParent<DestructibleOfficeProp>() || DestructibleOfficeProp.IsLooseDebris(go)) continue;
+                if (IsExcludedHierarchy(t, item)) continue;
                 if (_registeredIds.Contains(go.GetInstanceID()) || HasRegisteredAncestor(t)) continue;
 
                 // Must have visible geometry and small/medium prop dimensions
@@ -271,7 +276,9 @@ namespace HowToVibeCoder.Entities
                     Go = go,
                     Tr = t,
                     Rb = go.GetComponent<Rigidbody>(),
-                    Mass = EstimatePropMass(go.name),
+                    Mass = EstimatePropMass(lower, item),
+                    Item = item,
+                    LocalCenter = t.InverseTransformPoint(bounds.center),
                     RestPosition = t.position,
                     RestRotation = t.rotation
                 };
@@ -290,6 +297,9 @@ namespace HowToVibeCoder.Entities
                     _props.RemoveAt(i);
                     continue;
                 }
+                // Small deskware often ships without colliders. A direct shot must hit it
+                // rather than the wall behind it, even before its first physics impulse.
+                if (entry.Item != Deskware.None) EnsurePropCollider(entry.Go);
                 if (entry.Rb != null)
                 {
                     entry.Rb.isKinematic = true;
@@ -365,10 +375,11 @@ namespace HowToVibeCoder.Entities
                 }
                 if (!entry.Go.activeInHierarchy) continue;
 
-                Vector3 pos = entry.Tr.position + Vector3.up * 0.25f;
+                Vector3 pos = entry.Tr.TransformPoint(entry.LocalCenter);
                 Vector3 delta = pos - center;
                 float distSq = delta.sqrMagnitude;
                 if (distSq > rSq) continue;
+                if (entry.Item != Deskware.None && DestructibleOfficeProp.IsLooseDebris(entry.Go)) continue;
 
                 if (useCone)
                 {
@@ -384,7 +395,7 @@ namespace HowToVibeCoder.Entities
                 float falloff = 1f - Mathf.SmoothStep(0f, 1f, dist / radius);
 
                 if (falloff <= 0f) continue;
-                WakeAndLaunchEntry(entry, center, coneOrigin, coneForward, useCone, force * falloff);
+                WakeAndLaunchEntry(entry, pos - (useCone ? coneOrigin : center), coneForward, force * falloff);
                 if (affectedCount == 0) firstHitPos = pos;
                 affectedCount++;
             }
@@ -399,26 +410,28 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private void WakeAndLaunchEntry(ChaosPropEntry entry, Vector3 blastCenter, Vector3 coneOrigin, Vector3 coneForward, bool useCone, float impulseStrength)
+        private void WakeAndLaunchEntry(ChaosPropEntry entry, Vector3 pushDir, Vector3 coneForward, float impulseStrength)
         {
             GameObject go = entry.Go;
             Transform tr = entry.Tr;
 
             // Detach tabletop props (like coffee cups on desks) so they launch cleanly
-            if (tr.parent != null && IsDesktopParent(tr.parent.name))
+            bool deskware = entry.Item != Deskware.None;
+            if (tr.parent != null && (deskware || IsDesktopParent(tr.parent.name)))
             {
                 tr.SetParent(null, true);
             }
 
-            if (!entry.PhysicsReady)
+            bool firstHit = !entry.PhysicsReady;
+            if (firstHit)
             {
-                EnsurePropCollider(go);
+                if (!deskware) EnsurePropCollider(go);
                 if (entry.Rb == null) entry.Rb = go.AddComponent<Rigidbody>();
                 entry.Rb.mass = entry.Mass;
                 entry.Rb.linearDamping = 0.55f;
-                entry.Rb.angularDamping = 1.15f;
+                entry.Rb.angularDamping = deskware ? .6f : 1.15f;
                 entry.Rb.maxLinearVelocity = MaxScatterSpeed;
-                entry.Rb.maxAngularVelocity = MaxSpinSpeed;
+                entry.Rb.maxAngularVelocity = deskware ? 12f : MaxSpinSpeed;
                 entry.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 entry.Rb.interpolation = RigidbodyInterpolation.Interpolate;
                 entry.Rb.useGravity = true;
@@ -429,12 +442,10 @@ namespace HowToVibeCoder.Entities
             rb.isKinematic = false;
             rb.WakeUp();
 
-            Vector3 pushOrigin = useCone ? coneOrigin : blastCenter;
-            Vector3 pushDir = (tr.position + Vector3.up * 0.25f) - pushOrigin;
             pushDir.y = 0f;
             if (pushDir.sqrMagnitude < 0.01f)
             {
-                pushDir = useCone ? coneForward : UnityEngine.Random.insideUnitSphere;
+                pushDir = coneForward.sqrMagnitude > .01f ? coneForward : UnityEngine.Random.insideUnitSphere;
                 pushDir.y = 0f;
             }
             pushDir = pushDir.sqrMagnitude > 0.0001f ? pushDir.normalized : Vector3.forward;
@@ -446,7 +457,10 @@ namespace HowToVibeCoder.Entities
             Vector3 kick = (pushDir + Vector3.up * lift).normalized * speed;
             rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity + kick, MaxScatterSpeed);
             Vector3 tumble = Vector3.Cross(Vector3.up, pushDir) + Vector3.up * UnityEngine.Random.Range(-0.65f, 0.65f);
-            rb.angularVelocity = Vector3.ClampMagnitude(rb.angularVelocity + tumble * speed * 0.65f, MaxSpinSpeed);
+            float spin = speed * (deskware ? 1.6f : .65f);
+            rb.angularVelocity = Vector3.ClampMagnitude(rb.angularVelocity + tumble * spin, rb.maxAngularVelocity);
+            if (firstHit && entry.Item == Deskware.Folder)
+                DestructibleOfficeProp.SpillFolderSheets(go, pushDir, speed);
         }
 
         private static void EnsurePropCollider(GameObject go)
@@ -472,10 +486,16 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private static bool MatchesAllowedToken(string objName)
+        private static Deskware ClassifyDeskware(string lower)
         {
-            if (string.IsNullOrEmpty(objName)) return false;
-            string lower = objName.ToLowerInvariant();
+            if (lower == "intake_folders" || lower == "meeting_folders" || lower == "archive_paperstack") return Deskware.Folder;
+            if (lower == "porcelain_cup" || lower.StartsWith("kitchen_mug_", System.StringComparison.Ordinal) ||
+                lower.Contains("proj_coffee_cup") || lower.Contains("coffeecup")) return Deskware.Mug;
+            return Deskware.None;
+        }
+
+        private static bool MatchesAllowedToken(string lower)
+        {
             for (int i = 0; i < AllowedPropTokens.Length; i++)
             {
                 if (lower.Contains(AllowedPropTokens[i])) return true;
@@ -494,13 +514,14 @@ namespace HowToVibeCoder.Entities
             return false;
         }
 
-        private static bool IsExcludedHierarchy(Transform t)
+        private static bool IsExcludedHierarchy(Transform t, Deskware item)
         {
             // Never touch live projectiles, stations, booths, NPCs, Boss, Player, or Boss Cover
             if (t.GetComponentInParent<InteractableStation>() != null) return true;
             if (t.GetComponentInChildren<InteractableStation>(true) != null) return true;
             if (t.GetComponentInParent<VeronikaBoothController>() != null) return true;
             if (t.GetComponentInParent<VibeCoderNPC>() != null) return true;
+            if (t.GetComponentInParent<HowToVibeCoder.Floor2.Floor2Employee>() != null) return true;
             if (t.GetComponentInParent<BugFrogNPC>() != null) return true;
             if (t.GetComponentInParent<ElevatorBossController>() != null) return true;
             if (t.GetComponentInParent<PlayerFPSController>() != null) return true;
@@ -515,8 +536,7 @@ namespace HowToVibeCoder.Entities
                 if (selfLower.Contains(ExcludedNameTokens[i])) return true;
             }
 
-            // Check immediate parents (allow coffee cups sitting on DualMonitorDesk, exclude walls/elevators/quarantine)
-            bool isCup = selfLower.Contains("coffee_cup") || selfLower.Contains("coffeecup");
+            // Loose deskware can move, but its desk or workstation never follows it.
             Transform p = t.parent;
             while (p != null)
             {
@@ -527,7 +547,7 @@ namespace HowToVibeCoder.Entities
                 {
                     return true;
                 }
-                if (!isCup && (pl.Contains("desk") || pl.Contains("workstation") || pl.Contains("galley")))
+                if (item == Deskware.None && (pl.Contains("desk") || pl.Contains("workstation") || pl.Contains("galley")))
                 {
                     return true;
                 }
@@ -544,10 +564,10 @@ namespace HowToVibeCoder.Entities
             return lower.Contains("desk") || lower.Contains("table") || lower.Contains("workstation");
         }
 
-        private static float EstimatePropMass(string objName)
+        private static float EstimatePropMass(string lower, Deskware item)
         {
-            string lower = objName.ToLowerInvariant();
-            if (lower.Contains("coffee_cup") || lower.Contains("coffeecup")) return 0.7f;
+            if (item == Deskware.Folder) return .18f;
+            if (item == Deskware.Mug) return .31f;
             if (lower.Contains("pizza")) return 1.1f;
             if (lower.Contains("trash")) return 1.8f;
             if (lower.Contains("extinguisher")) return 3.2f;

@@ -7,6 +7,9 @@ namespace HowToVibeCoder.EnvironmentFX
 {
     public sealed class DestructibleOfficeProp : MonoBehaviour, IDamageable
     {
+        const int MaxLooseDebris = 32;
+        static readonly List<GameObject> LooseDebris = new List<GameObject>(MaxLooseDebris);
+
         Rigidbody body;
         bool fried;
         public bool Electronic => name.Contains("monitor") || name.Contains("pc_tower");
@@ -60,8 +63,11 @@ namespace HowToVibeCoder.EnvironmentFX
                 body.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative;
             }
             body.isKinematic=false;
-            body.AddForce((direction.normalized+Vector3.up*.35f)*speed,ForceMode.VelocityChange);
-            body.AddTorque(Random.onUnitSphere*5,ForceMode.VelocityChange);
+            Vector3 kick = (direction.normalized + Vector3.up * .35f) * speed;
+            body.linearVelocity = Vector3.ClampMagnitude(body.linearVelocity + kick, 8f);
+            Vector3 lever = Vector3.ClampMagnitude(point - body.worldCenterOfMass, .6f);
+            Vector3 spin = Vector3.Cross(lever, kick) * 2f + Random.onUnitSphere * 2f;
+            body.angularVelocity = Vector3.ClampMagnitude(body.angularVelocity + spin, 7f);
             CancelInvoke(nameof(Settle));
             Invoke(nameof(Settle),6);
             bool losesPower = Electronic && !fried;
@@ -100,12 +106,14 @@ namespace HowToVibeCoder.EnvironmentFX
 
         private void SpillLooseClutter(Vector3 direction, float speed)
         {
+            LooseDebris.RemoveAll(item => !item);
+            if (LooseDebris.Count >= MaxLooseDebris) return;
             // Dislodge the actual tabletop mug once, from its authored place.
             var desk = transform.parent;
             if (desk && (Electronic || name == "f1_keyboard_75" || name == "f1_mouse"))
             {
                 var cup = desk.Find("porcelain_cup");
-                if (cup)
+                if (cup && (cup.position - transform.position).sqrMagnitude <= 2.25f)
                 {
                     cup.SetParent(null, true);
                     Toss(cup.gameObject, direction, speed, .31f, new Vector3(.10f, .094f, .08f));
@@ -120,24 +128,51 @@ namespace HowToVibeCoder.EnvironmentFX
             var top = new Vector3(bounds.center.x, bounds.max.y + .04f, bounds.center.z);
 
             // The folder model includes a cover, its documents and a metal clip, in metres.
-            var folder = bin ? GameAssetRegistry.Instance?.GetModel("Floor1_AAA", "intake_folders") : null;
+            var folder = bin && LooseDebris.Count < MaxLooseDebris
+                ? GameAssetRegistry.Instance?.GetModel("Floor1_AAA", "intake_folders") : null;
             if (folder)
             {
                 var packet = Instantiate(folder, top, transform.rotation);
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(packet, gameObject.scene);
                 Toss(packet, direction, speed, .18f, new Vector3(.23f, .043f, .32f));
             }
-            int sheets = bin ? 3 : 2;
-            for (int i = 0; i < sheets; i++)
+            ScatterSheets(gameObject, top, direction, speed, bin ? 3 : 2);
+        }
+
+        internal static bool IsLooseDebris(GameObject item) => LooseDebris.Contains(item);
+
+        internal static void SpillFolderSheets(GameObject folder, Vector3 direction, float speed)
+        {
+            if (!Application.isPlaying || !folder) return;
+            var support = folder.GetComponentInChildren<Collider>();
+            if (!support) return;
+            LooseDebris.RemoveAll(item => !item);
+            var bounds = support.bounds;
+            ScatterSheets(folder, new Vector3(bounds.center.x, bounds.max.y, bounds.center.z), direction, speed, 3);
+        }
+
+        private static void ScatterSheets(GameObject source, Vector3 top, Vector3 direction, float speed, int count)
+        {
+            Vector3 forward = HorizontalTravel(direction);
+            for (int i = 0; i < count && LooseDebris.Count < MaxLooseDebris; i++)
             {
+                float fan = Mathf.Lerp(-40f, 40f, i / (count - 1f)) + Random.Range(-8f, 8f);
+                Vector3 travel = Quaternion.Euler(0f, fan, 0f) * forward;
                 var page = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 page.name = "Loose sheet";
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(page, gameObject.scene);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(page, source.scene);
                 page.transform.localScale = new Vector3(.21f, .002f, .297f);
-                page.transform.SetPositionAndRotation(top + Vector3.up * (.09f + i * .06f),
-                    transform.rotation * Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f));
-                Toss(page, direction, speed, .008f, Vector3.one);
+                page.transform.SetPositionAndRotation(top + travel * .05f + Vector3.up * (.10f + i * .08f),
+                    Quaternion.LookRotation(travel) * Quaternion.Euler(Random.Range(-12f, 12f), 0f, fan * .18f));
+                Toss(page, travel, speed, .008f, Vector3.one);
             }
+        }
+
+        private static Vector3 HorizontalTravel(Vector3 direction)
+        {
+            Vector3 horizontal = Vector3.ProjectOnPlane(direction, Vector3.up);
+            return horizontal.sqrMagnitude > .0001f ? horizontal.normalized
+                : Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
         }
 
         private static void Toss(GameObject item, Vector3 direction, float speed, float mass, Vector3 colliderSize)
@@ -151,13 +186,21 @@ namespace HowToVibeCoder.EnvironmentFX
             }
             if (!item.TryGetComponent(out Rigidbody loose)) loose = item.AddComponent<Rigidbody>();
             loose.isKinematic = false;
+            loose.useGravity = true;
             loose.mass = mass;
             loose.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            Vector3 side = Vector3.Cross(Vector3.up, direction.normalized) * Random.Range(-.45f, .45f);
-            Vector3 kick = direction.normalized * .65f + side + Vector3.up * Random.Range(.48f, .85f);
-            loose.AddForce(kick * speed, ForceMode.VelocityChange);
-            loose.AddTorque(Random.onUnitSphere * Random.Range(4f, 9f), ForceMode.VelocityChange);
-            if (mass < .02f) loose.linearDamping = 1.6f;
+            bool paper = mass < .02f;
+            loose.linearDamping = paper ? 1.8f : .22f;
+            loose.angularDamping = paper ? 1.25f : .35f;
+            loose.maxAngularVelocity = 12f;
+            Vector3 travel = HorizontalTravel(direction);
+            Vector3 roll = Vector3.Cross(Vector3.up, travel);
+            Vector3 kick = travel * Random.Range(.58f, .82f) + roll * Random.Range(-.15f, .15f)
+                + Vector3.up * (paper ? Random.Range(.74f, 1f) : Random.Range(.42f, .65f));
+            loose.linearVelocity = kick * Mathf.Clamp(speed, 1f, 6f);
+            loose.angularVelocity = (roll + travel * Random.Range(-.55f, .55f)).normalized
+                * Mathf.Clamp(speed / Mathf.Sqrt(mass), 4f, 11f);
+            LooseDebris.Add(item);
             Destroy(item, Random.Range(4f, 5.5f));
         }
 
