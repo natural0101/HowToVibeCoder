@@ -1,6 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Player;
 using UnityEngine;
 
 namespace HowToVibeCoder.Entities
@@ -15,12 +15,26 @@ namespace HowToVibeCoder.Entities
         public int TotalSpawnedOnFloor => _totalSpawnedOnFloor;
         public int RemainingFloorFrogs => Mathf.Max(0, EconomyProgressionConfig.GetMaxFrogsPerFloor() - _totalSpawnedOnFloor);
 
-        private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
+        private sealed class FloorFrog
+        {
+            public BugFrogNPC Npc;
+            public Transform Visual;
+            public bool Airborne, PlayerClose;
+            public float SpawnedAt;
+            public float EchoAt = float.NegativeInfinity;
+            public Vector3 EchoOffset;
+        }
+
+        private readonly List<FloorFrog> _frogs = new List<FloorFrog>();
+        private float _floorTime;
+        private float _nextChorusAt;
         private float _spawnTimer = 0.35f;
         private int _ventIndex;
         private int _totalSpawnedOnFloor;
         private const float EmergenceDistance = 0.2f;
         private const float EmergenceHeight = 0.19f;
+        private const float EmergenceDuration = 0.28f;
+        private const float EchoDuration = 0.32f;
 
         public void ResetFloorFrogQuota()
         {
@@ -48,7 +62,7 @@ namespace HowToVibeCoder.Entities
         private void OnDestroy()
         {
             foreach (var frog in _frogs)
-                if (frog) { frog.gameObject.SetActive(false); Destroy(frog.gameObject); }
+                if (frog.Npc) { frog.Npc.gameObject.SetActive(false); Destroy(frog.Npc.gameObject); }
             if (Instance == this) Instance = null;
         }
 
@@ -59,7 +73,9 @@ namespace HowToVibeCoder.Entities
             if (gsm == null || gsm.CurrentFloor != 1 || gsm.CurrentScreen != GameScreen.Playing ||
                 CampaignLiftTransition.IsActive || GameSaveSystem.IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return;
 
-            _frogs.RemoveAll(f => f == null);
+            _frogs.RemoveAll(f => !f.Npc);
+            _floorTime += Time.deltaTime;
+            UpdateFrogChorus();
             int players = EconomyProgressionConfig.GetPlayerCount();
             int maxConcurrent = EconomyProgressionConfig.GetMaxConcurrentFrogs(players);
             int floorLimit = EconomyProgressionConfig.GetMaxFrogsPerFloor(players);
@@ -94,9 +110,9 @@ namespace HowToVibeCoder.Entities
             frog.Initialize(tier, pos);
             go.transform.rotation = Quaternion.LookRotation(direction);
             var visual = go.transform.Find("FrogVisualRoot");
-            if (visual != null) frog.StartCoroutine(EmergeFromVent(visual, gsm));
+            if (visual) visual.localPosition = Vector3.back * EmergenceDistance;
             _totalSpawnedOnFloor++;
-            _frogs.Add(frog);
+            _frogs.Add(new FloorFrog { Npc = frog, Visual = visual, SpawnedAt = _floorTime });
             return true;
         }
 
@@ -124,23 +140,57 @@ namespace HowToVibeCoder.Entities
             return false;
         }
 
-        private static IEnumerator EmergeFromVent(Transform visual, GameStateManager gsm)
+        private void UpdateFrogChorus()
         {
-            // Only offset the model: the catch collider stays at the landing and the NPC owns its hop timing.
-            const float duration = 0.28f;
-            float elapsed = 0f;
-            visual.localPosition = Vector3.back * EmergenceDistance;
-            while (elapsed < duration)
+            var player = PlayerFPSController.Instance;
+            Vector3 playerPosition = player ? player.transform.position : Vector3.zero;
+            bool startled = false;
+            FloorFrog leader = null;
+            foreach (var frog in _frogs)
             {
-                yield return null;
-                if (gsm == null) break;
-                if (gsm.CurrentScreen != GameScreen.Playing) continue;
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                visual.localPosition = Vector3.back * (EmergenceDistance * (1f - t))
-                    + Vector3.up * (4f * EmergenceHeight * t * (1f - t));
+                Vector3 position = frog.Npc.transform.position;
+                bool airborne = position.y > 0.06f;
+                if (airborne && !frog.Airborne) leader = frog;
+                frog.Airborne = airborne;
+                float radius = frog.PlayerClose ? 3.6f : 2.8f;
+                bool close = player && (position - playerPosition).sqrMagnitude < radius * radius;
+                startled |= close && !frog.PlayerClose;
+                frog.PlayerClose = close;
+                UpdateVisualHop(frog);
             }
-            visual.localPosition = Vector3.zero;
+
+            if ((!startled && leader == null) || _floorTime < _nextChorusAt) return;
+            Vector3 origin = startled ? playerPosition : leader.Npc.transform.position;
+            float range = startled ? 5f : 10f;
+            foreach (var frog in _frogs)
+            {
+                if (frog.Airborne || !frog.Visual || _floorTime - frog.SpawnedAt < EmergenceDuration) continue;
+                Vector3 away = Vector3.ProjectOnPlane(frog.Npc.transform.position - origin, Vector3.up);
+                float distance = away.magnitude;
+                if (distance > range) continue;
+                Vector3 direction = distance > 0.01f ? away / distance : frog.Npc.transform.forward;
+                float strength = Mathf.Lerp(1f, 0.65f, distance / range);
+                frog.EchoOffset = (direction * (startled ? 0.15f : 0.075f) + Vector3.up * 0.16f) * strength;
+                frog.EchoAt = _floorTime + distance * 0.022f;
+                _nextChorusAt = _floorTime + 1.8f;
+            }
+        }
+
+        private void UpdateVisualHop(FloorFrog frog)
+        {
+            if (!frog.Visual) return;
+            float age = _floorTime - frog.SpawnedAt;
+            if (age < EmergenceDuration)
+            {
+                float t = age / EmergenceDuration;
+                frog.Visual.localPosition = Vector3.back * (EmergenceDistance * (1f - t))
+                    + Vector3.up * (4f * EmergenceHeight * t * (1f - t));
+                return;
+            }
+            // A short sideways recoil lives inside the catch sphere; the NPC still owns locomotion and squash.
+            float beat = Mathf.Clamp01((_floorTime - frog.EchoAt) / EchoDuration);
+            float arc = 4f * beat * (1f - beat);
+            frog.Visual.localPosition = frog.Npc.transform.InverseTransformDirection(frog.EchoOffset) * arc;
         }
     }
 }

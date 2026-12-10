@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Progression;
@@ -25,6 +26,123 @@ namespace HowToVibeCoder.Entities
         private enum RackStatus { Nominal, NeedsService, Outage }
         private const float RackServiceThreshold = 20f;
         private RackStatus _rackStatus;
+
+        private static readonly List<InteractableStation> Stations = new();
+        private static InteractableStation _highlighted;
+        private BoxCollider _footprint;
+        private LineRenderer _proximityRing;
+
+        private void OnEnable()
+        {
+            _footprint = GetComponent<BoxCollider>();
+            Stations.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            Stations.Remove(this);
+            if (_proximityRing) _proximityRing.enabled = false;
+            if (_highlighted == this) _highlighted = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (_proximityRing) Destroy(_proximityRing.gameObject);
+        }
+
+        private void LateUpdate()
+        {
+            // Pick once after the player's interaction ray. Adjacent desks never stack their rings.
+            if (Stations[0] != this) return;
+            var player = Player.PlayerFPSController.Instance;
+            var station = FindHighlight(player, out float strength);
+            if (_highlighted != station)
+            {
+                if (_highlighted && _highlighted._proximityRing) _highlighted._proximityRing.enabled = false;
+                _highlighted = station;
+            }
+            if (station) station.ShowRing(strength, player.CurrentInteractable == station);
+        }
+
+        private static InteractableStation FindHighlight(Player.PlayerFPSController player, out float strength)
+        {
+            strength = 1f;
+            var state = GameStateManager.Instance;
+            if (!player || !player.isActiveAndEnabled || !player.PlayerCamera || player.IsDowned ||
+                !state || state.CurrentScreen != GameScreen.Playing || CampaignLiftTransition.IsActive ||
+                DeveloperConsoleController.IsOpen) return null;
+
+            // An actual interaction target always wins, including non-stations (no competing cue).
+            if (player.CurrentInteractable != null)
+                return player.CurrentInteractable is InteractableStation aimed && aimed.CanInteract() ? aimed : null;
+
+            Transform eye = player.PlayerCamera.transform;
+            float range = player.InteractDistance;
+            float closest = range;
+            InteractableStation best = null;
+            foreach (var station in Stations)
+            {
+                if (!station._footprint || !station._footprint.enabled || !station.CanInteract()) continue;
+                Vector3 toEdge = station._footprint.ClosestPoint(eye.position) - eye.position;
+                float distance = toEdge.magnitude;
+                if (distance >= closest || Vector3.Dot(eye.forward, toEdge) <= .45f * distance) continue;
+                if (player.WorldRay(new Ray(eye.position, toEdge), distance + .03f, out var hit, QueryTriggerInteraction.Ignore)
+                    && !hit.transform.IsChildOf(station.transform)) continue;
+                closest = distance;
+                best = station;
+            }
+            strength = 1f - Mathf.InverseLerp(range * .45f, range, closest);
+            return best;
+        }
+
+        private void ShowRing(float strength, bool focused)
+        {
+            if (!_proximityRing) CreateRing();
+            _proximityRing.enabled = true;
+            // A quiet bronze inlay on approach, warm ivory only when the E prompt actually targets it.
+            Color ink = focused ? new Color(1f, .85f, .58f, .88f) : new Color(.82f, .60f, .32f, .52f * strength);
+            _proximityRing.startColor = _proximityRing.endColor = ink;
+            _proximityRing.widthMultiplier = focused ? .043f : .03f;
+        }
+
+        private void CreateRing()
+        {
+            var ring = new GameObject("Station proximity ring").AddComponent<LineRenderer>();
+            ring.transform.SetParent(transform, false);
+            Vector3 center = _footprint ? transform.TransformPoint(_footprint.center) : transform.position;
+            // The lobby carpet tops out at .025 m; the cabin's raised stone and brass reach .123 m.
+            bool insideCabin = Kind == StationKind.NorthElevatorCabinEscape;
+            center.y = insideCabin ? .131f : .042f;
+            Vector3 size = _footprint ? Vector3.Scale(_footprint.size, transform.lossyScale) : Vector3.one;
+            float width = Mathf.Max(.48f, Mathf.Abs(size.x) * .5f + .18f);
+            float depth = Mathf.Max(.48f, Mathf.Abs(size.z) * .5f + .18f);
+            if (Kind == StationKind.NorthElevatorPanel) center.z -= depth;
+            if (insideCabin) center.z += depth + .64f;
+            Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            ring.transform.SetPositionAndRotation(center, yaw * Quaternion.Euler(90f, 0f, 0f));
+            ring.alignment = LineAlignment.TransformZ;
+            ring.useWorldSpace = false;
+            ring.loop = true;
+            ring.sharedMaterial = AttackWindupCue.Material;
+            ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ring.receiveShadows = false;
+            // Four rounded corners with straight runs between them; wide counters keep their footprint.
+            const int cornerSteps = 8;
+            ring.positionCount = 4 * (cornerSteps + 1);
+            float radius = Mathf.Min(width, depth) * .70f;
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float x = corner == 0 || corner == 3 ? width - radius : radius - width;
+                float z = corner < 2 ? depth - radius : radius - depth;
+                for (int step = 0; step <= cornerSteps; step++)
+                {
+                    float angle = (corner + step / (float)cornerSteps) * (.5f * Mathf.PI);
+                    Vector3 offset = new Vector3(x + radius * Mathf.Cos(angle), 0f, z + radius * Mathf.Sin(angle));
+                    ring.SetPosition(corner * (cornerSteps + 1) + step, ring.transform.InverseTransformPoint(center + yaw * offset));
+                }
+            }
+            _proximityRing = ring;
+        }
 
         private void UpdateRackLights(GameStateManager state)
         {
