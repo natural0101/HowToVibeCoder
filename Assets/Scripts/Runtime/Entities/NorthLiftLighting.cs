@@ -15,6 +15,12 @@ namespace HowToVibeCoder.Entities
         Volume grade;
         GameObject gradeZone;
         VolumeProfile gradeProfile;
+        InteractableStation cabinPanel;
+        MeshRenderer cabinDisplay;
+        int displaySlot;
+        MaterialPropertyBlock authoredDisplay;
+        MaterialPropertyBlock standbyDisplay;
+        bool? displayReady;
         void CreateGrade(){
             gradeZone=new GameObject("North lift camera grade");
             gradeZone.transform.SetParent(transform,false);
@@ -34,8 +40,53 @@ namespace HowToVibeCoder.Entities
             split.highlights.Override(new Color32(137,130,121,255));
             split.balance.Override(12);
         }
-        void Start(){Sample(0,0);}
+        void Start(){
+            BindCabinDisplay();
+            Sample(0,0);
+        }
+
+        void BindCabinDisplay()
+        {
+            foreach (var station in FindObjectsByType<InteractableStation>(FindObjectsSortMode.None))
+            {
+                if (station.Kind != StationKind.NorthElevatorCabinEscape || station.gameObject.scene != gameObject.scene) continue;
+                foreach (var surface in station.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var materials = surface.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var material = materials[i];
+                        if (!material || material.name != "mat_cabin_teal") continue;
+                        cabinPanel = station;
+                        cabinDisplay = surface;
+                        displaySlot = i;
+                        authoredDisplay = new MaterialPropertyBlock();
+                        surface.GetPropertyBlock(authoredDisplay, i);
+                        standbyDisplay = new MaterialPropertyBlock();
+                        surface.GetPropertyBlock(standbyDisplay, i);
+                        var amber = new Color(.52f, .22f, .035f);
+                        standbyDisplay.SetColor("baseColorFactor", amber);
+                        standbyDisplay.SetColor("_BaseColor", amber);
+                        standbyDisplay.SetColor("emissiveFactor", amber * .45f);
+                        standbyDisplay.SetColor("_EmissionColor", amber * .45f);
+                        return;
+                    }
+                }
+            }
+        }
+
+        void UpdateCabinDisplay()
+        {
+            if (!cabinPanel || !cabinDisplay) return;
+            bool ready = cabinPanel.CanInteract();
+            if (displayReady == ready) return;
+            displayReady = ready;
+            var original = authoredDisplay.isEmpty ? null : authoredDisplay;
+            cabinDisplay.SetPropertyBlock(ready ? original : standbyDisplay, displaySlot);
+        }
+
         void Update(){
+            UpdateCabinDisplay();
             var boss=ElevatorBossController.Instance;
             bool active=boss && boss.isActiveAndEnabled && (boss.IsInCombat || boss.State==ElevatorBossState.IntroSpeech);
             float target=active ? 1f : 0f;
@@ -95,6 +146,9 @@ namespace HowToVibeCoder.Entities
 
         void OnDisable()
         {
+            if (cabinDisplay && displayReady == false)
+                cabinDisplay.SetPropertyBlock(authoredDisplay.isEmpty ? null : authoredDisplay, displaySlot);
+            displayReady = null;
             blend = attackBlend = 0f;
             if (fixtures == null) return;
             for (int i = 0; i < fixtures.Length; i++)
