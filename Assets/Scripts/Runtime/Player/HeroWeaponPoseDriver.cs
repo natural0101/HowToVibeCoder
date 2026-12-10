@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Player
 {
@@ -228,5 +229,127 @@ namespace HowToVibeCoder.Player
         private static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
         private static bool Unit(Quaternion q) => Finite(q.x) && Finite(q.y) && Finite(q.z) && Finite(q.w) &&
             Mathf.Abs(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w - 1f) < 0.001f;
+    }
+
+    // The local view uses baked hands, not the co-op skeleton above. Move the
+    // visible slot as a unit so the weapon, fingers and solder tip stay together.
+    [DefaultExecutionOrder(1002)]
+    internal sealed class FirstPersonGripPose : MonoBehaviour
+    {
+        [Serializable]
+        private sealed class GripConfig { public Framing framing; }
+
+        [Serializable]
+        private sealed class Framing { public Vector3 shotgun, belt, solder; }
+
+        private PlayerFPSController _player;
+        private FirstPersonViewmodelCamera _presentation;
+        private Vector3 _restPosition, _framingOffset;
+        private Quaternion _restRotation;
+        private float _sprint, _still;
+        private readonly List<(Transform mesh, Bounds bounds)> _hands = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            SceneManager.sceneLoaded -= BindPlayer;
+            SceneManager.sceneLoaded += BindPlayer;
+        }
+
+        private static void BindPlayer(Scene scene, LoadSceneMode mode)
+        {
+            var weapons = WeaponSystem.Instance;
+            if (!weapons || weapons.gameObject.scene != scene || !weapons.Player || !weapons.ViewmodelAnchor) return;
+            var presentation = weapons.GetComponent<FirstPersonViewmodelCamera>();
+            string json = GameAssetRegistry.Instance?.GetConfigText("fps_grips");
+            var framing = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<GripConfig>(json)?.framing;
+            foreach (WeaponType type in Enum.GetValues(typeof(WeaponType)))
+            {
+                var slot = weapons.ViewmodelAnchor.Find("VM_" + type);
+                if (!slot || slot.TryGetComponent<FirstPersonGripPose>(out _)) continue;
+                var pose = slot.gameObject.AddComponent<FirstPersonGripPose>();
+                pose._player = weapons.Player;
+                pose._presentation = presentation;
+                pose._restPosition = slot.localPosition;
+                pose._restRotation = slot.localRotation;
+                switch (type)
+                {
+                    case WeaponType.SawedOff: pose.BindHands("fps_hands_shotgun", framing?.shotgun ?? Vector3.zero); break;
+                    case WeaponType.Belt: pose.BindHands("fps_hands_belt", framing?.belt ?? Vector3.zero); break;
+                    case WeaponType.SolderingIron: pose.BindHands("fps_hands_solder", framing?.solder ?? Vector3.zero); break;
+                }
+            }
+        }
+
+        private void BindHands(string modelName, Vector3 offset)
+        {
+            var model = transform.Find(modelName);
+            if (!model)
+            {
+                var fallback = transform.Find("FpsHand");
+                if (fallback && fallback.TryGetComponent<MeshFilter>(out var hand) && hand.sharedMesh)
+                    _hands.Add((fallback, hand.sharedMesh.bounds));
+                return;
+            }
+            _framingOffset = offset;
+            // Forearms and sleeves deliberately extend behind the camera. Only
+            // skin and nails define clearance, including the shotgun support hand.
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (!mesh || !filter.TryGetComponent<MeshRenderer>(out var renderer)) continue;
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < Mathf.Min(materials.Length, mesh.subMeshCount); i++)
+                {
+                    var mat = materials[i];
+                    if (mat && (mat.name.Contains("skin") || mat.name.Contains("nail")))
+                        _hands.Add((filter.transform, mesh.GetSubMesh(i).bounds));
+                }
+            }
+        }
+
+        // After WeaponSystem.Update: leave its draw, recoil and mouse lag on
+        // the parent. Phase-lock the chest rise to the existing lateral breath.
+        private void OnEnable()
+        {
+            if (_player) ApplyStance(1f);
+        }
+
+        private void Update() => ApplyStance(1f - Mathf.Exp(-10f * Time.deltaTime));
+
+        private void ApplyStance(float settle)
+        {
+            float speed = _player.HorizontalSpeed;
+            float still = _player.IsGrounded ? 1f - Mathf.InverseLerp(.1f, _player.WalkSpeed, speed) : 0f;
+            float sprint = _player.IsGrounded && _player.IsSprinting ? Mathf.InverseLerp(0f, _player.SprintSpeed, speed) : 0f;
+            _still = Mathf.Lerp(_still, still, settle);
+            _sprint = Mathf.Lerp(_sprint, sprint, settle);
+            float rise = Mathf.Sin(2.1f * Time.time) * _still;
+            var motion = Quaternion.Euler(2.4f * _sprint - .4f * rise, 0f, -3.5f * _sprint);
+            transform.SetLocalPositionAndRotation(_restPosition + _framingOffset, motion * _restRotation);
+        }
+
+        // Wall avoidance runs at 1000. Clamp against the actual rendering
+        // camera after the wall tuck, even on a paused frame or during a swap.
+        private void LateUpdate()
+        {
+            if (_hands.Count == 0) return;
+            var view = _presentation && _presentation.OverlayCamera && _presentation.OverlayCamera.isActiveAndEnabled
+                ? _presentation.OverlayCamera : _player.PlayerCamera;
+            if (!view) return;
+            var eye = view.transform;
+            var forward = eye.forward;
+            float push = 0f;
+            foreach (var (mesh, bounds) in _hands)
+            {
+                var toWorld = mesh.localToWorldMatrix;
+                var axis = toWorld.transpose.MultiplyVector(forward);
+                var e = bounds.extents;
+                float radius = Mathf.Abs(axis.x) * e.x + Mathf.Abs(axis.y) * e.y + Mathf.Abs(axis.z) * e.z;
+                float depth = Vector3.Dot(toWorld.MultiplyPoint3x4(bounds.center) - eye.position, forward);
+                push = Mathf.Max(push, view.nearClipPlane + .012f - (depth - radius));
+            }
+            if (push > 0f) transform.position += forward * push;
+        }
     }
 }
