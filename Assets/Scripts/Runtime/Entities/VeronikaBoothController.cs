@@ -24,6 +24,8 @@ namespace HowToVibeCoder.Entities
         public Light RightCandleLight;
 
         private float _crystalPhase;
+        private float _counterGlow;
+        private float _readingPulse;
         private int _greetingIndex;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
         private Transform _receptionBody;
@@ -134,14 +136,18 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
-            if (Time.deltaTime <= 0f) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
             UpdateReceptionPose();
-            _crystalPhase += Time.deltaTime;
+            _crystalPhase += dt;
+            _counterGlow = Mathf.MoveTowards(_counterGlow, _visitorAtCounter ? 1f : 0f, dt * 3f);
             if (CrystalBallLight != null)
             {
                 float speakBoost = LipSync != null ? LipSync.SpeechEnergy * 0.18f : 0f;
-                CrystalBallLight.intensity = 0.26f + 0.055f * Mathf.Sin(_crystalPhase * 2.4f) + speakBoost;
+                CrystalBallLight.intensity = 0.26f + 0.055f * Mathf.Sin(_crystalPhase * 2.4f)
+                    + 0.12f * _counterGlow + _readingPulse + speakBoost;
             }
+            _readingPulse = Mathf.MoveTowards(_readingPulse, 0f, dt * 0.52f);
             if (LeftCandleLight != null)
             {
                 LeftCandleLight.intensity = 0.19f + 0.045f * Mathf.PerlinNoise(1.7f, _crystalPhase * 9.2f);
@@ -155,15 +161,18 @@ namespace HowToVibeCoder.Entities
         private void UpdateReceptionPose()
         {
             var gsm = GameStateManager.Instance;
-            if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy || gsm == null) return;
-            if (gsm.CurrentScreen != GameScreen.Playing && gsm.CurrentScreen != GameScreen.Shop) return;
-
             var player = Player.PlayerFPSController.Instance;
-            if (player == null) return;
+            if (gsm == null || player == null || (gsm.CurrentScreen != GameScreen.Playing
+                && gsm.CurrentScreen != GameScreen.Shop && gsm.CurrentScreen != GameScreen.SlotMachine))
+            {
+                _visitorAtCounter = false;
+                return;
+            }
             Vector3 offset = player.transform.position - transform.position;
             float radius = _visitorAtCounter ? 4.5f : 3.5f;
             _visitorAtCounter = offset.sqrMagnitude < radius * radius && Vector3.Dot(transform.forward, offset) > 0f;
 
+            if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy) return;
             string clip = _visitorAtCounter ? ReadyIdleClip : "idle_foldarms";
             if (LipSync != null && LipSync.IsSpeaking) clip = "idle_talking";
             if (_receptionClip == clip) return;
@@ -196,7 +205,10 @@ namespace HowToVibeCoder.Entities
         public void Interact(GameObject interactor)
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null) return;
+            if (!CanInteract()) return;
+
+            // A short answer from the crystal is visible even with voice muted or the split rig in use.
+            _readingPulse = 0.26f;
 
             // Turn in carried Vibe Coder for bounty + Tarot reading + 777 Slot Machine roll!
             if (gsm.CarriedCoder is VibeCoderNPC carried)

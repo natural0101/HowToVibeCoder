@@ -22,10 +22,27 @@ namespace HowToVibeCoder.Entities
 
         private GameObject _puddleObj;
         private VolumetricLightningVFX _puddleLightning;
-        private bool _rackInOutage;
+        private enum RackStatus { Nominal, NeedsService, Outage }
+        private const float RackServiceThreshold = 20f;
+        private RackStatus _rackStatus;
 
-        private void SetRackFaultLights(bool outage)
+        private void UpdateRackLights(GameStateManager state)
         {
+            RackStatus status = state.InOutage ? RackStatus.Outage :
+                state.TechDebt >= RackServiceThreshold ? RackStatus.NeedsService : RackStatus.Nominal;
+            if (status == _rackStatus) return;
+            _rackStatus = status;
+
+            MaterialPropertyBlock block = null;
+            if (status != RackStatus.Nominal)
+            {
+                var tint = status == RackStatus.Outage
+                    ? new Color(2.4f, .16f, .025f)
+                    : new Color(1.6f, .72f, .06f);
+                block = new MaterialPropertyBlock();
+                block.SetColor("emissiveFactor", tint);
+                block.SetColor("_EmissionColor", tint);
+            }
             // Only the green status lamps change; the telemetry screen and traffic LEDs stay readable.
             foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
             {
@@ -34,15 +51,6 @@ namespace HowToVibeCoder.Entities
                 {
                     var material = materials[i];
                     if (!material || !material.name.StartsWith("LedGreen", StringComparison.Ordinal)) continue;
-                    if (!outage)
-                    {
-                        renderer.SetPropertyBlock(null, i);
-                        continue;
-                    }
-                    var block = new MaterialPropertyBlock();
-                    var fault = new Color(2.4f, .16f, .025f);
-                    block.SetColor("emissiveFactor", fault);
-                    block.SetColor("_EmissionColor", fault);
                     renderer.SetPropertyBlock(block, i);
                 }
             }
@@ -90,12 +98,8 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
-            if (Kind == StationKind.ServerRack && GameStateManager.Instance &&
-                _rackInOutage != GameStateManager.Instance.InOutage)
-            {
-                _rackInOutage = GameStateManager.Instance.InOutage;
-                SetRackFaultLights(_rackInOutage);
-            }
+            if (Kind == StationKind.ServerRack && GameStateManager.Instance)
+                UpdateRackLights(GameStateManager.Instance);
             if (ElectrifiedTimer > 0f)
             {
                 ElectrifiedTimer -= Time.deltaTime;
@@ -135,13 +139,13 @@ namespace HowToVibeCoder.Entities
         {
             var gsm = GameStateManager.Instance;
             var director = FloorThreatDirector.Instance;
-            if (director && director.CanCommission(this) && (Kind != StationKind.BugTerminal || gsm.PocketFrogCount == 0))
+            if (gsm && !gsm.InOutage && director && director.CanCommission(this) && (Kind != StationKind.BugTerminal || gsm.PocketFrogCount == 0))
                 return LocalizationDB.T("[E] Подтвердить контрольную сумму линии лифта", "[E] Confirm elevator line checksum");
             return Kind switch
             {
                 StationKind.BugTerminal when gsm != null && gsm.InOutage => LocalizationDB.T("[E] P1: установить хотфикс", "[E] P1: deploy hotfix"),
                 StationKind.ServerRack when gsm != null && gsm.InOutage => LocalizationDB.T("[E] СЕРВЕРНАЯ: АВАРИЯ P1 — УСТАНОВИТЬ ХОТФИКС!", "[E] SERVER ROOM: P1 OUTAGE — DEPLOY HOTFIX!"),
-                StationKind.ServerRack when gsm != null && gsm.TechDebt >= 20f => LocalizationDB.FormatT("[E] Серверная: сбросить Техдолг ({0}%)", "[E] Server Room: clear Tech Debt ({0}%)", Mathf.RoundToInt(gsm.TechDebt)),
+                StationKind.ServerRack when gsm != null && gsm.TechDebt >= RackServiceThreshold => LocalizationDB.FormatT("[E] Серверная: сбросить Техдолг ({0}%)", "[E] Server Room: clear Tech Debt ({0}%)", Mathf.RoundToInt(gsm.TechDebt)),
                 StationKind.ServerRack => LocalizationDB.T("[E] Серверная: всё в норме (проверить статус)", "[E] Server Room: all systems nominal (check status)"),
                 StationKind.BugTerminal => gsm != null && gsm.PocketFrogCount > 0
                     ? LocalizationDB.FormatT("[E] Сдать Джаба-жаб ({0} шт. / +${1})", "[E] Deposit Jaba-frogs ({0} / +${1})", gsm.PocketFrogCount, gsm.PocketFrogPayout)
@@ -154,7 +158,7 @@ namespace HowToVibeCoder.Entities
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
                 StationKind.ArsenalCounter => LocalizationDB.T("[E] Открыть Арсенал Вероники", "[E] Open Veronika's Arsenal"),
                 StationKind.ContractBoard => LocalizationDB.T("[E] Доска контрактов этажа", "[E] Floor Contract Board"),
-                StationKind.NorthElevatorPanel => gsm != null && gsm.ElevatorRepaired
+                StationKind.NorthElevatorPanel => gsm != null && FloorFixtureState.IsLiftReady(gsm)
                     ? LocalizationDB.T("[E] Панель Северного лифта (исправна)", "[E] North Elevator Panel (repaired)")
                     : (gsm != null && !gsm.HasSolderingIron
                         ? LocalizationDB.T("[E] Щиток Северного лифта (нужен Паяльник 90-х)", "[E] North Elevator Panel (need 90s Soldering Iron)")
@@ -197,7 +201,7 @@ namespace HowToVibeCoder.Entities
                         StudioAudioSystem.Instance?.PlaySfx("case_tick", 0.9f, 1.15f);
                         CombatJuiceVFX.Instance?.SpawnImpactSparks(transform.position + Vector3.up * 1.25f, Vector3.up, 10, new Color(0.28f, 0.92f, 1f), spawnScorch: false);
                     }
-                    else if (gsm.TechDebt >= 20f)
+                    else if (gsm.TechDebt >= RackServiceThreshold)
                     {
                         gsm.NotifyPlayerActivity();
                         gsm.TechDebt = Mathf.Max(0f, gsm.TechDebt - 30f);
@@ -270,7 +274,7 @@ namespace HowToVibeCoder.Entities
                     break;
 
                 case StationKind.NorthElevatorPanel:
-                    if (gsm.ElevatorRepaired)
+                    if (FloorFixtureState.IsLiftReady(gsm))
                     {
                         gsm.RequestBanner(LocalizationDB.T("Щиток Северного лифта уже перепаян!", "North Elevator panel is already repaired!"), 2.4f);
                         return;

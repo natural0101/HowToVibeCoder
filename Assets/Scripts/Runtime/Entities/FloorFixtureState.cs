@@ -7,11 +7,15 @@ namespace HowToVibeCoder.Entities
     {
         public GameObject Before, After;
         public bool Gate;
+
+        internal static bool IsLiftReady(GameStateManager state) =>
+            state.ElevatorRepaired || state.IsFloor2Unlocked;
+
         void Update()
         {
             var state = GameStateManager.Instance;
             if (!state) return;
-            bool changed = Gate ? state.WestUnlocked : state.ElevatorRepaired;
+            bool changed = Gate ? state.WestUnlocked : IsLiftReady(state);
             if (Before && Before.activeSelf == changed) Before.SetActive(!changed);
             if (After && After.activeSelf != changed) After.SetActive(changed);
         }
@@ -73,7 +77,7 @@ namespace HowToVibeCoder.Entities
         {
             var state = GameStateManager.Instance;
             if (!state || obstacles == null) return;
-            bool ready = state.ElevatorRepaired || state.IsFloor2Unlocked;
+            bool ready = FloorFixtureState.IsLiftReady(state);
             if (applied && lastReady == ready) return;
             applied = true;
             lastReady = ready;
