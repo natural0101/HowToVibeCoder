@@ -24,6 +24,9 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _buttonRestLocalPos;
         private Vector3 _waterRestLocalScale;
         private Quaternion _waterRestRotation;
+        private LineRenderer _foam;
+        private MaterialPropertyBlock _foamTint;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public int FlushCount { get; private set; }
         public float CooldownRemaining => Mathf.Max(0f, (float)(_cooldownEndsAt - Time.timeAsDouble));
@@ -40,10 +43,49 @@ namespace HowToVibeCoder.Floor2
             StopPulse();
         }
 
+        private void OnDestroy()
+        {
+            if (_foam != null) Destroy(_foam.gameObject);
+        }
+
+        private void PrepareFoam()
+        {
+            if (_foam != null && _foam.transform.parent == waterDisc) return;
+            if (!waterDisc.TryGetComponent<Renderer>(out var surface) || surface.sharedMaterial == null) return;
+            if (_foam == null)
+            {
+                _foam = new GameObject("Flush foam").AddComponent<LineRenderer>();
+                _foamTint = new MaterialPropertyBlock();
+                _foam.useWorldSpace = false;
+                _foam.alignment = LineAlignment.View;
+                _foam.generateLightingData = true;
+                _foam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _foam.receiveShadows = false;
+                _foam.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.125f);
+                _foam.numCapVertices = 2;
+                _foam.positionCount = 32;
+                for (int i = 0; i < _foam.positionCount; i++)
+                {
+                    float u = i / (float)(_foam.positionCount - 1);
+                    float angle = u * Mathf.PI * 2.4f;
+                    float radius = Mathf.Lerp(0.35f, 0.055f, u);
+                    _foam.SetPosition(i, new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius);
+                }
+            }
+            _foam.transform.SetParent(waterDisc, false);
+            // The baked water cylinder is two local units high; keep the foam just above its top.
+            _foam.transform.localPosition = Vector3.up * 1.5f;
+            _foam.gameObject.layer = waterDisc.gameObject.layer;
+            _foam.sharedMaterial = surface.sharedMaterial;
+            _foam.sortingOrder = surface.sortingOrder + 1;
+            _foam.enabled = false;
+        }
+
         private void StopPulse()
         {
             if (_pulseTimer <= 0f) return;
             _pulseTimer = 0f;
+            if (_foam != null) _foam.enabled = false;
             if (flushButton != null)
                 flushButton.localPosition = _buttonRestLocalPos;
             if (waterDisc != null)
@@ -71,11 +113,21 @@ namespace HowToVibeCoder.Floor2
             }
             if (waterDisc != null)
             {
-                float wave = Mathf.Sin(t * Mathf.PI * 2f);
-                float scale = 1f - 0.12f * wave * wave * (1f - t);
+                float drain = Mathf.Sin(t * Mathf.PI);
+                float scale = 1f - 0.06f * drain * drain;
                 waterDisc.localScale = new Vector3(_waterRestLocalScale.x * scale, _waterRestLocalScale.y, _waterRestLocalScale.z * scale);
-                float turn = Mathf.SmoothStep(0f, 360f, t);
+                float turn = Mathf.SmoothStep(0f, 720f, t);
                 waterDisc.localRotation = _waterRestRotation * Quaternion.AngleAxis(turn, Vector3.up);
+                if (_foam != null && _foam.transform.parent == waterDisc)
+                {
+                    float fade = Mathf.SmoothStep(0f, 1f, t / 0.18f)
+                        * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.4f, 1f, t));
+                    _foam.transform.localScale = Vector3.one * Mathf.SmoothStep(1f, 0.35f, t);
+                    _foam.widthMultiplier = 0.032f * fade;
+                    _foamTint.SetColor(BaseColor, new Color(0.87f, 0.96f, 1f, 0.8f * fade));
+                    _foam.SetPropertyBlock(_foamTint);
+                    _foam.enabled = true;
+                }
             }
         }
 
@@ -104,6 +156,7 @@ namespace HowToVibeCoder.Floor2
             {
                 _waterRestLocalScale = waterDisc.localScale;
                 _waterRestRotation = waterDisc.localRotation;
+                if (Application.isPlaying) PrepareFoam();
             }
             _cooldownEndsAt = Time.timeAsDouble + FlushCooldownSeconds;
             _pulseTimer = PulseDuration;

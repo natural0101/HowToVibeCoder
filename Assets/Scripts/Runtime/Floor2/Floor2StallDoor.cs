@@ -56,7 +56,14 @@ namespace HowToVibeCoder.Floor2
             float target = isOpen ? openYaw : closedYaw;
             if (_currentYaw == target && _yawVelocity == 0f) return;
 
-            _currentYaw = Mathf.SmoothDamp(_currentYaw, target, ref _yawVelocity, 1f / Mathf.Max(0.01f, swingSpeed));
+            // A critically damped hinge keeps its momentum on reversal and closes more softly.
+            float dt = Time.deltaTime;
+            float response = Mathf.Max(0.01f, swingSpeed) * (isOpen ? 1.6f : 1.3f);
+            float offset = _currentYaw - target;
+            float slope = _yawVelocity + response * offset;
+            float decay = Mathf.Exp(-response * dt);
+            _currentYaw = target + (offset + slope * dt) * decay;
+            _yawVelocity = (_yawVelocity - response * slope * dt) * decay;
             if (Mathf.Abs(_currentYaw - target) < 0.05f && Mathf.Abs(_yawVelocity) < 1f)
                 SnapToTarget();
             else
