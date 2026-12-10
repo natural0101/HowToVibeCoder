@@ -87,7 +87,13 @@ namespace HowToVibeCoder.Floor2
             float signedDist = Vector3.Dot(sourceCam.transform.position - planePos, planeNormal);
             if (signedDist <= 0.05f) return;
 
-            if (!EnsureResources()) return;
+            Vector3 up = transform.up.normalized;
+            Vector3 camRight = Vector3.Cross(up, planeNormal).normalized;
+            up = Vector3.Cross(planeNormal, camRight).normalized;
+            Vector3 scale = transform.lossyScale;
+            float hw = Mathf.Max(0.05f, Mathf.Abs(scale.x) * 0.5f);
+            float hh = Mathf.Max(0.05f, Mathf.Abs(scale.y) * 0.5f);
+            if (!EnsureResources(sourceCam, camRight * hw, up * hh)) return;
 
             _isRendering = true;
             bool prevRendererEnabled = _renderer.enabled;
@@ -99,16 +105,7 @@ namespace HowToVibeCoder.Floor2
                 // Orient virtual camera parallel to the mirror plane (looking straight out along planeNormal).
                 // Because forward == planeNormal, nearClipPlane = signedDist + offset clips the wall behind
                 // the mirror naturally with ZERO oblique matrix distortion!
-                Vector3 up = transform.up.normalized;
-                Vector3 camRight = Vector3.Cross(up, planeNormal).normalized;
-                up = Vector3.Cross(planeNormal, camRight).normalized;
-
                 _mirrorCam.transform.SetPositionAndRotation(reflectedPos, Quaternion.LookRotation(planeNormal, up));
-
-                // Mirror physical half-extents in world space
-                Vector3 scale = transform.lossyScale;
-                float hw = Mathf.Max(0.05f, Mathf.Abs(scale.x) * 0.5f);
-                float hh = Mathf.Max(0.05f, Mathf.Abs(scale.y) * 0.5f);
 
                 // Vector from reflected eye to mirror center, projected onto camera basis
                 Vector3 toCenter = planePos - reflectedPos;
@@ -154,7 +151,16 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
-        private bool EnsureResources()
+        private int CaptureDimension(float pixels, int current, int maxSize)
+        {
+            // Grow in steps; keep half a step of slack before shrinking to avoid resize churn.
+            const int step = 256;
+            int minimum = Mathf.Clamp(textureSize, 64, maxSize);
+            int target = Mathf.Clamp(Mathf.CeilToInt(Mathf.Min(pixels, maxSize) / step) * step, minimum, maxSize);
+            return target < current && pixels > current - 1.5f * step ? current : target;
+        }
+
+        private bool EnsureResources(Camera source, Vector3 halfRight, Vector3 halfUp)
         {
             int maxSize = Mathf.Min(2048, SystemInfo.maxTextureSize);
             if (maxSize < 64) return false;
@@ -176,10 +182,27 @@ namespace HowToVibeCoder.Floor2
                 if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
             }
 
-            int size = Mathf.Clamp(textureSize, 64, maxSize);
+            // Measure the glass in source-camera pixels, including FOV, roll and oblique views.
+            // Change sampling density, not the reflected eye's four-corner projection.
+            Vector3 center = transform.position;
+            Vector3 bl = source.WorldToScreenPoint(center - halfRight - halfUp);
+            Vector3 br = source.WorldToScreenPoint(center + halfRight - halfUp);
+            Vector3 tl = source.WorldToScreenPoint(center - halfRight + halfUp);
+            Vector3 tr = source.WorldToScreenPoint(center + halfRight + halfUp);
+            float EdgePixels(Vector3 a, Vector3 b)
+            {
+                if (Mathf.Min(a.z, b.z) <= source.nearClipPlane) return maxSize;
+                // Nearest-end pixel density is higher than the edge average under perspective.
+                float depthRatio = source.orthographic ? 1f : Mathf.Max(a.z, b.z) / Mathf.Min(a.z, b.z);
+                return Vector2.Distance(a, b) * depthRatio;
+            }
+            int width = CaptureDimension(Mathf.Max(EdgePixels(bl, br), EdgePixels(tl, tr)),
+                _renderTexture ? _renderTexture.width : 0, maxSize);
+            int height = CaptureDimension(Mathf.Max(EdgePixels(bl, tl), EdgePixels(br, tr)),
+                _renderTexture ? _renderTexture.height : 0, maxSize);
             if (_renderTexture == null)
             {
-                _renderTexture = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
+                _renderTexture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
                 {
                     name = $"RT_Mirror_{name}",
                     antiAliasing = 2,
@@ -190,11 +213,11 @@ namespace HowToVibeCoder.Floor2
                     hideFlags = HideFlags.DontSave
                 };
             }
-            else if (_renderTexture.width != size || _renderTexture.height != size)
+            else if (_renderTexture.width != width || _renderTexture.height != height)
             {
                 ReleaseTextureStorage();
-                _renderTexture.width = size;
-                _renderTexture.height = size;
+                _renderTexture.width = width;
+                _renderTexture.height = height;
             }
             bool needsCreation = !_renderTexture.IsCreated();
             if (needsCreation && !_renderTexture.Create())

@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace HowToVibeCoder.Floor2
     {
         // The F2–F4 arenas are inside the configured physics world (±250 on each axis).
         private const float WorldExtent = 250f;
+        private TrailRenderer _trail;
         private Vector3 _velocity;
         private float _damage, _age;
         private GameObject _launcher;
@@ -32,7 +34,26 @@ namespace HowToVibeCoder.Floor2
             GameObject visual = prefab ? Instantiate(prefab, go.transform, false) : RuntimeModelLoader.TryInstantiateModel("Weapons", "proj_taser_dart", go.transform);
             if (visual) foreach (var collider in visual.GetComponentsInChildren<Collider>()) { collider.enabled = false; Destroy(collider); }
             var sphere = go.AddComponent<SphereCollider>(); sphere.radius = .18f; sphere.isTrigger = true;
+            projectile.AttachTrail();
             return projectile;
+        }
+
+        private void AttachTrail()
+        {
+            var material = AttackWindupCue.Material;
+            if (!material) return;
+
+            _trail = gameObject.AddComponent<TrailRenderer>();
+            _trail.sharedMaterial = material;
+            _trail.time = .16f;
+            _trail.minVertexDistance = .06f;
+            _trail.startWidth = .12f;
+            _trail.endWidth = 0f;
+            _trail.numCapVertices = 3;
+            _trail.startColor = new Color(1f, .52f, .08f);
+            _trail.endColor = Color.clear;
+            _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _trail.AddPosition(transform.position);
         }
 
         private static bool InWorld(Vector3 position) =>
@@ -103,6 +124,12 @@ namespace HowToVibeCoder.Floor2
             _owner = parrier;
             _velocity = newDirection * 22f;
             transform.rotation = Quaternion.LookRotation(newDirection);
+            if (_trail)
+            {
+                _trail.Clear();
+                _trail.startColor = new Color(.18f, .8f, 1f);
+                _trail.AddPosition(transform.position);
+            }
             _age = 0f;
             StudioAudioSystem.Instance?.PlaySfx("galley_whack", .85f, 1.2f);
             return true;
