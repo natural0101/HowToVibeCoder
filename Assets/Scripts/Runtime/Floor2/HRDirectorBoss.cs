@@ -32,6 +32,9 @@ namespace HowToVibeCoder.Floor2
         private LineRenderer _laser;
         private float _windupDuration;
         private bool _lockedLaserAttack;
+        private readonly HRDirectorMonitor[] _wings = new HRDirectorMonitor[3];
+        private int _firingWing = -1;
+        private int _salvoPhase;
         private Collider _bodyCollider;
         private int _attackIndex;
         private bool _initialized;
@@ -51,7 +54,8 @@ namespace HowToVibeCoder.Floor2
                 var anchor = MonitorAnchors[i];
                 if (!anchor) continue;
                 var monitor = anchor.GetComponent<HRDirectorMonitor>() ?? anchor.gameObject.AddComponent<HRDirectorMonitor>();
-                monitor.Owner = this; monitor.Index = i;
+                _wings[i] = monitor;
+                monitor.Bind(this, i);
                 if (!anchor.GetComponent<Collider>()) { var col = anchor.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(.82f, .56f, .2f); }
             }
             var laserObject = new GameObject("F2_LaserPointer");
@@ -94,6 +98,10 @@ namespace HowToVibeCoder.Floor2
                 Floor2Movement.Move(transform, Vector3.ClampMagnitude(target - transform.position, dt * 2.5f), .8f, 2.5f);
             }
             if (VisualRoot) VisualRoot.localPosition = _visualRest + Vector3.up * (CoreExposed ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
+            float charge = _windup > 0 ? 1f - _windup / _windupDuration : 0f;
+            for (int i = 0; i < _wings.Length; i++)
+                if (_wings[i] && MonitorHealth[i] > 0f)
+                    _wings[i].Pose(MonitorHealth[i] / MonitorMaxHealth, i == _firingWing ? charge : 0f, _flash > 0, dt);
             if (_windup > 0)
             {
                 _windup -= dt;
@@ -103,15 +111,30 @@ namespace HowToVibeCoder.Floor2
             }
             if ((_attackTimer -= dt) <= 0)
             {
-                _windup = _windupDuration = Phase == 3 ? .85f : 1.15f;
-                _lockedLaserAttack = Phase >= 2 && _attackIndex % 2 == 1;
+                _salvoPhase = Phase;
+                _firingWing = NextFiringWing();
+                _windup = _windupDuration = _salvoPhase == 3 ? .85f : 1.15f;
+                _lockedLaserAttack = _salvoPhase >= 2 && _attackIndex % 2 == 1;
                 _lockedAim = player.transform.position + Vector3.up;
                 UpdateAimLaser();
                 StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
-                if (Phase == 3 && _lockedLaserAttack)
+                if (_salvoPhase == 3 && _lockedLaserAttack)
                     GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
             }
         }
+        private int NextFiringWing()
+        {
+            for (int step = 0; step < _wings.Length; step++)
+            {
+                int i = (_attackIndex + step) % _wings.Length;
+                if (_wings[i] && MonitorHealth[i] > 0f) return i;
+            }
+            return -1;
+        }
+
+        private Vector3 AttackOrigin => _firingWing >= 0 ? _wings[_firingWing].transform.position :
+            FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f;
+
         private void UpdateAimLaser()
         {
             float progress = Mathf.Clamp01(1f - _windup / _windupDuration);
@@ -119,33 +142,40 @@ namespace HowToVibeCoder.Floor2
             _laser.startColor = _laser.endColor = Color.Lerp(new Color(1f, .12f, .05f), new Color(1f, .68f, .36f), progress);
             _laser.startWidth = Mathf.Lerp(.026f, _lockedLaserAttack ? .108f : .057f, progress);
             _laser.endWidth = _laser.startWidth * .75f;
-            _laser.SetPosition(0, FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f);
+            _laser.SetPosition(0, AttackOrigin);
             _laser.SetPosition(1, _lockedAim);
         }
 
         private void FireAttack()
         {
             _laser.enabled = false;
-            Vector3 origin = FrontCamera ? FrontCamera.position : transform.position + Vector3.up * 1.9f;
+            Vector3 origin = AttackOrigin;
             Vector3 direction = (_lockedAim - origin).normalized;
+            if (_firingWing >= 0) _wings[_firingWing].Recoil();
             if (_lockedLaserAttack)
             {
-                if (Physics.Raycast(origin, direction, out var hit, 30f, ~0, QueryTriggerInteraction.Ignore))
+                // Other monitor wings can cross the sightline. Ignore only the director's own rig.
+                RaycastHit hit = default;
+                foreach (var candidate in Physics.RaycastAll(origin, direction, 30f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!candidate.transform.IsChildOf(transform) && (!hit.collider || candidate.distance < hit.distance))
+                        hit = candidate;
+                if (hit.collider)
                 {
                     var player = hit.collider.GetComponentInParent<PlayerFPSController>();
                     if (player)
                     {
                         player.TakeDamage(14f, origin);
-                        if (Phase == 3) (player.GetComponent<Floor2PlayerDebuff>() ?? player.gameObject.AddComponent<Floor2PlayerDebuff>()).Slow(2.5f);
+                        if (_salvoPhase == 3) (player.GetComponent<Floor2PlayerDebuff>() ?? player.gameObject.AddComponent<Floor2PlayerDebuff>()).Slow(2.5f);
                     }
                     CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 10, new Color(1f, .2f, .05f));
                 }
-                CombatJuiceVFX.Instance?.SpawnBulletTracer(origin, _lockedAim, .055f, .16f);
+                CombatJuiceVFX.Instance?.SpawnBulletTracer(origin, hit.collider ? hit.point : origin + direction * 30f, .055f, .16f);
             }
             else
-                for (int i = 0; i < Phase + 1; i++)
-                    Floor2Projectile.Launch(origin + transform.right * (i - Phase * .5f) * .3f,
-                        Quaternion.Euler(0, (i - Phase * .5f) * 6f, 0) * direction, 12f, 13f, gameObject, ProjectilePrefab);
+                for (int i = 0; i < _salvoPhase + 1; i++)
+                    Floor2Projectile.Launch(origin + transform.right * (i - _salvoPhase * .5f) * .3f,
+                        Quaternion.Euler(0, (i - _salvoPhase * .5f) * 6f, 0) * direction, 12f, 13f, gameObject, ProjectilePrefab);
+            _firingWing = -1;
             _attackIndex++; _attackTimer = CoreExposed ? 3f : Phase == 3 ? 2f : 2.8f;
         }
         private void AnimateEntrance()
@@ -169,9 +199,15 @@ namespace HowToVibeCoder.Floor2
         {
             if (!Active || Defeated) return;
             float bonus = Floor2Director.Instance && Floor2Director.Instance.CatRecruited ? 1.5f : 1f;
-            _flash = Mathf.Max(_flash, duration * bonus); _windup = 0; if (_laser) _laser.enabled = false;
+            _flash = Mathf.Max(_flash, duration * bonus); CancelWindup();
             _attackTimer = Mathf.Max(_attackTimer, 2f);
             GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ЛАМПА ПЕРЕГРУЖЕНА! МОНИТОРЫ УЯЗВИМЫ!", "CAMERA OVEREXPOSED! MONITORS VULNERABLE!"), 2f);
+        }
+        private void CancelWindup()
+        {
+            _windup = 0f;
+            _firingWing = -1;
+            if (_laser) _laser.enabled = false;
         }
         private static float GetBossDamageMultiplier()
         {
@@ -183,6 +219,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (!Active || Defeated || _intro > 0 || index < 0 || index >= 3 || MonitorHealth[index] <= 0) return false;
             MonitorHealth[index] = Mathf.Max(0, MonitorHealth[index] - info.Amount * (_flash > 0 ? 1.8f : 1f) * GetBossDamageMultiplier());
+            if (_wings[index]) _wings[index].Recoil();
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
             if (MonitorHealth[index] == 0)
             {
@@ -191,10 +228,14 @@ namespace HowToVibeCoder.Floor2
                 PlayerFPSController.Instance?.AddCameraShake(.18f);
                 PlayerFPSController.Instance?.TriggerHitstop(.04f);
                 GameStateManager.Instance?.RequestBanner(Hint, 3f);
+                if (_windup > 0 && _firingWing == index)
+                {
+                    CancelWindup();
+                    _attackTimer = 1.25f;
+                }
                 if (CoreExposed)
                 {
-                    _windup = 0; _attackTimer = 4f;
-                    if (_laser) _laser.enabled = false;
+                    CancelWindup(); _attackTimer = 4f;
                     GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
                     CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position, 4f, .5f);
                 }
@@ -232,7 +273,7 @@ namespace HowToVibeCoder.Floor2
         }
         private void OnDisable()
         {
-            if (_laser) _laser.enabled = false;
+            CancelWindup();
             ClearIntroBanner();
         }
         public void ResetEncounter()
@@ -241,8 +282,8 @@ namespace HowToVibeCoder.Floor2
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth;
             for (int i = 0; i < 3; i++) { MonitorHealth[i] = MonitorMaxHealth; if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(true); }
-            _intro = _windup = _flash = 0;
-            if (_laser) _laser.enabled = false;
+            _intro = 0;
+            ResetAttackState();
             transform.position = _center;
             if (VisualRoot) VisualRoot.localPosition = _visualRest + (CeilingHatch ? Vector3.up * CeilingParkHeight : Vector3.zero);
             if (CeilingHatch) CeilingHatch.localPosition = _hatchRest;
@@ -250,6 +291,14 @@ namespace HowToVibeCoder.Floor2
             else if (_bodyCollider) _bodyCollider.enabled = true;
             foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
+        }
+        private void ResetAttackState()
+        {
+            CancelWindup();
+            _attackIndex = 0;
+            _hintTime = _flash = 0f;
+            foreach (var wing in _wings)
+                if (wing) wing.ResetPose();
         }
         [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Intro; public float[] Monitors; public Vector3 Position; public Quaternion Rotation; }
         public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Intro = _intro, Monitors = (float[])MonitorHealth.Clone(), Position = transform.position, Rotation = transform.rotation };
@@ -263,8 +312,8 @@ namespace HowToVibeCoder.Floor2
                 MonitorHealth[i] = saved.Monitors != null && i < saved.Monitors.Length ? Mathf.Clamp(saved.Monitors[i], 0, MonitorMaxHealth) : MonitorMaxHealth;
                 if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(MonitorHealth[i] > 0);
             }
-            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f; _windup = 0f;
-            _laser.enabled = false;
+            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f;
+            ResetAttackState();
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
             if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
             else if (_intro > 0) AnimateEntrance();
