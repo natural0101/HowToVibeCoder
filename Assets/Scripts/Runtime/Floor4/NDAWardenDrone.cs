@@ -16,14 +16,17 @@ namespace HowToVibeCoder.Floor4
             _station = transform.localPosition;
         }
 
-        // Sweep mirrored pairs inside the four authored balcony sightlines. Move the
-        // camera and its hitbox together; the marked shooter holds still until release.
+        // Keep the rear pair above the front pair and each pair in its own depth lane.
         internal void FlyPatrol(float elapsed, float dt)
         {
-            float sweep = .5f + .5f * Mathf.Sin(elapsed * 1.7f + (Index / 2) * Mathf.PI);
+            const float sweepPeriod = 6f;
+            bool rearPair = Index >= 2;
+            float phase = elapsed * (2f * Mathf.PI / sweepPeriod);
+            float sweep = .5f + .5f * Mathf.Cos(phase + (rearPair ? Mathf.PI : 0f));
             float inward = Index % 2 == 0 ? 1f : -1f;
-            Vector3 offset = new Vector3(inward * .7f * sweep, .22f * sweep, .25f * (1f - sweep));
-            transform.localPosition = Vector3.MoveTowards(transform.localPosition, _station + offset, dt * 1.25f);
+            float height = (rearPair ? .6f : 0f) + .12f * sweep;
+            Vector3 offset = new Vector3(inward * .6f * sweep, height, 0f);
+            transform.localPosition = Vector3.MoveTowards(transform.localPosition, _station + offset, dt * .9f);
         }
 
         internal void ReturnToStation() => transform.localPosition = _station;

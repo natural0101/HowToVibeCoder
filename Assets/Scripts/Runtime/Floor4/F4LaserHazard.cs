@@ -12,8 +12,9 @@ namespace HowToVibeCoder.Floor4
         public LineRenderer Line;
         public float Damage = 10f;
 
-        private const float WarningSeconds = 1f, LiveSeconds = 2f, SafeSeconds = 2f;
-        private const float NodeStagger = .65f, LiveWidth = .06f, HitInterval = .8f;
+        // A bank stays dark for 2.75s; the three staggered banks share a 1.75s crossing window.
+        private const float WarningSeconds = 1.25f, LiveSeconds = 1.5f, SafeSeconds = 2.75f;
+        private const float NodeStagger = .5f, LiveWidth = .06f, HitInterval = .8f;
         // All three beams of a node may touch the same capsule on the same frame.
         private static readonly double[] NextNodeHit = new double[sizeof(int) * 8];
         private static PlayerFPSController _damagePlayer;
@@ -58,15 +59,13 @@ namespace HowToVibeCoder.Floor4
                 _cycle = -Index * NodeStagger;
                 _armed = true;
             }
-            else if (_cycle < 0f)
-            {
-                _cycle = Mathf.Min(0f, _cycle + Time.deltaTime);
-            }
             else
             {
-                _cycle += Time.deltaTime;
-                if (_cycle >= WarningSeconds + LiveSeconds + SafeSeconds)
-                    _cycle = 0f; // Even after a long frame, give the next warning its full duration.
+                // Carry the remainder so frame jitter cannot pull the banks out of formation.
+                // A hitch may stretch the cycle, but cannot skip the amber pulses.
+                const float period = WarningSeconds + LiveSeconds + SafeSeconds;
+                _cycle += Mathf.Min(Time.deltaTime, WarningSeconds / 4f);
+                if (_cycle >= period) _cycle -= period;
             }
 
             Line.enabled = _cycle >= 0f && _cycle < WarningSeconds + LiveSeconds;
