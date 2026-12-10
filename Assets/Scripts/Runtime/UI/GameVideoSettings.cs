@@ -10,7 +10,10 @@ namespace HowToVibeCoder.UI
     public static class GameVideoSettings
     {
         private static UniversalRenderPipelineAsset _runtimePipeline;
-        public static int QualityLevel => Mathf.Clamp(PlayerPrefs.GetInt("HTVC_Quality", 2), 0, 2);
+        private static int _appliedQuality;
+        private static int SavedQuality => Mathf.Clamp(PlayerPrefs.GetInt("HTVC_Quality", 2), 0, 2);
+        // The highlighted preset follows the active pipeline, including the review override.
+        public static int QualityLevel => _runtimePipeline != null ? _appliedQuality : SavedQuality;
         public static bool IsFullscreen => Screen.fullScreenMode != FullScreenMode.Windowed;
 
         public static List<Vector2Int> GetAvailableResolutions()
@@ -22,7 +25,14 @@ namespace HowToVibeCoder.UI
             AddResolution(sizes, desktop.width, desktop.height);
             AddResolution(sizes, Screen.width, Screen.height);
             var result = new List<Vector2Int>(sizes);
-            result.Sort((left, right) => left.x != right.x ? left.x.CompareTo(right.x) : left.y.CompareTo(right.y));
+            // Each step to the right should increase the pixel count, even across aspect ratios.
+            result.Sort((left, right) =>
+            {
+                long leftPixels = (long)left.x * left.y;
+                long rightPixels = (long)right.x * right.y;
+                int byPixels = leftPixels.CompareTo(rightPixels);
+                return byPixels != 0 ? byPixels : left.x.CompareTo(right.x);
+            });
             return result;
         }
 
@@ -54,7 +64,7 @@ namespace HowToVibeCoder.UI
 
         public static void ApplySaved()
         {
-            ApplyQuality(FrameBudgetController.AgentReview ? 1 : QualityLevel);
+            ApplyQuality(FrameBudgetController.AgentReview ? 1 : SavedQuality);
             QualitySettings.vSyncCount = Mathf.Clamp(PlayerPrefs.GetInt("HTVC_VSync", 1), 0, 1);
             if (!Application.isEditor && (PlayerPrefs.HasKey("HTVC_ResW") || PlayerPrefs.HasKey("HTVC_Fullscreen")))
                 ApplyDisplay();
@@ -63,16 +73,17 @@ namespace HowToVibeCoder.UI
         public static void ApplyDisplay()
         {
             var resolution = new Vector2Int(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), PlayerPrefs.GetInt("HTVC_ResH", Screen.height));
-            var available = GetAvailableResolutions();
-            if (!available.Contains(resolution))
+            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", IsFullscreen ? 1 : 0) != 0;
+            var desktop = Screen.currentResolution;
+            // A resized window is not necessarily a monitor mode. Keep its saved size if it still fits.
+            bool fitsWindow = !fullscreen && resolution.x > 0 && resolution.y > 0 &&
+                              resolution.x <= desktop.width && resolution.y <= desktop.height;
+            if (!fitsWindow && !GetAvailableResolutions().Contains(resolution))
             {
-                // A saved mode can disappear after changing monitors. Use this display's desktop size.
-                var desktop = Screen.currentResolution;
                 resolution = new Vector2Int(desktop.width, desktop.height);
-                if (!available.Contains(resolution)) resolution = new Vector2Int(Screen.width, Screen.height);
+                if (resolution.x <= 0 || resolution.y <= 0) resolution = new Vector2Int(Screen.width, Screen.height);
             }
             if (resolution.x <= 0 || resolution.y <= 0) return;
-            bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", IsFullscreen ? 1 : 0) != 0;
             Screen.SetResolution(resolution.x, resolution.y, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         }
 
@@ -102,6 +113,7 @@ namespace HowToVibeCoder.UI
             _runtimePipeline.additionalLightsShadowmapResolution = level == 0 ? 512 : level == 1 ? 1024 : 2048;
             QualitySettings.renderPipeline = _runtimePipeline;
             QualitySettings.lodBias = level == 0 ? 0.8f : level == 1 ? 1f : 1.5f;
+            _appliedQuality = level;
         }
     }
 }
