@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HowToVibeCoder.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,7 +20,7 @@ namespace HowToVibeCoder.Editor
     ///      mid-height transom bar (y = 1.15m), and translucent frosted-gold/amber caution strip (h = 0.14m).
     ///   3. Nudges any PottedFicus / floor Plant clipping into a LeatherSofa cleanly outward (>= 1.95m).
     ///   4. Re-enables crisp skyscraper specular reflections on architectural glass materials (CurtainGlass etc.).
-    ///   5. Adds soft procedural ContactShadowAO blobs (y = 0.008m) under sofas, coffee machine, and water coolers.
+    ///   5. Seats furniture contact shadows above the finished floor, including raised carpeting.
     ///   6. Cycles 4 distinct 2026 tech monitor screen variations across DualMonitorDesk / Workstation screens.
     ///   7. Ensures a CitySkylineLife GameObject exists in the scene.
     /// Safe to run repeatedly — never double-flips sofas or duplicates mullions/shadows/components.
@@ -30,8 +31,117 @@ namespace HowToVibeCoder.Editor
         public static void ApplyAllSceneFixes()
         {
             string summary = null;
-            SilentEditorAudit.Run(() => summary = ApplyFloor1SceneFixes(), restorePause: true);
+            using (BatchPlayModeLoop.BeginSilentAudioScope())
+                SilentEditorAudit.Run(() => summary = ApplyFloor1SceneFixes(), restorePause: true);
             Debug.Log(summary);
+        }
+
+        [MenuItem("HowToVibeCoder/Validate Campaign Floor Environments")]
+        public static void ValidateFloorEnvironments()
+        {
+            Debug.Log(string.Join("\n", ValidateCampaignFloors()));
+        }
+
+        internal static string[] ValidateCampaignFloors()
+        {
+            var summaries = new List<string>();
+            var failures = new List<string>();
+            using (BatchPlayModeLoop.BeginSilentAudioScope())
+            {
+                SilentEditorAudit.Run(() =>
+                {
+                    Inspect(Floor1SceneBuilder.ScenePath, "Floor1_Props_And_Stations", "", "Floor1_BrightOfficeLightRig",
+                        new[] { "GalleyDesk_0", "GalleyDesk_1", "GalleyDesk_2", "GalleyDesk_3" },
+                        "Floor1_GroundHallAndTechStairs/GroundHall_Subfloor", "Floor1_SplitFloorWithStairwell/FloorSlab_North",
+                        "Floor1_SplitFloorWithStairwell/FloorSlab_South", "Floor1_SplitFloorWithStairwell/FloorSlab_West",
+                        "Floor1_SplitFloorWithStairwell/FloorSlab_East");
+                    Inspect(Floor2SceneBuilder.ScenePath, "Floor2_HR_Props", "DepartmentFunctionalFitout", "F2_Stanley_BakedLighting",
+                        new[] { "f2_lounge_sofa" }, "ContinuousWalkableFloor");
+                    Inspect(UpperFloorSceneBuilder.Floor3Path, "Floor3_Props", "DepartmentFunctionalFitout", "Floor3_LocalTaskLighting",
+                        new[] { "f3_trading_terminal_0", "f3_trading_terminal_1" }, "NorthFloor", "SouthFloor", "WestFloor", "EastFloor");
+                    Inspect(UpperFloorSceneBuilder.Floor4Path, "Floor4_Props", "DepartmentFunctionalFitout", "Floor4_LocalTaskLighting",
+                        new[] { "f4_archive_cabinet" }, "ContinuousSecurityFloor");
+                }, restorePause: true);
+            }
+            if (failures.Count != 0)
+                throw new InvalidOperationException("Campaign floor validation failed:\n" + string.Join("\n", failures));
+            return summaries.ToArray();
+
+            void Inspect(string path, string propsRootName, string group, string lightRig, string[] propNames, params string[] supports)
+            {
+                if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
+                {
+                    failures.Add(path + ": scene asset missing.");
+                    return;
+                }
+
+                // Inspect the saved scene, even when the editor has a dirty copy of that floor open.
+                var scene = EditorSceneManager.OpenPreviewScene(path);
+                try
+                {
+                    var roots = scene.GetRootGameObjects();
+                    var props = Array.Find(roots, root => root.name == propsRootName);
+                    var furniture = props ? props.transform : null;
+                    if (furniture && group.Length != 0) furniture = furniture.Find(group);
+                    var activeProps = new List<string>();
+                    if (furniture)
+                    {
+                        foreach (Transform prop in furniture)
+                        {
+                            // Replaced furniture may be deliberately parked inactive in the authored fitout.
+                            if (!prop.gameObject.activeInHierarchy || !propNames.Contains(prop.name)) continue;
+                            activeProps.Add(prop.name);
+                            if (!prop.GetComponentsInChildren<MeshRenderer>().Any(IsVisiblePropMesh))
+                                failures.Add($"{scene.name}: {prop.name} (sibling {prop.GetSiblingIndex()}) has no visible mesh and material.");
+                            if (!prop.GetComponentsInChildren<BoxCollider>().Any(box => IsSolidBox(box)))
+                                failures.Add($"{scene.name}: {prop.name} (sibling {prop.GetSiblingIndex()}) has no solid furniture collider.");
+                        }
+                    }
+                    foreach (string missing in propNames.Except(activeProps))
+                        failures.Add($"{scene.name}: missing active {missing} under {propsRootName}/{group}.");
+
+                    var rig = Array.Find(roots, root => root.name == lightRig);
+                    int lights = rig ? rig.GetComponentsInChildren<Light>().Count(light =>
+                        light.isActiveAndEnabled && light.intensity > 0f && light.range > 0f &&
+                        light.cullingMask != 0 && light.color.maxColorComponent > 0f) : 0;
+                    if (lights == 0) failures.Add($"{scene.name}: {lightRig} has no contributing light.");
+
+                    foreach (string support in supports)
+                    {
+                        var slab = props ? props.transform.Find(support) : null;
+                        var box = slab ? slab.GetComponent<BoxCollider>() : null;
+                        if (!IsSolidBox(box, minimumFootprint: .6f))
+                            failures.Add($"{scene.name}: {support} has no active, solid walkable box.");
+                    }
+                    summaries.Add($"{scene.name}: {activeProps.Count} solid props, {lights} lights, {supports.Length} floor supports.");
+                }
+                finally
+                {
+                    if (!EditorSceneManager.ClosePreviewScene(scene))
+                        throw new InvalidOperationException($"Could not close preview of {path}.");
+                }
+            }
+        }
+
+        private static bool IsVisiblePropMesh(MeshRenderer renderer)
+        {
+            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy || renderer.forceRenderingOff ||
+                renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly ||
+                !renderer.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh || filter.sharedMesh.vertexCount == 0)
+                return false;
+            var materials = renderer.sharedMaterials;
+            return materials.Length != 0 && Array.TrueForAll(materials, material => material && material.shader &&
+                material.shader.name != "Hidden/InternalErrorShader");
+        }
+
+        private static bool IsSolidBox(BoxCollider box, float minimumFootprint = 0f)
+        {
+            if (!box || !box.enabled || box.isTrigger || !box.gameObject.activeInHierarchy) return false;
+            // Preview scenes need not run PhysX. Measure the authored shape in world units.
+            Vector3 size = Vector3.Scale(box.size, box.transform.lossyScale);
+            return box.size.x > 0f && box.size.y > 0f && box.size.z > 0f &&
+                !float.IsInfinity(size.sqrMagnitude) && Mathf.Abs(size.x) > minimumFootprint &&
+                Mathf.Abs(size.z) > minimumFootprint && Mathf.Abs(size.y) > 0f;
         }
 
         private static string ApplyFloor1SceneFixes()
@@ -56,7 +166,7 @@ namespace HowToVibeCoder.Editor
 
             int glassMatsFixed = FixArchitecturalGlassMaterials(allTransforms);
 
-            int shadowsAdded = AddFurnitureContactShadows(allTransforms);
+            int shadowsAdded = AddFurnitureContactShadows(allTransforms, out int shadowsRepositioned);
 
             int desksChecked, screensSwapped;
             ApplyMonitorScreenVariety(allTransforms, out desksChecked, out screensSwapped);
@@ -84,7 +194,7 @@ namespace HowToVibeCoder.Editor
             return $"[SceneFixesUtility] DONE (no rebake) — Sofas checked={sofasChecked}, rotated={sofasRotated}, " +
                 $"seatLightsAdjusted={seatLightsFixed}; AtriumGlazing found={glazingsFound}, framed={glazingsFramed}; " +
                 $"FicusClipping checked={plantsChecked}, moved={plantsMoved}; GlassMatsFixed={glassMatsFixed}; " +
-                $"ContactShadowsAdded={shadowsAdded}; MonitorDesks={desksChecked}, screensAssigned={screensSwapped}; " +
+                $"ContactShadowsAdded={shadowsAdded}, repositioned={shadowsRepositioned}; MonitorDesks={desksChecked}, screensAssigned={screensSwapped}; " +
                 $"WorldCamsFarClipExtended={camsExtended}; CitySkylineLife={(existedBefore ? "already present" : "created")}.";
         }
 
@@ -578,10 +688,20 @@ namespace HowToVibeCoder.Editor
             return fixedCount;
         }
 
-        private static int AddFurnitureContactShadows(List<Transform> allTransforms)
+        private static int AddFurnitureContactShadows(List<Transform> allTransforms, out int repositioned)
         {
             Material shadowMat = GetOrCreateContactShadowMaterial();
             int added = 0;
+            repositioned = 0;
+            var floorCoverings = new List<Bounds>();
+            foreach (Transform surface in allTransforms)
+            {
+                if (!surface.parent || surface.parent.name != "Floor1_Architecture") continue;
+                if (!surface.name.EndsWith("Carpet", StringComparison.Ordinal) &&
+                    !surface.name.EndsWith("Runner", StringComparison.Ordinal)) continue;
+                if (surface.gameObject.activeInHierarchy && surface.TryGetComponent<MeshRenderer>(out var cover) && cover.enabled)
+                    floorCoverings.Add(cover.bounds);
+            }
 
             for (int i = 0; i < allTransforms.Count; i++)
             {
@@ -621,8 +741,26 @@ namespace HowToVibeCoder.Editor
                     continue;
                 }
 
-                // Idempotent check
-                if (tr.Find("ContactShadowAO") != null) continue;
+                // These horizontal finish meshes have no collider; a floor ray would hit the slab underneath.
+                Vector3 shadowPosition = tr.position;
+                shadowPosition.y = .008f;
+                foreach (Bounds cover in floorCoverings)
+                {
+                    if (cover.Contains(new Vector3(shadowPosition.x, cover.center.y, shadowPosition.z)))
+                        shadowPosition.y = Mathf.Max(shadowPosition.y, cover.max.y + .002f);
+                }
+                Transform existing = tr.Find("ContactShadowAO");
+                if (existing)
+                {
+                    if (Mathf.Abs(existing.position.y - shadowPosition.y) > .0001f)
+                    {
+                        existing.position = new Vector3(existing.position.x, shadowPosition.y, existing.position.z);
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(existing);
+                        EditorUtility.SetDirty(existing);
+                        repositioned++;
+                    }
+                    continue;
+                }
 
                 var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 if (quad == null)
@@ -640,11 +778,9 @@ namespace HowToVibeCoder.Editor
                 quad.transform.SetParent(tr, false);
                 Vector3 ls = tr.lossyScale;
                 float safeSx = Mathf.Max(0.05f, Mathf.Abs(ls.x));
-                float safeSy = Mathf.Max(0.05f, Mathf.Abs(ls.y));
                 float safeSz = Mathf.Max(0.05f, Mathf.Abs(ls.z));
 
-                float localY = (0.008f - tr.position.y) / safeSy;
-                quad.transform.localPosition = new Vector3(0f, localY, 0f);
+                quad.transform.position = shadowPosition;
                 quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 quad.transform.localScale = new Vector3(footprint.x / safeSx, footprint.y / safeSz, 1f);
 

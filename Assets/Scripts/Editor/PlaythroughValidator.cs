@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.EnvironmentFX;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.UI;
 using UnityEditor.SceneManagement;
@@ -33,6 +34,7 @@ namespace HowToVibeCoder.Editor
             public float stepSeconds = .05f, shiftSeconds, endingSeconds;
             public int frames, passed, contractsPaid, exceptions;
             public List<Check> checks = new();
+            public string[] floorEnvironment = Array.Empty<string>();
             public List<string> errors = new(), screenshots = new();
         }
 
@@ -69,18 +71,21 @@ namespace HowToVibeCoder.Editor
                 if (report.errors.Count < 30) report.errors.Add(message+"\\n"+stack);
         }
 
-        public static async void RunFullCampaignSimulation()
+        public static void RunFullCampaignSimulation()
         {
-            BatchPlayModeLoop.SilenceAudio();
-            await System.Threading.Tasks.Task.Yield();
-            AudioListener.volume = 0f;
             if (!Application.isBatchMode || !Environment.GetCommandLineArgs().Contains("-quit") || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Requires GPU-backed -batchmode -quit.");
+            check = null;
             report = new Report {utc=DateTime.UtcNow.ToString("o"),unity=Application.unityVersion,scene=Floor1SceneBuilder.ScenePath};
             foreach (string title in Titles) report.checks.Add(new Check{number=report.checks.Count+1,title=title});
             Application.logMessageReceived += OnLog;
             try
             {
+                BatchPlayModeLoop.SilenceAudio();
+                using var silence = BatchPlayModeLoop.BeginSilentAudioScope();
+                Save();
+                // Inspect saved floors before the F1 playthrough can move or destroy any props.
+                report.floorEnvironment = SceneFixesUtility.ValidateCampaignFloors();
                 Save();
                 EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                 using (loop = new BatchPlayModeLoop())
@@ -784,17 +789,28 @@ namespace HowToVibeCoder.Editor
 
         static void DestructionProof()
         {
-            var props=All<HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp>();
-            var glass=All<HowToVibeCoder.EnvironmentFX.BreakableGlassPanel>();
-            var pair=(from prop in props where prop.name.Contains("monitor") from panel in glass
-                      let g=panel.Intact.GetComponentInChildren<Renderer>().bounds.ClosestPoint(prop.transform.position)
-                      orderby Vector3.Distance(g,prop.transform.position) select (prop,g)).First();
-            var focus=(pair.g+pair.prop.transform.position)*.5f;
-            HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp.Blast(focus,5.2f);
+            var monitors = All<DestructibleOfficeProp>().Where(prop => prop.name.Contains("monitor")).ToArray();
+            var panes = (from panel in All<BreakableGlassPanel>()
+                         where panel.Intact && panel.Intact.activeInHierarchy
+                         from pane in panel.GetComponentsInChildren<BoxCollider>()
+                         where pane.enabled && !pane.isTrigger &&
+                             (pane.transform == panel.transform || pane.transform.IsChildOf(panel.Intact.transform))
+                         select (panel, pane)).ToArray();
+            var pair = (from monitor in monitors from glass in panes
+                        let point = glass.pane.ClosestPoint(monitor.transform.position)
+                        orderby (point - monitor.transform.position).sqrMagnitude
+                        select (monitor, glass.panel, glass.pane, point)).FirstOrDefault();
+            if (!pair.monitor)
+                throw new InvalidOperationException("F1 destruction proof needs a monitor and an intact, solid glass pane.");
+
+            var focus = (pair.point + pair.monitor.transform.position) * .5f;
+            DestructibleOfficeProp.Blast(focus, 5.2f);
             Frames(6);
-            
-            Shot("f1_destruction_physics_proof",focus+new Vector3(2.1f,1.5f,-2.4f),focus);
-            Debug.Log($"Office destructibles {props.Length}, monitors {props.Count(p=>p.name.Contains("monitor"))}");
+            if (!pair.monitor.TryGetComponent<Rigidbody>(out var body) || body.isKinematic)
+                throw new InvalidOperationException($"F1: {pair.monitor.name} did not detach under the blast.");
+            if (pair.panel.Intact.activeInHierarchy || (pair.pane.enabled && pair.pane.gameObject.activeInHierarchy))
+                throw new InvalidOperationException($"F1: {pair.panel.name} still shows intact glass or blocks the opening after shattering.");
+            Shot("f1_destruction_physics_proof", focus + new Vector3(2.1f, 1.5f, -2.4f), focus);
         }
 
         static readonly List<int> payouts=new();
