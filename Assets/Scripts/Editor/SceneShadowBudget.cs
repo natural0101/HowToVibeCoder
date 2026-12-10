@@ -9,11 +9,9 @@ using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
-    /// <summary>Four 512px spot maps maximum. Baked lights and illumination are preserved.</summary>
+    /// <summary>Reserve 512px shadow maps for authored key lights; keep fills and baked lighting intact.</summary>
     public static class SceneShadowBudget
     {
-        const int MaxSpotMaps = 4;
-
         public static void TuneKycHologram(GameObject root)
         {
             var replacements=new Dictionary<Material,Material>();
@@ -47,6 +45,7 @@ namespace HowToVibeCoder.Editor
             if (floor < 1 || floor > 4)
                 throw new ArgumentOutOfRangeException(nameof(floor));
 
+            MultiFloorStanleyBakeOverhaul.TuneArchitecturalFinishes(floor);
             var roots = SceneManager.GetActiveScene().GetRootGameObjects()
                 .OrderBy(root => root.transform.GetSiblingIndex()).ToArray();
             foreach(var renderer in roots.SelectMany(root => root.GetComponentsInChildren<MeshRenderer>()))
@@ -69,13 +68,22 @@ namespace HowToVibeCoder.Editor
                 .OrderByDescending(light => light.isActiveAndEnabled)
                 .ThenByDescending(light => light.name.EndsWith("BriefingKey", StringComparison.Ordinal))
                 .ToArray();
-            var selected = new HashSet<Light>(candidates.Take(MaxSpotMaps));
+            // Trading needs three desk keys plus Kristina's briefing light.
+            int spotBudget = floor switch { 1 => 2, 3 => 4, _ => 3 };
+            var selected = new HashSet<Light>(candidates.Take(spotBudget));
             foreach(var light in lights)
             {
-                if(light.lightmapBakeType==LightmapBakeType.Baked || light.type==LightType.Directional)continue;
+                if (light.lightmapBakeType == LightmapBakeType.Baked) continue;
+                if (light.type == LightType.Directional)
+                {
+                    if (light.shadows != LightShadows.None)
+                        light.shadowStrength = Mathf.Min(light.shadowStrength, .70f);
+                    continue;
+                }
                 bool keep = selected.Contains(light);
                 light.shadows = keep ? LightShadows.Soft : LightShadows.None;
                 if (!keep) continue;
+                light.shadowStrength = Mathf.Min(light.shadowStrength, .58f);
                 // URP custom tiers read Light.shadowResolution as a raw pixel count.
                 // shadowCustomResolution belongs to the built-in renderer and is ignored here.
                 // Match URP's Inspector: the public enum setter rejects custom pixel values.
@@ -97,10 +105,12 @@ namespace HowToVibeCoder.Editor
             string n=light.name;var p=light.transform.position;
             switch(floor)
             {
-                case 1:return n=="Amber cross key" || n=="Crimson flank" || n=="Header steel rim";
-                case 2:return n=="Floor2_InteriorKey_0" || n=="Floor2_InteriorKey_3" || n=="Floor2_InteriorKey_6" || n=="Floor2_InteriorKey_7";
+                case 1:return n=="Amber cross key" || n=="Header steel rim";
+                // The Stanley bake disables the interior rig and replaces it with three mixed keys.
+                case 2:return n=="Floor2_InteriorKey_0" || n=="Floor2_InteriorKey_6" || n=="Floor2_InteriorKey_7"
+                        || n=="MX_Corridor_Mid" || n=="MX_Kitchen_Key" || n=="MX_OpenSpace_Key";
                 case 3:return n=="KristinaBriefingKey" || n.StartsWith("TradingRowKey_",StringComparison.Ordinal) || (n=="TradingTask" && Mathf.Abs(p.x+15)<.01f);
-                case 4:return n=="ViktoriaBriefingKey" || (n=="SecurityRoute" && (Mathf.Abs(p.z-8)<.01f || Mathf.Abs(p.z+8)<.01f)) || (n=="SecurityWorkstation" && p.x>0 && p.z>0);
+                case 4:return n=="ViktoriaBriefingKey" || (n=="SecurityRoute" && (Mathf.Abs(p.z-8)<.01f || Mathf.Abs(p.z+8)<.01f));
                 default:throw new ArgumentOutOfRangeException(nameof(floor));
             }
         }

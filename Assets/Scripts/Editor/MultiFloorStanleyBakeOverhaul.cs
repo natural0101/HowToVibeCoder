@@ -31,7 +31,7 @@ namespace HowToVibeCoder.Editor
                 interiorBoundsExtent: 38f,
                 ambientSky: new Color32(118, 124, 136, 255),
                 ambientEq: new Color32(132, 126, 118, 255),
-                ambientGnd: new Color32(72, 68, 64, 255),
+                ambientGnd: new Color32(80, 76, 72, 255),
                 areaLights: new[]
                 {
                     ("BA_F1_LobbyCenter", new Vector3( 0.0f, 5.2f,  4.0f), new Vector2(4.5f, 6.0f), new Color(1.0f, 0.96f, 0.90f), 5.5f, 15f),
@@ -70,7 +70,7 @@ namespace HowToVibeCoder.Editor
                 interiorBoundsExtent: 28f,
                 ambientSky: new Color32(114, 134, 152, 255),
                 ambientEq: new Color32(108, 122, 138, 255),
-                ambientGnd: new Color32(66, 74, 86, 255),
+                ambientGnd: new Color32(74, 82, 94, 255),
                 areaLights: new[]
                 {
                     ("BA_F3_Spine_N",  new Vector3(  0.0f, 4.25f, 14.5f), new Vector2(4.2f, 6.2f), new Color(0.88f, 0.96f, 1.0f), 11.8f, 16f),
@@ -110,7 +110,7 @@ namespace HowToVibeCoder.Editor
                 interiorBoundsExtent: 28f,
                 ambientSky: new Color32(94, 108, 124, 255),
                 ambientEq: new Color32(88, 96, 108, 255),
-                ambientGnd: new Color32(48, 52, 60, 255),
+                ambientGnd: new Color32(60, 64, 72, 255),
                 areaLights: new[]
                 {
                     ("BA_F4_Entry",    new Vector3(  0.0f, 4.35f, 13.0f), new Vector2(4.0f, 6.0f), new Color(0.92f, 0.96f, 1.0f), 6.2f, 14f),
@@ -300,6 +300,7 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
+            SceneShadowBudget.Apply(floorNum);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
 
@@ -313,6 +314,44 @@ namespace HowToVibeCoder.Editor
             // 5. Capture fresh 1920x1080 verification screenshots
             CaptureShots(cam, shots);
             Debug.Log($"[MultiFloorStanley] === Floor {floorNum} COMPLETE! ===");
+        }
+
+        internal static void TuneArchitecturalFinishes(int floor)
+        {
+            // Only the builders' shared architectural finishes; leave glass, screens and characters alone.
+            switch (floor)
+            {
+                case 1:
+                    SetFinish("Generated/EntropicSatinBrass.mat", metallic: 0.84f, roughness: 0.47f);
+                    SetFinish("Generated/marble_black.mat", metallic: 0f, roughness: 0.44f);
+                    break;
+                case 2:
+                    SetFinish("PBR_2026/PBR_SatinBrass.mat", metallic: 0.84f, roughness: 0.43f);
+                    SetFinish("PBR_2026/PBR_ConferenceWalnut.mat", metallic: 0f, roughness: 0.58f);
+                    break;
+                case 3:
+                    SetFinish("UpperFloors/FintechBasaltWall.asset", metallic: 0f, roughness: 0.68f);
+                    break;
+                case 4:
+                    SetFinish("UpperFloors/SecurityPartitionBacking.asset", metallic: 0.24f, roughness: 0.55f);
+                    break;
+            }
+        }
+
+        private static void SetFinish(string relativePath, float metallic, float roughness)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/" + relativePath);
+            DepartmentWallMaterialBuilder.RequirePbr(material, relativePath);
+            bool gltf = DepartmentWallMaterialBuilder.UsesGltfPbr(material);
+            string metalProperty = gltf ? "metallicFactor" : "_Metallic";
+            string finishProperty = gltf ? "roughnessFactor" : "_Smoothness";
+            float finish = gltf ? roughness : 1f - roughness;
+            if (Mathf.Approximately(material.GetFloat(metalProperty), metallic) &&
+                Mathf.Approximately(material.GetFloat(finishProperty), finish)) return;
+
+            material.SetFloat(metalProperty, metallic);
+            material.SetFloat(finishProperty, finish);
+            EditorUtility.SetDirty(material);
         }
 
         [MenuItem("Tools/HowToVibeCoder/Repair Broken GLB Textures (Floors 2-4)")]
@@ -438,11 +477,24 @@ namespace HowToVibeCoder.Editor
                         matChanged |= RepairTextureSlotsIfNull(m, srcNorm, "normalTexture", "_BumpMap");
                     }
 
-                    // Metallic/Roughness channel
-                    Texture srcMR = ExtractTexture(srcMat, "metallicRoughnessTexture", "_MetallicGlossMap");
+                    // glTF packs roughness/metal into G/B; URP Lit packs metal/smoothness into R/A.
+                    // Keep the calibrated scalar finish when the source uses a different packing.
+                    string mrProperty = m.HasProperty("metallicRoughnessTexture") ? "metallicRoughnessTexture" : "_MetallicGlossMap";
+                    Texture srcMR = ExtractTexture(srcMat, mrProperty);
                     if (srcMR != null)
                     {
-                        matChanged |= RepairTextureSlotsIfNull(m, srcMR, "metallicRoughnessTexture", "_MetallicGlossMap");
+                        matChanged |= RepairTextureSlotsIfNull(m, srcMR, mrProperty);
+                    }
+                    else if (isUrpCalibrated && mrProperty == "_MetallicGlossMap" && m.HasProperty(mrProperty))
+                    {
+                        // Older repairs copied the GLB map verbatim. Remove only that exact texture.
+                        var oldMap = m.GetTexture(mrProperty);
+                        if (oldMap != null && oldMap == ExtractTexture(srcMat, "metallicRoughnessTexture"))
+                        {
+                            m.SetTexture(mrProperty, null);
+                            m.DisableKeyword("_METALLICSPECGLOSSMAP");
+                            matChanged = true;
+                        }
                     }
 
                     // Occlusion channel
