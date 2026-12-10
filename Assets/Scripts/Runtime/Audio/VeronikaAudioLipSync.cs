@@ -57,6 +57,10 @@ namespace HowToVibeCoder.Audio
         private bool _isBlinking;
         private float _fallbackSpeakTimer;
         private float _gesturePhase;
+        private SkinnedMeshRenderer _receptionHead;
+        private Mesh _restHeadMesh;
+        private Mesh _speechHeadMesh;
+        private Vector2 _appliedMouthWeights;
 
         private Quaternion _headRestLocalRot = Quaternion.identity;
         private Vector3 _headRestLocalPos;
@@ -71,7 +75,53 @@ namespace HowToVibeCoder.Audio
         private void Start()
         {
             CaptureRestPoses();
+            BindReceptionMouth();
             ApplyVisemeMeshes(MouthViseme.Closed, false);
+        }
+
+        private void BindReceptionMouth()
+        {
+            // The reception model has a skinned head but no facial bones or authored morphs.
+            // These masks are in its bind-pose metres, not bounds-relative guesses on arbitrary heads.
+            var body = transform.Find("Veronika_AAA_Body");
+            if (body == null || HeadTalkSlight != null) return;
+            foreach (var renderer in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = renderer.sharedMesh;
+                if (mesh == null || mesh.name != "veronika_BlackwellHead" || !mesh.isReadable ||
+                    mesh.vertexCount != 31206 || mesh.blendShapeCount != 0) continue;
+
+                var vertices = mesh.vertices;
+                var open = new Vector3[vertices.Length];
+                var round = new Vector3[vertices.Length];
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 p = vertices[i];
+                    float front = Mathf.InverseLerp(0.100f, 0.125f, p.z);
+                    float lips = front * Mathf.SmoothStep(1f, 0f, Mathf.Abs(p.x) / 0.036f);
+                    float lower = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.525f, 1.516f, p.y))
+                        * Mathf.InverseLerp(1.478f, 1.510f, p.y);
+                    float rim = Mathf.SmoothStep(1f, 0f, Mathf.Abs(p.y - 1.522f) / 0.019f);
+                    open[i] = Vector3.down * (0.008f * lips * lower);
+                    round[i] = new Vector3(-p.x * 0.23f, 0f, 0.0035f) * (lips * rim);
+                }
+
+                _restHeadMesh = mesh;
+                _speechHeadMesh = Instantiate(mesh);
+                _speechHeadMesh.AddBlendShapeFrame("SpeechOpen", 100f, open, null, null);
+                _speechHeadMesh.AddBlendShapeFrame("SpeechRound", 100f, round, null, null);
+                renderer.sharedMesh = _speechHeadMesh;
+                _receptionHead = renderer;
+                return;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_speechHeadMesh == null) return;
+            if (_receptionHead != null && _receptionHead.sharedMesh == _speechHeadMesh)
+                _receptionHead.sharedMesh = _restHeadMesh;
+            Destroy(_speechHeadMesh);
         }
 
         private void OnDisable()
@@ -83,6 +133,7 @@ namespace HowToVibeCoder.Audio
             _fallbackSpeakTimer = _visemeHoldTimer = _gesturePhase = 0f;
             _isBlinking = false;
             _blinkTimer = 2.6f;
+            ApplyReceptionMouth();
 
             if (!_restCaptured) return;
             if (gameObject.activeInHierarchy) ApplyVisemeMeshes(CurrentViseme, false);
@@ -180,7 +231,20 @@ namespace HowToVibeCoder.Audio
             }
 
             ApplyVisemeMeshes(CurrentViseme, _isBlinking && CurrentViseme == MouthViseme.Closed);
+            ApplyReceptionMouth();
             ApplySpeechMotion(dt);
+        }
+
+        private void ApplyReceptionMouth()
+        {
+            if (_receptionHead == null || _receptionHead.sharedMesh != _speechHeadMesh) return;
+            float opening = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.09f, 0.85f, SpeechEnergy));
+            float rounded = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.24f, 0.44f, SpeechBrightness));
+            var weights = new Vector2(100f * opening * (1f - 0.35f * rounded), 100f * opening * rounded);
+            if (weights.Equals(_appliedMouthWeights)) return;
+            _appliedMouthWeights = weights;
+            _receptionHead.SetBlendShapeWeight(0, weights.x);
+            _receptionHead.SetBlendShapeWeight(1, weights.y);
         }
 
         private void UpdateBlink(float dt)
@@ -209,10 +273,6 @@ namespace HowToVibeCoder.Audio
         private void AnalyzeClipPcm(AudioClip clip)
         {
             _analyzedClip = clip;
-            CurrentViseme = MouthViseme.Closed;
-            _visemeHoldTimer = 0f;
-            SpeechEnergy = 0f;
-            SpeechBrightness = 0f;
             if (clip == null || clip.samples <= 0)
             {
                 _frameEnergies = null;
@@ -300,9 +360,12 @@ namespace HowToVibeCoder.Audio
                 return;
             }
 
-            int idx = Mathf.Clamp(Mathf.FloorToInt(playbackTime * _windowsPerSecond), 0, _frameEnergies.Length - 1);
-            float e = _frameEnergies[idx];
-            float b = _frameBrightness[idx];
+            // Each measurement represents the centre of its PCM window.
+            float frame = Mathf.Clamp(playbackTime * _windowsPerSecond - 0.5f, 0f, _frameEnergies.Length - 1);
+            int idx = Mathf.FloorToInt(frame);
+            int next = Mathf.Min(idx + 1, _frameEnergies.Length - 1);
+            float e = Mathf.Lerp(_frameEnergies[idx], _frameEnergies[next], frame - idx);
+            float b = Mathf.Lerp(_frameBrightness[idx], _frameBrightness[next], frame - idx);
 
             // Catch syllable attacks quickly, but bridge short dips within a vowel.
             float energyRate = e > SpeechEnergy ? 60f : 32f;
@@ -310,15 +373,16 @@ namespace HowToVibeCoder.Audio
             SpeechBrightness = Mathf.Lerp(SpeechBrightness, b, 1f - Mathf.Exp(-42f * dt));
 
             MouthViseme desired;
-            if (SpeechEnergy < 0.14f)
+            bool darkVowel = SpeechBrightness < (CurrentViseme == MouthViseme.Round ? 0.39f : 0.31f);
+            if (SpeechEnergy < (CurrentViseme == MouthViseme.Closed ? 0.17f : 0.11f))
             {
                 desired = MouthViseme.Closed;
             }
-            else if (SpeechEnergy > 0.56f && SpeechBrightness >= 0.34f)
+            else if (!darkVowel && SpeechEnergy > (CurrentViseme == MouthViseme.Open ? 0.49f : 0.57f))
             {
                 desired = MouthViseme.Open;
             }
-            else if (SpeechEnergy > 0.30f && SpeechBrightness < 0.34f)
+            else if (darkVowel && SpeechEnergy > (CurrentViseme == MouthViseme.Round ? 0.25f : 0.32f))
             {
                 desired = MouthViseme.Round;
             }
@@ -349,14 +413,14 @@ namespace HowToVibeCoder.Audio
         private void SetVisemeHysteresis(MouthViseme desired, float dt)
         {
             _visemeHoldTimer = Mathf.Max(0f, _visemeHoldTimer - dt);
-            if (desired == CurrentViseme) return;
+            if (desired == CurrentViseme || _visemeHoldTimer > 0f) return;
 
-            if (_visemeHoldTimer <= 0f || desired == MouthViseme.Closed)
-            {
-                CurrentViseme = desired;
-                // Hold vowel shapes, never silence: the next syllable can start immediately.
-                _visemeHoldTimer = desired == MouthViseme.Closed ? 0f : MinVisemeHoldSeconds;
-            }
+            // The split rig has discrete heads: pass through the small opening on large jaw changes.
+            bool bridge = CurrentViseme != MouthViseme.Slight && desired != MouthViseme.Slight
+                && (desired == MouthViseme.Closed || CurrentViseme == MouthViseme.Closed);
+            CurrentViseme = bridge ? MouthViseme.Slight : desired;
+            _visemeHoldTimer = bridge ? MinVisemeHoldSeconds * 0.5f
+                : desired == MouthViseme.Closed ? 0f : MinVisemeHoldSeconds;
         }
 
         private void ApplyVisemeMeshes(MouthViseme viseme, bool blink)

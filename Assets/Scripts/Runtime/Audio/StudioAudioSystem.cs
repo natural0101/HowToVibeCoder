@@ -45,13 +45,14 @@ namespace HowToVibeCoder.Audio
         // Never pause the listener: regression checks need the actual DSP and source clocks.
         internal static float EnforceReviewSilence()
         {
-            if (!_silentReview) return 0f;
             float volume = AudioListener.volume;
-            if (volume != 0f)
+            if (_silentReview && volume != 0f)
             {
                 AudioListener.volume = 0f;
                 if (_firstUnexpectedReviewVolume == 0f) _firstUnexpectedReviewVolume = volume;
+                volume = 0f;
             }
+            if (Instance != null) Instance.SetStudioMuted(volume == 0f);
             return _firstUnexpectedReviewVolume;
         }
 
@@ -86,6 +87,8 @@ namespace HowToVibeCoder.Audio
         private bool _gameplayPaused;
         private bool _initialized;
         private static bool _creatingPersistentOwner;
+        private readonly List<AudioSource> _studioSources = new List<AudioSource>();
+        private bool _studioMuted;
         private AudioSource _slotLoopSource;
         private AudioSource[] _ambientSources;
         private readonly float[] _ambientGains = new float[2];
@@ -116,7 +119,6 @@ namespace HowToVibeCoder.Audio
 
         private void Awake()
         {
-            EnforceReviewSilence();
             if (_initialized) return;
             if (Instance != null && Instance != this)
             {
@@ -139,6 +141,7 @@ namespace HowToVibeCoder.Audio
             }
             _initialized = true;
             Instance = this;
+            EnforceReviewSilence();
             if (Application.isPlaying) DontDestroyOnLoad(gameObject);
             LoadVolumePrefs();
             CreateAudioSources();
@@ -201,6 +204,15 @@ namespace HowToVibeCoder.Audio
         private void PauseSource(AudioSource source)
         {
             if (source != null && source.isPlaying && _pausedSources.Add(source)) source.Pause();
+        }
+
+        private void SetStudioMuted(bool muted)
+        {
+            if (_studioMuted == muted) return;
+            _studioMuted = muted;
+            // Silence inputs to the mix without interrupting VO timing, fades or pooled one-shot cleanup.
+            foreach (var source in _studioSources)
+                if (source != null) source.mute = muted;
         }
 
         private static void PlaySource(AudioSource source)
@@ -377,8 +389,9 @@ namespace HowToVibeCoder.Audio
             go.transform.SetParent(transform, false);
             var src = go.AddComponent<AudioSource>();
             src.playOnAwake = false;
-            // Listener mute silences every studio bus immediately without stopping its DSP clock.
             src.ignoreListenerVolume = false;
+            src.mute = _studioMuted;
+            _studioSources.Add(src);
             src.loop = loop;
             src.spatialBlend = spatial ? 1f : 0f;
             return src;
@@ -815,22 +828,26 @@ namespace HowToVibeCoder.Audio
                 byte[] data = File.ReadAllBytes(filePath);
                 if (data.Length < 44) return null;
                 if (data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[3] != 'F') return null;
+                if (data[8] != 'W' || data[9] != 'A' || data[10] != 'V' || data[11] != 'E') return null;
 
-                int channels = 1;
-                int sampleRate = 44100;
-                int bitsPerSample = 16;
-                int audioFormat = 1;
+                // Only allocate a clip for a real, supported PCM payload, never a placeholder tone.
+                int channels = 0;
+                int sampleRate = 0;
+                int bitsPerSample = 0;
+                int audioFormat = 0;
                 int dataOffset = -1;
                 int dataSize = 0;
 
                 int pos = 12;
-                while (pos + 8 <= data.Length)
+                while (pos <= data.Length - 8)
                 {
                     string chunkId = System.Text.Encoding.ASCII.GetString(data, pos, 4);
                     int chunkSize = BitConverter.ToInt32(data, pos + 4);
                     pos += 8;
-                    if (chunkId == "fmt " && pos + 16 <= data.Length)
+                    if (chunkSize < 0 || chunkSize > data.Length - pos) return null;
+                    if (chunkId == "fmt ")
                     {
+                        if (chunkSize < 16) return null;
                         audioFormat = BitConverter.ToInt16(data, pos);
                         channels = BitConverter.ToInt16(data, pos + 2);
                         sampleRate = BitConverter.ToInt32(data, pos + 4);
@@ -839,20 +856,24 @@ namespace HowToVibeCoder.Audio
                     else if (chunkId == "data")
                     {
                         dataOffset = pos;
-                        dataSize = Mathf.Min(chunkSize, data.Length - pos);
+                        dataSize = chunkSize;
                         break;
                     }
-                    pos += chunkSize + (chunkSize & 1);
+                    pos += chunkSize;
+                    if (pos < data.Length) pos += (chunkSize & 1);
                 }
 
                 if (dataOffset < 0 || dataSize <= 0 || channels <= 0 || sampleRate <= 0) return null;
+                bool pcm16 = audioFormat == 1 && bitsPerSample == 16;
+                bool float32 = audioFormat == 3 && bitsPerSample == 32;
+                if (!pcm16 && !float32) return null;
 
                 int bytesPerSample = bitsPerSample / 8;
-                if (bytesPerSample <= 0) return null;
+                if (dataSize % (channels * bytesPerSample) != 0) return null;
                 int totalSamples = dataSize / bytesPerSample;
                 float[] samples = new float[totalSamples];
 
-                if (audioFormat == 1 && bitsPerSample == 16)
+                if (pcm16)
                 {
                     for (int i = 0; i < totalSamples; i++)
                     {
@@ -860,20 +881,15 @@ namespace HowToVibeCoder.Audio
                         samples[i] = s / 32768f;
                     }
                 }
-                else if (audioFormat == 3 && bitsPerSample == 32)
+                else
                 {
                     for (int i = 0; i < totalSamples; i++)
                     {
                         samples[i] = BitConverter.ToSingle(data, dataOffset + i * 4);
                     }
                 }
-                else
-                {
-                    return null;
-                }
 
                 int frameCount = totalSamples / channels;
-                if (frameCount == 0 || totalSamples % channels != 0) return null;
                 clip = AudioClip.Create(Path.GetFileNameWithoutExtension(filePath), frameCount, channels, sampleRate, false);
                 if (clip != null && clip.SetData(samples, 0)) return clip;
             }

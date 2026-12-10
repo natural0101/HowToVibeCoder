@@ -31,7 +31,8 @@ namespace HowToVibeCoder.Audio
         private int _stepParity;
         private WaterPuddleHazard[] _cachedPuddles;
         private float _puddleRefreshTimer;
-        private readonly List<MeshRenderer> _carpets = new List<MeshRenderer>();
+        private enum Surface { HardFloor, Carpet, PorcelainTile, MetalStair, Water }
+        private readonly List<(MeshRenderer renderer, Surface finish)> _floorFinishes = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBootstrap()
@@ -94,7 +95,7 @@ namespace HowToVibeCoder.Audio
         {
             _player = GetComponent<PlayerFPSController>();
             _cc = GetComponent<CharacterController>();
-            // Rugs and runners are thin visual overlays on one continuous hard-floor collider.
+            // Rugs and porcelain slabs share a structural floor collider underneath.
             foreach (var surface in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (surface.gameObject.scene != gameObject.scene) continue;
@@ -102,15 +103,25 @@ namespace HowToVibeCoder.Audio
                 if (size.y > 0.1f || size.x < 0.5f || size.z < 0.5f) continue;
                 var material = surface.sharedMaterial;
                 if (material == null) continue;
+                Surface finish;
                 switch (material.name)
                 {
                     case "office_carpet_modular":
                     case "PBR_OfficeCarpet":
                     case "PBR_CorridorRunner":
                     case "PBR_MeetingRug":
-                        _carpets.Add(surface);
+                    case "PBR_RugWeave":
+                        finish = Surface.Carpet;
                         break;
+                    case "PBR_FloorTile":
+                    case "PBR_KitchenTile":
+                    case "PBR_CeramicTileWhite":
+                        finish = Surface.PorcelainTile;
+                        break;
+                    default:
+                        continue;
                 }
+                _floorFinishes.Add((surface, finish));
             }
         }
 
@@ -206,20 +217,6 @@ namespace HowToVibeCoder.Audio
             if (audio == null) return;
 
             _stepParity = 1 - _stepParity;
-            string clipName;
-            if (IsNearWaterPuddle(pos))
-            {
-                clipName = "footstep_water";
-            }
-            else if (IsOnCarpet(pos))
-            {
-                clipName = _stepParity == 0 ? "footstep_carpet_1" : "footstep_carpet_2";
-            }
-            else
-            {
-                clipName = _stepParity == 0 ? "footstep_marble_1" : "footstep_marble_2";
-            }
-
             float vol;
             float pitch;
             if (_player.IsSprinting)
@@ -238,20 +235,55 @@ namespace HowToVibeCoder.Audio
                 pitch = Random.Range(0.92f, 1.08f);
             }
 
+            Surface finish = GetFootSurface(pos);
+            string clipName = _stepParity == 0 ? "footstep_marble_1" : "footstep_marble_2";
+            switch (finish)
+            {
+                case Surface.Water:
+                    clipName = "footstep_water";
+                    break;
+                case Surface.Carpet:
+                    clipName = _stepParity == 0 ? "footstep_carpet_1" : "footstep_carpet_2";
+                    vol *= 0.84f;
+                    break;
+                case Surface.PorcelainTile:
+                    pitch *= 1.14f;
+                    break;
+                case Surface.MetalStair:
+                    // This clip is the bundled metal impact recording; tuck its ring under the sole.
+                    audio.PlaySfx("boss_impact", vol * 0.36f, pitch * 1.24f);
+                    break;
+            }
             audio.PlaySfx(clipName, vol, pitch);
         }
 
-        private bool IsOnCarpet(Vector3 feet)
+        private Surface GetFootSurface(Vector3 feet)
         {
-            foreach (var carpet in _carpets)
+            if (IsNearWaterPuddle(feet)) return Surface.Water;
+
+            // F4 has individual metal tread colliders; F1's smooth stair ramps are concrete.
+            if (Physics.Raycast(feet + Vector3.up * 0.24f, Vector3.down, out var hit, 0.50f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.collider.name == "BalconyStairTread")
+                return Surface.MetalStair;
+
+            Surface finish = Surface.HardFloor;
+            float highest = float.NegativeInfinity;
+            foreach (var (surface, candidate) in _floorFinishes)
             {
-                if (carpet == null || !carpet.enabled || !carpet.gameObject.activeInHierarchy) continue;
-                Bounds bounds = carpet.bounds;
-                if (Mathf.Abs(feet.y - bounds.max.y) <= FootContactTolerance &&
-                    feet.x >= bounds.min.x && feet.x <= bounds.max.x &&
-                    feet.z >= bounds.min.z && feet.z <= bounds.max.z) return true;
+                if (surface == null || !surface.enabled || !surface.gameObject.activeInHierarchy) continue;
+                float top = surface.bounds.max.y;
+                if (top < highest || Mathf.Abs(feet.y - top) > FootContactTolerance) continue;
+                Vector3 local = surface.transform.InverseTransformPoint(feet);
+                Bounds footprint = surface.localBounds;
+                if (local.x < footprint.min.x || local.x > footprint.max.x ||
+                    local.z < footprint.min.z || local.z > footprint.max.z) continue;
+                // Prefer the rug even when the baked tile beneath it has a coplanar top.
+                if (top == highest && finish == Surface.Carpet) continue;
+                highest = top;
+                finish = candidate;
             }
-            return false;
+            return finish;
         }
 
         private bool IsNearWaterPuddle(Vector3 pos)
