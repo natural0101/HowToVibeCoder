@@ -58,6 +58,10 @@ namespace HowToVibeCoder.Core
             new AppearancePreset("Серый «Совет»", "Boardroom Grey", 96, 102, 112)
         };
 
+        // In outfit order: crimson, cashmere, navy, emerald, linen, velvet, corduroy, grey.
+        private static readonly float[] WardrobeBlazerRoughness =
+            { 0.72f, 0.88f, 0.62f, 0.54f, 0.82f, 0.68f, 0.86f, 0.76f };
+
         public static readonly AppearancePreset[] Eyes =
         {
             new AppearancePreset("Карие", "Brown", 92, 56, 34),
@@ -272,7 +276,13 @@ namespace HowToVibeCoder.Core
         /// fabrics/albedos (meanRGB ~220/209/246/141), so preserving textures while tinting baseColorFactor & _BaseColor
         /// renders vibrant White «Курорт-98», Emerald, Navy, and Crimson with full cloth weave detail.
         /// </summary>
-        public void ApplyMaterialsToCharacter(GameObject characterRoot)
+        public void ApplyMaterialsToCharacter(GameObject characterRoot) =>
+            ApplyCharacterMaterials(characterRoot, false, null, null);
+
+        public void ApplyWardrobeMaterialsToCharacter(GameObject characterRoot, Transform hatSocket, Transform eyewearSocket) =>
+            ApplyCharacterMaterials(characterRoot, true, hatSocket, eyewearSocket);
+
+        private void ApplyCharacterMaterials(GameObject characterRoot, bool wardrobePreview, Transform hatSocket, Transform eyewearSocket)
         {
             if (characterRoot == null) return;
             var renderers = characterRoot.GetComponentsInChildren<Renderer>(true);
@@ -290,6 +300,9 @@ namespace HowToVibeCoder.Core
             foreach (var r in renderers)
             {
                 if (r == null) continue;
+                // Mounted accessories have their own finishes (e.g. PirateCrimsonCockade is not blazer cloth).
+                if ((hatSocket != null && r.transform.IsChildOf(hatSocket)) ||
+                    (eyewearSocket != null && r.transform.IsChildOf(eyewearSocket))) continue;
                 var mats = r.materials;
                 var tint = new MaterialPropertyBlock();
                 for (int i = 0; i < mats.Length; i++)
@@ -323,6 +336,7 @@ namespace HowToVibeCoder.Core
                     {
                         SetMaterialColor(m, tint, lapel);
                         ApplyDirectMaterialColor(m, lapel);
+                        if (wardrobePreview) SetClothRoughness(m, tint, WardrobeBlazerRoughness[OutfitIndex] - 0.18f);
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Blazer", StringComparison.OrdinalIgnoreCase) ||
                              string.Equals(cleanName, "Material_0.001", StringComparison.OrdinalIgnoreCase) ||
@@ -337,18 +351,10 @@ namespace HowToVibeCoder.Core
                         }
                         SetMaterialColor(m, tint, blazer);
                         ApplyDirectMaterialColor(m, blazer);
-                        if (m.HasProperty("roughnessFactor"))
-                        {
-                            float rf = OutfitIndex == 0 ? 0.80f : m.GetFloat("roughnessFactor");
-                            tint.SetFloat("roughnessFactor", rf);
-                            m.SetFloat("roughnessFactor", rf);
-                        }
-                        if (m.HasProperty("_Smoothness"))
-                        {
-                            float sm = OutfitIndex == 0 ? 0.20f : m.GetFloat("_Smoothness");
-                            tint.SetFloat("_Smoothness", sm);
-                            m.SetFloat("_Smoothness", sm);
-                        }
+                        if (wardrobePreview)
+                            SetClothRoughness(m, tint, WardrobeBlazerRoughness[OutfitIndex]);
+                        else if (OutfitIndex == 0)
+                            SetClothRoughness(m, tint, 0.80f);
                     }
                     else if (string.Equals(cleanName, "Mat_Hero_Iris", StringComparison.OrdinalIgnoreCase) ||
                              n.Contains("iris") || n.Contains("eye_color"))
@@ -424,6 +430,20 @@ namespace HowToVibeCoder.Core
                     else continue;
                     r.SetPropertyBlock(tint,i);
                 }
+            }
+        }
+
+        private static void SetClothRoughness(Material material, MaterialPropertyBlock block, float roughness)
+        {
+            if (material.HasProperty("roughnessFactor"))
+            {
+                material.SetFloat("roughnessFactor", roughness);
+                block.SetFloat("roughnessFactor", roughness);
+            }
+            if (material.HasProperty("_Smoothness"))
+            {
+                material.SetFloat("_Smoothness", 1f - roughness);
+                block.SetFloat("_Smoothness", 1f - roughness);
             }
         }
 
