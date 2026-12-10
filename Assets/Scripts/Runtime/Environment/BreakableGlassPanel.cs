@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.VFX;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.EnvironmentFX
 {
@@ -14,6 +16,10 @@ namespace HowToVibeCoder.EnvironmentFX
 
         private const float ShardHoldTime = 3.8f;
         private const float ShardShrinkTime = 0.4f;
+        private const int MaxImpactSites = 3;
+        private const int MaxDynamicShards = 24;
+        private const int MaxLiveShards = 72;
+        private static readonly Queue<GameObject> liveShards = new Queue<GameObject>(MaxLiveShards);
         private float _health;
         private int _crackStage;
         private Transform _cracks;
@@ -43,11 +49,7 @@ namespace HowToVibeCoder.EnvironmentFX
                 var pane = Intact ? Intact.GetComponentInChildren<MeshRenderer>() : GetComponentInChildren<MeshRenderer>();
                 Material glass = pane ? pane.sharedMaterial : null;
                 int stage = _health > MaxHealth * 0.45f ? 1 : 2;
-                if (stage > _crackStage)
-                {
-                    _crackStage = stage;
-                    ShowCracks(hitPt, glass, stage);
-                }
+                ShowCracks(hitPt, hitDir, glass, stage);
                 EmitGlints(hitPt, -hitDir, glass, false);
                 return true;
             }
@@ -68,10 +70,8 @@ namespace HowToVibeCoder.EnvironmentFX
             return pane && pane.enabled ? pane.ClosestPoint(worldPoint) : worldPoint;
         }
 
-        private void ShowCracks(Vector3 hit, Material glass, int stage)
+        private void TintPane(Transform intactRoot, MaterialPropertyBlock block, int stage)
         {
-            var block = new MaterialPropertyBlock();
-            var intactRoot = Intact ? Intact.transform : transform;
             foreach (var renderer in intactRoot.GetComponentsInChildren<MeshRenderer>())
             {
                 var slots = renderer.sharedMaterials;
@@ -88,7 +88,17 @@ namespace HowToVibeCoder.EnvironmentFX
                     renderer.SetPropertyBlock(block, i);
                 }
             }
+        }
 
+        private void ShowCracks(Vector3 hit, Vector3 hitDir, Material glass, int stage)
+        {
+            var intactRoot = Intact ? Intact.transform : transform;
+            var block = new MaterialPropertyBlock();
+            if (stage > _crackStage)
+            {
+                TintPane(intactRoot, block, stage);
+                _crackStage = stage;
+            }
             var pane = PaneCollider();
             if (!pane || !glass) return;
             if (!_cracks)
@@ -107,8 +117,22 @@ namespace HowToVibeCoder.EnvironmentFX
             int u = (thin + 1) % 3, v = (thin + 2) % 3;
             if (size[u] < 0.01f || size[v] < 0.01f) return;
             Vector3 origin = pane.transform.InverseTransformPoint(hit) - pane.center;
-            origin[thin] = 0f;
             Vector3 half = pane.size * .5f;
+            float approach = pane.transform.InverseTransformVector(hitDir)[thin];
+            origin[thin] = (approach > 0f ? -1f : 1f) * (half[thin] + .001f / Mathf.Max(.001f, Mathf.Abs(scale[thin])));
+            // Reuse the oldest impact site on high-health panes rather than growing line objects.
+            Transform site;
+            if (_cracks.childCount < MaxImpactSites)
+            {
+                site = new GameObject("Impact site").transform;
+                site.SetParent(_cracks, false);
+            }
+            else
+            {
+                site = _cracks.GetChild(0);
+                site.SetAsLastSibling();
+            }
+            int strokeIndex = 0;
             Vector3 OnPane(Vector2 offset)
             {
                 Vector3 p = origin;
@@ -121,27 +145,36 @@ namespace HowToVibeCoder.EnvironmentFX
             block.SetColor("_BaseColor", new Color(.73f, .90f, .90f, .86f));
             void Stroke(Vector2 start, Vector2 bend, Vector2 end, float width)
             {
-                var line = new GameObject("Fracture vein").AddComponent<LineRenderer>();
-                line.transform.SetParent(_cracks, false);
-                line.sharedMaterial = glass;
-                line.SetPropertyBlock(block);
-                line.useWorldSpace = false;
+                LineRenderer line;
+                if (strokeIndex < site.childCount)
+                    line = site.GetChild(strokeIndex).GetComponent<LineRenderer>();
+                else
+                {
+                    line = new GameObject("Fracture vein").AddComponent<LineRenderer>();
+                    line.transform.SetParent(site, false);
+                    line.sharedMaterial = glass;
+                    line.SetPropertyBlock(block);
+                    line.useWorldSpace = false;
+                    line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    line.receiveShadows = false;
+                    line.generateLightingData = true;
+                    line.sortingOrder = 1;
+                    line.positionCount = 3;
+                }
+                strokeIndex++;
                 line.startWidth = width;
                 line.endWidth = width * .18f;
-                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                line.receiveShadows = false;
-                line.generateLightingData = true;
-                line.sortingOrder = 1;
-                line.positionCount = 3;
                 line.SetPosition(0, OnPane(start));
                 line.SetPosition(1, OnPane(bend));
                 line.SetPosition(2, OnPane(end));
             }
 
             int rays = stage == 1 ? 4 : 6;
+            float phase = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            Vector2 previousKink = Vector2.zero;
             for (int i = 0; i < rays; i++)
             {
-                float angle = i * 2.4f + stage + hit.y;
+                float angle = phase + i * (2f * Mathf.PI / rays) + .13f * Mathf.Sin(i * 3f);
                 Vector2 along = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 Vector2 across = new Vector2(-along.y, along.x);
                 float reach = (stage == 1 ? .24f : .52f) * (.8f + .2f * Mathf.Cos(i * 3f));
@@ -149,6 +182,9 @@ namespace HowToVibeCoder.EnvironmentFX
                 Stroke(Vector2.zero, kink, along * reach, .009f);
                 if (stage == 2 && i % 2 == 0)
                     Stroke(kink, kink + across * reach * .14f, kink + (along + across) * reach * .26f, .006f);
+                if (stage == 2 && i % 2 == 1)
+                    Stroke(previousKink, (previousKink + kink) * .55f, kink, .005f);
+                previousKink = kink;
             }
         }
 
@@ -195,6 +231,11 @@ namespace HowToVibeCoder.EnvironmentFX
                 foreach (var mesh in Fracture.GetComponentsInChildren<MeshFilter>())
                 {
                     if (!mesh.sharedMesh || !mesh.name.StartsWith("Shard_Dynamic_", System.StringComparison.Ordinal)) continue;
+                    if (dynamicShardCount >= MaxDynamicShards)
+                    {
+                        mesh.gameObject.SetActive(false);
+                        continue;
+                    }
                     dynamicShardCount++;
                     var shard = mesh.transform;
                     shard.SetParent(null, true);
@@ -208,23 +249,24 @@ namespace HowToVibeCoder.EnvironmentFX
                     body.mass = Mathf.Clamp(Mathf.Abs(size.x * size.y * size.z) * 1250f, .025f, 3f);
                     float spin = Mathf.Lerp(4.5f, 1.3f, Mathf.InverseLerp(.08f, .85f, size.magnitude));
                     body.maxAngularVelocity = 16f;
-                    Vector3 offset = shard.position - hitWorldPoint;
+                    Vector3 offset = shard.TransformPoint(mesh.sharedMesh.bounds.center) - hitWorldPoint;
                     var outward = offset.normalized;
                     if (outward.sqrMagnitude < 0.001f) outward = dir;
                     // The impact punches through locally; the far edge falls close to the frame.
                     float shardImpulse = impulse * Mathf.Lerp(1f, 0.23f, Mathf.InverseLerp(0.12f, 1.6f, offset.magnitude));
                     Vector3 scatter = outward * 0.75f + dir * 1.15f + Vector3.up * UnityEngine.Random.Range(0.18f, 0.55f);
                     body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
-                    body.AddTorque(UnityEngine.Random.onUnitSphere * (shardImpulse * spin), ForceMode.VelocityChange);
+                    Vector3 tumble = Vector3.Cross(outward, dir) + UnityEngine.Random.onUnitSphere * .45f;
+                    body.angularVelocity = Vector3.ClampMagnitude(tumble * (shardImpulse * spin), body.maxAngularVelocity);
                     if (Application.isPlaying)
                         RetireShard(body);
                 }
             }
 
-            // Always spawn extra juicy physical shards if Fracture mesh wasn't authored on this panel
+            // Fill sparse or missing authored fractures without duplicating their pieces.
             if (dynamicShardCount < 6 && Application.isPlaying)
             {
-                SpawnProceduralGlassShards(hitWorldPoint, dir, impulse, glassMat);
+                SpawnProceduralGlassShards(hitWorldPoint, dir, impulse, glassMat, 14 - dynamicShardCount);
             }
 
             var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
@@ -238,13 +280,23 @@ namespace HowToVibeCoder.EnvironmentFX
             EmitGlints(hitWorldPoint, dir, glassMat, true);
         }
 
-        private static void EmitGlints(Vector3 point, Vector3 direction, Material glassMat, bool shattered)
+        private void PlaceInPanelScene(GameObject effect)
+        {
+            var scene = gameObject.scene;
+            if (scene.IsValid() && scene.isLoaded && scene != effect.scene)
+                SceneManager.MoveGameObjectToScene(effect, scene);
+        }
+
+        private void EmitGlints(Vector3 point, Vector3 direction, Material glassMat, bool shattered)
         {
             var burst = new GameObject("Glass glints").AddComponent<ParticleSystem>();
+            PlaceInPanelScene(burst.gameObject);
             burst.transform.SetPositionAndRotation(point, Quaternion.FromToRotation(Vector3.forward, direction));
             burst.Stop();
             var main = burst.main;
             main.loop = false;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.maxParticles = shattered ? 24 : 6;
             main.duration = 0.1f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.72f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.016f, 0.048f);
@@ -264,15 +316,17 @@ namespace HowToVibeCoder.EnvironmentFX
             }
             burst.Play();
             burst.Emit(shattered ? 24 : 6);
+            if (Application.isPlaying) Destroy(burst.gameObject, 1f);
         }
 
-        private void SpawnProceduralGlassShards(Vector3 hitWorldPoint, Vector3 dir, float impulse, Material glassMat)
+        private void SpawnProceduralGlassShards(Vector3 hitWorldPoint, Vector3 dir, float impulse, Material glassMat, int count)
         {
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < count; i++)
             {
                 var shardGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                PlaceInPanelScene(shardGo);
                 shardGo.name = $"GlassShard_{i}";
-                Vector3 jitter = UnityEngine.Random.insideUnitSphere * 0.35f;
+                Vector3 jitter = Vector3.ProjectOnPlane(UnityEngine.Random.insideUnitSphere, dir) * 0.32f;
                 shardGo.transform.position = hitWorldPoint + jitter;
                 shardGo.transform.rotation = UnityEngine.Random.rotation;
                 shardGo.transform.localScale = new Vector3(
@@ -284,11 +338,13 @@ namespace HowToVibeCoder.EnvironmentFX
                 if (rend != null && glassMat != null) rend.sharedMaterial = glassMat;
 
                 var body = shardGo.AddComponent<Rigidbody>();
-                body.mass = 0.12f;
+                Vector3 sliver = shardGo.transform.localScale;
+                body.mass = sliver.x * sliver.y * sliver.z * 1250f;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 Vector3 vel = (dir * UnityEngine.Random.Range(0.8f, 1.4f) + jitter.normalized * 0.65f + Vector3.up * UnityEngine.Random.Range(0.2f, 0.7f)) * (impulse * 0.85f);
                 body.AddForce(vel, ForceMode.VelocityChange);
-                body.AddTorque(UnityEngine.Random.insideUnitSphere * 16f, ForceMode.VelocityChange);
+                body.maxAngularVelocity = 18f;
+                body.angularVelocity = UnityEngine.Random.onUnitSphere * Mathf.Lerp(17f, 7f, Mathf.InverseLerp(.06f, .16f, sliver.x));
 
                 RetireShard(body);
             }
@@ -296,6 +352,15 @@ namespace HowToVibeCoder.EnvironmentFX
 
         private void RetireShard(Rigidbody body)
         {
+            // A blast can break several panels in one frame. Give the newest impact its share.
+            while (liveShards.Count > 0 && !liveShards.Peek()) liveShards.Dequeue();
+            if (liveShards.Count >= MaxLiveShards)
+            {
+                var oldest = liveShards.Dequeue();
+                oldest.SetActive(false);
+                Destroy(oldest);
+            }
+            liveShards.Enqueue(body.gameObject);
             // Only the visual shrinks. Both deadlines survive deactivation of the panel.
             foreach (var col in body.GetComponentsInChildren<Collider>())
                 Destroy(col, ShardHoldTime);
