@@ -19,6 +19,7 @@ namespace HowToVibeCoder.Core
             public RawImage Image;
             public string Key;
             public Texture OrigRu;
+            public Texture Applied;
         }
 
         private struct MatEntry
@@ -39,9 +40,11 @@ namespace HowToVibeCoder.Core
             public TMPro.TextMeshPro Plate;
             public TMPro.TMP_FontAsset PlateFont;
             public string OrigText;
+            public string AppliedText;
             public Font OrigFont;
             public float AuthoredSize;
             public MeshRenderer MeshRenderer;
+            public Material OrigMeshMaterial;
             public Vector2 AuthoredMeshBounds;
         }
 
@@ -49,7 +52,7 @@ namespace HowToVibeCoder.Core
         private readonly List<MatEntry> _mats = new List<MatEntry>();
         private readonly List<WorldTextEntry> _texts = new List<WorldTextEntry>();
         private readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
-        private readonly List<Texture2D> _correctedPrints = new List<Texture2D>();
+        private readonly List<Texture2D> _ownedTextures = new List<Texture2D>();
         private static TMPro.TMP_FontAsset _chinesePlateFont;
         private readonly List<GameObject> _entranceLetters = new List<GameObject>();
         private readonly List<bool> _entranceLetterStates = new List<bool>();
@@ -213,7 +216,11 @@ namespace HowToVibeCoder.Core
 
         public static WorldSignLocalizer EnsureInScene()
         {
-            if (Instance != null) { Instance.InitializeAndApply(); return Instance; }
+            if (Instance != null)
+            {
+                if (!Instance._scanned) Instance.InitializeAndApply();
+                return Instance;
+            }
             var existing = FindFirstObjectByType<WorldSignLocalizer>();
             if (existing != null)
             {
@@ -231,7 +238,9 @@ namespace HowToVibeCoder.Core
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                // Authored floors put this component on the shared GameSystems host.
+                enabled = false;
+                Destroy(this);
                 return;
             }
             Instance = this;
@@ -239,23 +248,48 @@ namespace HowToVibeCoder.Core
 
         private void OnEnable()
         {
-            LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
-            LocalizationDB.OnLanguageChanged += HandleLanguageChanged;
+            LocalizationDB.OnLanguageChanged -= ApplyLanguage;
+            LocalizationDB.OnLanguageChanged += ApplyLanguage;
+            if (_scanned) InitializeAndApply();
         }
 
         private void OnDisable()
         {
-            LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
+            LocalizationDB.OnLanguageChanged -= ApplyLanguage;
         }
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (_entranceRail) _entranceRail.SetActive(_entranceRailState);
             for (int i = 0; i < _entranceLetters.Count; i++)
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(_entranceLetterStates[i]);
             foreach (var layer in _entranceLocalizedLayers)
-                if (layer) { if (Application.isPlaying) Destroy(layer.gameObject); else DestroyImmediate(layer.gameObject); }
-            if (_entranceFontMaterial) { if (Application.isPlaying) Destroy(_entranceFontMaterial); else DestroyImmediate(_entranceFontMaterial); }
+                if (layer) DestroyOwned(layer.gameObject);
+            DestroyOwned(_entranceFontMaterial);
+            // A replacement localizer must read authored text, not the previous translation.
+            foreach (var entry in _texts)
+            {
+                if (entry.Plate && entry.Plate.text == entry.AppliedText)
+                {
+                    entry.Plate.font = entry.PlateFont;
+                    entry.Plate.text = entry.OrigText;
+                    if (!entry.Plate.enableAutoSizing) entry.Plate.fontSize = entry.AuthoredSize;
+                }
+                if (entry.UiText && entry.UiText.text == entry.AppliedText)
+                {
+                    entry.UiText.font = entry.OrigFont;
+                    entry.UiText.text = entry.OrigText;
+                    if (!entry.UiText.resizeTextForBestFit) entry.UiText.fontSize = (int)entry.AuthoredSize;
+                }
+                if (entry.MeshText && entry.MeshText.text == entry.AppliedText)
+                {
+                    entry.MeshText.font = entry.OrigFont;
+                    entry.MeshText.text = entry.OrigText;
+                    entry.MeshText.characterSize = entry.AuthoredSize;
+                    if (entry.MeshRenderer) entry.MeshRenderer.sharedMaterial = entry.OrigMeshMaterial;
+                }
+            }
             // Component removal must not leave renderers pointing at destroyed copies.
             var owned = new HashSet<Material>(_localizedMaterialCopies.Values);
             foreach (var binding in _originalSignBindings)
@@ -270,13 +304,18 @@ namespace HowToVibeCoder.Core
             }
             _originalSignBindings.Clear();
             foreach (var material in owned)
-                if (material) { if (Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
+                DestroyOwned(material);
             _localizedMaterialCopies.Clear();
             foreach (var decal in _decals)
-                if (decal.Image && _correctedPrints.Contains(decal.Image.texture as Texture2D))
+                if (decal.Image && decal.Image.texture == decal.Applied)
                     decal.Image.texture = decal.OrigRu;
-            foreach (var print in _correctedPrints)
-                if (Application.isPlaying) Destroy(print); else DestroyImmediate(print);
+            foreach (var texture in _ownedTextures) DestroyOwned(texture);
+        }
+
+        private static void DestroyOwned(UnityEngine.Object obj)
+        {
+            if (!obj) return;
+            if (Application.isPlaying) Destroy(obj); else DestroyImmediate(obj);
         }
 
         private static bool MatchesGlbSignRule(string token, string key, string materialName, string textureName, string sceneName)
@@ -296,22 +335,7 @@ namespace HowToVibeCoder.Core
 
         public void InitializeAndApply()
         {
-            if (!_scanned)
-            {
-                ScanSceneSigns();
-                _scanned = true;
-            }
             ApplyLanguage(LocalizationDB.CurrentLanguage);
-        }
-
-        private void HandleLanguageChanged(string lang)
-        {
-            if (!_scanned)
-            {
-                ScanSceneSigns();
-                _scanned = true;
-            }
-            ApplyLanguage(lang);
         }
 
         private void ScanSceneSigns()
@@ -375,7 +399,8 @@ namespace HowToVibeCoder.Core
                 _texts.Add(new WorldTextEntry
                 {
                     MeshText = tm, OrigText = tm.text, OrigFont = tm.font, AuthoredSize = tm.characterSize,
-                    MeshRenderer = renderer, AuthoredMeshBounds = renderer ? (Vector2)renderer.localBounds.size : Vector2.zero
+                    MeshRenderer = renderer, OrigMeshMaterial = renderer ? renderer.sharedMaterial : null,
+                    AuthoredMeshBounds = renderer ? (Vector2)renderer.localBounds.size : Vector2.zero
                 });
             }
 
@@ -426,7 +451,7 @@ namespace HowToVibeCoder.Core
                 for (int m = 0; m < mats.Length; m++)
                 {
                     var mat = mats[m];
-                    if (mat == null) continue;
+                    if (mat == null || !mat.shader) continue;
                     if (_localizedMaterialCopies.TryGetValue(mat, out var existingCopy))
                     {
                         if (!_originalSignBindings.ContainsKey(rend))
@@ -499,6 +524,7 @@ namespace HowToVibeCoder.Core
             // These labels contain live status/nicknames and localize themselves.
             // Caching them as physical signs would restore stale text and the wrong font role.
             return text.GetComponentInParent<HowToVibeCoder.Entities.VibeCoderNPC>(true) != null ||
+                   text.GetComponentInParent<HowToVibeCoder.Soul.InternDroneCompanion>(true) != null ||
                    text.GetComponentInParent<HowToVibeCoder.Coop.RemotePartnerAvatar>(true) != null;
         }
 
@@ -506,13 +532,27 @@ namespace HowToVibeCoder.Core
         {
             string fileName = key + suffix;
             if (_texCache.TryGetValue(fileName, out var cached) && cached != null) return cached;
-            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("Decals", fileName);
+            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("Decals", fileName, out bool ownsTexture);
             if (!tex) return null;
+            if (ownsTexture) _ownedTextures.Add(tex);
             if ((key == "vending_plaque" || key == "vending_snacks" || key == "review_f1_poster" || key == "decal_poster_option")
                 && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
-                tex = CorrectLegacyPrint(tex, key, suffix);
-                _correctedPrints.Add(tex);
+                try
+                {
+                    var print = CorrectLegacyPrint(tex, key, suffix);
+                    if (ownsTexture)
+                    {
+                        _ownedTextures.Remove(tex);
+                        DestroyOwned(tex);
+                    }
+                    tex = print;
+                    _ownedTextures.Add(print);
+                }
+                catch (UnityException ex)
+                {
+                    Debug.LogWarning($"[WorldSignLocalizer] Using uncorrected {fileName}: {ex.Message}");
+                }
             }
             _texCache[fileName] = tex;
             return tex;
@@ -527,12 +567,14 @@ namespace HowToVibeCoder.Core
             bool oldSrgbWrite = GL.sRGBWrite;
             var descriptor = new RenderTextureDescriptor(source.width, source.height,
                 UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB, 0);
-            var staging = RenderTexture.GetTemporary(descriptor);
-            descriptor.useMipMap = source.mipmapCount > 1;
-            descriptor.autoGenerateMips = false;
-            var corrected = RenderTexture.GetTemporary(descriptor);
+            RenderTexture staging = null, corrected = null;
+            Texture2D print = null;
             try
             {
+                staging = RenderTexture.GetTemporary(descriptor);
+                descriptor.useMipMap = source.mipmapCount > 1;
+                descriptor.autoGenerateMips = false;
+                corrected = RenderTexture.GetTemporary(descriptor);
                 GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
                 Graphics.Blit(source, staging);
                 Graphics.CopyTexture(staging, 0, 0, corrected, 0, 0);
@@ -569,7 +611,7 @@ namespace HowToVibeCoder.Core
                         break;
                 }
                 if (descriptor.useMipMap) corrected.GenerateMips();
-                var print = new Texture2D(source.width, source.height, TextureFormat.RGBA32, descriptor.useMipMap)
+                print = new Texture2D(source.width, source.height, TextureFormat.RGBA32, descriptor.useMipMap)
                 {
                     name = source.name, filterMode = source.filterMode, anisoLevel = source.anisoLevel,
                     wrapMode = source.wrapMode, mipMapBias = source.mipMapBias,
@@ -579,17 +621,27 @@ namespace HowToVibeCoder.Core
                 Graphics.CopyTexture(corrected, print);
                 return print;
             }
+            catch
+            {
+                DestroyOwned(print);
+                throw;
+            }
             finally
             {
                 RenderTexture.active = oldTarget;
                 GL.sRGBWrite = oldSrgbWrite;
-                RenderTexture.ReleaseTemporary(corrected);
-                RenderTexture.ReleaseTemporary(staging);
+                if (corrected) RenderTexture.ReleaseTemporary(corrected);
+                if (staging) RenderTexture.ReleaseTemporary(staging);
             }
         }
 
         public void ApplyLanguage(string lang)
         {
+            if (!_scanned)
+            {
+                ScanSceneSigns();
+                _scanned = true;
+            }
             LocalizationDB.EnsureInitialized();
             lang = LocalizationDB.ResolveLanguage(lang);
             bool isEn = lang == LocalizationDB.LangEn;
@@ -597,7 +649,8 @@ namespace HowToVibeCoder.Core
             string suffix = isZh ? "_zh.png" : (isEn ? "_en.png" : "_ru.png");
 
             Font worldBodyFont = LocalizationDB.GetWorldFont(lang);
-            bool localizedEntrance = isEn || isZh;
+            Material fontMaterial = worldBodyFont ? worldBodyFont.material : null;
+            bool localizedEntrance = (isEn || isZh) && fontMaterial && fontMaterial.shader;
             if (_entranceRail) _entranceRail.SetActive(false);
             for (int i = 0; i < _entranceLetters.Count; i++)
                 if (_entranceLetters[i]) _entranceLetters[i].SetActive(!localizedEntrance && _entranceLetterStates[i]);
@@ -610,15 +663,15 @@ namespace HowToVibeCoder.Core
                 text.characterSize = isZh ? 0.035f : 0.031f;
                 text.text = isZh ? "熵能" : "ENTROPIC";
                 var renderer = text.GetComponent<MeshRenderer>();
-                if (renderer && text.font)
+                if (renderer)
                 {
-                    var shader = Shader.Find("HowToVibeCoder/WorldFontDepth");
-                    if (shader != null)
+                    if (!_entranceFontMaterial)
                     {
-                        if (!_entranceFontMaterial) _entranceFontMaterial = new Material(shader);
-                        _entranceFontMaterial.mainTexture = text.font.material.mainTexture;
-                        renderer.sharedMaterial = _entranceFontMaterial;
+                        var shader = Shader.Find("HowToVibeCoder/WorldFontDepth");
+                        if (shader && shader.isSupported) _entranceFontMaterial = new Material(shader);
                     }
+                    if (_entranceFontMaterial) _entranceFontMaterial.mainTexture = fontMaterial.mainTexture;
+                    renderer.sharedMaterial = _entranceFontMaterial ? _entranceFontMaterial : fontMaterial;
                 }
             }
 
@@ -630,22 +683,25 @@ namespace HowToVibeCoder.Core
                 // Authored typography variants also cover RU; keep original art as a
                 // fallback when a surface has no localized replacement.
                 var loc = LoadDecalTex(d.Key, suffix);
-                d.Image.texture = loc != null ? loc : d.OrigRu;
+                d.Applied = loc != null ? loc : d.OrigRu;
+                d.Image.texture = d.Applied;
+                _decals[i] = d;
             }
 
             // 2. Swap 3D GLB sign materials (KYC hologram, barricade shield, protest placards)
             for (int i = 0; i < _mats.Count; i++)
             {
                 var me = _mats[i];
-                if (me.Mat == null) continue;
+                if (me.Mat == null || !me.Mat.shader) continue;
                 // Explicit variants take precedence in every language, including the
                 // source language of embedded GLB artwork. Geometry remains untouched.
                 Texture2D locTex = LoadDecalTex(me.BaseKey, suffix);
-                Texture2D locEmTex = LoadDecalTex(me.BaseKey + "_em", suffix) ?? locTex;
                 for (int p = 0; p < me.BaseProps.Length; p++)
                 {
                     me.Mat.SetTexture(me.BaseProps[p], (locTex != null) ? (Texture)locTex : me.OrigBaseTexs[p]);
                 }
+                if (me.EmissiveProps.Length == 0) continue;
+                Texture2D locEmTex = LoadDecalTex(me.BaseKey + "_em", suffix) ?? locTex;
                 for (int p = 0; p < me.EmissiveProps.Length; p++)
                 {
                     me.Mat.SetTexture(me.EmissiveProps[p], (locEmTex != null) ? (Texture)locEmTex : me.OrigEmissiveTexs[p]);
@@ -657,6 +713,8 @@ namespace HowToVibeCoder.Core
             {
                 var te = _texts[i];
                 string translated = TranslateWorldString(te.OrigText, lang);
+                te.AppliedText = translated;
+                _texts[i] = te;
                 bool fitTranslation = isEn || isZh || translated != te.OrigText;
                 if (te.Plate)
                 {
