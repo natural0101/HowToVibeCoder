@@ -21,9 +21,12 @@ namespace HowToVibeCoder.Floor2
     {
         public readonly string Activity;public readonly OfficePoint Position,LookAt;public readonly float Seconds;
         public OfficeStop(string activity,float x,float z,float lookX,float lookZ,float seconds){Activity=activity;Position=new OfficePoint(x,z);LookAt=new OfficePoint(lookX,lookZ);Seconds=seconds;}
+        public bool IsOccupiedBy(OfficePoint employee) => Position.DistanceSquared(employee) <= .20f * .20f;
     }
     internal sealed class Floor2OfficeRoutine
     {
+        public const float VisitorNoticeDistance = 16f;
+        public const float VisitorResetDistance = 18f;
         public readonly OfficeArea Area;
         public readonly OfficeStop[] Stops;
         public readonly float AttentionSeconds;

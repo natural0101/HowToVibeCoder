@@ -23,6 +23,7 @@ namespace HowToVibeCoder.Floor2
         private Vector3 _aim;
         private Vector3 _lastSeenPlayer;
         private float _attentionRemaining;
+        private bool _acknowledgedVisitor;
         private Vector3? _counterOrigin;
         private Quaternion _visualRest;
         private Vector3 _recoilAxis;
@@ -75,22 +76,31 @@ namespace HowToVibeCoder.Floor2
                 FollowOfficeRoute(_lure, Role == Floor2EmployeeRole.CatTeamLead ? 3.8f : 2f, dt, true);
                 return;
             }
-            bool visible = ClearSight(player.transform.position + Vector3.up, player.transform);
+            if (distance > Floor2OfficeRoutine.VisitorResetDistance) _acknowledgedVisitor = false;
+            bool visible = distance <= Floor2OfficeRoutine.VisitorNoticeDistance &&
+                ClearSight(player.transform.position + Vector3.up, player.transform);
             if (!Floor2OfficeRoutine.CanEngage(distance, visible))
             {
-                // Watch the last visible spot, never the player's new position behind glass.
                 _windup = 0f; _attack = Mathf.Max(_attack, 1f);
+                // A settled employee looks up once per approach, then resumes the same task.
+                if (visible && !_acknowledgedVisitor && _routine.AttentionSeconds > 0f &&
+                    _routine.Stops[_officeStop].IsOccupiedBy(Point(transform.position)))
+                {
+                    _acknowledgedVisitor = true;
+                    _attentionRemaining = _routine.AttentionSeconds;
+                }
                 if (_attentionRemaining > 0f)
                 {
                     _attentionRemaining -= dt;
-                    OfficeActivity = "Watching last contact";
+                    if (visible) _lastSeenPlayer = player.transform.position;
+                    OfficeActivity = visible ? "Watching visitor" : "Watching last contact";
                     FacePoint(_lastSeenPlayer, 4f, dt);
                     return;
                 }
                 TickOfficeRoutine(dt); return;
             }
             OfficeActivity = "Encounter"; _route = null; _repathWait = 0f;
-            _officeWait = _routine.Stops[_officeStop].Seconds;
+            _acknowledgedVisitor = true;
             _lastSeenPlayer = player.transform.position;
             _attentionRemaining = _routine.AttentionSeconds;
             FacePoint(_lastSeenPlayer, 5f, dt);
@@ -156,6 +166,7 @@ namespace HowToVibeCoder.Floor2
         private void ResetOfficeRoutine()
         {
             _routine = Floor2OfficeRoutine.ForRole((int)Role); _officeStop = 0;
+            _acknowledgedVisitor = false;
             _officeWait = _routine.Stops[0].Seconds; _route = null; _routeStep = 0; _repathWait = 0;
             OfficeActivity = _routine.Stops[0].Activity;
         }
@@ -163,7 +174,7 @@ namespace HowToVibeCoder.Floor2
         {
             if (_routine == null) ResetOfficeRoutine();
             var stop = _routine.Stops[_officeStop]; OfficeActivity = stop.Activity;
-            if (Point(transform.position).DistanceSquared(stop.Position) > .20f * .20f)
+            if (!stop.IsOccupiedBy(Point(transform.position)))
             { FollowOfficeRoute(World(stop.Position), .8f, dt, false); return; }
             _route = null;
             FacePoint(World(stop.LookAt), 2.5f, dt);
