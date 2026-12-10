@@ -39,13 +39,17 @@ namespace HowToVibeCoder.Floor4
         public bool FloorFinished => Finished;
         public Vector3 RespawnPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0, .05f, 20);
         public bool ReadyForBoss => LeaksSealed && IdentityVerified && (LaserMask & 7) == 7;
-        public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 4 закрыт. Акт сохранён.", "Floor 4 cleared. Report recorded.")
-            : Boss && Boss.Defeated ? (Verdict == 0 ? LocalizationDB.T("Вернись к Виктории: выбери судьбу архива NDA и подпиши акт.", "Return to Viktoria: decide the NDA archive's fate and sign the report.") : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
+        public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 4 закрыт. Акт подписан.", "Floor 4 cleared. Report signed.", "第 4 层已通关。报告已签署。")
+            : Boss && Boss.Defeated ? (Verdict == 0 ? VerdictObjective : LocalizationDB.T("Акт подписан. Открой аварийный выход у северного лифта.", "Report signed. Open the emergency exit by the north lift.", "报告已签署。打开北侧电梯旁的紧急出口。"))
             : BossActive ? Boss.Hint
-            : !Briefed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
+            : !Briefed && !LeaksSealed ? LocalizationDB.T("Найди Викторию у биометрического шлюза.", "Find Viktoria by the biometric checkpoint.")
             : ReadyForBoss ? LocalizationDB.T("Утечки закрыты, личность подтверждена, сеть отключена. Открой архив NDA.", "Leaks sealed, identity verified, network disabled. Open the NDA archive.")
             : !LeaksSealed ? FormatObjective(LocalizationDB.T("Журналы аудита {0}/3. Сравни улики и выбери причину утечки у Виктории.", "Audit logs {0}/3. Compare the evidence and identify the leak at Viktoria's desk.", "审计日志 {0}/3。比较证据，在维多利亚的桌旁判断泄漏原因。"), AuditCount)
+            : !IdentityVerified && (KeyMask & 3) == 3 ? LocalizationDB.T("Оба биоключа у тебя. Пройди полиграф.", "You have both biometric keys. Complete the polygraph.", "你已拿到两枚生物密钥。去完成测谎测试。")
             : FormatObjective(LocalizationDB.T("Биоключи: {0}/2   Лазерные узлы: {1}/3", "Biometric keys: {0}/2   Laser nodes: {1}/3", "生物密钥：{0}/2   激光节点：{1}/3"), (KeyMask & 1) + ((KeyMask >> 1) & 1), (LaserMask & 1) + ((LaserMask >> 1) & 1) + ((LaserMask >> 2) & 1));
+        private static string VerdictObjective => LocalizationDB.T("Подпиши акт на одной из двух стоек у аварийного выхода: опечатай архив NDA или передай его на аудит.",
+            "Sign the report at either desk by the emergency exit: seal the NDA archive or release it for audit.",
+            "到紧急出口旁的两张桌子中选择一张签署报告：封存 NDA 档案或将其移交审计。");
         private string FormatObjective(string template, int first, int second = -1)
         {
             var key = (template, first, second);
@@ -235,7 +239,8 @@ namespace HowToVibeCoder.Floor4
         {
             var audio = StudioAudioSystem.Instance;
             if (audio) audio.PlayMusic(MusicTrack.Office90s);
-            Banner("Хранитель обезврежен. Виктория ждёт решение по архиву и акт.", "Warden neutralized. Viktoria awaits the archive decision and report.");
+            var game = GameStateManager.Instance;
+            if (game) game.RequestBanner(VerdictObjective, 5f);
         }
         public void SignVerdict(int choice)
         {
@@ -254,10 +259,11 @@ namespace HowToVibeCoder.Floor4
         }
         public void CompleteFloor()
         {
-            if (!Boss || !Boss.Defeated || Verdict == 0)
-            { Banner("Сначала обезвредь Хранителя и подпиши акт архива у Виктории.", "Defeat the Warden and sign Viktoria's archive report first."); return; }
             var g = GameStateManager.Instance;
             if (!g) return;
+            if (!Boss || !Boss.Defeated)
+            { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
+            if (Verdict == 0) { g.RequestBanner(VerdictObjective, 5f); return; }
             bool firstCompletion = !Finished;
             Finished = true;
             bool saved = GameSaveSystem.SaveNow();
@@ -298,8 +304,10 @@ namespace HowToVibeCoder.Floor4
             if (!this || string.IsNullOrWhiteSpace(json)) return;
             var data = JsonUtility.FromJson<Save>(json);
             if (data == null) return;
-            Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified; Finished = data.Finished;
-            FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7; Verdict = data.Verdict;
+            Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified;
+            FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7;
+            Verdict = data.Verdict is 1 or 2 ? data.Verdict : 0;
+            Finished = data.Finished && Verdict != 0;
             AuditMask = data.FlowVersion >= 2 ? data.AuditMask & 7 : LeaksSealed ? 7 : (1 << FrogsDelivered) - 1;
             EvidenceChoice = data.FlowVersion >= 2 ? data.EvidenceChoice : LeaksSealed ? 2 : 0;
             if (Boss) Boss.RestoreState(data.Boss);
