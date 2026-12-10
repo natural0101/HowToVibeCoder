@@ -108,6 +108,8 @@ namespace HowToVibeCoder.Floor3
         }
         private void Update()
         {
+            if (Boss && Boss.ShaftHatch)
+                Boss.ShaftHatch.SetUnlocked(ReadyForBoss && !Boss.Active && !Boss.Defeated);
             var gsm = GameStateManager.Instance;
             if (!gsm || gsm.CurrentScreen != GameScreen.Playing) return;
             if (!Finished) Elapsed += Time.deltaTime;
