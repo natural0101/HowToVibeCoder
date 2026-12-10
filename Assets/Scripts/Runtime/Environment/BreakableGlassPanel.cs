@@ -12,6 +12,8 @@ namespace HowToVibeCoder.EnvironmentFX
         public AudioClip ShatterSound;
         public float MaxHealth = 22f;
 
+        private const float ShardHoldTime = 3.8f;
+        private const float ShardShrinkTime = 0.4f;
         private float _health;
         private bool broken;
 
@@ -96,10 +98,7 @@ namespace HowToVibeCoder.EnvironmentFX
                     body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
                     body.AddTorque(UnityEngine.Random.insideUnitSphere * (shardImpulse * 3.2f), ForceMode.VelocityChange);
                     if (Application.isPlaying)
-                    {
-                        Destroy(shard.gameObject, 8f);
-                        StartCoroutine(Retire(shard));
-                    }
+                        RetireShard(shard);
                 }
             }
 
@@ -172,20 +171,27 @@ namespace HowToVibeCoder.EnvironmentFX
                 body.AddForce(vel, ForceMode.VelocityChange);
                 body.AddTorque(UnityEngine.Random.insideUnitSphere * 16f, ForceMode.VelocityChange);
 
-                Destroy(shardGo, 4.5f);
-                StartCoroutine(Retire(shardGo.transform));
+                RetireShard(shardGo.transform);
             }
         }
 
-        static IEnumerator Retire(Transform shard)
+        private void RetireShard(Transform shard)
         {
-            yield return new WaitForSeconds(3.8f);
+            // Detached bodies must expire even if disabling the panel stops its coroutine.
+            Destroy(shard.gameObject, ShardHoldTime + ShardShrinkTime);
+            if (gameObject.activeInHierarchy)
+                StartCoroutine(ShrinkShard(shard));
+        }
+
+        private static IEnumerator ShrinkShard(Transform shard)
+        {
+            yield return new WaitForSeconds(ShardHoldTime);
             if (!shard) yield break;
             var size = shard.localScale;
-            for (float t = 0; t < .4f; t += Time.deltaTime)
+            for (float t = 0; t < ShardShrinkTime; t += Time.deltaTime)
             {
                 if (!shard) yield break;
-                shard.localScale = size * Mathf.Max(.01f, 1f - t / .4f);
+                shard.localScale = size * Mathf.Max(.01f, 1f - t / ShardShrinkTime);
                 yield return null;
             }
         }

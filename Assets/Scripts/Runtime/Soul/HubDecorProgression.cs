@@ -398,12 +398,12 @@ namespace HowToVibeCoder.Soul
 
         private void RefreshRerollLight()
         {
-            if (_rerollGlass == null) return;
             bool ready = FreeSlotRerollsRemaining > 0;
+            if (_neonLight != null) _neonLight.enabled = ready;
+            if (_rerollGlass == null) return;
             _rerollGlass.color = ready ? RerollPink : new Color(0.20f, 0.10f, 0.16f);
             if (_rerollGlass.HasProperty("_EmissionColor"))
                 _rerollGlass.SetColor("_EmissionColor", ready ? RerollPink * 2.5f : Color.black);
-            _neonLight.enabled = ready;
         }
 
         private void BuildWallCarpet(Transform parent)
@@ -444,12 +444,15 @@ namespace HowToVibeCoder.Soul
             root.transform.localPosition = new Vector3(-2.45f, 0.95f, -0.45f);
 
             Material stand = CreateUrpLitMaterial(new Color(0.16f, 0.17f, 0.20f), 0.4f, 0.5f);
-            Material water = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.09f, 0.35f, 0.40f, 0.22f));
-            _ownedMaterials.Add(water);
             Material goldBug = CreateUrpLitMaterial(new Color(1f, 0.82f, 0.18f), 0.85f, 0.9f, new Color(1f, 0.74f, 0.12f) * 1.8f);
 
             CreatePart("AquariumStand", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.48f, 0f), new Vector3(0.92f, 0.94f, 0.46f), Quaternion.identity, stand);
-            CreatePart("TankWater", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.84f, 0.46f, 0.38f), Quaternion.identity, water);
+            if (RuntimeModelLoader.UrpParticleShader != null)
+            {
+                Material water = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.09f, 0.35f, 0.40f, 0.22f));
+                _ownedMaterials.Add(water);
+                CreatePart("TankWater", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.84f, 0.46f, 0.38f), Quaternion.identity, water);
+            }
             CreatePart("TankHood", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.47f, 0f), new Vector3(0.88f, 0.04f, 0.42f), Quaternion.identity, stand);
 
             var bugPivot = new GameObject("GoldenBugPivot");
@@ -581,6 +584,7 @@ namespace HowToVibeCoder.Soul
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
 
             var mat = new Material(shader);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);

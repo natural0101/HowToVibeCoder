@@ -27,7 +27,8 @@ namespace HowToVibeCoder.Narrative
         bool ReferencesValid => Portal && LeftLeaf && RightLeaf && LeftLeaf.parent==RightLeaf.parent
             && LeftLeaf.GetComponentInChildren<Collider>() && RightLeaf.GetComponentInChildren<Collider>()
             && Travel>=1.2f && OpenDuration>0f;
-        public string Prompt => phase==Phase.Dialogue || phase==Phase.Opening
+        public string Prompt => phase == Phase.Complete || (Director && Director.Finished) ? string.Empty
+            : phase==Phase.Dialogue || phase==Phase.Opening
             ? LocalizationDB.T("[E] Пропустить разговор и выйти", "[E] Skip conversation and leave", "[E] 跳过对话并离开")
             : phase==Phase.Open ? LocalizationDB.T("[E] Выйти из башни", "[E] Leave the tower", "[E] 离开大楼")
             : !Eligible ? LocalizationDB.T("[E] Проверить блокировку выхода", "[E] Check the exit lock", "[E] 检查出口门锁")
@@ -75,14 +76,20 @@ namespace HowToVibeCoder.Narrative
 
         public void RequestExit(Floor4Director currentDirector)
         {
-            if (!Director) Director=currentDirector;
-            var g=GameStateManager.Instance;
-            if (!g || g.CurrentScreen!=GameScreen.Playing || !Director || Director.Finished) return;
-            if (!Eligible) { Director.CompleteFloor(); return; }
-            if (!ReferencesValid) { Fallback("missing door references"); return; }
-            if (Time.unscaledTime-lastInteraction<.5f) return;
-            lastInteraction=Time.unscaledTime;
-            if (phase==Phase.Open) { passageRequested=true; return; }
+            if (!isActiveAndEnabled || phase == Phase.Complete) return;
+            if (!Director) Director = currentDirector;
+            var g = GameStateManager.Instance;
+            if (!g || g.CurrentScreen != GameScreen.Playing || !Director || Director.Finished) return;
+            if (Time.unscaledTime - lastInteraction < .5f) return;
+            lastInteraction = Time.unscaledTime;
+
+            if (!Eligible) { Director.CompleteFloor(); return; }
+            if (!ReferencesValid) { Fallback("missing door references"); return; }
+            if (phase == Phase.Open || (phase == Phase.Idle && TryRestoreOpenDoor(g)))
+            {
+                passageRequested = true;
+                return;
+            }
             if (phase==Phase.Dialogue || phase==Phase.Opening)
             {
                 // Explicit second interaction is accessible skip. Move visible leaves AND colliders.
