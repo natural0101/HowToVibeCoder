@@ -23,8 +23,8 @@ namespace HowToVibeCoder.Narrative
                 g.QueueBanner(RevisitLine(Floor2Director.Instance), CheckInDuration);
                 return;
             }
-            g.QueueBanner(LocalizationDB.T("Герой: А ты тоже отправишь меня оформлять заявку?", "Hero: Are you going to make me file a support ticket too?", "主角：你也要让我先提交工单吗？"),3.3f);
-            g.QueueBanner(LocalizationDB.T("Лун: Сначала разберёмся, что сломалось. Я останусь на связи.", "Long: Let’s find out what broke first. I’ll stay with you.", "龙：先看看哪里出了问题。我会一直在线。"),4f);
+            g.QueueBanner(LocalizationDB.T("Герой: «Для связи с драконом нажмите один»?", "Hero: For a dragon, press one?", "主角：想找龙，请按一？"),3.3f);
+            g.QueueBanner(LocalizationDB.T("Лун: Просто скажи, что сломалось. Я трубку не кладу.", "Long: Just tell me what broke. I’m not hanging up.", "龙：直接说哪儿坏了吧。我不挂。"),4f);
         }
         private static string RevisitLine(Floor2Director floor)
         {
@@ -37,9 +37,9 @@ namespace HowToVibeCoder.Narrative
                     "Long: It’s quiet without Max. The report’s by the north lift. It needs your signature, not mine.",
                     "龙：麦克斯不在，真安静。报告在北侧电梯旁，要你签字，我签可不算。");
             if (floor && floor.ReadyForDirector)
-                return LocalizationDB.T("Лун: Все три узла ответили. Ретро на питч-арене. Если Макс спросит, ты меня не видел.",
-                    "Long: All three systems answered. The retro’s in the pitch arena. If Max asks, you never saw me.",
-                    "龙：三个系统都有回应了。复盘会在路演场开。要是麦克斯问起，就说你没见过我。");
+                return LocalizationDB.T("Лун: Все три узла ответили. У Макса на питч-арене ретро. Не то, где ставят кассеты.",
+                    "Long: All three systems are up. Max has a retro in the pitch arena. Not the kind with mixtapes.",
+                    "龙：三个系统都恢复了。麦克斯在路演场等你开复盘会。复盘，不是放老唱片。");
             if (floor && (floor.CompletedNodes & 2) != 0)
                 return LocalizationDB.T("Лун: Я помню этих троих. Приятно снова видеть их имена в архиве.",
                     "Long: I remember those three. It’s good to see their names back in the archive.",

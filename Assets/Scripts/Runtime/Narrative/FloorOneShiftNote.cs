@@ -50,13 +50,13 @@ namespace HowToVibeCoder.Narrative
             if (!CanInteract()) return;
             string text = _isPrintout
                 ? LocalizationDB.T(
-                    "В лотке шесть копий заявки № 17. На верхней от руки:\n«Седьмую не печатай. Пришли механика. Вероника».",
-                    "Six copies of ticket #17 sit in the tray. On top, in pen:\n“Don't print a seventh. Send a mechanic. Veronika.”",
-                    "出纸盘里有六份 17 号工单。最上面那张手写着：\n“别印第七份了。派个维修工来。维罗妮卡”")
+                    "Шесть копий заявки № 17. На верхней от руки:\n«В 97-м механика вызывали по пейджеру. В 2026-м его тоже печатать? Вероника»",
+                    "Six copies of ticket #17. Scrawled on top:\n“In ’97 you paged a mechanic. In 2026 do I have to print one? Veronika”",
+                    "出纸盘里有六份17号工单。最上面那张手写着：\n“97年叫维修工靠呼机。2026年还得把维修工也打印出来？维罗妮卡”")
                 : LocalizationDB.T(
-                    "Заявка № 17\n08:42 — лифт встал. 08:43 — «Исправлено».\nНа полях — «Не исправлено. Идите по лестнице. В.»",
-                    "Ticket #17\n08:42: Lift stopped. 08:43: “Fixed.”\nIn the margin — “It isn't. Take the stairs. V.”",
-                    "17 号工单\n08:42：电梯停运。08:43：“已修复”。\n旁边有人写道：“没修好。请走楼梯。维。”");
+                    "Заявка № 17\n08:42 — лифт встал. 08:43 — бот: «Исправлено».\n«В облаке, может, и ездит. Здесь — по лестнице. В.»",
+                    "Ticket #17\n08:42: Lift stopped. 08:43: Bot says “Fixed.”\n“Maybe it runs in the cloud. Down here, take the stairs. V.”",
+                    "17号工单\n08:42：电梯停运。08:43：机器人回复“已修复”。\n“云端那台也许能坐。这儿请走楼梯。维。”");
             GameStateManager.Instance.RequestBanner(text, 7f);
         }
     }
