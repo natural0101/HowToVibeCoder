@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Floor3
         private float _cooldown;
         private Quaternion _closedRotation;
         private float _handleAngle, _ventStroke;
+        private bool _hiddenForFuse;
         private void Awake()
         {
             if (ValveHandle) _closedRotation = ValveHandle.localRotation;
@@ -34,24 +35,48 @@ namespace HowToVibeCoder.Floor3
             _handleAngle = angle;
             ValveHandle.localRotation = _closedRotation * Quaternion.AngleAxis(angle, Vector3.forward);
         }
-        public bool CanInteract() => Floor3Director.Instance && GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing && _cooldown <= 0;
-        public string GetPromptText() => Kind switch
+        public bool CanInteract()
         {
+            var director = Floor3Director.Instance;
+            var game = GameStateManager.Instance;
+            if (!isActiveAndEnabled || !director || !game || game.CurrentScreen != GameScreen.Playing || _cooldown > 0) return false;
+            return Kind switch
+            {
+                Floor3StationKind.GpuFuse => (uint)Index < 3u && (director.FuseMask & (1 << Index)) == 0,
+                Floor3StationKind.CryoValve => (uint)Index < 3u,
+                Floor3StationKind.BossStart => director.Boss && !director.Boss.Active && !director.Boss.Defeated && !(director.Arena && director.Arena.IsClosing),
+                _ => (uint)Kind <= (uint)Floor3StationKind.RackDiagnostics
+            };
+        }
+        public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
+        {
+            Floor3StationKind.UpgradeTerminal when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
             Floor3StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
             Floor3StationKind.Briefing => LocalizationDB.T("[E] Кристина: состояние GPU-фермы", "[E] Kristina: GPU farm status"),
-            Floor3StationKind.ExchangeFeed when Floor3Director.Instance && Floor3Director.Instance.FeedOnline =>
+            Floor3StationKind.ExchangeFeed when Floor3Director.Instance.FeedOnline =>
                 LocalizationDB.T("[E] Сверить котировку с фиксированным курсом", "[E] Compare the live quote with the fixed rate", "[E] 比较实时汇率与固定汇率"),
             Floor3StationKind.ExchangeFeed => LocalizationDB.T("[E] Подтвердить синхронизацию котировок", "[E] Confirm quote synchronization", "[E] 确认行情同步"),
             Floor3StationKind.RackDiagnostics => LocalizationDB.T("[E] Снять показания стойки GPU", "[E] Read GPU rack telemetry", "[E] 读取 GPU 机架遥测数据"),
             Floor3StationKind.GpuFuse => LocalizationDB.T("[E] Забрать GPU-предохранитель", "[E] Take GPU fuse"),
+            Floor3StationKind.PowerPanel when Floor3Director.Instance.PowerOnline => LocalizationDB.T("[E] Проверить порядок открытия клапанов", "[E] Check the valve sequence", "[E] 查看阀门开启顺序"),
             Floor3StationKind.PowerPanel => LocalizationDB.T("[E] Восстановить питание фермы", "[E] Restore farm power"),
+            Floor3StationKind.CryoValve when Floor3Director.Instance.BossActive => string.Format(LocalizationDB.T("[E] Стравить тепло через клапан {0}", "[E] Vent heat through valve {0}", "[E] 通过阀门 {0} 散热"), Index + 1),
+            Floor3StationKind.CryoValve when Floor3Director.Instance.CoolingMask == 7 =>
+                string.Format(LocalizationDB.T("[E] Проверить ход клапана {0}", "[E] Test valve {0}", "[E] 测试阀门 {0}"), Index + 1),
             Floor3StationKind.CryoValve => string.Format(LocalizationDB.T("[E] Открыть криоклапан {0}", "[E] Open cryo valve {0}", "[E] 打开冷却阀 {0}"), Index + 1),
+            Floor3StationKind.Coffee when Floor3Director.Instance.BossActive => LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor3StationKind.Coffee => LocalizationDB.T("[E] Энергетик: здоровье и кофе", "[E] Energy drink: health and coffee"),
+            Floor3StationKind.ToolSupply when GameStateManager.Instance.HasSolderingIron => LocalizationDB.T("[E] Проверить запас инструментов", "[E] Check tool supply", "[E] 查看工具库存"),
             Floor3StationKind.ToolSupply => LocalizationDB.T("[E] Взять сервисный паяльник", "[E] Take service soldering iron"),
             Floor3StationKind.BossStart => LocalizationDB.T("[E] Запустить ферму", "[E] Start the farm"),
+            Floor3StationKind.SettlementFixed or Floor3StationKind.SettlementMarket when Floor3Director.Instance.Verdict != 0 =>
+                LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
             Floor3StationKind.SettlementFixed => LocalizationDB.T("[E] Зафиксировать расчёт: $6000", "[E] Settle at fixed rate: $6000", "[E] 按固定汇率结算：$6000"),
-            Floor3StationKind.SettlementMarket => LocalizationDB.FormatT("[E] Рыночный расчёт: ×{0:0.00}", "[E] Market settlement: ×{0:0.00}", Floor3Director.Instance ? Floor3Director.Instance.TokenRate : 1f),
-            _ => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity")
+            Floor3StationKind.SettlementMarket => LocalizationDB.FormatT("[E] Рыночный расчёт: ×{0:0.00}", "[E] Market settlement: ×{0:0.00}", Floor3Director.Instance.TokenRate),
+            Floor3StationKind.Exit when Floor3Director.Instance.Verdict == 0 =>
+                LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
+            Floor3StationKind.Exit => LocalizationDB.T("[E] Лифт в отдел кибербезопасности", "[E] Lift to Cybersecurity"),
+            _ => string.Empty
         };
         public void Interact(GameObject interactor)
         {
@@ -80,7 +105,7 @@ namespace HowToVibeCoder.Floor3
                     GameStateManager.Instance.RequestBanner(RackReadout(d), 3f);
                     _cooldown = .5f;
                     break;
-                case Floor3StationKind.GpuFuse: if (d.CollectFuse(Index)) gameObject.SetActive(false); break;
+                case Floor3StationKind.GpuFuse: if (d.CollectFuse(Index)) RefreshConsumedState(); break;
                 case Floor3StationKind.PowerPanel: d.RepairPower(); break;
                 case Floor3StationKind.CryoValve: Vent(); break;
                 case Floor3StationKind.Coffee: 
@@ -89,7 +114,11 @@ namespace HowToVibeCoder.Floor3
                     if (GameStateManager.Instance) GameStateManager.Instance.CoffeeCharges = GameStateManager.Instance.MaxCoffeeCharges;
                     if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("coffee_sip");
                     _cooldown = 1; break;
-                case Floor3StationKind.ToolSupply: GameStateManager.Instance.OwnedWeaponsMask |= 1 << (int)WeaponType.SolderingIron; break;
+                case Floor3StationKind.ToolSupply:
+                    if (GameStateManager.Instance.HasSolderingIron)
+                        GameStateManager.Instance.RequestBanner(LocalizationDB.T("Паяльник уже в снаряжении.", "The soldering iron is already in your loadout.", "装备中已有电烙铁。"), 3f);
+                    else GameStateManager.Instance.OwnedWeaponsMask |= 1 << (int)WeaponType.SolderingIron;
+                    break;
                 case Floor3StationKind.BossStart: d.BeginBoss(); break;
                 case Floor3StationKind.SettlementFixed: d.Settle(1); break;
                 case Floor3StationKind.SettlementMarket: d.Settle(2); break;
@@ -117,23 +146,42 @@ namespace HowToVibeCoder.Floor3
         }
         private void Vent()
         {
-            if (_cooldown > 0 || !Floor3Director.Instance) return;
-            if (!Floor3Director.Instance.BossActive && !Floor3Director.Instance.RegisterCooling(Index)) return;
-            if (Floor3Director.Instance.BossActive || Floor3Director.Instance.CoolingMask == 7) _ventStroke = 1f;
-            bool froze = Floor3Director.Instance.Boss && Floor3Director.Instance.Boss.VentCryo(transform.position);
+            var director = Floor3Director.Instance;
+            if (!director || _cooldown > 0 || (uint)Index >= 3u) return;
+            if (!director.BossActive && !director.RegisterCooling(Index)) return;
+            if (director.BossActive || director.CoolingMask == 7) _ventStroke = 1f;
+            bool froze = director.Boss && director.Boss.VentCryo(transform.position);
             _cooldown = froze ? 8f : 2f;
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("water_splash", .75f, .8f);
         }
         public bool ApplyDamage(DamageInfo info) { if (Kind != Floor3StationKind.CryoValve) return false; Vent(); return true; }
-        public void Electrify(float duration) { if (Kind == Floor3StationKind.PowerPanel) Floor3Director.Instance?.RepairPower(); }
+        public void Electrify(float duration)
+        {
+            var director = Floor3Director.Instance;
+            if (Kind == Floor3StationKind.PowerPanel && director) director.RepairPower();
+        }
         public void RefreshConsumedState()
         {
-            if (ValveHandle && Floor3Director.Instance)
+            var director = Floor3Director.Instance;
+            if (!director) return;
+            _cooldown = 0f;
+            if (ValveHandle)
             {
                 _ventStroke = 0f;
                 SetHandleAngle(ValveOpenAngle());
             }
-            if (Kind == Floor3StationKind.GpuFuse && Floor3Director.Instance && (Floor3Director.Instance.FuseMask & (1 << Index)) != 0) gameObject.SetActive(false);
+            if (Kind != Floor3StationKind.GpuFuse || (uint)Index >= 3u) return;
+            bool collected = (director.FuseMask & (1 << Index)) != 0;
+            if (collected && gameObject.activeSelf)
+            {
+                _hiddenForFuse = true;
+                gameObject.SetActive(false);
+            }
+            else if (!collected && _hiddenForFuse)
+            {
+                _hiddenForFuse = false;
+                gameObject.SetActive(true);
+            }
         }
     }
 }

@@ -18,6 +18,7 @@ namespace HowToVibeCoder.Floor2
         private Renderer _scanner;
         private int _scannerSlot, _reviewCard = -1;
         private MaterialPropertyBlock _scannerBlock;
+        private float _scannerPhase, _scannerActivity;
         private Transform _magnet;
         private LineRenderer[] _coffeeStreams;
         private Vector3 _magnetTarget;
@@ -128,8 +129,10 @@ namespace HowToVibeCoder.Floor2
                 _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
                 if (_scanner)
                 {
-                    float wave = .5f + .5f * Mathf.Sin(Time.time * (_cooldown > 0f ? 12f : 1.6f));
-                    var color = new Color(.14f, 1f, .5f) * (_cooldown > 0f ? .8f + 2.4f * wave : .15f + .3f * wave);
+                    _scannerActivity = Mathf.MoveTowards(_scannerActivity, _cooldown > 0f ? 1f : 0f, 5f * Time.deltaTime);
+                    _scannerPhase = Mathf.Repeat(_scannerPhase + Mathf.Lerp(1.6f, 12f, _scannerActivity) * Time.deltaTime, 2f * Mathf.PI);
+                    float wave = .5f + .5f * Mathf.Sin(_scannerPhase);
+                    var color = new Color(.14f, 1f, .5f) * Mathf.Lerp(.15f + .3f * wave, .8f + 2.4f * wave, _scannerActivity);
                     _scanner.GetPropertyBlock(_scannerBlock, _scannerSlot);
                     _scannerBlock.SetColor("emissiveFactor", color);
                     _scannerBlock.SetColor("_EmissionColor", color);
@@ -152,6 +155,8 @@ namespace HowToVibeCoder.Floor2
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
+            var director = Floor2Director.Instance;
+            if (!isActiveAndEnabled || !gsm || gsm.CurrentScreen != GameScreen.Playing || !director || _cooldown > 0f) return false;
             if (_detailCollider)
             {
                 var player = PlayerFPSController.Instance;
@@ -159,18 +164,29 @@ namespace HowToVibeCoder.Floor2
                 var eye = player.PlayerCamera.transform.position;
                 if ((_detailCollider.ClosestPoint(eye) - eye).sqrMagnitude > 2.5f * 2.5f) return false;
             }
-            return gsm && gsm.CurrentScreen == GameScreen.Playing && Floor2Director.Instance && _cooldown <= 0f;
+            return Kind switch
+            {
+                Floor2StationKind.Intake => (director.CompletedNodes & 1) == 0,
+                Floor2StationKind.Archive => (director.CompletedNodes & 2) == 0,
+                Floor2StationKind.Interview => (director.CompletedNodes & 4) == 0,
+                Floor2StationKind.BossStart => director.Boss && !director.Boss.Active && !director.Boss.Defeated && !(director.Arena && director.Arena.IsClosing),
+                _ => (uint)Kind <= (uint)Floor2StationKind.Espresso
+            };
         }
-        public string GetPromptText() => Kind switch
+        public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
             Floor2StationKind.ArchivePrinter => LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册"),
             Floor2StationKind.ReviewBoard => LocalizationDB.T("[E] Отметить следующую карточку разбора", "[E] Mark the next review card", "[E] 标记下一张评审卡"),
             Floor2StationKind.Espresso => LocalizationDB.T("[E] Сварить эспрессо", "[E] Pull an espresso", "[E] 萃取一杯浓缩咖啡"),
+            Floor2StationKind.UpgradeTerminal when Floor2Director.Instance.BossActive =>
+                LocalizationDB.T("[E] Проверить доступ в арсенал", "[E] Check arsenal access", "[E] 查看军械库权限"),
             Floor2StationKind.UpgradeTerminal => LocalizationDB.T("[E] Арсенал: купить снаряжение и улучшения", "[E] Arsenal: buy equipment and upgrades", "[E] 军械库：购买装备和升级"),
             Floor2StationKind.Briefing => LocalizationDB.T("[E] Алиса: план отдела", "[E] Alice: department briefing"),
             Floor2StationKind.Intake => LocalizationDB.T("[E] Сдать жабычей онбординга", "[E] Submit onboarding bug-frogs"),
             Floor2StationKind.Archive => LocalizationDB.T("[E] Вернуть три дела в архив", "[E] Restore three candidate records"),
             Floor2StationKind.Interview => LocalizationDB.T("[E] Подтвердить собеседование", "[E] Confirm the interview"),
+            Floor2StationKind.Coffee when Floor2Director.Instance.BossActive =>
+                LocalizationDB.T("[E] Проверить запас станции", "[E] Check station supplies", "[E] 查看补给站库存"),
             Floor2StationKind.Coffee => LocalizationDB.T("[E] Матча: здоровье и запас кофе", "[E] Matcha: restore health and coffee"),
             Floor2StationKind.FoodBait => LocalizationDB.T("[E] Открыть еду и пополнить приманку", "[E] Open food and replenish bait"),
             Floor2StationKind.Microwave => LocalizationDB.T("[E] Разогреть рыбу: отвлечь коуча", "[E] Reheat fish: distract the coach"),
@@ -178,10 +194,14 @@ namespace HowToVibeCoder.Floor2
             Floor2StationKind.Blanket => LocalizationDB.T("[E] Набросить плед на ближайшего", "[E] Wrap the nearest employee"),
             Floor2StationKind.RingLight => LocalizationDB.T("[E] Навести лампу и включить вспышку", "[E] Aim the light and flash"),
             Floor2StationKind.BossStart => LocalizationDB.T("[E] Начать обязательное ретро", "[E] Start mandatory retrospective"),
+            Floor2StationKind.VerdictContain or Floor2StationKind.VerdictRelease when Floor2Director.Instance.Verdict != 0 =>
+                LocalizationDB.T("[E] Проверить статус акта", "[E] Check report status", "[E] 查看报告状态"),
             Floor2StationKind.VerdictContain => LocalizationDB.T("[E] Акт: отменить бесконечные созвоны", "[E] Report: cancel endless calls"),
             Floor2StationKind.VerdictRelease => LocalizationDB.T("[E] Акт: сохранить запись для совета", "[E] Report: preserve recording for the board"),
+            Floor2StationKind.Exit when Floor2Director.Instance.Verdict == 0 =>
+                LocalizationDB.T("[E] Проверить блокировку лифта", "[E] Check the lift lock", "[E] 检查电梯门锁"),
             Floor2StationKind.Exit => LocalizationDB.T("[E] Завершить этаж и вызвать лифт", "[E] Complete floor and call the lift"),
-            _ => "[E]"
+            _ => string.Empty
         };
         public void Interact(GameObject interactor)
         {

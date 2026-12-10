@@ -32,7 +32,7 @@ namespace HowToVibeCoder.Floor2
         public string BossTitle => !string.IsNullOrEmpty(BossTitleOverride) ? BossTitleOverride : LocalizationDB.T("МАКС СПРИНТ-МАСТЕР", "MAX, THE SPRINT MASTER");
         public float BossHp => Boss ? Boss.Health : 0f;
         public float BossMaxHp => Boss ? Boss.MaxHealth : 1f;
-        public float BossShield => Boss ? Boss.MonitorHealth.Sum() : 0f;
+        public float BossShield => Boss && Boss.MonitorHealth != null ? Boss.MonitorHealth.Sum() : 0f;
         public float BossMaxShield => HRDirectorBoss.MonitorMaxHealth * 3f;
         public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
         public string BossHint => Boss ? Boss.Hint : "";
@@ -76,7 +76,7 @@ namespace HowToVibeCoder.Floor2
         }
         public void ConfigureScene()
         {
-            EntryAnchor ??= GameObject.Find("F2_Entry")?.transform;
+            if (!EntryAnchor) EntryAnchor = GameObject.Find("F2_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
             // VibeCodePromptSystem popup removed per owner feedback; Q returns to weapon quick-toggle.
             var gsm = GameStateManager.Instance;
@@ -223,7 +223,7 @@ namespace HowToVibeCoder.Floor2
         public Snapshot CaptureState() => new Snapshot { Briefed = Briefed, Finished = Finished,
             InterviewVerified = InterviewVerified, CatRecruited = CatRecruited, CompletedNodes = CompletedNodes,
             EmployeeRecords = EmployeeRecords, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed,
-            Boss = Boss?.CaptureState(), Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray() };
+            Boss = Boss ? Boss.CaptureState() : null, Employees = FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).Select(employee => employee.CaptureState()).ToArray() };
         public void RestoreState(Snapshot saved)
         {
             if (saved == null) return;
@@ -232,11 +232,11 @@ namespace HowToVibeCoder.Floor2
             EmployeeRecords = saved.EmployeeRecords & 7; FrogsDelivered = Mathf.Clamp(saved.FrogsDelivered, 0, 3);
             Verdict = Mathf.Clamp(saved.Verdict, 0, 2); Elapsed = Mathf.Max(0f, saved.Elapsed);
             if (!Boss) Boss = FindFirstObjectByType<HRDirectorBoss>();
-            Boss?.RestoreState(saved.Boss);
+            if (Boss) Boss.RestoreState(saved.Boss);
             if (Arena) Arena.RestoreAfterLoad();
             foreach (var employee in FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None))
             {
-                var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e.Role == employee.Role);
+                var state = saved.Employees == null ? null : Array.Find(saved.Employees, e => e != null && e.Role == employee.Role);
                 if (state != null) employee.RestoreState(state);
             }
         }

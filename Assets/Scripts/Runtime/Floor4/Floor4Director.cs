@@ -79,7 +79,7 @@ namespace HowToVibeCoder.Floor4
                 frog.DollarValue = EconomyProgressionConfig.GetFrogValue(tier);
                 _frogs.Add(frog);
             }
-            if (ReadyForBoss && !BossActive && (Boss == null || !Boss.Defeated))
+            if (ReadyForBoss && Boss && !Boss.Active && !Boss.Defeated)
             {
                 if (!_tacticalHintShown)
                 {
@@ -173,9 +173,13 @@ namespace HowToVibeCoder.Floor4
         }
         public void VerifyIdentity()
         {
-            if (IdentityVerified) return;
-            if ((KeyMask & 3) != 3) { Banner("Полиграф ждёт оба биоключа. Они у удалённых терминалов.", "The polygraph needs both biometric keys from the remote terminals."); return; }
-            IdentityVerified = true; Reward(); Banner("Полиграф: ложь не обнаружена. Допуск в архив подтверждён.", "Polygraph: no deception detected. Archive clearance confirmed.");
+            if (!IdentityVerified)
+            {
+                if ((KeyMask & 3) != 3) { Banner("Полиграф ждёт оба биоключа. Они у удалённых терминалов.", "The polygraph needs both biometric keys from the remote terminals."); return; }
+                IdentityVerified = true;
+                Reward();
+            }
+            Banner("Полиграф: ложь не обнаружена. Допуск в архив подтверждён.", "Polygraph: no deception detected. Archive clearance confirmed.");
         }
         public void DisableLaser(int index)
         {
@@ -241,7 +245,9 @@ namespace HowToVibeCoder.Floor4
             FrogsDelivered = FrogsDelivered, KeyMask = KeyMask, LaserMask = LaserMask, Verdict = Verdict, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
-            if (string.IsNullOrEmpty(json)) return; var data = JsonUtility.FromJson<Save>(json);
+            if (string.IsNullOrWhiteSpace(json)) return;
+            var data = JsonUtility.FromJson<Save>(json);
+            if (data == null) return;
             Briefed = data.Briefed; LeaksSealed = data.LeaksSealed; IdentityVerified = data.IdentityVerified; Finished = data.Finished;
             FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); KeyMask = data.KeyMask & 3; LaserMask = data.LaserMask & 7; Verdict = data.Verdict;
             AuditMask = data.FlowVersion >= 2 ? data.AuditMask & 7 : LeaksSealed ? 7 : (1 << FrogsDelivered) - 1;
@@ -249,7 +255,11 @@ namespace HowToVibeCoder.Floor4
             if (Boss) Boss.RestoreState(data.Boss);
             if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
-            foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
+            foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor4StationKind.BiometricKey))
+                    station.RefreshConsumedState();
+            }
         }
     }
 
@@ -257,11 +267,12 @@ namespace HowToVibeCoder.Floor4
     // lenses only; never recolour the cladding or duplicate the shared CAD materials.
     internal sealed class Floor4SecurityPanel
     {
-        private readonly List<(MeshRenderer renderer, int slot)> _cameras = new();
+        private readonly List<(MeshRenderer renderer, int slot, float brightness)> _cameras = new();
         private readonly List<(MeshRenderer renderer, int slot, int index)> _readers = new();
         private readonly List<(HowToVibeCoder.Floor2.DepartmentArenaGate gate, MeshRenderer lamp)> _gates = new();
         private MaterialPropertyBlock _ink;
         private float _clock, _nextTick, _lineTestUntil;
+        private bool _wasTesting;
 
         internal void Bind(Floor4Director director)
         {
@@ -281,7 +292,7 @@ namespace HowToVibeCoder.Floor4
                     {
                         int slot = Array.FindIndex(renderer.sharedMaterials,
                             m => m && m.name.StartsWith("Security interlock", StringComparison.Ordinal));
-                        if (slot >= 0) _cameras.Add((renderer, slot));
+                        if (slot >= 0) _cameras.Add((renderer, slot, -1f));
                     }
                 }
             }
@@ -293,7 +304,7 @@ namespace HowToVibeCoder.Floor4
                 var band = gate.Leaf.Find("SafetyBand");
                 var motor = gate.transform.Find("MotorHousing");
                 if (!band || !motor || !band.TryGetComponent(out MeshFilter mesh) || !mesh.sharedMesh ||
-                    !band.TryGetComponent(out MeshRenderer finish)) continue;
+                    !band.TryGetComponent(out MeshRenderer finish) || !finish.sharedMaterial) continue;
                 // A flush lens on both faces of the fixed motor cover, not on the
                 // moving leaf: an open gate's signal stays in view above the passage.
                 var lens = new GameObject("GateStatusLens");
@@ -331,23 +342,26 @@ namespace HowToVibeCoder.Floor4
         internal void CheckCameraLine()
         {
             _lineTestUntil = _clock + 4f;
-            _nextTick = _clock;
         }
 
         internal void Tick(float dt, int laserMask)
         {
             _clock += dt;
-            if (_clock < _nextTick) return;
-            _nextTick = _clock + .15f;
             bool testing = _clock < _lineTestUntil;
+            var tally = testing ? new Color(.05f, .95f, .50f) : new Color(1f, .045f, .025f);
             for (int i = 0; i < _cameras.Count; i++)
             {
-                var (renderer, slot) = _cameras[i];
+                var (renderer, slot, lastBrightness) = _cameras[i];
                 if (!renderer) continue;
                 float phase = Mathf.Repeat(_clock + i * .29f, testing ? .85f : 2.8f);
-                var tally = testing ? new Color(.05f, .95f, .50f) : new Color(1f, .045f, .025f);
-                SetLamp(renderer, slot, tally * (phase < .32f ? 1f : .10f));
+                float brightness = Mathf.SmoothStep(1f, .10f, Mathf.Abs(phase - .16f) / .16f);
+                if (_wasTesting == testing && brightness == lastBrightness) continue;
+                SetLamp(renderer, slot, tally * brightness);
+                _cameras[i] = (renderer, slot, brightness);
             }
+            _wasTesting = testing;
+            if (_clock < _nextTick) return;
+            _nextTick = _clock + .15f;
             foreach (var (gate, lamp) in _gates)
             {
                 if (!gate || !lamp) continue;
