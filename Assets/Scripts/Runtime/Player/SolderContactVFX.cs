@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.VFX;
 
 namespace HowToVibeCoder.Player
 {
@@ -11,6 +12,8 @@ namespace HowToVibeCoder.Player
         ParticleSystem _sparks;
         Material _material;
         Material _sparkMaterial;
+        Texture2D _ownedSmokeTexture;
+        Texture2D _ownedSparkTexture;
         public bool Emitting { get; private set; }
         public ParticleSystem Smoke => _smoke;
 
@@ -19,7 +22,8 @@ namespace HowToVibeCoder.Player
             var particleShader = RuntimeModelLoader.UrpParticleShader;
             if (!particleShader) return;
             CreateContactSparks();
-            var texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
+            var texture = CombatJuiceVFX.LoadVfxTexture("vfx_smoke_wisp_4x4.png", out bool ownsTexture);
+            if (ownsTexture) _ownedSmokeTexture = texture;
             if (!texture) return; // Do not replace missing authored smoke with opaque particles.
             _material = new Material(particleShader) { name = "Solder_RosinSmoke", renderQueue = 3015 };
             _material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
@@ -53,7 +57,8 @@ namespace HowToVibeCoder.Player
 
         void CreateContactSparks()
         {
-            var texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png");
+            var texture = CombatJuiceVFX.LoadVfxTexture("vfx_spark_streak.png", out bool ownsTexture);
+            if (ownsTexture) _ownedSparkTexture = texture;
             if (!texture) return;
 
             var sparks = new GameObject("SolderTipContactSparks");
@@ -101,6 +106,7 @@ namespace HowToVibeCoder.Player
         void Set(string property, float value) { if (_material.HasProperty(property)) _material.SetFloat(property, value); }
         public void SetHeating(bool heating, bool contact)
         {
+            if (!isActiveAndEnabled) return;
             if (_sparks && heating && contact && !_sparks.isEmitting)
             {
                 _sparks.Play(false);
@@ -113,8 +119,8 @@ namespace HowToVibeCoder.Player
             Emitting = heating && _smoke;
             if (!_smoke) return;
             var emission = _smoke.emission; emission.rateOverTime = heating ? (contact ? 16f : 7f) : 0f;
-            if (heating && !_smoke.isPlaying) _smoke.Play();
-            else if (!heating && _smoke.isPlaying) _smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (heating && !_smoke.isEmitting) _smoke.Play(false);
+            else if (!heating && _smoke.isEmitting) _smoke.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
         void OnDisable()
         {
@@ -124,8 +130,12 @@ namespace HowToVibeCoder.Player
         }
         void OnDestroy()
         {
+            if (_smoke) Destroy(_smoke.gameObject);
+            if (_sparks) Destroy(_sparks.gameObject);
             if (_material) Destroy(_material);
             if (_sparkMaterial) Destroy(_sparkMaterial);
+            if (_ownedSmokeTexture) Destroy(_ownedSmokeTexture);
+            if (_ownedSparkTexture) Destroy(_ownedSparkTexture);
         }
     }
 }

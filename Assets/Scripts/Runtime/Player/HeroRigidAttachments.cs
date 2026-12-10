@@ -59,7 +59,8 @@ namespace HowToVibeCoder.Player
             Dictionary<string, Transform> map, HashSet<Transform> joints, out HeroRigidAttachments result, out string error)
         {
             result = null; error = null;
-            if (root == null || rows == null || rows.Length != 3 || root.GetComponent<HeroRigidAttachments>() != null)
+            if (root == null || rows == null || rows.Length != 3 || map == null || joints == null ||
+                root.GetComponent<HeroRigidAttachments>() != null)
             { error = "Three unique rigid torso attachments are required."; return false; }
             var names = new HashSet<string>(StringComparer.Ordinal);
             var bindings = new Binding[3];
@@ -69,7 +70,8 @@ namespace HowToVibeCoder.Player
                 var row = rows[i];
                 if (row == null || (row.module != "MODULE_Button_7" && row.module != "MODULE_Button_8" && row.module != "MODULE_Button_9") ||
                     !names.Add(row.module) || row.supportModule != "MODULE_JacketBody" ||
-                    !map.TryGetValue(row.module, out var module) || !map.ContainsKey(row.supportModule) ||
+                    !map.TryGetValue(row.module, out var module) || module == null || module == root.transform ||
+                    !module.IsChildOf(root.transform) || !map.ContainsKey(row.supportModule) ||
                     row.vertices == null || row.vertices.Length != 3 || !Finite(row.barycentric) ||
                     row.barycentric.x < -.0001f || row.barycentric.y < -.0001f || row.barycentric.z < -.0001f ||
                     Mathf.Abs(row.barycentric.x + row.barycentric.y + row.barycentric.z - 1f) > .0001f)
@@ -91,17 +93,23 @@ namespace HowToVibeCoder.Player
                     {
                         var influence = point.influences[k];
                         if (influence == null || string.IsNullOrEmpty(influence.bone) || !used.Add(influence.bone) ||
-                            !map.TryGetValue(influence.bone, out var bone) || !joints.Contains(bone) || !Finite(influence.weight) ||
+                            !map.TryGetValue(influence.bone, out var bone) || bone == null || !joints.Contains(bone) ||
+                            !bone.IsChildOf(root.transform) || !Finite(influence.weight) ||
                             influence.weight <= 0f || influence.weight > 1f)
                         { error = "Invalid rigid support bone weight."; return false; }
                         total += influence.weight;
                         if (!supportBones.TryGetValue(bone, out var supportBone))
                         {
                             supportBone = new BoneBinding { Path = PathToRoot(bone, root.transform) };
-                            supportBone.RootMatrix = RelativeMatrix(supportBone.Path); supportBones.Add(bone, supportBone);
+                            if (!TryRelativeMatrix(supportBone.Path, out supportBone.RootMatrix))
+                            { error = "Missing rigid support transform."; return false; }
+                            supportBones.Add(bone, supportBone);
                         }
+                        Matrix4x4 inverseBind = Matrix4x4.identity;
+                        if (!Matrix4x4.Inverse3DAffine(supportBone.RootMatrix, ref inverseBind))
+                        { error = "Singular rigid support bone transform."; return false; }
                         vertices[j][k] = new BoundInfluence { Bone = supportBone, Weight = influence.weight,
-                            BoneLocalPoint = supportBone.RootMatrix.inverse.MultiplyPoint3x4(point.position) };
+                            BoneLocalPoint = inverseBind.MultiplyPoint3x4(point.position) };
                     }
                     if (Mathf.Abs(total - 1f) > .0001f)
                     { error = "Rigid support weights are not normalized."; return false; }
@@ -110,11 +118,13 @@ namespace HowToVibeCoder.Player
                     row.barycentric, out var frame))
                 { error = "Degenerate rigid support triangle."; return false; }
                 var skin = skins[0]; var target = skin.transform;
+                if (!TryRelativeMatrix(PathToRoot(target, root.transform), out var restMatrix))
+                { error = "Missing rigid hardware transform."; return false; }
                 bindings[i] = new Binding { Target = target, Original = skin, OriginalEnabled = skin.enabled,
                     RestPosition = target.localPosition, RestRotation = target.localRotation, RestScale = target.localScale,
                     Barycentric = row.barycentric, Vertices = vertices,
                     SupportFrame = frame,
-                    Offset = frame.inverse * RelativeMatrix(PathToRoot(target, root.transform)),
+                    Offset = frame.inverse * restMatrix,
                     ParentPath = PathToRoot(target.parent, root.transform) };
             }
             // All data is validated before changing a renderer. Original meshes,
@@ -150,7 +160,9 @@ namespace HowToVibeCoder.Player
                 }
                 if (changed) lods.Add(new LodBinding { Group = group, Original = original, Rigid = rigid });
             }
-            result._lods = lods.ToArray(); result.OnEnable(); return true;
+            result._lods = lods.ToArray();
+            if (result.isActiveAndEnabled) result.OnEnable();
+            return true;
         }
 
         private Vector3 Skin(BoundInfluence[] influences)
@@ -163,10 +175,22 @@ namespace HowToVibeCoder.Player
         public void RefreshNow()
         {
             if (!_active || _bindings == null) return;
-            foreach (var bone in _supportBones) bone.RootMatrix = RelativeMatrix(bone.Path);
+            foreach (var bone in _supportBones)
+            {
+                if (!TryRelativeMatrix(bone.Path, out bone.RootMatrix))
+                {
+                    enabled = false; // A removed support bone invalidates the cached skin bindings.
+                    return;
+                }
+            }
             foreach (var binding in _bindings)
             {
                 if (binding.Target == null) continue;
+                if (binding.Original == null || binding.Rigid == null)
+                {
+                    enabled = false;
+                    return;
+                }
                 binding.Original.GetSharedMaterials(binding.MaterialScratch);
                 bool materialsChanged = binding.MaterialScratch.Count != binding.Materials.Count;
                 if (!materialsChanged) for (int i = 0; i < binding.Materials.Count; i++)
@@ -184,7 +208,10 @@ namespace HowToVibeCoder.Player
                     frame.SetColumn(3, new Vector4(anchor.x, anchor.y, anchor.z, 1f));
                 }
                 binding.SupportFrame = frame;
-                Matrix4x4 local = RelativeMatrix(binding.ParentPath).inverse * frame * binding.Offset;
+                Matrix4x4 inverseParent = Matrix4x4.identity;
+                if (!TryRelativeMatrix(binding.ParentPath, out var parent) ||
+                    !Matrix4x4.Inverse3DAffine(parent, ref inverseParent)) continue;
+                Matrix4x4 local = inverseParent * frame * binding.Offset;
                 binding.Target.localPosition = local.GetColumn(3);
                 binding.Target.localRotation = local.rotation;
                 binding.Target.localScale = local.lossyScale;
@@ -228,8 +255,8 @@ namespace HowToVibeCoder.Player
         }
         private void OnDisable()
         {
+            if (!_active) return;
             _active = false;
-            if (_bindings == null) return;
             // Disable replacements before exposing originals: Destroy is deferred
             // in Unity, so destroying them alone would allow a double-render frame.
             foreach (var binding in _bindings) if (binding.Rigid != null) binding.Rigid.enabled = false;
@@ -263,15 +290,16 @@ namespace HowToVibeCoder.Player
             }
             return path.ToArray();
         }
-        private static Matrix4x4 RelativeMatrix(Transform[] path)
+        private static bool TryRelativeMatrix(Transform[] path, out Matrix4x4 result)
         {
-            Matrix4x4 result = Matrix4x4.identity;
+            result = Matrix4x4.identity;
             for (int i = 0; i < path.Length; i++)
             {
                 var t = path[i];
+                if (t == null) return false;
                 result = Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale) * result;
             }
-            return result;
+            return true;
         }
         private static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
         private static bool Finite(Vector3 v) => Finite(v.x) && Finite(v.y) && Finite(v.z);

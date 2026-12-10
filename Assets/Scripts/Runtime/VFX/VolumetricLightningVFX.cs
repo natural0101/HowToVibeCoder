@@ -53,19 +53,11 @@ namespace HowToVibeCoder.VFX
         private readonly Vector3[] _forkPoints = new Vector3[5];
         private bool _built;
 
-        private static Material _sharedMainArcMat;
-        private static Material _sharedForkArcMat;
-        private static Material _sharedImpactStarMat;
-        private static Material _sharedWeldingSparkMat;
-        private static Material _sharedCyanSparkMat;
-        private static Material _sharedRosinWispMat;
-        private static Material _sharedRippleMat;
-        private static Texture2D _lightningNoiseTex;
-        private static Texture2D _sparkStreakTex;
-        private static Texture2D _smokeWispTex;
-        private static Texture2D _impactStarTex;
-        private static Texture2D _beamFallbackTex;
-        private static bool _rosinHasAtlas;
+        // Scene builders use the same factories in edit mode; their baked renderers must not
+        // lose their materials when a Play Mode session ends.
+        private static readonly LightningMaterialCache EditorMaterials = new LightningMaterialCache();
+        private static LightningMaterialCache SharedMaterials =>
+            Application.isPlaying ? LightningResourceOwner.GetCache() : EditorMaterials;
 
         private static readonly int NoiseMapPropId = Shader.PropertyToID("_NoiseMap");
         private static readonly int CoreColorPropId = Shader.PropertyToID("_CoreColor");
@@ -85,41 +77,42 @@ namespace HowToVibeCoder.VFX
 
         private static void EnsureMaterials()
         {
-            if (_lightningNoiseTex == null)
+            var cache = SharedMaterials;
+            if (cache.LightningNoiseTex == null)
             {
-                _lightningNoiseTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_lightning_noise.png");
-                if (_lightningNoiseTex != null)
+                cache.LightningNoiseTex = cache.LoadTexture("vfx_lightning_noise.png");
+                if (cache.LightningNoiseTex != null)
                 {
-                    _lightningNoiseTex.wrapMode = TextureWrapMode.Repeat;
-                    _lightningNoiseTex.filterMode = FilterMode.Bilinear;
+                    cache.LightningNoiseTex.wrapMode = TextureWrapMode.Repeat;
+                    cache.LightningNoiseTex.filterMode = FilterMode.Bilinear;
                 }
             }
 
-            if (_sparkStreakTex == null)
+            if (cache.SparkStreakTex == null)
             {
-                _sparkStreakTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png")
-                    ?? CreateNeedleSparkFallback(128, 32);
+                cache.SparkStreakTex = cache.LoadTexture("vfx_spark_streak.png")
+                    ?? cache.OwnTexture(CreateNeedleSparkFallback(128, 32));
             }
 
-            if (_smokeWispTex == null)
+            if (cache.SmokeWispTex == null)
             {
-                _smokeWispTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
-                _rosinHasAtlas = _smokeWispTex != null;
+                cache.SmokeWispTex = cache.LoadTexture("vfx_smoke_wisp_4x4.png");
+                cache.RosinHasAtlas = cache.SmokeWispTex != null;
             }
 
-            if (_impactStarTex == null)
+            if (cache.ImpactStarTex == null)
             {
-                _impactStarTex = CreateCrispCyanFlashTexture(128);
+                cache.ImpactStarTex = cache.OwnTexture(CreateCrispCyanFlashTexture(128));
             }
 
-            if (_beamFallbackTex == null)
+            if (cache.BeamFallbackTex == null)
             {
-                _beamFallbackTex = CreateBeamFallbackTexture(64, 32);
+                cache.BeamFallbackTex = cache.OwnTexture(CreateBeamFallbackTexture(64, 32));
             }
 
-            if (_sharedMainArcMat == null)
+            if (cache.MainArcMat == null)
             {
-                _sharedMainArcMat = CreateElectricArcShaderMat(
+                cache.MainArcMat = CreateElectricArcShaderMat(cache,
                     coreIntensity: 4.8f,
                     coronaIntensity: 1.65f,
                     coreWidth: 0.12f,
@@ -130,9 +123,9 @@ namespace HowToVibeCoder.VFX
                     renderQueue: 3085);
             }
 
-            if (_sharedForkArcMat == null)
+            if (cache.ForkArcMat == null)
             {
-                _sharedForkArcMat = CreateElectricArcShaderMat(
+                cache.ForkArcMat = CreateElectricArcShaderMat(cache,
                     coreIntensity: 3.4f,
                     coronaIntensity: 1.15f,
                     coreWidth: 0.09f,
@@ -143,36 +136,37 @@ namespace HowToVibeCoder.VFX
                     renderQueue: 3080);
             }
 
-            if (_sharedImpactStarMat == null)
+            if (cache.ImpactStarMat == null)
             {
                 // Tight bright cyan-white contact flash star (matches reference beam impact star)
-                _sharedImpactStarMat = CreateAdditiveMat(new Color(0.55f * 4.4f, 0.90f * 4.4f, 1.0f * 4.4f, 1.0f), _impactStarTex, 3092);
+                cache.ImpactStarMat = CreateAdditiveMat(new Color(0.55f * 4.4f, 0.90f * 4.4f, 1.0f * 4.4f, 1.0f), cache.ImpactStarTex, 3092);
             }
 
-            if (_sharedWeldingSparkMat == null)
+            if (cache.WeldingSparkMat == null)
             {
                 // ACES-calibrated fiery HDR incandescent welding needles (#FF8C2A -> #FF5410, zero acid-yellow)
-                _sharedWeldingSparkMat = CreateAdditiveMat(new Color(5.2f, 2.25f, 0.52f, 1.0f), _sparkStreakTex, 3088);
+                cache.WeldingSparkMat = CreateAdditiveMat(new Color(5.2f, 2.25f, 0.52f, 1.0f), cache.SparkStreakTex, 3088);
             }
 
-            if (_sharedCyanSparkMat == null)
+            if (cache.CyanSparkMat == null)
             {
                 // Crisp electric-cyan plasma micro-sparks for Boss shield & water arcs
-                _sharedCyanSparkMat = CreateAdditiveMat(new Color(0.32f * 4.2f, 0.84f * 4.2f, 1.0f * 4.2f, 1.0f), _sparkStreakTex, 3088);
+                cache.CyanSparkMat = CreateAdditiveMat(new Color(0.32f * 4.2f, 0.84f * 4.2f, 1.0f * 4.2f, 1.0f), cache.SparkStreakTex, 3088);
             }
 
-            if (_sharedRosinWispMat == null)
+            if (cache.RosinWispMat == null)
             {
-                _sharedRosinWispMat = CreateAlphaSmokeMat(new Color(0.84f, 0.87f, 0.92f, 0.78f), _smokeWispTex ?? _impactStarTex, 3025);
+                cache.RosinWispMat = CreateAlphaSmokeMat(new Color(0.84f, 0.87f, 0.92f, 0.78f), cache.SmokeWispTex ?? cache.ImpactStarTex, 3025);
             }
 
-            if (_sharedRippleMat == null)
+            if (cache.RippleMat == null)
             {
-                _sharedRippleMat = CreateAdditiveMat(new Color(0.22f * 2.8f, 0.78f * 2.8f, 1.0f * 2.8f, 0.85f), _beamFallbackTex, 3075);
+                cache.RippleMat = CreateAdditiveMat(new Color(0.22f * 2.8f, 0.78f * 2.8f, 1.0f * 2.8f, 0.85f), cache.BeamFallbackTex, 3075);
             }
         }
 
         private static Material CreateElectricArcShaderMat(
+            LightningMaterialCache cache,
             float coreIntensity,
             float coronaIntensity,
             float coreWidth,
@@ -187,9 +181,9 @@ namespace HowToVibeCoder.VFX
             {
                 var mat = new Material(arcShader);
                 mat.name = "VFX_ElectricArc_Shared";
-                if (_lightningNoiseTex != null && mat.HasProperty(NoiseMapPropId))
+                if (cache.LightningNoiseTex != null && mat.HasProperty(NoiseMapPropId))
                 {
-                    mat.SetTexture(NoiseMapPropId, _lightningNoiseTex);
+                    mat.SetTexture(NoiseMapPropId, cache.LightningNoiseTex);
                 }
                 if (mat.HasProperty(CoreColorPropId)) mat.SetColor(CoreColorPropId, new Color(0.97f, 0.99f, 1.0f, 1f));
                 if (mat.HasProperty(CoronaColorPropId)) mat.SetColor(CoronaColorPropId, new Color(0.14f, 0.68f, 1.0f, 1f));
@@ -209,7 +203,7 @@ namespace HowToVibeCoder.VFX
                 return mat;
             }
 
-            return CreateAdditiveMat(new Color(coreIntensity, coreIntensity, coreIntensity, 0.95f), _beamFallbackTex, renderQueue);
+            return CreateAdditiveMat(new Color(coreIntensity, coreIntensity, coreIntensity, 0.95f), cache.BeamFallbackTex, renderQueue);
         }
 
         private static Material CreateAdditiveMat(Color hdrColor, Texture2D tex, int renderQueue)
@@ -369,13 +363,13 @@ namespace HowToVibeCoder.VFX
         private void BuildRenderers()
         {
             float ribbonW = GetEffectiveRibbonWidth();
-            _mainLine = CreateArcLine("Arc_FilamentMain", _sharedMainArcMat, ribbonW, 2);
+            _mainLine = CreateArcLine("Arc_FilamentMain", SharedMaterials.MainArcMat, ribbonW, 2);
 
             _forkLines.Clear();
             int forks = Mathf.Clamp(ForkCount, 0, 4);
             for (int i = 0; i < forks; i++)
             {
-                _forkLines.Add(CreateArcLine($"Arc_MicroFork_{i}", _sharedForkArcMat, ribbonW * 0.52f, 1));
+                _forkLines.Add(CreateArcLine($"Arc_MicroFork_{i}", SharedMaterials.ForkArcMat, ribbonW * 0.52f, 1));
             }
 
             // Crisp pinpoint cyan-white impact star at the contact end (matches reference)
@@ -412,7 +406,7 @@ namespace HowToVibeCoder.VFX
             var ps = GetOrCreateRendererNode<ParticleSystem>(childName);
             ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             var rend = ps.GetComponent<ParticleSystemRenderer>();
-            rend.sharedMaterial = _sharedImpactStarMat;
+            rend.sharedMaterial = SharedMaterials.ImpactStarMat;
             rend.shadowCastingMode = ShadowCastingMode.Off;
             rend.receiveShadows = false;
 
@@ -456,7 +450,7 @@ namespace HowToVibeCoder.VFX
             EnsureBuilt();
 
             _age += Time.deltaTime;
-            if (!LoopContinuous && _age >= Lifetime)
+            if (!LoopContinuous && (!float.IsFinite(Lifetime) || _age >= Lifetime))
             {
                 Destroy(gameObject);
                 return;
@@ -599,10 +593,12 @@ namespace HowToVibeCoder.VFX
 
             for (int i = 0; i < _forkLines.Count; i++)
             {
-                _forkLines[i].startWidth = ribbonW * 0.46f;
-                _forkLines[i].endWidth = ribbonW * 0.08f;
-                _forkLines[i].startColor = forkCol;
-                _forkLines[i].endColor = new Color(0.32f, 0.82f, 1f, 0.15f * clampedFade);
+                var fork = _forkLines[i];
+                if (fork == null) continue;
+                fork.startWidth = ribbonW * 0.46f;
+                fork.endWidth = ribbonW * 0.08f;
+                fork.startColor = forkCol;
+                fork.endColor = new Color(0.32f, 0.82f, 1f, 0.15f * clampedFade);
             }
 
             if (_endContactStar != null)
@@ -755,7 +751,7 @@ namespace HowToVibeCoder.VFX
             var go = new GameObject("ShieldRippleBurst");
             go.transform.position = center;
             var ripple = go.AddComponent<ShieldRippleBurstEffect>();
-            ripple.Initialize(_sharedRippleMat, _sharedMainArcMat, maxRadius, duration);
+            ripple.Initialize(SharedMaterials.RippleMat, SharedMaterials.MainArcMat, maxRadius, duration);
         }
 
         private static void SpawnWeldingMicroSparks(Vector3 pos, Vector3 normal, int count, bool cyanPlasma)
@@ -767,7 +763,7 @@ namespace HowToVibeCoder.VFX
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             var rend = ps.GetComponent<ParticleSystemRenderer>();
-            rend.sharedMaterial = cyanPlasma ? _sharedCyanSparkMat : _sharedWeldingSparkMat;
+            rend.sharedMaterial = cyanPlasma ? SharedMaterials.CyanSparkMat : SharedMaterials.WeldingSparkMat;
             rend.renderMode = ParticleSystemRenderMode.Stretch;
             rend.lengthScale = 2.45f;
             rend.velocityScale = 0.038f;
@@ -830,7 +826,7 @@ namespace HowToVibeCoder.VFX
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             var rend = ps.GetComponent<ParticleSystemRenderer>();
-            rend.sharedMaterial = _sharedRosinWispMat;
+            rend.sharedMaterial = SharedMaterials.RosinWispMat;
             rend.shadowCastingMode = ShadowCastingMode.Off;
             rend.receiveShadows = false;
 
@@ -857,7 +853,7 @@ namespace HowToVibeCoder.VFX
             sh.radius = 0.03f;
             sh.rotation = new Vector3(-90f, 0f, 0f);
 
-            if (_rosinHasAtlas)
+            if (SharedMaterials.RosinHasAtlas)
             {
                 var sheet = ps.textureSheetAnimation;
                 sheet.enabled = true;
@@ -893,6 +889,79 @@ namespace HowToVibeCoder.VFX
         }
     }
 
+    [System.Serializable]
+    internal sealed class LightningMaterialCache
+    {
+        public Material MainArcMat;
+        public Material ForkArcMat;
+        public Material ImpactStarMat;
+        public Material WeldingSparkMat;
+        public Material CyanSparkMat;
+        public Material RosinWispMat;
+        public Material RippleMat;
+        public Texture2D LightningNoiseTex;
+        public Texture2D SparkStreakTex;
+        public Texture2D SmokeWispTex;
+        public Texture2D ImpactStarTex;
+        public Texture2D BeamFallbackTex;
+        public bool RosinHasAtlas;
+
+        [SerializeField] private List<Texture2D> _ownedTextures = new List<Texture2D>();
+
+        internal Texture2D LoadTexture(string name)
+        {
+            var texture = CombatJuiceVFX.LoadVfxTexture(name, out bool owned);
+            return owned ? OwnTexture(texture) : texture;
+        }
+
+        internal Texture2D OwnTexture(Texture2D texture)
+        {
+            _ownedTextures.Add(texture);
+            return texture;
+        }
+
+        internal void Release()
+        {
+            CombatJuiceVFX.SafeDestroy(MainArcMat);
+            CombatJuiceVFX.SafeDestroy(ForkArcMat);
+            CombatJuiceVFX.SafeDestroy(ImpactStarMat);
+            CombatJuiceVFX.SafeDestroy(WeldingSparkMat);
+            CombatJuiceVFX.SafeDestroy(CyanSparkMat);
+            CombatJuiceVFX.SafeDestroy(RosinWispMat);
+            CombatJuiceVFX.SafeDestroy(RippleMat);
+            foreach (var texture in _ownedTextures) CombatJuiceVFX.SafeDestroy(texture);
+            _ownedTextures.Clear();
+        }
+    }
+
+    // Sparks, smoke and ripples can outlive their arc. Keep their shared native resources
+    // until the play session ends, not until any one effect or gameplay scene is destroyed.
+    internal sealed class LightningResourceOwner : MonoBehaviour
+    {
+        private static LightningResourceOwner _instance;
+        [SerializeField] private LightningMaterialCache _cache = new LightningMaterialCache();
+
+        internal static LightningMaterialCache GetCache()
+        {
+            if (_instance != null) return _instance._cache;
+            // A script reload resets statics but preserves the owner and its serialized cache.
+            _instance = Object.FindFirstObjectByType<LightningResourceOwner>();
+            if (_instance == null)
+            {
+                var root = new GameObject("Lightning VFX Resources");
+                DontDestroyOnLoad(root);
+                _instance = root.AddComponent<LightningResourceOwner>();
+            }
+            return _instance._cache;
+        }
+
+        private void OnDestroy()
+        {
+            _cache.Release();
+            if (_instance == this) _instance = null;
+        }
+    }
+
     public sealed class ShieldRippleBurstEffect : MonoBehaviour
     {
         private LineRenderer _outerRing;
@@ -905,24 +974,26 @@ namespace HowToVibeCoder.VFX
         public void Initialize(Material outerMat, Material coreMat, float maxRadius, float duration)
         {
             _maxRadius = Mathf.Max(0.5f, maxRadius);
-            _duration = Mathf.Max(0.12f, duration);
+            _duration = CombatJuiceVFX.FiniteDuration(duration, 0.12f);
+            _age = 0f;
 
             transform.rotation = Quaternion.Euler(
                 UnityEngine.Random.Range(-28f, 28f),
                 UnityEngine.Random.Range(0f, 360f),
                 UnityEngine.Random.Range(-28f, 28f));
 
-            _outerRing = CreateRing("ShieldRipple_Outer", outerMat, 1);
-            _innerCoreRing = CreateRing("ShieldRipple_Core", coreMat, 2);
+            if (_outerRing == null) _outerRing = CreateRing("ShieldRipple_Outer", 1);
+            if (_innerCoreRing == null) _innerCoreRing = CreateRing("ShieldRipple_Core", 2);
+            _outerRing.sharedMaterial = outerMat;
+            _innerCoreRing.sharedMaterial = coreMat;
             UpdateRings(0.15f);
         }
 
-        private LineRenderer CreateRing(string label, Material mat, int sortingOrder)
+        private LineRenderer CreateRing(string label, int sortingOrder)
         {
             var child = new GameObject(label);
             child.transform.SetParent(transform, false);
             var lr = child.AddComponent<LineRenderer>();
-            lr.sharedMaterial = mat;
             lr.useWorldSpace = false;
             lr.textureMode = LineTextureMode.Stretch;
             lr.loop = true;
@@ -937,12 +1008,12 @@ namespace HowToVibeCoder.VFX
         private void Update()
         {
             _age += Time.deltaTime;
-            float t = Mathf.Clamp01(_age / _duration);
-            UpdateRings(t);
             if (_age >= _duration)
             {
                 Destroy(gameObject);
+                return;
             }
+            UpdateRings(Mathf.Clamp01(_age / _duration));
         }
 
         private void UpdateRings(float t)
