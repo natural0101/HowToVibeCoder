@@ -16,7 +16,8 @@ namespace HowToVibeCoder.Floor4
         private const float WarningSeconds = 1.25f, LiveSeconds = 1.5f, SafeSeconds = 2.75f;
         private const float NodeStagger = .5f, LiveWidth = .06f;
         // A bank can hit once per red pulse, even if several beams touch the capsule.
-        private static readonly int[] LastNodeHitFrame = new int[sizeof(int) * 8];
+        private static readonly int[] LastNodeHitFrame = new int[3];
+        private static int _enabledBeams;
         private static PlayerFPSController _damagePlayer;
         private static CharacterController _damageCapsule;
         private int _lastWarningFrame;
@@ -35,10 +36,18 @@ namespace HowToVibeCoder.Floor4
             Line.enabled = false;
         }
 
+        private void OnEnable() => _enabledBeams++;
+
         private void OnDisable()
         {
             _armed = false;
             if (Line) Line.enabled = false;
+            // Sibling beams still share their hit history until the last beam is disabled.
+            if (--_enabledBeams == 0)
+            {
+                _damagePlayer = null;
+                _damageCapsule = null;
+            }
         }
 
         // Test contact after the player's movement and crouch updates for this frame.
@@ -74,6 +83,13 @@ namespace HowToVibeCoder.Floor4
             if (!Line.enabled) return;
 
             Vector3 start = BeamStart.position, end = BeamEnd.position;
+            float lengthSquared = (end - start).sqrMagnitude;
+            if (!float.IsFinite(lengthSquared) || lengthSquared <= 0f)
+            {
+                _armed = false;
+                Line.enabled = false;
+                return;
+            }
             Line.SetPosition(0, start);
             Line.SetPosition(1, end);
             bool live = _cycle >= WarningSeconds;
@@ -91,7 +107,8 @@ namespace HowToVibeCoder.Floor4
             Line.startWidth = Line.endWidth = LiveWidth;
             Line.startColor = Line.endColor = new Color(1f, .10f, .08f);
             var player = PlayerFPSController.Instance;
-            if (!player || player.IsDowned) return;
+            if (!player || player.IsDowned || !player.gameObject.activeInHierarchy ||
+                !float.IsFinite(Damage) || Damage <= 0f) return;
             if (_damagePlayer != player)
             {
                 System.Array.Clear(LastNodeHitFrame, 0, LastNodeHitFrame.Length);

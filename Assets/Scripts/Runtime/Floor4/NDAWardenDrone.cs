@@ -30,6 +30,14 @@ namespace HowToVibeCoder.Floor4
         }
 
         internal void ReturnToStation() => transform.localPosition = _station;
+        private void OnDisable()
+        {
+            if (Owner) Owner.InterruptDrone(Index);
+        }
+        private void OnDestroy()
+        {
+            if (Owner) Owner.DetachDrone(this, Index);
+        }
         public bool ApplyDamage(DamageInfo info) => Owner && Owner.DamageDrone(Index, info);
     }
 }
