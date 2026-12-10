@@ -114,7 +114,7 @@ namespace HowToVibeCoder.Entities
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return false;
+            if (!isActiveAndEnabled || gsm == null || gsm.CurrentScreen != GameScreen.Playing) return false;
             if (Kind == StationKind.WaterCooler && IsEmpty) return false;
             if (Kind == StationKind.GalleyWorkstation && IsOccupied) return false;
             if (Kind == StationKind.NorthElevatorCabinEscape)
@@ -122,14 +122,15 @@ namespace HowToVibeCoder.Entities
                 var boss = ElevatorBossController.Instance;
                 var player = Player.PlayerFPSController.Instance;
                 if (gsm.IsFloor2Unlocked && gsm.Verdict != AgentVerdict.Pending)
-                    return player && InsideNorthCabin(player.transform.position) && !CampaignLiftTransition.IsActive;
+                    return player && InsideNorthCabin(player.transform.position) &&
+                        !CampaignLiftTransition.IsActive && !GameSaveSystem.IsTravelPending;
                 bool escapeReady = boss != null && (boss.IsDefeated ||
                     boss.State == ElevatorBossState.StunnedWallCrash ||
                     (boss.IsInCombat && boss.Hp <= boss.MaxHp * 0.35f));
                 return gsm.Verdict == AgentVerdict.Pending && boss != null && player != null &&
                     InsideNorthCabin(player.transform.position) && escapeReady;
             }
-            return true;
+            return (uint)Kind <= (uint)StationKind.ServerRack;
         }
 
         public static bool InsideNorthCabin(Vector3 position) =>
@@ -137,6 +138,7 @@ namespace HowToVibeCoder.Entities
 
         public string GetPromptText()
         {
+            if (!CanInteract()) return string.Empty;
             var gsm = GameStateManager.Instance;
             var director = FloorThreatDirector.Instance;
             if (gsm && !gsm.InOutage && director && director.CanCommission(this) && (Kind != StationKind.BugTerminal || gsm.PocketFrogCount == 0))
@@ -153,7 +155,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.CoffeeMachine => LocalizationDB.T("[E] Заварить эспрессо (полный запас)", "[E] Brew Espresso (full refill)"),
                 StationKind.MacBookBaitDesk => LocalizationDB.T("[E] Включить бесплатный Wi-Fi на ЯблоБуке", "[E] Activate Free Wi-Fi Bait on MacBook"),
                 StationKind.WaterCooler => LocalizationDB.T("[E] Опрокинуть кулер (лужа для перегрева/тока)", "[E] Kick Water Cooler (puddle for stun/shock)"),
-                StationKind.GalleyWorkstation => gsm != null && gsm.CarriedCoder != null
+                StationKind.GalleyWorkstation => (gsm.CarriedCoder as VibeCoderNPC) != null
                     ? LocalizationDB.T("[E] Посадить кадра в Опенспейс (+$75 и +10% к выплатам)", "[E] Seat Coder at Open-Space (+$75 & +10% payouts)", "[E] 安排进开放办公区（+$75 与 +10% 收益）")
                     : LocalizationDB.T("[E] Свободное место в Опенспейсе (принеси кадра)", "[E] Empty Open-Space Desk (bring a coder)", "[E] 空闲工位（带程序员来）"),
                 StationKind.ArsenalCounter => LocalizationDB.T("[E] Открыть Арсенал Вероники", "[E] Open Veronika's Arsenal"),
@@ -168,7 +170,7 @@ namespace HowToVibeCoder.Entities
                 StationKind.NorthElevatorCabinEscape => gsm != null && gsm.Verdict != AgentVerdict.Pending
                     ? LocalizationDB.T("[E] Подняться на этаж 2", "[E] Ride to floor 2")
                     : LocalizationDB.T("[E] Захлопнуть двери — ПРОРЫВ НА 2-Й ЭТАЖ!", "[E] Slam Doors — BREAKOUT TO FLOOR 2!"),
-                _ => "[E]"
+                _ => string.Empty
             };
         }
 
@@ -248,7 +250,8 @@ namespace HowToVibeCoder.Entities
                     break;
 
                 case StationKind.GalleyWorkstation:
-                    if (gsm.CarriedCoder is VibeCoderNPC coder)
+                    var coder = gsm.CarriedCoder as VibeCoderNPC;
+                    if (coder)
                     {
                         IsOccupied = true;
                         gsm.CarriedCoder = null;

@@ -77,6 +77,8 @@ namespace HowToVibeCoder.Entities
         }
 
         private float _raidCooldown;
+        private const float RaidCooldownSeconds = 65f;
+        private const float FieldSupportSeconds = 45f;
         private const float BreachWarningSeconds = .8f;
         private float _breachElapsed;
         private int _breachEntrances = -1;
@@ -110,9 +112,14 @@ namespace HowToVibeCoder.Entities
                 DefenseWaves = Mathf.Clamp(saved?.DefenseWaves ?? 0, 0, 2);
             else
                 DefenseWaves = 0;
-            _raidCooldown = Mathf.Max(0f, saved?.RaidCooldown ?? 0f);
-            _fieldSupport = Mathf.Max(0f, saved?.FieldSupport ?? 0f);
+            _raidCooldown = RestoreTimer(saved?.RaidCooldown ?? 0f, RaidCooldownSeconds);
+            _fieldSupport = RestoreTimer(saved?.FieldSupport ?? 0f, FieldSupportSeconds);
             _securityCashPaidThisFloor = Mathf.Max(0, saved?.SecurityCashPaid ?? 0);
+        }
+
+        private static float RestoreTimer(float seconds, float maximum)
+        {
+            return float.IsNaN(seconds) ? 0f : Mathf.Clamp(seconds, 0f, maximum);
         }
 
         public void RegisterRestoredActor(VibeCoderNPC npc)
@@ -121,7 +128,7 @@ namespace HowToVibeCoder.Entities
             if (npc.IsGuru) Guru = npc;
             if (npc.IsEnforcer && !_raid.Contains(npc)) _raid.Add(npc);
         }
-        public void FieldWork() => _fieldSupport = 45;
+        public void FieldWork() => _fieldSupport = FieldSupportSeconds;
         public InteractableStation[] CommissionStations;
         public const float PacketSeconds = 90;
         public int VerifiedPackets => 9;
@@ -219,8 +226,11 @@ namespace HowToVibeCoder.Entities
                         "Пайка шлюза: дверь СБ заварена — рейд задержан!",
                         "Airlock welded: SEC door sealed — raid delayed!"), 3.2f);
             }
+            else if (entrances != 0)
+            {
+                _breachElapsed += dt;
+            }
             if (entrances == 0) return;
-            _breachElapsed += dt;
             if (_breachElapsed < BreachWarningSeconds)
             {
                 float progress = _breachElapsed / BreachWarningSeconds;
@@ -233,7 +243,7 @@ namespace HowToVibeCoder.Entities
             int count = !defenseDue && state.SecurityLevel >= 75 ? 3 : 2;
             if (!TrySpawnRaid(count, service, west, serviceWelded || westWelded)) return;
             if (defenseDue) DefenseWaves++;
-            else _raidCooldown = 65f;
+            else _raidCooldown = RaidCooldownSeconds;
         }
 
         private void ShowBreachWarning(AttackWindupCue cue, Transform door, float progress)
@@ -350,7 +360,7 @@ namespace HowToVibeCoder.Entities
             foreach (var guard in _raid)
                 if (guard) { guard.gameObject.SetActive(false); Destroy(guard.gameObject); }
             _raid.Clear();
-            _raidCooldown = 65;
+            _raidCooldown = RaidCooldownSeconds;
         }
 
         private void DespawnFloorThreats()

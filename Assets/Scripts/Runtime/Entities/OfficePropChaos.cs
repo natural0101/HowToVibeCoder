@@ -33,6 +33,7 @@ namespace HowToVibeCoder.Entities
         private const float MaxScatterSpeed = 7f;
         private const float MaxSpinSpeed = 5f;
         private const float MinClatterInterval = 0.09f;
+        private const float EmptyScanInterval = 1f;
 
         private static readonly string[] AllowedPropTokens =
         {
@@ -107,6 +108,7 @@ namespace HowToVibeCoder.Entities
         private WeaponSystem _subscribedWeaponSystem;
         private float _lastClatterTime = -10f;
         private float _rescanRetryTimer;
+        private float _nextEmptyScanAt;
         private bool _sceneScanned;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -154,7 +156,7 @@ namespace HowToVibeCoder.Entities
 
         private void Start()
         {
-            ScanSceneProps();
+            if (!_sceneScanned) ScanSceneProps();
             TrySubscribeWeaponSystem();
         }
 
@@ -197,7 +199,6 @@ namespace HowToVibeCoder.Entities
         {
             // A hot contact tool has no blast impulse on nearby office props.
             if (weapon == WeaponType.SolderingIron) return;
-            if (!_sceneScanned) ScanSceneProps();
             Vector3 fwd = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.forward;
 
             switch (weapon)
@@ -297,6 +298,7 @@ namespace HowToVibeCoder.Entities
             }
 
             _sceneScanned = true;
+            _nextEmptyScanAt = Time.time + EmptyScanInterval;
         }
 
         private void Update()
@@ -344,7 +346,8 @@ namespace HowToVibeCoder.Entities
         private void ApplyBlastInternal(Vector3 center, float radius, float force, Vector3 coneOrigin, Vector3 coneForward, float coneHalfAngleDeg)
         {
             if (radius <= 0.05f || force <= 0.05f) return;
-            if (!_sceneScanned || _props.Count == 0) ScanSceneProps();
+            // Still discover late props, but don't traverse the whole scene for every Uzi shot.
+            if (!_sceneScanned || (_props.Count == 0 && Time.time >= _nextEmptyScanAt)) ScanSceneProps();
 
             float rSq = radius * radius;
             bool useCone = coneForward.sqrMagnitude > 0.5f && coneHalfAngleDeg < 175f;
