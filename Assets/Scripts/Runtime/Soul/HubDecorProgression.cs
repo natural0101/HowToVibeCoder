@@ -164,7 +164,7 @@ namespace HowToVibeCoder.Soul
 
         private int _rerollsUsedInCycle;
         private float _lastObservedTechDebt = -1f;
-        private bool _appliedCoffeeBonusThisScene;
+        private GameStateManager _coffeeBonusOwner;
         private float _lastShiftTimer = -1f;
         private GameObject _hubPropsRoot;
         private Transform _goldenBugPivot;
@@ -191,20 +191,29 @@ namespace HowToVibeCoder.Soul
             }
             Instance = this;
             LoadPersistentState();
-            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnEnable()
+        {
+            if (Instance == this) SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            ClearHubProps();
+            _lastObservedTechDebt = -1f;
+            _lastShiftTimer = -1f;
         }
 
         private void OnDestroy()
         {
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
-            ClearHubProps();
             if (Instance == this) Instance = null;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode == LoadSceneMode.Additive) return;
-            _appliedCoffeeBonusThisScene = false;
             _lastObservedTechDebt = -1f;
             _lastShiftTimer = -1f;
             ClearHubProps();
@@ -224,7 +233,7 @@ namespace HowToVibeCoder.Soul
         /// </summary>
         public void BeginNewCycle()
         {
-            CurrentCycleId++;
+            CurrentCycleId = CurrentCycleId == int.MaxValue ? 1 : CurrentCycleId + 1;
             LockedCycleBonusMask = OwnedMask;
             _rerollsUsedInCycle = 0;
             IsCycleLocked = true;
@@ -321,9 +330,9 @@ namespace HowToVibeCoder.Soul
 
         private void ApplyCoffeeBonusIfNeeded(GameStateManager gsm)
         {
-            if (_appliedCoffeeBonusThisScene || gsm == null) return;
+            if (gsm == null || _coffeeBonusOwner == gsm) return;
             if (!IsActiveForCurrentCycle(HubDecorId.CoffeeBar)) return;
-            _appliedCoffeeBonusThisScene = true;
+            _coffeeBonusOwner = gsm;
             gsm.MaxCoffeeCharges = Mathf.Max(gsm.MaxCoffeeCharges, 4);
             gsm.CoffeeCharges = Mathf.Min(gsm.MaxCoffeeCharges, gsm.CoffeeCharges + 1);
         }
@@ -354,7 +363,7 @@ namespace HowToVibeCoder.Soul
         private void RebuildHubPropsIfReceptionPresent()
         {
             ClearHubProps();
-            if (OwnedMask == 0) return;
+            if (!isActiveAndEnabled || OwnedMask == 0) return;
 
             var veronika = VeronikaBoothController.Instance;
             if (veronika == null) return;
@@ -522,9 +531,9 @@ namespace HowToVibeCoder.Soul
         private void LoadPersistentState()
         {
             CurrentCycleId = Mathf.Max(1, PlayerPrefs.GetInt(PrefCycleId, 1));
-            OwnedMask = PlayerPrefs.GetInt(PrefOwnedMask, 0) & ((1 << Catalog.Length) - 1);
-            LockedCycleBonusMask = PlayerPrefs.GetInt(PrefLockedMask, OwnedMask) & OwnedMask;
-            _rerollsUsedInCycle = Mathf.Max(0, PlayerPrefs.GetInt(PrefRerollsUsed, 0));
+            OwnedMask = Mathf.Max(0, PlayerPrefs.GetInt(PrefOwnedMask, 0)) & ((1 << Catalog.Length) - 1);
+            LockedCycleBonusMask = Mathf.Max(0, PlayerPrefs.GetInt(PrefLockedMask, OwnedMask)) & OwnedMask;
+            _rerollsUsedInCycle = Mathf.Clamp(PlayerPrefs.GetInt(PrefRerollsUsed, 0), 0, TotalFreeSlotRerollsPerCycle);
 
             int storedSig = PlayerPrefs.GetInt(PrefIntegritySig, 0);
             int expectedSig = ComputeIntegritySignature(CurrentCycleId, OwnedMask, LockedCycleBonusMask, _rerollsUsedInCycle);

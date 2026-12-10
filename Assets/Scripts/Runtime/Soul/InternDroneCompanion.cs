@@ -134,13 +134,22 @@ namespace HowToVibeCoder.Soul
             BuildProceduralVisuals();
             BuildPoiMarker();
             SetVisualsVisible(false);
-            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnEnable()
+        {
+            if (Instance == this) SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            ResetMissionState();
         }
 
         private void OnDestroy()
         {
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
-            ReleaseCarriedCoderSafely();
+            if (_visualRoot != null) Destroy(_visualRoot);
             if (_poiMarkerRoot != null) Destroy(_poiMarkerRoot);
             for (int i = 0; i < _ownedMaterials.Count; i++)
             {
@@ -154,21 +163,23 @@ namespace HowToVibeCoder.Soul
         {
             if (mode == LoadSceneMode.Additive) return;
             ResetMissionState();
-            _wasSoloVisible = false;
-            SetVisualsVisible(false);
         }
 
         private void ResetMissionState()
         {
+            ReleaseCarriedCoderSafely();
             _targetCoder = null;
-            _carriedCoder = null;
             _targetDesk = null;
             _highlightedPoi = null;
             _highlightedPoiLabel = null;
             _highlightedPoiIsP1 = false;
             _highlightHoldTimer = 0f;
+            _saluteSpinTimer = 0f;
+            _poiScanTimer = 0f;
+            IsActiveInSolo = false;
+            _wasSoloVisible = false;
             State = InternDroneState.FollowPlayer;
-            if (_poiMarkerRoot != null) _poiMarkerRoot.SetActive(false);
+            SetVisualsVisible(false);
         }
 
         private void LateUpdate()
@@ -186,10 +197,7 @@ namespace HowToVibeCoder.Soul
                     return;
                 if (_wasSoloVisible)
                 {
-                    ReleaseCarriedCoderSafely();
                     ResetMissionState();
-                    SetVisualsVisible(false);
-                    _wasSoloVisible = false;
                 }
                 return;
             }
@@ -217,7 +225,8 @@ namespace HowToVibeCoder.Soul
             Vector3 desired = playerTf.position - playerTf.forward * FollowDistance + playerTf.right * FollowSideOffset;
             desired.y = ResolveGroundY(desired, playerTf.position.y);
             transform.position = desired;
-            transform.rotation = Quaternion.LookRotation(new Vector3(playerTf.forward.x, 0f, playerTf.forward.z).normalized, Vector3.up);
+            Vector3 flatForward = new Vector3(playerTf.forward.x, 0f, playerTf.forward.z);
+            if (IsValidLookDirection(flatForward)) transform.rotation = Quaternion.LookRotation(flatForward);
             _followVelocity = Vector3.zero;
             _lastPosition = transform.position;
         }
@@ -247,8 +256,9 @@ namespace HowToVibeCoder.Soul
                     gsm.RequestBanner(LocalizationDB.T(
                         "Стажёр [X]: Принял! Везу кадра к свободному креслу Опенспейса.",
                         "Intern [X]: Copy! Hauling coder to an open Open-Space desk."), 2.6f);
-                    return;
                 }
+                // No alternate destination: keep this delivery rather than abandoning its cargo.
+                return;
             }
 
             // 2. Look for a subdued coder (aimed-at first, otherwise nearest within radius)
@@ -317,7 +327,7 @@ namespace HowToVibeCoder.Soul
                 case InternDroneState.HaulingToDesk:
                     if (_carriedCoder == null || !_carriedCoder.gameObject.activeInHierarchy)
                     {
-                        _carriedCoder = null;
+                        ReleaseCarriedCoderSafely();
                         State = InternDroneState.FollowPlayer;
                         return;
                     }
@@ -347,7 +357,7 @@ namespace HowToVibeCoder.Soul
                 case InternDroneState.HaulingToVeronika:
                     if (_carriedCoder == null || !_carriedCoder.gameObject.activeInHierarchy)
                     {
-                        _carriedCoder = null;
+                        ReleaseCarriedCoderSafely();
                         State = InternDroneState.FollowPlayer;
                         return;
                     }
@@ -446,7 +456,7 @@ namespace HowToVibeCoder.Soul
         {
             if (_carriedCoder == null || _cargoMount == null) return;
             _carriedCoder.transform.position = _cargoMount.position;
-            _carriedCoder.transform.rotation = Quaternion.LookRotation(transform.forward, Vector3.up);
+            _carriedCoder.transform.rotation = transform.rotation;
         }
 
         private void DeliverCoderToDesk(InteractableStation desk, GameStateManager gsm)
@@ -505,14 +515,9 @@ namespace HowToVibeCoder.Soul
 
         private void ReleaseCarriedCoderSafely()
         {
-            if (_carriedCoder == null) return;
-            var cols = _carriedCoder.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < cols.Length; i++)
-            {
-                if (cols[i] != null) cols[i].enabled = true;
-            }
-            _carriedCoder.DropFromCarry(transform.position + transform.forward * 0.9f);
+            var coder = _carriedCoder;
             _carriedCoder = null;
+            if (coder != null) coder.DropFromCarry(transform.position + transform.forward * 0.9f);
         }
 
         private bool MoveTowardsFlat(Vector3 targetPos, float speed, float stopRadius, float dt)
@@ -520,6 +525,7 @@ namespace HowToVibeCoder.Soul
             Vector3 current = transform.position;
             Vector3 flatDelta = new Vector3(targetPos.x - current.x, 0f, targetPos.z - current.z);
             float dist = flatDelta.magnitude;
+            if (float.IsNaN(dist) || float.IsInfinity(dist)) return false;
 
             if (dist <= stopRadius)
             {
@@ -541,11 +547,17 @@ namespace HowToVibeCoder.Soul
         private void LookAtFlat(Vector3 worldPos, float lerpFactor)
         {
             Vector3 dir = new Vector3(worldPos.x - transform.position.x, 0f, worldPos.z - transform.position.z);
-            if (dir.sqrMagnitude > 0.001f)
+            if (IsValidLookDirection(dir))
             {
-                Quaternion targetRot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+                Quaternion targetRot = Quaternion.LookRotation(dir);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Mathf.Clamp01(lerpFactor));
             }
+        }
+
+        private static bool IsValidLookDirection(Vector3 direction)
+        {
+            float lengthSquared = direction.sqrMagnitude;
+            return lengthSquared > 0.001f && !float.IsInfinity(lengthSquared);
         }
 
         private float ResolveGroundY(Vector3 pos, float fallbackY)
@@ -769,8 +781,9 @@ namespace HowToVibeCoder.Soul
             // Happy salute spin when the player triggers the sync ritual.
             if (_saluteSpinTimer > 0f)
             {
-                _saluteSpinTimer -= dt;
-                _visualRoot.transform.Rotate(0f, 480f * dt, 0f, Space.Self);
+                float spinTime = Mathf.Min(dt, _saluteSpinTimer);
+                _saluteSpinTimer -= spinTime;
+                _visualRoot.transform.Rotate(0f, 480f * spinTime, 0f, Space.Self);
             }
             else
             {
@@ -848,7 +861,9 @@ namespace HowToVibeCoder.Soul
                     var cam = Camera.main;
                     if (cam != null)
                     {
-                        _statusLabel.transform.rotation = Quaternion.LookRotation(_statusLabel.transform.position - cam.transform.position);
+                        Vector3 viewDirection = _statusLabel.transform.position - cam.transform.position;
+                        if (IsValidLookDirection(viewDirection))
+                            _statusLabel.transform.rotation = Quaternion.LookRotation(viewDirection);
                     }
                 }
             }
@@ -1016,6 +1031,7 @@ namespace HowToVibeCoder.Soul
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
 
             var mat = new Material(shader);
             SetMaterialColor(mat, baseColor, emission);
