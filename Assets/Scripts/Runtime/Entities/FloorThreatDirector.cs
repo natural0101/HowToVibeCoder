@@ -23,6 +23,7 @@ namespace HowToVibeCoder.Entities
         private readonly int[] _parent = new int[Span*Span];
         private readonly Queue<int> _frontier = new();
         private readonly Collider[] _overlap = new Collider[32];
+        private QuarantineGateController[] _gates;
         private int _lastTarget=-1, _doorMask=-1;
         private static int Cell(Vector3 p) => Mathf.Clamp(Mid+Mathf.RoundToInt(p.x/CellWidth),0,Span-1) +
             Span*Mathf.Clamp(Mid+Mathf.RoundToInt(p.z/CellWidth),0,Span-1);
@@ -45,7 +46,11 @@ namespace HowToVibeCoder.Entities
 
         public Vector3 NextHuntPoint(Vector3 position,Vector3 target)
         {
-            int doorMask=(GameStateManager.Instance.WestUnlocked?1:0)+(GameStateManager.Instance.NorthUnlocked?2:0);
+            // Unlocking starts the animation; the colliders disappear only when the gate is open.
+            _gates ??= FindObjectsByType<QuarantineGateController>(FindObjectsSortMode.None);
+            int doorMask = 0;
+            foreach (var gate in _gates)
+                if (gate && gate.IsOpen) doorMask |= 1 << (int)gate.Zone;
             if(doorMask!=_doorMask)
             {
                 System.Array.Clear(_clear,0,_clear.Length);
@@ -98,9 +103,13 @@ namespace HowToVibeCoder.Entities
         public void RestoreState(SavedThreats saved)
         {
             DespawnFloorThreats();
+            _doorMask = -1;
             _guruSpawnRetry = 0f;
             GuruDefeated = saved?.GuruDefeated ?? false;
-            DefenseWaves = Mathf.Clamp(saved?.DefenseWaves ?? 0, 0, 2);
+            if (GameStateManager.Instance && GameStateManager.Instance.ActiveContractIndex == 3)
+                DefenseWaves = Mathf.Clamp(saved?.DefenseWaves ?? 0, 0, 2);
+            else
+                DefenseWaves = 0;
             _raidCooldown = Mathf.Max(0f, saved?.RaidCooldown ?? 0f);
             _fieldSupport = Mathf.Max(0f, saved?.FieldSupport ?? 0f);
             _securityCashPaidThisFloor = Mathf.Max(0, saved?.SecurityCashPaid ?? 0);
@@ -335,6 +344,9 @@ namespace HowToVibeCoder.Entities
         public void ClearRaid()
         {
             ResetBreachWarning();
+            // Knockout fails the contract before clearing the raid. A pager recall does not.
+            if (!GameStateManager.Instance || GameStateManager.Instance.ActiveContractIndex != 3)
+                DefenseWaves = 0;
             foreach (var guard in _raid)
                 if (guard) { guard.gameObject.SetActive(false); Destroy(guard.gameObject); }
             _raid.Clear();

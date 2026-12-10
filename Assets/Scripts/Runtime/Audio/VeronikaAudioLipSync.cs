@@ -74,6 +74,35 @@ namespace HowToVibeCoder.Audio
             ApplyVisemeMeshes(MouthViseme.Closed, false);
         }
 
+        private void OnDisable()
+        {
+            ClearClipAnalysis();
+            IsSpeaking = false;
+            SpeechEnergy = SpeechBrightness = 0f;
+            CurrentViseme = MouthViseme.Closed;
+            _fallbackSpeakTimer = _visemeHoldTimer = _gesturePhase = 0f;
+            _isBlinking = false;
+            _blinkTimer = 2.6f;
+
+            if (!_restCaptured) return;
+            if (gameObject.activeInHierarchy) ApplyVisemeMeshes(CurrentViseme, false);
+            if (HeadPivot != null) HeadPivot.SetLocalPositionAndRotation(_headRestLocalPos, _headRestLocalRot);
+            if (LeftArmPivot != null) LeftArmPivot.SetLocalPositionAndRotation(_leftArmRestLocalPos, _leftArmRestLocalRot);
+            if (RightArmPivot != null) RightArmPivot.SetLocalPositionAndRotation(_rightArmRestLocalPos, _rightArmRestLocalRot);
+            if (TorsoTransform != null)
+            {
+                TorsoTransform.localRotation = _torsoRestLocalRot;
+                TorsoTransform.localScale = _torsoRestLocalScale;
+            }
+        }
+
+        private void ClearClipAnalysis()
+        {
+            _analyzedClip = null;
+            _frameEnergies = null;
+            _frameBrightness = null;
+        }
+
         public void CaptureRestPoses()
         {
             if (_restCaptured) return;
@@ -109,7 +138,7 @@ namespace HowToVibeCoder.Audio
         /// </summary>
         public void TriggerFallbackSpeech(float durationSeconds)
         {
-            _fallbackSpeakTimer = Mathf.Max(_fallbackSpeakTimer, durationSeconds);
+            if (isActiveAndEnabled) _fallbackSpeakTimer = Mathf.Max(_fallbackSpeakTimer, durationSeconds);
         }
 
         private void Update()
@@ -123,12 +152,15 @@ namespace HowToVibeCoder.Audio
             UpdateBlink(dt);
             _fallbackSpeakTimer = Mathf.Max(0f, _fallbackSpeakTimer - dt);
 
-            bool sourcePlaying = VoiceSource != null && VoiceSource.isPlaying && VoiceSource.clip != null;
-            if (sourcePlaying)
+            var clip = VoiceSource != null ? VoiceSource.clip : null;
+            // A paused source keeps its clip; a stopped or destroyed source must not pin its PCM analysis.
+            if (clip == null) ClearClipAnalysis();
+            if (clip != null && VoiceSource.isPlaying)
             {
-                if (_analyzedClip != VoiceSource.clip)
+                _fallbackSpeakTimer = 0f;
+                if (_analyzedClip != clip)
                 {
-                    AnalyzeClipPcm(VoiceSource.clip);
+                    AnalyzeClipPcm(clip);
                 }
 
                 IsSpeaking = true;

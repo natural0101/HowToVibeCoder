@@ -33,7 +33,7 @@ namespace HowToVibeCoder.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ConfigureReviewAudio()
         {
-            _silentReview = Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1";
+            _silentReview = Application.isBatchMode || Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1";
             _firstUnexpectedReviewVolume = 0f;
             if (_silentReview) AudioListener.volume = 0f;
         }
@@ -75,6 +75,7 @@ namespace HowToVibeCoder.Audio
 
         private AudioSource _veronikaVoiceSource;
         private AudioSource _narrationVoiceSource;
+        private bool _bossVoiceActive;
         private const int GameplaySfx2DSlots = 16;
         // The extra slot keeps menu clicks usable even when every gameplay voice is paused.
         private const int Sfx2DPoolSize = GameplaySfx2DSlots + 1;
@@ -102,6 +103,7 @@ namespace HowToVibeCoder.Audio
         private readonly Dictionary<string, AudioClip> _musicCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Dictionary<string, AudioClip>> _voCacheByLang = new Dictionary<string, Dictionary<string, AudioClip>>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _discoveredVoLanguages = new List<string>();
+        private readonly List<AudioClip> _decodedClips = new List<AudioClip>();
 
         private MusicTrack _currentTrack = MusicTrack.None;
         private float _musicDuckFactor = 1f;
@@ -148,9 +150,13 @@ namespace HowToVibeCoder.Audio
         private void OnDestroy()
         {
             if (!_initialized) return;
+            _initialized = false;
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             if (Instance == this) Instance = null;
+            // Only disk-decoded WAVs belong to this owner. Registry and Resources clips are shared.
+            foreach (var clip in _decodedClips) ReleaseDecodedClip(clip);
+            _decodedClips.Clear();
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -212,6 +218,7 @@ namespace HowToVibeCoder.Audio
         private void StopSource(AudioSource source)
         {
             if (source == null) return;
+            if (source == _narrationVoiceSource) _bossVoiceActive = false;
             _pausedSources.Remove(source);
             source.Stop();
             source.clip = null;
@@ -597,42 +604,19 @@ namespace HowToVibeCoder.Audio
 
         public float PlayVeronikaVo(string clipName)
         {
-            AudioClip clip = LoadVoClip(clipName, LocalizationDB.CurrentLanguage);
-            if (clip == null || _veronikaVoiceSource == null) return 0f;
-            StopSource(_veronikaVoiceSource);
-            NormalizeVolumes();
-            _veronikaVoiceSource.clip = clip;
-            _veronikaVoiceSource.volume = MasterVolume * VoiceVolume;
-            PlaySource(_veronikaVoiceSource);
-            if (ShouldPauseGameplay()) PauseSource(_veronikaVoiceSource);
-            return clip.length;
+            return PlayVoice(_veronikaVoiceSource, LoadVoClip(clipName, LocalizationDB.CurrentLanguage));
         }
 
         public float PlayComicNarration(int panelOneBased)
         {
             AudioClip clip = LoadVoClip($"vo_comic_{panelOneBased}", LocalizationDB.CurrentLanguage)
                 ?? LoadVoClip($"vo_comic_p{panelOneBased}", LocalizationDB.CurrentLanguage);
-            if (clip == null || _narrationVoiceSource == null) return 4.5f;
-            StopSource(_narrationVoiceSource);
-            NormalizeVolumes();
-            _narrationVoiceSource.clip = clip;
-            _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            PlaySource(_narrationVoiceSource);
-            if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
-            return clip.length;
+            return PlayVoice(_narrationVoiceSource, clip, 4.5f);
         }
 
         public float PlayNarratorVo(string clipName)
         {
-            AudioClip clip = LoadVoClip(clipName, LocalizationDB.CurrentLanguage);
-            if (clip == null || _narrationVoiceSource == null) return 0f;
-            StopSource(_narrationVoiceSource);
-            NormalizeVolumes();
-            _narrationVoiceSource.clip = clip;
-            _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            PlaySource(_narrationVoiceSource);
-            if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
-            return clip.length;
+            return PlayVoice(_narrationVoiceSource, LoadVoClip(clipName, LocalizationDB.CurrentLanguage));
         }
 
         public void StopComicNarration()
@@ -642,14 +626,27 @@ namespace HowToVibeCoder.Audio
 
         public float PlayBossVo(string clipName)
         {
-            AudioClip clip = LoadVoClip(clipName, LocalizationDB.CurrentLanguage);
-            if (clip == null || _narrationVoiceSource == null) return 0f;
-            StopSource(_narrationVoiceSource);
+            float duration = PlayNarratorVo(clipName);
+            _bossVoiceActive = duration > 0f;
+            return duration;
+        }
+
+        public void StopBossVo()
+        {
+            if (_bossVoiceActive) StopSource(_narrationVoiceSource);
+        }
+
+        private float PlayVoice(AudioSource source, AudioClip clip, float fallbackDuration = 0f)
+        {
+            if (source == null) return fallbackDuration;
+            // A missing replacement still supersedes the old line, including a paused one.
+            StopSource(source);
+            if (clip == null) return fallbackDuration;
             NormalizeVolumes();
-            _narrationVoiceSource.clip = clip;
-            _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            PlaySource(_narrationVoiceSource);
-            if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
+            source.clip = clip;
+            source.volume = MasterVolume * VoiceVolume;
+            PlaySource(source);
+            if (ShouldPauseGameplay()) PauseSource(source);
             return clip.length;
         }
 
@@ -725,14 +722,15 @@ namespace HowToVibeCoder.Audio
             clip = Resources.Load<AudioClip>($"Audio/SFX/{clipName}");
             if (clip != null) return clip;
 
-            return TryLoadWavFromCandidates(
+            if (Instance == null) return null;
+            return Instance.TryLoadWavFromCandidates(
                 Path.Combine(Application.streamingAssetsPath, "Audio", "SFX", clipName + ".wav"),
                 Path.Combine(Application.dataPath, "Audio", "SFX", clipName + ".wav"));
         }
 
         public AudioClip LoadVoClip(string clipName, string langCode)
         {
-            if (string.IsNullOrEmpty(clipName)) return null;
+            if (!_initialized || string.IsNullOrEmpty(clipName)) return null;
             string lang = string.IsNullOrEmpty(langCode) ? "ru" : langCode.ToLowerInvariant();
             if (!_voCacheByLang.TryGetValue(lang, out var langDict))
             {
@@ -782,21 +780,31 @@ namespace HowToVibeCoder.Audio
             return clip;
         }
 
-        private static AudioClip TryLoadWavFromCandidates(params string[] paths)
+        private AudioClip TryLoadWavFromCandidates(params string[] paths)
         {
             for (int i = 0; i < paths.Length; i++)
             {
                 if (File.Exists(paths[i]))
                 {
                     var clip = DecodePcmWavFile(paths[i]);
-                    if (clip != null) return clip;
+                    if (clip == null) continue;
+                    _decodedClips.Add(clip);
+                    return clip;
                 }
             }
             return null;
         }
 
+        private static void ReleaseDecodedClip(AudioClip clip)
+        {
+            if (clip == null) return;
+            if (Application.isPlaying) Destroy(clip);
+            else DestroyImmediate(clip);
+        }
+
         public static AudioClip DecodePcmWavFile(string filePath)
         {
+            AudioClip clip = null;
             try
             {
                 byte[] data = File.ReadAllBytes(filePath);
@@ -860,15 +868,16 @@ namespace HowToVibeCoder.Audio
                 }
 
                 int frameCount = totalSamples / channels;
-                var clip = AudioClip.Create(Path.GetFileNameWithoutExtension(filePath), frameCount, channels, sampleRate, false);
-                clip.SetData(samples, 0);
-                return clip;
+                if (frameCount == 0 || totalSamples % channels != 0) return null;
+                clip = AudioClip.Create(Path.GetFileNameWithoutExtension(filePath), frameCount, channels, sampleRate, false);
+                if (clip != null && clip.SetData(samples, 0)) return clip;
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[StudioAudioSystem] WAV decode failed for {filePath}: {ex.Message}");
-                return null;
             }
+            ReleaseDecodedClip(clip);
+            return null;
         }
     }
 }
