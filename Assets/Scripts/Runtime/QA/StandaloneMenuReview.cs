@@ -9,6 +9,7 @@ using HowToVibeCoder.Core;
 using HowToVibeCoder.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace HowToVibeCoder.QA
 {
@@ -24,13 +25,14 @@ namespace HowToVibeCoder.QA
         [Serializable] private sealed class Report
         {
             public string status = "RUNNING", error = "";
-            public string coverage = "Real Button.onClick callbacks and center GraphicRaycaster checks; no native pointer/keyboard input. Playing/Pause entry is an explicit fixture.";
+            public string coverage = "Real Button.onClick callbacks and center GraphicRaycaster checks; no native pointer/keyboard input. Playing/Pause/Lobby entry is an explicit fixture. Detail views are framed separately from native-layout rows.";
             public float audioListenerVolume;
             public List<Row> rows = new List<Row>();
+            public List<Row> detailViews = new List<Row>();
         }
         private sealed class Step
         {
-            public string name, action, page;
+            public string name, action, page, detailCard;
             public GameScreen expected;
             public Action run;
         }
@@ -51,6 +53,8 @@ namespace HowToVibeCoder.QA
         private string captureAttempt1, captureAttempt2;
         private int captureFrame, captureAttempts;
         private double captureTime;
+        private CanvasScaler detailScaler;
+        private Vector2 originalReferenceSize;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -87,13 +91,16 @@ namespace HowToVibeCoder.QA
             catch (Exception ex) { Debug.LogError("[MenuReview] Gate failed: " + ex); Application.Quit(11); }
         }
 
-        private void Add(string name, GameScreen screen, Action run, string action, string page = null)
+        private void Add(string name, GameScreen screen, Action run, string action, string page = null, string detailCard = null)
         {
-            steps.Enqueue(new Step { name = name, expected = screen, run = run, action = action, page = page });
+            steps.Enqueue(new Step { name = name, expected = screen, run = run, action = action, page = page, detailCard = detailCard });
         }
         private void Settings(string prefix, string opener, GameScreen returnScreen)
         {
             Add(prefix + "_audio", GameScreen.Settings, () => Click(opener), "Button.onClick", "Page_Audio");
+            if (returnScreen == GameScreen.MainMenu)
+                Add("menu_audio_mixer_detail", GameScreen.Settings, () => { }, "Detail of active audio settings",
+                    "Page_Audio", "SettingsFolderHolder");
             string[] pages = { "Page_Audio", "Page_Video", "Page_LangControls", "Page_Coop" };
             for (int i = 1; i < 4; i++)
             {
@@ -112,6 +119,8 @@ namespace HowToVibeCoder.QA
         private void BuildRoute()
         {
             Add("main_menu", GameScreen.MainMenu, () => { }, "Initial player state");
+            Add("menu_coop_lobby", GameScreen.CoopLobby, () => GameStateManager.Instance.SetScreen(GameScreen.CoopLobby),
+                "FIXTURE: view real lobby without hosting a room", "CoopLobbyCard", "CoopLobbyCard");
             Settings("main_settings", "Btn_Settings", GameScreen.MainMenu);
             Wardrobe("main_wardrobe", "Btn_Character", GameScreen.MainMenu);
             Add("play_callback", GameScreen.Eyecatch, () => Click("Btn_Play"), "Button.onClick");
@@ -141,25 +150,136 @@ namespace HowToVibeCoder.QA
         {
             Canvas.ForceUpdateCanvases();
             var t = FindUniqueActive(name);
-            var button = t.GetComponent<UnityEngine.UI.Button>();
+            var button = t.GetComponent<Button>();
             if (button == null || !button.IsActive() || !button.IsInteractable()) throw new InvalidOperationException("Button disabled: " + name);
-            var canvas = button.GetComponentInParent<Canvas>();
-            var rt = button.GetComponent<RectTransform>();
-            if (canvas == null || rt == null) throw new InvalidOperationException("Missing Canvas/RectTransform for button: " + name);
+            lastHit = CheckCenterHit(button);
+            button.onClick.Invoke();
+        }
+
+        internal static string CheckCenterHit(Selectable control)
+        {
+            var rt = (RectTransform)control.transform;
+            var canvas = control.GetComponentInParent<Canvas>().rootCanvas;
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, rt.TransformPoint(rt.rect.center));
             if (point.x < 0 || point.y < 0 || point.x >= Screen.width || point.y >= Screen.height)
-                throw new InvalidOperationException("Button center outside screen: " + name);
+                throw new InvalidOperationException("Control center outside screen: " + control.name);
             var events = EventSystem.current;
             if (events == null || events.currentInputModule == null)
                 throw new InvalidOperationException("Missing EventSystem/input module");
             var hits = new List<RaycastResult>();
             events.RaycastAll(new PointerEventData(events) { position = point }, hits);
             var first = hits.Count > 0 ? hits[0].gameObject : null;
-            if (first == null || first.GetComponentInParent<UnityEngine.UI.Button>() != button)
-                throw new InvalidOperationException("Button center blocked: " + name + "; first=" + (first != null ? first.name : "none"));
-            lastHit = first.name;
-            button.onClick.Invoke();
+            if (first == null || first.GetComponentInParent<Selectable>() != control)
+                throw new InvalidOperationException("Control center blocked: " + control.name + "; first=" + (first != null ? first.name : "none"));
+            return first.name;
+        }
+
+        internal static Rect ScreenBounds(RectTransform rect)
+        {
+            var canvas = rect.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            Vector2 max = min;
+            foreach (var corner in corners)
+            {
+                var point = RectTransformUtility.WorldToScreenPoint(camera, corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private void FrameDetailCard()
+        {
+            Canvas.ForceUpdateCanvases();
+            var card = (RectTransform)FindUniqueActive(current.detailCard);
+            detailScaler = card.GetComponentInParent<Canvas>().rootCanvas.GetComponent<CanvasScaler>();
+            originalReferenceSize = detailScaler.referenceResolution;
+            detailScaler.referenceResolution = FramedReferenceSize(card, originalReferenceSize);
+        }
+
+        internal static Vector2 FramedReferenceSize(RectTransform card, Vector2 referenceSize)
+        {
+            var bounds = ScreenBounds(card);
+            var half = new Vector2(Screen.width, Screen.height) * 0.5f;
+            var extent = bounds.size * 0.5f + new Vector2(Mathf.Abs(bounds.center.x - half.x), Mathf.Abs(bounds.center.y - half.y));
+            if (extent.x <= 0f || extent.y <= 0f)
+                throw new InvalidOperationException("Empty detail card: " + card.name);
+            // Render type at the new canvas density; enlarging the finished PNG would blur the mixer labels.
+            float zoom = 0.90f * Mathf.Min(half.x / extent.x, half.y / extent.y);
+            return referenceSize / zoom;
+        }
+
+        private void RestoreDetailFrame()
+        {
+            if (detailScaler) detailScaler.referenceResolution = originalReferenceSize;
+            detailScaler = null;
+        }
+
+        internal static void CheckReviewPanel(GameObject panel)
+        {
+            if (!panel || !panel.activeInHierarchy) throw new InvalidOperationException("Inactive audio/lobby review panel");
+            bool audio = panel.name == "Screen_Settings" || panel.name == "Page_Audio";
+            Transform card;
+            switch (panel.name)
+            {
+                case "Screen_Settings": card = panel.transform.Find("SettingsFolderHolder"); break;
+                case "Page_Audio": card = panel.transform.parent.parent; break;
+                case "Screen_CoopLobby": card = panel.transform.Find("CoopLobbyCard"); break;
+                case "CoopLobbyCard": card = panel.transform; break;
+                default: throw new InvalidOperationException("Unexpected review panel: " + panel.name);
+            }
+            if (!card || !card.gameObject.activeInHierarchy) throw new InvalidOperationException("Missing review card: " + panel.name);
+            var bounds = ScreenBounds((RectTransform)card);
+            if (bounds.width <= 0 || bounds.height <= 0 || bounds.xMin < 0 || bounds.yMin < 0 ||
+                bounds.xMax > Screen.width || bounds.yMax > Screen.height)
+                throw new InvalidOperationException("Review card clipped: " + card.name);
+            if (audio)
+            {
+                var mixer = card.Find("SettingsCardBoard/Page_Audio/MixerKraftCard");
+                var sliders = mixer ? mixer.GetComponentsInChildren<Slider>() : Array.Empty<Slider>();
+                if (sliders.Length != 4) throw new InvalidOperationException("Expected four visible mixer channels");
+                foreach (var slider in sliders)
+                {
+                    CheckCenterHit(slider);
+                    CheckVisibleText(slider.transform.parent, "Lbl");
+                    CheckVisibleText(slider.transform.parent, "ValSticker/Value");
+                }
+            }
+            else
+            {
+                CheckVisibleText(card, "LobbyTitle");
+                CheckVisibleText(card, "LobbySquadKraft/PlayerSlot_0/PlayerName");
+                CheckVisibleText(card, "LobbyLanKraft/LanJoinHdr");
+                foreach (var path in new[] { "LobbyLanKraft/Btn_LobbyJoinIp", "Btn_LobbyStartShift", "Btn_LobbyBack" })
+                {
+                    var target = card.Find(path);
+                    if (!target || !target.gameObject.activeInHierarchy) throw new InvalidOperationException("Missing lobby control: " + path);
+                    CheckCenterHit(target.GetComponent<Button>());
+                }
+            }
+        }
+
+        internal static void CheckVisibleText(Transform parent, string path)
+        {
+            var target = parent.Find(path);
+            var label = target ? target.GetComponent<Text>() : null;
+            if (!label || !label.isActiveAndEnabled || label.canvasRenderer.cull || label.color.a <= 0f ||
+                string.IsNullOrWhiteSpace(label.text) || label.cachedTextGenerator.characterCountVisible == 0)
+                throw new InvalidOperationException("Missing visible review text: " + path);
+        }
+
+        private void RequestScreenshot(string path)
+        {
+            Canvas.ForceUpdateCanvases();
+            if (current.page == "Page_Audio" || current.expected == GameScreen.CoopLobby)
+                CheckReviewPanel(FindUniqueActive(current.page).gameObject);
+            if (StudioAudioSystem.EnforceReviewSilence() != 0f || AudioListener.volume != 0f)
+                throw new InvalidOperationException("Cannot capture an unmuted menu frame");
+            ScreenCapture.CaptureScreenshot(path);
         }
         private void Update()
         {
@@ -204,6 +324,7 @@ namespace HowToVibeCoder.QA
                     current = steps.Dequeue(); lastHit = "";
                     settleDeadline = now + SettleTimeout;
                     current.run();
+                    if (current.detailCard != null) FrameDetailCard();
                     report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
                     if (report.audioListenerVolume != 0f) { Finish(false, ""); return; }
                     phase = Phase.Settle;
@@ -221,7 +342,7 @@ namespace HowToVibeCoder.QA
                     if (File.Exists(captureAttempt1) || File.Exists(captureAttempt2)) throw new InvalidOperationException("Capture attempt already exists");
                     captureTime = Time.realtimeSinceStartupAsDouble; captureFrame = Time.frameCount; captureAttempts = 1;
                     captureGate = new StandalonePngWriteGate(captureTime, identity, Screen.width, Screen.height, captureAttempt1, captureAttempt2);
-                    ScreenCapture.CaptureScreenshot(captureAttempt1);
+                    RequestScreenshot(captureAttempt1);
                     Debug.Log("[MenuReviewCapture] Requested " + current.name + " frame=" + captureFrame + " identity=" + identity);
                     phase = Phase.Capture; nextTime = captureTime + 0.1; minFrame = Time.frameCount + 1;
                 }
@@ -231,7 +352,7 @@ namespace HowToVibeCoder.QA
                     var decision = captureGate.Observe(now, Time.frameCount, identity);
                     if (decision == StandalonePngWriteGate.Decision.Retry)
                     {
-                        ScreenCapture.CaptureScreenshot(captureAttempt2); captureAttempts = 2;
+                        RequestScreenshot(captureAttempt2); captureAttempts = 2;
                         Debug.Log("[MenuReviewCapture] Retry " + current.name + " with new attempt path");
                     }
                     if (decision != StandalonePngWriteGate.Decision.Ready)
@@ -244,10 +365,13 @@ namespace HowToVibeCoder.QA
                     File.Copy(captureGate.ReadyPath, pendingShot, false);
                     if (current.name == "main_settings_audio")
                         File.Copy(pendingShot, Path.Combine(folder, "menu_main_settings_audio.png"), false);
-                    report.rows.Add(new Row { name = current.name, action = current.action, screen = GameStateManager.Instance.CurrentScreen.ToString(), screenshot = pendingShot,
+                    var rows = current.detailCard == null ? report.rows : report.detailViews;
+                    rows.Add(new Row { name = current.name, action = current.action, screen = GameStateManager.Instance.CurrentScreen.ToString(), screenshot = pendingShot,
                         width = Screen.width, height = Screen.height, timeScale = Time.timeScale, hitTarget = lastHit, captureIdentity = identity,
                         requestedFrame = captureFrame, completedFrame = Time.frameCount, captureAttempts = captureAttempts,
                         captureWaitSeconds = (float)(Time.realtimeSinceStartupAsDouble - captureTime) });
+                    if (current.expected == GameScreen.CoopLobby) Click("Btn_LobbyBack");
+                    RestoreDetailFrame();
                     File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
                     phase = Phase.Action;
                 }
@@ -281,6 +405,7 @@ namespace HowToVibeCoder.QA
         {
             if (finished) return;
             finished = true;
+            RestoreDetailFrame();
             report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
             try { GameProfile.ClearAuditData(); }
             catch (Exception ex) { error += "\nCould not clear temporary audit data: " + ex; }
