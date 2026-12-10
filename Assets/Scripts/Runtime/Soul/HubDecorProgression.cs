@@ -325,7 +325,7 @@ namespace HowToVibeCoder.Soul
                 EnsureHubPropsSpawned();
             }
 
-            AnimateHubProps(Time.deltaTime);
+            AnimateHubProps();
         }
 
         private void ApplyCoffeeBonusIfNeeded(GameStateManager gsm)
@@ -396,12 +396,17 @@ namespace HowToVibeCoder.Soul
             _ownedMaterials.Clear();
         }
 
-        private void AnimateHubProps(float dt)
+        private void AnimateHubProps()
         {
             if (_goldenBugPivot != null)
             {
-                _goldenBugPivot.Rotate(0f, 45f * dt, 0f, Space.Self);
-                _goldenBugPivot.localPosition = new Vector3(0f, 0.24f + Mathf.Sin(Time.time * 2.6f) * 0.04f, 0f);
+                // Swim a shallow figure eight, facing the tangent rather than spinning on the spot.
+                float phase = Time.time * 0.85f;
+                _goldenBugPivot.localPosition = new Vector3(
+                    0.24f * Mathf.Sin(phase), 0.24f + 0.035f * Mathf.Sin(phase + 0.4f), 0.055f * Mathf.Sin(2f * phase));
+                var heading = new Vector3(
+                    0.24f * Mathf.Cos(phase), 0.035f * Mathf.Cos(phase + 0.4f), 0.11f * Mathf.Cos(2f * phase));
+                _goldenBugPivot.localRotation = Quaternion.LookRotation(heading, Vector3.up);
             }
         }
 
@@ -419,16 +424,20 @@ namespace HowToVibeCoder.Soul
         {
             var root = new GameObject("Decor_WallCarpet");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(-2.6f, 1.85f, -1.65f);
+            // Hang the runner on the walnut pilaster below its sconce, facing the lobby.
+            root.transform.localPosition = new Vector3(-1.95f, 1.64f, -1.24f);
 
             Material burgundy = CreateUrpLitMaterial(new Color(0.54f, 0.11f, 0.14f), 0.05f, 0.2f);
             Material gold = CreateUrpLitMaterial(new Color(0.84f, 0.65f, 0.24f), 0.1f, 0.25f);
             Material navy = CreateUrpLitMaterial(new Color(0.11f, 0.16f, 0.30f), 0.05f, 0.2f);
 
-            CreatePart("CarpetBase", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(2.2f, 1.45f, 0.04f), Quaternion.identity, burgundy);
-            CreatePart("CarpetBorder", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.015f), new Vector3(1.92f, 1.18f, 0.025f), Quaternion.identity, gold);
-            CreatePart("CarpetInner", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.024f), new Vector3(1.66f, 0.92f, 0.02f), Quaternion.identity, navy);
-            CreatePart("CarpetDiamond", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.032f), new Vector3(0.55f, 0.55f, 0.02f), Quaternion.Euler(0f, 0f, 45f), gold);
+            CreatePart("CarpetBase", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(0.76f, 1.12f, 0.04f), Quaternion.identity, burgundy);
+            CreatePart("HangingRod", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.035f, 0.42f, 0.035f), Quaternion.Euler(0f, 0f, 90f), gold);
+            CreatePart("CarpetBorder", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.018f), new Vector3(0.66f, 1.00f, 0.02f), Quaternion.identity, gold);
+            CreatePart("CarpetInner", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.026f), new Vector3(0.62f, 0.96f, 0.02f), Quaternion.identity, navy);
+            Quaternion diamond = Quaternion.Euler(0f, 0f, 45f);
+            CreatePart("CarpetMedallion", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.033f), new Vector3(0.39f, 0.39f, 0.02f), diamond, gold);
+            CreatePart("CarpetInlay", PrimitiveType.Cube, root.transform, new Vector3(0f, 0f, 0.04f), new Vector3(0.33f, 0.33f, 0.02f), diamond, burgundy);
         }
 
         private void BuildCoffeeBar(Transform parent)
@@ -442,8 +451,13 @@ namespace HowToVibeCoder.Soul
             Material espresso = CreateUrpLitMaterial(new Color(0.12f, 0.08f, 0.07f), 0.2f, 0.6f);
 
             CreatePart("Counter", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.45f, 0f), new Vector3(1.1f, 0.9f, 0.65f), Quaternion.identity, wood);
-            CreatePart("MachineBody", PrimitiveType.Cube, root.transform, new Vector3(-0.18f, 1.12f, 0f), new Vector3(0.42f, 0.44f, 0.36f), Quaternion.identity, chrome);
-            CreatePart("Carafe", PrimitiveType.Cylinder, root.transform, new Vector3(0.26f, 1.01f, 0f), new Vector3(0.16f, 0.12f, 0.16f), Quaternion.identity, espresso);
+            CreatePart("Worktop", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.925f, 0f), new Vector3(1.14f, 0.05f, 0.69f), Quaternion.identity, espresso);
+            CreatePart("MachineBody", PrimitiveType.Cube, root.transform, new Vector3(-0.14f, 1.16f, -0.07f), new Vector3(0.43f, 0.42f, 0.19f), Quaternion.identity, chrome);
+            CreatePart("DripTray", PrimitiveType.Cube, root.transform, new Vector3(-0.14f, 0.97f, 0.05f), new Vector3(0.43f, 0.04f, 0.42f), Quaternion.identity, chrome);
+            CreatePart("BrewHead", PrimitiveType.Cube, root.transform, new Vector3(-0.14f, 1.31f, 0.06f), new Vector3(0.45f, 0.12f, 0.40f), Quaternion.identity, espresso);
+            CreatePart("GroupHead", PrimitiveType.Cylinder, root.transform, new Vector3(-0.14f, 1.23f, 0.15f), new Vector3(0.11f, 0.026f, 0.11f), Quaternion.identity, chrome);
+            var cup = RuntimeModelLoader.TryInstantiateModel("Floor1_AAA", "porcelain_cup", root.transform);
+            if (cup != null) cup.transform.localPosition = new Vector3(-0.14f, 0.99f, 0.15f);
         }
 
         private void BuildGoldenBugAquarium(Transform parent)
@@ -453,9 +467,12 @@ namespace HowToVibeCoder.Soul
             root.transform.localPosition = new Vector3(-2.45f, 0.95f, -0.45f);
 
             Material stand = CreateUrpLitMaterial(new Color(0.16f, 0.17f, 0.20f), 0.4f, 0.5f);
-            Material goldBug = CreateUrpLitMaterial(new Color(1f, 0.82f, 0.18f), 0.85f, 0.9f, new Color(1f, 0.74f, 0.12f) * 1.8f);
+            Material goldBug = CreateUrpLitMaterial(new Color(0.96f, 0.67f, 0.18f), 0.65f, 0.78f, new Color(0.32f, 0.16f, 0.025f));
+            Material enamel = CreateUrpLitMaterial(new Color(0.07f, 0.19f, 0.19f), 0.28f, 0.50f);
 
             CreatePart("AquariumStand", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.48f, 0f), new Vector3(0.92f, 0.94f, 0.46f), Quaternion.identity, stand);
+            CreatePart("TankSill", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(0.94f, 0.04f, 0.48f), Quaternion.identity, enamel);
+            CreatePart("TankLiner", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.24f, -0.20f), new Vector3(0.86f, 0.46f, 0.02f), Quaternion.identity, enamel);
             if (RuntimeModelLoader.UrpParticleShader != null)
             {
                 Material water = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.09f, 0.35f, 0.40f, 0.22f));
@@ -469,8 +486,13 @@ namespace HowToVibeCoder.Soul
             bugPivot.transform.localPosition = new Vector3(0f, 0.24f, 0f);
             _goldenBugPivot = bugPivot.transform;
 
-            CreatePart("GoldenBugBody", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.10f, 0f, 0f), new Vector3(0.10f, 0.065f, 0.14f), Quaternion.identity, goldBug);
-            CreatePart("GoldenBugHead", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.10f, 0f, -0.07f), new Vector3(0.06f, 0.045f, 0.06f), Quaternion.identity, stand);
+            CreatePart("GoldenBugBody", PrimitiveType.Sphere, _goldenBugPivot, Vector3.zero, new Vector3(0.108f, 0.064f, 0.15f), Quaternion.identity, stand);
+            CreatePart("GoldenBugHead", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0f, 0f, 0.078f), new Vector3(0.074f, 0.055f, 0.066f), Quaternion.identity, goldBug);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart("WingCase", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(side * 0.029f, 0.014f, -0.01f), new Vector3(0.054f, 0.058f, 0.145f), Quaternion.identity, goldBug);
+                CreatePart("Feeler", PrimitiveType.Capsule, _goldenBugPivot, new Vector3(side * 0.034f, 0.012f, 0.112f), new Vector3(0.009f, 0.026f, 0.009f), Quaternion.Euler(67f, side * 30f, 0f), goldBug);
+            }
         }
 
         private void BuildEntropicNeonSign(Transform parent)
@@ -505,8 +527,8 @@ namespace HowToVibeCoder.Soul
             lightGo.transform.localPosition = new Vector3(0f, -0.1f, 0.35f);
             _neonLight = lightGo.AddComponent<Light>();
             _neonLight.type = LightType.Point;
-            _neonLight.range = 6.5f;
-            _neonLight.intensity = 1.6f;
+            _neonLight.range = 1.8f;
+            _neonLight.intensity = 0.65f;
             _neonLight.color = RerollPink;
             _neonLight.shadows = LightShadows.None;
             RefreshRerollLight();
@@ -516,15 +538,17 @@ namespace HowToVibeCoder.Soul
         {
             var root = new GameObject("Decor_MonitorCactus");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(1.15f, 1.02f, 0.42f);
+            root.transform.localPosition = new Vector3(1.10f, 0.942f, 0.12f);
 
             Material potMat = CreateUrpLitMaterial(new Color(0.68f, 0.32f, 0.18f), 0.05f, 0.3f);
             Material cactusMat = CreateUrpLitMaterial(new Color(0.18f, 0.56f, 0.24f), 0.05f, 0.35f);
             Material flowerMat = CreateUrpLitMaterial(new Color(1f, 0.38f, 0.62f), 0.05f, 0.5f, new Color(1f, 0.32f, 0.52f) * 0.6f);
 
             CreatePart("Pot", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.08f, 0f), new Vector3(0.16f, 0.08f, 0.16f), Quaternion.identity, potMat);
+            CreatePart("ClayLip", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.147f, 0f), new Vector3(0.19f, 0.016f, 0.19f), Quaternion.identity, potMat);
             CreatePart("CactusTrunk", PrimitiveType.Capsule, root.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.10f, 0.14f, 0.10f), Quaternion.identity, cactusMat);
-            CreatePart("CactusArmL", PrimitiveType.Capsule, root.transform, new Vector3(-0.08f, 0.24f, 0f), new Vector3(0.055f, 0.07f, 0.055f), Quaternion.Euler(0f, 0f, 32f), cactusMat);
+            CreatePart("CactusElbow", PrimitiveType.Capsule, root.transform, new Vector3(-0.057f, 0.22f, 0f), new Vector3(0.052f, 0.05f, 0.052f), Quaternion.Euler(0f, 0f, 68f), cactusMat);
+            CreatePart("CactusArmL", PrimitiveType.Capsule, root.transform, new Vector3(-0.086f, 0.256f, 0f), new Vector3(0.052f, 0.056f, 0.052f), Quaternion.Euler(0f, 0f, 8f), cactusMat);
             CreatePart("CactusFlower", PrimitiveType.Sphere, root.transform, new Vector3(0f, 0.39f, 0f), new Vector3(0.05f, 0.04f, 0.05f), Quaternion.identity, flowerMat);
         }
 
