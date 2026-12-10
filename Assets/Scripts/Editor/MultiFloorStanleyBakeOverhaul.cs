@@ -42,10 +42,10 @@ namespace HowToVibeCoder.Editor
                 },
                 probes: new[]
                 {
-                    // Room envelopes from Floor1_Layout; the northern arena retains its authored probe.
-                    ("RP_F1_Lobby",    new Vector3(0f, 2.2f, 6f),   new Vector3(-9.6f, 0f, 0.5f), new Vector3(9.6f, 11.2f, 20f)),
-                    ("RP_F1_EastWing", new Vector3(14f, 2.2f, 1f),  new Vector3(9.6f, 0f, -38f), new Vector3(38f, 11.2f, 20f)),
-                    ("RP_F1_WestWing", new Vector3(-14f, 2.2f, 1f), new Vector3(-38f, 0f, -38f), new Vector3(-9.6f, 11.2f, 20f)),
+                    // Across the wing thresholds at x=±9.6, overlap the fade bands rather than exposing the sky reflection.
+                    ("RP_F1_Lobby",    new Vector3(0f, 2.2f, 6f),   new Vector3(-10.1f, 0f, 0.5f), new Vector3(10.1f, 11.2f, 20f)),
+                    ("RP_F1_EastWing", new Vector3(14f, 2.2f, 1f),  new Vector3(9.1f, 0f, -38f), new Vector3(38f, 11.2f, 20f)),
+                    ("RP_F1_WestWing", new Vector3(-14f, 2.2f, 1f), new Vector3(-38f, 0f, -38f), new Vector3(-9.1f, 11.2f, 20f)),
                 },
                 lpgMin: new Vector3(-20f, 0.7f, -14f),
                 lpgMax: new Vector3( 20f, 3.8f,  18f),
@@ -314,6 +314,35 @@ namespace HowToVibeCoder.Editor
             // 5. Capture fresh 1920x1080 verification screenshots
             CaptureShots(cam, shots);
             Debug.Log($"[MultiFloorStanley] === Floor {floorNum} COMPLETE! ===");
+        }
+
+        internal static void TuneRoomReflectionProbes(Transform rig)
+        {
+            const float blendDistance = 0.5f;
+            foreach (var probe in rig.GetComponentsInChildren<ReflectionProbe>(true))
+            {
+                if (probe.mode != ReflectionProbeMode.Baked || !probe.boxProjection) continue;
+
+                // URP weights the nearest of all six faces. With the lower face on the slab,
+                // marble and brass at shoe height sample the sky rather than the room cubemap.
+                // Extend only that face, leaving the capture point, soffit and plan bounds intact.
+                var size = probe.size;
+                var center = probe.center;
+                float lowerFace = probe.transform.position.y + center.y - size.y * 0.5f;
+                float extension = lowerFace - (rig.position.y - blendDistance);
+                if (lowerFace <= rig.position.y + 0.001f && extension > 0.001f)
+                {
+                    size.y += extension;
+                    center.y -= extension * 0.5f;
+                    probe.size = size;
+                    probe.center = center;
+                }
+
+                probe.blendDistance = blendDistance;
+                // Local captures outrank the broad architectural fallback; smaller rooms
+                // (e.g. the archive inside the vault) win ties in URP's probe ordering.
+                probe.importance = Mathf.Max(probe.importance, 2);
+            }
         }
 
         internal static void TuneArchitecturalFinishes(int floor)

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
@@ -12,6 +13,9 @@ namespace HowToVibeCoder.Editor
     /// <summary>Reserve 512px shadow maps for authored key lights; keep fills and baked lighting intact.</summary>
     public static class SceneShadowBudget
     {
+        private const int SpotShadowResolution = 512;
+        private const string Floor2BakedRig = "F2_Stanley_BakedLighting";
+
         public static void TuneKycHologram(GameObject root)
         {
             var replacements=new Dictionary<Material,Material>();
@@ -48,6 +52,8 @@ namespace HowToVibeCoder.Editor
             MultiFloorStanleyBakeOverhaul.TuneArchitecturalFinishes(floor);
             var roots = SceneManager.GetActiveScene().GetRootGameObjects()
                 .OrderBy(root => root.transform.GetSiblingIndex()).ToArray();
+            var bakedRig = roots.FirstOrDefault(root => root.name == $"F{floor}_Stanley_BakedLighting");
+            if (bakedRig) MultiFloorStanleyBakeOverhaul.TuneRoomReflectionProbes(bakedRig.transform);
             foreach(var renderer in roots.SelectMany(root => root.GetComponentsInChildren<MeshRenderer>()))
             {
                 if (!renderer.gameObject.activeInHierarchy) continue;
@@ -77,29 +83,84 @@ namespace HowToVibeCoder.Editor
                 if (light.type == LightType.Directional)
                 {
                     if (light.shadows != LightShadows.None)
+                    {
                         light.shadowStrength = Mathf.Min(light.shadowStrength, .70f);
+                        TuneDirectionalShadow(light);
+                    }
                     continue;
                 }
                 bool keep = selected.Contains(light);
                 light.shadows = keep ? LightShadows.Soft : LightShadows.None;
                 if (!keep) continue;
                 light.shadowStrength = Mathf.Min(light.shadowStrength, .58f);
-                // URP custom tiers read Light.shadowResolution as a raw pixel count.
-                // shadowCustomResolution belongs to the built-in renderer and is ignored here.
-                // Match URP's Inspector: the public enum setter rejects custom pixel values.
-                var lightSettings=new SerializedObject(light);
-                var resolution=lightSettings.FindProperty("m_Shadows.m_Resolution");
-                if(resolution==null)throw new InvalidOperationException("Light shadow resolution property missing");
-                resolution.intValue=512;
-                lightSettings.ApplyModifiedPropertiesWithoutUndo();
-                var data=light.GetUniversalAdditionalLightData();
-                var serialized=new SerializedObject(data);
-                var tier=serialized.FindProperty("m_AdditionalLightsShadowResolutionTier");
-                if(tier==null)throw new InvalidOperationException("URP shadow tier property missing");
-                tier.intValue=-1;serialized.ApplyModifiedPropertiesWithoutUndo();
+                TuneSpotShadow(light);
             }
-            Debug.Log("SHADOW_BUDGET floor="+floor+" punctualSpotMaps="+selected.Count+" resolution=512 pointMaps=0 bakedPreserved="+lights.Count(l=>l.lightmapBakeType==LightmapBakeType.Baked)+" clamped="+(candidates.Length-selected.Count));
+            Debug.Log("SHADOW_BUDGET floor="+floor+" punctualSpotMaps="+selected.Count+" resolution="+SpotShadowResolution+" pointMaps=0 bakedPreserved="+lights.Count(l=>l.lightmapBakeType==LightmapBakeType.Baked)+" clamped="+(candidates.Length-selected.Count));
         }
+
+        private static void TuneDirectionalShadow(Light light)
+        {
+            // The authored F2 sun is the reference. URP still scales these by each cascade's texel size.
+            light.GetUniversalAdditionalLightData().usePipelineSettings = false;
+            light.shadowBias = 0.04f;
+            light.shadowNormalBias = 0.20f;
+        }
+
+        private static void TuneSpotShadow(Light light)
+        {
+            // URP scales spot bias by range * tan(half angle). Keep the desk-key bias on narrow
+            // cones, but cap the inset on broad ceiling pools at the footprint of a 90°, 9 m key.
+            const float referenceHalfWidth = 9f;
+            float halfWidth = light.range * Mathf.Tan(light.spotAngle * 0.5f * Mathf.Deg2Rad);
+            float scale = referenceHalfWidth / Mathf.Max(referenceHalfWidth, halfWidth);
+            light.shadowBias = 0.035f * scale;
+            light.shadowNormalBias = 0.14f * scale;
+
+            var data = light.GetUniversalAdditionalLightData();
+            data.usePipelineSettings = false;
+            data.softShadowQuality = SoftShadowQuality.Medium;
+
+            // URP's custom tier reads the pixel count from m_Resolution, not shadowCustomResolution.
+            using var lightSettings = new SerializedObject(light);
+            var resolution = lightSettings.FindProperty("m_Shadows.m_Resolution")
+                ?? throw new InvalidOperationException("Light shadow resolution property missing");
+            resolution.intValue = SpotShadowResolution;
+            lightSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            using var urpSettings = new SerializedObject(data);
+            var tier = urpSettings.FindProperty("m_AdditionalLightsShadowResolutionTier")
+                ?? throw new InvalidOperationException("URP shadow tier property missing");
+            tier.intValue = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierCustom;
+            urpSettings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [InitializeOnLoadMethod]
+        private static void RegisterFloor2BakeFinishing()
+        {
+            EditorSceneManager.sceneSaving -= FinishFloor2BakedRig;
+            EditorSceneManager.sceneSaving += FinishFloor2BakedRig;
+        }
+
+        private static void FinishFloor2BakedRig(Scene scene, string path)
+        {
+            // Both HR bake commands replace the entire rig after Apply(2), then save before baking.
+            if (Application.isPlaying || path != Floor2SceneBuilder.ScenePath) return;
+            var roots = scene.GetRootGameObjects();
+            var rig = roots.FirstOrDefault(root => root.name == Floor2BakedRig);
+            if (!rig) return;
+
+            MultiFloorStanleyBakeOverhaul.TuneRoomReflectionProbes(rig.transform);
+            foreach (var light in rig.GetComponentsInChildren<Light>(true))
+                if (light.type == LightType.Spot && light.lightmapBakeType == LightmapBakeType.Mixed &&
+                    light.shadows != LightShadows.None && IsKey(light, 2))
+                    TuneSpotShadow(light);
+
+            var sunset = roots.FirstOrDefault(root => root.name == "Floor2_Sunset");
+            if (sunset && sunset.TryGetComponent<Light>(out var sun) && sun.type == LightType.Directional &&
+                sun.lightmapBakeType != LightmapBakeType.Baked && sun.shadows != LightShadows.None)
+                TuneDirectionalShadow(sun);
+        }
+
         static bool IsKey(Light light,int floor)
         {
             string n=light.name;var p=light.transform.position;
