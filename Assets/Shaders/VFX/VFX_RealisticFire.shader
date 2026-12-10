@@ -49,8 +49,7 @@ Shader "HowToVibeCoder/VFX/RealisticFire"
             Name "RealisticFireForward"
             Tags { "LightMode" = "UniversalForward" }
 
-            // Premultiplied dual-blend: deep crimson tips keep rich contrast against bright marble,
-            // while hot orange/white cores add crisp HDR luminance without acid-yellow washout.
+            // RGB carries covered emission; alpha controls how much of the background it absorbs.
             Blend One OneMinusSrcAlpha
             ZWrite Off
             ZTest LEqual
@@ -217,28 +216,30 @@ Shader "HowToVibeCoder/VFX/RealisticFire"
                 half lifeAlpha = saturate(i.color.a);
                 half risingErode = (1.0h - lifeAlpha) * _ErosionStrength + pow(max(saturate((half)localUV.y), 1e-4h), 1.6h) * 0.22h;
                 half erodeField = (erodeMask * 0.65h + flameIntensity * 0.35h) * baseAlpha * turbMod;
-                half flameAlpha = smoothstep(risingErode, risingErode + max(_ErosionSoftness, 0.02h), erodeField);
-                flameAlpha *= smoothstep(0.0h, 0.08h, baseAlpha) * softFade * camFade;
+                half edgeWidth = max(_ErosionSoftness, fwidth(erodeField));
+                half erosion = smoothstep(risingErode, risingErode + max(edgeWidth, 0.02h), erodeField);
+                half coverage = baseAlpha * erosion * lifeAlpha * softFade * camFade;
+                clip(coverage - 0.0001h);
 
-                clip(flameAlpha - 0.004h);
-
-                // Physical temperature gradient: hot gold-white base -> vivid orange -> deep crimson tips
-                half baseBoost = (1.0h - smoothstep(0.05h, 0.68h, (half)localUV.y)) * _CoreHeight * baseAlpha;
-                half temp = saturate(flameIntensity * 0.78h + striations * 0.26h + baseBoost * 0.42h);
-                temp *= lerp(0.86h, 1.14h, saturate(nB.r));
+                // Thin tongues stay crimson even where the atlas carries heat outside the dense body.
+                half density = smoothstep(0.08h, 0.88h, baseAlpha);
+                half heat = (flameIntensity * 0.76h + striations * 0.24h) * lerp(0.55h, 1.0h, density);
+                heat *= lerp(0.94h, 1.06h, nB.r);
+                half body = smoothstep(0.18h, 0.73h, heat);
+                half baseHeat = 1.0h - smoothstep(0.0h, max(_CoreHeight, 0.001h), (half)localUV.y);
+                half core = baseHeat * density * smoothstep(0.64h, 0.91h, heat);
 
                 half flicker = 1.0h + (half)(sin(t * _FlickerSpeed + phase * 6.28) * 0.6 + sin(t * (_FlickerSpeed * 1.73) - phase * 4.1) * 0.4) * _FlickerAmount;
 
-                half3 flameRGB = lerp(_TipColor.rgb, _MidColor.rgb, smoothstep(0.14h, 0.58h, temp));
-                flameRGB = lerp(flameRGB, _CoreColor.rgb, pow(max(smoothstep(0.58h, 0.96h, temp), 1e-4h), 1.7h));
+                half3 flameRGB = lerp(_TipColor.rgb, _MidColor.rgb, body);
+                flameRGB = lerp(flameRGB, _CoreColor.rgb, core);
+                half radiance = lerp(0.30h, 0.84h, body) + 0.76h * core;
+                half3 emission = flameRGB * i.color.rgb * (_EmissionStrength * flicker * radiance);
 
-                // Apply vertex color tint + HDR emission scaled by alpha for premultiplied dual-blend
-                half3 emissive = flameRGB * i.color.rgb * (_EmissionStrength * flicker * flameAlpha);
-                emissive = MixFog(emissive, i.fogFactor);
-
-                // Higher alpha absorption on deep crimson tips, more additive on hot incandescent core
-                half outAlpha = saturate(flameAlpha * lerp(_AlphaContrast, _AlphaContrast * 0.25h, smoothstep(0.55h, 0.95h, temp)));
-                return half4(emissive, outAlpha);
+                // At full fog add back only the fog obscured by the particle, not a whole fog-colored quad.
+                half absorption = _AlphaContrast * lerp(1.0h, 0.45h, core);
+                half3 fogged = MixFogColor(emission, half3(unity_FogColor.rgb) * absorption, (half)i.fogFactor);
+                return half4(fogged * coverage, absorption * coverage);
             }
             ENDHLSL
         }
