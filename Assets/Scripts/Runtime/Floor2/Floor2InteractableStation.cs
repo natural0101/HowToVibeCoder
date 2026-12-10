@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
 {
-    public enum Floor2StationKind { Briefing, Intake, Archive, Interview, Coffee, FoodBait, Microwave, Foosball, Blanket, RingLight, BossStart, VerdictContain, VerdictRelease, Exit, UpgradeTerminal, ArchivePrinter, ReviewBoard, Espresso }
+    public enum Floor2StationKind { Briefing, Intake, Archive, Interview, Coffee, FoodBait, Microwave, Foosball, Blanket, RingLight, BossStart, VerdictContain, VerdictRelease, Exit, UpgradeTerminal, ArchivePrinter, ReviewBoard, Espresso, PromptTerminal }
     public sealed class Floor2InteractableStation : MonoBehaviour, IInteractable, IDamageable, IElectrifiable
     {
         public Floor2StationKind Kind;
@@ -23,6 +23,11 @@ namespace HowToVibeCoder.Floor2
         private Transform _magnet;
         private LineRenderer[] _coffeeStreams;
         private Vector3 _magnetTarget;
+        private Transform _promptProp;
+        private Vector3 _promptRestPosition;
+        private Quaternion _promptRestRotation;
+        private const float JitterDuration = .38f;
+        private float _jitterRemaining;
 
         internal static void BindOfficeDetails(UnityEngine.SceneManagement.Scene scene)
         {
@@ -33,6 +38,8 @@ namespace HowToVibeCoder.Floor2
                     Floor2StationKind.ArchivePrinter, "ScannerGreenBar");
                 Bind(root.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_Whiteboard"),
                     Floor2StationKind.ReviewBoard, "AccentYellow");
+                Bind(root.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_Laptop1"),
+                    Floor2StationKind.PromptTerminal, "Satin aluminium");
                 Bind(root.transform.Find("Zone_01_KitchenCoffeePoint/Kitchen_EspressoAuto"),
                     Floor2StationKind.Espresso, "Auto_Coffee");
             }
@@ -58,9 +65,11 @@ namespace HowToVibeCoder.Floor2
                     if (!hit)
                     {
                         // Keep the visual model and the original walkable geometry intact.
-                        var proxy = new GameObject(model.name + "_Interaction");
+                        // Keep the laptop's hit area still while its mesh recoils.
+                        bool terminal = kind == Floor2StationKind.PromptTerminal;
+                        var proxy = new GameObject(model.name + (terminal ? "_Col" : "_Interaction"));
                         proxy.transform.position = bounds.center;
-                        proxy.transform.SetParent(model, true);
+                        proxy.transform.SetParent(terminal ? model.parent : model, true);
                         hit = proxy.AddComponent<BoxCollider>();
                         hit.size = bounds.size;
                         hit.isTrigger = true;
@@ -77,7 +86,12 @@ namespace HowToVibeCoder.Floor2
 
         private void ConfigureDetail(Renderer renderer, int slot, Material material)
         {
-            if (Kind == Floor2StationKind.ArchivePrinter)
+            if (Kind == Floor2StationKind.PromptTerminal)
+            {
+                _promptProp = renderer.transform;
+                gameObject.AddComponent<VibeCodePromptSystem>();
+            }
+            else if (Kind == Floor2StationKind.ArchivePrinter)
             {
                 _scanner = renderer;
                 _scannerSlot = slot;
@@ -121,6 +135,32 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        internal void PlayPromptJitter()
+        {
+            if (!_promptProp) return;
+            if (_jitterRemaining <= 0f)
+                _promptProp.GetLocalPositionAndRotation(out _promptRestPosition, out _promptRestRotation);
+            _jitterRemaining = JitterDuration;
+            TickPromptJitter(0f);
+        }
+
+        private void TickPromptJitter(float dt)
+        {
+            _jitterRemaining = Mathf.Max(0f, _jitterRemaining - dt);
+            float envelope = _jitterRemaining / JitterDuration;
+            float kick = envelope * envelope * Mathf.Cos((1f - envelope) * 5f * Mathf.PI);
+            _promptProp.SetLocalPositionAndRotation(
+                _promptRestPosition + _promptRestRotation * new Vector3(.032f * kick, .016f * Mathf.Abs(kick), 0f),
+                _promptRestRotation * Quaternion.Euler(0f, 0f, -7f * kick));
+        }
+
+        private void OnDisable()
+        {
+            if (_promptProp && _jitterRemaining > 0f)
+                _promptProp.SetLocalPositionAndRotation(_promptRestPosition, _promptRestRotation);
+            _jitterRemaining = 0f;
+        }
+
         private void Awake() { if (Lamp) _lampRest = Lamp.intensity; }
         private void Update()
         {
@@ -136,6 +176,7 @@ namespace HowToVibeCoder.Floor2
             {
                 if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
                 _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
+                if (_jitterRemaining > 0f && _promptProp) TickPromptJitter(Time.deltaTime);
                 if (_scanner)
                 {
                     _scannerActivity = Mathf.MoveTowards(_scannerActivity, _cooldown > 0f ? 1f : 0f, 5f * Time.deltaTime);
@@ -179,11 +220,12 @@ namespace HowToVibeCoder.Floor2
                 Floor2StationKind.Archive => (director.CompletedNodes & 2) == 0,
                 Floor2StationKind.Interview => (director.CompletedNodes & 4) == 0,
                 Floor2StationKind.BossStart => director.Boss && !director.Boss.Active && !director.Boss.Defeated && !(director.Arena && director.Arena.IsClosing),
-                _ => (uint)Kind <= (uint)Floor2StationKind.Espresso
+                _ => (uint)Kind <= (uint)Floor2StationKind.PromptTerminal
             };
         }
         public string GetPromptText() => !CanInteract() ? string.Empty : Kind switch
         {
+            Floor2StationKind.PromptTerminal => LocalizationDB.T("[E] Открыть ИИ-терминал", "[E] Open AI terminal", "[E] 打开 AI 终端"),
             Floor2StationKind.ArchivePrinter => LocalizationDB.T("[E] Распечатать реестр кандидатов", "[E] Print the candidate register", "[E] 打印候选人名册"),
             Floor2StationKind.ReviewBoard => LocalizationDB.T("[E] Отметить следующую карточку разбора", "[E] Mark the next review card", "[E] 标记下一张评审卡"),
             Floor2StationKind.Espresso => LocalizationDB.T("[E] Сварить эспрессо", "[E] Pull an espresso", "[E] 萃取一杯浓缩咖啡"),
@@ -219,6 +261,9 @@ namespace HowToVibeCoder.Floor2
             var gsm = GameStateManager.Instance;
             switch (Kind)
             {
+                case Floor2StationKind.PromptTerminal:
+                    GetComponent<VibeCodePromptSystem>().SetMenuOpen(true);
+                    break;
                 case Floor2StationKind.ArchivePrinter:
                     string register = (director.CompletedNodes & 2) != 0
                         ? LocalizationDB.T("Архивная копия: все три дела приняты.", "Archive copy: all three records filed.", "归档副本：三份档案均已入库。")

@@ -22,7 +22,7 @@ namespace HowToVibeCoder.Floor2
 
     /// <summary>
     /// Killer Feature #1: "Вайбкод-промпт в прод" (Floor 2 corporate AI assistant prototype).
-    /// Press Q to open the 2026 corporate AI prompt card ("Нулевой Промпт") on Floor 2 objects
+    /// Use the meeting-room laptop to open the corporate AI prompt card ("Нулевой Промпт")
     /// and pick 1 of 3 short prompts ("Почини" / "Удали баг" / "Оптимизируй").
     /// Triggers 5 hilarious 3D hallucinations directly on existing Floor 2 geometry ($0 budget):
     /// 1. GiantDoor — scales nearest door portal 2.6x with floating "FIXED_DOOR_v99" badge.
@@ -36,6 +36,7 @@ namespace HowToVibeCoder.Floor2
         public static VibeCodePromptSystem Instance { get; private set; }
 
         private const float CooldownSeconds = 4.5f;
+        private const float PulseDuration = .38f;
         private const float HallucinationChance = 0.65f; // High fun rate in Floor 2 prototype
 
         // Indie cardstock palette (matches GameUIManager.cs)
@@ -52,6 +53,9 @@ namespace HowToVibeCoder.Floor2
         private Font _bodyFont;
 
         private Canvas _canvas;
+        private Floor2InteractableStation _station;
+        private CanvasGroup _glitch;
+        private float _pulseAge;
         private GameObject _menuRoot;
         private GameObject _hudChipRoot;
         private Text _headerTitle;
@@ -92,21 +96,25 @@ namespace HowToVibeCoder.Floor2
         private readonly Dictionary<Transform, Vector3> _origDoorScales = new();
 
         public bool IsMenuOpen => _menuOpen;
-        public static bool IsModalOpen => Instance != null && Instance.IsMenuOpen;
+        public static bool IsModalOpen => Instance != null && (Instance.IsMenuOpen ||
+            (Instance._station != null && ClosedFrame == Time.frameCount));
         public static int ClosedFrame { get; private set; } = -1;
         public int HallucinationsTriggered => _hallucinationCounter;
 
         private void Awake()
         {
-            Instance = this;
+            TryGetComponent(out _station);
         }
 
-        private void OnEnable() => Instance = this;
+        // While the laptop is idle, Q belongs to the weapon system.
+        private void OnEnable() { if (!_station) Instance = this; }
+        private void LateUpdate() { if (_station && !_menuOpen && Instance == this) Instance = null; }
 
         private void OnDisable()
         {
             if (_menuOpen) SetMenuOpen(false);
             if (_hudChipRoot != null) _hudChipRoot.SetActive(false);
+            if (_glitch) _glitch.gameObject.SetActive(false);
             if (Instance == this) Instance = null;
             foreach (var state in _activeCoffee)
                 if (state.Machine != null) state.Machine.position = state.OrigPos;
@@ -131,7 +139,7 @@ namespace HowToVibeCoder.Floor2
 
         private void Start()
         {
-            BuildUi();
+            if (!_station) BuildUi();
         }
 
         private void Update()
@@ -144,10 +152,16 @@ namespace HowToVibeCoder.Floor2
 
             var gsm = GameStateManager.Instance;
             bool playing = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+            if (_glitch && _glitch.gameObject.activeSelf)
+            {
+                _pulseAge += Time.unscaledDeltaTime;
+                if (!playing || _menuOpen || _pulseAge >= PulseDuration) _glitch.gameObject.SetActive(false);
+                else DrawExecutionPulse();
+            }
 
             if (_hudChipRoot != null)
             {
-                bool showChip = playing && !_menuOpen;
+                bool showChip = !_station && playing && !_menuOpen;
                 if (_hudChipRoot.activeSelf != showChip)
                     _hudChipRoot.SetActive(showChip);
 
@@ -176,7 +190,7 @@ namespace HowToVibeCoder.Floor2
 
             if (DeveloperConsoleController.IsOpen) return;
 
-            if (GameInput.GetKeyDown(KeyCode.Q))
+            if ((!_station || _menuOpen) && GameInput.GetKeyDown(KeyCode.Q))
             {
                 SetMenuOpen(!_menuOpen);
                 return;
@@ -215,10 +229,11 @@ namespace HowToVibeCoder.Floor2
             if (_menuRoot != null) _menuRoot.SetActive(open);
             var gsm = GameStateManager.Instance;
             bool playing = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
-            if (_hudChipRoot != null) _hudChipRoot.SetActive(isActiveAndEnabled && playing && !open);
+            if (_hudChipRoot != null) _hudChipRoot.SetActive(!_station && isActiveAndEnabled && playing && !open);
 
             if (open)
             {
+                Instance = this;
                 RefreshLocalization();
                 UpdateTargetReadout();
                 Cursor.lockState = CursorLockMode.None;
@@ -236,7 +251,7 @@ namespace HowToVibeCoder.Floor2
             if (_cooldown > 0.05f)
             {
                 if (_statusLabel != null)
-                    _statusLabel.text = LocalizationDB.FormatT("Токены остывают ({0:0.0}с)...", "Tokens cooling down ({0:0.0}s)...", _cooldown);
+                    _statusLabel.text = string.Format(LocalizationDB.T("Повтори через {0:0.0} с", "Retry in {0:0.0}s", "{0:0.0} 秒后可重试"), _cooldown);
                 return;
             }
 
@@ -253,17 +268,19 @@ namespace HowToVibeCoder.Floor2
             }
             else
             {
+                PlayExecutionFeedback();
                 int bonus = 75;
-                GameStateManager.Instance?.AddCash(bonus, LocalizationDB.T("ИИ-фикс без регрессий", "Clean AI Hotfix"));
+                GameStateManager.Instance?.AddCash(bonus, LocalizationDB.T("ИИ-фикс без регрессий", "Clean AI hotfix", "AI 修复无回归"));
                 GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.T("НУЛЕВОЙ ПРОМПТ: «Патч зашёл чисто! Невероятно. +$75 премии за стабильность.»",
-                                     "ZERO PROMPT: \"Patch landed cleanly! Unbelievable. +$75 stability bonus.\""), 4.2f);
+                    LocalizationDB.T("ИИ: патч применён без регрессий. Премия: $75.",
+                                     "AI: patch applied without regressions. $75 bonus.", "AI：补丁已生效，未引入新问题。奖金：75 美元。"), 4.2f);
                 StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.55f);
             }
         }
 
         public string TriggerHallucination(VibeHallucinationKind kind)
         {
+            PlayExecutionFeedback();
             _hallucinationCounter++;
             switch (kind)
             {
@@ -280,12 +297,52 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
+        private void PlayExecutionFeedback()
+        {
+            if (_station) _station.PlayPromptJitter();
+            if (!_glitch)
+            {
+                if (!_canvas) BuildUi();
+                var root = new GameObject("Prompt scanlines", typeof(RectTransform), typeof(CanvasGroup));
+                root.transform.SetParent(_canvas.transform, false);
+                _glitch = root.GetComponent<CanvasGroup>();
+                _glitch.blocksRaycasts = _glitch.interactable = false;
+                // Split scanlines bracket the reticle without covering the crosshair or the result banner.
+                for (int i = 0; i < 4; i++)
+                {
+                    bool left = i < 2;
+                    bool cyan = i % 2 == 0;
+                    var line = new GameObject(cyan ? "Cyan scanline" : "Magenta scanline", typeof(Image)).GetComponent<Image>();
+                    line.transform.SetParent(root.transform, false);
+                    line.raycastTarget = false;
+                    line.color = cyan ? new Color32(18, 242, 255, 255) : new Color32(255, 42, 168, 255);
+                    line.rectTransform.sizeDelta = new Vector2(cyan ? 76f : 48f, cyan ? 5f : 3f);
+                    line.rectTransform.anchoredPosition = new Vector2((left ? -1f : 1f) * (cyan ? 94f : 75f),
+                        (left ? 16f : -16f) + (cyan ? 4f : -4f));
+                }
+            }
+            _pulseAge = 0f;
+            _glitch.gameObject.SetActive(true);
+            DrawExecutionPulse();
+        }
+
+        private void DrawExecutionPulse()
+        {
+            float t = _pulseAge / PulseDuration;
+            float decay = (1f - t) * (1f - t);
+            // One sharp kick, a smaller reverse kick, then settle and fade.
+            float kick = decay * Mathf.Cos(t * Mathf.PI * 3f);
+            _glitch.alpha = (1f - t) * (t > .22f && t < .32f ? .22f : 1f);
+            _glitch.transform.localScale = new Vector3(1f + .38f * kick, 1f - .22f * kick, 1f);
+            _glitch.transform.localRotation = Quaternion.Euler(0f, 0f, -7f * kick);
+        }
+
         private VibeHallucinationKind PickHallucinationForContext(int promptIndex)
         {
             Transform cam = GetCameraTransform();
 
             // Check crosshair raycast first
-            if (cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
+            if (!_station && cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
             {
                 string nm = hit.collider.name.ToLowerInvariant();
                 if (nm.Contains("door") || nm.Contains("portal") || nm.Contains("gate"))
@@ -333,9 +390,11 @@ namespace HowToVibeCoder.Floor2
             }
 
             StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.75f, 0.68f);
-            string msg = LocalizationDB.T(
-                "ГАЛЛЮЦИНАЦИЯ ИИ: «Дверь починена — расширил проём на 240% (FIXED_DOOR_v99)!»",
-                "AI HALLUCINATION: \"Door fixed — expanded doorway by 240% (FIXED_DOOR_v99)!\"", "AI 幻觉：门已修好，门洞扩大 240%（FIXED_DOOR_v99）！");
+            string msg = door
+                ? LocalizationDB.T("ИИ: патч FIXED_DOOR_v99. Дверь теперь размера XXL.",
+                    "AI: FIXED_DOOR_v99 applied. The door is now size XXL.", "AI：已应用 FIXED_DOOR_v99 补丁，门现在是 XXL 号。")
+                : LocalizationDB.T("ИИ: патч не применён. Поблизости нет двери.",
+                    "AI: patch skipped. No door nearby.", "AI：附近没有门，已跳过补丁。");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
@@ -362,8 +421,8 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.7f, 1.35f);
 
             string msg = LocalizationDB.T(
-                "ГАЛЛЮЦИНАЦИЯ ИИ: «Удалил 1 баг -> заспавнил 4 мини-жабыча hotfix_final_v3 (двойной кэш)!»",
-                "AI HALLUCINATION: \"Deleted 1 bug -> spawned 4 mini-frogs hotfix_final_v3 (2x cash)!\"", "AI 幻觉：删除一个错误，生成四只迷你故障蛙（双倍现金）！");
+                "ИИ: вместо одного бага — четыре мини-жабыча. Награда за поимку удвоена.",
+                "AI: one bug became four mini-frogs. Double bounty per catch.", "AI：一个错误变成了四只迷你故障蛙。每只赏金翻倍。");
             GameStateManager.Instance?.RequestBanner(msg, 5.2f);
             return msg;
         }
@@ -395,8 +454,8 @@ namespace HowToVibeCoder.Floor2
             StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.8f, 1.45f);
 
             string msg = LocalizationDB.T(
-                "ГАЛЛЮЦИНАЦИЯ ИИ: «Кофемашина разогнана до 9000 RPM — берегись горячих стаканов латте!»",
-                "AI HALLUCINATION: \"Coffee machine overclocked to 9000 RPM — watch out for flying hot lattes!\"", "AI 幻觉：咖啡机超频至 9000 转，注意飞来的热拿铁！");
+                "ИИ: латте на разгон! Пригнись — стаканы уже летят.",
+                "AI: latte overdrive! Duck, the cups are flying.", "AI：拿铁超频！快低头，小心飞来的杯子。");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
@@ -407,7 +466,7 @@ namespace HowToVibeCoder.Floor2
             var boss = dir != null && dir.Boss != null ? dir.Boss : FindFirstObjectByType<HRDirectorBoss>();
             if (dir != null && (boss == null || !boss.Defeated))
             {
-                dir.BossTitleOverride = LocalizationDB.T("NaN / undefined [Оптимизировано ИИ]", "NaN / undefined [AI Optimized]");
+                dir.BossTitleOverride = LocalizationDB.T("NaN / undefined [Оптимизировано ИИ]", "NaN / undefined [AI Optimized]", "NaN / undefined [AI 已优化]");
             }
 
             if (boss != null && !boss.Defeated && boss.Health > 0f)
@@ -418,9 +477,10 @@ namespace HowToVibeCoder.Floor2
             }
 
             StudioAudioSystem.Instance?.PlaySfx("solder_zap", 0.7f, 0.9f);
-            string msg = LocalizationDB.T(
-                "ГАЛЛЮЦИНАЦИЯ ИИ: «Оптимизировал босса: -15% HP, имя заменено на NaN / undefined!»",
-                "AI HALLUCINATION: \"Optimized boss: -15% HP, boss name overwritten with NaN / undefined!\"", "AI 幻觉：首领生命减少 15%，名字改为 NaN / undefined！");
+            string msg = dir && (boss == null || !boss.Defeated)
+                ? LocalizationDB.T("ИИ: имя босса «оптимизировано». Новое значение: NaN / undefined.",
+                    "AI: boss name optimized. New value: NaN / undefined.", "AI：首领名称已优化。新值：NaN / undefined。")
+                : LocalizationDB.T("ИИ: нет записи босса для переименования.", "AI: no boss record to rename.", "AI：没有可重命名的首领记录。");
             GameStateManager.Instance?.RequestBanner(msg, 5.2f);
             return msg;
         }
@@ -457,13 +517,15 @@ namespace HowToVibeCoder.Floor2
                 });
             }
 
-            Vector3 tagAnchor = candidates.Count > 0 ? candidates[0].position : origin + GetPlayerForward() * 2.5f;
-            SpawnFloatingTag(tagAnchor + Vector3.up * 1.9f, "GRAVITY = DEPRECATED", new Color(0.55f, 0.85f, 1f));
+            if (candidates.Count > 0)
+                SpawnFloatingTag(candidates[0].position + Vector3.up * 1.9f, "GRAVITY = DEPRECATED", new Color(0.55f, 0.85f, 1f));
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.65f, 0.85f);
 
-            string msg = LocalizationDB.T(
-                "ГАЛЛЮЦИНАЦИЯ ИИ: «Освободил 40% площади офиса — гравитация мебели признана legacy!»",
-                "AI HALLUCINATION: \"Freed 40% floor space — furniture gravity marked as legacy!\"", "AI 幻觉：腾出 40% 办公面积，家具重力已被列为遗留功能！");
+            string msg = candidates.Count > 0
+                ? LocalizationDB.T("ИИ: гравитация мебели отключена на 7 секунд.",
+                    "AI: furniture gravity disabled for 7 seconds.", "AI：家具重力已关闭 7 秒。")
+                : LocalizationDB.T("ИИ: поблизости нет мебели для подъёма.",
+                    "AI: no nearby furniture available to lift.", "AI：附近没有可升起的家具。");
             GameStateManager.Instance?.RequestBanner(msg, 5.0f);
             return msg;
         }
@@ -628,7 +690,7 @@ namespace HowToVibeCoder.Floor2
             if (_targetLabel == null) return;
             Transform cam = GetCameraTransform();
             string targetName = LocalizationDB.T("Объект Этажа 2 (авто-поиск)", "Floor 2 Object (auto-target)", "第2层对象（自动搜索）");
-            if (cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
+            if (!_station && cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
             {
                 targetName = SanitizeTargetName(hit.collider.gameObject.name);
             }
@@ -726,6 +788,7 @@ namespace HowToVibeCoder.Floor2
                 new Vector2(-28f, 114f), new Vector2(378f, 58f),
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f));
             _hudChipRoot.GetComponent<Image>().raycastTarget = false;
+            _hudChipRoot.SetActive(!_station);
 
             var qCap = CreateIndieKeycap(_hudChipRoot.transform, "Q", 38f, out float qCapW);
             var qCapRt = qCap.GetComponent<RectTransform>();
@@ -1067,12 +1130,17 @@ namespace HowToVibeCoder.Floor2
         {
             _age += Time.deltaTime;
             transform.position += Vector3.up * (0.12f * Time.deltaTime);
+            // Stamp the result onto the affected prop: undershoot, rebound, then face the camera squarely.
+            float t = Mathf.Clamp01(_age / .24f);
+            float stamp = (1f - t) * (1f - t) * Mathf.Cos(2f * Mathf.PI * t);
+            transform.localScale = Vector3.one * (1f - .42f * stamp);
             var cam = Camera.main;
             if (cam != null)
             {
                 Vector3 look = transform.position - cam.transform.position;
                 look.y = 0f;
-                if (look.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(look);
+                if (look.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.LookRotation(look) * Quaternion.Euler(0f, 0f, -10f * stamp);
             }
             float remaining = Lifetime - _age;
             if (remaining < 0.6f)
