@@ -25,6 +25,7 @@ namespace HowToVibeCoder.Editor
         internal static void Run(Action audit, bool restorePause = false)
         {
             bool pauseOnExit = !restorePause || AudioListener.pause;
+            bool previousEditorMute = EditorUtility.audioMasterMute;
             string firstError = null;
             void OnLog(string message, string stack, LogType type)
             {
@@ -36,8 +37,10 @@ namespace HowToVibeCoder.Editor
             Application.logMessageReceivedThreaded += OnLog;
             try
             {
+                // Editor previews and sources that ignore the listener must also stay silent.
+                EditorUtility.audioMasterMute = true;
                 audit();
-                if (AudioListener.volume != 0f)
+                if (!EditorUtility.audioMasterMute || !AudioListener.pause || AudioListener.volume != 0f)
                     throw new InvalidOperationException("Audio was unmuted during the editor audit.");
             }
             finally
@@ -45,6 +48,7 @@ namespace HowToVibeCoder.Editor
                 Application.logMessageReceivedThreaded -= OnLog;
                 AudioListener.volume = 0f;
                 AudioListener.pause = pauseOnExit;
+                EditorUtility.audioMasterMute = previousEditorMute;
             }
 
             // Unity callbacks can log failures without throwing through -executeMethod.
@@ -93,13 +97,12 @@ namespace HowToVibeCoder.Editor
             var previous = RenderTexture.active;
             try
             {
-                camera.targetTexture = target;
-                camera.aspect = 16f / 9f;
+                if (!target.Create()) throw new InvalidOperationException("Could not create lighting QC target.");
                 void Capture(string name, Vector3 eye, Vector3 aim, float fov)
                 {
                     Pose(camera, eye, aim, fov);
                     Physics.SyncTransforms();
-                    camera.Render();
+                    RenderSceneAtCaptureSize(camera, target);
                     RenderTexture.active = target;
                     pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
                     pixels.Apply();
@@ -114,7 +117,6 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                camera.targetTexture = null;
                 RenderTexture.active = previous;
                 Object.DestroyImmediate(pixels);
                 Object.DestroyImmediate(target);
@@ -499,61 +501,17 @@ namespace HowToVibeCoder.Editor
 
         static void Shot(Camera camera, Canvas canvas, string name, string directory=null)
         {
-            Require(camera, "capture camera for " + name);
-            Require(canvas, "capture canvas for " + name);
             int scale = name == "03_veronika_arcana_parity" || name == "04_boss_elevator_monolith_parity" ? 3 : 1;
-            int w = 1280 * scale, h = 720 * scale;
-            var rt=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32);
-            var image=new Texture2D(w,h,TextureFormat.RGB24,false);
-            var previous=RenderTexture.active;
-            const int uiLayer=5;
-            foreach(var node in canvas.GetComponentsInChildren<Transform>(true)) node.gameObject.layer=uiLayer;
-            // Render the same ungraded overlay as ScreenSpaceOverlay in the player.
-            // A separate base camera with its own target works without a Game view.
-            var sceneColor=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32);
-            var uiCamera=new GameObject("ParityUICamera").AddComponent<Camera>();
-            uiCamera.clearFlags=CameraClearFlags.SolidColor;
-            uiCamera.backgroundColor=Color.black;
-            uiCamera.orthographic=true;uiCamera.orthographicSize=5;
-            uiCamera.nearClipPlane=.01f;uiCamera.farClipPlane=2;
-            uiCamera.cullingMask=1<<uiLayer;uiCamera.allowHDR=false;
-            uiCamera.GetUniversalAdditionalCameraData().renderPostProcessing=false;
-            var backdrop=new GameObject("SceneColor").AddComponent<RawImage>();
-            backdrop.gameObject.layer=uiLayer;
-            backdrop.transform.SetParent(canvas.transform,false);backdrop.transform.SetAsFirstSibling();
-            backdrop.raycastTarget=false;
-            backdrop.rectTransform.anchorMin=Vector2.zero;backdrop.rectTransform.anchorMax=Vector2.one;
-            backdrop.rectTransform.offsetMin=backdrop.rectTransform.offsetMax=Vector2.zero;
-            backdrop.texture=sceneColor;
-            int originalMask=camera.cullingMask;
-            camera.cullingMask&=~(1<<uiLayer);
+            var image = CaptureTextureWithCanvas(camera, canvas, 1280 * scale, 720 * scale, 2f / 3f * scale);
             try
             {
-                if (!sceneColor.Create() || !rt.Create()) throw new InvalidOperationException("Could not create render targets for " + name);
-                camera.targetTexture=sceneColor;camera.aspect=(float)w/h;
-                camera.Render();
-                uiCamera.targetTexture=rt;uiCamera.aspect=(float)w/h;
-                canvas.worldCamera=uiCamera;canvas.planeDistance=1;canvas.scaleFactor=2f/3 * scale;
-                Canvas.ForceUpdateCanvases();uiCamera.Render();
-                Canvas.ForceUpdateCanvases();uiCamera.Render();
-                RenderTexture.active=rt;
-                image.ReadPixels(new Rect(0,0,w,h),0,0);
-                image.Apply();
                 directory ??= staging;
                 Directory.CreateDirectory(directory);
-                File.WriteAllBytes(Path.Combine(directory,name+".png"),image.EncodeToPNG());
-                Debug.Log("[Parity] Captured "+name);
+                File.WriteAllBytes(Path.Combine(directory, name + ".png"), image.EncodeToPNG());
             }
             finally
             {
-                Object.DestroyImmediate(backdrop.gameObject);
-                uiCamera.targetTexture=null;
-                camera.targetTexture=null;
-                Object.DestroyImmediate(sceneColor);
-                camera.cullingMask=originalMask;
-                Object.DestroyImmediate(uiCamera.gameObject);
-                RenderTexture.active=previous;
-                Object.DestroyImmediate(rt);Object.DestroyImmediate(image);
+                Object.DestroyImmediate(image);
             }
         }
 
@@ -1423,16 +1381,48 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        static void RenderSceneAtCaptureSize(Camera camera, RenderTexture target)
+        {
+            var previousTarget = camera.targetTexture;
+            float previousAspect = camera.aspect;
+            bool dynamicResolution = camera.allowDynamicResolution;
+            try
+            {
+                camera.allowDynamicResolution = false;
+                camera.targetTexture = target;
+                camera.aspect = (float)target.width / target.height;
+                camera.Render();
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                camera.ResetAspect();
+                if (!Mathf.Approximately(camera.aspect, previousAspect)) camera.aspect = previousAspect;
+                camera.allowDynamicResolution = dynamicResolution;
+            }
+        }
+
         static Texture2D CaptureTextureWithCanvas(Camera camera, Canvas canvas, int w, int h, float uiScale)
         {
             Require(camera, "capture camera");
             Require(canvas, "capture canvas");
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
-            var sceneColor = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            // The backdrop is a 1:1 copy of the scene, not a resampled UI image.
+            var sceneColor = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
             var image = new Texture2D(w, h, TextureFormat.RGB24, false);
             var previous = RenderTexture.active;
             const int uiLayer = 5;
-            foreach (var node in canvas.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = uiLayer;
+            var nodes = canvas.GetComponentsInChildren<Transform>(true);
+            var originalLayers = Array.ConvertAll(nodes, node => node.gameObject.layer);
+            var previousCanvasCamera = canvas.worldCamera;
+            float previousPlaneDistance = canvas.planeDistance;
+            float previousScale = canvas.scaleFactor;
+            float previousReferencePixels = canvas.referencePixelsPerUnit;
+            bool previousPixelPerfect = canvas.pixelPerfect;
 
             var uiCamera = new GameObject("VfxQA_UICamera").AddComponent<Camera>();
             uiCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -1456,23 +1446,23 @@ namespace HowToVibeCoder.Editor
             backdrop.texture = sceneColor;
 
             int originalMask = camera.cullingMask;
-            camera.cullingMask &= ~(1 << uiLayer);
             var scaler = canvas.GetComponent<CanvasScaler>();
             bool prevScalerEnabled = scaler != null && scaler.enabled;
-            if (scaler != null) scaler.enabled = false;
-
             try
             {
                 if (!sceneColor.Create() || !rt.Create()) throw new InvalidOperationException("Could not create canvas capture targets.");
-                camera.targetTexture = sceneColor;
-                camera.aspect = (float)w / h;
-                camera.Render();
+                for (int i = 0; i < nodes.Length; i++)
+                    if (originalLayers[i] != uiLayer) nodes[i].gameObject.layer = uiLayer;
+                if (prevScalerEnabled) scaler.enabled = false;
+                camera.cullingMask &= ~(1 << uiLayer);
+                RenderSceneAtCaptureSize(camera, sceneColor);
 
                 uiCamera.targetTexture = rt;
                 uiCamera.aspect = (float)w / h;
                 canvas.worldCamera = uiCamera;
                 canvas.planeDistance = 1f;
                 canvas.scaleFactor = uiScale;
+                canvas.pixelPerfect = true;
                 Canvas.ForceUpdateCanvases();
                 uiCamera.Render();
                 Canvas.ForceUpdateCanvases();
@@ -1490,14 +1480,20 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                if (scaler != null) scaler.enabled = prevScalerEnabled;
+                canvas.worldCamera = previousCanvasCamera;
+                canvas.planeDistance = previousPlaneDistance;
+                canvas.pixelPerfect = previousPixelPerfect;
+                if (prevScalerEnabled) scaler.enabled = true;
+                canvas.scaleFactor = previousScale;
+                canvas.referencePixelsPerUnit = previousReferencePixels;
+                for (int i = 0; i < nodes.Length; i++)
+                    if (originalLayers[i] != uiLayer && nodes[i]) nodes[i].gameObject.layer = originalLayers[i];
+                camera.cullingMask = originalMask;
                 Object.DestroyImmediate(backdrop.gameObject);
                 uiCamera.targetTexture = null;
-                camera.targetTexture = null;
-                camera.cullingMask = originalMask;
+                RenderTexture.active = previous;
                 Object.DestroyImmediate(sceneColor);
                 Object.DestroyImmediate(uiCamera.gameObject);
-                RenderTexture.active = previous;
                 Object.DestroyImmediate(rt);
             }
         }
@@ -1552,9 +1548,7 @@ namespace HowToVibeCoder.Editor
             {
                 if (!rt.Create()) throw new InvalidOperationException("Could not create render target for " + name);
                 camera.cullingMask &= ~(1 << uiLayer);
-                camera.targetTexture = rt;
-                camera.aspect = (float)w / h;
-                camera.Render();
+                RenderSceneAtCaptureSize(camera, rt);
                 RenderTexture.active = rt;
                 image.ReadPixels(new Rect(0, 0, w, h), 0, 0);
                 image.Apply();
@@ -1563,7 +1557,6 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                camera.targetTexture = null;
                 camera.cullingMask = originalMask;
                 RenderTexture.active = previous;
                 Object.DestroyImmediate(image);
