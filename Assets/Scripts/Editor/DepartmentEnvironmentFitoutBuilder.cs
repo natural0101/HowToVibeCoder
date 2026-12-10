@@ -42,10 +42,11 @@ namespace HowToVibeCoder.Editor
             Directory.CreateDirectory("Logs/environment-density");
             solids.Clear();report=new Report { floor=floor,status="BUILDING" };
             root=new GameObject("DepartmentFunctionalFitout").transform;
+            var rackPanels=new List<GameObject>();
             try
             {
                 root.SetParent(parent,false);
-                if(floor==2)Floor2();else if(floor==3)Floor3();else Floor4();
+                if(floor==2)Floor2();else if(floor==3)Floor3(rackPanels);else Floor4();
                 foreach(var pair in snapshots)
                 {
                     var c=pair.Key;var s=pair.Value;
@@ -58,6 +59,7 @@ namespace HowToVibeCoder.Editor
             }
             catch(Exception error)
             {
+                foreach(var panel in rackPanels)Object.DestroyImmediate(panel);
                 Object.DestroyImmediate(root.gameObject);
                 report.status="FAIL";
                 if(report.failures.Count==0)report.failures.Add(error.Message);
@@ -168,7 +170,84 @@ namespace HowToVibeCoder.Editor
             Place("Environment/prop_xerox_printer",new Vector3(-14.65f,0,5.9f),90,true,1.05f);
             Place("Floor1_AAA/Arch_Detail/f1_cad_desk_lamp",new Vector3(13.65f,1.025f,2.50f),0,false);
         }
-        static void Floor3()
+        static Material DetailFinish(string path)
+        {
+            var material=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/"+path+".mat");
+            if(!material)throw new InvalidOperationException("Missing fitout finish: "+path);
+            return material;
+        }
+
+        // Built-in mesh and shared finishes serialize with the scene; no collider or new asset.
+        static void DetailBox(Transform parent,string name,Vector3 position,Vector3 size,Material finish,bool animated=false)
+        {
+            var part=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+            part.transform.SetParent(parent,false);
+            part.transform.localPosition=position;part.transform.localScale=size;
+            part.GetComponent<MeshFilter>().sharedMesh=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            part.GetComponent<MeshRenderer>().sharedMaterial=finish;
+            if(!animated)GameObjectUtility.SetStaticEditorFlags(part,StaticEditorFlags.BatchingStatic);
+        }
+
+        static void BinderRow(Transform cabinet,float offset,string cover)
+        {
+            var row=new GameObject("ArchiveBinderRow").transform;
+            row.SetParent(cabinet,false);
+            var support=cabinet.GetComponent<BoxCollider>();
+            row.localPosition=new Vector3(offset,support.center.y+support.size.y*.5f,0);
+            var cloth=DetailFinish("PBR_2026/PBR_Book"+cover);
+            var paper=DetailFinish("PBR_2026/PBR_A4Paper");
+            for(int i=0;i<6;i++)
+            {
+                float x=(i-2.5f)*.075f;
+                DetailBox(row,"Binder",new Vector3(x,.16f,0),new Vector3(.071f,.32f,.26f),cloth);
+                DetailBox(row,"PageEdges",new Vector3(x,.32f,-.003f),new Vector3(.059f,.002f,.24f),paper);
+                DetailBox(row,"SpineLabel",new Vector3(x,.21f,.131f),new Vector3(.045f,.084f,.003f),paper);
+            }
+        }
+
+        static void CableTray(Vector3 ceilingAnchor,int length)
+        {
+            var tray=new GameObject("OverheadCableTray").transform;
+            tray.SetParent(root,false);tray.position=ceilingAnchor-Vector3.up*.38f;
+            var steel=DetailFinish("PBR_2026/PBR_BrushedMetal");
+            var jacket=DetailFinish("Generated/FixGraphiteMetal");
+            foreach(int side in new[]{-1,1})
+            {
+                DetailBox(tray,"SideRail",new Vector3(side*.19f,.04f,0),new Vector3(.025f,.105f,length),steel);
+                DetailBox(tray,"CableLoom",new Vector3(side*.075f,.039f,0),new Vector3(.09f,.055f,length),jacket);
+            }
+            for(int i=0;i<length;i++)
+            {
+                float z=i-(length-1)*.5f;
+                DetailBox(tray,"Rung",new Vector3(0,0,z),new Vector3(.38f,.026f,.055f),steel);
+                if(i%4==0 || i==length-1)
+                    foreach(int side in new[]{-1,1})
+                        DetailBox(tray,"Hanger",new Vector3(side*.19f,.19f,z),new Vector3(.022f,.38f,.035f),steel);
+            }
+        }
+
+        static void RackTelemetry(List<GameObject> rackPanels)
+        {
+            var heat=AssetDatabase.LoadAllAssetsAtPath(Models+"Floor3_CAD/f3_gpu_rack.glb")
+                .OfType<Material>().Single(m=>m.name=="GPU heat");
+            var graphite=DetailFinish("Generated/FixGraphiteMetal");
+            foreach(Transform rack in root.parent)
+            {
+                // Service ends of the four GPU banks; ignore the racks in the lift shaft.
+                if(rack.name!="f3_gpu_rack" || !rack.GetComponent<BoxCollider>() || rack.position.z>=-5f || rack.Find("TelemetryMatrix"))continue;
+                var panel=new GameObject("TelemetryMatrix");
+                rackPanels.Add(panel);
+                panel.transform.SetParent(rack,false);
+                panel.transform.localPosition=new Vector3(-.32f,2.15f,.47f);
+                DetailBox(panel.transform,"Bezel",Vector3.zero,new Vector3(.28f,.095f,.018f),graphite);
+                // Floor3Director drives GPU heat on rack children from power and cooling state.
+                for(int row=0;row<2;row++)for(int col=0;col<4;col++)
+                    DetailBox(panel.transform,"ChannelLED",new Vector3((col-1.5f)*.06f,(row-.5f)*.039f,.011f),
+                        new Vector3(.036f,.019f,.006f),heat,animated:true);
+            }
+        }
+
+        static void Floor3(List<GameObject> rackPanels)
         {
             // Paired trading desks: backs face one another, chairs open onto the existing cross aisles.
             foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{11.4f,5.4f,-.6f})
@@ -186,8 +265,13 @@ namespace HowToVibeCoder.Editor
             // A real service edge against the west wall; no new obstacle in fuse/upgrade routes.
             Place("Environment/prop_xerox_printer",new Vector3(-24.6f,0,17.4f),90,true,1.1f);
             Place("Environment/prop_server_cart",new Vector3(-24.4f,0,12.5f),90,true,1.05f);
-            Place("Floor4_CAD/f4_archive_cabinet",new Vector3(-24.6f,0,8),90);
-            Place("Floor4_CAD/f4_archive_cabinet",new Vector3(-24.6f,0,6.8f),90);
+            foreach(float z in new[]{8f,6.8f})
+            {
+                var cabinet=Place("Floor4_CAD/f4_archive_cabinet",new Vector3(-24.6f,0,z),90);
+                BinderRow(cabinet.transform,0,z==8f?"Navy":"Sage");
+            }
+            CableTray(new Vector3(15,4.75f,2),20);
+            RackTelemetry(rackPanels);
         }
         static void Floor4()
         {
@@ -208,11 +292,13 @@ namespace HowToVibeCoder.Editor
                 Place("Floor4_CAD/f4_archive_cabinet",new Vector3(x+1.08f,0,z));
             foreach(float x in new[]{17f,21f})
             {
-                Place("Floor2_CAD/f2_credenza",new Vector3(x,0,-21.5f));
+                var cabinet=Place("Floor2_CAD/f2_credenza",new Vector3(x,0,-21.5f));
+                BinderRow(cabinet.transform,-.62f,x==17f?"Ochre":"Terra");
                 Paperwork(new Vector3(x,1.025f,-21.4f));
             }
             Place("Environment/prop_xerox_printer",new Vector3(25.0f,0,-13),270,true,1.05f);
             Place("Environment/prop_server_cart",new Vector3(14.4f,0,-13),0,true,1.05f);
+            CableTray(new Vector3(18.5f,3.40f,-12),10);
         }
 
         public static void BuildCeiling(int floor,Transform parent)

@@ -62,6 +62,27 @@ namespace HowToVibeCoder.Editor
             c.center=local.center;c.size=local.size;
             var item=new Item{name=name,asset=path,go=go,bounds=b,collider=c};items.Add(item);return item;
         }
+        static void DomeCamera(string name,Vector3 soffitFace)
+        {
+            // Match the fixed cameras without altering their live tally lenses.
+            var finishes=AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Floor4_CAD/f4_security_camera.glb").OfType<Material>().ToArray();
+            var housing=new GameObject(name).transform;
+            housing.SetParent(root,false);housing.position=soffitFace;
+
+            void Part(string part,PrimitiveType shape,float y,Vector3 scale,string finish)
+            {
+                var material=Array.Find(finishes,m=>m && m.name==finish);
+                Require(material,"Camera finish missing: "+finish);
+                var go=GameObject.CreatePrimitive(shape);
+                go.transform.SetParent(housing,false);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.name=part;go.transform.localPosition=Vector3.up*y;go.transform.localScale=scale;
+                go.GetComponent<MeshRenderer>().sharedMaterial=material;
+            }
+            Part("Mount",PrimitiveType.Cylinder,-.034f,new Vector3(.35f,.034f,.35f),"Ceramic security cladding");
+            Part("Seal",PrimitiveType.Cylinder,-.075f,new Vector3(.31f,.007f,.31f),"Gunmetal anodized");
+            Part("SmokedDome",PrimitiveType.Sphere,-.082f,new Vector3(.29f,.22f,.29f),"Optical smoke");
+        }
         static void Checkpoint()
         {
             // Standing access-control desk. Its east face leaves over four metres to the corridor axis.
@@ -85,6 +106,7 @@ namespace HowToVibeCoder.Editor
             Place("CheckpointAcousticBackA","Floor2_CAD/f2_oak_slat_panel",new Vector3(-6.68f,0,13),90);
             Place("CheckpointAcousticBackB","Floor2_CAD/f2_oak_slat_panel",new Vector3(-6.68f,0,15),90);
             var roof=Place("CheckpointServiceCanopy","Floor4_CAD/f4_service_ceiling",new Vector3(-4.74f,3.26f,14));
+            DomeCamera("CheckpointDomeCamera",roof.go.transform.position+new Vector3(1.38f,-.06f,1.48f));
             // CAD ceiling touches the top51mm of the two supporting panels; no arbitrary cubes/trim.
             var renderer=roof.go.GetComponentInChildren<MeshRenderer>();
             Require(renderer,"Canopy renderer missing");
@@ -104,6 +126,8 @@ namespace HowToVibeCoder.Editor
         }
         static void Polygraph()
         {
+            // Underside of the low service tile at (-14, 3.35, -6), beside its diffuser.
+            DomeCamera("PolygraphDomeCamera",new Vector3(-14.4f,3.29f,-4.55f));
             // Backing is in front of the existing glass wall and behind existing storage.
             foreach(float x in new[]{-20.4f,-18.4f,-16.4f,-14.4f})
                 Place("PolygraphAcousticBack_"+x,(previewModels?"ReviewCandidates/":"Floor4_CAD/")+"f4_acoustic_partition_230",new Vector3(x,0,-9.78f));
