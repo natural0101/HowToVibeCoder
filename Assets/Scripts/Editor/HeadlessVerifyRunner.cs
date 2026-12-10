@@ -20,27 +20,55 @@ using Object = UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
 {
+    internal static class SilentEditorAudit
+    {
+        internal static void Run(Action audit, bool restorePause = false)
+        {
+            bool pauseOnExit = !restorePause || AudioListener.pause;
+            string firstError = null;
+            void OnLog(string message, string stack, LogType type)
+            {
+                if (type == LogType.Error || type == LogType.Assert || type == LogType.Exception)
+                    System.Threading.Interlocked.CompareExchange(ref firstError, $"{type}: {message}", null);
+            }
+
+            BatchPlayModeLoop.MuteAudio();
+            Application.logMessageReceivedThreaded += OnLog;
+            try
+            {
+                audit();
+                if (AudioListener.volume != 0f)
+                    throw new InvalidOperationException("Audio was unmuted during the editor audit.");
+            }
+            finally
+            {
+                Application.logMessageReceivedThreaded -= OnLog;
+                AudioListener.volume = 0f;
+                AudioListener.pause = pauseOnExit;
+            }
+
+            // Unity callbacks can log failures without throwing through -executeMethod.
+            if (System.Threading.Volatile.Read(ref firstError) != null)
+                throw new InvalidOperationException("Editor audit logged " + firstError);
+        }
+    }
+
     public static class HeadlessVerifyRunner
     {
         private static string staging;
-        private static void MuteVerificationAudio()
-        {
-            AudioListener.volume = 0f;
-            AudioListener.pause = true;
-        }
 
-        public static void RenderLightingQCShots()
+        public static void RenderLightingQCShots() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Lighting QC requires a GPU-backed batch editor.");
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
             var maps = LightmapSettings.lightmaps;
             var probes = LightmapSettings.lightProbes;
-            if (maps.Length == 0 || Array.Exists(maps, m => !m.lightmapColor) || !probes || probes.count == 0 ||
+            if (maps == null || maps.Length == 0 || Array.Exists(maps, m => m == null || !m.lightmapColor) || !probes || probes.count == 0 ||
                 !Lightmapping.lightingDataAsset)
                 throw new InvalidOperationException("Saved GI data did not survive scene reload.");
-            var floor = GameObject.Find("MarbleFloor").GetComponent<MeshRenderer>();
+            var floorObject = Require(GameObject.Find("MarbleFloor"), "MarbleFloor");
+            var floor = Require(floorObject.GetComponent<MeshRenderer>(), "MarbleFloor renderer");
             if (floor.lightmapIndex >= maps.Length || floor.lightmapIndex < 0)
                 throw new InvalidOperationException("Main floor is not bound to an atlas.");
             Debug.Log($"[Floor1QC] Reloaded {maps.Length} atlases, {probes.count} probes. Floor atlas {floor.lightmapIndex}.");
@@ -48,14 +76,15 @@ namespace HowToVibeCoder.Editor
                 if (!probe.bakedTexture) throw new InvalidOperationException("Missing persisted reflection: " + probe.name);
             CaptureBatchProbeCubemaps();
 
-            var camera = Camera.main;
+            var camera = Require(Camera.main, "main camera");
+            const string modelPath = "Assets/Models/Characters/vc_0.glb";
+            var prefab = Require(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath), modelPath);
             var preview = new GameObject("LightingQC_Coder").AddComponent<VibeCoderNPC>();
             // The runtime loader is play-mode only. Use the same authored GLB and articulation
             // here rather than photographing its primitive fallback in an editor batch.
             preview.transform.SetPositionAndRotation(new Vector3(-19.5f, .02f, 6.7f), Quaternion.Euler(0, 55, 0));
             preview.Species = GameStateManager.VibeCoderSpecies[0];
-            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Characters/vc_0.glb"),
-                preview.transform);
+            var model = Object.Instantiate(prefab, preview.transform);
             Call(preview, "AssembleCoderArticulatedSkeleton", model);
             var output = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             Directory.CreateDirectory(output);
@@ -91,9 +120,9 @@ namespace HowToVibeCoder.Editor
                 Object.DestroyImmediate(target);
                 Object.DestroyImmediate(preview.gameObject);
             }
-        }
+        });
 
-        public static void RebuildAndRenderParity()
+        public static void RebuildAndRenderParity() => SilentEditorAudit.Run(() =>
         {
             BatchPlayModeLoop.SilenceAudio();
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
@@ -116,10 +145,17 @@ namespace HowToVibeCoder.Editor
                 EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                 Directory.Delete(staging,true);
             }
+        });
+
+        private static T Require<T>(T value, string name) where T : Object
+        {
+            if (!value) throw new InvalidOperationException($"Missing {name} for editor verification.");
+            return value;
         }
 
-        static void Call(object target,string method, params object[] args)
+        static void Call<T>(T target, string method, params object[] args) where T : Object
         {
+            if (!target) throw new InvalidOperationException($"Missing {typeof(T).Name} for {method}.");
             var action=target.GetType().GetMethod(method,BindingFlags.Instance|BindingFlags.NonPublic);
             if(action==null) throw new MissingMethodException(target.GetType().Name,method);
             action.Invoke(target,args);
@@ -139,12 +175,12 @@ namespace HowToVibeCoder.Editor
             GameAppearance.Current.HatIndex=3;
             GameAppearance.Current.EyeIndex=4;
             foreach(var component in new MonoBehaviour[]{player,weapon,boss,stage,ui}) Call(component,"Start");
-            var canvas=ui.GetComponentInChildren<Canvas>();
+            var canvas = Require(ui.GetComponentInChildren<Canvas>(), "game UI canvas");
             canvas.renderMode=RenderMode.ScreenSpaceCamera;
             canvas.planeDistance=.15f;
-            canvas.GetComponent<CanvasScaler>().enabled=false;
+            Require(canvas.GetComponent<CanvasScaler>(), "game UI canvas scaler").enabled = false;
             canvas.scaleFactor=2f/3;
-            Camera camera=player.PlayerCamera;
+            Camera camera = Require(player.PlayerCamera, "player camera");
             state.Cash=450;state.TechDebt=0;state.OwnedWeaponsMask=63;
             // Sample the HUD at the original B-rank reference, without touching player saves.
             typeof(GameStateManager).GetProperty(nameof(GameStateManager.StylePoints)).SetValue(state,72f);
@@ -165,7 +201,7 @@ namespace HowToVibeCoder.Editor
             VerifyBeltAppearance(weapon);
             Call(weapon,"UpdateViewmodelPose",.016f);
             Pose(camera,new Vector3(.15f,1.58f,10.95f),new Vector3(0,1.76f,14.6f),63);
-            var lip=booth.LipSync;
+            var lip = Require(booth.LipSync, "Veronika lip sync");
             var vo=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/VO/ru/vo_veronika_intro.wav");
             if(!vo) throw new InvalidOperationException("Missing Veronika voice");
             vo.LoadAudioData();
@@ -220,7 +256,8 @@ namespace HowToVibeCoder.Editor
 
         static void VerifyBeltAppearance(WeaponSystem weapon)
         {
-            var slot = weapon.ViewmodelAnchor.Find("VM_Belt");
+            var anchor = Require(weapon.ViewmodelAnchor, "weapon viewmodel anchor");
+            var slot = Require(anchor.Find("VM_Belt"), "VM_Belt");
             var hand = slot.Find("fps_hands_belt");
             var belt = slot.Find("weapon_belt_90s");
             if (!hand || !belt || !slot.gameObject.activeInHierarchy ||
@@ -239,6 +276,7 @@ namespace HowToVibeCoder.Editor
                 for (int i = 0; i < materials.Length; i++)
                 {
                     var material = materials[i];
+                    if (!material) throw new InvalidOperationException($"Missing material {i} on {renderer.name}.");
                     renderer.GetPropertyBlock(block, i);
                     if (material.name == "fps_skin")
                     {
@@ -255,11 +293,11 @@ namespace HowToVibeCoder.Editor
 
         static void CaptureReceptionDetails(Camera camera, Canvas canvas, WeaponSystem weapon)
         {
-            var doors = GameObject.Find("Floor1_Architecture").transform;
+            var doors = Require(GameObject.Find("Floor1_Architecture"), "Floor1_Architecture").transform;
             Renderer firstReader = null;
             for (int i = 0; i < 4; i++)
             {
-                var door = doors.Find($"TechDoor_{i}");
+                var door = Require(doors.Find($"TechDoor_{i}"), $"TechDoor_{i}");
                 var reader = System.Array.Find(door.GetComponentsInChildren<MeshRenderer>(),
                     r => r.name == "TechDoor_ReaderAcrylicFace");
                 var collider = door.GetComponent<BoxCollider>();
@@ -289,6 +327,7 @@ namespace HowToVibeCoder.Editor
             // synchronously, including the native HDR cubemap convolution.
             var probes = Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
             var runtime = UnityEngine.Experimental.Rendering.ScriptableRuntimeReflectionSystemSettings.system;
+            if (runtime == null) throw new InvalidOperationException("No runtime reflection system for probe capture.");
             var previous = RenderTexture.active;
             var sample = new Texture2D(16, 16, TextureFormat.RGBAHalf, false, true);
             try
@@ -460,6 +499,8 @@ namespace HowToVibeCoder.Editor
 
         static void Shot(Camera camera, Canvas canvas, string name, string directory=null)
         {
+            Require(camera, "capture camera for " + name);
+            Require(canvas, "capture canvas for " + name);
             int scale = name == "03_veronika_arcana_parity" || name == "04_boss_elevator_monolith_parity" ? 3 : 1;
             int w = 1280 * scale, h = 720 * scale;
             var rt=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32);
@@ -488,7 +529,7 @@ namespace HowToVibeCoder.Editor
             camera.cullingMask&=~(1<<uiLayer);
             try
             {
-                sceneColor.Create();rt.Create();
+                if (!sceneColor.Create() || !rt.Create()) throw new InvalidOperationException("Could not create render targets for " + name);
                 camera.targetTexture=sceneColor;camera.aspect=(float)w/h;
                 camera.Render();
                 uiCamera.targetTexture=rt;uiCamera.aspect=(float)w/h;
@@ -516,12 +557,11 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        public static void RenderBossCutsceneProofShots()
+        public static void RenderBossCutsceneProofShots() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var registry = GameAssetRegistryBuilder.RebuildRegistry();
+            Require(registry, "rebuilt game asset registry");
             foreach (var key in new[] { "music_main_menu", "music_office_90s", "music_boss_fight" })
             {
                 var clip = registry.GetMusicAudio(key);
@@ -567,12 +607,10 @@ namespace HowToVibeCoder.Editor
                 cutscene.EndScreenshotPreview();
             }
             Debug.Log("[CutsceneQC] ALL 3 BOSS INTRO CUTSCENE SHOTS + 3 STUDIO MUSIC TRACKS VERIFIED!");
-        }
+        });
 
-        public static void RenderFinalAllUpgradesQC()
+        public static void RenderFinalAllUpgradesQC() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
 
@@ -629,12 +667,10 @@ namespace HowToVibeCoder.Editor
                 Shot(camera, uiCanvas, "final_03_knockout_clipboard_live", artDir);
             }
             Debug.Log("[FinalQC] ALL 3 INTEGRATED UPGRADE SHOTS RENDERED!");
-        }
+        });
 
-        public static void RenderFinalV2AndShowcaseVideo()
+        public static void RenderFinalV2AndShowcaseVideo() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
 
@@ -731,12 +767,10 @@ namespace HowToVibeCoder.Editor
             }
             cutscene.EndScreenshotPreview();
             Debug.Log($"[FinalV2] Rendered 2 hero stills + {frameIdx} showcase video frames!");
-        }
+        });
 
-        public static void RenderLiveInGameShowcaseStills()
+        public static void RenderLiveInGameShowcaseStills() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity");
             var artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             var boss = Object.FindFirstObjectByType<ElevatorBossController>();
@@ -842,12 +876,10 @@ namespace HowToVibeCoder.Editor
             Shot(camera, uiCanvas, "ingame_03_vfx_soldering_and_openspace", artDir);
 
             Debug.Log("[InGameStills] ALL 4 LIVE IN-GAME SHOWCASE SHOTS CAPTURED!");
-        }
+        });
 
-        public static void RefreshVeronikaInSceneAndRecapture()
+        public static void RefreshVeronikaInSceneAndRecapture() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
 
@@ -859,7 +891,7 @@ namespace HowToVibeCoder.Editor
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null) throw new InvalidOperationException("Missing GLB: " + path);
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+                var go = Require(PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject, path);
                 go.name = name;
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.identity;
@@ -867,53 +899,43 @@ namespace HowToVibeCoder.Editor
                 return go;
             }
 
+            var armPivotL = Require(booth.transform.Find("VeronikaArmPivot_L"), "left arm pivot");
+            var armPivotR = Require(booth.transform.Find("VeronikaArmPivot_R"), "right arm pivot");
+            var headPivot = Require(booth.transform.Find("VeronikaHeadPivot"), "head pivot");
+            var lip = Require(booth.LipSync, "Veronika lip sync");
+
             // Replace stale body, arm_l, arm_r, and 5 head viseme instances cleanly
             var oldBody = booth.transform.Find("Veronika_Body");
             if (oldBody != null) Object.DestroyImmediate(oldBody.gameObject);
             SpawnGlb("Assets/Models/Characters/char_hr_veronika_body.glb", booth.transform, "Veronika_Body", Vector3.zero);
 
-            var armPivotL = booth.transform.Find("VeronikaArmPivot_L");
-            if (armPivotL != null)
-            {
-                for (int i = armPivotL.childCount - 1; i >= 0; i--) Object.DestroyImmediate(armPivotL.GetChild(i).gameObject);
-                SpawnGlb("Assets/Models/Characters/char_hr_veronika_arm_l.glb", armPivotL, "Veronika_ArmL", Vector3.zero);
-            }
+            for (int i = armPivotL.childCount - 1; i >= 0; i--) Object.DestroyImmediate(armPivotL.GetChild(i).gameObject);
+            SpawnGlb("Assets/Models/Characters/char_hr_veronika_arm_l.glb", armPivotL, "Veronika_ArmL", Vector3.zero);
 
-            var armPivotR = booth.transform.Find("VeronikaArmPivot_R");
-            if (armPivotR != null)
-            {
-                for (int i = armPivotR.childCount - 1; i >= 0; i--) Object.DestroyImmediate(armPivotR.GetChild(i).gameObject);
-                SpawnGlb("Assets/Models/Characters/char_hr_veronika_arm_r.glb", armPivotR, "Veronika_ArmR", Vector3.zero);
-            }
+            for (int i = armPivotR.childCount - 1; i >= 0; i--) Object.DestroyImmediate(armPivotR.GetChild(i).gameObject);
+            SpawnGlb("Assets/Models/Characters/char_hr_veronika_arm_r.glb", armPivotR, "Veronika_ArmR", Vector3.zero);
 
-            var headPivot = booth.transform.Find("VeronikaHeadPivot");
-            var lip = booth.LipSync;
-            if (headPivot != null && lip != null)
-            {
-                for (int i = headPivot.childCount - 1; i >= 0; i--) Object.DestroyImmediate(headPivot.GetChild(i).gameObject);
-                lip.HeadClosed = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head.glb", headPivot, "char_hr_veronika_head", Vector3.zero);
-                lip.HeadBlink = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_blink.glb", headPivot, "char_hr_veronika_head_blink", Vector3.zero);
-                lip.HeadTalkSlight = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_slight.glb", headPivot, "char_hr_veronika_head_talk_slight", Vector3.zero);
-                lip.HeadTalkOpen = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_open.glb", headPivot, "char_hr_veronika_head_talk_open", Vector3.zero);
-                lip.HeadTalkRound = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_round.glb", headPivot, "char_hr_veronika_head_talk_round", Vector3.zero);
-                lip.HeadClosed.SetActive(true);
-                lip.HeadBlink.SetActive(false);
-                lip.HeadTalkSlight.SetActive(false);
-                lip.HeadTalkOpen.SetActive(false);
-                lip.HeadTalkRound.SetActive(false);
-            }
+            for (int i = headPivot.childCount - 1; i >= 0; i--) Object.DestroyImmediate(headPivot.GetChild(i).gameObject);
+            lip.HeadClosed = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head.glb", headPivot, "char_hr_veronika_head", Vector3.zero);
+            lip.HeadBlink = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_blink.glb", headPivot, "char_hr_veronika_head_blink", Vector3.zero);
+            lip.HeadTalkSlight = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_slight.glb", headPivot, "char_hr_veronika_head_talk_slight", Vector3.zero);
+            lip.HeadTalkOpen = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_open.glb", headPivot, "char_hr_veronika_head_talk_open", Vector3.zero);
+            lip.HeadTalkRound = SpawnGlb("Assets/Models/Characters/char_hr_veronika_head_talk_round.glb", headPivot, "char_hr_veronika_head_talk_round", Vector3.zero);
+            lip.HeadClosed.SetActive(true);
+            lip.HeadBlink.SetActive(false);
+            lip.HeadTalkSlight.SetActive(false);
+            lip.HeadTalkOpen.SetActive(false);
+            lip.HeadTalkRound.SetActive(false);
 
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
-            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException($"Could not save audit scene: {scene.path}");
             Debug.Log("[VeronikaFix] Re-instantiated all 8 fresh MPFB2 Veronika GLBs & saved Floor1_Entropic.unity (lightmaps preserved)!");
 
             RenderLiveInGameShowcaseStills();
-        }
+        });
 
-        public static void RenderVfxTimelineQA()
+        public static void RenderVfxTimelineQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("VFX Timeline QA requires a GPU-backed batch editor.");
 
@@ -1366,7 +1388,7 @@ namespace HowToVibeCoder.Editor
             ShotHD(camera, uiCanvas, "vfx_qa_04_gunfire_muzzle_vfx", artDir);
             Debug.Log($"[VfxQA] Captured vfx_qa_04_gunfire_muzzle_vfx.png (muzzle={muzzlePos:F2} -> wall={centerHit:F2})");
             Debug.Log("[VfxQA] ALL 4 AAA VFX QA SHOTS VERIFIED & RENDERED!");
-        }
+        });
 
         static void CleanupTempVfx()
         {
@@ -1403,6 +1425,8 @@ namespace HowToVibeCoder.Editor
 
         static Texture2D CaptureTextureWithCanvas(Camera camera, Canvas canvas, int w, int h, float uiScale)
         {
+            Require(camera, "capture camera");
+            Require(canvas, "capture canvas");
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             var sceneColor = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             var image = new Texture2D(w, h, TextureFormat.RGB24, false);
@@ -1439,8 +1463,7 @@ namespace HowToVibeCoder.Editor
 
             try
             {
-                sceneColor.Create();
-                rt.Create();
+                if (!sceneColor.Create() || !rt.Create()) throw new InvalidOperationException("Could not create canvas capture targets.");
                 camera.targetTexture = sceneColor;
                 camera.aspect = (float)w / h;
                 camera.Render();
@@ -1459,6 +1482,11 @@ namespace HowToVibeCoder.Editor
                 image.ReadPixels(new Rect(0, 0, w, h), 0, 0);
                 image.Apply();
                 return image;
+            }
+            catch
+            {
+                Object.DestroyImmediate(image);
+                throw;
             }
             finally
             {
@@ -1512,6 +1540,7 @@ namespace HowToVibeCoder.Editor
 
         static void ShotCameraOnlyHD(Camera camera, string name, string directory)
         {
+            Require(camera, "capture camera for " + name);
             const int w = 1920;
             const int h = 1080;
             const int uiLayer = 5;
@@ -1521,7 +1550,7 @@ namespace HowToVibeCoder.Editor
             int originalMask = camera.cullingMask;
             try
             {
-                rt.Create();
+                if (!rt.Create()) throw new InvalidOperationException("Could not create render target for " + name);
                 camera.cullingMask &= ~(1 << uiLayer);
                 camera.targetTexture = rt;
                 camera.aspect = (float)w / h;
@@ -1542,10 +1571,8 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        public static void InstallKycBarricadeAndCaptureFinalV4()
+        public static void InstallKycBarricadeAndCaptureFinalV4() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("InstallKycBarricadeAndCaptureFinalV4 requires GPU-backed batch mode.");
 
@@ -1633,12 +1660,10 @@ namespace HowToVibeCoder.Editor
             Physics.SyncTransforms();
             ShotHD(camera, uiCanvas, "ingame_v4_kyc_barricade_live", artDir);
             Debug.Log("[FinalV4] Captured ingame_v4_kyc_barricade_live.png");
-        }
+        });
 
-        public static void RenderLocalizationQA()
+        public static void RenderLocalizationQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderLocalizationQA requires GPU-backed batch mode.");
 
@@ -1724,12 +1749,10 @@ namespace HowToVibeCoder.Editor
             // Restore default RU in PlayerPrefs so first launch remains clean Russian
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             Debug.Log("[LocQA] ALL 4 MULTILINGUAL QC SHOTS CAPTURED!");
-        }
+        });
 
-        public static void RenderUiRedesignQA()
+        public static void RenderUiRedesignQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderUiRedesignQA requires GPU-backed batch mode.");
 
@@ -1790,9 +1813,9 @@ namespace HowToVibeCoder.Editor
             // Reset back to RU before quitting so scene sharedMaterials in EditMode stay Russian!
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             Debug.Log("[WorldLoc] ALL 3 FULL 3D WORLD LOCALIZATION SHOTS CAPTURED!");
-        }
+        });
 
-        public static void RenderRescueSprintQA()
+        public static void RenderRescueSprintQA() => SilentEditorAudit.Run(() =>
         {
             BatchPlayModeLoop.SilenceAudio();
 
@@ -1946,15 +1969,17 @@ namespace HowToVibeCoder.Editor
 
             // B. Empty inventory slot switches cleanly to BareHands & buying CaptureNet populates slot 1 icon!
             var slotIconsField = typeof(GameUIManager).GetField("_slotIcons", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            var slotIcons = slotIconsField != null ? (UnityEngine.UI.RawImage[])slotIconsField.GetValue(ui) : null;
+            var slotIcons = slotIconsField?.GetValue(ui) as RawImage[];
+            if (slotIcons == null || slotIcons.Length < 3 || !slotIcons[0] || !slotIcons[1] || !slotIcons[2])
+                throw new InvalidOperationException("Expected the first three hotbar slot icons.");
             Call(ui, "UpdatePlayingHud");
-            bool emptyStartOk = slotIcons != null && !slotIcons[0].gameObject.activeSelf && slotIcons[1].gameObject.activeSelf && !slotIcons[2].gameObject.activeSelf;
+            bool emptyStartOk = !slotIcons[0].gameObject.activeSelf && slotIcons[1].gameObject.activeSelf && !slotIcons[2].gameObject.activeSelf;
             Call(weapons, "TrySelectWeaponSlot", gsm, WeaponType.SolderingIron);
             bool emptySlotGaveBareHands = weapons.EquippedWeapon == WeaponType.BareHands && weapons.SelectedHotbarSlot == 2;
             int savedMask = gsm.OwnedWeaponsMask;
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.CaptureNet);
             Call(ui, "UpdatePlayingHud");
-            bool boughtIconShown = slotIcons != null && slotIcons[0].gameObject.activeSelf && !slotIcons[2].gameObject.activeSelf;
+            bool boughtIconShown = slotIcons[0].gameObject.activeSelf && !slotIcons[2].gameObject.activeSelf;
             gsm.OwnedWeaponsMask = savedMask;
             Call(weapons, "TrySelectWeaponSlot", gsm, WeaponType.Belt);
             bool switchedBackToBelt = weapons.EquippedWeapon == WeaponType.Belt && weapons.SelectedHotbarSlot == 1;
@@ -2022,9 +2047,9 @@ namespace HowToVibeCoder.Editor
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             Debug.Log($"[RescueQA] ALL ASSERTIONS PASSED! RestoredBelt={restoredBelt}, LockedBlocked={stayedBeltOnLocked}, FistPunchDmg={dmg1}+{dmg2}, SaveLoadRoundtrip=OK, SofasGeoVerified={sofaGeoPassed}/{sofaTotal}");
             Debug.Log("[RescueQA] ALL 9 LIVE RESCUE SPRINT QA SHOTS CAPTURED!");
-        }
+        });
 
-        public static void RenderSprint1FullQA()
+        public static void RenderSprint1FullQA() => SilentEditorAudit.Run(() =>
         {
             BatchPlayModeLoop.SilenceAudio();
 
@@ -2469,7 +2494,7 @@ namespace HowToVibeCoder.Editor
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             Debug.Log($"[Sprint1QA] ALL SPRINT 1 ASSERTIONS PASSED! SFX={requiredSfx.Length}+LivePlay=OK, Upgrades=10, ImmediateBoss={immediateBossOk}, Shiny2xCash={commonCashGain}->{shinyCashGain}, Shiny777=OK, CommonNo777=OK, KnockoutBtnClick=OK, WifiBaitG={wifiBaitOk}, QuickToggleQ={qToggleOk}, MissileParry={missileParryOk}, DropCarry=OK, PunchDmg={dmg1:F2}, Sofas={sofas.Count}, FicusClip={clippedFicus}, FarClip={farClip}, SaveLoad=OK");
             Debug.Log("[Sprint1QA] ALL 13 LIVE SPRINT 1 QA SHOTS CAPTURED!");
-        }
+        });
 
         private static void VerifyCheckpointRoundTrip(int cash, string continueShotDirectory = null)
         {
@@ -2478,7 +2503,7 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
             loop.Enter();
             loop.Frame();
-            var source = GameStateManager.Instance;
+            var source = Require(GameStateManager.Instance, "checkpoint game state");
             source.StartNewShift(true);
             source.Cash = cash;
             source.MetVeronika = true;
@@ -2488,11 +2513,13 @@ namespace HowToVibeCoder.Editor
             if (continueShotDirectory != null)
             {
                 source.SetScreen(GameScreen.MainMenu);
-                var canvas = GameUIManager.Instance.GetComponentInChildren<Canvas>();
+                var ui = Require(GameUIManager.Instance, "checkpoint UI");
+                var canvas = Require(ui.GetComponentInChildren<Canvas>(), "checkpoint canvas");
                 var button = Array.Find(canvas.GetComponentsInChildren<Button>(), b => b.name == "Btn_Continue");
                 if (!button || !button.IsInteractable())
                     throw new InvalidOperationException("The saved shift has no active Continue button.");
-                var camera = PlayerFPSController.Instance.PlayerCamera;
+                var player = Require(PlayerFPSController.Instance, "checkpoint player");
+                var camera = Require(player.PlayerCamera, "checkpoint camera");
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 Pose(camera, new Vector3(-2.15f, 1.92f, 8.65f), new Vector3(1.80f, 1.56f, 14.35f), 46f);
                 ShotHD(camera, canvas, "rescue_qa_09_main_continue", continueShotDirectory);
@@ -2501,15 +2528,13 @@ namespace HowToVibeCoder.Editor
             source.Cash = 0;
             source.MetVeronika = false;
             var restored = SaveLoadRegressionValidator.LoadCheckpoint(loop);
-            if (restored.Cash != cash || !restored.MetVeronika || restored.CurrentFloor != 1)
+            if (!restored || restored.Cash != cash || !restored.MetVeronika || restored.CurrentFloor != 1)
                 throw new InvalidOperationException("Cash, greeting or floor changed after checkpoint reload.");
         }
 
         [MenuItem("HowToVibeCoder/QA/Render Sprint 2 Full Verification")]
-        public static void RenderSprint2FullQA()
+        public static void RenderSprint2FullQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             Directory.CreateDirectory(artDir);
 
@@ -3002,13 +3027,11 @@ namespace HowToVibeCoder.Editor
 
             string cleanLoopback = (loopbackReport ?? "").Replace("\r", " ").Replace("\n", " | ");
             Debug.Log($"[Sprint2QA] ALL 11 HD SHOTS & E2E ASSERTIONS PASSED! QuarantineZones={gates.Length}, SoleClaudeCount={claudeBarricadeCount}/ActiveFigures={activeClaudeFigures}, ClaudeLines={seenClaudeLines.Count}/3, VeronikaMet={metVeronikaOk}, E2EUnlock=OK(LockedBefore={lockedLeavesBefore},Solder={boughtSolder},Keycard={boughtKeycard},NorthOpen={northGateOpened}), Boss3PScale={boss3pScaleOk}({scaled3pHp:F0}), RealBossKillToVictory=OK, CoversDestroyed={coversDestroyed}/4, Classes=4/4(Coffee={juniorCoffeeSpawned},Aura={dailyAuraSpawned},Crypto={cryptoCoinSpawned},SeniorShield={seniorShieldActive}), CoderThrow={coderThrowOk}, PropsTracked={propChaos.TrackedPropCount}/Scattered={awakeChaosProps}, Voice3DOcclusion={occludedHz:F0}Hz->{clearHz:F0}Hz+Cutoff={voiceKnockoutCutoffOk}, FFNonLethal={ffNonLethalOk}, ReviveCarry={revivePartnerOk}/{carryPartnerOk}, EmotesF1F4=OK, SteamAppId480={steamAppIdOk}, Loopback3P={loopbackOk}({cleanLoopback}), BossCutscene=OK, VictoryPoster={posterTex.width}x{posterTex.height}");
-        }
+        });
 
         [MenuItem("HowToVibeCoder/QA/Render Sprint 2 Gameplay Showcase Video")]
-        public static void RenderSprint2ShowcaseVideo()
+        public static void RenderSprint2ShowcaseVideo() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
-
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             string framesDir = Path.Combine(artDir, "scratch", "video_frames_s2");
             if (Directory.Exists(framesDir)) Directory.Delete(framesDir, true);
@@ -3348,12 +3371,11 @@ namespace HowToVibeCoder.Editor
             }
 
             Debug.Log($"[Sprint2Video] RENDERED {frame} FRAMES ({frame / 24f:F1}s @ 24fps) to {framesDir}");
-        }
+        });
 
         [MenuItem("HowToVibeCoder/QA/Apply Solo Menu & Stair Sign Polish")]
-        public static void ApplySoloMenuAndStairPolish()
+        public static void ApplySoloMenuAndStairPolish() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             var scene = EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
             if (!scene.IsValid()) throw new InvalidOperationException("Failed to open " + Floor1SceneBuilder.ScenePath);
@@ -3382,7 +3404,7 @@ namespace HowToVibeCoder.Editor
                 if (pl != null) { pl.intensity = 11.5f; pl.range = 10.5f; }
             }
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException($"Could not save audit scene: {scene.path}");
             CaptureBatchProbeCubemaps();
 
             var gsm = Object.FindFirstObjectByType<GameStateManager>();
@@ -3444,12 +3466,11 @@ namespace HowToVibeCoder.Editor
             ShotHD(camera, uiCanvas, "s2_00b_tech_stairs_climb", artDir);
 
             Debug.Log($"[SoloMenuQA] PASS! NoCoopBtn=True, PlayClickStartsSolo=True(screen={gsm.CurrentScreen}), SpawnPos={player.transform.position:F2}, Shots=s2_00_main_menu_solo+s2_00b_tech_stairs_climb");
-        }
+        });
 
         [MenuItem("HowToVibeCoder/QA/Verify Floor 1 Logic, Dialogue & Belt Icon")]
-        public static void VerifyFloor1LogicAndDialogue()
+        public static void VerifyFloor1LogicAndDialogue() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
@@ -3664,11 +3685,10 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Floor1LogicQA] ALL PASS! WingSpawns=[{wingSpawnSummary.Trim()}], LiveAmbientCoders=2(NonHostile=True), LiveFrogsSpawnedAndCaught=3(Payout=${paid}), SolderPurchaseVerified=True, Veronika4LinesQueued=4, HRWheelHeadline='{slotHeadline}', RuntimePlayerStringsZero777=True, RuntimeZeroBoomer90sJokes=True, StoryBeatsMask=0x{gsm.StoryBeatsMask:X} (8/8!), CapturedBanners={capturedLines.Count}");
             for (int bi = 0; bi < capturedLines.Count; bi++)
                 Debug.Log($"[Floor1LogicQA][Line {bi + 1}] {capturedLines[bi]}");
-        }
+        });
 
-        public static void RebuildFloor1LightingAndCaptureQA()
+        public static void RebuildFloor1LightingAndCaptureQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
             Debug.Log("[Floor1Rerender] Step 1: Build base Floor 1 architecture + upgraded materials + 1024x2048 skyline (skip initial bake)...");
             Floor1SceneBuilder.BuildAll(skipBake: true);
             Debug.Log("[Floor1Rerender] Step 2: Apply Sprint 2 2026 Entrance Facade (sconces/SKUD), Ground Hall, Stairs & Fixes BEFORE final GI bake...");
@@ -3686,21 +3706,20 @@ namespace HowToVibeCoder.Editor
             var ledMid = GameObject.Find("Stairwell_LedTubeMid");
             if (ledMid != null) ledMid.transform.position = new Vector3(-5.00f, 1.85f, 4.35f);
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException($"Could not save audit scene: {scene.path}");
 
             Debug.Log("[Floor1Rerender] Step 3: Final Progressive GPU GI Bake + Reflection Probes WITH 2026 Entrance Facade & Sconces included!");
             Floor1SceneBuilder.RebakeLightingAndProbesForOpenScene(scene);
             CaptureBatchProbeCubemaps();
 
             CaptureFloor1CharacterQA();
-        }
+        });
 
-        public static void CaptureSavedFloor1CharacterQA()
+        public static void CaptureSavedFloor1CharacterQA() => SilentEditorAudit.Run(() =>
         {
-            MuteVerificationAudio();
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
             CaptureFloor1CharacterQA();
-        }
+        });
 
         static void CaptureFloor1CharacterQA()
         {

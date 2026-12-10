@@ -26,6 +26,14 @@ namespace HowToVibeCoder.Editor
             return scene;
         }
 
+        private static void SaveAuditScene(Scene scene)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException($"Could not save audit scene: {scene.path}");
+            MuteAudio();
+        }
+
         private static void CaptureShots(Camera camera, float? farClip,
             params (string name, Vector3 position, Vector3 aim, float fov)[] shots)
         {
@@ -39,6 +47,8 @@ namespace HowToVibeCoder.Editor
             var active = RenderTexture.active;
             float fov = camera.fieldOfView, clip = camera.farClipPlane, aspect = camera.aspect;
             var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            if (!rt)
+                throw new System.InvalidOperationException("Could not allocate audit render texture");
             Texture2D pixels = null;
             try
             {
@@ -55,28 +65,41 @@ namespace HowToVibeCoder.Editor
                     camera.Render();
                     if (AudioListener.volume != 0f)
                         throw new System.InvalidOperationException($"Audio unmuted while capturing {shot.name}");
+                    if (!rt.IsCreated())
+                        throw new System.InvalidOperationException($"No render target for {shot.name}");
                     RenderTexture.active = rt;
                     pixels.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
                     pixels.Apply();
-                    File.WriteAllBytes(Path.Combine(dir, shot.name + ".png"), pixels.EncodeToPNG());
+                    var png = pixels.EncodeToPNG();
+                    if (png == null || png.Length == 0)
+                        throw new IOException($"Could not encode audit screenshot: {shot.name}");
+                    File.WriteAllBytes(Path.Combine(dir, shot.name + ".png"), png);
                 }
             }
             finally
             {
                 MuteAudio();
-                camera.targetTexture = target;
-                camera.ResetAspect();
-                if (!Mathf.Approximately(camera.aspect, aspect)) camera.aspect = aspect;
-                camera.transform.SetPositionAndRotation(position, rotation);
-                camera.fieldOfView = fov;
-                camera.farClipPlane = clip;
+                if (camera)
+                {
+                    camera.targetTexture = target;
+                    camera.ResetAspect();
+                    if (!Mathf.Approximately(camera.aspect, aspect)) camera.aspect = aspect;
+                    camera.transform.SetPositionAndRotation(position, rotation);
+                    camera.fieldOfView = fov;
+                    camera.farClipPlane = clip;
+                }
                 RenderTexture.active = active;
                 RenderTexture.ReleaseTemporary(rt);
                 if (pixels != null) Object.DestroyImmediate(pixels);
             }
         }
 
-        public static void PolishAndCaptureF1()
+        public static void PolishAndCaptureF1() => SilentEditorAudit.Run(PolishAndCaptureF1Core);
+        public static void ApplySkylineAndCapture() => SilentEditorAudit.Run(ApplySkylineAndCaptureCore);
+        public static void CaptureUpperFloors() => SilentEditorAudit.Run(CaptureUpperFloorsCore);
+        public static void PolishUpperFloorsLighting() => SilentEditorAudit.Run(PolishUpperFloorsLightingCore);
+
+        private static void PolishAndCaptureF1Core()
         {
             var scene = OpenAuditScene("Assets/Scenes/Floor1_Entropic.unity");
 
@@ -90,7 +113,7 @@ namespace HowToVibeCoder.Editor
                 Vector3 dirPos = dirStand.transform.position;
                 foreach (var tmp in dirStand.GetComponentsInChildren<TextMeshPro>(true))
                 {
-                    if (tmp.text != null && tmp.text.Contains("·"))
+                    if (tmp != null && tmp.text != null && tmp.text.Contains("·"))
                         tmp.text = tmp.text.Replace("·", "—");
                 }
 
@@ -123,8 +146,7 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            SaveAuditScene(scene);
 
             // 3. Render 5 crisp 1920x1080 verification frames
             var camera = Camera.main;
@@ -140,9 +162,8 @@ namespace HowToVibeCoder.Editor
             Debug.Log("[OvernightVisualAudit] PolishAndCaptureF1 complete: 5 shots saved.");
         }
 
-        public static void ApplySkylineAndCapture()
+        private static void ApplySkylineAndCaptureCore()
         {
-            MuteAudio();
             AssetDatabase.ImportAsset("Assets/Materials/Generated/SkylineWindows.png", ImportAssetOptions.ForceUpdate);
             AssetDatabase.ImportAsset("Assets/Models/Hero/Hero90s_Unity.glb", ImportAssetOptions.ForceUpdate);
             Floor1VisualFixPatcher.ApplyAll();
@@ -155,8 +176,7 @@ namespace HowToVibeCoder.Editor
                 dirStand.transform.position = new Vector3(-8.45f, dirStand.transform.position.y, dirStand.transform.position.z);
                 dirStand.transform.localScale = new Vector3(0.86f, 0.86f, 1f);
             }
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            SaveAuditScene(scene);
 
             // Spawn temporary CitySkylineLife preview so screenshots show runtime media facades, aerial craft & lobby traffic
             var tempGo = new GameObject("_TempSkylinePreview");
@@ -173,12 +193,13 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                Object.DestroyImmediate(tempGo);
+                if (tempGo != null) Object.DestroyImmediate(tempGo);
+                MuteAudio();
             }
             Debug.Log("[OvernightVisualAudit] ApplySkylineAndCapture complete: 3 shots saved.");
         }
 
-        public static void CaptureUpperFloors()
+        private static void CaptureUpperFloorsCore()
         {
             var scenes = new[]
             {
@@ -205,7 +226,7 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        public static void PolishUpperFloorsLighting()
+        private static void PolishUpperFloorsLightingCore()
         {
             var configs = new[]
             {
@@ -257,12 +278,11 @@ namespace HowToVibeCoder.Editor
                     lt.shadows = LightShadows.None;
                 }
 
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                SaveAuditScene(scene);
                 Debug.Log($"[OvernightVisualAudit] Polished lighting for {tag}");
             }
 
-            CaptureUpperFloors();
+            CaptureUpperFloorsCore();
         }
     }
 }
