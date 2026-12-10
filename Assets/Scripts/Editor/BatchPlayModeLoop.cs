@@ -27,10 +27,10 @@ namespace HowToVibeCoder.Editor
 
         internal BatchPlayModeLoop()
         {
-            SilenceAudio();
             if (!Application.isBatchMode || Application.platform != RuntimePlatform.WindowsEditor ||
                 Application.unityVersion != "6000.3.29f1")
                 throw new InvalidOperationException("Requires the project's pinned Windows batch editor.");
+            SilenceAudio();
             string dir = EditorApplication.applicationContentsPath + "/..";
             IntPtr module = GetModuleHandle("Unity.dll");
             if (module == IntPtr.Zero) throw new InvalidOperationException("Unity.dll is not loaded.");
@@ -99,16 +99,44 @@ namespace HowToVibeCoder.Editor
                 throw new InvalidOperationException("Silent verification requires -noaudio.");
         }
 
-        private void Tick(bool verifyVolume = false)
+        // Editor preview audio can bypass AudioListener. Keep both muted while a scene
+        // is opened/inspected, without changing the user's interactive audio settings.
+        internal static IDisposable BeginSilentAudioScope() => new SilentAudioScope();
+
+        private sealed class SilentAudioScope : IDisposable
         {
-            bool volumeChanged = AudioListener.volume != 0f;
+            private readonly float previousVolume = AudioListener.volume;
+            private readonly bool previousPause = AudioListener.pause;
+            private readonly bool previousEditorMute = EditorUtility.audioMasterMute;
+            private bool disposed;
+
+            internal SilentAudioScope()
+            {
+                MuteAudio();
+                EditorUtility.audioMasterMute = true;
+            }
+
+            public void Dispose()
+            {
+                if (disposed) return;
+                disposed = true;
+                // Batch QA must remain silent even during process shutdown.
+                AudioListener.volume = Application.isBatchMode ? 0f : previousVolume;
+                AudioListener.pause = Application.isBatchMode || previousPause;
+                EditorUtility.audioMasterMute = previousEditorMute;
+            }
+        }
+
+        private void Tick(bool verifySilence = false)
+        {
+            bool wasUnmuted = AudioListener.volume != 0f || !AudioListener.pause;
             MuteAudio();
             try
             {
                 _tick(_app);
                 // Do not hide a regression from callers that check silence after Frame().
-                if (verifyVolume && (volumeChanged || AudioListener.volume != 0f))
-                    throw new InvalidOperationException("AudioListener volume changed during a silent QA frame.");
+                if (verifySilence && (wasUnmuted || AudioListener.volume != 0f || !AudioListener.pause))
+                    throw new InvalidOperationException("AudioListener mute changed during a silent QA frame.");
             }
             finally { MuteAudio(); }
         }
@@ -120,7 +148,7 @@ namespace HowToVibeCoder.Editor
             for (int i=0; i<200 && Time.frameCount==frame; i++)
             {
                 EditorApplication.QueuePlayerLoopUpdate();
-                Tick(verifyVolume: true);
+                Tick(verifySilence: true);
             }
             if (Time.frameCount == frame) throw new InvalidOperationException("Player loop did not advance.");
         }
