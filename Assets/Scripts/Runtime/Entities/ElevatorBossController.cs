@@ -65,6 +65,9 @@ namespace HowToVibeCoder.Entities
         public bool IsActive => State != ElevatorBossState.Inactive && State != ElevatorBossState.Defeated;
         public bool IsInCombat => State == ElevatorBossState.Combat || State == ElevatorBossState.Charging || State == ElevatorBossState.StunnedWallCrash;
         public bool IsDefeated => State == ElevatorBossState.Defeated;
+        internal bool IsWindingAttack =>
+            (State == ElevatorBossState.Charging && _chargeWindup > 0f) ||
+            (State == ElevatorBossState.Combat && (_isLeapingSlam || _salvoLaneCount > 0));
 
         private float _attackCooldown;
         private float _shieldArcCooldown;
@@ -77,8 +80,16 @@ namespace HowToVibeCoder.Entities
         private float _chargeWindup;
         private readonly AttackWindupCue _chargeCue = new();
         private const float ChargeWarningSeconds = .65f;
-        private Coroutine _salvoWarning;
-        private LineRenderer _salvoSight;
+        private const float SalvoWarningSeconds = .85f;
+        private const float SalvoBraceSeconds = .25f;
+        private sealed class SalvoLane
+        {
+            public Vector3 Target;
+            public LineRenderer Sight;
+        }
+        private readonly List<SalvoLane> _salvoLanes = new(5);
+        private int _salvoLaneCount;
+        private float _salvoElapsed;
         private bool _showcasePose;
         private bool _wallShattered;
         private bool _meltdownStarted;
@@ -620,6 +631,7 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void DebugEnterActiveCombatForShowcase()
         {
+            CancelSalvoWarning();
             EnsureVisuals();
             CacheDoorsIfNeeded();
 
@@ -823,6 +835,8 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
+            // The intro and showcase can also change the encounter state directly.
+            if (_salvoLaneCount > 0 && State != ElevatorBossState.Combat) CancelSalvoWarning();
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
             if (State == ElevatorBossState.EscapedPursuit && gsm.CurrentScreen == GameScreen.EscapeDossier)
@@ -1138,13 +1152,15 @@ namespace HowToVibeCoder.Entities
             Vector3 toPlayer = player.transform.position - transform.position;
             toPlayer.y = 0f;
             float dist = toPlayer.magnitude;
-            if (toPlayer.sqrMagnitude > 0.01f)
+            // Stabilize the launch rack for the last beat: a sidestep must not swing the firing lanes.
+            bool bracing = _salvoLaneCount > 0 && _salvoElapsed + dt >= SalvoWarningSeconds - SalvoBraceSeconds;
+            if (!bracing && toPlayer.sqrMagnitude > 0.01f)
             {
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toPlayer.normalized), 1f - Mathf.Exp(-5.5f * dt));
             }
 
             float speed = Phase == 3 ? 4.6f : (Phase == 2 ? 3.8f : 3.1f);
-            if (dist > 6.5f)
+            if (!bracing && dist > 6.5f)
             {
                 Vector3 next = transform.position + toPlayer.normalized * (speed * dt);
                 next.x = Mathf.Clamp(next.x, -16f, 16f);
@@ -1159,6 +1175,11 @@ namespace HowToVibeCoder.Entities
             }
 
             _attackCooldown -= dt;
+            if (_salvoLaneCount > 0)
+            {
+                TickSalvoWarning(dt);
+                return;
+            }
             if (_attackCooldown <= 0f)
             {
                 if (Phase >= 2 && _slamCooldown <= 0f && dist < 14.5f)
@@ -1171,7 +1192,7 @@ namespace HowToVibeCoder.Entities
                 }
                 else
                 {
-                    _salvoWarning = StartCoroutine(WarnSalvo(player.transform.position + Vector3.up * 1.1f));
+                    BeginSalvoWarning(player.transform.position + Vector3.up * 1.1f);
                     _attackCooldown = Phase == 3 ? 2.1f : (Phase == 2 ? 2.7f : 3.3f);
                 }
             }
@@ -1438,52 +1459,32 @@ namespace HowToVibeCoder.Entities
 
         private void CancelSalvoWarning()
         {
-            if (_salvoWarning != null) StopCoroutine(_salvoWarning);
-            _salvoWarning = null;
-            if (_salvoSight) Destroy(_salvoSight.gameObject);
-            _salvoSight = null;
+            for (int i = 0; i < _salvoLaneCount; i++)
+            {
+                var sight = _salvoLanes[i].Sight;
+                if (sight) sight.gameObject.SetActive(false);
+            }
+            _salvoLaneCount = 0;
+            _salvoElapsed = 0f;
         }
 
-        private System.Collections.IEnumerator WarnSalvo(Vector3 aim)
+        private SalvoLane GetSalvoLane(int index)
         {
-            const float warningSeconds = .85f;
-            Vector3 origin = transform.position + Vector3.up * 2.4f;
-            // PlaythroughValidator reads the locked target from point 1 of this named line.
-            var sight = new GameObject("Missile lock").AddComponent<LineRenderer>();
-            _salvoSight = sight;
+            if (index < _salvoLanes.Count) return _salvoLanes[index];
+            // PlaythroughValidator reads point 1 of the first active lane.
+            var sight = new GameObject(index == 0 ? "Missile lock" : "Missile salvo lane").AddComponent<LineRenderer>();
             sight.sharedMaterial = AttackWindupCue.Material;
-            sight.transform.SetParent(transform, true);
+            sight.transform.SetParent(transform, false);
             sight.useWorldSpace = true;
             sight.positionCount = 2;
             sight.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             sight.receiveShadows = false;
-            sight.SetPosition(0, origin);
-            sight.SetPosition(1, aim);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", origin, .45f, 1.7f);
-            float elapsed = 0f;
-            while (State == ElevatorBossState.Combat)
-            {
-                var game = GameStateManager.Instance;
-                if (!game || game.CurrentScreen == GameScreen.Playing)
-                {
-                    if (elapsed >= warningSeconds) break;
-                    float progress = Mathf.Clamp01(elapsed / warningSeconds);
-                    sight.SetPosition(0, transform.position + Vector3.up * 2.4f);
-                    sight.startWidth = Mathf.Lerp(.035f, .08f, progress);
-                    sight.endWidth = Mathf.Lerp(.10f, .035f, progress);
-                    sight.startColor = sight.endColor = Color.Lerp(new Color(1f, .23f, .04f),
-                        new Color(1f, .90f, .58f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1f, progress)));
-                    elapsed += Time.deltaTime;
-                }
-                yield return null;
-            }
-            Destroy(sight.gameObject);
-            _salvoSight=null;
-            _salvoWarning=null;
-            if(State==ElevatorBossState.Combat) FireMissileSalvo(aim);
+            var lane = new SalvoLane { Sight = sight };
+            _salvoLanes.Add(lane);
+            return lane;
         }
 
-        private void FireMissileSalvo(Vector3 primaryTargetPos)
+        private void BeginSalvoWarning(Vector3 primaryTargetPos)
         {
             int livePlayers = LanCoopSession.Instance != null
                 ? Mathf.Clamp(LanCoopSession.Instance.ConnectedPlayerCount, 1, 3)
@@ -1507,15 +1508,42 @@ namespace HowToVibeCoder.Entities
                 }
             }
 
+            // Lock each partner's position and the missile spread before showing the warning.
+            _salvoLaneCount = count;
             for (int i = 0; i < count; i++)
             {
-                float offset = (i - (count - 1) * 0.5f) * 1.45f;
-                Vector3 origin = transform.position + Vector3.up * 2.4f + transform.right * offset;
+                var lane = GetSalvoLane(i);
                 Vector3 chosenTarget = _coopAimTargets[i % _coopAimTargets.Count];
-                Vector3 aim = chosenTarget + new Vector3(UnityEngine.Random.Range(-1.35f, 1.35f), 0f, UnityEngine.Random.Range(-1.35f, 1.35f));
-                BossTokenMissile.Spawn(origin, (aim - origin).normalized);
+                lane.Target = chosenTarget + new Vector3(UnityEngine.Random.Range(-1.35f, 1.35f), 0f, UnityEngine.Random.Range(-1.35f, 1.35f));
+                lane.Sight.SetPosition(1, lane.Target);
+                lane.Sight.gameObject.SetActive(true);
             }
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("chatgun_beam", transform.position + Vector3.up * 2.4f, 0.60f, 0.98f);
+            TickSalvoWarning(0f);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", transform.position + Vector3.up * 2.4f, .45f, 1.7f);
+        }
+
+        private void TickSalvoWarning(float dt)
+        {
+            _salvoElapsed += dt;
+            float progress = Mathf.Clamp01(_salvoElapsed / SalvoWarningSeconds);
+            Color signal = Color.Lerp(new Color(1f, .23f, .04f), new Color(1f, .90f, .58f),
+                Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1f, progress)));
+            Vector3 rack = transform.position + Vector3.up * 2.4f;
+            for (int i = 0; i < _salvoLaneCount; i++)
+            {
+                var lane = _salvoLanes[i];
+                float offset = (i - (_salvoLaneCount - 1) * .5f) * 1.45f;
+                Vector3 origin = rack + transform.right * offset;
+                lane.Sight.SetPosition(0, origin);
+                lane.Sight.startWidth = Mathf.Lerp(.035f, .08f, progress);
+                lane.Sight.endWidth = Mathf.Lerp(.10f, .035f, progress);
+                lane.Sight.startColor = lane.Sight.endColor = signal;
+                if (progress >= 1f)
+                    BossTokenMissile.Spawn(origin, (lane.Target - origin).normalized);
+            }
+            if (progress < 1f) return;
+            CancelSalvoWarning();
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("chatgun_beam", rack, .60f, .98f);
         }
 
         public void NotifyEnteredWaterPuddle(bool electrified)
@@ -1613,6 +1641,7 @@ namespace HowToVibeCoder.Entities
 
             if (Hp <= 0.01f)
             {
+                CancelSalvoWarning();
                 _isLeapingSlam = false;
                 State = ElevatorBossState.Dying;
                 StateTimer = MeltdownDuration;
@@ -1654,6 +1683,7 @@ namespace HowToVibeCoder.Entities
 
             if (IsInCombat)
             {
+                CancelSalvoWarning();
                 State = ElevatorBossState.EscapedPursuit;
                 gsm.IsFloor2Unlocked = true;
                 gsm.BossEscapedPursuit = true;

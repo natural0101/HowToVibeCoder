@@ -182,7 +182,6 @@ namespace HowToVibeCoder.Entities
         private static readonly Color LockColor = new Color(1f, .29f, .05f);
         private static readonly Color FiringColor = new Color(1f, .88f, .55f);
         ElevatorBossController owner;
-        Vector3 lockedAim;
         bool warned;
         float phase, age, cooldown, health=28;
         LineRenderer laser;
@@ -198,12 +197,15 @@ namespace HowToVibeCoder.Entities
             drone.laser.positionCount=2;
             drone.laser.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             drone.laser.receiveShadows = false;
-            drone.UpdateSight();
-            drone.Track(aim);
+            drone.laser.useWorldSpace = true;
+            drone.Track(aim, Mathf.Infinity);
+            drone.UpdateSight(Mathf.Min(HunterPulse.Range, Vector3.Distance(drone.Muzzle, aim)));
             return drone;
         }
 
-        private void UpdateSight()
+        private Vector3 Muzzle => transform.position + transform.forward * .33f;
+
+        private void UpdateSight(float distance)
         {
             // Thin searching beam; solid amber at target lock, then a short bright firing cue.
             float lockProgress = 1f - Mathf.Clamp01(cooldown / LockWarningSeconds);
@@ -212,18 +214,20 @@ namespace HowToVibeCoder.Entities
             laser.startColor = laser.endColor = color;
             laser.startWidth = warned ? Mathf.Lerp(.052f, .095f, firingCue) : .016f;
             laser.endWidth = warned ? laser.startWidth : .01f;
-        }
-
-        void Track(Vector3 aim)
-        {
-            float arc=age*.74f+phase;
-            transform.position=owner.transform.position+new Vector3(1.85f*Mathf.Cos(arc),2.05f+.34f*Mathf.Sin(arc*2+.3f),-1+.73f*Mathf.Sin(arc));
-            transform.LookAt(aim);
-            Vector3 muzzle = transform.position + transform.forward * .33f;
-            Vector3 end = Physics.Linecast(muzzle, aim, out var hit, ~0, QueryTriggerInteraction.Ignore)
-                ? hit.point : aim;
+            Vector3 muzzle = Muzzle;
+            Vector3 direction = transform.forward;
+            Vector3 end = Physics.Raycast(muzzle, direction, out var hit, distance, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : muzzle + direction * distance;
             laser.SetPosition(0, muzzle);
             laser.SetPosition(1, end);
+        }
+
+        void Track(Vector3 aim, float maxTravel)
+        {
+            float arc=age*.74f+phase;
+            Vector3 perch=owner.transform.position+new Vector3(1.85f*Mathf.Cos(arc),2.05f+.34f*Mathf.Sin(arc*2+.3f),-1+.73f*Mathf.Sin(arc));
+            transform.position = Vector3.MoveTowards(transform.position, perch, maxTravel);
+            transform.LookAt(aim);
         }
         void Update()
         {
@@ -232,16 +236,24 @@ namespace HowToVibeCoder.Entities
             if (state && state.CurrentScreen != GameScreen.Playing) return;
             var player=PlayerFPSController.Instance;
             if(!player)return;
-            age+=Time.deltaTime; cooldown-=Time.deltaTime;
-            var aim=player.transform.position+Vector3.up+Vector3.right*Mathf.Sin(age*3+phase)*Mathf.Clamp01(cooldown-.2f);
-            if(!warned && cooldown<=LockWarningSeconds){
-                warned=true; lockedAim=aim;
-                HowToVibeCoder.Audio.StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",transform.position,.35f,1.8f);
+            cooldown -= Time.deltaTime;
+            float sightDistance = HunterPulse.Range;
+            if (!warned)
+            {
+                age += Time.deltaTime;
+                var aim = player.transform.position + Vector3.up + Vector3.right * Mathf.Sin(age * 3 + phase) * Mathf.Clamp01(cooldown - .2f);
+                Track(aim, 6f * Time.deltaTime);
+                if (cooldown <= LockWarningSeconds)
+                {
+                    // Hover through release: moving the muzzle would sweep the advertised dodge lane.
+                    warned = true;
+                    HowToVibeCoder.Audio.StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",transform.position,.35f,1.8f);
+                }
+                else sightDistance = Mathf.Min(sightDistance, Vector3.Distance(Muzzle, aim));
             }
-            UpdateSight();
-            Track(warned?lockedAim:aim);
+            UpdateSight(sightDistance);
             if(cooldown<=0){
-                HunterPulse.Fire(laser.GetPosition(0), transform.forward);
+                HunterPulse.Fire(Muzzle, transform.forward);
                 warned=false; cooldown=4.5f;
             }
         }
@@ -255,6 +267,9 @@ namespace HowToVibeCoder.Entities
 
     public sealed class HunterPulse : MonoBehaviour
     {
+        private const float Speed = 14f;
+        private const float Lifetime = 2f;
+        internal const float Range = Speed * Lifetime;
         float age;
         public static void Fire(Vector3 pos,Vector3 dir){
             var go=new GameObject("Hunter plasma bolt");
@@ -269,13 +284,15 @@ namespace HowToVibeCoder.Entities
         void Update(){
             var state = GameStateManager.Instance;
             if (state && state.CurrentScreen != GameScreen.Playing) return;
-            float step=14*Time.deltaTime;age+=Time.deltaTime;
+            float flightTime = Mathf.Min(Time.deltaTime, Lifetime - age);
+            float step = Speed * flightTime;
+            age += flightTime;
             if(Physics.Raycast(transform.position,transform.forward,out var hit,step,~0,QueryTriggerInteraction.Ignore)){
                 hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(20,transform.position);
                 Destroy(gameObject);return;
             }
             transform.position+=transform.forward*step;
-            if(age>2)Destroy(gameObject);
+            if(age>=Lifetime)Destroy(gameObject);
         }
     }
 }
