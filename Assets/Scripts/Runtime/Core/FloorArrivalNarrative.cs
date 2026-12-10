@@ -15,21 +15,21 @@ namespace HowToVibeCoder.Core
             {
                 case 2:
                     line = LocalizationDB.T(
-                        "Герой: Так, к Алисе у входа в отдел. Первый этаж зачтут как опыт работы?",
-                        "Hero: Right, Alice by the department entrance. Does the first floor count as work experience?",
-                        "主角：好，去部门入口找阿丽莎。一楼那一趟能算工作经验吗？");
+                        "Герой: Алиса у входа в отдел. В 98-м у меня был завод. Стажёром возьмут?",
+                        "Hero: Alice is by the department entrance. I ran a factory in ’98. Think I qualify for an internship?",
+                        "主角：阿丽莎在部门门口。我九八年开过厂，够格当实习生吧？");
                     break;
                 case 3:
                     line = LocalizationDB.T(
-                        "Герой: Кристина у биржевого терминала. Майнинг вижу. Зарплату пока не вижу.",
-                        "Hero: Kristina's by the exchange terminal. I see the mining. Still looking for the wages.",
-                        "主角：克里斯蒂娜在交易终端旁。挖矿倒是看见了，工资还没影儿。");
+                        "Герой: Кристина у биржевого терминала. Раньше зарплата шуршала. Теперь ей кулер нужен.",
+                        "Hero: Kristina’s by the exchange terminal. My pay used to rustle. Now it needs a cooling fan.",
+                        "主角：克里斯蒂娜在交易终端旁。以前发工资，钞票沙沙响。现在工资还得靠风扇散热。");
                     break;
                 case 4:
                     line = LocalizationDB.T(
-                        "Герой: К Виктории у биометрического шлюза. Надеюсь, моё лицо ещё не коммерческая тайна.",
-                        "Hero: Viktoria at the biometric checkpoint. Hope my face isn't a trade secret yet.",
-                        "主角：去生物识别关卡找维多利亚。希望我的脸还没成商业机密。");
+                        "Герой: Виктория у биометрического шлюза. Наш вахтёр меня в лицо знал. Даже без интернета.",
+                        "Hero: Viktoria’s at the biometric checkpoint. Our old guard knew my face. Worked offline, too.",
+                        "主角：维多利亚在生物识别关卡那儿。以前看门的大爷认得我这张脸。断网也认得。");
                     break;
                 default:
                     return false;
