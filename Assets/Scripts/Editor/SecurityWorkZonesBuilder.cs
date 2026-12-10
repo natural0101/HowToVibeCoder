@@ -6,6 +6,7 @@ using HowToVibeCoder.Floor4;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object=UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
@@ -35,7 +36,9 @@ namespace HowToVibeCoder.Editor
         {
             string path="Assets/Models/"+asset+".glb";
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);Require(prefab,"Missing existing CAD: "+path);
-            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab,root);go.name=name;
+            var go=PrefabUtility.InstantiatePrefab(prefab,root) as GameObject;
+            Require(go,"Could not instantiate CAD: "+path);
+            go.name=name;
             go.transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));
             if(asset.Contains("/f4_acoustic_partition_"))
             {
@@ -83,9 +86,12 @@ namespace HowToVibeCoder.Editor
             Place("CheckpointAcousticBackB","Floor2_CAD/f2_oak_slat_panel",new Vector3(-6.68f,0,15),90);
             var roof=Place("CheckpointServiceCanopy","Floor4_CAD/f4_service_ceiling",new Vector3(-4.74f,3.26f,14));
             // CAD ceiling touches the top51mm of the two supporting panels; no arbitrary cubes/trim.
-            var filter=roof.go.GetComponentInChildren<MeshFilter>();var renderer=roof.go.GetComponentInChildren<MeshRenderer>();
-            Require(filter&&renderer,"Canopy renderer/filter missing");
+            var renderer=roof.go.GetComponentInChildren<MeshRenderer>();
+            Require(renderer,"Canopy renderer missing");
+            var filter=renderer.GetComponent<MeshFilter>();
+            Require(filter&&filter.sharedMesh,"Canopy mesh missing");
             int slot=Array.FindIndex(renderer.sharedMaterials,m=>m&&m.name=="Recessed linear diffuser");Require(slot>=0,"Canopy diffuser missing");
+            Require(slot<filter.sharedMesh.subMeshCount,"Canopy diffuser submesh missing");
             var bounds=filter.sharedMesh.GetSubMesh(slot).bounds;
             var source=renderer.transform.TransformPoint(new Vector3(bounds.center.x,bounds.min.y-.08f,bounds.center.z));
             var target=new Vector3(-4.9f,top,14);var delta=target-source;
@@ -137,12 +143,15 @@ namespace HowToVibeCoder.Editor
         }
         static void SweptRoute(string name,Vector3 start,Vector3 end,float radius)
         {
-            Vector3 delta=end-start;var ray=new Ray(start,delta.normalized);
+            Vector3 delta=end-start;
             foreach(var item in items)
             {
-                if(item.bounds.min.y>=2.3f)continue;
+                if(item.bounds.min.y>=2.3f || item.bounds.max.y<=0f)continue;
                 var expanded=item.bounds;expanded.Expand(new Vector3(radius*2,0,radius*2));
-                Require(!expanded.Contains(start)&&!(expanded.IntersectRay(ray,out float distance)&&distance<=delta.magnitude),"New collider blocks swept route "+name+": "+item.name);
+                // Check the whole player's clearance, not just solids that cross the route at eye level.
+                var origin=new Vector3(start.x,expanded.center.y,start.z);
+                var ray=new Ray(origin,delta.normalized);
+                Require(!expanded.Contains(origin)&&!(expanded.IntersectRay(ray,out float distance)&&distance<=delta.magnitude),"New collider blocks swept route "+name+": "+item.name);
             }
         }
         static int ValidateRoutesAndRays(Floor4Station[] stations)
@@ -172,30 +181,40 @@ namespace HowToVibeCoder.Editor
         }
         public static object Build(bool preview=false)
         {
+            var scene=SceneManager.GetActiveScene();
+            Require(scene.name=="Floor4_Security","Only saved F4 scene supported");
+            var architecture=scene.GetRootGameObjects().SingleOrDefault(go=>go.name=="Floor4_Architecture");
+            Require(architecture,"F4 architecture missing");
+            return BuildForScene(architecture.transform,preview);
+        }
+        internal static object BuildForScene(Transform architecture,bool preview=false)
+        {
             Require(!Application.isPlaying,"Build work zones in Edit before Play");
-            Require(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="Floor4_Security","Only saved F4 scene supported");
-            var architecture=GameObject.Find("Floor4_Architecture");Require(architecture,"F4 architecture missing");
-            Require(!architecture.transform.Find(Marker),"Work zones already present");
+            Require(architecture&&!architecture.parent&&architecture.name=="Floor4_Architecture","Expected F4 architecture root");
+            var scene=architecture.gameObject.scene;
+            Require(scene==SceneManager.GetActiveScene() && (string.IsNullOrEmpty(scene.path) || scene.name=="Floor4_Security"),"Expected active F4 scene");
+            Require(!architecture.Find(Marker),"Work zones already present");
             Physics.SyncTransforms();items.Clear();previewModels=preview;
-            var old=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+            var old=Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(c=>c.gameObject.scene==scene).ToArray();
             var states=old.ToDictionary(c=>c,c=>EditorJsonUtility.ToJson(c));
-            var transforms=Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).ToDictionary(t=>t,t=>t.localToWorldMatrix);
-            var stations=Object.FindObjectsByType<Floor4Station>(FindObjectsInactive.Include,FindObjectsSortMode.None);
-            int shadowBefore=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>l.shadows!=LightShadows.None);
-            root=new GameObject(Marker).transform;root.SetParent(architecture.transform,false);
+            var transforms=Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(t=>t.gameObject.scene==scene).ToDictionary(t=>t,t=>t.localToWorldMatrix);
+            var stations=Object.FindObjectsByType<Floor4Station>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(s=>s.gameObject.scene==scene).ToArray();
+            int ShadowCount()=>Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>l.gameObject.scene==scene && l.shadows!=LightShadows.None);
+            int shadowBefore=ShadowCount();
+            root=new GameObject(Marker).transform;root.SetParent(architecture,false);
             try
             {
                 Checkpoint();Polygraph();Physics.SyncTransforms();ValidateNewGeometry(old,stations);
                 int rays=ValidateRoutesAndRays(stations);
                 foreach(var pair in states)Require(pair.Key&&EditorJsonUtility.ToJson(pair.Key)==pair.Value,"Existing collider changed: "+pair.Key);
                 foreach(var pair in transforms)Require(pair.Key&&pair.Key.localToWorldMatrix==pair.Value,"Existing transform changed: "+pair.Key);
-                Require(Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>l.shadows!=LightShadows.None)==shadowBefore,"Shadow budget changed");
+                Require(ShadowCount()==shadowBefore,"Shadow budget changed");
                 foreach(var t in root.GetComponentsInChildren<Transform>(true))
                 {
                     EditorUtility.SetDirty(t);EditorUtility.SetDirty(t.gameObject);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(t);PrefabUtility.RecordPrefabInstancePropertyModifications(t.gameObject);
                 }
-                EditorSceneManager.MarkSceneDirty(architecture.scene);
+                EditorSceneManager.MarkSceneDirty(scene);
                 return new{status="PLACEMENT_CHECKED_REQUIRES_FRESH_ROOT_VISUALS",newColliderCount=items.Count,existingCollidersPreserved=states.Count,existingTransformsPreserved=transforms.Count,
                     sweptRoutes=8,interactionRays=rays,newRealtimeShadowMaps=0,items=items.Select(i=>new{i.name,i.asset,min=V(i.bounds.min),max=V(i.bounds.max)}).ToArray(),
                     scope="Standing checkpoint and two examination bays; no characters, station transforms, route geometry or arena changes; scene not saved"};
