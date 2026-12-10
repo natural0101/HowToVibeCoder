@@ -37,7 +37,7 @@ namespace HowToVibeCoder.Player
         public WeaponType SavedEquippedWeapon => _wasCarrying ? _weaponBeforeCarry : EquippedWeapon;
 
         private readonly Dictionary<WeaponType, GameObject> _viewmodels = new Dictionary<WeaponType, GameObject>();
-        private readonly List<Material> _skinMaterials = new List<Material>();
+        private readonly HashSet<Material> _viewmodelMaterials = new HashSet<Material>();
         private readonly Dictionary<WeaponType, bool> _slotUsesGlbHands = new Dictionary<WeaponType, bool>();
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
@@ -90,7 +90,8 @@ namespace HowToVibeCoder.Player
         private readonly Vector3 _fallbackAnchorRestPos = new Vector3(0.24f, -0.24f, 0.48f);
         private bool _firstShotAfterSwapPending;
         private float _lastFreshnessTouchTime = -10f;
-        private readonly Dictionary<WeaponType, GameObject> _visualTierAccents = new Dictionary<WeaponType, GameObject>();
+        private readonly Dictionary<WeaponType, (GameObject model, Material material)> _visualTierAccents =
+            new Dictionary<WeaponType, (GameObject, Material)>();
 
         public event Action<WeaponType> OnWeaponEquipped;
         public event Action<WeaponType, Vector3, Vector3> OnWeaponFired;
@@ -164,11 +165,8 @@ namespace HowToVibeCoder.Player
         {
             StopSolderContact();
             if (Instance == this) Instance = null;
-            foreach (var material in _skinMaterials)
-            {
-                if (Application.isPlaying) Destroy(material);
-                else DestroyImmediate(material);
-            }
+            foreach (var material in _viewmodelMaterials) DestroyRuntimeMaterial(material);
+            foreach (var accent in _visualTierAccents.Values) DestroyRuntimeMaterial(accent.material);
             GameAppearance.OnAppearanceChanged -= HandleAppearanceChanged;
             var gsm = GameStateManager.Instance;
             if (gsm != null)
@@ -182,6 +180,13 @@ namespace HowToVibeCoder.Player
             {
                 prog.OnProgressionChanged -= RefreshEquippedSkin;
             }
+        }
+
+        private static void DestroyRuntimeMaterial(Material material)
+        {
+            if (!material) return;
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
         }
 
         private void Start()
@@ -271,7 +276,7 @@ namespace HowToVibeCoder.Player
                         if (source.HasProperty("baseColorTexture"))
                             skin.SetTexture("baseColorTexture", source.GetTexture("baseColorTexture"));
                         materials[i] = skin;
-                        _skinMaterials.Add(skin);
+                        _viewmodelMaterials.Add(skin);
                     }
                     renderer.sharedMaterials = materials;
                 }
@@ -339,6 +344,7 @@ namespace HowToVibeCoder.Player
 
                 var copper = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.85f, 0.17f, 0.045f),
                     0.42f, 0.37f, new Color(3f, 0.11f, 0.012f));
+                _viewmodelMaterials.Add(copper);
                 if (weaponObj != null)
                 {
                     // Heat only the chisel and solder bead; leave the handle and shaft intact.
@@ -429,23 +435,27 @@ namespace HowToVibeCoder.Player
             t.localPosition = palm - t.localRotation * (handle * scale);
         }
 
-        private static void BuildFallbackViewmodelGeometry(Transform parent, WeaponType type, Color accent)
+        private void BuildFallbackViewmodelGeometry(Transform parent, WeaponType type, Color accent)
         {
             var sleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
             sleeve.name = "BlazerSleeve";
             sleeve.transform.SetParent(parent, false);
             sleeve.transform.localPosition = new Vector3(0.06f, -0.14f, -0.20f);
             sleeve.transform.localScale = new Vector3(0.11f, 0.11f, 0.34f);
-            sleeve.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0.08f, 0.32f);
-            sleeve.GetComponent<Renderer>().material.name = "blazer_sleeve_mat";
+            var sleeveMaterial = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.OutfitColor, 0.08f, 0.32f);
+            sleeveMaterial.name = "blazer_sleeve_mat";
+            _viewmodelMaterials.Add(sleeveMaterial);
+            sleeve.GetComponent<Renderer>().sharedMaterial = sleeveMaterial;
 
             var hand = GameObject.CreatePrimitive(PrimitiveType.Cube);
             hand.name = "FpsHand";
             hand.transform.SetParent(parent, false);
             hand.transform.localPosition = new Vector3(0.04f, -0.10f, 0.02f);
             hand.transform.localScale = new Vector3(0.08f, 0.07f, 0.11f);
-            hand.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0.02f, 0.25f);
-            hand.GetComponent<Renderer>().material.name = "fps_hand_skin_mat";
+            var handMaterial = RuntimeModelLoader.CreateUrpLitMaterial(GameAppearance.Current.SkinColor, 0.02f, 0.25f);
+            handMaterial.name = "fps_hand_skin_mat";
+            _viewmodelMaterials.Add(handMaterial);
+            hand.GetComponent<Renderer>().sharedMaterial = handMaterial;
 
             if (type == WeaponType.BareHands) return;
 
@@ -468,7 +478,8 @@ namespace HowToVibeCoder.Player
             Color? em = type == WeaponType.SolderingIron ? new Color(3.2f, 0.85f, 0.12f) : (Color?)null;
             var mat = RuntimeModelLoader.CreateUrpLitMaterial(accent, 0.55f, 0.65f, em);
             mat.name = "weapon_finish_mat";
-            body.GetComponent<Renderer>().material = mat;
+            _viewmodelMaterials.Add(mat);
+            body.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
         private void HandleWeaponUnlocked(WeaponType wt)
@@ -604,11 +615,21 @@ namespace HowToVibeCoder.Player
             foreach (var r in (belt ? belt : root.transform).GetComponentsInChildren<Renderer>(true))
             {
                 if (r.gameObject.name == "VisualTierAccent") continue;
-                foreach (var m in r.materials)
+                var materials = r.sharedMaterials;
+                bool replaced = false;
+                for (int i = 0; i < materials.Length; i++)
                 {
+                    var m = materials[i];
                     if (m == null) continue;
                     string n = m.name.ToLowerInvariant();
                     if (n.Contains("skin") || n.Contains("hand") || n.Contains("blazer") || n.Contains("sleeve")) continue;
+                    if (!_viewmodelMaterials.Contains(m))
+                    {
+                        m = new Material(m) { name = m.name };
+                        materials[i] = m;
+                        _viewmodelMaterials.Add(m);
+                        replaced = true;
+                    }
                     Color finalTint = tint;
                     if (skinId == 0)
                     {
@@ -633,15 +654,17 @@ namespace HowToVibeCoder.Player
                         m.SetColor("_EmissionColor", stageAccent * (emissionIntensity * 0.25f));
                     }
                 }
+                if (replaced) r.sharedMaterials = materials;
             }
         }
 
         private void ApplyVisualTierAccentObject(WeaponType weapon, Transform slotRoot, WeaponVisualTier tier, WeaponVisualStageDef stageDef)
         {
             if (weapon == WeaponType.BareHands || slotRoot == null) return;
-            if (_visualTierAccents.TryGetValue(weapon, out var existing) && existing != null)
+            if (_visualTierAccents.TryGetValue(weapon, out var existing))
             {
-                Destroy(existing);
+                DestroyRuntimeMaterial(existing.material);
+                if (existing.model) Destroy(existing.model);
                 _visualTierAccents.Remove(weapon);
             }
             if (tier == WeaponVisualTier.Tier1_Junk90s || stageDef == null) return;
@@ -668,7 +691,7 @@ namespace HowToVibeCoder.Player
                 0.75f,
                 accentCol * stageDef.EmissionIntensity);
             accent.GetComponent<Renderer>().sharedMaterial = mat;
-            _visualTierAccents[weapon] = accent;
+            _visualTierAccents[weapon] = (accent, mat);
         }
 
         private void Update()
