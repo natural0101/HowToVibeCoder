@@ -136,7 +136,7 @@ namespace HowToVibeCoder.UI
             // Dense panels use the Button's fade instead of moving the sticker or its hit area.
             if (UsesNativeTint) return;
             float dt = Mathf.Clamp(GameStateManager.UnscaledStep, 0.001f, 0.05f);
-            float t = 1f - Mathf.Exp(-18f * dt);
+            float t = 1f - Mathf.Exp(-24f * dt);
 
             bool activeHover = (_hovered || _selected) && IsInteractable;
             bool activePress = _pressed && IsInteractable;
@@ -146,11 +146,11 @@ namespace HowToVibeCoder.UI
                 if (rt == null) return;
 
                 Vector3 targetScale = activePress
-                    ? baseScale * 0.955f
-                    : (activeHover ? baseScale * 1.045f : baseScale);
+                    ? baseScale * 0.975f
+                    : (activeHover ? baseScale * 1.025f : baseScale);
                 float targetTilt = activePress
                     ? baseTiltZ
-                    : (activeHover ? (baseTiltZ >= 0f ? baseTiltZ + 1.35f : baseTiltZ - 1.35f) : baseTiltZ);
+                    : (activeHover ? baseTiltZ + Mathf.Sign(baseTiltZ) * 0.75f : baseTiltZ);
 
                 rt.localScale = Vector3.Lerp(rt.localScale, targetScale, t);
                 _currentTiltZ = Mathf.Lerp(_currentTiltZ, targetTilt, t);
@@ -159,7 +159,7 @@ namespace HowToVibeCoder.UI
                 if (hasBasePos && allowPosOffset)
                 {
                     Vector2 targetPos = activePress
-                        ? baseAnchoredPos + new Vector2(3f, -3f)
+                        ? baseAnchoredPos + new Vector2(2f, -2f)
                         : baseAnchoredPos;
                     rt.anchoredPosition = Vector2.Lerp(rt.anchoredPosition, targetPos, t);
                 }
@@ -204,18 +204,18 @@ namespace HowToVibeCoder.UI
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (!IsInteractable) return;
+            if (!IsInteractable || e.button != PointerEventData.InputButton.Left) return;
             _pressed = true;
         }
 
         public void OnPointerUp(PointerEventData e)
         {
-            _pressed = false;
+            if (e.button == PointerEventData.InputButton.Left) _pressed = false;
         }
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (!IsInteractable) return;
+            if (!IsInteractable || e.button != PointerEventData.InputButton.Left) return;
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, 1.0f);
         }
 
@@ -277,6 +277,7 @@ namespace HowToVibeCoder.UI
                 frame.Control = GetComponent<Selectable>();
             }
             frame.enabled = true;
+            frame.canvasRenderer.SetAlpha(0f);
         }
     }
 
@@ -289,9 +290,12 @@ namespace HowToVibeCoder.UI
         // Only the selected control has an active frame. CanvasGroup or interactable can change without a deselect.
         private void LateUpdate()
         {
-            float opacity = Control && Control.isActiveAndEnabled && Control.IsInteractable() ? 1f : 0f;
             var cr = canvasRenderer;
-            if (cr && cr.GetAlpha() != opacity) cr.SetAlpha(opacity);
+            float alpha = cr.GetAlpha();
+            float opacity = Control && Control.isActiveAndEnabled && Control.IsInteractable()
+                ? Mathf.MoveTowards(alpha, 1f, GameStateManager.UnscaledStep / 0.08f)
+                : 0f;
+            if (alpha != opacity) cr.SetAlpha(opacity);
         }
 
         internal void RevealInVerticalScroll()

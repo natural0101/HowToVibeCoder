@@ -162,6 +162,7 @@ namespace HowToVibeCoder.UI
         private readonly Image[] _wardrobeTabBgs = new Image[2];
         private readonly RectTransform[] _wardrobeTabRects = new RectTransform[2];
         private readonly Text[] _wardrobeTabLabels = new Text[2];
+        private Button _wardrobeRandomButton;
         private Transform _wardrobeWeaponPillsRoot;
         private Transform _wardrobeSkinsGridRoot;
         private Text _wardrobeSkinsCountText;
@@ -1334,6 +1335,9 @@ namespace HowToVibeCoder.UI
         {
             _introMessenger = new IntroOnboardingMessenger(GetIndieSprite);
             var root = _introMessenger.Build(_canvas.transform);
+            var feed = root.transform.Find("OnboardingMessengerCard/MessagesWell/MessagesFeed");
+            if (feed && feed.TryGetComponent<VerticalLayoutGroup>(out var rows))
+                rows.spacing = 6f;
             _panels[GameScreen.IntroComic] = root;
         }
 
@@ -2503,13 +2507,14 @@ namespace HowToVibeCoder.UI
             _panels[GameScreen.Wardrobe] = root;
 
             // Right-half folder holder (leaves left half completely clear for the 3D Hero turntable!)
-            var holder = CreateBox(root.transform, "WardrobeFolderHolder", new Vector2(-42f, -32f), new Vector2(716f, 1004f),
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), Color.clear);
+            var rightCenter = new Vector2(1f, 0.5f);
+            var holder = CreateBox(root.transform, "WardrobeFolderHolder", new Vector2(-42f, 0f), new Vector2(716f, 896f),
+                rightCenter, rightCenter, rightCenter, Color.clear);
             holder.GetComponent<Image>().raycastTarget = false;
 
             // Main 2026 Indie Cardstock Board (indie_panel_cream.png, thick #14110F ink border)
             var board = CreateIndieSliced(holder.transform, "WardrobeCardBoard", "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
-                new Vector2(0f, -46f), new Vector2(716f, 958f), Vector2.up, Vector2.up, Vector2.up);
+                new Vector2(0f, -46f), new Vector2(716f, 850f), Vector2.up, Vector2.up, Vector2.up);
             AddIndieTapeStrip(board.transform, "WardrobeTapeTR", new Vector2(-34f, -12f), new Vector2(1f, 1f), -22f, 126f);
             AddIndieTapeStrip(board.transform, "WardrobeTapeBL", new Vector2(36f, 16f), Vector2.zero, 20f, 118f);
 
@@ -2555,7 +2560,7 @@ namespace HowToVibeCoder.UI
                 15, IndieMuted, new Vector2(34f, -68f), new Vector2(640f, 24f), TextAnchor.MiddleLeft, heavy: false);
 
             // ---- PAGE 0: LOOK (Skin, Blazer, Eyewear, Hat) ----
-            var pageLook = CreateBox(board.transform, "Page_Look", new Vector2(32f, -102f), new Vector2(652f, 756f),
+            var pageLook = CreateBox(board.transform, "Page_Look", new Vector2(32f, -102f), new Vector2(652f, 640f),
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             pageLook.GetComponent<Image>().raycastTarget = false;
             _wardrobeTabPages[0] = pageLook;
@@ -2684,11 +2689,15 @@ namespace HowToVibeCoder.UI
                     RefreshWardrobeUI();
                 }, fontSize: 28, align: TextAnchor.MiddleCenter);
 
-            // Randomize button on Look tab
-            CreateIndieStickerButton(pageLook.transform, "BtnRandom",
+            var bottomCenter = new Vector2(0.5f, 0f);
+            var footer = CreateBox(board.transform, "WardrobeFooter", new Vector2(0f, 28f), new Vector2(652f, 64f),
+                bottomCenter, bottomCenter, bottomCenter, Color.clear);
+            footer.GetComponent<Image>().raycastTarget = false;
+            ConfigureCenteredButtonRow(footer, 20f);
+            _wardrobeRandomButton = CreateIndieStickerButton(footer.transform, "BtnRandom",
                 LocalizationDB.T("R — СЛУЧАЙНЫЙ", "R — RANDOM", "R — 随机造型"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
-                new Vector2(0f, -624f), new Vector2(310f, 64f), () =>
+                Vector2.zero, new Vector2(310f, 64f), () =>
                 {
                     GameAppearance.Current.Randomize();
                     GameAppearance.NotifyChanged();
@@ -2696,7 +2705,7 @@ namespace HowToVibeCoder.UI
                 }, fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
 
             // ---- PAGE 1: WEAPON SKINS COLLECTION ----
-            var pageSkins = CreateBox(board.transform, "Page_WeaponSkins", new Vector2(32f, -102f), new Vector2(652f, 756f),
+            var pageSkins = CreateBox(board.transform, "Page_WeaponSkins", new Vector2(32f, -102f), new Vector2(652f, 640f),
                 Vector2.up, Vector2.up, Vector2.up, Color.clear);
             pageSkins.GetComponent<Image>().raycastTarget = false;
             _wardrobeTabPages[1] = pageSkins;
@@ -2762,11 +2771,10 @@ namespace HowToVibeCoder.UI
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 36f;
 
-            // Persistent bottom-right Emerald DONE button on the board (accessible from BOTH tabs)
-            CreateIndieStickerButton(board.transform, "BtnDone",
+            CreateIndieStickerButton(footer.transform, "BtnDone",
                 LocalizationDB.T("ГОТОВО", "DONE", "完成"),
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
-                new Vector2(368f, -866f), new Vector2(310f, 64f), () =>
+                Vector2.zero, new Vector2(310f, 64f), () =>
                 {
                     CharacterWardrobeStage.Instance?.SaveAndClose();
                 }, fontSize: 23, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
@@ -2796,6 +2804,7 @@ namespace HowToVibeCoder.UI
         private void SelectWardrobeTab(int tabIndex)
         {
             _wardrobeTab = Mathf.Clamp(tabIndex, 0, 1);
+            _wardrobeRandomButton.gameObject.SetActive(_wardrobeTab == 0);
             var spActive = GetIndieSprite("indie_tab_active.png", new Vector4(26, 24, 26, 26));
             var spInactive = GetIndieSprite("indie_tab_inactive.png", new Vector4(26, 18, 26, 26));
 
@@ -4147,8 +4156,9 @@ namespace HowToVibeCoder.UI
             cabinetRaw.color = Color.white;
             cabinetRaw.raycastTarget = true;
             var cabRt = cabinetRaw.rectTransform;
-            cabRt.anchorMin = cabRt.anchorMax = cabRt.pivot = mid;
-            cabRt.anchoredPosition = new Vector2(36f, -4f); // optically centers cabinet body with right lever visible
+            cabRt.anchorMin = cabRt.anchorMax = mid;
+            cabRt.pivot = new Vector2(0.48f, 0.5f); // Center the reel and controls, not the protruding lever.
+            cabRt.anchoredPosition = new Vector2(0f, -4f);
             cabRt.sizeDelta = new Vector2(1160f, 938f);
 
             // Replace the baked lettering inside the existing brass badge with live type.
@@ -4173,12 +4183,14 @@ namespace HowToVibeCoder.UI
                 28, new Color32(249, 214, 126, 255), new Vector2(0f, -14f), new Vector2(680f, 42f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), heavy: true);
             AddTextShadow(_slotHeadlineText);
+            FitLabelWithinCell(_slotHeadlineText, 22);
 
             _slotSubText = CreateIndieText(headerArea.transform, "SlotSub",
                 LocalizationDB.T("Крутим подпольный барабан...", "Spinning the underground reel...", "地下老虎机飞速转动中…"),
                 20, new Color32(252, 242, 220, 255), new Vector2(0f, 14f), new Vector2(690f, 36f),
                 TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), heavy: false);
             AddTextShadow(_slotSubText);
+            FitLabelWithinCell(_slotSubText, 16);
 
             // 2. RECESSED BEVELED BRASS REEL WINDOW (pixel-exact anchors inside slot_cabinet_777.png)
             var viewport = new GameObject("SlotReelViewport");
@@ -4343,42 +4355,39 @@ namespace HowToVibeCoder.UI
             bRt.offsetMin = Vector2.zero;
             bRt.offsetMax = Vector2.zero;
 
-            var btnHlg = _slotButtonsRow.AddComponent<HorizontalLayoutGroup>();
-            btnHlg.childAlignment = TextAnchor.MiddleCenter;
-            btnHlg.spacing = 24f;
-            btnHlg.childControlWidth = false;
-            btnHlg.childControlHeight = false;
-            btnHlg.childForceExpandWidth = false;
-            btnHlg.childForceExpandHeight = false;
+            ConfigureCenteredButtonRow(_slotButtonsRow, 16f);
 
-            var eqBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "EquipPrize",
+            CreateIndieStickerButton(_slotButtonsRow.transform, "EquipPrize",
                 LocalizationDB.T("НАДЕТЬ СКИН", "EQUIP SKIN", "装备皮肤"),
                 "indie_btn_amber.png", new Vector4(28, 38, 34, 28), IndieInk,
-                Vector2.zero, new Vector2(310f, 60f), () => FinishSlotMachine(true),
+                Vector2.zero, new Vector2(270f, 60f), () => FinishSlotMachine(true),
                 iconFile: "indie_icon_play.png", fontSize: 21, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-            eqBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 310f;
-            eqBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
 
-            var stBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
+            CreateIndieStickerButton(_slotButtonsRow.transform, "StorePrize",
                 LocalizationDB.T("В КОЛЛЕКЦИЮ", "STORE IN COLLECTION", "收入图鉴"),
                 "indie_btn_cream.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(260f, 60f), () => FinishSlotMachine(false),
                 iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-            stBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 260f;
-            stBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
 
-            var againBtn = CreateIndieStickerButton(_slotButtonsRow.transform, "SpinAgain777",
+            CreateIndieStickerButton(_slotButtonsRow.transform, "SpinAgain777",
                 LocalizationDB.FormatT("ЕЩЁ РАЗ (${0})", "SPIN AGAIN (${0})", PaidSlotSpinCost),
                 "indie_btn_green.png", new Vector4(28, 36, 32, 28), IndieInk,
                 Vector2.zero, new Vector2(220f, 60f), () => TryTriggerPaidSlotSpin(GameStateManager.Instance),
                 iconFile: null, fontSize: 18, tiltDeg: 0f, align: TextAnchor.MiddleCenter);
-            againBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 220f;
-            againBtn.gameObject.GetComponent<LayoutElement>().preferredHeight = 60f;
 
             _slotButtonsRow.SetActive(false);
             _slotStripPopulated = false;
             _slotLastTickIndex = -1;
             _slotLastElapsed = -1f;
+        }
+
+        private static void ConfigureCenteredButtonRow(GameObject row, float spacing)
+        {
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = spacing;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
         }
 
         private void ResetAndPopulateSlotStrip()
