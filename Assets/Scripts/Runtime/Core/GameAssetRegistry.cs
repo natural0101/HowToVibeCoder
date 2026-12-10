@@ -99,6 +99,14 @@ namespace HowToVibeCoder.Core
             _cachesBuilt = false;
         }
 
+        private void OnDisable()
+        {
+            // Unloading the registry must not turn a successful load into a cached miss.
+            if (!ReferenceEquals(_instance, this)) return;
+            _instance = null;
+            _loadAttempted = false;
+        }
+
         public void RebuildRuntimeCaches()
         {
             _cachesBuilt = false;

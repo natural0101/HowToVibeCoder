@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Core
 {
@@ -38,7 +39,7 @@ namespace HowToVibeCoder.Core
                     for (int i = 0; i < materials.Length; i++)
                     {
                         var source = materials[i];
-                        if (!source || IsPlaceholder(source, mesh) || MissingExpectedTexture(source, mesh)) return false;
+                        if (!source || !source.shader || IsPlaceholder(source, mesh) || MissingExpectedTexture(source, mesh)) return false;
                         if (UsesSupportedShader(source)) continue;
                         if (!repair || mesh.HasVertexAttribute(VertexAttribute.Color) ||
                             !mesh.HasVertexAttribute(VertexAttribute.TexCoord0)) return false;
@@ -111,7 +112,8 @@ namespace HowToVibeCoder.Core
 
         private static Mesh RenderedMesh(Renderer renderer)
         {
-            return renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh : renderer.GetComponent<MeshFilter>()?.sharedMesh;
+            if (renderer is SkinnedMeshRenderer skinned) return skinned.sharedMesh;
+            return renderer.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
         }
 
         private static bool MissingExpectedTexture(Material material, Mesh mesh)
@@ -244,7 +246,7 @@ namespace HowToVibeCoder.Core
         private static void TrackInstanceAsset(GameObject root, Object asset)
         {
             if (!Application.isPlaying) return;
-            var owner = root.GetComponent<GlbInstanceAssets>() ?? root.AddComponent<GlbInstanceAssets>();
+            if (!root.TryGetComponent<GlbInstanceAssets>(out var owner)) owner = root.AddComponent<GlbInstanceAssets>();
             owner.Track(asset);
         }
 
@@ -887,11 +889,28 @@ namespace HowToVibeCoder.Core
     internal sealed class GlbInstanceAssets : MonoBehaviour
     {
         private readonly List<Object> _copies = new List<Object>();
-        internal void Track(Object asset) => _copies.Add(asset);
-
-        private void OnDestroy()
+        internal void Track(Object asset)
         {
+            // Inactive viewmodel slots can unload without ever reaching Awake or OnDestroy.
+            if (_copies.Count == 0 && !gameObject.activeInHierarchy)
+                SceneManager.sceneUnloaded += ReleaseIfUnloaded;
+            _copies.Add(asset);
+        }
+
+        private void Awake() => SceneManager.sceneUnloaded -= ReleaseIfUnloaded;
+
+        private void ReleaseIfUnloaded(Scene unloaded)
+        {
+            if (!this || gameObject.scene == unloaded) Release();
+        }
+
+        private void OnDestroy() => Release();
+
+        private void Release()
+        {
+            SceneManager.sceneUnloaded -= ReleaseIfUnloaded;
             foreach (var asset in _copies) if (asset) Destroy(asset);
+            _copies.Clear();
         }
     }
 }

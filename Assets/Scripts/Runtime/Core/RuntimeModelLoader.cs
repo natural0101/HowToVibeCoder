@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Core
 {
@@ -31,18 +32,27 @@ namespace HowToVibeCoder.Core
             return shader != null && shader.isSupported ? shader : null;
         }
 
+        private static Shader ShaderFromMaterial(Material material)
+        {
+            var shader = material != null ? material.shader : null;
+            return shader != null && shader.isSupported ? shader : null;
+        }
+
         public static Shader UrpLitShader
         {
             get
             {
                 if (_cachedUrpLit == null)
                 {
-                    _cachedUrpLit = GraphicsSettings.currentRenderPipeline != null
+                    var pipeline = GraphicsSettings.currentRenderPipeline;
+                    _cachedUrpLit = pipeline != null
                         ? FindSupportedShader("Universal Render Pipeline/Lit")
                             ?? FindSupportedShader("Universal Render Pipeline/Simple Lit")
                             ?? FindSupportedShader("Universal Render Pipeline/Unlit")
+                            ?? ShaderFromMaterial(pipeline.defaultMaterial)
                         : FindSupportedShader("Standard");
-                    if (_cachedUrpLit == null) _cachedUrpLit = FindSupportedShader("Sprites/Default");
+                    if (_cachedUrpLit == null)
+                        _cachedUrpLit = FindSupportedShader("Sprites/Default") ?? ShaderFromMaterial(Canvas.GetDefaultCanvasMaterial());
                 }
                 return _cachedUrpLit;
             }
@@ -80,7 +90,9 @@ namespace HowToVibeCoder.Core
 
         public static Material CreateUrpLitMaterial(Color baseColor, float metallic = 0.05f, float smoothness = 0.35f, Color? emission = null)
         {
-            var mat = new Material(UrpLitShader);
+            var shader = UrpLitShader;
+            if (shader == null) return null;
+            var mat = new Material(shader);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
             if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
@@ -95,7 +107,9 @@ namespace HowToVibeCoder.Core
 
         public static Material CreateAdditiveHdrMaterial(Color hdrColor)
         {
-            var mat = new Material(UrpParticleShader);
+            var shader = UrpParticleShader;
+            if (shader == null) return null;
+            var mat = new Material(shader);
             mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f); // Transparent
             if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 2f);     // Additive
@@ -114,6 +128,7 @@ namespace HowToVibeCoder.Core
         /// </summary>
         public static GameObject TryInstantiateModel(string subFolder, string assetName, Transform parent)
         {
+            if (!ReferenceEquals(parent, null) && parent == null) return null;
             if (!TryNormalizeModelLocation(ref subFolder, ref assetName)) return null;
             HashSet<GameObject> rejected = null;
             foreach (var candidate in ModelCandidates(subFolder, assetName, includeLoose: false))
@@ -124,14 +139,16 @@ namespace HowToVibeCoder.Core
             return null;
         }
 
-        private static GameObject TryInstantiatePrefab(GameObject prefab, string key, Transform parent, ref HashSet<GameObject> rejected)
+        private static GameObject TryInstantiatePrefab(GameObject prefab, string key, Transform parent, ref HashSet<GameObject> rejected, Scene rootScene = default)
         {
             if (prefab == null || (rejected != null && rejected.Contains(prefab))) return null;
             GameObject instance = null;
             bool ready = false;
             try
             {
-                instance = UnityEngine.Object.Instantiate(prefab, parent, false);
+                instance = rootScene.IsValid()
+                    ? UnityEngine.Object.Instantiate(prefab, new InstantiateParameters { scene = rootScene })
+                    : UnityEngine.Object.Instantiate(prefab, parent, false);
                 instance.name = Path.GetFileName(key);
                 instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 instance.transform.localScale = Vector3.one;
@@ -156,27 +173,33 @@ namespace HowToVibeCoder.Core
         {
             if (!TryNormalizeModelLocation(ref subFolder, ref assetName)) return null;
             HashSet<GameObject> rejected = null;
-            bool needsParent = parent != null;
+            bool needsParent = !ReferenceEquals(parent, null);
+            if (needsParent && parent == null) return null;
+            var rootScene = needsParent ? default : SceneManager.GetActiveScene();
             foreach (var candidate in ModelCandidates(subFolder, assetName, includeLoose: true))
             {
-                if (needsParent && parent == null) return null;
+                if (needsParent ? parent == null : !rootScene.IsValid()) return null;
                 if (candidate.path == null)
                 {
-                    var model = TryInstantiatePrefab(candidate.prefab, assetName, parent, ref rejected);
+                    var model = TryInstantiatePrefab(candidate.prefab, assetName, parent, ref rejected, rootScene);
                     if (model != null) return model;
                     continue;
                 }
                 string path = candidate.path;
                 var holder = new GameObject(Path.GetFileName(assetName));
-                var gltf = holder.AddComponent<GLTFast.GltfAsset>();
-                gltf.LoadOnStartup = false;
-                holder.SetActive(false);
+                RuntimeGltfAsset gltf = null;
                 bool ready = false;
                 try
                 {
+                    gltf = holder.AddComponent<RuntimeGltfAsset>();
+                    gltf.LoadOnStartup = false;
+                    holder.SetActive(false);
+                    if (needsParent) holder.transform.SetParent(parent, false);
+                    else if (holder.scene != rootScene) SceneManager.MoveGameObjectToScene(holder, rootScene);
                     // glTFast can instantiate a scene even after failing to decode a referenced texture.
                     var log = new GLTFast.Logging.CollectingLogger();
-                    bool loaded = await gltf.Load(new Uri(Path.GetFullPath(path)).AbsoluteUri, logger: log);
+                    bool loaded = await gltf.LoadForHolder(new Uri(Path.GetFullPath(path)), log);
+                    if (holder == null || (needsParent && parent == null)) return null;
                     if (log.Count != 0)
                     {
                         log.LogAll();
@@ -184,26 +207,28 @@ namespace HowToVibeCoder.Core
                             if (item.Type == LogType.Error || item.Type == LogType.Exception) loaded = false;
                     }
                     if (!loaded) continue;
-                    if (holder == null || (needsParent && parent == null)) return null;
                     if (!AaaGlbMeshFixer.TryPrepareModel(holder))
                     {
                         Debug.LogWarning($"[RuntimeModelLoader] Rejected incomplete GLB: {path}");
                         continue;
                     }
-                    holder.transform.SetParent(parent, false);
                     holder.SetActive(true);
+                    var animation = gltf.SceneInstance?.LegacyAnimation;
+                    if (gltf.PlayAutomatically && animation != null && animation.isActiveAndEnabled && !animation.isPlaying)
+                        animation.Play();
                     ready = true;
                     return holder;
                 }
                 catch (Exception ex)
                 {
+                    if (holder == null || (needsParent && parent == null)) return null;
                     Debug.LogWarning($"[RuntimeModelLoader] Could not load {path}: {ex.Message}");
                 }
                 finally
                 {
                     if (!ready && holder != null)
                     {
-                        gltf.Dispose();
+                        if (gltf != null) gltf.Dispose();
                         DiscardInstance(holder);
                     }
                 }
@@ -288,6 +313,12 @@ namespace HowToVibeCoder.Core
 
         public static Texture2D LoadTextureFromDiskOrResources(string subFolder, string fileName)
         {
+            return LoadTextureFromDiskOrResources(subFolder, fileName, out _);
+        }
+
+        internal static Texture2D LoadTextureFromDiskOrResources(string subFolder, string fileName, out bool ownsTexture)
+        {
+            ownsTexture = false;
             if (!TryNormalizeLocation(ref subFolder, ref fileName)) return null;
 
             var registry = GameAssetRegistry.Instance;
@@ -325,6 +356,7 @@ namespace HowToVibeCoder.Core
                     texture.name = clean;
                     texture.filterMode = FilterMode.Trilinear;
                     decoded = true;
+                    ownsTexture = true;
                     return texture;
                 }
                 catch (Exception ex)
@@ -395,6 +427,34 @@ namespace HowToVibeCoder.Core
                 FontCache[preferredFileName] = loaded;
             }
             return loaded;
+        }
+    }
+
+    internal sealed class RuntimeGltfAsset : GLTFast.GltfAsset
+    {
+        internal async Task<bool> LoadForHolder(Uri url, GLTFast.Logging.ICodeLogger logger)
+        {
+            var token = destroyCancellationToken;
+            var pending = new GLTFast.GltfImport(logger: logger);
+            try
+            {
+                if (!await pending.Load(url, ImportSettings, token)) return false;
+                token.ThrowIfCancellationRequested();
+                var scene = new GLTFast.GameObjectInstantiator(pending, transform, logger, InstantiationSettings);
+                if (!await pending.InstantiateMainSceneAsync(scene, token)) return false;
+                token.ThrowIfCancellationRequested();
+
+                // GltfAsset.OnDestroy can now own disposal: no glTFast operation is in flight.
+                Importer = pending;
+                pending = null;
+                SceneInstance = scene.SceneInstance;
+                CurrentSceneId = Importer.DefaultSceneIndex;
+                return true;
+            }
+            finally
+            {
+                pending?.Dispose();
+            }
         }
     }
 }
