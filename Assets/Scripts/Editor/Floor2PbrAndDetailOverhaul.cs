@@ -40,14 +40,19 @@ namespace HowToVibeCoder.Editor
             Bounds BoundsOf(string name)
             {
                 var part = zone.Find(name);
-                if (!part || !part.TryGetComponent<MeshRenderer>(out var renderer))
-                    throw new InvalidOperationException("Missing kitchen fixture: " + name);
-                return renderer.bounds;
+                if (part && part.TryGetComponent<MeshRenderer>(out var renderer)) return renderer.bounds;
+                // Imported appliances have renderers on the individual pieces rather than the root.
+                var pieces = part ? part.GetComponentsInChildren<MeshRenderer>() : Array.Empty<MeshRenderer>();
+                if (pieces.Length == 0) throw new InvalidOperationException("Missing kitchen fixture: " + name);
+                var bounds = pieces[0].bounds;
+                for (int i = 1; i < pieces.Length; i++) bounds.Encapsulate(pieces[i].bounds);
+                return bounds;
             }
 
             Bounds upper = BoundsOf("Kitchen_UpperCabs"), north = BoundsOf("Kitchen_BaseNorth");
             Bounds east = BoundsOf("Kitchen_BaseEast"), counter = BoundsOf("Kitchen_QuartzNorth");
             Bounds eastCounter = BoundsOf("Kitchen_QuartzEast");
+            Bounds espresso = BoundsOf("Kitchen_EspressoAuto"), dispenser = BoundsOf("Kitchen_FridgeDispenser");
             var finishes = new KitchenFinishes();
             MeshRenderer islandTop = null;
             // Reception uses the same model. Only the bar directly below the oven is its support.
@@ -103,8 +108,10 @@ namespace HowToVibeCoder.Editor
             foreach (string wall in new[] { "North", "East" })
             {
                 var backsplash = zone.Find("Kitchen_Backsplash" + wall).GetComponent<MeshRenderer>();
-                var glaze = finishes.Lit("Ivory subway ceramic " + wall, new Color(.90f,.94f,.91f), .02f, .52f);
+                var glaze = finishes.Lit("Ivory subway ceramic " + wall, new Color(.90f,.94f,.91f), 0f, .84f);
                 glaze.SetTexture("_BaseMap", tiles);
+                glaze.SetFloat("_SmoothnessTextureChannel", 1f);
+                glaze.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
                 var size = backsplash.bounds.size;
                 glaze.SetTextureScale("_BaseMap", new Vector2(Mathf.Max(size.x, size.z) / .48f, size.y / .18f));
                 backsplash.sharedMaterial = glaze;
@@ -126,7 +133,8 @@ namespace HowToVibeCoder.Editor
                 lamp.color = new Color(1f, .80f, .57f);
                 lamp.shadows = LightShadows.None;
             }
-            DressCountertops(root, finishes, counter, eastCounter);
+            DressCountertops(root, finishes, counter, eastCounter, espresso);
+            BuildDispenserTrim(root, finishes, dispenser);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new IOException("Could not save kitchen visuals in " + ScenePath);
@@ -181,7 +189,7 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        // A two-brick, two-course repeat. Grout and the narrow glazed bevel filter together at distance.
+        // RGB carries the ivory glaze; alpha controls smoothness, keeping the grout dry under the cabinet lights.
         private static Texture2D SubwayTileTexture()
         {
             const int w = 256, h = 96, brick = w / 2, course = h / 2;
@@ -192,10 +200,20 @@ namespace HowToVibeCoder.Editor
                 int shifted = x + (y / course) * (brick / 2);
                 int u = shifted % brick, v = y % course;
                 int edge = Mathf.Min(Mathf.Min(u, brick-1-u), Mathf.Min(v, course-1-v));
-                int tone = 229 + ((shifted / brick + y / course) % 2) * 5;
-                if (edge < 1) tone = 165;
-                if (edge == 1) tone = v == 1 || u == 1 ? 202 : 240;
-                pixels[y*w+x] = new Color32((byte)(tone+3), (byte)tone, (byte)(tone-5), 255);
+                int variation = (shifted / brick + y / course) % 2;
+                int tone = 226 + variation * 7;
+                int gloss = 218 + variation * 14;
+                if (edge == 0)
+                {
+                    tone = 157;
+                    gloss = 42;
+                }
+                else if (edge == 1)
+                {
+                    tone = (v == 1 || u == 1) ? 203 : 240;
+                    gloss = 154;
+                }
+                pixels[y*w+x] = new Color32((byte)(tone+3), (byte)tone, (byte)(tone-5), (byte)gloss);
             }
             var map = new Texture2D(w,h,TextureFormat.RGBA32,true) { name = "Ivory running bond",
                 wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
@@ -497,10 +515,84 @@ namespace HowToVibeCoder.Editor
             return panel;
         }
 
-        private static void DressCountertops(Transform root, KitchenFinishes f, Bounds north, Bounds east)
+        private static void BuildDispenserTrim(Transform root, KitchenFinishes f, Bounds dispenser)
         {
-            // Free bays measured between the north matcha set, sink and soap, and south of the
-            // east espresso station. All four origins are on the quartz, not the base cabinet.
+            var bezel = new KitchenMesh();
+            Vector3[] Rim(float inset, float depth, float corner)
+            {
+                float x = dispenser.extents.x - inset, y = dispenser.extents.y - inset;
+                return new Vector3[]
+                {
+                    new(-x + corner, -y, depth), new(x - corner, -y, depth),
+                    new(x, -y + corner, depth), new(x, y - corner, depth),
+                    new(x - corner, y, depth), new(-x + corner, y, depth),
+                    new(-x, y - corner, depth), new(-x, -y + corner, depth)
+                };
+            }
+
+            // Fold one continuous stainless lip around the existing dark panel, facing the room (-Z).
+            var outside = Rim(-.002f, .002f, .012f);
+            var crown = Rim(0, -.006f, .011f);
+            var opening = Rim(.008f, -.006f, .008f);
+            var reveal = Rim(.012f, -.001f, .006f);
+            for (int i = 0; i < outside.Length; i++)
+            {
+                int j = (i + 1) % outside.Length;
+                bezel.Quad(f.steel, outside[i], crown[i], crown[j], outside[j]);
+                bezel.Quad(f.steel, crown[i], opening[i], opening[j], crown[j]);
+                bezel.Quad(f.steel, opening[i], reveal[i], reveal[j], opening[j]);
+            }
+            float sill = -dispenser.extents.y + .012f;
+            bezel.Box(f.steel, new(0, sill, -.018f), new(dispenser.size.x - .024f, .010f, .038f));
+            bezel.Box(f.rubber, new(0, sill + .0055f, -.020f), new(dispenser.size.x - .040f, .003f, .026f));
+            var face = new Vector3(dispenser.center.x, dispenser.center.y, dispenser.min.z);
+            bezel.Finish(root, "Stainless dispenser bezel and drip sill", root.InverseTransformPoint(face));
+        }
+
+        private static KitchenMesh PaperTowelRoll(KitchenFinishes f)
+        {
+            var roll = new KitchenMesh();
+            var paper = f.Lit("Unbleached kitchen paper", new Color(.90f, .88f, .81f), 0f, .12f);
+            roll.Lathe(f.steel, Vector3.zero, Vector3.up,
+                new(0, 0), new(.076f, 0), new(.080f, .004f), new(.077f, .009f), new(0, .009f));
+            roll.Lathe(paper, Vector3.zero, Vector3.up, new(.019f, .009f), new(.062f, .009f),
+                new(.064f, .011f), new(.064f, .239f), new(.063f, .240f), new(.019f, .240f));
+            roll.Lathe(f.linen, Vector3.zero, Vector3.up, new(.019f, .240f),
+                new(.019f, .241f), new(.017f, .241f), new(.017f, .009f));
+            // The final sheet peels off tangentially; its free edge hangs slightly askew.
+            Vector3 seamBottom = new(0, .011f, -.064f), seamTop = new(0, .239f, -.064f);
+            Vector3 foldBottom = new(.035f, .011f, -.066f), foldTop = new(.035f, .239f, -.066f);
+            Vector3 tipBottom = new(.063f, .014f, -.077f), tipTop = new(.058f, .238f, -.074f);
+            roll.Quad(paper, seamBottom, seamTop, foldTop, foldBottom);
+            roll.Quad(paper, foldBottom, foldTop, tipTop, tipBottom);
+            roll.Quad(paper, seamBottom, foldBottom, foldTop, seamTop);
+            roll.Quad(paper, foldBottom, tipBottom, tipTop, foldTop);
+            return roll;
+        }
+
+        private static KitchenMesh CoffeeBeanCanister(KitchenFinishes f, Material lacquer, float radius, float height)
+        {
+            var tin = new KitchenMesh();
+            tin.Lathe(lacquer, Vector3.zero, Vector3.up, new(0, 0), new(radius - .005f, 0),
+                new(radius, .006f), new(radius, height - .018f), new(radius - .003f, height - .012f));
+            tin.Lathe(f.rubber, Vector3.zero, Vector3.up,
+                new(radius - .003f, height - .012f), new(radius - .003f, height - .009f));
+            tin.Lathe(f.steel, Vector3.zero, Vector3.up, new(radius - .003f, height - .009f),
+                new(radius + .002f, height - .008f), new(radius + .002f, height - .003f),
+                new(radius - .002f, height), new(0, height));
+
+            // A cream split-bean mark identifies the contents without tiny lettering.
+            float y = height * .48f, z = -radius - .0004f;
+            tin.Quad(f.porcelain, new(-.004f, y - .014f, z), new(-.012f, y - .005f, z),
+                new(-.009f, y + .008f, z), new(.004f, y + .014f, z));
+            tin.Quad(f.porcelain, new(-.002f, y - .014f, z), new(.006f, y + .014f, z),
+                new(.013f, y + .005f, z), new(.010f, y - .008f, z));
+            return tin;
+        }
+
+        private static void DressCountertops(Transform root, KitchenFinishes f, Bounds north, Bounds east, Bounds espresso)
+        {
+            // Countertop origins sit on the quartz, not the base cabinet.
             Vector3 NorthBay(float offset) => new Vector3(north.min.x+offset,north.max.y,north.center.z);
             Transform At(KitchenMesh mesh,string name,Vector3 position)
             {
@@ -579,6 +671,13 @@ namespace HowToVibeCoder.Editor
             }
             At(towel,"Folded striped tea towel",new Vector3(east.center.x,east.max.y,east.min.z+.87f))
                 .rotation = Quaternion.Euler(0,78,0);
+
+            At(PaperTowelRoll(f), "Paper towel roll", NorthBay(4.70f) + Vector3.forward * .08f);
+            float endOfMachine = espresso.max.z;
+            At(CoffeeBeanCanister(f, f.enamel, .074f, .215f), "Coffee bean canister - charcoal",
+                new Vector3(east.center.x + .05f, east.max.y, endOfMachine + .16f)).rotation = Quaternion.Euler(0, 82, 0);
+            At(CoffeeBeanCanister(f, f.sage, .065f, .164f), "Coffee bean canister - celadon",
+                new Vector3(east.center.x - .03f, east.max.y, endOfMachine + .34f)).rotation = Quaternion.Euler(0, 73, 0);
         }
 
         [MenuItem("HowToVibeCoder/Overhaul Floor 2 (2K PBR + 3D Trim + Full Set Dressing)")]
