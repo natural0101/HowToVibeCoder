@@ -265,7 +265,7 @@ namespace HowToVibeCoder.UI
         {
             if (!frame)
             {
-                var child = new GameObject("FocusOutline", typeof(RectTransform), typeof(MenuFocusFrame));
+                var child = new GameObject("FocusOutline", typeof(RectTransform), typeof(CanvasRenderer), typeof(MenuFocusFrame));
                 child.layer = gameObject.layer;
                 frame = child.GetComponent<MenuFocusFrame>();
                 frame.raycastTarget = false;
@@ -290,7 +290,8 @@ namespace HowToVibeCoder.UI
         private void LateUpdate()
         {
             float opacity = Control && Control.isActiveAndEnabled && Control.IsInteractable() ? 1f : 0f;
-            if (canvasRenderer.GetAlpha() != opacity) canvasRenderer.SetAlpha(opacity);
+            var cr = canvasRenderer;
+            if (cr && cr.GetAlpha() != opacity) cr.SetAlpha(opacity);
         }
 
         internal void RevealInVerticalScroll()
