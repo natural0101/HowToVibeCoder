@@ -29,20 +29,12 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/Apply Floor 1 Scene Fixes (No Rebake)")]
         public static void ApplyAllSceneFixes()
         {
-            AudioListener.volume = 0f;
-            bool previousPause = AudioListener.pause;
-            try
-            {
-                if (Application.isBatchMode) AudioListener.pause = true;
-                ApplyFloor1SceneFixes();
-            }
-            finally
-            {
-                AudioListener.pause = previousPause;
-            }
+            string summary = null;
+            SilentEditorAudit.Run(() => summary = ApplyFloor1SceneFixes(), restorePause: true);
+            Debug.Log(summary);
         }
 
-        private static void ApplyFloor1SceneFixes()
+        private static string ApplyFloor1SceneFixes()
         {
             Debug.Log("[SceneFixesUtility] Opening Floor1_Entropic.unity for idempotent scene fixes (no lightmap rebake)...");
             Scene scene = EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
@@ -89,12 +81,11 @@ namespace HowToVibeCoder.Editor
                 throw new IOException($"[SceneFixesUtility] Failed to save {Floor1SceneBuilder.ScenePath}");
             }
 
-            Debug.Log(
-                $"[SceneFixesUtility] DONE (no rebake) — Sofas checked={sofasChecked}, rotated={sofasRotated}, " +
+            return $"[SceneFixesUtility] DONE (no rebake) — Sofas checked={sofasChecked}, rotated={sofasRotated}, " +
                 $"seatLightsAdjusted={seatLightsFixed}; AtriumGlazing found={glazingsFound}, framed={glazingsFramed}; " +
                 $"FicusClipping checked={plantsChecked}, moved={plantsMoved}; GlassMatsFixed={glassMatsFixed}; " +
                 $"ContactShadowsAdded={shadowsAdded}; MonitorDesks={desksChecked}, screensAssigned={screensSwapped}; " +
-                $"WorldCamsFarClipExtended={camsExtended}; CitySkylineLife={(existedBefore ? "already present" : "created")}.");
+                $"WorldCamsFarClipExtended={camsExtended}; CitySkylineLife={(existedBefore ? "already present" : "created")}.";
         }
 
         private static int ExtendWorldCameraFarClip(List<Transform> allTransforms)
@@ -385,6 +376,8 @@ namespace HowToVibeCoder.Editor
                     brassMat = LoadOrFallbackMat("EntropicSatinBrass", "architectural_bronze",
                         new Color32(215, 162, 84, 255), 0.72f, 0.50f);
                     frostedBandMat = Floor1SceneBuilder.GetOrCreateAtriumFrostedBandMaterial();
+                    if (frostedBandMat == null || !AssetDatabase.Contains(frostedBandMat))
+                        throw new IOException("[SceneFixesUtility] Could not load or persist the atrium frosted band material.");
                 }
 
                 if (Floor1SceneBuilder.BuildAtriumGlazingFrame(tr, darkFrameMat, brassMat, frostedBandMat))
@@ -632,6 +625,14 @@ namespace HowToVibeCoder.Editor
                 if (tr.Find("ContactShadowAO") != null) continue;
 
                 var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                if (quad == null)
+                    throw new InvalidOperationException("[SceneFixesUtility] Could not create the contact shadow quad.");
+                var mr = quad.GetComponent<MeshRenderer>();
+                if (mr == null)
+                {
+                    UnityEngine.Object.DestroyImmediate(quad);
+                    throw new InvalidOperationException("[SceneFixesUtility] Contact shadow quad has no MeshRenderer.");
+                }
                 quad.name = "ContactShadowAO";
                 var col = quad.GetComponent<Collider>();
                 if (col != null) UnityEngine.Object.DestroyImmediate(col);
@@ -647,7 +648,6 @@ namespace HowToVibeCoder.Editor
                 quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 quad.transform.localScale = new Vector3(footprint.x / safeSx, footprint.y / safeSz, 1f);
 
-                var mr = quad.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = shadowMat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
@@ -745,7 +745,6 @@ namespace HowToVibeCoder.Editor
             screensSwapped = 0;
 
             Material[] screenMats = GetOrCreateMonitorScreenMaterials();
-            if (screenMats == null || screenMats.Length < 4) return;
 
             var deskRoots = new List<Transform>(128);
             for (int i = 0; i < allTransforms.Count; i++)
@@ -1206,14 +1205,15 @@ namespace HowToVibeCoder.Editor
         {
             string path = Path.Combine(Application.dataPath, "Config", "Floor1_Layout.json");
             if (!File.Exists(path)) return null;
+            string json = File.ReadAllText(path);
             try
             {
-                return JsonUtility.FromJson<LayoutDto>(File.ReadAllText(path));
+                return JsonUtility.FromJson<LayoutDto>(json)
+                    ?? throw new InvalidDataException($"[SceneFixesUtility] Empty layout: {path}");
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
-                Debug.LogWarning($"[SceneFixesUtility] Could not parse Floor1_Layout.json: {ex.Message}");
-                return null;
+                throw new InvalidDataException($"[SceneFixesUtility] Invalid layout: {path}", ex);
             }
         }
 

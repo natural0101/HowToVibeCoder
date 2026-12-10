@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,21 @@ namespace HowToVibeCoder.Editor
 
         [MenuItem("HowToVibeCoder/Build Windows x64 Standalone")]
         public static void BuildWindowsStandalone()
+        {
+            try
+            {
+                string summary = null;
+                SilentEditorAudit.Run(() => summary = BuildWindowsPlayer(), restorePause: true);
+                Debug.Log(summary);
+            }
+            catch (Exception exception) when (Application.isBatchMode)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static string BuildWindowsPlayer()
         {
             Debug.Log("[WindowsBuildPipeline] Preparing Windows x64 Standalone build...");
 
@@ -46,10 +62,8 @@ namespace HowToVibeCoder.Editor
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             string outputPath = Path.Combine(projectRoot, OutputExeRelative);
             string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir) && !Directory.Exists(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            if (string.IsNullOrEmpty(outputDir)) throw new BuildFailedException("Missing Win64 output directory.");
+            Directory.CreateDirectory(outputDir);
 
             var options = new BuildPlayerOptions
             {
@@ -60,30 +74,33 @@ namespace HowToVibeCoder.Editor
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report == null) throw new BuildFailedException("Windows build returned no report.");
             BuildSummary summary = report.summary;
+            if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
+            {
+                throw new BuildFailedException($"[WindowsBuildPipeline] BUILD FAILED: {summary.result} (errors={summary.totalErrors})");
+            }
 
-            if (summary.result == BuildResult.Succeeded)
+            var packs = report.packedAssets;
+            if (packs == null) throw new BuildFailedException("Windows build report contains no packed asset list.");
+            var packedPaths = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var pack in packs)
             {
-                var packedPaths = report.packedAssets.SelectMany(pack => pack.contents).Select(asset => asset.sourceAssetPath).ToHashSet();
-                foreach (var track in new[] { "music_main_menu", "music_office_90s", "music_boss_fight" })
-                {
-                    string source = $"Assets/Audio/Music/{track}.wav";
-                    if (!packedPaths.Contains(source)) throw new BuildFailedException($"Missing soundtrack in player data: {source}");
-                    Debug.Log($"[WindowsBuildPipeline] Packed {source}");
-                }
-                CopySteamRuntimeArtifacts(projectRoot, outputDir);
-                // Unity retains the template launcher timestamp during incremental exports.
-                File.SetLastWriteTimeUtc(outputPath, DateTime.UtcNow);
-                Debug.Log($"[WindowsBuildPipeline] BUILD SUCCEEDED: {outputPath} ({summary.totalSize / (1024f * 1024f):F2} MB, {summary.totalTime.TotalSeconds:F1}s)");
+                var contents = pack != null ? pack.contents : null;
+                if (contents == null) throw new BuildFailedException("Incomplete packed asset entry in Windows build report.");
+                foreach (var asset in contents) packedPaths.Add(asset.sourceAssetPath);
             }
-            else
+            foreach (var track in new[] { "music_main_menu", "music_office_90s", "music_boss_fight" })
             {
-                Debug.LogError($"[WindowsBuildPipeline] BUILD FAILED: {summary.result} (errors={summary.totalErrors})");
-                if (Application.isBatchMode)
-                {
-                    EditorApplication.Exit(1);
-                }
+                string source = $"Assets/Audio/Music/{track}.wav";
+                if (!packedPaths.Contains(source)) throw new BuildFailedException($"Missing soundtrack in player data: {source}");
+                Debug.Log($"[WindowsBuildPipeline] Packed {source}");
             }
+            if (!File.Exists(outputPath)) throw new BuildFailedException("Windows build did not produce the launcher: " + outputPath);
+            CopySteamRuntimeArtifacts(projectRoot, outputDir);
+            // Unity retains the template launcher timestamp during incremental exports.
+            File.SetLastWriteTimeUtc(outputPath, DateTime.UtcNow);
+            return $"[WindowsBuildPipeline] BUILD SUCCEEDED: {outputPath} ({summary.totalSize / (1024f * 1024f):F2} MB, {summary.totalTime.TotalSeconds:F1}s)";
         }
 
         private static void ConfigurePlayerSettings()
@@ -101,7 +118,9 @@ namespace HowToVibeCoder.Editor
             if (icon != null)
             {
                 var target = NamedBuildTarget.Standalone;
-                var icons = new Texture2D[PlayerSettings.GetIconSizes(target, IconKind.Application).Length];
+                var sizes = PlayerSettings.GetIconSizes(target, IconKind.Application);
+                if (sizes == null || sizes.Length == 0) return;
+                var icons = new Texture2D[sizes.Length];
                 Array.Fill(icons, icon);
                 PlayerSettings.SetIcons(target, icons, IconKind.Application);
             }
@@ -116,8 +135,6 @@ namespace HowToVibeCoder.Editor
 
         private static void CopySteamRuntimeArtifacts(string projectRoot, string outputDir)
         {
-            if (string.IsNullOrEmpty(outputDir) || !Directory.Exists(outputDir)) return;
-
             string steamDllSrc = Path.Combine(Application.dataPath, "Plugins", "x86_64", "steam_api64.dll");
             string steamDllDst = Path.Combine(outputDir, "steam_api64.dll");
             if (File.Exists(steamDllSrc))
