@@ -78,6 +78,8 @@ namespace HowToVibeCoder.Editor
             // 11. Fix mezzanine / balcony underside protrusion artifacts + clean finished soffit
             FixMezzanineAndCanopyUnderside(scene, mats);
 
+            Floor1SceneBuilder.ApplyLobbyPolish(scene);
+
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -229,8 +231,8 @@ namespace HowToVibeCoder.Editor
             }
 
             // Warm backlit wash lights illuminating the travertine wall behind & around the 3D letters
-            CreateLight(signRoot, "Sign3D_HaloLight_L", new Vector3(-0.95f, 0.02f, -0.34f), new Color(1f, 0.86f, 0.64f), 3.8f, 4.8f);
-            CreateLight(signRoot, "Sign3D_HaloLight_R", new Vector3(0.95f, 0.02f, -0.34f), new Color(1f, 0.86f, 0.64f), 3.8f, 4.8f);
+            CreateLight(signRoot, "Sign3D_HaloLight_L", new Vector3(-0.95f, 0.02f, -0.34f), new Color(1f, 0.86f, 0.64f), .22f, 1.15f);
+            CreateLight(signRoot, "Sign3D_HaloLight_R", new Vector3(0.95f, 0.02f, -0.34f), new Color(1f, 0.86f, 0.64f), .22f, 1.15f);
 
             Debug.Log("[Floor1VisualFixPatcher] 1. Built 3D dimensional «ЭНТРОПИК» sign with warm backlit halo.");
         }
@@ -676,7 +678,7 @@ namespace HowToVibeCoder.Editor
             }
 
             // Warm wash light right in front of the directory stand
-            CreateLight(dirRoot, "DirStandLight", new Vector3(0f, 0.10f, -0.75f), new Color(1f, 0.90f, 0.74f), 3.6f, 4.8f);
+            CreateLight(dirRoot, "DirStandLight", new Vector3(0f, 0.10f, -0.75f), new Color(1f, 0.90f, 0.74f), .55f, 2.1f);
 
             Debug.Log($"[Floor1VisualFixPatcher] 3. Removed {toRemove.Count} wooden stick pieces; built 2026 backlit «ЭНТРОПИК» floor directory.");
         }
@@ -882,22 +884,6 @@ namespace HowToVibeCoder.Editor
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
-                else if (nm.StartsWith("WallSconceLight_", StringComparison.Ordinal))
-                {
-                    l.intensity = 1.15f;
-                    l.range = 5.5f;
-                    l.color = new Color(1.0f, 0.92f, 0.82f);
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
-                else if (nm.StartsWith("FoyerEntrance_Key", StringComparison.Ordinal))
-                {
-                    l.intensity = 2.4f;
-                    l.range = 13.0f;
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
                 else if (nm == "WingWorkstationKey")
                 {
                     l.intensity = 2.5f;
@@ -910,30 +896,6 @@ namespace HowToVibeCoder.Editor
                 {
                     l.intensity = Mathf.Clamp(l.intensity, 1.6f, 2.5f);
                     l.range = Mathf.Max(l.range, 12.0f);
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
-                else if (nm == "HallWash")
-                {
-                    l.intensity = 2.0f;
-                    l.range = 10.0f;
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
-                else if (nm == "RecessedDownlight")
-                {
-                    l.intensity = 1.6f;
-                    l.range = 7.5f;
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
-                else if (nm == "StairWallWash" || nm == "LandingWash")
-                {
-                    l.intensity = 1.9f;
-                    l.range = 8.5f;
                     l.color = calmOffice3600K;
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
