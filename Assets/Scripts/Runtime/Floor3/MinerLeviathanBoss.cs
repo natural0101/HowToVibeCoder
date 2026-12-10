@@ -29,7 +29,8 @@ namespace HowToVibeCoder.Floor3
             : LocalizationDB.FormatT("ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.", "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.", Heat);
         private float _frozen, _intro, _attack = 2f, _windup;
         private int _attackIndex;
-        private readonly AttackWindupCue _sweepCue = new();
+        private BossGroundWarning _sweepCue;
+        private static readonly Color SweepAmber = new Color(1f, .38f, .05f);
         private readonly AttackWindupCue[] _surgeLanes = { new(), new(), new(), new(), new() };
         private GameObject _combatNotice;
         private const float WindupSeconds = 1.15f, SweepRadius = 9f;
@@ -96,23 +97,6 @@ namespace HowToVibeCoder.Floor3
             }
             _frozen = Mathf.Max(0, _frozen - dt);
             if (!CoreExposed) Heat = Mathf.Min(100f, Heat + dt * (5.5f + Phase));
-            if (CoreRenderer)
-            {
-                Color emission = CoreExposed ? new Color(.05f, 4f, 8f) : new Color(Heat * .06f, .05f, .01f);
-                // Fade steadily during thaw, but stay visibly blue until armor actually closes.
-                if (CoreExposed)
-                    emission *= Mathf.Lerp(.4f, 1f, Mathf.Clamp01(_frozen / ThawWarning));
-                // At close range the sweep boundary can be behind the player. The reactor
-                // also winds up on the boss itself; cyan stays exclusive to the frozen weak point.
-                if (!CoreExposed && _windup > 0f)
-                {
-                    float charge = 1f - Mathf.Clamp01(_windup / WindupSeconds);
-                    emission = Color.Lerp(emission, new Color(7f, 2.8f, .22f), .45f + .55f * charge);
-                }
-                _coreBlock.SetColor("_EmissionColor", emission); _coreBlock.SetColor("emissiveFactor", emission);
-                if (_coreMaterialIndex >= 0) CoreRenderer.SetPropertyBlock(_coreBlock, _coreMaterialIndex);
-                else CoreRenderer.SetPropertyBlock(_coreBlock);
-            }
             if (CoreExposed) return;
             var player = PlayerFPSController.Instance;
             if (!player) return;
@@ -146,12 +130,37 @@ namespace HowToVibeCoder.Floor3
         private void LateUpdate()
         {
             SetRackWarmth(RackWarmth);
-            if (!Active || Defeated || _windup <= 0f) return;
-            float progress = 1f - _windup / WindupSeconds;
-            if (_attackIndex % 2 == 0) _sweepCue.Radius(transform, SweepRadius, progress);
+            if (!Active || Defeated || _intro > 0f) return;
+            float progress = Mathf.Clamp01(1f - _windup / WindupSeconds);
+            bool sweep = _attackIndex % 2 == 0;
+            UpdateCoreGlow(progress, sweep);
+            if (_windup <= 0f) return;
+            if (sweep)
+            {
+                _sweepCue ??= BossGroundWarning.Create(transform, SweepAmber);
+                _sweepCue.Show(transform.position, SweepRadius, progress);
+            }
             else
                 for (int i = 0; i < SurgeCount; i++)
                     _surgeLanes[i].Aim(transform, SurgeOrigin, SurgeTarget(i), progress);
+        }
+        private void UpdateCoreGlow(float progress, bool sweep)
+        {
+            if (!CoreRenderer) return;
+            Color emission = new Color(Heat * .06f, .05f, .01f);
+            if (CoreExposed)
+                emission = new Color(.05f, 4f, 8f) * Mathf.Lerp(.4f, 1f, Mathf.Clamp01(_frozen / ThawWarning));
+            else if (_windup > 0f)
+            {
+                // The reactor is visible from inside the sweep; reserve cyan for exposed armor.
+                Color start = sweep ? SweepAmber : new Color(1f, .12f, .44f);
+                Color end = sweep ? new Color(1f, .82f, .35f) : new Color(1f, .58f, .8f);
+                emission = Color.Lerp(start, end, progress) * Mathf.Lerp(3f, 7f, progress);
+            }
+            _coreBlock.SetColor("_EmissionColor", emission);
+            _coreBlock.SetColor("emissiveFactor", emission);
+            if (_coreMaterialIndex >= 0) CoreRenderer.SetPropertyBlock(_coreBlock, _coreMaterialIndex);
+            else CoreRenderer.SetPropertyBlock(_coreBlock);
         }
         private void SetRackWarmth(float warmth)
         {
@@ -166,7 +175,7 @@ namespace HowToVibeCoder.Floor3
         private Vector3 SurgeTarget(int lane) => _lockedAim + _surgeRight * ((lane - (SurgeCount - 1) * .5f) * .8f);
         private void HideWindup()
         {
-            _sweepCue.Hide();
+            _sweepCue?.Hide();
             foreach (var lane in _surgeLanes) lane.Hide();
             ClearCombatNotice();
         }

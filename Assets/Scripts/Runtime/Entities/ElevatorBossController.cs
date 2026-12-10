@@ -82,6 +82,7 @@ namespace HowToVibeCoder.Entities
         private static readonly float[] DetourAngles = { 55f, -55f, 90f, -90f };
         private float _chargeWindup;
         private readonly AttackWindupCue _chargeCue = new();
+        private BossGroundWarning _slamWarning;
         private const float ChargeWarningSeconds = .65f;
         private const float SalvoWarningSeconds = .85f;
         private const float SalvoBraceSeconds = .25f;
@@ -822,6 +823,7 @@ namespace HowToVibeCoder.Entities
         {
             CancelSalvoWarning();
             _chargeCue.Hide();
+            _slamWarning?.Hide();
             _isLeapingSlam = false;
             RemoveArenaObjects<BossTokenMissile>();
             RemoveArenaObjects<BossHunterDrone>();
@@ -1004,6 +1006,7 @@ namespace HowToVibeCoder.Entities
             if (_bodyCollider) _bodyCollider.enabled = false;
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
             _chargeCue.Hide();
+            _slamWarning?.Hide();
             CancelSalvoWarning();
         }
         private void OnDestroy()
@@ -1047,12 +1050,15 @@ namespace HowToVibeCoder.Entities
                 Vector3 start = transform.position + Vector3.up * .09f;
                 _chargeCue.Aim(transform, start, start + _chargeDir * 6f, 1f - _chargeWindup / ChargeWarningSeconds);
             }
-            else if (State == ElevatorBossState.Combat && _isLeapingSlam)
-            {
-                var center = new Vector3(transform.position.x, .14f, transform.position.z);
-                _chargeCue.RadiusAt(transform, center, SlamWaveRadius, Mathf.Clamp01(_slamElapsed / SlamLeapDuration));
-            }
             else _chargeCue.Hide();
+            if (State == ElevatorBossState.Combat && _isLeapingSlam)
+            {
+                // The mech rises during the tell; the landing footprint stays on the arena floor.
+                var center = new Vector3(transform.position.x, .05f, transform.position.z);
+                _slamWarning ??= BossGroundWarning.Create(transform, new Color(1f, .22f, .045f));
+                _slamWarning.Show(center, SlamWaveRadius, _slamElapsed / SlamLeapDuration);
+            }
+            else _slamWarning?.Hide();
             if (PortalAlarms == null) return;
             bool lit = State == ElevatorBossState.IntroSpeech || IsInCombat || State == ElevatorBossState.Dying;
             if (PortalAlarms.gameObject.activeSelf != lit)
@@ -1084,13 +1090,16 @@ namespace HowToVibeCoder.Entities
             bool windingCharge = State == ElevatorBossState.Charging && _chargeWindup > 0f;
             float warning = windingCharge ? 1f - _chargeWindup / ChargeWarningSeconds :
                 (State == ElevatorBossState.Combat && _isLeapingSlam ? _slamElapsed / SlamLeapDuration : -1f);
+            if (State == ElevatorBossState.Combat && _salvoLaneCount > 0)
+                warning = _salvoElapsed / SalvoWarningSeconds;
             Color emission = ReactorIdle;
             if (coreOpen)
                 emission = Color.Lerp(ReactorIdle, new Color(.65f, 10f, 12f), Mathf.Clamp01(StateTimer / .55f));
             else if (staggered)
                 emission = new Color(2.4f, .34f, .02f);
             else if (warning >= 0f)
-                emission = Color.Lerp(new Color(6f, .8f, .02f), new Color(12f, 6f, .45f), warning);
+                emission = Color.Lerp(new Color(4f, .34f, .015f), new Color(7f, 4.5f, 1.8f),
+                    Mathf.SmoothStep(0f, 1f, warning));
             SetReactorGlow(emission);
             if (_crimsonEyeLight != null)
             {

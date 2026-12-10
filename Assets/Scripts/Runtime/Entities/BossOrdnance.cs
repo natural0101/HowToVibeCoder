@@ -23,7 +23,8 @@ namespace HowToVibeCoder.Entities
         {
             get
             {
-                if (!_material) _material = RuntimeModelLoader.CreateAdditiveHdrMaterial(Color.white);
+                // Keep the vertex tint (including the HR director's locked lanes) visible without scene lighting.
+                if (!_material) _material = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(1.8f, 1.8f, 1.8f, 1f));
                 return _material;
             }
         }
@@ -71,6 +72,99 @@ namespace HowToVibeCoder.Entities
         }
 
         public void Hide() { if (_line) _line.enabled = false; }
+    }
+
+    // One depth-tested mesh per radial attack: the rim advertises reach, the disc advertises time.
+    internal sealed class BossGroundWarning : MonoBehaviour
+    {
+        private const int Segments = 64;
+        private const int Stride = 5; // Moving fill edge, two hot rim vertices, two dark keyline vertices.
+        private const int Center = Segments * Stride;
+        private readonly Vector2[] _circle = new Vector2[Segments];
+        private readonly Vector3[] _vertices = new Vector3[Center + 1];
+        private Mesh _mesh;
+        private Material _surface;
+
+        internal static BossGroundWarning Create(Transform parent, Color tint)
+        {
+            var go = new GameObject("Ground impact warning");
+            go.transform.SetParent(parent, false);
+            var warning = go.AddComponent<BossGroundWarning>();
+            warning.Build(tint);
+            warning.Hide();
+            return warning;
+        }
+
+        private void Build(Color tint)
+        {
+            var colors = new Color[_vertices.Length];
+            var uv = new Vector2[_vertices.Length];
+            var triangles = new int[Segments * 21]; // Fill fan and three perimeter strips.
+            colors[Center] = new Color(tint.r, tint.g, tint.b, .31f);
+            Color rim = Color.Lerp(tint, Color.white, .22f) * 2.2f;
+            rim.a = 1f;
+            for (int i = 0, t = 0; i < Segments; i++)
+            {
+                float angle = i * (2f * Mathf.PI / Segments);
+                _circle[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                int current = i * Stride, next = (i + 1) % Segments * Stride;
+                colors[current] = new Color(tint.r, tint.g, tint.b, .65f);
+                colors[current + 1] = colors[current + 2] = rim;
+                colors[current + 3] = colors[current + 4] = new Color(.035f, .012f, .008f, 1f);
+                triangles[t++] = Center; triangles[t++] = next; triangles[t++] = current;
+                for (int band = 1; band <= 3; band++)
+                {
+                    int a = current + band, b = next + band;
+                    triangles[t++] = a; triangles[t++] = b; triangles[t++] = a + 1;
+                    triangles[t++] = a + 1; triangles[t++] = b; triangles[t++] = b + 1;
+                }
+            }
+            // Sample the solid center of the unlit ordnance profile; geometry supplies the edges.
+            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(.5f, .5f);
+            _mesh = new Mesh { name = "Impact footprint" };
+            _mesh.MarkDynamic();
+            _mesh.vertices = _vertices;
+            _mesh.colors = colors;
+            _mesh.uv = uv;
+            _mesh.triangles = triangles;
+            gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            _surface = new Material(BossOrdnance.Profile(1));
+            _surface.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            var renderer = gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _surface;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        internal void Show(Vector3 groundCenter, float radius, float progress)
+        {
+            transform.position = groundCenter + Vector3.up * .06f;
+            // Work in world metres even when the owner leaps, rotates or has nonuniform scale.
+            Vector3 right = transform.InverseTransformVector(Vector3.right * radius);
+            Vector3 forward = transform.InverseTransformVector(Vector3.forward * radius);
+            float fill = .96f * Mathf.Clamp01(progress);
+            for (int i = 0; i < Segments; i++)
+            {
+                Vector3 edge = right * _circle[i].x + forward * _circle[i].y;
+                int v = i * Stride;
+                _vertices[v] = edge * fill;
+                _vertices[v + 1] = edge * .96f;
+                _vertices[v + 2] = edge * .98f;
+                _vertices[v + 3] = edge * .985f;
+                _vertices[v + 4] = edge;
+            }
+            _mesh.vertices = _vertices;
+            _mesh.RecalculateBounds();
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+        }
+
+        internal void Hide() { if (gameObject.activeSelf) gameObject.SetActive(false); }
+
+        private void OnDestroy()
+        {
+            if (Application.isPlaying) { Destroy(_mesh); Destroy(_surface); }
+            else { DestroyImmediate(_mesh); DestroyImmediate(_surface); }
+        }
     }
 
     public static class BossOrdnance
