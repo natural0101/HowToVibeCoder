@@ -47,9 +47,13 @@ namespace HowToVibeCoder.Entities
 
         public void Radius(Transform owner, float radius, float progress)
         {
+            RadiusAt(owner, owner.position + Vector3.up * .09f, radius, progress);
+        }
+
+        public void RadiusAt(Transform owner, Vector3 center, float radius, float progress)
+        {
             const int segments = 48;
             Prepare(owner, segments, true, progress);
-            Vector3 center = owner.position + Vector3.up * .09f;
             for (int i = 0; i < segments; i++)
             {
                 float angle = i * (2f * Mathf.PI / segments);
@@ -173,6 +177,10 @@ namespace HowToVibeCoder.Entities
 
     public sealed class BossHunterDrone : MonoBehaviour, IDamageable
     {
+        private const float LockWarningSeconds = 0.85f;
+        private static readonly Color TrackingColor = new Color(.8f, .09f, .05f, .48f);
+        private static readonly Color LockColor = new Color(1f, .29f, .05f);
+        private static readonly Color FiringColor = new Color(1f, .88f, .55f);
         ElevatorBossController owner;
         Vector3 lockedAim;
         bool warned;
@@ -187,37 +195,53 @@ namespace HowToVibeCoder.Entities
             go.AddComponent<BoxCollider>().size=new Vector3(.54f,.18f,.38f);
             drone.laser=go.AddComponent<LineRenderer>();
             drone.laser.sharedMaterial=AttackWindupCue.Material;
-            drone.laser.startColor=new Color(3,.015f,.04f,.9f);
-            drone.laser.endColor=new Color(2,.012f,.028f,.55f);
-            drone.laser.startWidth=.022f; drone.laser.endWidth=.011f;
             drone.laser.positionCount=2;
+            drone.laser.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            drone.laser.receiveShadows = false;
+            drone.UpdateSight();
             drone.Track(aim);
             return drone;
         }
+
+        private void UpdateSight()
+        {
+            // Thin searching beam; solid amber at target lock, then a short bright firing cue.
+            float lockProgress = 1f - Mathf.Clamp01(cooldown / LockWarningSeconds);
+            float firingCue = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.7f, 1f, lockProgress));
+            Color color = warned ? Color.Lerp(LockColor, FiringColor, firingCue) : TrackingColor;
+            laser.startColor = laser.endColor = color;
+            laser.startWidth = warned ? Mathf.Lerp(.052f, .095f, firingCue) : .016f;
+            laser.endWidth = warned ? laser.startWidth : .01f;
+        }
+
         void Track(Vector3 aim)
         {
             float arc=age*.74f+phase;
             transform.position=owner.transform.position+new Vector3(1.85f*Mathf.Cos(arc),2.05f+.34f*Mathf.Sin(arc*2+.3f),-1+.73f*Mathf.Sin(arc));
             transform.LookAt(aim);
-            laser.SetPosition(0,transform.position+transform.forward*.18f);
-            laser.SetPosition(1,aim);
+            Vector3 muzzle = transform.position + transform.forward * .33f;
+            Vector3 end = Physics.Linecast(muzzle, aim, out var hit, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : aim;
+            laser.SetPosition(0, muzzle);
+            laser.SetPosition(1, end);
         }
         void Update()
         {
             if(!owner || !owner.IsInCombat){Destroy(gameObject);return;}
+            var state = GameStateManager.Instance;
+            if (state && state.CurrentScreen != GameScreen.Playing) return;
             var player=PlayerFPSController.Instance;
             if(!player)return;
             age+=Time.deltaTime; cooldown-=Time.deltaTime;
             var aim=player.transform.position+Vector3.up+Vector3.right*Mathf.Sin(age*3+phase)*Mathf.Clamp01(cooldown-.2f);
-            if(!warned && cooldown<=.85f){
+            if(!warned && cooldown<=LockWarningSeconds){
                 warned=true; lockedAim=aim;
                 HowToVibeCoder.Audio.StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",transform.position,.35f,1.8f);
             }
-            laser.startWidth=warned?.045f:.012f;
-            laser.startColor=warned?new Color(4,.03f,.08f):Color.red;
+            UpdateSight();
             Track(warned?lockedAim:aim);
             if(cooldown<=0){
-                HunterPulse.Fire(laser.GetPosition(0)+transform.forward*.15f,transform.forward);
+                HunterPulse.Fire(laser.GetPosition(0), transform.forward);
                 warned=false; cooldown=4.5f;
             }
         }
@@ -243,6 +267,8 @@ namespace HowToVibeCoder.Entities
             go.AddComponent<HunterPulse>();
         }
         void Update(){
+            var state = GameStateManager.Instance;
+            if (state && state.CurrentScreen != GameScreen.Playing) return;
             float step=14*Time.deltaTime;age+=Time.deltaTime;
             if(Physics.Raycast(transform.position,transform.forward,out var hit,step,~0,QueryTriggerInteraction.Ignore)){
                 hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(20,transform.position);

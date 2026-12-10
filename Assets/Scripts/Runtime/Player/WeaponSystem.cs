@@ -42,6 +42,9 @@ namespace HowToVibeCoder.Player
         private Transform _solderTipAnchor;
         private SolderContactVFX _solderSmoke;
         private Component _solderContactTarget;
+        private bool _solderHitConfirmed;
+        private bool _ballLightningEquipped;
+        private const float BallLightningHeatLimit = 55f;
         private float _solderContactSeconds;
         private float _solderEnvironmentSeconds;
         private bool _solderEnvironmentActivated;
@@ -58,12 +61,14 @@ namespace HowToVibeCoder.Player
 
         private float _attackCooldown;
         private float _reloadTimer;
+        private float _reloadDuration;
         private float _hitmarkerHold;
         private float _hitmarkerFadeRate;
         private Transform _beltWeaponTransform;
         private Quaternion _beltWeaponRestRot = Quaternion.identity;
         private Vector3 _beltWeaponRestScale = Vector3.one;
         private const float BeltContactRemaining = .60f;
+        private const float PunchContactRemaining = .78f;
         private float _swingAnimT;
         private float _drawAnimT;
         private float _walkBobPhase;
@@ -483,6 +488,7 @@ namespace HowToVibeCoder.Player
             {
                 _drawAnimT = 1f;
                 _swingAnimT = 0f;
+                _ballLightningEquipped = false;
                 _firstShotAfterSwapPending = weapon != WeaponType.BareHands;
             }
             IsReloading = false;
@@ -791,7 +797,8 @@ namespace HowToVibeCoder.Player
             if (EquippedWeapon == WeaponType.SolderingIron)
             {
                 var solderStats = GetWeaponStats(WeaponType.SolderingIron);
-                if ((solderStats.SpecialFlags & OverclockSpecialFlags.BallLightningMode) != 0)
+                _ballLightningEquipped = (solderStats.SpecialFlags & OverclockSpecialFlags.BallLightningMode) != 0;
+                if (_ballLightningEquipped)
                 {
                     StopSolderContact();
                     if (GameInput.GetMouseButtonDown(0) && _attackCooldown <= 0f && !IsReloading && Player.isActiveAndEnabled)
@@ -906,6 +913,7 @@ namespace HowToVibeCoder.Player
                     });
                     if (applied)
                     {
+                        _swingAnimT = PunchContactRemaining;
                         RegisterHitFeedback(false);
                         Player?.AddCameraShake(0.11f);
                         Player?.AddFovKick(1.1f);
@@ -1072,6 +1080,7 @@ namespace HowToVibeCoder.Player
 
             var synergy = SynergyReactions.EnsureInstance();
             var boost = synergy.TryTriggerBuckleBoost(origin, forward);
+            bool blastHit = false;
             if (boost.Triggered)
             {
                 Vector3 blastCenter = boost.BoostOrigin + boost.BoostDirection * 5.0f;
@@ -1083,7 +1092,7 @@ namespace HowToVibeCoder.Player
                 {
                     var d = blastCols[i].GetComponentInParent<IDamageable>();
                     if (d == null || !blasted.Add(d)) continue;
-                    d.ApplyDamage(new DamageInfo
+                    blastHit |= d.ApplyDamage(new DamageInfo
                     {
                         Amount = 45f * boost.DamageMultiplier,
                         EgoBreakMultiplier = 2.6f,
@@ -1117,6 +1126,11 @@ namespace HowToVibeCoder.Player
             }, knockbackToFreeChair: knockToFreeChair);
             if (CheckCoopFriendlyFire(origin, forward, reach, arcDeg, WeaponType.Belt))
             {
+                hitAny = true;
+            }
+            if (blastHit && !hitAny)
+            {
+                RegisterHitFeedback(true);
                 hitAny = true;
             }
             if (hitAny)
@@ -1154,6 +1168,7 @@ namespace HowToVibeCoder.Player
         private void ClearSolderTarget()
         {
             _solderContactTarget = null;
+            _solderHitConfirmed = false;
             _solderContactSeconds = _solderEnvironmentSeconds = 0f;
             _solderEnvironmentActivated = false;
         }
@@ -1190,7 +1205,7 @@ namespace HowToVibeCoder.Player
         {
             Camera cam = Player ? Player.PlayerCamera : Camera.main;
             if (!cam) return;
-            if (SolderingHeat > 55f)
+            if (SolderingHeat > BallLightningHeatLimit)
             {
                 gsm.RequestBanner(LocalizationDB.T("Паяльник перегрет для Шаровой молнии!", "Soldering Iron too hot for Ball Lightning!"), 1.6f);
                 return;
@@ -1216,6 +1231,7 @@ namespace HowToVibeCoder.Player
 
             Collider[] cols = Physics.OverlapSphere(center, range * 0.5f, ~0, QueryTriggerInteraction.Ignore);
             var hitDmg = new HashSet<IDamageable>();
+            bool anyApplied = false;
             for (int i = 0; i < cols.Length; i++)
             {
                 var elec = cols[i].GetComponentInParent<IElectrifiable>();
@@ -1223,7 +1239,7 @@ namespace HowToVibeCoder.Player
 
                 var d = cols[i].GetComponentInParent<IDamageable>();
                 if (d == null || !hitDmg.Add(d)) continue;
-                if (d.ApplyDamage(new DamageInfo
+                anyApplied |= d.ApplyDamage(new DamageInfo
                 {
                     Amount = 48f * stats.DamageMultiplier * swapMult,
                     EgoBreakMultiplier = 2.2f,
@@ -1232,11 +1248,9 @@ namespace HowToVibeCoder.Player
                     HitPoint = cols[i].ClosestPoint(center),
                     HitDirection = forward,
                     Instigator = gameObject
-                }))
-                {
-                    RegisterHitFeedback(true);
-                }
+                });
             }
+            if (anyApplied) RegisterHitFeedback(true);
 
             int disabledElectronics = DisableNearbySecurityElectronics(center, Mathf.Max(8f, range * 0.75f), 8f);
             if (disabledElectronics > 0)
@@ -1348,8 +1362,9 @@ namespace HowToVibeCoder.Player
             {
                 SolderDamageApplications++;
                 SolderAppliedDamage += amount;
-                // Damage arrives every 100 ms. Hold one steady contact mark between ticks.
-                HitmarkerAlpha = .68f;
+                // Flash on first accepted damage; sustained contact stays steady between ticks.
+                HitmarkerAlpha = _solderHitConfirmed ? .64f : 1f;
+                _solderHitConfirmed = true;
                 _hitmarkerHold = .105f;
                 _hitmarkerFadeRate = 8f;
                 LastHitWasCrit = false; // No per-tick hitstop, beep, recoil, or electrical burst.
@@ -1968,6 +1983,7 @@ namespace HowToVibeCoder.Player
                 bool drum = GameStateManager.Instance != null && GameStateManager.Instance.HasUpgrade(Sidegrade.Drum);
                 var stats = GetWeaponStats(WeaponType.MicroUzi);
                 _reloadTimer = (drum ? 1.85f : 1.35f) * Mathf.Clamp(stats.ReloadTimeMultiplier, 0.45f, 2.2f);
+                _reloadDuration = _reloadTimer;
                 StudioAudioSystem.Instance?.PlaySfx("reload_clack", 0.82f, 0.92f);
             }
             else if (EquippedWeapon == WeaponType.SawedOff && SawedOffAmmo < SawedOffMaxAmmo)
@@ -1975,6 +1991,7 @@ namespace HowToVibeCoder.Player
                 IsReloading = true;
                 var stats = GetWeaponStats(WeaponType.SawedOff);
                 _reloadTimer = 1.45f * Mathf.Clamp(stats.ReloadTimeMultiplier, 0.45f, 2.2f);
+                _reloadDuration = _reloadTimer;
                 StudioAudioSystem.Instance?.PlaySfx("reload_clack", 0.90f, 0.78f);
             }
         }
@@ -1991,8 +2008,9 @@ namespace HowToVibeCoder.Player
         {
             HitmarkerAlpha = 1f;
             LastHitWasCrit = crit;
-            _hitmarkerHold = crit ? .055f : .03f;
-            _hitmarkerFadeRate = crit ? 7f : 12f;
+            // The white mark clears between standard Uzi shots; gold lingers through a heavy impact.
+            _hitmarkerHold = crit ? .075f : .022f;
+            _hitmarkerFadeRate = crit ? 6.5f : 18f;
             StudioAudioSystem.Instance?.PlaySfx("hitmarker", 0.20f, crit ? 1.06f : 1.0f);
             if (crit) Player?.TriggerHitstop(0.038f);
         }
@@ -2036,7 +2054,29 @@ namespace HowToVibeCoder.Player
 
             float swayX = idleX + walkX + _mouseLag.x;
             float swayY = idleY + walkY + _mouseLag.y + drawY;
-            float reloadDip = IsReloading ? -0.18f * Mathf.Sin(Mathf.Clamp01(_reloadTimer) * Mathf.PI) : 0f;
+            // Lower, hold while loading, then seat the magazine and return to aim.
+            float reloadPose = 0f;
+            if (IsReloading)
+            {
+                float progress = 1f - Mathf.Clamp01(_reloadTimer / _reloadDuration);
+                reloadPose = Mathf.SmoothStep(0f, 1f, progress / .20f)
+                    * Mathf.SmoothStep(0f, 1f, (1f - progress) / .24f);
+            }
+            float reloadDip = -.13f * reloadPose;
+            bool emptyReload = EquippedWeapon == WeaponType.MicroUzi ? UziAmmo == 0 : SawedOffAmmo == 0;
+            drawRoll -= (emptyReload ? 17f : 10f) * reloadPose;
+
+            // Stay slightly off the sight line while the action cycles. Only the ball-lightning
+            // overclock locks on heat: ordinary thermal contact never shows a false lockout.
+            float unavailable = EquippedWeapon == WeaponType.SolderingIron && !_ballLightningEquipped
+                ? 0f : Mathf.SmoothStep(0f, 1f, _attackCooldown / .16f) * (1f - _swingAnimT);
+            if (EquippedWeapon == WeaponType.SolderingIron && _ballLightningEquipped && SolderingHeat > BallLightningHeatLimit)
+            {
+                float heat = Mathf.InverseLerp(BallLightningHeatLimit, BallLightningHeatLimit + 6f, SolderingHeat);
+                unavailable = Mathf.Max(unavailable, Mathf.Lerp(.5f, 1f, heat));
+            }
+            drawPitch += 4f * unavailable;
+            drawRoll += 7f * unavailable;
 
             float lagPitch = _mouseLag.y * 170f;
             float lagYaw = _mouseLag.x * -220f;
@@ -2053,7 +2093,9 @@ namespace HowToVibeCoder.Player
                     ViewmodelAnchor.localRotation = Quaternion.identity;
                     return;
                 }
-                float jab = Mathf.Sin(_swingAnimT * Mathf.PI);
+                float jab = _swingAnimT > PunchContactRemaining
+                    ? Mathf.SmoothStep(0f, 1f, (1f - _swingAnimT) / (1f - PunchContactRemaining))
+                    : Mathf.SmoothStep(0f, 1f, _swingAnimT / PunchContactRemaining);
                 float side = _punchLeftNext ? -1f : 1f;
                 Vector3 jabOffset = new Vector3(side * 0.055f * jab, 0.032f * jab, 0.19f * jab);
                 ViewmodelAnchor.localPosition = restPos + new Vector3(swayX, swayY + reloadDip, 0f) + jabOffset;
@@ -2115,7 +2157,8 @@ namespace HowToVibeCoder.Player
                 return;
             }
 
-            float kick = _swingAnimT * _swingAnimT;
+            // Instant kick, quick release, one small counterstroke before settling exactly at rest.
+            float kick = _swingAnimT * _swingAnimT * (1f - 2.4f * (1f - _swingAnimT));
             Vector3 offset = Vector3.zero;
             Vector3 turn = Vector3.zero;
             switch (EquippedWeapon)
