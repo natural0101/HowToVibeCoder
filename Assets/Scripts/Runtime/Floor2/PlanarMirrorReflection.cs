@@ -4,17 +4,12 @@ using UnityEngine.Rendering.Universal;
 namespace HowToVibeCoder.Floor2
 {
     /// <summary>
-    /// Lightweight $0 URP Planar Mirror Reflection for Floor 2 restroom mirrors.
-    /// Uses a dedicated secondary camera rendering to a 512x512 RenderTexture with an exact
-    /// off-axis frustum projection (Kooima generalized perspective) aligned parallel to the mirror plane:
-    ///  - Exact 1:1 perspective-correct reflection matching the mirror edges at every distance & angle.
-    ///  - Setting nearClipPlane = signedDist + clipPlaneOffset clips everything behind the mirror cleanly
-    ///    with ZERO oblique matrix collapse and ZERO GL.invertCulling / URP Forward+ ZBinningJob issues.
-    ///  - Only updates when the active camera is within maxActiveDistance (~12m) for zero FPS cost elsewhere.
+    /// Captures the restroom from the reflected eye using an off-axis frustum through the glass.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlanarMirrorReflection : MonoBehaviour
     {
+        private const double StationaryRefreshSeconds = 1.0 / 30.0;
         [SerializeField] private Vector3 localNormal = Vector3.back;
         [SerializeField] private int textureSize = 512;
         [SerializeField] private float maxActiveDistance = 12f;
@@ -25,8 +20,13 @@ namespace HowToVibeCoder.Floor2
         private Camera _mirrorCam;
         private RenderTexture _renderTexture;
         private Material _runtimeMat;
+        private Material _originalMaterial;
         private MeshRenderer _renderer;
         private bool _isRendering;
+        private readonly Plane[] _frustumPlanes = new Plane[6];
+        private int _excludedLayers;
+        private Vector3 _lastEyeInMirrorSpace;
+        private double _nextStationaryRefresh;
 
         public bool HasTemplateMaterial => mirrorTemplateMaterial != null;
 
@@ -54,10 +54,18 @@ namespace HowToVibeCoder.Floor2
         {
             if (!Application.isPlaying) return;
             var mainCam = Camera.main;
-            if (mainCam == null) return;
+            if (mainCam == null || _renderer == null || !_renderer.enabled) return;
+            if ((mainCam.cullingMask & (1 << gameObject.layer)) == 0) return;
             if ((mainCam.transform.position - transform.position).sqrMagnitude > maxActiveDistance * maxActiveDistance)
                 return;
 
+            // Turning in place does not change this off-axis camera. Keep reflected animation
+            // live at 30 Hz, but refresh parallax immediately when the eye moves.
+            Vector3 eye = transform.InverseTransformPoint(mainCam.transform.position);
+            if (Time.unscaledTimeAsDouble < _nextStationaryRefresh &&
+                _renderTexture && _renderTexture.IsCreated() && eye.Equals(_lastEyeInMirrorSpace)) return;
+            GeometryUtility.CalculateFrustumPlanes(mainCam, _frustumPlanes);
+            if (!GeometryUtility.TestPlanesAABB(_frustumPlanes, _renderer.bounds)) return;
             RenderMirrorNow(mainCam);
         }
 
@@ -120,14 +128,11 @@ namespace HowToVibeCoder.Floor2
                 _mirrorCam.nearClipPlane = near;
                 _mirrorCam.farClipPlane = far;
                 _mirrorCam.aspect = hw / hh;
-                _mirrorCam.clearFlags = sourceCam.clearFlags;
+                _mirrorCam.clearFlags = sourceCam.clearFlags == CameraClearFlags.Skybox
+                    ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
                 _mirrorCam.backgroundColor = sourceCam.backgroundColor;
 
-                // Exclude UI layer so the mirror cleanly reflects world geometry
-                int uiLayer = LayerMask.NameToLayer("UI");
-                int mask = sourceCam.cullingMask;
-                if (uiLayer >= 0) mask &= ~(1 << uiLayer);
-                _mirrorCam.cullingMask = mask;
+                _mirrorCam.cullingMask = sourceCam.cullingMask & ~_excludedLayers;
 
                 // Exact off-axis perspective frustum matching the 4 corners of the mirror rectangle
                 _mirrorCam.projectionMatrix = Matrix4x4.Frustum(left, right, bottom, top, near, far);
@@ -136,10 +141,12 @@ namespace HowToVibeCoder.Floor2
                 _renderer.enabled = false;
                 _mirrorCam.targetTexture = _renderTexture;
                 _mirrorCam.Render();
-                _mirrorCam.targetTexture = null;
+                _lastEyeInMirrorSpace = transform.InverseTransformPoint(sourceCam.transform.position);
+                _nextStationaryRefresh = Time.unscaledTimeAsDouble + StationaryRefreshSeconds;
             }
             finally
             {
+                _mirrorCam.targetTexture = null;
                 _renderer.enabled = prevRendererEnabled;
                 _isRendering = false;
             }
@@ -147,26 +154,31 @@ namespace HowToVibeCoder.Floor2
 
         private void EnsureResources()
         {
-            if (_renderTexture == null || _renderTexture.width != textureSize || _renderTexture.height != textureSize)
+            int size = Mathf.Clamp(textureSize, 64, Mathf.Min(2048, SystemInfo.maxTextureSize));
+            bool newTexture = _renderTexture == null || _renderTexture.width != size || _renderTexture.height != size;
+            if (newTexture)
             {
                 if (_renderTexture != null)
                 {
                     _renderTexture.Release();
                     DestroyImmediateSafe(_renderTexture);
                 }
-                _renderTexture = new RenderTexture(textureSize, textureSize, 24, RenderTextureFormat.ARGB32)
+                _renderTexture = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
                 {
                     name = $"RT_Mirror_{name}",
                     antiAliasing = 2,
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp,
                     useMipMap = false,
                     autoGenerateMips = false,
                     hideFlags = HideFlags.DontSave
                 };
-                _renderTexture.Create();
             }
+            if (!_renderTexture.IsCreated()) _renderTexture.Create();
 
             if (_mirrorCam == null)
             {
+                _excludedLayers = LayerMask.GetMask("UI", "Viewmodel");
                 var camGo = new GameObject($"_MirrorCam_{name}")
                 {
                     hideFlags = HideFlags.HideAndDontSave
@@ -180,13 +192,15 @@ namespace HowToVibeCoder.Floor2
                 if (urp != null)
                 {
                     urp.renderShadows = false;
-                    urp.renderPostProcessing = true;
+                    // The player's camera grades the finished mirror along with the rest of the room.
+                    urp.renderPostProcessing = false;
                     urp.requiresColorOption = CameraOverrideOption.Off;
                     urp.requiresDepthOption = CameraOverrideOption.Off;
                 }
             }
 
-            if (_runtimeMat == null)
+            bool newMaterial = _runtimeMat == null;
+            if (newMaterial)
             {
                 if (mirrorTemplateMaterial != null)
                 {
@@ -209,29 +223,25 @@ namespace HowToVibeCoder.Floor2
                     }
                 }
 
-                if (_runtimeMat != null)
-                {
-                    if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
-                    if (_runtimeMat.HasProperty("_BaseMap"))
-                    {
-                        _runtimeMat.SetTexture("_BaseMap", _renderTexture);
-                        // Horizontal UV flip so left-right reflection matches real mirror optics without GL.invertCulling
-                        _runtimeMat.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
-                        _runtimeMat.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
-                    }
-                    if (_runtimeMat.HasProperty("_MainTex"))
-                    {
-                        _runtimeMat.SetTexture("_MainTex", _renderTexture);
-                        _runtimeMat.SetTextureScale("_MainTex", new Vector2(-1f, 1f));
-                        _runtimeMat.SetTextureOffset("_MainTex", new Vector2(1f, 0f));
-                    }
-                    _renderer.sharedMaterial = _runtimeMat;
-                }
+                _originalMaterial = _renderer.sharedMaterial;
             }
-            else if (_renderer.sharedMaterial != _runtimeMat)
+            if (_runtimeMat == null) return;
+            if (newTexture || newMaterial)
             {
-                _renderer.sharedMaterial = _runtimeMat;
+                if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
+                BindReflectionTexture("_BaseMap");
+                BindReflectionTexture("_MainTex");
             }
+            if (_renderer.sharedMaterial != _runtimeMat) _renderer.sharedMaterial = _runtimeMat;
+        }
+
+        private void BindReflectionTexture(string property)
+        {
+            if (!_runtimeMat.HasProperty(property)) return;
+            _runtimeMat.SetTexture(property, _renderTexture);
+            // Flip the reflected camera's horizontal axis into the glass mesh's UV space.
+            _runtimeMat.SetTextureScale(property, new Vector2(-1f, 1f));
+            _runtimeMat.SetTextureOffset(property, new Vector2(1f, 0f));
         }
 
         private void CleanupResources()
@@ -250,8 +260,11 @@ namespace HowToVibeCoder.Floor2
             }
             if (_runtimeMat != null)
             {
+                if (_renderer != null && _renderer.sharedMaterial == _runtimeMat)
+                    _renderer.sharedMaterial = _originalMaterial;
                 DestroyImmediateSafe(_runtimeMat);
                 _runtimeMat = null;
+                _originalMaterial = null;
             }
         }
 

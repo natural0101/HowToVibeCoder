@@ -57,7 +57,8 @@ namespace HowToVibeCoder.Floor2
                 if (EntranceLight) { EntranceLight.enabled = BossActive; EntranceLight.intensity = LightIntensity; }
                 return;
             }
-            if (!player || player != PlayerFPSController.Instance || !shotCamera) { RestoreControl(); return; }
+            if (!player || player != PlayerFPSController.Instance || !shotCamera || !CameraStart || !CameraEnd || !LookTarget)
+            { RestoreControl(); return; }
             // Screen callbacks may reveal the viewmodel even while its controller is held.
             player.enabled = false;
             if (weapon) { weapon.enabled = false; if (weapon.ViewmodelAnchor) weapon.ViewmodelAnchor.gameObject.SetActive(false); }
@@ -71,8 +72,14 @@ namespace HowToVibeCoder.Floor2
             if (g.CurrentScreen != GameScreen.Playing) return;
             float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(1f - Remaining / Duration));
             shotCamera.transform.position = Vector3.Lerp(CameraStart.position, CameraEnd.position, t);
-            shotCamera.transform.rotation = Quaternion.LookRotation(LookTarget.position - shotCamera.transform.position, Vector3.up);
-            shotCamera.fieldOfView = ShotFov;
+            Vector3 sightline = LookTarget.position - shotCamera.transform.position;
+            if (sightline.sqrMagnitude > .0001f) shotCamera.transform.rotation = Quaternion.LookRotation(sightline);
+            // Keep the authored horizontal composition on narrower displays without cropping at 16:9.
+            const float referenceAspect = 16f / 9f;
+            float aspect = shotCamera.aspect;
+            shotCamera.fieldOfView = aspect > 0f && aspect < referenceAspect
+                ? Camera.HorizontalToVerticalFieldOfView(Camera.VerticalToHorizontalFieldOfView(ShotFov, referenceAspect), aspect)
+                : ShotFov;
             if (EntranceLight) { EntranceLight.enabled = true; EntranceLight.intensity = LightIntensity * Mathf.Clamp01((Duration - Remaining) / .4f); }
         }
 

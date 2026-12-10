@@ -88,10 +88,20 @@ namespace HowToVibeCoder.Floor2
             float t = Mathf.SmoothStep(0, 1, elapsed / 1.2f);
             visual.localPosition = Vector3.Lerp(fallPosition, restPosition, t);
             visual.localRotation = Quaternion.Slerp(fallRotation, restRotation * Quaternion.Euler(76, 0, 0), t);
-            // Keep the powered-down model above its actual floor throughout the fall.
+            // Ground the solid model, not transient trails or particle bounds.
             float lowest = float.PositiveInfinity;
-            foreach (var r in blocks) if (r.Key && r.Key.enabled && r.Key.gameObject.activeInHierarchy) lowest = Mathf.Min(lowest, r.Key.bounds.min.y);
-            if (!float.IsInfinity(lowest)) visual.position += Vector3.up * (owner.position.y + .025f - lowest);
+            foreach (var renderer in blocks.Keys)
+            {
+                if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                if (renderer is MeshRenderer || renderer is SkinnedMeshRenderer)
+                    lowest = Mathf.Min(lowest, renderer.bounds.min.y);
+            }
+            if (!float.IsInfinity(lowest))
+            {
+                float correction = owner.position.y + .025f - lowest;
+                // A hovering boss descends over the shot, but must never sink below the floor.
+                visual.position += Vector3.up * (correction < 0f ? correction * t : correction);
+            }
         }
     }
 }

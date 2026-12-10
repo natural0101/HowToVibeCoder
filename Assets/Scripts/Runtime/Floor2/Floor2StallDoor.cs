@@ -17,6 +17,7 @@ namespace HowToVibeCoder.Floor2
         [SerializeField] private float swingSpeed = 7.5f;
 
         private float _currentYaw;
+        private float _yawVelocity;
 
         public bool IsOpen => isOpen;
 
@@ -26,14 +27,18 @@ namespace HowToVibeCoder.Floor2
             closedYaw = 0f;
             openYaw = openAngleDeg;
             isOpen = startOpen;
-            _currentYaw = isOpen ? openYaw : closedYaw;
-            if (pivot != null)
-                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
+            SnapToTarget();
         }
 
         private void Awake()
         {
             if (pivot == null) pivot = transform.parent;
+            SnapToTarget();
+        }
+
+        private void SnapToTarget()
+        {
+            _yawVelocity = 0f;
             _currentYaw = isOpen ? openYaw : closedYaw;
             if (pivot != null)
                 pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
@@ -41,13 +46,15 @@ namespace HowToVibeCoder.Floor2
 
         private void Update()
         {
-            if (pivot == null) return;
+            if (pivot == null || Time.deltaTime <= 0f) return;
             float target = isOpen ? openYaw : closedYaw;
-            if (Mathf.Abs(_currentYaw - target) > 0.05f)
-            {
-                _currentYaw = Mathf.Lerp(_currentYaw, target, 1f - Mathf.Exp(-swingSpeed * Time.deltaTime));
+            if (_currentYaw == target && _yawVelocity == 0f) return;
+
+            _currentYaw = Mathf.SmoothDamp(_currentYaw, target, ref _yawVelocity, 1f / Mathf.Max(0.01f, swingSpeed));
+            if (Mathf.Abs(_currentYaw - target) < 0.05f && Mathf.Abs(_yawVelocity) < 1f)
+                SnapToTarget();
+            else
                 pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
-            }
         }
 
         public bool CanInteract()
@@ -68,11 +75,8 @@ namespace HowToVibeCoder.Floor2
             if (!CanInteract()) return;
             isOpen = !isOpen;
             StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.55f, isOpen ? 1.05f : 0.85f);
-            if (!Application.isPlaying && pivot != null)
-            {
-                _currentYaw = isOpen ? openYaw : closedYaw;
-                pivot.localRotation = Quaternion.Euler(0f, _currentYaw, 0f);
-            }
+            if (!Application.isPlaying)
+                SnapToTarget();
         }
     }
 }
