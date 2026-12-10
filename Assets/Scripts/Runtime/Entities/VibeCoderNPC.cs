@@ -187,6 +187,15 @@ namespace HowToVibeCoder.Entities
         private bool _isMovingThisFrame;
         private Animation _aaaAnimation;
         private string _lastAaaClipKeyword;
+        private bool _deskBonesCached;
+        private Transform _deskLeftHand, _deskRightHand, _deskLeftFoot, _deskRightFoot;
+
+        // A typing burst, followed by a pause to read the monitor. Stagger neighbouring desks.
+        private float DeskReviewWeight()
+        {
+            float cycle = Mathf.Repeat(Time.time + NetId * 1.73f, 6.4f);
+            return Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(cycle - 4.8f) / 1.35f);
+        }
 
         private static readonly string[] ProjectileAssets =
         {
@@ -684,6 +693,10 @@ namespace HowToVibeCoder.Entities
         private void LateUpdate()
         {
             OrientBadgeToCamera();
+            var gsm = GameStateManager.Instance;
+            if (State == CoderAIState.SeatedAtDesk && _pelvisPivot == null && VisualRoot != null &&
+                gsm != null && gsm.CurrentFloor == 1 && gsm.CurrentScreen == GameScreen.Playing)
+                ApplyDeskPose();
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
                 (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
             {
@@ -692,6 +705,45 @@ namespace HowToVibeCoder.Entities
                 _throwCue.Aim(transform, origin, origin + direction * 1.25f, 1f - _throwWindupTimer / _throwWindupDuration);
             }
             else _throwCue.Hide();
+        }
+
+        private void ApplyDeskPose()
+        {
+            float review = DeskReviewWeight();
+            float tap = IsSlacking ? 0f : Mathf.Sin(Time.time * 17f + NetId) * (1f - review);
+            VisualRoot.localPosition = Vector3.down * 0.35f;
+            VisualRoot.localRotation = Quaternion.Euler(IsSlacking ? -6f : 5f - 7f * review,
+                IsSlacking ? 4f : 5f * review, 0f);
+
+            // Both production rigs have a standing idle but no seated clip. Pose their limbs
+            // after legacy Animation samples, keeping the authored hands, fingers and face.
+            if (!_deskBonesCached)
+            {
+                _deskLeftHand = FindPart(VisualRoot, "hand_l");
+                _deskRightHand = FindPart(VisualRoot, "hand_r");
+                _deskLeftFoot = FindPart(VisualRoot, "foot_l");
+                _deskRightFoot = FindPart(VisualRoot, "foot_r");
+                _deskBonesCached = true;
+            }
+            Vector3 forward = transform.forward;
+            Vector3 down = Vector3.down;
+            AimDeskLimb(_deskLeftFoot, forward + down * 0.17f, down);
+            AimDeskLimb(_deskRightFoot, forward + down * 0.17f, down);
+            Vector3 elbow = down + forward * 0.55f;
+            AimDeskLimb(_deskLeftHand, elbow, forward + down * (0.25f + 0.10f * tap));
+            Vector3 mouse = transform.right * (0.38f * review);
+            Vector3 rightReach = IsSlacking ? Vector3.up + forward * 0.35f
+                : forward + mouse + down * (0.25f - 0.10f * tap);
+            AimDeskLimb(_deskRightHand, elbow, rightReach);
+        }
+
+        private static void AimDeskLimb(Transform tip, Vector3 upperDirection, Vector3 lowerDirection)
+        {
+            if (tip == null || tip.parent == null || tip.parent.parent == null) return;
+            Transform middle = tip.parent;
+            Transform upper = middle.parent;
+            upper.rotation = Quaternion.FromToRotation(middle.position - upper.position, upperDirection) * upper.rotation;
+            middle.rotation = Quaternion.FromToRotation(tip.position - middle.position, lowerDirection) * middle.rotation;
         }
 
         private void BuildVisualModel()
@@ -1089,14 +1141,16 @@ namespace HowToVibeCoder.Entities
 
             if (State == CoderAIState.SeatedAtDesk)
             {
+                float review = GameStateManager.Instance != null && GameStateManager.Instance.CurrentFloor == 1
+                    ? DeskReviewWeight() : 0f;
                 _pelvisPivot.localPosition = Vector3.Lerp(_pelvisPivot.localPosition, new Vector3(0f, 0.54f, 0f), blend);
-                BlendPart(_torsoPart, Quaternion.Euler(IsSlacking ? -22f : 10f, 0f, 0f), blend);
-                BlendPart(_headPart, Quaternion.Euler(IsSlacking ? -8f : 10f, Mathf.Sin(Time.time * 1.4f + SpeciesIndex) * 6f, 0f), blend);
+                BlendPart(_torsoPart, Quaternion.Euler(IsSlacking ? -22f : 10f - 7f * review, 0f, 0f), blend);
+                BlendPart(_headPart, Quaternion.Euler(IsSlacking ? -8f : 10f - 12f * review, Mathf.Sin(Time.time * 1.4f + SpeciesIndex) * 6f, 0f), blend);
                 BlendPart(_thighL, Quaternion.Euler(-85f, 0f, 0f), blend);
                 BlendPart(_shinL, Quaternion.Euler(85f, 0f, 0f), blend);
                 BlendPart(_thighR, Quaternion.Euler(-85f, 0f, 0f), blend);
                 BlendPart(_shinR, Quaternion.Euler(85f, 0f, 0f), blend);
-                float typeWave = IsSlacking ? 0f : Mathf.Sin(Time.time * 14f + SpeciesIndex) * 9f;
+                float typeWave = IsSlacking ? 0f : Mathf.Sin(Time.time * 14f + SpeciesIndex) * 9f * (1f - review);
                 BlendPart(_upperArmL, Quaternion.Euler(-48f + typeWave, 0f, -8f), blend);
                 BlendPart(_forearmL, Quaternion.Euler(-52f - typeWave, 0f, 0f), blend);
                 BlendPart(_upperArmR, Quaternion.Euler(IsSlacking ? -100f : -48f - typeWave, 0f, IsSlacking ? Mathf.Sin(Time.time*4f)*20f : 8f), blend);
@@ -1614,7 +1668,7 @@ namespace HowToVibeCoder.Entities
                 GameStateManager.Instance.SlackingCount++;
                 UpdateBadgeContent("ЗАЛИПАЕТ В ТВИТТЕРЕ!", "DOOMSCROLLING TWITTER!", new Color(1f, .65f, .08f));
             }
-            if (_pelvisPivot == null && VisualRoot != null)
+            if (_pelvisPivot == null && VisualRoot != null && GameStateManager.Instance.CurrentFloor != 1)
             {
                 VisualRoot.localPosition = new Vector3(0f, -0.35f + Mathf.Sin(Time.time * 9f) * 0.025f, 0f);
                 VisualRoot.localRotation = Quaternion.identity;

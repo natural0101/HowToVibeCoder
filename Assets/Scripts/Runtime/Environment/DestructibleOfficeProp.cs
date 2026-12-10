@@ -62,19 +62,38 @@ namespace HowToVibeCoder.EnvironmentFX
             body.AddTorque(Random.onUnitSphere*5,ForceMode.VelocityChange);
             CancelInvoke(nameof(Settle));
             Invoke(nameof(Settle),6);
-            if (Electronic && !fried)
+            bool losesPower = Electronic && !fried;
+            bool firstFloor = gameObject.scene.name == "Floor1_Entropic";
+            if (losesPower)
             {
                 fried=true;
                 var block=new MaterialPropertyBlock();
                 foreach(var r in GetComponentsInChildren<MeshRenderer>())
                 {
+                    if (firstFloor && name.Contains("monitor"))
+                    {
+                        // The OLED and its metal housing share a mesh, not a material slot.
+                        var slots = r.sharedMaterials;
+                        for (int i = 0; i < slots.Length; i++)
+                        {
+                            if (!slots[i] || !slots[i].name.StartsWith("Screen_", System.StringComparison.OrdinalIgnoreCase)) continue;
+                            r.GetPropertyBlock(block, i);
+                            block.SetColor("_EmissionColor", Color.black);
+                            block.SetColor("emissiveFactor", Color.black);
+                            block.SetColor("_BaseColor", Color.black);
+                            block.SetColor("baseColorFactor", Color.black);
+                            r.SetPropertyBlock(block, i);
+                        }
+                        continue;
+                    }
                     r.GetPropertyBlock(block);
                     block.SetColor("_EmissionColor",Color.black);
+                    if (firstFloor) block.SetColor("emissiveFactor", Color.black);
                     if(name.Contains("monitor")) block.SetColor("_BaseColor",new Color(.15f,.16f,.18f));
                     r.SetPropertyBlock(block);
                 }
             }
-            BossOrdnance.PropImpact(point,Electronic);
+            BossOrdnance.PropImpact(point,firstFloor ? losesPower : Electronic);
         }
 
         void Settle()

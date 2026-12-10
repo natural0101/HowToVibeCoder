@@ -36,7 +36,8 @@ namespace HowToVibeCoder.EnvironmentFX
             {
                 var audio = HowToVibeCoder.Audio.StudioAudioSystem.Instance;
                 audio?.PlaySfxAtPoint("glass_break", hitPt, 0.60f, UnityEngine.Random.Range(1.25f, 1.42f));
-                CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPt, -hitDir, hitDir);
+                var pane = Intact ? Intact.GetComponentInChildren<Renderer>() : GetComponentInChildren<Renderer>();
+                EmitGlints(hitPt, -hitDir, pane ? pane.sharedMaterial : null, false);
                 return true;
             }
 
@@ -81,17 +82,19 @@ namespace HowToVibeCoder.EnvironmentFX
                     dynamicShardCount++;
                     var shard = mesh.transform;
                     shard.SetParent(null, true);
-                    shard.localScale *= 1.18f;
                     var hull = shard.gameObject.AddComponent<MeshCollider>();
                     hull.sharedMesh = mesh.sharedMesh;
                     hull.convex = true;
                     var body = shard.gameObject.AddComponent<Rigidbody>();
                     body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-                    var outward = (shard.position - hitWorldPoint).normalized;
+                    Vector3 offset = shard.position - hitWorldPoint;
+                    var outward = offset.normalized;
                     if (outward.sqrMagnitude < 0.001f) outward = dir;
+                    // The impact punches through locally; the far edge falls close to the frame.
+                    float shardImpulse = impulse * Mathf.Lerp(1f, 0.23f, Mathf.InverseLerp(0.12f, 1.6f, offset.magnitude));
                     Vector3 scatter = outward * 0.75f + dir * 1.15f + Vector3.up * UnityEngine.Random.Range(0.18f, 0.55f);
-                    body.AddForce(scatter * impulse, ForceMode.VelocityChange);
-                    body.AddTorque(UnityEngine.Random.insideUnitSphere * (impulse * 3.2f), ForceMode.VelocityChange);
+                    body.AddForce(scatter * shardImpulse, ForceMode.VelocityChange);
+                    body.AddTorque(UnityEngine.Random.insideUnitSphere * (shardImpulse * 3.2f), ForceMode.VelocityChange);
                     if (Application.isPlaying)
                     {
                         Destroy(shard.gameObject, 8f);
@@ -114,29 +117,35 @@ namespace HowToVibeCoder.EnvironmentFX
             }
 
             CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitWorldPoint, -dir, dir);
+            EmitGlints(hitWorldPoint, dir, glassMat, true);
+        }
 
+        private static void EmitGlints(Vector3 point, Vector3 direction, Material glassMat, bool shattered)
+        {
             var burst = new GameObject("Glass glints").AddComponent<ParticleSystem>();
-            burst.transform.position = hitWorldPoint;
+            burst.transform.SetPositionAndRotation(point, Quaternion.FromToRotation(Vector3.forward, direction));
             burst.Stop();
             var main = burst.main;
             main.loop = false;
+            main.duration = 0.1f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.72f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.016f, 0.048f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(2.6f, 7.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, shattered ? 5.4f : 2.1f);
             main.gravityModifier = 1.15f;
             main.stopAction = ParticleSystemStopAction.Destroy;
             var emission = burst.emission;
             emission.enabled = false;
             var shape = burst.shape;
             shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.22f;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = shattered ? 48f : 28f;
+            shape.radius = shattered ? 0.10f : 0.015f;
             if (glassMat != null)
             {
                 burst.GetComponent<ParticleSystemRenderer>().sharedMaterial = glassMat;
             }
             burst.Play();
-            burst.Emit(95);
+            burst.Emit(shattered ? 24 : 6);
         }
 
         private void SpawnProceduralGlassShards(Vector3 hitWorldPoint, Vector3 dir, float impulse, Material glassMat)
