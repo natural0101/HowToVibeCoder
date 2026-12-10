@@ -447,23 +447,13 @@ namespace HowToVibeCoder.Editor
             var keys=new[]{new Vector3(-13,0,10),new Vector3(13,0,-4)};
             for(int i=0;i<2;i++){Place("f4_biometric_reader",keys[i],180,collision:true);S4(Floor4StationKind.BiometricKey,"Biometric_"+i,keys[i]+Vector3.forward*.3f,i);}
             S4(Floor4StationKind.Polygraph,"Polygraph",new Vector3(-15,0,-7));
-            Vector3[] lasers={new Vector3(-7,0,8),new Vector3(7,0,2),new Vector3(0,0,-8)};
-            // Particles/Unlit reads the LineRenderer's vertex tint, without borrowing light or
-            // exposure from the corridor. Amber is warning; red is the damaging phase.
-            var laserMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/SecurityLaser.asset");
-            if(!laserMaterial)throw new FileNotFoundException("Missing the SecurityLaser beam material.");
-            for(int i=0;i<3;i++)
-            {
-                var p=lasers[i];Place("f4_laser_emitter",p+Vector3.left*2,90,collision:true);Place("f4_laser_emitter",p+Vector3.right*2,270,collision:true);
-                Place("f4_biometric_reader",p+new Vector3(-2.4f,0,1.2f),180,collision:true);S4(Floor4StationKind.LaserNode,"LaserNode_"+i,p+new Vector3(-2.4f,0,1.5f),i);
-                for(int j=0;j<3;j++)
-                {
-                    var h=Anchor("F4_LaserBeam_"+i+"_"+j,p).gameObject.AddComponent<F4LaserHazard>();h.Index=i;
-                    h.BeamStart=Anchor("BeamStart",p+new Vector3(-2,.4f+j*.55f,0),h.transform);h.BeamEnd=Anchor("BeamEnd",p+new Vector3(2,.4f+j*.55f,0),h.transform);
-                    var line=h.gameObject.AddComponent<LineRenderer>();line.positionCount=2;line.startWidth=line.endWidth=.025f;line.useWorldSpace=true;
-                    line.sharedMaterial=laserMaterial;h.Line=line;
-                }
-            }
+            // Both side doors run from z=8 to z=12 between wall cassettes. The lower
+            // east gap is crossed by the arena glazing at z=-3.5; it is not a gate site.
+            var finishes = new LaserGateFinishes();
+            BuildLaserGate(0, new Vector3(-7, 0, 10), -90f, 2f, finishes);
+            BuildLaserGate(1, new Vector3(7, 0, 10), 90f, 2f, finishes);
+            // Inside faces of the central portal rib, not its outer bounding box.
+            BuildLaserGate(2, new Vector3(0, 0, -8), 0f, 2.051f, finishes);
             Place("f4_contract_lectern",new Vector3(0,0,-6),180,collision:true);S4(Floor4StationKind.BossStart,"BossStart",new Vector3(0,0,-5.5f));
             foreach(int side in new[]{-1,1})
             {
@@ -489,6 +479,125 @@ namespace HowToVibeCoder.Editor
             }
             var d=new GameObject("F4_Gameplay").AddComponent<Floor4Director>();d.EntryAnchor=entry;d.Boss=boss;
             d.ExitPresentation=_lunExit;if(_lunExit)_lunExit.Director=d;
+        }
+
+        sealed class LaserGateFinishes
+        {
+            public readonly Material Casing = Load("Generated/FixGraphiteMetal.mat");
+            public readonly Material Trim = Load("Generated/FixBrushedSteel.mat");
+            public readonly Material Amber = Load("Generated/GroundHazardYellow.mat");
+            public readonly Material Glass = Load("Generated/ElevatorAlarmLens.mat");
+            public readonly Material Beam = Load("UpperFloors/SecurityLaser.asset");
+
+            static Material Load(string relativePath)
+            {
+                string path = "Assets/Materials/" + relativePath;
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!material) throw new FileNotFoundException(path);
+                return material;
+            }
+        }
+
+        static Renderer GatePart(Transform parent, string name, Vector3 center, Vector3 size,
+            Material material, PrimitiveType shape = PrimitiveType.Cube, float roll = 0f, bool animatedFinish = false)
+        {
+            var part = GameObject.CreatePrimitive(shape);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = center;
+            part.transform.localRotation = Quaternion.Euler(0, 0, roll);
+            // Unity's unit cylinder is two units high; size here denotes full dimensions.
+            if (shape == PrimitiveType.Cylinder) size.y *= .5f;
+            part.transform.localScale = size;
+            UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
+            var renderer = part.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            if (!animatedFinish) GameObjectUtility.SetStaticEditorFlags(part, StaticEditorFlags.BatchingStatic);
+            return renderer;
+        }
+
+        static Renderer[] BuildLaserPost(Transform gate, float jamb, bool emitter, LaserGateFinishes finish)
+        {
+            var post = new GameObject(emitter ? "EmitterHousing" : "ReceiverHousing").transform;
+            post.SetParent(gate, false);
+            post.localPosition = Vector3.right * jamb;
+            post.localRotation = Quaternion.Euler(0, emitter ? 0f : 180f, 0);
+            // Local +X always points out of the jamb and into the opening.
+            var casing = GatePart(post, "ArmouredCase", new Vector3(.11f, .90f, 0),
+                new Vector3(.22f, 1.80f, .36f), finish.Casing);
+            casing.gameObject.AddComponent<BoxCollider>();
+            GatePart(post, "BaseShoe", new Vector3(.15f, .05f, 0), new Vector3(.30f, .10f, .40f), finish.Trim);
+            GatePart(post, "TopLip", new Vector3(.12f, 1.80f, 0), new Vector3(.24f, .055f, .38f), finish.Trim);
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int stripe = 0; stripe < 3; stripe++)
+                    GatePart(post, "HazardStripe", new Vector3(.11f, .66f + stripe * .075f, side * .181f),
+                        new Vector3(.19f, .034f, .006f), finish.Amber, roll: side * 32f);
+            }
+
+            // The folded tray bears against the jamb and feeds straight into the top lip.
+            GatePart(post, "TrayBack", new Vector3(.012f, 2.35f, 0), new Vector3(.028f, 1.10f, .15f), finish.Casing);
+            foreach (int side in new[] { -1, 1 })
+                GatePart(post, "TrayFlange", new Vector3(.036f, 2.35f, side * .069f),
+                    new Vector3(.072f, 1.10f, .012f), finish.Trim);
+            GatePart(post, "ArmouredConduit", new Vector3(.048f, 2.35f, 0), new Vector3(.047f, 1.10f, .047f),
+                finish.Trim, PrimitiveType.Cylinder);
+            GatePart(post, "JunctionBox", new Vector3(.049f, 2.95f, 0), new Vector3(.10f, .16f, .18f), finish.Casing);
+
+            var lenses = new Renderer[3];
+            for (int row = 0; row < lenses.Length; row++)
+            {
+                float height = .40f + row * .55f;
+                float depth = emitter ? .11f : .052f;
+                float diameter = emitter ? .185f : .24f;
+                GatePart(post, emitter ? "Muzzle" : "SensorBezel", new Vector3(.22f + depth * .5f, height, 0),
+                    new Vector3(diameter, depth, diameter), finish.Trim, PrimitiveType.Cylinder, 90f);
+                lenses[row] = GatePart(post, emitter ? "BeamStart" : "BeamEnd", new Vector3(.22f + depth, height, 0),
+                    new Vector3(.035f, diameter * .68f, diameter * .68f), finish.Glass, PrimitiveType.Sphere, animatedFinish: true);
+            }
+            return lenses;
+        }
+
+        static void BuildLaserGate(int index, Vector3 center, float yaw, float halfOpening, LaserGateFinishes finish)
+        {
+            var gate = Anchor("F4_LaserGate_" + index, center);
+            gate.rotation = Quaternion.Euler(0, yaw, 0);
+            var emitters = BuildLaserPost(gate, -halfOpening, true, finish);
+            var receivers = BuildLaserPost(gate, halfOpening, false, finish);
+
+            // Shallow, non-colliding floor insert. Both diffusers sit below the steel lips.
+            float span = 2f * halfOpening;
+            GatePart(gate, "ThresholdBed", Vector3.zero, new Vector3(span, .006f, .15f), finish.Casing);
+            foreach (int side in new[] { -1, 1 })
+            {
+                GatePart(gate, "ThresholdLip", new Vector3(0, .003f, side * .067f),
+                    new Vector3(span, .014f, .016f), finish.Trim);
+                GatePart(gate, "AmberDiffuser", new Vector3(0, .004f, side * .044f),
+                    new Vector3(span - .60f, .006f, .019f), finish.Amber);
+            }
+
+            var reader = center + new Vector3(-2.4f, 0, 1.2f);
+            Place("f4_biometric_reader", reader, 180, collision: true);
+            S4(Floor4StationKind.LaserNode, "LaserNode_" + index, reader + Vector3.forward * .3f, index);
+            for (int row = 0; row < emitters.Length; row++)
+            {
+                var beam = Anchor("F4_LaserBeam_" + index + "_" + row, center, gate).gameObject;
+                var hazard = beam.AddComponent<F4LaserHazard>();
+                hazard.Index = index;
+                hazard.EmitterLens = emitters[row];
+                hazard.ReceiverLens = receivers[row];
+                hazard.BeamStart = emitters[row].transform;
+                hazard.BeamEnd = receivers[row].transform;
+                var line = beam.AddComponent<LineRenderer>();
+                line.useWorldSpace = true;
+                line.positionCount = 2;
+                line.SetPosition(0, hazard.BeamStart.position);
+                line.SetPosition(1, hazard.BeamEnd.position);
+                line.startWidth = line.endWidth = .025f;
+                line.sharedMaterial = finish.Beam;
+                line.enabled = false;
+                hazard.Line = line;
+            }
         }
 
         static void Systems()
