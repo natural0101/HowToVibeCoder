@@ -44,7 +44,16 @@ namespace HowToVibeCoder.Entities
         private BoxCollider _collider;
 
         private int _damageStage; // 0 = pristine, 1 = cracked (<70%), 2 = critical (<35%)
+        private const float HitKickDuration = 0.18f;
+        private const float StripWidth = 2.22f;
         private float _hitShakeTimer;
+        private Vector3 _kickDirection;
+        private Color _stripEmission;
+        private static readonly int StripEmissionId = Shader.PropertyToID("_EmissionColor");
+        private static readonly Color HealthyStrip = new Color(1.6f, 0.92f, 0.28f);
+        private static readonly Color DamagedStrip = new Color(2.2f, 0.52f, 0.1f);
+        private static readonly Color CriticalStrip = new Color(2.5f, 0.12f, 0.06f);
+        private static readonly Color SlamStrip = new Color(3.2f, 2.1f, 0.8f);
         private float _tiltAngle;
         private Vector3 _tiltAxis = Vector3.right;
         private float _smokeTickTimer;
@@ -97,8 +106,9 @@ namespace HowToVibeCoder.Entities
 
             _walnutMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(74, 48, 34, 255), 0.08f, 0.38f);
             _steelMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(44, 48, 56, 255), 0.78f, 0.62f);
+            _stripEmission = HealthyStrip;
             _ledStripMat = RuntimeModelLoader.CreateUrpLitMaterial(
-                new Color32(235, 168, 74, 255), 0.25f, 0.85f, new Color(1.6f, 0.92f, 0.28f));
+                new Color32(235, 168, 74, 255), 0.25f, 0.85f, _stripEmission);
 
             // Smoked architectural privacy glass
             _glassMat = new Material(RuntimeModelLoader.UrpLitShader);
@@ -141,7 +151,7 @@ namespace HowToVibeCoder.Entities
             _glassPanel = CreatePart(_visualPivot, "SmokedGlassUpper", new Vector3(0f, 1.35f, 0f), new Vector3(2.18f, 0.34f, 0.05f), _glassMat);
 
             // 6. Subtle executive LED accent strip
-            var led = CreatePart(_visualPivot, "LedAccentStrip", new Vector3(0f, 1.11f, 0f), new Vector3(2.22f, 0.025f, 0.37f), _ledStripMat);
+            var led = CreatePart(_visualPivot, "LedAccentStrip", new Vector3(0f, 1.10f, 0f), new Vector3(StripWidth, 0.04f, 0.408f), _ledStripMat);
             _ledStripRenderer = led.GetComponent<Renderer>();
 
             // 7. Hidden damage crack / scorch plates activated at Stage 1 & 2
@@ -182,28 +192,16 @@ namespace HowToVibeCoder.Entities
             if (_hitShakeTimer > 0f)
             {
                 _hitShakeTimer = Mathf.Max(0f, _hitShakeTimer - dt);
-                float shake = (_hitShakeTimer / 0.18f) * 0.045f;
-                _visualPivot.localPosition = new Vector3(
-                    Mathf.Sin(Time.time * 75f) * shake,
-                    0f,
-                    Mathf.Cos(Time.time * 68f) * shake);
-            }
-            else if (_visualPivot.localPosition.sqrMagnitude > 0.00001f)
-            {
-                _visualPivot.localPosition = Vector3.zero;
+                float kick = _hitShakeTimer / HitKickDuration;
+                _visualPivot.localPosition = _kickDirection * (0.055f * kick * kick);
             }
 
             Quaternion targetTilt = Quaternion.AngleAxis(_tiltAngle, _tiltAxis);
             _visualPivot.localRotation = Quaternion.Slerp(_visualPivot.localRotation, targetTilt, 1f - Mathf.Exp(-10f * dt));
+            UpdateStripSignal();
 
             if (_damageStage >= 2)
             {
-                // Critical cover flickers red LED & emits occasional sparks
-                if (_ledStripMat != null && _ledStripMat.HasProperty("_EmissionColor"))
-                {
-                    float flicker = 0.5f + 0.5f * Mathf.Sin(Time.time * 28f);
-                    _ledStripMat.SetColor("_EmissionColor", new Color(2.6f, 0.24f, 0.10f) * flicker);
-                }
                 _smokeTickTimer -= dt;
                 if (_smokeTickTimer <= 0f)
                 {
@@ -212,6 +210,26 @@ namespace HowToVibeCoder.Entities
                         transform.position + Vector3.up * 0.95f + transform.right * UnityEngine.Random.Range(-0.7f, 0.7f),
                         Vector3.up, 6, new Color(1f, 0.52f, 0.16f));
                 }
+            }
+        }
+
+        private void UpdateStripSignal()
+        {
+            Color emission = _damageStage == 0 ? HealthyStrip : DamagedStrip;
+            if (_damageStage == 2)
+            {
+                // Slow heartbeat keeps the red rail readable between peaks.
+                float beat = Mathf.Clamp01(1f - Mathf.Repeat(Time.time, 0.8f) / 0.22f);
+                emission = CriticalStrip * (0.65f + 0.55f * beat);
+            }
+            var boss = ElevatorBossController.Instance;
+            float warning = boss ? boss.CoverSlamWarning(transform.position) : 0f;
+            float flash = Mathf.Max(warning, _hitShakeTimer / HitKickDuration);
+            emission = Color.Lerp(emission, SlamStrip, flash);
+            if (_ledStripMat && emission != _stripEmission)
+            {
+                _ledStripMat.SetColor(StripEmissionId, emission);
+                _stripEmission = emission;
             }
         }
 
@@ -230,18 +248,28 @@ namespace HowToVibeCoder.Entities
 
             float dmg = Mathf.Max(1f, info.Amount * mult);
             Hp = Mathf.Max(0f, Hp - dmg);
-            _hitShakeTimer = 0.18f;
+            _hitShakeTimer = HitKickDuration;
 
             Vector3 hitPos = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : (transform.position + Vector3.up * 0.9f);
             Vector3 hitDir = info.HitDirection.sqrMagnitude > 0.01f ? info.HitDirection.normalized : transform.forward;
 
             // Tilt slightly away from the incoming blast/shot
             Vector3 localDir = transform.InverseTransformDirection(hitDir);
+            _kickDirection = Vector3.ProjectOnPlane(localDir, Vector3.up).normalized;
+            if (_visualPivot) _visualPivot.localPosition = _kickDirection * 0.055f;
             _tiltAxis = localDir.z >= 0f ? Vector3.right : Vector3.left;
 
             CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPos, -hitDir, 12, new Color(1f, 0.68f, 0.28f));
 
             float frac = Hp / Mathf.Max(1f, MaxHp);
+            if (_ledStripRenderer)
+            {
+                // Length encodes remaining cover even without colour or bloom.
+                var strip = _ledStripRenderer.transform;
+                Vector3 scale = strip.localScale;
+                scale.x = StripWidth * Mathf.Lerp(0.18f, 1f, frac);
+                strip.localScale = scale;
+            }
             if (_damageStage < 1 && frac <= 0.70f)
             {
                 _damageStage = 1;
@@ -252,10 +280,6 @@ namespace HowToVibeCoder.Entities
                     // Upper smoked glass shatters on first heavy damage threshold
                     SpawnGlassShards(_glassPanel.transform.position, hitDir);
                     _glassPanel.SetActive(false);
-                }
-                if (_ledStripMat != null && _ledStripMat.HasProperty("_EmissionColor"))
-                {
-                    _ledStripMat.SetColor("_EmissionColor", new Color(2.2f, 0.65f, 0.12f));
                 }
                 StudioAudioSystem.Instance?.PlaySfxAtPoint("galley_whack", hitPos, 0.85f, 1.18f);
             }
@@ -272,6 +296,7 @@ namespace HowToVibeCoder.Entities
             {
                 ShatterImmediate(hitDir);
             }
+            else UpdateStripSignal();
 
             return true;
         }

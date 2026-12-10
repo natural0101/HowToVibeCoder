@@ -68,6 +68,8 @@ namespace HowToVibeCoder.Entities
 
         private float _attackCooldown;
         private float _shieldArcCooldown;
+        private int _lastHitBurstFrame = -1;
+        private float _nextPuddleBurstTime;
         private float _doorOpenT;
         private Vector3 _chargeDir;
         private readonly RaycastHit[] _movementHits = new RaycastHit[48];
@@ -88,6 +90,8 @@ namespace HowToVibeCoder.Entities
         private bool _isLeapingSlam;
         private float _slamElapsed;
         private const float SlamLeapDuration = 0.62f;
+        private const float SlamCoverRadius = 5.8f;
+        private float SlamWaveRadius => Phase >= 3 ? 12.6f : 11.2f;
         private readonly List<Vector3> _coopAimTargets = new List<Vector3>(4);
 
         private Vector3 _leftDoorClosedPos;
@@ -107,6 +111,11 @@ namespace HowToVibeCoder.Entities
         private Transform _thighR;
         private Transform _shinR;
         private Light _crimsonEyeLight;
+        private readonly List<(Renderer skin, int slot)> _reactorSlots = new();
+        private MaterialPropertyBlock _reactorProperties;
+        private Color _appliedReactorColor;
+        private static readonly Color ReactorIdle = new Color(.01f, 9f, .16f);
+        private static readonly int ReactorEmission = Shader.PropertyToID("emissiveFactor");
         private VolumetricLightningVFX _shieldArcA;
         private VolumetricLightningVFX _shieldArcB;
         private Material _shieldMat;
@@ -225,15 +234,22 @@ namespace HowToVibeCoder.Entities
                     }
                     AaaGlbMeshFixer.FixWindingAndMaterials(aaaBoss, "f1_boss_ai_agent_v01");
                     // The installed glTFast shader imports the emission color but drops KHR_materials_emissive_strength.
+                    _reactorSlots.Clear();
+                    _appliedReactorColor = Color.clear;
                     foreach (var skin in aaaBoss.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    foreach (var material in skin.sharedMaterials)
                     {
-                        if (!material || !material.HasProperty("emissiveFactor")) continue;
-                        if (material.name.StartsWith("Visor", StringComparison.Ordinal))
-                            material.SetColor("emissiveFactor", new Color(16f, .055f, .09f));
-                        else if (material.name.StartsWith("Reactor", StringComparison.Ordinal))
-                            material.SetColor("emissiveFactor", new Color(.01f, 9f, .16f));
+                        var materials = skin.sharedMaterials;
+                        for (int slot = 0; slot < materials.Length; slot++)
+                        {
+                            var material = materials[slot];
+                            if (!material || !material.HasProperty(ReactorEmission)) continue;
+                            if (material.name.StartsWith("Visor", StringComparison.Ordinal))
+                                material.SetColor(ReactorEmission, new Color(16f, .055f, .09f));
+                            else if (material.name.StartsWith("Reactor", StringComparison.Ordinal))
+                                _reactorSlots.Add((skin, slot));
+                        }
                     }
+                    SetReactorGlow(ReactorIdle);
                     if (Application.isPlaying)
                     {
                         AaaGlbMeshFixer.EnsureAnimationPlaying(aaaBoss, "combat|idle|ready|stand", 0.35f);
@@ -937,6 +953,11 @@ namespace HowToVibeCoder.Entities
                 Vector3 start = transform.position + Vector3.up * .09f;
                 _chargeCue.Aim(transform, start, start + _chargeDir * 6f, 1f - _chargeWindup / ChargeWarningSeconds);
             }
+            else if (State == ElevatorBossState.Combat && _isLeapingSlam)
+            {
+                var center = new Vector3(transform.position.x, .14f, transform.position.z);
+                _chargeCue.RadiusAt(transform, center, SlamWaveRadius, Mathf.Clamp01(_slamElapsed / SlamLeapDuration));
+            }
             else _chargeCue.Hide();
             if (PortalAlarms == null) return;
             bool lit = State == ElevatorBossState.IntroSpeech || IsInCombat || State == ElevatorBossState.Dying;
@@ -947,21 +968,48 @@ namespace HowToVibeCoder.Entities
                 spot.transform.Rotate(Vector3.up, 110f * Time.deltaTime, Space.World);
         }
 
+        private void SetReactorGlow(Color emission)
+        {
+            if (_appliedReactorColor == emission) return;
+            _appliedReactorColor = emission;
+            foreach (var (skin, slot) in _reactorSlots)
+            {
+                if (!skin) continue;
+                _reactorProperties ??= new MaterialPropertyBlock();
+                skin.GetPropertyBlock(_reactorProperties, slot);
+                _reactorProperties.SetColor(ReactorEmission, emission);
+                skin.SetPropertyBlock(_reactorProperties, slot);
+            }
+        }
+
         private void UpdateBossArticulation(float dt)
         {
             _animClock += dt;
+            bool staggered = State == ElevatorBossState.StunnedWallCrash;
+            bool coreOpen = staggered && ShieldHp <= .01f;
+            bool windingCharge = State == ElevatorBossState.Charging && _chargeWindup > 0f;
+            float warning = windingCharge ? 1f - _chargeWindup / ChargeWarningSeconds :
+                (State == ElevatorBossState.Combat && _isLeapingSlam ? _slamElapsed / SlamLeapDuration : -1f);
+            Color emission = ReactorIdle;
+            if (coreOpen)
+                emission = Color.Lerp(ReactorIdle, new Color(.65f, 10f, 12f), Mathf.Clamp01(StateTimer / .55f));
+            else if (staggered)
+                emission = new Color(2.4f, .34f, .02f);
+            else if (warning >= 0f)
+                emission = Color.Lerp(new Color(6f, .8f, .02f), new Color(12f, 6f, .45f), warning);
+            SetReactorGlow(emission);
             if (_crimsonEyeLight != null)
             {
-                float pulse = State == ElevatorBossState.StunnedWallCrash
-                    ? (0.4f + 0.6f * Mathf.Abs(Mathf.Sin(_animClock * 18f)))
-                    : (0.88f + 0.18f * Mathf.Sin(_animClock * 4.5f));
-                _crimsonEyeLight.intensity = (Phase >= 3 ? 0.58f : 0.38f) * pulse;
+                _crimsonEyeLight.color = coreOpen ? new Color(.12f, .84f, 1f) : new Color(1f, .16f, .12f);
+                _crimsonEyeLight.intensity = coreOpen ? Mathf.Lerp(.4f, 2f, Mathf.Clamp01(StateTimer / .55f)) :
+                    (warning >= 0f ? Mathf.Lerp(.8f, 2.6f, warning) : (Phase >= 3 ? .58f : .38f));
             }
 
             if (_aaaBossAnimation != null && _aaaBossAnimation.GetClipCount() > 0)
             {
                 string desiredKeyword = State switch
                 {
+                    ElevatorBossState.Charging when windingCharge => "ready|combat|idle",
                     ElevatorBossState.Charging => "run|charge|sprint|walk|combat|idle",
                     ElevatorBossState.StunnedWallCrash => "stun|hit|dizzy|idle",
                     ElevatorBossState.Dying => "death|die|hit|stun|idle",
@@ -984,6 +1032,7 @@ namespace HowToVibeCoder.Entities
             bool charging = State == ElevatorBossState.Charging;
             float strideFreq = charging ? 9.5f : 4.2f;
             float strideAmp = (State == ElevatorBossState.Combat || charging) ? (charging ? 26f : 14f) : 0f;
+            if (windingCharge) strideAmp = 0f;
             float s = Mathf.Sin(_animClock * strideFreq);
             float breath = Mathf.Sin(_animClock * 2.4f);
 
@@ -1140,6 +1189,15 @@ namespace HowToVibeCoder.Entities
                 1.8f);
         }
 
+        internal float CoverSlamWarning(Vector3 coverPosition)
+        {
+            if (!isActiveAndEnabled || State != ElevatorBossState.Combat || !_isLeapingSlam) return 0f;
+            Vector3 offset = coverPosition - transform.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude > SlamCoverRadius * SlamCoverRadius) return 0f;
+            return Mathf.Lerp(.25f, 1f, Mathf.Clamp01(_slamElapsed / SlamLeapDuration));
+        }
+
         private void TickShockwaveSlam(float dt)
         {
             _slamElapsed += dt;
@@ -1157,7 +1215,7 @@ namespace HowToVibeCoder.Entities
                 _attackCooldown = Phase >= 3 ? 1.85f : 2.35f;
 
                 Vector3 slamOrigin = new Vector3(p.x, 0.05f, p.z);
-                float maxRadius = Phase >= 3 ? 12.6f : 11.2f;
+                float maxRadius = SlamWaveRadius;
                 CombatJuiceVFX.Instance?.SpawnShockwaveRing(slamOrigin, maxRadius, 0.72f);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(slamOrigin + Vector3.up * 0.28f, 1.15f);
                 OfficePropChaos.TriggerBlast(slamOrigin, maxRadius + 1.2f, 14.0f);
@@ -1171,7 +1229,7 @@ namespace HowToVibeCoder.Entities
                     if (cov == null || cov.IsDestroyed) continue;
                     Vector3 toCov = cov.transform.position - slamOrigin;
                     toCov.y = 0f;
-                    if (toCov.magnitude <= 5.8f)
+                    if (toCov.sqrMagnitude <= SlamCoverRadius * SlamCoverRadius)
                     {
                         cov.ApplyDamage(new DamageInfo
                         {
@@ -1388,20 +1446,35 @@ namespace HowToVibeCoder.Entities
 
         private System.Collections.IEnumerator WarnSalvo(Vector3 aim)
         {
-            var origin=transform.position+Vector3.up*2.4f;
-            var sight=new GameObject("Missile lock").AddComponent<LineRenderer>();
-            _salvoSight=sight;
-            sight.sharedMaterial=AttackWindupCue.Material;
+            const float warningSeconds = .85f;
+            Vector3 origin = transform.position + Vector3.up * 2.4f;
+            // PlaythroughValidator reads the locked target from point 1 of this named line.
+            var sight = new GameObject("Missile lock").AddComponent<LineRenderer>();
+            _salvoSight = sight;
+            sight.sharedMaterial = AttackWindupCue.Material;
             sight.transform.SetParent(transform, true);
-            sight.useWorldSpace=true;
-            sight.SetPosition(0,origin); sight.SetPosition(1,aim);
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap",origin,.45f,1.7f);
-            for(float t=0;t<.85f;t+=Time.deltaTime)
+            sight.useWorldSpace = true;
+            sight.positionCount = 2;
+            sight.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sight.receiveShadows = false;
+            sight.SetPosition(0, origin);
+            sight.SetPosition(1, aim);
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("solder_zap", origin, .45f, 1.7f);
+            float elapsed = 0f;
+            while (State == ElevatorBossState.Combat)
             {
-                if(State!=ElevatorBossState.Combat) break;
-                sight.SetPosition(0,transform.position+Vector3.up*2.4f);
-                sight.startWidth=sight.endWidth=.032f+.055f*t;
-                sight.startColor=sight.endColor=new Color(1+t*3,.04f,.02f);
+                var game = GameStateManager.Instance;
+                if (!game || game.CurrentScreen == GameScreen.Playing)
+                {
+                    if (elapsed >= warningSeconds) break;
+                    float progress = Mathf.Clamp01(elapsed / warningSeconds);
+                    sight.SetPosition(0, transform.position + Vector3.up * 2.4f);
+                    sight.startWidth = Mathf.Lerp(.035f, .08f, progress);
+                    sight.endWidth = Mathf.Lerp(.10f, .035f, progress);
+                    sight.startColor = sight.endColor = Color.Lerp(new Color(1f, .23f, .04f),
+                        new Color(1f, .90f, .58f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1f, progress)));
+                    elapsed += Time.deltaTime;
+                }
                 yield return null;
             }
             Destroy(sight.gameObject);
@@ -1456,6 +1529,12 @@ namespace HowToVibeCoder.Entities
 
         private void EnterOverheatStun(float duration, string banner)
         {
+            if (_isLeapingSlam)
+            {
+                _isLeapingSlam = false;
+                transform.position = new Vector3(transform.position.x, .05f, transform.position.z);
+            }
+            CancelSalvoWarning();
             State = ElevatorBossState.StunnedWallCrash;
             StateTimer = duration;
             PlayerFPSController.Instance?.AddCameraShake(0.55f);
@@ -1469,17 +1548,21 @@ namespace HowToVibeCoder.Entities
             if (!IsInCombat) return false;
 
             float dmg = info.Amount;
+            bool showBurst = ShouldShowHitBurst(info);
             if (ShieldHp > 0.01f)
             {
                 float shieldMult = (info.Kind == DamageKind.Bullet || info.Kind == DamageKind.SolderingIron || info.Kind == DamageKind.Electric) ? 1.45f : 0.75f;
                 ShieldHp = Mathf.Max(0f, ShieldHp - dmg * shieldMult);
-                TriggerShieldHitRipple(info.HitPoint, 1f);
-                CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint,-info.HitDirection,12,Color.cyan);
+                if (showBurst)
+                {
+                    TriggerShieldHitRipple(info.HitPoint, 1f);
+                    CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan, spawnScorch: false);
+                    VolumetricLightningVFX.SpawnBossShieldArcs(transform.position + Vector3.up * 1.68f, 2.38f);
+                }
                 if (_shieldMat != null && _shieldMat.HasProperty(ShieldHealthPropId))
                 {
                     _shieldMat.SetFloat(ShieldHealthPropId, Mathf.Clamp01(ShieldHp / Mathf.Max(1f, MaxShieldHp)));
                 }
-                VolumetricLightningVFX.SpawnBossShieldArcs(transform.position + Vector3.up * 1.68f, 2.38f);
                 if (ShieldHp <= 0.01f)
                 {
                     StudioAudioSystem.Instance?.PlaySfx("solder_zap", 1f, 1.25f);
@@ -1496,12 +1579,15 @@ namespace HowToVibeCoder.Entities
                 return true;
             }
 
-            if (State == ElevatorBossState.StunnedWallCrash) dmg *= 2.0f;
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 7,
-                new Color(1f, .56f, .18f));
+            bool coreHit = State == ElevatorBossState.StunnedWallCrash;
+            if (coreHit) dmg *= 2.0f;
+            if (showBurst)
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, coreHit ? 14 : 7,
+                    coreHit ? new Color(.35f, .95f, 1f) : new Color(1f, .56f, .18f), spawnScorch: false);
             Hp = Mathf.Max(0f, Hp - dmg);
 
             // Check phase escalations (66% -> Phase 2, 33% -> Phase 3)
+            int previousPhase = Phase;
             float frac = Hp / Mathf.Max(1f, MaxHp);
             if (Phase == 1 && frac <= 0.66f)
             {
@@ -1531,6 +1617,29 @@ namespace HowToVibeCoder.Entities
                 State = ElevatorBossState.Dying;
                 StateTimer = MeltdownDuration;
             }
+            else if (Phase != previousPhase)
+            {
+                // Signal the new shield on the boss, not with a floor ring that reads as incoming damage.
+                Vector3 chest = transform.position + Vector3.up * 1.65f + transform.forward * .9f;
+                TriggerShieldHitRipple(chest, 1.5f);
+                CombatJuiceVFX.Instance?.SpawnImpactSparks(chest, Vector3.up, Phase == 3 ? 30 : 18,
+                    new Color(.3f, .82f, 1f), spawnScorch: false);
+            }
+            return true;
+        }
+
+        private bool ShouldShowHitBurst(DamageInfo info)
+        {
+            // Puddles tick every physics step. Never let them consume a player's hit cue.
+            if (info.Kind == DamageKind.Electric && !info.Instigator)
+            {
+                if (Time.time < _nextPuddleBurstTime) return false;
+                _nextPuddleBurstTime = Time.time + .20f;
+                return true;
+            }
+            // A shotgun volley is one visual impact, but all pellets still deal damage.
+            if (_lastHitBurstFrame == Time.frameCount) return false;
+            _lastHitBurstFrame = Time.frameCount;
             return true;
         }
 
