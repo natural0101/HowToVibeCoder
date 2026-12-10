@@ -62,6 +62,8 @@ namespace HowToVibeCoder.Core
         private Dictionary<string, GameObject> _modelMap;
         private Dictionary<string, GameObject> _modelAliases;
         private Dictionary<string, Texture2D> _textureMap;
+        private readonly Dictionary<(string folder, string file), Texture2D> _scopedTextureHits =
+            new Dictionary<(string, string), Texture2D>();
         private Dictionary<string, Font> _fontMap;
         private Dictionary<string, AudioClip> _audioMap;
         private Dictionary<string, TextAsset> _configMap;
@@ -139,6 +141,7 @@ namespace HowToVibeCoder.Core
             }
 
             _textureMap = BuildMap(TextureEntries, e => NormalizeKey(e.Key), e => e.Texture);
+            _scopedTextureHits.Clear();
             _fontMap = BuildMap(FontEntries, e => NormalizeKey(e.Key), e => e.Font);
             _audioMap = BuildMap(AudioEntries, e => NormalizeKey(e.Key), e => e.Clip);
             _configMap = BuildMap(ConfigEntries, e => NormalizeKey(e.Key), e => e.TextAsset);
@@ -201,12 +204,22 @@ namespace HowToVibeCoder.Core
             if (string.IsNullOrWhiteSpace(fileName)) return null;
             BuildCachesIfNeeded();
 
+            // Rebuilding a menu repeatedly asks for the same folder and filename (including
+            // its extension). A warm scoped hit needs neither a substring nor a joined path.
+            bool hasFolder = !string.IsNullOrWhiteSpace(subFolder);
+            var request = (subFolder, fileName);
+            if (hasFolder && _scopedTextureHits.TryGetValue(request, out var cached) && cached != null)
+                return cached;
+
             string clean = StripExtension(fileName);
-            if (!string.IsNullOrWhiteSpace(subFolder))
+            if (hasFolder)
             {
                 string scoped = NormalizeKey(subFolder + "/" + clean);
                 if (_textureMap.TryGetValue(scoped, out var scopedTex) && scopedTex != null)
                 {
+                    // Bound retained caller spellings; never memoize misses or fallback aliases.
+                    if (_scopedTextureHits.Count < _textureMap.Count)
+                        _scopedTextureHits[request] = scopedTex;
                     return scopedTex;
                 }
             }
