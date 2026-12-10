@@ -157,8 +157,7 @@ namespace HowToVibeCoder.Player
 
         private void OnDisable()
         {
-            _meleeContactPending = false;
-            StopSolderContact();
+            CancelActiveContact();
         }
 
         private void OnDestroy()
@@ -212,8 +211,7 @@ namespace HowToVibeCoder.Player
         {
             if (screen != GameScreen.Playing)
             {
-                _meleeContactPending = false;
-                StopSolderContact();
+                CancelActiveContact();
             }
             if (screen == GameScreen.Playing) UpdateViewmodelPose(0f);
             ViewmodelAnchor.gameObject.SetActive(screen == GameScreen.Playing);
@@ -505,9 +503,7 @@ namespace HowToVibeCoder.Player
             bool changed = EquippedWeapon != weapon;
             if (changed)
             {
-                StopSolderContact();
-                _meleeContactPending = false;
-                _parryWindowTimer = 0f;
+                CancelActiveContact();
                 if (ViewmodelAnchor != null)
                 {
                     _drawStartOffset = ViewmodelAnchor.localPosition - ViewmodelRestPosition(_visibleWeapon);
@@ -550,9 +546,10 @@ namespace HowToVibeCoder.Player
 
         public void RestoreWeaponAfterCarry()
         {
+            if (!_wasCarrying) return;
             _wasCarrying = false;
             var gsm = GameStateManager.Instance;
-            WeaponType restore = (gsm != null && gsm.HasWeapon(_weaponBeforeCarry) && _weaponBeforeCarry != WeaponType.BareHands)
+            WeaponType restore = (_weaponBeforeCarry == WeaponType.BareHands || (gsm != null && gsm.HasWeapon(_weaponBeforeCarry)))
                 ? _weaponBeforeCarry
                 : WeaponType.Belt;
             Equip(restore);
@@ -560,6 +557,7 @@ namespace HowToVibeCoder.Player
 
         public void RestoreSavedWeapon(WeaponType weapon, int uziAmmo, int shotgunAmmo, float heat)
         {
+            if (weapon == WeaponType.BareHands) SelectedHotbarSlot = -1;
             Equip(weapon);
             UziAmmo = Mathf.Clamp(uziAmmo, 0, UziMaxAmmo);
             SawedOffAmmo = Mathf.Clamp(shotgunAmmo, 0, SawedOffMaxAmmo);
@@ -571,9 +569,8 @@ namespace HowToVibeCoder.Player
 
         internal void ResetTransientState()
         {
-            StopSolderContact();
-            _meleeContactPending = false;
-            _swingAnimT = _parryWindowTimer = _attackCooldown = 0f;
+            CancelActiveContact();
+            _swingAnimT = _attackCooldown = 0f;
             _bolasRewindRemaining = 0f;
             _firstShotAfterSwapPending = false;
             IsReloading = false;
@@ -718,11 +715,6 @@ namespace HowToVibeCoder.Player
             _swingAnimT = Mathf.MoveTowards(_swingAnimT, 0f, dt / swingDuration);
             SolderingHeat = Mathf.Max(0f, SolderingHeat - dt * (gsm.HasUpgrade(Sidegrade.Tape) ? 26f : 16f));
 
-            if (_parryWindowTimer > 0f && EquippedWeapon == WeaponType.Belt)
-            {
-                TryParryProjectiles();
-            }
-
             if (IsReloading)
             {
                 _reloadTimer -= dt;
@@ -737,7 +729,7 @@ namespace HowToVibeCoder.Player
                 HandleWeaponSwitching(gsm);
                 HandleCombatInput(gsm);
             }
-            else _meleeContactPending = false;
+            else CancelActiveContact();
             UpdateViewmodelPose(dt);
         }
 
@@ -751,10 +743,7 @@ namespace HowToVibeCoder.Player
                 {
                     _wasCarrying = true;
                     _meleeContactPending = false;
-                    if (EquippedWeapon != WeaponType.BareHands)
-                    {
-                        _weaponBeforeCarry = EquippedWeapon;
-                    }
+                    _weaponBeforeCarry = EquippedWeapon;
                 }
                 if (EquippedWeapon != WeaponType.BareHands) Equip(WeaponType.BareHands);
                 else if (_visibleWeapon != WeaponType.BareHands) ShowEquippedViewmodel();
@@ -762,9 +751,7 @@ namespace HowToVibeCoder.Player
             }
             else if (_wasCarrying)
             {
-                _wasCarrying = false;
-                WeaponType restore = gsm.HasWeapon(_weaponBeforeCarry) ? _weaponBeforeCarry : WeaponType.Belt;
-                Equip(restore);
+                RestoreWeaponAfterCarry();
             }
 
             if (GameInput.GetKeyDown(KeyCode.Alpha0) || GameInput.GetKeyDown(KeyCode.Keypad0))
@@ -855,8 +842,7 @@ namespace HowToVibeCoder.Player
         {
             if (Player == null || !Player.isActiveAndEnabled || Player.IsDowned || Player.Health <= 0f || Player.CarriedPartner != null)
             {
-                _meleeContactPending = false;
-                StopSolderContact();
+                CancelActiveContact();
                 return;
             }
 
@@ -887,8 +873,8 @@ namespace HowToVibeCoder.Player
                 _parryWindowTimer = gsm.HasUpgrade(Sidegrade.DirectorBelt) ? 0.42f : 0.26f;
                 if (!_meleeContactPending) _swingAnimT = 1f;
                 StudioAudioSystem.Instance?.PlaySfx("belt_whip", 0.7f, 1.25f);
-                TryParryProjectiles();
             }
+            if (_parryWindowTimer > 0f && EquippedWeapon == WeaponType.Belt) TryParryProjectiles();
 
             if (EquippedWeapon == WeaponType.SolderingIron)
             {
@@ -1278,6 +1264,13 @@ namespace HowToVibeCoder.Player
             float rec = Mathf.Max(0.25f, stats.RecoilMultiplier);
             Player?.AddRecoil(1.4f * rec, UnityEngine.Random.Range(-0.8f, 0.8f) * rec);
             OnWeaponFired?.Invoke(WeaponType.Belt, origin, forward);
+        }
+
+        private void CancelActiveContact()
+        {
+            _meleeContactPending = false;
+            _parryWindowTimer = 0f;
+            StopSolderContact();
         }
 
         private void StopSolderContact()

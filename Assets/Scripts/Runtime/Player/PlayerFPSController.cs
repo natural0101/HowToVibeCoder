@@ -505,10 +505,14 @@ namespace HowToVibeCoder.Player
 
             Vector3 start = transform.position;
             Vector3 horizontalImpulse = new Vector3(_externalImpulseVel.x, 0f, _externalImpulseVel.z);
-            Vector3 velocity = moveDir * speed + horizontalImpulse + Vector3.up * verticalStepSpeed;
-            CollisionFlags contacts = _cc.Move(velocity * dt);
+            const float impulseDecayRate = 6.5f;
+            float impulseRetention = Mathf.Exp(-impulseDecayRate * dt);
+            // Integrate the decaying kick through the frame, not at its initial speed for the whole hitch.
+            Vector3 impulseTravel = horizontalImpulse * ((1f - impulseRetention) / impulseDecayRate);
+            _externalImpulseVel *= impulseRetention;
+            Vector3 velocity = moveDir * speed + Vector3.up * verticalStepSpeed;
+            CollisionFlags contacts = _cc.Move(velocity * dt + impulseTravel);
             if ((contacts & CollisionFlags.Above) != 0 && _verticalVel > 0f) _verticalVel = 0f;
-            _externalImpulseVel = Vector3.Lerp(_externalImpulseVel, Vector3.zero, 1f - Mathf.Exp(-6.5f * dt));
 
             bool groundedNow = _cc.isGrounded;
             if (!groundedNow)
@@ -597,7 +601,7 @@ namespace HowToVibeCoder.Player
             float neededDelta = targetSpeed - currentAlongPush;
             if (neededDelta <= 0.01f) return;
 
-            float impulseStep = neededDelta * Mathf.Clamp01(Time.deltaTime * 11f);
+            float impulseStep = neededDelta * (1f - Mathf.Exp(-11f * Time.deltaTime));
             rb.AddForceAtPosition(pushDir * impulseStep, hit.point, ForceMode.VelocityChange);
         }
 
