@@ -41,6 +41,10 @@ namespace HowToVibeCoder.Entities
         private bool _caught;
         private Vector3 _spawnAnchor;
         private bool _departmentWander;
+        private readonly List<Material> _ownedMaterials = new();
+        private readonly List<(Material material, int emission, Color rest, Color glint)> _windupAccents = new();
+        private float _idlePhase;
+        private float _windupGlint;
         private static readonly RaycastHit[] HopHits = new RaycastHit[24];
 
         public void Initialize(BugFrogTier tier, Vector3 spawnPos)
@@ -74,6 +78,7 @@ namespace HowToVibeCoder.Entities
 
             BuildVisual(tint);
             _hopCooldown = UnityEngine.Random.Range(0.4f, 1.3f);
+            _idlePhase = _hopCooldown * 5f;
         }
 
         private void BuildVisual(Color32 tint)
@@ -106,7 +111,9 @@ namespace HowToVibeCoder.Entities
                 body.transform.localPosition = new Vector3(0f, 0.14f, 0f);
                 body.transform.localScale = new Vector3(0.32f, 0.22f, 0.36f);
                 Destroy(body.GetComponent<Collider>());
-                body.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(tint, 0.25f, 0.6f, (Color)tint * 0.25f);
+                var bodyMaterial = RuntimeModelLoader.CreateUrpLitMaterial(tint, 0.25f, 0.6f, (Color)tint * 0.25f);
+                body.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
+                if (bodyMaterial) _ownedMaterials.Add(bodyMaterial);
             }
 
             if (GetComponent<SphereCollider>() == null)
@@ -117,20 +124,36 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private static void ApplyTierTint(GameObject model, Color32 tint, bool goldGlow)
+        private void ApplyTierTint(GameObject model, Color32 tint, bool goldGlow)
         {
-            Color col = tint;
+            Color blended = Color.Lerp(Color.white, tint, 0.72f);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
-                var mats = r.materials;
+                var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    var m = mats[i];
-                    if (m == null) continue;
-                    string mn = m.name.ToLowerInvariant();
-                    // Keep eyes/key accents distinct, tint body/shell cleanly
-                    if (mn.Contains("eye") || mn.Contains("pupil") || mn.Contains("brass") || mn.Contains("key")) continue;
-                    Color blended = Color.Lerp(Color.white, col, 0.72f);
+                    var source = mats[i];
+                    if (!source) continue;
+                    string mn = source.name.ToLowerInvariant();
+                    if (mn.Contains("pupil") || mn.Contains("led")) continue;
+                    var m = mats[i] = new Material(source);
+                    _ownedMaterials.Add(m);
+                    bool eye = mn.Contains("eye");
+                    if (eye || mn.Contains("brass") || mn.Contains("key") || mn.Contains("coil"))
+                    {
+                        bool gltf = m.HasProperty("emissiveFactor");
+                        int emission = Shader.PropertyToID(gltf ? "emissiveFactor" : "_EmissionColor");
+                        if (m.HasProperty(emission))
+                        {
+                            string keyword = gltf ? "_EMISSIVE" : "_EMISSION";
+                            Color rest = m.IsKeywordEnabled(keyword) ? m.GetColor(emission) : Color.black;
+                            m.EnableKeyword(keyword);
+                            m.SetColor(emission, rest);
+                            _windupAccents.Add((m, emission, rest, eye
+                                ? new Color(0.45f, 0.62f, 0.66f) : new Color(0.95f, 0.45f, 0.075f)));
+                        }
+                        continue;
+                    }
                     if (m.HasProperty("baseColorFactor")) m.SetVector("baseColorFactor", blended);
                     if (m.HasProperty("diffuseFactor")) m.SetVector("diffuseFactor", blended);
                     if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", blended);
@@ -138,7 +161,11 @@ namespace HowToVibeCoder.Entities
                     if (goldGlow)
                     {
                         var goldEm = new Color(1.1f, 0.82f, 0.15f);
-                        if (m.HasProperty("emissiveFactor")) m.SetVector("emissiveFactor", goldEm);
+                        if (m.HasProperty("emissiveFactor"))
+                        {
+                            m.EnableKeyword("_EMISSIVE");
+                            m.SetVector("emissiveFactor", goldEm);
+                        }
                         if (m.HasProperty("_EmissionColor"))
                         {
                             m.EnableKeyword("_EMISSION");
@@ -146,7 +173,26 @@ namespace HowToVibeCoder.Entities
                         }
                     }
                 }
+                r.sharedMaterials = mats;
             }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var material in _ownedMaterials)
+            {
+                if (!material) continue;
+                if (Application.isPlaying) Destroy(material);
+                else DestroyImmediate(material);
+            }
+        }
+
+        private void SetWindupGlint(float strength)
+        {
+            if (strength == _windupGlint) return;
+            _windupGlint = strength;
+            foreach (var accent in _windupAccents)
+                accent.material.SetColor(accent.emission, accent.rest + accent.glint * strength);
         }
 
         private void Update()
@@ -166,15 +212,12 @@ namespace HowToVibeCoder.Entities
 
                 if (_visualRoot != null)
                 {
-                    float stretch = 1f + arc * 0.22f;
-                    if (!_departmentWander)
-                    {
-                        // Extend out of the actual crouch; an escape hop may start mid-pose.
-                        float pushOff = Mathf.SmoothStep(0f, 1f, t / 0.20f);
-                        stretch = Mathf.Lerp(_takeoffHeight, stretch, pushOff);
-                        Quaternion pitch = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
-                        _visualRoot.localRotation = Quaternion.Slerp(_takeoffPitch, pitch, pushOff);
-                    }
+                    // Extend out of the actual crouch; an escape hop may start mid-pose.
+                    float pushOff = Mathf.SmoothStep(0f, 1f, t / 0.20f);
+                    float stretch = Mathf.Lerp(_takeoffHeight, 1f + arc * 0.22f, pushOff);
+                    Quaternion pitch = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
+                    _visualRoot.localRotation = Quaternion.Slerp(_takeoffPitch, pitch, pushOff);
+                    SetWindupGlint(Mathf.MoveTowards(_windupGlint, 0f, dt * 7f));
                     float inv = 1f / Mathf.Sqrt(stretch);
                     _visualRoot.localScale = new Vector3(inv, stretch, inv);
                 }
@@ -185,13 +228,9 @@ namespace HowToVibeCoder.Entities
                     _hopCooldown = UnityEngine.Random.Range(0.65f, 1.65f);
                     if (_visualRoot != null)
                     {
-                        _visualRoot.localScale = Vector3.one;
-                        if (!_departmentWander)
-                        {
-                            _landingTimeLeft = LandingSettle;
-                            _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
-                            _visualRoot.localRotation = Quaternion.identity;
-                        }
+                        _landingTimeLeft = LandingSettle;
+                        _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
+                        _visualRoot.localRotation = Quaternion.identity;
                     }
                 }
             }
@@ -200,18 +239,18 @@ namespace HowToVibeCoder.Entities
                 _hopCooldown -= dt;
                 if (_visualRoot != null)
                 {
-                    float idleSquash = 1f + Mathf.Sin(Time.time * 6.5f + GetInstanceID()) * 0.04f;
-                    if (!_departmentWander)
-                    {
-                        // A brief rise breaks the idle silhouette before the frog loads its hind legs.
-                        _landingTimeLeft = Mathf.Max(0f, _landingTimeLeft - dt);
-                        float windup = Mathf.Clamp01(1f - _hopCooldown / WindupDuration);
-                        float rise = Mathf.SmoothStep(0f, 1f, windup / 0.35f);
-                        float crouch = Mathf.SmoothStep(0f, 1f, (windup - 0.35f) / 0.65f);
-                        idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), 0.70f, crouch);
-                        _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 7f, crouch), 0f, 0f);
-                        idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
-                    }
+                    _idlePhase += dt * 6.5f;
+                    float idleSquash = 1f + Mathf.Sin(_idlePhase) * 0.04f;
+                    _landingTimeLeft = Mathf.Max(0f, _landingTimeLeft - dt);
+                    // Rise, compress, then hold the spring for the last beat before release.
+                    float windup = Mathf.Clamp01(1f - _hopCooldown / WindupDuration);
+                    float rise = Mathf.SmoothStep(0f, 1f, windup / 0.25f);
+                    float crouch = Mathf.SmoothStep(0f, 1f, (windup - 0.25f) / 0.53f);
+                    idleSquash = Mathf.Lerp(Mathf.Lerp(idleSquash, 1.09f, rise), 0.67f, crouch);
+                    float coilRock = Mathf.Sin(windup * Mathf.PI * 3f) * crouch;
+                    _visualRoot.localRotation = Quaternion.Euler(Mathf.Lerp(-5f * rise, 9f, crouch), 0f, 2.4f * coilRock);
+                    SetWindupGlint(crouch * (0.76f + 0.24f * coilRock));
+                    idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
                     _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
                 }
                 if (_hopCooldown <= 0f)
@@ -225,7 +264,7 @@ namespace HowToVibeCoder.Entities
         {
             _airborne = true;
             _hopElapsed = 0f;
-            if (!_departmentWander && _visualRoot != null)
+            if (_visualRoot != null)
             {
                 _takeoffHeight = _visualRoot.localScale.y;
                 _takeoffPitch = _visualRoot.localRotation;

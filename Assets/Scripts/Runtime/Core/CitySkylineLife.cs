@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace HowToVibeCoder.Core
 {
     /// <summary>
-    /// Street traffic, low-flying couriers and rooftop signals outside the first-floor windows.
+    /// Occupied office towers and rooftop signals outside the office windows; street traffic on Floor 1.
     /// The ground leaves the wardrobe stage below the office unobstructed.
     /// </summary>
     // Editor audits explicitly build temporary previews; they need OnDestroy outside Play Mode.
@@ -23,6 +23,25 @@ namespace HowToVibeCoder.Core
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private struct OfficeFacade
+        {
+            public MeshRenderer Renderer;
+            public Material Original;
+            public Material Occupied;
+            public int Slot;
+        }
+
+        private struct OfficeLightGroup
+        {
+            public Material Material;
+            public int Emission;
+            public float Phase;
+            public float Gain;
+        }
+
+        private readonly List<OfficeFacade> _offices = new List<OfficeFacade>();
+        private readonly List<OfficeLightGroup> _officeLights = new List<OfficeLightGroup>();
+        private float _nextOfficeShimmer;
 
         private struct BeaconEntry
         {
@@ -183,26 +202,37 @@ namespace HowToVibeCoder.Core
         private Material _mediaFacadeMat;
         private MaterialPropertyBlock _mpb;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void AutoBootstrap()
         {
-            Scene active = SceneManager.GetActiveScene();
-            if (!active.IsValid()) return;
-            bool isFloor1 = active.name.IndexOf("Floor1", StringComparison.OrdinalIgnoreCase) >= 0
-                || GameObject.Find("MoscowCity_Skyline") != null
-                || GameObject.Find("Floor1_Architecture") != null;
-            if (isFloor1)
-            {
-                EnsureInScene();
-            }
+            SceneManager.sceneLoaded -= OnCitySceneLoaded;
+            SceneManager.sceneLoaded += OnCitySceneLoaded;
         }
 
-        public static CitySkylineLife EnsureInScene()
+        private static bool IsUpperCityFloor(Scene scene)
         {
-            var existing = FindFirstObjectByType<CitySkylineLife>();
-            if (existing != null) return existing;
+            return scene.name.StartsWith("Floor2_", StringComparison.OrdinalIgnoreCase)
+                || scene.name.StartsWith("Floor3_", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void OnCitySceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (IsUpperCityFloor(scene) || scene.name.StartsWith("Floor1_", StringComparison.OrdinalIgnoreCase))
+                EnsureInScene(scene);
+        }
+
+        public static CitySkylineLife EnsureInScene() => EnsureInScene(SceneManager.GetActiveScene());
+
+        private static CitySkylineLife EnsureInScene(Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var existing = root.GetComponentInChildren<CitySkylineLife>(true);
+                if (existing != null) return existing;
+            }
 
             var go = new GameObject("CitySkylineLife");
+            if (go.scene != scene) SceneManager.MoveGameObjectToScene(go, scene);
             return go.AddComponent<CitySkylineLife>();
         }
 
@@ -229,11 +259,23 @@ namespace HowToVibeCoder.Core
             _lifeRoot = new GameObject("SkylineLifeRoot").transform;
             _lifeRoot.SetParent(transform, false);
 
+            var sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.InstanceID);
+            BuildOccupiedOffices(sceneRenderers);
+            if (IsUpperCityFloor(gameObject.scene))
+            {
+                // Keep the department's sky and lighting. Only the distant towers sit behind this veil.
+                var haze = Track(CreateTransparentTexturedMaterial(GenerateHorizonHazeTexture(false),
+                    new Color(.78f, .84f, 1f, .34f), 2984));
+                CreateVisualMesh(_lifeRoot, "DistantOfficeHaze", BuildHorizonRingMesh(124f, -52f, 92f, 48),
+                    Vector3.zero, Quaternion.identity, Vector3.one, haze);
+                _sphereMesh = ExtractBuiltinMesh(PrimitiveType.Sphere);
+                CreateBeaconMaterials(GenerateSoftCloudTexture());
+                BuildRooftopCapsAndBeacons(sceneRenderers, spiresOnly: true);
+                return;
+            }
+            EnsureSkylineCameraClipRange();
             CachePrimitiveMeshes();
             CreateSharedMaterials();
-            EnsureSkylineCameraClipRange();
-
-            var sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.InstanceID);
             BuildCityGroundAndRiver();
             BuildTwilightHorizonRing();
             BuildRooftopCapsAndBeacons(sceneRenderers);
@@ -248,6 +290,16 @@ namespace HowToVibeCoder.Core
 
         private void OnDestroy()
         {
+            // Editor preview teardown and component removal both leave the authored facades intact.
+            foreach (var office in _offices)
+            {
+                if (!office.Renderer) continue;
+                var slots = office.Renderer.sharedMaterials;
+                if (office.Slot >= slots.Length || slots[office.Slot] != office.Occupied) continue;
+                slots[office.Slot] = office.Original;
+                office.Renderer.sharedMaterials = slots;
+            }
+            if (_lifeRoot) DestroyGeneratedObject(_lifeRoot.gameObject);
             for (int i = 0; i < _ownedAssets.Count; i++)
             {
                 if (_ownedAssets[i] != null)
@@ -269,6 +321,16 @@ namespace HowToVibeCoder.Core
             if (!_built || !Application.IsPlaying(gameObject)) return;
             float t = Time.time;
             float dt = Time.deltaTime;
+            if (t >= _nextOfficeShimmer)
+            {
+                _nextOfficeShimmer = t + .12f;
+                foreach (var office in _officeLights)
+                {
+                    float shimmer = Mathf.Sin(t * .81f + office.Phase) * .045f
+                        + Mathf.Sin(t * 1.37f - office.Phase) * .022f;
+                    office.Material.SetColor(office.Emission, Color.white * (office.Gain * (1f + shimmer)));
+                }
+            }
 
             // 1. Pulse blinking red aviation beacons at staggered phases
             for (int i = 0; i < _beacons.Length; i++)
@@ -354,7 +416,7 @@ namespace HowToVibeCoder.Core
                 h.Transform.position = h.Anchor + h.DriftAxis * offset;
             }
 
-            // 6. Animate Moscow-City skyscraper media-facade light waves & accent bands
+            // 6. Animate city skyscraper media-facade light waves & accent bands
             for (int i = 0; i < _mediaPanels.Length; i++)
             {
                 ref readonly var p = ref _mediaPanels[i];
@@ -819,10 +881,10 @@ namespace HowToVibeCoder.Core
             _curbGlowMat = Track(CreateUnlitHdrMaterial(new Color(0.62f, 0.44f, 0.24f, 1f)));
             _curbGlowMat.name = "CityAvenueSodiumGlow";
 
-            // Soft dark reflective Moskva River twilight surface
+            // Soft dark reflective river twilight surface
             _riverMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(10, 16, 30, 255), 0.68f, 0.92f, new Color(0.04f, 0.055f, 0.10f)));
-            _riverMat.name = "MoskvaRiverTwilight";
+            _riverMat.name = "CityRiverTwilight";
 
             _roofCapMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(24, 27, 35, 255), 0.08f, 0.14f));
@@ -839,13 +901,9 @@ namespace HowToVibeCoder.Core
                 new Color32(118, 126, 138, 255), 0.65f, 0.45f));
             _mastMat.name = "SkyscraperAntennaMast";
 
-            _beaconCoreMat = Track(CreateUnlitHdrMaterial(new Color(4.8f, 0.45f, 0.28f, 1f)));
-            _beaconCoreMat.name = "AviationBeaconCoreHDR";
+            CreateBeaconMaterials(hazeTex);
 
-            _beaconHaloMat = Track(CreateAdditiveTexturedMaterial(hazeTex, new Color(1.4f, 0.16f, 0.10f, 0.35f), 2992));
-            _beaconHaloMat.name = "AviationBeaconHalo";
-
-            // Luminous Kutuzovsky Prospekt flowing warm-white headlights & ruby-red taillights
+            // Passing traffic with warm-white headlights & ruby-red taillights
             _headlightMat = Track(CreateUnlitHdrMaterial(new Color(5.2f, 4.55f, 3.35f, 1f)));
             _headlightMat.name = "TrafficHeadlightHDR";
 
@@ -911,12 +969,12 @@ namespace HowToVibeCoder.Core
             _hazeWarmMat = Track(CreateTransparentTexturedMaterial(hazeTex, new Color(0.62f, 0.34f, 0.38f, 0.13f), 2988));
             _hazeIndigoMat = Track(CreateTransparentTexturedMaterial(hazeTex, new Color(0.22f, 0.27f, 0.48f, 0.14f), 2988));
 
-            // Seamless Moscow-City twilight atmospheric horizon haze rings + outer ground fade skirt
+            // Seamless city twilight atmospheric horizon haze rings + outer ground fade skirt
             _horizonOuterMat = Track(CreateTransparentTexturedMaterial(horizonOuterTex, Color.white, 2980));
-            _horizonOuterMat.name = "MoscowHorizonAtmosphericOuter";
+            _horizonOuterMat.name = "CityHorizonAtmosphericOuter";
 
             _horizonInnerMat = Track(CreateTransparentTexturedMaterial(horizonInnerTex, Color.white, 2984));
-            _horizonInnerMat.name = "MoscowHorizonAtmosphericInner";
+            _horizonInnerMat.name = "CityHorizonAtmosphericInner";
 
             _groundFadeSkirtMat = Track(CreateTransparentTexturedMaterial(groundFadeTex, Color.white, 2978));
             _groundFadeSkirtMat.name = "CityGroundHorizonFadeSkirt";
@@ -926,6 +984,14 @@ namespace HowToVibeCoder.Core
         {
             _ownedAssets.Add(asset);
             return asset;
+        }
+
+        private void CreateBeaconMaterials(Texture2D glow)
+        {
+            _beaconCoreMat = Track(CreateUnlitHdrMaterial(new Color(4.8f, .45f, .28f, 1f)));
+            _beaconCoreMat.name = "AviationBeaconCoreHDR";
+            _beaconHaloMat = Track(CreateAdditiveTexturedMaterial(glow, new Color(1.4f, .16f, .10f, .35f), 2992));
+            _beaconHaloMat.name = "AviationBeaconHalo";
         }
 
         private static Material CreateUnlitHdrMaterial(Color hdrColor)
@@ -1048,7 +1114,7 @@ namespace HowToVibeCoder.Core
                     }
                     else
                     {
-                        // Scattered faint warm/cool Moscow urban plaza, courtyard & window spill dots
+                        // Scattered faint warm/cool urban plaza, courtyard & window spill dots
                         double r = rng.NextDouble();
                         if (r > 0.9935)
                             px[y * S + x] = new Color32(192, 152, 98, 255);
@@ -1077,12 +1143,12 @@ namespace HowToVibeCoder.Core
             const int W = 256;
             const int H = 128;
             var tex = Track(new Texture2D(W, H, TextureFormat.RGBA32, false));
-            tex.name = isOuter ? "MoscowTwilightHorizonOuterTex" : "MoscowTwilightHorizonInnerTex";
+            tex.name = isOuter ? "CityTwilightHorizonOuterTex" : "CityTwilightHorizonInnerTex";
             tex.wrapModeU = TextureWrapMode.Repeat;
             tex.wrapModeV = TextureWrapMode.Clamp;
             tex.filterMode = FilterMode.Bilinear;
 
-            // Matches MoscowTwilight.shader sunset azimuth: normalize(float2(-0.76825, -0.60323))
+            // Matches the skybox sunset azimuth: normalize(float2(-0.76825, -0.60323))
             Vector2 sunDirXZ = new Vector2(-0.76825f, -0.60323f).normalized;
             var px = new Color32[W * H];
 
@@ -1097,7 +1163,7 @@ namespace HowToVibeCoder.Core
                     float sunAlign = Mathf.Clamp01(Vector2.Dot(dir, sunDirXZ));
                     float sunGlow = Mathf.Pow(sunAlign, 3.4f);
 
-                    // Warm dusk mauve-rose blending into sunset amber toward West-North sun (matches MoscowTwilight.shader)
+                    // Warm dusk mauve-rose blending into sunset amber toward West-North sun
                     Color duskHorizon = Color.Lerp(
                         new Color(0.54f, 0.34f, 0.42f, 1f),
                         new Color(0.95f, 0.56f, 0.36f, 1f),
@@ -1107,7 +1173,7 @@ namespace HowToVibeCoder.Core
                         new Color(0.36f, 0.25f, 0.36f, 1f),
                         new Color(0.76f, 0.45f, 0.34f, 1f),
                         sunGlow * 0.85f);
-                    // Upper twilight mauve-indigo fading cleanly into MoscowTwilight sky
+                    // Upper twilight mauve-indigo fading cleanly into the twilight sky
                     Color upperIndigo = Color.Lerp(
                         new Color(0.30f, 0.26f, 0.46f, 1f),
                         new Color(0.58f, 0.38f, 0.44f, 1f),
@@ -1169,7 +1235,7 @@ namespace HowToVibeCoder.Core
                     Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                     float sunGlow = Mathf.Pow(Mathf.Clamp01(Vector2.Dot(dir, sunDirXZ)), 3.2f);
 
-                    // Matches the base of MoscowTwilightHorizonOuterTex so ground fades seamlessly into warm twilight mist
+                    // Matches the base of CityTwilightHorizonOuterTex so ground fades seamlessly into warm twilight mist
                     Color col = Color.Lerp(
                         new Color(0.36f, 0.25f, 0.36f, 1f),
                         new Color(0.76f, 0.45f, 0.34f, 1f),
@@ -1278,11 +1344,11 @@ namespace HowToVibeCoder.Core
                     new Vector3(coord + 3.9f, curbY, 0f), Quaternion.identity, new Vector3(0.28f, 0.08f, roadLen), _curbGlowMat);
             }
 
-            // Subtle reflective Moskva River bend in outer West & North urban distance
+            // Subtle reflective river bend in outer West & North urban distance
             float riverY = GroundY + 0.22f;
-            CreateVisualMesh(groundRoot, "MoskvaRiver_NorthReach", _cubeMesh,
+            CreateVisualMesh(groundRoot, "CityRiver_NorthReach", _cubeMesh,
                 new Vector3(0f, riverY, -114f), Quaternion.identity, new Vector3(580f, 0.12f, 24f), _riverMat);
-            CreateVisualMesh(groundRoot, "MoskvaRiver_WestReach", _cubeMesh,
+            CreateVisualMesh(groundRoot, "CityRiver_WestReach", _cubeMesh,
                 new Vector3(-114f, riverY, 0f), Quaternion.identity, new Vector3(24f, 0.12f, 580f), _riverMat);
 
             // Warm golden embankment rim lights bordering the river
@@ -1315,15 +1381,15 @@ namespace HowToVibeCoder.Core
             var horizonRoot = new GameObject("TwilightAtmosphericHorizon").transform;
             horizonRoot.SetParent(_lifeRoot, false);
 
-            // Outer cylindrical twilight dusk haze ring (radius 810m) — completely eliminates hard black horizon edge
+            // Outer cylindrical twilight dusk haze ring (radius 490m) — completely eliminates hard black horizon edge
             CreateVisualMesh(horizonRoot, "HorizonHazeRing_Outer", _horizonOuterRingMesh,
                 Vector3.zero, Quaternion.identity, Vector3.one, _horizonOuterMat);
 
-            // Inner atmospheric dusk veil (radius 445m) — softly bathes outer Moscow-City towers in twilight mist
+            // Inner atmospheric dusk veil (radius 265m) — softly bathes outer towers in twilight mist
             CreateVisualMesh(horizonRoot, "HorizonHazeRing_Inner", _horizonInnerRingMesh,
                 Vector3.zero, Quaternion.identity, Vector3.one, _horizonInnerMat);
 
-            // Outer ground-plane fade skirt (radius 415m..940m at y=-37.65m) blending city ground smoothly into twilight plum
+            // Outer ground-plane fade skirt (radius 135m..540m at y=-37.65m) blending city ground smoothly into twilight plum
             CreateVisualMesh(horizonRoot, "GroundHorizonFadeSkirt", _groundFadeSkirtMesh,
                 new Vector3(0f, GroundY + 0.35f, 0f), Quaternion.identity, Vector3.one, _groundFadeSkirtMat);
         }
@@ -1340,7 +1406,93 @@ namespace HowToVibeCoder.Core
             r.SetPropertyBlock(_mpb);
         }
 
-        private void BuildRooftopCapsAndBeacons(MeshRenderer[] allRenderers)
+        private void BuildOccupiedOffices(MeshRenderer[] renderers)
+        {
+            var patterns = new Texture2D[4];
+            var finishes = new Dictionary<(Material source, int pattern, int depth), Material>();
+            foreach (var renderer in renderers)
+            {
+                if (renderer.gameObject.scene != gameObject.scene || renderer.bounds.size.y < 15f) continue;
+                bool rectangular = renderer.name == "OfficeTower" || renderer.name.StartsWith("LobbyCityTower_", StringComparison.Ordinal);
+                bool tower = rectangular;
+                for (Transform node = renderer.transform; !tower && node != null; node = node.parent)
+                    tower = node.name.StartsWith("f1_skyline_", StringComparison.Ordinal) || node.name.StartsWith("HeroSkyline_", StringComparison.Ordinal);
+                if (!tower) continue;
+
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var original = slots[i];
+                    if (!original) continue;
+                    if (!rectangular && !original.name.StartsWith("Mat_Sky_Glass", StringComparison.Ordinal)
+                        && !original.name.StartsWith("Mat_Evo_Glass", StringComparison.Ordinal)) continue;
+                    bool urpLit = original.HasProperty("_EmissionMap");
+                    string map = urpLit ? "_EmissionMap" : "emissiveTexture";
+                    int emission = Shader.PropertyToID(urpLit ? "_EmissionColor" : "emissiveFactor");
+                    if (!original.HasProperty(map) || !original.HasProperty(emission)) continue;
+
+                    Vector3 center = renderer.bounds.center;
+                    float seed = Mathf.Repeat(center.x * .231f + center.z * .173f, 1f);
+                    int variant = Mathf.Min(patterns.Length - 1, (int)(seed * patterns.Length));
+                    float distance = new Vector2(center.x, center.z).magnitude;
+                    int depth = Mathf.RoundToInt(3f * Mathf.InverseLerp(55f, 285f, distance));
+                    var key = (original, variant, depth);
+                    if (!finishes.TryGetValue(key, out var occupied))
+                    {
+                        // Retain every other surface/UV. Repeated towers share one animated finish.
+                        occupied = Track(new Material(original));
+                        if (!patterns[variant]) patterns[variant] = GenerateOfficeWindows(variant);
+                        occupied.SetTexture(map, patterns[variant]);
+                        occupied.EnableKeyword(urpLit ? "_EMISSION" : "_EMISSIVE");
+                        float gain = Mathf.Lerp(.95f, .52f, depth / 3f);
+                        occupied.SetColor(emission, Color.white * gain);
+                        finishes.Add(key, occupied);
+                        _officeLights.Add(new OfficeLightGroup { Material = occupied, Emission = emission,
+                            Phase = seed * Mathf.PI * 2f, Gain = gain });
+                    }
+                    slots[i] = occupied;
+                    renderer.sharedMaterials = slots;
+                    _offices.Add(new OfficeFacade { Renderer = renderer, Slot = i, Original = original, Occupied = occupied });
+                }
+            }
+        }
+
+        private Texture2D GenerateOfficeWindows(int variant)
+        {
+            // The authored glass UV tile is sixteen bays by thirty-two storeys. Neighbouring
+            // bays share a suite's lighting; closed suites and half-drawn blinds break the rows.
+            const int size = 256, bayWidth = 16, storeyHeight = 8;
+            var pixels = new Color32[size * size];
+            var random = new System.Random(4813 + variant * 193);
+            for (int row = 0; row < size; row += storeyHeight)
+            {
+                for (int bay = 0; bay < size / bayWidth;)
+                {
+                    int end = Mathf.Min(size / bayWidth, bay + random.Next(2, 6));
+                    if (random.NextDouble() < .39)
+                    {
+                        Color lamp = random.NextDouble() < .54 ? new Color(1f, .78f, .51f) : new Color(.62f, .82f, 1f);
+                        int height = random.Next(4, 7);
+                        for (int column = bay; column < end; column++)
+                        {
+                            Color32 pane = lamp * Mathf.Lerp(.58f, 1f, (float)random.NextDouble());
+                            for (int y = storeyHeight - height - 1; y < storeyHeight - 1; y++)
+                                for (int x = 2; x < bayWidth - 2; x++)
+                                    pixels[(row + y) * size + column * bayWidth + x] = pane;
+                        }
+                    }
+                    bay = end;
+                }
+            }
+            var texture = Track(new Texture2D(size, size, TextureFormat.RGBA32, true));
+            texture.name = "OccupiedOfficeWindows_" + variant;
+            texture.filterMode = FilterMode.Trilinear;
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            return texture;
+        }
+
+        private void BuildRooftopCapsAndBeacons(MeshRenderer[] allRenderers, bool spiresOnly = false)
         {
             var roofRoot = new GameObject("SkyscraperRooftopsAndBeacons").transform;
             roofRoot.SetParent(_lifeRoot, false);
@@ -1374,7 +1526,7 @@ namespace HowToVibeCoder.Core
                     CoreRenderer = core,
                     HaloRenderer = halo,
                     Phase = (float)rng.NextDouble(),
-                    Speed = .48f + .28f * (float)rng.NextDouble()
+                    Speed = .28f + .15f * (float)rng.NextDouble()
                 });
             }
 
@@ -1395,6 +1547,7 @@ namespace HowToVibeCoder.Core
                     AddBeacon(r.transform.TransformPoint(new Vector3(spire.center.x, spire.max.y, spire.center.z)), 2.4f);
                     continue;
                 }
+                if (spiresOnly) continue;
                 bool isCrown = nm == "Crown" || nm == "FederationCrown";
                 bool isTwistingTop = nm == "TwistingTowerFloor" && r.bounds.center.y > 27f;
                 bool isLobbyTower = nm.StartsWith("LobbyCityTower_", StringComparison.Ordinal);
@@ -1721,7 +1874,7 @@ namespace HowToVibeCoder.Core
             var trafficRoot = new GameObject("TwilightHighwayTraffic").transform;
             trafficRoot.SetParent(_lifeRoot, false);
 
-            // 4 corridors x 24 cars = 96 gliding headlight/taillight streaks (Kutuzovsky Prospekt flow)
+            // 4 corridors x 24 cars = 96 gliding headlight/taillight streaks
             const int carsPerCorridor = 24;
             const float corridorSpan = 205f;
             float[] corridorCenters = { -56f, 56f, -56f, 56f };

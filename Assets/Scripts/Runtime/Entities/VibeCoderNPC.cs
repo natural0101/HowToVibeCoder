@@ -202,6 +202,22 @@ namespace HowToVibeCoder.Entities
             return Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(cycle - 4.8f) / 1.35f);
         }
 
+        private void SampleDeskMotion(float review, out float breath, out float leftTap, out float rightTap)
+        {
+            float t = Time.time + NetId * 1.73f;
+            breath = Mathf.Sin(t * 1.62f);
+            // Each hand works in short phrases, then rests while the coder reads the monitor.
+            float typing = IsSlacking ? 0f : 1f - Mathf.SmoothStep(0f, 1f, review * 1.8f);
+            float cadence = t * 13f + Mathf.Sin(t * 2.1f);
+            leftTap = typing * Mathf.Max(0f, Mathf.Sin(cadence)) * (0.65f + 0.35f * Mathf.Cos(t * 3f));
+            rightTap = typing * Mathf.Max(0f, Mathf.Sin(cadence * 1.17f + 2.2f));
+        }
+
+        private float DeskReadYaw(float review)
+        {
+            return review * Mathf.Sin(Time.time * 0.63f + NetId) * 11f;
+        }
+
         private static readonly string[] ProjectileAssets =
         {
             "proj_coffee_cup",
@@ -737,6 +753,13 @@ namespace HowToVibeCoder.Entities
                 pitch = -5f + 5f * glance;
                 tilt = side * 4f;
             }
+            else if (!IsThrown && State == CoderAIState.SeatedAtDesk && _pelvisPivot == null && gsm.CurrentFloor == 1)
+            {
+                float review = DeskReviewWeight();
+                pitch = Mathf.Lerp(8f, -2f, review);
+                yaw = DeskReadYaw(review);
+                tilt = yaw * 0.12f;
+            }
             else
             {
                 _distractionAngles = Vector3.zero;
@@ -752,9 +775,9 @@ namespace HowToVibeCoder.Entities
         private void ApplyDeskPose()
         {
             float review = DeskReviewWeight();
-            float tap = IsSlacking ? 0f : Mathf.Sin(Time.time * 17f + NetId) * (1f - review);
+            SampleDeskMotion(review, out float breath, out float leftTap, out float rightTap);
             VisualRoot.localPosition = Vector3.down * 0.35f;
-            VisualRoot.localRotation = Quaternion.Euler(IsSlacking ? -6f : 5f - 7f * review,
+            VisualRoot.localRotation = Quaternion.Euler((IsSlacking ? -6f : 5f - 7f * review) + breath * 0.65f,
                 IsSlacking ? 4f : 5f * review, 0f);
 
             // Both production rigs have a standing idle but no seated clip. Pose their limbs
@@ -772,10 +795,10 @@ namespace HowToVibeCoder.Entities
             AimDeskLimb(_deskLeftFoot, forward + down * 0.17f, down);
             AimDeskLimb(_deskRightFoot, forward + down * 0.17f, down);
             Vector3 elbow = down + forward * 0.55f;
-            AimDeskLimb(_deskLeftHand, elbow, forward + down * (0.25f + 0.10f * tap));
+            AimDeskLimb(_deskLeftHand, elbow, forward + down * (0.21f + 0.09f * leftTap));
             Vector3 mouse = transform.right * (0.38f * review);
             Vector3 rightReach = IsSlacking ? Vector3.up + forward * 0.35f
-                : forward + mouse + down * (0.25f - 0.10f * tap);
+                : forward + mouse + down * (0.21f + 0.09f * rightTap);
             AimDeskLimb(_deskRightHand, elbow, rightReach);
         }
 
@@ -1199,18 +1222,18 @@ namespace HowToVibeCoder.Entities
             {
                 float review = GameStateManager.Instance != null && GameStateManager.Instance.CurrentFloor == 1
                     ? DeskReviewWeight() : 0f;
+                SampleDeskMotion(review, out float seatedBreath, out float leftTap, out float rightTap);
                 _pelvisPivot.localPosition = Vector3.Lerp(_pelvisPivot.localPosition, new Vector3(0f, 0.54f, 0f), blend);
-                BlendPart(_torsoPart, Quaternion.Euler(IsSlacking ? -22f : 10f - 7f * review, 0f, 0f), blend);
-                BlendPart(_headPart, Quaternion.Euler(IsSlacking ? -8f : 10f - 12f * review, Mathf.Sin(Time.time * 1.4f + SpeciesIndex) * 6f, 0f), blend);
+                BlendPart(_torsoPart, Quaternion.Euler((IsSlacking ? -22f : 10f - 7f * review) + seatedBreath * 1.1f, 0f, 0f), blend);
+                BlendPart(_headPart, Quaternion.Euler(IsSlacking ? -8f : 10f - 12f * review, DeskReadYaw(review), 0f), blend);
                 BlendPart(_thighL, Quaternion.Euler(-85f, 0f, 0f), blend);
                 BlendPart(_shinL, Quaternion.Euler(85f, 0f, 0f), blend);
                 BlendPart(_thighR, Quaternion.Euler(-85f, 0f, 0f), blend);
                 BlendPart(_shinR, Quaternion.Euler(85f, 0f, 0f), blend);
-                float typeWave = IsSlacking ? 0f : Mathf.Sin(Time.time * 14f + SpeciesIndex) * 9f * (1f - review);
-                BlendPart(_upperArmL, Quaternion.Euler(-48f + typeWave, 0f, -8f), blend);
-                BlendPart(_forearmL, Quaternion.Euler(-52f - typeWave, 0f, 0f), blend);
-                BlendPart(_upperArmR, Quaternion.Euler(IsSlacking ? -100f : -48f - typeWave, 0f, IsSlacking ? Mathf.Sin(Time.time*4f)*20f : 8f), blend);
-                BlendPart(_forearmR, Quaternion.Euler(-52f + typeWave, 0f, 0f), blend);
+                BlendPart(_upperArmL, Quaternion.Euler(-48f + leftTap * 2f, 0f, -8f), blend);
+                BlendPart(_forearmL, Quaternion.Euler(-52f + leftTap * 5f, 0f, 0f), blend);
+                BlendPart(_upperArmR, Quaternion.Euler(IsSlacking ? -100f : -48f + rightTap * 2f, 0f, IsSlacking ? Mathf.Sin(Time.time*4f)*20f : 8f), blend);
+                BlendPart(_forearmR, Quaternion.Euler(-52f + rightTap * 5f, 0f, 0f), blend);
                 return;
             }
 
