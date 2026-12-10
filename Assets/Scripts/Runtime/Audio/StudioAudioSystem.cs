@@ -66,6 +66,7 @@ namespace HowToVibeCoder.Audio
         private const int Sfx3DPoolSize = 12;
 
         private readonly Dictionary<string, AudioClip> _sfxCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _reportedMissingSfx = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AudioClip[]> _weaponSfxTakes = new Dictionary<string, AudioClip[]>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> _lastWeaponSfxTake = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, AudioClip> _musicCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
@@ -169,6 +170,26 @@ namespace HowToVibeCoder.Audio
             if (source == null) return;
             _pausedSources.Remove(source);
             source.Stop();
+            source.clip = null;
+        }
+
+        private bool OneShotFinished(AudioSource source)
+        {
+            // Both gameplay pause and listener pause can report isPlaying == false
+            // while the source still owns a resumable clip.
+            return !source.isPlaying && !AudioListener.pause && !_pausedSources.Contains(source)
+                && source.clip.loadState != AudioDataLoadState.Loading;
+        }
+
+        private void UpdateOneShot(AudioSource source, float volume)
+        {
+            if (source == null || source.clip == null) return;
+            if (OneShotFinished(source))
+            {
+                StopSource(source);
+                return;
+            }
+            source.volume = Mathf.Clamp01(volume);
         }
 
         private void ApplyGameplayPause(bool paused)
@@ -218,13 +239,14 @@ namespace HowToVibeCoder.Audio
                 if (_crossfadeT >= 1f && i != _activeMusicSource && source.isPlaying) source.Stop();
             }
 
-            if (_veronikaVoiceSource != null) _veronikaVoiceSource.volume = MasterVolume * VoiceVolume;
-            if (_narrationVoiceSource != null) _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
+            UpdateOneShot(_veronikaVoiceSource, MasterVolume * VoiceVolume);
+            UpdateOneShot(_narrationVoiceSource, MasterVolume * VoiceVolume);
+            float sfxGain = MasterVolume * SfxVolume * SfxOutputBoost;
             for (int i = 0; _sfx2DPool != null && i < _sfx2DPool.Length; i++)
-                if (_sfx2DPool[i] != null) _sfx2DPool[i].volume = Mathf.Clamp01(MasterVolume * SfxVolume * _sfx2DScales[i] * SfxOutputBoost);
-            if (_slotLoopSource != null) _slotLoopSource.volume = Mathf.Clamp01(MasterVolume * SfxVolume * 0.72f * SfxOutputBoost);
+                UpdateOneShot(_sfx2DPool[i], sfxGain * _sfx2DScales[i]);
+            if (_slotLoopSource != null) _slotLoopSource.volume = Mathf.Clamp01(sfxGain * 0.72f);
             for (int i = 0; _sfx3DPool != null && i < _sfx3DPool.Length; i++)
-                if (_sfx3DPool[i] != null) _sfx3DPool[i].volume = Mathf.Clamp01(MasterVolume * SfxVolume * _sfx3DScales[i] * SfxOutputBoost);
+                UpdateOneShot(_sfx3DPool[i], sfxGain * _sfx3DScales[i]);
 
             UpdateOfficeAmbient();
         }
@@ -301,6 +323,8 @@ namespace HowToVibeCoder.Audio
             go.transform.SetParent(transform, false);
             var src = go.AddComponent<AudioSource>();
             src.playOnAwake = false;
+            // Listener mute silences every studio bus immediately without stopping its DSP clock.
+            src.ignoreListenerVolume = false;
             src.loop = loop;
             src.spatialBlend = spatial ? 1f : 0f;
             return src;
@@ -428,7 +452,7 @@ namespace HowToVibeCoder.Audio
         {
             bool weapon = string.Equals(clipName, "uzi_shot", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(clipName, "shotgun_blast", StringComparison.OrdinalIgnoreCase);
-            if (!weapon) return LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            if (!weapon) return LoadRequestedSfx(clipName);
             if (!_weaponSfxTakes.TryGetValue(clipName, out var takes))
             {
                 var available = new List<AudioClip>(3);
@@ -442,7 +466,7 @@ namespace HowToVibeCoder.Audio
             }
             // Optional takes may be absent in an older asset catalog. Never synthesize
             // a missing variant, and keep the original take usable on its own.
-            if (takes.Length == 0) return LoadSfxClip(clipName) ?? CreateProceduralFallbackSfx(clipName);
+            if (takes.Length == 0) return LoadRequestedSfx(clipName);
             int previous = _lastWeaponSfxTake.TryGetValue(clipName, out int last) ? last : -1;
             int draw = UnityEngine.Random.Range(0, takes.Length - (previous >= 0 && takes.Length > 1 ? 1 : 0));
             int selected = SelectSfxTake(takes.Length, previous, draw);
@@ -507,7 +531,7 @@ namespace HowToVibeCoder.Audio
             {
                 int index = (nextIndex + i) % pool.Length;
                 var candidate = pool[index];
-                if (candidate == null || candidate.isPlaying || _pausedSources.Contains(candidate)) continue;
+                if (candidate == null || (candidate.clip != null && !OneShotFinished(candidate))) continue;
                 nextIndex = (index + 1) % pool.Length;
                 StopSource(candidate);
                 return candidate;
@@ -580,10 +604,12 @@ namespace HowToVibeCoder.Audio
         public void StartSlotLoop()
         {
             if (_slotLoopSource == null) return;
-            AudioClip clip = LoadSfxClip("case_tick") ?? CreateProceduralFallbackSfx("case_tick");
+            AudioClip clip = LoadRequestedSfx("case_tick");
             if (clip == null) return;
-            _slotLoopSource.clip = clip;
             StopSource(_slotLoopSource);
+            _slotLoopSource.clip = clip;
+            NormalizeVolumes();
+            _slotLoopSource.volume = Mathf.Clamp01(MasterVolume * SfxVolume * 0.72f * SfxOutputBoost);
             _slotLoopSource.Play();
             if (ShouldPauseGameplay()) PauseSource(_slotLoopSource);
         }
@@ -610,6 +636,14 @@ namespace HowToVibeCoder.Audio
                     Path.Combine(Application.dataPath, "Audio", "Music", clipName + ".wav"));
             }
             if (clip != null) _musicCache[clipName] = clip;
+            return clip;
+        }
+
+        private AudioClip LoadRequestedSfx(string clipName)
+        {
+            var clip = LoadSfxClip(clipName);
+            if (clip == null && !string.IsNullOrEmpty(clipName) && _reportedMissingSfx.Add(clipName))
+                Debug.LogWarning($"[StudioAudioSystem] Missing SFX: {clipName}");
             return clip;
         }
 
@@ -783,12 +817,6 @@ namespace HowToVibeCoder.Audio
                 Debug.LogWarning($"[StudioAudioSystem] WAV decode failed for {filePath}: {ex.Message}");
                 return null;
             }
-        }
-
-        private AudioClip CreateProceduralFallbackSfx(string clipName)
-        {
-            Debug.LogWarning($"[StudioAudioSystem] Missing SFX: {clipName}");
-            return null;
         }
     }
 }

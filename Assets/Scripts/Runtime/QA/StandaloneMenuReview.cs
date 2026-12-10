@@ -155,6 +155,12 @@ namespace HowToVibeCoder.QA
             if (finished || string.IsNullOrEmpty(folder)) return;
             try
             {
+                report.audioListenerVolume = AudioListener.volume;
+                if (report.audioListenerVolume != 0f)
+                {
+                    AudioListener.volume = 0f;
+                    throw new InvalidOperationException("AudioListener was unmuted during the silent menu review");
+                }
                 if (Time.realtimeSinceStartup - startTime > 85f) throw new TimeoutException("Menu route exceeded 85 seconds");
                 if (!initialized)
                 {
@@ -210,7 +216,6 @@ namespace HowToVibeCoder.QA
                         width = Screen.width, height = Screen.height, timeScale = Time.timeScale, hitTarget = lastHit, captureIdentity = identity,
                         requestedFrame = captureFrame, completedFrame = Time.frameCount, captureAttempts = captureAttempts,
                         captureWaitSeconds = Time.realtimeSinceStartup - captureTime });
-                    report.audioListenerVolume = AudioListener.volume;
                     File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
                     phase = 0;
                 }
@@ -233,7 +238,6 @@ namespace HowToVibeCoder.QA
         private void Finish(bool pass, string error)
         {
             finished = true; report.status = pass ? "CALLBACK_CAPTURE_PASS" : "FAIL"; report.error = error;
-            report.audioListenerVolume = AudioListener.volume;
             File.WriteAllText(Path.Combine(folder, "menu-review.json"), JsonUtility.ToJson(report, true));
             Debug.Log("[MenuReview] " + report.status + " " + error);
             Application.Quit(pass ? 0 : 12);

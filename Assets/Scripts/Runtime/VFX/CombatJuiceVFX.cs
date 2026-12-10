@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Progression;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
@@ -52,6 +53,7 @@ namespace HowToVibeCoder.VFX
         private Material _realisticFireMat;
         private Material _smokeWispMat;
         private Material _sparkMat;
+        private Material _tintedGlowMat;
         private Material _muzzleFlashMat;
         private Material _muzzleAxialMat;
         private Material _ignitionCoreMat;
@@ -76,6 +78,8 @@ namespace HowToVibeCoder.VFX
         private bool _explosionUsesBlackbodyShader;
         private bool _fireUsesRealisticShader;
         private bool _initialized;
+        private ParticleSystem _steamWisps;
+        private float _nextSteamPulse;
 
         private void Awake()
         {
@@ -86,6 +90,68 @@ namespace HowToVibeCoder.VFX
             }
             Instance = this;
             InitializeMaterials();
+        }
+
+        private void Update()
+        {
+            if (Time.time < _nextSteamPulse) return;
+            _nextSteamPulse = Time.time + 0.25f;
+            var synergy = SynergyReactions.Instance;
+            if (synergy == null) return;
+
+            var zones = synergy.ActiveZones;
+            for (int i = 0; i < zones.Count; i++)
+            {
+                var zone = zones[i];
+                if (zone.Kind != SynergyZoneKind.SteamCloudConcealment || zone.RemainingSeconds <= 0f) continue;
+                if (_steamWisps == null) _steamWisps = CreateSteamWisps();
+
+                // Trace the cover footprint without placing a dense billboard across the player's view.
+                float phase = (zone.MaxDuration - zone.RemainingSeconds) * 4.8f + zone.ZoneId;
+                Vector3 edge = new Vector3(Mathf.Cos(phase), 0f, Mathf.Sin(phase)) * (zone.Radius * 0.82f);
+                var puff = new ParticleSystem.EmitParams
+                {
+                    position = zone.Position + edge + Vector3.up * 0.3f,
+                    velocity = Vector3.up * 0.85f,
+                    startLifetime = Mathf.Min(1.6f, zone.RemainingSeconds)
+                };
+                _steamWisps.Emit(puff, 1);
+                puff.position = zone.Position - edge * 0.72f + Vector3.up * 0.15f;
+                _steamWisps.Emit(puff, 1);
+            }
+        }
+
+        private ParticleSystem CreateSteamWisps()
+        {
+            var ps = CreateParticleChild(transform, "SteamCloudWisps", _smokeWispMat);
+            var main = ps.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.maxParticles = 48; // Shared across all active concealment zones.
+            main.startSize = new ParticleSystem.MinMaxCurve(1.05f, 1.75f);
+            main.startColor = new Color(0.9f, 0.97f, 1f, 0.68f);
+            var emission = ps.emission;
+            emission.enabled = false;
+            if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(ps, 1f, false);
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.45f));
+            var color = ps.colorOverLifetime;
+            color.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
+            color.color = gradient;
+            ps.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.28f;
+            ps.Play(false);
+            return ps;
+        }
+
+        private void OnDestroy()
+        {
+            if (_tintedGlowMat != null) SafeDestroy(_tintedGlowMat);
+            if (Instance == this) Instance = null;
         }
 
         private void EnsureInitialized()
@@ -196,6 +262,7 @@ namespace HowToVibeCoder.VFX
 
             // 4. Razor-Thin Incandescent Sparks (vfx_spark_streak.png — HDR fiery orange #FF8C2A under ACES, ZERO acid yellow!)
             _sparkMat = CreateAdditiveParticleMat(new Color(5.0f, 2.10f, 0.44f, 1.0f), _sparkStreakTex, 3075);
+            _tintedGlowMat = CreateAdditiveParticleMat(new Color(2f, 2f, 2f, 1f), _softGlowTex, 3075);
 
             // 5. Realistic Asymmetrical Propellant Muzzle Flash (vfx_muzzle_flash_2x2.png)
             _muzzleFlashMat = CreateAdditiveParticleMat(new Color(3.2f, 1.65f, 0.56f, 0.98f), _muzzleFlashTex ?? _softGlowTex, 3080);
@@ -1218,7 +1285,7 @@ namespace HowToVibeCoder.VFX
         /// <summary>
         /// Directional shower of razor-thin needle incandescent impact sparks (vfx_spark_streak.png, 0.009-0.017m),
         /// delicate travertine dust/smoke wisp, pinpoint contact flash, and optional carbon scorch decal.
-        /// For metal, soldering iron, and gunfire ONLY — leather belt uses SpawnBeltDustImpact.
+        /// Green interaction cues (frog catches and pickups) use rising glints instead of ballistic debris.
         /// </summary>
         public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null, bool spawnScorch = true)
         {
@@ -1229,12 +1296,19 @@ namespace HowToVibeCoder.VFX
             Color impactTint = tint.HasValue ? SanitizeImpactTint(tint.Value) : new Color(1f, 0.48f, 0.12f, 1f);
             int sparkTotal = Mathf.Clamp(burstCount, 6, 36);
 
+            if (impactTint.g > impactTint.r * 1.4f && impactTint.g > impactTint.b * 1.4f)
+            {
+                SpawnInteractionGlints(hitPos, impactTint, Mathf.Min(sparkTotal, 12));
+                return;
+            }
+
             var root = new GameObject("ImpactSparks");
             root.transform.position = hitPos + nrm * 0.018f;
             root.transform.rotation = Quaternion.LookRotation(nrm);
 
             // 1. Compact Crisp Incandescent Sparks (shorter, cleaner streaks — zero giant fire-sticks)
-            var ps = CreateParticleChild(root.transform, "Sparks", _sparkMat);
+            bool coolSpark = impactTint.b > impactTint.r;
+            var ps = CreateParticleChild(root.transform, "Sparks", coolSpark ? _tintedGlowMat : _sparkMat);
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.lengthScale = 1.55f;
@@ -1244,6 +1318,7 @@ namespace HowToVibeCoder.VFX
             var main = ps.main;
             main.duration = 0.42f;
             main.loop = false;
+            main.maxParticles = sparkTotal;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.36f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(3.6f, 9.4f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.009f, 0.016f);
@@ -1264,7 +1339,7 @@ namespace HowToVibeCoder.VFX
 
             var spCol = ps.colorOverLifetime;
             spCol.enabled = true;
-            Color coolTail = Color.Lerp(impactTint, new Color(0.75f, 0.10f, 0.01f), 0.65f);
+            Color coolTail = coolSpark ? impactTint : Color.Lerp(impactTint, new Color(0.75f, 0.10f, 0.01f), 0.65f);
             var spGrad = new Gradient();
             spGrad.SetKeys(
                 new[]
@@ -1283,7 +1358,7 @@ namespace HowToVibeCoder.VFX
             ConfigureFloorBounceCollision(ps);
 
             // 2. Pinpoint Contact Flash (tight 0.08-0.14m spark flash — zero black square cubes!)
-            var flashPs = CreateParticleChild(root.transform, "ImpactFlash", _ignitionCoreMat);
+            var flashPs = CreateParticleChild(root.transform, "ImpactFlash", coolSpark ? _tintedGlowMat : _ignitionCoreMat);
             var fm = flashPs.main;
             fm.duration = 0.06f;
             fm.loop = false;
@@ -1352,6 +1427,36 @@ namespace HowToVibeCoder.VFX
 
             foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
             SafeDestroy(root, 0.85f);
+        }
+
+        private void SpawnInteractionGlints(Vector3 position, Color tint, int count)
+        {
+            var ps = CreateParticleChild(transform, "InteractionGlints", _tintedGlowMat);
+            ps.transform.SetPositionAndRotation(position, Quaternion.FromToRotation(Vector3.forward, Vector3.up));
+            var main = ps.main;
+            main.loop = false;
+            main.duration = 0.15f;
+            main.maxParticles = count;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.34f, 0.55f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.65f, 1.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.055f, 0.105f);
+            main.startColor = new ParticleSystem.MinMaxGradient(tint, Color.Lerp(tint, Color.white, 0.55f));
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 40f;
+            shape.radius = 0.09f;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] {
+                new ParticleSystem.Burst(0f, (short)(count - count / 3)),
+                new ParticleSystem.Burst(0.10f, (short)(count / 3))
+            });
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+            ps.Play(false);
+            SafeDestroy(ps.gameObject, 0.70f);
         }
 
         /// <summary>
