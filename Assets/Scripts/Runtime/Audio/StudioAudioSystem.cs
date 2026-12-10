@@ -212,7 +212,7 @@ namespace HowToVibeCoder.Audio
         private static void ResumeSource(AudioSource source)
         {
             EnforceReviewSilence();
-            source.UnPause();
+            if (source.clip != null) source.UnPause();
         }
 
         private void StopSource(AudioSource source)
@@ -228,8 +228,10 @@ namespace HowToVibeCoder.Audio
         {
             // Both gameplay pause and listener pause can report isPlaying == false
             // while the source still owns a resumable clip.
-            return !source.isPlaying && !AudioListener.pause && !_pausedSources.Contains(source)
-                && source.clip.loadState != AudioDataLoadState.Loading;
+            if (source.isPlaying) return false;
+            var loadState = source.clip.loadState;
+            return loadState == AudioDataLoadState.Failed ||
+                (loadState != AudioDataLoadState.Loading && !AudioListener.pause && !_pausedSources.Contains(source));
         }
 
         private void UpdateOneShot(AudioSource source, float volume)
@@ -595,7 +597,8 @@ namespace HowToVibeCoder.Audio
                     break;
                 }
                 // Under load, replace a running voice, never a resumable one.
-                if (selected < 0 && !AudioListener.pause && !_pausedSources.Contains(candidate))
+                if (selected < 0 && !AudioListener.pause && !_pausedSources.Contains(candidate)
+                    && candidate.clip.loadState != AudioDataLoadState.Loading)
                     selected = index;
             }
             if (selected >= 0) nextIndex = (selected + 1) % capacity;
@@ -643,10 +646,11 @@ namespace HowToVibeCoder.Audio
             StopSource(source);
             if (clip == null) return fallbackDuration;
             NormalizeVolumes();
+            ApplyGameplayPause(ShouldPauseGameplay());
             source.clip = clip;
             source.volume = MasterVolume * VoiceVolume;
             PlaySource(source);
-            if (ShouldPauseGameplay()) PauseSource(source);
+            if (_gameplayPaused) PauseSource(source);
             return clip.length;
         }
 
@@ -656,11 +660,12 @@ namespace HowToVibeCoder.Audio
             AudioClip clip = LoadRequestedSfx("case_tick");
             if (clip == null) return;
             StopSource(_slotLoopSource);
+            ApplyGameplayPause(ShouldPauseGameplay());
             _slotLoopSource.clip = clip;
             NormalizeVolumes();
             _slotLoopSource.volume = Mathf.Clamp01(MasterVolume * SfxVolume * 0.72f * SfxOutputBoost);
             PlaySource(_slotLoopSource);
-            if (ShouldPauseGameplay()) PauseSource(_slotLoopSource);
+            if (_gameplayPaused) PauseSource(_slotLoopSource);
         }
 
         public void StopSlotLoop()
