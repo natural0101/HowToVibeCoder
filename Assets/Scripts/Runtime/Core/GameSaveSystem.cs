@@ -24,7 +24,6 @@ namespace HowToVibeCoder.Core
         private static SaveData _pendingLoad;
         private static GameStateManager _loadSource;
         private static bool _saveAfterArrival;
-        private static bool _preserveRecoveryBackup;
         private static SaveData _travelDeparture;
         public static string TravelFailureReason { get; private set; }
         internal static bool IsLoadPending => _pendingLoad != null;
@@ -113,16 +112,43 @@ namespace HowToVibeCoder.Core
                     Coders = VibeCoderManager.CapturePopulation(),
                     Stations = UnityEngine.Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None).Select(s => s.CaptureState()).ToArray()
                 };
-                Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
-                string temporary = SavePath + ".tmp";
-                File.WriteAllText(temporary, JsonUtility.ToJson(data, true));
-                // Replacing an existing save is atomic: an interrupted write cannot truncate it.
-                if (File.Exists(SavePath)) File.Replace(temporary, SavePath, _preserveRecoveryBackup ? null : SavePath + ".bak");
-                else File.Move(temporary, SavePath);
-                _preserveRecoveryBackup = false;
+                WriteCheckpoint(SavePath, data);
                 return true;
             }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save failed: {ex.Message}"); return false; }
+        }
+
+        private static void WriteCheckpoint(string path, SaveData data)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(stream))
+                {
+                    writer.Write(JsonUtility.ToJson(data, true));
+                    writer.Flush();
+                    stream.Flush(true);
+                }
+
+                ReadCheckpoint(temporary);
+                if (!File.Exists(path))
+                {
+                    File.Move(temporary, path);
+                    return;
+                }
+
+                // Only rotate a loadable primary into .bak, even on the first save after a restart.
+                string backup = path + ".bak";
+                try { ReadCheckpoint(path); }
+                catch (Exception ex) when (ex is InvalidDataException || ex is ArgumentException)
+                {
+                    backup = null;
+                }
+                File.Replace(temporary, path, backup);
+            }
+            finally { File.Delete(temporary); }
         }
 
         public static bool LoadNow()
@@ -133,14 +159,12 @@ namespace HowToVibeCoder.Core
             {
                 SaveData data;
                 try { data = ReadCheckpoint(SavePath); }
-                catch (Exception ex) when ((ex is IOException || ex is ArgumentException || ex is InvalidDataException)
+                catch (Exception ex) when ((ex is IOException || ex is ArgumentException || ex is InvalidDataException || ex is UnauthorizedAccessException)
                     && File.Exists(SavePath + ".bak"))
                 {
                     data = ReadCheckpoint(SavePath + ".bak");
-                    _preserveRecoveryBackup = true;
                     Debug.LogWarning($"[GameSaveSystem] Using backup checkpoint: {ex.Message}");
                 }
-                if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) return false;
                 BeginLoad(data, false);
                 return true;
             }
@@ -155,13 +179,17 @@ namespace HowToVibeCoder.Core
         {
             // FromJson would silently accept {} as a new, empty shift. Even unversioned saves contain Cash.
             var data = new SaveData { Cash = int.MinValue };
-            JsonUtility.FromJsonOverwrite(File.ReadAllText(path), data);
+            string json = File.ReadAllText(path).Trim();
+            if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}')
+                throw new InvalidDataException("Incomplete checkpoint data.");
+            JsonUtility.FromJsonOverwrite(json, data);
             if (data.Version > CurrentVersion) throw new NotSupportedException("Checkpoint was created by a newer game version.");
             if (data.Cash == int.MinValue || data.Version < 0) throw new InvalidDataException("Invalid checkpoint data.");
             if (string.IsNullOrEmpty(data.SceneName))
                 data.SceneName = SceneForFloor(data.Version < 2 && data.CurrentFloor < 1 ? 1 : data.CurrentFloor);
             int floor = Array.IndexOf(FloorScenes, data.SceneName) + 1;
             if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
+            if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) throw new InvalidDataException("Checkpoint scene is not in this build.");
             data.CurrentFloor = floor;
             if (data.Coders != null && Array.Exists(data.Coders, coder => coder == null))
                 data.Coders = Array.FindAll(data.Coders, coder => coder != null);
@@ -421,7 +449,6 @@ namespace HowToVibeCoder.Core
                 File.Delete(SavePath + ".bak");
                 File.Delete(SavePath + ".tmp");
                 File.Delete(SavePath);
-                _preserveRecoveryBackup = false;
             }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Clear failed: {ex.Message}"); }
         }
