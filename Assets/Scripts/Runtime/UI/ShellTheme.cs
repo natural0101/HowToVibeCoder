@@ -6,12 +6,19 @@ using UnityEngine.UI;
 
 namespace HowToVibeCoder.UI
 {
-    /// <summary>Selection states using the same authored artwork as the main menu.</summary>
+    /// <summary>Cardstock colors and selection states shared by the shell and onboarding chat.</summary>
     public static class ShellTheme
     {
         public static readonly Color32 Brass = new Color32(190, 163, 111, 255);
-        private static readonly Color32 Ink = new Color32(30, 25, 28, 255);
-        private static readonly Color32 Muted = new Color32(66, 51, 43, 255);
+        internal static readonly Color32 Ink = new Color32(40, 38, 37, 255);
+        internal static readonly Color32 Muted = new Color32(79, 74, 70, 255);
+        internal static readonly Color32 Scrim = new Color32(33, 31, 30, 134);
+        internal static readonly Color32 Cream = new Color32(250, 243, 224, 255);
+        internal static readonly Color32 Amber = new Color32(255, 180, 18, 255);
+        internal static readonly Color32 Ochre = new Color32(126, 67, 14, 255);
+        internal static readonly Color32 HeroMeta = new Color32(255, 221, 149, 255);
+        internal static readonly Color32 Online = new Color32(39, 114, 75, 255);
+        private static readonly Color32 PressedPaper = new Color32(242, 208, 159, 255);
         private static readonly Dictionary<string, Sprite> Sprites = new();
 
         public static void Apply(GameObject panel, Font font)
@@ -80,9 +87,9 @@ namespace HowToVibeCoder.UI
             var graphic = control.targetGraphic ? control.targetGraphic : control.GetComponent<Graphic>();
             if (!graphic) return;
             var colors = control.colors;
-            colors.highlightedColor = new Color32(255, 237, 211, 255);
-            colors.selectedColor = colors.highlightedColor;
-            colors.pressedColor = new Color32(236, 210, 178, 255);
+            colors.highlightedColor = Cream;
+            colors.selectedColor = Cream;
+            colors.pressedColor = PressedPaper;
             colors.fadeDuration = 0.12f;
             control.targetGraphic = graphic;
             control.colors = colors;
