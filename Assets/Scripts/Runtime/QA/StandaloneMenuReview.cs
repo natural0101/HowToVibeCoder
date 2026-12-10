@@ -262,12 +262,18 @@ namespace HowToVibeCoder.QA
                 if (settling) return null;
                 throw new InvalidOperationException(current.name + " expected " + current.expected + ", got " + state.CurrentScreen);
             }
-            if (current.page != null && FindUniqueActive(current.page, required: !settling) == null) return null;
+            Transform page = null;
+            if (current.page != null)
+            {
+                page = FindUniqueActive(current.page, required: !settling);
+                if (page == null) return null;
+            }
             if (current.expected == GameScreen.Pause && Time.timeScale != 0f) throw new InvalidOperationException("Pause did not freeze time");
             if ((current.expected == GameScreen.Playing || current.expected == GameScreen.Eyecatch) && !state.HasStartedShift)
                 throw new InvalidOperationException("Play did not start shift");
             return UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle + "/" + state.GetInstanceID() + "/" + ui.GetInstanceID()
-                + "/" + state.CurrentScreen + "/" + state.ScreenChangedFrame + "/" + Screen.width + "x" + Screen.height + "/" + (current.page ?? "");
+                + "/" + state.CurrentScreen + "/" + state.ScreenChangedFrame + "/" + Screen.width + "x" + Screen.height
+                + "/" + (current.page ?? "") + "/" + (page != null ? page.GetInstanceID() : 0);
         }
         private void Finish(bool pass, string error, bool requestQuit = true)
         {
@@ -367,7 +373,7 @@ namespace HowToVibeCoder.QA
             length = ticks = -1;
             try
             {
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     length = stream.Length;
                     if (length < 45) return false;
@@ -383,7 +389,21 @@ namespace HowToVibeCoder.QA
                     if (w != width || h != height) return false;
                     byte[] end = { 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130 };
                     for (int i = 0; i < 12; i++) if (tail[i] != end[i]) return false;
-                    if (stream.Length != length) return false;
+                    // A matching IHDR and IEND alone do not prove an image was written.
+                    long endOffset = length - end.Length;
+                    stream.Position = 33; // PNG signature and complete IHDR chunk
+                    var chunk = new byte[8];
+                    bool hasImageData = false;
+                    while (stream.Position < endOffset)
+                    {
+                        if (endOffset - stream.Position < 12 || stream.Read(chunk, 0, chunk.Length) != chunk.Length) return false;
+                        int size = (chunk[0] << 24) | (chunk[1] << 16) | (chunk[2] << 8) | chunk[3];
+                        if (size < 0 || size > endOffset - stream.Position - 4) return false;
+                        if (chunk[4] == 'I' && chunk[5] == 'E' && chunk[6] == 'N' && chunk[7] == 'D') return false;
+                        if (chunk[4] == 'I' && chunk[5] == 'D' && chunk[6] == 'A' && chunk[7] == 'T' && size > 0) hasImageData = true;
+                        stream.Seek((long)size + 4, SeekOrigin.Current); // skip payload and CRC
+                    }
+                    if (!hasImageData || stream.Length != length) return false;
                 }
                 ticks = File.GetLastWriteTimeUtc(path).Ticks;
                 return true;
