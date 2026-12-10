@@ -5,6 +5,8 @@ using System.Net.Sockets;
 using System.Text;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Player;
+using HowToVibeCoder.Soul;
 using UnityEngine;
 
 namespace HowToVibeCoder.Coop
@@ -65,6 +67,20 @@ namespace HowToVibeCoder.Coop
         private LanCoopSession _session;
         private float _sendTimer;
         private long _lastReceivedSequence;
+        private long _outgoingPingSequence;
+        private SatirePointerAndRitual _pager;
+        private Material _pingMaterial;
+        private readonly Dictionary<int, PartnerPing> _partnerPings = new Dictionary<int, PartnerPing>();
+
+        private sealed class PartnerPing
+        {
+            public LineRenderer Pin;
+            public long Sequence;
+            public Vector3 Target;
+            public Color Tint;
+            public float StartedAt;
+            public float ExpiresAt;
+        }
 
         private readonly List<InteractableStation> _waterCoolers = new List<InteractableStation>();
         private readonly Dictionary<int, VibeCoderNPC> _coderLookup = new Dictionary<int, VibeCoderNPC>();
@@ -95,6 +111,7 @@ namespace HowToVibeCoder.Coop
 
         private void OnEnable()
         {
+            SetPager(SatirePointerAndRitual.Instance);
             if (_session == null) _session = GetComponent<LanCoopSession>() ?? LanCoopSession.Instance;
             if (_session != null)
             {
@@ -104,6 +121,10 @@ namespace HowToVibeCoder.Coop
 
         private void OnDisable()
         {
+            SetPager(null);
+            ClearPartnerPings();
+            if (_pingMaterial != null) Destroy(_pingMaterial);
+            _pingMaterial = null;
             if (_session != null)
             {
                 _session.OnWorldSnapshotJson -= HandleWorldSnapshotJson;
@@ -112,6 +133,7 @@ namespace HowToVibeCoder.Coop
 
         internal void ResetSessionState(bool preserveRosterIds = false)
         {
+            ClearPartnerPings();
             _lastReceivedSequence = 0;
             _sendTimer = 0f;
             _hasBossTarget = false;
@@ -133,6 +155,8 @@ namespace HowToVibeCoder.Coop
         {
             if (_session == null) _session = LanCoopSession.Instance;
             if (_session == null || !_session.IsCoopActive) return;
+            SetPager(SatirePointerAndRitual.Instance);
+            UpdatePartnerPings();
 
             if (_session.Role == CoopRole.Host)
             {
@@ -154,6 +178,132 @@ namespace HowToVibeCoder.Coop
                     boss.transform.rotation = Quaternion.Slerp(boss.transform.rotation, Quaternion.Euler(0f, _bossTargetYaw, 0f), blend);
                 }
             }
+        }
+
+        private void SetPager(SatirePointerAndRitual pager)
+        {
+            if (_pager == pager) return;
+            if (_pager != null) _pager.OnPagerPinged -= BroadcastPagerPing;
+            _pager = pager;
+            if (_pager != null) _pager.OnPagerPinged += BroadcastPagerPing;
+        }
+
+        private void BroadcastPagerPing(PingTargetCategory category, Vector3 position)
+        {
+            if (_session == null || !_session.IsCoopActive) return;
+            _session.SendCustomPacket(new CoopPacketDto
+            {
+                kind = "ping", sequence = ++_outgoingPingSequence, intArg = (int)category,
+                px = position.x, py = position.y, pz = position.z
+            }, true);
+        }
+
+        internal void HandlePartnerPing(CoopPacketDto packet)
+        {
+            if (!isActiveAndEnabled || packet.sequence <= 0) return;
+            if (!_partnerPings.TryGetValue(packet.playerId, out var ping))
+            {
+                if (_partnerPings.Count >= LanCoopSession.MaxPlayers - 1) return;
+                ping = new PartnerPing { Pin = CreatePartnerPin() };
+                _partnerPings.Add(packet.playerId, ping);
+            }
+            if (packet.sequence <= ping.Sequence) return;
+            ping.Sequence = packet.sequence;
+            ping.Target = new Vector3(packet.px, packet.py, packet.pz);
+            ping.Tint = (PingTargetCategory)packet.intArg switch
+            {
+                PingTargetCategory.Boss => new Color(1f, 0.22f, 0.22f),
+                PingTargetCategory.ServerOrP1 => new Color(1f, 0.35f, 0.12f),
+                PingTargetCategory.WaterPuddle => new Color(0.22f, 0.85f, 1f),
+                PingTargetCategory.VibeCoder => new Color(0.32f, 0.98f, 0.55f),
+                PingTargetCategory.SlotMachine777 => new Color(1f, 0.84f, 0.15f),
+                _ => new Color(1f, 0.78f, 0.26f)
+            };
+            float now = Time.unscaledTime;
+            // Nearby corrections glide. A different target gets its own entrance at the hit point.
+            if (now >= ping.ExpiresAt || (ping.Pin.transform.position - ping.Target).sqrMagnitude > 1f)
+            {
+                ping.Pin.enabled = false;
+                ping.Pin.transform.position = ping.Target;
+                ping.StartedAt = now;
+            }
+            ping.ExpiresAt = now + SatirePointerAndRitual.PingMarkerLifetime;
+        }
+
+        private LineRenderer CreatePartnerPin()
+        {
+            var go = new GameObject("PartnerPagerPin");
+            go.transform.SetParent(transform, false);
+            var pin = go.AddComponent<LineRenderer>();
+            if (_pingMaterial == null)
+            {
+                var shader = Shader.Find("Sprites/Default");
+                if (shader != null && shader.isSupported) _pingMaterial = new Material(shader);
+            }
+            pin.sharedMaterial = _pingMaterial != null ? _pingMaterial : Canvas.GetDefaultCanvasMaterial();
+            pin.useWorldSpace = false;
+            pin.loop = true;
+            pin.numCornerVertices = 2;
+            pin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pin.receiveShadows = false;
+            pin.positionCount = 7;
+            // Screen-facing outline; the tip stays just clear of the selected surface.
+            pin.SetPositions(new[]
+            {
+                new Vector3(0f, 0.02f, -0.07f), new Vector3(-0.18f, 0.25f, -0.07f),
+                new Vector3(-0.18f, 0.38f, -0.07f), new Vector3(-0.08f, 0.48f, -0.07f),
+                new Vector3(0.08f, 0.48f, -0.07f), new Vector3(0.18f, 0.38f, -0.07f),
+                new Vector3(0.18f, 0.25f, -0.07f)
+            });
+            pin.enabled = false;
+            return pin;
+        }
+
+        private void UpdatePartnerPings()
+        {
+            if (_partnerPings.Count == 0) return;
+            float now = Time.unscaledTime;
+            float blend = 1f - Mathf.Exp(-17f * Time.unscaledDeltaTime);
+            var player = PlayerFPSController.Instance;
+            var camera = player != null ? player.PlayerCamera : null;
+            if (camera == null || !camera.isActiveAndEnabled) camera = Camera.main;
+            foreach (var ping in _partnerPings.Values)
+            {
+                float remaining = ping.ExpiresAt - now;
+                var pin = ping.Pin;
+                pin.enabled = remaining > 0f && camera != null;
+                if (!pin.enabled) continue;
+
+                var marker = pin.transform;
+                marker.position = Vector3.Lerp(marker.position, ping.Target, blend);
+                marker.rotation = camera.transform.rotation;
+                float distance = Vector3.Distance(camera.transform.position, ping.Target);
+                float entrance = Mathf.SmoothStep(0f, 1f, (now - ping.StartedAt) / 0.16f);
+                float size = Mathf.Clamp(distance * 0.085f, 0.7f, 4f) * Mathf.Lerp(0.7f, 1f, entrance);
+                marker.localScale = Vector3.one * size;
+                pin.widthMultiplier = 0.04f * Mathf.Sqrt(size);
+                var color = ping.Tint;
+                color.a = entrance * Mathf.SmoothStep(0f, 1f, remaining / 0.42f);
+                pin.startColor = pin.endColor = color;
+            }
+        }
+
+        internal void RemovePartnerPing(int playerId)
+        {
+            if (!_partnerPings.TryGetValue(playerId, out var ping)) return;
+            _partnerPings.Remove(playerId);
+            ping.Pin.enabled = false;
+            Destroy(ping.Pin.gameObject);
+        }
+
+        private void ClearPartnerPings()
+        {
+            foreach (var ping in _partnerPings.Values)
+            {
+                ping.Pin.enabled = false;
+                Destroy(ping.Pin.gameObject);
+            }
+            _partnerPings.Clear();
         }
 
         private void CacheWaterCoolersIfNeeded()
