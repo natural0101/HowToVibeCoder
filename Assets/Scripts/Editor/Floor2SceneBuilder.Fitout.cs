@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using HowToVibeCoder.Floor2;
 
 namespace HowToVibeCoder.Editor
@@ -207,16 +209,68 @@ namespace HowToVibeCoder.Editor
             var coffee=Place("prop_coffee_automatic_countertop",new Vector3(-22,1.02f,17.5f),180,folder:"Assets/Models/Environment/");
             GroundModel(coffee,1.02f);
             // Keep the west pair clear of the upgrade terminal and the east pair south of the reading sofas.
-            foreach(var p in new[]{new Vector3(-21,0,13),new Vector3(-21,0,6),new Vector3(21,0,13.5f),new Vector3(10,0,10.6f)})
-            {
-                Place("f2_cafe_table",p,collision:true);Place("f2_matcha_set",p+Vector3.up*.75f,0,new Vector3(.75f,.75f,.75f));
-                // A 0.48 m tabletop radius plus the chair base leaves 0.30 m of legroom.
-                const float chairOffset = 1.05f;
-                foreach(int side in new[]{-1,1})Place("f1_ergo_chair",p+Vector3.right*side*chairOffset,side<0?90:270,new Vector3(.8f,.8f,.8f),true,folder:"Assets/Models/Floor1_AAA/");
-            }
+            BuildCafeTable(new Vector3(-21, 0, 13), 84f, 274f);
+            BuildCafeTable(new Vector3(-21, 0, 6), 96f, 267f);
+            BuildCafeTable(new Vector3(21, 0, 13.5f), 88f, 262f);
+            BuildCafeTable(new Vector3(10, 0, 10.6f), 99f, 272f, readingSpot: true);
             foreach(var p in new[]{new Vector3(-24,0,21),new Vector3(24,0,21),new Vector3(-6,0,17),new Vector3(6,0,17),new Vector3(-23,0,10),new Vector3(23,0,8),new Vector3(-6,0,3),new Vector3(6,0,1),new Vector3(-23,0,-11),new Vector3(23,0,-12),new Vector3(-7,0,-22),new Vector3(7,0,-22)})Plant(p);
             Place("f2_credenza",new Vector3(-19,0,-23.5f),0,collision:true);Place("f2_cafe_table",new Vector3(-19,0,-19.5f),collision:true);
             Place("f2_beanbag",new Vector3(-21,0,-20),80,collision:true);Place("f2_beanbag",new Vector3(-17,0,-20),280,collision:true);
+        }
+
+        const string TableDetailModels = "Assets/Models/Floor1_AAA/Arch_Detail/";
+
+        static void BuildCafeTable(Vector3 position, float westYaw, float eastYaw, bool readingSpot = false)
+        {
+            var table = Place("f2_cafe_table", position, collision: true).transform;
+            var surface = position + Vector3.up * .74f;
+            if (readingSpot)
+            {
+                Place("f1_cad_desk_lamp", surface + new Vector3(.18f, 0, .20f), 155f, parent: table, folder: TableDetailModels);
+                PlaceSprintDeck(table, surface + new Vector3(-.12f, 0, -.06f), 78f);
+                Place("porcelain_cup", surface + new Vector3(.18f, 0, -.13f), 35f, parent: table, folder: TableDetailModels);
+            }
+            else Place("f2_matcha_set", surface, scale: Vector3.one * .75f, parent: table);
+
+            const float chairOffset = 1.05f;
+            Place("f1_ergo_chair", position + Vector3.left * chairOffset, westYaw, Vector3.one * .8f, true, folder: "Assets/Models/Floor1_AAA/");
+            Place("f1_ergo_chair", position + Vector3.right * chairOffset, eastYaw, Vector3.one * .8f, true, folder: "Assets/Models/Floor1_AAA/");
+        }
+
+        // The architectural pass builds the executive table after BuildAll, in a separate editor run.
+        [InitializeOnLoadMethod]
+        static void RegisterConferenceTableDressing()
+        {
+            EditorSceneManager.sceneSaving -= DressConferenceTableOnSave;
+            EditorSceneManager.sceneSaving += DressConferenceTableOnSave;
+        }
+
+        static void DressConferenceTableOnSave(Scene scene, string path)
+        {
+            if (path != ScenePath || Application.isPlaying) return;
+            var overhaul = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Floor2_ArchitecturalOverhaul");
+            var table = overhaul ? overhaul.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_TableTop") : null;
+            const string groupName = "SprintReview";
+            if (!table || table.Find(groupName)) return;
+
+            var setting = new GameObject(groupName).transform;
+            // Keep the props in metres, not in the non-uniform scale of the tabletop cube.
+            setting.SetPositionAndRotation(table.TransformPoint(0, .5f, 0), table.rotation);
+            setting.SetParent(table, true);
+            try
+            {
+                float yaw = setting.eulerAngles.y;
+                // The architectural pass already supplies two laptops, a carafe and folders.
+                PlaceSprintDeck(setting, setting.TransformPoint(.34f, 0, -.99f), yaw - 84f);
+                Place("porcelain_cup", setting.TransformPoint(-.48f, 0, .62f), yaw + 42f, parent: setting, folder: TableDetailModels);
+                Place("porcelain_cup", setting.TransformPoint(.49f, 0, .34f), yaw - 62f, parent: setting, folder: TableDetailModels);
+                Place("f1_cad_desk_lamp", setting.TransformPoint(.40f, 0, -1.65f), yaw + 20f, parent: setting, folder: TableDetailModels);
+            }
+            catch
+            {
+                Object.DestroyImmediate(setting.gameObject);
+                throw;
+            }
         }
     }
 }
