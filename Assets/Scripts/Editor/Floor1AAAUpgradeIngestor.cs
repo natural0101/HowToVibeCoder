@@ -108,8 +108,13 @@ namespace HowToVibeCoder.Editor
 
         public static bool HasAaaAsset(string fileName)
         {
-            string assetPath = $"{AaaModelsDir}/{fileName}";
-            return AssetDatabase.LoadAssetAtPath<GameObject>(assetPath) != null;
+            return LoadAaaPrefab(fileName) != null;
+        }
+
+        private static GameObject LoadAaaPrefab(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return null;
+            return AssetDatabase.LoadAssetAtPath<GameObject>($"{AaaModelsDir}/{fileName}");
         }
 
         /// <summary>
@@ -118,43 +123,57 @@ namespace HowToVibeCoder.Editor
         /// </summary>
         public static GameObject TryInstantiateNormalized(string fileName, Transform parent, float targetHeightMeters = 0f, float yawDeg = 0f)
         {
-            string assetPath = $"{AaaModelsDir}/{fileName}";
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            var prefab = LoadAaaPrefab(fileName);
             if (prefab == null) return null;
 
+            // Normalize in holder space, independent of the destination parent's rotation and scale.
             var holder = new GameObject(Path.GetFileNameWithoutExtension(fileName));
-            if (parent != null) holder.transform.SetParent(parent, false);
 
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder.transform);
-            if (inst == null) inst = UnityEngine.Object.Instantiate(prefab, holder.transform);
-            inst.transform.localPosition = Vector3.zero;
-            inst.transform.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
-            inst.transform.localScale = Vector3.one;
-
-            if (fileName.IndexOf("reception_desk", StringComparison.OrdinalIgnoreCase) >= 0)
+            try
             {
-                AutoLevelHorizontalRoll(inst);
-            }
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder.transform);
+                if (inst == null) inst = UnityEngine.Object.Instantiate(prefab, holder.transform);
+                if (inst == null || inst.GetComponentInChildren<Renderer>(true) == null)
+                {
+                    Debug.LogWarning($"[Floor1AAA] No renderable instance for {fileName}.");
+                    UnityEngine.Object.DestroyImmediate(holder);
+                    return null;
+                }
+                inst.transform.localPosition = Vector3.zero;
+                inst.transform.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
+                inst.transform.localScale = Vector3.one;
 
-            if (IsAnimatedCharacterAsset(fileName))
-            {
-                // Activate -> Sample Idle -> BakeMesh posed height -> Scale once -> Rebake -> Ground Y=0
-                inst.SetActive(true);
-                HowToVibeCoder.Core.AaaGlbMeshFixer.SampleAnimationForShowcase(inst, "idle|stand|breath", 0.35f, regroundY: false);
-                if (!HowToVibeCoder.Core.AaaGlbMeshFixer.NormalizeSkinnedHeightAndGround(inst, targetHeightMeters))
+                if (fileName.IndexOf("reception_desk", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    AutoLevelHorizontalRoll(inst);
+                }
+
+                if (IsAnimatedCharacterAsset(fileName))
+                {
+                    // Activate -> Sample Idle -> BakeMesh posed height -> Scale once -> Rebake -> Ground Y=0
+                    inst.SetActive(true);
+                    HowToVibeCoder.Core.AaaGlbMeshFixer.SampleAnimationForShowcase(inst, "idle|stand|breath", 0.35f, regroundY: false);
+                    if (!HowToVibeCoder.Core.AaaGlbMeshFixer.NormalizeSkinnedHeightAndGround(inst, targetHeightMeters))
+                    {
+                        NormalizeBounds(inst, targetHeightMeters);
+                    }
+                    HowToVibeCoder.Core.AaaGlbMeshFixer.FixWindingAndMaterials(inst, fileName);
+                }
+                else
                 {
                     NormalizeBounds(inst, targetHeightMeters);
+                    // These machined assemblies carry authored winding, culling and OLED emission.
+                    if (fileName != "f1_monitor_38.glb" && fileName != "f1_monitor_27_vert.glb")
+                        HowToVibeCoder.Core.AaaGlbMeshFixer.FixWindingAndMaterials(inst, fileName);
                 }
-                HowToVibeCoder.Core.AaaGlbMeshFixer.FixWindingAndMaterials(inst, fileName);
+                if (parent != null) holder.transform.SetParent(parent, false);
+                return holder;
             }
-            else
+            catch
             {
-                NormalizeBounds(inst, targetHeightMeters);
-                // These machined assemblies carry authored winding, culling and OLED emission.
-                if (fileName != "f1_monitor_38.glb" && fileName != "f1_monitor_27_vert.glb")
-                    HowToVibeCoder.Core.AaaGlbMeshFixer.FixWindingAndMaterials(inst, fileName);
+                UnityEngine.Object.DestroyImmediate(holder);
+                throw;
             }
-            return holder;
         }
 
         /// <summary>
@@ -233,21 +252,28 @@ namespace HowToVibeCoder.Editor
         /// </summary>
         public static GameObject TryBuildAtomicWorkstation(Transform parent, bool includeChair = true, int variantSeed = 0, bool eastWing = false)
         {
-            if (!HasAaaAsset("f1_desk_empty.glb")) return null;
+            const float deskTopY = 0.75f; // Both normalization and prop placement use workstation-local metres.
+            var desk = TryInstantiateNormalized("f1_desk_empty.glb", parent, targetHeightMeters: deskTopY, yawDeg: 180f);
+            if (desk == null) return null;
 
             var root = new GameObject("Floor1_AAA_Workstation");
             if (parent != null) root.transform.SetParent(parent, false);
+            desk.transform.SetParent(root.transform, false);
 
-            var desk = TryInstantiateNormalized("f1_desk_empty.glb", root.transform, targetHeightMeters: 0.75f, yawDeg: 180f);
-            float deskTopY = 0.75f;
-            if (desk != null)
+            try
             {
-                // Pure CAD architectural desk is exact 1.66m x 0.78m x 0.750m dead-flat!
-                desk.transform.localScale = Vector3.one;
-                var b = ComputeLocalBounds(root.transform, desk);
-                if (b.size.y > 0.3f) deskTopY = b.max.y;
+                FurnishWorkstation(root, deskTopY, includeChair, variantSeed);
+                return root;
             }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                throw;
+            }
+        }
 
+        private static void FurnishWorkstation(GameObject root, float deskTopY, bool includeChair, int variantSeed)
+        {
             // Monitors solidly inside rear walnut desktop (+Z), screens facing seated user (-Z) with zero overhang & zero overlap!
             // Keep native baked 3D monitor screens — NEVER paste floating 2D lore quads over 3D curved/vertical monitors!
             PlaceOnDesk(root.transform, "f1_monitor_38.glb", new Vector3(.04f, deskTopY, .14f), .54f, 180f);
@@ -270,8 +296,21 @@ namespace HowToVibeCoder.Editor
                     float lowest = float.PositiveInfinity;
                     foreach (var filter in hp.GetComponentsInChildren<MeshFilter>())
                     {
+                        var mesh = filter.sharedMesh;
+                        if (mesh == null || mesh.vertexCount == 0) continue;
                         var toDesk = root.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
-                        foreach (var vertex in filter.sharedMesh.vertices)
+                        if (!mesh.isReadable)
+                        {
+                            // Project the mesh bounding box onto the desk's local vertical.
+                            Bounds bounds = mesh.bounds;
+                            Vector3 extents = bounds.extents;
+                            float halfHeight = Mathf.Abs(toDesk.m10) * extents.x
+                                             + Mathf.Abs(toDesk.m11) * extents.y
+                                             + Mathf.Abs(toDesk.m12) * extents.z;
+                            lowest = Mathf.Min(lowest, toDesk.MultiplyPoint3x4(bounds.center).y - halfHeight);
+                            continue;
+                        }
+                        foreach (var vertex in mesh.vertices)
                             lowest = Mathf.Min(lowest, toDesk.MultiplyPoint3x4(vertex).y);
                     }
                     if (!float.IsInfinity(lowest))
@@ -296,7 +335,6 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            return root;
         }
 
         private static GameObject PlaceOnDesk(Transform root, string fileName, Vector3 localPos, float targetHeightMeters, float yawDeg)
@@ -331,17 +369,6 @@ namespace HowToVibeCoder.Editor
             inst.transform.position += worldOffset;
         }
 
-        private static Bounds ComputeLocalBounds(Transform relativeTo, GameObject go)
-        {
-            var renderers = go.GetComponentsInChildren<Renderer>(true);
-            if (renderers == null || renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.zero);
-            Bounds b = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
-            Vector3 minL = relativeTo.InverseTransformPoint(b.min);
-            Vector3 maxL = relativeTo.InverseTransformPoint(b.max);
-            var outB = new Bounds((minL + maxL) * 0.5f, new Vector3(Mathf.Abs(maxL.x - minL.x), Mathf.Abs(maxL.y - minL.y), Mathf.Abs(maxL.z - minL.z)));
-            return outB;
-        }
     }
 }
 #endif

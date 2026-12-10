@@ -40,12 +40,9 @@ namespace HowToVibeCoder.Editor
 
         public static void BuildAll(bool skipBake)
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteBatchAudio();
             Debug.Log("[Floor1SceneBuilder] Starting AAA Floor 1 («ЭНТРОПИК») URP Forward+ scene generation...");
+            var layout = LoadFloor1Layout();
             EnsureFolder("Assets/Scenes");
             EnsureFolder("Assets/Materials");
             EnsureFolder(MaterialsDir);
@@ -57,7 +54,6 @@ namespace HowToVibeCoder.Editor
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var layout = LoadFloor1Layout();
             var mats = CreateArchitecturalMaterials();
 
             // 1. Lighting, Twilight Atmosphere & Global Post-Processing Volume
@@ -73,7 +69,7 @@ namespace HowToVibeCoder.Editor
             var propsRoot = new GameObject("Floor1_Props_And_Stations");
             BuildLandmarksAndProps(propsRoot.transform, layout, mats);
             BuildArchitecturalAccentLights(propsRoot.transform);
-            FurnishParity(propsRoot.transform, mats);
+            FurnishParity(propsRoot.transform, layout, mats);
             BuildSunlitAir(archRoot.transform);
             CitySkylineLife.EnsureInScene();
 
@@ -87,12 +83,13 @@ namespace HowToVibeCoder.Editor
             systemsRoot.AddComponent<BugFrogManager>();
             systemsRoot.AddComponent<BossIntroCutsceneController>();
             var threats = systemsRoot.AddComponent<FloorThreatDirector>();
-            threats.WestServiceDoor=GameObject.Find("WestStaffDoor").transform;
-            threats.ServiceDoor = GameObject.Find("TechDoor_1").transform;
+            threats.WestServiceDoor = RequireChild(archRoot.transform, "WestStaffDoor");
+            int serviceDoor = Array.FindIndex(layout.roomDoors, door => door.kind == "tech_staff");
+            threats.ServiceDoor = RequireChild(archRoot.transform, $"TechDoor_{serviceDoor}");
             threats.CommissionStations = new[] {
-                GameObject.Find("Bug_Tracker_Terminal").GetComponent<InteractableStation>(),
-                GameObject.Find("WestLineRack").GetComponent<InteractableStation>(),
-                GameObject.Find("EastLineRack").GetComponent<InteractableStation>()
+                RequireStation(propsRoot.transform, "Bug_Tracker_Terminal", StationKind.BugTerminal),
+                RequireStation(propsRoot.transform, "WestLineRack", StationKind.ServerRack),
+                RequireStation(propsRoot.transform, "EastLineRack", StationKind.ServerRack)
             };
 
             var uiMgr = systemsRoot.AddComponent<GameUIManager>();
@@ -122,7 +119,7 @@ namespace HowToVibeCoder.Editor
             studioVolume.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/Wardrobe_StudioProfile.asset");
             stage.WardrobeCamera.GetUniversalAdditionalCameraData().volumeLayerMask = 1 << studioVolume.gameObject.layer;
 
-            ApplySprint2Layout(scene);
+            ApplySprint2Layout(scene, layout);
 
             // 9. Reflection Probes & Light Probe Group
             BuildProbes(archRoot.transform, layout);
@@ -149,6 +146,29 @@ namespace HowToVibeCoder.Editor
             AssetDatabase.Refresh();
 
             Debug.Log($"[Floor1SceneBuilder] DONE — Saved complete AAA URP Forward+ Floor 1 scene to {ScenePath}");
+        }
+
+        private static void MuteBatchAudio()
+        {
+            if (!Application.isBatchMode) return;
+            AudioListener.pause = true;
+            AudioListener.volume = 0f;
+        }
+
+        private static Transform RequireChild(Transform parent, string name)
+        {
+            var child = parent.Find(name);
+            if (!child)
+                throw new InvalidOperationException($"Floor 1 is missing {parent.name}/{name}.");
+            return child;
+        }
+
+        private static InteractableStation RequireStation(Transform parent, string name, StationKind kind)
+        {
+            var child = RequireChild(parent, name);
+            if (!child.TryGetComponent(out InteractableStation station) || station.Kind != kind)
+                throw new InvalidOperationException($"Floor 1 needs a {kind} station on {name}.");
+            return station;
         }
 
         private static void ConfigureUrpPipelineSettings()
@@ -644,9 +664,9 @@ namespace HowToVibeCoder.Editor
         private static void BuildFloorArchitecture(Transform parent, Floor1LayoutDto layout, Dictionary<string, Material> mats,
             out GameObject bossWallObj, out Transform northDoorLeft, out Transform northDoorRight)
         {
-            float w = layout.bounds != null ? layout.bounds.width : 76f;
-            float d = layout.bounds != null ? layout.bounds.depth : 76f;
-            float h = layout.bounds != null ? layout.bounds.ceilingHeight : 11.2f;
+            float w = layout.bounds.width;
+            float d = layout.bounds.depth;
+            float h = layout.bounds.ceilingHeight;
 
             // Satin stone and the opaque ceiling bound the interior bounce.
             CreateBoxMesh(parent, "MarbleFloor", new Vector3(0f, -0.15f, 0f), new Vector3(w, 0.3f, d), mats["marble_lobby_cream"], true);
@@ -710,14 +730,16 @@ namespace HowToVibeCoder.Editor
                     var blocker = door.AddComponent<BoxCollider>();
                     blocker.center = new Vector3(0f, 1.41f, 0f);
                     blocker.size = new Vector3(2.32f, 2.82f, .20f);
-                    CreateBoxMesh(parent, $"DoorWalnutFrieze_{i}", dp + Vector3.up * 3.025f,
+                    var frieze = CreateBoxMesh(parent, $"DoorWalnutFrieze_{i}", dp + Vector3.up * 3.025f,
                         new Vector3(2.29f, .39f, .32f), mats["dark_walnut"], false);
                     CreateBoxMesh(parent, $"DoorSteppedCap_{i}", dp + Vector3.up * 3.25f,
                         new Vector3(2.40f, .06f, .38f), mats["architectural_bronze"], false);
-                    string key = i == 0 ? "decal_door_tech" : i == 1 ? "decal_door_service" : rd.kind;
-                    ArchPlate(parent, key, rd.plaqueRu, dp + new Vector3(0, 3.025f, rd.exitSignZ * .17f),
+                    string key = rd.kind == "tech_utility" ? "decal_door_tech" : rd.kind == "tech_staff" ? "decal_door_service" : rd.kind;
+                    var outward = frieze.transform.forward * rd.exitSignZ;
+                    var mount = frieze.transform.TransformPoint(Vector3.forward * (rd.exitSignZ * .5f));
+                    ArchPlate(parent, key, rd.plaqueRu, mount + outward * (SatinPlateThickness * .5f),
                         rd.exitSignZ < 0 ? 0 : 180, 1.30f, .23f, mats);
-                    if (i >= 2) CreateBoxMesh(parent, $"TechDoorExitSign_{i}", dp + new Vector3(0, 3.38f, rd.exitSignZ * .15f), new Vector3(.46f, .16f, .08f), mats["banker_green"], false);
+                    if (key == rd.kind) CreateBoxMesh(parent, $"TechDoorExitSign_{i}", dp + new Vector3(0, 3.38f, rd.exitSignZ * .15f), new Vector3(.46f, .16f, .08f), mats["banker_green"], false);
 
                     var lightGo = new GameObject($"TechDoorCorridorLight_{i}");
                     lightGo.transform.SetParent(parent, false);
@@ -741,18 +763,11 @@ namespace HowToVibeCoder.Editor
             // Central Armored Elevator Core (9m x 9m) + Sliding North Doors
             var coreRoot = new GameObject("CentralElevatorCore");
             coreRoot.transform.SetParent(parent, false);
-            if (layout.landmarks?.centralElevatorCore?.walls != null)
+            var walls = layout.landmarks.centralElevatorCore.walls;
+            for (int i = 0; i < walls.Length; i++)
             {
-                var walls = layout.landmarks.centralElevatorCore.walls;
-                for (int i = 0; i < walls.Length; i++)
-                {
-                    CreateBoxMesh(coreRoot.transform, $"ElevatorCoreWall_{i}_{walls[i].role}",
-                        ToV3(walls[i].center), ToV3(walls[i].size), mats["marble_black"], true);
-                }
-            }
-            else
-            {
-                CreateBoxMesh(coreRoot.transform, "ElevatorCoreFallback", new Vector3(0f, 5.6f, -4f), new Vector3(9f, 11.2f, 9f), mats["marble_black"], true);
+                CreateBoxMesh(coreRoot.transform, $"ElevatorCoreWall_{i}_{walls[i].role}",
+                    ToV3(walls[i].center), ToV3(walls[i].size), mats["marble_black"], true);
             }
 
             BuildLiftPortals(coreRoot.transform, mats, out northDoorLeft, out northDoorRight);
@@ -1372,7 +1387,7 @@ namespace HowToVibeCoder.Editor
                 InstallLoreScreen(go.transform, "noc_server_telemetry", new Vector3(0, 1.51f, -.47f), 0, .64f, .32f);
             if (stationKind.HasValue)
             {
-                var st = go.AddComponent<InteractableStation>();
+                if (!go.TryGetComponent(out InteractableStation st)) st = go.AddComponent<InteractableStation>();
                 st.Kind = stationKind.Value;
             }
         }
@@ -1694,6 +1709,11 @@ namespace HowToVibeCoder.Editor
 
         private static void BuildBossRig(GameObject destructibleWall, Transform doorL, Transform doorR, Dictionary<string, Material> mats)
         {
+            if (!destructibleWall || !doorL || !doorR || !doorL.parent || doorL == doorR || doorL.parent != doorR.parent)
+                throw new InvalidOperationException("Floor 1 boss needs the arena wall and both north leaves on the same lift.");
+            var lift = doorL.parent;
+            var southLeft = RequireChild(lift, "SouthLeafLeft");
+            var southRight = RequireChild(lift, "SouthLeafRight");
             var bossGo = new GameObject("ElevatorBoss_AIAgent_v01");
             bossGo.transform.position = new Vector3(0f, 0.05f, -6.4f);
 
@@ -1703,17 +1723,17 @@ namespace HowToVibeCoder.Editor
             boss.DestructibleArenaWall = destructibleWall;
             boss.NorthDoorLeft = doorL;
             boss.NorthDoorRight = doorR;
-            boss.SouthDoorLeft=doorL.parent.Find("SouthLeafLeft");
-            boss.SouthDoorRight=doorL.parent.Find("SouthLeafRight");
+            boss.SouthDoorLeft = southLeft;
+            boss.SouthDoorRight = southRight;
             var lensMat = SaveGeneratedMat("ElevatorAlarmLens", RuntimeModelLoader.CreateUrpLitMaterial(
                 new Color32(255, 36, 20, 255), 0.12f, 0.62f, new Color(3.2f, 0.07f, 0.018f)));
             var alarms = new GameObject("PortalAlarms").transform;
-            alarms.SetParent(doorL.parent, false);
+            alarms.SetParent(lift, false);
             boss.PortalAlarms = alarms;
             foreach (int side in new[] { -1, 1 })
             {
                 Vector3 pos = new Vector3(side * 1.65f, 3.35f, -8.8f);
-                CreateBoxMesh(doorL.parent, $"AlarmBracket_{side}", pos + new Vector3(0, -0.11f, 0.04f),
+                CreateBoxMesh(lift, $"AlarmBracket_{side}", pos + new Vector3(0, -0.11f, 0.04f),
                     new Vector3(0.25f, 0.07f, 0.25f), mats["plaque"], false);
                 CreateBoxMesh(alarms, $"AlarmLens_{side}", pos, new Vector3(0.16f, 0.17f, 0.15f), lensMat, false);
                 var light = new GameObject($"RotatingSpot_{side}").AddComponent<Light>();
@@ -1815,6 +1835,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RebakeLightingAndProbesForOpenScene(Scene scene)
         {
+            MuteBatchAudio();
             var arch = GameObject.Find("Floor1_Architecture");
             var props = GameObject.Find("Floor1_Props_And_Stations");
             var bossWall = GameObject.Find("DestructibleBossArenaWall");
@@ -1856,10 +1877,12 @@ namespace HowToVibeCoder.Editor
         private static void PrepareStaticLighting(GameObject architecture, GameObject furniture, GameObject breakaway)
         {
             // Keep moving leaves, swap-state panels, effects, glazing and actors out of the bake.
-            var excluded = new HashSet<Transform> { breakaway.transform };
+            var excluded = new HashSet<Transform> { architecture.transform.Find("WindowLightAndDust") };
+            if (breakaway) excluded.Add(breakaway.transform);
             var boss = UnityEngine.Object.FindFirstObjectByType<ElevatorBossController>();
-            excluded.UnionWith(new[] { boss.NorthDoorLeft, boss.NorthDoorRight, boss.SouthDoorLeft,
-                boss.SouthDoorRight, boss.PortalAlarms, architecture.transform.Find("WindowLightAndDust") });
+            if (boss)
+                excluded.UnionWith(new[] { boss.NorthDoorLeft, boss.NorthDoorRight, boss.SouthDoorLeft,
+                    boss.SouthDoorRight, boss.PortalAlarms });
             foreach (var state in UnityEngine.Object.FindObjectsByType<FloorFixtureState>(FindObjectsSortMode.None))
             {
                 if (state.Before) excluded.Add(state.Before.transform);
@@ -1868,9 +1891,12 @@ namespace HowToVibeCoder.Editor
             foreach (var gate in furniture.GetComponentsInChildren<QuarantineGateController>())
                 excluded.Add(gate.transform);
             var skyline = architecture.transform.Find("MoscowCity_Skyline");
-            excluded.Add(skyline);
-            foreach (var exterior in skyline.GetComponentsInChildren<MeshRenderer>())
-                GameObjectUtility.SetStaticEditorFlags(exterior.gameObject, StaticEditorFlags.ReflectionProbeStatic);
+            if (skyline)
+            {
+                excluded.Add(skyline);
+                foreach (var exterior in skyline.GetComponentsInChildren<MeshRenderer>())
+                    GameObjectUtility.SetStaticEditorFlags(exterior.gameObject, StaticEditorFlags.ReflectionProbeStatic);
+            }
 
             // Generate only missing UV2s, once per shared source mesh. Never modify a GLB or its importer.
             // Scene-local mesh copies are serialized alongside the renderer references on SaveScene.
@@ -1923,7 +1949,8 @@ namespace HowToVibeCoder.Editor
             }
             Visit(architecture.transform);
             Visit(furniture.transform);
-            Visit(GameObject.Find("HR_Veronika_SanctuaryArchitecture").transform);
+            var sanctuary = GameObject.Find("HR_Veronika_SanctuaryArchitecture");
+            if (sanctuary) Visit(sanctuary.transform);
             var table = GameObject.Find("Veronika_TarotTable");
             if (table) Visit(table.transform);
         }
@@ -2112,21 +2139,50 @@ namespace HowToVibeCoder.Editor
         private static Floor1LayoutDto LoadFloor1Layout()
         {
             string path = Path.Combine(Application.dataPath, "Config", "Floor1_Layout.json");
-            if (!File.Exists(path))
+            var layout = JsonUtility.FromJson<Floor1LayoutDto>(File.ReadAllText(path));
+            if (layout == null) throw new InvalidDataException($"Empty Floor 1 layout: {path}");
+
+            static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+            static bool Positive(float value) => value > 0f && Finite(value);
+            static bool Point(float[] v) => v != null && v.Length >= 3 && Finite(v[0]) && Finite(v[1]) && Finite(v[2]);
+            static bool Size(float[] v) => Point(v) && v[0] > 0f && v[1] > 0f && v[2] > 0f;
+            static bool ValidProp(OfficePropDto prop)
             {
-                Debug.LogWarning($"[Floor1SceneBuilder] Floor1_Layout.json not found at {path}; using built-in Floor 1 defaults.");
-                return new Floor1LayoutDto();
+                if (prop == null || string.IsNullOrWhiteSpace(prop.kind) || !Point(prop.position) || !Finite(prop.rotationYawDeg))
+                    return false;
+                if (prop.kind == "MeetingGlass" || prop.kind == "CeilingDuct") return Size(prop.size);
+                // Other props can use the builder's default dimensions when none were supplied.
+                return prop.size == null || Size(prop.size) || (Point(prop.size) && ToV3(prop.size) == Vector3.zero);
             }
-            try
+            static void CheckRows<T>(T[] rows, string field, Predicate<T> valid, bool required = false)
             {
-                string json = File.ReadAllText(path);
-                return JsonUtility.FromJson<Floor1LayoutDto>(json) ?? new Floor1LayoutDto();
+                if (required && (rows == null || rows.Length == 0))
+                    throw new InvalidDataException($"Floor1_Layout.json: missing {field}.");
+                if (rows == null) return;
+                for (int i = 0; i < rows.Length; i++)
+                    if (!valid(rows[i])) throw new InvalidDataException($"Floor1_Layout.json: invalid {field}[{i}].");
             }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[Floor1SceneBuilder] Failed parsing Floor1_Layout.json: {ex.Message}");
-                return new Floor1LayoutDto();
-            }
+
+            layout.bounds ??= new BoundsDto();
+            if (!Positive(layout.bounds.width) || !Positive(layout.bounds.depth) || !Positive(layout.bounds.ceilingHeight))
+                throw new InvalidDataException("Floor1_Layout.json: invalid floor bounds.");
+            layout.benchIslandSpines ??= Array.Empty<BenchDto>();
+            CheckRows(layout.benchIslandSpines, "benchIslandSpines", b => b != null && Point(b.center) &&
+                Positive(b.spanWidth) && Positive(b.lightY) && b.lightY < layout.bounds.ceilingHeight);
+            CheckRows(layout.interiorWallBays, "interiorWallBays", b => b != null && Point(b.center) && Size(b.size));
+            CheckRows(layout.pillars, "pillars", p => p != null && Point(p.center) && Positive(p.halfW) && Positive(p.halfD));
+            CheckRows(layout.landmarks?.centralElevatorCore?.walls, "centralElevatorCore.walls",
+                w => w != null && Point(w.center) && Size(w.size), required: true);
+            CheckRows(layout.roomDoors, "roomDoors", d => d != null && Point(d.position) && Mathf.Abs(d.exitSignZ) == 1f &&
+                !string.IsNullOrWhiteSpace(d.kind) && !string.IsNullOrWhiteSpace(d.plaqueRu), required: true);
+            if (Array.FindAll(layout.roomDoors, d => d.kind == "tech_staff").Length != 1)
+                throw new InvalidDataException("Floor1_Layout.json: expected one tech_staff door for the threat director.");
+            CheckRows(layout.quarantineGates, "quarantineGates", g => g != null && Point(g.position) &&
+                Positive(g.clearWidth) && Positive(g.height), required: true);
+            CheckRows(layout.galleyDesks, "galleyDesks", d => d != null && Point(d.deskPosition), required: true);
+            CheckRows(layout.waterCoolerDispenserBays, "waterCoolerDispenserBays", c => c != null && Point(c.position) && Finite(c.yawDeg));
+            CheckRows(layout.officeProps, "officeProps", ValidProp);
+            return layout;
         }
 
         private static Vector3 ToV3(float[] arr)
