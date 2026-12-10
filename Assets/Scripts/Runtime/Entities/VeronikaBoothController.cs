@@ -60,6 +60,11 @@ namespace HowToVibeCoder.Entities
             EnsureVeronikaIdleAnimation();
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
         private void Start()
         {
             HowToVibeCoder.Narrative.FloorOneShiftNote.Bind(gameObject.scene);
@@ -202,7 +207,7 @@ namespace HowToVibeCoder.Entities
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
-            return gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+            return isActiveAndEnabled && gsm != null && gsm.CurrentScreen == GameScreen.Playing;
         }
 
         public string GetPromptText()
@@ -228,7 +233,8 @@ namespace HowToVibeCoder.Entities
             _readingPulse = 0.26f;
 
             // Turn in carried Vibe Coder for bounty + Tarot reading + 777 Slot Machine roll!
-            if (gsm.CarriedCoder is VibeCoderNPC carried)
+            var carried = gsm.CarriedCoder as VibeCoderNPC;
+            if (carried != null)
             {
                 ProcessCoderTurnIn(gsm, carried);
                 return;
@@ -276,14 +282,16 @@ namespace HowToVibeCoder.Entities
 
         public void SpeakLine(string voClipName, string bannerFallback)
         {
-            float dur = StudioAudioSystem.Instance != null ? StudioAudioSystem.Instance.PlayVeronikaVo(voClipName) : 0f;
+            var audio = StudioAudioSystem.Instance;
+            float dur = audio != null && !string.IsNullOrEmpty(voClipName) ? audio.PlayVeronikaVo(voClipName) : 0f;
             if (dur <= 0.05f && LipSync != null)
             {
                 LipSync.TriggerFallbackSpeech(3.0f);
             }
-            if (!string.IsNullOrEmpty(bannerFallback))
+            var gsm = GameStateManager.Instance;
+            if (gsm != null && !string.IsNullOrEmpty(bannerFallback))
             {
-                GameStateManager.Instance?.RequestBanner(bannerFallback, Mathf.Max(3.2f, dur));
+                gsm.RequestBanner(bannerFallback, Mathf.Max(3.2f, dur));
             }
         }
 

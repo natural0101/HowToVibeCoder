@@ -13,21 +13,23 @@ namespace HowToVibeCoder.Entities
         float blend;
         float attackBlend;
         Volume grade;
+        GameObject gradeZone;
+        VolumeProfile gradeProfile;
         void CreateGrade(){
-            var zone=new GameObject("North lift camera grade");
-            zone.transform.SetParent(transform,false);
-            zone.transform.position=new Vector3(0,3,-14.8f);
-            var bounds=zone.AddComponent<BoxCollider>();
+            gradeZone=new GameObject("North lift camera grade");
+            gradeZone.transform.SetParent(transform,false);
+            gradeZone.transform.position=new Vector3(0,3,-14.8f);
+            var bounds=gradeZone.AddComponent<BoxCollider>();
             bounds.isTrigger=true; bounds.size=new Vector3(14,8,16);
-            grade=zone.AddComponent<Volume>();
+            grade=gradeZone.AddComponent<Volume>();
             // The main camera evaluates Default volumes. Ignore triggers in projectile queries.
-            zone.layer=0;
+            gradeZone.layer=0;
             grade.isGlobal=false; grade.priority=8; grade.blendDistance=2;
-            var profile=grade.profile;
-            var exposure=profile.Add<ColorAdjustments>();
+            gradeProfile=grade.profile;
+            var exposure=gradeProfile.Add<ColorAdjustments>();
             exposure.postExposure.Override(-.92f);
             exposure.contrast.Override(22);
-            var split=profile.Add<SplitToning>();
+            var split=gradeProfile.Add<SplitToning>();
             split.shadows.Override(new Color32(94,131,155,255));
             split.highlights.Override(new Color32(137,130,121,255));
             split.balance.Override(12);
@@ -45,7 +47,11 @@ namespace HowToVibeCoder.Entities
         }
 
         // The showcase samples the ordinary combat look at a fixed time, independent of live attacks.
-        public void Sample(float amount, float time) => ApplyLighting(Mathf.Clamp01(amount), time, 0f);
+        public void Sample(float amount, float time)
+        {
+            if (!isActiveAndEnabled || float.IsNaN(amount) || !float.IsFinite(time)) return;
+            ApplyLighting(Mathf.Clamp01(amount), time, 0f);
+        }
 
         void ApplyLighting(float amount, float time, float warning){
             if(fixtures==null){
@@ -67,19 +73,22 @@ namespace HowToVibeCoder.Entities
                 officeBase=new float[office.Length];
                 for(int i=0;i<office.Length;i++)officeBase[i]=office[i].intensity;
             }
-            grade.weight=.67f+.33f*amount;
+            if (grade) grade.weight=.67f+.33f*amount;
             // Only the amber key and crimson flank signal an attack. Keep the cool silhouette readable.
             float breath = .5f + .5f * Mathf.Sin(time * 2.6f);
             for (int i = 0; i < fixtures.Length; i++)
             {
                 var lamp = fixtures[i];
+                var beam = beams[i];
+                bool lampOn = lamp && lamp.enabled;
+                if (beam && beam.enabled != lampOn) beam.enabled = lampOn;
                 if (!lamp) continue;
                 var tint = lamp.color;
                 bool warm = tint.r > tint.b;
                 float combatGain = warm ? .18f + .20f * breath : .28f;
                 lamp.intensity = baseline[i] * (1f + amount * combatGain + (warm ? .65f * warning : 0f));
                 tint.a = warm ? .22f + .14f * warning : .22f;
-                beams[i].startColor = beams[i].endColor = tint;
+                if (beam) beam.startColor = beam.endColor = tint;
             }
             for(int i=0;i<office.Length;i++)if(office[i])office[i].intensity=officeBase[i]*(1-.48f*amount);
         }
@@ -95,15 +104,27 @@ namespace HowToVibeCoder.Entities
             }
             for (int i = 0; i < office.Length; i++)
                 if (office[i]) office[i].intensity = officeBase[i];
-            if (grade) grade.enabled = false;
+            if (gradeZone) gradeZone.SetActive(false);
         }
 
         void OnEnable()
         {
-            if (!grade) return;
-            grade.enabled = true;
-            foreach (var beam in beams) if (beam) beam.enabled = true;
+            if (fixtures == null) return;
+            if (gradeZone) gradeZone.SetActive(true);
             Sample(0f, 0f);
+        }
+
+        void OnDestroy()
+        {
+            if (beams != null)
+                foreach (var beam in beams) CoreUtils.Destroy(beam);
+            // The beams borrow BossOrdnance's shared material; only the instances below are ours.
+            CoreUtils.Destroy(gradeZone);
+            if (gradeProfile)
+            {
+                foreach (var component in gradeProfile.components) CoreUtils.Destroy(component);
+                CoreUtils.Destroy(gradeProfile);
+            }
         }
     }
 }
