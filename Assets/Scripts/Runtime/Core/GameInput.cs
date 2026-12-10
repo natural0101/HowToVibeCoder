@@ -16,6 +16,13 @@ namespace HowToVibeCoder.Core
             DeveloperConsoleController.IsFloorChangePending ||
             DeveloperConsoleController.InputTransitionFrame == Time.frameCount;
 
+        private const float MaxWheelSteps = 4f;
+        private const double WheelBufferSeconds = 0.18;
+        private static int _wheelFrame = -1;
+        private static float _wheelPending;
+        private static float _wheelStep;
+        private static double _lastScrollTime;
+
 #if ENABLE_INPUT_SYSTEM
         private static InputActionAsset _movementAsset;
         private static InputAction _moveAction;
@@ -75,20 +82,40 @@ namespace HowToVibeCoder.Core
         {
             get
             {
-                if (ConsoleCapturesInput) return 0f;
+                int frame = Time.frameCount;
+                var game = GameStateManager.Instance;
+                if (ConsoleCapturesInput || (game != null && (game.CurrentScreen != GameScreen.Playing ||
+                    game.ScreenChangedFrame == frame)) || HowToVibeCoder.Floor2.VibeCodePromptSystem.ClosedFrame == frame)
+                {
+                    _wheelFrame = frame;
+                    _wheelPending = _wheelStep = 0f;
+                    return 0f;
+                }
+                if (_wheelFrame == frame) return _wheelStep;
+
 #if ENABLE_INPUT_SYSTEM
                 var m = Mouse.current;
-                if (m == null) return 0f;
-                float delta = m.scroll.ReadValue().y;
+                float delta = m != null ? m.scroll.ReadValue().y : 0f;
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
                 // Input System already normalizes a Windows wheel tick unless explicitly opted out.
                 if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange)
-                    return delta / 120f;
+                    delta /= 120f;
 #endif
-                return delta;
 #else
-                return Input.mouseScrollDelta.y;
+                float delta = Input.mouseScrollDelta.y;
 #endif
+                double now = Time.unscaledTimeAsDouble;
+                // The hotbar advances once per frame. Keep fine-wheel fractions and fast detents,
+                // but never replay the old direction or a gesture from before a menu/carry lock.
+                if (_wheelFrame != frame - 1 || now - _lastScrollTime > WheelBufferSeconds ||
+                    delta * _wheelPending < 0f)
+                    _wheelPending = 0f;
+                _wheelFrame = frame;
+                if (delta != 0f) _lastScrollTime = now;
+                _wheelPending = Mathf.Clamp(_wheelPending + delta, -MaxWheelSteps, MaxWheelSteps);
+                _wheelStep = Mathf.Abs(_wheelPending) >= 1f ? Mathf.Sign(_wheelPending) : 0f;
+                _wheelPending -= _wheelStep;
+                return _wheelStep;
             }
         }
 
@@ -154,7 +181,15 @@ namespace HowToVibeCoder.Core
 #endif
         }
 
-        public static bool GetKeyDown(KeyCode code) => !ConsoleCapturesInput && GetRawKeyDown(code);
+        public static bool GetKeyDown(KeyCode code)
+        {
+            if (ConsoleCapturesInput || !GetRawKeyDown(code)) return false;
+            // An explicit weapon selection takes precedence over leftover wheel detents.
+            if (code == KeyCode.Q || (code >= KeyCode.Alpha0 && code <= KeyCode.Alpha5) ||
+                (code >= KeyCode.Keypad0 && code <= KeyCode.Keypad5))
+                _wheelPending = 0f;
+            return true;
+        }
 
         // The console itself still needs its toggle, history and editing keys while it owns input.
         internal static bool GetRawKeyDown(KeyCode code)

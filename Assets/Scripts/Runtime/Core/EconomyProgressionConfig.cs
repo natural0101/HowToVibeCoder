@@ -56,7 +56,7 @@ namespace HowToVibeCoder.Core
     /// </summary>
     public static class EconomyProgressionConfig
     {
-        // Weapon 10-level upgrade curve: round(80 * 1.45^(n-1), -1) -> $80 .. $2,270
+        // Weapons start at level 1; the first paid upgrade (to level 2) is $120, the last $2,270.
         public const int MaxWeaponLevel = WeaponProgressionState.MaxWeaponLevel;
         public const float WeaponUpgradeBaseCost = 80f;
         public const float WeaponUpgradeGrowth = 1.45f;
@@ -262,10 +262,10 @@ namespace HowToVibeCoder.Core
         /// </summary>
         public static float ComputeActivePayoutMultiplier(float styleMultiplier, int seatedCodersCount, bool inP1Outage)
         {
-            float clampedStyle = Mathf.Clamp(styleMultiplier, StyleMinMultiplier, StyleMaxMultiplier);
-            float styleDelta = clampedStyle - 1f;
-            float openSpaceBonus = Mathf.Clamp(seatedCodersCount * 0.10f, 0f, MaxOpenSpaceAdditiveBonus);
-            float combined = Mathf.Clamp(1f + styleDelta + openSpaceBonus, StyleMinMultiplier, MaxActivePayoutMultiplier);
+            // Combine percentage points before division: D + three desks and B alone both pay 115%.
+            float stylePercent = Mathf.Clamp(styleMultiplier, StyleMinMultiplier, StyleMaxMultiplier) * 100f;
+            float seatingPercent = Mathf.Clamp(seatedCodersCount * 10f, 0f, MaxOpenSpaceAdditiveBonus * 100f);
+            float combined = Mathf.Min(stylePercent + seatingPercent, MaxActivePayoutMultiplier * 100f) / 100f;
             if (inP1Outage)
             {
                 combined = Mathf.Max(P1OutageMinMultiplier, combined * P1OutagePayoutFactor);
