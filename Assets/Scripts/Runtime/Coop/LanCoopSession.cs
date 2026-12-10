@@ -7,6 +7,7 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.Soul;
 using HowToVibeCoder.VFX;
 using UnityEngine;
 
@@ -64,6 +65,7 @@ namespace HowToVibeCoder.Coop
         public bool boolArg;
         public float vx, vy, vz;
         public string payload;
+        public long sequence;
     }
 
     public sealed class DiscoveredLanHost
@@ -176,6 +178,15 @@ namespace HowToVibeCoder.Coop
         private IPEndPoint _hostEndpoint;
         private int _hostPlayerId;
         private int _remoteCarrierId;
+        private int _remotePassengerId;
+        private long _outgoingCarrySequence;
+        private long _outgoingPoseSequence;
+        private float _carrySampleTime;
+        private float _carrySampleInterval;
+        private Vector3 _previousShoulder;
+        private Vector3 _nextShoulder;
+        // The carrier repeats its shoulder position every 80 ms. A lost UDP drop must not pin the passenger.
+        private const float CarryLeaseSeconds = 1f;
         private ulong _steamLobbyId;
         private ulong _steamOwnerId;
         private float _joinDeadline;
@@ -363,10 +374,13 @@ namespace HowToVibeCoder.Coop
                     _statusText = steam.RoomStatus;
                 }
                 _steamLobbyId = _steamOwnerId = 0;
+                if (steam.RoomEndedUnexpectedly && _hostEndpoint == null)
+                    GameStateManager.Instance?.RequestBanner(steam.RoomStatus.Text, 3.2f);
                 return;
             }
 
-            if ((_steamLobbyId != 0 && (_steamLobbyId != steam.CurrentLobbyId || _steamOwnerId != steam.LobbyOwnerId)) ||
+            bool hostChanged = _steamLobbyId == steam.CurrentLobbyId && _steamOwnerId != 0 && _steamOwnerId != steam.LobbyOwnerId;
+            if ((_steamLobbyId != 0 && (_steamLobbyId != steam.CurrentLobbyId || hostChanged)) ||
                 (_gameSocket != null && (!steam.IsLobbyOwner || _hostEndpoint != null)))
             {
                 if (_gameSocket != null && Role != CoopRole.Offline)
@@ -408,12 +422,16 @@ namespace HowToVibeCoder.Coop
                 }
                 steam.SetLanGuestCount(_guestEndpoints.Count);
             }
-            RemoveDepartedSteamPeers(steam);
+            RemoveDepartedSteamPeers(steam, announce: !hostChanged);
             _statusText = new CoopStatusMessage("Комната Steam: игроков {0}/{1}", "Steam room: {0}/{1} players", "Steam 房间：{0}/{1} 名玩家", ConnectedPlayerCount, MaxPlayers);
+            if (hostChanged)
+                GameStateManager.Instance?.RequestBanner(steam.IsLobbyOwner
+                    ? LocalizationDB.T("Теперь ты ведущий.", "You are now the host.", "你现在是房主。")
+                    : LocalizationDB.T("В комнате новый ведущий.", "The room has a new host.", "房间已更换房主。"), 3.2f);
             SendHelloPacket();
         }
 
-        private void RemoveDepartedSteamPeers(SteamCoopTransport steam)
+        private void RemoveDepartedSteamPeers(SteamCoopTransport steam, bool announce = false)
         {
             _incoming.DiscardDepartedSteamPackets(steam);
             _stalePeerIds.Clear();
@@ -421,7 +439,7 @@ namespace HowToVibeCoder.Coop
                 if (!_guestEndpoints.ContainsKey(kv.Key) && kv.Value != null && kv.Value.SteamId != 0 &&
                     !steam.IsOtherLobbyMember(kv.Value.SteamId))
                     _stalePeerIds.Add(kv.Key);
-            foreach (int id in _stalePeerIds) RemovePeer(id);
+            foreach (int id in _stalePeerIds) RemovePeer(id, announce);
         }
 
         public void StartSoloShift()
@@ -578,6 +596,7 @@ namespace HowToVibeCoder.Coop
             _hostEndpoint = null;
             _hostPlayerId = 0;
             _remoteCarrierId = 0;
+            _remotePassengerId = 0;
             _steamLobbyId = _steamOwnerId = 0;
             _nextHelloTime = _syncSendTimer = _beaconTimer = 0f;
             _joinDeadline = 0f;
@@ -732,6 +751,7 @@ namespace HowToVibeCoder.Coop
             {
                 kind = "downed",
                 playerId = LocalPlayerId,
+                sequence = ++_outgoingPoseSequence,
                 downed = downed,
                 displayName = GetLocalDisplayName()
             }, true);
@@ -744,6 +764,7 @@ namespace HowToVibeCoder.Coop
             {
                 kind = "carry_partner",
                 playerId = LocalPlayerId,
+                sequence = ++_outgoingCarrySequence,
                 targetPlayerId = targetPlayerId,
                 boolArg = carrying,
                 px = shoulderPos.x,
@@ -792,6 +813,7 @@ namespace HowToVibeCoder.Coop
             {
                 kind = "hello",
                 playerId = LocalPlayerId,
+                sequence = ++_outgoingPoseSequence,
                 appearance = GameAppearance.Current.Pack(),
                 weapon = WeaponSystem.Instance != null ? (int)WeaponSystem.Instance.EquippedWeapon : 0,
                 px = player != null ? player.transform.position.x : 0f,
@@ -830,7 +852,7 @@ namespace HowToVibeCoder.Coop
 
         private static bool IsValidPacket(CoopPacketDto pkt)
         {
-            if (pkt.playerId <= 0 || (pkt.displayName != null && pkt.displayName.Length > MaxNameLength) ||
+            if (pkt.playerId <= 0 || pkt.sequence < 0 || (pkt.displayName != null && pkt.displayName.Length > MaxNameLength) ||
                 !string.IsNullOrEmpty(pkt.label) || (pkt.kind != "world" && !string.IsNullOrEmpty(pkt.payload)))
                 return false;
 
@@ -849,9 +871,13 @@ namespace HowToVibeCoder.Coop
                          pkt.bossShield >= 0f && pkt.bossShield <= float.MaxValue);
                 case "emote":
                     return pkt.intArg >= (int)CoopEmoteKind.Point && pkt.intArg <= (int)CoopEmoteKind.Dance90s;
+                case "ping":
+                    return pkt.sequence > 0 && pkt.intArg >= (int)PingTargetCategory.WaterPuddle &&
+                        pkt.intArg <= (int)PingTargetCategory.EmptyOrGeneric;
                 case "ff":
                     return pkt.targetPlayerId > 0 && pkt.intArg >= 0 && pkt.intArg <= (int)WeaponType.SawedOff;
                 case "carry_partner":
+                    return pkt.targetPlayerId > 0 && pkt.targetPlayerId != pkt.playerId;
                 case "revive":
                 case "full":
                     return pkt.targetPlayerId > 0;
@@ -912,10 +938,12 @@ namespace HowToVibeCoder.Coop
                     _stalePeerIds.Clear();
                     _stalePeerIds.AddRange(_guestEndpoints.Keys);
                     foreach (int id in _stalePeerIds) RemovePeer(id);
+                    AnnounceStatus(new CoopStatusMessage("Связь по локальной сети потеряна. Комната Steam открыта.", "LAN disconnected. The Steam room is still open.", "局域网连接已断开，Steam 房间仍然开放。"));
                 }
-                else EndLanJoin(HostDisconnected);
+                else EndLanJoin(new CoopStatusMessage("Связь по локальной сети потеряна.", "LAN connection lost.", "局域网连接已断开。"));
             }
             ProcessIncomingPackets();
+            UpdateRemoteCarry();
             PollDiscoveryBeacon();
             UpdateVoicePeerPositions();
             PruneStalePeers();
@@ -936,7 +964,7 @@ namespace HowToVibeCoder.Coop
             if (Role == CoopRole.Guest && _hostPlayerId == 0 && Time.unscaledTime >= _joinDeadline)
             {
                 ShutdownSession();
-                _statusText = HostDisconnected;
+                AnnounceStatus(HostDisconnected);
                 return;
             }
             if (PlayerFPSController.Instance == null && Time.unscaledTime >= _nextHelloTime)
@@ -962,8 +990,13 @@ namespace HowToVibeCoder.Coop
         private void EndLanJoin(CoopStatusMessage reason)
         {
             ResetSessionState();
+            AnnounceStatus(reason);
+        }
+
+        private void AnnounceStatus(CoopStatusMessage reason)
+        {
             _statusText = reason;
-            GameStateManager.Instance?.RequestBanner(StatusText, 3f);
+            GameStateManager.Instance?.RequestBanner(StatusText, 3.2f);
         }
 
         private void SendRoomFull(IPEndPoint endpoint, int playerId)
@@ -1010,17 +1043,16 @@ namespace HowToVibeCoder.Coop
                 if (Role == CoopRole.Guest && id == _hostPlayerId)
                 {
                     ShutdownSession();
-                    _statusText = HostDisconnected;
-                    GameStateManager.Instance?.RequestBanner(StatusText, 3f);
+                    AnnounceStatus(HostDisconnected);
                     return;
                 }
-                RemovePeer(id);
+                RemovePeer(id, announce: true);
             }
         }
 
-        private static CoopStatusMessage HostDisconnected => new CoopStatusMessage("Связь с ведущим потеряна. Можно подключиться заново.", "Disconnected from the host. You can join again.", "已与房主断开连接，可重新加入。");
+        private static CoopStatusMessage HostDisconnected => new CoopStatusMessage("Связь с ведущим потеряна. Войди снова.", "Host connection lost. Rejoin the room.", "与房主的连接已断开，请重新加入。");
 
-        private void RemovePeer(int id)
+        private void RemovePeer(int id, bool announce = false)
         {
             if (Role == CoopRole.Guest && id == _hostPlayerId)
             {
@@ -1036,17 +1068,16 @@ namespace HowToVibeCoder.Coop
             if (Role == CoopRole.Host)
                 RelayPeerPacket(new CoopPacketDto { kind = "bye", playerId = id }, wasLanGuest);
             var local = PlayerFPSController.Instance;
-            if (_remoteCarrierId == id)
-            {
-                local?.SetCarriedByRemotePartner(false, Vector3.zero);
-                _remoteCarrierId = 0;
-            }
+            if (_remoteCarrierId == id || _remotePassengerId == id) ClearRemoteCarry();
+            GetComponent<CoopWorldSync>()?.RemovePartnerPing(id);
             if (!_remoteAvatars.TryGetValue(id, out var avatar)) return;
             _remoteAvatars.Remove(id);
             if (avatar == null) return;
             if (avatar.SteamId != 0) SteamProximityVoice.Instance?.RemoveEmitter(avatar.SteamId);
             if (local != null && local.CarriedPartner == avatar) local.ReleaseCarriedPartner(false);
             Destroy(avatar.gameObject);
+            if (announce)
+                GameStateManager.Instance?.RequestBanner(LocalizationDB.T("Напарник отключился.", "A teammate disconnected.", "一名队友已断开连接。"), 3.2f);
         }
 
         private void ProcessIncomingPackets()
@@ -1141,10 +1172,10 @@ namespace HowToVibeCoder.Coop
                     case "bye":
                         if (_hostEndpoint != null && pkt.playerId == _hostPlayerId)
                         {
-                            EndLanJoin(HostDisconnected);
+                            EndLanJoin(new CoopStatusMessage("Ведущий закрыл комнату.", "The host closed the room.", "房主已关闭房间。"));
                             return;
                         }
-                        RemovePeer(pkt.playerId);
+                        RemovePeer(pkt.playerId, announce: true);
                         break;
                     case "hello":
                     case "pose":
@@ -1152,7 +1183,9 @@ namespace HowToVibeCoder.Coop
                         if (_remoteAvatars.ContainsKey(pkt.playerId) || _remoteAvatars.Count < MaxPlayers - 1)
                         {
                             RemotePartnerAvatar avatar = GetOrCreateRemoteAvatar(pkt.playerId);
+                            bool wasDowned = avatar.IsDowned;
                             avatar.ApplyNetworkState(pkt);
+                            if (!wasDowned && avatar.IsDowned) AnnounceDowned();
                         }
                         if (pkt.kind == "hello" && Role == CoopRole.Host)
                         {
@@ -1194,6 +1227,9 @@ namespace HowToVibeCoder.Coop
                         }
                         break;
                     }
+                    case "ping":
+                        GetComponent<CoopWorldSync>()?.HandlePartnerPing(pkt);
+                        break;
                     case "ff":
                     {
                         HandleFriendlyFirePacket(pkt);
@@ -1216,12 +1252,7 @@ namespace HowToVibeCoder.Coop
                     }
                     case "carry_partner":
                     {
-                        if (pkt.targetPlayerId == LocalPlayerId)
-                        {
-                            if (!pkt.boolArg && _remoteCarrierId != pkt.playerId) break;
-                            _remoteCarrierId = pkt.boolArg ? pkt.playerId : 0;
-                            PlayerFPSController.Instance?.SetCarriedByRemotePartner(pkt.boolArg, new Vector3(pkt.px, pkt.py, pkt.pz));
-                        }
+                        HandlePartnerCarry(pkt);
                         break;
                     }
                 }
@@ -1240,7 +1271,7 @@ namespace HowToVibeCoder.Coop
                 foreach (var peer in _guestEndpoints)
                     if (peer.Key != pkt.playerId) SendRawUdp(peer.Value, bytes);
             }
-            if (sendToSteam) steam.BroadcastJson(json, pkt.kind != "pose");
+            if (sendToSteam) steam.BroadcastJson(json, pkt.kind != "pose" && (pkt.kind != "carry_partner" || !pkt.boolArg));
         }
 
         private void HandleFriendlyFirePacket(CoopPacketDto pkt)
@@ -1273,6 +1304,7 @@ namespace HowToVibeCoder.Coop
         private void HandleRevivePacket(CoopPacketDto pkt)
         {
             if (!pkt.boolArg) return;
+            if (_remotePassengerId == pkt.targetPlayerId) ClearRemoteCarry();
 
             if (pkt.targetPlayerId == LocalPlayerId)
             {
@@ -1288,26 +1320,98 @@ namespace HowToVibeCoder.Coop
             }
         }
 
+        private void HandlePartnerCarry(CoopPacketDto pkt)
+        {
+            if (!TryGetRemoteAvatar(pkt.playerId, out var carrier) || !carrier.AcceptCarrySequence(pkt.sequence)) return;
+            if (!pkt.boolArg)
+            {
+                if (_remoteCarrierId == pkt.playerId && _remotePassengerId == pkt.targetPlayerId)
+                    ClearRemoteCarry();
+                return;
+            }
+
+            var local = PlayerFPSController.Instance;
+            if (carrier.IsDowned || local == null || local.CarriedPartner != null) return;
+            RemotePartnerAvatar passenger = null;
+            if (pkt.targetPlayerId == LocalPlayerId)
+            {
+                if (!local.IsDowned) return;
+            }
+            else if (!TryGetRemoteAvatar(pkt.targetPlayerId, out passenger) || !passenger.IsDowned) return;
+
+            float now = Time.unscaledTime;
+            if (_remoteCarrierId != 0 && _remoteCarrierId != pkt.playerId && now - _carrySampleTime < CarryLeaseSeconds) return;
+            bool newCarry = _remoteCarrierId != pkt.playerId || _remotePassengerId != pkt.targetPlayerId;
+            Vector3 shoulder = new Vector3(pkt.px, pkt.py, pkt.pz);
+            if (newCarry)
+            {
+                ClearRemoteCarry();
+                _remoteCarrierId = pkt.playerId;
+                _remotePassengerId = pkt.targetPlayerId;
+                passenger?.SetRemoteCarrier(carrier);
+            }
+
+            float elapsed = now - _carrySampleTime;
+            // Restart from the visible point, not the last packet. Bursts in a single frame
+            // collapse to the newest endpoint; a pickup or teleport never sweeps across the room.
+            _previousShoulder = newCarry || elapsed > 0.3f || (shoulder - _nextShoulder).sqrMagnitude > 9f
+                ? shoulder : InterpolatedShoulder(now);
+            if (newCarry || elapsed > 0.001f)
+                _carrySampleInterval = Mathf.Clamp(elapsed, 0.04f, 0.12f);
+            _nextShoulder = shoulder;
+            _carrySampleTime = now;
+        }
+
+        private Vector3 InterpolatedShoulder(float now) =>
+            Vector3.Lerp(_previousShoulder, _nextShoulder, (now - _carrySampleTime) / _carrySampleInterval);
+
+        private void UpdateRemoteCarry()
+        {
+            if (_remoteCarrierId == 0) return;
+            var local = PlayerFPSController.Instance;
+            float now = Time.unscaledTime;
+            bool passengerDown = _remotePassengerId == LocalPlayerId
+                ? local != null && local.IsDowned
+                : TryGetRemoteAvatar(_remotePassengerId, out var passenger) && passenger.IsDowned;
+            if (!passengerDown || now - _carrySampleTime >= CarryLeaseSeconds ||
+                !TryGetRemoteAvatar(_remoteCarrierId, out var carrier) || carrier.IsDowned)
+            {
+                ClearRemoteCarry();
+                return;
+            }
+            if (_remotePassengerId == LocalPlayerId)
+                local.SetCarriedByRemotePartner(true, InterpolatedShoulder(now));
+        }
+
+        private void ClearRemoteCarry()
+        {
+            if (_remotePassengerId == LocalPlayerId)
+                PlayerFPSController.Instance?.SetCarriedByRemotePartner(false, Vector3.zero);
+            else if (TryGetRemoteAvatar(_remotePassengerId, out var passenger))
+                passenger.SetRemoteCarrier(null);
+            _remoteCarrierId = _remotePassengerId = 0;
+        }
+
         private void HandleDownedPacket(CoopPacketDto pkt)
         {
             if (!_remoteAvatars.ContainsKey(pkt.playerId) && _remoteAvatars.Count >= MaxPlayers - 1) return;
             RemotePartnerAvatar avatar = GetOrCreateRemoteAvatar(pkt.playerId);
+            if (!avatar.AcceptPoseSequence(pkt.sequence)) return;
             if (!string.IsNullOrWhiteSpace(pkt.displayName))
             {
                 avatar.SetDisplayName(pkt.displayName);
             }
+            if (pkt.downed && !avatar.IsDowned) AnnounceDowned();
             avatar.SetDownedState(pkt.downed);
+        }
 
-            if (pkt.downed)
-            {
-                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.85f, 0.78f);
-                GameStateManager.Instance?.RequestBanner(
-                    LocalizationDB.FormatT(
-                        "Напарник {0} УПАЛ! [E] Поднять / [R] Донести до Вероники!",
-                        "Partner {0} is DOWN! [E] Revive / [R] Carry to Veronika!",
-                        avatar.DisplayName),
-                    4.0f);
-            }
+        private static void AnnounceDowned()
+        {
+            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.85f, 0.78f);
+            GameStateManager.Instance?.RequestBanner(LocalizationDB.T(
+                "Напарник ранен. Удерживай [E], чтобы поднять, или нажми [R], чтобы нести.",
+                "Teammate down. Hold [E] to revive or press [R] to carry.",
+                "队友倒地。按住 [E] 救起，或按 [R] 背起。"), 4f);
         }
 
         private void HandleCoderThrowPacket(CoopPacketDto pkt)
@@ -1332,6 +1436,7 @@ namespace HowToVibeCoder.Coop
             {
                 kind = "pose",
                 playerId = LocalPlayerId,
+                sequence = ++_outgoingPoseSequence,
                 appearance = GameAppearance.Current.Pack(),
                 weapon = WeaponSystem.Instance != null ? (int)WeaponSystem.Instance.EquippedWeapon : 0,
                 px = player.transform.position.x,
@@ -1447,6 +1552,7 @@ namespace HowToVibeCoder.Coop
         private bool _hasRemoteDisplayName;
         public bool IsDowned { get; private set; }
         public bool IsCarriedByLocal { get; private set; }
+        public bool IsCarriedByTeammate => _remoteCarrier != null;
         public bool IsSpeaking { get; private set; }
         public CoopEmoteKind ActiveEmote { get; private set; }
 
@@ -1467,8 +1573,9 @@ namespace HowToVibeCoder.Coop
         private GameObject _mountedHat;
         private GameObject _mountedEyewear;
         private CapsuleCollider _hitCollider;
-        private TextMesh _nameplate;
-        private Transform _nameplateBg;
+        private Canvas _nameplateCanvas;
+        private UnityEngine.UI.Text _nameplate;
+        private RectTransform _reviveCross;
 
         private Quaternion _rightArmRestLocalRot = Quaternion.identity;
         private Quaternion _rightForearmRestLocalRot = Quaternion.identity;
@@ -1484,6 +1591,12 @@ namespace HowToVibeCoder.Coop
         private float _targetYaw;
         private float _targetPitch;
         private bool _hasInitialPose;
+        private long _lastPoseSequence;
+        private long _lastCarrySequence;
+        private RemotePartnerAvatar _remoteCarrier;
+        private float _mountStartedAt;
+        private Vector3 _mountFromPosition;
+        private Quaternion _mountFromRotation;
         private float _emoteTimer;
         private float _flinchTimer;
         private Vector3 _flinchDir;
@@ -1491,7 +1604,7 @@ namespace HowToVibeCoder.Coop
         public void Initialize(int playerId)
         {
             PlayerId = playerId;
-            DisplayName = LocalizationDB.FormatT("Напарник #{0}", "Partner #{0}", playerId % 1000);
+            DisplayName = DefaultPartnerName();
 
             _heroRoot = RuntimeModelLoader.TryInstantiateModel("Hero", "Hero90s_Unity", transform)
                 ?? RuntimeModelLoader.TryInstantiateModel("Characters", "char_partner_90s", transform);
@@ -1590,20 +1703,18 @@ namespace HowToVibeCoder.Coop
         private void HandleNameplateLanguageChanged(string _)
         {
             if (!_hasRemoteDisplayName)
-                DisplayName = LocalizationDB.FormatT("Напарник #{0}", "Partner #{0}", PlayerId % 1000);
+                DisplayName = DefaultPartnerName();
             ApplyNameplateFont();
             RefreshNameplateText();
         }
 
+        private string DefaultPartnerName() =>
+            LocalizationDB.T("Напарник #", "Partner #", "队友 #") + (PlayerId % 1000);
+
         private void ApplyNameplateFont()
         {
-            if (_nameplate == null) return;
-            Font font = LocalizationDB.GetBodyFont();
-            if (font == null) return;
-            _nameplate.font = font;
-            var renderer = _nameplate.GetComponent<MeshRenderer>();
-            if (renderer != null && font.material != null)
-                renderer.sharedMaterial = font.material;
+            if (_nameplate != null)
+                _nameplate.font = LocalizationDB.GetBodyFont();
         }
 
         private bool UseReviewedShotgunPose => _shotgunMountCalibrated &&
@@ -1612,40 +1723,44 @@ namespace HowToVibeCoder.Coop
 
         private void CreateNameplate()
         {
-            var npGo = new GameObject("PartnerNameplate");
+            var npGo = new GameObject("PartnerNameplate", typeof(RectTransform), typeof(Canvas));
             npGo.transform.SetParent(transform, false);
-            npGo.transform.localPosition = new Vector3(0f, 2.15f, 0f);
-            _nameplate = npGo.AddComponent<TextMesh>();
-            _nameplate.anchor = TextAnchor.MiddleCenter;
-            _nameplate.alignment = TextAlignment.Center;
-            _nameplate.characterSize = 0.0115f;
-            _nameplate.fontSize = 64;
-            _nameplate.color = new Color(0.95f, 0.96f, 0.90f, 1f);
+            _nameplateCanvas = npGo.GetComponent<Canvas>();
+            _nameplateCanvas.renderMode = RenderMode.WorldSpace;
+            _nameplateCanvas.enabled = false;
+            var backing = npGo.AddComponent<UnityEngine.UI.Image>();
+            backing.color = new Color32(23, 24, 28, 240);
+            backing.raycastTarget = false;
 
+            var textGo = new GameObject("Name", typeof(RectTransform), typeof(UnityEngine.UI.Text));
+            textGo.transform.SetParent(npGo.transform, false);
+            _nameplate = textGo.GetComponent<UnityEngine.UI.Text>();
+            _nameplate.rectTransform.anchorMin = Vector2.zero;
+            _nameplate.rectTransform.anchorMax = Vector2.one;
+            _nameplate.alignment = TextAnchor.MiddleCenter;
+            _nameplate.fontSize = 32;
+            _nameplate.supportRichText = false;
+            _nameplate.raycastTarget = false;
+            _nameplate.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _nameplate.verticalOverflow = VerticalWrapMode.Overflow;
             ApplyNameplateFont();
 
-            // Dark translucent backing plate so nameplate text stays crisp against bright posters & walls
-            var bg = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            bg.name = "NameplateBg";
-            bg.transform.SetParent(npGo.transform, false);
-            bg.transform.localPosition = new Vector3(0f, 0f, 0.025f);
-            bg.transform.localScale = new Vector3(1.15f, 0.28f, 1f);
-            var bgCol = bg.GetComponent<Collider>();
-            if (bgCol != null)
-            {
-                if (Application.isPlaying) Destroy(bgCol); else DestroyImmediate(bgCol);
-            }
-            var bgRend = bg.GetComponent<Renderer>();
-            if (bgRend != null)
-            {
-                var bgShader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit");
-                var bgMat = new Material(bgShader);
-                bgMat.color = new Color(0.06f, 0.05f, 0.05f, 0.84f);
-                bgRend.sharedMaterial = bgMat;
-                bgRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                bgRend.receiveShadows = false;
-            }
-            _nameplateBg = bg.transform;
+            _reviveCross = (RectTransform)new GameObject("ReviveBeacon", typeof(RectTransform)).transform;
+            _reviveCross.SetParent(npGo.transform, false);
+            _reviveCross.anchorMin = _reviveCross.anchorMax = new Vector2(0f, 0.5f);
+            _reviveCross.anchoredPosition = new Vector2(28f, 0f);
+            CreateBeaconBar("Horizontal", new Vector2(28f, 8f));
+            CreateBeaconBar("Vertical", new Vector2(8f, 28f));
+        }
+
+        private void CreateBeaconBar(string part, Vector2 size)
+        {
+            var bar = new GameObject(part, typeof(RectTransform), typeof(UnityEngine.UI.Image))
+                .GetComponent<UnityEngine.UI.Image>();
+            bar.rectTransform.SetParent(_reviveCross, false);
+            bar.rectTransform.sizeDelta = size;
+            bar.raycastTarget = false;
+            bar.color = new Color32(255, 190, 75, 255);
         }
 
         public void SetDisplayName(string displayName)
@@ -1673,15 +1788,39 @@ namespace HowToVibeCoder.Coop
 
         public void SetCarriedByLocal(bool carried)
         {
+            if (IsCarriedByLocal == carried) return;
             IsCarriedByLocal = carried;
-            if (carried) _shotgunPose?.Release();
-            if (_hitCollider != null)
+            UpdateCarryAttachment();
+        }
+
+        internal void SetRemoteCarrier(RemotePartnerAvatar carrier)
+        {
+            if (_remoteCarrier == carrier) return;
+            _remoteCarrier = carrier;
+            UpdateCarryAttachment();
+        }
+
+        // Zero is the unsequenced legacy protocol; stop accepting it after a sequenced sample.
+        private static bool AcceptSequence(long sequence, ref long last)
+        {
+            if (last > 0 && sequence <= last) return false;
+            last = sequence;
+            return true;
+        }
+
+        internal bool AcceptCarrySequence(long sequence) => AcceptSequence(sequence, ref _lastCarrySequence);
+        internal bool AcceptPoseSequence(long sequence) => AcceptSequence(sequence, ref _lastPoseSequence);
+
+        private void UpdateCarryAttachment()
+        {
+            bool carried = IsCarriedByLocal || IsCarriedByTeammate;
+            if (_hitCollider != null) _hitCollider.enabled = !carried;
+            if (carried)
             {
-                _hitCollider.enabled = !carried;
-            }
-            if (!carried && _heroRoot != null)
-            {
-                _heroRoot.transform.localScale = Vector3.one;
+                _shotgunPose?.Release();
+                _mountStartedAt = Time.time;
+                _mountFromPosition = transform.position;
+                _mountFromRotation = transform.rotation;
             }
             RefreshNameplateText();
         }
@@ -1710,7 +1849,7 @@ namespace HowToVibeCoder.Coop
         public bool CanInteract()
         {
             var local = PlayerFPSController.Instance;
-            return IsDowned && !IsCarriedByLocal && local != null && !local.IsDowned && local.CarriedPartner == null;
+            return IsDowned && !IsCarriedByLocal && !IsCarriedByTeammate && local != null && !local.IsDowned && local.CarriedPartner == null;
         }
 
         public string GetPromptText()
@@ -1737,6 +1876,7 @@ namespace HowToVibeCoder.Coop
 
         public void ApplyNetworkState(CoopPacketDto pkt)
         {
+            if (!AcceptPoseSequence(pkt.sequence)) return;
             if (pkt.steamId != 0) SteamId = pkt.steamId;
             if (!string.IsNullOrWhiteSpace(pkt.displayName)) SetDisplayName(pkt.displayName);
 
@@ -1750,7 +1890,7 @@ namespace HowToVibeCoder.Coop
                 transform.rotation = Quaternion.Euler(0f, _targetYaw, 0f);
             }
 
-            if (pkt.downed != IsDowned && !IsCarriedByLocal)
+            if (pkt.downed != IsDowned)
             {
                 SetDownedState(pkt.downed);
             }
@@ -1788,7 +1928,7 @@ namespace HowToVibeCoder.Coop
             // weapon/emote transitions. Legacy poses never inherit curled fingers.
             if (!UseReviewedShotgunPose) _shotgunPose?.Release();
             float rawDt = Time.deltaTime;
-            float dt = rawDt > 0.0001f ? rawDt : 0.5f;
+            float dt = Application.isPlaying ? rawDt : 0.5f;
             float animClock = Time.time > 0.01f ? Time.time : 0.72f;
 
             if (_emoteTimer > 0f && rawDt > 0.0001f)
@@ -1813,22 +1953,26 @@ namespace HowToVibeCoder.Coop
                     _mountedWeapon.SetActive(showWeapon);
             }
 
-            if (IsCarriedByLocal && PlayerFPSController.Instance != null)
+            var localCarrier = IsCarriedByLocal ? PlayerFPSController.Instance : null;
+            if (localCarrier != null || IsCarriedByTeammate)
             {
-                var carrier = PlayerFPSController.Instance;
-                Quaternion yawRot = Quaternion.Euler(0f, carrier.CurrentYaw, 0f);
-                Vector3 right = yawRot * Vector3.right;
-                Vector3 fwd = yawRot * Vector3.forward;
-                float bobY = Mathf.Sin(animClock * 8.5f) * 0.028f * Mathf.Clamp01(carrier.HorizontalSpeed / 3f);
-                transform.position = carrier.transform.position + right * 0.46f + fwd * 0.42f + Vector3.up * (1.22f + bobY);
-                transform.rotation = yawRot * Quaternion.Euler(70f, 150f, -16f);
+                Transform carrier = localCarrier != null ? localCarrier.transform : _remoteCarrier.transform;
+                Quaternion yawRot = Quaternion.Euler(0f, carrier.eulerAngles.y, 0f);
+                float bobY = localCarrier != null
+                    ? Mathf.Sin(animClock * 8.5f) * 0.028f * Mathf.Clamp01(localCarrier.HorizontalSpeed / 3f) : 0f;
+                Vector3 shoulder = carrier.position + yawRot * new Vector3(0.46f, 1.22f + bobY, 0.42f);
+                float mount = Application.isPlaying ? Mathf.SmoothStep(0f, 1f, (Time.time - _mountStartedAt) / 0.18f) : 1f;
+                transform.SetPositionAndRotation(Vector3.Lerp(_mountFromPosition, shoulder, mount),
+                    Quaternion.Slerp(_mountFromRotation, yawRot * Quaternion.Euler(70f, 150f, -16f), mount));
                 if (_heroRoot != null)
                 {
-                    _heroRoot.transform.localPosition = Vector3.zero;
-                    _heroRoot.transform.localRotation = Quaternion.identity;
-                    _heroRoot.transform.localScale = Vector3.one * 0.56f;
+                    float blend = 1f - Mathf.Exp(-20f * dt);
+                    var model = _heroRoot.transform;
+                    model.localPosition = Vector3.Lerp(model.localPosition, Vector3.zero, blend);
+                    model.localRotation = Quaternion.Slerp(model.localRotation, Quaternion.identity, blend);
+                    model.localScale = Vector3.Lerp(model.localScale, Vector3.one * 0.56f, blend);
                 }
-                LateUpdate();
+                if (!Application.isPlaying) LateUpdate();
                 return;
             }
 
@@ -1863,39 +2007,56 @@ namespace HowToVibeCoder.Coop
             }
 
             UpdateArticulatedEmoteAndAim(dt, animClock);
-            LateUpdate();
+            if (!Application.isPlaying) LateUpdate();
         }
 
         private void LateUpdate()
         {
-            if (_nameplate == null) return;
-            Camera cam = PlayerFPSController.Instance != null && PlayerFPSController.Instance.PlayerCamera != null
-                ? PlayerFPSController.Instance.PlayerCamera
-                : Camera.main;
-            if (cam != null)
+            if (_nameplateCanvas == null) return;
+            var player = PlayerFPSController.Instance;
+            Camera cam = player != null ? player.PlayerCamera : null;
+            if (cam == null || !cam.isActiveAndEnabled) cam = Camera.main;
+            if (cam == null)
             {
-                _nameplate.transform.rotation = cam.transform.rotation;
-            }
-            _nameplate.transform.localPosition = IsDowned
-                ? new Vector3(0f, 0.92f, 0f)
-                : new Vector3(0f, 2.18f, 0f);
-
-            if (_nameplateBg != null && !string.IsNullOrEmpty(_nameplate.text))
-            {
-                string[] lines = _nameplate.text.Split('\n');
-                int maxChars = 6;
-                for (int i = 0; i < lines.Length; i++)
-                    if (lines[i].Length > maxChars) maxChars = lines[i].Length;
-                float w = Mathf.Clamp(maxChars * 0.044f + 0.22f, 0.65f, 2.35f);
-                float h = lines.Length >= 2 ? 0.34f : 0.20f;
-                _nameplateBg.localScale = new Vector3(w, h, 1f);
+                _nameplateCanvas.enabled = false;
+                return;
             }
 
-            if (IsDowned)
+            bool rescue = IsDowned && !IsCarriedByLocal && !IsCarriedByTeammate;
+            float height = IsCarriedByLocal || IsCarriedByTeammate ? 0.42f : IsDowned ? 1.02f : 2.18f;
+            Vector3 anchor = transform.position + Vector3.up * height;
+            Vector3 viewport = cam.WorldToViewportPoint(anchor);
+            _nameplateCanvas.enabled = rescue || (viewport.z > cam.nearClipPlane && viewport.z < cam.farClipPlane);
+            if (!_nameplateCanvas.enabled) return;
+            if (_nameplateCanvas.worldCamera != cam) _nameplateCanvas.worldCamera = cam;
+
+            if (rescue)
             {
-                float pulse = 0.55f + 0.45f * Mathf.Sin(Time.time * 7.5f);
-                _nameplate.color = Color.Lerp(new Color(1f, 0.28f, 0.22f, 1f), new Color(1f, 0.85f, 0.24f, 1f), pulse);
+                // Pin off-screen rescues inside the view. Targets behind the camera must not mirror left/right.
+                Vector2 extent = ((RectTransform)_nameplateCanvas.transform).rect.size * 0.5f + Vector2.one * 16f;
+                float edgeX = Mathf.Max(0.10f, 0.5f - extent.x / (1440f * cam.aspect));
+                float edgeY = Mathf.Max(0.10f, 0.5f - extent.y / 1440f);
+                Vector2 offset = new Vector2(viewport.x - 0.5f, viewport.y - 0.5f);
+                bool behind = viewport.z <= cam.nearClipPlane;
+                if (behind)
+                {
+                    Vector3 bearing = cam.transform.InverseTransformPoint(anchor);
+                    offset = new Vector2(bearing.x / cam.aspect, bearing.y - Mathf.Abs(bearing.z));
+                    if (offset.sqrMagnitude < 0.0001f) offset = Vector2.down;
+                }
+                float spill = Mathf.Max(Mathf.Abs(offset.x) / edgeX, Mathf.Abs(offset.y) / edgeY);
+                if (behind || spill > 1f) offset /= spill;
+                // Draw at the same bearing in front of desks and walls.
+                viewport = new Vector3(0.5f + offset.x, 0.5f + offset.y, cam.nearClipPlane + 0.03f);
+                anchor = cam.ViewportToWorldPoint(viewport);
+                float pulse = 1f + 0.10f * Mathf.Sin(Time.unscaledTime * 4f);
+                _reviveCross.localScale = Vector3.one * pulse;
             }
+            float frustumHeight = cam.orthographic ? 2f * cam.orthographicSize :
+                2f * viewport.z * Mathf.Tan(0.5f * cam.fieldOfView * Mathf.Deg2Rad);
+            Transform plate = _nameplateCanvas.transform;
+            plate.SetPositionAndRotation(anchor, cam.transform.rotation);
+            plate.localScale = Vector3.one * (frustumHeight / 1440f);
         }
 
         private void UpdateArticulatedEmoteAndAim(float dt, float animClock = 0.72f)
@@ -1984,38 +2145,42 @@ namespace HowToVibeCoder.Coop
         private void RefreshNameplateText()
         {
             if (_nameplate == null) return;
-
+            // Steam names can contain line breaks and emoji; never split a displayed character.
+            string singleLine = System.Text.RegularExpressions.Regex.Replace(
+                DisplayName ?? string.Empty, @"[\p{Cc}\p{Zl}\p{Zp}]+", " ").Trim();
+            if (singleLine.Length == 0) singleLine = DefaultPartnerName();
+            var name = new System.Globalization.StringInfo(singleLine);
+            string title = name.LengthInTextElements > 22 ? name.SubstringByTextElements(0, 21) + "…" : singleLine;
+            string state;
+            bool rescue = IsDowned && !IsCarriedByLocal && !IsCarriedByTeammate;
             if (IsCarriedByLocal)
+                state = LocalizationDB.T("У вас на плече", "On your shoulder", "你正在背负");
+            else if (IsCarriedByTeammate)
+                state = LocalizationDB.T("Несёт напарник", "Being carried", "队友正在背负");
+            else if (rescue)
+                state = LocalizationDB.T("Нужна помощь", "Needs help", "需要救助");
+            else
             {
-                _nameplate.text = LocalizationDB.FormatT("НА ПЛЕЧЕ: {0}", "CARRYING: {0}", DisplayName);
-                _nameplate.color = new Color(1f, 0.88f, 0.35f, 1f);
-                return;
+                if (IsSpeaking) title += LocalizationDB.T(" [МИК]", " [MIC]", " [语音]");
+                state = ActiveEmote switch
+                {
+                    CoopEmoteKind.Point => LocalizationDB.T("Смотри туда!", "Look there!", "看那边！"),
+                    CoopEmoteKind.Facepalm => LocalizationDB.T("Рукалицо", "Facepalm", "捂脸"),
+                    CoopEmoteKind.ComeHere => LocalizationDB.T("Все ко мне!", "Come here!", "来我这边！"),
+                    CoopEmoteKind.Dance90s => LocalizationDB.T("Диско 90-х!", "90s dance!", "九十年代迪斯科！"),
+                    _ => string.Empty
+                };
             }
 
-            if (IsDowned)
-            {
-                _nameplate.text = LocalizationDB.FormatT(
-                    "{0}\nУПАЛ! [E] ПОДНЯТЬ / [R] НЕСТИ",
-                    "{0}\nDOWN! [E] REVIVE / [R] CARRY",
-                    DisplayName);
-                _nameplate.color = new Color(1f, 0.32f, 0.24f, 1f);
-                return;
-            }
-
-            string micTag = IsSpeaking ? " [MIC]" : string.Empty;
-            string emoteLine = ActiveEmote switch
-            {
-                CoopEmoteKind.Point => LocalizationDB.T("\n→ СМОТРИ ТУДА!", "\n→ LOOK THERE!"),
-                CoopEmoteKind.Facepalm => LocalizationDB.T("\n× РУКАЛИЦО...", "\n× FACEPALM..."),
-                CoopEmoteKind.ComeHere => LocalizationDB.T("\nВСЕ КО МНЕ!", "\nCOME HERE!"),
-                CoopEmoteKind.Dance90s => LocalizationDB.T("\nДИСКО 90-Х!", "\n90s DANCE!"),
-                _ => string.Empty
-            };
-
-            _nameplate.text = DisplayName + micTag + emoteLine;
-            _nameplate.color = ActiveEmote != CoopEmoteKind.None
-                ? new Color(1f, 0.90f, 0.42f, 1f)
-                : (IsSpeaking ? new Color(0.45f, 0.96f, 0.72f, 1f) : new Color(0.95f, 0.96f, 0.90f, 1f));
+            _nameplate.text = string.IsNullOrEmpty(state) ? title : title + "\n" + state;
+            _nameplate.color = IsDowned || ActiveEmote != CoopEmoteKind.None ? new Color32(255, 231, 176, 255) :
+                IsSpeaking ? new Color32(147, 245, 196, 255) : new Color32(249, 246, 232, 255);
+            _reviveCross.gameObject.SetActive(rescue);
+            float leftInset = rescue ? 54f : 12f;
+            var bounds = (RectTransform)_nameplateCanvas.transform;
+            bounds.sizeDelta = new Vector2(_nameplate.preferredWidth + leftInset + 12f, _nameplate.preferredHeight + 10f);
+            _nameplate.rectTransform.offsetMin = new Vector2(leftInset, 5f);
+            _nameplate.rectTransform.offsetMax = new Vector2(-12f, -5f);
         }
 
         private void SwapWeapon(WeaponType wt)

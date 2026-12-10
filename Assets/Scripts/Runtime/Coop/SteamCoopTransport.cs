@@ -40,6 +40,7 @@ namespace HowToVibeCoder.Coop
         private CoopStatusMessage _lastStatus = new CoopStatusMessage("Подключаем Steam…", "Connecting to Steam…", "正在连接 Steam…");
         public string LastStatus => _lastStatus.Text;
         internal CoopStatusMessage RoomStatus => _lastStatus;
+        internal bool RoomEndedUnexpectedly { get; private set; }
 
         public event Action<ulong, string> OnJsonPacketReceived;
         public event Action<int> OnLobbyMembersChanged;
@@ -237,6 +238,7 @@ namespace HowToVibeCoder.Coop
             if (InSteamLobby) LeaveLobby();
             if (_inFlight != null) _inFlight.Cancelled = true;
             _roomCapacity = Mathf.Clamp(maxMembers, 1, LanCoopSession.MaxPlayers);
+            RoomEndedUnexpectedly = false;
             _lastStatus = new CoopStatusMessage("Создаём комнату Steam для друзей…", "Creating a Steam room for friends…", "正在创建 Steam 好友房间…");
             _requestedRoom = 0;
             _roomAttempts = 0;
@@ -262,6 +264,7 @@ namespace HowToVibeCoder.Coop
             if (_inFlight != null) _inFlight.Cancelled = true;
             _pendingOpenInviteOverlay = false;
             _roomCapacity = LanCoopSession.MaxPlayers;
+            RoomEndedUnexpectedly = false;
             _lastStatus = new CoopStatusMessage("Подключаемся к комнате Steam…", "Joining the Steam room…", "正在加入 Steam 房间…");
             _requestedRoom = lobbyId;
             _roomAttempts = 0;
@@ -320,10 +323,14 @@ namespace HowToVibeCoder.Coop
 
         public void LeaveLobby()
         {
-            CloseRoom(new CoopStatusMessage("Steam подключён: {0}", "Steam connected: {0}", "Steam 已连接：{0}", LocalSteamName));
+            var status = InSteamLobby ? LeftRoom :
+                new CoopStatusMessage("Подключение к комнате отменено.", "Room request cancelled.", "已取消房间请求。");
+            CloseRoom(status, unexpected: false);
         }
 
-        private void CloseRoom(CoopStatusMessage status)
+        private static CoopStatusMessage LeftRoom => new CoopStatusMessage("Ты больше не в комнате Steam.", "You are no longer in the Steam room.", "你已离开 Steam 房间。");
+
+        private void CloseRoom(CoopStatusMessage status, bool unexpected = true)
         {
             _lanGuestCount = 0;
             _pendingOpenInviteOverlay = false;
@@ -358,6 +365,7 @@ namespace HowToVibeCoder.Coop
             {
                 ResetLobbyState();
                 _lastStatus = status;
+                RoomEndedUnexpectedly = unexpected;
                 OnLobbyMembersChanged?.Invoke(0);
             }
         }
@@ -616,8 +624,11 @@ namespace HowToVibeCoder.Coop
                     _lastStatus = new CoopStatusMessage("Не удалось создать комнату Steam. Попробуй ещё раз.", "Could not create the Steam room. Try again.", "无法创建 Steam 房间，请重试。");
                 else if (full)
                     _lastStatus = new CoopStatusMessage("В комнате Steam нет свободных мест.", "The Steam room is full.", "Steam 房间已满。");
+                else if (timedOut)
+                    _lastStatus = new CoopStatusMessage("Комната Steam не ответила. Попробуй ещё раз.", "The Steam room timed out. Try again.", "Steam 房间响应超时，请重试。");
                 else
                     _lastStatus = new CoopStatusMessage("Не удалось войти в комнату Steam. Проверь приглашение и попробуй ещё раз.", "Could not join the Steam room. Check the invitation and try again.", "无法加入 Steam 房间，请检查邀请后重试。");
+                RoomEndedUnexpectedly = true;
                 OnLobbyMembersChanged?.Invoke(0);
                 return;
             }
@@ -644,7 +655,7 @@ namespace HowToVibeCoder.Coop
 
         private void OnSteamDisconnected(SteamServersDisconnected_t cb)
         {
-            CloseRoom(new CoopStatusMessage("Соединение со Steam потеряно. Проверь подключение и войди снова.", "Steam disconnected. Check your connection and rejoin.", "Steam 连接已断开，请检查网络后重新加入。"));
+            CloseRoom(new CoopStatusMessage("Нет связи со Steam. Подключись к Steam и войди снова.", "Steam connection lost. Reconnect to Steam, then rejoin.", "Steam 连接已断开。请重新连接 Steam 后再加入房间。"));
         }
 
         private void OnGameLobbyJoinRequested(GameLobbyJoinRequested_t cb)
@@ -660,11 +671,29 @@ namespace HowToVibeCoder.Coop
         private void OnLobbyChatUpdate(LobbyChatUpdate_t cb)
         {
             if (!IsSteamAvailable || !InSteamLobby || cb.m_ulSteamIDLobby != CurrentLobbyId) return;
-            if (cb.m_ulSteamIDUserChanged == LocalSteamId &&
-                (cb.m_rgfChatMemberStateChange & (uint)EChatMemberStateChange.k_EChatMemberStateChangeEntered) == 0)
+            if (cb.m_ulSteamIDUserChanged == LocalSteamId)
             {
-                CloseRoom(new CoopStatusMessage("Ты больше не в комнате Steam.", "You are no longer in the Steam room.", "你已离开 Steam 房间。"));
-                return;
+                var change = (EChatMemberStateChange)cb.m_rgfChatMemberStateChange;
+                if ((change & EChatMemberStateChange.k_EChatMemberStateChangeBanned) != 0)
+                {
+                    CloseRoom(new CoopStatusMessage("Доступ в эту комнату закрыт. Выбери другую.", "You are banned from this room. Choose another.", "你已被禁止加入此房间，请选择其他房间。"));
+                    return;
+                }
+                if ((change & EChatMemberStateChange.k_EChatMemberStateChangeKicked) != 0)
+                {
+                    CloseRoom(new CoopStatusMessage("Тебя исключили из комнаты.", "You were removed from the room.", "你已被移出房间。"));
+                    return;
+                }
+                if ((change & EChatMemberStateChange.k_EChatMemberStateChangeDisconnected) != 0)
+                {
+                    CloseRoom(new CoopStatusMessage("Связь с комнатой потеряна. Войди снова.", "Room connection lost. Rejoin to continue.", "已与房间断开连接，请重新加入。"));
+                    return;
+                }
+                if ((change & EChatMemberStateChange.k_EChatMemberStateChangeLeft) != 0)
+                {
+                    CloseRoom(LeftRoom);
+                    return;
+                }
             }
             RefreshLobbyState();
         }
@@ -743,9 +772,14 @@ namespace HowToVibeCoder.Coop
                 ulong ownerId = SteamMatchmaking.GetLobbyOwner(lobby).m_SteamID;
                 if (onlyIfOwnerChanged && ownerId == LobbyOwnerId) return;
                 int count = SteamMatchmaking.GetNumLobbyMembers(lobby);
-                if (count < 1 || count > LanCoopSession.MaxPlayers || ownerId == 0)
+                if (count > LanCoopSession.MaxPlayers)
                 {
                     CloseRoom(new CoopStatusMessage("Комната Steam недоступна. Выбери комнату на 1–3 игроков.", "Steam room unavailable. Choose a room for 1–3 players.", "Steam 房间不可用，请选择 1 至 3 人房间。"));
+                    return;
+                }
+                if (count < 1 || ownerId == 0)
+                {
+                    CloseRoom(new CoopStatusMessage("Комната Steam недоступна. Проверь приглашение.", "Steam room unavailable. Check your invite.", "Steam 房间不可用，请检查邀请。"));
                     return;
                 }
 
@@ -760,7 +794,7 @@ namespace HowToVibeCoder.Coop
 
                 if (!_members.Exists(member => member.Id == LocalSteamId))
                 {
-                    CloseRoom(new CoopStatusMessage("Ты больше не в комнате Steam.", "You are no longer in the Steam room.", "你已离开 Steam 房间。"));
+                    CloseRoom(LeftRoom);
                     return;
                 }
                 foreach (ulong previous in _otherMemberIds)
