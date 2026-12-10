@@ -226,9 +226,9 @@ namespace HowToVibeCoder.Editor
             var surface = position + Vector3.up * .74f;
             if (readingSpot)
             {
-                Place("f1_cad_desk_lamp", surface + new Vector3(.18f, 0, .20f), 155f, parent: table, folder: TableDetailModels);
-                PlaceSprintDeck(table, surface + new Vector3(-.12f, 0, -.06f), 78f);
-                Place("porcelain_cup", surface + new Vector3(.18f, 0, -.13f), 35f, parent: table, folder: TableDetailModels);
+                Place("f1_cad_desk_lamp", surface + new Vector3(-.03f, 0, .19f), 193f, parent: table, folder: TableDetailModels);
+                PlaceSprintDeck(table, surface + new Vector3(-.085f, 0, -.055f), 78f);
+                Place("porcelain_cup", surface + new Vector3(.22f, 0, -.13f), 35f, parent: table, folder: TableDetailModels);
             }
             else Place("f2_matcha_set", surface, scale: Vector3.one * .75f, parent: table);
 
@@ -237,19 +237,25 @@ namespace HowToVibeCoder.Editor
             Place("f1_ergo_chair", position + Vector3.right * chairOffset, eastYaw, Vector3.one * .8f, true, folder: "Assets/Models/Floor1_AAA/");
         }
 
-        // The architectural pass builds the executive table after BuildAll, in a separate editor run.
+        // The lamps, whiteboard and conference table arrive in different build passes.
         [InitializeOnLoadMethod]
-        static void RegisterConferenceTableDressing()
+        static void RegisterRoomDressing()
         {
-            EditorSceneManager.sceneSaving -= DressConferenceTableOnSave;
-            EditorSceneManager.sceneSaving += DressConferenceTableOnSave;
+            EditorSceneManager.sceneSaving -= DressRoomsOnSave;
+            EditorSceneManager.sceneSaving += DressRoomsOnSave;
         }
 
-        static void DressConferenceTableOnSave(Scene scene, string path)
+        static void DressRoomsOnSave(Scene scene, string path)
         {
             if (path != ScenePath || Application.isPlaying) return;
-            var overhaul = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Floor2_ArchitecturalOverhaul");
-            var table = overhaul ? overhaul.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_TableTop") : null;
+            var roots = scene.GetRootGameObjects();
+            var props = roots.FirstOrDefault(root => root.name == "Floor2_HR_Props");
+            if (props) RefineReadingLamp(props.transform);
+            var overhaul = roots.FirstOrDefault(root => root.name == "Floor2_ArchitecturalOverhaul");
+            if (!overhaul) return;
+            RefineKitchenPendantCones(overhaul.transform);
+            DressSprintWhiteboard(overhaul.transform);
+            var table = overhaul.transform.Find("Zone_03_ExecutiveMeetingRoom/Meeting_TableTop");
             const string groupName = "SprintReview";
             if (!table || table.Find(groupName)) return;
 
@@ -270,6 +276,27 @@ namespace HowToVibeCoder.Editor
             {
                 Object.DestroyImmediate(setting.gameObject);
                 throw;
+            }
+        }
+
+        static void RefineReadingLamp(Transform props)
+        {
+            foreach (Transform table in props)
+            {
+                if (table.name != "f2_cafe_table") continue;
+                var lamp = table.Find("f1_cad_desk_lamp");
+                var pages = table.Find("PrintedSprintDeck");
+                if (!lamp || !pages) continue;
+
+                // Just below the CAD lamp's opal lens; feather the light across the print, not the opposite chair.
+                var source = lamp.TransformPoint(0, .198f, .042f);
+                var aim = Vector3.Lerp(new Vector3(source.x, pages.position.y, source.z), pages.position, .72f);
+                var spot = FixtureSpot(lamp, "ReadingPagePool", source, aim - source);
+                spot.color = new Color32(255, 227, 194, 255);
+                spot.spotAngle = 92f;
+                spot.innerSpotAngle = 48f;
+                spot.range = .64f;
+                spot.intensity = .18f;
             }
         }
     }
