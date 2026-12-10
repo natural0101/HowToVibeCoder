@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Floor2
         public Transform AimPivot;
         public Light Lamp;
         private float _cooldown, _flashRemaining, _lampRest;
+        private Quaternion? _aimBeforeEncounter;
         private BoxCollider _detailCollider;
         private Renderer _scanner;
         private int _scannerSlot, _reviewCard = -1;
@@ -123,6 +124,14 @@ namespace HowToVibeCoder.Floor2
         private void Awake() { if (Lamp) _lampRest = Lamp.intensity; }
         private void Update()
         {
+            if (_aimBeforeEncounter.HasValue && Floor2Director.Instance && !Floor2Director.Instance.BossActive)
+            {
+                var pivot = AimPivot ? AimPivot : transform;
+                pivot.localRotation = _aimBeforeEncounter.Value;
+                _aimBeforeEncounter = null;
+                _cooldown = _flashRemaining = 0f;
+                if (Lamp) Lamp.intensity = _lampRest;
+            }
             if (_detailCollider)
             {
                 if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
@@ -280,6 +289,7 @@ namespace HowToVibeCoder.Floor2
             if (_cooldown > 0f) return;
             Transform pivot = AimPivot ? AimPivot : transform;
             var boss = Floor2Director.Instance ? Floor2Director.Instance.Boss : null;
+            if (boss && boss.Active) _aimBeforeEncounter ??= pivot.localRotation;
             Vector3 target = boss && boss.Active ? boss.transform.position + Vector3.up * 1.8f : pivot.position + pivot.forward * 7f;
             float closest = 16f;
             if (!boss || !boss.Active)
