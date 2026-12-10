@@ -24,6 +24,8 @@ namespace HowToVibeCoder.Editor
             if (assemblies == null) throw new ArgumentNullException(nameof(assemblies));
             // Development builds retain the original Pipeline QA configuration.
             if ((options & BuildOptions.Development) != 0) return assemblies;
+            if (assemblies.Any(string.IsNullOrWhiteSpace))
+                throw new BuildFailedException("Shipping assembly inputs contain a missing path.");
             var candidates = assemblies.Where(path => string.Equals(
                 Path.GetFileName(path), AttributeAssembly + ".dll", StringComparison.OrdinalIgnoreCase)).ToArray();
             if (candidates.Length == 0) return assemblies;
@@ -39,7 +41,7 @@ namespace HowToVibeCoder.Editor
             {
                 using (var assembly = AssemblyDefinition.ReadAssembly(path))
                 {
-                    if (assembly.MainModule.AssemblyReferences.Any(reference =>
+                    if (assembly.Modules.SelectMany(module => module.AssemblyReferences).Any(reference =>
                         string.Equals(reference.Name, AttributeAssembly, StringComparison.OrdinalIgnoreCase)))
                         throw new BuildFailedException("Cannot exclude Pipeline attributes: " +
                             assembly.Name.Name + " references " + AttributeAssembly + ".");

@@ -28,6 +28,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Run Round 3 Full Verify (F2 Bake + Intro/VibeCode + F3/F4 Shots)")]
         public static void RunRound3Full()
         {
+            BatchPlayModeLoop.MuteAudio();
             Floor2StanleyBakeOverhaul.Run();
             VerifyIntroAndVibeCode();
             CaptureFloor3And4PostRepairShots();
@@ -37,6 +38,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Run Floor 2 Re-Bake + Verify Intro & VibeCode")]
         public static void RunFloor2AndVerify()
         {
+            BatchPlayModeLoop.MuteAudio();
             Floor2StanleyBakeOverhaul.Run();
             VerifyIntroAndVibeCode();
         }
@@ -44,19 +46,13 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Verify Intro B->A + VibeCode Feature")]
         public static void VerifyIntroAndVibeCode()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
-
+            BatchPlayModeLoop.MuteAudio();
             Directory.CreateDirectory(ShotDir);
-            string prevLang = PlayerPrefs.GetString("htvc_lang", "ru");
+            const string languageKey = "HTVC_Language";
+            bool hadLanguage = PlayerPrefs.HasKey(languageKey);
+            string previousLanguage = PlayerPrefs.GetString(languageKey, LocalizationDB.LangRu);
             try
             {
-                PlayerPrefs.SetString("htvc_lang", "ru");
-                PlayerPrefs.Save();
-                LocalizationDB.EnsureInitialized();
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
 
                 VerifyIntroBtoA();
@@ -66,8 +62,16 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                PlayerPrefs.SetString("htvc_lang", prevLang);
-                PlayerPrefs.Save();
+                try
+                {
+                    LocalizationDB.SetLanguage(previousLanguage);
+                }
+                finally
+                {
+                    if (hadLanguage) PlayerPrefs.SetString(languageKey, previousLanguage);
+                    else PlayerPrefs.DeleteKey(languageKey);
+                    PlayerPrefs.Save();
+                }
             }
         }
 
@@ -103,60 +107,27 @@ namespace HowToVibeCoder.Editor
                 InvokePrivate(ui, "Awake");
                 InvokePrivate(ui, "Start");
 
-                // Transition MainMenu -> IntroComic (verifies zero camera snap logic)
-                gsm.SetScreen(GameScreen.IntroComic, true);
-
-                // Reveal all 5 beats (4 chat bubbles + 5th green system badge "ПРОПУСК ВЫДАН") so every sprite & vertical fit is verified
                 var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
-                var intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
-                if (intro == null) throw new InvalidOperationException("IntroOnboardingMessenger not initialized on GameUIManager");
-                for (int b = 0; b < 4; b++)
-                    InvokePrivate(intro, "RevealNextBeat");
-
-                Canvas.ForceUpdateCanvases();
                 var feedField = typeof(IntroOnboardingMessenger).GetField("_messagesContainer", BindingFlags.Instance | BindingFlags.NonPublic);
-                var feedTf = feedField?.GetValue(intro) as RectTransform;
-                if (feedTf != null)
+                // Changing language rebuilds the UI. Re-fetch the live feed on every pass; leave RU on screen for capture.
+                foreach (string lang in new[] { LocalizationDB.LangRu, LocalizationDB.LangEn, LocalizationDB.LangZh, LocalizationDB.LangRu })
                 {
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
-                    float prefH = LayoutUtility.GetPreferredHeight(feedTf);
-                    float availH = feedTf.rect.height;
-                    Debug.Log($"[StanleyVerify] Intro 5-beat RU layout: preferredH={prefH:F1}px / availH={availH:F1}px");
-                    if (availH > 10f && prefH > availH + 2f)
-                        throw new InvalidOperationException($"Intro 5-beat RU overflow! preferredH={prefH:F1} > availH={availH:F1}");
-
-                    // Also verify EN and ZH 5-beat fit without clipping
-                    // (LocalizationDB.SetLanguage triggers GameUIManager UI rebuild, so re-fetch _introMessenger & _messagesContainer)
-                    foreach (var lang in new[] { LocalizationDB.LangEn, LocalizationDB.LangZh })
-                    {
-                        LocalizationDB.SetLanguage(lang);
-                        gsm.SetScreen(GameScreen.IntroComic, true);
-                        intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
-                        feedTf = feedField?.GetValue(intro) as RectTransform;
-                        for (int b = 0; b < 4; b++)
-                            InvokePrivate(intro, "RevealNextBeat");
-                        Canvas.ForceUpdateCanvases();
-                        if (feedTf != null)
-                        {
-                            LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
-                            float lPrefH = LayoutUtility.GetPreferredHeight(feedTf);
-                            float lAvailH = feedTf.rect.height;
-                            Debug.Log($"[StanleyVerify] Intro 5-beat {lang} layout: preferredH={lPrefH:F1}px / availH={lAvailH:F1}px");
-                            if (lAvailH > 10f && lPrefH > lAvailH + 2f)
-                                throw new InvalidOperationException($"Intro 5-beat {lang} overflow! preferredH={lPrefH:F1} > availH={lAvailH:F1}");
-                        }
-                    }
-
-                    // Restore RU 5-beat state for the live screenshot
-                    LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+                    LocalizationDB.SetLanguage(lang);
                     gsm.SetScreen(GameScreen.IntroComic, true);
-                    intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
-                    feedTf = feedField?.GetValue(intro) as RectTransform;
+                    var intro = introField?.GetValue(ui) as IntroOnboardingMessenger;
+                    if (intro == null) throw new InvalidOperationException($"Missing intro messenger for {lang}");
+                    var feed = feedField?.GetValue(intro) as RectTransform;
+                    if (feed == null) throw new InvalidOperationException($"Missing intro message container for {lang}");
+
                     for (int b = 0; b < 4; b++)
                         InvokePrivate(intro, "RevealNextBeat");
                     Canvas.ForceUpdateCanvases();
-                    if (feedTf != null)
-                        LayoutRebuilder.ForceRebuildLayoutImmediate(feedTf);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(feed);
+                    float preferred = LayoutUtility.GetPreferredHeight(feed);
+                    float available = feed.rect.height;
+                    Debug.Log($"[StanleyVerify] Intro 5-beat {lang} layout: preferredH={preferred:F1}px / availH={available:F1}px");
+                    if (available > 10f && preferred > available + 2f)
+                        throw new InvalidOperationException($"Intro 5-beat {lang} overflow! preferredH={preferred:F1} > availH={available:F1}");
                 }
 
                 // Check camera local alignment if PlayerFPSController exists
@@ -198,7 +169,8 @@ namespace HowToVibeCoder.Editor
                 if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
                 if (tempUiGo != null)
                 {
-                    InvokePrivate(tempUiGo.GetComponent<GameUIManager>(), "OnDestroy");
+                    if (tempUiGo.TryGetComponent<GameUIManager>(out var tempUi))
+                        InvokePrivate(tempUi, "OnDestroy");
                     UnityEngine.Object.DestroyImmediate(tempUiGo);
                 }
                 if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
@@ -231,7 +203,8 @@ namespace HowToVibeCoder.Editor
                 gsm.SetScreen(GameScreen.Playing, true);
 
                 var dir = UnityEngine.Object.FindFirstObjectByType<Floor2Director>();
-                if (dir != null) InvokePrivate(dir, "Awake");
+                if (dir == null) throw new InvalidOperationException("No Floor2Director found in Floor2_HR");
+                InvokePrivate(dir, "Awake");
 
                 tempVcGo = new GameObject("_TempVerifyVibeCode");
                 var vc = tempVcGo.AddComponent<VibeCodePromptSystem>();
@@ -302,22 +275,14 @@ namespace HowToVibeCoder.Editor
                 string r5 = vc.TriggerHallucination(VibeHallucinationKind.AntiGravityFurniture);
 
                 // Tick coffee barrages & floating furniture to prove cups spawn and props actually lift in 3D space
-                var tickCoffee = typeof(VibeCodePromptSystem).GetMethod("TickCoffeeBarrages", BindingFlags.Instance | BindingFlags.NonPublic);
-                var tickFloaters = typeof(VibeCodePromptSystem).GetMethod("TickFloatingProps", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (tickCoffee != null)
-                {
-                    tickCoffee.Invoke(vc, new object[] { 0.25f });
-                    tickCoffee.Invoke(vc, new object[] { 0.70f });
-                }
-                if (tickFloaters != null)
-                {
-                    tickFloaters.Invoke(vc, new object[] { 1.75f });
-                }
+                InvokePrivate(vc, "TickCoffeeBarrages", 0.25f);
+                InvokePrivate(vc, "TickCoffeeBarrages", 0.70f);
+                InvokePrivate(vc, "TickFloatingProps", 1.75f);
 
                 int frogsAfter = UnityEngine.Object.FindObjectsByType<BugFrogNPC>(FindObjectsSortMode.None).Length;
                 if (frogsAfter < frogsBefore + 4)
                     throw new InvalidOperationException($"Expected +4 mini frogs, got before={frogsBefore}, after={frogsAfter}");
-                if (dir != null && (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN")))
+                if (string.IsNullOrEmpty(dir.BossTitleOverride) || !dir.BossTitle.Contains("NaN"))
                     throw new InvalidOperationException($"Expected BossTitle to contain NaN, got '{dir.BossTitle}'");
 
                 int cupsAfter = CountObjectsNamed("VibeCode_HotLatteCup");
@@ -332,16 +297,18 @@ namespace HowToVibeCoder.Editor
                 int liftedConfirmed = 0;
                 foreach (var fl in floatersList)
                 {
+                    if (fl == null) throw new InvalidOperationException("Missing floating prop state");
                     var flType = fl.GetType();
                     var target = flType.GetField("Target")?.GetValue(fl) as Transform;
-                    var origPos = (Vector3)(flType.GetField("OrigPos")?.GetValue(fl) ?? Vector3.zero);
-                    if (target != null && target.position.y > origPos.y + 0.15f)
+                    if (target == null || !(flType.GetField("OrigPos")?.GetValue(fl) is Vector3 origPos))
+                        throw new InvalidOperationException("Floating prop state is missing its target or original position");
+                    if (target.position.y > origPos.y + 0.15f)
                         liftedConfirmed++;
                 }
                 if (liftedConfirmed == 0)
                     throw new InvalidOperationException($"Expected AntiGravityFurniture to lift props vertically (>0.15m), got {liftedConfirmed}/{floatersList.Count}");
 
-                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations + modal state + GiantDoor cap + coffee cups ({cupsBefore}->{cupsAfter}) + anti-gravity lift ({liftedConfirmed}/{floatersList.Count} props) verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir?.BossTitle}', Count={vc.HallucinationsTriggered}");
+                Debug.Log($"[StanleyVerify] All 5 VibeCode hallucinations + modal state + GiantDoor cap + coffee cups ({cupsBefore}->{cupsAfter}) + anti-gravity lift ({liftedConfirmed}/{floatersList.Count} props) verified! Frogs {frogsBefore}->{frogsAfter}, BossTitle='{dir.BossTitle}', Count={vc.HallucinationsTriggered}");
                 Debug.Log($"[StanleyVerify] Sample outputs: {r1} | {r2} | {r3} | {r4} | {r5}");
                 Debug.Log("[StanleyVerify] Captured clean f2_vibecode_prompt_live.png (1920x1080).");
             }
@@ -363,6 +330,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Capture Floor 3 & 4 Post-Repair Shots")]
         public static void CaptureFloor3And4PostRepairShots()
         {
+            BatchPlayModeLoop.MuteAudio();
             Directory.CreateDirectory(ShotDir);
             CaptureSingleSceneShot("Assets/Scenes/Floor3_Fintech.unity", "f3_stanley_fintech_after.png",
                 new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
@@ -428,11 +396,14 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void InvokePrivate(object target, string methodName)
+        private static void InvokePrivate(object target, string methodName, params object[] arguments)
         {
-            if (target == null) return;
-            var m = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            m?.Invoke(target, null);
+            if (target == null || (target is UnityEngine.Object unityTarget && unityTarget == null))
+                throw new InvalidOperationException($"Missing verification target for {methodName}");
+            var type = target.GetType();
+            var method = type.GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (method == null) throw new MissingMethodException(type.FullName, methodName);
+            method.Invoke(target, arguments);
         }
 
         private static ReflectionProbe[] DisableRealtimeProbes(out bool[] prevEnabled)

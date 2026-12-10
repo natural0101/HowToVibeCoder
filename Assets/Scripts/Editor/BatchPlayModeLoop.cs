@@ -19,7 +19,7 @@ namespace HowToVibeCoder.Editor
         [DllImport("dbghelp")] static extern bool SymCleanup(IntPtr session);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr ApplicationPointer();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void EditorTick(IntPtr app);
-        private readonly IntPtr _session = Marshal.AllocHGlobal(1);
+        private IntPtr _session;
         private readonly IntPtr _app;
         private readonly EditorTick _tick;
         private readonly bool _configured = EditorSettings.enterPlayModeOptionsEnabled;
@@ -32,15 +32,28 @@ namespace HowToVibeCoder.Editor
                 Application.unityVersion != "6000.3.29f1")
                 throw new InvalidOperationException("Requires the project's pinned Windows batch editor.");
             string dir = EditorApplication.applicationContentsPath + "/..";
-            if (!SymInitializeW(_session,Path.GetFullPath(dir),false) ||
-                SymLoadModuleExW(_session,IntPtr.Zero,Path.GetFullPath(dir+"/Unity.dll"),"HTVCEditor",
-                    (ulong)GetModuleHandle("Unity.dll").ToInt64(),0,IntPtr.Zero,0)==0)
-                throw new InvalidOperationException("Shipped Unity editor symbols unavailable.");
-            _app = Resolve<ApplicationPointer>("GetApplicationPtr")();
-            _tick = Resolve<EditorTick>("Application::TickTimer");
-            if (_app == IntPtr.Zero) throw new InvalidOperationException("No editor application.");
-            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
-            EditorSettings.enterPlayModeOptionsEnabled = true;
+            IntPtr module = GetModuleHandle("Unity.dll");
+            if (module == IntPtr.Zero) throw new InvalidOperationException("Unity.dll is not loaded.");
+            _session = Marshal.AllocHGlobal(1);
+            bool initialized = false;
+            try
+            {
+                initialized = SymInitializeW(_session, Path.GetFullPath(dir), false);
+                if (!initialized || SymLoadModuleExW(_session, IntPtr.Zero, Path.GetFullPath(dir + "/Unity.dll"),
+                        "HTVCEditor", (ulong)module.ToInt64(), 0, IntPtr.Zero, 0) == 0)
+                    throw new InvalidOperationException("Shipped Unity editor symbols unavailable.");
+                _app = Resolve<ApplicationPointer>("GetApplicationPtr")();
+                if (_app == IntPtr.Zero) throw new InvalidOperationException("No editor application.");
+                _tick = Resolve<EditorTick>("Application::TickTimer");
+                EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+                EditorSettings.enterPlayModeOptionsEnabled = true;
+            }
+            catch
+            {
+                if (initialized) SymCleanup(_session);
+                Marshal.FreeHGlobal(_session);
+                throw;
+            }
         }
 
         private T Resolve<T>(string name) where T : Delegate
@@ -54,49 +67,88 @@ namespace HowToVibeCoder.Editor
                 Marshal.WriteInt32(info,80,1024);
                 if (!SymFromName(_session,"HTVCEditor!"+name,info))
                     throw new MissingMethodException(name);
-                return Marshal.GetDelegateForFunctionPointer<T>(new IntPtr(Marshal.ReadInt64(info,56)));
+                IntPtr address = new IntPtr(Marshal.ReadInt64(info,56));
+                if (address == IntPtr.Zero) throw new MissingMethodException(name);
+                return Marshal.GetDelegateForFunctionPointer<T>(address);
             }
             finally { Marshal.FreeHGlobal(info); }
         }
 
         public void Enter()
         {
+            if (_session == IntPtr.Zero) throw new ObjectDisposedException(nameof(BatchPlayModeLoop));
             SilenceAudio();
             EditorApplication.EnterPlaymode();
-            for (int i=0; !Application.isPlaying && i<200; i++) _tick(_app);
+            for (int i=0; !Application.isPlaying && i<200; i++) Tick();
             if (!Application.isPlaying) throw new InvalidOperationException("Play Mode did not start.");
             SilenceAudio();
             Time.captureDeltaTime = .05f;
             Time.fixedDeltaTime = .05f;
         }
 
+        internal static void MuteAudio()
+        {
+            AudioListener.volume = 0f;
+            AudioListener.pause = true;
+        }
+
         internal static void SilenceAudio()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteAudio();
             if (!Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "-noaudio"))
                 throw new InvalidOperationException("Silent verification requires -noaudio.");
         }
 
+        private void Tick(bool verifyVolume = false)
+        {
+            bool volumeChanged = AudioListener.volume != 0f;
+            MuteAudio();
+            try
+            {
+                _tick(_app);
+                // Do not hide a regression from callers that check silence after Frame().
+                if (verifyVolume && (volumeChanged || AudioListener.volume != 0f))
+                    throw new InvalidOperationException("AudioListener volume changed during a silent QA frame.");
+            }
+            finally { MuteAudio(); }
+        }
+
         public void Frame()
         {
+            if (_session == IntPtr.Zero) throw new ObjectDisposedException(nameof(BatchPlayModeLoop));
             int frame = Time.frameCount;
             for (int i=0; i<200 && Time.frameCount==frame; i++)
             {
                 EditorApplication.QueuePlayerLoopUpdate();
-                _tick(_app);
+                Tick(verifyVolume: true);
             }
             if (Time.frameCount == frame) throw new InvalidOperationException("Player loop did not advance.");
         }
 
         public void Dispose()
         {
-            EditorApplication.ExitPlaymode();
-            for (int i=0; Application.isPlaying && i<200; i++) _tick(_app);
-            EditorSettings.enterPlayModeOptions = _options;
-            EditorSettings.enterPlayModeOptionsEnabled = _configured;
-            SymCleanup(_session);
-            Marshal.FreeHGlobal(_session);
+            if (_session == IntPtr.Zero) return;
+            try
+            {
+                MuteAudio();
+                EditorApplication.ExitPlaymode();
+                for (int i=0; Application.isPlaying && i<200; i++) Tick();
+            }
+            finally
+            {
+                try
+                {
+                    MuteAudio();
+                    EditorSettings.enterPlayModeOptions = _options;
+                    EditorSettings.enterPlayModeOptionsEnabled = _configured;
+                }
+                finally
+                {
+                    SymCleanup(_session);
+                    Marshal.FreeHGlobal(_session);
+                    _session = IntPtr.Zero;
+                }
+            }
         }
     }
 }

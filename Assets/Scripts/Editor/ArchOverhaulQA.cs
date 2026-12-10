@@ -9,6 +9,7 @@ namespace HowToVibeCoder.Editor
     {
         public static void Rebuild()
         {
+            BatchPlayModeLoop.MuteAudio();
             Floor1SceneBuilder.BuildAll(skipBake:true);
             Floor1SceneBuilder.ApplySprint2SceneUpdates();
             SceneFixesUtility.ApplyAllSceneFixes();
@@ -17,18 +18,29 @@ namespace HowToVibeCoder.Editor
         }
         public static void FinishAndCapture()
         {
+            BatchPlayModeLoop.MuteAudio();
             var scene=EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
             Floor1SceneBuilder.FinishArchHardware();
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Could not save scene before capture: " + scene.path);
             Capture();
         }
         public static void Capture()
         {
+            BatchPlayModeLoop.MuteAudio();
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+            var camera = Camera.main;
+            if (!camera)
+                throw new System.InvalidOperationException("Arch QA requires an active MainCamera in " + Floor1SceneBuilder.ScenePath);
+            var hall = GameObject.Find("Floor1_GroundHallAndTechStairs");
+            if (!hall)
+                throw new System.InvalidOperationException("Arch QA could not find Floor1_GroundHallAndTechStairs in " + Floor1SceneBuilder.ScenePath);
+            var lightProbes = LightmapSettings.lightProbes;
+            if (!lightProbes)
+                throw new System.InvalidOperationException("Arch QA requires baked light probes in " + Floor1SceneBuilder.ScenePath);
             string dir="Screenshots/Arch_Overhaul";
             Directory.CreateDirectory(dir);
-            var camera=Camera.main;
             var rt=RenderTexture.GetTemporary(1920,1080,24);
             var pixels=new Texture2D(1920,1080,TextureFormat.RGB24,false);
             var files=new System.Collections.Generic.List<string>();
@@ -50,7 +62,7 @@ namespace HowToVibeCoder.Editor
             var renderers=Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
             var materials=renderers.SelectMany(r=>r.sharedMaterials).Where(m=>m).Distinct().ToArray();
             var lights=Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            var parts=GameObject.Find("Floor1_GroundHallAndTechStairs").GetComponentsInChildren<Transform>();
+            var parts=hall.GetComponentsInChildren<Transform>();
             var bad=materials.Where(m=>!m.shader || !m.shader.isSupported || m.shader.name.Contains("InternalError")).ToArray();
             if(bad.Length>0) throw new System.InvalidOperationException("Unsupported scene materials: "+string.Join(", ",bad.Select(m=>m.name)));
             foreach(var label in Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
@@ -69,7 +81,7 @@ namespace HowToVibeCoder.Editor
                 "У Вероники размещены телефон, именная табличка, лампа, чашка, журнал и папки. На восьми рабочих столах размещены чашки, блокноты и стикеры, внизу — сетевые колодки. Три стола получили лампы. На текстуре ствольной коробки Uzi медианный цвет #2B3038, metallic 0.78, smoothness 0.55. В финальном акте заголовок сдвинут на 16 px вправо, подпись на 12 px вверх и влево.","",
                 "### Проверка сцены","",
                 "Активные источники света — "+lights.Length+". "+string.Join(", ",lights.GroupBy(l=>l.type).OrderBy(g=>g.Key).Select(g=>g.Key+" "+g.Count()))+".",
-                "Запечено атласов — "+LightmapSettings.lightmaps.Length+", световых проб — "+LightmapSettings.lightProbes.count+".",
+                "Запечено атласов — "+LightmapSettings.lightmaps.Length+", световых проб — "+lightProbes.count+".",
                 "Материалов на активных рендерах — "+materials.Length+", уникальных шейдеров — "+materials.Select(m=>m.shader).Distinct().Count()+". Ошибочных или неподдерживаемых шейдеров — "+bad.Length+". Переполнений у проверенных надписей TextMeshPro — 0.","",
                 string.Join("\n",materials.GroupBy(m=>m.shader.name).OrderBy(g=>g.Key).Select(g=>"- "+g.Key+" — "+g.Count()+" мат.")),"",
                 "### Кадры 1920 × 1080","",
