@@ -16,12 +16,32 @@ namespace HowToVibeCoder.Core
             DeveloperConsoleController.IsFloorChangePending ||
             DeveloperConsoleController.InputTransitionFrame == Time.frameCount;
 
+#if ENABLE_INPUT_SYSTEM
+        private static InputActionAsset _movementAsset;
+        private static InputAction _moveAction;
+#endif
+
         public static Vector2 MoveAxis
         {
             get
             {
                 if (ConsoleCapturesInput) return Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
+                var actions = InputSystem.actions;
+                if (!ReferenceEquals(actions, _movementAsset))
+                {
+                    _movementAsset = actions;
+                    _moveAction = actions != null ? actions.FindAction("Player/Move") : null;
+                }
+
+                // Read the configured action, even when disabled or explicitly unbound.
+                // Only projects without a Move action use the original keyboard fallback.
+                if (actions != null && _moveAction != null)
+                {
+                    if (_moveAction.activeValueType != typeof(Vector2)) return Vector2.zero;
+                    return Vector2.ClampMagnitude(_moveAction.ReadValue<Vector2>(), 1f);
+                }
+
                 var kb = Keyboard.current;
                 if (kb == null) return Vector2.zero;
                 float x = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f) -
