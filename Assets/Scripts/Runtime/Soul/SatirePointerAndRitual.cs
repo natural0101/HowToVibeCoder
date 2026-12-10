@@ -171,6 +171,7 @@ namespace HowToVibeCoder.Soul
 
         // 3D Ping Marker
         private GameObject _pingMarkerRoot;
+        private readonly RaycastHit[] _pingHits = new RaycastHit[32];
         private Transform _pingRing;
         private Transform _pingChevron;
         private Light _pingLight;
@@ -266,19 +267,25 @@ namespace HowToVibeCoder.Soul
             if (cam == null) return;
 
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            RaycastHit[] hits = Physics.RaycastAll(ray, PingMaxDistance, ~0, QueryTriggerInteraction.Collide);
-            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            RaycastHit[] hits = _pingHits;
+            int hitCount = Physics.RaycastNonAlloc(ray, hits, PingMaxDistance, ~0, QueryTriggerInteraction.Collide);
+            if (hitCount == hits.Length)
+            {
+                // A full non-alloc buffer need not contain the nearest hit.
+                hits = Physics.RaycastAll(ray, PingMaxDistance, ~0, QueryTriggerInteraction.Collide);
+                hitCount = hits.Length;
+            }
 
             RaycastHit? validHit = null;
-            for (int i = 0; i < hits.Length; i++)
+            for (int i = 0; i < hitCount; i++)
             {
+                if (validHit.HasValue && hits[i].distance >= validHit.Value.distance) continue;
                 var col = hits[i].collider;
                 if (col == null) continue;
                 if (col.transform.IsChildOf(player.transform)) continue;
                 if (_pingMarkerRoot != null && col.transform.IsChildOf(_pingMarkerRoot.transform)) continue;
                 if (InternDroneCompanion.Instance != null && col.transform.IsChildOf(InternDroneCompanion.Instance.transform)) continue;
                 validHit = hits[i];
-                break;
             }
 
             PingTargetCategory category = PingTargetCategory.EmptyOrGeneric;
