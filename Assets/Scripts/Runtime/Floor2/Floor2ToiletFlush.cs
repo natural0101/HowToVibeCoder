@@ -19,14 +19,14 @@ namespace HowToVibeCoder.Floor2
         [SerializeField] private Transform waterDisc;
         [SerializeField] private Vector3 splashOffset = new Vector3(0f, 0.14f, 0f);
 
-        private float _cooldown;
+        private double _cooldownEndsAt;
         private float _pulseTimer;
         private Vector3 _buttonRestLocalPos;
         private Vector3 _waterRestLocalScale;
         private Quaternion _waterRestRotation;
 
         public int FlushCount { get; private set; }
-        public float CooldownRemaining => _cooldown;
+        public float CooldownRemaining => Mathf.Max(0f, (float)(_cooldownEndsAt - Time.timeAsDouble));
 
         public void ConfigureReferences(Transform button, Transform water = null)
         {
@@ -55,9 +55,6 @@ namespace HowToVibeCoder.Floor2
 
         private void Update()
         {
-            if (_cooldown > 0f)
-                _cooldown = Mathf.Max(0f, _cooldown - Time.deltaTime);
-
             if (_pulseTimer <= 0f || Time.deltaTime <= 0f) return;
             if (Time.deltaTime >= _pulseTimer)
             {
@@ -84,7 +81,7 @@ namespace HowToVibeCoder.Floor2
 
         public bool CanInteract()
         {
-            if (_cooldown > 0f) return false;
+            if (!enabled || !gameObject.activeInHierarchy || CooldownRemaining > 0f) return false;
             var gsm = GameStateManager.Instance;
             return gsm == null || gsm.CurrentScreen == GameScreen.Playing;
         }
@@ -108,7 +105,7 @@ namespace HowToVibeCoder.Floor2
                 _waterRestLocalScale = waterDisc.localScale;
                 _waterRestRotation = waterDisc.localRotation;
             }
-            _cooldown = FlushCooldownSeconds;
+            _cooldownEndsAt = Time.timeAsDouble + FlushCooldownSeconds;
             _pulseTimer = PulseDuration;
             FlushCount++;
 

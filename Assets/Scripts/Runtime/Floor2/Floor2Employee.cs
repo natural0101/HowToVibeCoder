@@ -65,10 +65,6 @@ namespace HowToVibeCoder.Floor2
                 return;
             }
             _counterOrigin = null;
-            var player = PlayerFPSController.Instance;
-            if (!player) return;
-            Vector3 delta = player.transform.position - transform.position; delta.y = 0;
-            float distance = delta.magnitude;
             if (_lureTime > 0)
             {
                 _lureTime -= dt;
@@ -76,6 +72,16 @@ namespace HowToVibeCoder.Floor2
                 FollowOfficeRoute(_lure, Role == Floor2EmployeeRole.CatTeamLead ? 3.8f : 2f, dt, true);
                 return;
             }
+            var player = PlayerFPSController.Instance;
+            if (!player)
+            {
+                BreakAttack();
+                _acknowledgedVisitor = false;
+                TickOfficeRoutine(dt);
+                return;
+            }
+            Vector3 delta = player.transform.position - transform.position; delta.y = 0;
+            float distance = delta.magnitude;
             if (distance > Floor2OfficeRoutine.VisitorResetDistance) _acknowledgedVisitor = false;
             bool visible = distance <= Floor2OfficeRoutine.VisitorNoticeDistance &&
                 ClearSight(player.transform.position + Vector3.up, player.transform);
@@ -316,13 +322,14 @@ namespace HowToVibeCoder.Floor2
             Subdued = true; _windup = 0f;
             GameStateManager.Instance?.RequestBanner(LocalizationDB.FormatT("{0}: готов к оформлению (нажми E).", "{0}: ready to process (press E).", DisplayName));
         }
-        public bool CanInteract() => Subdued && !Resolved && GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
+        public bool CanInteract() => isActiveAndEnabled && Subdued && !Resolved && Floor2Director.Instance &&
+            GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
         public string GetPromptText() => LocalizationDB.FormatT("[E] Оформить: {0}", "[E] Process: {0}", DisplayName);
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
             Resolved = true;
-            Floor2Director.Instance?.RegisterEmployee(Role);
+            Floor2Director.Instance.RegisterEmployee(Role);
             StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
         }
         [Serializable] public sealed class Snapshot { public Floor2EmployeeRole Role; public Vector3 Position; public Quaternion Rotation; public float Health, Ego, Revealed; public bool Resolved, Subdued, Armor; }

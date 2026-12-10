@@ -6,6 +6,7 @@ namespace HowToVibeCoder.Floor2
     /// <summary>
     /// Captures the restroom from the reflected eye using an off-axis frustum through the glass.
     /// </summary>
+    [ExecuteAlways] // Editor captures also need OnDisable to release their hidden camera and texture.
     [DisallowMultipleComponent]
     public sealed class PlanarMirrorReflection : MonoBehaviour
     {
@@ -52,7 +53,7 @@ namespace HowToVibeCoder.Floor2
 
         private void LateUpdate()
         {
-            if (!Application.isPlaying) return;
+            if (!Application.IsPlaying(gameObject)) return;
             var mainCam = Camera.main;
             if (mainCam == null || _renderer == null || !_renderer.enabled) return;
             if ((mainCam.cullingMask & (1 << gameObject.layer)) == 0) return;
@@ -75,7 +76,7 @@ namespace HowToVibeCoder.Floor2
         /// </summary>
         public void RenderMirrorNow(Camera sourceCam)
         {
-            if (sourceCam == null || _isRendering) return;
+            if (sourceCam == null || !isActiveAndEnabled || _isRendering) return;
             if (_renderer == null) _renderer = GetComponent<MeshRenderer>();
             if (_renderer == null) return;
 
@@ -86,8 +87,7 @@ namespace HowToVibeCoder.Floor2
             float signedDist = Vector3.Dot(sourceCam.transform.position - planePos, planeNormal);
             if (signedDist <= 0.05f) return;
 
-            EnsureResources();
-            if (_mirrorCam == null || _renderTexture == null || _runtimeMat == null) return;
+            if (!EnsureResources()) return;
 
             _isRendering = true;
             bool prevRendererEnabled = _renderer.enabled;
@@ -140,29 +140,45 @@ namespace HowToVibeCoder.Floor2
                 // Hide self during mirror capture
                 _renderer.enabled = false;
                 _mirrorCam.targetTexture = _renderTexture;
+                Vector3 eyeInMirrorSpace = transform.InverseTransformPoint(sourceCam.transform.position);
                 _mirrorCam.Render();
-                _lastEyeInMirrorSpace = transform.InverseTransformPoint(sourceCam.transform.position);
+                _lastEyeInMirrorSpace = eyeInMirrorSpace;
                 _nextStationaryRefresh = Time.unscaledTimeAsDouble + StationaryRefreshSeconds;
             }
             finally
             {
-                _mirrorCam.targetTexture = null;
-                _renderer.enabled = prevRendererEnabled;
+                if (_mirrorCam != null) _mirrorCam.targetTexture = null;
+                if (_renderer != null) _renderer.enabled = prevRendererEnabled;
                 _isRendering = false;
+                if (this == null || !isActiveAndEnabled) CleanupResources();
             }
         }
 
-        private void EnsureResources()
+        private bool EnsureResources()
         {
-            int size = Mathf.Clamp(textureSize, 64, Mathf.Min(2048, SystemInfo.maxTextureSize));
-            bool newTexture = _renderTexture == null || _renderTexture.width != size || _renderTexture.height != size;
-            if (newTexture)
+            int maxSize = Mathf.Min(2048, SystemInfo.maxTextureSize);
+            if (maxSize < 64) return false;
+            bool newMaterial = _runtimeMat == null;
+            if (newMaterial)
             {
-                if (_renderTexture != null)
+                if (mirrorTemplateMaterial != null)
                 {
-                    _renderTexture.Release();
-                    DestroyImmediateSafe(_renderTexture);
+                    _runtimeMat = new Material(mirrorTemplateMaterial);
                 }
+                else
+                {
+                    var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
+                    if (shader == null) return false;
+                    _runtimeMat = new Material(shader);
+                }
+                _runtimeMat.name = $"Mat_PlanarMirror_{name}";
+                _runtimeMat.hideFlags = HideFlags.DontSave;
+                if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
+            }
+
+            int size = Mathf.Clamp(textureSize, 64, maxSize);
+            if (_renderTexture == null)
+            {
                 _renderTexture = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
                 {
                     name = $"RT_Mirror_{name}",
@@ -174,7 +190,19 @@ namespace HowToVibeCoder.Floor2
                     hideFlags = HideFlags.DontSave
                 };
             }
-            if (!_renderTexture.IsCreated()) _renderTexture.Create();
+            else if (_renderTexture.width != size || _renderTexture.height != size)
+            {
+                ReleaseTextureStorage();
+                _renderTexture.width = size;
+                _renderTexture.height = size;
+            }
+            bool needsCreation = !_renderTexture.IsCreated();
+            if (needsCreation && !_renderTexture.Create())
+            {
+                if (_renderer.sharedMaterial == _runtimeMat)
+                    _renderer.sharedMaterial = _originalMaterial;
+                return false;
+            }
 
             if (_mirrorCam == null)
             {
@@ -199,40 +227,17 @@ namespace HowToVibeCoder.Floor2
                 }
             }
 
-            bool newMaterial = _runtimeMat == null;
-            if (newMaterial)
+            if (needsCreation || newMaterial)
             {
-                if (mirrorTemplateMaterial != null)
-                {
-                    _runtimeMat = new Material(mirrorTemplateMaterial)
-                    {
-                        name = $"Mat_PlanarMirror_{name}",
-                        hideFlags = HideFlags.DontSave
-                    };
-                }
-                else
-                {
-                    var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
-                    if (shader != null)
-                    {
-                        _runtimeMat = new Material(shader)
-                        {
-                            name = $"Mat_PlanarMirror_{name}",
-                            hideFlags = HideFlags.DontSave
-                        };
-                    }
-                }
-
-                _originalMaterial = _renderer.sharedMaterial;
-            }
-            if (_runtimeMat == null) return;
-            if (newTexture || newMaterial)
-            {
-                if (_runtimeMat.HasProperty("_BaseColor")) _runtimeMat.SetColor("_BaseColor", mirrorTint);
                 BindReflectionTexture("_BaseMap");
                 BindReflectionTexture("_MainTex");
             }
-            if (_renderer.sharedMaterial != _runtimeMat) _renderer.sharedMaterial = _runtimeMat;
+            if (_renderer.sharedMaterial != _runtimeMat)
+            {
+                _originalMaterial = _renderer.sharedMaterial;
+                _renderer.sharedMaterial = _runtimeMat;
+            }
+            return true;
         }
 
         private void BindReflectionTexture(string property)
@@ -246,17 +251,14 @@ namespace HowToVibeCoder.Floor2
 
         private void CleanupResources()
         {
+            // Camera.Render can invoke a callback that disables or destroys this mirror.
+            // Its finally block detaches the target before disposing it in that case.
+            if (_isRendering) return;
             if (_mirrorCam != null)
             {
                 _mirrorCam.targetTexture = null;
                 DestroyImmediateSafe(_mirrorCam.gameObject);
                 _mirrorCam = null;
-            }
-            if (_renderTexture != null)
-            {
-                _renderTexture.Release();
-                DestroyImmediateSafe(_renderTexture);
-                _renderTexture = null;
             }
             if (_runtimeMat != null)
             {
@@ -266,6 +268,18 @@ namespace HowToVibeCoder.Floor2
                 _runtimeMat = null;
                 _originalMaterial = null;
             }
+            if (_renderTexture != null)
+            {
+                ReleaseTextureStorage();
+                DestroyImmediateSafe(_renderTexture);
+                _renderTexture = null;
+            }
+        }
+
+        private void ReleaseTextureStorage()
+        {
+            if (RenderTexture.active == _renderTexture) RenderTexture.active = null;
+            _renderTexture.Release();
         }
 
         private static void DestroyImmediateSafe(Object obj)

@@ -71,7 +71,7 @@ namespace HowToVibeCoder.Floor2
             if(!area.Contains(start)||!area.Contains(goal)||!clear(goal))return empty;
             if(edge(start,goal))return new List<OfficePoint>{goal};
             int width=(int)Math.Floor((area.MaxX-area.MinX)/Cell)+1,height=(int)Math.Floor((area.MaxZ-area.MinZ)/Cell)+1;
-            if(width<1||height<1||width*height>4096)return empty;
+            if(width<1 || height<1 || (long)width*height>4096)return empty;
             OfficePoint Point(int id)=>new OfficePoint(area.MinX+(id%width)*Cell,area.MinZ+(id/width)*Cell);
             var parent=new int[width*height];var visited=new bool[parent.Length];var occupancy=new byte[parent.Length];var queue=new Queue<int>();
             bool ClearNode(int id){if(occupancy[id]==0)occupancy[id]=(byte)(clear(Point(id))?1:2);return occupancy[id]==1;}
