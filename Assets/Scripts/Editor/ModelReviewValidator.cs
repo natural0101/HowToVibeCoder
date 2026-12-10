@@ -92,6 +92,7 @@ namespace HowToVibeCoder.Editor
             public List<string> failures = new(), warnings = new();
         }
         static Report report;
+        static List<MatrixRow> reviewRows;
         static readonly Dictionary<int, TextureRow> textures = new();
         static readonly Dictionary<int, MaterialRow> materials = new();
         const long MiB = 1024 * 1024;
@@ -200,36 +201,112 @@ namespace HowToVibeCoder.Editor
                 report.failures.Add(owner + ": invalid/unreadable skin weights: " + m.name);
             if (!m.boundsValid) report.failures.Add(owner + ": invalid skin bounds: " + m.name);
         }
+        static string SourceFile(string assetPath) => Path.Combine(Application.dataPath, assetPath.Substring("Assets/".Length));
+
+        static List<MatrixRow> ReviewRows()
+        {
+            var rows = new List<MatrixRow>();
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void Add(MatrixRow row)
+            {
+                if (row == null || string.IsNullOrWhiteSpace(row.assetId) || string.IsNullOrWhiteSpace(row.floor) ||
+                    string.IsNullOrWhiteSpace(row.decision) || string.IsNullOrWhiteSpace(row.acceptance) ||
+                    string.IsNullOrWhiteSpace(row.path) || !row.path.StartsWith("Assets/Models/", StringComparison.Ordinal) ||
+                    !row.path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) || row.path.Contains("\\") ||
+                    row.path.Split('/').Any(part => part.Length == 0 || part == "." || part == ".."))
+                {
+                    report.failures.Add("Invalid GLB review matrix row: " + (row?.assetId ?? "(missing ID)"));
+                    return;
+                }
+                if (!ids.Add(row.assetId) || !paths.Add(row.path))
+                {
+                    report.failures.Add("Duplicate GLB review ID or path: " + row.assetId + " / " + row.path);
+                    return;
+                }
+                rows.Add(row);
+            }
+
+            foreach (var row in Matrix) Add(row);
+            if (rows.Count == 0) report.failures.Add("GLB review matrix is empty");
+            // Inventory actual companion assets if present, even when absent from the review-era CSV.
+            foreach (var matrix in rows.ToArray())
+            {
+                if (matrix.path.EndsWith("_lod1.glb", StringComparison.OrdinalIgnoreCase) ||
+                    matrix.path.EndsWith("_lod2.glb", StringComparison.OrdinalIgnoreCase)) continue;
+                string path = Path.ChangeExtension(matrix.path, null) + "_lod1.glb";
+                if (!paths.Contains(path) && File.Exists(SourceFile(path)))
+                    Add(new MatrixRow { assetId = matrix.assetId + "_lod1", path = path, floor = matrix.floor, decision = "NEW_LOD", acceptance = "Actual <=60000 triangles; valid weights; low incremental texture memory" });
+            }
+            return rows;
+        }
+
+        static long ValidateGlbContainer(string path)
+        {
+            // Read only headers. Do not copy multi-megabyte JSON, mesh or texture payloads into memory.
+            using var stream = File.OpenRead(path);
+            using var reader = new BinaryReader(stream);
+            if (stream.Length < 20 || reader.ReadUInt32() != 0x46546C67 || reader.ReadUInt32() != 2 ||
+                reader.ReadUInt32() != stream.Length)
+                throw new InvalidDataException("Invalid GLB v2 header or declared file length");
+
+            const uint jsonChunk = 0x4E4F534A;
+            const uint binaryChunk = 0x004E4942;
+            int chunkIndex = 0;
+            while (stream.Position < stream.Length)
+            {
+                if (stream.Length - stream.Position < 8) throw new InvalidDataException("Truncated GLB chunk header");
+                uint length = reader.ReadUInt32();
+                uint type = reader.ReadUInt32();
+                if ((length & 3) != 0 || length > stream.Length - stream.Position ||
+                    (type == jsonChunk) != (chunkIndex == 0) || (chunkIndex == 0 && length == 0) ||
+                    (type == binaryChunk && chunkIndex != 1))
+                    throw new InvalidDataException("Invalid GLB chunk length or order");
+                stream.Position += length;
+                chunkIndex++;
+            }
+            return stream.Length;
+        }
+
         static void ReadAssets()
         {
-            var rows = Matrix.ToList();
-            // Inventory actual companion assets if present, even when absent from the review-era CSV.
-            foreach (var matrix in Matrix.Where(m => !m.path.EndsWith("_lod1.glb", StringComparison.OrdinalIgnoreCase)))
-            {
-                string path = Path.ChangeExtension(matrix.path, null) + "_lod1.glb";
-                if (File.Exists(path) && !rows.Any(m => m.path == path)) rows.Add(new MatrixRow { assetId = matrix.assetId + "_lod1", path = path, floor = matrix.floor, decision = "NEW_LOD", acceptance = "Actual <=60000 triangles; valid weights; low incremental texture memory" });
-            }
-            foreach (var matrix in rows)
+            foreach (var matrix in reviewRows)
             {
                 var row = new AssetRow { matrix = matrix }; report.assets.Add(row);
-                if (matrix.decision == "REMOVE_UNUSED")
-                {
-                    foreach (string owner in AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/", StringComparison.Ordinal) && (p.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))))
-                        if (AssetDatabase.GetDependencies(owner, true).Contains(matrix.path)) row.serializedDependencyOwners.Add(owner);
-                    report.warnings.Add(matrix.assetId + ": REMOVE_UNUSED is a historical review decision, not removal authorization. Serialized dependency owner count=" + row.serializedDependencyOwners.Count + "; runtime string lookups and builder fallbacks require separate source review.");
-                }
                 try
                 {
+                    string source = SourceFile(matrix.path);
+                    if (matrix.decision == "REMOVE_UNUSED")
+                    {
+                        foreach (string owner in AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/", StringComparison.Ordinal) && (p.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))))
+                            if (AssetDatabase.GetDependencies(owner, true).Contains(matrix.path)) row.serializedDependencyOwners.Add(owner);
+                        report.warnings.Add(matrix.assetId + ": REMOVE_UNUSED is a historical review decision, not removal authorization. Serialized dependency owner count=" + row.serializedDependencyOwners.Count + "; runtime string lookups and builder fallbacks require separate source review.");
+                        if (!File.Exists(source)) continue;
+                    }
+                    row.fileBytes = ValidateGlbContainer(source);
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(matrix.path);
                     row.loaded = prefab;
-                    if (!prefab) { row.error = "Imported GameObject unavailable"; if (matrix.decision != "REMOVE_UNUSED") report.failures.Add(matrix.path + ": missing imported prefab"); continue; }
-                    row.fileBytes = new FileInfo(matrix.path).Length;
-                    var renderers = prefab.GetComponentsInChildren<Renderer>(true).Where(r => MeshOf(r)).ToArray(); row.rendererCount = renderers.Length;
+                    if (!prefab) throw new InvalidDataException("Imported GameObject unavailable");
+                    var renderers = prefab.GetComponentsInChildren<Renderer>(true)
+                        .Where(r => r is MeshRenderer || r is SkinnedMeshRenderer).ToArray();
+                    row.rendererCount = renderers.Length;
+                    if (renderers.Length == 0) report.failures.Add(matrix.assetId + ": no mesh renderers in imported prefab");
                     row.uniqueBones = renderers.OfType<SkinnedMeshRenderer>().SelectMany(s => s.bones).Where(b => b).Distinct().Count();
                     foreach (var r in renderers)
                     {
-                        var mesh = ReadMesh(r); row.meshes.Add(mesh); ValidateSkin(mesh, matrix.assetId);
-                        foreach (var m in r.sharedMaterials) if (m) row.materials.Add(Material(m).key);
+                        var mesh = ReadMesh(r);
+                        if (mesh == null || mesh.vertices == 0 || mesh.triangles == 0)
+                        {
+                            report.failures.Add(matrix.assetId + ": missing or empty triangle mesh at " + Hierarchy(r.transform));
+                            continue;
+                        }
+                        row.meshes.Add(mesh);
+                        ValidateSkin(mesh, matrix.assetId);
+                        var slots = r.sharedMaterials;
+                        if (slots.Length < mesh.submeshes || slots.Any(m => !m || !m.shader))
+                            report.failures.Add(matrix.assetId + ": missing material or shader at " + Hierarchy(r.transform));
+                        foreach (var m in slots) if (m) row.materials.Add(Material(m).key);
                     }
                     row.materials = row.materials.Distinct().ToList(); row.triangles = row.meshes.Sum(m => m.triangles);
                     var ts = RendererTextures(renderers); row.textures = ts.Select(t => Texture(t).key).ToList(); row.uniqueTextureGpuBytes = Gpu(ts); row.uniqueTextureRuntimeBytes = Memory(ts);
@@ -245,13 +322,16 @@ namespace HowToVibeCoder.Editor
                     bool hands = matrix.assetId.StartsWith("fps_hands_");
                     bool viewmodel = hands || matrix.assetId.StartsWith("weapon_") || matrix.assetId == "Hero90s_Unity";
                     if (hands && (row.triangles > 25000 || row.uniqueTextureGpuBytes > 2 * MiB)) report.failures.Add("MOD-09 " + matrix.assetId + ": exceeds 25000 triangles / 2 MiB actual-format texture payload");
-                    if (matrix.assetId == "weapon_belt_90s" && row.uniqueTextureGpuBytes > 2 * MiB) report.failures.Add("MOD-09 belt: exceeds 2 MiB actual-format texture payload");
+                    if (matrix.assetId == "weapon_belt_90s" && (row.fileBytes > 3 * MiB || row.uniqueTextureGpuBytes > 2 * MiB))
+                        report.failures.Add("MOD-09 belt: exceeds 3 MiB GLB or 2 MiB actual-format texture payload");
+                    if (matrix.assetId == "weapon_solder_90s" && row.materials.Count > 4)
+                        report.failures.Add("MOD-09 solder: " + row.materials.Count + " distinct materials; maximum is 4");
                     if (matrix.assetId == "Hero90s_Unity" && row.uniqueTextureGpuBytes > 12 * MiB) report.failures.Add("MOD-09 Hero: exceeds 12 MiB actual-format texture payload");
                     if (viewmodel)
                         foreach (var m in row.materials.Select(key => report.materials.First(v => v.key == key)).Where(m => m.opaque))
                             if (!m.cullKnown || m.doubleSided) report.failures.Add("MOD-09 " + matrix.assetId + ": opaque material culling is " + (m.cullKnown ? "disabled" : "unverified") + " (" + m.name + ")");
                 }
-                catch (Exception ex) { row.error = ex.ToString(); report.failures.Add(matrix.path + ": audit exception"); }
+                catch (Exception ex) { row.error = ex.ToString(); report.failures.Add(matrix.path + ": " + ex.Message); }
             }
         }
         static void ReadScene(Scene scene)
@@ -295,7 +375,9 @@ namespace HowToVibeCoder.Editor
                     row.skinnedCount++;
                     if (rr.updateWhenOffscreen) report.failures.Add("MOD-04 offscreen skinning remains enabled: " + rr.hierarchy);
                 }
-                bool reviewedCharacter = Matrix.Any(m => m.path == mesh.path && (m.assetId.StartsWith("char_") || m.assetId.StartsWith("boss_") || m.assetId == "Hero90s_Unity"));
+                bool reviewedCharacter = reviewRows.Any(m => m.path == mesh.path &&
+                    (m.path.Contains("_Characters/") || m.path.Contains("/Characters/") || m.path.Contains("/Hero/") ||
+                     m.assetId.StartsWith("f1_char_", StringComparison.Ordinal) || m.assetId.StartsWith("f1_boss_", StringComparison.Ordinal)));
                 if (rr.triangles > 100000 && (rr.skinned || reviewedCharacter) && rr.lodGroupId == 0)
                     report.failures.Add("MOD-04 high-poly scene character has no actual LODGroup membership: " + rr.hierarchy);
             }
@@ -308,7 +390,13 @@ namespace HowToVibeCoder.Editor
             if (row.lodGroupCount < minimum) report.failures.Add("MOD-04 " + scene.name + ": fewer than " + minimum + " actual LODGroups");
         }
         static void Begin(string scope)
-        { report = new Report { utc = DateTime.UtcNow.ToString("o"), scope = scope }; textures.Clear(); materials.Clear(); }
+        {
+            AudioListener.volume = 0f;
+            report = new Report { utc = DateTime.UtcNow.ToString("o"), scope = scope };
+            reviewRows = ReviewRows();
+            textures.Clear();
+            materials.Clear();
+        }
         static string Save(string suffix)
         {
             report.failures = report.failures.Distinct().ToList(); report.status = report.failures.Count == 0 ? "PASS_MEASURED_CONSTRAINTS" : "FAIL";
