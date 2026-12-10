@@ -56,7 +56,7 @@ namespace HowToVibeCoder.Floor3
         }
         private void Start()
         {
-            EntryAnchor ??= GameObject.Find("F3_Entry")?.transform;
+            if (!EntryAnchor) EntryAnchor = GameObject.Find("F3_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<MinerLeviathanBoss>();
             BindTradingFloor();
             var gsm = GameStateManager.Instance;
@@ -69,11 +69,12 @@ namespace HowToVibeCoder.Floor3
         {
             if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             if (!Finished) Elapsed += Time.deltaTime;
-            if (Time.time >= _nextTelemetry)
+            if (Time.time >= _nextFanRefresh)
             {
-                _nextTelemetry = Time.time + .4f;
-                RefreshTradingFloor();
+                _nextFanRefresh = Time.time + 1f / 15f;
+                RefreshFanRings();
             }
+            RefreshQuotePreview();
         }
 
         // The middle LCD and the rack fan rings are separate material slots in the authored CAD.
@@ -85,7 +86,7 @@ namespace HowToVibeCoder.Floor3
         private const int ChartWidth = 128, ChartHeight = 64;
         private Color32[] _chartPixels;
         private bool _chartDisplayed;
-        private float _nextTelemetry, _quotePreviewUntil;
+        private float _nextFanRefresh, _nextChartRefresh, _quotePreviewUntil;
 
         private void BindTradingFloor()
         {
@@ -127,19 +128,19 @@ namespace HowToVibeCoder.Floor3
             }
         }
 
-        private void RefreshTradingFloor()
+        private void RefreshFanRings()
         {
             bool throttled = ThermalThrottle;
             for (int i = 0; i < _fanRings.Count; i++)
             {
                 var (renderer, slot) = _fanRings[i];
-                if (!renderer) continue;
+                if (!renderer || !renderer.isVisible) continue;
                 float activity = .5f + .5f * Mathf.Sin(Elapsed * 3f + i);
                 Color tint = !PowerOnline ? new Color(.23f, .09f, .02f)
                     : throttled ? new Color(1f, .055f, .018f)
                     : CoolingMask == 7 ? new Color(.07f, .74f, .81f) : new Color(1f, .43f, .06f);
-                float glow = !PowerOnline ? (activity > .90f ? .8f : .12f)
-                    : throttled ? (activity > .5f ? 2f : .45f) : .6f + .35f * activity;
+                float glow = !PowerOnline ? .12f + .68f * activity * activity * activity
+                    : throttled ? .45f + 1.55f * activity : .6f + .35f * activity;
                 renderer.GetPropertyBlock(_telemetryBlock, slot);
                 _telemetryBlock.SetColor("baseColorFactor", tint);
                 _telemetryBlock.SetColor("_BaseColor", tint);
@@ -147,21 +148,26 @@ namespace HowToVibeCoder.Floor3
                 _telemetryBlock.SetColor("_EmissionColor", tint * glow);
                 renderer.SetPropertyBlock(_telemetryBlock, slot);
             }
+        }
 
-            if (_marketScreens.Count == 0) return;
-            bool preview = FeedOnline && Time.time < _quotePreviewUntil;
-            if (preview)
+        private void RefreshQuotePreview()
+        {
+            if (!FeedOnline || Time.time >= _quotePreviewUntil)
             {
-                if (!_marketScreens.Exists(screen => screen.renderer && screen.renderer.isVisible)) return;
-                DrawQuoteChart();
+                SetChartDisplayed(false);
+                return;
             }
-            SetChartDisplayed(preview);
+            if (Time.time < _nextChartRefresh) return;
+            _nextChartRefresh = Time.time + .2f;
+            if (!_marketScreens.Exists(screen => screen.renderer && screen.renderer.isVisible)) return;
+            DrawQuoteChart();
+            SetChartDisplayed(true);
         }
 
         internal void PreviewQuoteHistory()
         {
             _quotePreviewUntil = Time.time + 8f;
-            _nextTelemetry = 0f;
+            _nextChartRefresh = 0f;
         }
 
         private void SetChartDisplayed(bool visible)
@@ -312,7 +318,9 @@ namespace HowToVibeCoder.Floor3
             CoolingMask = CoolingMask, FuseMask = FuseMask, FrogsDelivered = FrogsDelivered, Verdict = Verdict, Elapsed = Elapsed, Boss = Boss ? Boss.CaptureState() : null });
         public void RestoreProgressJson(string json)
         {
-            if (string.IsNullOrEmpty(json)) return; var data = JsonUtility.FromJson<Save>(json);
+            if (string.IsNullOrWhiteSpace(json)) return;
+            var data = JsonUtility.FromJson<Save>(json);
+            if (data == null) return;
             _quotePreviewUntil = 0f;
             SetChartDisplayed(false);
             Briefed = data.Briefed; FeedOnline = data.FeedOnline; PowerOnline = data.PowerOnline; Finished = data.Finished;
@@ -325,7 +333,11 @@ namespace HowToVibeCoder.Floor3
             }
             if (Boss) Boss.RestoreState(data.Boss);
             if (Arena) Arena.RestoreAfterLoad();
-            foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
+            foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (station.gameObject.scene == gameObject.scene && (station.isActiveAndEnabled || station.Kind == Floor3StationKind.GpuFuse))
+                    station.RefreshConsumedState();
+            }
         }
     }
 }
