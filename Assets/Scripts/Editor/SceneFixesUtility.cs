@@ -29,15 +29,24 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/Apply Floor 1 Scene Fixes (No Rebake)")]
         public static void ApplyAllSceneFixes()
         {
-            if (Application.isBatchMode)
+            AudioListener.volume = 0f;
+            bool previousPause = AudioListener.pause;
+            try
             {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
+                if (Application.isBatchMode) AudioListener.pause = true;
+                ApplyFloor1SceneFixes();
             }
+            finally
+            {
+                AudioListener.pause = previousPause;
+            }
+        }
 
+        private static void ApplyFloor1SceneFixes()
+        {
             Debug.Log("[SceneFixesUtility] Opening Floor1_Entropic.unity for idempotent scene fixes (no lightmap rebake)...");
             Scene scene = EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
-            if (!scene.IsValid())
+            if (!scene.IsValid() || !scene.isLoaded)
             {
                 throw new InvalidOperationException($"Failed to open scene: {Floor1SceneBuilder.ScenePath}");
             }
@@ -64,7 +73,11 @@ namespace HowToVibeCoder.Editor
 
             bool existedBefore = UnityEngine.Object.FindFirstObjectByType<CitySkylineLife>() != null;
             var skylineLife = CitySkylineLife.EnsureInScene();
-            if (!existedBefore && skylineLife != null)
+            if (skylineLife == null)
+            {
+                throw new InvalidOperationException("[SceneFixesUtility] Could not create CitySkylineLife.");
+            }
+            if (!existedBefore)
             {
                 EditorUtility.SetDirty(skylineLife.gameObject);
             }
@@ -110,13 +123,14 @@ namespace HowToVibeCoder.Editor
             var roots = scene.GetRootGameObjects();
             for (int i = 0; i < roots.Length; i++)
             {
-                CollectRecursive(roots[i].transform, list);
+                if (roots[i] != null) CollectRecursive(roots[i].transform, list);
             }
             return list;
         }
 
         private static void CollectRecursive(Transform t, List<Transform> list)
         {
+            if (t == null) return;
             list.Add(t);
             for (int i = 0; i < t.childCount; i++)
             {
@@ -657,14 +671,16 @@ namespace HowToVibeCoder.Editor
             if (tex == null)
             {
                 tex = GenerateContactShadowTexture(128);
-                AssetDatabase.CreateAsset(tex, texPath);
+                SaveNewAsset(tex, texPath);
             }
 
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if (mat == null)
             {
-                mat = new Material(RuntimeModelLoader.UrpUnlitShader) { name = "FurnitureContactShadowAO" };
-                AssetDatabase.CreateAsset(mat, matPath);
+                Shader shader = RuntimeModelLoader.UrpUnlitShader;
+                if (shader == null) throw new InvalidOperationException($"No supported unlit shader for {matPath}.");
+                mat = new Material(shader) { name = "FurnitureContactShadowAO" };
+                SaveNewAsset(mat, matPath);
             }
 
             mat.SetOverrideTag("RenderType", "Transparent");
@@ -837,15 +853,17 @@ namespace HowToVibeCoder.Editor
                 if (tex == null)
                 {
                     tex = GenerateMonitorScreenTexture(i, names[i] + "_Tex");
-                    AssetDatabase.CreateAsset(tex, texPath);
+                    SaveNewAsset(tex, texPath);
                 }
 
                 Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
                 if (mat == null)
                 {
+                    if (RuntimeModelLoader.UrpLitShader == null)
+                        throw new InvalidOperationException($"No supported lit shader for {matPath}.");
                     mat = RuntimeModelLoader.CreateUrpLitMaterial(Color.white, 0.08f, 0.88f, new Color(0.92f, 0.92f, 0.92f));
                     mat.name = names[i];
-                    AssetDatabase.CreateAsset(mat, matPath);
+                    SaveNewAsset(mat, matPath);
                 }
 
                 if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
@@ -1158,10 +1176,30 @@ namespace HowToVibeCoder.Editor
             mat = AssetDatabase.LoadAssetAtPath<Material>(secondaryPath);
             if (mat != null) return mat;
 
+            if (RuntimeModelLoader.UrpLitShader == null)
+                throw new InvalidOperationException($"No supported lit shader for {primaryPath}.");
             mat = RuntimeModelLoader.CreateUrpLitMaterial(fallbackColor, metallic, smoothness);
             mat.name = primaryName;
-            AssetDatabase.CreateAsset(mat, primaryPath);
+            SaveNewAsset(mat, primaryPath);
             return mat;
+        }
+
+        private static void SaveNewAsset(UnityEngine.Object asset, string path)
+        {
+            try
+            {
+                // A failed typed load does not mean the path is safe to overwrite.
+                if (File.Exists(path))
+                    throw new IOException($"[SceneFixesUtility] Refusing to replace existing asset: {path}");
+                AssetDatabase.CreateAsset(asset, path);
+                if (!AssetDatabase.Contains(asset))
+                    throw new IOException($"[SceneFixesUtility] Failed to create asset: {path}");
+            }
+            finally
+            {
+                if (asset != null && !AssetDatabase.Contains(asset))
+                    UnityEngine.Object.DestroyImmediate(asset);
+            }
         }
 
         private static LayoutDto LoadLayout()
