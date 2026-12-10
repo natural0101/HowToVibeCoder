@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HowToVibeCoder.Core;
 using UnityEditor;
 using UnityEngine;
@@ -34,29 +35,64 @@ namespace HowToVibeCoder.Editor
         {
             EnsureResourcesFolder();
 
-            var registry = AssetDatabase.LoadAssetAtPath<GameAssetRegistry>(RegistryAssetPath);
-            if (registry == null)
+            var occupant = AssetDatabase.LoadMainAssetAtPath(RegistryAssetPath);
+            var registry = occupant as GameAssetRegistry;
+            string registryFile = Path.Combine(Application.dataPath, RegistryAssetPath.Substring("Assets/".Length));
+            if (registry == null && (occupant != null || File.Exists(registryFile) || File.Exists(registryFile + ".meta")))
+                throw new InvalidOperationException($"Refusing to overwrite an unreadable or unrelated asset at {RegistryAssetPath}.");
+
+            var candidate = ScriptableObject.CreateInstance<GameAssetRegistry>();
+            int reimportedVo;
+            int addedVfxShaders;
+            try
             {
-                registry = ScriptableObject.CreateInstance<GameAssetRegistry>();
-                AssetDatabase.CreateAsset(registry, RegistryAssetPath);
+                PopulateModels(candidate);
+                PopulateTextures(candidate);
+                PopulateFonts(candidate);
+                reimportedVo = PopulateAudio(candidate);
+                PopulateConfigs(candidate);
+                if (candidate.ModelEntries.Count == 0 || candidate.TextureEntries.Count == 0 ||
+                    candidate.FontEntries.Count == 0 || candidate.AudioEntries.Count == 0 || candidate.ConfigEntries.Count == 0)
+                    throw new InvalidOperationException("Registry scan returned an empty asset category; the registry was not replaced.");
+
+                addedVfxShaders = EnsureVfxShadersAlwaysIncluded();
+                if (registry == null)
+                {
+                    AssetDatabase.CreateAsset(candidate, RegistryAssetPath);
+                    registry = AssetDatabase.LoadMainAssetAtPath(RegistryAssetPath) as GameAssetRegistry;
+                    if (registry != candidate)
+                        throw new IOException($"Could not create the registry at {RegistryAssetPath}.");
+                }
+                else
+                {
+                    var previous = UnityEngine.Object.Instantiate(registry);
+                    try
+                    {
+                        EditorUtility.CopySerializedManagedFieldsOnly(candidate, registry);
+                        EditorUtility.SetDirty(registry);
+                        AssetDatabase.SaveAssetIfDirty(registry);
+                        if (EditorUtility.IsDirty(registry))
+                            throw new IOException($"Could not save the registry at {RegistryAssetPath}.");
+                    }
+                    catch
+                    {
+                        EditorUtility.CopySerializedManagedFieldsOnly(previous, registry);
+                        registry.RebuildRuntimeCaches();
+                        EditorUtility.SetDirty(registry);
+                        throw;
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(previous);
+                    }
+                }
+            }
+            finally
+            {
+                if (!EditorUtility.IsPersistent(candidate))
+                    UnityEngine.Object.DestroyImmediate(candidate);
             }
 
-            registry.ModelEntries.Clear();
-            registry.TextureEntries.Clear();
-            registry.FontEntries.Clear();
-            registry.AudioEntries.Clear();
-            registry.BundledVoLanguages.Clear();
-            registry.ConfigEntries.Clear();
-
-            PopulateModels(registry);
-            PopulateTextures(registry);
-            PopulateFonts(registry);
-            int reimportedVo = PopulateAudio(registry);
-            PopulateConfigs(registry);
-            int addedVfxShaders = EnsureVfxShadersAlwaysIncluded();
-
-            EditorUtility.SetDirty(registry);
-            AssetDatabase.SaveAssets();
             GameAssetRegistry.ResetCacheForEditor();
             registry.RebuildRuntimeCaches();
 
@@ -76,6 +112,14 @@ namespace HowToVibeCoder.Editor
             {
                 AssetDatabase.CreateFolder("Assets", "Resources");
             }
+        }
+
+        private static T LoadRequired<T>(string unityPath) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(unityPath);
+            if (asset == null)
+                throw new InvalidOperationException($"Could not load {unityPath} as {typeof(T).Name}; registry rebuild aborted.");
+            return asset;
         }
 
         private static void PopulateModels(GameAssetRegistry registry)
@@ -130,8 +174,7 @@ namespace HowToVibeCoder.Editor
                 {
                     string baseName = sortedNames[i];
                     string unityPath = ToUnityAssetPath(bestByBase[baseName]);
-                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(unityPath);
-                    if (prefab == null) continue;
+                    var prefab = LoadRequired<GameObject>(unityPath);
 
                     AddModelKey(registry, seenKeys, $"{subFolder}/{baseName}", prefab);
                     AddModelKey(registry, seenKeys, baseName, prefab);
@@ -253,8 +296,7 @@ namespace HowToVibeCoder.Editor
                     EnsureUiPosterImportSettings(unityPath);
                 }
 
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(unityPath);
-                if (tex == null) continue;
+                var tex = LoadRequired<Texture2D>(unityPath);
 
                 string relInside = GetRelativeSubPath(absRoot, file);
                 string relNoExt = StripExtension(relInside);
@@ -376,8 +418,8 @@ namespace HowToVibeCoder.Editor
             for (int i = 0; i < shaderFiles.Length; i++)
             {
                 string unityPath = ToUnityAssetPath(shaderFiles[i]);
-                var shader = AssetDatabase.LoadAssetAtPath<Shader>(unityPath);
-                if (shader == null || existing.Contains(shader)) continue;
+                var shader = LoadRequired<Shader>(unityPath);
+                if (existing.Contains(shader)) continue;
 
                 int idx = arrayProp.arraySize;
                 arrayProp.InsertArrayElementAtIndex(idx);
@@ -389,6 +431,7 @@ namespace HowToVibeCoder.Editor
             if (added > 0)
             {
                 serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssetIfDirty(graphicsAssets[0]);
             }
             return added;
         }
@@ -425,8 +468,7 @@ namespace HowToVibeCoder.Editor
                 if (ext != ".ttf" && ext != ".otf") continue;
 
                 string unityPath = ToUnityAssetPath(file);
-                var font = AssetDatabase.LoadAssetAtPath<Font>(unityPath);
-                if (font == null) continue;
+                var font = LoadRequired<Font>(unityPath);
 
                 string baseName = Path.GetFileNameWithoutExtension(file);
                 if (seen.Add(baseName))
@@ -451,11 +493,7 @@ namespace HowToVibeCoder.Editor
                 for (int d = 0; d < langDirs.Length; d++)
                 {
                     string lang = Path.GetFileName(langDirs[d]).ToLowerInvariant();
-                    if (!registry.BundledVoLanguages.Contains(lang))
-                    {
-                        registry.BundledVoLanguages.Add(lang);
-                    }
-
+                    int previousClipCount = registry.AudioEntries.Count;
                     string[] voFiles = Directory.GetFiles(langDirs[d], "*.*", SearchOption.AllDirectories);
                     Array.Sort(voFiles, StringComparer.OrdinalIgnoreCase);
 
@@ -470,8 +508,7 @@ namespace HowToVibeCoder.Editor
                             reimportedVoCount++;
                         }
 
-                        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(unityPath);
-                        if (clip == null) continue;
+                        var clip = LoadRequired<AudioClip>(unityPath);
 
                         string baseName = Path.GetFileNameWithoutExtension(file);
                         string key = $"VO/{lang}/{baseName}";
@@ -480,6 +517,8 @@ namespace HowToVibeCoder.Editor
                             registry.AudioEntries.Add(new GameAssetRegistry.AudioEntry { Key = key, Clip = clip });
                         }
                     }
+                    if (registry.AudioEntries.Count > previousClipCount && !registry.BundledVoLanguages.Contains(lang))
+                        registry.BundledVoLanguages.Add(lang);
                 }
             }
 
@@ -505,8 +544,7 @@ namespace HowToVibeCoder.Editor
                 if (!IsAudioFile(file)) continue;
 
                 string unityPath = ToUnityAssetPath(file);
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(unityPath);
-                if (clip == null) continue;
+                var clip = LoadRequired<AudioClip>(unityPath);
 
                 string baseName = Path.GetFileNameWithoutExtension(file);
                 string key = $"{category}/{baseName}";
@@ -559,9 +597,9 @@ namespace HowToVibeCoder.Editor
                 if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
 
                 string unityPath = ToUnityAssetPath(file);
-                var textAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(unityPath);
+                var textAsset = LoadRequired<TextAsset>(unityPath);
                 string baseName = Path.GetFileNameWithoutExtension(file);
-                if (textAsset != null && seen.Add(baseName))
+                if (seen.Add(baseName))
                 {
                     registry.ConfigEntries.Add(new GameAssetRegistry.ConfigEntry { Key = baseName, TextAsset = textAsset });
                 }
@@ -574,22 +612,19 @@ namespace HowToVibeCoder.Editor
 
         private static void CopyFileIfChanged(string src, string dst)
         {
+            byte[] content = File.ReadAllBytes(src);
+            if (File.Exists(dst) && content.SequenceEqual(File.ReadAllBytes(dst))) return;
+
+            string temporary = dst + "." + Guid.NewGuid().ToString("N") + "~";
             try
             {
-                if (File.Exists(dst))
-                {
-                    var srcInfo = new FileInfo(src);
-                    var dstInfo = new FileInfo(dst);
-                    if (srcInfo.Length == dstInfo.Length && srcInfo.LastWriteTimeUtc <= dstInfo.LastWriteTimeUtc)
-                    {
-                        return;
-                    }
-                }
-                File.Copy(src, dst, true);
+                File.WriteAllBytes(temporary, content);
+                if (File.Exists(dst)) File.Replace(temporary, dst, null);
+                else File.Move(temporary, dst);
             }
-            catch (Exception ex)
+            finally
             {
-                Debug.LogWarning($"[GameAssetRegistryBuilder] Failed copying config {src} -> {dst}: {ex.Message}");
+                File.Delete(temporary);
             }
         }
 
