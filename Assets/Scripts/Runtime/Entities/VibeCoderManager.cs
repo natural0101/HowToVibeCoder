@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Soul;
-using HowToVibeCoder.VFX;
 using UnityEngine;
 
 namespace HowToVibeCoder.Entities
@@ -23,7 +21,9 @@ namespace HowToVibeCoder.Entities
         private float _spawnTimer = 2f;
         private float _baitTooCloseHintTimer;
         private int _nextSpeciesCursor;
-        private int _spawnedCount;
+        private bool _baitWaveStarted;
+        private float _lastBaitRemaining;
+        private Vector3 _lastBaitPosition;
 
         private const float SafeBaitDistance = 7.5f;
         private const float BaitTooCloseHintInterval = 4.0f;
@@ -65,6 +65,13 @@ namespace HowToVibeCoder.Entities
             _active.Clear();
             var gsm = GameStateManager.Instance;
             gsm.CarriedCoder = null;
+            _nextSpeciesCursor = 0;
+            // Loading an active lure resumes its cadence rather than granting another free arrival.
+            _baitWaveStarted = gsm.FreeWifiBaitActive;
+            _lastBaitRemaining = gsm.FreeWifiBaitTimer;
+            _lastBaitPosition = gsm.ActiveBaitPosition;
+            _spawnTimer = 6.5f;
+            _baitTooCloseHintTimer = 0f;
             if (saved == null) return;
             foreach (var data in saved)
             {
@@ -87,10 +94,7 @@ namespace HowToVibeCoder.Entities
                 if (data.BossRogue && ElevatorBossController.Instance) ElevatorBossController.Instance.RegisterRestoredRogue(npc);
                 FloorThreatDirector.Instance?.RegisterRestoredActor(npc);
             }
-            _spawnedCount = saved.Length;
             _nextSpeciesCursor = saved.Length;
-            _spawnTimer = 6.5f;
-            _baitTooCloseHintTimer = 0f;
         }
 
         private static readonly Vector3[] SpawnDoors =
@@ -130,9 +134,17 @@ namespace HowToVibeCoder.Entities
             // Core hunting rule: NO spontaneous timer-based spawning without an active Free Wi-Fi bait!
             if (!gsm.FreeWifiBaitActive)
             {
+                _baitWaveStarted = false;
+                _lastBaitRemaining = 0f;
                 _baitTooCloseHintTimer = 0f;
                 return;
             }
+
+            // Both the desk and portable lure renew the countdown without going inactive.
+            if (gsm.FreeWifiBaitTimer > _lastBaitRemaining || gsm.ActiveBaitPosition != _lastBaitPosition)
+                _baitWaveStarted = false;
+            _lastBaitRemaining = gsm.FreeWifiBaitTimer;
+            _lastBaitPosition = gsm.ActiveBaitPosition;
 
             // Coders only emerge from doors once the player steps back to a safe ambush distance (>= 7.5m from bait).
             var player = PlayerFPSController.Instance;
@@ -151,7 +163,8 @@ namespace HowToVibeCoder.Entities
                         gsm.RequestBanner(
                             LocalizationDB.T(
                                 "Отойди подальше от приманки, чтобы вайб-кодеры вышли!",
-                                "Step further away from the bait so vibe coders come out!"),
+                                "Step further away from the bait so vibe coders come out!",
+                                "离诱饵远一点，程序员才会出来！"),
                             2.5f);
                     }
                     return;
@@ -164,14 +177,9 @@ namespace HowToVibeCoder.Entities
             MaxActiveCoders = EconomyProgressionConfig.GetMaxActiveCoders(players);
             float spawnInterval = 6.5f / EconomyProgressionConfig.GetSpawnScale(players);
 
-            // Immediate response when Free Wi-Fi bait is active, player is at safe distance, and no coders are out yet
-            if (_active.Count == 0 && MaxActiveCoders > 0)
-            {
-                SpawnNextCoder();
-                _spawnTimer = spawnInterval;
-                return;
-            }
-
+            // An empty floor gets one immediate arrival per bait, not one after every capture.
+            if (!_baitWaveStarted && _active.Count == 0) _spawnTimer = 0f;
+            _baitWaveStarted = true;
             _spawnTimer -= Time.deltaTime;
             if (_spawnTimer <= 0f && _active.Count < MaxActiveCoders)
             {
@@ -183,10 +191,11 @@ namespace HowToVibeCoder.Entities
         public VibeCoderNPC SpawnNextCoder()
         {
             var gsm = GameStateManager.Instance;
-            int doorIdx = (gsm != null && !gsm.WestUnlocked)
-                ? (_nextSpeciesCursor % 2) // Lobby doors only while west/east wings are still locked
-                : (_nextSpeciesCursor % SpawnDoors.Length);
-            Vector3 pos = SpawnDoors[doorIdx];
+            // Lobby exits first, then the west and east wings as their gates open.
+            int doorCount = SpawnDoors.Length;
+            if (gsm != null && !gsm.WestUnlocked) doorCount = 2;
+            else if (gsm != null && !gsm.EastUnlocked) doorCount = 3;
+            Vector3 pos = SpawnDoors[_nextSpeciesCursor % doorCount];
             int species = _nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length;
             float rareLuckBonus = HubDecorProgression.Instance?.RareCoderLuckBonus ?? 0f;
             if (rareLuckBonus > 0f &&
@@ -211,9 +220,7 @@ namespace HowToVibeCoder.Entities
 
             // Strictly 10% (1 in 10) Shiny chance for all coders — unlocks 777 HR-Roulette at Veronika's booth.
             bool isShiny = UnityEngine.Random.value < StrictShinyChance;
-            _spawnedCount++;
-
-            var go = new GameObject($"VibeCoder_{_nextSpeciesCursor % GameStateManager.VibeCoderSpecies.Length}");
+            var go = new GameObject($"VibeCoder_{species}");
             var npc = go.AddComponent<VibeCoderNPC>();
             npc.Initialize(species, pos, false, false, isShiny);
             _nextSpeciesCursor++;

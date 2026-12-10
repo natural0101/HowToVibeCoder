@@ -168,6 +168,8 @@ namespace HowToVibeCoder.Soul
         private float _lastShiftTimer = -1f;
         private GameObject _hubPropsRoot;
         private Transform _goldenBugPivot;
+        private static readonly Color RerollPink = new Color(1f, 0.24f, 0.76f);
+        private Material _rerollGlass;
         private Light _neonLight;
         private readonly List<Material> _ownedMaterials = new List<Material>();
 
@@ -196,11 +198,6 @@ namespace HowToVibeCoder.Soul
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             ClearHubProps();
-            for (int i = 0; i < _ownedMaterials.Count; i++)
-            {
-                if (_ownedMaterials[i] != null) Destroy(_ownedMaterials[i]);
-            }
-            _ownedMaterials.Clear();
             if (Instance == this) Instance = null;
         }
 
@@ -231,6 +228,7 @@ namespace HowToVibeCoder.Soul
             LockedCycleBonusMask = OwnedMask;
             _rerollsUsedInCycle = 0;
             IsCycleLocked = true;
+            RefreshRerollLight();
             SavePersistentState();
         }
 
@@ -250,7 +248,7 @@ namespace HowToVibeCoder.Soul
 
             if (!gsm.TrySpendCash(def.Price))
             {
-                StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 0.72f);
+                if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("ui_click", 0.65f, 0.72f);
                 gsm.RequestBanner(LocalizationDB.FormatT(
                     "Не хватает кэша: нужно ${0}",
                     "Not enough cash: need ${0}", def.Price), 2.2f);
@@ -267,7 +265,7 @@ namespace HowToVibeCoder.Soul
             ApplyCoffeeBonusIfNeeded(gsm);
             RebuildHubPropsIfReceptionPresent();
 
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.1f);
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.85f, 1.1f);
             gsm.RequestBanner(LocalizationDB.FormatT(
                 "Декор хаба установлен: {0} ({1})",
                 "Hub decor installed: {0} ({1})", def.Title, def.Bonus), 3.4f);
@@ -284,6 +282,7 @@ namespace HowToVibeCoder.Soul
         {
             if (FreeSlotRerollsRemaining <= 0) return false;
             _rerollsUsedInCycle++;
+            RefreshRerollLight();
             SavePersistentState();
             GameStateManager.Instance?.RequestBanner(LocalizationDB.T(
                 "Неоновая вывеска «Энтропик»: использован бесплатный реролл 777!",
@@ -376,11 +375,16 @@ namespace HowToVibeCoder.Soul
         {
             if (_hubPropsRoot != null)
             {
+                _hubPropsRoot.SetActive(false);
                 Destroy(_hubPropsRoot);
                 _hubPropsRoot = null;
             }
             _goldenBugPivot = null;
+            _rerollGlass = null;
             _neonLight = null;
+            foreach (Material material in _ownedMaterials)
+                Destroy(material);
+            _ownedMaterials.Clear();
         }
 
         private void AnimateHubProps(float dt)
@@ -390,10 +394,16 @@ namespace HowToVibeCoder.Soul
                 _goldenBugPivot.Rotate(0f, 45f * dt, 0f, Space.Self);
                 _goldenBugPivot.localPosition = new Vector3(0f, 0.24f + Mathf.Sin(Time.time * 2.6f) * 0.04f, 0f);
             }
-            if (_neonLight != null)
-            {
-                _neonLight.intensity = 1.6f + Mathf.Sin(Time.time * 5.2f) * 0.22f;
-            }
+        }
+
+        private void RefreshRerollLight()
+        {
+            if (_rerollGlass == null) return;
+            bool ready = FreeSlotRerollsRemaining > 0;
+            _rerollGlass.color = ready ? RerollPink : new Color(0.20f, 0.10f, 0.16f);
+            if (_rerollGlass.HasProperty("_EmissionColor"))
+                _rerollGlass.SetColor("_EmissionColor", ready ? RerollPink * 2.5f : Color.black);
+            _neonLight.enabled = ready;
         }
 
         private void BuildWallCarpet(Transform parent)
@@ -434,39 +444,44 @@ namespace HowToVibeCoder.Soul
             root.transform.localPosition = new Vector3(-2.45f, 0.95f, -0.45f);
 
             Material stand = CreateUrpLitMaterial(new Color(0.16f, 0.17f, 0.20f), 0.4f, 0.5f);
-            Material water = CreateUrpLitMaterial(new Color(0.12f, 0.68f, 0.82f), 0.1f, 0.92f, new Color(0.08f, 0.45f, 0.62f) * 0.7f);
+            Material water = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(0.09f, 0.35f, 0.40f, 0.22f));
+            _ownedMaterials.Add(water);
             Material goldBug = CreateUrpLitMaterial(new Color(1f, 0.82f, 0.18f), 0.85f, 0.9f, new Color(1f, 0.74f, 0.12f) * 1.8f);
 
             CreatePart("AquariumStand", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.48f, 0f), new Vector3(0.92f, 0.94f, 0.46f), Quaternion.identity, stand);
-            CreatePart("TankWater", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.84f, 0.44f, 0.38f), Quaternion.identity, water);
+            CreatePart("TankWater", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.84f, 0.46f, 0.38f), Quaternion.identity, water);
+            CreatePart("TankHood", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.47f, 0f), new Vector3(0.88f, 0.04f, 0.42f), Quaternion.identity, stand);
 
             var bugPivot = new GameObject("GoldenBugPivot");
             bugPivot.transform.SetParent(root.transform, false);
             bugPivot.transform.localPosition = new Vector3(0f, 0.24f, 0f);
             _goldenBugPivot = bugPivot.transform;
 
-            CreatePart("GoldenBugBody", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.16f, 0f, 0f), new Vector3(0.12f, 0.08f, 0.16f), Quaternion.identity, goldBug);
+            CreatePart("GoldenBugBody", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.10f, 0f, 0f), new Vector3(0.10f, 0.065f, 0.14f), Quaternion.identity, goldBug);
+            CreatePart("GoldenBugHead", PrimitiveType.Sphere, _goldenBugPivot, new Vector3(0.10f, 0f, -0.07f), new Vector3(0.06f, 0.045f, 0.06f), Quaternion.identity, stand);
         }
 
         private void BuildEntropicNeonSign(Transform parent)
         {
             var root = new GameObject("Decor_EntropicNeonSign");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(0f, 2.75f, -1.55f);
+            // Mount on the walnut niche above the existing HR department plate.
+            root.transform.localPosition = new Vector3(0f, 3.85f, -1.285f);
 
             Material backing = CreateUrpLitMaterial(new Color(0.08f, 0.09f, 0.12f), 0.5f, 0.6f);
             Material neonCyan = CreateUrpLitMaterial(new Color(0.15f, 0.95f, 1f), 0f, 0.9f, new Color(0.15f, 0.95f, 1f) * 2.5f);
-            Material neonMagenta = CreateUrpLitMaterial(new Color(1f, 0.24f, 0.76f), 0f, 0.9f, new Color(1f, 0.24f, 0.76f) * 2.5f);
+            _rerollGlass = CreateUrpLitMaterial(RerollPink, 0f, 0.9f, RerollPink * 2.5f);
 
             CreatePart("SignBacking", PrimitiveType.Cube, root.transform, Vector3.zero, new Vector3(2.4f, 0.58f, 0.08f), Quaternion.identity, backing);
             CreatePart("NeonTubeTop", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.24f, 0.06f), new Vector3(2.26f, 0.045f, 0.045f), Quaternion.identity, neonCyan);
-            CreatePart("NeonTubeBottom", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.24f, 0.06f), new Vector3(2.26f, 0.045f, 0.045f), Quaternion.identity, neonMagenta);
+            CreatePart("NeonTubeBottom", PrimitiveType.Cube, root.transform, new Vector3(0f, -0.24f, 0.06f), new Vector3(2.26f, 0.045f, 0.045f), Quaternion.identity, _rerollGlass);
 
             var textGo = new GameObject("NeonText");
             textGo.transform.SetParent(root.transform, false);
             textGo.transform.localPosition = new Vector3(0f, 0f, 0.08f);
+            textGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var tm = textGo.AddComponent<TextMesh>();
-            tm.text = "ЭНТРОПИК 90s";
+            tm.text = "ENTROPIC 777";
             tm.characterSize = 0.065f;
             tm.fontSize = 48;
             tm.anchor = TextAnchor.MiddleCenter;
@@ -480,8 +495,9 @@ namespace HowToVibeCoder.Soul
             _neonLight.type = LightType.Point;
             _neonLight.range = 6.5f;
             _neonLight.intensity = 1.6f;
-            _neonLight.color = new Color(0.2f, 0.88f, 1f);
+            _neonLight.color = RerollPink;
             _neonLight.shadows = LightShadows.None;
+            RefreshRerollLight();
         }
 
         private void BuildMonitorCactus(Transform parent)
