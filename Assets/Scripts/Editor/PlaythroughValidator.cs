@@ -56,7 +56,12 @@ namespace HowToVibeCoder.Editor
         private static T[] All<T>() where T:Object => Object.FindObjectsByType<T>(FindObjectsSortMode.None);
         private static InteractableStation Station(StationKind kind) => All<InteractableStation>().First(s=>s.Kind==kind);
         private static QuarantineGateController[] Gates => All<QuarantineGateController>();
-        private static void Save() => File.WriteAllText(Path.Combine(Root,"Logs/playthrough-report.json"),JsonUtility.ToJson(report,true));
+        private static void Save()
+        {
+            string directory = Path.Combine(Root, "Logs");
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, "playthrough-report.json"), JsonUtility.ToJson(report, true));
+        }
         private static void OnLog(string message,string stack,LogType type)
         {
             if (type == LogType.Exception) report.exceptions++;
@@ -68,6 +73,7 @@ namespace HowToVibeCoder.Editor
         {
             BatchPlayModeLoop.SilenceAudio();
             await System.Threading.Tasks.Task.Yield();
+            AudioListener.volume = 0f;
             if (!Application.isBatchMode || !Environment.GetCommandLineArgs().Contains("-quit") || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Requires GPU-backed -batchmode -quit.");
             report = new Report {utc=DateTime.UtcNow.ToString("o"),unity=Application.unityVersion,scene=Floor1SceneBuilder.ScenePath};
@@ -110,7 +116,8 @@ namespace HowToVibeCoder.Editor
                         InputSystem.settings.backgroundBehavior=background;
                     }
                 }
-                if (report.errors.Count != 0 || report.passed != 10) throw new InvalidOperationException("Incomplete or runtime errors.");
+                if (report.errors.Count != 0 || report.passed != Titles.Length || report.checks.Any(step => step.status != "PASS"))
+                    throw new InvalidOperationException("Incomplete campaign checks or runtime errors.");
                 if (report.screenshots.Distinct().Count() != 7)
                     throw new InvalidOperationException("Incomplete campaign proof set.");
                 string proofCopy = Environment.GetEnvironmentVariable("VIBE_PLAYTHROUGH_PROOF_DIR");
@@ -142,6 +149,7 @@ namespace HowToVibeCoder.Editor
         {
             BatchPlayModeLoop.SilenceAudio();
             await System.Threading.Tasks.Task.Yield();
+            AudioListener.volume = 0f;
             report=new Report();
             Application.logMessageReceived+=OnLog;
             try
@@ -169,6 +177,7 @@ namespace HowToVibeCoder.Editor
                     Debug.Log("[ArchOverhaul] Captured player spawn, walked both stair flights, equipped MicroUzi and inspected dressed workstation.");
 
                 }
+                if (report.errors.Count != 0) throw new InvalidOperationException(report.errors[0]);
                 UnityEditor.EditorApplication.Exit(0);
             }
             catch(Exception error)
@@ -191,14 +200,17 @@ namespace HowToVibeCoder.Editor
             bool started = false;
             int combatFrame = -1;
             var deadline = DateTime.UtcNow.AddMinutes(4);
+            Application.logMessageReceived += OnLog;
             UnityEditor.EditorApplication.update += Tick;
             UnityEditor.EditorApplication.EnterPlaymode();
 
             void Tick()
             {
+                AudioListener.volume = 0f;
                 int exitCode = 0;
                 try
                 {
+                    if (report.errors.Count != 0) throw new InvalidOperationException(report.errors[0]);
                     if (DateTime.UtcNow > deadline) throw new TimeoutException("Combat capture timed out");
                     if (!Application.isPlaying || !G || !P || !B) return;
                     if (!started)
@@ -258,6 +270,8 @@ namespace HowToVibeCoder.Editor
                         throw new InvalidOperationException("Combat ground or bloom check failed");
                 }
                 catch (Exception e) { Debug.LogException(e); exitCode = 1; }
+                if (report.errors.Count != 0) exitCode = 1;
+                Application.logMessageReceived -= OnLog;
                 UnityEditor.EditorApplication.update -= Tick;
                 UnityEditor.EditorSettings.enterPlayModeOptions = oldOptions;
                 UnityEditor.EditorSettings.enterPlayModeOptionsEnabled = oldEnabled;
@@ -269,6 +283,7 @@ namespace HowToVibeCoder.Editor
         {
             BatchPlayModeLoop.SilenceAudio();
             await System.Threading.Tasks.Task.Yield();
+            AudioListener.volume = 0f;
             report = new Report();
             Application.logMessageReceived += OnLog;
             try
@@ -623,10 +638,17 @@ namespace HowToVibeCoder.Editor
             Verify(P.transform.position.y < -3f,"Ground hall spawn");
             Shot("pt_ground_hall",P.PlayerCamera.transform.position,new Vector3(-5.9f,-2,.5f));
             ClimbStairs(true);
-            Verify(!G.WestUnlocked && !G.EastUnlocked && Gates.Select(g => g.Zone).Distinct().Count()==3,"Open office and northern interlock");
-            foreach (var gate in Gates)
-                Verify(gate.Leaves.All(x=>x.GetComponent<Collider>().enabled && !x.GetComponent<Collider>().isTrigger),
-                    gate.Zone+": "+gate.Leaves.Length+" solid leaves");
+            var gates = Gates;
+            Verify(!G.WestUnlocked && !G.EastUnlocked && !G.NorthUnlocked, "All three interlocks start locked");
+            foreach (QuarantineZone zone in Enum.GetValues(typeof(QuarantineZone)))
+                Verify(gates.Count(gate => gate.Zone == zone) == 1, "One interlock for " + zone);
+            foreach (var gate in gates)
+            {
+                Verify(!gate.IsOpen && gate.Leaves != null && gate.Leaves.Length > 0, gate.Zone + ": closed gate with leaves");
+                Verify(gate.Leaves.All(leaf => leaf && leaf.gameObject.activeInHierarchy &&
+                    leaf.TryGetComponent<Collider>(out var solid) && solid.enabled && !solid.isTrigger),
+                    gate.Zone + ": all leaves physically block passage");
+            }
             Verify(All<InteractableStation>().Count(s=>s.Kind==StationKind.NorthElevatorPanel)==1,"No southern repair bypass");
             foreach (var locked in new[]{Station(StationKind.NorthElevatorPanel)})
             {
@@ -654,7 +676,8 @@ namespace HowToVibeCoder.Editor
             Use(terminal);Pass();
 
             Begin(3);
-            Until(()=>All<QuarantineGateController>().Where(g=>g.Zone==QuarantineZone.West).All(g=>g.IsOpen),80,"west gate open");
+            var westGate = gates.Single(gate => gate.Zone == QuarantineZone.West);
+            Until(() => westGate && westGate.IsOpen, 80, "west gate open");
             Use(Station(StationKind.MacBookBaitDesk));Frames(3);
             var first=Recruit(true);
             first=Capture(first);bool roll=first.IsShiny || first.Species.Rarity>=VibeCoderRarity.Rare;int before=G.Cash;Use(VeronikaBoothController.Instance);
@@ -672,7 +695,9 @@ namespace HowToVibeCoder.Editor
             WalkTo(office);
             Shot("pt_openspace",P.PlayerCamera.transform.position,GameObject.Find("GalleyDesk_3").transform.position+Vector3.up);
             Pass(); Begin(5); Contract(2);
-            for(int trip=0;trip<60 && G.Cash<1370;trip++)
+            int loadoutCost = G.GetEffectivePrice(GameStateManager.WeaponCatalog[2]) +
+                G.GetEffectivePrice(GameStateManager.WeaponCatalog[3]) + (G.HasElevatorKeycard ? 0 : G.CurrentKeycardPrice);
+            for(int trip=0;trip<60 && G.Cash<loadoutCost;trip++)
             {
                 if(G.CurrentScreen==GameScreen.Knockout) Frames(52);
                 W.Equip(WeaponType.CaptureNet);
@@ -688,7 +713,7 @@ namespace HowToVibeCoder.Editor
                 }
                 if(G.PocketFrogCount>0) Use(terminal);
             }
-            Verify(G.Cash>=1370,"Earned loadout and pass");
+            Verify(G.Cash >= loadoutCost, "Earned loadout and pass: $" + loadoutCost);
             Buy(2);Buy(3);if(!G.HasElevatorKeycard) Buy(GameStateManager.WeaponCatalog.Length);
             Verify(G.NorthUnlocked && G.HasWeapon(WeaponType.MicroUzi),"Loadout and access");
             Pass(); Begin(6); Frames(20);
