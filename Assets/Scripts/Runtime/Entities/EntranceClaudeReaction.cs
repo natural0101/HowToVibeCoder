@@ -147,7 +147,7 @@ namespace HowToVibeCoder.Entities
         public bool CanInteract()
         {
             var gsm = GameStateManager.Instance;
-            return gsm != null && gsm.CurrentScreen == GameScreen.Playing;
+            return isActiveAndEnabled && gsm != null && gsm.CurrentScreen == GameScreen.Playing;
         }
 
         public string GetPromptText()

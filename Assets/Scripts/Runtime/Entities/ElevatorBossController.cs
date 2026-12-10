@@ -42,6 +42,7 @@ namespace HowToVibeCoder.Entities
 
         [Header("Scene References")]
         public GameObject BossVisualRoot;
+        private CapsuleCollider _bodyCollider;
         public GameObject EnergyShieldMesh;
         public GameObject DronePrefab, RocketPrefab;
         bool dronesLaunched;
@@ -132,6 +133,7 @@ namespace HowToVibeCoder.Entities
         private VolumetricLightningVFX _shieldArcA;
         private VolumetricLightningVFX _shieldArcB;
         private Material _shieldMat;
+        private readonly List<Material> _ownedMaterials = new(3);
         private readonly List<GameObject> _atriumFires = new List<GameObject>();
         private float _animClock;
         private GameObject _aaaBossModelRoot;
@@ -175,6 +177,7 @@ namespace HowToVibeCoder.Entities
                 return;
             }
             Instance = this;
+            TryGetComponent(out _bodyCollider);
             if (PortalAlarms != null)
                 _rotatingSpots = PortalAlarms.GetComponentsInChildren<Light>(true);
         }
@@ -185,6 +188,7 @@ namespace HowToVibeCoder.Entities
             if (LevelDesignStageConfig.HideAllCharacters)
             {
                 if (BossVisualRoot != null) BossVisualRoot.SetActive(false);
+                SyncHitbox();
                 if (EnergyShieldMesh != null) EnergyShieldMesh.SetActive(false);
                 return;
             }
@@ -337,13 +341,39 @@ namespace HowToVibeCoder.Entities
                 }
             }
 
-            if (GetComponent<CapsuleCollider>() == null)
+            // Combat targeting reads the collider directly from the controller, not its children.
+            if (!TryGetComponent(out _bodyCollider))
             {
-                var col = gameObject.AddComponent<CapsuleCollider>();
-                col.center = new Vector3(0f, 1.65f, 0f);
-                col.radius = 1.08f;
-                col.height = 3.35f;
+                _bodyCollider = gameObject.AddComponent<CapsuleCollider>();
+                _bodyCollider.center = new Vector3(0f, 1.65f, 0f);
+                _bodyCollider.radius = 1.08f;
+                _bodyCollider.height = 3.35f;
             }
+
+            if (!BossVisualRoot.TryGetComponent<HitboxVisibility>(out var visibility))
+            {
+                visibility = BossVisualRoot.AddComponent<HitboxVisibility>();
+                visibility.hideFlags = HideFlags.DontSaveInEditor;
+            }
+            visibility.Owner = this;
+            SyncHitbox();
+        }
+
+        private void SyncHitbox()
+        {
+            if (!_bodyCollider) return;
+            bool visible = isActiveAndEnabled && IsActive && State != ElevatorBossState.EscapedPursuit &&
+                BossVisualRoot && BossVisualRoot.activeInHierarchy;
+            if (_bodyCollider.enabled != visible) _bodyCollider.enabled = visible;
+        }
+
+        // The cutscene and co-op also call SetActive directly on the visual.
+        [ExecuteAlways]
+        private sealed class HitboxVisibility : MonoBehaviour
+        {
+            [NonSerialized] public ElevatorBossController Owner;
+            private void OnEnable() { if (Owner) Owner.SyncHitbox(); }
+            private void OnDisable() { if (Owner && Owner._bodyCollider) Owner._bodyCollider.enabled = false; }
         }
 
         /// <summary>
@@ -519,6 +549,7 @@ namespace HowToVibeCoder.Entities
                 ?? Resources.Load<Shader>("Shaders/BossFresnelShield")
                 ?? RuntimeModelLoader.UrpParticleShader;
             var mat = new Material(shieldShader);
+            _ownedMaterials.Add(mat);
             mat.name = "VFX_BossHexEnergyShield_Inst";
 
             Texture2D noiseTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_lightning_noise.png");
@@ -591,23 +622,27 @@ namespace HowToVibeCoder.Entities
             _crimsonEyeLight.shadows = LightShadows.None;
         }
 
-        private static void BuildFallbackBossChassis(Transform parent)
+        private void BuildFallbackBossChassis(Transform parent)
         {
             var torso = GameObject.CreatePrimitive(PrimitiveType.Cube);
             torso.name = "BossServerChassis";
             torso.transform.SetParent(parent, false);
             torso.transform.localPosition = new Vector3(0f, 1.8f, 0f);
             torso.transform.localScale = new Vector3(1.55f, 2.35f, 1.15f);
-            Destroy(torso.GetComponent<Collider>());
-            torso.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(28, 30, 36, 255), 0.78f, 0.55f);
+            RemoveVisualCollider(torso);
+            var chassisMaterial = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(28, 30, 36, 255), 0.78f, 0.55f);
+            _ownedMaterials.Add(chassisMaterial);
+            torso.GetComponent<Renderer>().sharedMaterial = chassisMaterial;
 
             var core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             core.name = "BossCoreEye";
             core.transform.SetParent(parent, false);
             core.transform.localPosition = new Vector3(0f, 2.08f, 0.56f);
             core.transform.localScale = Vector3.one * 0.52f;
-            Destroy(core.GetComponent<Collider>());
-            core.GetComponent<Renderer>().material = RuntimeModelLoader.CreateUrpLitMaterial(Color.red, 0.2f, 0.9f, new Color(5.5f, 0.4f, 0.25f));
+            RemoveVisualCollider(core);
+            var coreMaterial = RuntimeModelLoader.CreateUrpLitMaterial(Color.red, 0.2f, 0.9f, new Color(5.5f, 0.4f, 0.25f));
+            _ownedMaterials.Add(coreMaterial);
+            core.GetComponent<Renderer>().sharedMaterial = coreMaterial;
         }
 
         private static Transform FindPart(Transform root, string partName)
@@ -959,14 +994,30 @@ namespace HowToVibeCoder.Entities
             UpdateShieldVisual(dt);
         }
 
-        private void OnEnable() => UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AlignRenderedFeet;
+        private void OnEnable()
+        {
+            SyncHitbox();
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AlignRenderedFeet;
+        }
         private void OnDisable()
         {
+            if (_bodyCollider) _bodyCollider.enabled = false;
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AlignRenderedFeet;
             _chargeCue.Hide();
             CancelSalvoWarning();
         }
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            foreach (var material in _ownedMaterials) ReleaseOwnedMaterial(material);
+        }
+
+        internal static void ReleaseOwnedMaterial(Material material)
+        {
+            if (!material) return;
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
+        }
 
         private void AlignRenderedFeet(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera) => AlignSoles();
 
@@ -988,6 +1039,8 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
+            // A co-op snapshot can change encounter state without toggling the visual.
+            SyncHitbox();
             AlignSoles();
             if (State == ElevatorBossState.Charging && _chargeWindup > 0f)
             {
@@ -1718,6 +1771,7 @@ namespace HowToVibeCoder.Entities
             if (IsInCombat)
             {
                 State = ElevatorBossState.EscapedPursuit;
+                SyncHitbox();
                 ClearEncounterAttacks();
                 StudioAudioSystem.Instance?.StopBossVo();
                 gsm.IsFloor2Unlocked = true;
@@ -1903,6 +1957,7 @@ namespace HowToVibeCoder.Entities
     {
         private LineRenderer _outerLr;
         private LineRenderer _innerLr;
+        private Material _outerMaterial, _innerMaterial;
         private Light _waveLight;
         private float _maxRadius;
         private float _duration;
@@ -1927,8 +1982,10 @@ namespace HowToVibeCoder.Entities
             _damage = damage;
             _prevRadius = 0.5f;
 
-            _outerLr = CreateRing("CrimsonWaveOuter", new Color(3.2f, 0.24f, 0.14f, 0.95f), 0.32f, 1);
-            _innerLr = CreateRing("CrimsonWaveCore", new Color(4.5f, 0.72f, 0.35f, 1.0f), 0.11f, 2);
+            _outerMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(3.2f, 0.24f, 0.14f, 0.95f));
+            _innerMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4.5f, 0.72f, 0.35f, 1.0f));
+            _outerLr = CreateRing("CrimsonWaveOuter", _outerMaterial, 0.32f, 1);
+            _innerLr = CreateRing("CrimsonWaveCore", _innerMaterial, 0.11f, 2);
 
             var lightGo = new GameObject("SlamWaveLight");
             lightGo.transform.SetParent(transform, false);
@@ -1943,12 +2000,18 @@ namespace HowToVibeCoder.Entities
             UpdateGeometry(0.5f, 1f);
         }
 
-        private LineRenderer CreateRing(string label, Color hdrColor, float width, int sortingOrder)
+        private void OnDestroy()
+        {
+            ElevatorBossController.ReleaseOwnedMaterial(_outerMaterial);
+            ElevatorBossController.ReleaseOwnedMaterial(_innerMaterial);
+        }
+
+        private LineRenderer CreateRing(string label, Material material, float width, int sortingOrder)
         {
             var child = new GameObject(label);
             child.transform.SetParent(transform, false);
             var lr = child.AddComponent<LineRenderer>();
-            lr.sharedMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(hdrColor);
+            lr.sharedMaterial = material;
             lr.useWorldSpace = false;
             lr.loop = true;
             lr.positionCount = Segments;
