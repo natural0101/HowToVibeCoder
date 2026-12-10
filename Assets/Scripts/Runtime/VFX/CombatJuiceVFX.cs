@@ -83,6 +83,11 @@ namespace HowToVibeCoder.VFX
         private bool _fireUsesRealisticShader;
         private bool _initialized;
         private ParticleSystem _steamWisps;
+        private ParticleSystem _hitSparks;
+        private const int MaxSparkContactsPerFrame = 8;
+        private readonly List<Vector3> _weakpointContacts = new List<Vector3>(MaxSparkContactsPerFrame);
+        private readonly List<Vector3> _armorContacts = new List<Vector3>(MaxSparkContactsPerFrame);
+        private int _sparkContactFrame = -1;
         private float _nextSteamPulse;
 
         private void Awake()
@@ -156,6 +161,7 @@ namespace HowToVibeCoder.VFX
         private void OnDestroy()
         {
             if (_steamWisps != null) SafeDestroy(_steamWisps.gameObject);
+            if (_hitSparks != null) SafeDestroy(_hitSparks.gameObject);
             SafeDestroy(_blackbodyExplosionMat);
             SafeDestroy(_darkSmokePlumeMat);
             SafeDestroy(_realisticFireMat);
@@ -1374,6 +1380,7 @@ namespace HowToVibeCoder.VFX
         /// </summary>
         public void SpawnImpactSparks(Vector3 hitPos, Vector3 normal, int burstCount = 16, Color? tint = null, bool spawnScorch = true)
         {
+            if (HowToVibeCoder.Player.WeaponSystem.Instance is { } weapon && weapon.TryPresentReceiverImpact(hitPos)) return;
             EnsureInitialized();
             Vector3 nrm = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
 
@@ -1510,6 +1517,100 @@ namespace HowToVibeCoder.VFX
             }
 
             ParticleBurstLifetime.Play(root);
+        }
+
+        public void SpawnWeakpointSparks(Vector3 hitPos, Vector3 normal)
+        {
+            if (!ReserveSparkContact(hitPos, _weakpointContacts)) return;
+            var sparks = GetHitSparks();
+            Vector3 outward = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+            Quaternion face = Quaternion.FromToRotation(Vector3.forward, outward);
+            var spark = new ParticleSystem.EmitParams
+            {
+                position = hitPos + outward * 0.035f,
+                velocity = Vector3.zero,
+                startColor = new Color(0.82f, 1f, 1f),
+                startSize = 0.16f,
+                startLifetime = 0.065f
+            };
+            sparks.Emit(spark, 1);
+
+            // Four long rays and four short ones read as a blue-white star even without bloom.
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = (i + 0.5f) * Mathf.PI / 4f;
+                bool longRay = (i & 1) == 0;
+                Vector3 radial = face * new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                spark.velocity = radial * (longRay ? 3.2f : 1.65f) + outward * 0.85f;
+                spark.startColor = longRay ? new Color(0.42f, 0.95f, 1f) : new Color(0.78f, 1f, 1f);
+                spark.startSize = longRay ? 0.038f : 0.027f;
+                spark.startLifetime = longRay ? 0.19f : 0.12f;
+                sparks.Emit(spark, 1);
+            }
+        }
+
+        public void SpawnArmorClangSparks(Vector3 hitPos, Vector3 normal, Vector3 incomingDirection)
+        {
+            if (!ReserveSparkContact(hitPos, _armorContacts)) return;
+            var sparks = GetHitSparks();
+            Vector3 outward = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+            Vector3 skid = Vector3.ProjectOnPlane(incomingDirection, outward);
+            if (skid.sqrMagnitude < 0.0001f)
+                skid = Quaternion.FromToRotation(Vector3.forward, outward) * Vector3.right;
+            skid.Normalize();
+            Vector3 across = Vector3.Cross(outward, skid);
+            var spark = new ParticleSystem.EmitParams { position = hitPos + outward * 0.035f };
+
+            // A glancing scrape stays to one side of the impact, unlike the radial weakpoint flash.
+            for (int i = 0; i < 5; i++)
+            {
+                float spread = (i - 2) * 0.24f;
+                bool hotChip = (i & 1) == 0;
+                spark.velocity = (skid + across * spread) * (hotChip ? 4.1f : 2.8f) + outward * (0.65f + i * 0.13f);
+                spark.startColor = hotChip ? new Color(1f, 0.80f, 0.53f) : new Color(1f, 0.43f, 0.16f);
+                spark.startSize = hotChip ? 0.032f : 0.024f;
+                spark.startLifetime = hotChip ? 0.14f : 0.10f;
+                sparks.Emit(spark, 1);
+            }
+        }
+
+        private bool ReserveSparkContact(Vector3 point, List<Vector3> contacts)
+        {
+            if (_sparkContactFrame != Time.frameCount)
+            {
+                _weakpointContacts.Clear();
+                _armorContacts.Clear();
+                _sparkContactFrame = Time.frameCount;
+            }
+            // Nearby pellets form one readable impact. A core and its neighboring plate keep separate budgets.
+            if (contacts.Count >= MaxSparkContactsPerFrame) return false;
+            foreach (Vector3 previous in contacts)
+                if ((previous - point).sqrMagnitude < 0.3f * 0.3f) return false;
+            contacts.Add(point);
+            return true;
+        }
+
+        private ParticleSystem GetHitSparks()
+        {
+            if (_hitSparks != null) return _hitSparks;
+            EnsureInitialized();
+            _hitSparks = CreateParticleChild(transform, "WeakpointAndArmorSparks", _tintedGlowMat);
+            var main = _hitSparks.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.maxParticles = 192;
+            main.gravityModifier = 0.55f;
+            var emission = _hitSparks.emission;
+            emission.enabled = false;
+            var size = _hitSparks.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
+            var renderer = _hitSparks.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.lengthScale = 1.1f;
+            renderer.velocityScale = 0.04f;
+            _hitSparks.Play(false);
+            return _hitSparks;
         }
 
         private void SpawnInteractionGlints(Vector3 position, Color tint, int count)

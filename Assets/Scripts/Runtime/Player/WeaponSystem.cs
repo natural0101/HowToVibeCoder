@@ -4,6 +4,9 @@ using HowToVibeCoder.Audio;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Floor2;
+using HowToVibeCoder.Floor3;
+using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -74,11 +77,14 @@ namespace HowToVibeCoder.Player
         private const float PunchContactRemaining = .78f;
         private bool _meleeContactPending;
         private float _swingAnimT;
-        private const float DrawTuckEnd = 0.30f;
+        private const float DrawDuration = .16f;
+        private const float DrawTuckEnd = .28f;
         private WeaponType _visibleWeapon = WeaponType.Belt;
         private float _drawAnimT;
         private Vector3 _drawStartOffset;
         private Quaternion _drawStartRotation = Quaternion.identity;
+        private enum ContactSpark { None, Weakpoint, Armor, ReceiverShield }
+        private (ContactSpark spark, Vector3 point, Vector3 normal, Vector3 direction) _pendingImpact;
         private float _walkBobPhase;
         private float _walkBobWeight;
         private Vector2 _mouseLag;
@@ -1014,7 +1020,7 @@ namespace HowToVibeCoder.Player
 
                 if (bestDmg != null)
                 {
-                    bool applied = bestDmg.ApplyDamage(new DamageInfo
+                    bool applied = ApplyContactDamage(bestDmg, new DamageInfo
                     {
                         Amount = 1f,
                         EgoBreakMultiplier = 1.25f,
@@ -1023,7 +1029,7 @@ namespace HowToVibeCoder.Player
                         HitPoint = hitPoint,
                         HitDirection = forward,
                         Instigator = gameObject
-                    });
+                    }, hitNormal, out bool sparked);
                     if (applied)
                     {
                         RegisterHitFeedback(false);
@@ -1031,7 +1037,7 @@ namespace HowToVibeCoder.Player
                         Player?.AddFovKick(1.1f);
                         if (bestDmg is HowToVibeCoder.EnvironmentFX.BreakableGlassPanel)
                             CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hitPoint, hitNormal, forward);
-                        else
+                        else if (!sparked)
                             CombatJuiceVFX.Instance?.SpawnBeltDustImpact(hitPoint, hitNormal);
                     }
                 }
@@ -1139,7 +1145,8 @@ namespace HowToVibeCoder.Player
                         effectiveDmg *= 1.5f;
                 }
 
-                bool applied = dmg.ApplyDamage(new DamageInfo
+                Vector3 normal = h.normal.sqrMagnitude > .0001f ? h.normal : -forward;
+                bool applied = ApplyContactDamage(dmg, new DamageInfo
                 {
                     Amount = effectiveDmg * 1.35f,
                     EgoBreakMultiplier = 6.5f * netMult * stats.DamageMultiplier,
@@ -1148,13 +1155,14 @@ namespace HowToVibeCoder.Player
                     HitPoint = endPoint,
                     HitDirection = forward,
                     Instigator = gameObject
-                });
+                }, normal, out bool sparked);
 
                 if (applied)
                 {
                     anyApplied = true;
                     RegisterHitFeedback(true);
-                    CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, -forward, 18, new Color(0.45f, 0.92f, 1f), spawnScorch: false);
+                    if (!sparked)
+                        CombatJuiceVFX.Instance?.SpawnImpactSparks(endPoint, normal, 18, new Color(0.45f, 0.92f, 1f), spawnScorch: false);
 
                     // Instant snare + cable rewind pull on subdued coders
                     if (dmg is VibeCoderNPC coder && !coder.IsEnforcer && !coder.IsGuru)
@@ -1233,7 +1241,7 @@ namespace HowToVibeCoder.Player
                 ArmorPiercing = Mathf.Clamp01(0.35f * stats.ArmorDamageMultiplier),
                 Kind = DamageKind.Belt,
                 Instigator = gameObject
-            }, knockbackToFreeChair: knockToFreeChair);
+            }, knockbackToFreeChair: knockToFreeChair, rolledCrit: meleeCritMult > 1f);
             if (CheckCoopFriendlyFire(origin, forward, reach, arcDeg, WeaponType.Belt))
             {
                 hitAny = true;
@@ -1522,7 +1530,7 @@ namespace HowToVibeCoder.Player
                 CheckProjectileSynergyHit(hit, WeaponType.MicroUzi);
                 if (dmg != null)
                 {
-                    bool applied = dmg.ApplyDamage(new DamageInfo
+                    bool applied = ApplyContactDamage(dmg, new DamageInfo
                     {
                         Amount = 22f * stats.DamageMultiplier * swapMult,
                         EgoBreakMultiplier = 1.15f,
@@ -1531,7 +1539,7 @@ namespace HowToVibeCoder.Player
                         HitPoint = hit.point,
                         HitDirection = spread,
                         Instigator = gameObject
-                    });
+                    }, hit.normal, out _);
                     if (applied)
                     {
                         if (isGlass) CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, spread);
@@ -1616,7 +1624,7 @@ namespace HowToVibeCoder.Player
                         float targetMult = armored ? Mathf.Max(1f, stats.ArmorDamageMultiplier) : Mathf.Max(0.25f, stats.UnarmoredDamageMultiplier);
                         float effectivePierce = ricochetBadge && armored ? 1f : armorPierce;
                         float effectiveEgo = ricochetBadge && armored ? egoMult * 1.35f : egoMult;
-                        if (dmg.ApplyDamage(new DamageInfo
+                        if (ApplyContactDamage(dmg, new DamageInfo
                         {
                             Amount = perPellet * targetMult,
                             EgoBreakMultiplier = effectiveEgo,
@@ -1625,14 +1633,14 @@ namespace HowToVibeCoder.Player
                             HitPoint = hit.point,
                             HitDirection = dir,
                             Instigator = gameObject
-                        }))
+                        }, hit.normal, out bool sparked))
                         {
                             anyHit = true;
                             if (isGlass)
                             {
                                 CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(hit.point, hit.normal, dir);
                             }
-                            else if (ricochetBadge && armored)
+                            else if (ricochetBadge && armored && !sparked)
                             {
                                 CombatJuiceVFX.Instance?.SpawnImpactSparks(hit.point, hit.normal, 8, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                             }
@@ -1652,7 +1660,7 @@ namespace HowToVibeCoder.Player
                             {
                                 bool bArmored = IsArmoredOrBossTarget(bDmg);
                                 float bMult = bArmored ? Mathf.Max(1f, stats.ArmorDamageMultiplier) * 1.15f : Mathf.Max(0.25f, stats.UnarmoredDamageMultiplier);
-                                if (bDmg.ApplyDamage(new DamageInfo
+                                if (ApplyContactDamage(bDmg, new DamageInfo
                                 {
                                     Amount = perPellet * bMult,
                                     EgoBreakMultiplier = bArmored ? egoMult * 1.45f : egoMult,
@@ -1661,10 +1669,11 @@ namespace HowToVibeCoder.Player
                                     HitPoint = bounceHit.point,
                                     HitDirection = bounceDir,
                                     Instigator = gameObject
-                                }))
+                                }, bounceHit.normal, out bool sparked))
                                 {
                                     anyHit = true;
-                                    CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
+                                    if (!sparked)
+                                        CombatJuiceVFX.Instance?.SpawnImpactSparks(bounceHit.point, bounceHit.normal, 9, new Color(0.35f, 0.92f, 1f), spawnScorch: false);
                                 }
                             }
                         }
@@ -1729,7 +1738,8 @@ namespace HowToVibeCoder.Player
             return true;
         }
 
-        private bool PerformMeleeConeHit(Vector3 origin, Vector3 forward, float range, float halfAngleDeg, DamageInfo baseDamage, float wetBonusMultiplier = 1f, bool checkWetPrompt = false, bool knockbackToFreeChair = false)
+        private bool PerformMeleeConeHit(Vector3 origin, Vector3 forward, float range, float halfAngleDeg, DamageInfo baseDamage,
+            float wetBonusMultiplier = 1f, bool checkWetPrompt = false, bool knockbackToFreeChair = false, bool rolledCrit = false)
         {
             Collider[] cols = Physics.OverlapSphere(origin + forward * (range * 0.55f), range * 0.72f, ~0, QueryTriggerInteraction.Ignore);
             var hitSet = new HashSet<IDamageable>();
@@ -1748,10 +1758,10 @@ namespace HowToVibeCoder.Player
                         var info = baseDamage;
                         info.HitPoint = directHit.point;
                         info.HitDirection = forward;
-                        if (directDmg.ApplyDamage(info))
+                        if (ApplyContactDamage(directDmg, info, directHit.normal, out bool sparked, rolledCrit))
                         {
                             anyApplied = true;
-                            SpawnMeleeHitFeedbackVfx(directDmg, baseDamage.Kind, info.HitPoint, directHit.normal, forward);
+                            if (!sparked) SpawnMeleeHitFeedbackVfx(directDmg, baseDamage.Kind, info.HitPoint, directHit.normal, forward);
                             if (knockbackToFreeChair && directDmg is VibeCoderNPC directCoder && directCoder.State == CoderAIState.Subdued && !directCoder.IsEnforcer && !directCoder.IsGuru)
                             {
                                 TryLaunchCoderToFreeChair(directCoder);
@@ -1801,10 +1811,10 @@ namespace HowToVibeCoder.Player
                     }
                 }
 
-                if (dmg.ApplyDamage(info))
+                if (ApplyContactDamage(dmg, info, -dir, out bool sparked, rolledCrit))
                 {
                     anyApplied = true;
-                    SpawnMeleeHitFeedbackVfx(dmg, baseDamage.Kind, info.HitPoint, -dir, forward);
+                    if (!sparked) SpawnMeleeHitFeedbackVfx(dmg, baseDamage.Kind, info.HitPoint, -dir, forward);
 
                     if (knockbackToFreeChair && dmg is VibeCoderNPC coder && coder.State == CoderAIState.Subdued && !coder.IsEnforcer && !coder.IsGuru)
                     {
@@ -1834,6 +1844,76 @@ namespace HowToVibeCoder.Player
                 return;
             }
             CombatJuiceVFX.Instance?.SpawnImpactSparks(hitPoint, normal, 12, new Color(1f, 0.82f, 0.35f), spawnScorch: false);
+        }
+
+        private static ContactSpark ClassifyContact(IDamageable target, bool rolledCrit)
+        {
+            // Read the struck state, not the state left behind by a shield break, phase change or kill.
+            switch (target)
+            {
+                case ElevatorBossController boss:
+                    if (boss.ShieldHp > .01f) return ContactSpark.Armor;
+                    return boss.State == ElevatorBossState.StunnedWallCrash || rolledCrit ? ContactSpark.Weakpoint : ContactSpark.Armor;
+                case HRDirectorMonitor _:
+                case NDAWardenDrone _:
+                    return ContactSpark.Weakpoint;
+                case HRDirectorBoss director:
+                    return director.CoreExposed ? ContactSpark.Weakpoint : ContactSpark.Armor;
+                case MinerLeviathanCore core:
+                    return core.Owner && core.Owner.CoreExposed ? ContactSpark.Weakpoint : ContactSpark.Armor;
+                case MinerLeviathanBoss miner:
+                    if (!miner.CoreExposed) return ContactSpark.Armor;
+                    break; // The frozen body takes normal damage; only the separate core takes triple.
+                case NDAWardenBoss warden:
+                    if (!warden.Grounded) return ContactSpark.Armor;
+                    if (warden.CaptureState().Recovery > 0f) return ContactSpark.Weakpoint;
+                    break;
+                case Floor2Employee employee:
+                    if (employee.Role == Floor2EmployeeRole.PajamaSenior && employee.CaptureState().Armor)
+                        return ContactSpark.Armor;
+                    break;
+                case BossHunterDrone _:
+                    return rolledCrit ? ContactSpark.Weakpoint : ContactSpark.Armor;
+                case VibeCoderNPC coder:
+                    if (rolledCrit && !coder.IsSlacking) return ContactSpark.Weakpoint;
+                    if (coder.IsEnforcer) return ContactSpark.Armor;
+                    // An ordinary coder emits contact sparks only when its NDA shield actually reacts.
+                    return ContactSpark.ReceiverShield;
+                default:
+                    return ContactSpark.None; // Glass, props and catches own their feedback.
+            }
+            return rolledCrit ? ContactSpark.Weakpoint : ContactSpark.None;
+        }
+
+        private bool ApplyContactDamage(IDamageable target, DamageInfo info, Vector3 normal, out bool sparked, bool rolledCrit = false)
+        {
+            sparked = false;
+            if (!CombatJuiceVFX.Instance) return target.ApplyDamage(info);
+            ContactSpark kind = ClassifyContact(target, rolledCrit);
+            var previous = _pendingImpact;
+            _pendingImpact = (kind, info.HitPoint, normal, info.HitDirection);
+            try
+            {
+                bool applied = target.ApplyDamage(info);
+                // A shield can emit a clang while rejecting damage; an inactive target does neither.
+                // Actors without their own burst get the cue only after accepting the hit.
+                if (applied && kind != ContactSpark.ReceiverShield) TryPresentReceiverImpact(info.HitPoint);
+                sparked = kind != ContactSpark.None && _pendingImpact.spark == ContactSpark.None;
+                return applied;
+            }
+            finally { _pendingImpact = previous; }
+        }
+
+        internal bool TryPresentReceiverImpact(Vector3 point)
+        {
+            var contact = _pendingImpact;
+            if (contact.spark == ContactSpark.None || contact.point != point) return false;
+            _pendingImpact = default;
+            if (contact.spark == ContactSpark.Weakpoint)
+                CombatJuiceVFX.Instance.SpawnWeakpointSparks(point, contact.normal);
+            else
+                CombatJuiceVFX.Instance.SpawnArmorClangSparks(point, contact.normal, contact.direction);
+            return true;
         }
 
         private static bool IsArmoredOrBossTarget(IDamageable dmg)
@@ -2145,10 +2225,13 @@ namespace HowToVibeCoder.Player
                 // Tuck from the actual outgoing pose, including when another switch interrupts the lift.
                 float progress = 1f - _drawAnimT;
                 float tuck = Mathf.SmoothStep(0f, 1f, progress / DrawTuckEnd);
-                float lift = Mathf.SmoothStep(0f, 1f, (progress - DrawTuckEnd) / (1f - DrawTuckEnd));
+                float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DrawTuckEnd, .80f, progress));
+                float settle = lift * Mathf.SmoothStep(0f, 1f, (1f - progress) / .20f);
                 float dip = tuck * (1f - lift);
-                offset = Vector3.Lerp(_drawStartOffset, offset, tuck) + Vector3.down * (0.15f * dip);
-                rotation = Quaternion.Slerp(_drawStartRotation, rotation, tuck) * Quaternion.Euler(13f * dip, 0f, -6f * dip);
+                offset = Vector3.Lerp(_drawStartOffset, offset, tuck)
+                    + new Vector3(.018f, -.15f, -.035f) * dip + Vector3.up * (.009f * settle);
+                rotation = Quaternion.Slerp(_drawStartRotation, rotation, tuck)
+                    * Quaternion.Euler(13f * dip - 1.6f * settle, 0f, -6f * dip);
             }
             ViewmodelAnchor.localPosition = restPos + offset;
             ViewmodelAnchor.localRotation = rotation;
@@ -2157,7 +2240,7 @@ namespace HowToVibeCoder.Player
         private void UpdateViewmodelPose(float dt)
         {
             if (ViewmodelAnchor == null) return;
-            _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt / 0.20f);
+            _drawAnimT = Mathf.MoveTowards(_drawAnimT, 0f, dt / DrawDuration);
             if (_visibleWeapon != EquippedWeapon)
             {
                 if (_drawAnimT > 1f - DrawTuckEnd)
@@ -2197,18 +2280,6 @@ namespace HowToVibeCoder.Player
 
             float swayX = idleX + walkX + _mouseLag.x;
             float swayY = idleY + walkY + _mouseLag.y;
-            // Lower, hold while loading, then seat the magazine and return to aim.
-            float reloadPose = 0f;
-            if (IsReloading)
-            {
-                float progress = 1f - Mathf.Clamp01(_reloadTimer / _reloadDuration);
-                reloadPose = Mathf.SmoothStep(0f, 1f, progress / .20f)
-                    * Mathf.SmoothStep(0f, 1f, (1f - progress) / .24f);
-            }
-            float reloadDip = -.13f * reloadPose;
-            bool emptyReload = EquippedWeapon == WeaponType.MicroUzi ? UziAmmo == 0 : SawedOffAmmo == 0;
-            float actionRoll = -(emptyReload ? 17f : 10f) * reloadPose;
-
             // Stay slightly off the sight line while the action cycles. Only the ball-lightning
             // overclock locks on heat: ordinary thermal contact never shows a false lockout.
             float unavailable = EquippedWeapon == WeaponType.SolderingIron && !_ballLightningEquipped
@@ -2219,7 +2290,7 @@ namespace HowToVibeCoder.Player
                 unavailable = Mathf.Max(unavailable, Mathf.Lerp(.5f, 1f, heat));
             }
             float actionPitch = 4f * unavailable;
-            actionRoll += 7f * unavailable;
+            float actionRoll = 7f * unavailable;
 
             float lagPitch = _mouseLag.y * 170f;
             float lagYaw = _mouseLag.x * -220f;
@@ -2243,7 +2314,7 @@ namespace HowToVibeCoder.Player
                 jab *= jab;
                 float side = _punchLeftNext ? -1f : 1f;
                 Vector3 jabOffset = new Vector3(side * 0.055f * jab, 0.032f * jab, 0.19f * jab);
-                SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + jabOffset,
+                SetViewmodelPose(restPos, new Vector3(swayX, swayY, 0f) + jabOffset,
                     Quaternion.Euler(-8f * jab + actionPitch + lagPitch, side * 9f * jab + lagYaw, side * -14f * jab + actionRoll + lagRoll));
                 return;
             }
@@ -2288,7 +2359,7 @@ namespace HowToVibeCoder.Player
                 }
 
                 float parryRoll = _parryWindowTimer > 0f ? 22f : 0f;
-                SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + beltPosOff, Quaternion.Euler(
+                SetViewmodelPose(restPos, new Vector3(swayX, swayY, 0f) + beltPosOff, Quaternion.Euler(
                     beltRotOff.x + actionPitch + lagPitch,
                     beltRotOff.y + lagYaw,
                     beltRotOff.z + actionRoll + lagRoll + parryRoll));
@@ -2330,8 +2401,41 @@ namespace HowToVibeCoder.Player
                     break;
             }
 
-            SetViewmodelPose(restPos, new Vector3(swayX, swayY + reloadDip, 0f) + offset,
+            if (IsReloading) AddReloadPose(ref offset, ref turn);
+            SetViewmodelPose(restPos, new Vector3(swayX, swayY, 0f) + offset,
                 Quaternion.Euler(new Vector3(actionPitch + lagPitch, lagYaw, actionRoll + lagRoll) + turn));
+        }
+
+        private void AddReloadPose(ref Vector3 offset, ref Vector3 turn)
+        {
+            float progress = 1f - Mathf.Clamp01(_reloadTimer / _reloadDuration);
+            float lowered = Mathf.SmoothStep(0f, 1f, progress / .17f)
+                * Mathf.SmoothStep(0f, 1f, (1f - progress) / .24f);
+            if (EquippedWeapon == WeaponType.MicroUzi)
+            {
+                // Cant the magazine well inward, slap the magazine home, then rack only if empty.
+                float seat = ReloadBeat(progress, .32f, .52f, .69f);
+                float rack = UziAmmo == 0 ? ReloadBeat(progress, .66f, .78f, .91f) : 0f;
+                offset += new Vector3(-.035f, -.105f, -.035f) * lowered
+                    + Vector3.up * (.038f * seat) + Vector3.back * (.033f * rack);
+                turn += new Vector3(3f * lowered - 4f * seat + 5f * rack, -5f * lowered, -15f * lowered);
+            }
+            else
+            {
+                // Tip the breech into view; each missing shell gets its own insertion beat.
+                float insert = ReloadBeat(progress, .47f, .59f, .72f);
+                if (SawedOffAmmo == 0) insert += ReloadBeat(progress, .20f, .30f, .42f);
+                float close = ReloadBeat(progress, .74f, .85f, 1f);
+                offset += new Vector3(.022f, -.095f, -.05f) * lowered
+                    + new Vector3(0f, .022f, .024f) * insert + Vector3.up * (.034f * close);
+                turn += new Vector3(16f * lowered - 3f * insert - 11f * close, 3f * lowered, -9f * lowered);
+            }
+        }
+
+        private static float ReloadBeat(float progress, float start, float peak, float end)
+        {
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, peak, progress))
+                * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(end, peak, progress));
         }
 
         public void SetSwingAnimForShowcase(float remaining01)
