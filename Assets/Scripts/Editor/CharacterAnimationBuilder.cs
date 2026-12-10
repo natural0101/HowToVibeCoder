@@ -63,6 +63,8 @@ namespace HowToVibeCoder.Editor
                      binding.propertyName.StartsWith("localEulerAngles", StringComparison.Ordinal)))
                     AnimationUtility.SetEditorCurve(loop, binding, null);
             var settings = AnimationUtility.GetAnimationClipSettings(loop);
+            if (settings.startTime == 0f && Mathf.Approximately(settings.stopTime, loop.length))
+                settings.stopTime -= SmoothIdleLoop(loop);
             settings.loopTime = true;
             AnimationUtility.SetAnimationClipSettings(loop, settings);
             loop.EnsureQuaternionContinuity();
@@ -87,11 +89,86 @@ namespace HowToVibeCoder.Editor
             return true;
         }
 
+        static float SmoothIdleLoop(AnimationClip clip)
+        {
+            // Some 24 fps GLBs start at frame one. The importer pads every track with its
+            // first pose at zero, making the character pause for one frame on every loop.
+            const float frame = 1f / 24f;
+            var bindings = AnimationUtility.GetCurveBindings(clip);
+            if (clip.events.Length != 0 || AnimationUtility.GetObjectReferenceCurveBindings(clip).Length != 0 ||
+                bindings.Length == 0 || bindings.Any(b => b.type != typeof(Transform))) return 0f;
+            var curves = bindings.Select(b => AnimationUtility.GetEditorCurve(clip, b)).ToArray();
+            bool padded = curves.Any(c => c.length > 3) && curves.All(c => c.length >= 3 && c[0].time == 0f &&
+                Mathf.Approximately(c[1].time, frame) && c[1].value == c[0].value &&
+                ((c[0].outTangent == 0f && c[1].inTangent == 0f) ||
+                 float.IsInfinity(c[0].outTangent) || float.IsInfinity(c[1].inTangent)));
+
+            bool changed = padded;
+            for (int i = 0; i < curves.Length; i++)
+            {
+                var keys = curves[i].keys;
+                if (padded)
+                {
+                    keys = keys.Skip(1).ToArray();
+                    for (int k = 0; k < keys.Length; k++) keys[k].time -= frame;
+                }
+                if (bindings[i].propertyName.StartsWith("m_LocalRotation.", StringComparison.Ordinal))
+                    changed |= SmoothSampledRotation(keys, frame);
+                curves[i].keys = keys;
+            }
+            if (changed) AnimationUtility.SetEditorCurves(clip, bindings, curves);
+            return padded ? frame : 0f;
+        }
+
+        static bool SmoothSampledRotation(Keyframe[] keys, float frame)
+        {
+            int last = keys.Length - 1;
+            if (last < 3 || Mathf.Abs(keys[0].value - keys[last].value) > .000001f) return false;
+            // Only touch closed, linearly baked tracks. Leave authored easing and stepped poses alone.
+            for (int i = 0; i < last; i++)
+            {
+                var a = keys[i];
+                var b = keys[i + 1];
+                float dt = b.time - a.time;
+                if (Mathf.Abs(dt - frame) > .00001f || !float.IsFinite(a.outTangent) ||
+                    a.weightedMode != WeightedMode.None || b.weightedMode != WeightedMode.None ||
+                    a.outTangent != b.inTangent || Mathf.Abs(a.outTangent * dt - (b.value - a.value)) > .000001f)
+                    return false;
+            }
+            for (int i = 0; i < last; i++)
+            {
+                float before = i == 0 ? keys[last].inTangent : keys[i].inTangent;
+                float after = keys[i].outTangent;
+                // Match velocity on both sides of each authored pose without overshooting an extremum.
+                float slope = before * after > 0f ? 2f * before * after / (before + after) : 0f;
+                keys[i].inTangent = keys[i].outTangent = slope;
+            }
+            keys[last].inTangent = keys[last].outTangent = keys[0].outTangent;
+            return true;
+        }
+
+        static void PreserveJointSkinning(GameObject model)
+        {
+            // A two-weight quality tier can kink a blended wrist against its rigid cuff.
+            // Keep the imported influences; don't truncate richer rigs or override an authored policy.
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!skin.sharedMesh || skin.quality != SkinQuality.Auto) continue;
+                int maxWeights = 0;
+                foreach (var count in skin.sharedMesh.GetBonesPerVertex())
+                    maxWeights = Mathf.Max(maxWeights, count);
+                if (maxWeights < 3 || maxWeights > 4) continue;
+                skin.quality = SkinQuality.Bone4;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(skin);
+            }
+        }
+
         public static void FitActualGeometry(GameObject model, Vector3 foot, float height, bool grounded = true)
         {
             if (!model) throw new ArgumentNullException(nameof(model));
             if (!float.IsFinite(height) || height <= 0f) throw new ArgumentOutOfRangeException(nameof(height));
             if (grounded && !float.IsFinite(foot.y)) throw new ArgumentOutOfRangeException(nameof(foot));
+            PreserveJointSkinning(model);
             // Skinned renderer bounds include a conservative import margin. Fit the posed
             // vertices themselves so footwear stays on the floor and authored height is exact.
             var animator = model.GetComponentInChildren<Animator>(true);

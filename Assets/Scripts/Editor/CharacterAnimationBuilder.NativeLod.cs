@@ -88,14 +88,16 @@ namespace HowToVibeCoder.Editor
                     // Preserve the imported bounds-audited policy. Native bone remap alone does not
                     // prove that localBounds contain every actual controller pose.
                 }
+                PreserveJointSkinning(low);
                 foreach (var bone in remap.Keys.Where(b => b != low.transform && !remap.ContainsKey(b.parent)).ToArray())
                     if (bone && bone.GetComponentsInChildren<Renderer>(true).Length == 0)
                         UnityEngine.Object.DestroyImmediate(bone.gameObject);
                 group = model.AddComponent<LODGroup>();
                 group.fadeMode = LODFadeMode.None;
                 group.animateCrossFading = false;
-                // Avoid unsupported material crossfading and keep distant quest characters visible.
-                group.SetLODs(new[] { new LOD(.18f, highRenderers), new LOD(0f, skins.Cast<Renderer>().ToArray()) });
+                // Keep the full silhouette to about 119 px at 1080p (LOD bias 1).
+                // Beyond that, use the authored far mesh without fading or culling the character.
+                group.SetLODs(new[] { new LOD(.11f, highRenderers), new LOD(0f, skins.Cast<Renderer>().ToArray()) });
                 group.RecalculateBounds();
                 EditorUtility.SetDirty(model);
                 return true;
