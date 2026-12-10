@@ -35,8 +35,15 @@ namespace HowToVibeCoder.Core
                     return false;
             }
 
-            // No voice key exists for these lines. Use the existing subtitle queue only.
-            gsm.QueueDialogue((line, 5.5f));
+            var rank = ShiftResultRank.Calculate(gsm.TotalEarned, gsm.TotalCodersSoldToHr, gsm.ShinyCodersCaught);
+            string rankLine = rank.NextRank == null
+                ? string.Format(LocalizationDB.T("Высший ранг смены: {0}", "Highest shift rank: {0}", "班次最高评级：{0}"), rank.Rank)
+                : string.Format(LocalizationDB.T("Ранг смены: {0}. Очков до {1}: {2}",
+                    "Shift rank: {0}. Points to {1}: {2}", "班次评级：{0}，距{1}级还差{2}分"), rank.Rank, rank.NextRank, rank.PointsToNextRank);
+
+            // Let any destination notice finish; an immediate dialogue would clear its queue.
+            gsm.QueueBanner(line, 5.5f);
+            gsm.QueueBanner(rankLine, 2.8f);
             return true;
         }
     }

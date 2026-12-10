@@ -8,6 +8,12 @@ namespace HowToVibeCoder.Core
     /// </summary>
     public static class ShiftResultRank
     {
+        // The grade and the remaining points on the receipt use the same promotion thresholds.
+        private static readonly (string Rank, int MinimumScore)[] Bands =
+        {
+            ("D", 0), ("C", 32), ("B", 72), ("A", 128), ("S", 200), ("S+", 290)
+        };
+
         public readonly struct Result
         {
             public readonly long Score;
@@ -31,13 +37,13 @@ namespace HowToVibeCoder.Core
             long score = Math.Max(0, totalEarned) / 100L
                 + (long)Math.Max(0, codersSoldToHr) * 4L
                 + (long)Math.Max(0, shinyCodersCaught) * 12L;
-            // Keep the familiar D/C/B/A/S/S+ bands of the existing combat-style rating.
-            if (score >= 290) return new Result(score, "S+", null, 0);
-            if (score >= 200) return new Result(score, "S", "S+", 290 - score);
-            if (score >= 128) return new Result(score, "A", "S", 200 - score);
-            if (score >= 72) return new Result(score, "B", "A", 128 - score);
-            if (score >= 32) return new Result(score, "C", "B", 72 - score);
-            return new Result(score, "D", "C", 32 - score);
+            for (int i = 1; i < Bands.Length; i++)
+            {
+                var next = Bands[i];
+                if (score < next.MinimumScore)
+                    return new Result(score, Bands[i - 1].Rank, next.Rank, next.MinimumScore - score);
+            }
+            return new Result(score, Bands[Bands.Length - 1].Rank, null, 0);
         }
     }
 }
