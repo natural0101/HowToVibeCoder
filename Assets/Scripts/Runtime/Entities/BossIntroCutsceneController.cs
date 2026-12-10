@@ -41,6 +41,8 @@ namespace HowToVibeCoder.Entities
         private const float GrabConnectU = 0.065f;
         private const float ThrowWindupU = 0.165f;
         private const float ShoveImpactU = 0.195f;
+        // Front of the glass, just before the camera near plane reaches the pane on the throw.
+        private const float GlassImpactU = 0.226f;
         private const float FloorLandU = 0.270f;
         private const float SkidEndU = 0.305f;
         private const float GlanceShotgunU = 0.380f;
@@ -63,6 +65,8 @@ namespace HowToVibeCoder.Entities
         private static readonly Vector3 DroppedShotgunRestPos = new Vector3(-1.72f, 0.068f, -20.35f);
         private static readonly Vector3 KnockedBackStandFootPos = NorthElevatorPos + new Vector3(-1.68f, 0.05f, -12.75f);
         private static readonly Vector3 WallGlancePos = new Vector3(2.45f, 1.55f, -15.80f);
+        private static readonly Vector3 DoorEyePos = NorthElevatorPos + new Vector3(-0.08f, 1.64f, -1.98f);
+        private static readonly Vector3 GrabAimOffset = new Vector3(-0.08f, 1.74f, -0.35f);
 
         private const float BarHeight235At1080 = 132f; // 1920 / 2.35 = 817px aperture -> 132px top & bottom bars
         private const float DoorPocketTravel = 1.21f;
@@ -193,6 +197,12 @@ namespace HowToVibeCoder.Entities
         private Transform _bossShinR;
         private Light _bossEyeLight;
         private Renderer _bossVisorRenderer;
+        private float _restEyeIntensity;
+        private float _restEyeRange;
+        private MaterialPropertyBlock _restVisorProperties;
+        private MaterialPropertyBlock _visorProperties;
+        private Color _restVisorEmission;
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         // Cached North Elevator door closed positions (computed symmetrically from midpoint so SeekForScreenshot never drifts)
         private bool _doorsCached;
@@ -610,13 +620,16 @@ namespace HowToVibeCoder.Entities
                 _boss.transform.position = NorthElevatorPos + new Vector3(0f, walk.OffsetY + 0.05f, walk.OffsetZ);
                 _boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
-                // Wall shatters at exact Missile 1 breach moment (ExplosionStartU = 0.671)
-                bool breached = u >= ExplosionStartU;
-                if (_boss.DestructibleArenaWall != null && _boss.DestructibleArenaWall.activeSelf == breached)
+                // The throw breaks the glass; the later salvo detonates in the opening.
+                bool glassIntact = u < GlassImpactU;
+                if (_boss.DestructibleArenaWall != null && _boss.DestructibleArenaWall.activeSelf != glassIntact)
                 {
-                    _boss.DestructibleArenaWall.SetActive(!breached);
+                    _boss.DestructibleArenaWall.SetActive(glassIntact);
+                    if (!glassIntact && triggerOneShots)
+                        CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(DestructibleWallPos + Vector3.right * 0.8f, Vector3.forward, Vector3.back);
                 }
 
+                bool breached = u >= ExplosionStartU;
                 if (breached && !_wallShatteredInCutscene)
                 {
                     _wallShatteredInCutscene = true;
@@ -639,28 +652,23 @@ namespace HowToVibeCoder.Entities
 
         private void ApplyBossArticulation(bool isRepair, float r, float u, IntroWalkSample walk)
         {
-            // Crimson visor eye snap ON in Beat 2 (r >= EyeSnapR)
+            // One envelope for the visor and its spill: ignite, hold through the grab,
+            // then settle to the rig's own light as the camera returns to the player.
+            float ignition = isRepair ? SmoothStep((r - EyeSnapR) / 0.06f) : 1f;
+            float settle = SmoothStep((u - ShoveImpactU) / (SkidEndU - ShoveImpactU));
+            float handoff = SmoothStep((u - PullBackStartU) / (1f - PullBackStartU));
             if (_bossEyeLight != null)
             {
-                if (isRepair)
-                {
-                    float eyeSnap = SmoothStep((r - EyeSnapR) / 0.06f);
-                    _bossEyeLight.intensity = Mathf.Lerp(0.05f, 3.8f, eyeSnap);
-                    _bossEyeLight.range = Mathf.Lerp(0.4f, 4.2f, eyeSnap);
-                }
-                else
-                {
-                    float ragePulse = 0.90f + 0.16f * Mathf.Sin(u * 42f);
-                    _bossEyeLight.intensity = (u < FloorLandU ? 3.4f : 2.1f) * ragePulse;
-                    _bossEyeLight.range = 3.6f;
-                }
+                float lit = Mathf.Lerp(3.2f, 1.65f, settle) + 0.12f * Mathf.Sin(u * 32f);
+                _bossEyeLight.intensity = Mathf.Lerp(Mathf.Lerp(0.05f, lit, ignition), _restEyeIntensity, handoff);
+                _bossEyeLight.range = Mathf.Lerp(Mathf.Lerp(0.4f, 3.6f, ignition), _restEyeRange, handoff);
             }
 
-            if (_bossVisorRenderer != null && _bossVisorRenderer.sharedMaterial != null &&
-                _bossVisorRenderer.sharedMaterial.HasProperty("_EmissionColor"))
+            if (_bossVisorRenderer != null && _visorProperties != null)
             {
-                float eyePower = isRepair ? Mathf.Lerp(0.15f, 1.85f, SmoothStep((r - EyeSnapR) / 0.06f)) : 1.45f;
-                _bossVisorRenderer.sharedMaterial.SetColor("_EmissionColor", new Color(7.5f, 0.55f, 0.25f) * eyePower);
+                float eyePower = Mathf.Lerp(0.15f, Mathf.Lerp(1.65f, 1.1f, settle), ignition);
+                _visorProperties.SetColor(EmissionColor, Color.Lerp(new Color(7.5f, 0.55f, 0.25f) * eyePower, _restVisorEmission, handoff));
+                _bossVisorRenderer.SetPropertyBlock(_visorProperties);
             }
 
             if (_bossPelvis == null) return;
@@ -774,8 +782,10 @@ namespace HowToVibeCoder.Entities
                 if (_droppedShotgunLight != null)
                 {
                     // Gentle warm glint during Beat 4 glance & Beat 7 grab so player instantly reads the 3D shotgun
-                    float pulse = 0.82f + 0.18f * Mathf.Sin(u * 48f);
-                    _droppedShotgunLight.intensity = 1.65f * pulse;
+                    float reveal = SmoothStep((u - 0.22f) / (GlanceShotgunU - 0.22f));
+                    float fade = 1f - SmoothStep((u - GrabStartU) / (ShotgunVanishU - GrabStartU));
+                    _droppedShotgunLight.transform.position = pos + Vector3.up * 0.36f;
+                    _droppedShotgunLight.intensity = 1.45f * reveal * fade;
                 }
             }
 
@@ -843,7 +853,7 @@ namespace HowToVibeCoder.Entities
                         mv.Body.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
                     }
 
-                    float flicker = 0.84f + 0.16f * Mathf.Sin(clock * 85f + i * 2.3f);
+                    float flicker = 0.92f + 0.08f * Mathf.Sin(clock * 26f + i * 2.3f);
                     Vector3 nozzle = pos - dir * 0.42f;
                     Vector3 jetMid = nozzle - dir * (0.42f * flicker);
                     Vector3 jetTip = nozzle - dir * (0.98f * flicker);
@@ -980,8 +990,9 @@ namespace HowToVibeCoder.Entities
 
                         if (mv.BlastLight != null)
                         {
-                            mv.BlastLight.intensity = 22f * wallBoost * fade;
-                            mv.BlastLight.range = 14f * wallBoost;
+                            float flare = SmoothStep(e / 0.06f) * (1f - SmoothStep((e - 0.10f) / 0.90f));
+                            mv.BlastLight.intensity = 12f * wallBoost * flare;
+                            mv.BlastLight.range = Mathf.Lerp(3f, 9f * wallBoost, flare);
                         }
                     }
                 }
@@ -1006,25 +1017,24 @@ namespace HowToVibeCoder.Entities
                     float t = SmoothStep(r / CalmPhaseEndR);
                     pos = Vector3.Lerp(new Vector3(-0.35f, 1.66f, -10.85f), new Vector3(0.04f, 1.66f, -10.25f), t);
                     tgt = Vector3.Lerp(new Vector3(-0.38f, 2.18f, -8.52f), new Vector3(0.00f, 1.72f, -7.80f), t);
-                    pos += new Vector3(Mathf.Sin(elapsed * 2.1f) * 0.005f, Mathf.Sin(t * Mathf.PI * 2f) * 0.011f, 0f);
+                    pos += new Vector3(Mathf.Sin(t * Mathf.PI) * 0.005f, Mathf.Sin(t * Mathf.PI * 2f) * 0.011f, 0f);
                     fov = Mathf.Lerp(48f, 47f, t);
                 }
                 else
                 {
                     // BEAT 1B & BEAT 2 (r = 0.52..1.00): Step up to doors -> crimson visor eyes snap ON at r=0.88 + head whip!
                     float t = SmoothStep((r - CalmPhaseEndR) / (1f - CalmPhaseEndR));
-                    pos = Vector3.Lerp(new Vector3(0.04f, 1.66f, -10.25f), new Vector3(-0.38f, 1.08f, -10.15f), SmoothStep(t));
-                    tgt = Vector3.Lerp(new Vector3(0.00f, 1.72f, -7.80f), new Vector3(0.00f, 1.94f, -7.25f), SmoothStep(t));
+                    pos = Vector3.Lerp(new Vector3(0.04f, 1.66f, -10.25f), DoorEyePos, t);
+                    tgt = Vector3.Lerp(new Vector3(0.00f, 1.72f, -7.80f), NorthElevatorPos + new Vector3(0f, 0.21f, 1.35f) + GrabAimOffset, t);
 
-                    float eyeSnap = SmoothStep((r - EyeSnapR) / 0.06f);
-                    float eyeTremor = eyeSnap * (1f - SmoothStep((r - 0.94f) / 0.06f)) * 0.015f;
+                    float flinch = SmoothStep((r - EyeSnapR) / 0.04f) * (1f - SmoothStep((r - 0.92f) / 0.08f));
+                    float eyeTremor = flinch * 0.009f;
                     pos += new Vector3(
                         Mathf.Sin(elapsed * 78f) * eyeTremor,
                         Mathf.Cos(elapsed * 92f) * eyeTremor * 0.8f,
-                        -0.025f * eyeSnap);
-                    // Sudden flinch roll right on crimson eye ignition
-                    rollRad = -0.052f * eyeSnap;
-                    fov = Mathf.Lerp(49f, 47f, t);
+                        -0.025f * flinch);
+                    rollRad = -0.052f * flinch;
+                    fov = 47f + 2f * flinch;
                 }
             }
             else
@@ -1039,7 +1049,11 @@ namespace HowToVibeCoder.Entities
                     float standEyeY = _player != null ? _player.StandEyeY : 1.66f;
                     float combatFov = _player != null ? _player.FieldOfView : 74f;
                     Vector3 combatEyePos = KnockedBackStandFootPos + Vector3.up * standEyeY;
-                    Vector3 combatTarget = bossPos + Vector3.up * 1.68f;
+                    Vector3 levelHeading = bossPos - combatEyePos;
+                    levelHeading.y = 0f;
+                    Quaternion combatLook = Quaternion.LookRotation(levelHeading, Vector3.up)
+                        * Quaternion.Euler(_player != null ? _player.CurrentPitch : 0f, 0f, 0f);
+                    Vector3 combatTarget = combatEyePos + combatLook * Vector3.forward * levelHeading.magnitude;
 
                     pos = Vector3.Lerp(pos, combatEyePos, blend);
                     tgt = Vector3.Lerp(tgt, combatTarget, blend);
@@ -1070,7 +1084,7 @@ namespace HowToVibeCoder.Entities
             out float fov)
         {
             Vector3 north = NorthElevatorPos;
-            Vector3 standAtDoor = north + new Vector3(-0.08f, 1.64f, -1.98f);
+            Vector3 collarPos = DoorEyePos + new Vector3(-0.04f, -0.04f, 0.08f);
             Vector3 liftedInAir = north + new Vector3(-0.10f, 2.08f, -1.80f);
             Vector3 windupPull = north + new Vector3(-0.42f, 2.16f, -1.68f);
             Vector3 floorImpact = north + new Vector3(1.48f, 0.48f, -10.25f);
@@ -1085,27 +1099,28 @@ namespace HowToVibeCoder.Entities
                 // BEAT 3A (u = 0.00..0.065): Jumpscare lunge & collar grab straight into lens
                 float f = u / GrabConnectU;
                 float t = SmoothStep(f);
-                pos = standAtDoor + new Vector3(-0.04f * t, -0.04f * t, 0.08f * t);
-                float grabJolt = (0.3f + 0.7f * f) * 0.026f;
+                pos = Vector3.Lerp(DoorEyePos, collarPos, t);
+                float grabJolt = Mathf.Sin(f * Mathf.PI) * t * 0.026f;
                 pos += new Vector3(Mathf.Sin(u * 560f) * grabJolt, Mathf.Cos(u * 610f) * grabJolt, 0f);
-                tgt = bossPos + new Vector3(-0.08f, Mathf.Lerp(1.74f, 1.88f, t), -0.35f);
+                tgt = bossPos + Vector3.Lerp(GrabAimOffset, new Vector3(-0.02f, 1.88f, -0.10f), t);
                 rollRad = -0.08f * t;
-                fov = Mathf.Lerp(44f, 56f, t);
+                fov = Mathf.Lerp(47f, 56f, t);
             }
             else if (u < ThrowWindupU)
             {
                 // BEAT 3B (u = 0.065..0.165): Hoisted off the floor in Boss's armored fist face-to-face with crimson visor
                 float f = (u - GrabConnectU) / (ThrowWindupU - GrabConnectU);
                 float hoist = SmoothStep(Mathf.Clamp01(f / 0.42f));
-                float dangleX = Mathf.Sin(f * Mathf.PI * 2.5f) * 0.045f * hoist;
-                float dangleY = Mathf.Sin(f * Mathf.PI * 4.0f) * 0.028f * hoist;
-                pos = Vector3.Lerp(standAtDoor, liftedInAir, hoist) + new Vector3(dangleX, dangleY, 0f);
+                float sway = Mathf.Sin(f * Mathf.PI) * hoist;
+                float dangleX = Mathf.Sin(f * Mathf.PI * 2.5f) * 0.045f * sway;
+                float dangleY = Mathf.Sin(f * Mathf.PI * 4.0f) * 0.028f * sway;
+                pos = Vector3.Lerp(collarPos, liftedInAir, hoist) + new Vector3(dangleX, dangleY, 0f);
 
-                float clenchShake = Mathf.Exp(-f * 9f) * 0.045f;
+                float clenchShake = Mathf.Sin(f * Mathf.PI) * Mathf.Exp(-f * 9f) * 0.075f;
                 pos += new Vector3(Mathf.Sin(u * 640f) * clenchShake, Mathf.Cos(u * 710f) * clenchShake, 0f);
 
                 tgt = bossPos + new Vector3(-0.02f, Mathf.Lerp(1.88f, 2.26f, hoist), -0.10f);
-                rollRad = Mathf.Lerp(-0.08f, 0.105f, hoist) + Mathf.Sin(f * Mathf.PI * 2.2f) * 0.055f;
+                rollRad = Mathf.Lerp(-0.08f, 0.105f, hoist) + Mathf.Sin(f * Mathf.PI * 2.2f) * 0.055f * sway;
                 fov = Mathf.Lerp(56f, 44f, hoist);
             }
             else if (u < ShoveImpactU)
@@ -1113,7 +1128,7 @@ namespace HowToVibeCoder.Entities
                 // BEAT 3C (u = 0.165..0.195): Wind-up anticipation cocked sideways before brutal hurl
                 float f = SmoothStep((u - ThrowWindupU) / (ShoveImpactU - ThrowWindupU));
                 pos = Vector3.Lerp(liftedInAir, windupPull, f);
-                tgt = bossPos + new Vector3(0.06f * f, 2.24f, -0.05f);
+                tgt = bossPos + Vector3.Lerp(new Vector3(-0.02f, 2.26f, -0.10f), new Vector3(0.06f, 2.24f, -0.05f), f);
                 rollRad = Mathf.Lerp(0.105f, 0.26f, f);
                 fov = Mathf.Lerp(44f, 52f, f);
             }
@@ -1126,7 +1141,7 @@ namespace HowToVibeCoder.Entities
                 pos = Vector3.Lerp(windupPull, floorImpact, flight) + new Vector3(0f, arcY, 0f);
 
                 float skyWhip = Mathf.Sin(f * Mathf.PI) * 1.85f;
-                tgt = bossPos + new Vector3(0.18f * f, 2.10f + skyWhip, 0f);
+                tgt = bossPos + Vector3.Lerp(new Vector3(0.06f, 2.24f, -0.05f), new Vector3(0.08f, 2.15f, 0f), flight) + Vector3.up * skyWhip;
 
                 if (f < 0.38f)
                     rollRad = Mathf.Lerp(0.26f, -0.768f, SmoothStep(f / 0.38f));
@@ -1137,8 +1152,8 @@ namespace HowToVibeCoder.Entities
 
                 fov = Mathf.Lerp(52f, 56f, f) + Mathf.Sin(f * Mathf.PI) * 26f;
 
-                float launchShake = (1f - f) * 0.085f;
-                float glassJolt = Mathf.Exp(-Mathf.Pow((u - 0.242f) / 0.012f, 2f)) * 0.072f;
+                float launchShake = Mathf.Sin(f * Mathf.PI) * (1f - f) * 0.085f;
+                float glassJolt = Mathf.Exp(-Mathf.Pow((u - GlassImpactU) / 0.008f, 2f)) * 0.055f;
                 float totalShake = launchShake + glassJolt;
                 pos += new Vector3(Mathf.Sin(u * 520f) * totalShake, Mathf.Cos(u * 580f) * totalShake, 0f);
             }
@@ -1150,7 +1165,7 @@ namespace HowToVibeCoder.Entities
                 float bounceY = Mathf.Abs(Mathf.Sin(f * Mathf.PI * 1.8f)) * (1f - f) * 0.22f;
                 pos = Vector3.Lerp(floorImpact, floorRest, skid) + new Vector3(0f, bounceY, 0f);
 
-                float impactQuake = (1f - f) * 0.095f;
+                float impactQuake = Mathf.Sin(f * Mathf.PI) * (1f - f) * 0.095f;
                 pos += new Vector3(Mathf.Sin(u * 680f) * impactQuake, Mathf.Cos(u * 740f) * impactQuake, 0f);
 
                 tgt = bossPos + new Vector3(0.08f, Mathf.Lerp(2.15f, 1.92f, skid), 0f);
@@ -1161,14 +1176,14 @@ namespace HowToVibeCoder.Entities
             {
                 // BEAT 4 (u = 0.305..0.435): Lying low on burgundy carpet -> glance partition -> spot dropped 3D shotgun -> snap up at Boss
                 float landElapsed = u - SkidEndU;
-                float dizzyBreath = Mathf.Sin(landElapsed * 24f) * 0.016f;
+                float dizzyBreath = Mathf.Sin(landElapsed / (LookUpEndU - SkidEndU) * Mathf.PI) * 0.016f;
                 pos = new Vector3(floorRest.x, floorRest.y + dizzyBreath, floorRest.z);
 
                 Vector3 bossLofty = bossPos + new Vector3(0.04f, 1.98f, 0f);
                 if (u < 0.345f)
                 {
                     float k = SmoothStep((u - SkidEndU) / (0.345f - SkidEndU));
-                    tgt = Vector3.Lerp(bossPos + new Vector3(0.06f, 1.92f, 0f), WallGlancePos, k);
+                    tgt = Vector3.Lerp(bossPos + new Vector3(0.08f, 1.92f, 0f), WallGlancePos, k);
                     rollRad = Mathf.Lerp(-0.175f, -0.220f, k);
                     fov = Mathf.Lerp(52f, 50f, k);
                 }
@@ -1185,7 +1200,7 @@ namespace HowToVibeCoder.Entities
                     float k = SmoothStep((u - GlanceShotgunU) / (LookUpEndU - GlanceShotgunU));
                     tgt = Vector3.Lerp(DroppedShotgunRestPos, bossLofty, k);
                     pos += new Vector3(-0.05f * (1f - k), -0.02f * (1f - k), 0.08f * (1f - k));
-                    rollRad = Mathf.Lerp(-0.145f, -0.115f, k) + Mathf.Sin((u - GlanceShotgunU) * 32f) * 0.012f;
+                    rollRad = Mathf.Lerp(-0.145f, -0.115f, k) + Mathf.Sin(k * Mathf.PI) * 0.012f;
                     fov = Mathf.Lerp(45f, 49f, k);
                 }
             }
@@ -1194,8 +1209,8 @@ namespace HowToVibeCoder.Entities
                 // BEAT 5 (u = 0.435..0.652): Boss stomps forward & unleashes 4-missile wall-breach salvo past player
                 float f = SmoothStep((u - LookUpEndU) / (DodgeRollStartU - LookUpEndU));
                 pos = Vector3.Lerp(floorRest, braceRight, f);
-                tgt = bossPos + new Vector3(Mathf.Lerp(0.02f, -0.04f, f), Mathf.Lerp(1.98f, 1.82f, f), 0f);
-                rollRad = Mathf.Lerp(-0.130f, -0.065f, f);
+                tgt = bossPos + new Vector3(Mathf.Lerp(0.04f, -0.04f, f), Mathf.Lerp(1.98f, 1.82f, f), 0f);
+                rollRad = Mathf.Lerp(-0.115f, -0.065f, f);
                 fov = Mathf.Lerp(49f, 58f, f);
             }
             else if (u < DodgeRollEndU)
@@ -1213,7 +1228,7 @@ namespace HowToVibeCoder.Entities
                 Vector3 breachFocus = Vector3.Lerp(new Vector3(0f, 1.52f, -15.80f), bossPos + new Vector3(-0.04f, 1.82f, 0f), 0.48f);
                 Vector3 midSweep = Vector3.Lerp(breachFocus, DroppedShotgunRestPos, 0.50f) + new Vector3(-0.75f, -0.22f, 0f);
                 if (f < 0.48f)
-                    tgt = Vector3.Lerp(breachFocus, midSweep, SmoothStep(f / 0.48f));
+                    tgt = Vector3.Lerp(bossPos + new Vector3(-0.04f, 1.82f, 0f), midSweep, SmoothStep(f / 0.48f));
                 else
                     tgt = Vector3.Lerp(midSweep, DroppedShotgunRestPos, SmoothStep((f - 0.48f) / 0.52f));
 
@@ -1238,7 +1253,7 @@ namespace HowToVibeCoder.Entities
                 {
                     float k = SmoothStep(f / 0.54f);
                     pos = Vector3.Lerp(dodgeEndPos, grabDipPos, k);
-                    tgt = DroppedShotgunRestPos + new Vector3(0f, 0.03f * (1f - k), 0f);
+                    tgt = DroppedShotgunRestPos;
                     rollRad = Mathf.Lerp(-0.065f, 0.055f, k);
                     fov = Mathf.Lerp(50f, 46f, k);
                 }
@@ -1246,7 +1261,9 @@ namespace HowToVibeCoder.Entities
                 {
                     float k = SmoothStep((f - 0.54f) / 0.46f);
                     pos = Vector3.Lerp(grabDipPos, surgeBasePos, k);
-                    tgt = Vector3.Lerp(DroppedShotgunRestPos, bossAim, k);
+                    // Pan between sight lines: interpolating two targets at very different
+                    // distances whips past the nearby shotgun in the first few frames.
+                    tgt = pos + Vector3.Slerp((DroppedShotgunRestPos - pos).normalized, (bossAim - pos).normalized, k);
                     rollRad = Mathf.Lerp(0.055f, 0f, k);
                     fov = Mathf.Lerp(46f, 56f, k);
                 }
@@ -1503,7 +1520,7 @@ namespace HowToVibeCoder.Entities
                 _audioCueMask |= 8;
                 audio.PlaySfx("comic_panel_slam", 0.98f, 0.88f);
             }
-            if (u >= 0.240f && (_audioCueMask & 16) == 0)
+            if (u >= GlassImpactU && (_audioCueMask & 16) == 0)
             {
                 _audioCueMask |= 16;
                 audio.PlaySfxAtPoint("glass_break", DestructibleWallPos, 0.72f, 1f); // Glass partition shatter burst
@@ -1610,6 +1627,7 @@ namespace HowToVibeCoder.Entities
         private void SuspendPlayerControl()
         {
             if (_controlsSuspended) return;
+            CaptureVisorLighting();
             _controlsSuspended = true;
 
             if (_player != null)
@@ -1631,6 +1649,14 @@ namespace HowToVibeCoder.Entities
 
         private void RestorePlayerControl(bool relocateToCombatStand, bool equipShotgun)
         {
+            if (_bossEyeLight != null)
+            {
+                _bossEyeLight.intensity = _restEyeIntensity;
+                _bossEyeLight.range = _restEyeRange;
+            }
+            if (_bossVisorRenderer != null && _visorProperties != null)
+                _bossVisorRenderer.SetPropertyBlock(_restVisorProperties.isEmpty ? null : _restVisorProperties);
+
             if (equipShotgun)
             {
                 EquipShotgunInWeaponSystem();
@@ -1660,7 +1686,7 @@ namespace HowToVibeCoder.Entities
                 if (_player.CameraPivot != null)
                 {
                     _player.CameraPivot.localPosition = new Vector3(0f, _player.StandEyeY, 0f);
-                    _player.CameraPivot.localRotation = Quaternion.identity;
+                    _player.CameraPivot.localRotation = Quaternion.Euler(_player.CurrentPitch, 0f, 0f);
                 }
 
                 if (_player.PlayerCamera != null)
@@ -1738,9 +1764,30 @@ namespace HowToVibeCoder.Entities
 
             Transform eyeLightT = FindDescendant(root, "BossCrimsonEyeLight");
             _bossEyeLight = eyeLightT != null ? eyeLightT.GetComponent<Light>() : null;
-
             Transform visorT = FindDescendant(root, "BossCrimsonVisorCore");
             _bossVisorRenderer = visorT != null ? visorT.GetComponent<Renderer>() : null;
+            if (_controlsSuspended) CaptureVisorLighting();
+        }
+
+        private void CaptureVisorLighting()
+        {
+            if (_bossEyeLight != null)
+            {
+                _restEyeIntensity = _bossEyeLight.intensity;
+                _restEyeRange = _bossEyeLight.range;
+            }
+
+            _visorProperties = null;
+            if (_bossVisorRenderer != null && _bossVisorRenderer.sharedMaterial != null &&
+                _bossVisorRenderer.sharedMaterial.HasProperty(EmissionColor))
+            {
+                _restVisorProperties = new MaterialPropertyBlock();
+                _visorProperties = new MaterialPropertyBlock();
+                _bossVisorRenderer.GetPropertyBlock(_restVisorProperties);
+                _bossVisorRenderer.GetPropertyBlock(_visorProperties);
+                _restVisorEmission = _restVisorProperties.HasColor(EmissionColor) ? _restVisorProperties.GetColor(EmissionColor)
+                    : _bossVisorRenderer.sharedMaterial.GetColor(EmissionColor);
+            }
         }
 
         private void ApplyNorthDoorOpen(float openT)
@@ -1762,26 +1809,22 @@ namespace HowToVibeCoder.Entities
             _droppedShotgunRoot = new GameObject("CutsceneDroppedShotgun");
             _droppedShotgunRoot.transform.SetParent(_propsRoot.transform, false);
 
-            GameObject shotgunModel = InstantiateFromRegistryOrLoader("Weapons", "weapon_shotgun_90s", _droppedShotgunRoot.transform);
+            GameObject shotgunModel = RuntimeModelLoader.TryInstantiateModel("Weapons", "weapon_shotgun_90s", _droppedShotgunRoot.transform);
             if (shotgunModel != null)
             {
                 StripColliders(shotgunModel);
                 shotgunModel.transform.localScale = Vector3.one * 1.18f;
-            }
-            else
-            {
-                BuildFallbackDroppedShotgun(_droppedShotgunRoot.transform);
-            }
 
-            var lightGo = new GameObject("ShotgunRimLight");
-            lightGo.transform.SetParent(_droppedShotgunRoot.transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 0.36f, 0f);
-            _droppedShotgunLight = lightGo.AddComponent<Light>();
-            _droppedShotgunLight.type = LightType.Point;
-            _droppedShotgunLight.color = new Color(1f, 0.82f, 0.48f);
-            _droppedShotgunLight.range = 1.9f;
-            _droppedShotgunLight.intensity = 1.65f;
-            _droppedShotgunLight.shadows = LightShadows.None;
+                var lightGo = new GameObject("ShotgunRimLight");
+                lightGo.transform.SetParent(_droppedShotgunRoot.transform, false);
+                lightGo.transform.localPosition = new Vector3(0f, 0.36f, 0f);
+                _droppedShotgunLight = lightGo.AddComponent<Light>();
+                _droppedShotgunLight.type = LightType.Point;
+                _droppedShotgunLight.color = new Color(1f, 0.82f, 0.48f);
+                _droppedShotgunLight.range = 1.9f;
+                _droppedShotgunLight.intensity = 1.65f;
+                _droppedShotgunLight.shadows = LightShadows.None;
+            }
             _droppedShotgunRoot.SetActive(false);
 
             // 2. 4-missile wall-breach salvo visuals (prop_token_missile.glb + thruster jets + deterministic blast & sparks)
@@ -1800,23 +1843,13 @@ namespace HowToVibeCoder.Entities
             mv.Body = new GameObject("MissileBody");
             mv.Body.transform.SetParent(mv.Root.transform, false);
 
-            GameObject model = InstantiateFromRegistryOrLoader("Environment", "prop_token_missile", mv.Body.transform);
+            GameObject model = RuntimeModelLoader.TryInstantiateModel("Environment", "prop_token_missile", mv.Body.transform);
+            if (model == null && _boss != null && _boss.RocketPrefab != null)
+                model = Instantiate(_boss.RocketPrefab, mv.Body.transform, false);
             if (model != null)
             {
                 StripColliders(model);
                 model.transform.localScale = Vector3.one * 1.25f;
-            }
-            else
-            {
-                var bodyCyl = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                bodyCyl.name = "FallbackMissileChassis";
-                bodyCyl.transform.SetParent(mv.Body.transform, false);
-                bodyCyl.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                bodyCyl.transform.localScale = new Vector3(0.20f, 0.44f, 0.20f);
-                StripColliders(bodyCyl);
-                var mat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.82f, 0.16f, 0.12f), 0.5f, 0.72f, new Color(3.6f, 0.9f, 0.2f));
-                _ownedMaterials.Add(mat);
-                bodyCyl.GetComponent<Renderer>().sharedMaterial = mat;
             }
 
             // Additive HDR thruster core & orange tail
@@ -1877,30 +1910,6 @@ namespace HowToVibeCoder.Entities
             mv.BlastRoot.SetActive(false);
             mv.Root.SetActive(false);
             return mv;
-        }
-
-        private void BuildFallbackDroppedShotgun(Transform parent)
-        {
-            var stock = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stock.name = "ShotgunStock";
-            stock.transform.SetParent(parent, false);
-            stock.transform.localPosition = new Vector3(0f, 0f, -0.18f);
-            stock.transform.localScale = new Vector3(0.06f, 0.09f, 0.28f);
-            StripColliders(stock);
-            var woodMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.38f, 0.20f, 0.11f), 0.08f, 0.38f);
-            _ownedMaterials.Add(woodMat);
-            stock.GetComponent<Renderer>().sharedMaterial = woodMat;
-
-            var barrel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            barrel.name = "ShotgunBarrel";
-            barrel.transform.SetParent(parent, false);
-            barrel.transform.localPosition = new Vector3(0f, 0.02f, 0.16f);
-            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            barrel.transform.localScale = new Vector3(0.055f, 0.26f, 0.055f);
-            StripColliders(barrel);
-            var steelMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color(0.24f, 0.25f, 0.28f), 0.85f, 0.65f);
-            _ownedMaterials.Add(steelMat);
-            barrel.GetComponent<Renderer>().sharedMaterial = steelMat;
         }
 
         private void HideCutsceneProps()
@@ -2269,25 +2278,6 @@ namespace HowToVibeCoder.Entities
         {
             x = Mathf.Clamp01(x);
             return x * x * (3f - 2f * x);
-        }
-
-        private static GameObject InstantiateFromRegistryOrLoader(string subFolder, string assetName, Transform parent)
-        {
-            var registry = GameAssetRegistry.Instance;
-            if (registry != null)
-            {
-                GameObject prefab = registry.GetModel(subFolder, assetName);
-                if (prefab != null)
-                {
-                    var inst = Instantiate(prefab, parent);
-                    inst.name = assetName;
-                    inst.transform.localPosition = Vector3.zero;
-                    inst.transform.localRotation = Quaternion.identity;
-                    inst.transform.localScale = Vector3.one;
-                    return inst;
-                }
-            }
-            return RuntimeModelLoader.TryInstantiateModel(subFolder, assetName, parent);
         }
 
         private static LineRenderer CreateWorldLine(Transform parent, string name, Material mat, int count, bool loop)
