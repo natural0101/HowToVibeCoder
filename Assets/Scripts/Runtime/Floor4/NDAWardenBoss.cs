@@ -36,11 +36,13 @@ namespace HowToVibeCoder.Floor4
         private int _attackIndex, _droneCursor;
         private readonly AttackWindupCue _cue = new();
         private readonly AttackWindupCue _cameraLock = new();
+        private readonly LineRenderer[] _droneShimmers = new LineRenderer[4];
+        private LineRenderer _recoveryShimmer;
         private GameObject _attackWarning;
         private bool _lockedCharge;
         private int _lockedDrone = -1;
         private float _windupDuration;
-        private const float SlamRadius = 5f, ChargeSpeed = 13f, ChargeSeconds = .6f;
+        private const float SlamRadius = 5f, ChargeSpeed = 13f, ChargeSeconds = .6f, ChargeHitRadius = 1.7f;
         private const float VolleyWindup = 1.25f, VolleyCooldown = 1.8f;
         private const float SlamWindup = 1.15f, ChargeWindup = 1f;
         private const float LandingRecovery = 1.8f, ChargeRecovery = 2.2f;
@@ -126,7 +128,7 @@ namespace HowToVibeCoder.Floor4
                 float step = Mathf.Min(dt, _charge);
                 _charge = Mathf.Max(0, _charge - dt);
                 Floor2Movement.Move(transform, _chargeDirection * step * ChargeSpeed, .65f, 3.1f);
-                if (Vector3.Distance(player.transform.position, transform.position) < 1.7f)
+                if (Vector3.Distance(player.transform.position, transform.position) < ChargeHitRadius)
                 {
                     player.TakeDamage(30f, transform.position); _charge = 0;
                 }
@@ -179,6 +181,12 @@ namespace HowToVibeCoder.Floor4
         }
         private void LateUpdate()
         {
+            bool vulnerable = Active && !Defeated && _intro <= 0f;
+            for (int i = 0; i < _drones.Length; i++)
+                SetWeakpointShimmer(ref _droneShimmers[i], _drones[i] ? _drones[i].transform : null,
+                    vulnerable && CanFireDrone(i), .55f, -.06f, _elapsed * 1.25f + i * .24f);
+            SetWeakpointShimmer(ref _recoveryShimmer, transform, vulnerable && Grounded && _recovery > 0f,
+                .76f, 1.55f, _elapsed * 2f);
             if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); _cameraLock.Hide(); return; }
             float progress = 1f - _windup / _windupDuration;
             if (Phase == 1)
@@ -194,9 +202,51 @@ namespace HowToVibeCoder.Floor4
             else if (_lockedCharge)
             {
                 Vector3 start = transform.position + Vector3.up * .09f;
-                _cue.Aim(transform, start, start + _chargeDirection * (ChargeSpeed * ChargeSeconds), progress);
+                Vector3 travel = _chargeDirection * (ChargeSpeed * ChargeSeconds);
+                _cue.Aim(transform, start, start + travel, progress);
+                // Sweep across the locked path, reaching the far end as the dash releases.
+                Vector3 front = start + travel * progress;
+                Vector3 halfWidth = Vector3.Cross(Vector3.up, _chargeDirection) * ChargeHitRadius;
+                _cameraLock.Aim(transform, front - halfWidth, front + halfWidth, progress);
             }
-            else _cue.Radius(transform, SlamRadius, progress);
+            else
+            {
+                _cue.Radius(transform, SlamRadius, progress);
+                _cameraLock.Radius(transform, Mathf.Lerp(.7f, SlamRadius, progress), progress);
+            }
+        }
+        private static void SetWeakpointShimmer(ref LineRenderer line, Transform target, bool visible,
+            float radius, float height, float cycle)
+        {
+            if (!visible || !target)
+            {
+                if (line) line.enabled = false;
+                return;
+            }
+            if (!line)
+            {
+                var band = new GameObject("Exposed weakpoint scan");
+                band.layer = target.gameObject.layer;
+                band.transform.SetParent(target, false);
+                line = band.AddComponent<LineRenderer>();
+                line.sharedMaterial = AttackWindupCue.Material;
+                line.useWorldSpace = false;
+                line.loop = true;
+                line.receiveShadows = false;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.positionCount = 32;
+                for (int i = 0; i < line.positionCount; i++)
+                {
+                    float angle = 2f * Mathf.PI * i / line.positionCount;
+                    line.SetPosition(i, radius * new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)));
+                }
+            }
+            float sweep = .5f - .5f * Mathf.Cos(cycle * 2f * Mathf.PI);
+            float glint = sweep * sweep * sweep;
+            line.enabled = true;
+            line.transform.localPosition = Vector3.up * (height + (sweep - .5f) * radius * .55f);
+            line.startWidth = line.endWidth = Mathf.Lerp(.022f, .065f, glint);
+            line.startColor = line.endColor = Color.Lerp(new Color(.1f, .75f, 1f), Color.white, glint);
         }
         private void Attack()
         {
@@ -359,6 +409,8 @@ namespace HowToVibeCoder.Floor4
         private void OnDisable()
         {
             CancelWindup();
+            if (_recoveryShimmer) _recoveryShimmer.enabled = false;
+            foreach (var line in _droneShimmers) if (line) line.enabled = false;
             ClearIntroBanner();
             if (Active)
             {
