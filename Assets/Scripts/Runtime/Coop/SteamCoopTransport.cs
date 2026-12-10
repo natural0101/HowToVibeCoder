@@ -70,6 +70,7 @@ namespace HowToVibeCoder.Coop
         private Callback<GameLobbyJoinRequested_t> _cbGameLobbyJoinRequested;
         private Callback<LobbyEnter_t> _cbLobbyEnter;
         private Callback<LobbyChatUpdate_t> _cbLobbyChatUpdate;
+        private Callback<LobbyDataUpdate_t> _cbLobbyDataUpdate;
         private Callback<P2PSessionRequest_t> _cbP2PSessionRequest;
         private Callback<P2PSessionConnectFail_t> _cbP2PSessionConnectFail;
 
@@ -197,6 +198,7 @@ namespace HowToVibeCoder.Coop
             _cbGameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnGameLobbyJoinRequested);
             _cbLobbyEnter = Callback<LobbyEnter_t>.Create(OnNativeLobbyEnter);
             _cbLobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
+            _cbLobbyDataUpdate = Callback<LobbyDataUpdate_t>.Create(OnLobbyDataUpdate);
             _cbP2PSessionRequest = Callback<P2PSessionRequest_t>.Create(OnP2PSessionRequest);
             _cbP2PSessionConnectFail = Callback<P2PSessionConnectFail_t>.Create(OnP2PSessionConnectFail);
 
@@ -667,6 +669,14 @@ namespace HowToVibeCoder.Coop
             RefreshLobbyState();
         }
 
+        private void OnLobbyDataUpdate(LobbyDataUpdate_t cb)
+        {
+            // Steam reports ownership transfers as lobby metadata, even when nobody joins or leaves.
+            if (!InSteamLobby || cb.m_bSuccess == 0 || cb.m_ulSteamIDLobby != CurrentLobbyId ||
+                cb.m_ulSteamIDMember != CurrentLobbyId) return;
+            RefreshLobbyState(onlyIfOwnerChanged: true);
+        }
+
         private void OnP2PSessionRequest(P2PSessionRequest_t cb)
         {
             if (!IsSteamAvailable || !InSteamLobby || CurrentLobbyId == 0) return;
@@ -725,13 +735,14 @@ namespace HowToVibeCoder.Coop
             if (IsLobbyOwner) SteamMatchmaking.SetLobbyMemberLimit(new CSteamID(CurrentLobbyId), SteamMemberLimit);
         }
 
-        private void RefreshLobbyState()
+        private void RefreshLobbyState(bool onlyIfOwnerChanged = false)
         {
             try
             {
                 var lobby = new CSteamID(CurrentLobbyId);
-                int count = SteamMatchmaking.GetNumLobbyMembers(lobby);
                 ulong ownerId = SteamMatchmaking.GetLobbyOwner(lobby).m_SteamID;
+                if (onlyIfOwnerChanged && ownerId == LobbyOwnerId) return;
+                int count = SteamMatchmaking.GetNumLobbyMembers(lobby);
                 if (count < 1 || count > LanCoopSession.MaxPlayers || ownerId == 0)
                 {
                     CloseRoom(new CoopStatusMessage("Комната Steam недоступна. Выбери комнату на 1–3 игроков.", "Steam room unavailable. Choose a room for 1–3 players.", "Steam 房间不可用，请选择 1 至 3 人房间。"));
@@ -826,6 +837,7 @@ namespace HowToVibeCoder.Coop
             try { _cbGameLobbyJoinRequested?.Dispose(); } catch { }
             try { _cbLobbyEnter?.Dispose(); } catch { }
             try { _cbLobbyChatUpdate?.Dispose(); } catch { }
+            try { _cbLobbyDataUpdate?.Dispose(); } catch { }
             try { _cbP2PSessionRequest?.Dispose(); } catch { }
             try { _cbP2PSessionConnectFail?.Dispose(); } catch { }
             try { _inFlight?.Callback?.Dispose(); } catch { }
@@ -839,6 +851,7 @@ namespace HowToVibeCoder.Coop
             _cbGameLobbyJoinRequested = null;
             _cbLobbyEnter = null;
             _cbLobbyChatUpdate = null;
+            _cbLobbyDataUpdate = null;
             _cbP2PSessionRequest = null;
             _cbP2PSessionConnectFail = null;
         }
