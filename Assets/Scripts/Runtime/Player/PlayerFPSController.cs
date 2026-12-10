@@ -104,6 +104,7 @@ namespace HowToVibeCoder.Player
         private float _bobAmplitude;
         private float _strafeRoll;
         private float _currentEyeY;
+        private float _eyeVelocity;
         private float _airTime;
         private float _landDipOffset;
         private float _landDipVelocity;
@@ -181,6 +182,7 @@ namespace HowToVibeCoder.Player
 
             _pitch = Mathf.Clamp(pitch, -82f, 82f);
             _currentEyeY = TargetEyeY;
+            _eyeVelocity = 0f;
             if (CameraPivot != null)
             {
                 CameraPivot.localPosition = Vector3.up * _currentEyeY;
@@ -519,7 +521,9 @@ namespace HowToVibeCoder.Player
             {
                 if (_airTime > 0.10f)
                 {
-                    _landDipVelocity = -Mathf.Clamp(-_verticalVel * 0.15f, 0f, 1.25f);
+                    // Ignore a shallow step; a full jump dips about 2.5 cm, a hard fall at most 4.4 cm.
+                    float impact = Mathf.InverseLerp(2.5f, 11f, -verticalStepSpeed);
+                    _landDipVelocity = -2.6f * impact;
                 }
                 _airTime = 0f;
             }
@@ -603,18 +607,22 @@ namespace HowToVibeCoder.Player
             rb.AddForceAtPosition(pushDir * impulseStep, hit.point, ForceMode.VelocityChange);
         }
 
+        private static void DampCameraHeight(ref float height, ref float velocity, float target, float rate, float dt)
+        {
+            // Exact critically damped spring; keep velocity through stance reversals and long frames.
+            float offset = height - target;
+            float spring = velocity + rate * offset;
+            float decay = Mathf.Exp(-rate * dt);
+            height = target + (offset + spring * dt) * decay;
+            velocity = (velocity - rate * spring * dt) * decay;
+        }
+
         private void HandleCameraEffects(float dt)
         {
             if (CameraPivot == null) return;
 
-            _currentEyeY = Mathf.Lerp(_currentEyeY, TargetEyeY, 1f - Mathf.Exp(-12f * dt));
-
-            // Exact critically damped recovery: a slow frame can't flip the landing dip into a kick.
-            const float dipRate = 15f;
-            float decay = Mathf.Exp(-dipRate * dt);
-            float spring = _landDipVelocity + dipRate * _landDipOffset;
-            _landDipOffset = (_landDipOffset + spring * dt) * decay;
-            _landDipVelocity = (_landDipVelocity - dipRate * spring * dt) * decay;
+            DampCameraHeight(ref _currentEyeY, ref _eyeVelocity, TargetEyeY, 32f, dt);
+            DampCameraHeight(ref _landDipOffset, ref _landDipVelocity, 0f, 22f, dt);
 
             float bobY = Mathf.Sin(_bobPhase) * _bobAmplitude;
             float bobX = Mathf.Cos(_bobPhase * 0.5f) * _bobAmplitude * 0.3f;
