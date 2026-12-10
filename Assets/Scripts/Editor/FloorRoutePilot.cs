@@ -16,15 +16,17 @@ namespace HowToVibeCoder.Editor
             Vector2Int.right,Vector2Int.left,Vector2Int.up,Vector2Int.down,
             new Vector2Int(1,1),new Vector2Int(-1,1),new Vector2Int(1,-1),new Vector2Int(-1,-1)
         };
-        private static readonly Collider[] solids=new Collider[64];
+        private static Collider[] solids=new Collider[64];
         private static Vector2Int Grid(Vector3 p) => new(Mathf.RoundToInt(p.x/Cell),Mathf.RoundToInt(p.z/Cell));
         private static Vector3 World(Vector2Int p) => new(p.x*Cell,.05f,p.y*Cell);
 
         private static bool Standable(Vector3 p,PlayerFPSController player)
         {
             if (p.x > -6.8f && p.x < -3.2f && p.z > .6f && p.z < 4.8f) return false;
-            int n=Physics.OverlapCapsuleNonAlloc(p+Vector3.up*.66f,p+Vector3.up*1.40f,
-                .33f,solids,~0,QueryTriggerInteraction.Ignore);
+            int n;
+            while ((n=Physics.OverlapCapsuleNonAlloc(p+Vector3.up*.66f,p+Vector3.up*1.40f,
+                .33f,solids,~0,QueryTriggerInteraction.Ignore))==solids.Length)
+                solids=new Collider[solids.Length*2];
             for(int i=0;i<n;i++)
                 if (!solids[i].transform.IsChildOf(player.transform) &&
                     !solids[i].GetComponentInParent<HowToVibeCoder.Entities.VibeCoderNPC>() &&
@@ -34,9 +36,17 @@ namespace HowToVibeCoder.Editor
 
         internal static List<Vector3> Plan(Component target,float reach=2.82f,List<Vector3> rejected=null)
         {
-            Physics.SyncTransforms();
+            if (!target || !target.gameObject.activeInHierarchy)
+                throw new InvalidOperationException("Walking route requires an active target.");
             var player=PlayerFPSController.Instance;
-            var col=target.GetComponent<Collider>() ?? target.GetComponentInChildren<Collider>();
+            if (!player)
+                throw new InvalidOperationException("Walking route requires a player.");
+            var col=target.GetComponent<Collider>();
+            if (!col || !col.enabled)
+                col=Array.Find(target.GetComponentsInChildren<Collider>(), candidate => candidate && candidate.enabled);
+            if (!col)
+                throw new InvalidOperationException("Walking route target has no enabled collider: "+target.name);
+            Physics.SyncTransforms();
             Vector3 focus=col.bounds.center;
             bool cabin=target is InteractableStation station && station.Kind==StationKind.NorthElevatorCabinEscape;
             Vector2Int start=Grid(player.transform.position);
