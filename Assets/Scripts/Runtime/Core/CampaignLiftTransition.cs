@@ -17,7 +17,7 @@ namespace HowToVibeCoder.Core
         public static bool IsActive => _instance;
         public static int DestinationFloor => _instance ? _instance._nextFloor : 0;
         public static event Action<int> OnCompleted;
-        private enum Stage { Closing, Moving, Opening, Leaving, Returning }
+        private enum Stage { Closing, Moving, Leveling, Opening, Leaving, Returning }
         private Stage _stage;
         private int _nextFloor, _departureFloor;
         private string _departureScene;
@@ -36,6 +36,8 @@ namespace HowToVibeCoder.Core
         private readonly Dictionary<Behaviour, bool> _behaviours = new();
         private readonly Dictionary<Renderer, bool> _renderers = new();
         private const float DoorTravel = 1.21f;
+        private const float CloseSeconds = .85f, TravelSeconds = 3.55f, LevelSeconds = .45f;
+        private const float OpenSeconds = .80f, ExitSeconds = .70f;
         private static readonly Vector3 ArrivalCenter = new Vector3(0, 0, 27.2f);
 
         public static bool TryBegin(int nextFloor)
@@ -118,6 +120,7 @@ namespace HowToVibeCoder.Core
             _motor = gameObject.AddComponent<AudioSource>(); _motor.spatialBlend = 0; _motor.loop = true;
             _effects = gameObject.AddComponent<AudioSource>(); _effects.spatialBlend = 0;
             _motorClip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetAudio("SFX/lift_motor") : null;
+            _motor.playOnAwake = false;
             _motor.clip = _motorClip;
             SetDoors(1);
         }
@@ -211,7 +214,18 @@ namespace HowToVibeCoder.Core
         private void PlayDoor()
         {
             var clip = GameAssetRegistry.Instance ? GameAssetRegistry.Instance.GetSfxAudio("door_slide") : null;
-            if (clip) _effects.PlayOneShot(clip, .7f);
+            if (!clip) return;
+            // The first cue is played before LateUpdate has applied the player's volume settings.
+            _effects.volume = SfxVolume;
+            _effects.PlayOneShot(clip, .7f);
+        }
+        private static float SfxVolume
+        {
+            get
+            {
+                var audio = StudioAudioSystem.Instance;
+                return audio ? audio.MasterVolume * audio.SfxVolume : .7f;
+            }
         }
         private void Hold(Behaviour component)
         {
@@ -267,34 +281,53 @@ namespace HowToVibeCoder.Core
             foreach (var entry in _renderers) if (entry.Key && entry.Key.enabled) entry.Key.enabled = false;
             Time.timeScale = 0;
             float dt = Mathf.Min(.1f, GameStateManager.UnscaledStep); _time += dt; _wait += dt;
-            var audio = StudioAudioSystem.Instance;
-            float volume = audio ? audio.MasterVolume * audio.SfxVolume : .7f;
+            float volume = SfxVolume;
             _effects.volume = volume;
             switch (_stage)
             {
                 case Stage.Closing:
-                    SetDoors(1 - Mathf.SmoothStep(0, 1, _time / 1.1f));
-                    if (_time < 1.1f) break;
+                    SetDoors(1 - Mathf.SmoothStep(0, 1, _time / CloseSeconds));
+                    if (_time < CloseSeconds) break;
                     SetDoors(0); _stage = Stage.Moving; _time = _wait = 0;
-                    _indicator.text = "↑  " + _nextFloor.ToString("00"); _motor.Play();
+                    _indicator.text = "↑  " + _nextFloor.ToString("00");
+                    _motor.volume = 0;
+                    if (_motorClip) _motor.Play();
                     _queued = true;
                     if (!GameSaveSystem.QueueTravelToFloor(_nextFloor)) { Abort(false); return; }
                     Time.timeScale = 0;
                     break;
                 case Stage.Moving:
-                    float envelope = Mathf.Min(Mathf.Clamp01(_time / .8f), Mathf.Clamp01((4 - _time) / .8f));
-                    _motor.volume = volume * .65f * Mathf.Max(.2f, envelope); _motor.pitch = 1 + .13f * envelope;
+                    // Keep the car travelling until the destination checkpoint is actually committed.
+                    float envelope = Mathf.SmoothStep(0, 1, _time / .6f);
+                    _motor.volume = volume * .65f * envelope; _motor.pitch = 1 + .13f * envelope;
                     _camera.transform.localPosition = new Vector3(Mathf.Sin(_time * 39) * .003f * envelope, 1.65f + Mathf.Sin(_time * 27) * .006f * envelope, -2.05f);
                     if (_wait > 20) { Abort(true); return; }
-                    if (_time >= 4 && _arrived) { _motor.Stop(); _stage = Stage.Opening; _time = 0; _indicator.text = _nextFloor.ToString("00"); PlayDoor(); }
+                    if (_time >= TravelSeconds && _arrived)
+                    {
+                        _stage = Stage.Leveling;
+                        _time = 0;
+                        _indicator.text = _nextFloor.ToString("00");
+                        _indicator.color = new Color(.62f, 1f, .84f);
+                        _camera.transform.localPosition = new Vector3(0, 1.65f, -2.05f);
+                    }
+                    break;
+                case Stage.Leveling:
+                    float brake = Mathf.SmoothStep(1, 0, _time / LevelSeconds);
+                    _motor.volume = volume * .65f * brake;
+                    _motor.pitch = 1 + .13f * brake;
+                    if (_time < LevelSeconds) break;
+                    _motor.Stop();
+                    _stage = Stage.Opening;
+                    _time = 0;
+                    PlayDoor();
                     break;
                 case Stage.Opening:
-                    SetDoors(Mathf.SmoothStep(0, 1, _time));
-                    if (_time >= 1) { _stage = Stage.Leaving; _time = 0; }
+                    SetDoors(Mathf.SmoothStep(0, 1, _time / OpenSeconds));
+                    if (_time >= OpenSeconds) { _stage = Stage.Leaving; _time = 0; }
                     break;
                 case Stage.Leaving:
-                    _camera.transform.localPosition = Vector3.Lerp(new Vector3(0, 1.65f, -2.05f), new Vector3(0, 1.65f, -7.2f), Mathf.SmoothStep(0, 1, _time / .8f));
-                    if (_time >= .8f) Finish();
+                    _camera.transform.localPosition = Vector3.Lerp(new Vector3(0, 1.65f, -2.05f), new Vector3(0, 1.65f, -7.2f), Mathf.SmoothStep(0, 1, _time / ExitSeconds));
+                    if (_time >= ExitSeconds) Finish();
                     break;
                 case Stage.Returning:
                     if ((_arrived && _time > .3f) || _wait > 20) FinishAbort();

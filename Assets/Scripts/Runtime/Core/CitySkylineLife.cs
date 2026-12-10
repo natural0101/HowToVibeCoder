@@ -7,23 +7,16 @@ using UnityEngine.SceneManagement;
 namespace HowToVibeCoder.Core
 {
     /// <summary>
-    /// Brings the Moscow-City twilight skyline outside Floor 1's panoramic windows to life:
-    /// - 600m x 600m twilight urban ground plane (y = -38m) with glowing warm amber avenue grid
-    ///   and reflective Moskva River strip (leaving the central building footprint open so the
-    ///   sub-floor Wardrobe Atelier at y = -40m is completely untouched).
-    /// - Clean dark matte rooftop caps (topY + 0.08m) + rooftop HVAC mechanical boxes + staggered
-    ///   blinking HDR red aviation warning beacons over every exterior skyscraper & crown.
-    /// - 72 gliding highway cars (warm-white headlight & crimson taillight light streaks) flowing
-    ///   in opposite directions along all 4 cleared avenue corridors below (y = -36.5m).
-    /// - 8 cruising night delivery drones / distant helicopters with red/green/white nav strobes,
-    ///   2 slow sweeping twilight rooftop searchlights, and soft drifting twilight haze layers.
-    /// Ultra-lightweight: shared meshes & materials, MaterialPropertyBlock pulsing, zero per-frame allocations.
+    /// Street traffic, low-flying couriers and rooftop signals outside the first-floor windows.
+    /// The ground leaves the wardrobe stage below the office unobstructed.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CitySkylineLife : MonoBehaviour
     {
         private const float GroundY = -38f;
-        private const float TrafficY = -35.9f;
+        // The deck centre is 0.16 m above ground and its top is another 0.06 m higher.
+        private const float TrafficY = GroundY + 0.16f + 0.06f;
+        private const float LobbyStreetY = -3.95f;
         private const float HalfExtent = 900f;
         private const float CoreCutoutHalf = 36f;
 
@@ -52,6 +45,7 @@ namespace HowToVibeCoder.Core
         private struct AerialCraft
         {
             public Transform Root;
+            public Transform Rotor;
             public MeshRenderer StrobeRenderer;
             public Vector3 Center;
             public float RadiusX;
@@ -129,6 +123,9 @@ namespace HowToVibeCoder.Core
         private Mesh _quadMesh;
         private Mesh _searchlightMesh;
         private Mesh _aerialCraftMesh;
+        private Mesh _sedanMesh;
+        private Mesh _trafficSilhouette;
+        private Mesh _lampPair;
         private Mesh _horizonOuterRingMesh;
         private Mesh _horizonInnerRingMesh;
         private Mesh _groundFadeSkirtMesh;
@@ -151,6 +148,7 @@ namespace HowToVibeCoder.Core
         private Material _lobbyHeadlightConeMat;
         private Material _lobbyHeadlightWashMat;
         private Material _carBodyMat;
+        private Material[] _sedanFinishes;
         private Material _droneHullMat;
         private Material _navRedMat;
         private Material _navGreenMat;
@@ -234,10 +232,11 @@ namespace HowToVibeCoder.Core
             CreateSharedMaterials();
             EnsureSkylineCameraClipRange();
 
+            var sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.InstanceID);
             BuildCityGroundAndRiver();
             BuildTwilightHorizonRing();
-            BuildRooftopCapsAndBeacons();
-            BuildSkyscraperMediaFacades();
+            BuildRooftopCapsAndBeacons(sceneRenderers);
+            BuildSkyscraperMediaFacades(sceneRenderers);
             BuildHighwayTraffic();
             BuildLobbyAvenueTraffic();
             BuildLobbySidewalkPedestrians();
@@ -271,7 +270,7 @@ namespace HowToVibeCoder.Core
                 float cycle = Mathf.Repeat(t * b.Speed + b.Phase, 1f);
                 // Crisp aviation strobe pulse: sharp peak around 0.5, dim ember otherwise
                 float dist = Mathf.Abs(cycle - 0.5f);
-                float flash = 1f - Mathf.SmoothStep(0.02f, 0.17f, dist);
+                float flash = 1f - SmoothRamp(0.02f, 0.17f, dist);
                 float coreGain = 0.45f + 5.8f * flash;
 
                 if (b.CoreRenderer != null)
@@ -315,46 +314,7 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < _crafts.Length; i++)
             {
                 ref readonly var c = ref _crafts[i];
-                float a = t * c.AngularSpeed + c.Phase;
-                Vector3 pos;
-                Vector3 vel;
-
-                if (c.FigureEight)
-                {
-                    float sinA = Mathf.Sin(a);
-                    float cosA = Mathf.Cos(a);
-                    float sin2A = Mathf.Sin(2f * a);
-                    float cos2A = Mathf.Cos(2f * a);
-                    pos = new Vector3(
-                        c.Center.x + sinA * c.RadiusX,
-                        c.Center.y + Mathf.Sin(a * 1.7f) * c.BobAmp,
-                        c.Center.z + sin2A * 0.5f * c.RadiusZ);
-                    vel = new Vector3(
-                        cosA * c.RadiusX * c.AngularSpeed,
-                        Mathf.Cos(a * 1.7f) * c.BobAmp * 1.7f * c.AngularSpeed,
-                        cos2A * c.RadiusZ * c.AngularSpeed);
-                }
-                else
-                {
-                    float cosA = Mathf.Cos(a);
-                    float sinA = Mathf.Sin(a);
-                    pos = new Vector3(
-                        c.Center.x + cosA * c.RadiusX,
-                        c.Center.y + Mathf.Sin(a * 2.1f) * c.BobAmp,
-                        c.Center.z + sinA * c.RadiusZ);
-                    vel = new Vector3(
-                        -sinA * c.RadiusX * c.AngularSpeed,
-                        Mathf.Cos(a * 2.1f) * c.BobAmp * 2.1f * c.AngularSpeed,
-                        cosA * c.RadiusZ * c.AngularSpeed);
-                }
-
-                c.Root.position = pos;
-                if (vel.sqrMagnitude > 0.001f)
-                {
-                    Quaternion heading = Quaternion.LookRotation(vel.normalized, Vector3.up);
-                    float bank = Mathf.Sin(a * 2f) * 8f;
-                    c.Root.rotation = heading * Quaternion.Euler(0f, 0f, bank);
-                }
+                SetCraftPose(in c, t);
 
                 if (c.StrobeRenderer != null)
                 {
@@ -410,7 +370,7 @@ namespace HowToVibeCoder.Core
                 lc.TravelZ += lc.Direction * lc.Speed * dt;
                 if (lc.TravelZ > lc.Span) lc.TravelZ -= lc.Span * 2f;
                 else if (lc.TravelZ < -lc.Span) lc.TravelZ += lc.Span * 2f;
-                lc.Root.position = new Vector3(lc.LaneX, -3.72f, lc.TravelZ);
+                lc.Root.position = new Vector3(lc.LaneX, LobbyStreetY, lc.TravelZ);
             }
 
             // 8. Walk night pedestrians along the west lobby sidewalk with subtle step bob & limb stride
@@ -448,11 +408,16 @@ namespace HowToVibeCoder.Core
             _quadMesh = ExtractBuiltinMesh(PrimitiveType.Quad);
             _searchlightMesh = BuildTaperedSearchlightMesh();
             _aerialCraftMesh = BuildAerodynamicCraftMesh();
+            _sedanMesh = BuildSedanMesh(out _trafficSilhouette);
+            _lampPair = BuildLampPair();
             _horizonOuterRingMesh = BuildHorizonRingMesh(490f, -44f, 185f, 64);
             _horizonInnerRingMesh = BuildHorizonRingMesh(265f, -42f, 96f, 64);
             _groundFadeSkirtMesh = BuildAnnulusMesh(135f, 540f, 64);
             _ownedAssets.Add(_searchlightMesh);
             _ownedAssets.Add(_aerialCraftMesh);
+            _ownedAssets.Add(_sedanMesh);
+            _ownedAssets.Add(_trafficSilhouette);
+            _ownedAssets.Add(_lampPair);
             _ownedAssets.Add(_horizonOuterRingMesh);
             _ownedAssets.Add(_horizonInnerRingMesh);
             _ownedAssets.Add(_groundFadeSkirtMesh);
@@ -603,6 +568,133 @@ namespace HowToVibeCoder.Core
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static Mesh BuildLampPair()
+        {
+            // Slightly raked lenses catch the high window view; the rear pair is mounted in reverse.
+            var vertices = new Vector3[8];
+            for (int side = 0; side < 2; side++)
+            {
+                float x = side == 0 ? -.57f : .57f;
+                int n = side * 4;
+                vertices[n] = new Vector3(x - .18f, -.06f, .04f);
+                vertices[n + 1] = new Vector3(x + .18f, -.06f, .04f);
+                vertices[n + 2] = new Vector3(x + .15f, .06f, .025f);
+                vertices[n + 3] = new Vector3(x - .15f, .06f, .025f);
+            }
+            var mesh = new Mesh { name = "SedanLampPair", vertices = vertices };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 };
+            mesh.RecalculateNormals();
+            return mesh;
+        }
+
+        private static Mesh BuildSedanMesh(out Mesh trafficSilhouette)
+        {
+            // Rear deck, sloping rear glass, cabin, windscreen and bonnet. +Z is forward.
+            var sections = new (float z, float width, float roofWidth, float belt, float top)[]
+            {
+                (-2.08f, .74f, .65f, .47f, .53f), (-1.88f, .83f, .73f, .54f, .66f),
+                (-1.45f, .85f, .72f, .56f, .69f), (-.95f, .86f, .62f, .58f, 1.15f),
+                (  .26f, .86f, .61f, .58f, 1.18f), ( .95f, .85f, .73f, .56f, .70f),
+                ( 1.83f, .82f, .72f, .51f, .60f), (2.08f, .75f, .68f, .43f, .50f)
+            };
+            var vertices = new List<Vector3>();
+            var paint = new List<int>();
+            var glass = new List<int>();
+            var tyres = new List<int>();
+            void Quad(List<int> surface, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int n = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+                surface.Add(n); surface.Add(n + 1); surface.Add(n + 2);
+                surface.Add(n); surface.Add(n + 2); surface.Add(n + 3);
+            }
+
+            Vector3[] previous = null;
+            for (int i = 0; i < sections.Length; i++)
+            {
+                var s = sections[i];
+                var ring = new[]
+                {
+                    new Vector3(-s.width * .91f, .20f, s.z), new Vector3(-s.width, s.belt, s.z),
+                    new Vector3(-s.roofWidth, s.top, s.z), new Vector3(s.roofWidth, s.top, s.z),
+                    new Vector3(s.width, s.belt, s.z), new Vector3(s.width * .91f, .20f, s.z)
+                };
+                if (previous != null)
+                {
+                    for (int edge = 0; edge < ring.Length; edge++)
+                    {
+                        int next = (edge + 1) % ring.Length;
+                        bool glazed = i >= 3 && i <= 5 && (edge == 1 || edge == 3 || (edge == 2 && i != 4));
+                        if (i == 4 && (edge == 1 || edge == 3))
+                        {
+                            // A narrow body-coloured pillar separates the side windows without an overlay.
+                            Vector3 a = Vector3.Lerp(previous[edge], ring[edge], .51f);
+                            Vector3 b = Vector3.Lerp(previous[next], ring[next], .51f);
+                            Vector3 c = Vector3.Lerp(previous[edge], ring[edge], .58f);
+                            Vector3 d = Vector3.Lerp(previous[next], ring[next], .58f);
+                            Quad(glass, previous[edge], a, b, previous[next]);
+                            Quad(paint, a, c, d, b);
+                            Quad(glass, c, ring[edge], ring[next], d);
+                        }
+                        else Quad(glazed ? glass : paint, previous[edge], ring[edge], ring[next], previous[next]);
+                    }
+                }
+                if (i == 0 || i == sections.Length - 1)
+                {
+                    // Front and rear bumper faces point in opposite directions.
+                    if (i == 0)
+                    {
+                        Quad(paint, ring[0], ring[1], ring[4], ring[5]);
+                        Quad(paint, ring[1], ring[2], ring[3], ring[4]);
+                    }
+                    else
+                    {
+                        Quad(paint, ring[5], ring[4], ring[1], ring[0]);
+                        Quad(paint, ring[4], ring[3], ring[2], ring[1]);
+                    }
+                }
+                previous = ring;
+            }
+
+            // At avenue distance the silhouette and lamps read; glass and tyres need no extra draw.
+            var silhouetteFaces = new List<int>(paint);
+            silhouetteFaces.AddRange(glass);
+            trafficSilhouette = new Mesh { name = "AvenueSedanSilhouette" };
+            trafficSilhouette.SetVertices(vertices);
+            trafficSilhouette.SetTriangles(silhouetteFaces, 0);
+            trafficSilhouette.RecalculateNormals();
+
+            // Near the lobby the exposed wheel faces sit proud of the rocker, tangent to the street.
+            foreach (float axle in new[] { -1.32f, 1.30f })
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 hub = new Vector3(side * .862f, .30f, axle);
+                    for (int spoke = 0; spoke < 12; spoke++)
+                    {
+                        float a = side * spoke * Mathf.PI / 6f;
+                        float b = side * (spoke + 1) * Mathf.PI / 6f;
+                        Vector3 edgeA = hub + new Vector3(0f, Mathf.Cos(a), Mathf.Sin(a)) * .30f;
+                        Vector3 edgeB = hub + new Vector3(0f, Mathf.Cos(b), Mathf.Sin(b)) * .30f;
+                        Vector3 inward = Vector3.left * (side * .14f);
+                        Quad(tyres, edgeA, edgeA + inward, edgeB + inward, edgeB);
+                        Vector3 rimA = Vector3.Lerp(hub, edgeA, .54f);
+                        Vector3 rimB = Vector3.Lerp(hub, edgeB, .54f);
+                        Quad(tyres, rimA, edgeA, edgeB, rimB);
+                        int n = vertices.Count;
+                        vertices.Add(hub); vertices.Add(rimA); vertices.Add(rimB);
+                        paint.Add(n); paint.Add(n + 1); paint.Add(n + 2);
+                    }
+                }
+
+            var mesh = new Mesh { name = "LobbySedan", subMeshCount = 3 };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(paint, 0);
+            mesh.SetTriangles(glass, 1);
+            mesh.SetTriangles(tyres, 2);
+            mesh.RecalculateNormals();
             return mesh;
         }
 
@@ -767,7 +859,7 @@ namespace HowToVibeCoder.Core
             _taillightWashMat.name = "TrafficTaillightRoadWash";
 
             // Bright crisp street-level headlights & volumetric headlight cones for LobbyAvenuePassingCars
-            _lobbyHeadlightMat = Track(CreateUnlitHdrMaterial(new Color(9.2f, 8.3f, 6.4f, 1f)));
+            _lobbyHeadlightMat = Track(CreateUnlitHdrMaterial(new Color(3.8f, 3.4f, 2.8f, 1f)));
             _lobbyHeadlightMat.name = "LobbyStreetHeadlightHDR";
 
             _lobbyHeadlightConeMat = Track(CreateAdditiveTexturedMaterial(beamTex, new Color(2.9f, 2.55f, 1.85f, 0.46f), 2987));
@@ -777,8 +869,11 @@ namespace HowToVibeCoder.Core
             _lobbyHeadlightWashMat.name = "LobbyStreetHeadlightRoadWash";
 
             _carBodyMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(
-                new Color32(14, 16, 24, 255), 0.48f, 0.64f));
+                new Color32(43, 58, 72, 255), 0.45f, 0.70f));
             _carBodyMat.name = "TrafficCarChassis";
+            _sedanFinishes = new[] { _carBodyMat,
+                Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(18, 38, 51, 255), .28f, .90f)),
+                Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(19, 20, 23, 255), .01f, .18f)) };
 
             // Night sidewalk pedestrian coats + warm scarf/bag accents
             _pedCoatCharcoalMat = Track(RuntimeModelLoader.CreateUrpLitMaterial(new Color32(28, 31, 38, 255), 0.04f, 0.18f));
@@ -856,18 +951,9 @@ namespace HowToVibeCoder.Core
 
         private static Material CreateTransparentTexturedMaterial(Texture2D tex, Color tint, int queue)
         {
-            Shader sh = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? RuntimeModelLoader.UrpParticleShader;
-            var mat = new Material(sh);
-            mat.color = tint;
-            if (tex != null)
-            {
-                mat.mainTexture = tex;
-                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
-                if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", tex);
-            }
-            if (mat.HasProperty(BaseColorId)) mat.SetColor(BaseColorId, tint);
-            if (mat.HasProperty(ColorId)) mat.SetColor(ColorId, tint);
-            mat.renderQueue = Mathf.Max(3000, queue);
+            var mat = CreateAdditiveTexturedMaterial(tex, tint, queue);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             return mat;
         }
 
@@ -984,6 +1070,12 @@ namespace HowToVibeCoder.Core
             return tex;
         }
 
+        // Unity's SmoothStep interpolates two values; these effects need thresholds in UV/phase space.
+        private static float SmoothRamp(float start, float end, float value)
+        {
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, value));
+        }
+
         private static Texture2D GenerateHorizonHazeTexture(bool isOuter)
         {
             const int W = 256;
@@ -1028,22 +1120,21 @@ namespace HowToVibeCoder.Core
                         sunGlow * 0.5f);
 
                     Color col = v < 0.28f
-                        ? Color.Lerp(lowerMist, duskHorizon, Mathf.SmoothStep(0f, 0.28f, v))
-                        : Color.Lerp(duskHorizon, upperIndigo, Mathf.SmoothStep(0.28f, 0.88f, v));
+                        ? Color.Lerp(lowerMist, duskHorizon, SmoothRamp(0f, 0.28f, v))
+                        : Color.Lerp(duskHorizon, upperIndigo, SmoothRamp(0.28f, 0.88f, v));
 
                     float alpha;
                     if (isOuter)
                     {
                         // Seamless atmospheric horizon mist dissolving the ground-to-sky line
-                        float upperFade = 1f - Mathf.SmoothStep(0.18f, 0.92f, v);
-                        alpha = Mathf.Clamp01(Mathf.Pow(upperFade, 1.55f));
-                        if (v < 0.16f) alpha = Mathf.Lerp(0.96f, 0.90f, v / 0.16f);
+                        float upperFade = 1f - SmoothRamp(0.12f, 0.92f, v);
+                        alpha = 0.96f * Mathf.Pow(upperFade, 1.55f);
                     }
                     else
                     {
                         // Inner mid-distance atmospheric haze ribbon (soft peak around horizon, fades cleanly both ways)
-                        float rise = Mathf.SmoothStep(0.02f, 0.22f, v);
-                        float fall = Mathf.Pow(1f - Mathf.SmoothStep(0.22f, 0.90f, v), 1.8f);
+                        float rise = SmoothRamp(0.02f, 0.22f, v);
+                        float fall = Mathf.Pow(1f - SmoothRamp(0.22f, 0.90f, v), 1.8f);
                         alpha = rise * fall * (0.26f + 0.14f * sunGlow);
                     }
 
@@ -1078,7 +1169,7 @@ namespace HowToVibeCoder.Core
             for (int y = 0; y < H; y++)
             {
                 float v = y / (float)(H - 1); // 0 = innerR (415m), 1 = outerR (940m)
-                float alpha = Mathf.Pow(Mathf.SmoothStep(0.0f, 0.82f, v), 1.45f);
+                float alpha = Mathf.Pow(SmoothRamp(0f, 0.92f, v), 1.45f);
                 for (int x = 0; x < W; x++)
                 {
                     float u = x / (float)W;
@@ -1119,7 +1210,7 @@ namespace HowToVibeCoder.Core
             {
                 float v = y / (float)(S - 1);
                 // Bright near projector, softly fading out into upper twilight sky
-                float yFade = Mathf.SmoothStep(0f, 0.06f, v) * Mathf.Pow(1f - v, 1.55f);
+                float yFade = SmoothRamp(0f, 0.06f, v) * Mathf.Pow(1f - v, 1.55f);
                 for (int x = 0; x < S; x++)
                 {
                     float u = (x / (float)(S - 1)) * 2f - 1f;
@@ -1167,17 +1258,14 @@ namespace HowToVibeCoder.Core
             var groundRoot = new GameObject("CityGroundAndRiver").transform;
             groundRoot.SetParent(_lifeRoot, false);
 
-            // 4 seamless outer slabs forming a 600m x 600m city plane at y = -38f
-            // with a clean [-36, +36] core opening so CharacterWardrobeStage (at y = -40) is untouched.
-            float outerBand = HalfExtent - CoreCutoutHalf; // 264m
-            float outerCenter = CoreCutoutHalf + outerBand * 0.5f; // 168m
-            float totalSpan = HalfExtent * 2f; // 600m
-            float coreSpan = CoreCutoutHalf * 2f; // 72m
-
-            CreateGroundSlab(groundRoot, "CityGround_North", new Vector3(0f, GroundY - 0.2f, -outerCenter), new Vector3(totalSpan, 0.4f, outerBand));
-            CreateGroundSlab(groundRoot, "CityGround_South", new Vector3(0f, GroundY - 0.2f, outerCenter), new Vector3(totalSpan, 0.4f, outerBand));
-            CreateGroundSlab(groundRoot, "CityGround_West", new Vector3(-outerCenter, GroundY - 0.2f, 0f), new Vector3(outerBand, 0.4f, coreSpan));
-            CreateGroundSlab(groundRoot, "CityGround_East", new Vector3(outerCenter, GroundY - 0.2f, 0f), new Vector3(outerBand, 0.4f, coreSpan));
+            float outerBand = HalfExtent - CoreCutoutHalf;
+            float outerCenter = CoreCutoutHalf + outerBand * 0.5f;
+            float totalSpan = HalfExtent * 2f;
+            float coreSpan = CoreCutoutHalf * 2f;
+            CreateGroundPatch(groundRoot, "CityGround_North", 0f, -outerCenter, totalSpan, outerBand);
+            CreateGroundPatch(groundRoot, "CityGround_South", 0f, outerCenter, totalSpan, outerBand);
+            CreateGroundPatch(groundRoot, "CityGround_West", -outerCenter, 0f, outerBand, coreSpan);
+            CreateGroundPatch(groundRoot, "CityGround_East", outerCenter, 0f, outerBand, coreSpan);
 
             // Cleared 4-avenue highway decks & warm sodium streetlight curb lines at ±56m (matching Floor1SceneBuilder ClearAvenue)
             float roadY = GroundY + 0.16f;
@@ -1252,18 +1340,19 @@ namespace HowToVibeCoder.Core
                 new Vector3(0f, GroundY + 0.35f, 0f), Quaternion.identity, Vector3.one, _groundFadeSkirtMat);
         }
 
-        private void CreateGroundSlab(Transform parent, string name, Vector3 pos, Vector3 size)
+        private void CreateGroundPatch(Transform parent, string name, float x, float z, float width, float depth)
         {
-            var r = CreateVisualMesh(parent, name, _cubeMesh, pos, Quaternion.identity, size, _groundMat);
-            // Uniform world-space grid tiling (~1 tile per 24m) via MaterialPropertyBlock
-            var mpb = new MaterialPropertyBlock();
-            Vector4 st = new Vector4(size.x / 24f, size.z / 24f, 0f, 0f);
-            mpb.SetVector("_BaseMap_ST", st);
-            mpb.SetVector("_EmissionMap_ST", st);
-            r.SetPropertyBlock(mpb);
+            var r = CreateVisualMesh(parent, name, _quadMesh, new Vector3(x, GroundY, z),
+                Quaternion.Euler(90f, 0f, 0f), new Vector3(width, depth, 1f), _groundMat);
+            // Share the UV origin across all four patches; no seams or exposed box edges.
+            Vector4 st = new Vector4(width, depth, x - width * .5f, z - depth * .5f) / 24f;
+            _mpb.Clear();
+            _mpb.SetVector("_BaseMap_ST", st);
+            _mpb.SetVector("_EmissionMap_ST", st);
+            r.SetPropertyBlock(_mpb);
         }
 
-        private void BuildRooftopCapsAndBeacons()
+        private void BuildRooftopCapsAndBeacons(MeshRenderer[] allRenderers)
         {
             var roofRoot = new GameObject("SkyscraperRooftopsAndBeacons").transform;
             roofRoot.SetParent(_lifeRoot, false);
@@ -1272,11 +1361,10 @@ namespace HowToVibeCoder.Core
             var existingBeaconPositions = new List<Vector2>(64);
 
             // Collect existing AviationBeacon positions so we don't duplicate on the exact same mast
-            var allRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             for (int i = 0; i < allRenderers.Length; i++)
             {
                 var r = allRenderers[i];
-                if (r == null || r.transform.IsChildOf(_lifeRoot)) continue;
+                if (r == null || r.gameObject.scene != gameObject.scene) continue;
                 if (r.name.IndexOf("AviationBeacon", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Vector3 p = r.transform.position;
@@ -1287,36 +1375,49 @@ namespace HowToVibeCoder.Core
             var rng = new System.Random(202607);
             int cappedCount = 0;
 
+            void AddBeacon(Vector3 bulbPos, float scale)
+            {
+                var core = CreateVisualMesh(roofRoot, $"SkylineBeaconCore_{beacons.Count}", _sphereMesh,
+                    bulbPos, Quaternion.identity, Vector3.one * (.22f * scale), _beaconCoreMat);
+                var halo = CreateVisualMesh(roofRoot, $"SkylineBeaconHalo_{beacons.Count}", _sphereMesh,
+                    bulbPos, Quaternion.identity, Vector3.one * (.52f * scale), _beaconHaloMat);
+                beacons.Add(new BeaconEntry
+                {
+                    CoreRenderer = core,
+                    HaloRenderer = halo,
+                    Phase = (float)rng.NextDouble(),
+                    Speed = .48f + .28f * (float)rng.NextDouble()
+                });
+            }
+
             for (int i = 0; i < allRenderers.Length; i++)
             {
                 var r = allRenderers[i];
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
-                if (r.transform.IsChildOf(_lifeRoot)) continue;
-
+                if (r == null || r.gameObject.scene != gameObject.scene) continue;
+                // Only cap the rectangular sections emitted by the scene builders. An imported
+                // glazed spire already has its own crown; its world bounds are not a roof outline.
                 string nm = r.name;
-                if (nm.IndexOf("Mast", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Beacon", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Podium", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Spandrel", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Mezzanine", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Balustrade", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Handrail", StringComparison.OrdinalIgnoreCase) >= 0)
+                var parent = r.transform.parent;
+                if (!parent) continue;
+                // This imported tower has one mesh, ending in a centred antenna. Sleeve its
+                // existing tip with a lamp instead of placing a generic box roof across the spire.
+                if (nm == "f1_skyline_glass_tower" || parent.name == "f1_skyline_glass_tower")
                 {
+                    Bounds spire = r.localBounds;
+                    AddBeacon(r.transform.TransformPoint(new Vector3(spire.center.x, spire.max.y, spire.center.z)), 2.4f);
                     continue;
                 }
-
-                Bounds b = r.bounds;
-                Vector3 center = b.center;
-                bool outsideFootprint = Mathf.Abs(center.x) > 46f || Mathf.Abs(center.z) > 26f;
-                bool strictlyExterior = Mathf.Abs(center.x) > 44f || Mathf.Abs(center.z) > 44f;
-
-                bool isTallTower = outsideFootprint && b.size.y > 12f;
-                bool isCrown = strictlyExterior && nm.IndexOf("Crown", StringComparison.OrdinalIgnoreCase) >= 0;
-                bool isTwistingTop = strictlyExterior && nm.Equals("TwistingTowerFloor", StringComparison.OrdinalIgnoreCase) && center.y > 27f;
-
-                if (!isTallTower && !isCrown && !isTwistingTop) continue;
+                bool isCrown = nm == "Crown" || nm == "FederationCrown";
+                bool isTwistingTop = nm == "TwistingTowerFloor" && r.bounds.center.y > 27f;
+                bool isLobbyTower = nm.StartsWith("LobbyCityTower_", StringComparison.Ordinal);
+                if (!isCrown && !isTwistingTop && !isLobbyTower) continue;
+                bool cityGeometry = isLobbyTower ? parent.name == "LobbyNightCityBackdrop"
+                    : parent.name.EndsWith("_Skyline", StringComparison.Ordinal);
+                if (!cityGeometry) continue;
 
                 Transform tr = r.transform;
+                Bounds b = r.bounds;
+                Vector3 center = b.center;
                 Vector3 lossy = tr.lossyScale;
                 float footprintX = Mathf.Max(1.2f, Mathf.Abs(lossy.x));
                 float footprintZ = Mathf.Max(1.2f, Mathf.Abs(lossy.z));
@@ -1357,8 +1458,7 @@ namespace HowToVibeCoder.Core
                 }
 
                 // Mount blinking red aviation beacons on crowns, twisting tower top, and tall towers without one nearby
-                bool wantsBeacon = isCrown || isTwistingTop || (isTallTower && topY > 4f);
-                if (!wantsBeacon) continue;
+                if (topY <= 4f) continue;
 
                 bool hasNearbyBeacon = false;
                 for (int k = 0; k < existingBeaconPositions.Count; k++)
@@ -1373,7 +1473,7 @@ namespace HowToVibeCoder.Core
                     }
                 }
 
-                if (!hasNearbyBeacon || isTwistingTop)
+                if (!hasNearbyBeacon)
                 {
                     float mastH = isTwistingTop ? 3.2f : (1.5f + 1.4f * (float)rng.NextDouble());
                     Vector3 mastBase = new Vector3(center.x, topY + 0.16f, center.z);
@@ -1381,19 +1481,7 @@ namespace HowToVibeCoder.Core
                         mastBase + Vector3.up * (mastH * 0.5f), Quaternion.identity,
                         new Vector3(0.11f, mastH, 0.11f), _mastMat);
 
-                    Vector3 bulbPos = mastBase + Vector3.up * (mastH + 0.14f);
-                    var core = CreateVisualMesh(roofRoot, $"SkylineBeaconCore_{beacons.Count}", _sphereMesh,
-                        bulbPos, Quaternion.identity, Vector3.one * 0.22f, _beaconCoreMat);
-                    var halo = CreateVisualMesh(roofRoot, $"SkylineBeaconHalo_{beacons.Count}", _sphereMesh,
-                        bulbPos, Quaternion.identity, Vector3.one * 0.52f, _beaconHaloMat);
-
-                    beacons.Add(new BeaconEntry
-                    {
-                        CoreRenderer = core,
-                        HaloRenderer = halo,
-                        Phase = (float)rng.NextDouble(),
-                        Speed = 0.48f + 0.28f * (float)rng.NextDouble()
-                    });
+                    AddBeacon(mastBase + Vector3.up * (mastH + .14f), 1f);
                     existingBeaconPositions.Add(new Vector2(center.x, center.z));
                 }
             }
@@ -1401,15 +1489,13 @@ namespace HowToVibeCoder.Core
             _beacons = beacons.ToArray();
         }
 
-        private void BuildSkyscraperMediaFacades()
+        private void BuildSkyscraperMediaFacades(MeshRenderer[] allRenderers)
         {
             var mediaRoot = new GameObject("SkyscraperMediaFacades").transform;
             mediaRoot.SetParent(_lifeRoot, false);
 
-            // Attach sleek 2026 Moscow-City animated architectural LED cornice/media strips DIRECTLY
-            // onto real exterior skyscraper faces (NEVER floating in mid-air!).
+            // These flat strips fit the orthogonal office facades, not the sculpted glass spires.
             var panels = new List<MediaFacadePanel>(32);
-            var allRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             var rng = new System.Random(202612);
 
             Color[] paletteA =
@@ -1430,14 +1516,7 @@ namespace HowToVibeCoder.Core
             for (int i = 0; i < allRenderers.Length && panels.Count < 22; i++)
             {
                 var r = allRenderers[i];
-                if (r == null || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(_lifeRoot)) continue;
-                string nm = r.name;
-                if (nm.IndexOf("Mast", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Beacon", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Crown", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Lobby", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    nm.IndexOf("Twisting", StringComparison.OrdinalIgnoreCase) >= 0)
-                    continue;
+                if (r == null || r.gameObject.scene != gameObject.scene || r.name != "OfficeTower") continue;
 
                 Bounds b = r.bounds;
                 Vector3 c = b.center;
@@ -1447,7 +1526,7 @@ namespace HowToVibeCoder.Core
 
                 // Mount a crisp horizontal architectural crown/facade band flush on the side facing the office (0,0,0)
                 bool faceAlongX = Mathf.Abs(c.x) >= Mathf.Abs(c.z);
-                float bandY = Mathf.Clamp(c.y + b.size.y * 0.22f, 4f, b.max.y - 1.5f);
+                float bandY = b.max.y - 1.5f;
                 Vector3 pos;
                 Vector3 scale;
                 if (faceAlongX)
@@ -1485,17 +1564,16 @@ namespace HowToVibeCoder.Core
             var avenueRoot = new GameObject("LobbyAvenuePassingCars").transform;
             avenueRoot.SetParent(_lifeRoot, false);
 
-            // 6 sleek low-profile night cars gliding along the outer avenue beyond the lobby plaza (X = -27.5 & -31.0, Y = -3.72)
-            // Initial Z positions ensure 2 passing cars (northbound & southbound) are clearly visible outside the lobby glass on frame 0
+            // Same-lane cars keep their headway, including across the hidden ends of the route.
             const float span = 44f;
             var carSpecs = new (float laneX, float startZ, float dir, float speed)[]
             {
                 (-27.5f, -36.0f,  1f, 13.5f),
-                (-31.0f, -20.5f, -1f, 16.3f),
-                (-27.5f,  -5.5f,  1f, 19.1f),
-                (-31.0f,   4.8f, -1f, 13.5f),
-                (-27.5f,  19.5f,  1f, 16.3f),
-                (-31.0f,  34.0f, -1f, 19.1f),
+                (-30.3f, -20.5f, -1f, 15.0f),
+                (-27.5f,  -5.5f,  1f, 13.5f),
+                (-30.3f,   4.8f, -1f, 15.0f),
+                (-27.5f,  19.5f,  1f, 13.5f),
+                (-30.3f,  34.0f, -1f, 15.0f),
             };
             _lobbyCars = new LobbyStreetCar[carSpecs.Length];
 
@@ -1504,31 +1582,25 @@ namespace HowToVibeCoder.Core
                 var sp = carSpecs[i];
                 var carGo = new GameObject($"LobbyStreetCar_{i}");
                 carGo.transform.SetParent(avenueRoot, false);
-                carGo.transform.position = new Vector3(sp.laneX, -3.72f, sp.startZ);
+                carGo.transform.position = new Vector3(sp.laneX, LobbyStreetY, sp.startZ);
                 carGo.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0f, sp.dir), Vector3.up);
 
-                // Sleek low-poly night sedan silhouette + bright HDR dual headlights, volumetric cones & crisp taillight bar
-                CreateVisualMesh(carGo.transform, "Chassis", _cubeMesh,
-                    new Vector3(0f, 0.24f, 0f), Quaternion.identity, new Vector3(1.66f, 0.44f, 4.18f), _carBodyMat);
-                CreateVisualMesh(carGo.transform, "Cabin", _cubeMesh,
-                    new Vector3(0f, 0.62f, -0.25f), Quaternion.identity, new Vector3(1.38f, 0.36f, 2.08f), _carBodyMat);
-                CreateVisualMesh(carGo.transform, "HeadlightL", _cubeMesh,
-                    new Vector3(-0.58f, 0.31f, 2.11f), Quaternion.identity, new Vector3(0.38f, 0.14f, 0.16f), _lobbyHeadlightMat);
-                CreateVisualMesh(carGo.transform, "HeadlightR", _cubeMesh,
-                    new Vector3( 0.58f, 0.31f, 2.11f), Quaternion.identity, new Vector3(0.38f, 0.14f, 0.16f), _lobbyHeadlightMat);
+                var body = CreateVisualMesh(carGo.transform, "Chassis", _sedanMesh,
+                    Vector3.zero, Quaternion.identity, Vector3.one, _carBodyMat);
+                body.sharedMaterials = _sedanFinishes;
+                CreateVisualMesh(carGo.transform, "Headlights", _lampPair,
+                    new Vector3(0f, .43f, 2.08f), Quaternion.identity, Vector3.one, _lobbyHeadlightMat);
                 // Volumetric forward headlight cones tilted slightly down onto the night avenue
                 CreateVisualMesh(carGo.transform, "HeadlightConeL", _searchlightMesh,
-                    new Vector3(-0.58f, 0.31f, 2.16f), Quaternion.Euler(95f, -2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
+                    new Vector3(-0.57f, 0.43f, 2.12f), Quaternion.Euler(94f, -2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
                 CreateVisualMesh(carGo.transform, "HeadlightConeR", _searchlightMesh,
-                    new Vector3( 0.58f, 0.31f, 2.16f), Quaternion.Euler(95f,  2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
-                CreateVisualMesh(carGo.transform, "TaillightL", _cubeMesh,
-                    new Vector3(-0.56f, 0.34f, -2.11f), Quaternion.identity, new Vector3(0.42f, 0.11f, 0.14f), _taillightMat);
-                CreateVisualMesh(carGo.transform, "TaillightR", _cubeMesh,
-                    new Vector3( 0.56f, 0.34f, -2.11f), Quaternion.identity, new Vector3(0.42f, 0.11f, 0.14f), _taillightMat);
+                    new Vector3( 0.57f, 0.43f, 2.12f), Quaternion.Euler(94f,  2.5f, 0f), new Vector3(0.17f, 0.058f, 0.17f), _lobbyHeadlightConeMat);
+                CreateVisualMesh(carGo.transform, "Taillights", _lampPair,
+                    new Vector3(0f, .46f, -2.08f), Quaternion.Euler(0f, 180f, 0f), Vector3.one, _taillightMat);
                 CreateVisualMesh(carGo.transform, "HeadWash", _quadMesh,
-                    new Vector3(0f, -0.14f, 4.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.6f, 6.8f, 1f), _lobbyHeadlightWashMat);
+                    new Vector3(0f, .025f, 4.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(3.6f, 6.8f, 1f), _lobbyHeadlightWashMat);
                 CreateVisualMesh(carGo.transform, "TailWash", _quadMesh,
-                    new Vector3(0f, -0.14f, -3.4f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.6f, 3.8f, 1f), _taillightWashMat);
+                    new Vector3(0f, .025f, -3.4f), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.6f, 3.8f, 1f), _taillightWashMat);
 
                 _lobbyCars[i] = new LobbyStreetCar
                 {
@@ -1676,21 +1748,18 @@ namespace HowToVibeCoder.Core
                 bool isPrimeWindowAvenue = (c == 0 || c == 2); // North (Z=-56) & West (X=-56) panoramic views
                 float centerCoord = corridorCenters[c];
 
-                float streakW = isPrimeWindowAvenue ? 1.48f : 1.24f;
-                float streakH = isPrimeWindowAvenue ? 0.34f : 0.28f;
-                float headLen = isPrimeWindowAvenue ? 3.40f : 2.55f;
-                float tailLen = isPrimeWindowAvenue ? 3.85f : 2.85f;
                 float washW = isPrimeWindowAvenue ? 3.60f : 2.80f;
                 float washLen = isPrimeWindowAvenue ? 6.40f : 4.80f;
 
                 for (int k = 0; k < carsPerCorridor; k++)
                 {
                     float dir = (k % 2 == 0) ? 1f : -1f;
-                    float laneOffset = dir * (1.35f + (k % 4 >= 2 ? 1.20f : 0f));
+                    bool outerLane = k % 4 >= 2;
+                    float laneOffset = dir * (outerLane ? 2.82f : 0.92f);
                     float laneCoord = centerCoord + laneOffset;
                     float startTravel = -corridorSpan + (k / (float)carsPerCorridor) * (corridorSpan * 2f)
                         + (float)(rng.NextDouble() * 10.0 - 5.0);
-                    float speed = 16f + (float)rng.NextDouble() * 15f;
+                    float speed = (outerLane ? 17f : 22f) + c;
 
                     var carGo = new GameObject($"Car_{c}_{k}");
                     carGo.transform.SetParent(trafficRoot, false);
@@ -1700,23 +1769,18 @@ namespace HowToVibeCoder.Core
                         ? new Vector3(startTravel, TrafficY, laneCoord)
                         : new Vector3(laneCoord, TrafficY, startTravel);
 
-                    // Sleek dark chassis
-                    CreateVisualMesh(carGo.transform, "Chassis", _cubeMesh,
-                        Vector3.zero, Quaternion.identity, new Vector3(1.25f, 0.44f, 2.7f), _carBodyMat);
-
-                    // Luminous elongated warm-white headlight streak (+Z front)
-                    CreateVisualMesh(carGo.transform, "Headlights", _cubeMesh,
-                        new Vector3(0f, 0.12f, 2.25f), Quaternion.identity, new Vector3(streakW, streakH, headLen), _headlightMat);
-
-                    // Luminous elongated ruby-red taillight streak (-Z rear)
-                    CreateVisualMesh(carGo.transform, "Taillights", _cubeMesh,
-                        new Vector3(0f, 0.12f, -2.45f), Quaternion.identity, new Vector3(streakW, streakH, tailLen), _taillightMat);
+                    CreateVisualMesh(carGo.transform, "Chassis", _trafficSilhouette,
+                        Vector3.zero, Quaternion.identity, Vector3.one, _carBodyMat);
+                    CreateVisualMesh(carGo.transform, "Headlights", _lampPair,
+                        new Vector3(0f, .43f, 2.08f), Quaternion.identity, Vector3.one, _headlightMat);
+                    CreateVisualMesh(carGo.transform, "Taillights", _lampPair,
+                        new Vector3(0f, .46f, -2.08f), Quaternion.Euler(0f, 180f, 0f), Vector3.one, _taillightMat);
 
                     // Soft additive road-surface light wash for clear night-traffic visibility from Floor 1 windows
                     CreateVisualMesh(carGo.transform, "HeadlightRoadWash", _quadMesh,
-                        new Vector3(0f, -0.35f, 3.1f), Quaternion.Euler(90f, 0f, 0f), new Vector3(washW, washLen, 1f), _headlightWashMat);
+                        new Vector3(0f, .025f, 4.1f), Quaternion.Euler(90f, 0f, 0f), new Vector3(washW, washLen, 1f), _headlightWashMat);
                     CreateVisualMesh(carGo.transform, "TaillightRoadWash", _quadMesh,
-                        new Vector3(0f, -0.35f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(washW, washLen, 1f), _taillightWashMat);
+                        new Vector3(0f, .025f, -3.2f), Quaternion.Euler(90f, 0f, 0f), new Vector3(washW, washLen * .65f, 1f), _taillightWashMat);
 
                     _cars[idx++] = new TrafficCar
                     {
@@ -1732,6 +1796,58 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static void SetCraftPose(in AerialCraft c, float t)
+        {
+            float a = t * c.AngularSpeed + c.Phase;
+            Vector3 pos;
+            Vector3 vel;
+
+            if (c.FigureEight)
+            {
+                float sinA = Mathf.Sin(a);
+                float cosA = Mathf.Cos(a);
+                float sin2A = Mathf.Sin(2f * a);
+                float cos2A = Mathf.Cos(2f * a);
+                pos = new Vector3(
+                    c.Center.x + sinA * c.RadiusX,
+                    c.Center.y + Mathf.Sin(a * 1.7f) * c.BobAmp,
+                    c.Center.z + sin2A * 0.5f * c.RadiusZ);
+                vel = new Vector3(
+                    cosA * c.RadiusX * c.AngularSpeed,
+                    Mathf.Cos(a * 1.7f) * c.BobAmp * 1.7f * c.AngularSpeed,
+                    cos2A * c.RadiusZ * c.AngularSpeed);
+            }
+            else
+            {
+                float cosA = Mathf.Cos(a);
+                float sinA = Mathf.Sin(a);
+                pos = new Vector3(
+                    c.Center.x + cosA * c.RadiusX,
+                    c.Center.y + Mathf.Sin(a * 2.1f) * c.BobAmp,
+                    c.Center.z + sinA * c.RadiusZ);
+                vel = new Vector3(
+                    -sinA * c.RadiusX * c.AngularSpeed,
+                    Mathf.Cos(a * 2.1f) * c.BobAmp * 2.1f * c.AngularSpeed,
+                    cosA * c.RadiusZ * c.AngularSpeed);
+            }
+
+            c.Root.position = pos;
+            c.Rotor.localRotation = Quaternion.Euler(0f, Mathf.Repeat(t * 430f + c.Phase * Mathf.Rad2Deg, 360f), 0f);
+            if (vel.sqrMagnitude > 0.001f)
+            {
+                Quaternion heading = Quaternion.LookRotation(vel.normalized, Vector3.up);
+                // Lean into the turn (opposite banks on the two lobes of the courier route).
+                Vector3 offset = pos - c.Center;
+                float angularSpeedSquared = c.AngularSpeed * c.AngularSpeed;
+                float ax = -offset.x * angularSpeedSquared;
+                float az = -offset.z * angularSpeedSquared * (c.FigureEight ? 4f : 1f);
+                float groundSpeed = Mathf.Sqrt(vel.x * vel.x + vel.z * vel.z);
+                float lateralAcceleration = (vel.x * az - vel.z * ax) / Mathf.Max(.01f, groundSpeed);
+                float bank = Mathf.Clamp(Mathf.Atan2(lateralAcceleration, 9.81f) * Mathf.Rad2Deg, -18f, 18f);
+                c.Root.rotation = heading * Quaternion.Euler(0f, 0f, bank);
+            }
+        }
+
         private void BuildAerialTraffic()
         {
             var aerialRoot = new GameObject("SkylineAerialLife").transform;
@@ -1742,18 +1858,18 @@ namespace HowToVibeCoder.Core
             var specs = new (Vector3 center, float rx, float rz, float bob, float speed, float phase, bool fig8, float scale)[]
             {
                 (new Vector3(-72f, 12.5f, -58f), 26f, 22f, 1.4f, 0.22f, 0.0f, true,  1.05f),
-                (new Vector3( 76f, 17.0f, -64f), 28f, 20f, 1.8f, 0.18f, 1.1f, false, 1.15f),
-                (new Vector3(-86f,  7.5f,  28f), 20f, 34f, 1.2f, 0.25f, 2.3f, true,  1.00f),
-                (new Vector3( 82f, 22.0f,  42f), 24f, 30f, 1.6f, 0.16f, 3.6f, false, 1.25f),
+                (new Vector3( 76f, 21.0f, -64f), 28f, 20f, 1.8f, 0.18f, 1.1f, false, 1.15f),
+                (new Vector3(-90f,  7.5f,  28f), 20f, 34f, 1.2f, 0.25f, 2.3f, true,  1.00f),
+                (new Vector3( 72f, 22.0f,  42f), 24f, 30f, 1.6f, 0.16f, 3.6f, false, 1.25f),
                 (new Vector3( -8f, 14.5f, -84f), 46f, 16f, 1.5f, 0.19f, 4.4f, true,  1.10f),
                 (new Vector3( 12f, 26.0f,  86f), 44f, 18f, 2.0f, 0.14f, 5.2f, false, 1.30f),
-                (new Vector3(-68f,  4.8f, -12f), 14f, 28f, 0.9f, 0.27f, 1.9f, false, 0.95f),
-                (new Vector3( 66f,  9.5f, -18f), 15f, 32f, 1.1f, 0.23f, 3.1f, true,  1.05f),
+                (new Vector3(-82f,  4.8f, -12f), 14f, 28f, 0.9f, 0.27f, 1.9f, false, 0.95f),
+                (new Vector3( 66f, 21.5f, -18f), 15f, 32f, 1.1f, 0.23f, 3.1f, true,  1.05f),
                 // Closer Floor 1 eye-level aerial life (clearly visible through panoramic windows!)
-                (new Vector3(  0f,  4.2f, -46f), 32f,  7f, 0.8f, 0.26f, 0.7f, false, 0.92f),
-                (new Vector3(-48f,  3.6f,   4f),  7f, 24f, 0.7f, 0.28f, 2.5f, false, 0.88f),
-                (new Vector3( 49f,  5.0f,   2f),  7f, 26f, 0.8f, 0.24f, 4.1f, true,  0.90f),
-                (new Vector3(  4f,  6.2f,  48f), 30f,  8f, 0.9f, 0.22f, 5.4f, false, 0.95f),
+                (new Vector3(  0f,  4.2f, -50f), 32f,  7f, 0.8f, 0.26f, 0.7f, false, 0.92f),
+                (new Vector3(-58f,  3.6f,   2f), 3.5f, 12f, 0.7f, 0.28f, 2.5f, false, 0.88f),
+                (new Vector3( 49f,  5.0f,   8f),  7f, 26f, 0.8f, 0.24f, 4.1f, true,  0.90f),
+                (new Vector3(  2f,  6.2f,  62f), 30f,  8f, 0.9f, 0.22f, 5.4f, false, 0.95f),
             };
 
             _crafts = new AerialCraft[specs.Length];
@@ -1768,11 +1884,13 @@ namespace HowToVibeCoder.Core
                 CreateVisualMesh(craftGo.transform, "AerodynamicHull", _aerialCraftMesh,
                     Vector3.zero, Quaternion.identity, Vector3.one, _droneHullMat);
 
-                // Subtle slender rotor blades above canopy
-                CreateVisualMesh(craftGo.transform, "RotorBladeA", _cubeMesh,
-                    new Vector3(0f, 0.27f, 0.12f), Quaternion.Euler(0f, 35f, 0f), new Vector3(2.15f, 0.025f, 0.09f), _droneHullMat);
-                CreateVisualMesh(craftGo.transform, "RotorBladeB", _cubeMesh,
-                    new Vector3(0f, 0.27f, 0.12f), Quaternion.Euler(0f, 125f, 0f), new Vector3(2.15f, 0.025f, 0.09f), _droneHullMat);
+                var rotor = new GameObject("Rotor").transform;
+                rotor.SetParent(craftGo.transform, false);
+                rotor.localPosition = new Vector3(0f, .27f, .12f);
+                CreateVisualMesh(rotor, "RotorBladeA", _cubeMesh,
+                    Vector3.zero, Quaternion.identity, new Vector3(2.15f, 0.025f, 0.09f), _droneHullMat);
+                CreateVisualMesh(rotor, "RotorBladeB", _cubeMesh,
+                    Vector3.zero, Quaternion.Euler(0f, 90f, 0f), new Vector3(2.15f, 0.025f, 0.09f), _droneHullMat);
 
                 // Crisp, compact aviation navigation lights: Port Red, Starboard Green, Tail White Strobe, Nose Glint
                 CreateVisualMesh(craftGo.transform, "NavLight_Red", _sphereMesh,
@@ -1787,6 +1905,7 @@ namespace HowToVibeCoder.Core
                 _crafts[i] = new AerialCraft
                 {
                     Root = craftGo.transform,
+                    Rotor = rotor,
                     StrobeRenderer = strobe,
                     Center = sp.center,
                     RadiusX = sp.rx,
@@ -1798,17 +1917,7 @@ namespace HowToVibeCoder.Core
                     StrobeOffset = i * 0.17f
                 };
 
-                // Immediately place craft on its flight orbit so it never sits at (0,0,0) on frame 0 / preview!
-                float a0 = sp.phase;
-                Vector3 p0 = sp.fig8
-                    ? new Vector3(sp.center.x + Mathf.Sin(a0) * sp.rx, sp.center.y + Mathf.Sin(a0 * 1.7f) * sp.bob, sp.center.z + Mathf.Sin(2f * a0) * 0.5f * sp.rz)
-                    : new Vector3(sp.center.x + Mathf.Cos(a0) * sp.rx, sp.center.y + Mathf.Sin(a0 * 2.1f) * sp.bob, sp.center.z + Mathf.Sin(a0) * sp.rz);
-                Vector3 v0 = sp.fig8
-                    ? new Vector3(Mathf.Cos(a0) * sp.rx * sp.speed, 0f, Mathf.Cos(2f * a0) * sp.rz * sp.speed)
-                    : new Vector3(-Mathf.Sin(a0) * sp.rx * sp.speed, 0f, Mathf.Cos(a0) * sp.rz * sp.speed);
-                craftGo.transform.position = p0;
-                if (v0.sqrMagnitude > 0.0001f)
-                    craftGo.transform.rotation = Quaternion.LookRotation(v0.normalized, Vector3.up);
+                SetCraftPose(in _crafts[i], Application.isPlaying ? Time.time : 0f);
             }
         }
 

@@ -33,7 +33,8 @@ namespace HowToVibeCoder.Core
             Awake();
             _playedOpenSfx = unlocked;
             _travel = unlocked ? 1f : 0f;
-            ApplyPose(unlocked);
+            ApplyPose();
+            SetClearSignal(IsOpen);
         }
 
         private void Awake()
@@ -56,38 +57,51 @@ namespace HowToVibeCoder.Core
             if (!state) return;
             bool unlocked = Unlocked(state);
             float target = unlocked ? 1f : 0f;
-            if (_travel == target) return;
+            if (_travel == target || Time.deltaTime <= 0f) return;
+            bool wasOpen = IsOpen;
             if (unlocked && !_playedOpenSfx && Leaves.Length > 0)
             {
-                var nearest = Leaves[0];
+                Transform nearest = null;
                 var listener = Camera.main;
-                if (listener)
-                    foreach (var leaf in Leaves)
-                        if ((leaf.position - listener.transform.position).sqrMagnitude < (nearest.position - listener.transform.position).sqrMagnitude)
-                            nearest = leaf;
-                StudioAudioSystem.Instance?.PlaySfxAtPoint("door_slide", nearest.position, .9f, 1f);
+                Vector3 origin = listener ? listener.transform.position : transform.position;
+                float nearestDistance = float.PositiveInfinity;
+                foreach (var leaf in Leaves)
+                {
+                    if (!leaf) continue;
+                    float distance = (leaf.position - origin).sqrMagnitude;
+                    if (distance >= nearestDistance) continue;
+                    nearest = leaf;
+                    nearestDistance = distance;
+                }
+                if (nearest) StudioAudioSystem.Instance?.PlaySfxAtPoint("door_slide", nearest.position, .9f, 1f);
             }
             _playedOpenSfx = unlocked;
             _travel = Mathf.MoveTowards(_travel, target, Time.deltaTime * 1.25f);
-            ApplyPose(unlocked);
+            ApplyPose();
+            if (wasOpen != IsOpen) SetClearSignal(IsOpen);
         }
 
-        private void ApplyPose(bool unlocked)
+        private void ApplyPose()
         {
+            float height = Mathf.SmoothStep(0f, 3.7f, _travel);
             for (int i = 0; i < Leaves.Length; i++)
             {
                 if (!Leaves[i]) continue;
-                Leaves[i].localPosition = _closed[i] + Vector3.up * (_travel * 3.7f);
+                Leaves[i].localPosition = _closed[i] + Vector3.up * height;
                 Leaves[i].gameObject.SetActive(!IsOpen);
                 if (_solids[i]) _solids[i].enabled = !IsOpen;
             }
+        }
+
+        private void SetClearSignal(bool clear)
+        {
             if (StatusLights != null)
                 foreach (var lamp in StatusLights)
                 {
                     if (!lamp) continue;
-                    lamp.color = unlocked ? Color.green : Color.red;
+                    lamp.color = clear ? Color.green : Color.red;
                     var lens = lamp.GetComponentInChildren<MeshRenderer>();
-                    if (lens) lens.sharedMaterial = unlocked ? OpenLens : LockedLens;
+                    if (lens) lens.sharedMaterial = clear ? OpenLens : LockedLens;
                 }
         }
     }
