@@ -16,6 +16,7 @@ namespace HowToVibeCoder.Editor
     public static class DepartmentArenaBuilder
     {
         const string RootName = "DepartmentArenaAuthored";
+        const string PerimeterName = "ArenaPerimeterInlay";
         static Material glass, metal, accent, serviceSteel;
         static readonly List<DepartmentArenaGate> gates = new();
         static Transform root;
@@ -39,6 +40,9 @@ namespace HowToVibeCoder.Editor
                 var arena = root.gameObject.AddComponent<DepartmentArenaLock>();
                 // Link and move existing scene objects only after the candidate passes validation.
                 Action applyToScene = floor == 2 ? BuildPitch(arena) : floor == 3 ? BuildFarm(arena) : BuildSecurity(arena);
+                // A fresh department rebuild already laid the inlay; older saved scenes did not.
+                if (!scene.GetRootGameObjects().Any(go => go.transform.Find("DepartmentFunctionalFitout/" + PerimeterName)))
+                    BuildPerimeterMarkings(floor, root);
                 arena.Gates = gates.ToArray();
                 foreach (var gate in gates)
                 {
@@ -263,6 +267,69 @@ namespace HowToVibeCoder.Editor
 
         static void Rectangle(DepartmentArenaLock arena,float halfWidth,float north,float south)
         { arena.Footprint=new[]{new Vector2(-halfWidth,south),new Vector2(halfWidth,south),new Vector2(halfWidth,north),new Vector2(-halfWidth,north)}; }
+
+        internal static void BuildPerimeterMarkings(int floorNumber, Transform parent)
+        {
+            bool pitch = floorNumber == 2;
+            bool farm = floorNumber == 3;
+            string path = pitch ? "Assets/Materials/PBR_2026/PBR_SatinBrass.mat"
+                : $"Assets/Materials/DepartmentArenas/ArenaSafety_F{floorNumber}.mat";
+            var finish = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!finish) throw new InvalidOperationException("Missing perimeter finish: " + path);
+            var inlay = new GameObject(PerimeterName).transform;
+            inlay.SetParent(parent, false);
+            // The circular oak insert tops out at 15 mm. Both upper-floor CAD slabs top out at zero.
+            inlay.position = Vector3.up * (pitch ? .018f : .003f);
+
+            void Stroke(string name, Vector2 start, Vector2 end, float width)
+            {
+                var middle = (start + end) * .5f;
+                var delta = end - start;
+                var part = Box(name, inlay, new Vector3(middle.x, 0, middle.y),
+                    new Vector3(width, .002f, delta.magnitude), finish, false);
+                part.transform.localRotation = Quaternion.LookRotation(new Vector3(delta.x, 0, delta.y));
+                part.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(part, StaticEditorFlags.BatchingStatic);
+            }
+
+            if (pitch)
+            {
+                // Section joints follow the pitch glazing; leave both axial doors free of brass.
+                Vector2 OnArc(float degrees)
+                {
+                    float a = degrees * Mathf.Deg2Rad;
+                    return new Vector2(5.65f * Mathf.Sin(a), -15f + 5.65f * Mathf.Cos(a));
+                }
+                foreach (int side in new[] { -1, 1 })
+                    for (int angle = 24; angle < 156; angle += 12)
+                        Stroke("BrassArcSection", OnArc(side * (angle + .4f)), OnArc(side * (angle + 11.6f)), .085f);
+                return;
+            }
+
+            // Two open-ended rails: amber around the farm, ice-grey around security.
+            // Break each rail at its service door and stop short of the rear lift facade.
+            float edge = farm ? 7.68f : 12.65f;
+            float serviceZ = farm ? -8f : -7f;
+            const float entryZ = -3.84f, exitZ = -21.53f;
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector2 At(float x, float z) => new Vector2(side * x, z);
+                foreach (bool entry in new[] { true, false })
+                {
+                    float z = entry ? entryZ : exitZ;
+                    float inward = entry ? -1f : 1f;
+                    float jamb = entry ? 2.25f : 2f;
+                    // Chamfer the corners; the two short parallel strokes denote a threshold.
+                    Stroke("BoundaryRail", At(jamb, z), At(edge - .48f, z), .105f);
+                    Stroke("ClippedCorner", At(edge - .44f, z + inward * .01f),
+                        At(edge - .01f, z + inward * .44f), .105f);
+                    Stroke("ServiceDoorRail", At(edge, z + inward * .49f),
+                        At(edge, serviceZ - inward * 1.68f), .105f);
+                    Stroke("ThresholdReturn", At(jamb, z + inward * .22f),
+                        At(jamb + .95f, z + inward * .22f), .12f);
+                }
+            }
+        }
 
         static void Wall(Vector3 from,Vector3 to,float height)
         {

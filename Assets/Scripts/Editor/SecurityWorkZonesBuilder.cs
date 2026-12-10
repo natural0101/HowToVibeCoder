@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
@@ -101,6 +102,7 @@ namespace HowToVibeCoder.Editor
             }
             // Screen_38 face in this authored GLB faces local+Z (confirmed by the prior operator capture).
             Require(Vector3.Dot(monitor.go.transform.forward,Vector3.left)>.99f,"Screen does not face the west operator aisle");
+            CheckpointDisplay(monitor.go);
             Require(keyboard.bounds.max.x<monitor.bounds.min.x-.02f&&mouse.bounds.max.x<monitor.bounds.min.x-.02f,"Input devices overlap monitor support");
             // Original wall is the structural back. The two existing oak panels define a compact niche.
             Place("CheckpointAcousticBackA","Floor2_CAD/f2_oak_slat_panel",new Vector3(-6.68f,0,13),90);
@@ -136,6 +138,110 @@ namespace HowToVibeCoder.Editor
             // Stop60mm in front of existing storage: never cut through the credenza at x=-17.4.
             foreach(float z in new[]{-8.12f,-6.12f})
                 Place("PolygraphPrivacyDivider_"+z,(previewModels?"ReviewCandidates/":"Floor4_CAD/")+"f4_acoustic_partition_220",new Vector3(-18.2f,0,z),90);
+
+            // Prefab roots and imported mesh nodes can share a name; select only the placed desks.
+            var props = root.gameObject.scene.GetRootGameObjects().Single(go => go.name == "Floor4_Props");
+            var desks = props.transform.Cast<Transform>().Where(t => t.name == "f4_polygraph").ToArray();
+            Require(desks.Length > 0, "Polygraph desks missing from security workroom");
+            foreach (var desk in desks) PolygraphDisplay(desk.gameObject, desk.position.x < -18f);
+        }
+
+        static (MeshRenderer renderer, int slot, Bounds face) ScreenFace(GameObject prop, string materialName)
+        {
+            foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                int slot = Array.FindIndex(renderer.sharedMaterials, m => m && m.name == materialName);
+                if (slot < 0) continue;
+                var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                return (renderer, slot, mesh.GetSubMesh(slot).bounds);
+            }
+            throw new InvalidOperationException("Screen finish missing on " + prop.name + ": " + materialName);
+        }
+
+        static RectTransform DisplayLayer(string name, Transform mesh, Vector3 localCenter, Vector3 normal,
+            Vector2 size, Vector2 design)
+        {
+            // Native world-space UI batches the strokes. No texture assets, input targets or colliders.
+            var canvas = new GameObject(name, typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var layer = (RectTransform)canvas.transform;
+            layer.SetParent(root, false);
+            layer.SetPositionAndRotation(mesh.TransformPoint(localCenter),
+                Quaternion.LookRotation(-mesh.TransformDirection(normal), mesh.up));
+            layer.sizeDelta = design;
+            layer.localScale = new Vector3(size.x / design.x, size.y / design.y, .001f);
+            return layer;
+        }
+
+        static void Stroke(RectTransform layer, string name, Vector2 a, Vector2 b, float weight, Color ink)
+        {
+            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.raycastTarget = false;
+            image.color = ink;
+            var rect = image.rectTransform;
+            rect.SetParent(layer, false);
+            rect.anchoredPosition = (a + b) * .5f;
+            var delta = b - a;
+            rect.sizeDelta = new Vector2(delta.magnitude + weight * .25f, weight);
+            rect.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+        }
+
+        static void CheckpointDisplay(GameObject monitor)
+        {
+            // Bind the existing localized access display to the curved OLED (not its bezel or stand).
+            var (renderer, slot, face) = ScreenFace(monitor, "Screen_38");
+            var reader = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor4_CAD/f4_biometric_reader.glb");
+            Require(reader, "Checkpoint biometric display missing");
+            var source = ScreenFace(reader, "Biometric status");
+            var finishes = renderer.sharedMaterials;
+            finishes[slot] = source.renderer.sharedMaterials[source.slot];
+            renderer.sharedMaterials = finishes;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+
+            // Right pane of the reader feed. Approximate the CAD's shallow parabolic
+            // curve at its tangent; 4 mm clears the sag across the 18 cm graphic.
+            const float across = -.55f;
+            float slope = 2f * face.size.z * across / face.extents.x;
+            var normal = new Vector3(-slope, 0, 1).normalized;
+            var center = new Vector3(face.center.x + across * face.extents.x, face.center.y,
+                face.min.z + face.size.z * across * across) + normal * .004f;
+            var layer = DisplayLayer("CheckpointPalmScan", renderer.transform, center, normal,
+                new Vector2(.18f, .18f), new Vector2(100, 100));
+            var ink = new Color32(92, 207, 183, 255);
+            Vector2[] hand = {
+                new(-18,-35), new(-25,-15), new(-37,1), new(-35,6), new(-30,7), new(-18,-4),
+                new(-18,24), new(-14,28), new(-10,25), new(-9,6), new(-8,34), new(-4,37),
+                new(0,34), new(1,8), new(3,30), new(7,33), new(11,30), new(11,6),
+                new(14,22), new(18,24), new(21,21), new(20,-9), new(14,-34), new(-18,-35)
+            };
+            for (int i = 1; i < hand.Length; i++)
+                Stroke(layer, "PalmContour", hand[i - 1], hand[i], 1.8f, ink);
+            Stroke(layer, "ScanLine", new Vector2(-43,-3), new Vector2(38,-3), 1.1f, new Color32(191,232,223,230));
+        }
+
+        static void PolygraphDisplay(GameObject desk, bool westBay)
+        {
+            var (renderer, _, face) = ScreenFace(desk, "LCD polygraph.png");
+            var layer = DisplayLayer("PolygraphSampleCalipers", renderer.transform,
+                new Vector3(face.center.x, face.center.y, face.max.z + .0015f), Vector3.forward,
+                new Vector2(face.size.x,face.size.y), new Vector2(700,400));
+            // Align calipers with consecutive pulse notches in the existing three-language trace.
+            float start = westBay ? -146f : 24f;
+            float end = start + 85f;
+            var axis = new Color32(106,161,169,255);
+            var sample = new Color32(238,188,112,255);
+            Stroke(layer, "SampleTimebase", new Vector2(-317,-141), new Vector2(313,-141), 1.8f, axis);
+            for (int i = 0; i <= 20; i++)
+            {
+                float x = -317f + i * 31.5f;
+                Stroke(layer, "TimeDivision", new Vector2(x,-141), new Vector2(x,i % 5 == 0 ? -155 : -147), 1.5f, axis);
+            }
+            foreach (float x in new[] {start,end})
+            {
+                Stroke(layer, "SampleCursor", new Vector2(x,89), new Vector2(x,-130), 1.3f, new Color32(188,202,199,154));
+                Stroke(layer, "CaliperEnd", new Vector2(x,-132), new Vector2(x,-122), 2f, sample);
+            }
+            Stroke(layer, "PulseInterval", new Vector2(start,-129), new Vector2(end,-129), 2.5f, sample);
         }
         static void ValidateNewGeometry(Collider[] old,Floor4Station[] stations)
         {

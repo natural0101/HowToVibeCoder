@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HowToVibeCoder.EnvironmentFX;
 using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Floor3;
 using HowToVibeCoder.Floor4;
@@ -43,10 +44,13 @@ namespace HowToVibeCoder.Editor
             solids.Clear();report=new Report { floor=floor,status="BUILDING" };
             root=new GameObject("DepartmentFunctionalFitout").transform;
             var rackPanels=new List<GameObject>();
+            Mesh hazardSleeve = null;
             try
             {
                 root.SetParent(parent,false);
                 if(floor==2)Floor2();else if(floor==3)Floor3(rackPanels);else Floor4();
+                DepartmentArenaBuilder.BuildPerimeterMarkings(floor, root);
+                BreakawayPillars(floor, out hazardSleeve);
                 foreach(var pair in snapshots)
                 {
                     var c=pair.Key;var s=pair.Value;
@@ -61,6 +65,7 @@ namespace HowToVibeCoder.Editor
             {
                 foreach(var panel in rackPanels)Object.DestroyImmediate(panel);
                 Object.DestroyImmediate(root.gameObject);
+                if (hazardSleeve) Object.DestroyImmediate(hazardSleeve);
                 report.status="FAIL";
                 if(report.failures.Count==0)report.failures.Add(error.Message);
                 File.WriteAllText(reportPath,JsonUtility.ToJson(report,true));
@@ -125,16 +130,6 @@ namespace HowToVibeCoder.Editor
             report.items.Add(new Item { asset=asset,hierarchy=go.name,position=go.transform.position,size=b.size,collision=collision });
             if(collision)
             {
-                foreach(var c in originalColliders)
-                    if(c && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy && Overlap(b,c.bounds))
-                        report.failures.Add(go.name+" overlaps existing solid "+c.name);
-                foreach(var previous in solids)if(Overlap(b,previous.bounds))report.failures.Add(go.name+" overlaps new solid "+previous.go.name);
-                foreach(var p in stations)
-                {
-                    float dx=Mathf.Max(b.min.x-p.x,0,p.x-b.max.x),dz=Mathf.Max(b.min.z-p.z,0,p.z-b.max.z);
-                    if(dx*dx+dz*dz<1.10f*1.10f && b.min.y<p.y+1.8f && b.max.y>p.y+.15f)
-                        report.failures.Add(go.name+" intrudes into 1.10m station approach at "+p);
-                }
                 var collider=go.AddComponent<BoxCollider>();
                 // Authored items have yaw 0/90/180/270; transform all eight corners to local space.
                 bool first=true;Bounds local=default;
@@ -143,9 +138,24 @@ namespace HowToVibeCoder.Editor
                     var corner=new Vector3((i&1)==0?b.min.x:b.max.x,(i&2)==0?b.min.y:b.max.y,(i&4)==0?b.min.z:b.max.z);
                     var p=go.transform.InverseTransformPoint(corner);if(first){local=new Bounds(p,Vector3.zero);first=false;}else local.Encapsulate(p);
                 }
-                collider.center=local.center;collider.size=local.size;solids.Add((go,b));
+                collider.center=local.center;collider.size=local.size;
+                RegisterSolid(go,b);
             }
             return go;
+        }
+        static void RegisterSolid(GameObject go,Bounds b)
+        {
+            foreach(var c in originalColliders)
+                if(c && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy && Overlap(b,c.bounds))
+                    report.failures.Add(go.name+" overlaps existing solid "+c.name);
+            foreach(var previous in solids)if(Overlap(b,previous.bounds))report.failures.Add(go.name+" overlaps new solid "+previous.go.name);
+            foreach(var p in stations)
+            {
+                float dx=Mathf.Max(b.min.x-p.x,0,p.x-b.max.x),dz=Mathf.Max(b.min.z-p.z,0,p.z-b.max.z);
+                if(dx*dx+dz*dz<1.10f*1.10f && b.min.y<p.y+1.8f && b.max.y>p.y+.15f)
+                    report.failures.Add(go.name+" intrudes into 1.10m station approach at "+p);
+            }
+            solids.Add((go,b));
         }
         static void Paperwork(Vector3 table,float yaw=0)
         {
@@ -178,7 +188,7 @@ namespace HowToVibeCoder.Editor
         }
 
         // Built-in mesh and shared finishes serialize with the scene; no collider or new asset.
-        static void DetailBox(Transform parent,string name,Vector3 position,Vector3 size,Material finish,bool animated=false)
+        static GameObject DetailBox(Transform parent,string name,Vector3 position,Vector3 size,Material finish,bool animated=false)
         {
             var part=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
             part.transform.SetParent(parent,false);
@@ -186,6 +196,75 @@ namespace HowToVibeCoder.Editor
             part.GetComponent<MeshFilter>().sharedMesh=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             part.GetComponent<MeshRenderer>().sharedMaterial=finish;
             if(!animated)GameObjectUtility.SetStaticEditorFlags(part,StaticEditorFlags.BatchingStatic);
+            return part;
+        }
+
+        static void BreakawayPillars(int floor, out Mesh cuffMesh)
+        {
+            // Pairs guard the bench ends, shaft service walk and stair approaches, not the doorways.
+            Vector3 site = floor == 2 ? new Vector3(2.7f, .015f, -12.1f)
+                : floor == 3 ? new Vector3(5.5f, 0, -20.8f) : new Vector3(9.5f, 0, -9.65f);
+            var glass = DetailFinish("DepartmentArenas/ArenaGlass_F" + floor);
+            var trim = DetailFinish("DepartmentArenas/ArenaFrame_F" + floor);
+            var inks = new[] { DetailFinish("Generated/FixGraphiteMetal"), DetailFinish("Generated/GroundHazardYellow") };
+            const float width = .48f, depth = .24f, height = 1.25f;
+            cuffMesh = StripedCuffMesh(width, depth);
+            foreach (int side in new[] { -1, 1 })
+            {
+                var post = new GameObject(side < 0 ? "BreakawayPillarWest" : "BreakawayPillarEast").transform;
+                post.SetParent(root, false);
+                post.position = new Vector3(side * site.x, site.y, site.z);
+                var panel = post.gameObject.AddComponent<BreakableGlassPanel>();
+                var intact = new GameObject("LaminatedGlass").transform;
+                intact.SetParent(post, false);
+                panel.Intact = intact.gameObject;
+                var body = DetailBox(intact, "GlassBlade", Vector3.up * (height / 2),
+                    new Vector3(width, height, depth), glass, animated:true);
+                body.AddComponent<BoxCollider>().size = Vector3.one;
+                var cuff = new GameObject("HazardSleeve", typeof(MeshFilter), typeof(MeshRenderer));
+                cuff.transform.SetParent(intact, false);
+                cuff.GetComponent<MeshFilter>().sharedMesh = cuffMesh;
+                cuff.GetComponent<MeshRenderer>().sharedMaterials = inks;
+                DetailBox(intact, "EdgeCap", Vector3.up * (height - .014f),
+                    new Vector3(width + .008f, .028f, depth + .008f), trim, animated:true);
+                // Only this low mounting shoe remains after the glass and its markings shatter.
+                DetailBox(post, "MountingShoe", Vector3.up * .016f,
+                    new Vector3(width + .05f, .032f, depth + .04f), trim);
+                var bounds = BoundsOf(post.gameObject);
+                RegisterSolid(post.gameObject, bounds);
+                report.items.Add(new Item { hierarchy = post.name, position = post.position, size = bounds.size, collision = true });
+            }
+        }
+
+        // Alternating slopes meet exactly at the corners: two amber chevrons in one wraparound sleeve.
+        static Mesh StripedCuffMesh(float width, float depth)
+        {
+            float x = width * .5f + .002f, z = depth * .5f + .002f;
+            Vector3[] corners = { new(-x,0,-z), new(-x,0,z), new(x,0,z), new(x,0,-z) };
+            float[] levels = { .54f, .74f, .80f, .89f, .95f, 1.15f };
+            var vertices = new List<Vector3>();
+            var bands = new[] { new List<int>(), new List<int>() };
+            Vector3 Corner(int corner, int level)
+            {
+                float bias = level == 0 || level == levels.Length - 1 ? 0f : (corner % 2 == 0 ? -.17f : .17f);
+                return corners[corner] + Vector3.up * (levels[level] + bias);
+            }
+            for (int face = 0; face < corners.Length; face++)
+            {
+                int next = (face + 1) % corners.Length;
+                for (int band = 0; band < levels.Length - 1; band++)
+                {
+                    int i = vertices.Count;
+                    vertices.Add(Corner(face, band)); vertices.Add(Corner(next, band));
+                    vertices.Add(Corner(next, band + 1)); vertices.Add(Corner(face, band + 1));
+                    bands[band % 2].AddRange(new[] { i, i+1, i+2, i, i+2, i+3 });
+                }
+            }
+            var mesh = new Mesh { name = "Breakaway pillar hazard sleeve", subMeshCount = 2 };
+            mesh.SetVertices(vertices);
+            for (int slot = 0; slot < bands.Length; slot++) mesh.SetTriangles(bands[slot], slot);
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         static void BinderRow(Transform cabinet,float offset,string cover)
