@@ -14,15 +14,16 @@ namespace HowToVibeCoder.UI
         internal static readonly Color32 EmptyNumberColor = new Color32(210, 217, 226, 240);
         internal static readonly Color32 SelectedNumberColor = new Color32(234, 196, 128, 255);
 
-        private static Sprite _fill;
-        private static Sprite _edge;
         private float _frameOpacity;
 
         internal static void Style(UnityEngine.UI.Image image, bool edge = false)
         {
             if (image == null) return;
-            EnsureAtlas();
-            image.sprite = edge ? _edge : _fill;
+            var canvas = image.GetComponentInParent<Canvas>(true);
+            var owner = canvas ? canvas.gameObject : image.gameObject;
+            if (!owner.TryGetComponent<HotbarDockAtlas>(out var atlas))
+                atlas = owner.AddComponent<HotbarDockAtlas>();
+            image.sprite = atlas.GetSprite(edge);
             image.type = UnityEngine.UI.Image.Type.Sliced;
             image.fillCenter = !edge;
             image.pixelsPerUnitMultiplier = 1f;
@@ -65,13 +66,22 @@ namespace HowToVibeCoder.UI
                 vertices.SetUIVertex(vertex, i);
             }
         }
+    }
 
-        private static void EnsureAtlas()
+    // The fill and rim share a texture and live as long as the canvas using them.
+    internal sealed class HotbarDockAtlas : MonoBehaviour
+    {
+        private Sprite _fill;
+        private Sprite _edge;
+        private Texture2D _texture;
+
+        internal Sprite GetSprite(bool edge)
         {
-            if (_fill && _edge) return;
+            if (_fill && _edge) return edge ? _edge : _fill;
+            ReleaseAtlas();
             const int size = 48;
             const float radius = 12f;
-            var texture = new Texture2D(size, size * 2, TextureFormat.RGBA32, false)
+            _texture = new Texture2D(size, size * 2, TextureFormat.RGBA32, false)
             {
                 name = "WeaponDockAtlas", filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave
@@ -90,10 +100,29 @@ namespace HowToVibeCoder.UI
                     pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(fill * 255f));
                     pixels[(y + size) * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(rim * 255f));
                 }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            _fill = MakeSprite(texture, new Rect(0, 0, size, size), "WeaponDockFill");
-            _edge = MakeSprite(texture, new Rect(0, size, size, size), "WeaponDockEdge");
+            _texture.SetPixels32(pixels);
+            _texture.Apply(false, true);
+            _fill = MakeSprite(_texture, new Rect(0, 0, size, size), "WeaponDockFill");
+            _edge = MakeSprite(_texture, new Rect(0, size, size, size), "WeaponDockEdge");
+            return edge ? _edge : _fill;
+        }
+
+        private void OnDestroy() => ReleaseAtlas();
+
+        private void ReleaseAtlas()
+        {
+            DestroyOwned(_fill);
+            DestroyOwned(_edge);
+            DestroyOwned(_texture);
+            _fill = _edge = null;
+            _texture = null;
+        }
+
+        private static void DestroyOwned(Object owned)
+        {
+            if (!owned) return;
+            if (Application.isPlaying) Destroy(owned);
+            else DestroyImmediate(owned);
         }
 
         private static Sprite MakeSprite(Texture2D texture, Rect rect, string name)

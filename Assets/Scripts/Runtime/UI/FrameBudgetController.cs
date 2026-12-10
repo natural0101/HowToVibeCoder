@@ -11,7 +11,7 @@ namespace HowToVibeCoder.UI
         public static bool AgentReview => Application.isEditor &&
             Environment.GetEnvironmentVariable("HTVC_AGENT_REVIEW") == "1";
         static FrameBudgetController instance;
-        float nextCheck;
+        double nextCheck;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { instance = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -25,8 +25,9 @@ namespace HowToVibeCoder.UI
         }
         void Update()
         {
-            if (Time.unscaledTime < nextCheck) return;
-            nextCheck = Time.unscaledTime + .25f;
+            double now = Time.unscaledTimeAsDouble;
+            if (now < nextCheck) return;
+            nextCheck = now + .25;
             Apply();
         }
         void OnApplicationFocus(bool focused) { Apply(); }
@@ -38,11 +39,12 @@ namespace HowToVibeCoder.UI
             int sync = 0;
             if (!AgentReview && Application.isFocused && PlayerPrefs.GetInt("HTVC_VSync", 1) != 0)
             {
-                double refresh = Screen.currentResolution.refreshRateRatio.value;
+                var rate = Screen.currentResolution.refreshRateRatio;
+                double refresh = rate.denominator == 0 ? 0 : rate.value;
                 // An unknown display rate must leave targetFrameRate in control.
                 if (refresh > 0 && refresh <= limit)
                     sync = 1;
-                else
+                else if (refresh > limit)
                 {
                     double divisor = Math.Round(refresh / limit);
                     if (divisor >= 1 && divisor <= 4 && Math.Abs(refresh / divisor - limit) < 0.1)

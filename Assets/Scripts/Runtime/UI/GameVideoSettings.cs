@@ -10,6 +10,7 @@ namespace HowToVibeCoder.UI
     public static class GameVideoSettings
     {
         private static UniversalRenderPipelineAsset _runtimePipeline;
+        private static RenderPipelineAsset _previousQualityPipeline;
         private static int _appliedQuality;
         private static int SavedQuality => Mathf.Clamp(PlayerPrefs.GetInt("HTVC_Quality", 2), 0, 2);
         // The highlighted preset follows the active pipeline, including the review override.
@@ -18,7 +19,7 @@ namespace HowToVibeCoder.UI
 
         public static List<Vector2Int> GetAvailableResolutions() => GetAvailableResolutions(IsFullscreen);
 
-        private static List<Vector2Int> GetAvailableResolutions(bool fullscreen)
+        private static List<Vector2Int> GetAvailableResolutions(bool fullscreen, bool includeCurrentSize = true)
         {
             var sizes = new HashSet<Vector2Int>();
             var desktop = Screen.currentResolution;
@@ -29,7 +30,7 @@ namespace HowToVibeCoder.UI
                     AddResolution(sizes, resolution.width, resolution.height);
             }
             AddResolution(sizes, desktop.width, desktop.height);
-            AddResolution(sizes, Screen.width, Screen.height);
+            if (includeCurrentSize) AddResolution(sizes, Screen.width, Screen.height);
             var result = new List<Vector2Int>(sizes);
             // Each step to the right should increase the pixel count, even across aspect ratios.
             result.Sort((left, right) =>
@@ -71,7 +72,6 @@ namespace HowToVibeCoder.UI
         public static void ApplySaved()
         {
             ApplyQuality(FrameBudgetController.AgentReview ? 1 : SavedQuality);
-            QualitySettings.vSyncCount = Mathf.Clamp(PlayerPrefs.GetInt("HTVC_VSync", 1), 0, 1);
             if (!Application.isEditor && (PlayerPrefs.HasKey("HTVC_ResW") || PlayerPrefs.HasKey("HTVC_Fullscreen")))
                 ApplyDisplay();
         }
@@ -83,14 +83,18 @@ namespace HowToVibeCoder.UI
                 resolution = new Vector2Int(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), PlayerPrefs.GetInt("HTVC_ResH", Screen.height));
             bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", IsFullscreen ? 1 : 0) != 0;
             var desktop = Screen.currentResolution;
-            // A resized window is not necessarily a monitor mode. Keep its saved size if it still fits.
-            bool usable = !fullscreen && desktop.width > 0 && desktop.height > 0
-                ? resolution.x > 0 && resolution.y > 0 && resolution.x <= desktop.width && resolution.y <= desktop.height
-                : GetAvailableResolutions(fullscreen).Contains(resolution);
-            if (!usable)
+            // Both windowed and borderless modes can restore a custom size that fits the desktop.
+            bool fitsDesktop = resolution.x > 0 && resolution.y > 0 &&
+                resolution.x <= desktop.width && resolution.y <= desktop.height;
+            if (!fitsDesktop)
             {
-                resolution = new Vector2Int(desktop.width, desktop.height);
-                if (resolution.x <= 0 || resolution.y <= 0) resolution = new Vector2Int(Screen.width, Screen.height);
+                var modes = GetAvailableResolutions(fullscreen, includeCurrentSize: false);
+                if (!modes.Contains(resolution))
+                {
+                    resolution = new Vector2Int(desktop.width, desktop.height);
+                    if (resolution.x <= 0 || resolution.y <= 0) resolution = new Vector2Int(Screen.width, Screen.height);
+                    if ((resolution.x <= 0 || resolution.y <= 0) && modes.Count > 0) resolution = modes[modes.Count - 1];
+                }
             }
             if (resolution.x <= 0 || resolution.y <= 0) return;
             Screen.SetResolution(resolution.x, resolution.y, fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
@@ -110,9 +114,14 @@ namespace HowToVibeCoder.UI
             {
                 var source = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
                 if (source == null) return;
+                _previousQualityPipeline = QualitySettings.renderPipeline;
                 _runtimePipeline = Object.Instantiate(source);
                 _runtimePipeline.name = source.name + " (Player Settings)";
                 _runtimePipeline.hideFlags = HideFlags.DontSave;
+                Application.quitting += ReleaseQualityPipeline;
+#if UNITY_EDITOR
+                UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += ReleaseQualityBeforeReload;
+#endif
             }
             _runtimePipeline.renderScale = level == 0 ? 0.8f : 1f;
             _runtimePipeline.msaaSampleCount = level == 2 ? 4 : 2;
@@ -123,6 +132,45 @@ namespace HowToVibeCoder.UI
             QualitySettings.renderPipeline = _runtimePipeline;
             QualitySettings.lodBias = level == 0 ? 0.8f : level == 1 ? 1f : 1.5f;
             _appliedQuality = level;
+        }
+
+#if UNITY_EDITOR
+        private const string ReloadQualityKey = "HTVC.GameVideoSettings.ReloadQuality";
+
+        private static void ReleaseQualityBeforeReload()
+        {
+            if (Application.isPlaying && _runtimePipeline && QualitySettings.renderPipeline == _runtimePipeline)
+                UnityEditor.SessionState.SetInt(ReloadQualityKey, _appliedQuality);
+            ReleaseQualityPipeline();
+        }
+
+        [UnityEditor.Callbacks.DidReloadScripts]
+        private static void RestoreQualityAfterReload()
+        {
+            int level = UnityEditor.SessionState.GetInt(ReloadQualityKey, -1);
+            UnityEditor.SessionState.EraseInt(ReloadQualityKey);
+            if (Application.isPlaying && level >= 0) ApplyQuality(level);
+        }
+#endif
+
+        private static void ReleaseQualityPipeline()
+        {
+            Application.quitting -= ReleaseQualityPipeline;
+#if UNITY_EDITOR
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= ReleaseQualityBeforeReload;
+#endif
+            if (_runtimePipeline != null)
+            {
+                if (QualitySettings.renderPipeline == _runtimePipeline)
+                    QualitySettings.renderPipeline = _previousQualityPipeline;
+#if UNITY_EDITOR
+                Object.DestroyImmediate(_runtimePipeline);
+#else
+                Object.Destroy(_runtimePipeline);
+#endif
+            }
+            _runtimePipeline = null;
+            _previousQualityPipeline = null;
         }
     }
 }
