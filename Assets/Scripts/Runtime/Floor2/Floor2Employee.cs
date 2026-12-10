@@ -28,6 +28,11 @@ namespace HowToVibeCoder.Floor2
         private Quaternion _visualRest;
         private Vector3 _recoilAxis;
         private float _recoilAngle;
+        private OfficeGesture _gesture;
+        private Transform _leftHand, _rightHand, _head;
+        private GameObject _coffeeCup;
+        private float _gestureTime, _nextStartle;
+        private bool _armedPass;
         private Floor2OfficeRoutine _routine;
         private List<OfficePoint> _route;
         private int _officeStop, _routeStep;
@@ -41,8 +46,24 @@ namespace HowToVibeCoder.Floor2
         public bool CameraHidden => Role == Floor2EmployeeRole.CameraOffRemote && _revealed <= 0f && !Subdued && !Resolved;
         private void Start()
         {
-            if (VisualRoot) _visualRest = VisualRoot.localRotation;
             ResetOfficeRoutine();
+            if (VisualRoot && VisualRoot != transform)
+            {
+                _visualRest = VisualRoot.localRotation;
+                var bones = VisualRoot.GetComponentsInChildren<Transform>(true);
+                _head = Array.Find(bones, bone => bone.name == "Head");
+                _leftHand = Array.Find(bones, bone => bone.name == "LeftHand");
+                _rightHand = Array.Find(bones, bone => bone.name == "RightHand");
+                if (_rightHand && Array.Exists(_routine.Stops, stop => stop.Gesture == OfficeGesture.Coffee))
+                {
+                    _coffeeCup = RuntimeModelLoader.TryInstantiateModel("Weapons", "proj_coffee_cup", transform);
+                    if (_coffeeCup)
+                    {
+                        _coffeeCup.transform.localScale = Vector3.one * .62f;
+                        _coffeeCup.SetActive(false);
+                    }
+                }
+            }
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 1.8f; c.radius = .34f; c.center = Vector3.up * .9f; }
         }
         public string DisplayName => Role switch
@@ -55,6 +76,7 @@ namespace HowToVibeCoder.Floor2
         };
         private void Update()
         {
+            _gesture = OfficeGesture.None;
             var gsm = GameStateManager.Instance;
             if (!Floor2OfficeRoutine.CanAct(gsm && gsm.CurrentScreen == GameScreen.Playing, Resolved, Subdued, false)) return;
             float dt = Time.deltaTime;
@@ -75,6 +97,7 @@ namespace HowToVibeCoder.Floor2
             var player = PlayerFPSController.Instance;
             if (!player)
             {
+                _armedPass = false;
                 BreakAttack();
                 _acknowledgedVisitor = false;
                 TickOfficeRoutine(dt);
@@ -85,6 +108,7 @@ namespace HowToVibeCoder.Floor2
             if (distance > Floor2OfficeRoutine.VisitorResetDistance) _acknowledgedVisitor = false;
             bool visible = distance <= Floor2OfficeRoutine.VisitorNoticeDistance &&
                 ClearSight(player.transform.position + Vector3.up, player.transform);
+            CheckPassingSprinter(player, delta, distance, visible);
             if (!Floor2OfficeRoutine.CanEngage(distance, visible))
             {
                 _windup = 0f; _attack = Mathf.Max(_attack, 1f);
@@ -139,12 +163,34 @@ namespace HowToVibeCoder.Floor2
                     Role == Floor2EmployeeRole.FoosballChampion ? LocalizationDB.T("ЛОВИ ПОДАЧУ!", "CATCH THIS!") : LocalizationDB.T("БЫСТРЫЙ ВОПРОС!", "QUICK QUESTION!"), .8f);
             }
         }
-        private void FacePoint(Vector3 target, float turnRate, float dt)
+        private void CheckPassingSprinter(PlayerFPSController player, Vector3 toPlayer, float distance, bool visible)
+        {
+            var weapons = WeaponSystem.Instance;
+            if (distance > 5.5f || !player.IsSprinting || player.HorizontalSpeed < .5f ||
+                !weapons || weapons.EquippedWeapon == WeaponType.BareHands)
+            {
+                _armedPass = false;
+                return;
+            }
+            if (_armedPass || distance > 4f || !visible || !VisualRoot || VisualRoot == transform) return;
+            _armedPass = true;
+            if (Time.time < _nextStartle || _recoilAngle > 0f) return;
+            _nextStartle = Time.time + 1.2f;
+            Vector3 away = transform.InverseTransformDirection(-toPlayer);
+            _recoilAxis = away.sqrMagnitude > .001f ? Vector3.Cross(Vector3.up, away.normalized) : Vector3.right;
+            _recoilAngle = 13f;
+        }
+
+        private void FacePoint(Vector3 target, float turnRate, float dt, bool faceWorkSurface = false)
         {
             Vector3 direction = target - transform.position;
             direction.y = 0f;
-            if (direction.sqrMagnitude > .01f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), turnRate * dt);
+            if (direction.sqrMagnitude <= .01f) return;
+            Quaternion facing = Quaternion.LookRotation(direction);
+            // The authored models have a yaw offset from their navigation roots.
+            if (faceWorkSurface && VisualRoot && VisualRoot != transform)
+                facing *= Quaternion.Euler(0f, -_visualRest.eulerAngles.y, 0f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnRate * dt);
         }
         private void Move(Vector3 target, float speed, float dt)
         {
@@ -183,7 +229,8 @@ namespace HowToVibeCoder.Floor2
             if (!stop.IsOccupiedBy(Point(transform.position)))
             { FollowOfficeRoute(World(stop.Position), .8f, dt, false); return; }
             _route = null;
-            FacePoint(World(stop.LookAt), 2.5f, dt);
+            _gesture = stop.Gesture;
+            FacePoint(World(stop.LookAt), 2.5f, dt, stop.Gesture != OfficeGesture.None);
             if (_routine.Stops.Length < 2) return; // A settled designer does not pace just to animate the room.
             _officeWait -= dt;
             if (_officeWait <= 0f) { _officeStop = (_officeStop + 1) % _routine.Stops.Length; _officeWait = _routine.Stops[_officeStop].Seconds; }
@@ -305,8 +352,10 @@ namespace HowToVibeCoder.Floor2
         }
         private void LateUpdate()
         {
-            if (!VisualRoot || _recoilAngle <= 0f || !GameStateManager.Instance ||
+            if (!VisualRoot || VisualRoot == transform || !GameStateManager.Instance ||
                 GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            PoseOfficeGesture();
+            if (_recoilAngle <= 0f) return;
             VisualRoot.localRotation = Quaternion.AngleAxis(_recoilAngle, _recoilAxis) * _visualRest;
             _recoilAngle *= Mathf.Exp(-14f * Time.deltaTime);
             if (_recoilAngle < .12f) ClearRecoil();
@@ -316,7 +365,73 @@ namespace HowToVibeCoder.Floor2
             if (_recoilAngle > 0f && VisualRoot) VisualRoot.localRotation = _visualRest;
             _recoilAngle = 0f;
         }
-        private void OnDisable() => ClearRecoil();
+        private void PoseOfficeGesture()
+        {
+            if (_stun > 0f || Subdued || Resolved || _lureTime > 0f) _gesture = OfficeGesture.None;
+            bool sipping = _gesture == OfficeGesture.Coffee && _head && _rightHand && _coffeeCup;
+            if (_coffeeCup && _coffeeCup.activeSelf != sipping) _coffeeCup.SetActive(sipping);
+            if (_gesture == OfficeGesture.None) { _gestureTime = 0f; return; }
+            _gestureTime += Time.deltaTime;
+            float blend = Mathf.SmoothStep(0f, 1f, _gestureTime * 3f);
+            Vector3 forward = VisualRoot.forward, right = VisualRoot.right;
+            if (sipping)
+            {
+                // Lift from the waist, linger at the lip, lower, then rest between sips.
+                float t = Mathf.Repeat(_gestureTime, 5.2f);
+                float lift = Mathf.SmoothStep(0f, 1f, (t - .65f) / .8f)
+                    * (1f - Mathf.SmoothStep(0f, 1f, (t - 2.05f) / .95f));
+                Vector3 mouth = _head.position + right * .07f + forward * .17f;
+                Vector3 low = _head.position - Vector3.up * .49f + right * .19f + forward * .23f;
+                ReachWithHand(_rightHand, Vector3.Lerp(low, mouth, lift), right, blend);
+                if (_coffeeCup)
+                    _coffeeCup.transform.SetPositionAndRotation(_rightHand.position - right * .045f + forward * .025f,
+                        Quaternion.AngleAxis(-24f * lift, right) * VisualRoot.rotation);
+            }
+            else if (_gesture == OfficeGesture.Typing && _leftHand && _rightHand && _head)
+            {
+                float t = _gestureTime + (int)Role * .71f;
+                float phrase = Mathf.Repeat(t, 3.8f);
+                float burst = 1f - Mathf.SmoothStep(0f, 1f, (phrase - 1.9f) / .28f);
+                Vector3 keys = _head.position - Vector3.up * .55f + forward * .34f;
+                float leftTap = burst * Mathf.Max(0f, Mathf.Sin(t * 19f));
+                float rightTap = burst * Mathf.Max(0f, Mathf.Sin(t * 23f + 1.8f));
+                ReachWithHand(_leftHand, keys - right * .11f - Vector3.up * (.045f * leftTap), -right, blend);
+                ReachWithHand(_rightHand, keys + right * .11f - Vector3.up * (.045f * rightTap), right, blend);
+                // The authored idle keys the head every frame, before this pass.
+                _head.rotation = Quaternion.AngleAxis((3f + 7f * burst) * blend, right) * _head.rotation;
+            }
+        }
+
+        private static void ReachWithHand(Transform hand, Vector3 target, Vector3 outward, float blend)
+        {
+            // Two-link reach keeps the wrist on its target without stretching the skinned mesh.
+            var elbow = hand.parent;
+            var shoulder = elbow ? elbow.parent : null;
+            if (!shoulder) return;
+            float upper = Vector3.Distance(shoulder.position, elbow.position);
+            float lower = Vector3.Distance(elbow.position, hand.position);
+            Vector3 reach = target - shoulder.position;
+            if (upper < .01f || lower < .01f || reach.sqrMagnitude < .0001f) return;
+            Vector3 axis = reach.normalized;
+            float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(upper - lower) + .001f, upper + lower - .001f);
+            float along = (upper * upper - lower * lower + length * length) / (2f * length);
+            Vector3 bend = Vector3.ProjectOnPlane(Vector3.down + outward * .45f, axis).normalized;
+            Vector3 toElbow = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+            var upperTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, toElbow);
+            shoulder.rotation = Quaternion.Slerp(Quaternion.identity, upperTurn, blend) * shoulder.rotation;
+            var lowerTurn = Quaternion.FromToRotation(hand.position - elbow.position, shoulder.position + axis * length - elbow.position);
+            elbow.rotation = Quaternion.Slerp(Quaternion.identity, lowerTurn, blend) * elbow.rotation;
+        }
+
+        private void ClearOfficePose()
+        {
+            ClearRecoil();
+            if (_coffeeCup) _coffeeCup.SetActive(false);
+            _gesture = OfficeGesture.None;
+            _gestureTime = _nextStartle = 0f;
+            _armedPass = false;
+        }
+        private void OnDisable() => ClearOfficePose();
         private void Subdue()
         {
             Subdued = true; _windup = 0f;
@@ -337,7 +452,7 @@ namespace HowToVibeCoder.Floor2
             Health = Health, Ego = Ego, Revealed = _revealed, Resolved = Resolved, Subdued = Subdued, Armor = _armor };
         public void RestoreState(Snapshot saved)
         {
-            ClearRecoil();
+            ClearOfficePose();
             Health = saved.Health; Ego = saved.Ego; _revealed = saved.Revealed; Resolved = saved.Resolved; Subdued = saved.Subdued; _armor = saved.Armor;
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 3f; _windup = 0f;
             _attentionRemaining = _stun = _lureTime = _hintTime = 0f;

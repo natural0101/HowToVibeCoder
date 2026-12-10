@@ -1,5 +1,6 @@
 using System;
 using HowToVibeCoder.Audio;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.VFX;
 using UnityEngine;
@@ -19,9 +20,9 @@ namespace HowToVibeCoder.Floor2
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        private static readonly Color PatrolLedColor = new Color(0.14f, 0.92f, 0.78f, 1f);
-        private static readonly Color AvoidLedColor = new Color(1.0f, 0.65f, 0.14f, 1f);
-        private static readonly Color BumpLedColor = new Color(1.0f, 0.34f, 0.18f, 1f);
+        private static readonly Color PatrolLedColor = new Color(0.12f, 0.90f, 0.23f);
+        private static readonly Color BumpLedColor = new Color(1.0f, 0.52f, 0.06f);
+        private static readonly Color TurboLedColor = new Color(0.05f, 0.90f, 1f);
 
         [Header("Patrol Corridor Bounds")]
         [SerializeField] private Vector3 patrolCenter = new Vector3(0f, 0.016f, 4.0f);
@@ -48,6 +49,11 @@ namespace HowToVibeCoder.Floor2
 
         private Rigidbody _rb;
         private MaterialPropertyBlock _ledBlock;
+        private Material _litRingMaterial;
+        private ParticleSystem _brushDust;
+        private float _dustDistance;
+        private float _clearRunTime;
+        private bool TurboActive => _clearRunTime >= 4f;
         private PhysicsMaterial _glideMaterial;
         private float _hullBottomOffset;
 
@@ -61,7 +67,6 @@ namespace HowToVibeCoder.Floor2
         private float _kickRecoverTimer;
         private float _bumpChirpTimer;
         private float _ledAlertTimer;
-        private Color _ledAlertColor = AvoidLedColor;
         private Vector3 _bumperRestLocalPos;
         private bool _hasBumperRest;
         private float _bumperRecoil;
@@ -84,12 +89,20 @@ namespace HowToVibeCoder.Floor2
             {
                 bumperVisual = transform.Find("FrontBumper");
             }
-            if (sideBrushes == null || sideBrushes.Length == 0)
+            if (ledRingRenderer != null && ledRingRenderer.sharedMaterial != null &&
+                !ledRingRenderer.sharedMaterial.IsKeywordEnabled("_EMISSION"))
             {
-                var bL = transform.Find("SideBrush_L");
-                var bR = transform.Find("SideBrush_R");
-                sideBrushes = new[] { bL, bR };
+                _litRingMaterial = ledRingRenderer.material;
+                _litRingMaterial.EnableKeyword("_EMISSION");
             }
+            if (sideBrushes == null || sideBrushes.Length < 2) Array.Resize(ref sideBrushes, 2);
+            for (int i = 0; i < 2; i++)
+            {
+                if (sideBrushes[i] != null) continue;
+                string brushName = i == 0 ? "SideBrush_L" : "SideBrush_R";
+                sideBrushes[i] = transform.Find(brushName) ?? CreateSideBrush(brushName, i == 0 ? -1f : 1f);
+            }
+            CreateBrushDust();
             if (driveWheels == null || driveWheels.Length == 0)
             {
                 var wL = transform.Find("DriveWheel_L");
@@ -106,6 +119,56 @@ namespace HowToVibeCoder.Floor2
             _passDirection = transform.forward.z >= 0f ? 1 : -1;
             _progressAnchor = _rb.position;
             ApplyLedVisual(PatrolLedColor, 1.35f);
+        }
+
+        private Transform CreateSideBrush(string brushName, float side)
+        {
+            // The corridor baker supplies the hull but not its brushes. Reuse its dark trim.
+            var pivot = new GameObject(brushName).transform;
+            pivot.SetParent(transform, false);
+            pivot.localPosition = new Vector3(side * 0.17f, -0.053f, 0.115f);
+            var trim = bumperVisual != null ? bumperVisual.GetComponent<Renderer>() : null;
+            for (int i = 0; i < 3; i++)
+            {
+                var tuft = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                var collider = tuft.GetComponent<Collider>();
+                collider.enabled = false;
+                Destroy(collider);
+                tuft.name = "Bristles";
+                tuft.transform.SetParent(pivot, false);
+                var sweep = Quaternion.Euler(0f, i * 120f, 0f);
+                tuft.transform.localPosition = sweep * Vector3.forward * 0.059f;
+                tuft.transform.localRotation = sweep * Quaternion.Euler(0f, side * 16f, 0f);
+                tuft.transform.localScale = new Vector3(0.019f, 0.008f, 0.12f);
+                if (trim != null) tuft.GetComponent<Renderer>().sharedMaterial = trim.sharedMaterial;
+            }
+            return pivot;
+        }
+
+        private void CreateBrushDust()
+        {
+            var outlet = new GameObject("BrushDust").transform;
+            outlet.SetParent(transform, false);
+            outlet.localPosition = new Vector3(0f, -0.048f, -0.22f);
+            outlet.localRotation = Quaternion.LookRotation(Vector3.back + Vector3.up * 0.45f);
+            _brushDust = outlet.gameObject.AddComponent<ParticleSystem>();
+            var main = _brushDust.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 18;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.52f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.10f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.09f, 0.23f);
+            main.startColor = new Color(0.72f, 0.68f, 0.60f, 0.48f);
+            var emission = _brushDust.emission;
+            emission.rateOverTime = 0f;
+            var shape = _brushDust.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.radius = 0.055f;
+            shape.angle = 22f;
+            var size = _brushDust.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
+            _brushDust.GetComponent<ParticleSystemRenderer>().sharedMaterial = BossOrdnance.Profile(0);
         }
 
         private void ConfigureRigidbody()
@@ -152,11 +215,21 @@ namespace HowToVibeCoder.Floor2
             _ledAlertTimer = Mathf.Max(0f, _ledAlertTimer - dt);
 
             float speed = _rb != null ? new Vector2(_rb.linearVelocity.x, _rb.linearVelocity.z).magnitude : 0f;
+            if (_kickRecoverTimer <= 0f && speed > 0.1f)
+            {
+                _dustDistance += speed * dt;
+                if (_dustDistance >= 0.32f)
+                {
+                    _dustDistance = 0f;
+                    _brushDust.Emit(TurboActive ? 4 : 2);
+                }
+            }
             for (int i = 0; i < sideBrushes.Length; i++)
             {
                 if (sideBrushes[i] == null) continue;
                 float dir = (i & 1) == 0 ? 1f : -1f;
-                sideBrushes[i].Rotate(Vector3.up, dir * (220f + speed * 260f) * dt, Space.Self);
+                float sweepSpeed = (TurboActive ? 440f : 220f) + speed * 260f;
+                sideBrushes[i].Rotate(Vector3.up, dir * sweepSpeed * dt, Space.Self);
             }
 
             for (int i = 0; i < driveWheels.Length; i++)
@@ -203,7 +276,11 @@ namespace HowToVibeCoder.Floor2
             float turnThrottle = Mathf.InverseLerp(85f, 20f, headingError);
             RotateTowardTargetYaw(dt, 1f);
             _rb.WakeUp();
-            SteerHorizontalVelocity(transform.forward * (cruiseSpeed * clearThrottle * turnThrottle), dt, 6.5f);
+            // Short turbo sweeps only on straight, unobstructed stretches of the runner.
+            bool clearRun = cruiseSpeed > 0f && clearThrottle >= 1f && headingError < 12f && _avoidTurnCooldown <= 0f && _ledAlertTimer <= 0f;
+            _clearRunTime = clearRun ? Mathf.Repeat(_clearRunTime + dt, 6f) : 0f;
+            float sweepSpeed = TurboActive ? cruiseSpeed * 1.5f : cruiseSpeed;
+            SteerHorizontalVelocity(transform.forward * (sweepSpeed * clearThrottle * turnThrottle), dt, 6.5f);
         }
 
         private void RecoverIfStalled(float dt)
@@ -228,7 +305,7 @@ namespace HowToVibeCoder.Floor2
             _targetYaw = _rb.rotation.eulerAngles.y + 180f;
             _avoidTurnCooldown = turnTime + 0.8f;
             _backupTimer = 0.22f;
-            TriggerLedAlert(AvoidLedColor, 0.5f);
+            TriggerBumpAlert(0.5f);
         }
 
         private float EvaluateCorridorBoundsAndSensors()
@@ -255,7 +332,7 @@ namespace HowToVibeCoder.Floor2
                 _targetYaw = transform.eulerAngles.y + side * turn;
                 // Finish turning and gain side clearance before reacquiring the cleaning lane.
                 _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.8f;
-                TriggerLedAlert(AvoidLedColor, 0.5f);
+                TriggerBumpAlert(0.5f);
 
                 if (frontDist < 0.34f)
                 {
@@ -349,7 +426,7 @@ namespace HowToVibeCoder.Floor2
                 }
             }
 
-            TriggerLedAlert(BumpLedColor, 0.75f);
+            TriggerBumpAlert(0.75f);
             if (hardKick)
                 ShowScrapeSparks(transform.position - flatDir * 0.22f, -flatDir, playerSpeed);
             PlayBumpChirp(hardKick);
@@ -384,6 +461,7 @@ namespace HowToVibeCoder.Floor2
                 sideContact = contact;
             }
             if (impactSpeed < 0f) return;
+            TriggerBumpAlert(0.45f);
             if (impactSpeed >= 0.9f)
                 ShowScrapeSparks(sideContact.point, sideContact.normal, impactSpeed);
 
@@ -396,7 +474,6 @@ namespace HowToVibeCoder.Floor2
             _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.25f;
             _backupTimer = 0.16f;
             _bumperRecoil = 0.014f;
-            TriggerLedAlert(AvoidLedColor, 0.45f);
             PlayChirp("land_thud", 0.28f, 1.15f);
         }
 
@@ -426,9 +503,9 @@ namespace HowToVibeCoder.Floor2
             }
         }
 
-        private void TriggerLedAlert(Color color, float duration)
+        private void TriggerBumpAlert(float duration)
         {
-            _ledAlertColor = color;
+            _clearRunTime = 0f;
             _ledAlertTimer = Mathf.Max(_ledAlertTimer, duration);
         }
 
@@ -438,12 +515,12 @@ namespace HowToVibeCoder.Floor2
             if (_ledAlertTimer > 0f)
             {
                 float pulse = 1.4f + 0.8f * Mathf.Abs(Mathf.Sin(Time.time * 18f));
-                ApplyLedVisual(_ledAlertColor, pulse);
+                ApplyLedVisual(BumpLedColor, pulse);
             }
             else
             {
                 float breathe = 1.0f + 0.35f * Mathf.Sin(Time.time * 2.6f);
-                ApplyLedVisual(PatrolLedColor, breathe);
+                ApplyLedVisual(TurboActive ? TurboLedColor : PatrolLedColor, breathe);
             }
         }
 
@@ -457,6 +534,7 @@ namespace HowToVibeCoder.Floor2
 
         private void OnDestroy()
         {
+            if (_litRingMaterial != null) Destroy(_litRingMaterial);
             if (_glideMaterial != null)
             {
                 Destroy(_glideMaterial);
