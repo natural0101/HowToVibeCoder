@@ -350,6 +350,8 @@ namespace HowToVibeCoder.Editor
 
         private static Dictionary<string, Material> CreateArchitecturalMaterials()
         {
+            if (!RuntimeModelLoader.UrpLitShader)
+                throw new InvalidOperationException("No supported shader for Floor 1 architectural materials.");
             var dict = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
             dict["marble_lobby_cream"] = BuildPbrArchMat("marble_lobby_cream", new Color32(226, 220, 208, 255), 0.025f, 0.63f, new Vector2(20f, 20f));
             dict["marble_black"] = BuildPbrArchMat("marble_black", new Color32(34, 36, 42, 255), 0.04f, 0.61f, new Vector2(8f, 8f));
@@ -380,8 +382,10 @@ namespace HowToVibeCoder.Editor
             dict["letter_brass"] = SaveGeneratedMat("EntropicSatinBrass",
                 RuntimeModelLoader.CreateUrpLitMaterial(new Color32(204, 158, 86, 255), 0.82f, 0.56f,
                     new Color(0.06f, 0.032f, 0.010f)));
-            dict["aviation_beacon"] = SaveGeneratedMat("AviationBeacon",
-                new Material(Shader.Find("HowToVibeCoder/AviationBeacon")));
+            var beaconShader = Shader.Find("HowToVibeCoder/AviationBeacon");
+            dict["aviation_beacon"] = SaveGeneratedMat("AviationBeacon", beaconShader && beaconShader.isSupported
+                ? new Material(beaconShader)
+                : RuntimeModelLoader.CreateUrpLitMaterial(new Color(1f, .165f, .102f), emission: new Color(1f, .165f, .102f)));
             dict["banker_green"] = SaveGeneratedMat("BankerLampGreen",
                 RuntimeModelLoader.CreateUrpLitMaterial(new Color32(26, 112, 66, 255), 0.1f, 0.65f, new Color(0.25f, 0.95f, 0.45f)));
 
@@ -458,7 +462,10 @@ namespace HowToVibeCoder.Editor
             crown.SetTextureScale("_BaseMap",new Vector2(1.3f,.13f));
             crown.SetTextureScale("_EmissionMap",new Vector2(1.3f,.13f));
             dict["skyline_crown"]=SaveGeneratedMat("SkylineCrown",crown);
-            RenderSettings.skybox = SaveGeneratedMat("MoscowTwilightSky", new Material(Shader.Find("Skybox/Moscow City Twilight")));
+            var skyShader = Shader.Find("Skybox/Moscow City Twilight");
+            if (!skyShader || !skyShader.isSupported) skyShader = Shader.Find("Skybox/Procedural");
+            if (skyShader && skyShader.isSupported)
+                RenderSettings.skybox = SaveGeneratedMat("MoscowTwilightSky", new Material(skyShader));
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
             return dict;
         }
@@ -1753,9 +1760,14 @@ namespace HowToVibeCoder.Editor
 
         private static void BuildSunlitAir(Transform parent)
         {
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/SunsetGodray.shader");
+            if (!shader || !shader.isSupported)
+            {
+                Debug.LogWarning("[Floor1SceneBuilder] SunsetGodray shader unavailable; skipping window shafts and dust.");
+                return;
+            }
             var group = new GameObject("WindowLightAndDust").transform;
             group.SetParent(parent, false);
-            var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/SunsetGodray.shader");
             var beam = new Material(shader);
             beam.SetColor("_Color", new Color32(255, 189, 126, 23));
             beam = SaveGeneratedMat("SunsetWindowShaft", beam);

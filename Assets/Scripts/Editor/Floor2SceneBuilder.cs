@@ -28,6 +28,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/Build Floor 2 HR Scene")]
         public static void BuildAll()
         {
+            if (Application.isBatchMode) AudioListener.volume = 0f;
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             foreach(var required in new[]{"f2_wall_panel","f2_floor_tile","f2_window_bay","f2_matcha_bar","f2_hover_chair","f2_wing_monitor"})
                 if(!AssetDatabase.LoadAssetAtPath<GameObject>(Models+required+".glb"))throw new FileNotFoundException("Missing Floor 2 CAD: "+required);
@@ -41,8 +42,7 @@ namespace HowToVibeCoder.Editor
             BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
-                    foreach(var material in renderer.sharedMaterials)
-                        if(!material || !material.shader || !material.shader.isSupported)throw new InvalidOperationException("Unsupported Floor 2 material on "+renderer.name);
+                    ValidateMaterials(renderer);
             Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Floor 2 save failed.");
@@ -51,6 +51,37 @@ namespace HowToVibeCoder.Editor
             EditorBuildSettings.scenes=buildScenes.ToArray();
             GameAssetRegistryBuilder.RebuildRegistry();AssetDatabase.SaveAssets();
             Debug.Log("[Floor2] Scene built: bright oak, matcha bar, interview pods, archive, circular pitch arena and three-wing hover chair.");
+        }
+
+        static Mesh RenderedMesh(Renderer renderer)
+        {
+            if (renderer is SkinnedMeshRenderer skinned) return skinned.sharedMesh;
+            if (renderer is MeshRenderer && renderer.TryGetComponent<MeshFilter>(out var filter)) return filter.sharedMesh;
+            return null;
+        }
+
+        static void ValidateMaterials(Renderer renderer)
+        {
+            var materials = renderer.sharedMaterials;
+            var mesh = RenderedMesh(renderer);
+            int required = mesh ? mesh.subMeshCount : 0;
+            bool missing = materials.Length < required || materials.Any(slot => !slot);
+            if (missing && mesh)
+            {
+                var source = PrefabUtility.GetCorrespondingObjectFromSource(renderer);
+                if (source && RenderedMesh(source) == mesh)
+                {
+                    var original = source.sharedMaterials;
+                    if (materials.Length < required) Array.Resize(ref materials, required);
+                    for (int i = 0; i < Math.Min(original.Length, materials.Length); i++)
+                        if (!materials[i]) materials[i] = original[i];
+                }
+            }
+            if (materials.Length < required || materials.Any(slot => !slot || !slot.shader || !slot.shader.isSupported))
+                throw new InvalidOperationException("Missing or unsupported Floor 2 material on " + renderer.name);
+            if (!missing) return;
+            renderer.sharedMaterials = materials;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
         }
 
         static GameObject Place(string id,Vector3 position,float yaw=0,Vector3? scale=null,bool collision=false,Transform parent=null,string folder=Models)
