@@ -25,6 +25,8 @@ namespace HowToVibeCoder.Entities
 
         private float _crystalPhase;
         private float _counterGlow;
+        private float _readyGlow;
+        private readonly StationPromptRing _promptRing = new();
         private float _readingPulse;
         private int _greetingIndex;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
@@ -83,6 +85,12 @@ namespace HowToVibeCoder.Entities
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        private void OnDisable()
+        {
+            _promptRing.Hide();
+            _readyGlow = 0f;
         }
 
         private void Start()
@@ -169,13 +177,6 @@ namespace HowToVibeCoder.Entities
             UpdateReceptionPose(dt);
             _crystalPhase += dt;
             _counterGlow = Mathf.MoveTowards(_counterGlow, _visitorAtCounter ? 1f : 0f, dt * 3f);
-            if (CrystalBallLight != null)
-            {
-                float speakBoost = LipSync != null ? LipSync.SpeechEnergy * 0.18f : 0f;
-                CrystalBallLight.intensity = 0.26f + 0.055f * Mathf.Sin(_crystalPhase * 2.4f)
-                    + 0.12f * _counterGlow + _readingPulse + speakBoost;
-            }
-            _readingPulse = Mathf.MoveTowards(_readingPulse, 0f, dt * 0.52f);
             if (LeftCandleLight != null)
             {
                 LeftCandleLight.intensity = 0.19f + 0.045f * Mathf.PerlinNoise(1.7f, _crystalPhase * 9.2f);
@@ -243,9 +244,22 @@ namespace HowToVibeCoder.Entities
 
         private void LateUpdate()
         {
+            bool focused = _promptRing.UpdateFor(this, new Color(1f, .82f, .54f));
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            _readyGlow = Mathf.MoveTowards(_readyGlow, focused ? 1f : 0f, dt * (focused ? 6f : 3f));
+            if (CrystalBallLight)
+            {
+                // The idle shimmer settles into a steady pool of light while E targets the counter.
+                float shimmer = Mathf.Lerp(.055f, .012f, _readyGlow) * Mathf.Sin(_crystalPhase * 2.4f);
+                float speech = LipSync != null ? LipSync.SpeechEnergy * .18f : 0f;
+                CrystalBallLight.intensity = .26f + shimmer + .12f * _counterGlow + .10f * _readyGlow + _readingPulse + speech;
+            }
+            _readingPulse = Mathf.MoveTowards(_readingPulse, 0f, dt * .52f);
+
             // Legacy clips key these bones every frame. Layer only on that freshly sampled
             // pose; the alternate split-head rig keeps its own breathing and speech gestures.
-            if (Time.deltaTime <= 0f || _bodyAnimation == null || !_bodyAnimation.isPlaying) return;
+            if (_bodyAnimation == null || !_bodyAnimation.isPlaying) return;
             float t = _crystalPhase;
             float breath = Mathf.Sin(t * 1.63f);
             float keyColumn = Mathf.Sin(t * 2.2f);
@@ -477,6 +491,89 @@ namespace HowToVibeCoder.Entities
                     "Hero: Wait... you seriously grade coders with Tarot cards and four MBTI letters?! What a company...",
                     "主角：等等……你真拿塔罗牌和四个字母给程序员定级？！什么奇葩公司……"), 4.2f, queue: true);
             }
+        }
+    }
+
+    // One inlay on the actual E target, never on a neighbouring desk or through a wall.
+    internal sealed class StationPromptRing
+    {
+        private static Material _material;
+        private LineRenderer _rim;
+        private Color _ink;
+
+        internal bool UpdateFor<T>(T station, Color ink) where T : MonoBehaviour, IInteractable
+        {
+            var player = Player.PlayerFPSController.Instance;
+            if (!player || !ReferenceEquals(player.CurrentInteractable, station) || !player.isActiveAndEnabled ||
+                player.IsDowned || string.IsNullOrEmpty(player.CurrentPromptText) || !station.CanInteract() ||
+                CampaignLiftTransition.IsActive || DeveloperConsoleController.IsOpen)
+            {
+                Hide();
+                return false;
+            }
+
+            if (!_rim) Create(station.transform);
+            if (!_rim.gameObject.activeSelf) _rim.gameObject.SetActive(true);
+            if (_ink != ink)
+            {
+                _ink = ink;
+                _rim.startColor = _rim.endColor = ink;
+            }
+            return true;
+        }
+
+        internal void Hide()
+        {
+            if (_rim && _rim.gameObject.activeSelf) _rim.gameObject.SetActive(false);
+        }
+
+        private void Create(Transform owner)
+        {
+            // Same depth-tested vertex colour as world signage; a dark keyline keeps pale stone readable.
+            if (!_material)
+            {
+                var shader = Resources.Load<Shader>("Shaders/WorldFontDepth");
+                _material = shader ? new Material(shader) : AttackWindupCue.Material;
+            }
+            var box = owner.GetComponent<BoxCollider>();
+            var footprint = box ? new Bounds(box.center, box.size) : new Bounds(Vector3.up * .5f, Vector3.one);
+            float shortSide = Mathf.Min(footprint.size.x, footprint.size.z);
+            float padding = Mathf.Clamp(shortSide * .15f, .025f, .15f);
+            float width = Mathf.Clamp(shortSide * .05f, .012f, .042f);
+            float x = footprint.extents.x + padding;
+            float z = footprint.extents.z + padding;
+            float bevel = Mathf.Min(x, z) * .32f;
+            // XY in the line's drawing plane. Chamfered corners stay off adjacent narrow F4 controls.
+            Vector3[] corners =
+            {
+                new(-x + bevel, -z), new(x - bevel, -z), new(x, -z + bevel), new(x, z - bevel),
+                new(x - bevel, z), new(-x + bevel, z), new(-x, z - bevel), new(-x, -z + bevel)
+            };
+            _rim = MakeLine(owner, "Station prompt inlay", corners, width);
+            var plane = _rim.transform;
+            float lift = footprint.size.y < .35f ? .006f : .042f;
+            plane.localPosition = new Vector3(footprint.center.x, footprint.min.y + lift, footprint.center.z);
+            plane.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var border = MakeLine(plane, "Ink edge", corners, width * 1.65f);
+            border.startColor = border.endColor = new Color(.075f, .065f, .055f, .85f);
+            _rim.sortingOrder = 1;
+        }
+
+        private static LineRenderer MakeLine(Transform parent, string name, Vector3[] corners, float width)
+        {
+            var line = new GameObject(name).AddComponent<LineRenderer>();
+            line.gameObject.layer = parent.gameObject.layer;
+            line.transform.SetParent(parent, false);
+            line.useWorldSpace = false;
+            line.alignment = LineAlignment.TransformZ;
+            line.loop = true;
+            line.sharedMaterial = _material;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.startWidth = line.endWidth = width;
+            line.positionCount = corners.Length;
+            line.SetPositions(corners);
+            return line;
         }
     }
 

@@ -1,5 +1,6 @@
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using TMPro;
 using UnityEngine;
@@ -19,7 +20,13 @@ namespace HowToVibeCoder.Floor4
         private MaterialPropertyBlock _lensTint;
         private Color _lastSignal;
         private bool _searchedForLens;
+        private readonly StationPromptRing _promptRing = new();
+        private static readonly Color ReadyInk = new(.06f, .84f, .54f);
+        private static readonly Color LockedInk = new(.96f, .35f, .045f);
+        private static readonly Color RecordedInk = new(.09f, .25f, .32f);
+
         private void Start() => RefreshConsumedState();
+        private void OnDisable() => _promptRing.Hide();
 
         private void BindStatusLens()
         {
@@ -53,25 +60,49 @@ namespace HowToVibeCoder.Floor4
 
         private void LateUpdate()
         {
-            if (_statusLens && Floor4Director.Instance) RefreshStatusLens(Floor4Director.Instance);
+            var director = Floor4Director.Instance;
+            if (!director)
+            {
+                _promptRing.Hide();
+                return;
+            }
+            Color ink = StatusInk(director);
+            bool focused = _promptRing.UpdateFor(this, Color.Lerp(ink, Color.white, .35f));
+            if (!_statusLens) return;
+
+            // Aimed lenses lift slightly without losing their ready, locked or filed hue.
+            Color target = focused ? Color.Lerp(ink, Color.white, .14f) : ink;
+            if (_lastSignal.Equals(target)) return;
+            Color signal = Color.Lerp(_lastSignal, target, 1f - Mathf.Exp(-11f * Time.deltaTime));
+            Vector4 remaining = target - signal;
+            ApplyLensSignal(remaining.sqrMagnitude < .000016f ? target : signal);
         }
 
-        private void RefreshStatusLens(Floor4Director director)
+        private Color StatusInk(Floor4Director director)
         {
-            if (!_statusLens) return;
-            Color ready = new Color(.06f, .84f, .54f);
-            Color locked = new Color(.96f, .35f, .045f);
-            Color recorded = new Color(.09f, .25f, .32f);
-            Color signal = Kind switch
+            return Kind switch
             {
-                Floor4StationKind.AuditTerminal when (director.AuditMask & (1 << Index)) != 0 => recorded,
-                Floor4StationKind.BiometricKey when (director.KeyMask & (1 << Index)) != 0 => recorded,
-                Floor4StationKind.Polygraph when director.IdentityVerified => recorded,
-                Floor4StationKind.Polygraph when (director.KeyMask & 3) != 3 => locked,
-                Floor4StationKind.UpgradeTerminal when director.BossActive => locked,
-                _ => ready
+                Floor4StationKind.Briefing when director.Briefed => RecordedInk,
+                Floor4StationKind.AuditTerminal when (director.AuditMask & (1 << Index)) != 0 => RecordedInk,
+                Floor4StationKind.BiometricKey when (director.KeyMask & (1 << Index)) != 0 => RecordedInk,
+                Floor4StationKind.LaserNode when (director.LaserMask & (1 << Index)) != 0 => RecordedInk,
+                Floor4StationKind.Polygraph when director.IdentityVerified => RecordedInk,
+                Floor4StationKind.Polygraph when (director.KeyMask & 3) != 3 => LockedInk,
+                Floor4StationKind.LeakIntake or Floor4StationKind.EvidenceReplay when director.LeaksSealed => RecordedInk,
+                Floor4StationKind.LeakIntake or Floor4StationKind.EvidenceReplay when director.AuditMask != 7 => LockedInk,
+                Floor4StationKind.BossStart when !director.ReadyForBoss => LockedInk,
+                Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish when director.Verdict != 0 => RecordedInk,
+                Floor4StationKind.VerdictSeal or Floor4StationKind.VerdictPublish when !director.Boss || !director.Boss.Defeated => LockedInk,
+                Floor4StationKind.Exit when !director.Boss || !director.Boss.Defeated || director.Verdict == 0 => LockedInk,
+                Floor4StationKind.ToolSupply when GameStateManager.Instance && GameStateManager.Instance.HasSolderingIron => RecordedInk,
+                Floor4StationKind.Coffee or Floor4StationKind.UpgradeTerminal when director.BossActive => LockedInk,
+                _ => ReadyInk
             };
-            if (signal == _lastSignal) return;
+        }
+
+        private void ApplyLensSignal(Color signal)
+        {
+            if (!_statusLens || _lastSignal.Equals(signal)) return;
             _lastSignal = signal;
             _statusLens.GetPropertyBlock(_lensTint, _lensSlot);
             _lensTint.SetColor("_BaseColor", signal);
@@ -180,7 +211,8 @@ namespace HowToVibeCoder.Floor4
             var director = Floor4Director.Instance;
             if (!director) return;
             if (!_searchedForLens) BindStatusLens();
-            RefreshStatusLens(director);
+            // A collected reader's lamp lives on a sibling: settle it before hiding the trigger.
+            ApplyLensSignal(StatusInk(director));
             if (Kind == Floor4StationKind.BiometricKey && (uint)Index < 2)
             {
                 bool collected = (director.KeyMask & (1 << Index)) != 0;

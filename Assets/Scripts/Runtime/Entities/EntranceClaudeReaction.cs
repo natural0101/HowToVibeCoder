@@ -28,6 +28,8 @@ namespace HowToVibeCoder.Entities
         private float _nextAutoLineAt;
         private float _entranceVisibleTime;
         private int _inspectLineIndex;
+        private readonly StationPromptRing _promptRing = new();
+        private float _readyGlow;
         private readonly List<(Renderer renderer, int slot, int emission, Color color, bool red)> _leds = new();
         private MaterialPropertyBlock _ledBlock;
         private float _scanEndsAt;
@@ -69,10 +71,28 @@ namespace HowToVibeCoder.Entities
             _ledBlock = new MaterialPropertyBlock();
         }
 
-        private void UpdateKioskVisuals(Vector3 visitor)
+        private void LateUpdate()
         {
-            float near = Mathf.InverseLerp(6f, 2f, Vector3.Distance(visitor, transform.position));
-            float remaining = Mathf.Max(0f, _scanEndsAt - _playingElapsed);
+            bool focused = _promptRing.UpdateFor(this, new Color(.39f, .86f, .94f));
+            if (!CanInteract()) return;
+            var player = PlayerFPSController.Instance;
+            bool visitorPresent = player && player.isActiveAndEnabled && !player.IsDowned;
+            _readyGlow = Mathf.MoveTowards(_readyGlow, focused ? 1f : 0f,
+                GameStateManager.UnscaledStep * (focused ? 7f : 3.5f));
+            float near = visitorPresent
+                ? Mathf.InverseLerp(6f, 2f, Vector3.Distance(player.transform.position, transform.position)) : 0f;
+            UpdateKioskVisuals(near, visitorPresent ? Mathf.Max(0f, _scanEndsAt - _playingElapsed) : 0f);
+        }
+
+        private void OnDisable()
+        {
+            _promptRing.Hide();
+            _readyGlow = 0f;
+            UpdateKioskVisuals(0f, 0f);
+        }
+
+        private void UpdateKioskVisuals(float near, float remaining)
+        {
             // Two denial flashes dip the hologram in sync with the red beacons.
             float flash = Mathf.Max(Mathf.Clamp01((remaining - 0.31f) / 0.17f),
                 Mathf.Clamp01(1f - Mathf.Abs(remaining - 0.18f) / 0.12f));
@@ -95,7 +115,9 @@ namespace HowToVibeCoder.Entities
                 _signsMoving = remaining > 0f;
             }
             if (_leds.Count == 0) return;
-            float cyan = (0.50f + 0.85f * near) * (1f - 0.65f * flash);
+            // Proximity wakes the reader; its brighter cyan rim means the inspection prompt is live.
+            float cyan = (0.50f + 0.45f * Mathf.SmoothStep(0f, 1f, near) + 0.40f * _readyGlow)
+                * (1f - 0.65f * flash);
             float red = 0.40f + 2.4f * flash;
             if (Mathf.Abs(cyan - _lastCyan) < 0.015f && Mathf.Abs(red - _lastRed) < 0.015f) return;
             _lastCyan = cyan;
@@ -160,7 +182,6 @@ namespace HowToVibeCoder.Entities
 
             float step = GameStateManager.UnscaledStep; // Same clock as the HUD banner.
             _playingElapsed += step;
-            UpdateKioskVisuals(player.transform.position);
             if (_autoTriggered && _groundHallLineTriggered) return;
 
             // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
