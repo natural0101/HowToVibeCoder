@@ -242,6 +242,8 @@ namespace HowToVibeCoder.QA
                     // A late first attempt can never overwrite this canonical evidence file.
                     captureGate.CheckIdentity(CurrentCaptureIdentity());
                     File.Copy(captureGate.ReadyPath, pendingShot, false);
+                    if (current.name == "main_settings_audio")
+                        File.Copy(pendingShot, Path.Combine(folder, "menu_main_settings_audio.png"), false);
                     report.rows.Add(new Row { name = current.name, action = current.action, screen = GameStateManager.Instance.CurrentScreen.ToString(), screenshot = pendingShot,
                         width = Screen.width, height = Screen.height, timeScale = Time.timeScale, hitTarget = lastHit, captureIdentity = identity,
                         requestedFrame = captureFrame, completedFrame = Time.frameCount, captureAttempts = captureAttempts,

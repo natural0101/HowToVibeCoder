@@ -332,7 +332,7 @@ namespace HowToVibeCoder.QA
                 yield break;
             }
             yield return WaitSeconds(1.8f);
-            yield return CaptureScreenAcrossLocales("exe_intro_chat", GameScreen.IntroComic, 1.8f);
+            yield return CaptureScreenAcrossLocales("exe_intro_chat", GameScreen.IntroComic, 1.8f, "MsgRow_1");
             if (_finished) yield break;
 
             // 3. Enter live Playing state on Floor 1 + repair elevator + capture Pause modal + Resume
@@ -377,7 +377,8 @@ namespace HowToVibeCoder.QA
             {
                 gsm.SetScreen(item.screen);
                 yield return WaitSeconds(0.35f);
-                yield return CaptureScreenAcrossLocales(item.baseName, item.screen, 0.35f);
+                yield return CaptureScreenAcrossLocales(item.baseName, item.screen, 0.35f,
+                    item.screen == GameScreen.SolderingMinigame ? "JunctionBox" : null);
                 if (_finished) yield break;
                 gsm.SetScreen(GameScreen.Playing);
                 yield return null;
@@ -531,7 +532,10 @@ namespace HowToVibeCoder.QA
                 { toiletVisible = true; break; }
             }
             if (!toiletVisible) { Fail("Toilet or flush prompt obstructed"); yield break; }
-            yield return CaptureFrame("exe_floor2_restroom.png", GameScreen.Playing);
+            // Test the flush prompt above; photograph the open door's inner lever and the bowl together.
+            var lever = DetailMesh(stallPivot.transform, "WC_DoorHardware/ReturnLever_1");
+            yield return CaptureDetail("exe_floor2_restroom.png", new Vector3(-9.58f, 0.05f, -11.38f),
+                new Vector3(-11.09f, 0.72f, -11.54f), 48f, new[] { middleBowl.GetComponent<Renderer>(), lever });
             if (_finished) yield break;
             if (flush != null && toiletPlayer != null)
             {
@@ -600,11 +604,11 @@ namespace HowToVibeCoder.QA
             dc.SetConsoleOpen(false);
             yield return WaitSeconds(0.25f);
 
-            // Live Floor 2 rooms with HUD
-            yield return WaitSeconds(4f); // let the restroom banner expire before the kitchen frame
-            AimPlayerAt(PlayerFPSController.Instance, new Vector3(14.3f, 0.05f, 9.9f), new Vector3(20.2f, 1.15f, 15.8f));
-            yield return WaitSeconds(0.3f);
-            yield return CaptureFrame("exe_floor2_kitchen.png", GameScreen.Playing);
+            var kitchen = Require(GameObject.Find("F2_KitchenVisuals"), "Kitchen detail pass").transform;
+            yield return CaptureDetail("exe_floor2_kitchen.png", new Vector3(15.95f, 0.05f, 9.85f),
+                new Vector3(17.25f, 1.46f, 12.05f), 48f, new[] {
+                    DetailMesh(kitchen, "Island microwave/Smoked door window"), DetailMesh(kitchen, "Upper shaker doors/Door 5"),
+                    DetailMesh(kitchen.parent, "Kitchen_BacksplashNorth") });
             if (_finished) yield break;
 
             yield return CaptureSign("F2_RetroPrompt", "en", "F2:EN", "exe_floor2_signs_en.png");
@@ -637,58 +641,25 @@ namespace HowToVibeCoder.QA
             if (_finished) yield break;
             RecordFloorVisit(4);
             yield return WaitSeconds(1.2f);
-            var station4 = FindFirstObjectByType<Floor4Station>();
+            var station4 = Require(GameObject.Find("F4_LaserNode_1"), "East laser node").GetComponent<Floor4Station>();
             var player4 = PlayerFPSController.Instance;
-            F4LaserHazard laser = null;
-            Vector3 beamMidpoint = default;
-            Vector3 laserFeet = default;
-            bool clearLaserView = false;
-            bool anyBrightLaser = false;
-            double laserDeadline = Time.realtimeSinceStartupAsDouble + 8f;
-            while (Time.realtimeSinceStartupAsDouble < laserDeadline && !clearLaserView)
+            var gate = Require(GameObject.Find("F4_LaserGate_1"), "East laser gate").transform;
+            var lasers = gate.GetComponentsInChildren<F4LaserHazard>();
+            if (!station4 || !station4.CanInteract() || lasers.Length != 3)
+            { Fail("East laser station or its three beams missing"); yield break; }
+            Transform kiosk = null;
+            foreach (Transform prop in station4.transform.parent)
+                if (prop.name == "f4_biometric_reader" && (prop.position - station4.transform.position).sqrMagnitude < 0.16f)
+                { kiosk = prop; break; }
+            var hardware = new List<Renderer> { DetailMesh(gate, "ReceiverHousing/ArmouredCase"),
+                Require(kiosk, "East biometric kiosk").GetComponentInChildren<MeshRenderer>() };
+            foreach (var beam in lasers)
             {
-                foreach (var candidate in FindObjectsByType<F4LaserHazard>(FindObjectsSortMode.None))
-                {
-                    if (candidate == null || candidate.Line == null || !candidate.Line.enabled || candidate.Line.startWidth < 0.04f
-                        || candidate.BeamStart == null || candidate.BeamEnd == null)
-                        continue;
-
-                    anyBrightLaser = true;
-                    Vector3 mid = (candidate.BeamStart.position + candidate.BeamEnd.position) * 0.5f;
-                    Vector3 dir = candidate.BeamEnd.position - candidate.BeamStart.position;
-                    Vector3 perp = Vector3.Cross(Vector3.up, dir).normalized;
-                    if (perp.sqrMagnitude < 0.01f) perp = Vector3.forward;
-
-                    foreach (float side in new[] { 1f, -1f })
-                    {
-                        foreach (float dist in new[] { 3.6f, 2.8f })
-                        {
-                            foreach (float lateral in new[] { 0f, 1.8f, -1.8f })
-                            {
-                                Vector3 feet = mid + perp * (side * dist) + dir.normalized * lateral;
-                                feet.y = 0.05f;
-                                Vector3 eyePos = feet + Vector3.up * 1.66f;
-                                if (Physics.Linecast(eyePos, mid, ~0, QueryTriggerInteraction.Ignore)) continue;
-                                laser = candidate;
-                                beamMidpoint = mid;
-                                laserFeet = feet;
-                                clearLaserView = true;
-                                break;
-                            }
-                            if (clearLaserView) break;
-                        }
-                        if (clearLaserView) break;
-                    }
-                    if (clearLaserView) break;
-                }
-                if (!clearLaserView) yield return null;
+                hardware.Add(beam.EmitterLens);
+                hardware.Add(beam.ReceiverLens);
             }
-            if (station4 == null || !station4.CanInteract() || !anyBrightLaser)
-            { Fail("Floor 4 station or active laser missing"); yield break; }
-            if (!clearLaserView) { Fail("No unobstructed Floor 4 laser viewpoint"); yield break; }
-            AimPlayerAt(player4, laserFeet, beamMidpoint);
-            yield return null;
-            yield return CaptureFrame("exe_floor4_playing.png", GameScreen.Playing, requiredBrightLaser: laser);
+            yield return CaptureDetail("exe_floor4_playing.png", new Vector3(2.85f, 0.05f, 8.85f),
+                new Vector3(6.65f, 1.20f, 10.50f), 60f, hardware, lasers);
             if (_finished) yield break;
             Require(station4, "Floor 4 station");
             AimPlayerAt(player4, station4.transform.position + new Vector3(0f, 0.05f, 1.5f), station4.transform.position + Vector3.up);
@@ -1020,7 +991,7 @@ namespace HowToVibeCoder.QA
             yield return null;
         }
 
-        private IEnumerator CaptureScreenAcrossLocales(string baseFileName, GameScreen screen, float settleSeconds)
+        private IEnumerator CaptureScreenAcrossLocales(string baseFileName, GameScreen screen, float settleSeconds, string marker = null)
         {
             foreach (var entry in AuditLocales)
             {
@@ -1029,8 +1000,16 @@ namespace HowToVibeCoder.QA
                     LocalizationDB.SetLanguage(entry.lang);
                     yield return WaitSeconds(settleSeconds);
                 }
-                yield return CaptureFrame(baseFileName + entry.suffix + ".png", screen, entry.lang);
+                string file = baseFileName + entry.suffix + ".png";
+                yield return CaptureFrame(file, screen, entry.lang, marker != null ? ActivePage(marker) : null);
                 if (_finished) yield break;
+                if (screen == GameScreen.SolderingMinigame && entry.lang == LocalizationDB.LangRu)
+                {
+                    // The unsuffixed RU shot is already consumed by existing audit tools.
+                    string alias = Path.Combine(_folder, "exe_solder_minigame_ru.png");
+                    File.Copy(Path.Combine(_folder, file), alias, false);
+                    _report.screenshots.Add(alias);
+                }
             }
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             yield return WaitSeconds(0.25f);
@@ -1280,8 +1259,53 @@ namespace HowToVibeCoder.QA
             throw new InvalidOperationException("Expected active page: " + name);
         }
 
+        private static Renderer DetailMesh(Transform parent, string path) =>
+            Require(Require(parent.Find(path), path).GetComponent<MeshRenderer>(), path);
+
+        private IEnumerator CaptureDetail(string file, Vector3 feet, Vector3 target, float fov,
+            IEnumerable<Renderer> subjects, F4LaserHazard[] lasers = null)
+        {
+            var player = Require(PlayerFPSController.Instance, "Detail camera owner");
+            var camera = Require(player.PlayerCamera, "Detail camera");
+            var weapon = Require(Require(WeaponSystem.Instance, "Detail weapon system").ViewmodelAnchor, "Weapon viewmodel").gameObject;
+            bool weaponVisible = weapon.activeSelf;
+            float previousFov = player.FieldOfView;
+            var overlays = Array.FindAll(FindObjectsByType<Canvas>(FindObjectsSortMode.None),
+                canvas => canvas.isActiveAndEnabled && canvas.isRootCanvas && canvas.renderMode != RenderMode.WorldSpace);
+            void CheckFraming()
+            {
+                foreach (var subject in subjects)
+                {
+                    if (!subject || !subject.enabled || !subject.gameObject.activeInHierarchy)
+                        throw new InvalidOperationException(file + ": missing visible fixture");
+                    Vector3 center = subject.bounds.center;
+                    Vector3 point = camera.WorldToViewportPoint(center);
+                    if (point.z <= camera.nearClipPlane || point.x < 0.04f || point.x > 0.96f || point.y < 0.04f || point.y > 0.96f)
+                        throw new InvalidOperationException(file + ": fixture outside frame: " + subject.name);
+                    if (Physics.Linecast(camera.transform.position, center, out var hit, ~0, QueryTriggerInteraction.Ignore) &&
+                        !subject.transform.IsChildOf(hit.collider.transform) && !hit.collider.transform.IsChildOf(subject.transform))
+                        throw new InvalidOperationException(file + ": " + subject.name + " obscured by " + hit.collider.name);
+                }
+            }
+            try
+            {
+                player.FieldOfView = fov;
+                AimPlayerAt(player, feet, target);
+                weapon.SetActive(false);
+                foreach (var canvas in overlays) canvas.enabled = false;
+                yield return CaptureFrame(file, GameScreen.Playing, checkFraming: CheckFraming, requiredBrightLasers: lasers);
+            }
+            finally
+            {
+                foreach (var canvas in overlays) if (canvas) canvas.enabled = true;
+                if (weapon) weapon.SetActive(weaponVisible);
+                if (player) player.FieldOfView = previousFov;
+                if (camera) camera.fieldOfView = previousFov;
+            }
+        }
+
         private IEnumerator CaptureFrame(string fileName, GameScreen expectedScreen, string expectedLanguage = LocalizationDB.LangRu,
-            GameObject expectedPanel = null, F4LaserHazard requiredBrightLaser = null)
+            GameObject expectedPanel = null, Action checkFraming = null, F4LaserHazard[] requiredBrightLasers = null)
         {
             _pendingCapture = fileName;
             // Covers both end-of-frame yields, including the first one before the PNG gate starts.
@@ -1308,17 +1332,22 @@ namespace HowToVibeCoder.QA
             }
 
             string stamp = CaptureIdentity();
+            bool LasersBright() => Array.TrueForAll(requiredBrightLasers,
+                beam => beam && beam.Line && beam.Line.enabled && beam.Line.startWidth >= 0.04f);
             void RequestCapture(string path, StandalonePngWriteGate gate)
             {
                 if (Time.realtimeSinceStartupAsDouble >= _captureDeadline)
                     throw new TimeoutException("Timed out waiting for the screenshot frame: " + fileName);
                 gate.CheckIdentity(CaptureIdentity());
-                if (!ReferenceEquals(requiredBrightLaser, null) && (!requiredBrightLaser || !requiredBrightLaser.Line ||
-                    !requiredBrightLaser.Line.enabled || requiredBrightLaser.Line.startWidth < 0.04f))
-                    throw new InvalidOperationException("Floor 4 laser missing or not bright at capture: " + fileName);
-                ScreenCapture.CaptureScreenshot(path);
+                if (checkFraming == null) { ScreenCapture.CaptureScreenshot(path); return; }
+                checkFraming();
+                // Preserve the inspected frame, including the live laser pulse, without pausing gameplay.
+                var frame = ScreenCapture.CaptureScreenshotAsTexture();
+                try { File.WriteAllBytes(path, frame.EncodeToPNG()); }
+                finally { Destroy(frame); }
             }
-            yield return new WaitForEndOfFrame();
+            var endOfFrame = new WaitForEndOfFrame();
+            do { yield return endOfFrame; } while (requiredBrightLasers != null && !LasersBright());
             var gate = new StandalonePngWriteGate(Time.realtimeSinceStartupAsDouble, stamp, w, h, first, retry);
             RequestCapture(first, gate);
             yield return null;
@@ -1327,7 +1356,7 @@ namespace HowToVibeCoder.QA
                 var decision = gate.Observe(Time.realtimeSinceStartupAsDouble, Time.frameCount, CaptureIdentity());
                 if (decision == StandalonePngWriteGate.Decision.Retry)
                 {
-                    yield return new WaitForEndOfFrame();
+                    do { yield return endOfFrame; } while (requiredBrightLasers != null && !LasersBright());
                     RequestCapture(retry, gate);
                 }
                 else if (decision == StandalonePngWriteGate.Decision.Ready)
