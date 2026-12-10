@@ -75,7 +75,9 @@ namespace HowToVibeCoder.Audio
 
         private AudioSource _veronikaVoiceSource;
         private AudioSource _narrationVoiceSource;
-        private const int Sfx2DPoolSize = 16;
+        private const int GameplaySfx2DSlots = 16;
+        // The extra slot keeps menu clicks usable even when every gameplay voice is paused.
+        private const int Sfx2DPoolSize = GameplaySfx2DSlots + 1;
         private AudioSource[] _sfx2DPool;
         private readonly float[] _sfx2DScales = new float[Sfx2DPoolSize];
         private int _sfx2DNextIndex;
@@ -195,6 +197,18 @@ namespace HowToVibeCoder.Audio
             if (source != null && source.isPlaying && _pausedSources.Add(source)) source.Pause();
         }
 
+        private static void PlaySource(AudioSource source)
+        {
+            EnforceReviewSilence();
+            source.Play();
+        }
+
+        private static void ResumeSource(AudioSource source)
+        {
+            EnforceReviewSilence();
+            source.UnPause();
+        }
+
         private void StopSource(AudioSource source)
         {
             if (source == null) return;
@@ -236,7 +250,7 @@ namespace HowToVibeCoder.Audio
             }
             else
             {
-                foreach (var source in _pausedSources) if (source != null) source.UnPause();
+                foreach (var source in _pausedSources) if (source != null) ResumeSource(source);
                 _pausedSources.Clear();
             }
         }
@@ -306,7 +320,7 @@ namespace HowToVibeCoder.Audio
                     source.Stop();
                     source.clip = clip;
                     source.volume = 0f;
-                    source.Play();
+                    PlaySource(source);
                     _ambientFloor = floor;
                 }
             }
@@ -316,7 +330,7 @@ namespace HowToVibeCoder.Audio
                 float target = (playing || travelling) && i == _activeAmbientSource ? 1f : 0f;
                 _ambientGains[i] = Mathf.MoveTowards(_ambientGains[i], target, GameStateManager.UnscaledStep / 1.8f);
                 source.volume = MasterVolume * SfxVolume * 0.22f * _ambientGains[i];
-                if (target > 0f && source.clip != null && !source.isPlaying) source.UnPause();
+                if (target > 0f && source.clip != null && !source.isPlaying) ResumeSource(source);
                 if (target <= 0f && _ambientGains[i] <= 0f && source.isPlaying) source.Pause();
             }
         }
@@ -473,7 +487,7 @@ namespace HowToVibeCoder.Audio
             // Set the initial level before Play so the first audio buffer is quiet.
             _musicTrackGains[nextIndex] = track == MusicTrack.MainMenu ? MainMenuMusicGain : 1f;
             next.volume = MasterVolume * MusicVolume * _musicDuckFactor * _musicGains[nextIndex] * _musicTrackGains[nextIndex];
-            if (!next.isPlaying) next.Play();
+            if (!next.isPlaying) PlaySource(next);
             _activeMusicSource = nextIndex;
             _currentTrack = track;
             _crossfadeT = 0f;
@@ -518,15 +532,19 @@ namespace HowToVibeCoder.Audio
             if (clip == null) return;
             NormalizeVolumes();
             ApplyGameplayPause(ShouldPauseGameplay());
-            AudioSource source = AcquireSfxSource(_sfx2DPool, ref _sfx2DNextIndex);
+            bool ui = string.Equals(clipName, "ui_click", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(clipName, "ui_hover", StringComparison.OrdinalIgnoreCase);
+            int index = AcquireSfxSlot(_sfx2DPool, GameplaySfx2DSlots, ref _sfx2DNextIndex);
+            if (index < 0 && ui && _gameplayPaused && !AudioListener.pause) index = GameplaySfx2DSlots;
+            if (index < 0) return;
+            AudioSource source = _sfx2DPool[index];
             if (source == null) return;
-            int index = Array.IndexOf(_sfx2DPool, source);
+            StopSource(source);
             _sfx2DScales[index] = Unit(volumeScale, 1f);
             source.pitch = SafePitch(pitch);
             source.volume = Mathf.Clamp01(MasterVolume * SfxVolume * _sfx2DScales[index] * SfxOutputBoost);
             source.clip = clip;
-            source.Play();
-            bool ui = clipName == "ui_click" || clipName == "ui_hover";
+            PlaySource(source);
             if (_gameplayPaused && !ui) PauseSource(source);
         }
 
@@ -543,35 +561,38 @@ namespace HowToVibeCoder.Audio
             if (clip == null) return;
             NormalizeVolumes();
             ApplyGameplayPause(ShouldPauseGameplay());
-            AudioSource source = AcquireSfxSource(_sfx3DPool, ref _sfx3DNextIndex);
-            if (source == null) return;
+            int index = AcquireSfxSlot(_sfx3DPool, Sfx3DPoolSize, ref _sfx3DNextIndex);
+            if (index < 0) return;
+            AudioSource source = _sfx3DPool[index];
+            StopSource(source);
             source.transform.position = worldPos;
             source.pitch = SafePitch(pitch);
-            int index = Array.IndexOf(_sfx3DPool, source);
             _sfx3DScales[index] = Unit(volumeScale, 1f);
             source.volume = Mathf.Clamp01(MasterVolume * SfxVolume * _sfx3DScales[index] * SfxOutputBoost);
             source.clip = clip;
-            source.Play();
+            PlaySource(source);
             if (_gameplayPaused) PauseSource(source);
         }
 
-        private AudioSource AcquireSfxSource(AudioSource[] pool, ref int nextIndex)
+        private int AcquireSfxSlot(AudioSource[] pool, int capacity, ref int nextIndex)
         {
-            if (pool == null || pool.Length == 0) return null;
-            for (int i = 0; i < pool.Length; i++)
+            int selected = -1;
+            for (int i = 0; i < capacity; i++)
             {
-                int index = (nextIndex + i) % pool.Length;
+                int index = (nextIndex + i) % capacity;
                 var candidate = pool[index];
-                if (candidate == null || (candidate.clip != null && !OneShotFinished(candidate))) continue;
-                nextIndex = (index + 1) % pool.Length;
-                StopSource(candidate);
-                return candidate;
+                if (candidate == null) continue;
+                if (candidate.clip == null || OneShotFinished(candidate))
+                {
+                    selected = index;
+                    break;
+                }
+                // Under load, replace a running voice, never a resumable one.
+                if (selected < 0 && !AudioListener.pause && !_pausedSources.Contains(candidate))
+                    selected = index;
             }
-            // A bounded pool may steal its oldest slot; remove its old pause record.
-            var source = pool[nextIndex];
-            nextIndex = (nextIndex + 1) % pool.Length;
-            StopSource(source);
-            return source;
+            if (selected >= 0) nextIndex = (selected + 1) % capacity;
+            return selected;
         }
 
         public float PlayVeronikaVo(string clipName)
@@ -582,7 +603,7 @@ namespace HowToVibeCoder.Audio
             NormalizeVolumes();
             _veronikaVoiceSource.clip = clip;
             _veronikaVoiceSource.volume = MasterVolume * VoiceVolume;
-            _veronikaVoiceSource.Play();
+            PlaySource(_veronikaVoiceSource);
             if (ShouldPauseGameplay()) PauseSource(_veronikaVoiceSource);
             return clip.length;
         }
@@ -596,7 +617,7 @@ namespace HowToVibeCoder.Audio
             NormalizeVolumes();
             _narrationVoiceSource.clip = clip;
             _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            _narrationVoiceSource.Play();
+            PlaySource(_narrationVoiceSource);
             if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
             return clip.length;
         }
@@ -609,7 +630,7 @@ namespace HowToVibeCoder.Audio
             NormalizeVolumes();
             _narrationVoiceSource.clip = clip;
             _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            _narrationVoiceSource.Play();
+            PlaySource(_narrationVoiceSource);
             if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
             return clip.length;
         }
@@ -627,7 +648,7 @@ namespace HowToVibeCoder.Audio
             NormalizeVolumes();
             _narrationVoiceSource.clip = clip;
             _narrationVoiceSource.volume = MasterVolume * VoiceVolume;
-            _narrationVoiceSource.Play();
+            PlaySource(_narrationVoiceSource);
             if (ShouldPauseGameplay()) PauseSource(_narrationVoiceSource);
             return clip.length;
         }
@@ -641,7 +662,7 @@ namespace HowToVibeCoder.Audio
             _slotLoopSource.clip = clip;
             NormalizeVolumes();
             _slotLoopSource.volume = Mathf.Clamp01(MasterVolume * SfxVolume * 0.72f * SfxOutputBoost);
-            _slotLoopSource.Play();
+            PlaySource(_slotLoopSource);
             if (ShouldPauseGameplay()) PauseSource(_slotLoopSource);
         }
 

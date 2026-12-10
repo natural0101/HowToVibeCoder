@@ -38,6 +38,7 @@ namespace HowToVibeCoder.VFX
         private Texture2D _explosionSmokeTex;
         private Texture2D _fireTonguesTex;
         private Texture2D _sparkStreakTex;
+        private Texture2D _fallbackSparkTex;
         private Texture2D _muzzleFlashTex;
         private Texture2D _smokeWispTex;
         private Texture2D _lightningNoiseTex;
@@ -85,7 +86,8 @@ namespace HowToVibeCoder.VFX
         {
             if (Instance != null && Instance != this)
             {
-                Destroy(gameObject);
+                enabled = false;
+                Destroy(this);
                 return;
             }
             Instance = this;
@@ -150,7 +152,30 @@ namespace HowToVibeCoder.VFX
 
         private void OnDestroy()
         {
-            if (_tintedGlowMat != null) SafeDestroy(_tintedGlowMat);
+            SafeDestroy(_blackbodyExplosionMat);
+            SafeDestroy(_darkSmokePlumeMat);
+            SafeDestroy(_realisticFireMat);
+            SafeDestroy(_smokeWispMat);
+            SafeDestroy(_sparkMat);
+            SafeDestroy(_tintedGlowMat);
+            SafeDestroy(_muzzleFlashMat);
+            SafeDestroy(_muzzleAxialMat);
+            SafeDestroy(_ignitionCoreMat);
+            SafeDestroy(_tracerCoreMat);
+            SafeDestroy(_tracerMat);
+            SafeDestroy(_beltCoreMat);
+            SafeDestroy(_beltTrailMat);
+            SafeDestroy(_shockwaveMat);
+            SafeDestroy(_shockwaveRingQuadMat);
+            SafeDestroy(_debrisMat);
+            SafeDestroy(_scorchDecalMat);
+            SafeDestroy(_brassShellMat);
+            SafeDestroy(_puddleMat);
+            SafeDestroy(_glassShardMat);
+            SafeDestroy(_softGlowTex);
+            SafeDestroy(_ringTex);
+            SafeDestroy(_whipSlashTex);
+            SafeDestroy(_fallbackSparkTex);
             if (Instance == this) Instance = null;
         }
 
@@ -174,8 +199,12 @@ namespace HowToVibeCoder.VFX
             // Load studio-grade VFX textures from Assets/Art/VFX/ via GameAssetRegistry / disk
             _explosionSmokeTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_explosion_smoke_4x4.png");
             _fireTonguesTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_fire_tongues_4x4.png");
-            _sparkStreakTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png")
-                ?? CreateNeedleSparkFallback(128, 32);
+            _sparkStreakTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png");
+            if (_sparkStreakTex == null)
+            {
+                _fallbackSparkTex = CreateNeedleSparkFallback(128, 32);
+                _sparkStreakTex = _fallbackSparkTex;
+            }
             _muzzleFlashTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_muzzle_flash_2x2.png");
             _smokeWispTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
             _lightningNoiseTex = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_lightning_noise.png");
@@ -1862,7 +1891,7 @@ namespace HowToVibeCoder.VFX
             SpawnFirePillar(center + new Vector3(-1.7f, 0f, -0.8f), 0.95f, 12f);
         }
 
-        private static void SafeDestroy(Object obj, float delay = 0f)
+        internal static void SafeDestroy(Object obj, float delay = 0f)
         {
             if (obj == null) return;
             if (Application.isPlaying)
@@ -2077,6 +2106,11 @@ namespace HowToVibeCoder.VFX
                 // Standard Unity Quad front faces -Z, so point +Z away from camera
                 transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
             }
+        }
+
+        private void OnDestroy()
+        {
+            CombatJuiceVFX.SafeDestroy(_bubbleMat);
         }
     }
 

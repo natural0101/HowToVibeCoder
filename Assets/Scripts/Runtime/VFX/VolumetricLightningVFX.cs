@@ -386,9 +386,7 @@ namespace HowToVibeCoder.VFX
 
             if (EnablePointLight)
             {
-                var lightGo = new GameObject("Arc_PointLight");
-                lightGo.transform.SetParent(transform, false);
-                _flashLight = lightGo.AddComponent<Light>();
+                _flashLight = GetOrCreateRendererNode<Light>("Arc_PointLight");
                 _flashLight.type = LightType.Point;
                 _flashLight.color = new Color(0.28f, 0.78f, 1.0f);
                 _flashLight.range = LightRange;
@@ -397,11 +395,21 @@ namespace HowToVibeCoder.VFX
             }
         }
 
+        // Scene builders can already have baked these children before the runtime fields are populated.
+        private T GetOrCreateRendererNode<T>(string childName) where T : Component
+        {
+            var child = transform.Find(childName);
+            if (child == null)
+            {
+                child = new GameObject(childName).transform;
+                child.SetParent(transform, false);
+            }
+            return child.TryGetComponent<T>(out var component) ? component : child.gameObject.AddComponent<T>();
+        }
+
         private Transform CreateImpactStarNode(string childName, float size)
         {
-            var go = new GameObject(childName);
-            go.transform.SetParent(transform, false);
-            var ps = go.AddComponent<ParticleSystem>();
+            var ps = GetOrCreateRendererNode<ParticleSystem>(childName);
             ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             var rend = ps.GetComponent<ParticleSystemRenderer>();
             rend.sharedMaterial = _sharedImpactStarMat;
@@ -423,14 +431,12 @@ namespace HowToVibeCoder.VFX
             var sh = ps.shape;
             sh.enabled = false;
             ps.Play(false);
-            return go.transform;
+            return ps.transform;
         }
 
         private LineRenderer CreateArcLine(string childName, Material mat, float width, int sortingOrder)
         {
-            var go = new GameObject(childName);
-            go.transform.SetParent(transform, false);
-            var lr = go.AddComponent<LineRenderer>();
+            var lr = GetOrCreateRendererNode<LineRenderer>(childName);
             lr.sharedMaterial = mat;
             lr.useWorldSpace = true;
             lr.textureMode = LineTextureMode.Stretch;
@@ -671,6 +677,7 @@ namespace HowToVibeCoder.VFX
             bool enableLight = true,
             float jitter = 0.22f)
         {
+            if (parent == null) return null;
             EnsureMaterials();
             var go = new GameObject("ContinuousLightningArc");
             go.transform.SetParent(parent, false);
