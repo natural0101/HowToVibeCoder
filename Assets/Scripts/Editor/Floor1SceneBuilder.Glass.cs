@@ -9,12 +9,35 @@ namespace HowToVibeCoder.Editor
 {
     public static partial class Floor1SceneBuilder
     {
-        static void InstallGlass(Transform parent, string name, Vector3 center, float width, float height, float yaw, Dictionary<string, Material> mats)
+        static void AddGlassPrivacyBands(Transform owner, Vector3 paneCenter, Vector3 paneSize, float centerAboveFloor, Material film)
+        {
+            var scale = owner.lossyScale;
+            float filmWidth = paneSize.x - Mathf.Min(.024f, paneSize.x * .1f);
+
+            void Band(string name, float elevation, float height)
+            {
+                float y = elevation - centerAboveFloor;
+                if (Mathf.Abs(y) + height * .5f > paneSize.y * .5f) return;
+
+                // A millimetre clear of each glass face; keep film dimensions in metres on scaled CAD meshes.
+                var band = CreateBoxMesh(owner, name, paneCenter + owner.up * y,
+                    new Vector3(filmWidth / scale.x, height / scale.y, (paneSize.z + .002f) / scale.z), film, false);
+                var renderer = band.GetComponent<MeshRenderer>();
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.sortingOrder = 1;
+            }
+
+            Band("FrostedAmberCautionBand", 1.47f, .20f);
+            Band("FrostedAmberPinStripe", 1.62f, .022f);
+        }
+
+        static void InstallGlass(Transform parent, string name, Vector3 center, float width, float height, float yaw,
+            Dictionary<string, Material> mats, Material film)
         {
             if (!parent) throw new ArgumentNullException(nameof(parent));
             if (!(width > 0f) || float.IsInfinity(width)) throw new ArgumentOutOfRangeException(nameof(width));
             if (!(height > 0f) || float.IsInfinity(height)) throw new ArgumentOutOfRangeException(nameof(height));
-            if (mats == null || !mats.TryGetValue("architectural_glass", out var face) || !face ||
+            if (!film || mats == null || !mats.TryGetValue("architectural_glass", out var face) || !face ||
                 !mats.TryGetValue("glass_edge", out var edge) || !edge)
                 throw new InvalidOperationException($"Missing glass materials for {name}.");
 
@@ -75,6 +98,8 @@ namespace HowToVibeCoder.Editor
                 panel.Fracture.SetActive(false);
                 panel.transform.SetPositionAndRotation(center, Quaternion.Euler(0, yaw, 0));
                 panel.transform.SetParent(parent, true);
+                // All F1 openings share the finished-floor datum (world y = 0), not the same sill height.
+                AddGlassPrivacyBands(intactRoot, center, new Vector3(width, height, bounds.size.z), center.y, film);
             }
             catch
             {
