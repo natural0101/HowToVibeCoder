@@ -31,12 +31,36 @@ namespace HowToVibeCoder.Editor
         static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
 
         [MenuItem("HowToVibeCoder/Build Floor 3 Fintech Scene")]
-        public static void BuildFloor3(){Begin(3);Architecture3();Gameplay3();DepartmentEnvironmentFitoutBuilder.Build(3,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(3);UpperFloorTaskLightingBuilder.PolishReadability(3);Save(Floor3Path);}
-        [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
-        public static void BuildFloor4(){Begin(4);Architecture4();Gameplay4();DepartmentEnvironmentFitoutBuilder.Build(4,_props);Systems();Lighting();DepartmentSpatialDepthBuilder.Build(4);SecurityWorkZonesBuilder.Build();UpperFloorTaskLightingBuilder.PolishReadability(4);Save(Floor4Path);}
-
-        static void Begin(int floor)
+        public static void BuildFloor3()
         {
+            var entry=Begin(3);
+            var shaftCover=Architecture3();
+            Gameplay3(entry,shaftCover);
+            DepartmentEnvironmentFitoutBuilder.Build(3,_props);
+            Systems();
+            Lighting();
+            DepartmentSpatialDepthBuilder.Build(3);
+            UpperFloorTaskLightingBuilder.PolishReadability(3);
+            Save(Floor3Path);
+        }
+        [MenuItem("HowToVibeCoder/Build Floor 4 Security Scene")]
+        public static void BuildFloor4()
+        {
+            var entry=Begin(4);
+            Architecture4();
+            Gameplay4(entry);
+            DepartmentEnvironmentFitoutBuilder.Build(4,_props);
+            Systems();
+            Lighting();
+            DepartmentSpatialDepthBuilder.Build(4);
+            SecurityWorkZonesBuilder.BuildForScene(_root);
+            UpperFloorTaskLightingBuilder.PolishReadability(4);
+            Save(Floor4Path);
+        }
+
+        static Transform Begin(int floor)
+        {
+            if(Application.isBatchMode) AudioListener.volume = 0f;
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);_floor=floor;_lunExit=null;
             foreach(var name in floor==3?new[]{"f3_gpu_rack","f3_floor","f3_wall","f3_valve_body","f3_valve_wheel"}:new[]{"f4_floor","f4_wall","f4_staircase","f4_camera_drone"})
                 if(!AssetDatabase.LoadAssetAtPath<GameObject>(Cad+name+".glb"))throw new FileNotFoundException(Cad+name);
@@ -48,7 +72,9 @@ namespace HowToVibeCoder.Editor
             const string signPath="Assets/Materials/UpperFloors/UpperFloorSignSatin.asset";
             var stored=AssetDatabase.LoadAssetAtPath<Material>(signPath);
             if(stored){UnityEngine.Object.DestroyImmediate(_signMetal);_signMetal=stored;}else AssetDatabase.CreateAsset(_signMetal,signPath);
-            Anchor("F"+floor+"_Entry",new Vector3(0,0,20));Anchor("F"+floor+"_Exit",new Vector3(0,0,-22));
+            var entry=Anchor("F"+floor+"_Entry",new Vector3(0,0,20));
+            Anchor("F"+floor+"_Exit",new Vector3(0,0,-22));
+            return entry;
         }
 
         static Transform Anchor(string name,Vector3 position,Transform parent=null)
@@ -59,25 +85,40 @@ namespace HowToVibeCoder.Editor
         {
             string path=(folder??Cad)+id+".glb";var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if(!prefab)throw new FileNotFoundException(path);
-            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.name=id;go.transform.SetParent(parent?parent:_props,false);
+            var go=InstantiateModel(prefab,path,id,parent);
             go.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));go.transform.localScale=scale??Vector3.one;
             if(id=="f3_wall" || id=="f4_wall") DepartmentWallMaterialBuilder.Apply(go,id);
             if(collision)BoundsCollider(go);return go;
         }
-        static void BoundsCollider(GameObject go)
+        static GameObject InstantiateModel(GameObject prefab,string path,string name,Transform parent)
+        {
+            var go=PrefabUtility.InstantiatePrefab(prefab,parent?parent:_props) as GameObject;
+            if(!go)throw new InvalidOperationException("Could not instantiate model: "+path);
+            go.name=name;
+            return go;
+        }
+        static Bounds MeshBoundsIn(GameObject model,Transform space)
         {
             bool first=true;Bounds b=default;
-            foreach(var mf in go.GetComponentsInChildren<MeshFilter>())
+            foreach(var mf in model.GetComponentsInChildren<MeshFilter>())
             {
                 if(!mf.sharedMesh)continue;var m=mf.sharedMesh.bounds;
                 for(int i=0;i<8;i++)
                 {
                     var p=new Vector3((i&1)==0?m.min.x:m.max.x,(i&2)==0?m.min.y:m.max.y,(i&4)==0?m.min.z:m.max.z);
-                    p=go.transform.InverseTransformPoint(mf.transform.TransformPoint(p));
+                    p=space.InverseTransformPoint(mf.transform.TransformPoint(p));
                     if(first){b=new Bounds(p,Vector3.zero);first=false;}else b.Encapsulate(p);
                 }
             }
-            if(first)return;var c=go.AddComponent<BoxCollider>();c.center=b.center;c.size=b.size;
+            if(first)throw new InvalidOperationException("No mesh for collider bounds: "+model.name);
+            return b;
+        }
+        static void BoundsCollider(GameObject go)
+        {
+            var bounds=MeshBoundsIn(go,go.transform);
+            var collider=go.AddComponent<BoxCollider>();
+            collider.center=bounds.center;
+            collider.size=bounds.size;
         }
         static BoxCollider Physics(string name,Vector3 center,Vector3 size,Transform parent=null,bool trigger=false)
         {
@@ -86,12 +127,14 @@ namespace HowToVibeCoder.Editor
         static GameObject Character(string name,Vector3 pos,float yaw,float height,Transform parent=null)
         {
             string folder="Assets/Models/Floor"+_floor+"_Characters/";
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(folder+name+".glb");
+            string path=folder+name+".glb";
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if(!prefab){Debug.LogWarning("[Floor"+_floor+"] Unique character art still required: "+name);return null;}
-            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab);go.name=name;go.transform.SetParent(parent?parent:_props,false);go.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
-            CharacterAnimationBuilder.AttachLoopingIdle(go,folder+name+".glb");
+            var go=InstantiateModel(prefab,path,name,parent);
+            go.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
+            CharacterAnimationBuilder.AttachLoopingIdle(go,path);
             CharacterAnimationBuilder.FitActualGeometry(go,pos,height);
-            CharacterAnimationBuilder.AttachNativeLod(go,folder+name+".glb");
+            CharacterAnimationBuilder.AttachNativeLod(go,path);
             return go;
         }
         static void Label(string name,string text,Vector3 pos,float yaw=0,float width=1.8f,float height=.23f)
@@ -125,7 +168,7 @@ namespace HowToVibeCoder.Editor
             AssetDatabase.CreateAsset(value,path);return value;
         }
 
-        static void Architecture3()
+        static Transform Architecture3()
         {
             for(int x=-25;x<=25;x+=2)for(int z=-23;z<=23;z+=2)
             {
@@ -195,6 +238,7 @@ namespace HowToVibeCoder.Editor
                 new Color32(171,186,192,255),new Color32(245,239,226,255));
             Label("F3_Server","ВЫЧИСЛИТЕЛЬНЫЙ КОНТУР",new Vector3(17,2.7f,14.016f),180,2.4f);
             Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
+            return lid;
         }
 
         static Floor3Station S3(Floor3StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)
@@ -202,7 +246,7 @@ namespace HowToVibeCoder.Editor
             var s=Anchor("F3_"+name,p).gameObject.AddComponent<Floor3Station>();s.Kind=kind;s.Index=index;
             var c=s.gameObject.AddComponent<BoxCollider>();c.size=size??new Vector3(.85f,1.5f,.7f);c.center=Vector3.up*c.size.y*.5f;c.isTrigger=true;return s;
         }
-        static void Gameplay3()
+        static void Gameplay3(Transform entry,Transform shaftCover)
         {
             Character("f3_hr_kristina",new Vector3(-8,0,16),180,1.74f);
             S3(Floor3StationKind.Briefing,"Briefing",new Vector3(-8,0,15));
@@ -241,13 +285,13 @@ namespace HowToVibeCoder.Editor
             }
             S3(Floor3StationKind.Exit,"ExitStation",new Vector3(0,0,-22),size:new Vector3(1.8f,2,.7f));
             var boss=Anchor("F3_MinerLeviathan",new Vector3(0,0,-15)).gameObject.AddComponent<MinerLeviathanBoss>();
-            boss.ShaftCover=GameObject.Find("F3_ShaftCover").transform;
+            boss.ShaftCover=shaftCover;
             var visual=Anchor("LeviathanVisual",boss.transform.position,boss.transform);boss.VisualRoot=visual;
             Character("f3_boss_leviathan",boss.transform.position,0,3.4f,visual);
             boss.CoreAnchor=Anchor("LeviathanCore",boss.transform.position+new Vector3(0,1.9f,1.1f),visual);
             var core=Place("f3_reactor_core",boss.CoreAnchor.position,0,parent:boss.CoreAnchor);boss.CoreRenderer=core.GetComponentInChildren<Renderer>();
             boss.CableTips=new Transform[4];for(int i=0;i<4;i++){float a=(45+i*90)*Mathf.Deg2Rad;boss.CableTips[i]=Anchor("CableTip_"+i,boss.transform.position+new Vector3(Mathf.Cos(a)*1.6f,1.4f,Mathf.Sin(a)*1.6f),visual);}
-            var director=new GameObject("F3_Gameplay").AddComponent<Floor3Director>();director.EntryAnchor=GameObject.Find("F3_Entry").transform;director.Boss=boss;
+            var director=new GameObject("F3_Gameplay").AddComponent<Floor3Director>();director.EntryAnchor=entry;director.Boss=boss;
         }
         static void Supply3(Vector3 p,Floor3StationKind kind,string caption)
         {
@@ -257,8 +301,19 @@ namespace HowToVibeCoder.Editor
         static void Hazard3(Floor3HazardKind kind,int branch,Vector3 center,Vector3 size)
         {
             var area=Physics("F3_Hazard_"+kind+branch,center,size,trigger:true);var h=area.gameObject.AddComponent<Floor3Hazard>();h.Kind=kind;h.BranchIndex=branch;h.Area=area;
-            h.ArcStart=Anchor("CableStart",center+Vector3.left*1.4f,area.transform);h.ArcEnd=Anchor("CableEnd",center+Vector3.right*1.4f,area.transform);
-            if(kind==Floor3HazardKind.LiveCable)Place("f3_live_cable",new Vector3(center.x,0,center.z),parent:area.transform);
+            float startX=-1.4f,endX=1.4f;
+            if(kind==Floor3HazardKind.LiveCable)
+            {
+                var cable=Place("f3_live_cable",new Vector3(center.x,0,center.z),parent:area.transform);
+                var span=MeshBoundsIn(cable,area.transform);
+                // Keep the foot-contact height and width; match both live ends to the imported cable.
+                area.center=new Vector3(span.center.x,0,0);
+                area.size=new Vector3(span.size.x,size.y,size.z);
+                startX=span.min.x;
+                endX=span.max.x;
+            }
+            h.ArcStart=Anchor("CableStart",area.transform.TransformPoint(Vector3.right*startX),area.transform);
+            h.ArcEnd=Anchor("CableEnd",area.transform.TransformPoint(Vector3.right*endX),area.transform);
             if(kind==Floor3HazardKind.CryoMist)
             {
                 var ps=new GameObject("CryogenicMist").AddComponent<ParticleSystem>();ps.transform.SetParent(area.transform,false);
@@ -349,7 +404,7 @@ namespace HowToVibeCoder.Editor
             var s=Anchor("F4_"+name,p).gameObject.AddComponent<Floor4Station>();s.Kind=kind;s.Index=index;
             var c=s.gameObject.AddComponent<BoxCollider>();c.size=size??new Vector3(.85f,1.6f,.7f);c.center=Vector3.up*c.size.y*.5f;c.isTrigger=true;return s;
         }
-        static void Gameplay4()
+        static void Gameplay4(Transform entry)
         {
             Character("f4_hr_viktoria",new Vector3(-13,0,15),180,1.76f);
             Place("f4_contract_lectern",new Vector3(-13,0,13.6f),180,collision:true);
@@ -409,7 +464,7 @@ namespace HowToVibeCoder.Editor
             {
                 var t=Anchor("F4_WardenDrone_"+i,drones[i]);Place("f4_camera_drone",drones[i],180,new Vector3(1.1f,1.1f,1.1f),parent:t);var c=t.gameObject.AddComponent<SphereCollider>();c.radius=.6f;boss.DroneAnchors[i]=t;
             }
-            var d=new GameObject("F4_Gameplay").AddComponent<Floor4Director>();d.EntryAnchor=GameObject.Find("F4_Entry").transform;d.Boss=boss;
+            var d=new GameObject("F4_Gameplay").AddComponent<Floor4Director>();d.EntryAnchor=entry;d.Boss=boss;
             d.ExitPresentation=_lunExit;if(_lunExit)_lunExit.Director=d;
         }
 

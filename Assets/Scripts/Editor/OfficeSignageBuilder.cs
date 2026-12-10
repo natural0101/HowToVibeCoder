@@ -28,11 +28,15 @@ namespace HowToVibeCoder.Editor
 
             fontAsset.name = "Unbounded-Plate";
             fontAsset.atlasPopulationMode = AtlasPopulationMode.Dynamic;
-            fontAsset.atlasTexture.name = "Unbounded-Plate Atlas";
-            fontAsset.material.name = "Unbounded-Plate Material";
+            var atlas = fontAsset.atlasTexture;
+            var material = fontAsset.material;
+            if (atlas == null || material == null)
+                throw new InvalidOperationException($"Missing TMP atlas or material for {PlateSourcePath}.");
+            atlas.name = "Unbounded-Plate Atlas";
+            material.name = "Unbounded-Plate Material";
             AssetDatabase.CreateAsset(fontAsset, PlateFontPath);
-            AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
-            AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+            AssetDatabase.AddObjectToAsset(atlas, fontAsset);
+            AssetDatabase.AddObjectToAsset(material, fontAsset);
             EditorUtility.SetDirty(fontAsset);
             AssetDatabase.SaveAssets();
             return fontAsset;
@@ -132,7 +136,9 @@ namespace HowToVibeCoder.Editor
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Models + model + ".glb");
             if (!prefab) throw new InvalidOperationException("Missing machined sign hardware: " + model);
-            var result = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).transform;
+            var instance = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+            if (instance == null) throw new InvalidOperationException("Could not instantiate sign hardware: " + model);
+            var result = instance.transform;
             result.name = name;
             result.SetParent(parent, false);
             return result;

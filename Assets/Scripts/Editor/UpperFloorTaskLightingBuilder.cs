@@ -15,8 +15,8 @@ namespace HowToVibeCoder.Editor
         public static void Build(int floor)
         {
             if(floor!=3 && floor!=4)return;
-            var root=new GameObject("Floor"+floor+"_LocalTaskLighting").transform;
             ReadActualDiffusers();
+            var root=new GameObject("Floor"+floor+"_LocalTaskLighting").transform;
             if(floor==3)
             {
                 foreach(float x in new[]{-20f,-15f,-10f})foreach(float z in new[]{13f,7f,1f})
@@ -189,9 +189,18 @@ namespace HowToVibeCoder.Editor
             light.intensity=intensity;light.range=range;light.spotAngle=angle;light.innerSpotAngle=angle*.62f;
             light.shadows=shadows?LightShadows.Soft:LightShadows.None;light.shadowStrength=.6f;
             light.shadowBias=.035f;light.shadowNormalBias=.14f;light.shadowCustomResolution=512;
-            var data=light.GetUniversalAdditionalLightData();data.usePipelineSettings=false;
-            var serialized=new SerializedObject(data);serialized.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue=-1;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var data = light.GetUniversalAdditionalLightData();
+            if (!data)
+                throw new InvalidOperationException($"Missing URP light data for {name}");
+            data.usePipelineSettings = false;
+            using (var serialized = new SerializedObject(data))
+            {
+                var tier = serialized.FindProperty("m_AdditionalLightsShadowResolutionTier");
+                if (tier == null)
+                    throw new InvalidOperationException($"Missing URP shadow resolution tier for {name}");
+                tier.intValue = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierCustom;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
     }
 }
