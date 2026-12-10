@@ -5,12 +5,15 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
     /// <summary>Four 512px spot maps maximum. Baked lights and illumination are preserved.</summary>
     public static class SceneShadowBudget
     {
+        const int MaxSpotMaps = 4;
+
         public static void TuneKycHologram(GameObject root)
         {
             var replacements=new Dictionary<Material,Material>();
@@ -41,8 +44,14 @@ namespace HowToVibeCoder.Editor
         }
         public static void Apply(int floor)
         {
-            foreach(var renderer in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            if (floor < 1 || floor > 4)
+                throw new ArgumentOutOfRangeException(nameof(floor));
+
+            var roots = SceneManager.GetActiveScene().GetRootGameObjects()
+                .OrderBy(root => root.transform.GetSiblingIndex()).ToArray();
+            foreach(var renderer in roots.SelectMany(root => root.GetComponentsInChildren<MeshRenderer>()))
             {
+                if (!renderer.gameObject.activeInHierarchy) continue;
                 bool tile=false,moving=false;
                 for(var t=renderer.transform;t;t=t.parent)
                 {
@@ -53,20 +62,20 @@ namespace HowToVibeCoder.Editor
                 if(tile && !moving)GameObjectUtility.SetStaticEditorFlags(renderer.gameObject,
                     GameObjectUtility.GetStaticEditorFlags(renderer.gameObject)|StaticEditorFlags.BatchingStatic);
             }
-            var lights=UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include,FindObjectsSortMode.None);
-            var selected=new HashSet<Light>();
+            var lights = roots.SelectMany(root => root.GetComponentsInChildren<Light>(true)).ToArray();
+            // Stable hierarchy order breaks ties; an inactive duplicate must not evict a live key.
+            var candidates = lights.Where(light => light.type == LightType.Spot
+                    && light.lightmapBakeType != LightmapBakeType.Baked && IsKey(light, floor))
+                .OrderByDescending(light => light.isActiveAndEnabled)
+                .ThenByDescending(light => light.name.EndsWith("BriefingKey", StringComparison.Ordinal))
+                .ToArray();
+            var selected = new HashSet<Light>(candidates.Take(MaxSpotMaps));
             foreach(var light in lights)
             {
                 if(light.lightmapBakeType==LightmapBakeType.Baked || light.type==LightType.Directional)continue;
-                bool keep=light.type==LightType.Spot && IsKey(light,floor);
-                if(keep)selected.Add(light);
-            }
-            if(selected.Count>4)throw new InvalidOperationException("Scene shadow budget exceeded before applying: "+selected.Count);
-            foreach(var light in lights)
-            {
-                if(light.lightmapBakeType==LightmapBakeType.Baked || light.type==LightType.Directional)continue;
-                light.shadows=selected.Contains(light)?LightShadows.Soft:LightShadows.None;
-                if(!selected.Contains(light))continue;
+                bool keep = selected.Contains(light);
+                light.shadows = keep ? LightShadows.Soft : LightShadows.None;
+                if (!keep) continue;
                 // URP custom tiers read Light.shadowResolution as a raw pixel count.
                 // shadowCustomResolution belongs to the built-in renderer and is ignored here.
                 // Match URP's Inspector: the public enum setter rejects custom pixel values.
@@ -81,7 +90,7 @@ namespace HowToVibeCoder.Editor
                 if(tier==null)throw new InvalidOperationException("URP shadow tier property missing");
                 tier.intValue=-1;serialized.ApplyModifiedPropertiesWithoutUndo();
             }
-            Debug.Log("SHADOW_BUDGET floor="+floor+" punctualSpotMaps="+selected.Count+" resolution=512 pointMaps=0 bakedPreserved="+lights.Count(l=>l.lightmapBakeType==LightmapBakeType.Baked));
+            Debug.Log("SHADOW_BUDGET floor="+floor+" punctualSpotMaps="+selected.Count+" resolution=512 pointMaps=0 bakedPreserved="+lights.Count(l=>l.lightmapBakeType==LightmapBakeType.Baked)+" clamped="+(candidates.Length-selected.Count));
         }
         static bool IsKey(Light light,int floor)
         {

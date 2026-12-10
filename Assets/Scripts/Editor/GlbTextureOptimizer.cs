@@ -28,6 +28,10 @@ namespace HowToVibeCoder.Editor
         private const uint GlbMagic = 0x46546C67;       // "glTF"
         private const uint ChunkTypeJson = 0x4E4F534A;  // "JSON"
         private const uint ChunkTypeBin = 0x004E4942;   // "BIN\0"
+        private const int MaxJsonBytes = 8 * 1024 * 1024;
+        private const int MaxEmbeddedImageBytes = 64 * 1024 * 1024;
+        // Importers may decode the full source before resizing; budget 256 MiB at RGBA32.
+        private const long MaxDecodedPixels = 64L * 1024 * 1024;
 
         private enum TextureRole
         {
@@ -41,7 +45,8 @@ namespace HowToVibeCoder.Editor
             public int ImageIndex;
             public string OriginalName;
             public string MimeType;
-            public string Hash12;
+            public long BytePosition;
+            public string Extension;
             public TextureRole Role;
             public string AssetPath;
             public int RawByteLength;
@@ -52,7 +57,6 @@ namespace HowToVibeCoder.Editor
             public string AssetPath;
             public string AbsolutePath;
             public List<ExtractedImageInfo> Images = new List<ExtractedImageInfo>();
-            public long BeforeEstimatedVramBytes;
         }
 
         [MenuItem("HowToVibeCoder/Optimize GLB Textures & Audio")]
@@ -65,7 +69,6 @@ namespace HowToVibeCoder.Editor
             OptimizeAllAudio();
 
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
             Debug.Log("[GlbTextureOptimizer] Optimization complete.");
         }
 
@@ -106,7 +109,6 @@ namespace HowToVibeCoder.Editor
             var selected = new string[unique.Count]; unique.CopyTo(selected);
             OptimizeGlbTextures(selected, textureRoot, maxTextureSize, true);
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
         private static void OptimizeAllGlbTextures()
@@ -127,9 +129,10 @@ namespace HowToVibeCoder.Editor
             int beforeUncompressedTexCount = 0;
             int totalEmbeddedImages = 0;
 
+            var safePaths = new List<string>(glbAssetPaths.Length);
             var plans = new List<GlbTexturePlan>(glbAssetPaths.Length);
             var desiredRolesByPath = new Dictionary<string, TextureRole>(StringComparer.OrdinalIgnoreCase);
-            var newlyWrittenAssets = new List<string>();
+            int newlyWrittenAssets = 0;
 
             // 1. Inspect every .glb: measure current sub-asset texture memory & extract unique embedded images.
             foreach (string glbPath in glbAssetPaths)
@@ -137,63 +140,35 @@ namespace HowToVibeCoder.Editor
                 string absPath = Path.GetFullPath(Path.Combine(projectRoot, glbPath));
                 if (!File.Exists(absPath)) continue;
 
-                long glbBeforeBytes = MeasureGlbSubAssetTextureBytes(glbPath, out int subTexCount);
-                beforeTotalVramBytes += glbBeforeBytes;
-                beforeUncompressedTexCount += subTexCount;
-
-                if (!TryReadGlbChunks(absPath, out string jsonText, out byte[] binChunk))
+                using var reader = new BinaryReader(File.OpenRead(absPath));
+                if (!TryReadGlbChunks(reader, out string jsonText, out _, out long binStart, out long binLength))
                 {
+                    Debug.LogWarning($"[GlbTextureOptimizer] Skipping invalid GLB or oversized JSON chunk: {glbPath}");
                     continue;
                 }
 
-                object parsed = MiniJson.Parse(jsonText);
+                object parsed = MiniJson.Parse(jsonText, glbPath);
                 var rootDict = parsed as Dictionary<string, object>;
                 if (rootDict == null) continue;
 
-                var imagesList = GetList(rootDict, "images");
-                if (imagesList == null || imagesList.Count == 0) continue;
-
-                var bufferViews = GetList(rootDict, "bufferViews");
-                var roleByImageIndex = BuildImageRoleMap(rootDict, imagesList.Count);
-
-                var plan = new GlbTexturePlan
+                var plan = new GlbTexturePlan { AssetPath = glbPath, AbsolutePath = absPath };
+                if (!TryPlanImages(reader, binStart, binLength, rootDict, plan))
                 {
-                    AssetPath = glbPath,
-                    AbsolutePath = absPath,
-                    BeforeEstimatedVramBytes = glbBeforeBytes
-                };
+                    Debug.LogWarning($"[GlbTextureOptimizer] Skipping {glbPath}: invalid, unsupported or oversized embedded image.");
+                    continue;
+                }
 
-                for (int imgIdx = 0; imgIdx < imagesList.Count; imgIdx++)
+                safePaths.Add(glbPath);
+                beforeTotalVramBytes += MeasureGlbSubAssetTextureBytes(glbPath, out int subTexCount);
+                beforeUncompressedTexCount += subTexCount;
+                foreach (var image in plan.Images)
                 {
-                    var imgObj = imagesList[imgIdx] as Dictionary<string, object>;
-                    if (imgObj == null) continue;
-
-                    // Skip images already externalized to a relative URI.
-                    if (!TryGetInt(imgObj, "bufferView", out int bvIdx) || bvIdx < 0)
-                    {
-                        continue;
-                    }
-
-                    if (bufferViews == null || bvIdx >= bufferViews.Count || binChunk == null) continue;
-                    var bvObj = bufferViews[bvIdx] as Dictionary<string, object>;
-                    if (bvObj == null) continue;
-
-                    int byteOffset = TryGetInt(bvObj, "byteOffset", out int off) ? off : 0;
-                    if (!TryGetInt(bvObj, "byteLength", out int byteLength) || byteLength <= 0) continue;
-                    if (byteOffset < 0 || byteOffset + byteLength > binChunk.Length) continue;
-
-                    byte[] imgBytes = new byte[byteLength];
-                    Buffer.BlockCopy(binChunk, byteOffset, imgBytes, 0, byteLength);
-
-                    string origName = GetString(imgObj, "name") ?? string.Empty;
-                    string mimeType = GetString(imgObj, "mimeType") ?? string.Empty;
-                    TextureRole role = roleByImageIndex.TryGetValue(imgIdx, out var r)
-                        ? r
-                        : GuessRoleFromName(origName);
-
-                    string ext = DetectImageExtension(mimeType, imgBytes);
+                    reader.BaseStream.Position = image.BytePosition;
+                    byte[] imgBytes = reader.ReadBytes(image.RawByteLength);
+                    if (imgBytes.Length != image.RawByteLength) throw new EndOfStreamException(glbPath);
                     string hash12 = ComputeSha256Hex12(imgBytes);
-                    string targetAssetPath = BuildExtractedTexturePath(origName, hash12, role, ext, textureRoot);
+                    string targetAssetPath = BuildExtractedTexturePath(image.OriginalName, hash12, image.Role, image.Extension, textureRoot);
+                    image.AssetPath = targetAssetPath;
                     string targetAbsPath = Path.GetFullPath(Path.Combine(projectRoot, targetAssetPath));
 
                     if (!File.Exists(targetAbsPath))
@@ -201,25 +176,15 @@ namespace HowToVibeCoder.Editor
                         string dir = Path.GetDirectoryName(targetAbsPath);
                         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                         File.WriteAllBytes(targetAbsPath, imgBytes);
-                        newlyWrittenAssets.Add(targetAssetPath);
+                        newlyWrittenAssets++;
                     }
 
                     // Track strongest role (Normal > LinearData > Color) if shared.
-                    if (!desiredRolesByPath.TryGetValue(targetAssetPath, out var existingRole) || role > existingRole)
+                    if (!desiredRolesByPath.TryGetValue(targetAssetPath, out var existingRole) || image.Role > existingRole)
                     {
-                        desiredRolesByPath[targetAssetPath] = role;
+                        desiredRolesByPath[targetAssetPath] = image.Role;
                     }
 
-                    plan.Images.Add(new ExtractedImageInfo
-                    {
-                        ImageIndex = imgIdx,
-                        OriginalName = origName,
-                        MimeType = string.IsNullOrEmpty(mimeType) ? (ext == ".jpg" ? "image/jpeg" : "image/png") : mimeType,
-                        Hash12 = hash12,
-                        Role = role,
-                        AssetPath = targetAssetPath,
-                        RawByteLength = byteLength
-                    });
                     totalEmbeddedImages++;
                 }
 
@@ -232,20 +197,23 @@ namespace HowToVibeCoder.Editor
             Debug.Log(
                 $"[GlbTextureOptimizer] Scanned {glbAssetPaths.Length} GLBs: " +
                 $"{plans.Count} GLBs with {totalEmbeddedImages} embedded images -> " +
-                $"{desiredRolesByPath.Count} unique SHA-256 textures ({newlyWrittenAssets.Count} newly extracted). " +
+                $"{desiredRolesByPath.Count} unique SHA-256 textures ({newlyWrittenAssets} newly extracted). " +
                 $"Before embedded texture memory: {beforeTotalVramBytes / (1024.0 * 1024.0):F1} MB across {beforeUncompressedTexCount} sub-textures.");
 
             if (plans.Count == 0)
             {
-                VerifyAllGlbMaterials(glbAssetPaths, beforeTotalVramBytes);
+                VerifyAllGlbMaterials(safePaths, beforeTotalVramBytes);
                 return;
             }
 
-            // 2. Refresh AssetDatabase so Unity registers all newly extracted files, then configure TextureImporters.
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            // Register only extracted images, not unrelated or rejected GLBs through a global Refresh.
+            foreach (string assetPath in desiredRolesByPath.Keys)
+            {
+                if (AssetImporter.GetAtPath(assetPath) == null)
+                    AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
+            }
 
             int configuredImporters = 0;
-            var importerPathsToReimport = new List<string>();
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -253,7 +221,6 @@ namespace HowToVibeCoder.Editor
                 {
                     if (ConfigureCompressedTextureImporter(kv.Key, kv.Value, maxTextureSize, scoped))
                     {
-                        importerPathsToReimport.Add(kv.Key);
                         configuredImporters++;
                     }
                 }
@@ -261,11 +228,6 @@ namespace HowToVibeCoder.Editor
             finally
             {
                 AssetDatabase.StopAssetEditing();
-            }
-
-            if (importerPathsToReimport.Count > 0)
-            {
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             }
 
             Debug.Log($"[GlbTextureOptimizer] Configured GPU compression on {configuredImporters}/{desiredRolesByPath.Count} unique extracted textures.");
@@ -291,21 +253,15 @@ namespace HowToVibeCoder.Editor
                 if (!scoped) ClearProbeRemap(plans[0].AssetPath);
 
                 int rewrittenCount = 0;
-                for (int i = 0; i < plans.Count; i++)
-                {
-                    if (RewriteGlbToExternalTextureUris(plans[i]))
-                    {
-                        rewrittenCount++;
-                    }
-                }
-
                 // Batch reimport all rewritten GLBs so glTFast resolves external Texture2D assets cleanly.
                 AssetDatabase.StartAssetEditing();
                 try
                 {
-                    for (int i = 0; i < plans.Count; i++)
+                    foreach (var plan in plans)
                     {
-                        AssetDatabase.ImportAsset(plans[i].AssetPath, ImportAssetOptions.ForceUpdate);
+                        if (!RewriteGlbToExternalTextureUris(plan)) continue;
+                        AssetDatabase.ImportAsset(plan.AssetPath, ImportAssetOptions.ForceUpdate);
+                        rewrittenCount++;
                     }
                 }
                 finally
@@ -313,12 +269,11 @@ namespace HowToVibeCoder.Editor
                     AssetDatabase.StopAssetEditing();
                 }
 
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 Debug.Log($"[GlbTextureOptimizer] Rewrote and reimported {rewrittenCount} GLBs with external compressed Texture2D URIs.");
             }
 
             // 4. Verify every GLB's materials reference external compressed Texture2D assets (NOT uncompressed RGBA32!).
-            VerifyAllGlbMaterials(glbAssetPaths, beforeTotalVramBytes);
+            VerifyAllGlbMaterials(safePaths, beforeTotalVramBytes);
         }
 
         private static bool ProbeAddRemapSupport(GlbTexturePlan probePlan)
@@ -461,13 +416,14 @@ namespace HowToVibeCoder.Editor
         /// </summary>
         private static bool RewriteGlbToExternalTextureUris(GlbTexturePlan plan)
         {
-            if (!TryReadGlbChunks(plan.AbsolutePath, out string jsonText, out byte[] binChunk))
+            using var reader = new BinaryReader(File.OpenRead(plan.AbsolutePath));
+            if (!TryReadGlbChunks(reader, out string jsonText, out long tailStart, out _, out _))
             {
                 Debug.LogError($"[GlbTextureOptimizer] Failed to read GLB chunks for {plan.AssetPath}");
                 return false;
             }
 
-            var rootDict = MiniJson.Parse(jsonText) as Dictionary<string, object>;
+            var rootDict = MiniJson.Parse(jsonText, plan.AssetPath) as Dictionary<string, object>;
             if (rootDict == null) return false;
 
             var imagesList = GetList(rootDict, "images");
@@ -501,45 +457,43 @@ namespace HowToVibeCoder.Editor
             if (replaced == 0) return false;
 
             string newJson = MiniJson.Serialize(rootDict);
+            if (Encoding.UTF8.GetByteCount(newJson) > MaxJsonBytes)
+            {
+                Debug.LogWarning($"[GlbTextureOptimizer] Keeping original GLB; rewritten JSON exceeds budget: {plan.AssetPath}");
+                return false;
+            }
             byte[] jsonBytes = Encoding.UTF8.GetBytes(newJson);
             int paddedJsonLen = (jsonBytes.Length + 3) & ~3;
 
-            int binPaddedLen = binChunk != null ? ((binChunk.Length + 3) & ~3) : 0;
-            int totalLength = 12 + 8 + paddedJsonLen + (binChunk != null ? (8 + binPaddedLen) : 0);
+            uint totalLength = checked((uint)(20L + paddedJsonLen + reader.BaseStream.Length - tailStart));
 
-            string tempPath = plan.AbsolutePath + ".opt_tmp";
-            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
-            using (var bw = new BinaryWriter(fs))
+            // Same directory for atomic replacement. Unity ignores temporary files ending in '~'.
+            string tempPath = plan.AbsolutePath + "." + Guid.NewGuid().ToString("N") + "~";
+            try
             {
-                // GLB header (12 bytes)
-                bw.Write(GlbMagic);
-                bw.Write(2u); // glTF 2.0
-                bw.Write((uint)totalLength);
-
-                // JSON chunk
-                bw.Write((uint)paddedJsonLen);
-                bw.Write(ChunkTypeJson);
-                bw.Write(jsonBytes);
-                for (int p = jsonBytes.Length; p < paddedJsonLen; p++)
+                using (var fs = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var bw = new BinaryWriter(fs))
                 {
-                    bw.Write((byte)0x20); // space padding per glTF 2.0 spec
-                }
+                    bw.Write(GlbMagic);
+                    bw.Write(2u);
+                    bw.Write(totalLength);
+                    bw.Write((uint)paddedJsonLen);
+                    bw.Write(ChunkTypeJson);
+                    bw.Write(jsonBytes);
+                    for (int p = jsonBytes.Length; p < paddedJsonLen; p++)
+                        bw.Write((byte)0x20); // GLB JSON padding
 
-                // BIN chunk (preserved verbatim so all mesh/skin/animation bufferView offsets stay 100% intact)
-                if (binChunk != null)
-                {
-                    bw.Write((uint)binPaddedLen);
-                    bw.Write(ChunkTypeBin);
-                    bw.Write(binChunk);
-                    for (int p = binChunk.Length; p < binPaddedLen; p++)
-                    {
-                        bw.Write((byte)0x00);
-                    }
+                    // Copy BIN and extension chunks verbatim without retaining geometry in memory.
+                    reader.BaseStream.Position = tailStart;
+                    reader.BaseStream.CopyTo(fs);
                 }
+                reader.Close();
+                File.Replace(tempPath, plan.AbsolutePath, null);
             }
-
-            File.Copy(tempPath, plan.AbsolutePath, true);
-            File.Delete(tempPath);
+            finally
+            {
+                File.Delete(tempPath);
+            }
             return true;
         }
 
@@ -594,9 +548,9 @@ namespace HowToVibeCoder.Editor
             return dirty;
         }
 
-        private static void VerifyAllGlbMaterials(string[] glbAssetPaths, long beforeTotalVramBytes)
+        private static void VerifyAllGlbMaterials(List<string> glbAssetPaths, long beforeTotalVramBytes)
         {
-            var uniqueExternalTextures = new HashSet<Texture2D>();
+            var uniqueExternalTextures = new HashSet<int>();
             long afterExternalUniqueBytes = 0;
             long remainingEmbeddedBytes = 0;
             int remainingEmbeddedSubTexCount = 0;
@@ -644,7 +598,7 @@ namespace HowToVibeCoder.Editor
                             else
                             {
                                 compressedMatSlots++;
-                                if (uniqueExternalTextures.Add(tex))
+                                if (uniqueExternalTextures.Add(tex.GetInstanceID()))
                                 {
                                     afterExternalUniqueBytes += EstimateTextureBytes(tex);
                                 }
@@ -772,36 +726,33 @@ namespace HowToVibeCoder.Editor
             return result.ToArray();
         }
 
-        private static bool TryReadGlbChunks(string absPath, out string jsonText, out byte[] binChunk)
+        private static bool TryReadGlbChunks(BinaryReader reader, out string jsonText, out long tailStart, out long binStart, out long binLength)
         {
             jsonText = null;
-            binChunk = null;
-
-            using (var fs = new FileStream(absPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var br = new BinaryReader(fs))
+            tailStart = 0;
+            binStart = -1;
+            binLength = 0;
+            Stream stream = reader.BaseStream;
+            if (stream.Length < 20 || reader.ReadUInt32() != GlbMagic ||
+                reader.ReadUInt32() != 2 || reader.ReadUInt32() != stream.Length) return false;
+            uint jsonLength = reader.ReadUInt32();
+            if (reader.ReadUInt32() != ChunkTypeJson || jsonLength == 0 || jsonLength > MaxJsonBytes ||
+                jsonLength % 4 != 0 || jsonLength > stream.Length - stream.Position) return false;
+            jsonText = Encoding.UTF8.GetString(reader.ReadBytes((int)jsonLength)).TrimEnd('\0', ' ', '\t', '\r', '\n');
+            tailStart = stream.Position;
+            while (stream.Position < stream.Length)
             {
-                if (fs.Length < 20) return false;
-                uint magic = br.ReadUInt32();
-                uint version = br.ReadUInt32();
-                uint totalLength = br.ReadUInt32();
-                if (magic != GlbMagic || version != 2 || totalLength > fs.Length) return false;
-
-                while (fs.Position + 8 <= totalLength)
+                if (stream.Length - stream.Position < 8) return false;
+                uint length = reader.ReadUInt32();
+                uint type = reader.ReadUInt32();
+                if (length % 4 != 0 || length > stream.Length - stream.Position || type == ChunkTypeJson) return false;
+                if (type == ChunkTypeBin)
                 {
-                    uint chunkLen = br.ReadUInt32();
-                    uint chunkType = br.ReadUInt32();
-                    if (fs.Position + chunkLen > totalLength) break;
-
-                    byte[] data = br.ReadBytes((int)chunkLen);
-                    if (chunkType == ChunkTypeJson && jsonText == null)
-                    {
-                        jsonText = Encoding.UTF8.GetString(data).TrimEnd('\0', ' ', '\t', '\r', '\n');
-                    }
-                    else if (chunkType == ChunkTypeBin && binChunk == null)
-                    {
-                        binChunk = data;
-                    }
+                    if (binStart >= 0) return false;
+                    binStart = stream.Position;
+                    binLength = length;
                 }
+                stream.Position += length;
             }
 
             return !string.IsNullOrEmpty(jsonText);
@@ -878,28 +829,102 @@ namespace HowToVibeCoder.Editor
             return $"{textureRoot}/tex_{hash12}{roleSuffix}{ext}";
         }
 
-        private static string DetectImageExtension(string mimeType, byte[] data)
+        private static bool TryPlanImages(BinaryReader reader, long binStart, long binLength, Dictionary<string, object> root, GlbTexturePlan plan)
         {
-            if (!string.IsNullOrEmpty(mimeType))
+            var images = GetList(root, "images");
+            if (images == null) return !root.ContainsKey("images");
+            var views = GetList(root, "bufferViews");
+            var roles = BuildImageRoleMap(root, images.Count);
+            long totalPixels = 0;
+            for (int i = 0; i < images.Count; i++)
             {
-                if (mimeType.IndexOf("jpeg", StringComparison.OrdinalIgnoreCase) >= 0
-                    || mimeType.IndexOf("jpg", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (!(images[i] is Dictionary<string, object> image)) return false;
+                if (!image.ContainsKey("bufferView"))
                 {
-                    return ".jpg";
+                    string uri = GetString(image, "uri");
+                    if (string.IsNullOrEmpty(uri) || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return false;
+                    continue; // Already external; no extraction required.
                 }
-                if (mimeType.IndexOf("png", StringComparison.OrdinalIgnoreCase) >= 0)
+
+                if (!TryGetInt(image, "bufferView", out int index) || views == null || index < 0 || index >= views.Count ||
+                    !(views[index] is Dictionary<string, object> view) || binStart < 0 ||
+                    !TryGetInt(view, "buffer", out int buffer) || buffer != 0) return false;
+                int offset = 0;
+                if (view.ContainsKey("byteOffset") && !TryGetInt(view, "byteOffset", out offset)) return false;
+                if (!TryGetInt(view, "byteLength", out int length) || length <= 0 || length > MaxEmbeddedImageBytes ||
+                    offset < 0 || offset + (long)length > binLength) return false;
+
+                long position = binStart + offset;
+                reader.BaseStream.Position = position;
+                string ext = GetImportableImageExtension(reader, length, out long pixels);
+                totalPixels += pixels;
+                if (ext == null || totalPixels > 2 * MaxDecodedPixels) return false;
+
+                string name = GetString(image, "name") ?? string.Empty;
+                plan.Images.Add(new ExtractedImageInfo
                 {
-                    return ".png";
-                }
+                    ImageIndex = i,
+                    OriginalName = name,
+                    Extension = ext,
+                    MimeType = ext == ".jpg" ? "image/jpeg" : "image/png",
+                    Role = roles.TryGetValue(i, out var role) ? role : GuessRoleFromName(name),
+                    BytePosition = position,
+                    RawByteLength = length
+                });
             }
-
-            if (data != null && data.Length >= 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF)
-            {
-                return ".jpg";
-            }
-
-            return ".png";
+            return true;
         }
+
+        // Inspect only the headers: reading a complete texture here would double the extraction I/O.
+        private static string GetImportableImageExtension(BinaryReader reader, int length, out long pixels)
+        {
+            pixels = 0;
+            if (length < 8) return null;
+            Stream stream = reader.BaseStream;
+            long start = stream.Position;
+            long end = start + length;
+            if (length >= 33 && reader.ReadUInt32() == 0x474e5089 && reader.ReadUInt32() == 0x0a1a0a0d &&
+                reader.ReadUInt32() == 0x0d000000 && reader.ReadUInt32() == 0x52444849)
+            {
+                long width = ReadPngDimension(reader);
+                long height = ReadPngDimension(reader);
+                if (width <= 0 || height <= 0 || width > MaxDecodedPixels / height) return null;
+                pixels = width * height;
+                return ".png";
+            }
+
+            stream.Position = start;
+            if (reader.ReadUInt16() != 0xd8ff) return null;
+            // JPEG dimensions are in the first Start Of Frame segment, not the JFIF/EXIF header.
+            while (stream.Position < end && reader.ReadByte() == 0xff)
+            {
+                int marker;
+                do
+                {
+                    if (stream.Position == end) return null;
+                    marker = reader.ReadByte();
+                } while (marker == 0xff);
+                if (marker == 0xda || marker == 0xd9 || stream.Position + 2 > end) return null;
+                if (marker == 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+                int segmentLength = ReadBigEndian16(reader);
+                if (segmentLength < 2 || segmentLength - 2 > end - stream.Position) return null;
+                if (marker >= 0xc0 && marker <= 0xcf && marker != 0xc4 && marker != 0xc8 && marker != 0xcc)
+                {
+                    if (segmentLength < 8) return null;
+                    reader.ReadByte(); // Sample precision.
+                    int height = ReadBigEndian16(reader);
+                    int width = ReadBigEndian16(reader);
+                    pixels = (long)width * height;
+                    return pixels > 0 && pixels <= MaxDecodedPixels ? ".jpg" : null;
+                }
+                stream.Position += segmentLength - 2;
+            }
+            return null;
+        }
+
+        private static int ReadBigEndian16(BinaryReader reader) => (reader.ReadByte() << 8) | reader.ReadByte();
+
+        private static long ReadPngDimension(BinaryReader reader) => ((long)ReadBigEndian16(reader) << 16) + ReadBigEndian16(reader);
 
         private static string ComputeSha256Hex12(byte[] data)
         {
@@ -1034,9 +1059,9 @@ namespace HowToVibeCoder.Editor
         {
             value = 0;
             if (!dict.TryGetValue(key, out object v) || v == null) return false;
-            if (v is long l) { value = (int)l; return true; }
+            if (v is long l && l >= int.MinValue && l <= int.MaxValue) { value = (int)l; return true; }
             if (v is int i) { value = i; return true; }
-            if (v is double d) { value = (int)d; return true; }
+            if (v is double d && d >= int.MinValue && d <= int.MaxValue && d == Math.Truncate(d)) { value = (int)d; return true; }
             return false;
         }
 
@@ -1046,11 +1071,19 @@ namespace HowToVibeCoder.Editor
 
         private static class MiniJson
         {
-            public static object Parse(string json)
+            public static object Parse(string json, string assetPath)
             {
                 if (string.IsNullOrEmpty(json)) return null;
                 int index = 0;
-                return ParseValue(json, ref index);
+                try
+                {
+                    return ParseValue(json, ref index, 0);
+                }
+                catch (InvalidDataException e)
+                {
+                    Debug.LogWarning($"[GlbTextureOptimizer] Skipping {assetPath}: {e.Message}");
+                    return null;
+                }
             }
 
             public static string Serialize(object obj)
@@ -1060,13 +1093,14 @@ namespace HowToVibeCoder.Editor
                 return sb.ToString();
             }
 
-            private static object ParseValue(string s, ref int i)
+            private static object ParseValue(string s, ref int i, int depth)
             {
+                if (depth > 128) throw new InvalidDataException("GLB JSON nesting exceeds the optimizer budget.");
                 SkipWs(s, ref i);
                 if (i >= s.Length) return null;
                 char c = s[i];
-                if (c == '{') return ParseObject(s, ref i);
-                if (c == '[') return ParseArray(s, ref i);
+                if (c == '{') return ParseObject(s, ref i, depth + 1);
+                if (c == '[') return ParseArray(s, ref i, depth + 1);
                 if (c == '"') return ParseString(s, ref i);
                 if (c == 't' && i + 4 <= s.Length && s.Substring(i, 4) == "true") { i += 4; return true; }
                 if (c == 'f' && i + 5 <= s.Length && s.Substring(i, 5) == "false") { i += 5; return false; }
@@ -1074,7 +1108,7 @@ namespace HowToVibeCoder.Editor
                 return ParseNumber(s, ref i);
             }
 
-            private static Dictionary<string, object> ParseObject(string s, ref int i)
+            private static Dictionary<string, object> ParseObject(string s, ref int i, int depth)
             {
                 var dict = new Dictionary<string, object>(StringComparer.Ordinal);
                 i++; // '{'
@@ -1088,13 +1122,13 @@ namespace HowToVibeCoder.Editor
                     string key = ParseString(s, ref i);
                     SkipWs(s, ref i);
                     if (i < s.Length && s[i] == ':') i++;
-                    object val = ParseValue(s, ref i);
+                    object val = ParseValue(s, ref i, depth);
                     dict[key] = val;
                 }
                 return dict;
             }
 
-            private static List<object> ParseArray(string s, ref int i)
+            private static List<object> ParseArray(string s, ref int i, int depth)
             {
                 var list = new List<object>();
                 i++; // '['
@@ -1104,7 +1138,7 @@ namespace HowToVibeCoder.Editor
                     if (i >= s.Length) break;
                     if (s[i] == ']') { i++; break; }
                     if (s[i] == ',') { i++; continue; }
-                    list.Add(ParseValue(s, ref i));
+                    list.Add(ParseValue(s, ref i, depth));
                 }
                 return list;
             }
@@ -1170,7 +1204,7 @@ namespace HowToVibeCoder.Editor
                 {
                     return d;
                 }
-                return 0L;
+                throw new InvalidDataException($"Invalid GLB JSON number at offset {start}.");
             }
 
             private static void SkipWs(string s, ref int i)
