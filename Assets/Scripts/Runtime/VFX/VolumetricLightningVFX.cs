@@ -50,6 +50,7 @@ namespace HowToVibeCoder.VFX
         private float _age;
         private int _lastSnapStep = -1;
         private Vector3[] _mainPoints;
+        private readonly Vector3[] _forkPoints = new Vector3[5];
         private bool _built;
 
         private static Material _sharedMainArcMat;
@@ -473,7 +474,7 @@ namespace HowToVibeCoder.VFX
         private void RebuildBoltGeometry(Vector3 a, Vector3 b, int seed)
         {
             EnsureBuilt();
-            int count = Mathf.Max(6, Segments) + 1;
+            int count = Mathf.Clamp(Segments, 6, 48) + 1;
             if (_mainPoints == null || _mainPoints.Length != count)
             {
                 _mainPoints = new Vector3[count];
@@ -542,11 +543,9 @@ namespace HowToVibeCoder.VFX
                     + orthoB * ((float)rng.NextDouble() * 1.45f - 0.725f)).normalized;
                 float forkLen = dist * (0.18f + (float)rng.NextDouble() * 0.22f);
 
-                const int forkPts = 5;
-                var pts = new Vector3[forkPts];
-                for (int k = 0; k < forkPts; k++)
+                for (int k = 0; k < _forkPoints.Length; k++)
                 {
-                    float ft = k / (float)(forkPts - 1);
+                    float ft = k / (float)(_forkPoints.Length - 1);
                     Vector3 fp = origin + forkDir * (forkLen * ft);
                     if (k > 0)
                     {
@@ -559,9 +558,9 @@ namespace HowToVibeCoder.VFX
                             if (outDir.sqrMagnitude > 0.0001f) fp = _hugCenter + outDir.normalized * (_hugRadius + 0.03f);
                         }
                     }
-                    pts[k] = fp;
+                    _forkPoints[k] = fp;
                 }
-                ApplyPoints(fork, pts);
+                ApplyPoints(fork, _forkPoints);
             }
 
             if (_endContactStar != null) _endContactStar.position = b;
@@ -577,22 +576,23 @@ namespace HowToVibeCoder.VFX
         private void UpdateWidthAndLight(Vector3 a, Vector3 b, float fade)
         {
             float clampedFade = Mathf.Clamp01(fade);
-            float ribbonW = GetEffectiveRibbonWidth();
+            // Fade brightness before the main filament becomes thinner than a pixel.
+            float ribbonW = GetEffectiveRibbonWidth() * Mathf.Lerp(0.65f, 1f, clampedFade);
             Color mainCol = new Color(1f, 1f, 1f, clampedFade);
             Color forkCol = new Color(0.82f, 0.96f, 1f, 0.85f * clampedFade);
 
             if (_mainLine != null)
             {
-                _mainLine.startWidth = ribbonW * clampedFade;
-                _mainLine.endWidth = ribbonW * 0.82f * clampedFade;
+                _mainLine.startWidth = ribbonW;
+                _mainLine.endWidth = ribbonW * 0.82f;
                 _mainLine.startColor = mainCol;
                 _mainLine.endColor = mainCol;
             }
 
             for (int i = 0; i < _forkLines.Count; i++)
             {
-                _forkLines[i].startWidth = ribbonW * 0.46f * clampedFade;
-                _forkLines[i].endWidth = 0.006f;
+                _forkLines[i].startWidth = ribbonW * 0.46f;
+                _forkLines[i].endWidth = ribbonW * 0.08f;
                 _forkLines[i].startColor = forkCol;
                 _forkLines[i].endColor = new Color(0.32f, 0.82f, 1f, 0.15f * clampedFade);
             }
@@ -629,7 +629,8 @@ namespace HowToVibeCoder.VFX
             bool spawnWeldingSparks,
             bool hugSphere,
             Vector3 hugCenter,
-            float hugRadius)
+            float hugRadius,
+            bool enableLight = true)
         {
             EnsureMaterials();
             var go = new GameObject("VolumetricLightningArc");
@@ -642,6 +643,7 @@ namespace HowToVibeCoder.VFX
             vfx.JitterAmplitude = hugSphere ? 0.13f : 0.088f;
             vfx.SnapHz = 26f;
             vfx.LoopContinuous = false;
+            vfx.EnablePointLight = enableLight;
             vfx.LightIntensity = Mathf.Clamp(width * 36f, 2.8f, 5.5f);
             vfx.LightRange = Mathf.Clamp(width * 42f, 4.0f, 6.8f);
             vfx._hugSphere = hugSphere;
@@ -696,7 +698,7 @@ namespace HowToVibeCoder.VFX
                 float ang1 = ang0 + UnityEngine.Random.Range(1.1f, 2.1f);
                 Vector3 a = center + new Vector3(Mathf.Cos(ang0) * radius * 0.86f, 0.08f, Mathf.Sin(ang0) * radius * 0.86f);
                 Vector3 b = center + new Vector3(Mathf.Cos(ang1) * radius * 0.86f, 0.14f, Mathf.Sin(ang1) * radius * 0.86f);
-                SpawnArcInternal(a, b, duration, 0.068f, 2, spawnWeldingSparks: false, hugSphere: false, hugCenter: Vector3.zero, hugRadius: 0f);
+                SpawnArcInternal(a, b, duration, 0.068f, 2, spawnWeldingSparks: false, hugSphere: false, hugCenter: Vector3.zero, hugRadius: 0f, enableLight: i == 0);
             }
             SpawnShieldRippleRing(center + Vector3.up * 0.10f, radius * 1.05f, duration * 0.85f);
             SpawnWeldingMicroSparks(center + Vector3.up * 0.12f, Vector3.up, 20, cyanPlasma: true);
@@ -726,12 +728,11 @@ namespace HowToVibeCoder.VFX
                 a.y = Mathf.Max(0.28f, a.y);
                 b.y = Mathf.Max(0.28f, b.y);
 
-                var arc = SpawnArcInternal(a, b, 0.26f, 0.058f, 2, spawnWeldingSparks: false, hugSphere: true, hugCenter: bossCenter, hugRadius: shellR);
-                arc.EnablePointLight = i == 0;
+                var arc = SpawnArcInternal(a, b, 0.26f, 0.058f, 2, spawnWeldingSparks: false, hugSphere: true, hugCenter: bossCenter, hugRadius: shellR, enableLight: i == 0);
                 if (arc._flashLight != null)
                 {
-                    arc._flashLight.enabled = i == 0;
-                    arc._flashLight.intensity = 4.8f;
+                    arc.LightIntensity = 4.8f;
+                    arc._flashLight.intensity = arc.LightIntensity;
                     arc._flashLight.range = 7.2f;
                 }
             }

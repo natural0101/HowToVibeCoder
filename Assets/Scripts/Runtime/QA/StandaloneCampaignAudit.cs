@@ -29,6 +29,7 @@ namespace HowToVibeCoder.QA
             public string error = "";
             public float audioListenerVolume;
             public bool audioListenerPaused;
+            public bool silentOneShotCleanupVerified;
             public string introChatScreenName = "";
             public List<string> languagesVerified = new List<string>();
             public List<string> nonCombatPagesVerified = new List<string>();
@@ -122,7 +123,13 @@ namespace HowToVibeCoder.QA
 
         private void LateUpdate()
         {
-            AudioListener.volume = 0f;
+            if (AudioListener.volume != 0f)
+            {
+                _report.audioListenerVolume = AudioListener.volume;
+                AudioListener.volume = 0f;
+                Fail("AudioListener was unmuted during the silent campaign audit");
+                return;
+            }
             // An exception can stop the very coroutine that would write the failure receipt.
             if (!_finished && _runtimeException != null) Finish(false, _runtimeException);
         }
@@ -147,6 +154,7 @@ namespace HowToVibeCoder.QA
             _report.audioListenerPaused = AudioListener.pause;
             if (_report.audioListenerVolume != 0f || _report.audioListenerPaused)
             {
+                AudioListener.volume = 0f;
                 Fail("Expected muted AudioListener for silent audit");
                 yield break;
             }
@@ -161,6 +169,10 @@ namespace HowToVibeCoder.QA
                 Finish(_report.errors.Count == 0, string.Join("; ", _report.errors));
                 yield break;
             }
+
+            // The main menu has no competing glass impacts or gameplay pause.
+            yield return VerifySilentOneShots();
+            if (_finished) yield break;
 
             // 1. MainMenu RU + EN + ZH live language switching + ZH Settings + RU Settings + Wardrobe + Skins tab
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
@@ -1012,6 +1024,53 @@ namespace HowToVibeCoder.QA
                 if (name.StartsWith("Ambient_", StringComparison.OrdinalIgnoreCase))
                     _report.ambientActive = true;
             }
+        }
+
+        private IEnumerator VerifySilentOneShots()
+        {
+            var studio = StudioAudioSystem.Instance;
+            var clip = GameAssetRegistry.Instance?.GetAudio("SFX/glass_break");
+            if (studio == null || clip == null)
+            {
+                Fail("Missing studio or authored glass_break clip for silent one-shot check");
+                yield break;
+            }
+
+            var sources = studio.GetComponentsInChildren<AudioSource>(true);
+            foreach (var source in sources)
+            {
+                if (!source.ignoreListenerVolume) continue;
+                source.mute = true;
+                Fail("Studio source bypasses the muted listener: " + source.name);
+                yield break;
+            }
+
+            // Use the real 2D/3D routes. Keep the listener muted and the source clocks running.
+            studio.PlaySfx("glass_break");
+            studio.PlaySfxAtPoint(clip, transform.position);
+            var flat = Array.Find(sources, s => s.clip == clip && s.isPlaying && s.spatialBlend == 0f);
+            var spatial = Array.Find(sources, s => s.clip == clip && s.isPlaying && s.spatialBlend == 1f);
+            if (flat == null || spatial == null)
+            {
+                Fail("Muted listener did not preserve both authored one-shot playback paths");
+                yield break;
+            }
+
+            spatial.Stop();
+            yield return null;
+            if (spatial.clip != null)
+            {
+                Fail("Stopped spatial one-shot retained its clip after the next update");
+                yield break;
+            }
+            float deadline = Time.realtimeSinceStartup + clip.length + 1f;
+            while (flat.clip != null && Time.realtimeSinceStartup < deadline) yield return null;
+            if (flat.clip != null)
+            {
+                Fail("Completed 2D one-shot retained its clip");
+                yield break;
+            }
+            _report.silentOneShotCleanupVerified = true;
         }
 
         private IEnumerator RideLiftToFloor(int targetFloor)
