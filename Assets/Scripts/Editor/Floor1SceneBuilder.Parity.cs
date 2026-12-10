@@ -14,6 +14,9 @@ namespace HowToVibeCoder.Editor
 {
     public static partial class Floor1SceneBuilder
     {
+        private const float StairMidSignWidthScale = .72f;
+        private const float SatinPlateThickness = .006f;
+
         static GameObject PlaceModel(Transform parent, string model, Vector3 pos, float yaw = 0,
             string folder = "Environment")
         {
@@ -55,6 +58,8 @@ namespace HowToVibeCoder.Editor
                     if (!marqueePrint)
                     {
                         var source = surface.sharedMaterial;
+                        if (!source || !source.HasProperty("baseColorTexture") || !source.HasProperty("emissiveTexture"))
+                            continue; // Keep the imported facade finish if it has no backlit texture pair.
                         var print = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                         print.SetTexture("_BaseMap", source.GetTexture("baseColorTexture"));
                         print.SetTexture("_EmissionMap", source.GetTexture("emissiveTexture"));
@@ -126,7 +131,7 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        static void FurnishParity(Transform parent, Dictionary<string,Material> mats)
+        static void FurnishParity(Transform parent, Floor1LayoutDto layout, Dictionary<string,Material> mats)
         {
             PlaceStageProp(parent, "phone_booth", new Vector3(28.7f, .02f, -5.7f), -25f);
             PlaceStageProp(parent, "lounge_sofa", new Vector3(28.25f, .02f, 2.95f), 155f);
@@ -157,7 +162,6 @@ namespace HowToVibeCoder.Editor
             if (LevelDesignStageConfig.HideAllCharacters && slotHead != null) slotHead.SetActive(false);
             var slotLever = PlaceModel(parent,"char_hr_veronika_slot_lever",new Vector3(-2.53f,1.10f,14.48f),180,"Characters");
             if (LevelDesignStageConfig.HideAllCharacters && slotLever != null) slotLever.SetActive(false);
-            var layout=LoadFloor1Layout();
             foreach(var bench in layout.benchIslandSpines)
             {
                 var center=ToV3(bench.center);float span=bench.spanWidth;
@@ -193,7 +197,6 @@ namespace HowToVibeCoder.Editor
                 PlaceModel(parent, "prop_office_chair", desk + new Vector3(0, .021f, 1.09f), 180 + (i % 2 == 0 ? 11 : -9));
                 BuildBankerLamp(parent, desk + new Vector3(.745f, .75f, .035f));
             }
-            BuildQuarantine(parent, layout, mats);
             foreach(var p in new[]{new Vector3(-4.54f,2.35f,-4.25f),new Vector3(-14.80f,2.30f,19.84f)})
             {
                 bool option=p.z<0; float yaw=p.x>-5?-90:180;
@@ -225,18 +228,19 @@ namespace HowToVibeCoder.Editor
                 var lights = new List<Light>();
                 var clearedSigns = new List<GameObject>();
 
-                void Leaf(Vector3 foot, float width, float yaw, bool addSign)
+                void Leaf(Vector3 foot, float width, float height, float yaw, bool addSign)
                 {
-                    Vector3 center = foot + Vector3.up * 1.6f;
-                    var pane = CreateBoxMesh(root.transform, "GlassLeaf", center, new Vector3(width, 3.2f, .1f), mats["glass"], true);
+                    Vector3 center = foot + Vector3.up * (height * .5f);
+                    var pane = CreateBoxMesh(root.transform, "GlassLeaf", center, new Vector3(width, height, .1f), mats["glass"], true);
                     pane.transform.rotation = Quaternion.Euler(0, yaw, 0);
                     // Frame each sliding security door leaf from floor to lintel so it reads as a solid architectural airlock door
                     BuildAtriumGlazingFrame(pane.transform, mats["plaque"], mats["letter_brass"], GetOrCreateAtriumFrostedBandMaterial());
                     leaves.Add(pane.transform);
-                    var header = CreateBoxMesh(root.transform, "BronzeLintel", foot + Vector3.up * 3.28f,
+                    var lintelCenter = foot + Vector3.up * (height + .08f);
+                    var header = CreateBoxMesh(root.transform, "BronzeLintel", lintelCenter,
                         new Vector3(width, .16f, .24f), mats["architectural_bronze"], false);
                     header.transform.rotation = pane.transform.rotation;
-                    var lamp = CreatePointLight(root.transform, "Interlock", foot + Vector3.up * 3.28f, Color.red, 2, 3);
+                    var lamp = CreatePointLight(root.transform, "Interlock", lintelCenter, Color.red, 2, 3);
                     var lens = CreateBoxMesh(lamp.transform, "StatusLens", lamp.transform.position,
                         new Vector3(.38f, .046f, .252f), GateLensMaterial(false), false);
                     lens.transform.rotation = header.transform.rotation;
@@ -255,7 +259,7 @@ namespace HowToVibeCoder.Editor
                         Vector3 pos = ToV3(bay.position);
                         var bayZone = !bay.alignedAlongZ ? QuarantineZone.North :
                             pos.x < 0 ? QuarantineZone.West : QuarantineZone.East;
-                        if (bayZone == zone) Leaf(pos, bay.clearWidth + .08f, bay.alignedAlongZ ? 90 : 0, false);
+                        if (bayZone == zone) Leaf(pos, bay.clearWidth + .08f, bay.height, bay.alignedAlongZ ? 90 : 0, false);
                     }
                 }
 
@@ -263,8 +267,8 @@ namespace HowToVibeCoder.Editor
                 if (zone == QuarantineZone.North)
                 foreach (int side in new[] { -1, 1 })
                 {
-                    Leaf(new Vector3(side * 7.05f, 0, -7.4f), 5.2f, 0, addSign: true);
-                    Leaf(new Vector3(side * 12f, 0, -7.4f), 4.8f, 0, addSign: false);
+                    Leaf(new Vector3(side * 7.05f, 0, -7.4f), 5.2f, 3.2f, 0, addSign: true);
+                    Leaf(new Vector3(side * 12f, 0, -7.4f), 4.8f, 3.2f, 0, addSign: false);
                     var glazing = CreateBoxMesh(root.transform, "AtriumGlazing", new Vector3(side * 26.2f, 2.4f, -7.4f),
                         new Vector3(23.6f, 4.8f, .14f), mats["glass"], true);
                     BuildAtriumGlazingFrame(glazing.transform, mats["plaque"], mats["letter_brass"], GetOrCreateAtriumFrostedBandMaterial());
@@ -290,19 +294,16 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/Apply Sprint 2 Scene Updates (No Rebake)")]
         public static void ApplySprint2SceneUpdates()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteBatchAudio();
 
             Debug.Log("[Sprint2Scene] Opening Floor1_Entropic.unity for Sprint 2 level logic updates (no lightmap rebake)...");
+            var layout = LoadFloor1Layout();
             GameAssetRegistryBuilder.RebuildRegistry();
 
             var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
             if (!scene.IsValid()) throw new InvalidOperationException("Failed to open " + ScenePath);
 
-            ApplySprint2Layout(scene);
+            ApplySprint2Layout(scene, layout);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
             if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new System.IO.IOException("Failed to save " + ScenePath);
@@ -310,7 +311,7 @@ namespace HowToVibeCoder.Editor
         }
 
         // Both a complete build and an in-place refresh must include the same entrance geometry.
-        private static void ApplySprint2Layout(UnityEngine.SceneManagement.Scene scene)
+        private static void ApplySprint2Layout(UnityEngine.SceneManagement.Scene scene, Floor1LayoutDto layout)
         {
             var propsRoot = GameObject.Find("Floor1_Props_And_Stations");
             if (propsRoot == null) throw new InvalidOperationException("Missing Floor1_Props_And_Stations");
@@ -328,12 +329,11 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            var layout = LoadFloor1Layout();
             var mats = CreateArchitecturalMaterials();
             BuildQuarantine(propsRoot.transform, layout, mats);
             BuildGroundHallAndTechStairs(propsRoot.transform, mats);
             BuildOfficeEntranceFacade(propsRoot.transform, mats);
-            FinishArchHardware(mats);
+            FinishArchHardware(mats, layout);
 
             // 2. Place the iconic Entrance Claude diorama (BOTH Claudes as built!) right outside the solid 2026 office entrance door on Floor 1
             var kyc = GameObject.Find("KYC_Barricade_Setpiece");
@@ -384,18 +384,30 @@ namespace HowToVibeCoder.Editor
                 EditorUtility.SetDirty(sys);
             }
 
-            // Count rebuilt interlocks
-            var remainingGates = UnityEngine.Object.FindObjectsByType<QuarantineGateController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            int northCount = 0, otherCount = 0;
-            foreach (var g in remainingGates)
+            // Runtime caches a Collider on each leaf itself and changes a child lens on each lamp.
+            var gates = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<QuarantineGateController>(true)).ToArray();
+            foreach (QuarantineZone zone in Enum.GetValues(typeof(QuarantineZone)))
             {
-                if (g.Zone == QuarantineZone.North) northCount++;
-                else otherCount++;
+                var matching = gates.Where(candidate => candidate.Zone == zone).ToArray();
+                if (matching.Length != 1)
+                    throw new InvalidOperationException($"Floor 1: expected one {zone} quarantine controller, found {matching.Length}.");
+                var gate = matching[0];
+                if (gate.Leaves == null || gate.Leaves.Length == 0 || gate.StatusLights == null ||
+                    gate.StatusLights.Length != gate.Leaves.Length || !gate.LockedLens || !gate.OpenLens)
+                    throw new InvalidOperationException($"Floor 1: incomplete {zone} quarantine interlock.");
+                for (int i = 0; i < gate.Leaves.Length; i++)
+                {
+                    var leaf = gate.Leaves[i];
+                    var lamp = gate.StatusLights[i];
+                    if (!leaf || !leaf.TryGetComponent<Collider>(out var solid) || !solid.enabled || solid.isTrigger ||
+                        !lamp || !lamp.GetComponentInChildren<MeshRenderer>())
+                        throw new InvalidOperationException($"Floor 1: missing solid leaf or status lens at {zone} interlock {i}.");
+                }
             }
 
             SceneShadowBudget.Apply(1);
 
-            Debug.Log($"[Sprint2Scene] DONE (no rebake) — NorthTechGates={northCount}, WestEastGates={otherCount}, KYCAtEntrance={(kyc != null ? kyc.transform.position.ToString() : "MISSING")}, RegistryRebuilt=True");
+            Debug.Log($"[Sprint2Scene] Rebuilt {gates.Length} quarantine zones; KYC at entrance: {(kyc ? kyc.transform.position.ToString() : "MISSING")}.");
         }
 
         internal static void BuildGroundHallAndTechStairs(Transform parent, Dictionary<string, Material> mats)
@@ -725,7 +737,7 @@ namespace HowToVibeCoder.Editor
             foreach(float x in new[]{-6.63f,-5.29f})
                 Tube("PlaqueStud",new Vector3(x,-.56f,4.76f),new Vector3(x,-.56f,4.73f),.035f,steel);
             var stairMidSign = ArchPlate(root,"stair_mid_sign","ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →",new Vector3(-6.08f,-.56f,4.70f),0,1.56f,.28f,mats);
-            stairMidSign.transform.localScale = new Vector3(.72f, 1f, 1f);
+            stairMidSign.transform.localScale = new Vector3(StairMidSignWidthScale, 1f, 1f);
 
             // 4. Floor 1 Stairwell Safety Guardrail & Concrete Exit Portal Frame around X=[-6.8..-3.2], Z=[0.6..4.8]
             // Guardrails protect South (Z=4.8), West (X=-6.8), and East-South (X=-3.2, Z=2.2..4.8), leaving wide open exit X=-3.2, Z=0.6..2.2 into Floor 1 Foyer!
@@ -1044,6 +1056,9 @@ namespace HowToVibeCoder.Editor
         }
 
         internal static void FinishArchHardware(Dictionary<string,Material> mats=null)
+            => FinishArchHardware(mats, LoadFloor1Layout());
+
+        private static void FinishArchHardware(Dictionary<string,Material> mats, Floor1LayoutDto layout)
         {
             // Components are parented locally so the office layout can rotate or scale each desk.
             mats ??= CreateArchitecturalMaterials();
@@ -1055,11 +1070,11 @@ namespace HowToVibeCoder.Editor
                 return local;
             }
             // Older saved scenes may still contain the localized canvas faces on room friezes.
-            var doors=LoadFloor1Layout().roomDoors;
+            var doors=layout.roomDoors;
             foreach(var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if(canvas.renderMode!=RenderMode.WorldSpace) continue;
-                var door=Array.Find(doors,d=>d.kind==canvas.name);
+                var door=doors == null ? null : Array.Find(doors,d=>d != null && d.kind==canvas.name);
                 string caption=canvas.name=="decal_door_service"?"СЛУЖЕБНЫЙ ВХОД":
                     canvas.name=="decal_door_tech"?"ТЕХ. ПОМЕЩЕНИЕ":door?.plaqueRu;
                 if(string.IsNullOrEmpty(caption)) continue;
@@ -1084,18 +1099,22 @@ namespace HowToVibeCoder.Editor
                     surface.enabled=false;
                 }
             }
-            var sanctuary=GameObject.Find("HR_Veronika_SanctuaryArchitecture").transform;
-            var counter=sanctuary.Find("f1_reception_desk");
-            var nameplate=sanctuary.Find("HRNameplate");
-            if(counter && nameplate) ConfigureReceptionNameplate(nameplate,counter);
-            var cup=sanctuary.Find("porcelain_cup");
-            if(counter && cup) cup.position=counter.position+new Vector3(1.20f,.95f*1.12f/1.10f,-.16f);
-            var ledger=sanctuary.Find("spiral_ledger");
-            if(ledger && !sanctuary.Find("intake_folders"))
-                ChildModel(sanctuary,"intake_folders",ledger.localPosition+new Vector3(-.25f,0,-.07f),12);
-            var office=GameObject.Find("OfficeProps_347").transform;
+            var sanctuaryObject = GameObject.Find("HR_Veronika_SanctuaryArchitecture");
+            if (sanctuaryObject)
+            {
+                var sanctuary = sanctuaryObject.transform;
+                var counter=sanctuary.Find("f1_reception_desk");
+                var nameplate=sanctuary.Find("HRNameplate");
+                if(counter && nameplate) ConfigureReceptionNameplate(nameplate,counter);
+                var cup=sanctuary.Find("porcelain_cup");
+                if(counter && cup) cup.position=counter.position+new Vector3(1.20f,.95f*1.12f/1.10f,-.16f);
+                var ledger=sanctuary.Find("spiral_ledger");
+                if(ledger && !sanctuary.Find("intake_folders"))
+                    ChildModel(sanctuary,"intake_folders",ledger.localPosition+new Vector3(-.25f,0,-.07f),12);
+            }
+            var office=GameObject.Find("OfficeProps_347");
             int index=0;
-            foreach(Transform desk in office)
+            if(office) foreach(Transform desk in office.transform)
             {
                 if(!desk.name.EndsWith("DualMonitorDesk") || !desk.Find("spiral_ledger")) continue;
                 if(!desk.Find("power_bar"))
@@ -1112,13 +1131,16 @@ namespace HowToVibeCoder.Editor
                 }
                 index++;
             }
-            var hall=GameObject.Find("Floor1_GroundHallAndTechStairs").transform;
+            var hallObject = GameObject.Find("Floor1_GroundHallAndTechStairs");
+            if (!hallObject) throw new InvalidOperationException("Cannot finish Floor 1 hardware without the ground hall.");
+            var hall = hallObject.transform;
             var steel=RuntimeModelLoader.CreateUrpLitMaterial(Color.white,.78f,.47f);
             steel.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Architecture/lift_satin_grain.png"));
             var stainless=SaveGeneratedMat("LiftSatinStainless",steel);
             foreach(Transform part in hall)
-                if(part.name=="LiftLeaf" || part.name=="LiftHead" || part.name=="LiftJamb")
-                    part.GetComponent<Renderer>().sharedMaterial=stainless;
+                if((part.name=="LiftLeaf" || part.name=="LiftHead" || part.name=="LiftJamb") &&
+                    part.TryGetComponent<Renderer>(out var liftSurface))
+                    liftSurface.sharedMaterial=stainless;
             if(!hall.Find("LiftReveal"))
             {
                 foreach(float z in new[]{-3.55f,-.45f})
@@ -1134,8 +1156,8 @@ namespace HowToVibeCoder.Editor
             var transom=hall.Find("lift_indicator_err");
             if(transom) transom.localPosition=new Vector3(1.826f,-.84f,-2f);
             var exitFace=hall.Find("ExitBlade/ExitBladeInset");
-            if(exitFace)
-                exitFace.GetComponent<Renderer>().sharedMaterial=SaveGeneratedMat("ExitBladeEnamel",
+            if(exitFace && exitFace.TryGetComponent<Renderer>(out var exitSurface))
+                exitSurface.sharedMaterial=SaveGeneratedMat("ExitBladeEnamel",
                     RuntimeModelLoader.CreateUrpLitMaterial(new Color32(16,75,48,255),.12f,.42f,new Color(.004f,.048f,.015f)));
             var cabinet=hall.Find("f1_prop_fire_cabinet_pk");
             if(cabinet)
@@ -1203,7 +1225,7 @@ namespace HowToVibeCoder.Editor
             var plate=PlaceModel(parent,"plaque_bezel",face,0,"Floor1_AAA/Arch_Detail");
             plate.name=name+"SatinPlate";
             plate.transform.SetPositionAndRotation(face+q*Vector3.back*(identity?.017f:0),q);
-            plate.transform.localScale=new Vector3(w-(identity?.008f:0),(h-(identity?.008f:0))/.40f,(identity?.003f:.006f)/.032f);
+            plate.transform.localScale=new Vector3(w-(identity?.008f:0),(h-(identity?.008f:0))/.40f,(identity?.003f:SatinPlateThickness)/.032f);
             if(name=="tech_section_gate")
             {
                 // A machined bridge is bolted to the central mullion, clear of the glass.
@@ -1267,9 +1289,10 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/Refresh Office Signage Only")]
         public static void ApplyOfficeSignageRefresh()
         {
+            MuteBatchAudio();
             var scene=EditorSceneManager.OpenScene(ScenePath);
             var mats=CreateArchitecturalMaterials();
-            var records=new List<(GameObject Old,Transform Parent,string Name,string Caption,Vector3 Face,float Yaw,float Width,float Height)>();
+            var records=new List<(GameObject Old,Transform Parent,string Name,string Caption,Vector3 Face,Quaternion Rotation,float Width,float Height)>();
             foreach(var text in UnityEngine.Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None))
             {
                 if(!text.name.EndsWith("Inscription") || !text.transform.parent)continue;
@@ -1281,14 +1304,27 @@ namespace HowToVibeCoder.Editor
                 if(old.name=="arch_entropic_office_w" || old.name=="arch_entropic_office_e"){w=1.65f;h=.27f;}
                 if(old.name=="arch_server_noc" || old.name=="arch_tech_section"){w=1.9f;h=.14f;}
                 if(old.name=="tech_section_gate"){w=.72f;h=.22f;}
-                if(old.name.StartsWith("decal_door_") || old.name=="meeting" || old.name=="coworking"){w=1.30f;h=.23f;}
-                var face=text.transform.position+text.transform.forward*(old.Find(old.name+"FoldedBronzeReturn") ? .019f : thin ? .004f : .023f);
+                if(old.name.StartsWith("decal_door_") || old.name=="meeting" || old.name=="coworking")
+                {
+                    // The west exit and a room frieze share the service localization key, not the hardware.
+                    bool westExit=old.name=="decal_door_service" && Mathf.Abs(text.transform.forward.x)>.9f;
+                    w=westExit ? 1.92f : 1.30f;
+                    h=westExit ? .35f : .23f;
+                }
+                // Current cassettes store the mounting datum on their root. Recover it from
+                // the text offset only on legacy assemblies, never from a scaled TMP child.
+                var face=thin ? old.position : text.transform.position+text.transform.forward*.023f;
+                var rotation=thin ? old.rotation : text.transform.rotation;
                 if(old.name=="arch_server_noc" || old.name=="arch_tech_section")
                 {
                     float side=old.name=="arch_server_noc" ? -1f : 1f;
                     face=new Vector3(side*7.05f,3.28f,-7.4f)-text.transform.forward*.124f;
                 }
-                if(old.name=="tech_section_gate")face=old.parent.position-text.transform.forward*.155f;
+                if(old.name=="tech_section_gate")
+                {
+                    if(!old.parent) throw new InvalidOperationException("The tech section sign has no sliding leaf mount.");
+                    face=old.parent.position-text.transform.forward*.155f;
+                }
                 if(old.name=="arch_entropic_office_w" || old.name=="arch_entropic_office_e")
                 {
                     float side=old.name.EndsWith("_e") ? 1f : -1f;
@@ -1296,15 +1332,18 @@ namespace HowToVibeCoder.Editor
                 }
                 if(old.name=="StairDirectory"){w=.52f;h=.45f;face=new Vector3(-4.68f,-3.8f+1.72f,.413f);}
                 if(old.name=="ExitBlade")face=new Vector3(-4.60f,-3.8f+2.66f,-.09f);
-                records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,text.transform.eulerAngles.y,w,h));
+                records.Add((old.gameObject,old.parent,old.name,CleanOfficeCaption(text.text),face,rotation,w,h));
             }
             foreach(var record in records)
             {
                 UnityEngine.Object.DestroyImmediate(record.Old);
-                ArchPlate(record.Parent,record.Name,record.Caption,record.Face,record.Yaw,record.Width,record.Height,mats);
+                var sign=ArchPlate(record.Parent,record.Name,record.Caption,record.Face,record.Rotation.eulerAngles.y,record.Width,record.Height,mats);
+                sign.transform.rotation=record.Rotation;
+                if(record.Name=="stair_mid_sign") sign.transform.localScale=new Vector3(StairMidSignWidthScale,1f,1f);
             }
             foreach(var node in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
+                if(!node) continue; // An obsolete parent can already have removed this child.
                 bool obsolete=node.name=="CorporateSign_MattePlate" || node.name=="CorporateSign_OrangeBar";
                 bool framed=(node.name=="Backing" || node.name=="BrassBezel") && node.parent && node.parent.parent && node.parent.parent.name=="Floor1_ZoneArchPlaques";
                 if(obsolete || framed)UnityEngine.Object.DestroyImmediate(node.gameObject);
@@ -1333,13 +1372,15 @@ namespace HowToVibeCoder.Editor
             {
                 if(canvas.name!="buffet" || canvas.renderMode!=RenderMode.WorldSpace)continue;
                 var mount=canvas.transform.parent;
+                if(!mount) throw new InvalidOperationException("The buffet sign has no fascia mount.");
                 var bezel=mount.Find("HeaderBrassBezel");
                 if(bezel)UnityEngine.Object.DestroyImmediate(bezel.gameObject);
                 UnityEngine.Object.DestroyImmediate(canvas.gameObject);
                 ArchPlate(mount,"buffet","ЭНТРОПИК БУФЕТ 24/7",mount.TransformPoint(new Vector3(0,2.91f,1.339f)),-90,2.40f,.25f,mats);
             }
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new System.IO.IOException("Cannot save refreshed Floor 1 signage.");
             AssetDatabase.SaveAssets();
             Debug.Log("[OfficeSignage] Refreshed "+records.Count+" physical signs; architecture preserved.");
         }
