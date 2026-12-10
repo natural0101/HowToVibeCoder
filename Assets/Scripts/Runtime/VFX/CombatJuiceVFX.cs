@@ -73,6 +73,8 @@ namespace HowToVibeCoder.VFX
 
         private Mesh _debrisMesh;
         private Mesh _quadMesh;
+        private Mesh _glassSliverMesh;
+        private AnimationCurve _fragmentShrink;
         private bool _hasExplosionAtlas;
         private bool _hasFireAtlas;
         private bool _hasMuzzleAtlas;
@@ -174,6 +176,7 @@ namespace HowToVibeCoder.VFX
             SafeDestroy(_brassShellMat);
             SafeDestroy(_puddleMat);
             SafeDestroy(_glassShardMat);
+            SafeDestroy(_glassSliverMesh);
             SafeDestroy(_softGlowTex);
             SafeDestroy(_ringTex);
             SafeDestroy(_whipSlashTex);
@@ -251,6 +254,14 @@ namespace HowToVibeCoder.VFX
             // Cache reusable meshes once (zero runtime primitive churn)
             _debrisMesh = GetBuiltinPrimitiveMesh(PrimitiveType.Cube);
             _quadMesh = GetBuiltinPrimitiveMesh(PrimitiveType.Quad);
+            _glassSliverMesh = new Mesh
+            {
+                name = "GlassSliver",
+                vertices = new[] { new Vector3(-0.5f, -0.22f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.18f, 0.5f, 0f) },
+                triangles = new[] { 0, 1, 2 }
+            };
+            _glassSliverMesh.RecalculateNormals();
+            _fragmentShrink = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
             // 1. Smoke-Dominant Blackbody Explosion Shader (VFX_BlackbodyExplosion.shader — uses Round 2 shader defaults!)
             Shader blackbodyShader = Shader.Find("HowToVibeCoder/VFX/BlackbodyExplosion");
@@ -376,7 +387,7 @@ namespace HowToVibeCoder.VFX
             _puddleMat.renderQueue = 3000;
 
             // 13. Shared Translucent Crystalline Glass Shard Material
-            _glassShardMat = CreateAlphaParticleMat(new Color(0.86f, 0.96f, 1.0f, 0.88f), _softGlowTex, 3060);
+            _glassShardMat = CreateAlphaParticleMat(new Color(0.86f, 0.96f, 1.0f, 0.78f), Texture2D.whiteTexture, 3060);
         }
 
         private static Mesh GetBuiltinPrimitiveMesh(PrimitiveType type)
@@ -1310,6 +1321,26 @@ namespace HowToVibeCoder.VFX
             sheet.startFrame = new ParticleSystem.MinMaxCurve((tileIndex + 0.01f) / 4f);
         }
 
+        // Native speed-proportional drag: no managed particle buffers or per-frame updates.
+        private static void ApplyVelocityTaper(ParticleSystem ps, float drag)
+        {
+            var velocity = ps.limitVelocityOverLifetime;
+            velocity.enabled = true;
+            velocity.dampen = 0f;
+            velocity.drag = drag;
+            velocity.multiplyDragByParticleSize = false;
+            velocity.multiplyDragByParticleVelocity = true;
+        }
+
+        private static void SetTwoPulseBurst(ParticleSystem ps, int total, int tail, float delay)
+        {
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.burstCount = 2;
+            emission.SetBurst(0, new ParticleSystem.Burst(0f, (short)(total - tail)));
+            emission.SetBurst(1, new ParticleSystem.Burst(delay, (short)tail));
+        }
+
         private static void ConfigureFloorBounceCollision(ParticleSystem ps, float bounce = 0.44f, float dampen = 0.25f)
         {
             var col = ps.collision;
@@ -1381,9 +1412,7 @@ namespace HowToVibeCoder.VFX
                 Color.Lerp(new Color(1f, 0.88f, 0.64f, 1f), impactTint, 0.35f),
                 impactTint);
 
-            var em = ps.emission;
-            em.rateOverTime = 0f;
-            em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)sparkTotal) });
+            SetTwoPulseBurst(ps, sparkTotal, sparkTotal / 4, 0.045f);
 
             var shape = ps.shape;
             shape.enabled = true;
@@ -1409,6 +1438,7 @@ namespace HowToVibeCoder.VFX
                     new GradientAlphaKey(0f, 1f)
                 });
             spCol.color = new ParticleSystem.MinMaxGradient(spGrad);
+            ApplyVelocityTaper(ps, 1.6f);
             ConfigureFloorBounceCollision(ps);
 
             // 2. Pinpoint Contact Flash (tight 0.08-0.14m spark flash — zero black square cubes!)
@@ -1500,15 +1530,16 @@ namespace HowToVibeCoder.VFX
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 40f;
             shape.radius = 0.09f;
-            var emission = ps.emission;
-            emission.rateOverTime = 0f;
-            emission.SetBursts(new[] {
-                new ParticleSystem.Burst(0f, (short)(count - count / 3)),
-                new ParticleSystem.Burst(0.10f, (short)(count / 3))
-            });
+            // The cone points up along its local Z. Curl the two pulses around that axis.
+            var curl = ps.velocityOverLifetime;
+            curl.enabled = true;
+            curl.space = ParticleSystemSimulationSpace.Local;
+            curl.orbitalZ = 1.25f;
+            ApplyVelocityTaper(ps, 2.4f);
+            SetTwoPulseBurst(ps, count, count / 3, 0.10f);
             var size = ps.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+            size.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
             if (Application.isPlaying) main.stopAction = ParticleSystemStopAction.Destroy;
             ps.Play(false);
         }
@@ -1540,9 +1571,8 @@ namespace HowToVibeCoder.VFX
                 new Color(0.84f, 0.83f, 0.80f, 0.42f),
                 new Color(0.68f, 0.68f, 0.66f, 0.34f));
 
-            var de = dustPs.emission;
-            de.rateOverTime = 0f;
-            de.SetBursts(new[] { new ParticleSystem.Burst(0f, 5) });
+            SetTwoPulseBurst(dustPs, 5, 2, 0.065f);
+            ApplyVelocityTaper(dustPs, 3.2f);
 
             var ds = dustPs.shape;
             ds.enabled = true;
@@ -1577,6 +1607,18 @@ namespace HowToVibeCoder.VFX
             cm.startSize = new ParticleSystem.MinMaxCurve(0.014f, 0.028f);
             cm.gravityModifier = 1.15f;
             cm.startColor = new Color(0.78f, 0.77f, 0.74f, 0.55f);
+            ApplyVelocityTaper(crumbPs, 1.2f);
+            var crumbSize = crumbPs.sizeOverLifetime;
+            crumbSize.enabled = true;
+            crumbSize.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
+            if (_hasSmokeWispAtlas)
+            {
+                var sheet = crumbPs.textureSheetAnimation;
+                sheet.enabled = true;
+                sheet.numTilesX = 4;
+                sheet.numTilesY = 4;
+                sheet.frameOverTime = 0.25f;
+            }
 
             var ce = crumbPs.emission;
             ce.rateOverTime = 0f;
@@ -1607,7 +1649,7 @@ namespace HowToVibeCoder.VFX
             var shards = CreateParticleChild(root.transform, "GlassShards", _glassShardMat ?? _smokeWispMat);
             var sRend = shards.GetComponent<ParticleSystemRenderer>();
             sRend.renderMode = ParticleSystemRenderMode.Mesh;
-            sRend.mesh = _quadMesh;
+            sRend.mesh = _glassSliverMesh;
 
             var sm = shards.main;
             sm.duration = 1.1f;
@@ -1643,7 +1685,11 @@ namespace HowToVibeCoder.VFX
             sRot.x = new ParticleSystem.MinMaxCurve(-12f, 12f);
             sRot.y = new ParticleSystem.MinMaxCurve(-12f, 12f);
             sRot.z = new ParticleSystem.MinMaxCurve(-12f, 12f);
+            ApplyVelocityTaper(shards, 0.65f);
             ConfigureFloorBounceCollision(shards, bounce: 0.36f, dampen: 0.35f);
+            var shardSize = shards.sizeOverLifetime;
+            shardSize.enabled = true;
+            shardSize.size = new ParticleSystem.MinMaxCurve(1f, _fragmentShrink);
 
             // 2. Fine sparkling glass dust cloud
             var dust = CreateParticleChild(root.transform, "GlassMist", _smokeWispMat);
@@ -1662,6 +1708,7 @@ namespace HowToVibeCoder.VFX
             ds.enabled = true;
             ds.shapeType = ParticleSystemShapeType.Sphere;
             ds.radius = 0.22f;
+            ApplyVelocityTaper(dust, 2.1f);
             if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
 
             ParticleBurstLifetime.Play(root);

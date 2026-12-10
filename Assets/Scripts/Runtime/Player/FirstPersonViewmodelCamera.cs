@@ -12,10 +12,13 @@ namespace HowToVibeCoder.Player
         public const string LayerName = "Viewmodel";
         public const float ViewmodelFov = 74f;
         const float ClearGraceSeconds = .06f;
+        const uint WeaponRimLayer = 1u << 7; // URP Light Layer 7, separate from the camera culling layer.
         public Camera OverlayCamera { get; private set; }
         public float ObstructionWeight { get; private set; }
         readonly RaycastHit[] _hits = new RaycastHit[24];
         readonly Collider[] _overlaps = new Collider[24];
+        readonly List<Renderer> _taggedForRim = new List<Renderer>();
+        Light _weaponRim;
         Camera _world;
         Transform _anchor, _presentation, _owner;
         List<Camera> _cameraStack;
@@ -55,7 +58,45 @@ namespace HowToVibeCoder.Player
             _presentation.SetParent(world.transform, false);
             anchor.SetParent(_presentation, false);
             foreach (Transform child in anchor.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
+            if (UniversalRenderPipeline.asset is { useRenderingLayers: true })
+                CreateWeaponRim(layer);
             UpdatePresentation(0f, snap: true);
+        }
+
+        void CreateWeaponRim(int layer)
+        {
+            RegisterRimReceivers("VM_Belt", "weapon_belt_90s");
+            RegisterRimReceivers("VM_MicroUzi", "weapon_uzi_90s");
+            RegisterRimReceivers("VM_SawedOff", "weapon_shotgun_90s");
+            RegisterRimReceivers("VM_CaptureNet", "weapon_net_90s");
+            var source = new GameObject("WeaponEdgeLight");
+            source.layer = layer;
+            source.transform.SetParent(OverlayCamera.transform, false);
+            // Above and beyond the grip: catch brass, barrel bevels and hoop wire
+            // without lifting the front face against an already bright corridor.
+            source.transform.localPosition = new Vector3(-.25f, .20f, .94f);
+            _weaponRim = source.AddComponent<Light>();
+            _weaponRim.type = LightType.Point;
+            _weaponRim.shadows = LightShadows.None;
+            _weaponRim.color = new Color(.95f, .97f, 1f);
+            _weaponRim.intensity = .55f;
+            _weaponRim.range = 1.65f;
+            _weaponRim.cullingMask = _layerMask;
+            _weaponRim.GetUniversalAdditionalLightData().renderingLayers = WeaponRimLayer;
+        }
+
+        void RegisterRimReceivers(string slotName, string modelName)
+        {
+            var slot = _anchor.Find(slotName);
+            if (!slot) return;
+            var model = slot.Find(modelName) ?? slot.Find("WeaponBody");
+            if (!model) return;
+            foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if ((renderer.renderingLayerMask & WeaponRimLayer) != 0) continue;
+                renderer.renderingLayerMask |= WeaponRimLayer;
+                _taggedForRim.Add(renderer);
+            }
         }
 
         bool IsWorldSurface(Collider collider) => collider && !collider.transform.IsChildOf(_owner);
@@ -98,6 +139,7 @@ namespace HowToVibeCoder.Player
             bool wasVisible = _wasVisible && OverlayCamera.enabled;
             _wasVisible = visible;
             OverlayCamera.enabled = visible;
+            if (_weaponRim) _weaponRim.enabled = visible;
             if (!_presentation) return;
             float target = visible ? FindObstruction() : 0f;
             // A new view starts at its measured clearance, not the pose from the last screen.
@@ -131,10 +173,13 @@ namespace HowToVibeCoder.Player
         {
             _wasVisible = false;
             if (OverlayCamera) OverlayCamera.enabled = false;
+            if (_weaponRim) _weaponRim.enabled = false;
         }
         void OnDestroy()
         {
             _cameraStack?.Remove(OverlayCamera);
+            foreach (var receiver in _taggedForRim)
+                if (receiver) receiver.renderingLayerMask &= ~WeaponRimLayer;
             if (_world) _world.cullingMask = (_world.cullingMask & ~_layerMask) | _originalLayerBit;
             if (OverlayCamera) Destroy(OverlayCamera.gameObject);
         }
