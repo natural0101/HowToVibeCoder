@@ -93,8 +93,11 @@ namespace HowToVibeCoder.Soul
         private float _blinkTimer = 2.4f;
         private float _saluteSpinTimer;
         private Vector3 _lastPosition;
+        private Vector3 _followVelocity;
         private bool _wasSoloVisible;
         private readonly List<Material> _ownedMaterials = new List<Material>();
+        private static StudioAudioSystem AudibleSfx =>
+            AudioListener.volume > 0f && !AudioListener.pause ? StudioAudioSystem.Instance : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -117,7 +120,7 @@ namespace HowToVibeCoder.Soul
         {
             if (!IsActiveInSolo) return;
             _saluteSpinTimer = 0.85f;
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("radio_chirp", transform.position, 0.55f, 1.38f);
+            AudibleSfx?.PlaySfxAtPoint("radio_chirp", transform.position, 0.55f, 1.38f);
         }
 
         private void Awake()
@@ -168,25 +171,19 @@ namespace HowToVibeCoder.Soul
             if (_poiMarkerRoot != null) _poiMarkerRoot.SetActive(false);
         }
 
-        private bool ShouldBeActiveSolo()
+        private void LateUpdate()
         {
             var gsm = GameStateManager.Instance;
             var player = PlayerFPSController.Instance;
-            if (gsm == null || player == null) return false;
-            if (gsm.CurrentScreen != GameScreen.Playing) return false;
-
             var coop = LanCoopSession.Instance;
-            if (coop != null && coop.ConnectedPlayerCount > 1) return false;
-            return true;
-        }
+            bool solo = gsm != null && player != null && (coop == null || coop.ConnectedPlayerCount <= 1);
+            IsActiveInSolo = solo && gsm.CurrentScreen == GameScreen.Playing;
 
-        private void Update()
-        {
-            bool activeSolo = ShouldBeActiveSolo();
-            IsActiveInSolo = activeSolo;
-
-            if (!activeSolo)
+            if (!IsActiveInSolo)
             {
+                // Pause and its settings overlay freeze the trolley in place, cargo included.
+                if (solo && (gsm.CurrentScreen == GameScreen.Pause || gsm.CurrentScreen == GameScreen.Settings))
+                    return;
                 if (_wasSoloVisible)
                 {
                     ReleaseCarriedCoderSafely();
@@ -197,8 +194,6 @@ namespace HowToVibeCoder.Soul
                 return;
             }
 
-            var player = PlayerFPSController.Instance;
-            var gsm = GameStateManager.Instance;
             if (!_wasSoloVisible)
             {
                 SnapNearPlayer(player.transform);
@@ -214,6 +209,7 @@ namespace HowToVibeCoder.Soul
             UpdateDroneBehavior(player, gsm, Time.deltaTime);
             UpdatePoiScanner(player, gsm, Time.deltaTime);
             UpdateProceduralAnimation(Time.deltaTime);
+            KeepCarriedCoderOnTray();
         }
 
         private void SnapNearPlayer(Transform playerTf)
@@ -222,6 +218,7 @@ namespace HowToVibeCoder.Soul
             desired.y = ResolveGroundY(desired, playerTf.position.y);
             transform.position = desired;
             transform.rotation = Quaternion.LookRotation(new Vector3(playerTf.forward.x, 0f, playerTf.forward.z).normalized, Vector3.up);
+            _followVelocity = Vector3.zero;
             _lastPosition = transform.position;
         }
 
@@ -234,7 +231,7 @@ namespace HowToVibeCoder.Soul
                 {
                     _targetDesk = null;
                     State = InternDroneState.HaulingToVeronika;
-                    StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.7f, 1.25f);
+                    AudibleSfx?.PlaySfx("radio_chirp", 0.7f, 1.25f);
                     gsm.RequestBanner(LocalizationDB.T(
                         "Стажёр [X]: Принял! Перенаправляю кадра к Веронике на Вайб-Чек.",
                         "Intern [X]: Copy! Rerouting coder to Veronika for Vibe Check."), 2.6f);
@@ -246,7 +243,7 @@ namespace HowToVibeCoder.Soul
                 {
                     _targetDesk = freeDesk;
                     State = InternDroneState.HaulingToDesk;
-                    StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.7f, 1.15f);
+                    AudibleSfx?.PlaySfx("radio_chirp", 0.7f, 1.15f);
                     gsm.RequestBanner(LocalizationDB.T(
                         "Стажёр [X]: Принял! Везу кадра к свободному креслу Опенспейса.",
                         "Intern [X]: Copy! Hauling coder to an open Open-Space desk."), 2.6f);
@@ -261,7 +258,7 @@ namespace HowToVibeCoder.Soul
                 _targetCoder = subdued;
                 _targetDesk = FindNearestFreeDesk(subdued.transform.position);
                 State = InternDroneState.MovingToCoder;
-                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.78f, 1.3f);
+                AudibleSfx?.PlaySfx("radio_chirp", 0.78f, 1.3f);
 
                 string dest = _targetDesk != null
                     ? LocalizationDB.T("в Опенспейс", "to Open-Space")
@@ -280,7 +277,7 @@ namespace HowToVibeCoder.Soul
                 _highlightedPoiIsP1 = isP1;
                 _highlightHoldTimer = 8f;
                 State = InternDroneState.HighlightingTarget;
-                StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.75f, isP1 ? 0.92f : 1.22f);
+                AudibleSfx?.PlaySfx("radio_chirp", 0.75f, isP1 ? 0.92f : 1.22f);
                 gsm.RequestBanner(LocalizationDB.FormatT(
                     "Стажёр [X]: Подсветил цель — {0}",
                     "Intern [X]: Highlighted target — {0}", poiLabel), 3.0f);
@@ -290,7 +287,7 @@ namespace HowToVibeCoder.Soul
             // 4. Recall to player
             State = InternDroneState.FollowPlayer;
             _highlightHoldTimer = 0f;
-            StudioAudioSystem.Instance?.PlaySfx("radio_chirp", 0.65f, 1.05f);
+            AudibleSfx?.PlaySfx("radio_chirp", 0.65f, 1.05f);
             gsm.RequestBanner(LocalizationDB.T(
                 "Стажёр [X]: Оглушённых кадров рядом нет — иду за тобой!",
                 "Intern [X]: No subdued coders nearby — following you!"), 2.3f);
@@ -298,6 +295,8 @@ namespace HowToVibeCoder.Soul
 
         private void UpdateDroneBehavior(PlayerFPSController player, GameStateManager gsm, float dt)
         {
+            if (dt <= 0f) return;
+            if (State != InternDroneState.FollowPlayer) _followVelocity = Vector3.zero;
             switch (State)
             {
                 case InternDroneState.MovingToCoder:
@@ -322,8 +321,6 @@ namespace HowToVibeCoder.Soul
                         State = InternDroneState.FollowPlayer;
                         return;
                     }
-
-                    KeepCarriedCoderOnTray();
 
                     if (_targetDesk == null || _targetDesk.IsOccupied)
                     {
@@ -354,8 +351,6 @@ namespace HowToVibeCoder.Soul
                         State = InternDroneState.FollowPlayer;
                         return;
                     }
-
-                    KeepCarriedCoderOnTray();
 
                     var veronika = VeronikaBoothController.Instance;
                     if (veronika == null)
@@ -402,7 +397,15 @@ namespace HowToVibeCoder.Soul
                     }
                     else
                     {
-                        MoveTowardsFlat(desired, distToPlayer > 6f ? FollowSpeed * 1.45f : FollowSpeed, 0.35f, dt);
+                        var current = transform.position;
+                        desired.y = current.y;
+                        float catchUp = Mathf.InverseLerp(6f, 10f, distToPlayer);
+                        float speed = FollowSpeed * Mathf.Lerp(1f, 1.45f, catchUp);
+                        Vector3 next = Vector3.SmoothDamp(current, desired, ref _followVelocity, 0.22f, speed, dt);
+                        next.y = Mathf.Lerp(current.y, ResolveGroundY(next, player.transform.position.y), 1f - Mathf.Exp(-10f * dt));
+                        transform.position = next;
+                        if (_followVelocity.sqrMagnitude > 0.04f)
+                            LookAtFlat(next + _followVelocity, 1f - Mathf.Exp(-9f * dt));
                     }
                     break;
             }
@@ -436,7 +439,7 @@ namespace HowToVibeCoder.Soul
                 return;
             }
 
-            StudioAudioSystem.Instance?.PlaySfxAtPoint("case_tick", transform.position, 0.75f, 1.2f);
+            AudibleSfx?.PlaySfxAtPoint("case_tick", transform.position, 0.75f, 1.2f);
         }
 
         private void KeepCarriedCoderOnTray()
@@ -468,7 +471,7 @@ namespace HowToVibeCoder.Soul
             gsm.AddCash(75, LocalizationDB.FormatT(
                 "Стажёр посадил кадра в Опенспейс (+{0}% к выплатам)",
                 "Intern seated coder in Open-Space (+{0}% payouts)", gsm.SeatedCodersCount * 10));
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.75f, 1.08f);
+            AudibleSfx?.PlaySfx("slot_win_fanfare", 0.75f, 1.08f);
             if (gsm.Onboarding == OnboardingStep.SeatFirstGalley) gsm.AdvanceOnboarding(OnboardingStep.Done);
         }
 
@@ -495,7 +498,7 @@ namespace HowToVibeCoder.Soul
                 gsm.AddCash(bounty, LocalizationDB.T(
                     "Стажёр сдал кадра Веронике",
                     "Intern turned in coder to Veronika"));
-                StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.8f, 1.05f);
+                AudibleSfx?.PlaySfx("slot_win_fanfare", 0.8f, 1.05f);
                 Destroy(coder.gameObject);
             }
         }
@@ -763,7 +766,7 @@ namespace HowToVibeCoder.Soul
                 if (_wheels[i] != null) _wheels[i].Rotate(wheelDeg, 0f, 0f, Space.Self);
             }
 
-            // Happy salute spin when player triggers [V] Sync Ritual
+            // Happy salute spin when the player triggers the sync ritual.
             if (_saluteSpinTimer > 0f)
             {
                 _saluteSpinTimer -= dt;
