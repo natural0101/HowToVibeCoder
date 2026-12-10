@@ -17,14 +17,20 @@ namespace HowToVibeCoder.Core
     public static class GameSaveSystem
     {
         private const string SaveFileName = "htvc_floor1_save.json";
+        private const int CurrentVersion = 5;
+        private static readonly string[] FloorScenes = { "Floor1_Entropic", "Floor2_HR", "Floor3_Fintech", "Floor4_Security" };
+        internal static string SceneForFloor(int floor) => floor >= 1 && floor <= FloorScenes.Length ? FloorScenes[floor - 1] : null;
         private static string SavePath => Path.Combine(GameProfile.DataPath, SaveFileName);
         private static SaveData _pendingLoad;
+        private static GameStateManager _loadSource;
         private static bool _saveAfterArrival;
+        private static bool _preserveRecoveryBackup;
         private static SaveData _travelDeparture;
         public static string TravelFailureReason { get; private set; }
-        public static bool IsTravelPending => _pendingLoad != null && _saveAfterArrival;
+        internal static bool IsLoadPending => _pendingLoad != null;
+        public static bool IsTravelPending => IsLoadPending && _saveAfterArrival;
         public static event Action<int> OnTravelArrived;
-        public static void CancelPendingLoad() { _pendingLoad = null; _saveAfterArrival = false; _travelDeparture = null; }
+        public static void CancelPendingLoad() { _pendingLoad = null; _loadSource = null; _saveAfterArrival = false; _travelDeparture = null; }
 
         [Serializable]
         private sealed class SaveData
@@ -62,21 +68,21 @@ namespace HowToVibeCoder.Core
 
         public static bool HasSaveFile()
         {
-            try { return File.Exists(SavePath); }
+            try { return File.Exists(SavePath) || File.Exists(SavePath + ".bak"); }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save access failed: {ex.Message}"); return false; }
         }
 
         public static bool SaveNow()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || !gsm.HasStartedShift) return false;
+            if (gsm == null || !gsm.HasStartedShift || IsLoadPending || DeveloperConsoleController.IsFloorChangePending) return false;
             try
             {
                 var player = PlayerFPSController.Instance;
                 var weapon = WeaponSystem.Instance;
                 var data = new SaveData
                 {
-                    Version = 5, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
+                    Version = CurrentVersion, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
                     Cash = gsm.Cash, OwnedWeaponsMask = gsm.OwnedWeaponsMask, UpgradesMask = gsm.OwnedUpgradesMask,
                     WeaponSkinMasks = (int[])gsm.WeaponSkinMasks.Clone(), EquippedWeaponSkins = (int[])gsm.EquippedWeaponSkins.Clone(),
                     HasElevatorKeycard = gsm.HasElevatorKeycard, HasGuruAccessChip = gsm.HasGuruAccessChip, ElevatorRepaired = gsm.ElevatorRepaired,
@@ -111,8 +117,9 @@ namespace HowToVibeCoder.Core
                 string temporary = SavePath + ".tmp";
                 File.WriteAllText(temporary, JsonUtility.ToJson(data, true));
                 // Replacing an existing save is atomic: an interrupted write cannot truncate it.
-                if (File.Exists(SavePath)) File.Replace(temporary, SavePath, SavePath + ".bak");
+                if (File.Exists(SavePath)) File.Replace(temporary, SavePath, _preserveRecoveryBackup ? null : SavePath + ".bak");
                 else File.Move(temporary, SavePath);
+                _preserveRecoveryBackup = false;
                 return true;
             }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Save failed: {ex.Message}"); return false; }
@@ -120,24 +127,63 @@ namespace HowToVibeCoder.Core
 
         public static bool LoadNow()
         {
-            if (!GameStateManager.Instance || !HasSaveFile()) return false;
+            if (!GameStateManager.Instance || IsLoadPending || DeveloperConsoleController.IsFloorChangePending ||
+                CampaignLiftTransition.IsActive || !HasSaveFile()) return false;
             try
             {
-                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.Version > 5) return false;
-                string scene = string.IsNullOrEmpty(data.SceneName) ? "Floor1_Entropic" : data.SceneName;
-                if (!Application.CanStreamedLevelBeLoaded(scene)) return false;
-                _pendingLoad = data;
-                _saveAfterArrival = false;
-                Time.timeScale = 1f;
-                SceneManager.LoadScene(scene);
+                SaveData data;
+                try { data = ReadCheckpoint(SavePath); }
+                catch (Exception ex) when ((ex is IOException || ex is ArgumentException || ex is InvalidDataException)
+                    && File.Exists(SavePath + ".bak"))
+                {
+                    data = ReadCheckpoint(SavePath + ".bak");
+                    _preserveRecoveryBackup = true;
+                    Debug.LogWarning($"[GameSaveSystem] Using backup checkpoint: {ex.Message}");
+                }
+                if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) return false;
+                BeginLoad(data, false);
                 return true;
             }
             catch (Exception ex)
             {
-                _pendingLoad = null;
                 Debug.LogWarning($"[GameSaveSystem] Load failed: {ex.Message}");
                 return false;
+            }
+        }
+
+        private static SaveData ReadCheckpoint(string path)
+        {
+            // FromJson would silently accept {} as a new, empty shift. Even unversioned saves contain Cash.
+            var data = new SaveData { Cash = int.MinValue };
+            JsonUtility.FromJsonOverwrite(File.ReadAllText(path), data);
+            if (data.Version > CurrentVersion) throw new NotSupportedException("Checkpoint was created by a newer game version.");
+            if (data.Cash == int.MinValue || data.Version < 0) throw new InvalidDataException("Invalid checkpoint data.");
+            if (string.IsNullOrEmpty(data.SceneName))
+                data.SceneName = SceneForFloor(data.Version < 2 && data.CurrentFloor < 1 ? 1 : data.CurrentFloor);
+            int floor = Array.IndexOf(FloorScenes, data.SceneName) + 1;
+            if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
+            data.CurrentFloor = floor;
+            if (data.Coders != null && Array.Exists(data.Coders, coder => coder == null))
+                data.Coders = Array.FindAll(data.Coders, coder => coder != null);
+            return data;
+        }
+
+        private static void BeginLoad(SaveData data, bool saveAfterArrival)
+        {
+            float previousScale = Time.timeScale;
+            _loadSource = GameStateManager.Instance;
+            _pendingLoad = data;
+            _saveAfterArrival = saveAfterArrival;
+            try
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(data.SceneName);
+            }
+            catch
+            {
+                CancelPendingLoad();
+                Time.timeScale = previousScale;
+                throw;
             }
         }
 
@@ -145,8 +191,10 @@ namespace HowToVibeCoder.Core
         {
             reason = null;
             var gsm = GameStateManager.Instance;
-            string scene = nextFloor switch { 2 => "Floor2_HR", 3 => "Floor3_Fintech", 4 => "Floor4_Security", _ => null };
-            if (!gsm || scene == null || nextFloor != gsm.CurrentFloor + 1)
+            string scene = SceneForFloor(nextFloor);
+            if (IsLoadPending || DeveloperConsoleController.IsFloorChangePending)
+                reason = LocalizationDB.T("Дождись окончания перехода.", "Wait for the current transition to finish.", "请等待当前切换完成。");
+            else if (!gsm || scene == null || nextFloor < 2 || nextFloor != gsm.CurrentFloor + 1)
                 reason = LocalizationDB.T("Лифт не обслуживает этот маршрут.", "The lift does not serve this route.");
             else if ((gsm.CurrentFloor == 1 && (!gsm.IsFloor2Unlocked || gsm.Verdict == AgentVerdict.Pending)) ||
                 (gsm.CurrentFloor == 2 && (!Floor2Director.Instance || Floor2Director.Instance.Verdict == 0)) ||
@@ -160,15 +208,14 @@ namespace HowToVibeCoder.Core
         /// <summary>Called once while the physical lift doors are closed. Arrival commits the new floor.</summary>
         public static bool QueueTravelToFloor(int nextFloor)
         {
-            if (IsTravelPending) return false;
             TravelFailureReason = null;
             if (!CanTravelToFloor(nextFloor, out string reason)) return TravelFailed(reason);
             var gsm = GameStateManager.Instance;
-            string scene = nextFloor switch { 2 => "Floor2_HR", 3 => "Floor3_Fintech", 4 => "Floor4_Security", _ => null };
+            string scene = SceneForFloor(nextFloor);
             try
             {
                 if (!SaveNow()) return TravelFailed(LocalizationDB.T("Не удалось сохранить смену перед поездкой.", "Could not save your shift before departure."));
-                _travelDeparture = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                _travelDeparture = ReadCheckpoint(SavePath);
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
@@ -179,9 +226,7 @@ namespace HowToVibeCoder.Core
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
                 data.PlayerPos = new Vector3(0f, .05f, 20f); data.PlayerYaw = 180f; data.PlayerPitch = 0f;
-                _pendingLoad = data; _saveAfterArrival = true;
-                Time.timeScale = 1f;
-                SceneManager.LoadScene(scene);
+                BeginLoad(data, true);
                 return true;
             }
             catch (Exception ex)
@@ -196,10 +241,9 @@ namespace HowToVibeCoder.Core
         {
             var departure = _travelDeparture;
             if (departure == null || !Application.CanStreamedLevelBeLoaded(departure.SceneName)) return false;
-            _travelDeparture = null; _pendingLoad = departure; _saveAfterArrival = false;
-            Time.timeScale = 1;
-            try { SceneManager.LoadScene(departure.SceneName); return true; }
-            catch (Exception ex) { _pendingLoad = null; Debug.LogWarning("[GameSaveSystem] Departure restore failed: " + ex.Message); return false; }
+            _travelDeparture = null;
+            try { BeginLoad(departure, false); return true; }
+            catch (Exception ex) { Debug.LogWarning("[GameSaveSystem] Departure restore failed: " + ex.Message); return false; }
         }
 
         private static bool TravelFailed(string reason)
@@ -213,11 +257,17 @@ namespace HowToVibeCoder.Core
         public static bool ApplyPendingLoad()
         {
             var data = _pendingLoad;
-            if (data == null) return false;
+            var gsm = GameStateManager.Instance;
+            if (data == null || !gsm || gsm == _loadSource) return false;
+            if (gsm.gameObject.scene.name != data.SceneName)
+            {
+                CancelPendingLoad();
+                return false;
+            }
             bool commitArrival = _saveAfterArrival;
             _pendingLoad = null;
+            _loadSource = null;
             _saveAfterArrival = false;
-            var gsm = GameStateManager.Instance;
             bool modern = data.Version >= 2;
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
@@ -260,7 +310,7 @@ namespace HowToVibeCoder.Core
             if (data.Stations != null)
                 foreach (var station in stations)
                 {
-                    var saved = Array.Find(data.Stations, entry => entry.Key == station.SaveKey);
+                    var saved = Array.Find(data.Stations, entry => entry != null && entry.Key == station.SaveKey);
                     if (saved != null) station.RestoreState(saved);
                 }
             else RestoreLegacySeats(stations, gsm.SeatedCodersCount);
@@ -271,6 +321,8 @@ namespace HowToVibeCoder.Core
             var progression = WeaponProgressionState.EnsureInstance();
             if (!string.IsNullOrEmpty(data.WeaponProgressionJson))
                 progression.FromJson(data.WeaponProgressionJson);
+            else
+                progression.InitializeDefaults(); // The singleton survives scene loads; legacy saves predate it.
             RestoreStyleAndMicroGrants(gsm, data.StylePoints, data.MicroGrantsIssued);
             RestoreHubDecorOwnedMask(data.HubDecorOwnedMask);
             foreach (var gate in UnityEngine.Object.FindObjectsByType<QuarantineGateController>(FindObjectsSortMode.None))
@@ -285,8 +337,10 @@ namespace HowToVibeCoder.Core
                 position.x = Mathf.Clamp(position.x, -37f, 37f);
                 position.z = Mathf.Clamp(position.z, -37f, 37f);
                 position.y = Mathf.Clamp(position.y, -3.8f, 20f);
-                player.RestoreSavedPose(position, data.PlayerYaw, data.PlayerPitch,
-                    data.PlayerHp > 0f ? data.PlayerHp : player.MaxHealth, modern ? data.PlayerStamina : player.MaxStamina);
+                player.RestoreSavedPose(position, Finite(data.PlayerYaw) ? data.PlayerYaw : player.CurrentYaw,
+                    Finite(data.PlayerPitch) ? data.PlayerPitch : 0f,
+                    Finite(data.PlayerHp) && data.PlayerHp > 0f ? data.PlayerHp : player.MaxHealth,
+                    modern && Finite(data.PlayerStamina) ? data.PlayerStamina : player.MaxStamina);
             }
             var weapon = WeaponSystem.Instance;
             if (weapon)
@@ -362,7 +416,13 @@ namespace HowToVibeCoder.Core
 
         public static void ClearSave()
         {
-            try { if (File.Exists(SavePath)) File.Delete(SavePath); }
+            try
+            {
+                File.Delete(SavePath + ".bak");
+                File.Delete(SavePath + ".tmp");
+                File.Delete(SavePath);
+                _preserveRecoveryBackup = false;
+            }
             catch (Exception ex) { Debug.LogWarning($"[GameSaveSystem] Clear failed: {ex.Message}"); }
         }
     }

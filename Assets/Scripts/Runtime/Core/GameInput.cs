@@ -11,10 +11,16 @@ namespace HowToVibeCoder.Core
     /// </summary>
     public static class GameInput
     {
+        // Closing with Escape must not also pause or dismiss the screen underneath.
+        private static bool ConsoleCapturesInput => DeveloperConsoleController.IsOpen ||
+            DeveloperConsoleController.IsFloorChangePending ||
+            DeveloperConsoleController.InputTransitionFrame == Time.frameCount;
+
         public static Vector2 MoveAxis
         {
             get
             {
+                if (ConsoleCapturesInput) return Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
                 var kb = Keyboard.current;
                 if (kb == null) return Vector2.zero;
@@ -35,6 +41,7 @@ namespace HowToVibeCoder.Core
         {
             get
             {
+                if (ConsoleCapturesInput) return Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
                 var m = Mouse.current;
                 return m != null ? m.delta.ReadValue() * 0.1f : Vector2.zero;
@@ -48,9 +55,17 @@ namespace HowToVibeCoder.Core
         {
             get
             {
+                if (ConsoleCapturesInput) return 0f;
 #if ENABLE_INPUT_SYSTEM
                 var m = Mouse.current;
-                return m != null ? m.scroll.ReadValue().y / 120f : 0f;
+                if (m == null) return 0f;
+                float delta = m.scroll.ReadValue().y;
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
+                // Input System already normalizes a Windows wheel tick unless explicitly opted out.
+                if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange)
+                    return delta / 120f;
+#endif
+                return delta;
 #else
                 return Input.mouseScrollDelta.y;
 #endif
@@ -72,6 +87,7 @@ namespace HowToVibeCoder.Core
 
         public static bool GetMouseButton(int button)
         {
+            if (ConsoleCapturesInput) return false;
 #if ENABLE_INPUT_SYSTEM
             var m = Mouse.current;
             if (m == null) return false;
@@ -89,6 +105,7 @@ namespace HowToVibeCoder.Core
 
         public static bool GetMouseButtonDown(int button)
         {
+            if (ConsoleCapturesInput) return false;
 #if ENABLE_INPUT_SYSTEM
             var m = Mouse.current;
             if (m == null) return false;
@@ -106,6 +123,7 @@ namespace HowToVibeCoder.Core
 
         public static bool GetKey(KeyCode code)
         {
+            if (ConsoleCapturesInput) return false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             if (kb == null) return false;
@@ -116,7 +134,10 @@ namespace HowToVibeCoder.Core
 #endif
         }
 
-        public static bool GetKeyDown(KeyCode code)
+        public static bool GetKeyDown(KeyCode code) => !ConsoleCapturesInput && GetRawKeyDown(code);
+
+        // The console itself still needs its toggle, history and editing keys while it owns input.
+        internal static bool GetRawKeyDown(KeyCode code)
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
@@ -177,6 +198,7 @@ namespace HowToVibeCoder.Core
                 KeyCode.Keypad5 => Key.Numpad5,
                 KeyCode.Space => Key.Space,
                 KeyCode.Escape => Key.Escape,
+                KeyCode.BackQuote => Key.Backquote,
                 KeyCode.Return => Key.Enter,
                 KeyCode.KeypadEnter => Key.NumpadEnter,
                 KeyCode.Tab => Key.Tab,
