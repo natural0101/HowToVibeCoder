@@ -180,8 +180,7 @@ namespace HowToVibeCoder.Soul
 
         // 3D First-person Enamel Mug prop
         private GameObject _mugRoot;
-        private Transform _mugCameraParent;
-        private readonly List<Material> _ownedMaterials = new List<Material>();
+        private Material[] _mugMaterials = Array.Empty<Material>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -201,37 +200,51 @@ namespace HowToVibeCoder.Soul
             }
             Instance = this;
             BuildPingMarker();
-            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnEnable()
+        {
+            if (Instance == this) SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            CancelActiveEffects();
         }
 
         private void OnDestroy()
         {
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
-            RemoveSpeedBuff();
             if (_pingMarkerRoot != null) Destroy(_pingMarkerRoot);
-            if (_mugRoot != null) Destroy(_mugRoot);
-            for (int i = 0; i < _ownedMaterials.Count; i++)
-            {
-                if (_ownedMaterials[i] != null) Destroy(_ownedMaterials[i]);
-            }
-            _ownedMaterials.Clear();
+            if (_pingMat != null) Destroy(_pingMat);
             if (Instance == this) Instance = null;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (mode == LoadSceneMode.Additive) return;
+            if (mode != LoadSceneMode.Additive) CancelActiveEffects();
+        }
+
+        private void CancelActiveEffects()
+        {
             RemoveSpeedBuff();
-            _syncBuffTimer = 0f;
-            _mugAnimTimer = 0f;
             _pingMarkerTimer = 0f;
             if (_pingMarkerRoot != null) _pingMarkerRoot.SetActive(false);
+            ClearMug();
+        }
+
+        private void ClearMug()
+        {
+            _mugAnimTimer = 0f;
             if (_mugRoot != null)
             {
+                _mugRoot.SetActive(false);
                 Destroy(_mugRoot);
-                _mugRoot = null;
-                _mugCameraParent = null;
             }
+            _mugRoot = null;
+            foreach (var material in _mugMaterials)
+                if (material != null) Destroy(material);
+            _mugMaterials = Array.Empty<Material>();
         }
 
         private void Update()
@@ -474,14 +487,13 @@ namespace HowToVibeCoder.Soul
 
         private void StartMugSalute(PlayerFPSController player)
         {
-            Camera cam = player != null ? player.PlayerCamera : Camera.main;
+            Camera cam = player != null && player.PlayerCamera != null ? player.PlayerCamera : Camera.main;
             if (cam == null) return;
 
-            if (_mugRoot == null || _mugCameraParent != cam.transform)
+            if (_mugRoot == null || _mugRoot.transform.parent != cam.transform)
             {
-                if (_mugRoot != null) Destroy(_mugRoot);
-                _mugCameraParent = cam.transform;
-                _mugRoot = BuildEnamelMugProp(_mugCameraParent);
+                ClearMug();
+                _mugRoot = BuildEnamelMugProp(cam.transform);
             }
 
             _mugRoot.SetActive(true);
@@ -526,6 +538,7 @@ namespace HowToVibeCoder.Soul
             Material blueRim = CreateUrpLitMaterial(new Color(0.11f, 0.29f, 0.62f), 0.2f, 0.75f);
             Material coffeeMat = CreateUrpLitMaterial(new Color(0.16f, 0.08f, 0.04f), 0.05f, 0.9f);
             Material steamMat = CreateUrpLitMaterial(new Color(0.95f, 0.97f, 1f), 0f, 0.2f, new Color(0.7f, 0.78f, 0.85f) * 0.5f);
+            _mugMaterials = new[] { whiteEnamel, blueRim, coffeeMat, steamMat };
 
             // Mug cylinder body
             CreatePart("MugBody", PrimitiveType.Cylinder, root.transform,
@@ -636,18 +649,18 @@ namespace HowToVibeCoder.Soul
             return go;
         }
 
-        private Material CreateUrpLitMaterial(Color baseColor, float metallic, float smoothness, Color? emission = null)
+        private static Material CreateUrpLitMaterial(Color baseColor, float metallic, float smoothness, Color? emission = null)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
 
             var mat = new Material(shader);
             SetMaterialColor(mat, baseColor, emission);
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
             if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", smoothness);
-            _ownedMaterials.Add(mat);
             return mat;
         }
 
