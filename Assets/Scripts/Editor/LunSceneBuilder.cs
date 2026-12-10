@@ -1,9 +1,11 @@
 #if UNITY_EDITOR
 using System;
+using System.IO;
 using System.Linq;
 using HowToVibeCoder.Narrative;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
@@ -12,19 +14,30 @@ namespace HowToVibeCoder.Editor
         public const string PortraitPath="Assets/Textures/Narrative/lun-portrait.png";
         public static void BuildReserveTerminal(Transform parent)
         {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_CAD/f2_laptop.glb");
-            if (!prefab) { Debug.LogWarning("[Lun] Optional terminal CAD missing; finale remains available."); return; }
-            var terminal=(GameObject)PrefabUtility.InstantiatePrefab(prefab,parent);
-            terminal.name="F2_LunTerminal";
+            const string terminalName = "F2_LunTerminal";
+            var siblings = parent ? parent.Cast<Transform>() : SceneManager.GetActiveScene().GetRootGameObjects().Select(root => root.transform);
+            var existing = siblings.Where(child => child.name == terminalName && child.GetComponent<LunReserveTerminal>()).ToArray();
+            GameObject terminal;
+            if (existing.Length == 0)
+            {
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_CAD/f2_laptop.glb");
+                if (!prefab) { Debug.LogWarning("[Lun] Optional terminal CAD missing; finale remains available."); return; }
+                terminal=(GameObject)PrefabUtility.InstantiatePrefab(prefab,parent);
+                terminal.name=terminalName;
+                foreach(var c in terminal.GetComponentsInChildren<Collider>(true)) c.enabled=false;
+                var interaction=terminal.AddComponent<BoxCollider>();
+                interaction.isTrigger=true;interaction.center=new Vector3(0,.14f,-.015f);
+                interaction.size=new Vector3(.38f,.30f,.29f);
+                terminal.AddComponent<LunReserveTerminal>();
+            }
+            else terminal = existing[0].gameObject;
+
             // Separate left section of the real reception countertop (top=1.09m).
             // Does not reuse the interview laptop or its station.
             terminal.transform.SetPositionAndRotation(new Vector3(-13.25f,1.095f,9.82f),Quaternion.Euler(0,180,0));
-            foreach(var c in terminal.GetComponentsInChildren<Collider>()) c.enabled=false;
-            var interaction=terminal.AddComponent<BoxCollider>();
-            interaction.isTrigger=true;interaction.center=new Vector3(0,.14f,-.015f);
-            interaction.size=new Vector3(.38f,.30f,.29f);
-            terminal.AddComponent<LunReserveTerminal>();
             ApplyPortrait(terminal);
+            for (int i = 1; i < existing.Length; i++)
+                UnityEngine.Object.DestroyImmediate(existing[i].gameObject);
         }
         public static void ApplyPortrait(GameObject terminal)
         {
@@ -41,11 +54,17 @@ namespace HowToVibeCoder.Editor
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Materials","Narrative");
             const string path=folder+"/LunTerminalScreen.mat";
             var material=AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!material)
+            if (!material || !material.shader || !material.shader.isSupported || !material.HasProperty("_BaseMap"))
             {
                 var shader=Shader.Find("Universal Render Pipeline/Unlit");
-                if (!shader) throw new InvalidOperationException("Lun screen: URP Unlit shader missing");
-                material=new Material(shader){name="Lun terminal portrait"};AssetDatabase.CreateAsset(material,path);
+                if (!shader || !shader.isSupported) shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (!shader || !shader.isSupported) throw new InvalidOperationException("Lun screen: no supported URP portrait shader.");
+                if (material) material.shader = shader;
+                else
+                {
+                    if (File.Exists(path)) throw new IOException("Could not load Lun screen material: " + path);
+                    material=new Material(shader){name="Lun terminal portrait"};AssetDatabase.CreateAsset(material,path);
+                }
             }
             material.SetTexture("_BaseMap",portrait);material.SetColor("_BaseColor",Color.white);
             // Actual CAD screen is .303m x .203m (bevel included), UV0 covers [0,1].
@@ -55,15 +74,33 @@ namespace HowToVibeCoder.Editor
             var scale=sourceAspect>screenAspect?new Vector2(screenAspect/sourceAspect,1):new Vector2(1,sourceAspect/screenAspect);
             material.SetTextureScale("_BaseMap",scale);
             material.SetTextureOffset("_BaseMap",(Vector2.one-scale)*.5f);
-            int replaced=0;
+            const string displayName = "Remote laptop embedded display";
+            bool foundDisplay = false;
             foreach(var renderer in terminal.GetComponentsInChildren<Renderer>(true))
             {
-                var materials=renderer.sharedMaterials;
-                for(int i=0;i<materials.Length;i++)
-                    if(materials[i] && materials[i].name=="Remote laptop embedded display") { materials[i]=material;replaced++; }
-                renderer.sharedMaterials=materials;
+                var materials = renderer.sharedMaterials;
+                var source = PrefabUtility.GetCorrespondingObjectFromSource(renderer);
+                var original = source ? source.sharedMaterials : null;
+                if (original != null && materials.Length < original.Length) Array.Resize(ref materials, original.Length);
+                bool changed = false;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var slot = materials[i];
+                    if (!slot && original != null && i < original.Length) slot = original[i];
+                    if (slot == material || (slot && slot.name == displayName))
+                    {
+                        foundDisplay = true;
+                        slot = material;
+                    }
+                    if (materials[i] == slot) continue;
+                    materials[i] = slot;
+                    changed = true;
+                }
+                if (!changed) continue;
+                renderer.sharedMaterials = materials;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
             }
-            if(replaced==0) throw new InvalidOperationException("Lun CAD embedded display material missing");
+            if (!foundDisplay) throw new InvalidOperationException("Lun CAD embedded display material missing");
             EditorUtility.SetDirty(material);
         }
         public static LunEmergencyExitPresentation AttachExit(GameObject portal, GameObject cabin)

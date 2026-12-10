@@ -27,7 +27,6 @@ namespace HowToVibeCoder.Editor
         static int _floor;
         static HowToVibeCoder.Narrative.LunEmergencyExitPresentation _lunExit;
         static Transform _root,_props;
-        static Material _signMetal;
         static string Cad=>"Assets/Models/Floor"+_floor+"_CAD/";
 
         [MenuItem("HowToVibeCoder/Build Floor 3 Fintech Scene")]
@@ -67,11 +66,12 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             _root=new GameObject("Floor"+floor+"_Architecture").transform;_props=new GameObject("Floor"+floor+"_Props").transform;
             OfficeSignageBuilder.LoadUnboundedPlateFont();
-            _signMetal=RuntimeModelLoader.CreateUrpLitMaterial(new Color32(171,186,192,255),.72f,.30f);
             if(!AssetDatabase.IsValidFolder("Assets/Materials/UpperFloors"))AssetDatabase.CreateFolder("Assets/Materials","UpperFloors");
-            const string signPath="Assets/Materials/UpperFloors/UpperFloorSignSatin.asset";
-            var stored=AssetDatabase.LoadAssetAtPath<Material>(signPath);
-            if(stored){UnityEngine.Object.DestroyImmediate(_signMetal);_signMetal=stored;}else AssetDatabase.CreateAsset(_signMetal,signPath);
+            MaterialAsset("UpperFloorSignSatin", () =>
+            {
+                if (!RuntimeModelLoader.UrpLitShader) throw new InvalidOperationException("No supported sign material shader.");
+                return RuntimeModelLoader.CreateUrpLitMaterial(new Color32(171,186,192,255),.72f,.30f);
+            });
             var entry=Anchor("F"+floor+"_Entry",new Vector3(0,0,20));
             Anchor("F"+floor+"_Exit",new Vector3(0,0,-22));
             return entry;
@@ -161,11 +161,30 @@ namespace HowToVibeCoder.Editor
                 entry.transform.TransformPoint(new Vector3(0,3.20f,.742f)),0,2.50f,.32f);
             Label("F"+_floor+"_LiftLabel","ЛИФТОВОЙ ХОЛЛ",exit.transform.TransformPoint(new Vector3(0,3.20f,.742f)),180,2.50f,.32f);
         }
-        static Material MaterialAsset(string name,Material value)
+        static Material MaterialAsset(string name, Func<Material> create)
         {
-            string path="Assets/Materials/UpperFloors/"+name+".asset";var old=AssetDatabase.LoadAssetAtPath<Material>(path);
-            if(old){UnityEngine.Object.DestroyImmediate(value);return old;}
-            AssetDatabase.CreateAsset(value,path);return value;
+            string path = "Assets/Materials/UpperFloors/" + name + ".asset";
+            var stored = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (stored && stored.shader && stored.shader.isSupported && stored.shader.name != "Hidden/InternalErrorShader") return stored;
+            if (!stored && File.Exists(path)) throw new InvalidOperationException("Could not load material: " + path);
+            var material = create();
+            try
+            {
+                if (stored)
+                {
+                    EditorUtility.CopySerialized(material, stored);
+                    stored.name = name;
+                    EditorUtility.SetDirty(stored);
+                    return stored;
+                }
+                AssetDatabase.CreateAsset(material, path);
+                if (AssetDatabase.GetAssetPath(material) != path) throw new IOException("Could not save material: " + path);
+                return material;
+            }
+            finally
+            {
+                if (!AssetDatabase.Contains(material)) UnityEngine.Object.DestroyImmediate(material);
+            }
         }
 
         static Transform Architecture3()
@@ -319,11 +338,15 @@ namespace HowToVibeCoder.Editor
                 var ps=new GameObject("CryogenicMist").AddComponent<ParticleSystem>();ps.transform.SetParent(area.transform,false);
                 var main=ps.main;main.startLifetime=3;main.startSpeed=.18f;main.startSize=1.3f;main.startColor=new Color(.30f,.75f,.8f,.17f);main.maxParticles=30;main.simulationSpace=ParticleSystemSimulationSpace.World;
                 var emission=ps.emission;emission.rateOverTime=6;var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(size.x,.05f,size.z);
-                var shader=Shader.Find("Universal Render Pipeline/Particles/Unlit");
-                if(!shader)throw new InvalidOperationException("URP particle shader missing");
-                var material=new Material(shader);material.SetFloat("_Surface",1);material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);material.SetFloat("_ZWrite",0);material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");material.renderQueue=3000;
-                material.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/fx_smoke_puff.png"));
-                ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=MaterialAsset("UpperCryoMist",material);
+                ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=MaterialAsset("UpperCryoMist", () =>
+                {
+                    var shader=Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                    if (!shader || !shader.isSupported) shader = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
+                    if (!shader || !shader.isSupported) throw new InvalidOperationException("No supported URP particle shader for cryogenic mist.");
+                    var material=new Material(shader);material.SetFloat("_Surface",1);material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);material.SetFloat("_ZWrite",0);material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");material.renderQueue=3000;
+                    material.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/fx_smoke_puff.png"));
+                    return material;
+                });
                 h.Mist=ps;
             }
         }
