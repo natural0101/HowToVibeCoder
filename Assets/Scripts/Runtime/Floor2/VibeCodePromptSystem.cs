@@ -433,11 +433,13 @@ namespace HowToVibeCoder.Floor2
                     Target = prop,
                     OrigPos = prop.position,
                     OrigRot = prop.rotation,
+                    Elapsed = -0.18f * i,
                     Duration = 7.0f
                 });
             }
 
-            SpawnFloatingTag(origin + GetPlayerForward() * 2.5f + Vector3.up * 1.9f, "GRAVITY = DEPRECATED", new Color(0.55f, 0.85f, 1f));
+            Vector3 tagAnchor = candidates.Count > 0 ? candidates[0].position : origin + GetPlayerForward() * 2.5f;
+            SpawnFloatingTag(tagAnchor + Vector3.up * 1.9f, "GRAVITY = DEPRECATED", new Color(0.55f, 0.85f, 1f));
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.65f, 0.85f);
 
             string msg = LocalizationDB.T(
@@ -520,6 +522,7 @@ namespace HowToVibeCoder.Floor2
                 var fl = _activeFloaters[i];
                 if (fl.Target == null) { _activeFloaters.RemoveAt(i); continue; }
                 fl.Elapsed += dt;
+                if (fl.Elapsed < 0f) continue;
                 float t = Mathf.Clamp01(fl.Elapsed / fl.Duration);
                 float envelope = Mathf.SmoothStep(0f, 1f, Mathf.Sin(t * Mathf.PI));
                 float lift = envelope * 0.85f;
@@ -1032,6 +1035,14 @@ namespace HowToVibeCoder.Floor2
     {
         public float Lifetime = 7.5f;
         private float _age;
+        private TextMesh _label;
+        private Color _ink;
+
+        private void Awake()
+        {
+            _label = GetComponent<TextMesh>();
+            _ink = _label.color;
+        }
 
         private void Update()
         {
@@ -1044,7 +1055,14 @@ namespace HowToVibeCoder.Floor2
                 look.y = 0f;
                 if (look.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(look);
             }
-            if (_age >= Lifetime) Destroy(gameObject);
+            float remaining = Lifetime - _age;
+            if (remaining < 0.6f)
+            {
+                var ink = _ink;
+                ink.a *= Mathf.SmoothStep(0f, 1f, remaining / 0.6f);
+                _label.color = ink;
+            }
+            if (remaining <= 0f) Destroy(gameObject);
         }
     }
 }

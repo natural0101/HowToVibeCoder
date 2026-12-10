@@ -90,14 +90,22 @@ namespace HowToVibeCoder.Floor2
             }
             var player = PlayerFPSController.Instance;
             if (!player) return;
-            Vector3 delta = player.transform.position - transform.position; delta.y = 0;
-            if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * (_flash > 0 ? .4f : 2f));
-            if (!CoreExposed && _flash <= 0)
+            // Hold the firing position through the tell so a sidestep actually clears the beam.
+            if (_windup <= 0f)
             {
-                Vector3 target = _center + new Vector3(Mathf.Sin(Time.time * .4f) * 4f, 0, Mathf.Cos(Time.time * .4f) * 2.5f);
-                Floor2Movement.Move(transform, Vector3.ClampMagnitude(target - transform.position, dt * 2.5f), .8f, 2.5f);
+                bool grounded = CoreExposed;
+                Vector3 delta = player.transform.position - transform.position;
+                delta.y = 0f;
+                if (delta.sqrMagnitude > .01f)
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * (_flash > 0 ? .4f : 2f));
+                if (!grounded && _flash <= 0f)
+                {
+                    Vector3 target = _center + new Vector3(Mathf.Sin(Time.time * .4f) * 4f, 0, Mathf.Cos(Time.time * .4f) * 2.5f);
+                    Floor2Movement.Move(transform, Vector3.ClampMagnitude(target - transform.position, dt * 2.5f), .8f, 2.5f);
+                }
+                if (VisualRoot)
+                    VisualRoot.localPosition = _visualRest + Vector3.up * (grounded ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
             }
-            if (VisualRoot) VisualRoot.localPosition = _visualRest + Vector3.up * (CoreExposed ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
             float charge = _windup > 0 ? 1f - _windup / _windupDuration : 0f;
             for (int i = 0; i < _wings.Length; i++)
                 if (_wings[i] && MonitorHealth[i] > 0f)
@@ -113,11 +121,14 @@ namespace HowToVibeCoder.Floor2
             {
                 _salvoPhase = Phase;
                 _firingWing = NextFiringWing();
-                _windup = _windupDuration = _salvoPhase == 3 ? .85f : 1.15f;
                 _lockedLaserAttack = _salvoPhase >= 2 && _attackIndex % 2 == 1;
+                // Later spreads come faster; the instant-hit beam always gives extra warning.
+                _windupDuration = 1.15f - .15f * (_salvoPhase - 1);
+                if (_lockedLaserAttack) _windupDuration += .4f;
+                _windup = _windupDuration;
                 _lockedAim = player.transform.position + Vector3.up;
                 UpdateAimLaser();
-                StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
+                if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
                 if (_salvoPhase == 3 && _lockedLaserAttack)
                     GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
             }
@@ -152,6 +163,10 @@ namespace HowToVibeCoder.Floor2
             Vector3 origin = AttackOrigin;
             Vector3 direction = (_lockedAim - origin).normalized;
             if (_firingWing >= 0) _wings[_firingWing].Recoil();
+            _firingWing = -1;
+            _attackIndex++;
+            _attackTimer = CoreExposed ? 3f : 2.8f - .55f * (_salvoPhase - 1);
+            if (_lockedLaserAttack) _attackTimer += .65f;
             if (_lockedLaserAttack)
             {
                 // Other monitor wings can cross the sightline. Ignore only the director's own rig.
@@ -175,8 +190,6 @@ namespace HowToVibeCoder.Floor2
                 for (int i = 0; i < _salvoPhase + 1; i++)
                     Floor2Projectile.Launch(origin + transform.right * (i - _salvoPhase * .5f) * .3f,
                         Quaternion.Euler(0, (i - _salvoPhase * .5f) * 6f, 0) * direction, 12f, 13f, gameObject, ProjectilePrefab);
-            _firingWing = -1;
-            _attackIndex++; _attackTimer = CoreExposed ? 3f : Phase == 3 ? 2f : 2.8f;
         }
         private void AnimateEntrance()
         {
