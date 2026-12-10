@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
@@ -15,15 +16,17 @@ namespace HowToVibeCoder.Floor2
         public bool IsClosed => IsValid && openness == 0f;
         public bool IsOpen => IsValid && openness == 1f;
 
-        public bool Occupied(CharacterController player)
+        public bool Occupied(CharacterController player) => player && Occupied(player.bounds);
+
+        internal bool Occupied(Bounds capsule)
         {
-            if (!IsValid || !player) return false;
+            if (!IsValid) return false;
             // Swept volume of the whole closing path, including the player's capsule bounds.
             var swept = LeafCollider.bounds;
             Vector3 toClosed = WorldTravel(ClosedLocalPosition);
             swept.Encapsulate(new Bounds(swept.center + toClosed, swept.size));
             swept.Expand(.12f);
-            return swept.Intersects(player.bounds);
+            return swept.Intersects(capsule);
         }
 
         public void SetImmediate(bool open)
@@ -36,21 +39,23 @@ namespace HowToVibeCoder.Floor2
             if (Advance(open, dt, null)) Physics.SyncTransforms();
         }
 
-        internal bool Advance(bool open, float dt, CharacterController player)
+        internal bool Advance(bool open, float dt, List<Bounds> capsules)
         {
             if (!IsValid || dt <= 0f) return false;
             float next = Mathf.MoveTowards(openness, open ? 1f : 0f, dt / TravelSeconds);
             if (next == openness) return false;
             // A player can stand in a sliding leaf's pocket when the fight ends.
-            if (open && player)
+            if (open && capsules != null)
             {
                 var leaf = LeafCollider.bounds;
-                var capsule = player.bounds;
                 Vector3 travel = WorldTravel(LocalPosition(next));
-                if (!leaf.Intersects(capsule) || Vector3.Dot(travel, capsule.center - leaf.center) > 0f)
+                var swept = leaf;
+                swept.Encapsulate(new Bounds(leaf.center + travel, leaf.size));
+                foreach (var capsule in capsules)
                 {
-                    leaf.Encapsulate(new Bounds(leaf.center + travel, leaf.size));
-                    if (leaf.Intersects(capsule)) return false;
+                    if (swept.Intersects(capsule) &&
+                        (!leaf.Intersects(capsule) || Vector3.Dot(travel, capsule.center - leaf.center) > 0f))
+                        return false;
                 }
             }
             return SetPose(next);
