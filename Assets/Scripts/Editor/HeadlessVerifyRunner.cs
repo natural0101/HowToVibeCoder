@@ -23,10 +23,15 @@ namespace HowToVibeCoder.Editor
     public static class HeadlessVerifyRunner
     {
         private static string staging;
+        private static void MuteVerificationAudio()
+        {
+            AudioListener.volume = 0f;
+            AudioListener.pause = true;
+        }
+
         public static void RenderLightingQCShots()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("Lighting QC requires a GPU-backed batch editor.");
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
@@ -513,8 +518,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderBossCutsceneProofShots()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var registry = GameAssetRegistryBuilder.RebuildRegistry();
@@ -567,8 +571,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderFinalAllUpgradesQC()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
@@ -630,8 +633,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderFinalV2AndShowcaseVideo()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
@@ -733,8 +735,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderLiveInGameShowcaseStills()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity");
             var artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
@@ -845,8 +846,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RefreshVeronikaInSceneAndRecapture()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
@@ -912,8 +912,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderVfxTimelineQA()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("VFX Timeline QA requires a GPU-backed batch editor.");
@@ -1545,8 +1544,7 @@ namespace HowToVibeCoder.Editor
 
         public static void InstallKycBarricadeAndCaptureFinalV4()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("InstallKycBarricadeAndCaptureFinalV4 requires GPU-backed batch mode.");
@@ -1639,8 +1637,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderLocalizationQA()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderLocalizationQA requires GPU-backed batch mode.");
@@ -1731,8 +1728,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderUiRedesignQA()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            MuteVerificationAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderUiRedesignQA requires GPU-backed batch mode.");
@@ -1798,8 +1794,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderRescueSprintQA()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            BatchPlayModeLoop.SilenceAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderRescueSprintQA requires GPU-backed batch mode.");
@@ -1993,29 +1988,8 @@ namespace HowToVibeCoder.Editor
                 if (countBeforeMet != 0) throw new InvalidOperationException($"Expected 0 coders before MetVeronika, got {countBeforeMet}");
             }
 
-            // E. Save -> MainMenu (shows CONTINUE button!) -> Load roundtrip
-            gsm.Cash = 321;
-            gsm.MetVeronika = true;
-            bool savedOk = GameSaveSystem.SaveNow();
-            bool hasSave = GameSaveSystem.HasSaveFile();
-            if (!savedOk || !hasSave) throw new InvalidOperationException("GameSaveSystem.SaveNow/HasSaveFile failed!");
-
-            // Cleanup carried coder BEFORE Main Menu Continue screenshot so zero test artifacts appear in frame!
             gsm.CarriedCoder = null;
             Object.DestroyImmediate(carriedCoder.gameObject);
-
-            // Capture Main Menu WITH Continue button visible!
-            camera.transform.SetParent(null, true);
-            if (weapons.ViewmodelAnchor != null) weapons.ViewmodelAnchor.gameObject.SetActive(false);
-            Pose(camera, new Vector3(-2.15f, 1.92f, 8.65f), new Vector3(1.80f, 1.56f, 14.35f), 46f);
-            gsm.SetScreen(GameScreen.MainMenu);
-            Canvas.ForceUpdateCanvases();
-            ShotHD(camera, uiCanvas, "rescue_qa_09_main_continue", artDir);
-
-            gsm.Cash = 0;
-            bool loadedOk = GameSaveSystem.LoadNow();
-            if (!loadedOk || gsm.Cash != 321) throw new InvalidOperationException($"GameSaveSystem.LoadNow failed: loadedOk={loadedOk}, Cash={gsm.Cash}");
-            GameSaveSystem.ClearSave();
 
             // F. REAL Geometric orientation audit of ALL 19 LeatherSofas (seat front = -transform.forward!)
             int sofaTotal = 0;
@@ -2044,6 +2018,7 @@ namespace HowToVibeCoder.Editor
             if (sofaTotal != 19 || sofaGeoPassed != 19)
                 throw new InvalidOperationException($"Expected 19/19 geometrically verified sofas, got {sofaGeoPassed}/{sofaTotal}");
 
+            VerifyCheckpointRoundTrip(321, artDir);
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             Debug.Log($"[RescueQA] ALL ASSERTIONS PASSED! RestoredBelt={restoredBelt}, LockedBlocked={stayedBeltOnLocked}, FistPunchDmg={dmg1}+{dmg2}, SaveLoadRoundtrip=OK, SofasGeoVerified={sofaGeoPassed}/{sofaTotal}");
             Debug.Log("[RescueQA] ALL 9 LIVE RESCUE SPRINT QA SHOTS CAPTURED!");
@@ -2051,8 +2026,7 @@ namespace HowToVibeCoder.Editor
 
         public static void RenderSprint1FullQA()
         {
-            AudioListener.pause = true;
-            AudioListener.volume = 0f;
+            BatchPlayModeLoop.SilenceAudio();
 
             if (!Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 throw new InvalidOperationException("RenderSprint1FullQA requires GPU-backed batch mode.");
@@ -2254,18 +2228,27 @@ namespace HowToVibeCoder.Editor
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.CaptureNet);
             gsm.TryBuyUpgrade(0);
             gsm.SetScreen(GameScreen.Shop);
-            var shopUpField = typeof(GameUIManager).GetField("_shopUpgrades", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (shopUpField != null) shopUpField.SetValue(ui, false);
-            Call(ui, "RebuildShopEntries");
+            var entries = uiCanvas.transform.Find("Screen_Shop/ShopBriefcase/ShopEntriesRoot");
+            void SelectShopTab(int tab)
+            {
+                var button = entries.Find("CatalogTab_" + tab)?.GetComponent<Button>();
+                if (!button || !button.isActiveAndEnabled || !button.IsInteractable())
+                    throw new InvalidOperationException($"[Sprint1QA] Shop tab {tab} is unavailable.");
+                button.onClick.Invoke();
+            }
+            SelectShopTab(0);
+            if (!entries.Find("CatalogItem_0") || entries.Find("UpgradesScrollTray"))
+                throw new InvalidOperationException("[Sprint1QA] Weapons catalog did not open.");
             Canvas.ForceUpdateCanvases();
             ShotHD(camera, uiCanvas, "sprint1_qa_03_shop", artDir);
 
             // === SHOT 11: Arsenal Shop — Upgrades Tab (10 real upgrades, 0 fake, scrollable + medallion preview) ===
-            if (shopUpField != null) shopUpField.SetValue(ui, true);
-            Call(ui, "RebuildShopEntries");
+            SelectShopTab(1);
+            if (!entries.Find("UpgradesScrollTray"))
+                throw new InvalidOperationException("[Sprint1QA] Upgrades catalog did not open.");
             Canvas.ForceUpdateCanvases();
             ShotHD(camera, uiCanvas, "sprint1_qa_11_shop_upgrades", artDir);
-            if (shopUpField != null) shopUpField.SetValue(ui, false);
+            SelectShopTab(0);
 
             // === SHOT 4: 2026 Indie Wardrobe — Weapon Skins Tab WITH live 3D Hero on left + scrollbar! ===
             var wardrobeStage = Object.FindFirstObjectByType<CharacterWardrobeStage>();
@@ -2480,28 +2463,52 @@ namespace HowToVibeCoder.Editor
                 throw new InvalidOperationException($"[Sprint1QA] Found {clippedFicus} ficus/sofa pairs closer than 1.85m!");
 
             // H. Save/Load roundtrip
-            gsm.Cash = 777;
-            gsm.MetVeronika = true;
-            if (!GameSaveSystem.SaveNow() || !GameSaveSystem.HasSaveFile())
-                throw new InvalidOperationException("[Sprint1QA] SaveNow failed!");
-            gsm.Cash = 0;
-            if (!GameSaveSystem.LoadNow() || gsm.Cash != 777)
-                throw new InvalidOperationException("[Sprint1QA] LoadNow failed!");
-            GameSaveSystem.ClearSave();
+            float farClip = camera.farClipPlane;
+            VerifyCheckpointRoundTrip(777);
 
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
-            Debug.Log($"[Sprint1QA] ALL SPRINT 1 ASSERTIONS PASSED! SFX={requiredSfx.Length}+LivePlay=OK, Upgrades=10, ImmediateBoss={immediateBossOk}, Shiny2xCash={commonCashGain}->{shinyCashGain}, Shiny777=OK, CommonNo777=OK, KnockoutBtnClick=OK, WifiBaitG={wifiBaitOk}, QuickToggleQ={qToggleOk}, MissileParry={missileParryOk}, DropCarry=OK, PunchDmg={dmg1:F2}, Sofas={sofas.Count}, FicusClip={clippedFicus}, FarClip={camera.farClipPlane}, SaveLoad=OK");
+            Debug.Log($"[Sprint1QA] ALL SPRINT 1 ASSERTIONS PASSED! SFX={requiredSfx.Length}+LivePlay=OK, Upgrades=10, ImmediateBoss={immediateBossOk}, Shiny2xCash={commonCashGain}->{shinyCashGain}, Shiny777=OK, CommonNo777=OK, KnockoutBtnClick=OK, WifiBaitG={wifiBaitOk}, QuickToggleQ={qToggleOk}, MissileParry={missileParryOk}, DropCarry=OK, PunchDmg={dmg1:F2}, Sofas={sofas.Count}, FicusClip={clippedFicus}, FarClip={farClip}, SaveLoad=OK");
             Debug.Log("[Sprint1QA] ALL 13 LIVE SPRINT 1 QA SHOTS CAPTURED!");
+        }
+
+        private static void VerifyCheckpointRoundTrip(int cash, string continueShotDirectory = null)
+        {
+            using var checkpoints = SaveLoadRegressionValidator.PreserveCheckpointFiles();
+            using var loop = new BatchPlayModeLoop();
+            EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+            loop.Enter();
+            loop.Frame();
+            var source = GameStateManager.Instance;
+            source.StartNewShift(true);
+            source.Cash = cash;
+            source.MetVeronika = true;
+            if (!GameSaveSystem.SaveNow() || !GameSaveSystem.HasSaveFile())
+                throw new InvalidOperationException("Could not write the QA checkpoint.");
+
+            if (continueShotDirectory != null)
+            {
+                source.SetScreen(GameScreen.MainMenu);
+                var canvas = GameUIManager.Instance.GetComponentInChildren<Canvas>();
+                var button = Array.Find(canvas.GetComponentsInChildren<Button>(), b => b.name == "Btn_Continue");
+                if (!button || !button.IsInteractable())
+                    throw new InvalidOperationException("The saved shift has no active Continue button.");
+                var camera = PlayerFPSController.Instance.PlayerCamera;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                Pose(camera, new Vector3(-2.15f, 1.92f, 8.65f), new Vector3(1.80f, 1.56f, 14.35f), 46f);
+                ShotHD(camera, canvas, "rescue_qa_09_main_continue", continueShotDirectory);
+            }
+
+            source.Cash = 0;
+            source.MetVeronika = false;
+            var restored = SaveLoadRegressionValidator.LoadCheckpoint(loop);
+            if (restored.Cash != cash || !restored.MetVeronika || restored.CurrentFloor != 1)
+                throw new InvalidOperationException("Cash, greeting or floor changed after checkpoint reload.");
         }
 
         [MenuItem("HowToVibeCoder/QA/Render Sprint 2 Full Verification")]
         public static void RenderSprint2FullQA()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteVerificationAudio();
 
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             Directory.CreateDirectory(artDir);
@@ -3000,11 +3007,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/QA/Render Sprint 2 Gameplay Showcase Video")]
         public static void RenderSprint2ShowcaseVideo()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteVerificationAudio();
 
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             string framesDir = Path.Combine(artDir, "scratch", "video_frames_s2");
@@ -3350,11 +3353,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/QA/Apply Solo Menu & Stair Sign Polish")]
         public static void ApplySoloMenuAndStairPolish()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteVerificationAudio();
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             var scene = EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
             if (!scene.IsValid()) throw new InvalidOperationException("Failed to open " + Floor1SceneBuilder.ScenePath);
@@ -3450,11 +3449,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("HowToVibeCoder/QA/Verify Floor 1 Logic, Dialogue & Belt Icon")]
         public static void VerifyFloor1LogicAndDialogue()
         {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
+            MuteVerificationAudio();
             string artDir = @"C:\Users\se-20\.gemini\antigravity\brain\50fc13b9-24ea-4541-8bcc-1ae74f353f5a";
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetRegistryBuilder.RebuildRegistry();
@@ -3544,11 +3539,12 @@ namespace HowToVibeCoder.Editor
             ShotHD(camera, uiCanvas, "s2_logic_live_office_frogs_coders", artDir);
 
             // 2. Live 4-line dialogue with Veronika + fresh HD screenshot showing dialogue + NEW belt HUD icon!
+            int beforeGreeting = capturedLines.Count;
             veronika.Interact(player.gameObject);
             var qField = typeof(GameUIManager).GetField("_bannerQueue", BindingFlags.Instance | BindingFlags.NonPublic);
             var bQueue = qField?.GetValue(ui) as System.Collections.ICollection;
             int queuedLines = bQueue != null ? bQueue.Count : -1;
-            if (!gsm.MetVeronika || queuedLines != 3)
+            if (!gsm.MetVeronika || queuedLines != 3 || capturedLines.Count - beforeGreeting != 4)
                 throw new InvalidOperationException($"[Floor1LogicQA] Veronika 4-line dialogue failed! Met={gsm.MetVeronika}, queuedAfterFirst={queuedLines}");
 
             typeof(GameUIManager).GetField("_bannerTimer", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ui, 0.001f);
@@ -3563,26 +3559,32 @@ namespace HowToVibeCoder.Editor
             Canvas.ForceUpdateCanvases();
             ShotHD(camera, uiCanvas, "s2_logic_veronika_dialogue_and_belt_icon", artDir);
 
-            // 3. REAL LIVE CATCH of all 3 spawned BugFrogNPCs via frog.Interact() (bare hands, NO net yet!) -> Deposit -> Buy $90 Soldering Iron!
+            // Tiers vary; check the value of the frogs actually caught, not one lucky payout.
+            int caughtValue = 0;
             for (int fi = 0; fi < 3; fi++)
             {
+                caughtValue += liveFrogs[fi].DollarValue;
                 liveFrogs[fi].Interact(player.gameObject);
             }
-            if (gsm.PocketFrogCount != 3)
-                throw new InvalidOperationException($"[Floor1LogicQA] Expected 3 live caught frogs, got {gsm.PocketFrogCount}");
-            int expectedPayout = gsm.PocketFrogPayout;
-            if (expectedPayout < 90)
-                throw new InvalidOperationException($"[Floor1LogicQA] 3 bare-hand frogs payout {expectedPayout} < $90 Soldering Iron!");
+            if (gsm.PocketFrogCount != 3 || gsm.PocketFrogValue != caughtValue)
+                throw new InvalidOperationException($"[Floor1LogicQA] Expected 3 frogs worth {caughtValue}, got {gsm.PocketFrogCount} worth {gsm.PocketFrogValue}.");
+            int expectedPayout = caughtValue + (3 >= EconomyProgressionConfig.FrogBatchBonusThreshold ? EconomyProgressionConfig.FrogBatchBonus : 0);
+            int cashBeforeDeposit = gsm.Cash;
             int paid = gsm.DepositPocketFrogs();
             bool beatFrogCatch = (gsm.StoryBeatsMask & (1 << 0)) != 0;
             bool beatFrogSold = (gsm.StoryBeatsMask & (1 << 1)) != 0;
-            if (paid != expectedPayout || !beatFrogCatch || !beatFrogSold)
+            if (paid != expectedPayout || gsm.PocketFrogCount != 0 || gsm.PocketFrogValue != 0 ||
+                gsm.DepositPocketFrogs() != 0 || gsm.Cash != cashBeforeDeposit + expectedPayout || !beatFrogCatch || !beatFrogSold)
                 throw new InvalidOperationException($"[Floor1LogicQA] Frog beat/payout mismatch! paid={paid}, catch={beatFrogCatch}, sold={beatFrogSold}");
 
-            // 4. Buy Soldering Iron ($90 from live frog cash!) -> verify beat BoughtSolder
+            // Test the purchase independently of the random frog tiers.
+            int solderPrice = gsm.GetEffectivePrice(GameStateManager.WeaponCatalog[2]);
+            if (gsm.Cash < solderPrice) gsm.AddCash(solderPrice - gsm.Cash);
+            int cashBeforePurchase = gsm.Cash;
             bool boughtSolder = gsm.TryBuyWeapon(2);
             bool beatSolder = (gsm.StoryBeatsMask & (1 << 4)) != 0;
-            if (!boughtSolder || !beatSolder)
+            if (!boughtSolder || !gsm.HasSolderingIron || !beatSolder ||
+                gsm.TryBuyWeapon(2) || gsm.Cash != cashBeforePurchase - solderPrice)
                 throw new InvalidOperationException($"[Floor1LogicQA] Solder buy/beat failed! bought={boughtSolder}, beat={beatSolder}");
 
             // 5. Turn in Common coder (Tarot beat) + Shiny coder (HR Wheel screen without "777"!)
@@ -3603,8 +3605,8 @@ namespace HowToVibeCoder.Editor
             gsm.Slot.Elapsed = 1.2f;
             Call(ui, "UpdateSlotMachine");
             var slotHeadline = (typeof(GameUIManager).GetField("_slotHeadlineText", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(ui) as Text)?.text ?? "";
-            if (slotHeadline.Contains("777"))
-                throw new InvalidOperationException($"[Floor1LogicQA] Slot headline still contains '777': {slotHeadline}");
+            if (string.IsNullOrWhiteSpace(slotHeadline) || slotHeadline.Contains("777"))
+                throw new InvalidOperationException($"[Floor1LogicQA] Missing or invalid slot headline: '{slotHeadline}'");
             Canvas.ForceUpdateCanvases();
             ShotHD(camera, uiCanvas, "s2_logic_hr_wheel", artDir);
 
@@ -3659,13 +3661,14 @@ namespace HowToVibeCoder.Editor
             if (gsm.StoryBeatsMask != 0xFF || !beatTarot || !beatWheel || !boughtKeycard || !beatTechOpen || !beatSolderLift || !beatVerdict)
                 throw new InvalidOperationException($"[Floor1LogicQA] StoryBeatsMask=0x{gsm.StoryBeatsMask:X} (expected 0xFF)! tarot={beatTarot}, wheel={beatWheel}, keycard={boughtKeycard}, tech={beatTechOpen}, lift={beatSolderLift}, verdict={beatVerdict}");
 
-            Debug.Log($"[Floor1LogicQA] ALL PASS! WingSpawns=[{wingSpawnSummary.Trim()}], LiveAmbientCoders=2(NonHostile=True), LiveFrogsSpawnedAndCaught=3(Payout=${paid}>=$90), BoughtSolderFromFrogs=True, Veronika4LinesQueued=4, HRWheelHeadline='{slotHeadline}', RuntimePlayerStringsZero777=True, RuntimeZeroBoomer90sJokes=True, StoryBeatsMask=0x{gsm.StoryBeatsMask:X} (8/8!), CapturedBanners={capturedLines.Count}");
+            Debug.Log($"[Floor1LogicQA] ALL PASS! WingSpawns=[{wingSpawnSummary.Trim()}], LiveAmbientCoders=2(NonHostile=True), LiveFrogsSpawnedAndCaught=3(Payout=${paid}), SolderPurchaseVerified=True, Veronika4LinesQueued=4, HRWheelHeadline='{slotHeadline}', RuntimePlayerStringsZero777=True, RuntimeZeroBoomer90sJokes=True, StoryBeatsMask=0x{gsm.StoryBeatsMask:X} (8/8!), CapturedBanners={capturedLines.Count}");
             for (int bi = 0; bi < capturedLines.Count; bi++)
                 Debug.Log($"[Floor1LogicQA][Line {bi + 1}] {capturedLines[bi]}");
         }
 
         public static void RebuildFloor1LightingAndCaptureQA()
         {
+            MuteVerificationAudio();
             Debug.Log("[Floor1Rerender] Step 1: Build base Floor 1 architecture + upgraded materials + 1024x2048 skyline (skip initial bake)...");
             Floor1SceneBuilder.BuildAll(skipBake: true);
             Debug.Log("[Floor1Rerender] Step 2: Apply Sprint 2 2026 Entrance Facade (sconces/SKUD), Ground Hall, Stairs & Fixes BEFORE final GI bake...");
@@ -3694,6 +3697,7 @@ namespace HowToVibeCoder.Editor
 
         public static void CaptureSavedFloor1CharacterQA()
         {
+            MuteVerificationAudio();
             EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath, OpenSceneMode.Single);
             CaptureFloor1CharacterQA();
         }

@@ -36,6 +36,7 @@ namespace HowToVibeCoder.Editor
         }
         static void Case(BatchPlayModeLoop loop, string name, float? fov, float? sensitivity, float expectFov, float expectSensitivity)
         {
+            BatchPlayModeLoop.SilenceAudio();
             if (fov.HasValue) PlayerPrefs.SetFloat("HTVC_FOV", fov.Value); else PlayerPrefs.DeleteKey("HTVC_FOV");
             if (sensitivity.HasValue) PlayerPrefs.SetFloat("HTVC_MouseSens", sensitivity.Value); else PlayerPrefs.DeleteKey("HTVC_MouseSens");
             // Inactive assembly lets actual Awake discover the already-present Camera.
@@ -56,6 +57,9 @@ namespace HowToVibeCoder.Editor
                 Check(PlayerPrefs.HasKey("HTVC_MouseSens") == sensitivity.HasValue && (!sensitivity.HasValue || Same(PlayerPrefs.GetFloat("HTVC_MouseSens"), sensitivity.Value)), name + ": sensitivity preference unmodified");
                 // Reproduce navigation's west-facing camera and native SendMouseEvents corner ray.
                 root.transform.rotation = Quaternion.LookRotation(Vector3.left);
+                var centerRay = camera.ScreenPointToRay(camera.pixelRect.center);
+                Check(Vector3.Dot(centerRay.direction.normalized, camera.transform.forward) > .9999f,
+                    name + ": center screen ray follows camera forward");
                 foreach (var point in new[] { Vector3.zero, new Vector3(320, 240, 0), new Vector3(639, 479, 0) })
                 {
                     var ray = camera.ScreenPointToRay(point);
@@ -65,10 +69,13 @@ namespace HowToVibeCoder.Editor
                 Check(report.errors.Count == 0, name + ": no camera/runtime errors");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
+            Check(ReferenceEquals(PlayerFPSController.Instance, null), name + ": destroyed fixture releases singleton");
         }
         public static async void Run()
         {
-            BatchPlayModeLoop.SilenceAudio(); await System.Threading.Tasks.Task.Yield();
+            BatchPlayModeLoop.SilenceAudio();
+            await System.Threading.Tasks.Task.Yield();
+            AudioListener.volume = 0f;
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
             bool hadFov = PlayerPrefs.HasKey("HTVC_FOV"), hadSensitivity = PlayerPrefs.HasKey("HTVC_MouseSens");
             float oldFov = PlayerPrefs.GetFloat("HTVC_FOV"), oldSensitivity = PlayerPrefs.GetFloat("HTVC_MouseSens");
@@ -80,6 +87,8 @@ namespace HowToVibeCoder.Editor
                 {
                     loop.Enter();
                     Case(loop, "missing", null, null, 74, 2);
+                    Case(loop, "missing-fov-only", null, 4f, 74, 4f);
+                    Case(loop, "missing-sensitivity-only", 90f, null, 90f, 2);
                     Case(loop, "zero", 0, 0, 74, 2);
                     Case(loop, "nan", float.NaN, float.NaN, 74, 2);
                     Case(loop, "positive-infinity", float.PositiveInfinity, float.PositiveInfinity, 74, 2);

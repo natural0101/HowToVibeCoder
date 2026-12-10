@@ -28,6 +28,68 @@ namespace HowToVibeCoder.Editor
         private static PlayerFPSController P => PlayerFPSController.Instance;
         private static WeaponSystem W => WeaponSystem.Instance;
         private static ElevatorBossController B => ElevatorBossController.Instance;
+        private static string CheckpointPath => Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+
+        internal static IDisposable PreserveCheckpointFiles() => new CheckpointScope();
+
+        private sealed class CheckpointScope : IDisposable
+        {
+            private readonly string archive;
+            private readonly FileStream guard;
+            private readonly List<(string live, string original)> files = new();
+            private bool disposed;
+
+            internal CheckpointScope()
+            {
+                string save = CheckpointPath;
+                string directory = Path.GetDirectoryName(save);
+                Directory.CreateDirectory(directory);
+                archive = Path.Combine(directory, "htvc-checkpoint-qa-" + Guid.NewGuid().ToString("N"));
+                guard = new FileStream(save + ".qa-lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 4096, FileOptions.DeleteOnClose);
+                try
+                {
+                    // Same-volume moves keep the original bytes recoverable even if the Editor is killed.
+                    Directory.CreateDirectory(archive);
+                    foreach (string path in new[] { save, save + ".bak", save + ".tmp" })
+                    {
+                        string original = Path.Combine(archive, Path.GetFileName(path));
+                        try { File.Move(path, original); }
+                        catch (FileNotFoundException) { original = null; }
+                        files.Add((path, original));
+                    }
+                }
+                catch
+                {
+                    Dispose(); // Only paths already isolated are eligible for restoration.
+                    throw;
+                }
+            }
+
+            public void Dispose()
+            {
+                if (disposed) return;
+                disposed = true;
+                var failures = new List<Exception>();
+                try
+                {
+                    foreach (var file in files)
+                    {
+                        try
+                        {
+                            File.Delete(file.live);
+                            if (file.original != null) File.Move(file.original, file.live);
+                        }
+                        catch (Exception ex) { failures.Add(ex); }
+                    }
+                    if (failures.Count != 0)
+                        throw new AggregateException("Checkpoint restoration failed. Originals retained at " + archive, failures);
+                    if (Directory.Exists(archive)) Directory.Delete(archive);
+                }
+                finally { guard.Dispose(); }
+            }
+        }
+
         private static void Frames(int count) { for (int i = 0; i < count; i++) loop.Frame(); }
         private static void Check(bool condition, string message)
         {
@@ -42,50 +104,81 @@ namespace HowToVibeCoder.Editor
         }
         private static void Reload()
         {
-            Check(GameSaveSystem.SaveNow(), "Save was written atomically");
-            int previous = G.GetInstanceID();
-            Check(GameSaveSystem.LoadNow(), "Save accepted for scene reload");
-            Frames(5);
-            Check(G.GetInstanceID() != previous, "Load created a fresh scene instance");
+            Check(GameSaveSystem.SaveNow(), "Checkpoint saved");
+            var source = G;
+            int floor = source.CurrentFloor;
+            string scene = source.gameObject.scene.name;
+            var restored = LoadCheckpoint(loop);
+            Check(restored.CurrentFloor == floor && restored.gameObject.scene.name == scene,
+                "Loaded checkpoint resumed the shift on the saved floor and scene");
+        }
+
+        internal static GameStateManager LoadCheckpoint(BatchPlayModeLoop runner)
+        {
+            var source = G;
+            if (!GameSaveSystem.LoadNow())
+                throw new InvalidOperationException("The QA checkpoint was rejected.");
+            // LoadNow queues a scene change. Start applies the snapshot on a later frame.
+            for (int i = 0; i < 120; i++)
+            {
+                runner.Frame();
+                var restored = G;
+                if (restored && restored != source && restored.HasStartedShift) return restored;
+            }
+            throw new InvalidOperationException("The saved shift did not resume in a fresh scene.");
         }
 
         public static async void Run()
         {
             BatchPlayModeLoop.SilenceAudio();
             await System.Threading.Tasks.Task.Yield();
+            BatchPlayModeLoop.SilenceAudio();
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
-            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
-            var originals = new Dictionary<string, byte[]>();
-            foreach (string path in new[] { save, save + ".bak", save + ".tmp" })
-                originals[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            string save = CheckpointPath;
             Application.logMessageReceived += OnLog;
             try
             {
-                EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
+                using (PreserveCheckpointFiles())
                 using (loop = new BatchPlayModeLoop())
                 {
+                    EditorSceneManager.OpenScene(Floor1SceneBuilder.ScenePath);
                     loop.Enter(); Frames(3); G.StartNewShift(true); Frames(2);
                     G.AddCash(2000);
                     Check(G.TryBuyWeapon(0), "Net purchased through normal economy");
                     Check(G.AcceptContract(2), "Fintech contract accepted");
+                    Check(GameSaveSystem.SaveNow(), "Initial contract checkpoint saved");
+                    byte[] firstCheckpoint = File.ReadAllBytes(save);
                     G.AddCash(175);
-                    P.RestoreSavedPose(PlayerFPSController.LobbyRespawn, 84f, -12f, 64f, 73f);
+                    const float savedYaw = 137f;
+                    P.RestoreSavedPose(PlayerFPSController.LobbyRespawn, savedYaw, -12f, 64f, 73f);
                     G.SetScreen(GameScreen.Pause);
                     int savedCash = G.Cash;
                     float shift = G.ShiftTimer;
                     Reload();
+                    Check(firstCheckpoint.Length > 0 && File.Exists(save + ".bak") &&
+                        File.ReadAllBytes(save + ".bak").SequenceEqual(firstCheckpoint) && !File.Exists(save + ".tmp"),
+                        "Replacing a checkpoint preserved the previous bytes as backup and left no temporary file");
                     Check(G.Cash == savedCash && G.HasWeapon(WeaponType.CaptureNet), "Cash and purchased inventory survived");
-                    Check(P.transform.position.y < -3.2f && Mathf.Abs(P.CurrentPitch + 12f) < .1f, "Basement height and look angle survived");
+                    Check(P.transform.position.y < -3.2f && Mathf.Abs(Mathf.DeltaAngle(P.CurrentYaw, savedYaw)) < .1f &&
+                        Mathf.Abs(P.CurrentPitch + 12f) < .1f, "Basement height, yaw and pitch survived");
                     Check(Mathf.Abs(P.Health - 64f) < .1f, "Health survived");
                     Check(G.ShiftTimer >= shift && G.ShiftTimer < shift + 1f, "Shift time resumed rather than resetting");
-                    Check(G.ActiveContractIndex == 2 && G.ContractProgress().Contains("175"), "Active contract progress survived");
-                    G.AddCash(225);
-                    Check((G.CompletedMask & (1 << 2)) != 0 && G.ActiveContractIndex == -1, "Restored contract completed at the remaining $225");
+                    var contract = G.CaptureContracts();
+                    Check(contract.ActiveIndex == 2 && contract.TotalEarned - contract.EarnedAtAcceptance == 175,
+                        "Active contract retained exactly $175 in qualifying earnings");
+                    G.AddCash(224);
+                    Check(G.ActiveContractIndex == 2 && G.CompletedContracts == 0,
+                        "Restored contract remains active one dollar below its target");
+                    G.AddCash(1);
+                    Check(G.CompletedMask == (1 << 2) && G.CompletedContracts == 1 && G.ActiveContractIndex == -1,
+                        "Restored contract completed exactly once at its target");
                     G.SetScreen(GameScreen.Pause); Reload();
-                    Check(!G.AcceptContract(2), "Completed contract cannot pay out again after load");
+                    Check(G.CompletedMask == (1 << 2) && G.CompletedContracts == 1 && !G.AcceptContract(2),
+                        "Completed contract stayed complete and cannot pay out again after load");
 
                     var station = Object.FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
-                        .First(s => s.Kind == StationKind.GalleyWorkstation);
+                        .Where(s => s.Kind == StationKind.GalleyWorkstation)
+                        .OrderBy(s => s.SaveKey, StringComparer.Ordinal).First();
                     string stationKey = station.SaveKey;
                     var first = VibeCoderManager.Instance.SpawnNextCoder();
                     first.State = CoderAIState.Subdued; first.Interact(P.gameObject);
@@ -149,12 +242,8 @@ namespace HowToVibeCoder.Editor
             finally
             {
                 Application.logMessageReceived -= OnLog;
-                foreach (var entry in originals)
-                {
-                    if (entry.Value == null) { if (File.Exists(entry.Key)) File.Delete(entry.Key); }
-                    else File.WriteAllBytes(entry.Key, entry.Value);
-                }
                 string target = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/save-load-regression.json"));
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
                 File.WriteAllText(target, JsonUtility.ToJson(report, true));
                 Debug.Log($"[SaveLoadRegression] {report.status}: {report.passed} checks, {report.exceptions} exceptions");
                 EditorApplication.Exit(report.status == "PASS" ? 0 : 1);
