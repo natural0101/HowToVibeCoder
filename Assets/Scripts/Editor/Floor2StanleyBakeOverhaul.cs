@@ -105,7 +105,7 @@ namespace HowToVibeCoder.Editor
         {
             AudioListener.volume = 0f;
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            RebuildRestroomStalls(RequireDetailObject("Zone_02_RestroomWC").transform);
+            ApplyRestroomAndSkirting();
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new IOException("Could not save the Floor 2 restroom.");
@@ -576,64 +576,8 @@ namespace HowToVibeCoder.Editor
                 EditorUtility.SetDirty(runnerMat);
             }
 
-            // Upgrade restroom mirror glass cleanly without touching frames/halos, and eliminate z-fighting/shadow dots
-            var metalMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_BrushedMetal.mat");
-            var brassMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_SatinBrass.mat");
-            var haloMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_WarmMirrorHalo.mat");
-
-            string mirrorAssetPath = PbrMatDir + "/PBR_RestroomMirror.mat";
-            var mirrorMat = AssetDatabase.LoadAssetAtPath<Material>(mirrorAssetPath);
-            if (mirrorMat == null)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                mirrorMat = new Material(shader);
-                AssetDatabase.CreateAsset(mirrorMat, mirrorAssetPath);
-            }
-            mirrorMat.SetColor("_BaseColor", new Color(0.92f, 0.95f, 0.98f, 1f));
-            if (mirrorMat.HasProperty("_Metallic")) mirrorMat.SetFloat("_Metallic", 1.0f);
-            if (mirrorMat.HasProperty("_Smoothness")) mirrorMat.SetFloat("_Smoothness", 0.97f);
-            if (mirrorMat.HasProperty("_EnvironmentReflections")) mirrorMat.SetFloat("_EnvironmentReflections", 1.0f);
-            EditorUtility.SetDirty(mirrorMat);
-
-            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
-                string nm = mr.name.ToLowerInvariant();
-                if (!nm.Contains("mirror")) continue;
-
-                if (nm.Contains("mirrorhalo") || nm.Contains("halo"))
-                {
-                    if (haloMat != null) mr.sharedMaterial = haloMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                    mr.receiveShadows = false;
-                    EditorUtility.SetDirty(mr);
-                    continue;
-                }
-
-                if (nm.Contains("mirrorframe") || nm.Contains("frame"))
-                {
-                    if (metalMat != null) mr.sharedMaterial = metalMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                    mr.receiveShadows = false;
-                    EditorUtility.SetDirty(mr);
-                    continue;
-                }
-
-                // True mirror glass: disable shadows to prevent edge shadow-acne dots & nudge 0.015m proud of frame/backing
-                mr.sharedMaterial = mirrorMat;
-                mr.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-                var pos = mr.transform.position;
-                if (nm.Contains("wc_mirrorglass") && pos.z > -6.164f)
-                {
-                    // Frame sits at z=-6.13 (depth 0.03 -> front at -6.145). Place glass at -6.165 (0.015m proud of original -6.15).
-                    pos.z = -6.165f;
-                    mr.transform.position = pos;
-                    EditorUtility.SetDirty(mr.transform);
-                }
-                EditorUtility.SetDirty(mr);
-            }
+            var metalMat = DetailMaterial("BrushedMetal");
+            var brassMat = DetailMaterial("SatinBrass");
 
             // Destroy previous runner if re-running
             var existing = GameObject.Find(RunnerRootName);
@@ -1063,18 +1007,6 @@ namespace HowToVibeCoder.Editor
             downlightMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
             EditorUtility.SetDirty(downlightMat);
 
-            // Upgrade Warm Mirror Halo material to true HDR BakedEmissive 2900K golden architectural LED glow!
-            string haloMatPath = PbrMatDir + "/PBR_WarmMirrorHalo.mat";
-            var haloMat = AssetDatabase.LoadAssetAtPath<Material>(haloMatPath);
-            if (haloMat != null)
-            {
-                haloMat.SetColor("_BaseColor", new Color(1.0f, 0.88f, 0.66f, 1f));
-                haloMat.EnableKeyword("_EMISSION");
-                haloMat.SetColor("_EmissionColor", new Color(1.0f, 0.78f, 0.44f) * 3.2f);
-                haloMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
-                EditorUtility.SetDirty(haloMat);
-            }
-
             // Subtle clear-blue toilet bowl water material
             string waterMatPath = PbrMatDir + "/PBR_ToiletWater.mat";
             var waterMat = AssetDatabase.LoadAssetAtPath<Material>(waterMatPath);
@@ -1095,55 +1027,6 @@ namespace HowToVibeCoder.Editor
             waterMat.SetColor("_BaseColor", new Color(0.58f, 0.84f, 0.96f, 0.72f));
             if (waterMat.HasProperty("_Smoothness")) waterMat.SetFloat("_Smoothness", 0.95f);
             EditorUtility.SetDirty(waterMat);
-
-            // 2. Assign wall marble material to WC walls, expand glowing mirror halos, & attach PlanarMirrorReflection
-            int wcWallCount = 0;
-            int mirrorCount = 0;
-            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                if (mr == null || !mr.gameObject.activeInHierarchy) continue;
-                string nm = mr.name;
-                string nml = nm.ToLowerInvariant();
-
-                if (nml == "wc_floortile")
-                {
-                    mr.sharedMaterial = floorMarbleMat;
-                    EditorUtility.SetDirty(mr);
-                }
-                else if (nml == "wc_wallwest" || nml == "wc_wallnorth" || nml == "wc_wallsouth" ||
-                         nml.StartsWith("wc_walleasttile_") || nml == "wc_privacybaffle")
-                {
-                    mr.sharedMaterial = wallMarbleMat;
-                    EditorUtility.SetDirty(mr);
-                    wcWallCount++;
-                }
-                else if (nml.StartsWith("wc_mirrorhalo_"))
-                {
-                    if (haloMat != null) mr.sharedMaterial = haloMat;
-                    // Slightly widen halo behind frame so golden architectural LED rim glows cleanly around all 4 edges
-                    var sc = mr.transform.localScale;
-                    sc.x = 1.18f;
-                    sc.y = 1.38f;
-                    sc.z = 0.025f;
-                    mr.transform.localScale = sc;
-                    var pos = mr.transform.position;
-                    pos.z = -6.105f;
-                    mr.transform.position = pos;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                    mr.receiveShadows = false;
-                    EditorUtility.SetDirty(mr.transform);
-                    EditorUtility.SetDirty(mr);
-                }
-                else if (nml.StartsWith("wc_mirrorglass_"))
-                {
-                    var planar = mr.GetComponent<PlanarMirrorReflection>();
-                    if (planar == null) planar = mr.gameObject.AddComponent<PlanarMirrorReflection>();
-                    planar.SetTemplateMaterial(mirrorTemplateMat);
-                    EditorUtility.SetDirty(planar);
-                    EditorUtility.SetDirty(mr.gameObject);
-                    mirrorCount++;
-                }
-            }
 
             // 3. Build clean architectural white restroom ceiling slab + 6 recessed 4000K LED downlight fixtures
             var existingFixtures = GameObject.Find(WcFixturesRootName);
@@ -1193,8 +1076,308 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            RebuildRestroomStalls(RequireDetailObject("Zone_02_RestroomWC").transform);
-            Debug.Log($"[Floor2Stanley] Restroom upgraded: {wcWallCount} marble walls, {mirrorCount} mirrors and three fitted, interactive stalls.");
+            ApplyRestroomAndSkirting();
+        }
+
+        private static void ApplyRestroomAndSkirting()
+        {
+            var zone = RequireDetailObject("Zone_02_RestroomWC").transform;
+            ApplyVanityFinishes(zone);
+            RebuildRestroomStalls(zone);
+            Floor2ArchitecturalLevelOverhaul.ApplyCorridorSkirting(
+                RequireDetailObject("Zone_00_CentralSpine").transform, DetailMaterial("BrushedMetal"), DetailMaterial("SatinBrass"));
+        }
+
+        // Keep scene finishes on the renderers, not in the project-wide kitchen/office palette.
+        private static Material LocalFinish(MeshRenderer anchor, Material template, string name)
+        {
+            var old = anchor.sharedMaterial;
+            return old && old.name == name && (!EditorUtility.IsPersistent(old) || AssetDatabase.GetAssetPath(old) == anchor.gameObject.scene.path)
+                ? old : new Material(template) { name = name };
+        }
+
+        private static MeshRenderer VanityPart(Transform parent, string name, PrimitiveType shape, Vector3 position, Vector3 scale)
+        {
+            var part = parent.Find(name);
+            if (!part)
+            {
+                part = GameObject.CreatePrimitive(shape).transform;
+                part.name = name;
+                part.SetParent(parent, false);
+                UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
+            }
+            part.localPosition = position;
+            part.localScale = scale;
+            return part.GetComponent<MeshRenderer>();
+        }
+
+        internal static void ApplyVanityFinishes(Transform zone)
+        {
+            var wall = RequireStallPart(zone, "WC_WallNorth");
+            ApplyPorcelainFinishes(zone, wall);
+            var counter = RequireStallPart(zone, "WC_VanityCounter");
+            float deckY = counter.localPosition.y + counter.localScale.y * 0.5f;
+            float wallFace = wall.localPosition.z - wall.localScale.z * 0.5f;
+            var brushed = DetailMaterial("BrushedMetal");
+            var steel = DetailMaterial("StainlessSteel");
+            var dark = DetailMaterial("ArchAnthraciteFrame");
+            var led = DetailMaterial("WarmMirrorHalo");
+            var template = DetailMaterial("PlanarMirrorTemplate");
+            var backing = DetailMaterial("RestroomMirror");
+            Material chrome = null, diffuser = null, spill = null;
+            Mesh bend = null;
+
+            const string glassPrefix = "WC_MirrorGlass_";
+            int fixtureCount = zone.childCount;
+            for (int i = 0; i < fixtureCount; i++)
+            {
+                var glass = zone.GetChild(i);
+                if (!glass.name.StartsWith(glassPrefix, StringComparison.Ordinal)) continue;
+                // Older saves used decimal commas. Match the original sibling suffix verbatim.
+                string suffix = glass.name.Substring(glassPrefix.Length);
+                var frame = RequireStallPart(zone, "WC_MirrorFrame_" + suffix);
+                var halo = RequireStallPart(zone, "WC_MirrorHalo_" + suffix);
+                var stem = RequireStallPart(zone, "WC_FaucetStem_" + suffix);
+                var spout = RequireStallPart(zone, "WC_FaucetSpout_" + suffix);
+                var soap = RequireStallPart(zone, "WC_Soap_" + suffix);
+                string stationName = "WC_VanityFinish_" + suffix;
+                var station = zone.Find(stationName);
+                if (!station)
+                {
+                    station = new GameObject(stationName).transform;
+                    station.SetParent(zone, false);
+                }
+                station.localPosition = new Vector3(stem.localPosition.x, deckY, stem.localPosition.z);
+
+                if (!chrome)
+                {
+                    chrome = LocalFinish(stem.GetComponent<MeshRenderer>(), brushed, "Vanity brushed chrome");
+                    chrome.SetColor("_BaseColor", new Color(0.82f, 0.85f, 0.87f));
+                    chrome.SetFloat("_Metallic", 0.92f);
+                    chrome.SetFloat("_Smoothness", 0.73f);
+                    chrome.SetFloat("_BumpScale", 0.13f);
+                    chrome.SetTextureScale("_BaseMap", new Vector2(1f, 2f));
+                }
+                if (!bend)
+                {
+                    bend = spout.GetComponent<MeshFilter>().sharedMesh;
+                    if (!bend || bend.name != "Vanity swan neck") bend = FaucetBend();
+                }
+                FitVanityHardware(station, stem, spout, soap, bend, chrome, steel, dark);
+
+                var haloSurface = halo.GetComponent<MeshRenderer>();
+                if (!diffuser)
+                {
+                    diffuser = LocalFinish(haloSurface, led, "Vanity opal light guide");
+                    diffuser.EnableKeyword("_EMISSION");
+                    diffuser.SetColor("_EmissionColor", new Color(1.7f, 1.10f, 0.64f));
+                    diffuser.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                }
+                haloSurface.sharedMaterial = diffuser;
+                haloSurface.shadowCastingMode = ShadowCastingMode.Off;
+                haloSurface.receiveShadows = false;
+                var center = frame.localPosition;
+                var size = frame.localScale;
+                halo.localPosition = new Vector3(center.x, center.y, wallFace - 0.015f);
+                halo.localScale = new Vector3(size.x + 0.016f, size.y + 0.016f, 0.014f);
+                frame.GetComponent<MeshRenderer>().sharedMaterial = chrome;
+
+                // The wash lies on the stone, behind the thin opal return. No additional light or bake.
+                var wash = VanityPart(station, "Mirror wall wash", PrimitiveType.Quad,
+                    new Vector3(center.x, center.y, wallFace - 0.003f) - station.localPosition,
+                    new Vector3(size.x + 0.30f, size.y + 0.30f, 1f));
+                if (!spill) spill = MirrorWallWash(wash, template, size);
+                wash.sharedMaterial = spill;
+                wash.shadowCastingMode = ShadowCastingMode.Off;
+                wash.receiveShadows = false;
+                FitPlanarGlass(glass, frame, template, backing);
+            }
+        }
+
+        private static void FitVanityHardware(Transform station, Transform stem, Transform spout, Transform soap,
+            Mesh bend, Material chrome, Material steel, Material dark)
+        {
+            Vector3 deck = station.localPosition;
+            stem.localPosition = deck + Vector3.up * 0.09f;
+            stem.localScale = new Vector3(0.036f, 0.09f, 0.036f);
+            stem.GetComponent<MeshRenderer>().sharedMaterial = chrome;
+            spout.localPosition = deck + Vector3.up * 0.18f;
+            spout.localScale = Vector3.one;
+            spout.GetComponent<MeshFilter>().sharedMesh = bend;
+            spout.GetComponent<MeshRenderer>().sharedMaterial = chrome;
+            void Cylinder(string name, Vector3 at, float diameter, float height, Material mat) =>
+                VanityPart(station, name, PrimitiveType.Cylinder, at, new Vector3(diameter, height * 0.5f, diameter)).sharedMaterial = mat;
+            Cylinder("Deck flange", Vector3.up * 0.005f, 0.064f, 0.010f, steel);
+            Cylinder("Aerator collar", new Vector3(0f, 0.17f, -2f * FaucetRadius), 0.038f, 0.020f, steel);
+            Cylinder("Aerator insert", new Vector3(0f, 0.160f, -2f * FaucetRadius), 0.029f, 0.002f, dark);
+            var lever = VanityPart(station, "Mixer paddle", PrimitiveType.Cube, new Vector3(0.037f, 0.086f, 0),
+                new Vector3(0.070f, 0.012f, 0.024f));
+            lever.transform.localRotation = Quaternion.Euler(0, 0, 18f);
+            lever.sharedMaterial = steel;
+
+            // Reuse the original deck-mounted reservoir. The pump head has a working stroke gap.
+            Vector3 bottle = soap.localPosition - deck;
+            bottle.y = 0f;
+            soap.localPosition = deck + bottle + Vector3.up * 0.073f;
+            soap.localScale = new Vector3(0.070f, 0.073f, 0.070f);
+            soap.GetComponent<MeshRenderer>().sharedMaterial = chrome;
+            Cylinder("Pump collar", bottle + Vector3.up * 0.151f, 0.045f, 0.012f, steel);
+            Cylinder("Pump piston", bottle + Vector3.up * 0.171f, 0.016f, 0.032f, chrome);
+            VanityPart(station, "Soap pump head", PrimitiveType.Cube, bottle + new Vector3(0, 0.190f, -0.035f),
+                new Vector3(0.031f, 0.014f, 0.100f)).sharedMaterial = chrome;
+            Cylinder("Soap outlet", bottle + new Vector3(0, 0.180f, -0.076f), 0.014f, 0.012f, steel);
+        }
+
+        private const float FaucetRadius = 0.108f;
+
+        private static Mesh FaucetBend()
+        {
+            const int rings = 20, sides = 16, stride = sides + 1;
+            var vertices = new Vector3[(rings + 1) * stride];
+            var normals = new Vector3[vertices.Length];
+            var uv = new Vector2[vertices.Length];
+            var indices = new int[rings * sides * 6];
+            int t = 0;
+            for (int r = 0; r <= rings; r++)
+            {
+                float a = Mathf.PI * r / rings;
+                var radial = new Vector3(0, Mathf.Sin(a), Mathf.Cos(a));
+                Vector3 center = FaucetRadius * (radial - Vector3.forward);
+                for (int s = 0; s <= sides; s++)
+                {
+                    float phi = 2f * Mathf.PI * s / sides;
+                    int v = r * stride + s;
+                    normals[v] = Vector3.right * Mathf.Cos(phi) + radial * Mathf.Sin(phi);
+                    vertices[v] = center + normals[v] * 0.018f;
+                    uv[v] = new Vector2((float)s / sides, (float)r / rings);
+                    if (r == rings || s == sides) continue;
+                    indices[t++] = v; indices[t++] = v + stride; indices[t++] = v + 1;
+                    indices[t++] = v + 1; indices[t++] = v + stride; indices[t++] = v + stride + 1;
+                }
+            }
+            var mesh = new Mesh { name = "Vanity swan neck", vertices = vertices, normals = normals, uv = uv, triangles = indices };
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
+        private static Material MirrorWallWash(MeshRenderer anchor, Material unlit, Vector3 frameSize)
+        {
+            var mat = LocalFinish(anchor, unlit, "Vanity warm wall spill");
+            if (!mat.GetTexture("_BaseMap"))
+            {
+                // Distance in metres from the frame, including the corner arc. Fade to zero before
+                // the quad ends; additive blending keeps the stone veins and joints visible.
+                const int width = 96, height = 112;
+                var pixels = new Color32[width * height];
+                for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    float dx = Mathf.Abs((x + 0.5f) / width - 0.5f) * (frameSize.x + 0.30f) - frameSize.x * 0.5f;
+                    float dy = Mathf.Abs((y + 0.5f) / height - 0.5f) * (frameSize.y + 0.30f) - frameSize.y * 0.5f;
+                    float distance = new Vector2(Mathf.Max(0, dx), Mathf.Max(0, dy)).magnitude;
+                    float fade = Mathf.Clamp01(1f - distance / 0.145f);
+                    pixels[y * width + x] = new Color32(255, 255, 255, (byte)(255f * fade * fade));
+                }
+                var mask = new Texture2D(width, height, TextureFormat.RGBA32, true) { name = "Vanity spill falloff", wrapMode = TextureWrapMode.Clamp };
+                mask.SetPixels32(pixels);
+                mask.Apply();
+                mat.SetTexture("_BaseMap", mask);
+            }
+            mat.SetColor("_BaseColor", new Color(1f, 0.78f, 0.51f, 0.42f));
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 2f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.One);
+            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.Zero);
+            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            return mat;
+        }
+
+        private static void FitPlanarGlass(Transform glass, Transform frame, Material template, Material backing)
+        {
+            // Keep the sampled plane within 1 mm of the visible face at grazing angles.
+            Vector3 size = glass.localScale;
+            glass.localScale = new Vector3(size.x, size.y, 0.002f);
+            glass.localPosition = frame.localPosition - Vector3.forward * (frame.localScale.z * 0.5f + 0.003f);
+            var renderer = glass.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = backing;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            var planar = glass.GetComponent<PlanarMirrorReflection>() ?? glass.gameObject.AddComponent<PlanarMirrorReflection>();
+            planar.SetTemplateMaterial(template);
+            var settings = new SerializedObject(planar);
+            settings.FindProperty("clipPlaneOffset").floatValue = 0.003f;
+            settings.FindProperty("mirrorTint").colorValue = new Color(0.97f, 0.98f, 0.985f, 1f);
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ApplyPorcelainFinishes(Transform zone, Transform northWall)
+        {
+            var stone = DetailMaterial("WC_WallMarble");
+            var wall = LocalFinish(northWall.GetComponent<MeshRenderer>(), stone, "WC glazed wall slabs");
+            var floorRenderer = RequireStallPart(zone, "WC_FloorTile").GetComponent<MeshRenderer>();
+            var floor = LocalFinish(floorRenderer, stone, "WC honed floor slabs");
+            // Separate dielectric lobes: a narrow highlight on the wall glaze and a broad,
+            // low-contrast one on the slip-resistant floor. Never override kitchen tile.
+            wall.SetFloat("_Metallic", 0f);
+            wall.SetFloat("_Smoothness", 0.70f);
+            wall.SetFloat("_BumpScale", 0.22f);
+            floor.SetFloat("_Metallic", 0f);
+            floor.SetFloat("_Smoothness", 0.42f);
+            floor.SetFloat("_BumpScale", 0.34f);
+            floor.SetColor("_BaseColor", new Color(0.93f, 0.92f, 0.90f));
+            floor.SetTextureScale("_BaseMap", new Vector2(3.2f, 3.2f));
+            // URP/Lit samples the mask and normal with the same UVs as the stone.
+            var mask = wall.GetTexture("_MetallicGlossMap");
+            if (!mask) mask = TileJointMask();
+            foreach (var finish in new[] { floor, wall })
+            {
+                finish.SetTexture("_MetallicGlossMap", mask);
+                finish.EnableKeyword("_METALLICSPECGLOSSMAP");
+                finish.SetTexture("_OcclusionMap", mask);
+                finish.SetFloat("_OcclusionStrength", 0.38f);
+                finish.EnableKeyword("_OCCLUSIONMAP");
+            }
+            floorRenderer.sharedMaterial = floor;
+            foreach (string name in new[] { "WC_WallWest", "WC_WallNorth", "WC_WallSouth", "WC_WallEastTile_N", "WC_WallEastTile_S", "WC_PrivacyBaffle" })
+                RequireStallPart(zone, name).GetComponent<MeshRenderer>().sharedMaterial = wall;
+        }
+
+        private static float GroutCoverage(float edgeDistance)
+        {
+            // edgeDistance is measured within one slab, not over the entire texture repeat.
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.0022f, 0.0068f, edgeDistance));
+        }
+
+        private static Texture2D TileJointMask()
+        {
+            const int size = 256;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float v = (y + 0.5f) * 2f / size;
+                float row = Mathf.Repeat(v, 1f);
+                float offset = v >= 1f ? 0.5f : 0f;
+                for (int x = 0; x < size; x++)
+                {
+                    float col = Mathf.Repeat((x + 0.5f) * 2f / size + offset, 1f);
+                    float edge = Mathf.Min(Mathf.Min(col, 1f - col), Mathf.Min(row, 1f - row));
+                    float grout = GroutCoverage(edge);
+                    // Red stays zero (dielectric); green darkens the recess; alpha breaks the glaze.
+                    pixels[y * size + x] = new Color32(0, (byte)(255f - 115f * grout), 0, (byte)(255f - 187f * grout));
+                }
+            }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
+            {
+                name = "WC staggered grout finish", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            return texture;
         }
 
         // Both freshly constructed architecture and already-baked scenes use the same local anchors.
@@ -1349,7 +1532,6 @@ namespace HowToVibeCoder.Editor
             // 2x2 large-format architectural porcelain slabs per 1024px tile (crisp rectified grout!)
             const int slabsX = 2;
             const int slabsY = 2;
-            const float groutHalfWidth = 0.0044f; // ~4.5px crisp readable architectural rectified joint
 
             for (int y = 0; y < size; y++)
             {
@@ -1392,7 +1574,7 @@ namespace HowToVibeCoder.Editor
 
                     // Crisp rectified architectural grout joint (clean thin modern porcelain joint)
                     float edgeDist = Mathf.Min(distEdgeX, distEdgeY);
-                    float groutMask = 1f - Mathf.SmoothStep(groutHalfWidth * 0.50f, groutHalfWidth * 1.55f, edgeDist);
+                    float groutMask = GroutCoverage(edgeDist);
                     r = Mathf.Lerp(r, 0.66f, groutMask * 0.92f);
                     g = Mathf.Lerp(g, 0.65f, groutMask * 0.92f);
                     b = Mathf.Lerp(b, 0.63f, groutMask * 0.92f);
@@ -1856,23 +2038,6 @@ namespace HowToVibeCoder.Editor
                         rmr.sharedMaterial = rugWeaveMat;
                         EditorUtility.SetDirty(rmr);
                     }
-                }
-            }
-
-            // Ensure Restroom floor has subtle ceramic tile grain instead of blank white
-            var wcFloorMat = AssetDatabase.LoadAssetAtPath<Material>(PbrMatDir + "/PBR_FloorTile.mat");
-            var wcFloor = GameObject.Find("WC_FloorTile");
-            if (wcFloor != null && wcFloorMat != null)
-            {
-                wcFloorMat.SetTextureScale("_BaseMap", new Vector2(6f, 6f));
-                if (wcFloorMat.HasProperty("_BumpMap")) wcFloorMat.SetTextureScale("_BumpMap", new Vector2(6f, 6f));
-                if (wcFloorMat.HasProperty("_BumpScale")) wcFloorMat.SetFloat("_BumpScale", 0.65f);
-                EditorUtility.SetDirty(wcFloorMat);
-                var wmr = wcFloor.GetComponent<MeshRenderer>();
-                if (wmr != null)
-                {
-                    wmr.sharedMaterial = wcFloorMat;
-                    EditorUtility.SetDirty(wmr);
                 }
             }
 

@@ -446,17 +446,7 @@ namespace HowToVibeCoder.Editor
                 CreateBox(zone, $"SpineFlushLed_{i}", new Vector3(0f, 4.345f, lz), new Vector3(2.28f, 0.018f, 0.10f), mats["led"], false);
             }
 
-            // Subtle satin brass reveal trim along corridor baseboards, cleanly gapped at every doorway
-            // West corridor wall X = -3.92 (doorways at Z = 10, -1, -10)
-            BuildBaseboardSegment(zone, "SpineBase_W1", -3.92f, 11.4f, 17.8f, -1f, mats);
-            BuildBaseboardSegment(zone, "SpineBase_W2", -3.92f, 0.4f, 8.6f, -1f, mats);
-            BuildBaseboardSegment(zone, "SpineBase_W3", -3.92f, -8.6f, -2.4f, -1f, mats);
-            BuildBaseboardSegment(zone, "SpineBase_W4", -3.92f, -13.8f, -11.4f, -1f, mats);
-
-            // East corridor wall X = +3.92 (doorways at Z = 9, -3)
-            BuildBaseboardSegment(zone, "SpineBase_E1", 3.92f, 10.4f, 17.8f, 1f, mats);
-            BuildBaseboardSegment(zone, "SpineBase_E2", 3.92f, -1.6f, 7.6f, 1f, mats);
-            BuildBaseboardSegment(zone, "SpineBase_E3", 3.92f, -9.8f, -4.4f, 1f, mats);
+            ApplyCorridorSkirting(zone, mats["metal"], mats["brass"]);
 
             // Frosted privacy bands STRICTLY on solid glass panes (NEVER crossing doorways!)
             // East Meeting Room corridor glass X = +3.94 (door at Z = -3.0, width 2.5m -> clear Z in [-4.4, -1.6])
@@ -477,12 +467,47 @@ namespace HowToVibeCoder.Editor
             AddSign(zone, "Sign_Corridor_WC", "WC / САНУЗЕЛ", new Vector3(-3.88f, 2.85f, -10.0f), 270f, 1.55f, 0.24f, DarkSignSurface, DarkSignInk);
         }
 
-        private static void BuildBaseboardSegment(Transform parent, string name, float x, float zMin, float zMax, float side, Dictionary<string, Material> mats)
+        internal static void ApplyCorridorSkirting(Transform zone, Material brushedMetal, Material satinBrass)
         {
-            float len = zMax - zMin;
-            float cz = (zMin + zMax) * 0.5f;
-            CreateBox(parent, name, new Vector3(x, 0.05f, cz), new Vector3(0.04f, 0.10f, len), mats["metal"], false);
-            CreateBox(parent, name + "_Brass", new Vector3(x - side * 0.025f, 0.105f, cz), new Vector3(0.012f, 0.015f, len), mats["brass"], false);
+            void FitPart(string name, Vector3 position, Vector3 scale, float roll, Material material)
+            {
+                var part = zone.Find(name);
+                if (!part)
+                    part = CreateBox(zone, name, position, scale, material, false).transform;
+                part.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, 0f, roll));
+                part.localScale = scale;
+                part.GetComponent<MeshRenderer>().sharedMaterial = material;
+            }
+
+            void FitRun(string name, float side, float start, float end)
+            {
+                // Folded sheet panels stand just proud of the glazing shoes. Leave a toe shadow
+                // and 4 mm butt joints so the brushed grain reads at sheet scale, not wall scale.
+                const float joint = 0.004f;
+                float length = end - start;
+                int count = Mathf.CeilToInt(length / (2.4f + joint));
+                float pitch = length / count;
+                for (int i = 0; i < count; i++)
+                {
+                    string panel = i == 0 ? name : $"{name}_Sheet_{i}";
+                    FitPart(panel, new Vector3(side * 3.901f, 0.080f, start + (i + 0.5f) * pitch),
+                        new Vector3(0.036f, 0.132f, pitch - joint), -side * 3f, brushedMetal);
+                }
+
+                // A folded satin cap catches overhead light on its return rather than
+                // presenting a wide gold stripe to the player.
+                FitPart(name + "_Brass", new Vector3(side * 3.906f, 0.148f, (start + end) * 0.5f),
+                    new Vector3(0.042f, 0.005f, length), side * 8f, satinBrass);
+            }
+
+            // End each run before its door jamb; keep the glazing and WC thresholds clear.
+            FitRun("SpineBase_W1", -1f, 11.4f, 17.8f);
+            FitRun("SpineBase_W2", -1f, 0.4f, 8.6f);
+            FitRun("SpineBase_W3", -1f, -8.6f, -2.4f);
+            FitRun("SpineBase_W4", -1f, -13.8f, -11.4f);
+            FitRun("SpineBase_E1", 1f, 10.4f, 17.8f);
+            FitRun("SpineBase_E2", 1f, -1.6f, 7.6f);
+            FitRun("SpineBase_E3", 1f, -9.8f, -4.4f);
         }
 
         // =====================================================================
@@ -695,6 +720,7 @@ namespace HowToVibeCoder.Editor
             CreateBox(zone, "WC_HandDryer", new Vector3(-6.18f, 1.24f, -6.18f), new Vector3(0.28f, 0.34f, 0.18f), mats["stainless"], false);
             CreateBox(zone, "WC_HandDryerNozzle", new Vector3(-6.18f, 1.08f, -6.20f), new Vector3(0.14f, 0.04f, 0.08f), mats["metal"], false);
             SpawnGlb(zone, "Assets/Models/Environment/prop_trash_bin.glb", "WC_TrashBin", new Vector3(-6.18f, 0f, -6.38f), 0f, 0.95f, groundY: 0f);
+            Floor2StanleyBakeOverhaul.ApplyVanityFinishes(zone);
         }
 
         // =====================================================================
