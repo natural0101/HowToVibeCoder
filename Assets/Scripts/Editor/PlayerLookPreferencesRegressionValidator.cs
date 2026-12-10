@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,6 +24,15 @@ namespace HowToVibeCoder.Editor
         static bool Same(float a, float b) => float.IsNaN(a) && float.IsNaN(b) || a.Equals(b);
         static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         static bool Finite(Vector3 v) => Finite(v.x) && Finite(v.y) && Finite(v.z);
+        static float? ReadRaw(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetFloat(key) : (float?)null;
+        static void SetRaw(string key, float? value)
+        {
+            if (value.HasValue) PlayerPrefs.SetFloat(key, value.Value);
+            else PlayerPrefs.DeleteKey(key);
+        }
+        // PlayerPrefs returns the supplied fallback for a key stored with another type.
+        static bool CanRestoreFloat(string key) => !PlayerPrefs.HasKey(key) ||
+            Same(PlayerPrefs.GetFloat(key, -1f), PlayerPrefs.GetFloat(key, 1f));
         static void Check(bool good, string description)
         {
             if (!good) throw new InvalidOperationException(description);
@@ -37,8 +47,8 @@ namespace HowToVibeCoder.Editor
         static void Case(BatchPlayModeLoop loop, string name, float? fov, float? sensitivity, float expectFov, float expectSensitivity)
         {
             BatchPlayModeLoop.SilenceAudio();
-            if (fov.HasValue) PlayerPrefs.SetFloat("HTVC_FOV", fov.Value); else PlayerPrefs.DeleteKey("HTVC_FOV");
-            if (sensitivity.HasValue) PlayerPrefs.SetFloat("HTVC_MouseSens", sensitivity.Value); else PlayerPrefs.DeleteKey("HTVC_MouseSens");
+            SetRaw(PlayerLookPreferences.FovKey, fov);
+            SetRaw(PlayerLookPreferences.SensitivityKey, sensitivity);
             // Inactive assembly lets actual Awake discover the already-present Camera.
             var root = new GameObject("LookPreferencesFixture_" + name); root.SetActive(false);
             try
@@ -53,19 +63,36 @@ namespace HowToVibeCoder.Editor
                 Check(PlayerFPSController.Instance == controller, name + ": real Awake owns singleton");
                 Check(Same(controller.FieldOfView, expectFov) && Same(controller.MouseSensitivity, expectSensitivity), name + ": controller values");
                 Check(Same(camera.fieldOfView, expectFov), name + ": real Start applies camera FOV");
-                Check(PlayerPrefs.HasKey("HTVC_FOV") == fov.HasValue && (!fov.HasValue || Same(PlayerPrefs.GetFloat("HTVC_FOV"), fov.Value)), name + ": FOV preference unmodified");
-                Check(PlayerPrefs.HasKey("HTVC_MouseSens") == sensitivity.HasValue && (!sensitivity.HasValue || Same(PlayerPrefs.GetFloat("HTVC_MouseSens"), sensitivity.Value)), name + ": sensitivity preference unmodified");
-                // Reproduce navigation's west-facing camera and native SendMouseEvents corner ray.
-                root.transform.rotation = Quaternion.LookRotation(Vector3.left);
-                var centerRay = camera.ScreenPointToRay(camera.pixelRect.center);
-                Check(Vector3.Dot(centerRay.direction.normalized, camera.transform.forward) > .9999f,
-                    name + ": center screen ray follows camera forward");
+                // Saves and the lift reposition the same controller. A previous camera kick or
+                // roll must not survive the move or override the player's preferred FOV.
+                var destination = new Vector3(3f, .05f, 20f);
+                foreach (float savedPitch in new[] { -89f, 23f, 89f })
+                {
+                    camera.fieldOfView = 48f;
+                    camera.transform.localRotation = Quaternion.Euler(12f, 3f, 19f);
+                    controller.RestoreSavedPose(destination, 270f, savedPitch, controller.Health, controller.Stamina);
+                    float expectedPitch = Mathf.Clamp(savedPitch, -82f, 82f);
+                    var expectedRotation = Quaternion.Euler(expectedPitch, 270f, 0f);
+                    var centerRay = camera.ScreenPointToRay(camera.pixelRect.center);
+                    string pose = name + ": restore pitch " + savedPitch;
+                    Check(Vector3.Distance(root.transform.position, destination) < .001f
+                        && Mathf.Abs(Mathf.DeltaAngle(controller.CurrentYaw, 270f)) < .01f
+                        && Same(controller.CurrentPitch, expectedPitch), pose + " restores position and bounded look angles");
+                    Check(Vector3.Dot(centerRay.direction.normalized, expectedRotation * Vector3.forward) > .9999f
+                        && Vector3.Dot(camera.transform.up, expectedRotation * Vector3.up) > .9999f,
+                        pose + " restores aim and clears camera roll");
+                    Check(Same(camera.fieldOfView, expectFov) && Same(controller.FieldOfView, expectFov)
+                        && Same(controller.MouseSensitivity, expectSensitivity), pose + " preserves player look settings");
+                }
                 foreach (var point in new[] { Vector3.zero, new Vector3(320, 240, 0), new Vector3(639, 479, 0) })
                 {
                     var ray = camera.ScreenPointToRay(point);
                     Check(Finite(ray.origin) && Finite(ray.direction) && ray.direction.sqrMagnitude > .99f, name + ": finite screen ray at " + point);
                 }
                 loop.Frame();
+                Check(Nullable.Equals(ReadRaw(PlayerLookPreferences.FovKey), fov)
+                    && Nullable.Equals(ReadRaw(PlayerLookPreferences.SensitivityKey), sensitivity),
+                    name + ": spawning and restoring the pose do not rewrite look preferences");
                 Check(report.errors.Count == 0, name + ": no camera/runtime errors");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
@@ -77,11 +104,12 @@ namespace HowToVibeCoder.Editor
             await System.Threading.Tasks.Task.Yield();
             AudioListener.volume = 0f;
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
-            bool hadFov = PlayerPrefs.HasKey("HTVC_FOV"), hadSensitivity = PlayerPrefs.HasKey("HTVC_MouseSens");
-            float oldFov = PlayerPrefs.GetFloat("HTVC_FOV"), oldSensitivity = PlayerPrefs.GetFloat("HTVC_MouseSens");
+            float? oldFov = ReadRaw(PlayerLookPreferences.FovKey), oldSensitivity = ReadRaw(PlayerLookPreferences.SensitivityKey);
+            bool canRestore = CanRestoreFloat(PlayerLookPreferences.FovKey) && CanRestoreFloat(PlayerLookPreferences.SensitivityKey);
             Application.logMessageReceived += Log;
             try
             {
+                Check(canRestore, "Look preference keys can be restored without changing their type");
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 using (var loop = new BatchPlayModeLoop())
                 {
@@ -109,11 +137,14 @@ namespace HowToVibeCoder.Editor
             finally
             {
                 Application.logMessageReceived -= Log;
-                if (hadFov) PlayerPrefs.SetFloat("HTVC_FOV", oldFov); else PlayerPrefs.DeleteKey("HTVC_FOV");
-                if (hadSensitivity) PlayerPrefs.SetFloat("HTVC_MouseSens", oldSensitivity); else PlayerPrefs.DeleteKey("HTVC_MouseSens");
-                PlayerPrefs.Save();
-                report.prefsRestored = PlayerPrefs.HasKey("HTVC_FOV") == hadFov && PlayerPrefs.HasKey("HTVC_MouseSens") == hadSensitivity
-                    && (!hadFov || Same(PlayerPrefs.GetFloat("HTVC_FOV"), oldFov)) && (!hadSensitivity || Same(PlayerPrefs.GetFloat("HTVC_MouseSens"), oldSensitivity));
+                if (canRestore)
+                {
+                    SetRaw(PlayerLookPreferences.FovKey, oldFov);
+                    SetRaw(PlayerLookPreferences.SensitivityKey, oldSensitivity);
+                    PlayerPrefs.Save();
+                }
+                report.prefsRestored = !canRestore || (Nullable.Equals(ReadRaw(PlayerLookPreferences.FovKey), oldFov)
+                    && Nullable.Equals(ReadRaw(PlayerLookPreferences.SensitivityKey), oldSensitivity));
                 if (!report.prefsRestored) { report.status = "FAIL"; report.failure += "\nPreference restoration failed"; }
                 string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/player-look-preferences-regression.json"));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, JsonUtility.ToJson(report, true));
