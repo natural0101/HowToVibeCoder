@@ -48,16 +48,22 @@ namespace HowToVibeCoder.Floor2
         internal void Pose(float integrity, float charge, bool overexposed, float dt)
         {
             _recoil = Mathf.MoveTowards(_recoil, 0f, dt * 5f);
-            _exposure = Mathf.MoveTowards(_exposure, overexposed ? 1f : 0f, dt * 7f);
+            _exposure = Mathf.MoveTowards(_exposure, overexposed ? 1f : 0f, dt * (overexposed ? 16f : 8f));
             float pitch = 11f * (1f - integrity) - 16f * charge + 13f * _recoil;
             // Fold sideways under the ring light, independently of the forward firing tell.
             float roll = (1 - Index) * (1f - integrity) * 9f + (Index == 2 ? -16f : 16f) * _exposure;
             transform.localRotation = _restRotation * Quaternion.Euler(pitch, 0f, roll);
 
-            var emission = Color.Lerp(_restEmission * Mathf.Lerp(.4f, 1f, integrity),
-                new Color(.55f, 1.45f, 1.65f), _exposure);
-            emission = Color.Lerp(emission, new Color(2f, .52f, .13f), charge);
-            SetEmission(Color.Lerp(emission, Color.white * 1.6f, _recoil));
+            var emission = _restEmission * Mathf.Lerp(.28f, 1f, integrity);
+            if (charge > 0f)
+            {
+                // Identify the firing wing early, then brighten the screen just before the shot.
+                var warning = Color.Lerp(new Color(1.7f, .32f, .05f), new Color(2.4f, 1.15f, .24f),
+                    Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.65f, 1f, charge)));
+                emission = Color.Lerp(emission, warning, Mathf.Clamp01(charge * 5f));
+            }
+            emission = Color.Lerp(emission, new Color(.25f, 1.55f, 2f), _exposure);
+            SetEmission(Color.Lerp(emission, Color.white * 1.8f, _recoil * _recoil));
         }
 
         private void SetEmission(Color emission)
