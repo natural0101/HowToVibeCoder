@@ -21,9 +21,13 @@ namespace HowToVibeCoder.Floor4
         public event Action OnCompleted;
         public int AuditMask, EvidenceChoice;
         public const int TacticalPrepCost = 1200;
+        // BugFrogNPC roams a square extending 3.2 m on each axis. Keep the whole
+        // patch on uninterrupted ground, not just its centre clear of a reader.
         private static readonly Vector3[] FrogNests =
         {
-            new Vector3(-11f, 0f, 8f), new Vector3(11f, 0f, 6f), new Vector3(0f, 0f, -6f)
+            new Vector3(-19f, 0f, 4f),
+            new Vector3(16f, 0f, 18f),
+            new Vector3(-19f, 0f, -17.5f)
         };
         private float _frogSpawnTimer;
         private int _frogSpawnIndex;
@@ -130,10 +134,23 @@ namespace HowToVibeCoder.Floor4
             if (_frogs.Count >= EconomyProgressionConfig.GetMaxConcurrentFrogs()) return;
 
             _frogSpawnTimer = 6.5f;
-            var frog = new GameObject("F4_AuditFrog").AddComponent<BugFrogNPC>();
-            frog.Initialize(BugFrogTier.Hotfix8Dollar, FrogNests[_frogSpawnIndex]);
-            _frogSpawnIndex = (_frogSpawnIndex + 1) % FrogNests.Length;
-            _frogs.Add(frog);
+            for (int i = 0; i < FrogNests.Length; i++)
+            {
+                var nest = FrogNests[_frogSpawnIndex];
+                _frogSpawnIndex = (_frogSpawnIndex + 1) % FrogNests.Length;
+                // Initialize and every landing use y=.01, so elevated props are
+                // not valid ground. Also skip a nest occupied by another actor.
+                if (!Physics.Raycast(nest + Vector3.up * .15f, Vector3.down, out var ground,
+                        .20f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(ground.point.y - nest.y) > .02f)
+                    continue;
+                if (Physics.CheckBox(nest + Vector3.up * .80f, new Vector3(1.5f, .78f, 1.5f),
+                        Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+                var frog = new GameObject("F4_AuditFrog").AddComponent<BugFrogNPC>();
+                frog.Initialize(BugFrogTier.Hotfix8Dollar, nest);
+                _frogs.Add(frog);
+                break;
+            }
         }
         public bool TryBuyTacticalPrepPackage()
         {
