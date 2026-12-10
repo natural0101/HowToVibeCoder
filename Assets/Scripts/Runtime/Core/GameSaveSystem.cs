@@ -65,6 +65,7 @@ namespace HowToVibeCoder.Core
             public int HubDecorOwnedMask;
             public float StylePoints;
             public int MicroGrantsIssued;
+            [NonSerialized] public bool UseFloorEntrance, RecoveredFromBackup;
         }
 
         public static bool HasSaveFile()
@@ -81,6 +82,14 @@ namespace HowToVibeCoder.Core
             {
                 var player = PlayerFPSController.Instance;
                 var weapon = WeaponSystem.Instance;
+                var scene = gsm.gameObject.scene;
+                var floor2 = Floor2Director.Instance;
+                var upperFloor = CampaignProgress.Active;
+                // Never rotate a good save away for a half-initialized departure or arrival.
+                if (scene.name != SceneForFloor(gsm.CurrentFloor) ||
+                    !player || player.gameObject.scene != scene || !weapon || weapon.gameObject.scene != scene ||
+                    (gsm.CurrentFloor == 2 && (!floor2 || floor2.gameObject.scene != scene)) ||
+                    (gsm.CurrentFloor >= 3 && upperFloor == null)) return false;
                 var data = new SaveData
                 {
                     Version = CurrentVersion, SceneName = gsm.gameObject.scene.name, CurrentFloor = gsm.CurrentFloor,
@@ -94,19 +103,17 @@ namespace HowToVibeCoder.Core
                     CoffeeCharges = gsm.CoffeeCharges, BaitStock = gsm.BaitStock, Onboarding = (int)gsm.Onboarding,
                     ShinyCodersCaught = gsm.ShinyCodersCaught, StoryBeatsMask = gsm.StoryBeatsMask,
                     ShiftTimer = gsm.ShiftTimer, TechDebt = gsm.TechDebt, SecurityLevel = gsm.SecurityLevel, ProdStability = gsm.ProdStability,
-                    PlayerPos = player ? player.transform.position : PlayerFPSController.LobbyRespawn,
-                    PlayerYaw = player ? player.CurrentYaw : 84f, PlayerPitch = player ? player.CurrentPitch : 0f,
-                    PlayerHp = player ? player.Health : 100f, PlayerStamina = player ? player.Stamina : 100f,
-                    EquippedWeapon = weapon ? (int)weapon.SavedEquippedWeapon : (int)WeaponType.Belt,
-                    UziAmmo = weapon ? weapon.UziAmmo : 30, ShotgunAmmo = weapon ? weapon.SawedOffAmmo : 2,
-                    SolderingHeat = weapon ? weapon.SolderingHeat : 0f,
+                    PlayerPos = player.transform.position, PlayerYaw = player.CurrentYaw, PlayerPitch = player.CurrentPitch,
+                    PlayerHp = player.Health, PlayerStamina = player.Stamina,
+                    EquippedWeapon = (int)weapon.SavedEquippedWeapon, UziAmmo = weapon.UziAmmo,
+                    ShotgunAmmo = weapon.SawedOffAmmo, SolderingHeat = weapon.SolderingHeat,
                     Language = LocalizationDB.CurrentLanguage, LastTarotVerdict = gsm.LastTarotVerdict,
                     FreeWifiBaitActive = gsm.FreeWifiBaitActive, FreeWifiBaitTimer = gsm.FreeWifiBaitTimer,
                     ActiveBaitPosition = gsm.ActiveBaitPosition, Contracts = gsm.CaptureContracts(),
                     Boss = ElevatorBossController.Instance ? ElevatorBossController.Instance.CaptureState() : null,
                     Threats = FloorThreatDirector.Instance ? FloorThreatDirector.Instance.CaptureState() : null,
-                    Floor2 = Floor2Director.Instance ? Floor2Director.Instance.CaptureState() : null,
-                    UpperFloorProgress = CampaignProgress.Active?.CaptureProgressJson(),
+                    Floor2 = gsm.CurrentFloor == 2 ? floor2.CaptureState() : null,
+                    UpperFloorProgress = upperFloor?.CaptureProgressJson(),
                     WeaponProgressionJson = WeaponProgressionState.EnsureInstance().ToJson(false),
                     HubDecorOwnedMask = HubDecorProgression.Instance != null ? HubDecorProgression.Instance.OwnedMask : 0,
                     StylePoints = gsm.StylePoints,
@@ -165,6 +172,7 @@ namespace HowToVibeCoder.Core
                     && File.Exists(SavePath + ".bak"))
                 {
                     data = ReadCheckpoint(SavePath + ".bak");
+                    data.RecoveredFromBackup = true;
                     Debug.LogWarning($"[GameSaveSystem] Using backup checkpoint: {ex.Message}");
                 }
                 BeginLoad(data, false);
@@ -189,14 +197,35 @@ namespace HowToVibeCoder.Core
             JsonUtility.FromJsonOverwrite(json, data);
             if (data.Cash != cash || data.Version != ((int?)snapshot[nameof(SaveData.Version)] ?? 0))
                 throw new InvalidDataException("Checkpoint header did not deserialize correctly.");
+            // Either identifier can recover an older checkpoint, but two conflicting
+            // identifiers must never apply one department's progress to another.
+            var floorNumber = snapshot[nameof(SaveData.CurrentFloor)];
+            if (data.Version >= 4 && (floorNumber != null || string.IsNullOrEmpty(data.SceneName)))
+            {
+                string declaredScene = SceneForFloor(ReadCheckpointInt(snapshot, nameof(SaveData.CurrentFloor)));
+                if (declaredScene == null || (!string.IsNullOrEmpty(data.SceneName) && declaredScene != data.SceneName))
+                    throw new InvalidDataException("Checkpoint floor and scene do not match.");
+                data.SceneName = declaredScene;
+            }
             if (string.IsNullOrEmpty(data.SceneName))
                 data.SceneName = SceneForFloor(data.Version < 2 && data.CurrentFloor < 1 ? 1 : data.CurrentFloor);
             int floor = Array.IndexOf(FloorScenes, data.SceneName) + 1;
             if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
             if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) throw new InvalidDataException("Checkpoint scene is not in this build.");
             data.CurrentFloor = floor;
-            data.UpperFloorProgress = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.UpperFloorProgress)]);
-            data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)]);
+            var upperFloor = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.UpperFloorProgress)]);
+            if (data.Version >= 4)
+            {
+                var hr = snapshot[nameof(SaveData.Floor2)] as JObject;
+                if (floor == 2 && hr?[nameof(Floor2Director.Snapshot.CompletedNodes)]?.Type != JTokenType.Integer)
+                    throw new InvalidDataException("Missing HR checkpoint progress.");
+                if (floor >= 3 && upperFloor?[floor == 3 ? "CoolingMask" : "LaserMask"]?.Type != JTokenType.Integer)
+                    throw new InvalidDataException("Missing department checkpoint progress.");
+            }
+            data.UpperFloorProgress = upperFloor?.ToString(Formatting.None);
+            data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)])?.ToString(Formatting.None);
+            var pose = snapshot[nameof(SaveData.PlayerPos)] as JObject;
+            data.UseFloorEntrance = !IsCoordinate(pose?["x"]) || !IsCoordinate(pose?["y"]) || !IsCoordinate(pose?["z"]);
             if (data.Boss != null && !Enum.IsDefined(typeof(ElevatorBossState), data.Boss.State))
                 throw new InvalidDataException("Unknown checkpoint boss state.");
             if (data.Coders != null && Array.Exists(data.Coders, coder => coder == null))
@@ -216,12 +245,12 @@ namespace HowToVibeCoder.Core
 
         // These are JSON objects stored as strings. Validate before replacing the scene
         // so a broken inner snapshot uses the same backup path as a broken outer save.
-        private static string ReadEmbeddedSnapshot(JToken field)
+        private static JObject ReadEmbeddedSnapshot(JToken field)
         {
             if (field == null || field.Type == JTokenType.Null) return null;
             if (field.Type != JTokenType.String) throw new InvalidDataException("Expected a JSON string at " + field.Path);
             string json = (string)field;
-            return string.IsNullOrWhiteSpace(json) ? null : ReadSnapshotObject(json, isCheckpoint: false).ToString(Formatting.None);
+            return string.IsNullOrWhiteSpace(json) ? null : ReadSnapshotObject(json, isCheckpoint: false);
         }
 
         private static JObject ReadSnapshotObject(string json, bool isCheckpoint)
@@ -306,13 +335,17 @@ namespace HowToVibeCoder.Core
                 var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(_travelDeparture));
                 data.CurrentFloor = nextFloor; data.SceneName = scene;
                 data.Boss = null; data.Threats = null; data.Coders = null; data.Stations = null;
-                // Clear floor-specific contracts while carrying the cumulative shift income.
-                data.Contracts = new GameStateManager.ContractSaveState { TotalEarned = gsm.TotalEarned, EarnedAtAcceptance = gsm.TotalEarned };
+                // Desks and active contracts stay behind; the shift's income and grant clock do not.
+                data.Contracts = new GameStateManager.ContractSaveState
+                {
+                    TotalEarned = gsm.TotalEarned, EarnedAtAcceptance = gsm.TotalEarned,
+                    MicroGrantCooldown = _travelDeparture.Contracts?.MicroGrantCooldown ?? 0f
+                };
                 data.Floor2 = null; data.UpperFloorProgress = null;
                 data.ElevatorRepaired = false; data.SeatedCodersCount = 0;
                 data.FreeWifiBaitActive = false; data.FreeWifiBaitTimer = 0f;
                 data.SecurityLevel = data.TechDebt = 0f; data.ProdStability = 100f;
-                data.PlayerPos = new Vector3(0f, .05f, 20f); data.PlayerYaw = 180f; data.PlayerPitch = 0f;
+                data.UseFloorEntrance = true;
                 BeginLoad(data, true);
                 return true;
             }
@@ -359,7 +392,8 @@ namespace HowToVibeCoder.Core
             if (!string.IsNullOrEmpty(data.Language)) LocalizationDB.SetLanguage(data.Language);
             gsm.CurrentFloor = Mathf.Max(1, data.CurrentFloor);
             gsm.Cash = Mathf.Max(0, data.Cash);
-            gsm.OwnedWeaponsMask = data.OwnedWeaponsMask | (1 << (int)WeaponType.BareHands) | (1 << (int)WeaponType.Belt);
+            // Scene Start grants the tools required by this department (net, then soldering iron).
+            gsm.OwnedWeaponsMask |= data.OwnedWeaponsMask;
             gsm.OwnedUpgradesMask = data.UpgradesMask;
             CopyArray(data.WeaponSkinMasks, gsm.WeaponSkinMasks);
             CopyArray(data.EquippedWeaponSkins, gsm.EquippedWeaponSkins);
@@ -418,14 +452,15 @@ namespace HowToVibeCoder.Core
             if (player)
             {
                 Vector3 position = data.PlayerPos;
-                if (!Finite(position.x) || !Finite(position.y) || !Finite(position.z))
+                // Keep legal edge positions and the F1 basement. A broken pose belongs at
+                // the actual entrance, not clamped inside a perimeter wall or under a floor.
+                bool atEntrance = data.UseFloorEntrance || !Finite(position.x) || !Finite(position.y) || !Finite(position.z) ||
+                    Mathf.Abs(position.x) > 37.2f || Mathf.Abs(position.z) > 37.2f || position.y < -4f || position.y > 20f;
+                if (atEntrance)
                     position = CampaignProgress.Active?.RespawnPosition ?? (Floor2Director.Instance ? Floor2Director.Instance.EntryPosition : PlayerFPSController.LobbyRespawn);
-                // Ground hall and stairs are below Y=0; retain their real saved elevation.
-                position.x = Mathf.Clamp(position.x, -37f, 37f);
-                position.z = Mathf.Clamp(position.z, -37f, 37f);
-                position.y = Mathf.Clamp(position.y, -3.8f, 20f);
-                player.RestoreSavedPose(position, Finite(data.PlayerYaw) ? data.PlayerYaw : player.CurrentYaw,
-                    Finite(data.PlayerPitch) ? data.PlayerPitch : 0f,
+                float yaw = atEntrance ? (gsm.CurrentFloor == 1 ? 84f : 180f) : data.PlayerYaw;
+                player.RestoreSavedPose(position, Finite(yaw) ? yaw : player.CurrentYaw,
+                    !atEntrance && Finite(data.PlayerPitch) ? data.PlayerPitch : 0f,
                     Finite(data.PlayerHp) && data.PlayerHp > 0f ? data.PlayerHp : player.MaxHealth,
                     modern && Finite(data.PlayerStamina) ? data.PlayerStamina : player.MaxStamina);
             }
@@ -447,7 +482,9 @@ namespace HowToVibeCoder.Core
                 (gsm.CurrentFloor >= 3 && CampaignHud.Source != null && CampaignHud.Source.BossActive);
             StudioAudioSystem.Instance?.PlayMusic(bossActive
                 ? MusicTrack.BossFight : MusicTrack.Office90s);
-            gsm.RequestBanner(LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
+            gsm.RequestBanner(data.RecoveredFromBackup
+                ? LocalizationDB.T("Загружена резервная копия сохранения.", "Loaded the backup checkpoint.", "已加载备用存档。")
+                : LocalizationDB.T("Сохранение загружено.", "Save loaded."), 2.2f);
             if (commitArrival)
             {
                 if (SaveNow()) { _travelDeparture = null; OnTravelArrived?.Invoke(gsm.CurrentFloor); }
@@ -494,6 +531,7 @@ namespace HowToVibeCoder.Core
             typeof(HubDecorProgression).GetMethod("RebuildHubPropsIfReceptionPresent", flags)?.Invoke(decor, null);
         }
 
+        private static bool IsCoordinate(JToken token) => token?.Type == JTokenType.Float || token?.Type == JTokenType.Integer;
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static void CopyArray(int[] source, int[] destination)
         {
