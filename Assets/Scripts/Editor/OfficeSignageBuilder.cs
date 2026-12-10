@@ -4,6 +4,7 @@ using HowToVibeCoder.Core;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
@@ -96,6 +97,41 @@ namespace HowToVibeCoder.Editor
         {
             if (spacerDepth <= 0f) throw new ArgumentOutOfRangeException(nameof(spacerDepth));
             return Plate(parent, name, caption, face, rotation, width, height, surface, ink, spacerDepth);
+        }
+
+        internal static void FinishFloor1WallPlaques(Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name != "Floor1_Architecture" && root.name != "Floor1_Props_And_Stations" &&
+                    root.name != "HR_Veronika_SanctuaryArchitecture") continue;
+                foreach (var inscription in root.GetComponentsInChildren<TextMeshPro>(true))
+                {
+                    var sign = inscription.transform.parent;
+                    if (!sign || inscription.name != sign.name + "Inscription" ||
+                        sign.name == "HRNameplate" || sign.name == "ExitBlade") continue;
+                    var plate = sign.Find(sign.name + "SatinPlate");
+                    if (!plate) continue;
+
+                    // The bezel is 32 mm deep before scaling. Straddle its front face with
+                    // the existing slotted pin: 18 mm across, just 1.8 mm proud of the enamel.
+                    float faceZ = plate.localPosition.z - .016f * plate.localScale.z;
+                    // The stair landing's sign is narrowed in X, but its hardware is round.
+                    var signScale = sign.lossyScale;
+                    var pinScale = new Vector3(1.125f / signScale.x, 1.125f / signScale.y, .60f / signScale.z);
+                    foreach (Transform pin in sign)
+                    {
+                        if (pin.name != sign.name + "Fastener") continue;
+                        var center = pin.localPosition;
+                        var rotation = Quaternion.Euler(0f, 180f, 0f);
+                        if (Mathf.Approximately(center.z, faceZ) && pin.localRotation == rotation && pin.localScale == pinScale) continue;
+                        center.z = faceZ;
+                        pin.SetLocalPositionAndRotation(center, rotation);
+                        pin.localScale = pinScale;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(pin);
+                    }
+                }
+            }
         }
 
         static Material MountFinish(string relativePath)

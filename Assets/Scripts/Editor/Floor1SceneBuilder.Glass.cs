@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HowToVibeCoder.EnvironmentFX;
 using UnityEditor;
+using UnityEditor.Rendering.Universal.ShaderGUI;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -9,6 +10,41 @@ namespace HowToVibeCoder.Editor
 {
     public static partial class Floor1SceneBuilder
     {
+        internal static void ConfigureGlassSurface(Material material, Color tint, float smoothness, bool preserveSpecular)
+        {
+            if (!material) return;
+            if (material.GetColor("_BaseColor") == tint && Mathf.Approximately(material.GetFloat("_Smoothness"), smoothness)
+                && material.GetFloat("_Metallic") == 0f && material.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")
+                && material.IsKeywordEnabled("_ALPHAPREMULTIPLY_ON") == preserveSpecular
+                && !material.IsKeywordEnabled("_ENVIRONMENTREFLECTIONS_OFF") && !material.IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"))
+                return;
+            material.SetFloat("_Surface", (float)BaseShaderGUI.SurfaceType.Transparent);
+            material.SetFloat("_Blend", (float)BaseShaderGUI.BlendMode.Alpha);
+            material.SetFloat("_BlendModePreserveSpecular", preserveSpecular ? 1f : 0f);
+            material.SetFloat("_AlphaClip", 0f);
+            material.SetColor("_BaseColor", tint);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_SpecularHighlights", 1f);
+            material.SetFloat("_EnvironmentReflections", 1f);
+            material.SetColor("_EmissionColor", Color.black);
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+
+            // Use the Lit inspector's own blend, depth and shadow pass setup so a reimport
+            // cannot multiply an already-premultiplied face by its low opacity again.
+            BaseShaderGUI.SetMaterialKeywords(material, LitGUI.SetMaterialKeywords);
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+        }
+
+        internal static void ConfigurePaneOptics(Material face, Material edge)
+        {
+            // A low-iron face transmits the room head-on; bevels and broken edges carry
+            // the stronger green tint and a tighter highlight without tinting the view.
+            ConfigureGlassSurface(face, new Color(.36f, .52f, .50f, .085f), .77f, true);
+            ConfigureGlassSurface(edge, new Color(.22f, .57f, .48f, .46f), .88f, true);
+        }
+
         static void AddGlassPrivacyBands(Transform owner, Vector3 paneCenter, Vector3 paneSize, float centerAboveFloor, Material film)
         {
             var scale = owner.lossyScale;

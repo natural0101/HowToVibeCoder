@@ -24,6 +24,21 @@ namespace HowToVibeCoder.Editor
         private const string MaterialsDir = "Assets/Materials/Generated";
         private const string ProfilePath = "Assets/Settings/Floor1_PostProcessProfile.asset";
 
+        // Full rebuild and Sprint 2 both regenerate the signs and the same two accent lights.
+        // Ordinary scene saves should not reposition an artist's finished fixtures.
+        [InitializeOnLoadMethod]
+        private static void RegisterGeneratedFloorFinish()
+        {
+            EditorSceneManager.sceneSaving -= FinishGeneratedFloor;
+            EditorSceneManager.sceneSaving += FinishGeneratedFloor;
+        }
+
+        private static void FinishGeneratedFloor(Scene scene, string path)
+        {
+            if (path != ScenePath || Application.isPlaying) return;
+            FinishFloorDetails(scene);
+        }
+
         [MenuItem("HowToVibeCoder/Apply Floor 1 Visual Fixes (All Owner Bugs)")]
         public static void ApplyAll()
         {
@@ -134,7 +149,6 @@ namespace HowToVibeCoder.Editor
                 clearGlass = new Material(RuntimeModelLoader.UrpLitShader) { name = "LobbyEntranceClearGlass" };
                 AssetDatabase.CreateAsset(clearGlass, clearGlassPath);
             }
-            ConfigureClearGlassMaterial(clearGlass, new Color(0.18f, 0.27f, 0.40f, 0.14f), 0.94f, 0.12f);
             dict["clear_glass"] = clearGlass;
 
             var skyline = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/MoscowCitySkyline.mat");
@@ -145,34 +159,64 @@ namespace HowToVibeCoder.Editor
             return dict;
         }
 
-        private static void ConfigureClearGlassMaterial(Material mat, Color baseColor, float smoothness, float metallic)
+        private static void FinishFloorDetails(Scene scene)
         {
-            if (mat == null) return;
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.DisableKeyword("_ALPHATEST_ON");
-            mat.DisableKeyword("_EMISSION");
-            mat.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            mat.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            FinishGlass();
+            OfficeSignageBuilder.FinishFloor1WallPlaques(scene);
+            BalanceReceptionLights(scene);
+        }
 
-            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
-            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
-            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            if (mat.HasProperty("_SrcBlendAlpha")) mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
-            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
-            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
-            if (mat.HasProperty("_SpecularHighlights")) mat.SetFloat("_SpecularHighlights", 1f);
-            if (mat.HasProperty("_EnvironmentReflections")) mat.SetFloat("_EnvironmentReflections", 1f);
-            if (mat.HasProperty("_GlossyReflections")) mat.SetFloat("_GlossyReflections", 1f);
-            if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", Color.black);
-            mat.SetShaderPassEnabled("ShadowCaster", false);
-            mat.renderQueue = 3000;
-            EditorUtility.SetDirty(mat);
+        private static Material Glass(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/{name}.mat");
+
+        private static void FinishGlass()
+        {
+            Floor1SceneBuilder.ConfigurePaneOptics(Glass("Floor1_Glass_Architectural"), Glass("Floor1_Glass_CutEdge"));
+
+            // Fade the exterior reflections with opacity so the night skyline stays visible.
+            var streetTint = new Color(.16f, .24f, .32f, .08f);
+            Floor1SceneBuilder.ConfigureGlassSurface(Glass("StreetNightGlassBackdrop"), streetTint, .60f, false);
+            Floor1SceneBuilder.ConfigureGlassSurface(Glass("LobbyEntranceClearGlass"), streetTint, .60f, false);
+            Floor1SceneBuilder.ConfigureGlassSurface(Glass("CurtainGlass"), streetTint, .68f, false);
+            Floor1SceneBuilder.ConfigureGlassSurface(Glass("OfficeTransomGlass"), new Color(.22f, .36f, .38f, .12f), .71f, true);
+        }
+
+        private static void BalanceReceptionLights(Scene scene)
+        {
+            var roots = scene.GetRootGameObjects();
+            var boothRoot = Array.Find(roots, root => root.name == "HR_Veronika_TarotBooth");
+            var props = Array.Find(roots, root => root.name == "Floor1_Props_And_Stations");
+            if (!boothRoot || !props) return;
+            var booth = boothRoot.transform;
+            var fixtures = props.transform.Find("ArchitecturalAccentLights");
+            if (!fixtures) return;
+            var oldRig = Array.Find(roots, root => root.name == "Floor1_BrightOfficeLightRig");
+            var oldKey = oldRig ? oldRig.transform.Find("VeronikaFaceHeroKey") : null;
+            if (oldKey && oldKey.TryGetComponent<Light>(out var redundantKey)) redundantKey.enabled = false;
+            var subject = booth.Find("Veronika_AAA_Body");
+            var anchor = subject ? subject : booth.Find("VeronikaHeadPivot");
+            if (!anchor) return;
+            Vector3 face = anchor.position + booth.up * (subject ? 1.57f : .12f);
+
+            // Two existing fixtures, from opposite sides of the counter. Let the sconces
+            // carry the walnut backdrop rather than aiming a third beam straight at it.
+            Aim("Accent_VeronikaReceptionKey", new Vector3(1.15f, .90f, 1.78f), 2.4f, 3.8f, 3750f, 66f, 38f);
+            Aim("Accent_VeronikaBackdropWash", new Vector3(-1.30f, .55f, 1.48f), .68f, 3.2f, 4650f, 84f, 52f);
+
+            void Aim(string name, Vector3 offset, float intensity, float range, float kelvin, float outer, float inner)
+            {
+                var fixture = fixtures.Find(name);
+                if (!fixture || !fixture.TryGetComponent<Light>(out var light) || light.type != LightType.Point) return;
+                Vector3 position = face + booth.rotation * offset;
+                light.transform.SetPositionAndRotation(position, Quaternion.LookRotation(face - position, booth.up));
+                light.type = LightType.Spot;
+                light.spotAngle = outer;
+                light.innerSpotAngle = inner;
+                light.color = Color.white;
+                light.useColorTemperature = true;
+                light.colorTemperature = kelvin;
+                light.intensity = intensity;
+                light.range = range;
+            }
         }
 
         // =========================================================================
@@ -313,38 +357,6 @@ namespace HowToVibeCoder.Editor
         // =========================================================================
         private static void FixLobbyEntranceGlass(Dictionary<string, Material> mats)
         {
-            // Fix all architectural glass materials so none are murky/opaque
-            string[] glassMatNames =
-            {
-                "StreetNightGlassBackdrop.mat",
-                "CurtainGlass.mat",
-                "Floor1_Glass_Architectural.mat",
-                "OfficeTransomGlass.mat"
-            };
-            foreach (string fn in glassMatNames)
-            {
-                var mat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/{fn}");
-                if (mat == null) continue;
-                bool isArch = fn.Contains("Architectural");
-                Color col = isArch
-                    ? new Color(0.28f, 0.48f, 0.46f, 0.14f)
-                    : new Color(0.14f, 0.22f, 0.34f, 0.08f);
-                // Disable harsh mirror reflection of interior ceiling tiles on entrance glass
-                ConfigureClearGlassMaterial(mat, col, isArch ? 0.55f : 0.18f, 0.04f);
-                if (mat.HasProperty("_EnvironmentReflections")) mat.SetFloat("_EnvironmentReflections", isArch ? 0.4f : 0f);
-                if (mat.HasProperty("_GlossyReflections")) mat.SetFloat("_GlossyReflections", isArch ? 0.4f : 0f);
-                if (mat.HasProperty("_SpecularHighlights")) mat.SetFloat("_SpecularHighlights", isArch ? 0.5f : 0.15f);
-                EditorUtility.SetDirty(mat);
-            }
-            if (mats.TryGetValue("clear_glass", out var cgMat) && cgMat != null)
-            {
-                ConfigureClearGlassMaterial(cgMat, new Color(0.14f, 0.22f, 0.34f, 0.07f), 0.16f, 0.03f);
-                if (cgMat.HasProperty("_EnvironmentReflections")) cgMat.SetFloat("_EnvironmentReflections", 0f);
-                if (cgMat.HasProperty("_GlossyReflections")) cgMat.SetFloat("_GlossyReflections", 0f);
-                if (cgMat.HasProperty("_SpecularHighlights")) cgMat.SetFloat("_SpecularHighlights", 0.12f);
-                EditorUtility.SetDirty(cgMat);
-            }
-
             // Apply crisp 2K MoscowCitySkyline window facades to any blank cream/white HeroSkyline towers outside panoramic glass
             if (mats.TryGetValue("skyline", out var heroSkyWarm))
             {
@@ -868,22 +880,6 @@ namespace HowToVibeCoder.Editor
                     EditorUtility.SetDirty(l);
                     lightsBoosted++;
                 }
-                else if (nm == "Accent_VeronikaReceptionKey")
-                {
-                    l.intensity = 2.1f;
-                    l.range = 9.0f;
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
-                else if (nm == "Accent_VeronikaBackdropWash")
-                {
-                    l.intensity = 1.1f;
-                    l.range = 6.0f;
-                    l.color = calmOffice3600K;
-                    EditorUtility.SetDirty(l);
-                    lightsBoosted++;
-                }
                 else if (nm == "WingWorkstationKey")
                 {
                     l.intensity = 2.5f;
@@ -922,12 +918,6 @@ namespace HowToVibeCoder.Editor
             if (existingRig != null) UnityEngine.Object.DestroyImmediate(existingRig);
 
             var lightRig = new GameObject("Floor1_BrightOfficeLightRig").transform;
-            var faceSpot = CreateLight(lightRig, "VeronikaFaceHeroKey", new Vector3(0f, 2.35f, 12.10f), calmOffice3600K, 1.7f, 4.8f);
-            faceSpot.type = LightType.Spot;
-            faceSpot.spotAngle = 72f;
-            faceSpot.innerSpotAngle = 42f;
-            faceSpot.transform.LookAt(new Vector3(0f, 1.55f, 14.35f));
-
             var fillPositions = new (string name, Vector3 pos, float intensity, float range)[]
             {
                 ("OfficeFill_LobbyCarpet",    new Vector3(  0f, 4.4f,  9.2f), 2.4f, 18f),
@@ -1015,7 +1005,7 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            Debug.Log($"[Floor1VisualFixPatcher] 5. Boosted {lightsBoosted} lights + added {fillPositions.Length + 1} bright office fills; removed {coffeeRemoved} dup coffee + {vendingRemoved} clustered vending.");
+            Debug.Log($"[Floor1VisualFixPatcher] 5. Boosted {lightsBoosted} lights + added {fillPositions.Length} bright office fills; removed {coffeeRemoved} dup coffee + {vendingRemoved} clustered vending.");
         }
 
         // =========================================================================
