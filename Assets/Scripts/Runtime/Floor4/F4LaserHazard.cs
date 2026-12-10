@@ -14,11 +14,12 @@ namespace HowToVibeCoder.Floor4
 
         // A bank stays dark for 2.75s; the three staggered banks share a 1.75s crossing window.
         private const float WarningSeconds = 1.25f, LiveSeconds = 1.5f, SafeSeconds = 2.75f;
-        private const float NodeStagger = .5f, LiveWidth = .06f, HitInterval = .8f;
-        // All three beams of a node may touch the same capsule on the same frame.
-        private static readonly double[] NextNodeHit = new double[sizeof(int) * 8];
+        private const float NodeStagger = .5f, LiveWidth = .06f;
+        // A bank can hit once per red pulse, even if several beams touch the capsule.
+        private static readonly int[] LastNodeHitFrame = new int[sizeof(int) * 8];
         private static PlayerFPSController _damagePlayer;
         private static CharacterController _damageCapsule;
+        private int _lastWarningFrame;
         private float _cycle;
         private bool _armed;
 
@@ -40,10 +41,11 @@ namespace HowToVibeCoder.Floor4
             if (Line) Line.enabled = false;
         }
 
-        private void Update()
+        // Test contact after the player's movement and crouch updates for this frame.
+        private void LateUpdate()
         {
             var director = Floor4Director.Instance;
-            if (!director || Index < 0 || Index >= NextNodeHit.Length || (director.LaserMask & (1 << Index)) != 0 ||
+            if (!director || Index < 0 || Index >= LastNodeHitFrame.Length || (director.LaserMask & (1 << Index)) != 0 ||
                 !BeamStart || !BeamEnd || !Line)
             {
                 _armed = false;
@@ -77,6 +79,7 @@ namespace HowToVibeCoder.Floor4
             bool live = _cycle >= WarningSeconds;
             if (!live)
             {
+                _lastWarningFrame = Time.frameCount;
                 // Two amber pulses build in thickness; the live beam is wider and steady.
                 float progress = _cycle / WarningSeconds;
                 float pulse = .5f - .5f * Mathf.Cos(progress * 4f * Mathf.PI);
@@ -88,16 +91,17 @@ namespace HowToVibeCoder.Floor4
             Line.startWidth = Line.endWidth = LiveWidth;
             Line.startColor = Line.endColor = new Color(1f, .10f, .08f);
             var player = PlayerFPSController.Instance;
-            if (!player) return;
+            if (!player || player.IsDowned) return;
             if (_damagePlayer != player)
             {
-                System.Array.Clear(NextNodeHit, 0, NextNodeHit.Length);
+                System.Array.Clear(LastNodeHitFrame, 0, LastNodeHitFrame.Length);
                 _damagePlayer = player;
                 _damageCapsule = player.GetComponent<CharacterController>();
             }
-            if (Time.timeAsDouble < NextNodeHit[Index] || !_damageCapsule || !TouchesCapsule(start, end, _damageCapsule)) return;
+            if (LastNodeHitFrame[Index] > _lastWarningFrame || !_damageCapsule || !_damageCapsule.enabled ||
+                !TouchesCapsule(start, end, _damageCapsule)) return;
 
-            NextNodeHit[Index] = Time.timeAsDouble + HitInterval;
+            LastNodeHitFrame[Index] = Time.frameCount;
             player.TakeDamage(Damage, start);
         }
 

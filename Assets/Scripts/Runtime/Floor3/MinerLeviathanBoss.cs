@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Entities;
@@ -20,10 +21,11 @@ namespace HowToVibeCoder.Floor3
         public float MaxHealth = 6000f, Health = 6000f, Heat;
         public bool Active { get; private set; }
         public bool Defeated { get; private set; }
-        public bool CoreExposed => _frozen > 0;
+        public bool CoreExposed => Active && _frozen > 0f;
+        internal float RackWarmth => Active && !CoreExposed ? Mathf.InverseLerp(40f, VentHeat, Heat) : 0f;
         public int Phase => Health > MaxHealth * .66f ? 1 : Health > MaxHealth * .33f ? 2 : 3;
         public string Hint => CoreExposed ? LocalizationDB.T("БРОНЯ ЗАМЁРЗЛА! БЕЙ В СИНЕЕ ЯДРО!", "ARMOR FROZEN! STRIKE THE BLUE CORE!")
-            : Heat >= 75f ? LocalizationDB.T("КУЛЕРЫ КРАСНЫЕ! ОТКРОЙ КРИОКЛАПАН!", "FANS ARE RED! OPEN A CRYO VALVE!")
+            : Heat >= VentHeat ? LocalizationDB.T("КУЛЕРЫ КРАСНЫЕ! ОТКРОЙ КРИОКЛАПАН!", "FANS ARE RED! OPEN A CRYO VALVE!")
             : LocalizationDB.FormatT("ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.", "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.", Heat);
         private float _frozen, _intro, _attack = 2f, _windup;
         private int _attackIndex;
@@ -31,6 +33,9 @@ namespace HowToVibeCoder.Floor3
         private readonly AttackWindupCue[] _surgeLanes = { new(), new(), new(), new(), new() };
         private GameObject _attackWarning;
         private const float WindupSeconds = 1.15f, SweepRadius = 9f;
+        private const float VentHeat = 75f, CryoOpening = 11f, ThawWarning = 2f;
+        private readonly List<(Light light, Color restColor)> _rackLights = new();
+        private float _displayedRackWarmth;
         private Vector3 _center, _visualRest, _lockedAim, _surgeRight, _coverRest;
         private bool _initialized;
         private MaterialPropertyBlock _coreBlock;
@@ -43,6 +48,9 @@ namespace HowToVibeCoder.Floor3
         {
             if (_initialized) return;
             _initialized = true; _center = transform.position;
+            foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (light.gameObject.scene == gameObject.scene && light.name == "RackAisleFill")
+                    _rackLights.Add((light, light.color));
             if (VisualRoot) _visualRest = VisualRoot.localPosition;
             if (ShaftCover) _coverRest = ShaftCover.localPosition;
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 3.4f; c.radius = 1.15f; c.center = Vector3.up * 1.7f; }
@@ -89,9 +97,9 @@ namespace HowToVibeCoder.Floor3
             if (CoreRenderer)
             {
                 Color emission = CoreExposed ? new Color(.05f, 4f, 8f) : new Color(Heat * .06f, .05f, .01f);
-                // In the last two seconds of the opening the blue reactor starts to flicker.
-                if (CoreExposed && _frozen < 2f)
-                    emission *= .45f + .55f * Mathf.PingPong(_frozen * 3f, 1f);
+                // Fade steadily during thaw, but stay visibly blue until armor actually closes.
+                if (CoreExposed)
+                    emission *= Mathf.Lerp(.4f, 1f, Mathf.Clamp01(_frozen / ThawWarning));
                 // At close range the sweep boundary can be behind the player. The reactor
                 // also winds up on the boss itself; cyan stays exclusive to the frozen weak point.
                 if (!CoreExposed && _windup > 0f)
@@ -135,12 +143,21 @@ namespace HowToVibeCoder.Floor3
         }
         private void LateUpdate()
         {
+            SetRackWarmth(RackWarmth);
             if (!Active || Defeated || _windup <= 0f) return;
             float progress = 1f - _windup / WindupSeconds;
             if (_attackIndex % 2 == 0) _sweepCue.Radius(transform, SweepRadius, progress);
             else
                 for (int i = 0; i < SurgeCount; i++)
                     _surgeLanes[i].Aim(transform, SurgeOrigin, SurgeTarget(i), progress);
+        }
+        private void SetRackWarmth(float warmth)
+        {
+            if (Mathf.Approximately(warmth, _displayedRackWarmth)) return;
+            _displayedRackWarmth = warmth;
+            // Warm the spill from the racks without washing out their red throttle indicators.
+            foreach (var (light, restColor) in _rackLights)
+                if (light) light.color = Color.Lerp(restColor, new Color(1f, .48f, .22f), .55f * warmth);
         }
         private Vector3 SurgeOrigin => CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 2f;
         private int SurgeCount => 2 + Phase;
@@ -171,8 +188,10 @@ namespace HowToVibeCoder.Floor3
         }
         public bool VentCryo(Vector3 valvePosition)
         {
-            if (!Active || Defeated || _intro > 0 || Heat < 75f || CoreExposed) return false;
-            _frozen = 11f; Heat = 0; _windup = 0; _attack = 2.5f;
+            if (!Active || Defeated || _intro > 0 || Heat < VentHeat || CoreExposed) return false;
+            // Timing the valve to interrupt a telegraphed attack earns an extra windup's worth of hits.
+            _frozen = CryoOpening + (_windup > 0f ? WindupSeconds : 0f);
+            Heat = 0; _windup = 0; _attack = 2.5f;
             HideWindup();
             Vector3 core = CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 1.7f;
             VolumetricLightningVFX.SpawnArc(valvePosition + Vector3.up, core, .8f, .16f, 3);
@@ -242,6 +261,7 @@ namespace HowToVibeCoder.Floor3
         }
         private void OnDisable()
         {
+            SetRackWarmth(0f);
             _windup = 0f;
             HideWindup();
             ClearIntroBanner();

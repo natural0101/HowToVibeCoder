@@ -20,6 +20,7 @@ namespace HowToVibeCoder.Floor3
         private const float MistLead = .65f;
         private readonly AttackWindupCue _warning = new AttackWindupCue();
         private float _cableTime, _mistTime, _contactTime;
+        private float _baseMistRate, _mistWarmth;
         private bool _touching;
         private Vector3 _slide;
 
@@ -27,6 +28,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (!Area) Area = GetComponent<BoxCollider>();
             if (Area) Area.isTrigger = true;
+            if (Mist) _baseMistRate = Mist.emission.rateOverTimeMultiplier;
         }
 
         private void OnDisable() => ResetHazard();
@@ -34,6 +36,7 @@ namespace HowToVibeCoder.Floor3
         private void ResetHazard()
         {
             _warning.Hide();
+            SetMistWarmth(0f);
             if (Mist && Mist.isPlaying) Mist.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _cableTime = _mistTime = _contactTime = 0f;
             _touching = false;
@@ -63,7 +66,7 @@ namespace HowToVibeCoder.Floor3
             if (dt <= 0f) return;
             bool contact = !player.IsDowned && player.IsGrounded && Area.bounds.Contains(player.transform.position + Vector3.up * .15f);
             if (cable) TickCable(player, contact, dt);
-            else TickMist(player, contact, dt);
+            else TickMist(player, contact, dt, director.Boss ? director.Boss.RackWarmth : 0f);
         }
 
         private void TickCable(PlayerFPSController player, bool contact, float dt)
@@ -90,9 +93,18 @@ namespace HowToVibeCoder.Floor3
             if (contact && _contactTime >= ContactGrace) player.TakeDamage(9, transform.position);
         }
 
-        private void TickMist(PlayerFPSController player, bool contact, float dt)
+        private void SetMistWarmth(float warmth)
+        {
+            if (!Mist || Mathf.Approximately(warmth, _mistWarmth)) return;
+            _mistWarmth = warmth;
+            var emission = Mist.emission;
+            emission.rateOverTimeMultiplier = _baseMistRate * (1f + .5f * warmth);
+        }
+
+        private void TickMist(PlayerFPSController player, bool contact, float dt, float warmth)
         {
             if (!Mist) return;
+            SetMistWarmth(warmth);
             if (!Mist.isPlaying) Mist.Play();
             if (_mistTime < MistLead)
             {
