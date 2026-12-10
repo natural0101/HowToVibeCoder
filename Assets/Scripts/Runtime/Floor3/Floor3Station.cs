@@ -110,7 +110,7 @@ namespace HowToVibeCoder.Floor3
                     break;
                 case Floor3StationKind.GpuFuse: if (d.CollectFuse(Index)) RefreshConsumedState(); break;
                 case Floor3StationKind.PowerPanel: d.RepairPower(); break;
-                case Floor3StationKind.CryoValve: Vent(); break;
+                case Floor3StationKind.CryoValve: TryVent(d); break;
                 case Floor3StationKind.Coffee: 
                     if (d.BossActive) { GameStateManager.Instance.RequestBanner(LocalizationDB.T("Запас станции закрыт на время боя. Используй кофе, который уже взял.", "Station supplies are locked during combat. Use the coffee you already carry."), 3f); break; }
                     if (PlayerFPSController.Instance) PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth;
@@ -147,22 +147,21 @@ namespace HowToVibeCoder.Floor3
             return LocalizationDB.T("Питание штатное. Все три ветки охлаждения открыты.",
                 "Power nominal. All three coolant branches are open.", "供电正常。三个冷却支路均已开启。");
         }
-        private void Vent()
+        private bool TryVent(Floor3Director director)
         {
-            var director = Floor3Director.Instance;
-            if (!director || _cooldown > 0 || (uint)Index >= 3u) return;
-            if (!director.BossActive && !director.RegisterCooling(Index)) return;
+            if (!director.BossActive && !director.RegisterCooling(Index)) return false;
             _encounterVent = director.BossActive;
             if (_encounterVent || director.CoolingMask == 7) _ventStroke = 1f;
             bool froze = director.Boss && director.Boss.VentCryo(transform.position);
             _cooldown = froze ? 8f : 2f;
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("water_splash", .75f, .8f);
+            return true;
         }
-        public bool ApplyDamage(DamageInfo info) { if (Kind != Floor3StationKind.CryoValve) return false; Vent(); return true; }
+        public bool ApplyDamage(DamageInfo info) =>
+            Kind == Floor3StationKind.CryoValve && CanInteract() && TryVent(Floor3Director.Instance);
         public void Electrify(float duration)
         {
-            var director = Floor3Director.Instance;
-            if (Kind == Floor3StationKind.PowerPanel && director) director.RepairPower();
+            if (Kind == Floor3StationKind.PowerPanel && CanInteract()) Floor3Director.Instance.RepairPower();
         }
         public void RefreshConsumedState()
         {

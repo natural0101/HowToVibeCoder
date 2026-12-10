@@ -16,7 +16,7 @@ namespace HowToVibeCoder.Floor3
 
         public bool ApplyDamage(DamageInfo info)
         {
-            if (!Owner || !Owner.DamageCore(info)) return false;
+            if (!isActiveAndEnabled || !Owner || !Owner.DamageCore(info)) return false;
             _hitPulse = HitPulseDuration;
             return true;
         }

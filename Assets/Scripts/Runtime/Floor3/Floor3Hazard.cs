@@ -48,15 +48,17 @@ namespace HowToVibeCoder.Floor3
             var game = GameStateManager.Instance;
             var director = Floor3Director.Instance;
             var player = PlayerFPSController.Instance;
-            if (!game || game.CurrentScreen != GameScreen.Playing || !director || !player || !Area || !Area.enabled)
+            if (!game || !director || !player || !Area || !Area.enabled)
             {
                 ResetHazard();
                 return;
             }
 
+            // Pausing (including settings opened from pause) freezes the current warning and cooldown.
+            if (Time.timeScale == 0f) return;
             bool cable = Kind == Floor3HazardKind.LiveCable;
             bool active = cable ? !director.PowerOnline : (director.CoolingMask & (1 << BranchIndex)) != 0;
-            if (!active)
+            if (!active || game.CurrentScreen != GameScreen.Playing)
             {
                 ResetHazard();
                 return;
@@ -72,25 +74,25 @@ namespace HowToVibeCoder.Floor3
         private void TickCable(PlayerFPSController player, bool contact, float dt)
         {
             if (!ArcStart || !ArcEnd) return;
+            // Even repeated stalls must leave a visible charge frame and cannot consume the next rest.
+            dt = Mathf.Min(dt, CableCharge * .5f);
             _contactTime = contact && _touching ? _contactTime + dt : 0f;
             _touching = contact;
 
-            if (_cableTime < 0f)
-            {
-                _cableTime = Mathf.Min(0f, _cableTime + dt);
-                return;
-            }
+            _cableTime += dt;
+            if (_cableTime < 0f) return;
             if (_cableTime < CableCharge)
             {
                 _warning.Aim(transform, ArcStart.position, ArcEnd.position, _cableTime / CableCharge);
-                _cableTime += dt;
                 return;
             }
 
             _warning.Hide();
-            _cableTime = -CableRest;
+            // Keep the part of this frame after the pulse; otherwise every cycle drifts at low FPS.
+            float afterPulse = _cableTime - CableCharge;
+            _cableTime = afterPulse - CableRest;
             VolumetricLightningVFX.SpawnArc(ArcStart.position, ArcEnd.position, .25f, .07f, 2);
-            if (contact && _contactTime >= ContactGrace) player.TakeDamage(9, transform.position);
+            if (contact && _contactTime - afterPulse >= ContactGrace) player.TakeDamage(9, transform.position);
         }
 
         private void SetMistWarmth(float warmth)
