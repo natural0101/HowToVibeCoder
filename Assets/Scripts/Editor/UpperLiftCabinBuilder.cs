@@ -9,22 +9,40 @@ namespace HowToVibeCoder.Editor
     public static class UpperLiftCabinBuilder
     {
         const string Models="Assets/Models/Environment/";
+        const float PortalToCabinCenter = 4.5f;
+        internal const float LandingLeafHeight = 1.264f;
+        internal const float LandingLeafOffset = .105f;
+        internal const float LandingLeafHalfSpacing = .603f;
+
         public static GameObject Attach(GameObject portal)
         {
             if(!portal)throw new ArgumentNullException(nameof(portal));
+            var facade = portal.transform;
+            // The transition cabin and its colliders are authored in metres with vertical walls.
+            // Check the actual world axes: lossyScale alone cannot detect shear in a parent chain.
+            const float axisToleranceSquared = .000001f;
+            bool rigid = (facade.TransformVector(Vector3.right) - facade.right).sqrMagnitude <= axisToleranceSquared &&
+                         (facade.TransformVector(Vector3.up) - facade.up).sqrMagnitude <= axisToleranceSquared &&
+                         (facade.TransformVector(Vector3.forward) - facade.forward).sqrMagnitude <= axisToleranceSquared;
+            bool upright = (facade.up - Vector3.up).sqrMagnitude <= axisToleranceSquared;
+            if (!rigid || !upright)
+                throw new InvalidOperationException($"Lift facade '{portal.name}' must be upright and unscaled in world space.");
+
             var root=new GameObject("elevator_upper_cabin");
-            root.transform.SetParent(portal.transform.parent,false);
-            // A facade faces the hallway; the through-cabin extends 4.5m behind its origin.
-            root.transform.SetPositionAndRotation(portal.transform.position-portal.transform.forward*4.5f,
-                portal.transform.rotation*Quaternion.Euler(0,180,0));
+            root.transform.SetParent(facade.parent, false);
+            root.transform.localScale = facade.localScale;
+            root.transform.localRotation = facade.localRotation * Quaternion.Euler(0, 180, 0);
+            root.transform.position = facade.TransformPoint(Vector3.back * PortalToCabinCenter);
             var cabin=Model(root.transform,"elevator_cabin_interior",Vector3.zero);
             cabin.transform.localScale=new Vector3(1,1.24f,1);
             Model(root.transform,"elevator_cabin_upper_shell",Vector3.zero);
             foreach(int side in new[]{-1,1})
             {
-                var front=Model(root.transform,"elevator_door_leaf",new Vector3(side*.603f,1.264f,-4.605f),180);
+                var front = Model(root.transform, "elevator_door_leaf",
+                    new Vector3(side * LandingLeafHalfSpacing, LandingLeafHeight, -(PortalToCabinCenter + LandingLeafOffset)), 180);
                 Box(front.transform,"ClosedLandingDoorCollider",Vector3.zero,new Vector3(1.204f,2.496f,.103f));
-                var rear=Model(root.transform,"elevator_door_leaf",new Vector3(side*.603f,1.264f,4.5f));
+                var rear = Model(root.transform, "elevator_door_leaf",
+                    new Vector3(side * LandingLeafHalfSpacing, LandingLeafHeight, PortalToCabinCenter));
                 Box(rear.transform,"ClosedRearDoorCollider",Vector3.zero,new Vector3(1.204f,2.496f,.103f));
             }
             Model(root.transform,"prop_elevator_cabin_panel",new Vector3(1.52f,1.38f,-4.166f));

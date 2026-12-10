@@ -28,7 +28,7 @@ namespace HowToVibeCoder.Editor
                 scenePath: "Assets/Scenes/Floor1_Entropic.unity",
                 lightingSettingsPath: "Assets/Settings/Floor1_Stanley_LightingSettings.lighting",
                 rigName: "F1_Stanley_BakedLighting",
-                interiorBoundsExtent: 29f,
+                interiorBoundsExtent: 38f,
                 ambientSky: new Color32(118, 124, 136, 255),
                 ambientEq: new Color32(132, 126, 118, 255),
                 ambientGnd: new Color32(72, 68, 64, 255),
@@ -42,9 +42,10 @@ namespace HowToVibeCoder.Editor
                 },
                 probes: new[]
                 {
-                    ("RP_F1_Lobby",     new Vector3( 0.0f, 2.2f,  6.0f), new Vector3(24f, 8f, 24f)),
-                    ("RP_F1_EastWing",  new Vector3(14.0f, 2.2f,  1.0f), new Vector3(16f, 7f, 22f)),
-                    ("RP_F1_WestWing",  new Vector3(-14.0f,2.2f,  1.0f), new Vector3(16f, 7f, 22f)),
+                    // Room envelopes from Floor1_Layout; the northern arena retains its authored probe.
+                    ("RP_F1_Lobby",    new Vector3(0f, 2.2f, 6f),   new Vector3(-9.6f, 0f, 0.5f), new Vector3(9.6f, 11.2f, 20f)),
+                    ("RP_F1_EastWing", new Vector3(14f, 2.2f, 1f),  new Vector3(9.6f, 0f, -38f), new Vector3(38f, 11.2f, 20f)),
+                    ("RP_F1_WestWing", new Vector3(-14f, 2.2f, 1f), new Vector3(-38f, 0f, -38f), new Vector3(-9.6f, 11.2f, 20f)),
                 },
                 lpgMin: new Vector3(-20f, 0.7f, -14f),
                 lpgMax: new Vector3( 20f, 3.8f,  18f),
@@ -84,8 +85,8 @@ namespace HowToVibeCoder.Editor
                 },
                 probes: new[]
                 {
-                    ("RP_F3_North", new Vector3( 0.0f, 2.2f,  10.0f), new Vector3(28f, 6f, 22f)),
-                    ("RP_F3_South", new Vector3( 0.0f, 2.2f, -10.0f), new Vector3(28f, 6f, 22f)),
+                    ("RP_F3_North", new Vector3(0f, 2.2f, 10f),  new Vector3(-26f, 0f, -1f),  new Vector3(26f, 4.8f, 24f)),
+                    ("RP_F3_South", new Vector3(0f, 2.2f, -10f), new Vector3(-26f, 0f, -24f), new Vector3(26f, 4.8f, 1f)),
                 },
                 lpgMin: new Vector3(-18f, 0.65f, -20f),
                 lpgMax: new Vector3( 18f, 3.45f,  18f),
@@ -121,8 +122,11 @@ namespace HowToVibeCoder.Editor
                 },
                 probes: new[]
                 {
-                    ("RP_F4_Main",  new Vector3( 0.0f, 2.6f,   6.0f), new Vector3(28f, 8f, 24f)),
-                    ("RP_F4_Vault", new Vector3( 0.0f, 2.6f, -12.0f), new Vector3(28f, 8f, 20f)),
+                    ("RP_F4_Main",  new Vector3(0f, 2.6f, 6f),   new Vector3(-26f, 0f, -6f),  new Vector3(26f, 7.2f, 24f)),
+                    ("RP_F4_Vault", new Vector3(0f, 2.6f, -12f), new Vector3(-26f, 0f, -24f), new Vector3(26f, 7.2f, -2f)),
+                    // The polygraph and archives have their own lower soffits inside the hall.
+                    ("RP_F4_Polygraph", new Vector3(-18f, 1.8f, -7f),  new Vector3(-24f, 0f, -12f), new Vector3(-12f, 3.35f, -4f)),
+                    ("RP_F4_Archive",   new Vector3(19f, 1.8f, -12f), new Vector3(14f, 0f, -18f),  new Vector3(26f, 3.45f, -6f)),
                 },
                 lpgMin: new Vector3(-18f, 0.7f, -20f),
                 lpgMax: new Vector3( 18f, 5.5f,  18f),
@@ -145,13 +149,14 @@ namespace HowToVibeCoder.Editor
             Color32 ambientEq,
             Color32 ambientGnd,
             (string name, Vector3 pos, Vector2 size, Color col, float intensity, float range)[] areaLights,
-            (string name, Vector3 pos, Vector3 size)[] probes,
+            (string name, Vector3 capture, Vector3 min, Vector3 max)[] probes,
             Vector3 lpgMin,
             Vector3 lpgMax,
             Vector3 lpgStep,
             (string fileName, Vector3 pos, Vector3 aim, float fov)[] shots,
             bool disableExistingNonDirLights)
         {
+            AudioListener.volume = 0f;
             Debug.Log($"[MultiFloorStanley] === Starting Floor {floorNum} ({scenePath}) ===");
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
@@ -268,15 +273,7 @@ namespace HowToVibeCoder.Editor
 
             foreach (var p in probes)
             {
-                var pgo = new GameObject(p.name);
-                pgo.transform.SetParent(rig, false);
-                pgo.transform.position = p.pos;
-                var rp = pgo.AddComponent<ReflectionProbe>();
-                rp.mode = ReflectionProbeMode.Baked;
-                rp.boxProjection = true;
-                rp.size = p.size;
-                rp.resolution = 256;
-                rp.intensity = 0.85f;
+                StanleyBakeLighting.AddBoxProbe(rig, p.name, p.capture, p.min, p.max, 0.85f);
             }
 
             var lpgGo = new GameObject($"F{floorNum}_LightProbeGroup");
@@ -307,39 +304,7 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
 
             // 4. Progressive GPU Lightmap Bake
-            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(lightingSettingsPath);
-            if (settings == null)
-            {
-                settings = new LightingSettings();
-                AssetDatabase.CreateAsset(settings, lightingSettingsPath);
-            }
-            settings.bakedGI = true;
-            settings.realtimeGI = false;
-            settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
-            settings.lightmapResolution = 14f;
-            settings.lightmapMaxSize = 2048;
-            settings.lightmapPadding = 4;
-            settings.directSampleCount = 32;
-            settings.indirectSampleCount = 96;
-            settings.environmentSampleCount = 48;
-            settings.maxBounces = 2;
-            settings.ao = true;
-            settings.aoMaxDistance = 1.1f;
-            settings.aoExponentIndirect = 1.2f;
-            settings.aoExponentDirect = 0.5f;
-            settings.denoiserTypeDirect = LightingSettings.DenoiserType.Optix;
-            settings.denoiserTypeIndirect = LightingSettings.DenoiserType.Optix;
-            settings.denoiserTypeAO = LightingSettings.DenoiserType.Optix;
-            settings.filteringMode = LightingSettings.FilterMode.Auto;
-            settings.mixedBakeMode = MixedLightingMode.Subtractive;
-            EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
-
-            Lightmapping.lightingSettings = settings;
-            double t0 = EditorApplication.timeSinceStartup;
-            bool ok = Lightmapping.Bake();
-            double dt = EditorApplication.timeSinceStartup - t0;
-            Debug.Log($"[MultiFloorStanley] Floor {floorNum} Lightmapping.Bake(): ok={ok}, elapsed={dt:F1}s, lightmaps={LightmapSettings.lightmaps.Length}");
+            StanleyBakeLighting.BakeGpuLightmaps(lightingSettingsPath, floorNum);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -353,6 +318,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Repair Broken GLB Textures (Floors 2-4)")]
         public static void RepairFloors2To4GlbTextures()
         {
+            AudioListener.volume = 0f;
             string[] scenes =
             {
                 "Assets/Scenes/Floor2_HR.unity",

@@ -38,6 +38,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Floor 2 Stanley Parable GPU GI Bake")]
         public static void Run()
         {
+            AudioListener.volume = 0f;
             Debug.Log("[Floor2Stanley] Opening Floor2_HR.unity...");
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
@@ -74,7 +75,7 @@ namespace HowToVibeCoder.Editor
             EditorSceneManager.SaveScene(scene);
 
             // 6. Bake real Global Illumination with Progressive GPU Lightmapper
-            BakeProgressiveGpuLightmaps();
+            StanleyBakeLighting.BakeGpuLightmaps(LightingSettingsPath, 2);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -92,6 +93,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Floor 2 Detail Pass (No Lighting Bake)")]
         public static void ApplyDetailPass()
         {
+            AudioListener.volume = 0f;
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             PolishRoomDetails();
             if (!EditorSceneManager.SaveScene(scene))
@@ -2076,6 +2078,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Bake and Capture Living Corridor")]
         public static void BakeAndCaptureLivingCorridor()
         {
+            AudioListener.volume = 0f;
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             var pivot1 = GameObject.Find("WC_StallDoorPivot_1");
             var door1 = GameObject.Find("WC_StallDoor_1")?.GetComponent<Floor2StallDoor>();
@@ -2090,7 +2093,7 @@ namespace HowToVibeCoder.Editor
             ConfigureStaticGI();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            BakeProgressiveGpuLightmaps();
+            StanleyBakeLighting.BakeGpuLightmaps(LightingSettingsPath, 2);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -2101,6 +2104,7 @@ namespace HowToVibeCoder.Editor
         [MenuItem("Tools/HowToVibeCoder/Capture Living Corridor and Main")]
         public static void CaptureLivingCorridorAndMain()
         {
+            AudioListener.volume = 0f;
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             BuildLivingCorridorProps();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -2460,25 +2464,17 @@ namespace HowToVibeCoder.Editor
             }
 
             // --- 3. BAKED REFLECTION PROBES (INCLUDING DEDICATED RESTROOM MIRROR PROBE!) ---
-            var probeSpecs = new (string name, Vector3 pos, Vector3 size, int res)[]
+            // Capture from the aisle; project onto the room envelope, not a box centred on the camera.
+            // The two corridor volumes overlap only along the runner, between z=2 and z=4.
+            var probeSpecs = new (string name, Vector3 capture, Vector3 min, Vector3 max)[]
             {
-                ("RP_Corridor_S", new Vector3( 0.0f, 2.0f, -4.0f), new Vector3(26f, 5.0f, 20f), 256),
-                ("RP_Corridor_N", new Vector3( 0.0f, 2.0f, 10.0f), new Vector3(26f, 5.0f, 18f), 256),
-                ("RP_Kitchen",    new Vector3(18.0f, 2.0f, 13.5f), new Vector3(14f, 5.0f, 14f), 256),
-                ("RP_Restroom",   new Vector3(-8.5f, 1.8f, -9.8f), new Vector3( 8f, 4.8f,  8f), 256),
+                ("RP_Corridor_S", new Vector3(0f, 2f, -4f), new Vector3(-4f, 0f, -10f), new Vector3(4f, 4.4f, 4f)),
+                ("RP_Corridor_N", new Vector3(0f, 2f, 10f), new Vector3(-4f, 0f, 2f), new Vector3(4f, 4.4f, 18f)),
+                ("RP_Kitchen", new Vector3(18f, 2f, 13.5f), new Vector3(14f, 0f, 9.5f), new Vector3(24f, 4.4f, 18f)),
+                ("RP_Restroom", new Vector3(-8.5f, 1.8f, -9.8f), new Vector3(-12f, 0f, -14f), new Vector3(-4f, 4.33f, -6f)),
             };
             foreach (var p in probeSpecs)
-            {
-                var pgo = new GameObject(p.name);
-                pgo.transform.SetParent(rig, false);
-                pgo.transform.position = p.pos;
-                var rp = pgo.AddComponent<ReflectionProbe>();
-                rp.mode = ReflectionProbeMode.Baked;
-                rp.boxProjection = true;
-                rp.size = p.size;
-                rp.resolution = p.res;
-                rp.intensity = 0.80f;
-            }
+                StanleyBakeLighting.AddBoxProbe(rig, p.name, p.capture, p.min, p.max, 0.80f);
 
             // --- 4. LIGHT PROBE GROUP GRID (SO ALL GLB PROPS & CHARACTERS RECEIVE BAKED GI!) ---
             var lpgGo = new GameObject("F2_LightProbeGroup");
@@ -2521,50 +2517,10 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void BakeProgressiveGpuLightmaps()
-        {
-            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(LightingSettingsPath);
-            if (settings == null)
-            {
-                settings = new LightingSettings();
-                AssetDatabase.CreateAsset(settings, LightingSettingsPath);
-            }
-
-            settings.bakedGI = true;
-            settings.realtimeGI = false;
-            settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
-            settings.lightmapResolution = 18f;
-            settings.lightmapMaxSize = 2048;
-            settings.lightmapPadding = 4;
-            settings.directSampleCount = 32;
-            settings.indirectSampleCount = 192;
-            settings.environmentSampleCount = 64;
-            settings.maxBounces = 2;
-            settings.ao = false;
-            settings.aoMaxDistance = 0.25f;
-            settings.aoExponentIndirect = 0f;
-            settings.aoExponentDirect = 0f;
-            settings.denoiserTypeDirect = LightingSettings.DenoiserType.Optix;
-            settings.denoiserTypeIndirect = LightingSettings.DenoiserType.Optix;
-            settings.denoiserTypeAO = LightingSettings.DenoiserType.Optix;
-            settings.filteringMode = LightingSettings.FilterMode.Auto;
-            settings.mixedBakeMode = MixedLightingMode.Subtractive;
-            EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
-
-            Lightmapping.lightingSettings = settings;
-
-            Debug.Log("[Floor2Stanley] Starting Progressive GPU Lightmap Bake...");
-            double t0 = EditorApplication.timeSinceStartup;
-            bool ok = Lightmapping.Bake();
-            double dt = EditorApplication.timeSinceStartup - t0;
-            Debug.Log($"[Floor2Stanley] Lightmapping.Bake() finished: ok={ok}, elapsed={dt:F1}s, lightmaps={LightmapSettings.lightmaps.Length}");
-            if (!ok) throw new InvalidOperationException("Floor 2 GPU lightmap bake failed.");
-        }
-
         [MenuItem("Tools/HowToVibeCoder/Verify Floor 2 Pass")]
         public static void VerifyFloor2Pass()
         {
+            AudioListener.volume = 0f;
             var errors = new List<string>();
 
             // 1. Verify all 3 interactive flushable toilets exist, have colliders, prompt text, & working Interact() + cooldown
@@ -2764,6 +2720,68 @@ namespace HowToVibeCoder.Editor
             RenderTexture.ReleaseTemporary(rt);
             UnityEngine.Object.DestroyImmediate(pixels);
             for (int i = 0; i < probes.Length; i++) { if (probes[i] != null) probes[i].enabled = prevEnabled[i]; }
+        }
+    }
+
+    internal static class StanleyBakeLighting
+    {
+        internal static void AddBoxProbe(Transform rig, string name, Vector3 capture, Vector3 min, Vector3 max, float intensity)
+        {
+            var size = max - min;
+            var bounds = new Bounds(min + size * 0.5f, size);
+            if (size.x <= 0f || size.y <= 0f || size.z <= 0f || !bounds.Contains(capture))
+                throw new ArgumentException($"Reflection probe {name} needs a nonempty room containing its capture point.");
+
+            var probeObject = new GameObject(name);
+            probeObject.transform.SetParent(rig, false);
+            probeObject.transform.position = capture;
+            var probe = probeObject.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Baked;
+            probe.boxProjection = true;
+            probe.size = bounds.size;
+            probe.center = bounds.center - capture;
+            probe.resolution = 256;
+            probe.intensity = intensity;
+        }
+
+        internal static void BakeGpuLightmaps(string settingsPath, int floorNumber)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(settingsPath);
+            if (settings == null)
+            {
+                settings = new LightingSettings();
+                AssetDatabase.CreateAsset(settings, settingsPath);
+            }
+
+            // Match the sample budgets of the checked-in lighting profiles.
+            bool isFloor2 = floorNumber == 2;
+            settings.bakedGI = true;
+            settings.realtimeGI = false;
+            settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            settings.lightmapResolution = isFloor2 ? 18f : 14f;
+            settings.lightmapMaxSize = 2048;
+            settings.lightmapPadding = 4;
+            settings.directSampleCount = 32;
+            settings.indirectSampleCount = isFloor2 ? 256 : 128;
+            settings.environmentSampleCount = 64;
+            settings.maxBounces = 2;
+            settings.ao = !isFloor2;
+            settings.aoMaxDistance = isFloor2 ? 0.25f : 1.1f;
+            settings.aoExponentIndirect = isFloor2 ? 0f : 1.2f;
+            settings.aoExponentDirect = isFloor2 ? 0f : 0.5f;
+            settings.filteringMode = LightingSettings.FilterMode.Auto;
+            settings.mixedBakeMode = MixedLightingMode.Subtractive;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssetIfDirty(settings);
+            Lightmapping.lightingSettings = settings;
+
+            double start = EditorApplication.timeSinceStartup;
+            if (!Lightmapping.Bake())
+                throw new InvalidOperationException($"Floor {floorNumber}: GPU lightmap bake failed or was cancelled.");
+            var maps = LightmapSettings.lightmaps;
+            if (maps == null || maps.Length == 0 || !Array.Exists(maps, map => map != null && map.lightmapColor != null))
+                throw new InvalidOperationException($"Floor {floorNumber}: bake returned no colour lightmap.");
+            Debug.Log($"[Stanley] Floor {floorNumber}: baked {maps.Length} lightmaps in {EditorApplication.timeSinceStartup - start:F1}s.");
         }
     }
 }
