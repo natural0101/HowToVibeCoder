@@ -194,6 +194,8 @@ namespace HowToVibeCoder.Entities
         private float _fallbackBob;
         private bool _deskBonesCached;
         private Transform _deskLeftHand, _deskRightHand, _deskLeftFoot, _deskRightFoot;
+        private bool _wasSeated;
+        private DeskScreenReflection _wideReflection, _portraitReflection;
 
         // A typing burst, followed by a pause to read the monitor. Stagger neighbouring desks.
         private float DeskReviewWeight()
@@ -314,6 +316,7 @@ namespace HowToVibeCoder.Entities
         private void OnDisable()
         {
             _throwCue.Hide();
+            ClearDeskReflection();
             LocalizationDB.OnLanguageChanged -= HandleLanguageChanged;
         }
 
@@ -715,7 +718,14 @@ namespace HowToVibeCoder.Entities
         {
             OrientBadgeToCamera();
             var gsm = GameStateManager.Instance;
-            if (State == CoderAIState.SeatedAtDesk && _pelvisPivot == null && VisualRoot != null &&
+            bool seated = State == CoderAIState.SeatedAtDesk;
+            if (seated != _wasSeated)
+            {
+                _wasSeated = seated;
+                if (seated) BindDeskReflection(_hasNetworkSnapshot ? _netTargetPos : transform.position);
+                else ClearDeskReflection();
+            }
+            if (seated && _pelvisPivot == null && VisualRoot != null &&
                 gsm != null && gsm.CurrentFloor == 1 && gsm.CurrentScreen == GameScreen.Playing)
                 ApplyDeskPose();
             if (_attentionHead != null && gsm != null && gsm.CurrentScreen == GameScreen.Playing)
@@ -770,6 +780,30 @@ namespace HowToVibeCoder.Entities
             _distractionAngles = Vector3.Lerp(_distractionAngles, new Vector3(pitch, yaw, tilt),
                 1f - Mathf.Exp(-8f * Time.deltaTime));
             _attentionHead.rotation = transform.rotation * Quaternion.Euler(_distractionAngles) * _headFacingAtRest;
+        }
+
+        private void BindDeskReflection(Vector3 seat)
+        {
+            // Resolve once on seating (including saves and co-op), never while the coder is typing.
+            foreach (var station in FindObjectsByType<InteractableStation>(FindObjectsSortMode.None))
+            {
+                if (station.Kind != StationKind.GalleyWorkstation || station.gameObject.scene != gameObject.scene) continue;
+                Transform desk = station.transform;
+                Vector3 expectedSeat = desk.position + desk.forward * 1.05f;
+                if ((seat - expectedSeat).sqrMagnitude > .45f * .45f) continue;
+
+                _wideReflection = DeskScreenReflection.Attach(desk.Find("f1_monitor_38"), false);
+                _portraitReflection = DeskScreenReflection.Attach(desk.Find("f1_monitor_27_vert"), true);
+                return;
+            }
+        }
+
+        private void ClearDeskReflection()
+        {
+            _wasSeated = false;
+            if (_wideReflection) _wideReflection.Remove();
+            if (_portraitReflection) _portraitReflection.Remove();
+            _wideReflection = _portraitReflection = null;
         }
 
         private void ApplyDeskPose()
@@ -2326,6 +2360,8 @@ namespace HowToVibeCoder.Entities
         /// </summary>
         public void ApplyNetworkSnapshot(Vector3 pos, float yaw, CoderAIState state, float hp, bool isShiny)
         {
+            if (_wasSeated && state == CoderAIState.SeatedAtDesk && (_netTargetPos - pos).sqrMagnitude > .45f * .45f)
+                ClearDeskReflection();
             _hasNetworkSnapshot = true;
             _netTargetPos = pos;
             _netTargetYaw = yaw;
@@ -2630,6 +2666,7 @@ namespace HowToVibeCoder.Entities
 
         public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot)
         {
+            if (_wasSeated) ClearDeskReflection();
             IsThrown = false;
             ClearActiveClassBuffs();
             State = CoderAIState.SeatedAtDesk;
@@ -2646,6 +2683,63 @@ namespace HowToVibeCoder.Entities
             {
                 if (c != null) c.enabled = true;
             }
+        }
+    }
+
+    // The monitor holder sits on the walnut top. Keeping the pool on the holder also
+    // removes its light immediately when that particular screen is knocked off its desk.
+    internal sealed class DeskScreenReflection : MonoBehaviour
+    {
+        private MeshRenderer _pool;
+        private Mesh _surfaceMesh;
+
+        internal static DeskScreenReflection Attach(Transform monitor, bool portrait)
+        {
+            if (!monitor) return null;
+            var reflection = monitor.gameObject.AddComponent<DeskScreenReflection>();
+            var surface = new GameObject("Monitor reflection");
+            surface.transform.SetParent(monitor, false);
+            surface.transform.localPosition = new Vector3(0f, .003f, portrait ? -.108f : -.125f);
+            surface.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            surface.transform.localScale = new Vector3(portrait ? .46f : 1.14f, .46f, 1f);
+            // The falloff shader takes its RGBA from the vertices; do not rely on a
+            // primitive's missing color stream, or override the shared material per draw.
+            Color tint = portrait ? new Color(.64f, .97f, 1f, .08f) : new Color(.63f, .83f, 1f, .12f);
+            reflection._surfaceMesh = new Mesh
+            {
+                name = "Desk screen spill",
+                vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f),
+                    new Vector3(.5f, .5f), new Vector3(.5f, -.5f) },
+                uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
+                colors = new[] { tint, tint, tint, tint },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 }
+            };
+            reflection._surfaceMesh.UploadMeshData(true);
+            surface.AddComponent<MeshFilter>().sharedMesh = reflection._surfaceMesh;
+            var pool = surface.AddComponent<MeshRenderer>();
+            pool.sharedMaterial = BossOrdnance.Profile(1);
+            pool.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pool.receiveShadows = false;
+            reflection._pool = pool;
+            return reflection;
+        }
+
+        private void OnTransformParentChanged() => Remove();
+
+        internal void Remove()
+        {
+            if (_pool)
+            {
+                _pool.enabled = false;
+                Destroy(_pool.gameObject);
+                _pool = null;
+            }
+            Destroy(this);
+        }
+
+        private void OnDestroy()
+        {
+            if (_surfaceMesh) Destroy(_surfaceMesh);
         }
     }
 

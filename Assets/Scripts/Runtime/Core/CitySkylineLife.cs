@@ -36,6 +36,7 @@ namespace HowToVibeCoder.Core
             public Material Material;
             public int Emission;
             public float Phase;
+            public float Tempo;
             public float Gain;
         }
 
@@ -323,11 +324,12 @@ namespace HowToVibeCoder.Core
             float dt = Time.deltaTime;
             if (t >= _nextOfficeShimmer)
             {
-                _nextOfficeShimmer = t + .12f;
+                _nextOfficeShimmer = t + .2f;
                 foreach (var office in _officeLights)
                 {
-                    float shimmer = Mathf.Sin(t * .81f + office.Phase) * .045f
-                        + Mathf.Sin(t * 1.37f - office.Phase) * .022f;
+                    float clock = t * office.Tempo;
+                    float shimmer = Mathf.Sin(clock * .81f + office.Phase) * .045f
+                        + Mathf.Sin(clock * 1.37f - office.Phase) * .022f;
                     office.Material.SetColor(office.Emission, Color.white * (office.Gain * (1f + shimmer)));
                 }
             }
@@ -1432,10 +1434,14 @@ namespace HowToVibeCoder.Core
                     if (!original.HasProperty(map) || !original.HasProperty(emission)) continue;
 
                     Vector3 center = renderer.bounds.center;
-                    float seed = Mathf.Repeat(center.x * .231f + center.z * .173f, 1f);
-                    int variant = Mathf.Min(patterns.Length - 1, (int)(seed * patterns.Length));
                     float distance = new Vector2(center.x, center.z).magnitude;
                     int depth = Mathf.RoundToInt(3f * Mathf.InverseLerp(55f, 285f, distance));
+                    // Across the distant blocks the light crest follows a diagonal, not a random
+                    // pulse per tower. Reuse the four window-pattern slots as its phase bands.
+                    bool distant = depth > 0;
+                    float seed = distant ? Mathf.Repeat((center.x + .63f * center.z) / 180f, 1f)
+                        : Mathf.Repeat(center.x * .231f + center.z * .173f, 1f);
+                    int variant = Mathf.Min(patterns.Length - 1, (int)(seed * patterns.Length));
                     var key = (original, variant, depth);
                     if (!finishes.TryGetValue(key, out var occupied))
                     {
@@ -1447,8 +1453,9 @@ namespace HowToVibeCoder.Core
                         float gain = Mathf.Lerp(.95f, .52f, depth / 3f);
                         occupied.SetColor(emission, Color.white * gain);
                         finishes.Add(key, occupied);
+                        float phase = distant ? -(variant + .5f) / patterns.Length : seed;
                         _officeLights.Add(new OfficeLightGroup { Material = occupied, Emission = emission,
-                            Phase = seed * Mathf.PI * 2f, Gain = gain });
+                            Phase = phase * Mathf.PI * 2f, Tempo = distant ? .24f : 1f, Gain = gain });
                     }
                     slots[i] = occupied;
                     renderer.sharedMaterials = slots;
