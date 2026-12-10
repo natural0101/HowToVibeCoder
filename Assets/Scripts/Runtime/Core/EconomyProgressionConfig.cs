@@ -1,6 +1,7 @@
 using System;
 using HowToVibeCoder.Coop;
 using HowToVibeCoder.Entities;
+using HowToVibeCoder.Progression;
 using UnityEngine;
 
 namespace HowToVibeCoder.Core
@@ -56,7 +57,7 @@ namespace HowToVibeCoder.Core
     public static class EconomyProgressionConfig
     {
         // Weapon 10-level upgrade curve: round(80 * 1.45^(n-1), -1) -> $80 .. $2,270
-        public const int MaxWeaponLevel = 10;
+        public const int MaxWeaponLevel = WeaponProgressionState.MaxWeaponLevel;
         public const float WeaponUpgradeBaseCost = 80f;
         public const float WeaponUpgradeGrowth = 1.45f;
 
@@ -104,7 +105,6 @@ namespace HowToVibeCoder.Core
         private static readonly float[] SpawnScaleTable = { 1.00f, 1.55f, 2.10f };
         private static readonly float[] EnemyHpScaleTable = { 1.00f, 1.65f, 2.30f };
         private static readonly float[] TechDebtScaleTable = { 1.00f, 1.50f, 2.00f };
-        private static readonly float[] CashFlowScaleTable = { 1.00f, 1.70f, 2.40f };
         private static readonly int[] ConcurrentFrogsTable = { 3, 4, 5 };
         private static readonly int[] ActiveCodersTable = { 6, 8, 10 };
 
@@ -142,11 +142,12 @@ namespace HowToVibeCoder.Core
             return TechDebtScaleTable[idx];
         }
 
-        public static float GetCashFlowScale(int playerCount = -1)
-        {
-            int idx = Mathf.Clamp((playerCount > 0 ? playerCount : GetPlayerCount()) - 1, 0, 2);
-            return CashFlowScaleTable[idx];
-        }
+        // Shared gates and department rewards grow at the same rate as available encounters.
+        public static float GetCashFlowScale(int playerCount = -1) => GetSpawnScale(playerCount);
+
+        // Credit whole dollars from total earnings, independent of how payouts were batched.
+        public static int ComputePersonalQuota(int totalEarned) =>
+            (int)(Math.Max(0, totalEarned) * (double)PersonalQuotaShare);
 
         public static float GetPersonalWeaponPriceScale(int playerCount = -1) => 1.00f;
 
@@ -179,12 +180,8 @@ namespace HowToVibeCoder.Core
             };
         }
 
-        public static int GetWeaponUpgradeCost(int level)
-        {
-            int clamped = Mathf.Clamp(level, 1, MaxWeaponLevel);
-            float raw = WeaponUpgradeBaseCost * Mathf.Pow(WeaponUpgradeGrowth, clamped - 1);
-            return Mathf.RoundToInt(raw / 10f) * 10;
-        }
+        public static int GetWeaponUpgradeCost(int level) =>
+            WeaponProgressionState.CalculateLevelUpgradeCost(level);
 
         public static RarityEconomyDef GetRarityEconomy(VibeCoderRarity rarity)
         {
@@ -216,9 +213,8 @@ namespace HowToVibeCoder.Core
 
         public static int GetKeycardPrice(bool hasGuruAccessChip, int playerCount = -1)
         {
-            int basePrice = hasGuruAccessChip ? KeycardDiscountedPrice : KeycardBasePrice;
-            float scaled = basePrice * GetCashFlowScale(playerCount);
-            return Mathf.RoundToInt(scaled / 10f) * 10;
+            int fullPrice = Mathf.RoundToInt(KeycardBasePrice * GetCashFlowScale(playerCount) / 10f) * 10;
+            return hasGuruAccessChip ? fullPrice * KeycardDiscountedPrice / KeycardBasePrice : fullPrice;
         }
 
         public static int GetGuruSpawnCashThreshold(int playerCount = -1)
@@ -284,10 +280,14 @@ namespace HowToVibeCoder.Core
             return Mathf.Clamp(raw, 0, Mathf.Min(currentCash, KnockoutFineMax));
         }
 
-        public static int ComputeSoftWipeRemainingCash(int currentCash)
+        public static int ComputeSoftWipeRemainingCash(int currentCash) =>
+            ComputeSoftWipeRemainingCash(currentCash, SoftWipeRetainRatio);
+
+        public static int ComputeSoftWipeRemainingCash(int currentCash, float retention)
         {
-            if (currentCash <= 0) return 0;
-            return Mathf.RoundToInt(currentCash * SoftWipeRetainRatio);
+            if (currentCash <= 0 || retention <= 0f) return 0;
+            if (retention >= 1f) return currentCash;
+            return Mathf.RoundToInt(currentCash * retention);
         }
     }
 }
