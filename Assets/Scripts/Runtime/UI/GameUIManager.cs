@@ -3686,7 +3686,7 @@ namespace HowToVibeCoder.UI
                 var tierBox = CreateBox(cardGo.transform, "TierTag", new Vector2(10f, -10f), new Vector2(190f, 26f),
                     Vector2.up, Vector2.up, Vector2.up, oc.TierBadgeColor);
                 tierBox.GetComponent<Image>().raycastTarget = false;
-                CreateIndieText(tierBox.transform, "TierLbl", oc.LocalizedTierLabel, 13, IndieInk,
+                CreateIndieText(tierBox.transform, "TierLbl", oc.LocalizedTierLabel, 13, IndieCream,
                     Vector2.zero, new Vector2(182f, 22f), TextAnchor.MiddleCenter,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), heavy: true);
 
@@ -3833,8 +3833,8 @@ namespace HowToVibeCoder.UI
                 26, IndieCream, new Vector2(24f, -22f), new Vector2(832f, 40f), TextAnchor.MiddleLeft, heavy: true);
 
             string summaryLines = LocalizationDB.FormatT(
-                "Экипировано бейджей: {0} / {1}\nУтилизировано в шредере: {2} шт. (+${3})\n\nМножитель наград KPI: ×{4:0.00}\nДавление СБ: ×{5:0.00}   •   Темп Техдолга: ×{6:0.00}\nУдержание при вайпе: {7:0}%\nЗолотые скины: {8}\n\nКупоны автомата 777: {9}",
-                "Equipped Badges: {0} / {1}\nBadges Shredded: {2} (+${3})\n\nKPI Reward Multiplier: ×{4:0.00}\nSB Pressure: ×{5:0.00}   •   Tech Debt Rate: ×{6:0.00}\nSoft-Wipe Cash Retention: {7:0}%\nGolden Skins Eligible: {8}\n\n777 Slot Coupons: {9}",
+                "Экипировано бейджей: {0} / {1}\nУтилизировано в шредере: {2} шт. (+${3})\n\nМножитель наград KPI: ×{4:0.00}\nДавление СБ: ×{5:0.00}  |  Темп Техдолга: ×{6:0.00}\nУдержание при вайпе: {7:0}%\nЗолотые скины: {8}\n\nКупоны автомата 777: {9}",
+                "Equipped Badges: {0} / {1}\nBadges Shredded: {2} (+${3})\n\nKPI Reward Multiplier: ×{4:0.00}\nSEC Pressure: ×{5:0.00}  |  Tech Debt Rate: ×{6:0.00}\nSoft-Wipe Cash Retention: {7:0}%\nGolden Skins Eligible: {8}\n\n777 Slot Coupons: {9}",
                 prog.EquippedBadgeIds.Count, WeaponProgressionState.MaxEquippedBadges,
                 prog.TotalBadgesShredded, prog.TotalShredCashEarned,
                 passive.RewardMultiplier, passive.SecurityMultiplier, passive.TechDebtMultiplier,
@@ -4579,13 +4579,13 @@ namespace HowToVibeCoder.UI
                 LocalizationDB.T("СЕВЕРНЫЙ ЛИФТ", "NORTH ELEVATOR", "北翼电梯"),
                 24, ColSepiaInk, new Vector2(285f, -104f), new Vector2(313f, 66f), TextAnchor.MiddleCenter, heavy: true);
 
-            // Clean [ESC] Back sticker button so player is NEVER trapped
+            // Center the back sticker inside the junction box art's upper-right readout.
             CreateIndieStickerButton(box.transform, "BtnSolderBack",
                 LocalizationDB.T("ESC  НАЗАД", "ESC  BACK", "ESC  返回"),
                 "indie_btn_crimson.png", new Vector4(28, 36, 32, 28), IndieWhite,
-                new Vector2(1042f, -24f), new Vector2(204f, 54f),
+                new Vector2(880f, -138f), new Vector2(204f, 54f),
                 () => GameStateManager.Instance?.SetScreen(GameScreen.Playing),
-                fontSize: 18, tiltDeg: 1.2f, align: TextAnchor.MiddleCenter);
+                fontSize: 18, align: TextAnchor.MiddleCenter);
 
             _solderStatusText = CreateIndieText(box.transform, "SolderStatus",
                 LocalizationDB.T("Припаяй все 4 контакта (клик или клавиши 1–4).", "Solder all 4 pins (click or keys 1–4).", "焊接全部 4 个触点（点击或按 1–4）。"),
@@ -4910,7 +4910,7 @@ namespace HowToVibeCoder.UI
 
             CreateText(paper.transform, "SignOff",
                 LocalizationDB.T("УВИДИМСЯ НА ВТОРОМ ЭТАЖЕ, КОММЕРС...", "SEE YOU ON FLOOR TWO, FOUNDER..."),
-                20, ColSepiaInk, new Vector2(-84f, 54f), new Vector2(590,56), TextAnchor.MiddleRight, true, anchorBottomRight: true);
+                16, ColSepiaInk, new Vector2(-112f, 54f), new Vector2(520f, 56f), TextAnchor.MiddleRight, true, anchorBottomRight: true);
 
             var left = new Vector2(0f, 0.5f);
             var tabs = CreateBox(folder.transform, "DossierTabs", new Vector2(-8f, 52f), new Vector2(226f, 400f),
@@ -5821,9 +5821,9 @@ namespace HowToVibeCoder.UI
 
             var controlsHint = CreateIndieText(card.transform, "LobbyControlsHint",
                 LocalizationDB.T(
-                    "V — Голос  •  E — Поднять напарника  •  R — Нести\nF — Бросить кадра  •  F1–F4 — Эмоции 90-х",
-                    "V — Voice  •  E — Revive Teammate  •  R — Carry\nF — Throw Coder  •  F1–F4 — 90s Emotes",
-                    "V — 语音  •  E — 扶起队友  •  R — 扛起\nF — 投掷程序员  •  F1–F4 — 90年代动作"),
+                    "V — Голос  |  E — Поднять напарника  |  R — Нести\nF — Бросить кадра  |  F1–F4 — Эмоции 90-х",
+                    "V — Voice  |  E — Revive Teammate  |  R — Carry\nF — Throw Coder  |  F1–F4 — 90s Emotes",
+                    "V — 语音  |  E — 扶起队友  |  R — 扛起\nF — 投掷程序员  |  F1–F4 — 90年代动作"),
                 17, IndieMuted, new Vector2(320f, -604f), new Vector2(424f, 64f), TextAnchor.MiddleCenter, heavy: false);
             FitLabelWithinCell(controlsHint, 15);
             controlsHint.lineSpacing = 1.18f;
