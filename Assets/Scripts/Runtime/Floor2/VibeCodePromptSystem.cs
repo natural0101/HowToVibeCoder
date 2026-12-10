@@ -6,6 +6,7 @@ using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace HowToVibeCoder.Floor2
@@ -118,6 +119,16 @@ namespace HowToVibeCoder.Floor2
             _origDoorScales.Clear();
         }
 
+        private void OnDestroy()
+        {
+            // Only the Sprite.Create wrappers belong to this UI, not the shared textures.
+            foreach (var sprite in _indieSprites.Values)
+            {
+                if (Application.isPlaying) Destroy(sprite);
+                else DestroyImmediate(sprite);
+            }
+        }
+
         private void Start()
         {
             BuildUi();
@@ -189,14 +200,22 @@ namespace HowToVibeCoder.Floor2
 
         public void SetMenuOpen(bool open)
         {
+            if (open && !isActiveAndEnabled) return;
             if (open && _menuRoot == null) BuildUi();
             bool wasOpen = _menuOpen;
             _menuOpen = open;
-            if (!open && wasOpen) ClosedFrame = Time.frameCount;
+            if (!open && wasOpen)
+            {
+                ClosedFrame = Time.frameCount;
+                var events = EventSystem.current;
+                var selected = events != null ? events.currentSelectedGameObject : null;
+                if (selected != null && _menuRoot != null && selected.transform.IsChildOf(_menuRoot.transform))
+                    events.SetSelectedGameObject(null);
+            }
             if (_menuRoot != null) _menuRoot.SetActive(open);
             var gsm = GameStateManager.Instance;
             bool playing = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
-            if (_hudChipRoot != null) _hudChipRoot.SetActive(playing && !open);
+            if (_hudChipRoot != null) _hudChipRoot.SetActive(isActiveAndEnabled && playing && !open);
 
             if (open)
             {

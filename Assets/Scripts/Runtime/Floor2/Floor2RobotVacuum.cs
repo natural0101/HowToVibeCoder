@@ -56,6 +56,8 @@ namespace HowToVibeCoder.Floor2
         private float _avoidTurnCooldown;
         private float _nextScrapeSparkTime;
         private float _backupTimer;
+        private Vector3 _progressAnchor;
+        private float _stallTime;
         private float _kickRecoverTimer;
         private float _bumpChirpTimer;
         private float _ledAlertTimer;
@@ -102,6 +104,7 @@ namespace HowToVibeCoder.Floor2
 
             _targetYaw = transform.eulerAngles.y;
             _passDirection = transform.forward.z >= 0f ? 1 : -1;
+            _progressAnchor = _rb.position;
             ApplyLedVisual(PatrolLedColor, 1.35f);
         }
 
@@ -180,9 +183,12 @@ namespace HowToVibeCoder.Floor2
             if (_kickRecoverTimer > 0f)
             {
                 _kickRecoverTimer = Mathf.Max(0f, _kickRecoverTimer - dt);
+                _progressAnchor = _rb.position;
+                _stallTime = 0f;
                 return;
             }
 
+            RecoverIfStalled(dt);
             if (_backupTimer > 0f)
             {
                 _backupTimer = Mathf.Max(0f, _backupTimer - dt);
@@ -198,6 +204,31 @@ namespace HowToVibeCoder.Floor2
             RotateTowardTargetYaw(dt, 1f);
             _rb.WakeUp();
             SteerHorizontalVelocity(transform.forward * (cruiseSpeed * clearThrottle * turnThrottle), dt, 6.5f);
+        }
+
+        private void RecoverIfStalled(float dt)
+        {
+            // A low obstacle can hold the hull below the probes without another collision-enter event.
+            Vector3 travel = _rb.position - _progressAnchor;
+            travel.y = 0f;
+            float minTravel = Mathf.Min(0.1f, cruiseSpeed * 0.25f);
+            if (cruiseSpeed <= 0f || travel.sqrMagnitude >= minTravel * minTravel)
+            {
+                _progressAnchor = _rb.position;
+                _stallTime = 0f;
+                return;
+            }
+
+            _stallTime += dt;
+            float turnTime = 180f / Mathf.Max(1f, turnSpeedDeg);
+            if (_stallTime < turnTime + 1f) return;
+
+            _stallTime = 0f;
+            _passDirection = -_passDirection;
+            _targetYaw = _rb.rotation.eulerAngles.y + 180f;
+            _avoidTurnCooldown = turnTime + 0.8f;
+            _backupTimer = 0.22f;
+            TriggerLedAlert(AvoidLedColor, 0.5f);
         }
 
         private float EvaluateCorridorBoundsAndSensors()
