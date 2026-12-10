@@ -94,6 +94,10 @@ namespace HowToVibeCoder.Floor2
         private readonly List<CoffeeBarrageState> _activeCoffee = new();
         private readonly List<FloatingPropState> _activeFloaters = new();
         private readonly Dictionary<Transform, Vector3> _origDoorScales = new();
+        // A prompt can affect four props at once. The laptop has its own focus cue.
+        private readonly TargetScan[] _resultScans = new TargetScan[4];
+        private TargetScan _terminalScan;
+        private bool _terminalFocused;
 
         public bool IsMenuOpen => _menuOpen;
         public static bool IsModalOpen => Instance != null && (Instance.IsMenuOpen ||
@@ -108,13 +112,30 @@ namespace HowToVibeCoder.Floor2
 
         // While the laptop is idle, Q belongs to the weapon system.
         private void OnEnable() { if (!_station) Instance = this; }
-        private void LateUpdate() { if (_station && !_menuOpen && Instance == this) Instance = null; }
+        private void LateUpdate()
+        {
+            if (_station && !_menuOpen && Instance == this) Instance = null;
+            bool playing = GameStateManager.Instance && GameStateManager.Instance.CurrentScreen == GameScreen.Playing;
+            bool focused = playing && !_menuOpen && !DeveloperConsoleController.IsOpen && _station &&
+                PlayerFPSController.Instance && ReferenceEquals(PlayerFPSController.Instance.CurrentInteractable, _station);
+            if (focused && !_terminalFocused && _station.PromptSurface)
+                StartScan(ref _terminalScan, _station.PromptSurface);
+            else if (!focused && _terminalFocused)
+                _terminalScan?.Hide();
+            _terminalFocused = focused;
+            float dt = Time.deltaTime;
+            _terminalScan?.Tick(dt, playing, repeat: focused);
+            foreach (var scan in _resultScans) scan?.Tick(dt, playing);
+        }
 
         private void OnDisable()
         {
             if (_menuOpen) SetMenuOpen(false);
             if (_hudChipRoot != null) _hudChipRoot.SetActive(false);
             if (_glitch) _glitch.gameObject.SetActive(false);
+            _terminalFocused = false;
+            _terminalScan?.Hide();
+            foreach (var scan in _resultScans) scan?.Hide();
             if (Instance == this) Instance = null;
             foreach (var state in _activeCoffee)
                 if (state.Machine != null) state.Machine.position = state.OrigPos;
@@ -299,7 +320,11 @@ namespace HowToVibeCoder.Floor2
 
         private void PlayExecutionFeedback()
         {
-            if (_station) _station.PlayPromptJitter();
+            if (_station)
+            {
+                _station.PlayPromptJitter();
+                if (_station.PromptSurface) StartScan(ref _terminalScan, _station.PromptSurface);
+            }
             if (!_glitch)
             {
                 if (!_canvas) BuildUi();
@@ -335,6 +360,87 @@ namespace HowToVibeCoder.Floor2
             _glitch.alpha = (1f - t) * (t > .22f && t < .32f ? .22f : 1f);
             _glitch.transform.localScale = new Vector3(1f + .38f * kick, 1f - .22f * kick, 1f);
             _glitch.transform.localRotation = Quaternion.Euler(0f, 0f, -7f * kick);
+        }
+
+        private void StartScan(ref TargetScan scan, Transform target)
+        {
+            scan ??= new TargetScan(transform);
+            scan.Begin(target);
+        }
+
+        private sealed class TargetScan
+        {
+            private const float Duration = .85f;
+            private readonly List<Renderer> _surfaces = new();
+            private readonly LineRenderer _line;
+            private float _age;
+
+            public TargetScan(Transform owner)
+            {
+                _line = new GameObject("Prompt target scan").AddComponent<LineRenderer>();
+                _line.transform.SetParent(owner, false);
+                _line.useWorldSpace = true;
+                _line.loop = true;
+                _line.positionCount = 6;
+                _line.sharedMaterial = AttackWindupCue.Material;
+                _line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _line.receiveShadows = false;
+            }
+
+            public void Begin(Transform target)
+            {
+                target.GetComponentsInChildren(false, _surfaces);
+                _surfaces.RemoveAll(r => !(r is MeshRenderer || r is SkinnedMeshRenderer) || r.GetComponent<TextMesh>());
+                _line.gameObject.layer = target.gameObject.layer;
+                _age = 0f;
+                _line.enabled = _surfaces.Count > 0;
+            }
+
+            public void Hide()
+            {
+                if (_line) _line.enabled = false;
+                _surfaces.Clear();
+            }
+
+            public void Tick(float dt, bool playing, bool repeat = false)
+            {
+                if (_surfaces.Count == 0) return;
+                _age += dt;
+                // Leave the authored laptop unobstructed between focus sweeps.
+                if (repeat) _age = Mathf.Repeat(_age, Duration + 1.2f);
+                if (playing && repeat && _age >= Duration) { _line.enabled = false; return; }
+                if (!playing || _age >= Duration) { Hide(); return; }
+                _line.enabled = true;
+                Bounds bounds = default;
+                bool found = false;
+                foreach (var surface in _surfaces)
+                {
+                    if (!surface || !surface.enabled || !surface.gameObject.activeInHierarchy) continue;
+                    if (found) bounds.Encapsulate(surface.bounds);
+                    else { bounds = surface.bounds; found = true; }
+                }
+                if (!found) { Hide(); return; }
+
+                float t = _age / Duration;
+                float width = Mathf.Clamp(bounds.size.y * .022f, .008f, .055f);
+                bounds.Expand(width * 2f);
+                var lo = bounds.min;
+                var hi = bounds.max;
+                float y = Mathf.Lerp(lo.y, hi.y, .08f + .84f * t);
+                // One broken row slips ahead, snaps back, then the whole sweep fades.
+                float slip = t > .32f && t < .48f ? width * 2.5f : 0f;
+                float mid = bounds.center.x;
+                _line.SetPosition(0, new Vector3(lo.x, y, lo.z));
+                _line.SetPosition(1, new Vector3(mid, y, lo.z));
+                _line.SetPosition(2, new Vector3(mid + width, y + slip, lo.z));
+                _line.SetPosition(3, new Vector3(hi.x, y + slip, lo.z));
+                _line.SetPosition(4, new Vector3(hi.x, y + slip, hi.z));
+                _line.SetPosition(5, new Vector3(lo.x, y, hi.z));
+                float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.58f, 1f, t));
+                _line.startWidth = _line.endWidth = width;
+                _line.startColor = new Color(.07f, .95f, 1f, alpha);
+                _line.endColor = new Color(1f, .16f, .66f, .8f * alpha);
+            }
         }
 
         private VibeHallucinationKind PickHallucinationForContext(int promptIndex)
@@ -386,6 +492,7 @@ namespace HowToVibeCoder.Floor2
                     Mathf.Min(nextScale.y, maxScale.y),
                     Mathf.Min(nextScale.z, maxScale.z));
 
+                StartScan(ref _resultScans[0], door);
                 SpawnFloatingTag(door.position + Vector3.up * 3.2f, "FIXED_DOOR_v99", new Color(1f, 0.78f, 0.25f));
             }
 
@@ -415,6 +522,7 @@ namespace HowToVibeCoder.Floor2
                 frog.DollarValue = Mathf.Max(4, EconomyProgressionConfig.GetFrogValue(BugFrogTier.Syntax2Dollar) * 2);
                 frog.RequiresNet = false;
                 go.transform.localScale = Vector3.one * 0.65f;
+                StartScan(ref _resultScans[i], go.transform);
             }
 
             SpawnFloatingTag(center + Vector3.up * 1.15f, "hotfix_final_v3 (x2 $)", new Color(0.35f, 0.95f, 0.55f));
@@ -434,6 +542,7 @@ namespace HowToVibeCoder.Floor2
 
             if (machine != null)
             {
+                StartScan(ref _resultScans[0], machine);
                 var state = _activeCoffee.Find(active => active.Machine == machine);
                 if (state == null)
                 {
@@ -473,6 +582,7 @@ namespace HowToVibeCoder.Floor2
             {
                 float removableHealth = Mathf.Max(0f, boss.Health - boss.MaxHealth * 0.25f);
                 boss.Health -= Mathf.Min(boss.MaxHealth * 0.15f, removableHealth);
+                StartScan(ref _resultScans[0], boss.VisualRoot ? boss.VisualRoot : boss.transform);
                 SpawnFloatingTag(boss.transform.position + Vector3.up * 2.8f, "404: BOSS_NAME_NOT_FOUND", new Color(1f, 0.28f, 0.32f));
             }
 
@@ -507,6 +617,7 @@ namespace HowToVibeCoder.Floor2
             for (int i = 0; i < Mathf.Min(4, candidates.Count); i++)
             {
                 var prop = candidates[i];
+                StartScan(ref _resultScans[i], prop);
                 _activeFloaters.Add(new FloatingPropState
                 {
                     Target = prop,

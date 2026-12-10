@@ -40,6 +40,7 @@ namespace HowToVibeCoder.Floor2
         [SerializeField] private float bumpChirpCooldown = 0.55f;
         [SerializeField] private float kickRecoverySeconds = 0.48f;
         [SerializeField] private float hardKickThresholdSpeed = 2.4f;
+        [SerializeField, Min(1f)] private float escapeTurnMultiplier = 2f;
 
         [Header("Visual Rig")]
         [SerializeField] private Renderer ledRingRenderer;
@@ -62,6 +63,7 @@ namespace HowToVibeCoder.Floor2
         private float _avoidTurnCooldown;
         private float _nextScrapeSparkTime;
         private float _backupTimer;
+        private Vector3 _backupDirection;
         private Vector3 _progressAnchor;
         private float _stallTime;
         private float _kickRecoverTimer;
@@ -258,23 +260,32 @@ namespace HowToVibeCoder.Floor2
                 _kickRecoverTimer = Mathf.Max(0f, _kickRecoverTimer - dt);
                 _progressAnchor = _rb.position;
                 _stallTime = 0f;
-                return;
+                if (_avoidTurnCooldown <= 0f)
+                {
+                    // Let the shove land, then catch the skid without cancelling the little hop.
+                    if (_kickRecoverTimer < kickRecoverySeconds * 0.4f)
+                    {
+                        SteerHorizontalVelocity(Vector3.zero, dt, 14f);
+                        RotateTowardTargetYaw(dt, escapeTurnMultiplier);
+                    }
+                    return;
+                }
             }
 
             RecoverIfStalled(dt);
+            float clearThrottle = _backupTimer > 0f ? 0f : EvaluateCorridorBoundsAndSensors();
             if (_backupTimer > 0f)
             {
                 _backupTimer = Mathf.Max(0f, _backupTimer - dt);
-                bool rearBlocked = CastObstacle(-transform.forward, 0.35f, out _);
-                SteerHorizontalVelocity(rearBlocked ? Vector3.zero : -transform.forward * (cruiseSpeed * 0.55f), dt, 7.5f);
-                RotateTowardTargetYaw(dt, 1.35f);
+                bool retreatBlocked = CastObstacle(_backupDirection, 0.35f, out _);
+                SteerHorizontalVelocity(retreatBlocked ? Vector3.zero : _backupDirection * cruiseSpeed, dt, 18f);
+                RotateTowardTargetYaw(dt, escapeTurnMultiplier);
                 return;
             }
 
-            float clearThrottle = EvaluateCorridorBoundsAndSensors();
             float headingError = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, _targetYaw));
             float turnThrottle = Mathf.InverseLerp(85f, 20f, headingError);
-            RotateTowardTargetYaw(dt, 1f);
+            RotateTowardTargetYaw(dt, _avoidTurnCooldown > 0f ? escapeTurnMultiplier : 1f);
             _rb.WakeUp();
             // Short turbo sweeps only on straight, unobstructed stretches of the runner.
             bool clearRun = cruiseSpeed > 0f && clearThrottle >= 1f && headingError < 12f && _avoidTurnCooldown <= 0f && _ledAlertTimer <= 0f;
@@ -297,15 +308,27 @@ namespace HowToVibeCoder.Floor2
             }
 
             _stallTime += dt;
-            float turnTime = 180f / Mathf.Max(1f, turnSpeedDeg);
+            float turnTime = EscapeTurnTime(180f);
             if (_stallTime < turnTime + 1f) return;
 
             _stallTime = 0f;
             _passDirection = -_passDirection;
             _targetYaw = _rb.rotation.eulerAngles.y + 180f;
             _avoidTurnCooldown = turnTime + 0.8f;
-            _backupTimer = 0.22f;
+            BeginRetreat(-transform.forward);
             TriggerBumpAlert(0.5f);
+        }
+
+        private float EscapeTurnTime(float degrees)
+        {
+            return degrees / Mathf.Max(1f, turnSpeedDeg * escapeTurnMultiplier);
+        }
+
+        private void BeginRetreat(Vector3 direction)
+        {
+            // Hold the original clearance direction while the chassis pivots.
+            _backupDirection = direction;
+            _backupTimer = 0.22f;
         }
 
         private float EvaluateCorridorBoundsAndSensors()
@@ -331,12 +354,12 @@ namespace HowToVibeCoder.Floor2
                 float turn = boxedIn ? 125f : 68f;
                 _targetYaw = transform.eulerAngles.y + side * turn;
                 // Finish turning and gain side clearance before reacquiring the cleaning lane.
-                _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.8f;
+                _avoidTurnCooldown = EscapeTurnTime(turn) + 0.8f;
                 TriggerBumpAlert(0.5f);
 
                 if (frontDist < 0.34f)
                 {
-                    _backupTimer = 0.22f;
+                    BeginRetreat(-transform.forward);
                     _bumperRecoil = 0.012f;
                     PlayChirp("land_thud", 0.32f, 1.15f);
                 }
@@ -393,7 +416,7 @@ namespace HowToVibeCoder.Floor2
 
         private void RotateTowardTargetYaw(float dt, float speedMultiplier)
         {
-            float currentYaw = transform.eulerAngles.y;
+            float currentYaw = _rb.rotation.eulerAngles.y;
             float nextYaw = Mathf.MoveTowardsAngle(currentYaw, _targetYaw, turnSpeedDeg * speedMultiplier * dt);
             _rb.MoveRotation(Quaternion.Euler(0f, nextYaw, 0f));
         }
@@ -466,13 +489,16 @@ namespace HowToVibeCoder.Floor2
                 ShowScrapeSparks(sideContact.point, sideContact.normal, impactSpeed);
 
             Vector3 away = Vector3.ProjectOnPlane(sideContact.normal, Vector3.up).normalized;
-            // If already driving away, reversing would push the robot back into the prop.
-            if (_avoidTurnCooldown > 0f || Vector3.Dot(transform.forward, away) >= 0f) return;
-            Vector3 exit = Vector3.Reflect(transform.forward, away) + away * 0.35f;
+            // A real contact takes precedence over a sensor turn, including a wall hit mid-kick.
+            if (_backupTimer > 0f && Vector3.Dot(_backupDirection, away) > 0.5f) return;
+            Vector3 forward = transform.forward;
+            float approach = Vector3.Dot(forward, away);
+            if (_kickRecoverTimer <= 0f && _backupTimer <= 0f && approach >= 0f) return;
+            Vector3 exit = (approach < 0f ? Vector3.Reflect(forward, away) : forward) + away * 0.35f;
             _targetYaw = Quaternion.LookRotation(exit).eulerAngles.y;
             float turn = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, _targetYaw));
-            _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.25f;
-            _backupTimer = 0.16f;
+            _avoidTurnCooldown = EscapeTurnTime(turn) + 0.35f;
+            BeginRetreat(away);
             _bumperRecoil = 0.014f;
             PlayChirp("land_thud", 0.28f, 1.15f);
         }
