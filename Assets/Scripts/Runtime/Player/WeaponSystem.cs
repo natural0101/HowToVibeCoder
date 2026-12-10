@@ -195,7 +195,8 @@ namespace HowToVibeCoder.Player
             var prog = WeaponProgressionState.EnsureInstance();
             prog.OnProgressionChanged += RefreshEquippedSkin;
             SynergyReactions.EnsureInstance();
-            Equip(WeaponType.Belt);
+            // The lift can hold this component disabled until after the saved weapon is restored.
+            Equip(EquippedWeapon);
             HandleAppearanceChanged(GameAppearance.Current);
         }
 
@@ -546,17 +547,31 @@ namespace HowToVibeCoder.Player
         public void RestoreSavedWeapon(WeaponType weapon, int uziAmmo, int shotgunAmmo, float heat)
         {
             Equip(weapon);
-            _meleeContactPending = false;
-            _swingAnimT = _parryWindowTimer = 0f;
-            IsReloading = false;
-            _reloadTimer = 0f;
             UziAmmo = Mathf.Clamp(uziAmmo, 0, UziMaxAmmo);
             SawedOffAmmo = Mathf.Clamp(shotgunAmmo, 0, SawedOffMaxAmmo);
             SolderingHeat = Mathf.Clamp(heat, 0f, 100f);
-            _attackCooldown = 0f;
             _wasCarrying = false;
             _weaponBeforeCarry = weapon;
+            ResetTransientState();
+        }
+
+        internal void ResetTransientState()
+        {
+            StopSolderContact();
+            _meleeContactPending = false;
+            _swingAnimT = _parryWindowTimer = _attackCooldown = 0f;
+            _firstShotAfterSwapPending = false;
+            IsReloading = false;
+            _reloadTimer = 0f;
             HitmarkerAlpha = 0f;
+            _hitmarkerHold = 0f;
+            LastHitWasCrit = false;
+
+            _drawAnimT = 0f;
+            _walkBobWeight = _walkBobPhase = 0f;
+            _mouseLag = Vector2.zero;
+            UpdateViewmodelPose(0f);
+            if (_viewmodelPresentation) _viewmodelPresentation.ResetForRelocation();
         }
 
         private void RefreshEquippedSkin()

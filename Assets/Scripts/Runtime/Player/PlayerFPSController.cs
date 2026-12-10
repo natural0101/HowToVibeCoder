@@ -71,6 +71,8 @@ namespace HowToVibeCoder.Player
         private const float DownedCapsuleHeight = 0.92f;
         private const float DownedCrawlSpeed = 1.4f;
         private const float DownedBleedoutDuration = EconomyProgressionConfig.CoopDownedWindowSeconds;
+        private float TargetCapsuleHeight => IsDowned ? DownedCapsuleHeight : (IsCrouching ? CrouchHeight : StandHeight);
+        private float TargetEyeY => IsDowned ? DownedEyeY : (IsCrouching ? CrouchEyeY : StandEyeY);
 
         public float PagerCooldownRemaining => _pagerCooldown;
         public float ReviveHoldProgress => Mathf.Clamp01(_reviveHoldTimer / EconomyProgressionConfig.CoopReviveHoldSeconds);
@@ -83,6 +85,7 @@ namespace HowToVibeCoder.Player
         private Vector3 _remoteCarrierShoulderPos;
 
         private CharacterController _cc;
+        private Collider[] _headroomHits = new Collider[16];
         private float _pushSpeed;
         private float _pitch;
         private float _verticalVel;
@@ -96,6 +99,7 @@ namespace HowToVibeCoder.Player
         private float _landDipVelocity;
 
         // Recoil spring, camera shake, FOV kick & real Time.timeScale hitstop
+        private const float HitstopTimeScale = 0.06f;
         private Vector2 _recoilOffset;
         private Vector2 _recoilVelocity;
         private float _shakeTrauma;
@@ -127,33 +131,54 @@ namespace HowToVibeCoder.Player
 
         public void TeleportToEntranceSpawn()
         {
-            ResetLocomotion();
-            if (_cc != null) _cc.enabled = false;
             var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
             var upperFloor = CampaignProgress.Active;
-            transform.SetPositionAndRotation(upperFloor?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
-                Quaternion.Euler(0f, upperFloor != null || floor2 ? 180f : 84f, 0f));
-            _pitch = 0f;
-            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.identity;
-            if (_cc != null) _cc.enabled = true;
+            Relocate(upperFloor?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
+                upperFloor != null || floor2 ? 180f : 84f, 0f);
         }
 
         public void RestoreSavedPose(Vector3 position, float yaw, float pitch, float health, float stamina)
         {
-            CancelHitstop();
-            ResetLocomotion();
-            _damageSlowTimer = 0f;
-            _recoilOffset = _recoilVelocity = Vector2.zero;
-            _shakeTrauma = _fovKick = 0f;
             IsDowned = false;
-            if (_cc != null) _cc.enabled = false;
-            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-            _pitch = Mathf.Clamp(pitch, -82f, 82f);
-            if (CameraPivot != null) CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
-            if (PlayerCamera != null) PlayerCamera.transform.localRotation = Quaternion.identity;
-            if (_cc != null) _cc.enabled = true;
             Health = Mathf.Clamp(health, 1f, MaxHealth);
             Stamina = Mathf.Clamp(stamina, 0f, MaxStamina);
+            Relocate(position, yaw, pitch);
+        }
+
+        private void Relocate(Vector3 position, float yaw, float pitch)
+        {
+            CancelHitstop();
+            ResetLocomotion();
+            ClearInteraction();
+            _sprintExhausted = false;
+            _damageSlowTimer = 0f;
+            DamageIndicatorAlpha = 0f;
+            _recoilOffset = _recoilVelocity = Vector2.zero;
+            _shakeTrauma = _fovKick = _comedyRollTilt = 0f;
+
+            if (_cc != null)
+            {
+                _cc.enabled = false;
+                IsCrouching = !IsDowned && StandingBlockedAt(position);
+                _cc.height = TargetCapsuleHeight;
+                _cc.center = Vector3.up * (_cc.height * 0.5f);
+            }
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            if (_cc != null) _cc.enabled = true;
+
+            _pitch = Mathf.Clamp(pitch, -82f, 82f);
+            _currentEyeY = TargetEyeY;
+            if (CameraPivot != null)
+            {
+                CameraPivot.localPosition = Vector3.up * _currentEyeY;
+                CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+            if (PlayerCamera != null)
+            {
+                PlayerCamera.transform.localRotation = Quaternion.identity;
+                PlayerCamera.fieldOfView = FieldOfView;
+            }
+            if (TryGetComponent<WeaponSystem>(out var weapon)) weapon.ResetTransientState();
         }
 
         public event Action<float> OnPlayerDamaged;
@@ -389,7 +414,7 @@ namespace HowToVibeCoder.Player
 
             Vector2 input = GameInput.MoveAxis;
             bool crouchHeld = !IsDowned && GameInput.GetKey(KeyCode.LeftControl);
-            IsCrouching = crouchHeld;
+            IsCrouching = crouchHeld || (!IsDowned && IsCrouching && StandingBlockedAt(transform.position));
 
             bool shiftHeld = !IsDowned && (GameInput.GetKey(KeyCode.LeftShift) || GameInput.GetKey(KeyCode.RightShift));
             if (Stamina <= 0f) _sprintExhausted = true;
@@ -454,7 +479,7 @@ namespace HowToVibeCoder.Player
             _verticalVel += Gravity * dt;
 
             // Smooth crouch / downed height transition
-            float targetHeight = IsDowned ? DownedCapsuleHeight : (IsCrouching ? CrouchHeight : StandHeight);
+            float targetHeight = TargetCapsuleHeight;
             float height = _cc.height;
             if (height != targetHeight)
             {
@@ -505,6 +530,28 @@ namespace HowToVibeCoder.Player
                 _bobPhase = Mathf.Repeat(_bobPhase + stride * (IsSprinting ? 2.0f : 2.6f), 4f * Mathf.PI);
         }
 
+        private bool StandingBlockedAt(Vector3 feet)
+        {
+            if (StandHeight <= CrouchHeight) return false;
+            // Inset the sides to tolerate a flush wall, but keep the top at full standing height.
+            float radius = Mathf.Max(0.001f, _cc.radius - 0.02f);
+            Vector3 from = feet + Vector3.up * (CrouchHeight - radius);
+            Vector3 to = feet + Vector3.up * (StandHeight - radius);
+            while (true)
+            {
+                int count = Physics.OverlapCapsuleNonAlloc(from, to, radius, _headroomHits,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < count; i++)
+                {
+                    var hit = _headroomHits[i];
+                    if (hit && !hit.transform.IsChildOf(transform)) return true;
+                }
+                if (count < _headroomHits.Length) return false;
+                // A full buffer of self colliders may have hidden a real ceiling.
+                _headroomHits = new Collider[_headroomHits.Length * 2];
+            }
+        }
+
         private void ResetLocomotion()
         {
             _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
@@ -545,8 +592,7 @@ namespace HowToVibeCoder.Player
         {
             if (CameraPivot == null) return;
 
-            float targetEye = IsDowned ? DownedEyeY : (IsCrouching ? CrouchEyeY : StandEyeY);
-            _currentEyeY = Mathf.Lerp(_currentEyeY, targetEye, 1f - Mathf.Exp(-12f * dt));
+            _currentEyeY = Mathf.Lerp(_currentEyeY, TargetEyeY, 1f - Mathf.Exp(-12f * dt));
 
             // Exact critically damped recovery: a slow frame can't flip the landing dip into a kick.
             const float dipRate = 15f;
@@ -1151,25 +1197,25 @@ namespace HowToVibeCoder.Player
 
         private IEnumerator HitstopCoroutine(float duration)
         {
-            Time.timeScale = 0.06f;
+            Time.timeScale = HitstopTimeScale;
             yield return new WaitForSecondsRealtime(duration);
-            var gsm = GameStateManager.Instance;
-            if (gsm != null && gsm.CurrentScreen == GameScreen.Playing)
-            {
-                Time.timeScale = 1f;
-            }
+            ReleaseHitstopTimeScale();
             _hitstopRoutine = null;
         }
 
         private void CancelHitstop()
         {
-            if (_hitstopRoutine != null)
-            {
-                StopCoroutine(_hitstopRoutine);
-                _hitstopRoutine = null;
-            }
+            if (_hitstopRoutine == null) return;
+            StopCoroutine(_hitstopRoutine);
+            _hitstopRoutine = null;
+            ReleaseHitstopTimeScale();
+        }
+
+        private void ReleaseHitstopTimeScale()
+        {
+            // A pause or lift may already have taken control of the clock.
             var gsm = GameStateManager.Instance;
-            if (gsm != null && gsm.CurrentScreen == GameScreen.Playing)
+            if (Time.timeScale == HitstopTimeScale && gsm != null && gsm.CurrentScreen == GameScreen.Playing)
             {
                 Time.timeScale = 1f;
             }
@@ -1387,11 +1433,9 @@ namespace HowToVibeCoder.Player
         public void RecoverAtReception(GameStateManager gsm)
         {
             if (gsm == null) return;
-            CancelHitstop();
             IsDowned = false;
             DownedBleedoutTimer = 0f;
             _carriedByRemotePartner = false;
-            ResetLocomotion();
             ReleaseCarriedPartner(true);
             SteamProximityVoice.Instance?.SetLocalKnockedOut(false);
             LanCoopSession.Instance?.NotifyLocalDowned(false);
@@ -1399,11 +1443,9 @@ namespace HowToVibeCoder.Player
             Health = MaxHealth;
             Stamina = MaxStamina;
             gsm.CoffeeCharges = 2;
-            _damageSlowTimer = 0f;
-            _cc.enabled = false;
             var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
-            transform.position = CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn);
-            _cc.enabled = true;
+            Relocate(CampaignProgress.Active?.RespawnPosition ?? (floor2 ? floor2.EntryPosition : LobbyRespawn),
+                CurrentYaw, CurrentPitch);
             gsm.SetScreen(GameScreen.Playing);
             gsm.RequestBanner(LocalizationDB.T("Медпункт HR: снаряжение при тебе. Смена продолжается.", "HR Medical: your gear is intact. Shift continues."));
         }
