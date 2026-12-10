@@ -179,23 +179,22 @@ namespace HowToVibeCoder.Core
 
         private static SaveData ReadCheckpoint(string path)
         {
-            // FromJson would silently accept {} as a new, empty shift. Even unversioned saves contain Cash.
-            var data = new SaveData { Cash = int.MinValue };
             string json = File.ReadAllText(path).Trim();
             if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}')
                 throw new InvalidDataException("Incomplete checkpoint data.");
+            var snapshot = ReadSnapshotObject(json, isCheckpoint: true);
+            int cash = ReadCheckpointInt(snapshot, nameof(SaveData.Cash));
+            if (cash == int.MinValue) throw new InvalidDataException("Invalid checkpoint cash value.");
+            var data = new SaveData { Cash = int.MinValue };
             JsonUtility.FromJsonOverwrite(json, data);
-            if (data.Version > CurrentVersion) throw new NotSupportedException("Checkpoint was created by a newer game version.");
-            if (data.Cash == int.MinValue || data.Version < 0) throw new InvalidDataException("Invalid checkpoint data.");
+            if (data.Cash != cash || data.Version != ((int?)snapshot[nameof(SaveData.Version)] ?? 0))
+                throw new InvalidDataException("Checkpoint header did not deserialize correctly.");
             if (string.IsNullOrEmpty(data.SceneName))
                 data.SceneName = SceneForFloor(data.Version < 2 && data.CurrentFloor < 1 ? 1 : data.CurrentFloor);
             int floor = Array.IndexOf(FloorScenes, data.SceneName) + 1;
             if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
             if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) throw new InvalidDataException("Checkpoint scene is not in this build.");
             data.CurrentFloor = floor;
-            var snapshot = ReadSnapshotObject(json, allowPlayerPoseRecovery: true);
-            if (snapshot[nameof(SaveData.Cash)]?.Type != JTokenType.Integer)
-                throw new InvalidDataException("Invalid checkpoint cash value.");
             data.UpperFloorProgress = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.UpperFloorProgress)]);
             data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)]);
             if (data.Boss != null && !Enum.IsDefined(typeof(ElevatorBossState), data.Boss.State))
@@ -207,6 +206,14 @@ namespace HowToVibeCoder.Core
             return data;
         }
 
+        private static int ReadCheckpointInt(JObject snapshot, string field)
+        {
+            var token = snapshot[field];
+            if (token?.Type != JTokenType.Integer) throw new InvalidDataException("Expected an integer at " + field);
+            try { return (int)token; }
+            catch (OverflowException ex) { throw new InvalidDataException("Checkpoint integer out of range at " + field, ex); }
+        }
+
         // These are JSON objects stored as strings. Validate before replacing the scene
         // so a broken inner snapshot uses the same backup path as a broken outer save.
         private static string ReadEmbeddedSnapshot(JToken field)
@@ -214,16 +221,23 @@ namespace HowToVibeCoder.Core
             if (field == null || field.Type == JTokenType.Null) return null;
             if (field.Type != JTokenType.String) throw new InvalidDataException("Expected a JSON string at " + field.Path);
             string json = (string)field;
-            return string.IsNullOrWhiteSpace(json) ? null : ReadSnapshotObject(json, allowPlayerPoseRecovery: false).ToString(Formatting.None);
+            return string.IsNullOrWhiteSpace(json) ? null : ReadSnapshotObject(json, isCheckpoint: false).ToString(Formatting.None);
         }
 
-        private static JObject ReadSnapshotObject(string json, bool allowPlayerPoseRecovery)
+        private static JObject ReadSnapshotObject(string json, bool isCheckpoint)
         {
             try
             {
                 using var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None };
                 var snapshot = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
                 if (reader.Read()) throw new InvalidDataException("Unexpected data after checkpoint object.");
+                // Legacy saves lack Version. Never validate a newer schema with this build's rules.
+                if (isCheckpoint && snapshot[nameof(SaveData.Version)] != null)
+                {
+                    int version = ReadCheckpointInt(snapshot, nameof(SaveData.Version));
+                    if (version < 0) throw new InvalidDataException("Invalid checkpoint version.");
+                    if (version > CurrentVersion) throw new NotSupportedException("Checkpoint was created by a newer game version.");
+                }
                 foreach (var token in snapshot.Descendants())
                 {
                     if (token.Type == JTokenType.Constructor || token.Type == JTokenType.Undefined)
@@ -231,7 +245,7 @@ namespace HowToVibeCoder.Core
                     if (token.Type != JTokenType.Float && token.Type != JTokenType.Integer) continue;
                     if (Finite((float)token)) continue;
                     // ApplyPendingLoad already recovers these individual player fields at spawn.
-                    if (allowPlayerPoseRecovery && (token.Path.StartsWith("PlayerPos.", StringComparison.Ordinal) ||
+                    if (isCheckpoint && (token.Path.StartsWith("PlayerPos.", StringComparison.Ordinal) ||
                         token.Path == nameof(SaveData.PlayerYaw) || token.Path == nameof(SaveData.PlayerPitch) ||
                         token.Path == nameof(SaveData.PlayerHp) || token.Path == nameof(SaveData.PlayerStamina))) continue;
                     throw new InvalidDataException("Non-finite checkpoint value: " + token.Path);

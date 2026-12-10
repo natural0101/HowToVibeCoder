@@ -78,7 +78,8 @@ namespace HowToVibeCoder.Core
         private CursorLockMode _prevLockMode = CursorLockMode.Locked;
         private bool _prevCursorVisible;
         private bool _focusNextFrame;
-        private GameScreen? _screenBeforeConsole;
+        private bool _closeAfterInput;
+        private GameScreen? _screenUnderConsole;
         private GameObject _previousSelection;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -188,7 +189,8 @@ namespace HowToVibeCoder.Core
             {
                 if (IsConsoleEnabledInSettings)
                 {
-                    SetConsoleOpen(!IsOpen);
+                    if (IsOpen) _closeAfterInput = true;
+                    else SetConsoleOpen(true);
                 }
                 return;
             }
@@ -197,7 +199,7 @@ namespace HowToVibeCoder.Core
 
             if (GameInput.GetRawKeyDown(KeyCode.Escape))
             {
-                SetConsoleOpen(false);
+                _closeAfterInput = true;
                 return;
             }
 
@@ -222,9 +224,35 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private void LateUpdate()
+        {
+            // Keep the raycast blocker and selection through EventSystem.Update on the closing frame.
+            if (_closeAfterInput) SetConsoleOpen(false);
+        }
+
+        internal void SyncScreenUnderConsole(GameScreen screen)
+        {
+            if (_screenUnderConsole != screen)
+            {
+                _screenUnderConsole = screen;
+                bool playing = screen == GameScreen.Playing;
+                _prevLockMode = playing ? CursorLockMode.Locked : CursorLockMode.None;
+                _prevCursorVisible = !playing;
+                _previousSelection = null;
+            }
+
+            var events = EventSystem.current;
+            if (_inputField == null || events == null || events.alreadySelecting ||
+                events.currentSelectedGameObject == _inputField.gameObject) return;
+            // Pause and Settings select a default button when their panel is shown.
+            _previousSelection = events.currentSelectedGameObject;
+            events.SetSelectedGameObject(_inputField.gameObject);
+        }
+
         public void SetConsoleOpen(bool open)
         {
             if (open && (!IsConsoleEnabledInSettings || IsFloorChangePending || GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive)) return;
+            _closeAfterInput = false;
             if (IsOpen == open) return;
 
             IsOpen = open;
@@ -237,7 +265,7 @@ namespace HowToVibeCoder.Core
             var gsm = GameStateManager.Instance;
             if (open)
             {
-                _screenBeforeConsole = gsm != null ? gsm.CurrentScreen : (GameScreen?)null;
+                _screenUnderConsole = gsm != null ? gsm.CurrentScreen : (GameScreen?)null;
                 _prevLockMode = Cursor.lockState;
                 _prevCursorVisible = Cursor.visible;
                 Cursor.lockState = CursorLockMode.None;
@@ -255,7 +283,7 @@ namespace HowToVibeCoder.Core
             {
                 if (_inputField != null) _inputField.DeactivateInputField();
                 _focusNextFrame = false;
-                bool sameScreen = gsm == null || gsm.CurrentScreen == _screenBeforeConsole;
+                bool sameScreen = gsm == null || gsm.CurrentScreen == _screenUnderConsole;
                 bool shouldLock = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
                 Cursor.lockState = sameScreen ? _prevLockMode : (shouldLock ? CursorLockMode.Locked : CursorLockMode.None);
                 Cursor.visible = sameScreen ? _prevCursorVisible : !shouldLock;
@@ -267,7 +295,7 @@ namespace HowToVibeCoder.Core
 
         private void OnSubmitCommand(string raw)
         {
-            if (!IsOpen) return;
+            if (!IsOpen || _closeAfterInput) return;
             string cmd = (raw ?? string.Empty).Trim();
             if (_inputField != null)
             {
