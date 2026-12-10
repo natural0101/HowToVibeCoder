@@ -8,7 +8,7 @@ namespace HowToVibeCoder.Entities
 {
     /// <summary>
     /// Iconic Floor 1 Main Office Entrance Claude («КУС НЕ ПРОЙДЕН») diorama reaction & inspection gag.
-    /// - Auto-triggers ONCE ~0.9s after shift starts when the player is within 10m (never freezes movement).
+    /// - The hall opener and the first clear look at the barricade are separate, non-blocking beats.
     /// - Implements IInteractable so pressing [E] cycles through 3 sharp 90s-vs-2026 hero lines.
     /// - Auto-attaches at runtime if an existing scene loads without the component pre-baked.
     /// </summary>
@@ -16,10 +16,14 @@ namespace HowToVibeCoder.Entities
     {
         public const float AutoTriggerDelaySeconds = 0.5f;
         public const float AutoTriggerMaxDistance = 9.5f;
+        private const float GroundHallBannerSeconds = 5.2f;
+        private const float EntranceBannerSeconds = 5.5f;
 
         private bool _groundHallLineTriggered;
         private bool _autoTriggered;
         private float _playingElapsed;
+        private float _nextAutoLineAt;
+        private float _entranceVisibleTime;
         private int _inspectLineIndex;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -64,31 +68,58 @@ namespace HowToVibeCoder.Entities
         private void Update()
         {
             var gsm = GameStateManager.Instance;
-            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
-
             var player = PlayerFPSController.Instance;
-            if (player == null) return;
+            if (_autoTriggered && _groundHallLineTriggered) return;
+            if (gsm == null || gsm.CurrentScreen != GameScreen.Playing || player == null || !player.isActiveAndEnabled || player.IsDowned)
+            {
+                _entranceVisibleTime = 0f;
+                return;
+            }
 
-            _playingElapsed += Time.deltaTime;
+            float step = GameStateManager.UnscaledStep; // Same clock as the HUD banner.
+            _playingElapsed += step;
 
             // 1. Ground-floor wrecked hall opener (Y < -2.0m): notice broken elevator and head up tech stairs
-            if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && player.transform.position.y < -2.0f)
+            if (!_groundHallLineTriggered && _playingElapsed >= 0.7f && _playingElapsed >= _nextAutoLineAt && player.transform.position.y < -2.0f)
             {
                 _groundHallLineTriggered = true;
+                _nextAutoLineAt = _playingElapsed + GroundHallBannerSeconds;
+                _entranceVisibleTime = 0f;
                 PlayGroundHallReaction(gsm);
                 return;
             }
 
             // 2. Floor 1 office entrance reaction once player climbs up the tech stairs (Y > -0.6m) and spots both Claudes!
             if (_autoTriggered) return;
-            if (player.transform.position.y < -0.6f) return;
+            if (!CanSeeEntrance(player))
+            {
+                _entranceVisibleTime = 0f;
+                return;
+            }
 
-            Vector3 delta = player.transform.position - transform.position;
-            delta.y = 0f;
-            if (delta.sqrMagnitude > AutoTriggerMaxDistance * AutoTriggerMaxDistance) return;
+            _entranceVisibleTime += step;
+            if (_entranceVisibleTime < AutoTriggerDelaySeconds || _playingElapsed < _nextAutoLineAt) return;
 
             _autoTriggered = true;
+            _nextAutoLineAt = _playingElapsed + EntranceBannerSeconds;
             PlayEntranceReaction(gsm);
+        }
+
+        private bool CanSeeEntrance(PlayerFPSController player)
+        {
+            Camera camera = player.PlayerCamera;
+            if (player.transform.position.y < -0.6f || camera == null) return false;
+
+            Vector3 target = transform.position + Vector3.up * 1.15f;
+            Vector3 origin = camera.transform.position;
+            Vector3 sight = target - origin;
+            if (sight.sqrMagnitude > AutoTriggerMaxDistance * AutoTriggerMaxDistance) return false;
+
+            Vector3 view = camera.WorldToViewportPoint(target);
+            if (view.z <= 0f || view.x < 0f || view.x > 1f || view.y < 0f || view.y > 1f) return false;
+
+            return !player.WorldRay(new Ray(origin, sight), sight.magnitude, out RaycastHit hit, QueryTriggerInteraction.Ignore)
+                || hit.collider.transform.IsChildOf(transform);
         }
 
         private static void PlayGroundHallReaction(GameStateManager gsm)
@@ -99,7 +130,7 @@ namespace HowToVibeCoder.Entities
                     "Герой: Ну приехали... Входной холл разнесли, лифт искрит. Ладно, поднимусь на первый этаж по технической лестнице.",
                     "Hero: Great... Main lobby is trashed and the elevator is sparking. Guess I'm taking the service stairs up to Floor 1.",
                     "主角：真行……一楼大厅被砸烂了，电梯还在冒火花。算了，走消防楼梯上办公层吧。"),
-                5.2f);
+                GroundHallBannerSeconds);
         }
 
         private static void PlayEntranceReaction(GameStateManager gsm)
@@ -110,7 +141,7 @@ namespace HowToVibeCoder.Entities
                     "Герой: ...Эт чё за хуйня оранжевая у входа в офис?! Я чё, головой приложился, или реально брежу?! Квадратные черти с табличкой... Ладно, зайду к барышне на ресепшен.",
                     "Hero: ...What the fuck is that orange blocky thing at the office entrance?! Am I hallucinating?! Better walk inside and ask the lady at reception.",
                     "主角：……办公室门口那块橙色方块玩意儿是什么鬼？！我是撞坏脑子还是出现幻觉了？！进去问问前台小姐到底是怎么回事。"),
-                5.5f);
+                EntranceBannerSeconds);
         }
 
         public bool CanInteract()
@@ -152,7 +183,9 @@ namespace HowToVibeCoder.Entities
             };
 
             _inspectLineIndex = (_inspectLineIndex + 1) % 3;
-            gsm.RequestBanner(line, 5.2f);
+            const float inspectBannerSeconds = 5.2f;
+            _nextAutoLineAt = _playingElapsed + inspectBannerSeconds;
+            gsm.RequestBanner(line, inspectBannerSeconds);
         }
     }
 }

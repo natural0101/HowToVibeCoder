@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
@@ -13,8 +12,7 @@ namespace HowToVibeCoder.Entities
     /// - Auto-initializes after scene load and scans ONLY small decorative non-station office props
     ///   (chairs, pizza stacks, coffee cups, node_modules crates, trash bins, extinguishers, coat racks, server carts).
     /// - Keeps props zero-cost kinematic/unattached until struck by TriggerBlast(center, radius, force),
-    ///   then wakes a Rigidbody + BoxCollider for spinning scatter physics + clatter SFX, and puts them
-    ///   back to sleep after 4 seconds so frame rate stays locked at 60+ FPS.
+    ///   then wakes a Rigidbody for scatter physics and clatter SFX. PhysX sleeps each body at rest.
     /// - Automatically subscribes to WeaponSystem.Instance.OnWeaponFired (SawedOff, Belt, MicroUzi)
     ///   without requiring edits to WeaponSystem.cs.
     /// </summary>
@@ -27,12 +25,13 @@ namespace HowToVibeCoder.Entities
             get
             {
                 int n = 0;
-                for (int i = 0; i < _props.Count; i++) if (_props[i] != null && _props[i].IsAwake) n++;
+                for (int i = 0; i < _props.Count; i++) if (_props[i].Rb != null && !_props[i].Rb.isKinematic && !_props[i].Rb.IsSleeping()) n++;
                 return n;
             }
         }
 
-        private const float SleepDelaySeconds = 4.0f;
+        private const float MaxScatterSpeed = 7f;
+        private const float MaxSpinSpeed = 5f;
         private const float MinClatterInterval = 0.09f;
 
         private static readonly string[] AllowedPropTokens =
@@ -98,8 +97,9 @@ namespace HowToVibeCoder.Entities
             public Transform Tr;
             public Rigidbody Rb;
             public float Mass;
-            public float SleepTimer;
-            public bool IsAwake;
+            public Vector3 RestPosition;
+            public Quaternion RestRotation;
+            public bool PhysicsReady;
         }
 
         private readonly List<ChaosPropEntry> _props = new List<ChaosPropEntry>(64);
@@ -234,9 +234,17 @@ namespace HowToVibeCoder.Entities
 
         public void ScanSceneProps()
         {
-            _props.Clear();
             _registeredIds.Clear();
+            for (int i = _props.Count - 1; i >= 0; i--)
+            {
+                var entry = _props[i];
+                if (entry.Go == null || !entry.Go.activeInHierarchy)
+                    _props.RemoveAt(i);
+                else
+                    _registeredIds.Add(entry.Go.GetInstanceID());
+            }
 
+            int previousCount = _props.Count;
             var allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < allTransforms.Length; i++)
             {
@@ -250,7 +258,7 @@ namespace HowToVibeCoder.Entities
                 if (go.GetComponentInParent<HowToVibeCoder.EnvironmentFX.DestructibleOfficeProp>()) continue;
                 if (!MatchesAllowedToken(go.name)) continue;
                 if (IsExcludedHierarchy(t)) continue;
-                if (HasRegisteredAncestor(t)) continue;
+                if (_registeredIds.Contains(go.GetInstanceID()) || HasRegisteredAncestor(t)) continue;
 
                 // Must have visible geometry and small/medium prop dimensions
                 if (!TryComputeCombinedBounds(go, out Bounds bounds)) continue;
@@ -263,19 +271,29 @@ namespace HowToVibeCoder.Entities
                     Tr = t,
                     Rb = go.GetComponent<Rigidbody>(),
                     Mass = EstimatePropMass(go.name),
-                    SleepTimer = 0f,
-                    IsAwake = false
+                    RestPosition = t.position,
+                    RestRotation = t.rotation
                 };
 
-                // Keep existing rigidbodies sleeping/kinematic until struck
+                _props.Add(entry);
+                _registeredIds.Add(go.GetInstanceID());
+            }
+
+            // Scene queries are unsorted: an imported mesh can match before its prop root.
+            // Only the outer prop gets a body, otherwise two colliders fight on the first hit.
+            for (int i = _props.Count - 1; i >= previousCount; i--)
+            {
+                var entry = _props[i];
+                if (HasRegisteredAncestor(entry.Tr))
+                {
+                    _props.RemoveAt(i);
+                    continue;
+                }
                 if (entry.Rb != null)
                 {
                     entry.Rb.isKinematic = true;
                     entry.Rb.Sleep();
                 }
-
-                _props.Add(entry);
-                _registeredIds.Add(go.GetInstanceID());
             }
 
             _sceneScanned = true;
@@ -296,43 +314,30 @@ namespace HowToVibeCoder.Entities
                     ScanSceneProps();
                 }
             }
+        }
 
-            float dt = Time.deltaTime;
-            if (dt <= 0f) return;
-
+        private void FixedUpdate()
+        {
             for (int i = _props.Count - 1; i >= 0; i--)
             {
                 var entry = _props[i];
-                if (entry.Tr == null || entry.Go == null)
+                if (entry.Go == null)
                 {
                     _props.RemoveAt(i);
                     continue;
                 }
 
-                if (!entry.IsAwake) continue;
+                Rigidbody rb = entry.Rb;
+                if (rb == null || rb.isKinematic || rb.IsSleeping()) continue;
 
-                // Keep scattered props safely inside Floor 1 bounds so none fall into the void
-                Vector3 p = entry.Tr.position;
-                bool clamped = false;
-                if (p.x < -36.5f || p.x > 36.5f) { p.x = Mathf.Clamp(p.x, -36.5f, 36.5f); clamped = true; }
-                if (p.z < -36.5f || p.z > 36.5f) { p.z = Mathf.Clamp(p.z, -36.5f, 36.5f); clamped = true; }
-                if (p.y < 0.01f) { p.y = 0.02f; clamped = true; }
-                if (clamped)
-                {
-                    entry.Tr.position = p;
-                    if (entry.Rb != null && !entry.Rb.isKinematic)
-                    {
-                        Vector3 v = entry.Rb.linearVelocity;
-                        if (v.y < 0f && p.y <= 0.03f) v.y = 0f;
-                        entry.Rb.linearVelocity = v * 0.65f;
-                    }
-                }
-
-                entry.SleepTimer -= dt;
-                if (entry.SleepTimer <= 0f)
-                {
-                    PutEntryToSleep(entry);
-                }
+                // Only recover genuinely lost props. Normal contact with desks, steps and floors
+                // belongs to PhysX, not a world-space clamp on the model's (often offset) pivot.
+                if (rb.position.y >= entry.RestPosition.y - 8f) continue;
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.isKinematic = true;
+                rb.position = entry.RestPosition;
+                rb.rotation = entry.RestRotation;
             }
         }
 
@@ -373,8 +378,9 @@ namespace HowToVibeCoder.Entities
                 }
 
                 float dist = Mathf.Sqrt(distSq);
-                float falloff = Mathf.Clamp01(1f - (dist / radius) * 0.68f);
+                float falloff = 1f - Mathf.SmoothStep(0f, 1f, dist / radius);
 
+                if (falloff <= 0f) continue;
                 WakeAndLaunchEntry(entry, center, coneOrigin, coneForward, useCone, force * falloff);
                 if (affectedCount == 0) firstHitPos = pos;
                 affectedCount++;
@@ -401,23 +407,22 @@ namespace HowToVibeCoder.Entities
                 tr.SetParent(null, true);
             }
 
-            // Ensure a solid BoxCollider exists (ignoring triggers)
-            EnsurePropCollider(go);
-
-            // Dynamically attach/wake Rigidbody only when struck
-            if (entry.Rb == null)
+            if (!entry.PhysicsReady)
             {
-                entry.Rb = go.GetComponent<Rigidbody>();
+                EnsurePropCollider(go);
                 if (entry.Rb == null) entry.Rb = go.AddComponent<Rigidbody>();
+                entry.Rb.mass = entry.Mass;
+                entry.Rb.linearDamping = 0.55f;
+                entry.Rb.angularDamping = 1.15f;
+                entry.Rb.maxLinearVelocity = MaxScatterSpeed;
+                entry.Rb.maxAngularVelocity = MaxSpinSpeed;
+                entry.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                entry.Rb.interpolation = RigidbodyInterpolation.Interpolate;
+                entry.Rb.useGravity = true;
+                entry.PhysicsReady = true;
             }
 
             Rigidbody rb = entry.Rb;
-            rb.mass = entry.Mass;
-            rb.linearDamping = 0.42f;
-            rb.angularDamping = 0.50f;
-            rb.useGravity = true;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.isKinematic = false;
             rb.WakeUp();
 
@@ -431,69 +436,36 @@ namespace HowToVibeCoder.Entities
             }
             pushDir = pushDir.sqrMagnitude > 0.0001f ? pushDir.normalized : Vector3.forward;
 
-            // Scale impulse appropriately for prop mass so chairs spin across carpet and cups fly briskly
-            float massScale = Mathf.Clamp(entry.Mass * 0.65f, 0.65f, 3.6f);
-            Vector3 velocityImpulse = (pushDir + Vector3.up * UnityEngine.Random.Range(0.32f, 0.58f)).normalized * (impulseStrength * massScale);
-            rb.AddForce(velocityImpulse, ForceMode.Impulse);
-
-            Vector3 spinAxis = new Vector3(
-                UnityEngine.Random.Range(-0.7f, 0.7f),
-                UnityEngine.Random.Range(-1.4f, 1.4f),
-                UnityEngine.Random.Range(-0.7f, 0.7f));
-            rb.AddTorque(spinAxis * (impulseStrength * massScale * 0.48f), ForceMode.Impulse);
-
-            entry.IsAwake = true;
-            entry.SleepTimer = SleepDelaySeconds;
-        }
-
-        private static void PutEntryToSleep(ChaosPropEntry entry)
-        {
-            entry.IsAwake = false;
-            entry.SleepTimer = 0f;
-            if (entry.Rb != null)
-            {
-                if (!entry.Rb.isKinematic)
-                {
-                    entry.Rb.linearVelocity = Vector3.zero;
-                    entry.Rb.angularVelocity = Vector3.zero;
-                }
-                entry.Rb.isKinematic = true;
-                entry.Rb.Sleep();
-            }
+            // Heavy furniture mostly skids; lighter clutter hops and tumbles. Bounded
+            // velocity changes keep repeated hits from catapulting a prop through a wall.
+            float speed = Mathf.Min(MaxScatterSpeed, impulseStrength / Mathf.Sqrt(entry.Mass));
+            float lift = UnityEngine.Random.Range(0.28f, 0.42f) / Mathf.Sqrt(entry.Mass);
+            Vector3 kick = (pushDir + Vector3.up * lift).normalized * speed;
+            rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity + kick, MaxScatterSpeed);
+            Vector3 tumble = Vector3.Cross(Vector3.up, pushDir) + Vector3.up * UnityEngine.Random.Range(-0.65f, 0.65f);
+            rb.angularVelocity = Vector3.ClampMagnitude(rb.angularVelocity + tumble * speed * 0.65f, MaxSpinSpeed);
         }
 
         private static void EnsurePropCollider(GameObject go)
         {
-            var existing = go.GetComponentsInChildren<Collider>(false);
-            for (int i = 0; i < existing.Length; i++)
+            bool hasSolid = false;
+            foreach (var collider in go.GetComponentsInChildren<Collider>(false))
             {
-                if (existing[i] != null && !existing[i].isTrigger)
-                {
-                    // MeshColliders on non-kinematic rigidbodies must be convex
-                    if (existing[i] is MeshCollider mc && !mc.convex)
-                    {
-                        mc.convex = true;
-                    }
-                    return;
-                }
+                if (!collider.enabled || collider.isTrigger) continue;
+                Rigidbody owner = collider.attachedRigidbody;
+                if (owner != null && owner.gameObject != go && owner.transform.IsChildOf(go.transform)) continue;
+                if (collider is MeshCollider mesh && !mesh.convex) mesh.convex = true;
+                hasSolid = true;
             }
+            if (hasSolid) return;
 
-            var box = go.AddComponent<BoxCollider>();
-            if (TryComputeCombinedBounds(go, out Bounds worldBounds))
+            // Fit the invisible fallback shape in the prop's frame, not its world AABB.
+            // A rotated chair or a scaled cup then keeps the same footprint on its way down.
+            if (TryComputeCombinedBounds(go, out Bounds bounds, local: true))
             {
-                Vector3 localCenter = go.transform.InverseTransformPoint(worldBounds.center);
-                Vector3 lossy = go.transform.lossyScale;
-                Vector3 localSize = new Vector3(
-                    Mathf.Clamp(worldBounds.size.x / Mathf.Max(0.05f, Mathf.Abs(lossy.x)), 0.14f, 1.6f),
-                    Mathf.Clamp(worldBounds.size.y / Mathf.Max(0.05f, Mathf.Abs(lossy.y)), 0.14f, 1.8f),
-                    Mathf.Clamp(worldBounds.size.z / Mathf.Max(0.05f, Mathf.Abs(lossy.z)), 0.14f, 1.6f));
-                box.center = localCenter;
-                box.size = localSize;
-            }
-            else
-            {
-                box.center = new Vector3(0f, 0.35f, 0f);
-                box.size = new Vector3(0.55f, 0.70f, 0.55f);
+                var box = go.AddComponent<BoxCollider>();
+                box.center = bounds.center;
+                box.size = bounds.size;
             }
         }
 
@@ -583,7 +555,7 @@ namespace HowToVibeCoder.Entities
             return 3.0f;
         }
 
-        private static bool TryComputeCombinedBounds(GameObject go, out Bounds combined)
+        private static bool TryComputeCombinedBounds(GameObject go, out Bounds combined, bool local = false)
         {
             var renderers = go.GetComponentsInChildren<Renderer>(false);
             bool hasAny = false;
@@ -592,14 +564,29 @@ namespace HowToVibeCoder.Entities
             {
                 var r = renderers[i];
                 if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                Bounds bounds = r.bounds;
+                if (local)
+                {
+                    Bounds source = r.localBounds;
+                    Matrix4x4 toProp = go.transform.worldToLocalMatrix * r.localToWorldMatrix;
+                    bounds = new Bounds(toProp.MultiplyPoint3x4(source.center), Vector3.zero);
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        Vector3 point = new Vector3(
+                            (corner & 1) == 0 ? source.min.x : source.max.x,
+                            (corner & 2) == 0 ? source.min.y : source.max.y,
+                            (corner & 4) == 0 ? source.min.z : source.max.z);
+                        bounds.Encapsulate(toProp.MultiplyPoint3x4(point));
+                    }
+                }
                 if (!hasAny)
                 {
-                    combined = r.bounds;
+                    combined = bounds;
                     hasAny = true;
                 }
                 else
                 {
-                    combined.Encapsulate(r.bounds);
+                    combined.Encapsulate(bounds);
                 }
             }
             return hasAny;
