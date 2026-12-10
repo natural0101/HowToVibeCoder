@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
@@ -24,7 +25,9 @@ namespace HowToVibeCoder.Floor3
         public bool FloorFinished => Finished;
         public Vector3 RespawnPosition => EntryAnchor ? EntryAnchor.position + Vector3.up * .05f : new Vector3(0, .05f, 20);
         public bool ReadyForBoss => FeedOnline && PowerOnline && (CoolingMask & 7) == 7;
-        public float TokenRate => 1f + Mathf.Sin(Elapsed * .13f) * .32f;
+        public float TokenRate => MarketRateAt(Elapsed);
+        private static float MarketRateAt(float time) => 1f + Mathf.Sin(time * .13f) * .32f;
+        internal bool ThermalThrottle => BossActive && Boss.Heat >= 75f && !Boss.CoreExposed;
         public string ObjectiveText => Finished ? LocalizationDB.T("Этаж 3 закрыт. Лифт готов.", "Floor 3 cleared. Lift ready.")
             : Boss && Boss.Defeated ? (Verdict == 0 ? LocalizationDB.T("Кристина ждёт расчёт и акт у северного лифта.", "Kristina awaits settlement and the report by the north lift.") : LocalizationDB.T("Акт подписан. Войди в северный лифт.", "Report signed. Enter the north lift."))
             : BossActive ? Boss.Hint
@@ -43,11 +46,19 @@ namespace HowToVibeCoder.Floor3
         public string BossPhaseText => Boss ? LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Boss.Phase) : "";
         public string BossHint => Boss ? Boss.Hint : "";
         private void Awake() { Instance = this; CampaignHud.Source = this; CampaignProgress.Active = this; }
-        private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; if (ReferenceEquals(CampaignProgress.Active, this)) CampaignProgress.Active = null; }
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null;
+            if (ReferenceEquals(CampaignProgress.Active, this)) CampaignProgress.Active = null;
+            SetChartDisplayed(false);
+            if (_quoteChart) Destroy(_quoteChart);
+        }
         private void Start()
         {
             EntryAnchor ??= GameObject.Find("F3_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<MinerLeviathanBoss>();
+            BindTradingFloor();
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
             gsm.CurrentFloor = 3; gsm.HasStartedShift = true;
@@ -56,8 +67,150 @@ namespace HowToVibeCoder.Floor3
         }
         private void Update()
         {
-            if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing || Finished) return;
-            Elapsed += Time.deltaTime;
+            if (!GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
+            if (!Finished) Elapsed += Time.deltaTime;
+            if (Time.time >= _nextTelemetry)
+            {
+                _nextTelemetry = Time.time + .4f;
+                RefreshTradingFloor();
+            }
+        }
+
+        // The middle LCD and the rack fan rings are separate material slots in the authored CAD.
+        // Keep the side screens, localized textures, copper pipework and collision meshes intact.
+        private readonly List<(Renderer renderer, int slot)> _fanRings = new();
+        private readonly List<(Renderer renderer, int slot, MaterialPropertyBlock original)> _marketScreens = new();
+        private MaterialPropertyBlock _telemetryBlock;
+        private Texture2D _quoteChart;
+        private const int ChartWidth = 128, ChartHeight = 64;
+        private Color32[] _chartPixels;
+        private bool _chartDisplayed;
+        private float _nextTelemetry, _quotePreviewUntil;
+
+        private void BindTradingFloor()
+        {
+            var props = GameObject.Find("Floor3_Props");
+            if (!props || props.scene != gameObject.scene) return;
+            _telemetryBlock = new MaterialPropertyBlock();
+            BindTradingProps(props.transform);
+            var fitout = props.transform.Find("DepartmentFunctionalFitout");
+            if (fitout) BindTradingProps(fitout);
+        }
+
+        private void BindTradingProps(Transform parent)
+        {
+            foreach (Transform prop in parent)
+            {
+                bool rack = prop.name == "f3_gpu_rack";
+                if (!rack && !prop.name.StartsWith("f3_trading_terminal_", StringComparison.Ordinal)) continue;
+                foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int slot = 0; slot < materials.Length; slot++)
+                    {
+                        var material = materials[slot];
+                        if (!material) continue;
+                        if (rack && material.name.StartsWith("GPU heat", StringComparison.Ordinal))
+                            _fanRings.Add((renderer, slot));
+                        else if (!rack && (material.name.StartsWith("LCD market_1.png", StringComparison.Ordinal)
+                            || material.name.StartsWith("LCD market_4.png", StringComparison.Ordinal)))
+                        {
+                            var original = new MaterialPropertyBlock();
+                            renderer.GetPropertyBlock(original, slot);
+                            _marketScreens.Add((renderer, slot, original.isEmpty ? null : original));
+                        }
+                    }
+                }
+                // The submerged shaft racks are scenery. Only actual walk-up racks have cabinet colliders.
+                if (rack && prop.GetComponent<BoxCollider>() && !prop.GetComponent<Floor3Station>())
+                    prop.gameObject.AddComponent<Floor3Station>().Kind = Floor3StationKind.RackDiagnostics;
+            }
+        }
+
+        private void RefreshTradingFloor()
+        {
+            bool throttled = ThermalThrottle;
+            for (int i = 0; i < _fanRings.Count; i++)
+            {
+                var (renderer, slot) = _fanRings[i];
+                if (!renderer) continue;
+                float activity = .5f + .5f * Mathf.Sin(Elapsed * 3f + i);
+                Color tint = !PowerOnline ? new Color(.23f, .09f, .02f)
+                    : throttled ? new Color(1f, .055f, .018f)
+                    : CoolingMask == 7 ? new Color(.07f, .74f, .81f) : new Color(1f, .43f, .06f);
+                float glow = !PowerOnline ? (activity > .90f ? .8f : .12f)
+                    : throttled ? (activity > .5f ? 2f : .45f) : .6f + .35f * activity;
+                renderer.GetPropertyBlock(_telemetryBlock, slot);
+                _telemetryBlock.SetColor("baseColorFactor", tint);
+                _telemetryBlock.SetColor("_BaseColor", tint);
+                _telemetryBlock.SetColor("emissiveFactor", tint * glow);
+                _telemetryBlock.SetColor("_EmissionColor", tint * glow);
+                renderer.SetPropertyBlock(_telemetryBlock, slot);
+            }
+
+            if (_marketScreens.Count == 0) return;
+            bool preview = FeedOnline && Time.time < _quotePreviewUntil;
+            if (preview)
+            {
+                if (!_marketScreens.Exists(screen => screen.renderer && screen.renderer.isVisible)) return;
+                DrawQuoteChart();
+            }
+            SetChartDisplayed(preview);
+        }
+
+        internal void PreviewQuoteHistory()
+        {
+            _quotePreviewUntil = Time.time + 8f;
+            _nextTelemetry = 0f;
+        }
+
+        private void SetChartDisplayed(bool visible)
+        {
+            if (_chartDisplayed == visible) return;
+            _chartDisplayed = visible;
+            foreach (var (renderer, slot, original) in _marketScreens)
+            {
+                if (!renderer) continue;
+                if (visible)
+                {
+                    renderer.GetPropertyBlock(_telemetryBlock, slot);
+                    _telemetryBlock.SetTexture("baseColorTexture", _quoteChart);
+                    _telemetryBlock.SetTexture("_BaseMap", _quoteChart);
+                    _telemetryBlock.SetTexture("emissiveTexture", _quoteChart);
+                    _telemetryBlock.SetTexture("_EmissionMap", _quoteChart);
+                    renderer.SetPropertyBlock(_telemetryBlock, slot);
+                }
+                else renderer.SetPropertyBlock(original, slot);
+            }
+        }
+
+        private void DrawQuoteChart()
+        {
+            if (!_quoteChart)
+            {
+                _quoteChart = new Texture2D(ChartWidth, ChartHeight, TextureFormat.RGBA32, false)
+                { name = "Exchange feed: rolling minute", wrapMode = TextureWrapMode.Clamp };
+                _chartPixels = new Color32[ChartWidth * ChartHeight];
+            }
+            Color32 glass = new Color32(9, 26, 34, 255), grid = new Color32(22, 49, 56, 255);
+            Color32 par = new Color32(137, 153, 143, 255), bid = new Color32(69, 224, 172, 255);
+            Color32 ask = new Color32(251, 172, 86, 255);
+            int previous = -1;
+            for (int x = 0; x < ChartWidth; x++)
+            {
+                for (int y = 0; y < ChartHeight; y++)
+                    _chartPixels[y * ChartWidth + x] = y == ChartHeight / 2 ? par : x % 16 == 0 || y % 16 == 0 ? grid : glass;
+                float sampleTime = Elapsed - (ChartWidth - 1 - x) * (60f / (ChartWidth - 1));
+                if (sampleTime < 0f) continue;
+                float quote = MarketRateAt(sampleTime);
+                int row = Mathf.RoundToInt(Mathf.InverseLerp(.6f, 1.4f, quote) * (ChartHeight - 1));
+                if (previous < 0) previous = row;
+                for (int y = Mathf.Min(previous, row); y <= Mathf.Max(previous, row) + 1; y++)
+                    _chartPixels[Mathf.Min(y, ChartHeight - 1) * ChartWidth + x] = quote >= 1f ? bid : ask;
+                previous = row;
+            }
+            _quoteChart.SetPixels32(_chartPixels);
+            _quoteChart.Apply(false, false);
         }
         public void Briefing()
         {
@@ -74,12 +227,14 @@ namespace HowToVibeCoder.Floor3
             if (!PowerOnline || CoolingMask != 7)
             { Banner("Сначала подай питание и открой охлаждение II → III → I. Иначе котировки теряются при перегреве.", "Restore power and open cooling II → III → I first. Overheating would otherwise drop the quotes.", "先接通电源，再按 II → III → I 开启冷却，否则过热会导致行情丢失。"); return; }
             FeedOnline = true; Reward();
+            PreviewQuoteHistory();
             Banner("Котировки синхронизированы. Ферма готова к запуску.", "Quotes synchronized. The farm is ready to start.", "行情同步完成。矿场可以启动。");
         }
         public bool CollectFuse(int index)
         {
             if (index < 0 || index > 2 || (FuseMask & (1 << index)) != 0) return false;
-            FuseMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
+            FuseMask |= 1 << index;
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("case_tick", .8f);
             GameStateManager.Instance?.AddCash(ScaleFloor3Payout(350), LocalizationDB.T("GPU-предохранитель найден", "GPU fuse recovered", "已找到 GPU 保险丝"));
             return true;
         }
@@ -158,6 +313,8 @@ namespace HowToVibeCoder.Floor3
         public void RestoreProgressJson(string json)
         {
             if (string.IsNullOrEmpty(json)) return; var data = JsonUtility.FromJson<Save>(json);
+            _quotePreviewUntil = 0f;
+            SetChartDisplayed(false);
             Briefed = data.Briefed; FeedOnline = data.FeedOnline; PowerOnline = data.PowerOnline; Finished = data.Finished;
             CoolingMask = data.CoolingMask & 7; FuseMask = data.FuseMask & 7; FrogsDelivered = Mathf.Clamp(data.FrogsDelivered, 0, 3); Verdict = data.Verdict; Elapsed = data.Elapsed;
             if (data.FlowVersion < 2 && CoolingMask != 7)

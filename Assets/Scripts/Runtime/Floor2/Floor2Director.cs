@@ -69,7 +69,11 @@ namespace HowToVibeCoder.Floor2
 
         private void Awake() { Instance = this; CampaignHud.Source = this; }
         private void OnDestroy() { if (Instance == this) Instance = null; if (ReferenceEquals(CampaignHud.Source, this)) CampaignHud.Source = null; }
-        private void Start() => ConfigureScene();
+        private void Start()
+        {
+            ConfigureScene();
+            Floor2InteractableStation.BindOfficeDetails(gameObject.scene);
+        }
         public void ConfigureScene()
         {
             EntryAnchor ??= GameObject.Find("F2_Entry")?.transform;
@@ -153,7 +157,7 @@ namespace HowToVibeCoder.Floor2
             CompletedNodes |= bit;
             int nodeReward = ScaleFloor2Payout(650);
             GameStateManager.Instance?.AddCash(nodeReward, LocalizationDB.T("Кадровый узел восстановлен", "Department system restored"));
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", .75f);
             if (ReadyForDirector) Banner("Доступ к питч-арене открыт. Макс ждёт обязательное ретро.", "Pitch arena access granted. Max awaits the mandatory retrospective.");
             return true;
         }

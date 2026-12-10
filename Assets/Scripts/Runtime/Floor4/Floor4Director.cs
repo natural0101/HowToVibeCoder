@@ -25,6 +25,7 @@ namespace HowToVibeCoder.Floor4
         private int _frogSpawnIndex;
         private readonly List<BugFrogNPC> _frogs = new List<BugFrogNPC>();
         private bool _tacticalHintShown;
+        private readonly Floor4SecurityPanel _securityPanel = new Floor4SecurityPanel();
         public int AuditCount => (AuditMask & 1) + ((AuditMask >> 1) & 1) + ((AuditMask >> 2) & 1);
         public int FloorIndex => 4;
         public bool FloorFinished => Finished;
@@ -51,6 +52,7 @@ namespace HowToVibeCoder.Floor4
         {
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F4_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<NDAWardenBoss>();
+            _securityPanel.Bind(this);
             var g = GameStateManager.Instance;
             if (!g) return;
             g.CurrentFloor = 4; g.HasStartedShift = true;
@@ -60,7 +62,9 @@ namespace HowToVibeCoder.Floor4
         private void Update()
         {
             var g = GameStateManager.Instance;
-            if (!g || g.CurrentScreen != GameScreen.Playing || Finished) return;
+            if (!g || g.CurrentScreen != GameScreen.Playing) return;
+            _securityPanel.Tick(Time.deltaTime, LaserMask);
+            if (Finished) return;
             // Renewable pre-boss earnings: high-value audit bug-frogs patrol Floor 4 halls
             _frogs.RemoveAll(f => !f);
             _frogSpawnTimer -= Time.deltaTime;
@@ -112,7 +116,7 @@ namespace HowToVibeCoder.Floor4
             prog.AddConsumable(ConsumableId.AntiBugSpray, 1);
             prog.AddConsumable(ConsumableId.BackupFloppy1998, 1);
             prog.AddConsumable(ConsumableId.DeadlineBar, 1);
-            StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f);
             Banner("Тактический пакет СБ выдан: HP/стамина 100%, расходники пополнены, Техдолг 0%!",
                 "SEC Tactical Kit issued: HP/stamina 100%, consumables stocked, Tech Debt 0%!",
                 "已发放安保战术包：生命值和体力恢复至 100%，消耗品已补充，技术债清零！");
@@ -124,6 +128,16 @@ namespace HowToVibeCoder.Floor4
             Banner("Виктория: Сверь журналы трёх удалённых терминалов и выбери причину утечки на стойке аудита. Два биоключа откроют полиграф; три лазерных узла — путь к архиву. В бою сначала разбей камеры Хранителя.",
                 "Viktoria: Compare logs from three remote terminals and identify the leak at the audit desk. Two biometric keys unlock the polygraph; three laser nodes clear the archive route. In combat, destroy the Warden's cameras first.",
                 "维多利亚：核对三个远程终端的日志，在审计台判断泄漏原因。两枚生物密钥用于测谎仪，关闭三个激光节点可通往档案室。战斗时先摧毁守卫的摄像头。");
+        }
+        public void CallDutyDesk()
+        {
+            _securityPanel.CheckCameraLine();
+            if (BossActive || (Arena && Arena.IsClosing))
+                Banner("Дежурный: пост на связи. В архиве тревога, держись подальше от створок.", "Duty officer: line clear. Archive alarm is active. Stand clear of the gates.", "值班员：线路畅通。档案室已报警，请远离闸门。");
+            else if (Verdict != 0)
+                Banner("Дежурный: акт получен. Северный выход в конце коридора.", "Duty officer: report received. The north exit is at the end of the hall.", "值班员：报告已收到。北出口在走廊尽头。");
+            else
+                Banner("Дежурный: проверяю камеры. Зелёная вспышка у объектива — ответ посту.", "Duty officer: testing the cameras. A green flash at the lens means the camera answered.", "值班员：正在测试摄像头。镜头旁闪绿灯表示摄像头已响应。");
         }
         public void ReadAuditTerminal(int index)
         {
@@ -152,7 +166,8 @@ namespace HowToVibeCoder.Floor4
         public bool CollectKey(int index)
         {
             if (index < 0 || index > 1 || (KeyMask & (1 << index)) != 0) return false;
-            KeyMask |= 1 << index; StudioAudioSystem.Instance?.PlaySfx("case_tick");
+            KeyMask |= 1 << index;
+            if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("case_tick");
             GameStateManager.Instance?.AddCash(ScaleFloor4Payout(550), LocalizationDB.T("Биоключ получен", "Biometric key acquired", "已获得生物密钥"));
             return true;
         }
@@ -177,7 +192,12 @@ namespace HowToVibeCoder.Floor4
         public void SignVerdict(int choice)
         {
             if (!Boss || !Boss.Defeated) { Banner("Сначала победи босса отдела, затем подпиши акт.", "Defeat the department boss before signing the report."); return; }
-            if (Verdict != 0) { Banner("Акт уже подписан. Пройди к северному лифту.", "The report is already signed. Head to the north lift."); return; }
+            if (Verdict != 0)
+            {
+                if (Verdict == 1) Banner("Копия акта: архив опечатан. За ключи отвечает Виктория.", "File copy: archive sealed. Viktoria has custody of the keys.", "报告副本：档案室已封存，钥匙由维多利亚保管。");
+                else Banner("Копия акта: материалы переданы внутреннему аудиту под расписку.", "File copy: internal audit signed for the evidence.", "报告副本：内审部门已签收证据。");
+                return;
+            }
             if (choice < 1 || choice > 2) return;
             Verdict = choice; GameStateManager.Instance?.AddCash(ScaleFloor4Payout(8100), LocalizationDB.T("Акт отдела безопасности", "Security department report"));
             Banner(choice == 1 ? "Архив опечатан. Ключи переданы Виктории." : "Архив открыт для внутреннего аудита. Решение внесено в акт.",
@@ -230,6 +250,128 @@ namespace HowToVibeCoder.Floor4
             if (Arena) Arena.RestoreAfterLoad();
             if (ExitPresentation) ExitPresentation.ResetAfterLoad();
             foreach (var station in FindObjectsByType<Floor4Station>(FindObjectsSortMode.None)) station.RefreshConsumedState();
+        }
+    }
+
+    // The cameras already have separate optical glass and tally lenses. Drive the
+    // lenses only; never recolour the cladding or duplicate the shared CAD materials.
+    internal sealed class Floor4SecurityPanel
+    {
+        private readonly List<(MeshRenderer renderer, int slot)> _cameras = new();
+        private readonly List<(MeshRenderer renderer, int slot, int index)> _readers = new();
+        private readonly List<(HowToVibeCoder.Floor2.DepartmentArenaGate gate, MeshRenderer lamp)> _gates = new();
+        private MaterialPropertyBlock _ink;
+        private float _clock, _nextTick, _lineTestUntil;
+
+        internal void Bind(Floor4Director director)
+        {
+            _ink = new MaterialPropertyBlock();
+            foreach (var root in director.gameObject.scene.GetRootGameObjects())
+            {
+                if (root.name == "Floor4_Props") BindLaserReaders(root.transform);
+                if (root.name != "Floor4_Architecture") continue;
+                var phone = root.transform.Find("SecurityWorkZones/CheckpointDeskPhone");
+                if (phone && phone.GetComponent<BoxCollider>() && !phone.GetComponent<Floor4Station>())
+                    phone.gameObject.AddComponent<Floor4Station>().Kind = Floor4StationKind.DutyPhone;
+
+                foreach (Transform prop in root.transform)
+                {
+                    if (prop.name != "f4_security_camera") continue;
+                    foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        int slot = Array.FindIndex(renderer.sharedMaterials,
+                            m => m && m.name.StartsWith("Security interlock", StringComparison.Ordinal));
+                        if (slot >= 0) _cameras.Add((renderer, slot));
+                    }
+                }
+            }
+
+            if (!director.Arena || director.Arena.Gates == null) return;
+            foreach (var gate in director.Arena.Gates)
+            {
+                if (!gate || !gate.Leaf) continue;
+                var band = gate.Leaf.Find("SafetyBand");
+                var motor = gate.transform.Find("MotorHousing");
+                if (!band || !motor || !band.TryGetComponent(out MeshFilter mesh) || !mesh.sharedMesh ||
+                    !band.TryGetComponent(out MeshRenderer finish)) continue;
+                // A flush lens on both faces of the fixed motor cover, not on the
+                // moving leaf: an open gate's signal stays in view above the passage.
+                var lens = new GameObject("GateStatusLens");
+                lens.transform.SetParent(motor, false);
+                lens.transform.localScale = new Vector3(.21f, .29f, 1.018f);
+                lens.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+                var lamp = lens.AddComponent<MeshRenderer>();
+                lamp.sharedMaterial = finish.sharedMaterial;
+                lamp.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _gates.Add((gate, lamp));
+            }
+        }
+
+        private void BindLaserReaders(Transform props)
+        {
+            foreach (var station in props.GetComponentsInChildren<Floor4Station>())
+            {
+                if (station.Kind != Floor4StationKind.LaserNode || station.Index < 0 || station.Index > 2) continue;
+                foreach (Transform prop in props)
+                {
+                    // The station trigger is 30 cm in front of its reader. Ignore
+                    // the biometric key pickups that use the exact same CAD model.
+                    if (prop.name != "f4_biometric_reader" || (prop.position - station.transform.position).sqrMagnitude > .16f) continue;
+                    foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        int slot = Array.FindIndex(renderer.sharedMaterials,
+                            m => m && m.name.StartsWith("Cryogenic status", StringComparison.Ordinal));
+                        if (slot >= 0) _readers.Add((renderer, slot, station.Index));
+                    }
+                    break;
+                }
+            }
+        }
+
+        internal void CheckCameraLine()
+        {
+            _lineTestUntil = _clock + 4f;
+            _nextTick = _clock;
+        }
+
+        internal void Tick(float dt, int laserMask)
+        {
+            _clock += dt;
+            if (_clock < _nextTick) return;
+            _nextTick = _clock + .15f;
+            bool testing = _clock < _lineTestUntil;
+            for (int i = 0; i < _cameras.Count; i++)
+            {
+                var (renderer, slot) = _cameras[i];
+                if (!renderer) continue;
+                float phase = Mathf.Repeat(_clock + i * .29f, testing ? .85f : 2.8f);
+                var tally = testing ? new Color(.05f, .95f, .50f) : new Color(1f, .045f, .025f);
+                SetLamp(renderer, slot, tally * (phase < .32f ? 1f : .10f));
+            }
+            foreach (var (gate, lamp) in _gates)
+            {
+                if (!gate || !lamp) continue;
+                Color signal = gate.IsOpen ? new Color(.03f, .83f, .45f) :
+                    gate.IsClosed ? new Color(.95f, .05f, .03f) : new Color(1f, .55f, .04f);
+                SetLamp(lamp, 0, signal);
+            }
+            foreach (var (reader, slot, index) in _readers)
+            {
+                if (!reader) continue;
+                bool isolated = (laserMask & (1 << index)) != 0;
+                SetLamp(reader, slot, isolated ? new Color(.07f, .74f, .60f) : new Color(1f, .28f, .05f));
+            }
+        }
+
+        private void SetLamp(MeshRenderer renderer, int slot, Color color)
+        {
+            color.a = 1f;
+            renderer.GetPropertyBlock(_ink, slot);
+            _ink.SetColor("_BaseColor", color);
+            _ink.SetColor("baseColorFactor", color);
+            _ink.SetColor("_EmissionColor", color);
+            _ink.SetColor("emissiveFactor", color);
+            renderer.SetPropertyBlock(_ink, slot);
         }
     }
 }
