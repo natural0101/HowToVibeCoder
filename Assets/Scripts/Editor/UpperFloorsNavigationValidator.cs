@@ -66,12 +66,21 @@ namespace HowToVibeCoder.Editor
             if (type == LogType.Exception) report.exceptions++;
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) report.errors.Add(message + "\n" + stack);
         }
+        static void TickSilently()
+        {
+            loop.Frame();
+            if (AudioListener.volume != 0f)
+            {
+                AudioListener.volume = 0f;
+                throw new InvalidOperationException("Audio listener became audible during upper-floor navigation.");
+            }
+        }
         static void Frame(params Key[] keys)
         {
             if (keyboard != null) InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
             if (mouse != null) InputSystem.QueueStateEvent(mouse, new MouseState());
             Vector3 before = P ? P.transform.position : Vector3.zero;
-            loop.Frame(); report.frames++;
+            TickSilently(); report.frames++;
             if (P)
             {
                 Vector3 delta = P.transform.position - before; delta.y = 0;
@@ -98,7 +107,7 @@ namespace HowToVibeCoder.Editor
             var cc = P.GetComponent<CharacterController>();
             radius = cc.radius + .07f;
             lower = foot + Vector3.up * (radius + .025f);
-            upper = foot + Vector3.up * (cc.height - radius);
+            upper = foot + Vector3.up * (P.StandHeight - radius);
         }
         static bool Clear(Vector3 foot)
         {
@@ -116,7 +125,7 @@ namespace HowToVibeCoder.Editor
                 // The grid has 7 cm clearance. Check actual movement with the real capsule
                 // plus 2 cm, so rounding tolerance cannot cut a corner between grid segments.
                 var cc = P.GetComponent<CharacterController>(); radius = cc.radius + .02f;
-                a = from + Vector3.up * (radius + .025f); b = from + Vector3.up * (cc.height - radius);
+                a = from + Vector3.up * (radius + .025f); b = from + Vector3.up * (P.StandHeight - radius);
             }
             Vector3 delta = to - from; delta.y = 0;
             return !Physics.CapsuleCastAll(a, b, radius, delta.normalized, delta.magnitude, ~0,
@@ -235,6 +244,27 @@ namespace HowToVibeCoder.Editor
             {
                 Navigate(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(point.x, point.z)) < reach, point);
                 Assert(Vector2.Distance(new Vector2(P.transform.position.x, P.transform.position.z), new Vector2(point.x, point.z)) < reach + .15f, "Room interior not reached");
+                Assert(Mathf.Abs(P.transform.position.y - point.y) < .22f && P.IsGrounded,
+                    "Reached the map coordinate but not its walkable level: " + P.transform.position);
+            });
+        }
+        static void Doorway(string name, Vector3 center)
+        {
+            // These openings face along X. Check both approaches as well as the
+            // threshold: a cast alone does not report a collider overlapping its origin.
+            Vector3 from = center - Vector3.right * .75f;
+            Vector3 to = center + Vector3.right * .75f;
+            Record(name, center, () =>
+            {
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    Physics.SyncTransforms();
+                    if (Clear(from) && Clear(center) && Clear(to) && Edge(from, to)) return;
+                    // A live frog may briefly occupy an otherwise open threshold.
+                    if (attempt < 9)
+                        for (int i = 0; i < 8; i++) Frame();
+                }
+                throw new InvalidOperationException(name + ": standing passage blocked or unsupported at " + center);
             });
         }
         static void Visit(Component target, string name, bool pressE = true)
@@ -289,6 +319,7 @@ namespace HowToVibeCoder.Editor
             Assert(d && G.CurrentFloor == 3, "Floor 3 missing");
             Assert(Vector3.Distance(P.transform.position, d.RespawnPosition) < .6f, "F3 did not start at entrance");
             foreach (var h in All<Floor3Hazard>()) h.enabled = false;
+            Doorway("F3 GPU cage west doorway", new Vector3(9,levelY,5));
             Visit(S3(Floor3StationKind.Briefing), "F3 entrance -> Kristina");
             Assert(d.Briefed, "F3 physical briefing input not accepted");
             Visit(S3(Floor3StationKind.ExchangeFeed), "F3 exchange terminal");
@@ -318,6 +349,8 @@ namespace HowToVibeCoder.Editor
             Assert(d && G.CurrentFloor == 4, "Floor 4 missing");
             Assert(Vector3.Distance(P.transform.position, d.RespawnPosition) < .6f, "F4 did not start at entrance");
             foreach (var h in All<F4LaserHazard>()) h.enabled = false;
+            Doorway("F4 west corridor doorway", new Vector3(-7,levelY,10));
+            Doorway("F4 east corridor doorway", new Vector3(7,levelY,10));
             Visit(S4(Floor4StationKind.Briefing), "F4 entrance -> Viktoria");
             Assert(d.Briefed, "F4 physical briefing input not accepted");
             Visit(S4(Floor4StationKind.LeakIntake), "F4 leak intake desk");
@@ -404,7 +437,7 @@ namespace HowToVibeCoder.Editor
                         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                         keyboard = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>();
                         InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent(); InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
-                        for (int i = 0; i < 6; i++) loop.Frame();
+                        for (int i = 0; i < 6; i++) TickSilently();
                         if (current == 3) Route3(); else Route4();
                         InputSystem.RemoveDevice(keyboard); keyboard = null;
                         InputSystem.RemoveDevice(mouse); mouse = null;
@@ -415,6 +448,7 @@ namespace HowToVibeCoder.Editor
             catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); Debug.LogWarning(report.failure); }
             finally
             {
+                AudioListener.volume = 0f;
                 if (keyboard != null) InputSystem.RemoveDevice(keyboard);
                 if (mouse != null) InputSystem.RemoveDevice(mouse);
                 InputSystem.settings.editorInputBehaviorInPlayMode = oldRouting; InputSystem.settings.backgroundBehavior = oldBackground;
