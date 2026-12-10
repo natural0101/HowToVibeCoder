@@ -75,6 +75,8 @@ namespace HowToVibeCoder.QA
         private bool _finished;
         private string _pendingCapture;
         private double _captureDeadline;
+        private RectTransform _reviewIron;
+        private Vector2 _reviewIronTip;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
@@ -150,6 +152,8 @@ namespace HowToVibeCoder.QA
             if (_folder == null) return;
             _report.audioListenerVolume = StudioAudioSystem.EnforceReviewSilence();
             if (_finished) return;
+            // The idle tool follows the desktop pointer in Update, even in a background player.
+            if (_reviewIron) _reviewIron.anchoredPosition = _reviewIronTip;
             // Independent of the coroutine: an exception or a missed end-of-frame must still produce a receipt.
             string error = CheckRunHealth();
             if (error != null) Fail(error);
@@ -234,7 +238,7 @@ namespace HowToVibeCoder.QA
             settingsBtnZh.onClick.Invoke();
             yield return WaitSeconds(0.5f);
             string[] settingsPages = { "Page_Audio", "Page_Video", "Page_LangControls", "Page_Coop" };
-            yield return CaptureFrame("exe_settings_zh.png", GameScreen.Settings, LocalizationDB.LangZh, ActivePage(settingsPages[0]));
+            yield return CaptureAudioSettings("exe_settings_zh.png", LocalizationDB.LangZh);
             if (_finished) yield break;
             string[] zhSettingsFiles = { "exe_settings_video_zh.png", "exe_settings_controls_zh.png", "exe_settings_lan_zh.png" };
             for (int t = 1; t <= 3; t++)
@@ -259,7 +263,7 @@ namespace HowToVibeCoder.QA
             if (settingsBtnEn == null) { Fail("English settings button missing"); yield break; }
             settingsBtnEn.onClick.Invoke();
             yield return WaitSeconds(0.5f);
-            yield return CaptureFrame("exe_settings_en.png", GameScreen.Settings, LocalizationDB.LangEn, ActivePage(settingsPages[0]));
+            yield return CaptureAudioSettings("exe_settings_en.png", LocalizationDB.LangEn);
             if (_finished) yield break;
             string[] enSettingsFiles = { "exe_settings_video_en.png", "exe_settings_controls_en.png", "exe_settings_lan_en.png" };
             for (int t = 1; t <= 3; t++)
@@ -285,7 +289,7 @@ namespace HowToVibeCoder.QA
             if (settingsBtn == null) { Fail("Btn_Settings not found"); yield break; }
             settingsBtn.onClick.Invoke();
             yield return WaitSeconds(0.5f);
-            yield return CaptureFrame("exe_settings.png", GameScreen.Settings, expectedPanel: ActivePage(settingsPages[0]));
+            yield return CaptureAudioSettings("exe_settings.png", LocalizationDB.LangRu);
             if (_finished) yield break;
             string[] settingsFiles = { "exe_settings_video.png", "exe_settings_controls.png", "exe_settings_lan.png" };
             for (int t = 1; t <= 3; t++)
@@ -368,21 +372,21 @@ namespace HowToVibeCoder.QA
             yield return CaptureShopAllTabsAndLocales(gsm);
             if (_finished) yield break;
 
-            var extraScreens = new[]
+            gsm.SetScreen(GameScreen.SlotMachine);
+            yield return WaitSeconds(0.35f);
+            yield return CaptureScreenAcrossLocales("exe_slots_777", GameScreen.SlotMachine, 0.35f);
+            if (_finished) yield break;
+            gsm.SetScreen(GameScreen.SolderingMinigame);
+            foreach (var locale in AuditLocales)
             {
-                (screen: GameScreen.SlotMachine, baseName: "exe_slots_777"),
-                (screen: GameScreen.SolderingMinigame, baseName: "exe_solder_minigame")
-            };
-            foreach (var item in extraScreens)
-            {
-                gsm.SetScreen(item.screen);
-                yield return WaitSeconds(0.35f);
-                yield return CaptureScreenAcrossLocales(item.baseName, item.screen, 0.35f,
-                    item.screen == GameScreen.SolderingMinigame ? "JunctionBox" : null);
+                LocalizationDB.SetLanguage(locale.lang);
+                yield return null; // Resolve the new locale's board, not the retired canvas.
+                yield return CaptureSolderBoard(locale.lang, locale.suffix);
                 if (_finished) yield break;
-                gsm.SetScreen(GameScreen.Playing);
-                yield return null;
             }
+            LocalizationDB.SetLanguage(LocalizationDB.LangRu);
+            gsm.SetScreen(GameScreen.Playing);
+            yield return null;
             gsm.OwnedWeaponsMask |= (1 << (int)WeaponType.SolderingIron);
             gsm.HasElevatorKeycard = true;
             gsm.OnElevatorRepair();
@@ -548,6 +552,16 @@ namespace HowToVibeCoder.QA
 
             yield return WaitSeconds(4f); // flush banner must expire before other frames
 
+            var mirrors = stallPivot.transform.parent.GetComponentsInChildren<PlanarMirrorReflection>();
+            if (mirrors.Length != 2) throw new InvalidOperationException("Expected both restroom vanity mirrors");
+            var vanity = new List<Renderer>();
+            foreach (var mirror in mirrors) vanity.Add(mirror.GetComponent<MeshRenderer>());
+            var roomDetails = Require(GameObject.Find("F2_RoomDetails"), "Restroom detail pass").transform;
+            vanity.Add(DetailMesh(roomDetails, "Quartz worktop with two cutouts"));
+            yield return CaptureDetail("exe_floor2_restroom_vanity.png", new Vector3(-8.5f, 0.05f, -9.60f),
+                new Vector3(-8.7f, 1.42f, -6.42f), 50f, vanity);
+            if (_finished) yield break;
+
             var sfxChecks = new[]
             {
                 ("solder_zap", "solder_sizzle"),
@@ -605,10 +619,16 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.25f);
 
             var kitchen = Require(GameObject.Find("F2_KitchenVisuals"), "Kitchen detail pass").transform;
-            yield return CaptureDetail("exe_floor2_kitchen.png", new Vector3(15.95f, 0.05f, 9.85f),
-                new Vector3(17.25f, 1.46f, 12.05f), 48f, new[] {
-                    DetailMesh(kitchen, "Island microwave/Smoked door window"), DetailMesh(kitchen, "Upper shaker doors/Door 5"),
-                    DetailMesh(kitchen.parent, "Kitchen_BacksplashNorth") });
+            // From the open end of the slat divider: oven door in front, shaker cabinets behind.
+            yield return CaptureDetail("exe_floor2_kitchen.png", new Vector3(15.17f, 0.05f, 9.70f),
+                new Vector3(17.72f, 1.42f, 12.31f), 48f, new[] {
+                    DetailMesh(kitchen, "Island microwave/Smoked door window"), DetailMesh(kitchen, "Island microwave/Steel body, chamber and controls"),
+                    DetailMesh(kitchen, "Upper shaker doors/Door 5") });
+            if (_finished) yield break;
+            yield return CaptureDetail("exe_floor2_kitchen_counter.png", new Vector3(18.55f, 0.05f, 14.6f),
+                new Vector3(19.65f, 1.48f, 17.45f), 48f, new[] {
+                    DetailMesh(kitchen, "Upper shaker doors/Door 5"), DetailMesh(kitchen.parent, "Kitchen_FaucetNeck"),
+                    DetailMesh(kitchen.parent, "Kitchen_SinkRim") });
             if (_finished) yield break;
 
             yield return CaptureSign("F2_RetroPrompt", "en", "F2:EN", "exe_floor2_signs_en.png");
@@ -627,6 +647,11 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(1.2f);
             var station3 = FindFirstObjectByType<Floor3Station>();
             if (station3 == null || !station3.CanInteract()) { Fail("Floor 3 active station missing"); yield break; }
+            // The suspended trading sign is a separate shot; photograph the two desk variants from their operator aisles.
+            yield return CaptureTradingDesk("exe_floor3_trading_risk.png", "f3_trading_terminal_0", new Vector3(-20f, 0f, 13f));
+            if (_finished) yield break;
+            yield return CaptureTradingDesk("exe_floor3_trading_cooling.png", "f3_trading_terminal_1", new Vector3(-15f, 0f, 13f));
+            if (_finished) yield break;
             yield return CaptureSign("F3_Trading", "ru", "F3:RU", "exe_floor3_playing.png");
             if (_finished) yield break;
             yield return CaptureSign("F3_Trading", "en", "F3:EN", "exe_floor3_signs_en.png");
@@ -658,8 +683,8 @@ namespace HowToVibeCoder.QA
                 hardware.Add(beam.EmitterLens);
                 hardware.Add(beam.ReceiverLens);
             }
-            yield return CaptureDetail("exe_floor4_playing.png", new Vector3(2.85f, 0.05f, 8.85f),
-                new Vector3(6.65f, 1.20f, 10.50f), 60f, hardware, lasers);
+            yield return CaptureDetail("exe_floor4_playing.png", new Vector3(2.38f, 0.05f, 8.95f),
+                new Vector3(6.55f, 0.97f, 10.30f), 56f, hardware, lasers);
             if (_finished) yield break;
             Require(station4, "Floor 4 station");
             AimPlayerAt(player4, station4.transform.position + new Vector3(0f, 0.05f, 1.5f), station4.transform.position + Vector3.up);
@@ -739,11 +764,11 @@ namespace HowToVibeCoder.QA
                 : (isExitBlade ? 2.9f : (target.y > 2.3f ? 3.6f : 2.5f));
             Vector3 lateral = isExitBlade ? text.transform.right * 0.22f : Vector3.zero;
             Vector3 feet = target + front.normalized * dist + lateral;
-            feet.y = target.y < 0f ? player.transform.position.y : 0.05f;
-            Vector3 aimTarget = target - Vector3.up * (isExitBlade ? 0.42f : (target.y > 2.3f ? 0.45f : 0f));
-            AimPlayerAt(player, feet, aimTarget);
-            yield return WaitSeconds(0.4f);
-            yield return CaptureFrame(file, GameScreen.Playing, language, text.gameObject);
+            // ExitBlade hangs 2.66 m above the lower hall, not above the floor where the save restored the player.
+            feet.y = isExitBlade ? target.y - 2.66f + 0.05f : 0.05f;
+            Vector3 aimTarget = target - Vector3.up * (isExitBlade ? 0.08f : (target.y > 2.3f ? 0.20f : 0f));
+            yield return CaptureDetail(file, feet, aimTarget, isExitBlade ? 30f : 43f, new[] { text.GetComponent<Renderer>() },
+                language: language, panel: text.gameObject);
             if (!_finished) _report.floorSignsLanguagesVerified.Add(label);
         }
 
@@ -843,7 +868,9 @@ namespace HowToVibeCoder.QA
             int errorsBefore = _report.errors.Count;
             CheckPageText(panel.transform, page, locale, ruLabels);
             // Write evidence even for a rejected layout; never mark that page as verified.
-            yield return CaptureFrame("exe_" + id + ".png", screen, locale, heading.gameObject);
+            Action checkLobby = null;
+            if (screen == GameScreen.CoopLobby) checkLobby = () => StandaloneMenuReview.CheckReviewPanel(panel);
+            yield return CaptureFrame("exe_" + id + ".png", screen, locale, heading.gameObject, checkLobby);
             if (!_finished && errorsBefore == _report.errors.Count) _report.nonCombatPagesVerified.Add(id);
         }
 
@@ -955,6 +982,79 @@ namespace HowToVibeCoder.QA
             return false;
         }
 
+        private IEnumerator CaptureAudioSettings(string file, string language)
+        {
+            var panel = ActivePage("Page_Audio");
+            yield return CaptureFrame(file, GameScreen.Settings, language, panel,
+                () => StandaloneMenuReview.CheckReviewPanel(panel));
+        }
+
+        private IEnumerator CaptureSolderBoard(string language, string suffix)
+        {
+            var board = (RectTransform)ActivePage("JunctionBox").transform;
+            var scaler = board.GetComponentInParent<Canvas>().rootCanvas.GetComponent<CanvasScaler>();
+            var iron = Require(board.Find("SolderingIron")?.GetComponent<RawImage>(), "Soldering iron");
+            var art = Require(board.Find("CardSurfaceArt")?.GetComponent<RawImage>(), "Junction box artwork");
+            var pins = new Button[4];
+            for (int i = 0; i < pins.Length; i++)
+                pins[i] = Require(board.Find("Wire_" + i)?.GetComponent<Button>(), "Solder contact " + (i + 1));
+
+            var referenceSize = scaler.referenceResolution;
+            var previousTip = iron.rectTransform.anchoredPosition;
+            string file = "exe_solder_minigame" + suffix + ".png";
+            try
+            {
+                Canvas.ForceUpdateCanvases();
+                scaler.referenceResolution = StandaloneMenuReview.FramedReferenceSize(board, referenceSize);
+                // Park the tip one pad width to the left of the leftmost contact. The handle
+                // extends up and left, leaving all four numbers and the status line legible.
+                var left = (RectTransform)pins[3].transform;
+                _reviewIronTip = (Vector2)board.InverseTransformPoint(left.TransformPoint(left.rect.center))
+                    - Vector2.right * left.rect.width;
+                _reviewIron = iron.rectTransform;
+                _reviewIron.anchoredPosition = _reviewIronTip;
+                yield return null; // CanvasScaler applies the new type density on the next Update.
+                void CheckBoard()
+                {
+                    if (!iron.texture || !art.texture || iron.canvasRenderer.cull || art.canvasRenderer.cull)
+                        throw new InvalidOperationException(file + ": missing visible tool or junction box artwork");
+                    var screen = new Rect(0f, 0f, Screen.width, Screen.height);
+                    var toolBounds = StandaloneMenuReview.ScreenBounds(iron.rectTransform);
+                    CheckContained(screen, StandaloneMenuReview.ScreenBounds(board), "JunctionBox");
+                    CheckContained(screen, toolBounds, "SolderingIron");
+                    StandaloneMenuReview.CheckVisibleText(board, "Nameplate");
+                    StandaloneMenuReview.CheckVisibleText(board, "SolderStatus");
+                    foreach (var pin in pins)
+                    {
+                        StandaloneMenuReview.CheckCenterHit(pin);
+                        StandaloneMenuReview.CheckVisibleText(pin.transform, "Label");
+                        if (toolBounds.Overlaps(StandaloneMenuReview.ScreenBounds((RectTransform)pin.transform)))
+                            throw new InvalidOperationException(file + ": iron covers " + pin.name);
+                    }
+                }
+                yield return CaptureFrame(file, GameScreen.SolderingMinigame, language, board.gameObject, CheckBoard);
+            }
+            finally
+            {
+                _reviewIron = null;
+                if (iron) iron.rectTransform.anchoredPosition = previousTip;
+                if (scaler) scaler.referenceResolution = referenceSize;
+            }
+            if (!_finished && language == LocalizationDB.LangRu)
+            {
+                string alias = Path.Combine(_folder, "exe_solder_minigame_ru.png");
+                File.Copy(Path.Combine(_folder, file), alias, false);
+                _report.screenshots.Add(alias);
+            }
+        }
+
+        private static void CheckContained(Rect frame, Rect subject, string name)
+        {
+            if (subject.width <= 0f || subject.height <= 0f || subject.xMin < frame.xMin - 0.5f ||
+                subject.yMin < frame.yMin - 0.5f || subject.xMax > frame.xMax + 0.5f || subject.yMax > frame.yMax + 0.5f)
+                throw new InvalidOperationException("Clipped capture subject: " + name);
+        }
+
         private IEnumerator CaptureShopAllTabsAndLocales(GameStateManager gsm)
         {
             (string suffix, string marker)[] shopTabs =
@@ -978,8 +1078,20 @@ namespace HowToVibeCoder.QA
                     if (tabBtn == null) { Fail("Missing CatalogTab_" + tab + entry.suffix); yield break; }
                     tabBtn.onClick.Invoke();
                     yield return WaitSeconds(0.3f);
-                    yield return CaptureFrame("exe_arsenal" + shopTabs[tab].suffix + entry.suffix + ".png",
-                        GameScreen.Shop, entry.lang, ActivePage(shopTabs[tab].marker));
+                    string stem = "exe_arsenal" + shopTabs[tab].suffix;
+                    if (tab >= 2)
+                    {
+                        bool badges = tab == 3;
+                        if (badges) Require(FindUniqueActiveButton("BadgeSubTab_0"), "Badges sub-tab").onClick.Invoke();
+                        var tray = ActivePage(badges ? "BadgesScrollTray" : "OverclockScrollTray").GetComponent<ScrollRect>();
+                        var summary = ActivePage(shopTabs[tab].marker);
+                        yield return CaptureCatalogEnd(stem + entry.suffix + ".png", entry.lang, summary, tray, badges, false);
+                        if (_finished) yield break;
+                        if (tray.content.rect.height > tray.viewport.rect.height + 1f)
+                            yield return CaptureCatalogEnd(stem + "_bottom" + entry.suffix + ".png", entry.lang, summary, tray, badges, true);
+                    }
+                    else
+                        yield return CaptureFrame(stem + entry.suffix + ".png", GameScreen.Shop, entry.lang, ActivePage(shopTabs[tab].marker));
                     if (_finished) yield break;
                 }
             }
@@ -989,6 +1101,29 @@ namespace HowToVibeCoder.QA
             yield return WaitSeconds(0.2f);
             gsm.SetScreen(GameScreen.Playing);
             yield return null;
+        }
+
+        private IEnumerator CaptureCatalogEnd(string file, string language, GameObject summary, ScrollRect tray, bool badges, bool bottom)
+        {
+            Canvas.ForceUpdateCanvases();
+            if (!tray || !tray.content || tray.content.childCount == 0) throw new InvalidOperationException(file + ": empty catalog");
+            var item = (RectTransform)tray.content.GetChild(bottom ? tray.content.childCount - 1 : 0);
+            tray.StopMovement();
+            tray.verticalNormalizedPosition = bottom ? 0f : 1f;
+            yield return null;
+            void CheckCards()
+            {
+                var frame = new Rect(0f, 0f, Screen.width, Screen.height);
+                var viewport = StandaloneMenuReview.ScreenBounds(tray.viewport);
+                CheckContained(frame, StandaloneMenuReview.ScreenBounds((RectTransform)summary.transform), summary.name);
+                CheckContained(frame, viewport, tray.name);
+                CheckContained(viewport, StandaloneMenuReview.ScreenBounds(item), item.name);
+                StandaloneMenuReview.CheckVisibleText(summary.transform, badges ? "SumTitle" : "ProgTitle");
+                StandaloneMenuReview.CheckVisibleText(item, badges ? "BName" : "OcName");
+                StandaloneMenuReview.CheckVisibleText(item, badges ? "BEff" : "OcDesc");
+                StandaloneMenuReview.CheckCenterHit(Require(item.GetComponentInChildren<Button>(), item.name + " action"));
+            }
+            yield return CaptureFrame(file, GameScreen.Shop, language, summary, CheckCards);
         }
 
         private IEnumerator CaptureScreenAcrossLocales(string baseFileName, GameScreen screen, float settleSeconds, string marker = null)
@@ -1003,13 +1138,6 @@ namespace HowToVibeCoder.QA
                 string file = baseFileName + entry.suffix + ".png";
                 yield return CaptureFrame(file, screen, entry.lang, marker != null ? ActivePage(marker) : null);
                 if (_finished) yield break;
-                if (screen == GameScreen.SolderingMinigame && entry.lang == LocalizationDB.LangRu)
-                {
-                    // The unsuffixed RU shot is already consumed by existing audit tools.
-                    string alias = Path.Combine(_folder, "exe_solder_minigame_ru.png");
-                    File.Copy(Path.Combine(_folder, file), alias, false);
-                    _report.screenshots.Add(alias);
-                }
             }
             LocalizationDB.SetLanguage(LocalizationDB.LangRu);
             yield return WaitSeconds(0.25f);
@@ -1244,7 +1372,7 @@ namespace HowToVibeCoder.QA
         private static void AimPlayerAt(PlayerFPSController player, Vector3 feetPos, Vector3 lookTarget)
         {
             Require(player, "Player for camera positioning");
-            Vector3 eyePos = feetPos + Vector3.up * 1.66f;
+            Vector3 eyePos = feetPos + Vector3.up * player.StandEyeY;
             Vector3 dir = (lookTarget - eyePos).normalized;
             float yaw = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.z), Vector3.up).eulerAngles.y;
             float pitch = -Mathf.Asin(Mathf.Clamp(dir.y, -0.95f, 0.95f)) * Mathf.Rad2Deg;
@@ -1262,8 +1390,72 @@ namespace HowToVibeCoder.QA
         private static Renderer DetailMesh(Transform parent, string path) =>
             Require(Require(parent.Find(path), path).GetComponent<MeshRenderer>(), path);
 
+        private IEnumerator CaptureTradingDesk(string file, string model, Vector3 position)
+        {
+            var props = Require(GameObject.Find("Floor3_Props"), "Trading floor props").transform;
+            Transform desk = null;
+            foreach (Transform prop in props)
+                if (prop.name == model && (prop.position - position).sqrMagnitude < 0.04f) { desk = prop; break; }
+            Require(desk, "Trading desk " + model);
+            // The desktop, keyboard and three LCDs share a mesh. Checking its centre would
+            // approve a picture of the frame or chair even with a display out of shot.
+            var panels = new List<(MeshRenderer renderer, Bounds bounds)>();
+            foreach (var renderer in desk.GetComponentsInChildren<MeshRenderer>())
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (!materials[i] || !materials[i].name.StartsWith("LCD market_", StringComparison.Ordinal)) continue;
+                    var mesh = Require(Require(renderer.GetComponent<MeshFilter>(), model + " display filter").sharedMesh,
+                        model + " display mesh");
+                    panels.Add((renderer, mesh.GetSubMesh(i).bounds));
+                }
+            }
+            if (panels.Count != 3) throw new InvalidOperationException(file + ": expected three trading displays");
+            string CheckDisplays(Camera camera)
+            {
+                foreach (var panel in panels)
+                {
+                    string issue = FixtureFramingIssue(camera, panel.renderer, panel.bounds, panel.renderer.localToWorldMatrix, true);
+                    if (issue != null) return issue;
+                }
+                return null;
+            }
+            yield return CaptureDetail(file, desk.TransformPoint(new Vector3(0.65f, 0.05f, 2.72f)),
+                desk.TransformPoint(new Vector3(0f, 1.18f, 0f)), 42f, Array.Empty<Renderer>(), checkDetails: CheckDisplays);
+        }
+
+        private static string FixtureFramingIssue(Camera camera, Renderer renderer, Bounds bounds, Matrix4x4 toWorld, bool checkFace = false)
+        {
+            if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy ||
+                (camera.cullingMask & (1 << renderer.gameObject.layer)) == 0) return "missing visible fixture";
+            string Obstruction(Vector3 point)
+            {
+                if (Physics.Linecast(camera.transform.position, point, out var hit, ~0, QueryTriggerInteraction.Ignore) &&
+                    !renderer.transform.IsChildOf(hit.transform) && !hit.transform.IsChildOf(renderer.transform))
+                    return renderer.name + " obscured by " + hit.collider.name;
+                return null;
+            }
+            Vector3 center = toWorld.MultiplyPoint3x4(bounds.center);
+            string issue = Obstruction(center);
+            if (issue != null) return issue;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) == 0 ? bounds.min.x : bounds.max.x,
+                    (i & 2) == 0 ? bounds.min.y : bounds.max.y, (i & 4) == 0 ? bounds.min.z : bounds.max.z);
+                var world = toWorld.MultiplyPoint3x4(corner);
+                var view = camera.WorldToViewportPoint(world);
+                if (view.z <= camera.nearClipPlane || view.z >= camera.farClipPlane ||
+                    view.x < .025f || view.x > .975f || view.y < .025f || view.y > .975f)
+                    return renderer.name + " clipped at frame edge";
+                if (checkFace && (issue = Obstruction(Vector3.Lerp(center, world, .85f))) != null) return issue;
+            }
+            return null;
+        }
+
         private IEnumerator CaptureDetail(string file, Vector3 feet, Vector3 target, float fov,
-            IEnumerable<Renderer> subjects, F4LaserHazard[] lasers = null)
+            IEnumerable<Renderer> subjects, F4LaserHazard[] lasers = null, string language = LocalizationDB.LangRu,
+            GameObject panel = null, Func<Camera, string> checkDetails = null)
         {
             var player = Require(PlayerFPSController.Instance, "Detail camera owner");
             var camera = Require(player.PlayerCamera, "Detail camera");
@@ -1272,28 +1464,44 @@ namespace HowToVibeCoder.QA
             float previousFov = player.FieldOfView;
             var overlays = Array.FindAll(FindObjectsByType<Canvas>(FindObjectsSortMode.None),
                 canvas => canvas.isActiveAndEnabled && canvas.isRootCanvas && canvas.renderMode != RenderMode.WorldSpace);
-            void CheckFraming()
+            string FramingIssue()
             {
                 foreach (var subject in subjects)
                 {
-                    if (!subject || !subject.enabled || !subject.gameObject.activeInHierarchy)
-                        throw new InvalidOperationException(file + ": missing visible fixture");
-                    Vector3 center = subject.bounds.center;
-                    Vector3 point = camera.WorldToViewportPoint(center);
-                    if (point.z <= camera.nearClipPlane || point.x < 0.04f || point.x > 0.96f || point.y < 0.04f || point.y > 0.96f)
-                        throw new InvalidOperationException(file + ": fixture outside frame: " + subject.name);
-                    if (Physics.Linecast(camera.transform.position, center, out var hit, ~0, QueryTriggerInteraction.Ignore) &&
-                        !subject.transform.IsChildOf(hit.collider.transform) && !hit.collider.transform.IsChildOf(subject.transform))
-                        throw new InvalidOperationException(file + ": " + subject.name + " obscured by " + hit.collider.name);
+                    if (!subject) return "missing fixture";
+                    string issue = FixtureFramingIssue(camera, subject, subject.bounds, Matrix4x4.identity);
+                    if (issue != null) return issue;
                 }
+                if (lasers != null)
+                    foreach (var beam in lasers)
+                        for (int i = 1; i <= 3; i++)
+                        {
+                            Vector3 point = Vector3.Lerp(beam.BeamStart.position, beam.BeamEnd.position, i * .25f);
+                            if (Physics.Linecast(camera.transform.position, point, out var hit, ~0, QueryTriggerInteraction.Ignore))
+                                return beam.name + " obscured by " + hit.collider.name;
+                        }
+                return checkDetails?.Invoke(camera);
+            }
+            void CheckFraming()
+            {
+                string issue = FramingIssue();
+                if (issue != null) throw new InvalidOperationException(file + ": " + issue);
             }
             try
             {
                 player.FieldOfView = fov;
-                AimPlayerAt(player, feet, target);
                 weapon.SetActive(false);
                 foreach (var canvas in overlays) canvas.enabled = false;
-                yield return CaptureFrame(file, GameScreen.Playing, checkFraming: CheckFraming, requiredBrightLasers: lasers);
+                Vector3 forward = Vector3.ProjectOnPlane(target - feet, Vector3.up).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, forward);
+                foreach (Vector3 offset in new[] { Vector3.zero, .45f * side, -.45f * side, -.65f * forward })
+                {
+                    AimPlayerAt(player, feet + offset, target);
+                    yield return null; // let the controller, mirrors and localized text update from this pose
+                    if (FramingIssue() == null) break;
+                }
+                CheckFraming();
+                yield return CaptureFrame(file, GameScreen.Playing, language, panel, CheckFraming, lasers);
             }
             finally
             {
@@ -1321,6 +1529,8 @@ namespace HowToVibeCoder.QA
 
             string CaptureIdentity()
             {
+                if (StudioAudioSystem.EnforceReviewSilence() != 0f || AudioListener.volume != 0f)
+                    throw new InvalidOperationException(fileName + ": cannot capture an unmuted frame");
                 var state = Require(GameStateManager.Instance, "Capture state manager");
                 var ui = Require(GameUIManager.Instance, "Capture UI");
                 string language = LocalizationDB.CurrentLanguage;
@@ -1334,30 +1544,41 @@ namespace HowToVibeCoder.QA
             string stamp = CaptureIdentity();
             bool LasersBright() => Array.TrueForAll(requiredBrightLasers,
                 beam => beam && beam.Line && beam.Line.enabled && beam.Line.startWidth >= 0.04f);
-            void RequestCapture(string path, StandalonePngWriteGate gate)
+            void CheckCaptureMoment()
             {
                 if (Time.realtimeSinceStartupAsDouble >= _captureDeadline)
                     throw new TimeoutException("Timed out waiting for the screenshot frame: " + fileName);
-                gate.CheckIdentity(CaptureIdentity());
-                if (checkFraming == null) { ScreenCapture.CaptureScreenshot(path); return; }
-                checkFraming();
-                // Preserve the inspected frame, including the live laser pulse, without pausing gameplay.
-                var frame = ScreenCapture.CaptureScreenshotAsTexture();
-                try { File.WriteAllBytes(path, frame.EncodeToPNG()); }
-                finally { Destroy(frame); }
+                if (CaptureIdentity() != stamp) throw new InvalidOperationException(fileName + ": capture identity changed");
             }
             var endOfFrame = new WaitForEndOfFrame();
             do { yield return endOfFrame; } while (requiredBrightLasers != null && !LasersBright());
+            CheckCaptureMoment();
+            if (checkFraming != null)
+            {
+                // Inspect and read the SAME completed frame; async CaptureScreenshot can take a later one.
+                checkFraming();
+                var frame = Require(ScreenCapture.CaptureScreenshotAsTexture(), fileName + " framebuffer");
+                try { File.WriteAllBytes(first, frame.EncodeToPNG()); }
+                finally { Destroy(frame); }
+                // This was a synchronous write; no second frame or retry is needed for stability.
+                if (!StandalonePngWriteGate.TryCompletePng(first, w, h, out _, out _))
+                    throw new InvalidOperationException(fileName + ": incomplete framebuffer capture");
+                File.Move(first, final);
+                _report.screenshots.Add(final);
+                _pendingCapture = null;
+                yield break;
+            }
             var gate = new StandalonePngWriteGate(Time.realtimeSinceStartupAsDouble, stamp, w, h, first, retry);
-            RequestCapture(first, gate);
+            ScreenCapture.CaptureScreenshot(first);
             yield return null;
             while (Time.realtimeSinceStartupAsDouble < _captureDeadline)
             {
                 var decision = gate.Observe(Time.realtimeSinceStartupAsDouble, Time.frameCount, CaptureIdentity());
                 if (decision == StandalonePngWriteGate.Decision.Retry)
                 {
-                    do { yield return endOfFrame; } while (requiredBrightLasers != null && !LasersBright());
-                    RequestCapture(retry, gate);
+                    yield return endOfFrame;
+                    CheckCaptureMoment();
+                    ScreenCapture.CaptureScreenshot(retry);
                 }
                 else if (decision == StandalonePngWriteGate.Decision.Ready)
                 {
