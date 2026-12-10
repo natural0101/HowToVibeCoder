@@ -111,6 +111,42 @@ namespace HowToVibeCoder.Editor
             return LoadAaaPrefab(fileName) != null;
         }
 
+        internal static void FinishPlanterRim(GameObject instance, string assetPath)
+        {
+            string rimSlot;
+            string finishPath;
+            switch (assetPath)
+            {
+                case "Assets/Models/Environment/prop_concrete_plant.glb":
+                    rimSlot = "PotInnerLip";
+                    finishPath = "Assets/Materials/PBR_2026/PBR_SatinBrass.mat";
+                    break;
+                case "Assets/Models/Environment/prop_ficus_tree.glb":
+                    rimSlot = "PlanterBrassCollar";
+                    finishPath = Floor1SceneBuilder.MaterialsDir + "/EntropicPatinatedBronze.mat";
+                    break;
+                default:
+                    return;
+            }
+
+            var finish = AssetDatabase.LoadAssetAtPath<Material>(finishPath);
+            if (instance && finish) ReplaceFinish(instance, rimSlot, finish);
+        }
+
+        internal static void ReplaceFinish(GameObject instance, string slotName, Material finish)
+        {
+            foreach (var renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                // Change only the named submesh on this instance, never the imported GLB.
+                var slots = renderer.sharedMaterials;
+                int index = Array.FindIndex(slots, slot => slot && slot.name == slotName);
+                if (index < 0) continue;
+                slots[index] = finish;
+                renderer.sharedMaterials = slots;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+        }
+
         private static GameObject LoadAaaPrefab(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
