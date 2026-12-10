@@ -28,7 +28,9 @@ namespace HowToVibeCoder.Entities
         private float _readingPulse;
         private int _greetingIndex;
         private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
+        private const float MaxVisitorYaw = 18f;
         private Transform _receptionBody;
+        private Quaternion _bodyRestRotation;
         private string _receptionClip;
         private bool _visitorAtCounter;
         private static readonly string[] TarotGreetingsVo =
@@ -47,6 +49,7 @@ namespace HowToVibeCoder.Entities
             }
             Instance = this;
             _receptionBody = transform.Find("Veronika_AAA_Body");
+            if (_receptionBody != null) _bodyRestRotation = _receptionBody.localRotation;
             if (LipSync == null) LipSync = GetComponentInChildren<VeronikaAudioLipSync>();
             if (LevelDesignStageConfig.HideAllCharacters)
             {
@@ -138,7 +141,7 @@ namespace HowToVibeCoder.Entities
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            UpdateReceptionPose();
+            UpdateReceptionPose(dt);
             _crystalPhase += dt;
             _counterGlow = Mathf.MoveTowards(_counterGlow, _visitorAtCounter ? 1f : 0f, dt * 3f);
             if (CrystalBallLight != null)
@@ -158,21 +161,35 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        private void UpdateReceptionPose()
+        private void UpdateReceptionPose(float dt)
         {
             var gsm = GameStateManager.Instance;
             var player = Player.PlayerFPSController.Instance;
-            if (gsm == null || player == null || (gsm.CurrentScreen != GameScreen.Playing
-                && gsm.CurrentScreen != GameScreen.Shop && gsm.CurrentScreen != GameScreen.SlotMachine))
+            bool counterOpen = gsm != null && player != null && (gsm.CurrentScreen == GameScreen.Playing
+                || gsm.CurrentScreen == GameScreen.Shop || gsm.CurrentScreen == GameScreen.SlotMachine);
+            bool wasAtCounter = _visitorAtCounter;
+            _visitorAtCounter = false;
+            if (counterOpen)
             {
-                _visitorAtCounter = false;
-                return;
+                Vector3 offset = player.transform.position - transform.position;
+                float radius = wasAtCounter ? 4.5f : 3.5f;
+                _visitorAtCounter = offset.sqrMagnitude < radius * radius && Vector3.Dot(transform.forward, offset) > 0f;
+                if (_visitorAtCounter && !wasAtCounter)
+                    _readingPulse = Mathf.Max(_readingPulse, 0.14f);
             }
-            Vector3 offset = player.transform.position - transform.position;
-            float radius = _visitorAtCounter ? 4.5f : 3.5f;
-            _visitorAtCounter = offset.sqrMagnitude < radius * radius && Vector3.Dot(transform.forward, offset) > 0f;
 
             if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy) return;
+            // Turn the model's unanimated parent, not the counter collider or the lip-sync rig.
+            float yaw = 0f;
+            if (_visitorAtCounter)
+            {
+                Vector3 toVisitor = transform.InverseTransformDirection(player.transform.position - _receptionBody.position);
+                yaw = Mathf.Clamp(Mathf.Atan2(toVisitor.x, toVisitor.z) * Mathf.Rad2Deg, -MaxVisitorYaw, MaxVisitorYaw);
+            }
+            Quaternion facing = Quaternion.Euler(0f, yaw, 0f) * _bodyRestRotation;
+            _receptionBody.localRotation = Quaternion.Slerp(_receptionBody.localRotation, facing, 1f - Mathf.Exp(-4f * dt));
+            if (!counterOpen) return;
+
             string clip = _visitorAtCounter ? ReadyIdleClip : "idle_foldarms";
             if (LipSync != null && LipSync.IsSpeaking) clip = "idle_talking";
             if (_receptionClip == clip) return;

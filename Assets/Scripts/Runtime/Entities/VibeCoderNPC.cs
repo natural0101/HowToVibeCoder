@@ -187,6 +187,11 @@ namespace HowToVibeCoder.Entities
         private bool _isMovingThisFrame;
         private Animation _aaaAnimation;
         private string _lastAaaClipKeyword;
+        private Transform _attentionHead;
+        private Quaternion _headFacingAtRest;
+        private Vector3 _distractionAngles;
+        private Vector3 _fallbackRestPosition;
+        private float _fallbackBob;
         private bool _deskBonesCached;
         private Transform _deskLeftHand, _deskRightHand, _deskLeftFoot, _deskRightFoot;
 
@@ -697,6 +702,8 @@ namespace HowToVibeCoder.Entities
             if (State == CoderAIState.SeatedAtDesk && _pelvisPivot == null && VisualRoot != null &&
                 gsm != null && gsm.CurrentFloor == 1 && gsm.CurrentScreen == GameScreen.Playing)
                 ApplyDeskPose();
+            if (_attentionHead != null && gsm != null && gsm.CurrentScreen == GameScreen.Playing)
+                ApplyDistractionGaze(gsm);
             if (_isWindingUpThrow && State == CoderAIState.Combat &&
                 (IsEnforcer || IsGuru || Species.Rarity == VibeCoderRarity.Elite))
             {
@@ -705,6 +712,41 @@ namespace HowToVibeCoder.Entities
                 _throwCue.Aim(transform, origin, origin + direction * 1.25f, 1f - _throwWindupTimer / _throwWindupDuration);
             }
             else _throwCue.Hide();
+        }
+
+        private void ApplyDistractionGaze(GameStateManager gsm)
+        {
+            float pitch, yaw, tilt;
+            if (!IsThrown && State == CoderAIState.LuredAtBait && gsm.FreeWifiBaitActive)
+            {
+                Vector3 toward = transform.InverseTransformDirection(gsm.ActiveBaitPosition - transform.position);
+                float distance = new Vector2(toward.x, toward.z).magnitude;
+                float inspecting = 1f - Mathf.InverseLerp(1.75f, 3.5f, distance);
+                float scan = Mathf.Sin(Time.time * 2.2f + NetId);
+                yaw = Mathf.Clamp(Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg, -48f, 48f)
+                    + scan * 8f * inspecting;
+                pitch = 5f + 20f * inspecting;
+                tilt = 7f * inspecting;
+            }
+            else if (!IsThrown && State == CoderAIState.SeatedAtDesk && IsSlacking)
+            {
+                // Look away from the screen, then briefly check over one shoulder.
+                float glance = DeskReviewWeight();
+                float side = NetId % 2 == 0 ? 1f : -1f;
+                yaw = side * Mathf.Lerp(14f, 52f, glance);
+                pitch = -5f + 5f * glance;
+                tilt = side * 4f;
+            }
+            else
+            {
+                _distractionAngles = Vector3.zero;
+                return;
+            }
+
+            // Set an absolute facing after the authored clip, never add to last frame's rotation.
+            _distractionAngles = Vector3.Lerp(_distractionAngles, new Vector3(pitch, yaw, tilt),
+                1f - Mathf.Exp(-8f * Time.deltaTime));
+            _attentionHead.rotation = transform.rotation * Quaternion.Euler(_distractionAngles) * _headFacingAtRest;
         }
 
         private void ApplyDeskPose()
@@ -835,6 +877,11 @@ namespace HowToVibeCoder.Entities
                     }
                 }
             }
+
+            _attentionHead = _pelvisPivot != null ? _headPart
+                : (_aaaAnimation != null ? FindPart(VisualRoot, "Head") : null);
+            if (_attentionHead != null)
+                _headFacingAtRest = Quaternion.Inverse(transform.rotation) * _attentionHead.rotation;
 
             if (GetComponent<CapsuleCollider>() == null)
             {
@@ -967,6 +1014,13 @@ namespace HowToVibeCoder.Entities
             if (gsm == null || gsm.CurrentScreen != GameScreen.Playing) return;
 
             float dt = Time.deltaTime;
+            if (_fallbackBob > 0f && VisualRoot != null)
+            {
+                // State changes such as a pickup may already have supplied a new visual pose.
+                if (VisualRoot.localPosition == _fallbackRestPosition + Vector3.up * _fallbackBob)
+                    VisualRoot.localPosition = _fallbackRestPosition;
+                _fallbackBob = 0f;
+            }
             _throwCooldown = Mathf.Max(0f, _throwCooldown - dt);
             _hitFlashTimer = Mathf.Max(0f, _hitFlashTimer - dt);
             _flinchT = Mathf.MoveTowards(_flinchT, 0f, dt * 4.8f);
@@ -1362,10 +1416,12 @@ namespace HowToVibeCoder.Entities
                     transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toBait.normalized), 1f - Mathf.Exp(-7f * dt));
                 }
 
-                if (VisualRoot != null)
+                if (_attentionHead == null && VisualRoot != null)
                 {
                     float bobRate = Species.Archetype == CoderArchetype.JuniorPrompter ? 7.2f : 5.2f;
-                    VisualRoot.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * bobRate)) * 0.06f, 0f);
+                    _fallbackRestPosition = VisualRoot.localPosition;
+                    _fallbackBob = Mathf.Abs(Mathf.Sin(Time.time * bobRate)) * 0.06f;
+                    VisualRoot.localPosition = _fallbackRestPosition + Vector3.up * _fallbackBob;
                 }
 
                 // JuniorPrompter gets totally glued to Free Wi-Fi / coffee with funny bubbles,
