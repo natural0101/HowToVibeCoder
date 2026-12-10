@@ -29,10 +29,21 @@ namespace HowToVibeCoder.Editor
         static Report report;
         static StudioAudioSystem A => StudioAudioSystem.Instance;
         static GameStateManager G => GameStateManager.Instance;
-        static T Field<T>(string name) => (T)typeof(StudioAudioSystem).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(A);
-        static AudioSource[] Sources2 => Field<AudioSource[]>("_sfx2DPool");
-        static AudioSource[] Sources3 => Field<AudioSource[]>("_sfx3DPool");
-        static AudioSource Music => Field<AudioSource[]>("_musicSources").First(s => s.clip && s.clip.name.Contains("office_90s"));
+        static AudioSource[] Sources(string name)
+        {
+            var field = typeof(StudioAudioSystem).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)
+                ?? throw new MissingFieldException(nameof(StudioAudioSystem), name);
+            if (!A || !(field.GetValue(A) is AudioSource[] sources) || sources.Length == 0 || sources.Any(s => !s))
+                throw new InvalidOperationException($"Audio pool {name} is missing, empty or contains a destroyed source.");
+            return sources;
+        }
+        static AudioSource[] Sources2 => Sources("_sfx2DPool");
+        static AudioSource[] Sources3 => Sources("_sfx3DPool");
+        static AudioSource Music => Sources("_musicSources").FirstOrDefault(s => s.clip && s.clip.name.Contains("office_90s"))
+            ?? throw new InvalidOperationException("Office music is missing from the music sources.");
+        static MethodInfo RequireMethod(string name, BindingFlags scope) =>
+            typeof(StudioAudioSystem).GetMethod(name, BindingFlags.NonPublic | scope)
+            ?? throw new MissingMethodException(nameof(StudioAudioSystem), name);
         static void Check(bool condition, string description)
         {
             if (!condition) throw new InvalidOperationException(description);
@@ -55,7 +66,8 @@ namespace HowToVibeCoder.Editor
             double deadline = EditorApplication.timeSinceStartup + seconds;
             while (!ready())
             {
-                if (EditorApplication.timeSinceStartup > deadline) throw new TimeoutException(reason);
+                if (EditorApplication.timeSinceStartup >= deadline)
+                    throw new TimeoutException($"{reason} (after {seconds}s; scene={SceneManager.GetActiveScene().name}, playing={Application.isPlaying}, frame={Time.frameCount})");
                 await Task.Delay(20);
             }
         }
@@ -74,6 +86,8 @@ namespace HowToVibeCoder.Editor
             Check(A.PlayVeronikaVo("vo_veronika_buynet") > .7f, "Veronika fixture resolves a real voice clip");
             Check(A.PlayNarratorVo("vo_comic_1") > .7f, "Narrator fixture resolves a real voice clip");
             var tracked = new[] { Sources2.Last(s => s.isPlaying), Sources3.Last(s => s.isPlaying), A.VeronikaVoiceSource, A.NarrationVoiceSource };
+            if (tracked.Any(s => !s))
+                throw new InvalidOperationException("Missing voice or SFX source before " + pauseScreen);
             await Delay(160);
             Check(tracked.All(s => s.timeSamples > 0), "VO, 2D and 3D source clocks advance before " + pauseScreen);
             G.SetScreen(pauseScreen, true);
@@ -91,7 +105,8 @@ namespace HowToVibeCoder.Editor
         }
         static async Task VerifyFloor(string sceneName, int floor, string ambient, int ownerId, AudioSource oldMusic)
         {
-            var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+            var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single)
+                ?? throw new InvalidOperationException("Could not start scene load: " + sceneName);
             await WaitUntil(() => load.isDone && G != null && G.CurrentFloor == floor, 60, sceneName + " did not load");
             G.SetScreen(GameScreen.Playing, true);
             A.PlayMusic(MusicTrack.Office90s);
@@ -100,35 +115,64 @@ namespace HowToVibeCoder.Editor
             Check(Music == oldMusic && Music.isPlaying, "The authored music source survives " + sceneName);
             Check(G.gameObject.scene.name == sceneName && G.gameObject != A.gameObject, "New scene Systems remains scene-local and intact in " + sceneName);
             Check(A.transform.parent == null && A.gameObject.GetComponents<MonoBehaviour>().Length == 1, "Persistent root contains only the audio manager in " + sceneName);
-            await WaitUntil(() => Field<AudioSource[]>("_ambientSources").Any(s => s.clip && s.clip.name == ambient && s.isPlaying), 5, "Missing department ambience " + ambient);
+            await WaitUntil(() => Sources("_ambientSources").Any(s => s.clip && s.clip.name == ambient && s.isPlaying), 5, "Missing department ambience " + ambient);
             Check(true, "Distinct department ambience resolves: " + ambient);
             report.musicSamples.Add(Music.timeSamples);
         }
         public static async void Run()
         {
+            if (report != null)
+            {
+                Debug.LogWarning("[StudioAudioRegression] A validation run is already active.");
+                return;
+            }
             report = new Report { utc = DateTime.UtcNow.ToString("o") };
-            bool originalOptionsEnabled = EditorSettings.enterPlayModeOptionsEnabled;
-            var originalOptions = EditorSettings.enterPlayModeOptions;
-            float listenerVolume = AudioListener.volume; bool listenerPaused = AudioListener.pause;
-            string[] keys = { "HTVC_Vol_Master", "HTVC_Vol_Music", "HTVC_Vol_Sfx", "HTVC_Vol_Voice" };
-            var prefs = keys.Concat(new[] { "HTVC_FOV", "HTVC_MouseSens" }).ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetFloat(k)));
-            var intPrefs = new[] { "HTVC_ResW", "HTVC_ResH", "HTVC_Fullscreen", "HTVC_VSync", "HTVC_Quality" }
-                .ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetInt(k)));
-            bool languageExists = PlayerPrefs.HasKey("HTVC_Language"); string language = PlayerPrefs.GetString("HTVC_Language", "ru");
-            string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
-            var files = new[] { save, save + ".bak", save + ".tmp" }.ToDictionary(p => p, p => File.Exists(p) ? File.ReadAllBytes(p) : null);
+            bool requestedPlayMode = false;
+            var cleanup = new List<Action>();
             Application.logMessageReceived += OnLog;
             try
             {
-                Check(!Application.isPlaying, "Validator starts outside Play Mode");
+                Check(!Application.isPlaying && !EditorApplication.isPlayingOrWillChangePlaymode, "Validator starts outside Play Mode");
                 Check(!Environment.GetCommandLineArgs().Contains("-noaudio"), "Real audio engine is enabled");
                 Check(!Environment.GetCommandLineArgs().Contains("-quit"), "Editor stays alive for asynchronous audio verification");
+                bool originalOptionsEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+                var originalOptions = EditorSettings.enterPlayModeOptions;
+                bool listenerPaused = AudioListener.pause;
+                string[] keys = { "HTVC_Vol_Master", "HTVC_Vol_Music", "HTVC_Vol_Sfx", "HTVC_Vol_Voice" };
+                var prefs = keys.Concat(new[] { "HTVC_FOV", "HTVC_MouseSens" }).ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetFloat(k)));
+                var intPrefs = new[] { "HTVC_ResW", "HTVC_ResH", "HTVC_Fullscreen", "HTVC_VSync", "HTVC_Quality" }
+                    .ToDictionary(k => k, k => (exists: PlayerPrefs.HasKey(k), value: PlayerPrefs.GetInt(k)));
+                bool languageExists = PlayerPrefs.HasKey("HTVC_Language"); string language = PlayerPrefs.GetString("HTVC_Language", "ru");
+                string save = Path.Combine(Application.persistentDataPath, "htvc_floor1_save.json");
+                var files = new[] { save, save + ".bak", save + ".tmp" }.ToDictionary(p => p, p => File.Exists(p) ? File.ReadAllBytes(p) : null);
+                var testScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Floor2_HR.unity");
+                if (!testScene) throw new InvalidOperationException("Audio test scene Floor2_HR is missing.");
+                var originalStartScene = EditorSceneManager.playModeStartScene;
+                cleanup.Add(() => EditorSceneManager.playModeStartScene = originalStartScene);
+                cleanup.Add(() => AudioListener.volume = 0f);
+                cleanup.Add(() => AudioListener.pause = listenerPaused);
+                cleanup.Add(() => EditorSettings.enterPlayModeOptions = originalOptions);
+                cleanup.Add(() => EditorSettings.enterPlayModeOptionsEnabled = originalOptionsEnabled);
+                foreach (var p in prefs)
+                    cleanup.Add(() => { if (p.Value.exists) PlayerPrefs.SetFloat(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); });
+                foreach (var p in intPrefs)
+                    cleanup.Add(() => { if (p.Value.exists) PlayerPrefs.SetInt(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); });
+                cleanup.Add(() => LocalizationDB.SetLanguage(language));
+                cleanup.Add(() => { if (languageExists) PlayerPrefs.SetString("HTVC_Language", language); else PlayerPrefs.DeleteKey("HTVC_Language"); });
+                cleanup.Add(PlayerPrefs.Save);
+                foreach (var p in files)
+                    cleanup.Add(() =>
+                    {
+                        if (p.Value != null) File.WriteAllBytes(p.Key, p.Value);
+                        else if (File.Exists(p.Key)) File.Delete(p.Key);
+                    });
                 EditorSettings.enterPlayModeOptionsEnabled = true;
                 EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
                 PlayerPrefs.SetFloat(keys[0], float.NaN); PlayerPrefs.SetFloat(keys[1], float.PositiveInfinity);
                 PlayerPrefs.SetFloat(keys[2], -2f); PlayerPrefs.SetFloat(keys[3], 8f);
                 AudioListener.volume = 0f; AudioListener.pause = false;
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
+                EditorSceneManager.playModeStartScene = testScene;
+                requestedPlayMode = true;
                 EditorApplication.EnterPlaymode();
                 await WaitUntil(() => Application.isPlaying && A != null && G != null, 60, "Audio scene did not enter Play Mode");
                 await Delay(150);
@@ -139,16 +183,16 @@ namespace HowToVibeCoder.Editor
                 A.MasterVolume = .82f; A.MusicVolume = .55f; A.SfxVolume = .85f; A.VoiceVolume = .95f;
                 LocalizationDB.SetLanguage("ru"); G.SetScreen(GameScreen.Playing, true);
                 A.PlaySfx("office_ambient_loop", .25f, .6f);
-                var first = Sources2.First(s => s.isPlaying && s.clip.name == "office_ambient_loop");
+                var first = Sources2.First(s => s.isPlaying && s.clip && s.clip.name == "office_ambient_loop");
                 A.PlaySfx("office_ambient_loop", .5f, 1.6f);
-                var second = Sources2.First(s => s.isPlaying && s != first && s.clip.name == "office_ambient_loop");
+                var second = Sources2.First(s => s.isPlaying && s != first && s.clip && s.clip.name == "office_ambient_loop");
                 Check(first.pitch == .6f && second.pitch == 1.6f, "Overlapping 2D sounds keep independent pitch");
                 await Delay(180);
                 Check(first.timeSamples > 0 && second.timeSamples > first.timeSamples, "Independent pitches produce distinct real sample rates");
                 Check(Math.Abs(second.volume - first.volume * 2f) < .001f, "Overlapping 2D sounds keep independent volume scales");
                 first.Stop(); second.Stop();
-                var loadSfx = typeof(StudioAudioSystem).GetMethod("LoadSfxClip", BindingFlags.NonPublic | BindingFlags.Instance);
-                var loadExact = typeof(StudioAudioSystem).GetMethod("TryLoadSfxExact", BindingFlags.NonPublic | BindingFlags.Static);
+                var loadSfx = RequireMethod("LoadSfxClip", BindingFlags.Instance);
+                var loadExact = RequireMethod("TryLoadSfxExact", BindingFlags.Static);
                 foreach (string name in new[] { "belt_whip", "galley_whack", "slot_win_jackpot", "lift_motor", "footstep_carpet_1", "footstep_carpet_2", "footstep_marble_1", "footstep_marble_2", "land_thud", "ui_hover", "ui_click", "uzi_shot", "uzi_shot_02", "uzi_shot_03", "shotgun_blast", "shotgun_blast_02", "shotgun_blast_03", "tarot_cash", "shiny_sparkle", "glass_break", "fist_punch", "toilet_flush", "slot_win_fanfare" })
                 {
                     var source = (AudioClip)loadExact.Invoke(null, new object[] { name });
@@ -160,11 +204,12 @@ namespace HowToVibeCoder.Editor
                     var expected = (AudioClip)loadExact.Invoke(null, new object[] { pair.Item1 }) ?? (AudioClip)loadExact.Invoke(null, new object[] { pair.Item2 });
                     Check(SameAudio(expected, (AudioClip)loadSfx.Invoke(A, new object[] { pair.Item1 })), pair.Item1 + " resolves its authored clip or clean fallback");
                 }
-                var resolveSfx = typeof(StudioAudioSystem).GetMethod("ResolvePlaybackSfx", BindingFlags.NonPublic | BindingFlags.Instance);
+                var resolveSfx = RequireMethod("ResolvePlaybackSfx", BindingFlags.Instance);
                 Check(resolveSfx.Invoke(A, new object[] { "__missing_audio_regression_fixture__" }) == null, "Missing SFX returns null instead of a synthesized beep");
                 A.PlaySfx("glass_break");
                 Check(Sources2.Any(s => s.isPlaying && s.clip && s.clip.name == "glass_break" && s.clip.length > 1f), "Glass resolves the real 1.3-second shatter asset, never a procedural beep");
                 var overrideClip = A.LoadVoClip("vo_comic_1", "ru");
+                if (!overrideClip) throw new InvalidOperationException("Missing vo_comic_1 clip for the explicit spatial override.");
                 A.PlaySfxAtPoint(overrideClip, new Vector3(3, 2, 1), .2f, .9f);
                 Check(Sources3.Any(s => s.clip == overrideClip && s.spatialBlend == 1f && s.transform.position == new Vector3(3, 2, 1)), "Explicit clip overrides use the tracked spatial pool");
                 foreach (var s in Sources2.Concat(Sources3)) s.Stop();
@@ -187,29 +232,42 @@ namespace HowToVibeCoder.Editor
                 Check(report.errors.Count == 0, "No runtime errors or assertions during audio verification");
                 report.status = "PASS";
             }
-            catch (Exception ex) { report.status = "FAIL"; report.failure = ex.ToString(); }
+            catch (Exception ex) { RecordFailure(ex); }
             finally
             {
-                if (Application.isPlaying)
+                try
                 {
-                    EditorApplication.ExitPlaymode();
-                    try { await WaitUntil(() => !Application.isPlaying, 30, "Play Mode did not exit"); }
-                    catch (Exception ex) { report.status = "FAIL"; report.failure += "\n" + ex; }
+                    if (requestedPlayMode && (Application.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode))
+                    {
+                        EditorApplication.ExitPlaymode();
+                        await WaitUntil(() => !Application.isPlaying && !EditorApplication.isPlayingOrWillChangePlaymode, 30, "Play Mode did not exit");
+                    }
                 }
-                EditorSettings.enterPlayModeOptionsEnabled = originalOptionsEnabled; EditorSettings.enterPlayModeOptions = originalOptions;
-                AudioListener.volume = listenerVolume; AudioListener.pause = listenerPaused;
-                foreach (var p in prefs) { if (p.Value.exists) PlayerPrefs.SetFloat(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); }
-                foreach (var p in intPrefs) { if (p.Value.exists) PlayerPrefs.SetInt(p.Key, p.Value.value); else PlayerPrefs.DeleteKey(p.Key); }
-                LocalizationDB.SetLanguage(language);
-                if (languageExists) PlayerPrefs.SetString("HTVC_Language", language); else PlayerPrefs.DeleteKey("HTVC_Language");
-                PlayerPrefs.Save();
-                foreach (var p in files) { if (p.Value != null) File.WriteAllBytes(p.Key, p.Value); else if (File.Exists(p.Key)) File.Delete(p.Key); }
+                catch (Exception ex) { RecordFailure(ex); }
+                foreach (var restore in cleanup)
+                {
+                    try { restore(); }
+                    catch (Exception ex) { RecordFailure(ex); }
+                }
                 Application.logMessageReceived -= OnLog;
-                string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/studio-audio-regression.json"));
-                Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, JsonUtility.ToJson(report, true));
+                if (report.errors.Count > 0) report.status = "FAIL";
+                try
+                {
+                    string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/studio-audio-regression.json"));
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, JsonUtility.ToJson(report, true));
+                }
+                catch (Exception ex) { RecordFailure(ex); Debug.LogException(ex); }
                 Debug.Log("[StudioAudioRegression] " + report.status + ": " + report.checks.Count + " checks");
-                if (Application.isBatchMode) EditorApplication.Exit(report.status == "PASS" ? 0 : 1);
+                bool passed = report.status == "PASS";
+                report = null;
+                if (Application.isBatchMode) EditorApplication.Exit(passed ? 0 : 1);
             }
+        }
+
+        static void RecordFailure(Exception ex)
+        {
+            report.status = "FAIL";
+            report.failure = string.IsNullOrEmpty(report.failure) ? ex.ToString() : report.failure + "\n" + ex;
         }
     }
 }

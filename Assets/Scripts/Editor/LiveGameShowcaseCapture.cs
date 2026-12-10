@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
@@ -21,241 +21,259 @@ namespace HowToVibeCoder.Editor
     public static class LiveGameShowcaseCapture
     {
         private const string ShotDir = "Screenshots/Live_Showcase";
+        private const string AuditDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
+        private const double CaptureTimeoutSeconds = 180;
 
         [MenuItem("HowToVibeCoder/Capture Live Game Showcase (3 Shots)")]
-        public static void CaptureAll()
-        {
-            if (Application.isBatchMode)
-            {
-                AudioListener.pause = true;
-                AudioListener.volume = 0f;
-            }
-
-            Directory.CreateDirectory(ShotDir);
-
-            bool prevConsolePref = DeveloperConsoleController.IsConsoleEnabledInSettings;
-            string prevLang = PlayerPrefs.GetString("htvc_lang", "ru");
-
-            try
-            {
-                // Force Russian for owner showcase
-                PlayerPrefs.SetString("htvc_lang", "ru");
-                PlayerPrefs.Save();
-                LocalizationDB.EnsureInitialized();
-                LocalizationDB.SetLanguage(LocalizationDB.LangRu);
-
-                // 0. Rebuild Floor 2 props & capture all 5 fresh Floor 2 screenshots cleanly
-                Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain();
-
-                // 1. Settings -> "Язык и упр." tab over live Floor 1 scene
-                CaptureSettingsConsoleShot();
-
-                // 2. Live Floor 2 scene with Developer Console (~) open + command log
-                // 3. Live Floor 2 player-height 3D view (no UI overlay)
-                CaptureFloor2AndConsoleShots();
-
-                Debug.Log("[LiveGameShowcaseCapture] ALL 3 SHOWCASE SHOTS CAPTURED SUCCESSFULLY.");
-            }
-            finally
-            {
-                DeveloperConsoleController.IsConsoleEnabledInSettings = prevConsolePref;
-                PlayerPrefs.SetString("htvc_lang", prevLang);
-                PlayerPrefs.Save();
-            }
-        }
+        public static void CaptureAll() => RunCapture(false);
 
         [MenuItem("HowToVibeCoder/Capture Full Audit Shots")]
-        public static void CaptureFullAuditShots()
-        {
-            const string AuditDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
-            Directory.CreateDirectory(AuditDir);
+        public static void CaptureFullAuditShots() => RunCapture(true);
 
-            bool prevConsolePref = DeveloperConsoleController.IsConsoleEnabledInSettings;
-            string prevLang = PlayerPrefs.GetString("htvc_lang", "ru");
+        private static void RunCapture(bool fullAudit)
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var originalScene = SceneManager.GetActiveScene();
+            AudioListener.volume = 0f;
+            bool previousPause = AudioListener.pause;
+            var previousActive = RenderTexture.active;
+            var previousCursorLock = Cursor.lockState;
+            bool previousCursorVisible = Cursor.visible;
+            float previousTimeScale = Time.timeScale;
+            const string languageKey = "HTVC_Language";
+            bool hadLanguage = PlayerPrefs.HasKey(languageKey);
+            string language = PlayerPrefs.GetString(languageKey, LocalizationDB.LangRu);
+            bool hadConsole = PlayerPrefs.HasKey(DeveloperConsoleController.PrefKeyEnabled);
+            int console = PlayerPrefs.GetInt(DeveloperConsoleController.PrefKeyEnabled);
+
+            string directory = fullAudit ? AuditDir : ShotDir;
+            Directory.CreateDirectory(directory);
+            RenderTexture rt = null;
+            HideFlags previousRtFlags = HideFlags.None;
+            Texture2D pixels = null;
+            double started = EditorApplication.timeSinceStartup;
+            void Stage(string name, Action capture)
+            {
+                // A native render can block the main thread: log before it for the external watchdog.
+                Debug.Log($"[LiveGameShowcaseCapture] Capturing {name} -> {directory}");
+                try
+                {
+                    capture();
+                }
+                catch (TimeoutException ex)
+                {
+                    throw new TimeoutException($"[LiveGameShowcaseCapture] Timed out during {name}; output: {directory}", ex);
+                }
+                double elapsed = EditorApplication.timeSinceStartup - started;
+                if (elapsed >= CaptureTimeoutSeconds)
+                    throw new TimeoutException($"[LiveGameShowcaseCapture] Timed out during {name} " +
+                        $"after {elapsed:F1}s (limit {CaptureTimeoutSeconds}s); output: {directory}");
+            }
+
+            void SceneStage(string scene, string shots, bool excludeUi, Action<Camera> capture)
+            {
+                Stage($"{scene}: {shots}", () => CaptureScene(scene, excludeUi, capture));
+            }
+
             try
             {
-                PlayerPrefs.SetString("htvc_lang", "ru");
-                PlayerPrefs.Save();
-                LocalizationDB.EnsureInitialized();
+                if (Application.isBatchMode) AudioListener.pause = true;
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
-
-                // 0. Rebuild Floor 2 props & capture all 5 fresh Floor 2 screenshots cleanly
-                Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain();
-
-                // 1. Floor 1 clean 3D + Main Menu + Intro Chat («Техно-Сити»)
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
-                var cam1 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-                var probes1 = DisableRealtimeProbes(out bool[] prev1);
-                var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-                rt.hideFlags = HideFlags.HideAndDontSave;
-                var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                Stage("Floor2_HR corridor and main shots", Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain);
+                rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                // Single-scene loads can unload native textures held only by capture locals.
+                previousRtFlags = rt.hideFlags;
+                rt.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+                pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
                 pixels.hideFlags = HideFlags.HideAndDontSave;
-                GameObject tempGsm = null, tempUi = null, uiCamGo = null;
-                try
+                if (fullAudit)
                 {
-                    int uiLayer = LayerMask.NameToLayer("UI");
-                    if (uiLayer < 0) uiLayer = 5;
-                    cam1.cullingMask &= ~(1 << uiLayer);
-
-                    // Clean Floor 1 3D lobby shot
-                    Render3DIntoRT(cam1, rt, new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f);
-                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor1.png"));
-
-                    var gsm = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
-                    if (gsm == null) { tempGsm = new GameObject("_AuditGSM"); gsm = tempGsm.AddComponent<GameStateManager>(); }
-                    InvokePrivate(gsm, "Awake");
-                    var ui = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
-                    if (ui == null) { tempUi = new GameObject("_AuditUI"); ui = tempUi.AddComponent<GameUIManager>(); }
-                    InvokePrivate(ui, "Awake");
-                    InvokePrivate(ui, "Start");
-
-                    uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
-                    foreach (var c in ui.GetComponentsInChildren<Canvas>(true))
+                    SceneStage("Floor1_Entropic", "lobby, menu and intro", true, cam => CaptureAuditFloor1(cam, rt, pixels));
+                    SceneStage("Floor2_HR", "HUD and console", true, cam => CaptureAuditFloor2(cam, rt, pixels));
+                    SceneStage("Floor3_Fintech", "audit_floor3.png", false, cam =>
                     {
-                        SetLayerRecursively(c.gameObject, uiLayer);
-                        c.renderMode = RenderMode.ScreenSpaceCamera;
-                        c.worldCamera = uiCam;
-                        c.planeDistance = 1f;
-                    }
-
-                    // Main Menu composite
-                    gsm.SetScreen(GameScreen.MainMenu, true);
-                    Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
-                        new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
-                        Path.Combine(AuditDir, "audit_main_menu.png"));
-
-                    // Intro Chat composite («Техно-Сити»)
-                    gsm.SetScreen(GameScreen.IntroComic, true);
-                    var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
-                    var intro = introField?.GetValue(ui);
-                    if (intro != null)
+                        Render3DIntoRT(cam, rt, new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
+                        SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor3.png"));
+                    });
+                    SceneStage("Floor4_Security", "audit_floor4.png", false, cam =>
                     {
-                        InvokePrivate(intro, "ResetAndStart");
-                        for (int b = 0; b < 4; b++) InvokePrivate(intro, "RevealNextBeat");
-                    }
-                    Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
-                        new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
-                        Path.Combine(AuditDir, "audit_intro_chat.png"));
+                        Render3DIntoRT(cam, rt, new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f);
+                        SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor4.png"));
+                    });
                 }
-                finally
+                else
                 {
-                    if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
-                    if (tempUi != null) UnityEngine.Object.DestroyImmediate(tempUi);
-                    if (tempGsm != null) UnityEngine.Object.DestroyImmediate(tempGsm);
-                    RestoreRealtimeProbes(probes1, prev1);
+                    SceneStage("Floor1_Entropic", "showcase_settings_console.png", true, cam => CaptureSettingsConsoleShot(cam, rt, pixels));
+                    SceneStage("Floor2_HR", "live, kitchen and console", true, cam => CaptureFloor2AndConsoleShots(cam, rt, pixels));
                 }
-
-                // 2. Floor 2 Playing HUD + Developer Console (~)
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity", OpenSceneMode.Single);
-                var cam2 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-                var probes2 = DisableRealtimeProbes(out bool[] prev2);
-                GameObject tempGsm2 = null, tempUi2 = null, tempCon2 = null, uiCamGo2 = null;
-                try
-                {
-                    int uiLayer = LayerMask.NameToLayer("UI");
-                    if (uiLayer < 0) uiLayer = 5;
-                    cam2.cullingMask &= ~(1 << uiLayer);
-
-                    var gsm2 = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
-                    if (gsm2 == null) { tempGsm2 = new GameObject("_AuditGSM2"); gsm2 = tempGsm2.AddComponent<GameStateManager>(); }
-                    InvokePrivate(gsm2, "Awake");
-                    gsm2.CurrentFloor = 2;
-                    gsm2.HasStartedShift = true;
-                    gsm2.SetScreen(GameScreen.Playing, true);
-
-                    var ui2 = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
-                    if (ui2 == null) { tempUi2 = new GameObject("_AuditUI2"); ui2 = tempUi2.AddComponent<GameUIManager>(); }
-                    InvokePrivate(ui2, "Awake");
-                    InvokePrivate(ui2, "Start");
-                    gsm2.SetScreen(GameScreen.Playing, true);
-                    InvokePrivate(ui2, "Update");
-
-                    DeveloperConsoleController.IsConsoleEnabledInSettings = true;
-                    tempCon2 = new GameObject("_AuditConsole2");
-                    var console2 = tempCon2.AddComponent<DeveloperConsoleController>();
-                    InvokePrivate(console2, "Awake");
-                    console2.SetConsoleOpen(true);
-                    InvokePrivate(console2, "OnSubmitCommand", "sv_cheats 1");
-                    InvokePrivate(console2, "OnSubmitCommand", "noclip");
-                    InvokePrivate(console2, "OnSubmitCommand", "god");
-                    InvokePrivate(console2, "RefreshStatusPill");
-
-                    uiCamGo2 = CreateUiTransparentCamera(uiLayer, out Camera uiCam2);
-                    foreach (var c in ui2.GetComponentsInChildren<Canvas>(true))
-                    {
-                        SetLayerRecursively(c.gameObject, uiLayer);
-                        c.renderMode = RenderMode.ScreenSpaceCamera;
-                        c.worldCamera = uiCam2;
-                        c.planeDistance = 1f;
-                    }
-                    foreach (var c in console2.GetComponentsInChildren<Canvas>(true))
-                    {
-                        SetLayerRecursively(c.gameObject, uiLayer);
-                        c.renderMode = RenderMode.ScreenSpaceCamera;
-                        c.worldCamera = uiCam2;
-                        c.planeDistance = 1f;
-                        c.sortingOrder = 500;
-                    }
-
-                    Render3DAndCompositeUI(cam2, uiCam2, rt, pixels,
-                        new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
-                        Path.Combine(AuditDir, "audit_hud_console.png"));
-                }
-                finally
-                {
-                    if (uiCamGo2 != null) UnityEngine.Object.DestroyImmediate(uiCamGo2);
-                    if (tempCon2 != null) UnityEngine.Object.DestroyImmediate(tempCon2);
-                    if (tempUi2 != null) UnityEngine.Object.DestroyImmediate(tempUi2);
-                    if (tempGsm2 != null) UnityEngine.Object.DestroyImmediate(tempGsm2);
-                    RestoreRealtimeProbes(probes2, prev2);
-                }
-
-                // 3. Floor 3 & Floor 4 clean 3D shots
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor3_Fintech.unity", OpenSceneMode.Single);
-                var cam3 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-                var probes3 = DisableRealtimeProbes(out bool[] prev3);
-                try
-                {
-                    Render3DIntoRT(cam3, rt, new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
-                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor3.png"));
-                }
-                finally { RestoreRealtimeProbes(probes3, prev3); }
-
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor4_Security.unity", OpenSceneMode.Single);
-                var cam4 = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-                var probes4 = DisableRealtimeProbes(out bool[] prev4);
-                try
-                {
-                    Render3DIntoRT(cam4, rt, new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f);
-                    SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor4.png"));
-                }
-                finally { RestoreRealtimeProbes(probes4, prev4); }
-
-                RenderTexture.active = null;
-                RenderTexture.ReleaseTemporary(rt);
-                UnityEngine.Object.DestroyImmediate(pixels);
-                Debug.Log("[LiveGameShowcaseCapture] ALL 6 AUDIT SHOTS CAPTURED SUCCESSFULLY.");
             }
             finally
             {
-                DeveloperConsoleController.IsConsoleEnabledInSettings = prevConsolePref;
-                PlayerPrefs.SetString("htvc_lang", prevLang);
-                PlayerPrefs.Save();
+                RenderTexture.active = previousActive;
+                if (rt != null)
+                {
+                    rt.hideFlags = previousRtFlags;
+                    RenderTexture.ReleaseTemporary(rt);
+                }
+                if (pixels != null) UnityEngine.Object.DestroyImmediate(pixels);
+                try
+                {
+                    // The last capture scene stays open, but not its generated canvases or cheat state.
+                    var scene = SceneManager.GetActiveScene();
+                    if (scene != originalScene && scene.IsValid() && scene.isLoaded && !string.IsNullOrEmpty(scene.path))
+                        EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+                }
+                finally
+                {
+                    Cursor.lockState = previousCursorLock;
+                    Cursor.visible = previousCursorVisible;
+                    Time.timeScale = previousTimeScale;
+                    AudioListener.volume = 0f;
+                    AudioListener.pause = previousPause;
+                    try
+                    {
+                        LocalizationDB.SetLanguage(language);
+                    }
+                    finally
+                    {
+                        if (hadLanguage) PlayerPrefs.SetString(languageKey, language);
+                        else PlayerPrefs.DeleteKey(languageKey);
+                        if (hadConsole) PlayerPrefs.SetInt(DeveloperConsoleController.PrefKeyEnabled, console);
+                        else PlayerPrefs.DeleteKey(DeveloperConsoleController.PrefKeyEnabled);
+                        PlayerPrefs.Save();
+                    }
+                }
+            }
+            Debug.Log($"[LiveGameShowcaseCapture] Saved all requested shots to {directory}.");
+        }
+
+        private static int UiLayer
+        {
+            get
+            {
+                int layer = LayerMask.NameToLayer("UI");
+                return layer >= 0 ? layer : 5;
             }
         }
 
-        private static void CaptureSettingsConsoleShot()
+        private static void CaptureScene(string sceneName, bool excludeUi, Action<Camera> capture)
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/Floor1_Entropic.unity", OpenSceneMode.Single);
-            var mainCam = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-            if (mainCam == null) throw new InvalidOperationException("No Camera found in Floor1_Entropic");
+            var scene = EditorSceneManager.OpenScene($"Assets/Scenes/{sceneName}.unity", OpenSceneMode.Single);
+            var camera = Camera.main;
+            if (camera == null) camera = UnityEngine.Object.FindFirstObjectByType<Camera>();
+            if (camera == null || camera.gameObject.scene != scene)
+                throw new InvalidOperationException($"[LiveGameShowcaseCapture] No capture camera in {sceneName}.");
 
-            var probes = DisableRealtimeProbes(out bool[] prevProbes);
+            int oldMask = camera.cullingMask;
+            var probes = DisableRealtimeProbes(out bool[] previousProbes);
+            try
+            {
+                if (excludeUi) camera.cullingMask &= ~(1 << UiLayer);
+                capture(camera);
+            }
+            finally
+            {
+                if (camera != null) camera.cullingMask = oldMask;
+                RestoreRealtimeProbes(probes, previousProbes);
+            }
+        }
+
+        private static void CaptureAuditFloor1(Camera cam1, RenderTexture rt, Texture2D pixels)
+        {
+            GameObject tempGsm = null, tempUi = null, uiCamGo = null;
+            try
+            {
+                // Clean Floor 1 3D lobby shot
+                Render3DIntoRT(cam1, rt, new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f);
+                SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor1.png"));
+
+                var gsm = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                if (gsm == null) { tempGsm = new GameObject("_AuditGSM"); gsm = tempGsm.AddComponent<GameStateManager>(); }
+                InvokePrivate(gsm, "Awake");
+                var ui = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
+                if (ui == null) { tempUi = new GameObject("_AuditUI"); ui = tempUi.AddComponent<GameUIManager>(); }
+                InvokePrivate(ui, "Awake");
+                InvokePrivate(ui, "Start");
+
+                var uiCam = CreateUiTransparentCamera(UiLayer, out uiCamGo);
+                ConfigureCanvases(ui, uiCam);
+
+                // Main Menu composite
+                gsm.SetScreen(GameScreen.MainMenu, true);
+                Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
+                    new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
+                    Path.Combine(AuditDir, "audit_main_menu.png"));
+
+                // Intro Chat composite («Техно-Сити»)
+                gsm.SetScreen(GameScreen.IntroComic, true);
+                var introField = typeof(GameUIManager).GetField("_introMessenger", BindingFlags.Instance | BindingFlags.NonPublic);
+                var intro = introField?.GetValue(ui);
+                if (intro == null) throw new InvalidOperationException("Intro messenger missing for audit_intro_chat.png.");
+                InvokePrivate(intro, "ResetAndStart");
+                for (int b = 0; b < 4; b++) InvokePrivate(intro, "RevealNextBeat");
+                Render3DAndCompositeUI(cam1, uiCam, rt, pixels,
+                    new Vector3(-1.35f, 1.65f, 9.8f), new Vector3(0.35f, 1.70f, 14.8f), 66f,
+                    Path.Combine(AuditDir, "audit_intro_chat.png"));
+            }
+            finally
+            {
+                if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
+                if (tempUi != null) UnityEngine.Object.DestroyImmediate(tempUi);
+                if (tempGsm != null) UnityEngine.Object.DestroyImmediate(tempGsm);
+            }
+        }
+
+        private static void CaptureAuditFloor2(Camera cam2, RenderTexture rt, Texture2D pixels)
+        {
+            GameObject tempGsm2 = null, tempUi2 = null, tempCon2 = null, uiCamGo2 = null;
+            try
+            {
+                var gsm2 = UnityEngine.Object.FindFirstObjectByType<GameStateManager>();
+                if (gsm2 == null) { tempGsm2 = new GameObject("_AuditGSM2"); gsm2 = tempGsm2.AddComponent<GameStateManager>(); }
+                InvokePrivate(gsm2, "Awake");
+                gsm2.CurrentFloor = 2;
+                gsm2.HasStartedShift = true;
+                gsm2.SetScreen(GameScreen.Playing, true);
+
+                var ui2 = UnityEngine.Object.FindFirstObjectByType<GameUIManager>();
+                if (ui2 == null) { tempUi2 = new GameObject("_AuditUI2"); ui2 = tempUi2.AddComponent<GameUIManager>(); }
+                InvokePrivate(ui2, "Awake");
+                InvokePrivate(ui2, "Start");
+                gsm2.SetScreen(GameScreen.Playing, true);
+                InvokePrivate(ui2, "Update");
+
+                DeveloperConsoleController.IsConsoleEnabledInSettings = true;
+                tempCon2 = new GameObject("_AuditConsole2");
+                var console2 = tempCon2.AddComponent<DeveloperConsoleController>();
+                InvokePrivate(console2, "Awake");
+                console2.SetConsoleOpen(true);
+                InvokePrivate(console2, "OnSubmitCommand", "sv_cheats 1");
+                InvokePrivate(console2, "OnSubmitCommand", "noclip");
+                InvokePrivate(console2, "OnSubmitCommand", "god");
+                InvokePrivate(console2, "RefreshStatusPill");
+
+                var uiCam2 = CreateUiTransparentCamera(UiLayer, out uiCamGo2);
+                ConfigureCanvases(ui2, uiCam2);
+                ConfigureCanvases(console2, uiCam2, 500);
+
+                Render3DAndCompositeUI(cam2, uiCam2, rt, pixels,
+                    new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
+                    Path.Combine(AuditDir, "audit_hud_console.png"));
+            }
+            finally
+            {
+                if (uiCamGo2 != null) UnityEngine.Object.DestroyImmediate(uiCamGo2);
+                DestroyCaptureConsole(tempCon2);
+                if (tempUi2 != null) UnityEngine.Object.DestroyImmediate(tempUi2);
+                if (tempGsm2 != null) UnityEngine.Object.DestroyImmediate(tempGsm2);
+            }
+        }
+
+        private static void CaptureSettingsConsoleShot(Camera mainCam, RenderTexture rt, Texture2D pixels)
+        {
             GameObject tempGsmGo = null;
             GameObject tempUiGo = null;
             GameObject uiCamGo = null;
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
 
             try
             {
@@ -283,59 +301,30 @@ namespace HowToVibeCoder.Editor
                 ui.SelectSettingsTab(2); // "Язык и упр."
 
                 // Prepare crisp 3D background camera + dedicated transparent UI camera (alpha-composited cleanly)
-                int uiLayer = LayerMask.NameToLayer("UI");
-                if (uiLayer < 0) uiLayer = 5;
-                int origMask = mainCam.cullingMask;
-                mainCam.cullingMask &= ~(1 << uiLayer);
 
-                uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
-                var canvases = ui.GetComponentsInChildren<Canvas>(true);
-                foreach (var c in canvases)
-                {
-                    SetLayerRecursively(c.gameObject, uiLayer);
-                    c.renderMode = RenderMode.ScreenSpaceCamera;
-                    c.worldCamera = uiCam;
-                    c.planeDistance = 1f;
-                }
+                var uiCam = CreateUiTransparentCamera(UiLayer, out uiCamGo);
+                ConfigureCanvases(ui, uiCam);
 
                 Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
                     new Vector3(-1.35f, 1.60f, 10.65f), new Vector3(0.37f, 1.73f, 14.55f), 66f,
                     Path.Combine(ShotDir, "showcase_settings_console.png"));
-                mainCam.cullingMask = origMask;
                 Debug.Log("[LiveGameShowcaseCapture] Saved showcase_settings_console.png");
             }
             finally
             {
-                mainCam.targetTexture = null;
-                RenderTexture.active = null;
-                RenderTexture.ReleaseTemporary(rt);
-                UnityEngine.Object.DestroyImmediate(pixels);
                 if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
                 if (tempUiGo != null) UnityEngine.Object.DestroyImmediate(tempUiGo);
                 if (tempGsmGo != null) UnityEngine.Object.DestroyImmediate(tempGsmGo);
-                RestoreRealtimeProbes(probes, prevProbes);
             }
         }
 
-        private static void CaptureFloor2AndConsoleShots()
+        private static void CaptureFloor2AndConsoleShots(Camera mainCam, RenderTexture rt, Texture2D pixels)
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity", OpenSceneMode.Single);
-            var mainCam = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-            if (mainCam == null) throw new InvalidOperationException("No Camera found in Floor2_HR");
-
-            var probes = DisableRealtimeProbes(out bool[] prevProbes);
             GameObject tempConsoleGo = null;
             GameObject uiCamGo = null;
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
 
             try
             {
-                int uiLayer = LayerMask.NameToLayer("UI");
-                if (uiLayer < 0) uiLayer = 5;
-                int origMask = mainCam.cullingMask;
-                mainCam.cullingMask &= ~(1 << uiLayer);
-
                 // Shot 3: Live 3D Floor 2 (HR) player-height view of structured office zones (Kitchen + Coffee Point / Corridor)
                 // Capture central corridor + glass meeting room + open space view
                 Render3DIntoRT(mainCam, rt, new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f);
@@ -362,38 +351,65 @@ namespace HowToVibeCoder.Editor
                 InvokePrivate(console, "Log", "<color=#7CFF8B>Переход на Этаж 2 (Floor2_HR)...</color>");
                 InvokePrivate(console, "RefreshStatusPill");
 
-                uiCamGo = CreateUiTransparentCamera(uiLayer, out Camera uiCam);
-                var canvases = console.GetComponentsInChildren<Canvas>(true);
-                foreach (var c in canvases)
-                {
-                    SetLayerRecursively(c.gameObject, uiLayer);
-                    c.renderMode = RenderMode.ScreenSpaceCamera;
-                    c.worldCamera = uiCam;
-                    c.planeDistance = 1f;
-                }
+                var uiCam = CreateUiTransparentCamera(UiLayer, out uiCamGo);
+                ConfigureCanvases(console, uiCam);
 
                 Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
                     new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
                     Path.Combine(ShotDir, "showcase_console_open.png"));
-                mainCam.cullingMask = origMask;
                 Debug.Log("[LiveGameShowcaseCapture] Saved showcase_console_open.png");
             }
             finally
             {
-                mainCam.targetTexture = null;
-                RenderTexture.active = null;
-                RenderTexture.ReleaseTemporary(rt);
-                UnityEngine.Object.DestroyImmediate(pixels);
                 if (uiCamGo != null) UnityEngine.Object.DestroyImmediate(uiCamGo);
-                if (tempConsoleGo != null) UnityEngine.Object.DestroyImmediate(tempConsoleGo);
-                RestoreRealtimeProbes(probes, prevProbes);
+                DestroyCaptureConsole(tempConsoleGo);
             }
         }
 
-        private static GameObject CreateUiTransparentCamera(int uiLayer, out Camera uiCam)
+        private static void DestroyCaptureConsole(GameObject owner)
         {
-            var go = new GameObject("_ShowcaseUICam");
-            uiCam = go.AddComponent<Camera>();
+            if (owner == null) return;
+            try
+            {
+                if (!Application.isPlaying && owner.TryGetComponent<DeveloperConsoleController>(out var console))
+                {
+                    // Edit Mode capture invokes Awake itself; pair it with the controller's teardown.
+                    try
+                    {
+                        if (DeveloperConsoleController.Instance == console && DeveloperConsoleController.IsOpen)
+                            console.SetConsoleOpen(false);
+                    }
+                    finally
+                    {
+                        InvokePrivate(console, "OnDestroy");
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(owner);
+            }
+        }
+
+        private static void ConfigureCanvases(Component owner, Camera camera, int? sortingOrder = null)
+        {
+            var canvases = owner.GetComponentsInChildren<Canvas>(true);
+            if (canvases.Length == 0)
+                throw new InvalidOperationException($"[LiveGameShowcaseCapture] No canvas for {owner.name}.");
+            foreach (var canvas in canvases)
+            {
+                SetLayerRecursively(canvas.gameObject, UiLayer);
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                if (sortingOrder.HasValue) canvas.sortingOrder = sortingOrder.Value;
+            }
+        }
+
+        private static Camera CreateUiTransparentCamera(int uiLayer, out GameObject go)
+        {
+            go = new GameObject("_ShowcaseUICam");
+            var uiCam = go.AddComponent<Camera>();
             uiCam.clearFlags = CameraClearFlags.SolidColor;
             uiCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             uiCam.cullingMask = 1 << uiLayer;
@@ -406,32 +422,27 @@ namespace HowToVibeCoder.Editor
             urpData.renderType = CameraRenderType.Base;
             urpData.renderPostProcessing = false;
             urpData.renderShadows = false;
-            return go;
+            return uiCam;
         }
 
         private static void Render3DAndCompositeUI(Camera mainCam, Camera uiCam, RenderTexture rt3d, Texture2D bgPixels,
             Vector3 pos, Vector3 aim, float fov, string outputPath)
         {
             Render3DIntoRT(mainCam, rt3d, pos, aim, fov);
-            RenderTexture.active = rt3d;
-            bgPixels.ReadPixels(new Rect(0, 0, rt3d.width, rt3d.height), 0, 0);
-            bgPixels.Apply();
-            RenderTexture.active = null;
+            ReadRT(rt3d, bgPixels);
 
+            var previousActive = RenderTexture.active;
+            var previousTarget = uiCam.targetTexture;
             var rtUi = RenderTexture.GetTemporary(rt3d.width, rt3d.height, 24, RenderTextureFormat.ARGB32);
-            var uiPixels = new Texture2D(rt3d.width, rt3d.height, TextureFormat.RGBA32, false);
+            Texture2D uiPixels = null;
             try
             {
+                uiPixels = new Texture2D(rt3d.width, rt3d.height, TextureFormat.RGBA32, false);
                 Canvas.ForceUpdateCanvases();
                 uiCam.targetTexture = rtUi;
                 uiCam.aspect = (float)rt3d.width / rt3d.height;
                 uiCam.Render();
-                uiCam.targetTexture = null;
-
-                RenderTexture.active = rtUi;
-                uiPixels.ReadPixels(new Rect(0, 0, rtUi.width, rtUi.height), 0, 0);
-                uiPixels.Apply();
-                RenderTexture.active = null;
+                ReadRT(rtUi, uiPixels);
 
                 Color32[] bg = bgPixels.GetPixels32();
                 Color32[] fg = uiPixels.GetPixels32();
@@ -457,31 +468,63 @@ namespace HowToVibeCoder.Editor
             }
             finally
             {
-                RenderTexture.active = null;
+                if (uiCam != null) uiCam.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
                 RenderTexture.ReleaseTemporary(rtUi);
-                UnityEngine.Object.DestroyImmediate(uiPixels);
+                if (uiPixels != null) UnityEngine.Object.DestroyImmediate(uiPixels);
             }
         }
 
         private static void Render3DIntoRT(Camera camera, RenderTexture rt, Vector3 pos, Vector3 aim, float fov)
         {
+            var previousActive = RenderTexture.active;
+            var previousTarget = camera.targetTexture;
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            float aspect = camera.aspect;
+            float fieldOfView = camera.fieldOfView;
             CompleteForwardPlusJobs(camera);
-            camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-            camera.targetTexture = rt;
-            camera.aspect = 16f / 9f;
-            camera.fieldOfView = fov;
-            Canvas.ForceUpdateCanvases();
-            camera.Render();
-            CompleteForwardPlusJobs(camera);
-            camera.targetTexture = null;
+            try
+            {
+                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                camera.targetTexture = rt;
+                camera.aspect = 16f / 9f;
+                camera.fieldOfView = fov;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                CompleteForwardPlusJobs(camera);
+            }
+            finally
+            {
+                if (camera != null)
+                {
+                    camera.targetTexture = previousTarget;
+                    camera.aspect = aspect;
+                    camera.fieldOfView = fieldOfView;
+                    camera.transform.SetPositionAndRotation(position, rotation);
+                }
+                RenderTexture.active = previousActive;
+            }
+        }
+
+        private static void ReadRT(RenderTexture rt, Texture2D pixels)
+        {
+            var previousActive = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                pixels.Apply();
+            }
+            finally
+            {
+                RenderTexture.active = previousActive;
+            }
         }
 
         private static void SaveRT(RenderTexture rt, Texture2D pixels, string fullPath)
         {
-            RenderTexture.active = rt;
-            pixels.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
-            pixels.Apply();
-            RenderTexture.active = null;
+            ReadRT(rt, pixels);
             File.WriteAllBytes(fullPath, pixels.EncodeToPNG());
         }
 
@@ -507,6 +550,7 @@ namespace HowToVibeCoder.Editor
             prevEnabled = new bool[probes.Length];
             for (int i = 0; i < probes.Length; i++)
             {
+                if (probes[i] == null) continue;
                 prevEnabled[i] = probes[i].enabled;
                 probes[i].enabled = false;
             }
@@ -531,8 +575,12 @@ namespace HowToVibeCoder.Editor
 
         private static void InvokePrivate(object target, string methodName, params object[] args)
         {
-            var m = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (m != null) m.Invoke(target, args);
+            if (target == null || (target is UnityEngine.Object obj && obj == null))
+                throw new InvalidOperationException($"[LiveGameShowcaseCapture] Missing target for {methodName}.");
+            var type = target.GetType();
+            var method = type.GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                ?? throw new MissingMethodException(type.FullName, methodName);
+            method.Invoke(target, args);
         }
     }
 }
