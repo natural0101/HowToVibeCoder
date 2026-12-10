@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using HowToVibeCoder.Audio;
@@ -97,7 +96,7 @@ namespace HowToVibeCoder.UI
         private static readonly Color32 IndieOchre      = new Color32(146, 78, 8, 255);
         private static readonly Color32 IndieHeroMeta   = new Color32(255, 222, 138, 255);
 
-        private readonly Dictionary<string, Sprite> _indieSprites = new Dictionary<string, Sprite>();
+        private readonly Func<string, Vector4, Sprite> _getIndieSprite;
         private Font _heavyFont;
         private Font _boldFont;
         private Font _bodyFont;
@@ -118,6 +117,11 @@ namespace HowToVibeCoder.UI
         private float _readingDelay;
         private bool _dissolving;
         private float _dissolveTimer;
+
+        public IntroOnboardingMessenger(Func<string, Vector4, Sprite> getIndieSprite)
+        {
+            _getIndieSprite = getIndieSprite;
+        }
 
         public GameObject Build(Transform canvasRoot)
         {
@@ -406,7 +410,7 @@ namespace HowToVibeCoder.UI
             var bubble = new GameObject("Bubble");
             bubble.transform.SetParent(row.transform, false);
             var img = bubble.AddComponent<Image>();
-            var sp = GetIndieSprite(spriteFile, border);
+            var sp = _getIndieSprite(spriteFile, border);
             if (sp != null)
             {
                 img.sprite = sp;
@@ -482,26 +486,13 @@ namespace HowToVibeCoder.UI
             return _bodyFont;
         }
 
-        private Sprite GetIndieSprite(string fileName, Vector4 border)
-        {
-            string key = fileName + "_" + border.x + "_" + border.y;
-            if (_indieSprites.TryGetValue(key, out var cached) && cached != null) return cached;
-            var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("UI", fileName);
-            if (tex == null) return null;
-            tex.filterMode = FilterMode.Bilinear;
-            tex.wrapMode = TextureWrapMode.Clamp;
-            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
-            _indieSprites[key] = sp;
-            return sp;
-        }
-
         private GameObject CreateIndieSliced(Transform parent, string name, string spriteFile, Vector4 border,
             Vector2 pos, Vector2 size, Vector2 ancMin, Vector2 ancMax, Vector2 pivot)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var img = go.AddComponent<Image>();
-            var sp = GetIndieSprite(spriteFile, border);
+            var sp = _getIndieSprite(spriteFile, border);
             if (sp != null)
             {
                 img.sprite = sp;
@@ -532,7 +523,7 @@ namespace HowToVibeCoder.UI
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var img = go.AddComponent<Image>();
-            img.sprite = GetIndieSprite("indie_tape.png", Vector4.zero);
+            img.sprite = _getIndieSprite("indie_tape.png", Vector4.zero);
             img.preserveAspect = true;
             img.color = Color.white;
             img.raycastTarget = false;
