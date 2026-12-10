@@ -113,6 +113,8 @@ namespace HowToVibeCoder.Progression
     {
         // Covers the shared attack recovery after a net throw (0.36s) or shotgun blast (0.56s).
         public const float BuckleBoostWindowSeconds = 0.80f;
+        private const float BuckleBoostMinAimDot = 0.5f;       // Up to 60° of redirection.
+        private const float BuckleBoostPrecisionDot = 0.94f;   // Within 20° of the shot.
         public const float DefaultDoorWeldSeconds = 15f;
         public const float DefaultTurnstileShockSeconds = 15f;
         public const float SteamCloudDurationSeconds = 10f;
@@ -551,7 +553,11 @@ namespace HowToVibeCoder.Progression
             captureSpeedMultiplier = 1f;
             styleBonus = 0f;
 
-            if (!IsTargetWetShocked(target) || !_wetCapturesThisThrow.Add(target.GetInstanceID())) return false;
+            if (!IsTargetWetShocked(target)) return false;
+            if (target.TryGetComponent<VibeCoderNPC>(out var coder) && !coder.IsGuru && !coder.IsEnforcer &&
+                (coder.State == CoderAIState.Carried || coder.State == CoderAIState.SeatedAtDesk || coder.State == CoderAIState.Subdued))
+                return false;
+            if (!_wetCapturesThisThrow.Add(target.GetInstanceID())) return false;
 
             // Damage and style are per target; the throw has only one recovery timer.
             if (_wetCapturesThisThrow.Count == 1) captureSpeedMultiplier = 2f;
@@ -608,45 +614,45 @@ namespace HowToVibeCoder.Progression
         /// </summary>
         public BuckleBoostResult TryTriggerBuckleBoost(Vector3 beltOrigin, Vector3 beltForward)
         {
-            if (_pendingProjectile.HasValue && Time.time <= _pendingProjectile.Value.ExpireTime)
+            var miss = new BuckleBoostResult { VelocityMultiplier = 1f, DamageMultiplier = 1f };
+            if (!_pendingProjectile.HasValue) return miss;
+
+            var shot = _pendingProjectile.Value;
+            _pendingProjectile = null; // Only the first follow-up swing can catch the shot.
+            if (Time.time > shot.ExpireTime) return miss;
+
+            Vector3 direction = beltForward.normalized;
+            float alignment = Vector3.Dot(direction, shot.Direction);
+            if (alignment < BuckleBoostMinAimDot) return miss;
+
+            bool precise = alignment >= BuckleBoostPrecisionDot;
+            var result = new BuckleBoostResult
             {
-                var p = _pendingProjectile.Value;
-                _pendingProjectile = null;
+                Triggered = true,
+                BoostedWeapon = shot.SourceWeapon,
+                BoostOrigin = beltOrigin,
+                BoostDirection = direction,
+                VelocityMultiplier = 2.20f,
+                DamageMultiplier = 1.45f * GetSynergyDamageMultiplier() * (precise ? 1.20f : 1f),
+                BlastRadius = shot.SourceWeapon == WeaponType.SawedOff ? 3.8f : 2.6f
+            };
 
-                float synergyMult = GetSynergyDamageMultiplier();
-                Vector3 dir = beltForward.sqrMagnitude > 0.001f ? beltForward.normalized : p.Direction;
-
-                var result = new BuckleBoostResult
-                {
-                    Triggered = true,
-                    BoostedWeapon = p.SourceWeapon,
-                    BoostOrigin = beltOrigin,
-                    BoostDirection = dir,
-                    VelocityMultiplier = 2.20f,
-                    DamageMultiplier = 1.45f * synergyMult,
-                    BlastRadius = p.SourceWeapon == WeaponType.SawedOff ? 3.8f : 2.6f
-                };
-
-                var payload = new SynergyReactionEvent
-                {
-                    Type = SynergyType.BuckleBoost,
-                    WorldPosition = beltOrigin,
-                    Radius = result.BlastRadius,
-                    BonusDamage = 45f * result.DamageMultiplier,
-                    CaptureSpeedMultiplier = 1f,
-                    StylePointsAwarded = 45f * GetStylePointsMultiplier(),
-                    DurationSeconds = 0f,
-                    LocalizedTitle = LocalizationDB.T("Синергия: Буст от пряжки!", "Synergy: Buckle Boost!", "联动：皮带扣助推！"),
-                    LocalizedDetail = LocalizationDB.T(
-                        "Щелчок ремня послал вперёд ударную волну.",
-                        "Your belt strike sent a shockwave forward.",
-                        "皮带一甩，冲击波直冲前方。")
-                };
-                EmitSynergy(payload);
-                return result;
-            }
-
-            return new BuckleBoostResult { Triggered = false, VelocityMultiplier = 1f, DamageMultiplier = 1f };
+            EmitSynergy(new SynergyReactionEvent
+            {
+                Type = SynergyType.BuckleBoost,
+                WorldPosition = beltOrigin,
+                Radius = result.BlastRadius,
+                BonusDamage = 45f * result.DamageMultiplier,
+                CaptureSpeedMultiplier = 1f,
+                StylePointsAwarded = 45f * GetStylePointsMultiplier(),
+                LocalizedTitle = LocalizationDB.T("Синергия: Буст от пряжки!", "Synergy: Buckle Boost!", "联动：皮带扣助推！"),
+                LocalizedDetail = precise
+                    ? LocalizationDB.T("Точно по выстрелу: +20% урона ударной волны.",
+                        "On target: +20% shockwave damage.", "精准追击：冲击波伤害提高20%。")
+                    : LocalizationDB.T("Щелчок ремня послал вперёд ударную волну.",
+                        "Your belt strike sent a shockwave forward.", "皮带一甩，冲击波直冲前方。")
+            });
+            return result;
         }
 
         // =========================================================================
@@ -874,37 +880,43 @@ namespace HowToVibeCoder.Progression
         {
             if (weapon != WeaponType.MicroUzi && weapon != WeaponType.SawedOff) return false;
 
-            for (int i = 0; i < _zones.Count; i++)
+            ActiveSynergyZone cloud = null;
+            float closestDistanceSqr = float.PositiveInfinity;
+            foreach (var zone in _zones)
             {
-                var z = _zones[i];
-                if (z.Kind != SynergyZoneKind.AntiBugGasCloud) continue;
-                if (Vector3.Distance(hitPosition, z.Position) > z.Radius + 1.0f) continue;
-
-                z.Kind = SynergyZoneKind.IgnitedGasCloud;
-                z.ConcealsFromSecurity = false;
-                z.Radius *= 1.2f;
-                z.RemainingSeconds = Mathf.Min(z.RemainingSeconds, 4.5f);
-                z.DamagePerSecond = 40f * GetSynergyDamageMultiplier();
-
-                var payload = new SynergyReactionEvent
+                if (zone.Kind != SynergyZoneKind.AntiBugGasCloud) continue;
+                float distanceSqr = (hitPosition - zone.Position).sqrMagnitude;
+                if (distanceSqr <= zone.Radius * zone.Radius && distanceSqr < closestDistanceSqr)
                 {
-                    Type = SynergyType.AntiBugIgnition,
-                    WorldPosition = z.Position,
-                    Radius = z.Radius,
-                    BonusDamage = 55f * GetSynergyDamageMultiplier(),
-                    CaptureSpeedMultiplier = 1f,
-                    StylePointsAwarded = 36f * GetStylePointsMultiplier(),
-                    DurationSeconds = z.RemainingSeconds,
-                    LocalizedTitle = LocalizationDB.T("Синергия: «Анти-Баг» вспыхнул!", "Synergy: Anti-Bug Flare-Up!", "联动：「除虫」喷雾起火！"),
-                    LocalizedDetail = LocalizationDB.T(
-                        "Выстрел поджёг газ. Кодеры в облаке получают урон от огня.",
-                        "Gunfire lit the gas. Coders in the cloud take burn damage.",
-                        "子弹点燃了气雾，雾里的程序员会受到灼烧伤害。")
-                };
-                EmitSynergy(payload);
-                return true;
+                    closestDistanceSqr = distanceSqr;
+                    cloud = zone;
+                }
             }
-            return false;
+            if (cloud == null) return false;
+
+            float damageMultiplier = GetSynergyDamageMultiplier();
+            cloud.Kind = SynergyZoneKind.IgnitedGasCloud;
+            cloud.ConcealsFromSecurity = false;
+            cloud.Radius *= 1.2f;
+            cloud.RemainingSeconds = Mathf.Min(cloud.RemainingSeconds, 4.5f);
+            cloud.DamagePerSecond = 40f * damageMultiplier;
+
+            EmitSynergy(new SynergyReactionEvent
+            {
+                Type = SynergyType.AntiBugIgnition,
+                WorldPosition = cloud.Position,
+                Radius = cloud.Radius,
+                BonusDamage = 55f * damageMultiplier,
+                CaptureSpeedMultiplier = 1f,
+                StylePointsAwarded = 36f * GetStylePointsMultiplier(),
+                DurationSeconds = cloud.RemainingSeconds,
+                LocalizedTitle = LocalizationDB.T("Синергия: «Анти-Баг» вспыхнул!", "Synergy: Anti-Bug Flare-Up!", "联动：「除虫」喷雾起火！"),
+                LocalizedDetail = LocalizationDB.T(
+                    "Выстрел поджёг газ. Кодеры в облаке получают урон от огня.",
+                    "Gunfire lit the gas. Coders in the cloud take burn damage.",
+                    "子弹点燃了气雾，雾里的程序员会受到灼烧伤害。")
+            });
+            return true;
         }
 
         // =========================================================================
