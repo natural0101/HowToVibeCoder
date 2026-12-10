@@ -115,7 +115,8 @@ namespace HowToVibeCoder.Core
 
         internal static string Translate(string language, string ru, string en, string zh)
         {
-            if (language == LangRu && !string.IsNullOrWhiteSpace(ru)) return ru;
+            // Baked sign captions double as lookup keys; clean only the displayed Russian text.
+            if (language == LangRu && !string.IsNullOrWhiteSpace(ru)) return ru.Replace(" • ", " / ");
             if (language == LangZh && !string.IsNullOrWhiteSpace(zh)) return zh;
             if (language != LangEn && language != LangRu && TryLookup(language, ru, out var mapped))
             {
