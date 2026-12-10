@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
@@ -7,6 +8,7 @@ using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
 using HowToVibeCoder.VFX;
 using UnityEngine;
+using ScreenFace = HowToVibeCoder.Floor2.HRDirectorMonitor.Screen;
 
 namespace HowToVibeCoder.Floor2
 {
@@ -37,6 +39,7 @@ namespace HowToVibeCoder.Floor2
         private float _windupDuration;
         private bool _lockedLaserAttack;
         private readonly HRDirectorMonitor[] _wings = new HRDirectorMonitor[3];
+        private readonly Dictionary<ScreenFace, Texture2D> _screenFaces = new();
         private int _firingWing = -1;
         private int _salvoPhase;
         private Collider _bodyCollider;
@@ -96,6 +99,7 @@ namespace HowToVibeCoder.Floor2
             if (Active || Defeated) return;
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.2f; _attackTimer = 1.8f;
             ApplyPhaseAura();
+            UpdateWingPoses(0f);
             AnimateEntrance();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
             _introBannerText=LocalizationDB.T("МАКС: ПОЧЕМУ ТАСКА НЕ В ДЖИРЕ?! СБЕЙ ТРИ МОНИТОРА-КРЫЛА!", "MAX: WHY ISN'T THE TASK IN JIRA?! BREAK HIS THREE MONITOR WINGS!");
@@ -144,6 +148,7 @@ namespace HowToVibeCoder.Floor2
             {
                 _intro = Mathf.Max(0, _intro - dt);
                 AnimateEntrance();
+                UpdateWingPoses(dt);
                 return;
             }
             var player = PlayerFPSController.Instance;
@@ -164,18 +169,13 @@ namespace HowToVibeCoder.Floor2
                 if (VisualRoot)
                     VisualRoot.localPosition = _visualRest + Vector3.up * (grounded ? -.18f : .12f + Mathf.Sin(Time.time * 2f) * .06f);
             }
-            float charge = _windup > 0 ? 1f - _windup / _windupDuration : 0f;
-            for (int i = 0; i < _wings.Length; i++)
-                if (_wings[i] && MonitorHealth[i] > 0f)
-                    _wings[i].Pose(MonitorHealth[i] / MonitorMaxHealth, i == _firingWing ? charge : 0f, _flash > 0, dt);
             if (_windup > 0)
             {
                 _windup -= dt;
                 if (_windup <= 0) FireAttack();
                 else UpdateTellIntensity();
-                return;
             }
-            if ((_attackTimer -= dt) <= 0)
+            else if ((_attackTimer -= dt) <= 0)
             {
                 _salvoPhase = Phase;
                 _firingWing = NextFiringWing();
@@ -188,6 +188,40 @@ namespace HowToVibeCoder.Floor2
                 if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("solder_zap", .55f, 1.4f);
                 if (_salvoPhase == 3 && _lockedLaserAttack)
                     GameStateManager.Instance.RequestBanner(LocalizationDB.T("СОЗВОН НА 40 МИНУТ! УЙДИ С ЛУЧА!", "FORTY-MINUTE CALL! LEAVE THE LASER!"), 1.5f);
+            }
+            UpdateWingPoses(dt);
+        }
+
+        private void UpdateWingPoses(float dt)
+        {
+            float charge = _windup > 0f ? 1f - _windup / _windupDuration : 0f;
+            for (int i = 0; i < _wings.Length; i++)
+            {
+                if (!_wings[i] || MonitorHealth[i] <= 0f) continue;
+                bool firing = _windup > 0f && i == _firingWing;
+                var face = i == 1 ? ScreenFace.Appraising : ScreenFace.Board;
+                if (_flash > 0f) face = ScreenFace.Dazzled;
+                if (firing) face = _lockedLaserAttack ? ScreenFace.Beam : ScreenFace.Salvo;
+                _wings[i].Pose(MonitorHealth[i] / MonitorMaxHealth, firing ? charge : 0f, _flash > 0f, dt, face);
+            }
+        }
+
+        internal Texture2D FaceTexture(ScreenFace face)
+        {
+            if (!_screenFaces.TryGetValue(face, out var texture))
+            {
+                texture = HRDirectorMonitor.DrawFace(face);
+                _screenFaces.Add(face, texture);
+            }
+            return texture;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var face in _screenFaces.Values)
+            {
+                if (Application.isPlaying) Destroy(face);
+                else DestroyImmediate(face);
             }
         }
         private int NextFiringWing()
@@ -300,6 +334,7 @@ namespace HowToVibeCoder.Floor2
             if (!Active || Defeated) return;
             float bonus = Floor2Director.Instance && Floor2Director.Instance.CatRecruited ? 1.5f : 1f;
             _flash = Mathf.Max(_flash, duration * bonus); CancelWindup();
+            UpdateWingPoses(0f);
             _attackTimer = Mathf.Max(_attackTimer, 2f);
             GameStateManager.Instance?.RequestBanner(LocalizationDB.T("ЛАМПА ПЕРЕГРУЖЕНА! МОНИТОРЫ УЯЗВИМЫ!", "CAMERA OVEREXPOSED! MONITORS VULNERABLE!"), 2f);
         }
@@ -376,12 +411,19 @@ namespace HowToVibeCoder.Floor2
         }
         private void OnEnable()
         {
-            if (Active) ApplyPhaseAura();
+            if (!Active) return;
+            ApplyPhaseAura();
+            UpdateWingPoses(0f);
         }
         private void OnDisable()
         {
             if (_phaseGlow) _phaseGlow.enabled = false;
-            if (Active) Floor2Projectile.ClearFrom(gameObject);
+            if (Active)
+            {
+                Floor2Projectile.ClearFrom(gameObject);
+                foreach (var wing in _wings)
+                    if (wing) wing.ResetPose();
+            }
             CancelWindup();
             ClearIntroBanner();
         }
@@ -422,7 +464,7 @@ namespace HowToVibeCoder.Floor2
                 MonitorHealth[i] = float.IsNaN(health) ? MonitorMaxHealth : Mathf.Clamp(health, 0f, MonitorMaxHealth);
                 wing.gameObject.SetActive(MonitorHealth[i] > 0f);
                 if (MonitorHealth[i] > 0f && MonitorHealth[i] < MonitorMaxHealth)
-                    wing.Pose(MonitorHealth[i] / MonitorMaxHealth, 0f, false, 0f);
+                    wing.Pose(MonitorHealth[i] / MonitorMaxHealth, 0f, false, 0f, ScreenFace.Board);
             }
         }
         [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Intro; public float[] Monitors; public Vector3 Position; public Quaternion Rotation; }
@@ -439,7 +481,7 @@ namespace HowToVibeCoder.Floor2
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             ResetAttackState();
             RestoreMonitors(saved.Monitors);
-            if (Active) ApplyPhaseAura();
+            if (Active) { ApplyPhaseAura(); UpdateWingPoses(0f); }
             // Only the visual changes height. A missing legacy position must not strand Max outside the gates.
             Vector3 position = saved.Position;
             position.y = _center.y;
