@@ -36,8 +36,8 @@ namespace HowToVibeCoder.Progression
     {
         None = 0,
         TeamProximityBonus = 1 << 0,     // Best Teamlead Mug: bonus near ally or solo drone
-        Lucky777DoubleChance = 1 << 1,   // Lucky 3.5" Floppy: 25% double 777/rig, 75% Windows error SFX
-        CameraGrace10s = 1 << 2,         // Expired NDA: SEC cameras ignore first 10s of alarm
+        Lucky777DoubleChance = 1 << 1,   // Lucky 3.5" Floppy: 25% chance of bonus cash on the 777
+        CameraGrace10s = 1 << 2,         // Reserved NDA flag; the active bonus is SecurityGainDelta
         HighStyleStaticDash = 1 << 3,    // Cooler-Punk 90s: S/S+ dashes shock with static
         FirstShotSwapBonus = 1 << 4,     // Dialup Card: +25% first shot after weapon switch
         Last3MinPayoutBonus = 1 << 5,    // Overtime Voucher: +18% cash in final 3 minutes
@@ -82,12 +82,13 @@ namespace HowToVibeCoder.Progression
         public string NameEn;
         public string EffectRu;
         public string EffectEn;
+        public string EffectZh;
         public int ShopPrice;
         public int ShredCashValue;
         public BadgePassiveModifiers Modifiers;
 
         public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
-        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn);
+        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn, EffectZh);
     }
 
     /// <summary>
@@ -101,6 +102,7 @@ namespace HowToVibeCoder.Progression
         public string NameEn;
         public string EffectRu;
         public string EffectEn;
+        public string EffectZh;
         public int ShopPrice;
         public int MaxCarry;
         public float DurationSeconds;
@@ -108,7 +110,7 @@ namespace HowToVibeCoder.Progression
         public bool InstantEffect;
 
         public string LocalizedName => LocalizationDB.T(NameRu, NameEn);
-        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn);
+        public string LocalizedEffect => LocalizationDB.T(EffectRu, EffectEn, EffectZh);
     }
 
     /// <summary>
@@ -181,8 +183,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Rare,
                 NameRu = "Дискета 3.5\" на удачу",
                 NameEn = "Lucky 3.5\" Floppy",
-                EffectRu = "25% шанс удвоить выигрыш автомата 777 / майнинг-рига, 75% — звук ошибки Windows.",
-                EffectEn = "25% chance to double 777 slot / mining rig payouts, 75% chance of Windows error chime.",
+                EffectRu = "Дубликат скина в 777: шанс 25% удвоить выплату. Прокрутка за сияющего кодера: отдельный шанс 25% на денежный бонус.",
+                EffectEn = "Duplicate skin on the 777? 25% chance of double cash. A shiny coder’s spin has a separate 25% chance to pay bonus cash.",
+                EffectZh = "777 转出重复皮肤时，有 25% 的概率获得双倍现金。交出闪光程序员获得的转奖机会另有 25% 的概率奖励现金。",
                 ShopPrice = 390,
                 ShredCashValue = 260,
                 Modifiers = new BadgePassiveModifiers
@@ -196,8 +199,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Epic,
                 NameRu = "Просроченный NDA",
                 NameEn = "Expired NDA",
-                EffectRu = "Камеры СБ игнорят первые 10 сек тревоги; можно сжечь в шредере за $300 ради смены билда.",
-                EffectEn = "SEC cameras ignore the first 10s of alarm; shred for $300 to pivot your build.",
+                EffectRu = "Договор истёк, а прикрытие осталось: внимание СБ растёт на 10% медленнее.",
+                EffectEn = "The paperwork expired. Your cover didn't: SEC heat builds 10% slower.",
+                EffectZh = "协议过期了，掩护还在：安保警戒值的增长速度降低 10%。",
                 ShopPrice = 440,
                 ShredCashValue = 300,
                 Modifiers = new BadgePassiveModifiers
@@ -212,8 +216,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Epic,
                 NameRu = "Кулер-панк 90-х",
                 NameEn = "90s Cooler-Punk",
-                EffectRu = "На ранге S/S+ рывки бьют статикой, а Техдолг растёт на 20% медленнее.",
-                EffectEn = "At S/S+ Style rank, dashes shock with static and Tech Debt grows 20% slower.",
+                EffectRu = "Урон синергий +12%. При Стиле S или S+ рывок бьёт током, а Техдолг растёт на 20% медленнее.",
+                EffectEn = "+12% synergy damage. At Style rank S or S+, dashes release a static shock and Tech Debt grows 20% slower.",
+                EffectZh = "连锁伤害提高 12%。风格评级为 S 或 S+ 时，冲刺释放静电，技术债积累速度降低 20%。",
                 ShopPrice = 480,
                 ShredCashValue = 320,
                 Modifiers = new BadgePassiveModifiers
@@ -261,8 +266,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Common,
                 NameRu = "Расчёска сисадмина",
                 NameEn = "Sysadmin Beard Comb",
-                EffectRu = "+25% скорости починки щитков и хотфиксов аварий P1 в Серверной.",
-                EffectEn = "+25% electrical panel repair and P1 hotfix speed in Server Room.",
+                EffectRu = "Пайка щитков идёт на 25% быстрее, а Техдолг растёт на 8% медленнее.",
+                EffectEn = "Solder panels 25% faster. Tech Debt builds 8% slower.",
+                EffectZh = "配电箱焊接速度提高 25%，技术债积累速度降低 8%。",
                 ShopPrice = 340,
                 ShredCashValue = 230,
                 Modifiers = new BadgePassiveModifiers
@@ -341,8 +347,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Rare,
                 NameRu = "Визитка диалапщика",
                 NameEn = "Dial-Up Business Card",
-                EffectRu = "Первый выстрел после смены ствола наносит +25% урона; +12% к очкам Стиля.",
-                EffectEn = "First hit after weapon swap deals +25% damage; +12% Style points.",
+                EffectRu = "Первая атака после смены оружия наносит на 25% больше урона. Очки Стиля +12%.",
+                EffectEn = "Your first attack after switching weapons deals 25% more damage. Earn 12% more Style points.",
+                EffectZh = "切换武器后的首次攻击伤害提高 25%。获得的风格分提高 12%。",
                 ShopPrice = 400,
                 ShredCashValue = 270,
                 Modifiers = new BadgePassiveModifiers
@@ -374,8 +381,9 @@ namespace HowToVibeCoder.Progression
                 Rarity = BadgeRarity.Epic,
                 NameRu = "Печать «УТВЕРЖДЕНО»",
                 NameEn = "\"APPROVED\" Rubber Stamp",
-                EffectRu = "Утилизация бейджей в шредере даёт +25% кэша; +12% крит-шанса в ближнем бою.",
-                EffectEn = "Shredding badges grants +25% extra cash; +12% melee critical chance.",
+                EffectRu = "Шредер платит на 25% больше за другие бейджи. Шанс крита в ближнем бою +12 п. п.",
+                EffectEn = "Shred other badges for 25% more cash. Melee crit chance rises by 12 percentage points.",
+                EffectZh = "粉碎其他徽章多得 25% 现金。近战暴击率提高 12 个百分点。",
                 ShopPrice = 500,
                 ShredCashValue = 350,
                 Modifiers = new BadgePassiveModifiers
@@ -406,8 +414,9 @@ namespace HowToVibeCoder.Progression
                 Id = ConsumableId.AntiBugSpray,
                 NameRu = "Спрей «Анти-Баг»",
                 NameEn = "\"Anti-Bug\" Gas Spray",
-                EffectRu = "Газовое облако (8 сек) замедляет кодеров и слепит дронов СБ; поджигается очередью Узи.",
-                EffectEn = "Slow coders in gas for 8s. Fire the Micro-Uzi or Sawed-Off into the cloud to ignite it.",
+                EffectRu = "Газ держится 8 с и замедляет кодеров. Выстрел из Микро-Узи или обреза поджигает облако.",
+                EffectEn = "The gas lingers for 8s and slows coders. Shoot into the cloud with the Micro-Uzi or Sawed-Off to ignite it.",
+                EffectZh = "毒雾持续 8 秒，使程序员减速。用微型乌兹或短管霰弹枪向雾中射击即可引燃。",
                 ShopPrice = 95,
                 MaxCarry = 3,
                 DurationSeconds = 8f,

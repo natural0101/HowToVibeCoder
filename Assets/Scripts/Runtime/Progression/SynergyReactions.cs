@@ -123,6 +123,8 @@ namespace HowToVibeCoder.Progression
         private static SynergyReactions _instance;
         public static SynergyReactions Instance => _instance;
         private GameStateManager _gameState;
+        private int _shiftRankMinimum;
+        private bool _shiftScoreDirty;
 
         private readonly List<ActiveSynergyZone> _zones = new List<ActiveSynergyZone>();
         private PendingBoostProjectile? _pendingProjectile;
@@ -189,15 +191,57 @@ namespace HowToVibeCoder.Progression
         private void BindGameState(GameStateManager gameState)
         {
             if (_gameState == gameState) return;
-            if (_gameState != null) _gameState.OnScreenChanged -= OnScreenChanged;
+            if (_gameState != null)
+            {
+                _gameState.OnScreenChanged -= OnScreenChanged;
+                _gameState.OnEconomyChanged -= MarkShiftScoreDirty;
+            }
             _gameState = gameState;
-            if (_gameState != null) _gameState.OnScreenChanged += OnScreenChanged;
+            _shiftScoreDirty = false;
+            if (_gameState != null)
+            {
+                _shiftRankMinimum = CurrentShiftRank().MinimumScore;
+                _gameState.OnScreenChanged += OnScreenChanged;
+                _gameState.OnEconomyChanged += MarkShiftScoreDirty;
+            }
         }
 
         private void OnScreenChanged(GameScreen screen)
         {
+            // Loading a shift restores its totals before entering play; that is not a promotion.
+            if (screen == GameScreen.Playing && !_shiftScoreDirty) _shiftRankMinimum = CurrentShiftRank().MinimumScore;
             if (screen == GameScreen.MainMenu || screen == GameScreen.Victory)
+            {
+                _shiftScoreDirty = false;
                 ClearWorldEffects();
+            }
+        }
+
+        private ShiftResultRank.Result CurrentShiftRank() =>
+            ShiftResultRank.Calculate(_gameState.TotalEarned, _gameState.TotalCodersSoldToHr, _gameState.ShinyCodersCaught);
+
+        private void MarkShiftScoreDirty()
+        {
+            _shiftScoreDirty = _gameState.HasStartedShift && _gameState.CurrentScreen != GameScreen.MainMenu;
+        }
+
+        private void LateUpdate()
+        {
+            // Cash and HR can both pay in one action. Queue one promotion after their immediate banners.
+            if (!_shiftScoreDirty || _gameState == null || _gameState.CurrentScreen != GameScreen.Playing) return;
+            _shiftScoreDirty = false;
+            var result = CurrentShiftRank();
+            int previous = _shiftRankMinimum;
+            _shiftRankMinimum = result.MinimumScore;
+            if (result.MinimumScore <= previous) return;
+
+            string message = result.NextRank == null
+                ? string.Format(LocalizationDB.T("Высший ранг смены: {0} ({1}+).",
+                    "Top shift rank: {0} ({1}+).", "班次最高评级：{0}（{1}分起）。"), result.Rank, result.MinimumScore)
+                : string.Format(LocalizationDB.T("Ранг смены: {0} ({1}+). Очков до {2}: {3}.",
+                    "Shift rank: {0} ({1}+). Points to {2}: {3}.", "班次评级：{0}（{1}分起）。距{2}级还差{3}分。"),
+                    result.Rank, result.MinimumScore, result.NextRank, result.PointsToNextRank);
+            _gameState.QueueBanner(message, 3f);
         }
 
         private void ClearWorldEffects()
@@ -523,10 +567,11 @@ namespace HowToVibeCoder.Progression
                 CaptureSpeedMultiplier = captureSpeedMultiplier,
                 StylePointsAwarded = styleBonus,
                 DurationSeconds = 0f,
-                LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: МОКРЫЙ ПРОМПТ!", "SYNERGY: WET PROMPT!"),
+                LocalizedTitle = LocalizationDB.T("Синергия: Мокрый промпт!", "Synergy: Wet Prompt!", "联动：落水提示词！"),
                 LocalizedDetail = LocalizationDB.T(
-                    "Поимка в электро-луже: ×2 скорость Сачка и бонус Стиля!",
-                    "Electrified puddle capture: 2x Net speed & Style bonus!")
+                    "Цель под током: сачок наносит на 50% больше урона.",
+                    "Shocked target: the net deals 50% more damage.",
+                    "目标触电，捕虫网伤害提高50%。")
             };
             EmitSynergy(payload);
             return true;
@@ -591,10 +636,11 @@ namespace HowToVibeCoder.Progression
                     CaptureSpeedMultiplier = 1f,
                     StylePointsAwarded = 45f * GetStylePointsMultiplier(),
                     DurationSeconds = 0f,
-                    LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: БУСТ ОТ ПРЯЖКИ!", "SYNERGY: BUCKLE BOOST!"),
+                    LocalizedTitle = LocalizationDB.T("Синергия: Буст от пряжки!", "Synergy: Buckle Boost!", "联动：皮带扣助推！"),
                     LocalizedDetail = LocalizationDB.T(
-                        "Удар Ремнём разогнал снаряд: ×2.2 скорость и ударная волна!",
-                        "The belt turned your shot into a forward shockwave!")
+                        "Щелчок ремня послал вперёд ударную волну.",
+                        "Your belt strike sent a shockwave forward.",
+                        "皮带一甩，冲击波直冲前方。")
                 };
                 EmitSynergy(payload);
                 return result;
@@ -671,10 +717,11 @@ namespace HowToVibeCoder.Progression
                 CaptureSpeedMultiplier = 1f,
                 StylePointsAwarded = 42f * GetStylePointsMultiplier(),
                 DurationSeconds = duration,
-                LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: КОФЕ В СЕРВЕРНУЮ!", "SYNERGY: COFFEE TO SERVER ROOM!"),
-                LocalizedDetail = LocalizationDB.T(
-                    "Паровое облако скрывает от турелей и камер СБ на 10 сек!",
-                    "Steam cloud conceals you from SEC turrets and cameras for 10s!")
+                LocalizedTitle = LocalizationDB.T("Синергия: Кофе в серверную!", "Synergy: Server Room Coffee!", "联动：机房咖啡！"),
+                LocalizedDetail = string.Format(LocalizationDB.T(
+                    "Кофе вскипел. Паровая завеса продержится {0} с.",
+                    "The coffee boiled into a steam screen for {0}s.",
+                    "咖啡沸腾了，蒸汽幕持续{0}秒。"), Mathf.RoundToInt(duration))
             };
             EmitSynergy(payload);
             return steam;
@@ -725,10 +772,11 @@ namespace HowToVibeCoder.Progression
                 CaptureSpeedMultiplier = 1f,
                 StylePointsAwarded = 30f * GetStylePointsMultiplier(),
                 DurationSeconds = durationSeconds,
-                LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: ПАЙКА ШЛЮЗА!", "SYNERGY: AIRLOCK WELDED!"),
-                LocalizedDetail = LocalizationDB.T(
-                    $"Дверь СБ заварена на {Mathf.RoundToInt(durationSeconds)} сек — подкрепления задержаны.",
-                    $"SEC door welded shut for {Mathf.RoundToInt(durationSeconds)}s — reinforcements blocked.")
+                LocalizedTitle = LocalizationDB.T("Синергия: Шлюз заварен!", "Synergy: Airlock Welded!", "联动：气闸焊死！"),
+                LocalizedDetail = string.Format(LocalizationDB.T(
+                    "Подкрепление СБ не пройдёт через эту дверь {0} с.",
+                    "This door blocks SEC reinforcements for {0}s.",
+                    "安保增援在{0}秒内无法通过这扇门。"), Mathf.RoundToInt(durationSeconds))
             };
             EmitSynergy(payload);
             return true;
@@ -774,10 +822,11 @@ namespace HowToVibeCoder.Progression
                 CaptureSpeedMultiplier = 1f,
                 StylePointsAwarded = 32f * GetStylePointsMultiplier(),
                 DurationSeconds = durationSeconds,
-                LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: ТУРНИКЕТ ПОД ТОКОМ!", "SYNERGY: ELECTRIFIED TURNSTILE!"),
-                LocalizedDetail = LocalizationDB.T(
-                    $"Турникет бьёт охрану СБ током на {Mathf.RoundToInt(durationSeconds)} сек!",
-                    $"Turnstile shocks passing SEC guards for {Mathf.RoundToInt(durationSeconds)}s!")
+                LocalizedTitle = LocalizationDB.T("Синергия: Турникет под током!", "Synergy: Live Turnstile!", "联动：闸机带电！"),
+                LocalizedDetail = string.Format(LocalizationDB.T(
+                    "Заряд на планках продержится {0} с.",
+                    "The bars stay charged for {0}s.",
+                    "闸杆带电，持续{0}秒。"), Mathf.RoundToInt(durationSeconds))
             };
             EmitSynergy(payload);
             return true;
@@ -846,10 +895,11 @@ namespace HowToVibeCoder.Progression
                     CaptureSpeedMultiplier = 1f,
                     StylePointsAwarded = 36f * GetStylePointsMultiplier(),
                     DurationSeconds = z.RemainingSeconds,
-                    LocalizedTitle = LocalizationDB.T("СИНЕРГИЯ: ПОДЖОГ АНТИ-БАГА!", "SYNERGY: ANTI-BUG IGNITION!"),
+                    LocalizedTitle = LocalizationDB.T("Синергия: «Анти-Баг» вспыхнул!", "Synergy: Anti-Bug Flare-Up!", "联动：「除虫」喷雾起火！"),
                     LocalizedDetail = LocalizationDB.T(
-                        "Очередь воспламенила газовое облако!",
-                        "Gunfire ignited the Anti-Bug gas cloud!")
+                        "Выстрел поджёг газ. Кодеры в облаке получают урон от огня.",
+                        "Gunfire lit the gas. Coders in the cloud take burn damage.",
+                        "子弹点燃了气雾，雾里的程序员会受到灼烧伤害。")
                 };
                 EmitSynergy(payload);
                 return true;
