@@ -2,7 +2,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEditor;
 
 namespace HowToVibeCoder.Editor
 {
@@ -15,40 +14,56 @@ namespace HowToVibeCoder.Editor
             RenderSettings.ambientSkyColor=new Color32(108,112,120,255);
             RenderSettings.ambientEquatorColor=new Color32(112,108,100,255);
             RenderSettings.ambientGroundColor=new Color32(66,58,52,255);
-            foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-            {
-                if(light.name=="Floor2_CeilingFill")
-                {
-                    // Broad indirect return: keep the proxy away from the ceiling to avoid isolated white discs.
-                    light.intensity=.35f;
-                    light.transform.position=new Vector3(light.transform.position.x,2.6f,light.transform.position.z);
-                }
-                else if(light.name=="Floor2_Sunset")
-                {
-                    light.shadowStrength=.75f;light.shadowBias=.04f;light.shadowNormalBias=.2f;
-                    light.GetUniversalAdditionalLightData().usePipelineSettings=false;
-                }
-            }
-            var positions=new[]{
-                new Vector3(-12,4.24f,10),new Vector3(-21,4.24f,11),
-                new Vector3(13,4.24f,9),new Vector3(13,4.24f,-6),
-                new Vector3(-17,4.24f,-10),new Vector3(17,4.24f,-17),
-                new Vector3(0,4.24f,-15),new Vector3(0,4.24f,16)
+            var sun=RenderSettings.sun;
+            sun.shadowStrength=.75f;sun.shadowBias=.04f;sun.shadowNormalBias=.2f;
+            sun.GetUniversalAdditionalLightData().usePipelineSettings=false;
+
+            // These are pools on the floor, not emitter positions. The first eight retain
+            // their key indices for SceneShadowBudget; the others only receive diffuse fill.
+            const int arenaKey=6,keyCount=8;
+            var floorTargets=new[]{
+                new Vector2(-12,10),new Vector2(-21,11),new Vector2(13,9),new Vector2(13,-6),
+                new Vector2(-19,-9),new Vector2(19,-16),new Vector2(0,-15),new Vector2(-1,15),
+                new Vector2(-18,-19),new Vector2(-13,-2),new Vector2(-13,21),new Vector2(13,21),
+                new Vector2(20,5),new Vector2(20,-3),new Vector2(2,3),new Vector2(-1,-5)
             };
-            for(int i=0;i<positions.Length;i++)
+            for(int i=0;i<floorTargets.Length;i++)
             {
+                var target=new Vector3(floorTargets[i].x,0,floorTargets[i].y);
+                // The arena has an emissive ring on the fixed slab, not on the moving lid.
+                var fixture=i==arenaKey ? _architecture.Find("f2_hatch_ceiling_panel") : NearestCeilingStrip(target);
+                if(!fixture)throw new System.InvalidOperationException("Missing Floor 2 light fixture for "+target);
+                var source=fixture.TransformPoint(i==arenaKey ? new Vector3(2.19f,-.14f,0) : Vector3.down*.06f);
+                var bounce=new GameObject("Floor2_CeilingFill").AddComponent<Light>();
+                bounce.transform.SetParent(fixture,false);
+                bounce.transform.position=Vector3.Lerp(target,source,2.6f/source.y);
+                bounce.type=LightType.Point;bounce.color=new Color(1,.98f,.95f);
+                bounce.intensity=.35f;bounce.range=9f;bounce.shadows=LightShadows.None;
+                if(i>=keyCount)continue;
                 var light=new GameObject("Floor2_InteriorKey_"+i).AddComponent<Light>();
-                light.transform.SetPositionAndRotation(positions[i],Quaternion.Euler(90,0,0));
+                light.transform.SetParent(fixture,false);
+                light.transform.SetPositionAndRotation(source,Quaternion.FromToRotation(Vector3.forward,target-source));
                 light.type=LightType.Spot;light.spotAngle=92;light.innerSpotAngle=62;
                 light.range=9;light.intensity=14f;light.color=new Color(1,.95f,.85f);
                 light.shadows=LightShadows.Soft;light.shadowStrength=.65f;
                 light.shadowBias=.035f;light.shadowNormalBias=.14f;
-                light.shadowCustomResolution=512;
-                var data=light.GetUniversalAdditionalLightData();data.usePipelineSettings=false;
-                var serialized=new SerializedObject(data);
-                serialized.FindProperty("m_AdditionalLightsShadowResolutionTier").intValue=-1;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                light.GetUniversalAdditionalLightData().usePipelineSettings=false;
             }
+        }
+
+        static Transform NearestCeilingStrip(Vector3 target)
+        {
+            Transform nearest=null;
+            float best=float.PositiveInfinity;
+            foreach(Transform fixture in _architecture)
+            {
+                if(fixture.name!="f2_ceiling_light")continue;
+                var offset=fixture.position-target;
+                float distance=offset.x*offset.x+offset.z*offset.z;
+                if(distance>=best)continue;
+                best=distance;nearest=fixture;
+            }
+            return nearest;
         }
     }
 }

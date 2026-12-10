@@ -35,7 +35,10 @@ namespace HowToVibeCoder.Editor
             _architecture=new GameObject("Floor2_HR_Architecture").transform;
             _props=new GameObject("Floor2_HR_Props").transform;
             OfficeSignageBuilder.LoadUnboundedPlateFont();
-            BuildArchitectureRenovated();BuildStations();BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
+            BuildArchitectureRenovated();
+            BuildStations();
+            ApplyJoineryFinishes();
+            BuildEmployees();DepartmentEnvironmentFitoutBuilder.Build(2,_props);Floor2ArrivalFitoutBuilder.Build();Floor2PlantDiversityBuilder.Build();LunSceneBuilder.BuildReserveTerminal(_props);BuildSystems();BuildLighting();
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
                     foreach(var material in renderer.sharedMaterials)
@@ -228,10 +231,6 @@ namespace HowToVibeCoder.Editor
             RenderSettings.skybox=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/MoscowTwilightSky.mat");
             if(!RenderSettings.skybox)throw new System.InvalidOperationException("Moscow twilight sky material missing");
             var sun=new GameObject("Floor2_Sunset").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.35f;sun.color=new Color32(255,182,116,255);sun.shadows=LightShadows.Soft;sun.shadowStrength=.55f;sun.transform.rotation=Quaternion.Euler(14,114,0);RenderSettings.sun=sun;
-            for(int x=-18;x<=18;x+=12)for(int z=-18;z<=18;z+=12)
-            {
-                var light=new GameObject("Floor2_CeilingFill").AddComponent<Light>();light.transform.position=new Vector3(x,2.8f,z);light.type=LightType.Point;light.color=new Color(1,.98f,.95f);light.intensity=2.2f;light.range=12;light.shadows=LightShadows.None;
-            }
             var volume=new GameObject("Floor2_SunsetGrade").AddComponent<Volume>();volume.isGlobal=true;
             const string path="Assets/Settings/Floor2_PostProcessProfile.asset";var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if(!profile){profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,path);var tone=profile.Add<Tonemapping>(true);tone.mode.Override(TonemappingMode.ACES);AssetDatabase.AddObjectToAsset(tone,profile);var color=profile.Add<ColorAdjustments>(true);color.postExposure.Override(.25f);color.contrast.Override(5);AssetDatabase.AddObjectToAsset(color,profile);var bloom=profile.Add<Bloom>(true);bloom.intensity.Override(.12f);bloom.threshold.Override(1.3f);AssetDatabase.AddObjectToAsset(bloom,profile);}

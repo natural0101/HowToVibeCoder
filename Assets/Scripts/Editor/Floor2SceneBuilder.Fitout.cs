@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using System.Linq;
+using UnityEditor;
 using UnityEngine;
 using HowToVibeCoder.Floor2;
 
@@ -21,7 +23,15 @@ namespace HowToVibeCoder.Editor
             Place("f2_hatch_ceiling_panel",new Vector3(0,4.4f,-15),parent:_architecture);
             var hatch=Place("f2_hatch_lid",new Vector3(0,4.47f,-15),parent:_architecture);hatch.name="F2_CeilingHatch";
             foreach(float x in new[]{-2.7f,2.7f})for(int z=-5;z<=19;z+=4)Place("f2_ceiling_light",new Vector3(x,z>=18?7.25f:4.30f,z),parent:_architecture);
-            foreach(float x in new[]{-21f,-12f,12f,21f})for(int z=-20;z<=20;z+=6)Place("f2_ceiling_light",new Vector3(x,4.30f,z),parent:_architecture);
+            foreach(float x in new[]{-21f,-12f,12f,21f})
+            for(int z=-20;z<=22;z+=6)
+            {
+                // The interview pod spans z=-8..-3. Keep both 3.6 m channels off its glazing.
+                float stripZ = z;
+                if (x == 12 && z == -8) stripZ = -5.5f;
+                if (x == 12 && z == -2) stripZ = -.5f;
+                Place("f2_ceiling_light",new Vector3(x,4.30f,stripZ),parent:_architecture);
+            }
             for(int z=-22;z<=22;z+=4)foreach(int side in new[]{-1,1})Place("f2_window_bay",new Vector3(side*26,0,z),90,collision:true,parent:_architecture);
             for(int x=-24;x<=24;x+=4)foreach(int side in new[]{-1,1})
             {
@@ -120,6 +130,36 @@ namespace HowToVibeCoder.Editor
             for(float px=x-width/2+1;px<x+width/2-.1f;px+=2)
                 for(float pz=z-depth/2+1;pz<z+depth/2-.1f;pz+=2)Place("f2_oak_floor_section",new Vector3(px,.005f,pz),parent:_architecture);
         }
+        static void ApplyJoineryFinishes()
+        {
+            // These older CAD parts have flat swatches of the same oak and terrazzo as the credenza.
+            const string oak = "Pale European oak", terrazzo = "Honed white terrazzo";
+            var finishes = AssetDatabase.LoadAllAssetsAtPath(Models + "f2_credenza.glb")
+                .OfType<Material>().Where(m => m.name == oak || m.name == terrazzo).ToDictionary(m => m.name);
+            if (finishes.Count != 2)
+                throw new System.InvalidOperationException("Missing authored Floor 2 oak or terrazzo finish.");
+            foreach (var finish in finishes.Values)
+                DepartmentWallMaterialBuilder.RequirePbr(finish, finish.name);
+
+            foreach (var model in _architecture.Cast<Transform>().Concat(_props.Cast<Transform>()))
+            {
+                if (model.name != "f2_wall_panel" && model.name != "f2_oak_slat_panel" && model.name != "f2_matcha_bar") continue;
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var slots = renderer.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        if (!slots[i] || !finishes.TryGetValue(slots[i].name, out var finish)) continue;
+                        slots[i] = finish;
+                        changed = true;
+                    }
+                    if (!changed) continue;
+                    renderer.sharedMaterials = slots;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            }
+        }
         static GameObject PhysicsBoxObject(string name,Vector3 center,Vector3 size)
         {
             var go=Anchor(name,center);var c=go.gameObject.AddComponent<BoxCollider>();c.size=size;return go.gameObject;
@@ -166,10 +206,13 @@ namespace HowToVibeCoder.Editor
             }
             var coffee=Place("prop_coffee_automatic_countertop",new Vector3(-22,1.02f,17.5f),180,folder:"Assets/Models/Environment/");
             GroundModel(coffee,1.02f);
-            foreach(var p in new[]{new Vector3(-21,0,13),new Vector3(-20,0,6),new Vector3(21,0,13.5f),new Vector3(10,0,14)})
+            // Keep the west pair clear of the upgrade terminal and the east pair south of the reading sofas.
+            foreach(var p in new[]{new Vector3(-21,0,13),new Vector3(-21,0,6),new Vector3(21,0,13.5f),new Vector3(10,0,10.6f)})
             {
                 Place("f2_cafe_table",p,collision:true);Place("f2_matcha_set",p+Vector3.up*.75f,0,new Vector3(.75f,.75f,.75f));
-                foreach(int side in new[]{-1,1})Place("f1_ergo_chair",p+Vector3.right*side*.85f,side<0?90:270,new Vector3(.8f,.8f,.8f),true,folder:"Assets/Models/Floor1_AAA/");
+                // A 0.48 m tabletop radius plus the chair base leaves 0.30 m of legroom.
+                const float chairOffset = 1.05f;
+                foreach(int side in new[]{-1,1})Place("f1_ergo_chair",p+Vector3.right*side*chairOffset,side<0?90:270,new Vector3(.8f,.8f,.8f),true,folder:"Assets/Models/Floor1_AAA/");
             }
             foreach(var p in new[]{new Vector3(-24,0,21),new Vector3(24,0,21),new Vector3(-6,0,17),new Vector3(6,0,17),new Vector3(-23,0,10),new Vector3(23,0,8),new Vector3(-6,0,3),new Vector3(6,0,1),new Vector3(-23,0,-11),new Vector3(23,0,-12),new Vector3(-7,0,-22),new Vector3(7,0,-22)})Plant(p);
             Place("f2_credenza",new Vector3(-19,0,-23.5f),0,collision:true);Place("f2_cafe_table",new Vector3(-19,0,-19.5f),collision:true);
