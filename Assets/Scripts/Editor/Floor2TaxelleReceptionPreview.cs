@@ -51,6 +51,7 @@ namespace HowToVibeCoder.Editor
                 Undo.RecordObject(namePlate.transform,"Seat Alisa nameplate on new counter");namePlate.transform.position+=Vector3.forward*.28f;
                 // Existing counter / storage colliders remain, as do all original stations, documents and terminal.
                 Model("f2_taxelle_reception_counter",new Vector3(-12,0,10),180,root.transform);
+                BuildDeskProps(root.transform);
                 Model("f2_taxelle_felt_arch",new Vector3(-7.3f,.025f,4.13f),0,root.transform);
                 Model("f2_taxelle_document_cabinet",new Vector3(-13,0,4.48f),0,root.transform);
                 Model("f2_taxelle_document_cabinet",new Vector3(-10.4f,0,4.48f),0,root.transform);
@@ -79,6 +80,43 @@ namespace HowToVibeCoder.Editor
             catch { Undo.RevertAllDownToGroup(undo); throw; }
         }
 
+        // The visitor signs at the front; Alisa's phone and call log sit on the right return.
+        internal static void BuildDeskProps(Transform parent)
+        {
+            const string groupName = "ReceptionCallStation";
+            bool stagingPreview = parent.name == RootName;
+            string otherRootName = stagingPreview ? "F2_ArrivalAndWaiting" : RootName;
+            var other = parent.gameObject.scene.GetRootGameObjects().SingleOrDefault(go => go.name == otherRootName);
+            var existing = other ? other.transform.Find(groupName) : null;
+            float top = stagingPreview || other != null ? 1.095f : 1.09f;
+            var origin = new Vector3(-12f, top, 10f);
+            if (existing)
+            {
+                if (stagingPreview)
+                {
+                    Undo.RecordObject(existing, "Seat call station on Taxelle counter");
+                    existing.position = origin;
+                }
+                return;
+            }
+
+            var group = new GameObject(groupName).transform;
+            group.SetParent(parent, false);
+            group.position = origin;
+            if (stagingPreview) Undo.RegisterCreatedObjectUndo(group.gameObject, "Create reception call station");
+            DeskProp(group, "f1_prop_desk_phone", new Vector3(1.46f, 0, .24f), -84f, stagingPreview);
+            DeskProp(group, "Arch_Detail/spiral_ledger", new Vector3(1.32f, 0, -.055f), -9f, stagingPreview);
+        }
+
+        static void DeskProp(Transform group, string asset, Vector3 offset, float yaw, bool recordUndo)
+        {
+            string path = "Assets/Models/Floor1_AAA/" + asset + ".glb";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab) throw new FileNotFoundException(path);
+            var prop = Place(prefab, group, recordUndo);
+            prop.transform.SetLocalPositionAndRotation(offset, Quaternion.Euler(0, yaw, 0));
+        }
+
         static void CheckStation(Floor2InteractableStation[] all,Floor2StationKind kind,Vector3 position)
         { var found=all.Where(s=>s.Kind==kind).ToArray(); if(found.Length!=1 || Vector3.Distance(found[0].transform.position,position)>.02f)throw new InvalidOperationException("Unexpected "+kind+" station position"); }
         static GameObject Exact(string name,Vector3 position,float tolerance=.03f)
@@ -92,11 +130,11 @@ namespace HowToVibeCoder.Editor
             go.transform.SetPositionAndRotation(p, Quaternion.Euler(0,yaw,0));
             return go;
         }
-        static GameObject Place(GameObject prefab, Transform parent)
+        static GameObject Place(GameObject prefab, Transform parent, bool recordUndo = true)
         {
             var go = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
             if (!go) throw new InvalidOperationException("Cannot place reception prefab: " + prefab.name);
-            Undo.RegisterCreatedObjectUndo(go, "Place reception model");
+            if (recordUndo) Undo.RegisterCreatedObjectUndo(go, "Place reception model");
             if (!go.activeInHierarchy || !go.GetComponentsInChildren<Renderer>().Any(r => r.enabled))
                 throw new InvalidOperationException("Reception model has no visible renderer: " + prefab.name);
             return go;

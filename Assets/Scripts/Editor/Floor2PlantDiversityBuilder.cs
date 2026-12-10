@@ -58,7 +58,7 @@ namespace HowToVibeCoder.Editor
                 foreach(var r in originals[i])r.enabled=!child;
             }
             if(prior)Object.DestroyImmediate(prior);
-            return "Four ficus, four calathea, four pachira and two desktop haworthia; three LOD levels per new plant";
+            return "Four ficus, eight clustered floor plants in ribbed ceramic and two desktop haworthia; three LOD levels per new plant";
         }
         static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw)
         {
@@ -88,6 +88,8 @@ namespace HowToVibeCoder.Editor
                 else foreach(var renderer in rs)
                     renderer.sharedMaterials=renderer.sharedMaterials.Select(m=>materials.TryGetValue(m.name,out var shared)
                         ? shared : throw new InvalidOperationException("Missing LOD0 material for "+species+": "+m.name)).ToArray();
+                if (species != "potted_plant_04")
+                    rs = DressFloorPlant(rs, species, level);
                 levels[level]=new LOD(new[]{.16f,.065f,.012f}[level],rs);
             }
             go.transform.localScale=Vector3.one*(height/bounds.size.y);
@@ -95,6 +97,48 @@ namespace HowToVibeCoder.Editor
             go.transform.position+=Vector3.up*(position.y-bounds.min.y);
             var group=go.AddComponent<LODGroup>();group.SetLODs(levels);group.RecalculateBounds();
             return go;
+        }
+
+        static Renderer[] DressFloorPlant(Renderer[] source, string species, int level)
+        {
+            var dressed = new List<Renderer>(source);
+            var pot = source.Single(r => r.sharedMaterial.name == "MatteCeramic");
+            var potBounds = pot.localBounds;
+            float radius = potBounds.extents.x;
+
+            // The authored vessels flare from .78 to 1.0 of the lip radius. Compress
+            // copies of that hollow profile into raised throwing rings; leave the soil open.
+            if (level == 0)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float band = .16f + .18f * i;
+                    var rib = Object.Instantiate(pot, pot.transform.parent, false);
+                    rib.name = "Ceramic throwing ring " + (i + 1);
+                    float width = Mathf.Lerp(.78f, 1f, band) + .038f;
+                    rib.transform.localScale = Vector3.Scale(pot.transform.localScale, new Vector3(width, .055f, width));
+                    rib.transform.localPosition += Vector3.up * (band * potBounds.size.y);
+                    dressed.Add(rib);
+                }
+            }
+
+            // Calathea spreads in low fans; pachira gets one shorter companion trunk.
+            // Bark and leaves share their source pivot, so each copied crown stays joined.
+            bool calathea = species == "calathea_orbifolia_01";
+            foreach (var shoot in source.Where(r => r.sharedMaterial.name.StartsWith(species, StringComparison.Ordinal)))
+            {
+                for (int i = 0; i < (calathea ? 2 : 1); i++)
+                {
+                    var crown = Object.Instantiate(shoot, shoot.transform.parent, false);
+                    crown.name = shoot.name + " side shoot " + (i + 1);
+                    var twist = Quaternion.Euler(0, i == 0 ? 138f : -102f, 0);
+                    crown.transform.localPosition += twist * Vector3.forward * (.39f * radius);
+                    crown.transform.localRotation = twist * shoot.transform.localRotation;
+                    crown.transform.localScale *= i == 0 ? .73f : .52f;
+                    dressed.Add(crown);
+                }
+            }
+            return dressed.ToArray();
         }
 
         static Bounds PlantBounds(Renderer[] renderers,string source)

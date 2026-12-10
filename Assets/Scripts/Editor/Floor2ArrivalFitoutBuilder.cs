@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
 {
-    /// <summary>Quiet circulation carpet and usable waiting settings. No quest/route changes.</summary>
+    /// <summary>Lift landing, reception and waiting furniture. No quest/route changes.</summary>
     public static class Floor2ArrivalFitoutBuilder
     {
         const string RootName = "F2_ArrivalAndWaiting";
@@ -36,6 +36,10 @@ namespace HowToVibeCoder.Editor
             root = new GameObject(RootName).transform;
             try
             {
+                var architecture = sceneRoots.Single(go => go.name == "Floor2_HR_Architecture");
+                var landing = architecture.transform.Cast<Transform>().Single(t =>
+                    t.name == "elevator_lobby_facade_floor2" && t.position.z > 0);
+                BuildLiftBay(landing);
                 // Existing benches face these tables; the middle 4 m remains a continuous route.
                 foreach (int side in new[] { -1, 1 })
                 {
@@ -44,8 +48,11 @@ namespace HowToVibeCoder.Editor
                     var coat = Model("Environment/prop_coat_rack",new Vector3(side*3.48f,0,16.35f),0,1.65f);
                     Solid(coat);
                 }
-                // An in-use reception desk: visitor forms, a laptop and a coat stand have a purpose.
-                Model("Floor2_CAD/f2_laptop",new Vector3(-6.55f,.435f,13.2f),105);
+                Floor2TaxelleReceptionPreview.BuildDeskProps(root);
+                // Preserve the saved reception preview: its original waiting table and laptop are hidden.
+                var laptop = Model("Floor2_CAD/f2_laptop",new Vector3(-6.55f,.435f,13.2f),105);
+                var previousLaptop = old ? old.transform.Find(laptop.name) : null;
+                if (previousLaptop) laptop.SetActive(previousLaptop.gameObject.activeSelf);
                 // The later PBR pass replaces the mosaic. Do not layer it back under the runner.
                 if (!runnerSurface || !runnerSurface.gameObject.activeInHierarchy ||
                     !runnerSurface.TryGetComponent<Renderer>(out var renderer) || !renderer.enabled)
@@ -55,10 +62,57 @@ namespace HowToVibeCoder.Editor
                     root.gameObject.SetActive(old.activeSelf);
                     Object.DestroyImmediate(old);
                 }
-                return "Arrival fitout: carpet, four usable waiting tables, two coat stands; clear central route";
+                return "Arrival fitout: stone lift landing, brass-trimmed returns, reception props and four waiting tables";
             }
             catch { Object.DestroyImmediate(root.gameObject); throw; }
             finally { root = null; }
+        }
+
+        static void BuildLiftBay(Transform portal)
+        {
+            var bay = new GameObject("ArrivalLiftBay").transform;
+            bay.SetParent(root, false);
+            bay.SetPositionAndRotation(portal.position, portal.rotation);
+            var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/travertine_honed.mat");
+            var brass = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/PBR_2026/PBR_SatinBrass.mat");
+            var walnut = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/PBR_2026/PBR_ConferenceWalnut.mat");
+            if (!stone || !brass || !walnut) throw new InvalidOperationException("Missing lift landing finishes");
+
+            // Six fitted stone slabs between the facade sill and the runner at world Z=18.
+            for (int column = -1; column <= 1; column++)
+                for (int row = 0; row < 2; row++)
+                    BayPart(bay, "LandingSlab", new Vector3(column * 2.2f, .006f, 1.77f + row * 1.94f),
+                        new Vector3(2.196f, .014f, 1.936f), stone);
+            BayPart(bay, "CarpetTransition", new Vector3(0, .007f, 4.689f), new Vector3(6.6f, .014f, .022f), brass);
+
+            // Splay the returns from the outer jambs into the perimeter glazing, behind the public aisle.
+            foreach (int side in new[] { -1, 1 })
+            {
+                var wall = new GameObject("PanelledReturn").transform;
+                wall.SetParent(bay, false);
+                wall.localPosition = new Vector3(side * 5.26f, 0, -.605f);
+                wall.localRotation = Quaternion.Euler(0, side * 43f, 0);
+                BayPart(wall, "StoneBacking", new Vector3(0, 1.81f, 0), new Vector3(1.96f, 3.62f, .14f), stone, true);
+                BayPart(wall, "WalnutWainscot", new Vector3(0, .61f, .077f), new Vector3(1.96f, .90f, .026f), walnut);
+                BayPart(wall, "StoneSkirting", new Vector3(0, .08f, .018f), new Vector3(1.96f, .16f, .19f), stone);
+                BayPart(wall, "DadoCap", new Vector3(0, 1.085f, .084f), new Vector3(1.96f, .05f, .078f), brass);
+                // A flush picture-frame moulding on the upper field, not a second sign or light.
+                foreach (float x in new[] { -.79f, .79f })
+                    BayPart(wall, "PanelStile", new Vector3(x, 2.335f, .077f), new Vector3(.026f, 2.03f, .026f), brass);
+                foreach (float y in new[] { 1.333f, 3.337f })
+                    BayPart(wall, "PanelRail", new Vector3(0, y, .077f), new Vector3(1.554f, .026f, .026f), brass);
+            }
+        }
+
+        static void BayPart(Transform parent, string name, Vector3 center, Vector3 size, Material finish, bool solid = false)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = center;
+            part.transform.localScale = size;
+            part.GetComponent<MeshRenderer>().sharedMaterial = finish;
+            if (!solid) Object.DestroyImmediate(part.GetComponent<BoxCollider>());
         }
 
         static void WaitingTable(int side,float z)
