@@ -88,7 +88,6 @@ namespace HowToVibeCoder.Floor2
 
         private readonly List<CoffeeBarrageState> _activeCoffee = new();
         private readonly List<FloatingPropState> _activeFloaters = new();
-        private readonly List<(GameObject cup, float life)> _activeCups = new();
         private readonly Dictionary<Transform, Vector3> _origDoorScales = new();
 
         public bool IsMenuOpen => _menuOpen;
@@ -101,9 +100,22 @@ namespace HowToVibeCoder.Floor2
             Instance = this;
         }
 
-        private void OnDestroy()
+        private void OnEnable() => Instance = this;
+
+        private void OnDisable()
         {
+            if (_menuOpen) SetMenuOpen(false);
+            if (_hudChipRoot != null) _hudChipRoot.SetActive(false);
             if (Instance == this) Instance = null;
+            foreach (var state in _activeCoffee)
+                if (state.Machine != null) state.Machine.position = state.OrigPos;
+            foreach (var state in _activeFloaters)
+                if (state.Target != null) state.Target.SetPositionAndRotation(state.OrigPos, state.OrigRot);
+            foreach (var door in _origDoorScales)
+                if (door.Key != null) door.Key.localScale = door.Value;
+            _activeCoffee.Clear();
+            _activeFloaters.Clear();
+            _origDoorScales.Clear();
         }
 
         private void Start()
@@ -118,7 +130,6 @@ namespace HowToVibeCoder.Floor2
 
             TickCoffeeBarrages(dt);
             TickFloatingProps(dt);
-            TickLatteCups(dt);
 
             var gsm = GameStateManager.Instance;
             bool playing = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
@@ -178,7 +189,7 @@ namespace HowToVibeCoder.Floor2
 
         public void SetMenuOpen(bool open)
         {
-            if (_menuRoot == null) BuildUi();
+            if (open && _menuRoot == null) BuildUi();
             bool wasOpen = _menuOpen;
             _menuOpen = open;
             if (!open && wasOpen) ClosedFrame = Time.frameCount;
@@ -253,7 +264,6 @@ namespace HowToVibeCoder.Floor2
         private VibeHallucinationKind PickHallucinationForContext(int promptIndex)
         {
             Transform cam = GetCameraTransform();
-            Vector3 origin = cam != null ? cam.position : GetPlayerOrigin();
 
             // Check crosshair raycast first
             if (cam != null && Physics.Raycast(cam.position, cam.forward, out var hit, 14f, ~0, QueryTriggerInteraction.Ignore))
@@ -282,7 +292,7 @@ namespace HowToVibeCoder.Floor2
 
         private string TriggerGiantDoor()
         {
-            Transform door = FindNearestByKeywords(new[] { "f2_door_portal", "door_portal", "door", "gate" }, 45f);
+            Transform door = FindNearestProp(45f, "f2_door_portal", "door_portal");
             if (door != null)
             {
                 if (!_origDoorScales.TryGetValue(door, out var origScale))
@@ -341,19 +351,20 @@ namespace HowToVibeCoder.Floor2
 
         private string TriggerBerserkCoffee()
         {
-            Transform machine = FindNearestByKeywords(new[] { "prop_coffee_automatic_countertop", "coffee", "f2_microwave", "microwave" }, 60f);
+            Transform machine = FindNearestProp(60f, "prop_coffee_automatic_countertop", "Kitchen_EspressoAuto", "prop_coffee_machine");
             Vector3 anchor = machine != null ? machine.position : GetPlayerOrigin() + GetPlayerForward() * 2.5f + Vector3.up * 1.0f;
 
             if (machine != null)
             {
-                _activeCoffee.Add(new CoffeeBarrageState
+                var state = _activeCoffee.Find(active => active.Machine == machine);
+                if (state == null)
                 {
-                    Machine = machine,
-                    OrigPos = machine.position,
-                    Remaining = 5.5f,
-                    ShotTimer = 0.1f,
-                    ShotsLeft = 6
-                });
+                    state = new CoffeeBarrageState { Machine = machine, OrigPos = machine.position };
+                    _activeCoffee.Add(state);
+                }
+                state.Remaining = 5.5f;
+                state.ShotTimer = 0.1f;
+                state.ShotsLeft = 6;
             }
             else
             {
@@ -374,16 +385,16 @@ namespace HowToVibeCoder.Floor2
         private string TriggerRenameBossNaN()
         {
             var dir = Floor2Director.Instance;
-            if (dir != null)
+            var boss = dir != null && dir.Boss != null ? dir.Boss : FindFirstObjectByType<HRDirectorBoss>();
+            if (dir != null && (boss == null || !boss.Defeated))
             {
                 dir.BossTitleOverride = LocalizationDB.T("NaN / undefined [Оптимизировано ИИ]", "NaN / undefined [AI Optimized]");
             }
 
-            var boss = dir != null && dir.Boss != null ? dir.Boss : FindFirstObjectByType<HRDirectorBoss>();
-            if (boss != null)
+            if (boss != null && !boss.Defeated && boss.Health > 0f)
             {
-                float shave = boss.MaxHealth * 0.15f;
-                boss.Health = Mathf.Max(boss.MaxHealth * 0.25f, boss.Health - shave);
+                float removableHealth = Mathf.Max(0f, boss.Health - boss.MaxHealth * 0.25f);
+                boss.Health -= Mathf.Min(boss.MaxHealth * 0.15f, removableHealth);
                 SpawnFloatingTag(boss.transform.position + Vector3.up * 2.8f, "404: BOSS_NAME_NOT_FOUND", new Color(1f, 0.28f, 0.32f));
             }
 
@@ -398,33 +409,32 @@ namespace HowToVibeCoder.Floor2
         private string TriggerAntiGravityFurniture()
         {
             Vector3 origin = GetPlayerOrigin();
-            int lifted = 0;
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            var candidates = new List<Transform>();
+            foreach (var prop in FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
-                string nm = r.name.ToLowerInvariant();
-                if (!nm.Contains("sofa") && !nm.Contains("chair") && !nm.Contains("stool") && !nm.Contains("table")) continue;
-                float dist = Vector3.Distance(r.transform.position, origin);
-                if (dist > 14f) continue;
-
-                // Avoid duplicating already-floating transform
-                bool already = false;
-                for (int i = 0; i < _activeFloaters.Count; i++)
+                if ((prop.position - origin).sqrMagnitude > 14f * 14f || !IsFurnitureRoot(prop.name)) continue;
+                // Max's hover chair is part of his moving rig, not a loose office prop.
+                if (prop.GetComponentInParent<HRDirectorBoss>() != null) continue;
+                // Imported mesh and LOD children must move together with their prop.
+                var parent = prop.parent;
+                while (parent != null && !IsFurnitureRoot(parent.name)) parent = parent.parent;
+                if (parent == null && prop.GetComponentInChildren<Renderer>() != null &&
+                    !_activeFloaters.Exists(active => active.Target == prop))
                 {
-                    if (_activeFloaters[i].Target == r.transform) { already = true; break; }
+                    candidates.Add(prop);
                 }
-                if (already) continue;
-
+            }
+            candidates.Sort((a, b) => (a.position - origin).sqrMagnitude.CompareTo((b.position - origin).sqrMagnitude));
+            for (int i = 0; i < Mathf.Min(4, candidates.Count); i++)
+            {
+                var prop = candidates[i];
                 _activeFloaters.Add(new FloatingPropState
                 {
-                    Target = r.transform,
-                    OrigPos = r.transform.position,
-                    OrigRot = r.transform.rotation,
-                    Elapsed = 0f,
+                    Target = prop,
+                    OrigPos = prop.position,
+                    OrigRot = prop.rotation,
                     Duration = 7.0f
                 });
-                lifted++;
-                if (lifted >= 4) break;
             }
 
             SpawnFloatingTag(origin + GetPlayerForward() * 2.5f + Vector3.up * 1.9f, "GRAVITY = DEPRECATED", new Color(0.55f, 0.85f, 1f));
@@ -437,6 +447,20 @@ namespace HowToVibeCoder.Floor2
             return msg;
         }
 
+        private static bool IsFurnitureRoot(string name)
+        {
+            if (name.EndsWith("_Col", StringComparison.Ordinal)) return false;
+            return name == "f1_ergo_chair" || name == "f2_hover_chair" || name == "f2_lounge_sofa" ||
+                   name == "f2_low_table" || name == "f2_cafe_table" || name == "Lounge_NorthCoffeeTable" ||
+                   name.StartsWith("Lounge_NorthSofa", StringComparison.Ordinal) ||
+                   name.StartsWith("Kitchen_DiningTable_", StringComparison.Ordinal) ||
+                   name.StartsWith("Kitchen_Chair_", StringComparison.Ordinal) ||
+                   name.StartsWith("Kitchen_BarStool_", StringComparison.Ordinal) ||
+                   name.StartsWith("Meeting_Chair_", StringComparison.Ordinal) ||
+                   name.StartsWith("TaxelleChair_", StringComparison.Ordinal) ||
+                   name.StartsWith("Chair_", StringComparison.Ordinal);
+        }
+
         private void TickCoffeeBarrages(float dt)
         {
             for (int i = _activeCoffee.Count - 1; i >= 0; i--)
@@ -446,11 +470,13 @@ namespace HowToVibeCoder.Floor2
                 st.Remaining -= dt;
                 st.ShotTimer -= dt;
 
-                // Chaotic espresso rattle
+                // A short mechanical recoil per cup; the motor settles after the last shot.
+                float kick = Mathf.Clamp01(st.ShotTimer / 0.65f);
+                float rattle = st.ShotsLeft > 0 ? 1f : kick;
                 st.Machine.position = st.OrigPos + new Vector3(
-                    Mathf.Sin(Time.time * 48f) * 0.035f,
-                    Mathf.Abs(Mathf.Sin(Time.time * 32f)) * 0.04f,
-                    Mathf.Cos(Time.time * 42f) * 0.035f);
+                    Mathf.Sin(Time.time * 48f) * 0.012f * rattle,
+                    kick * kick * 0.035f,
+                    Mathf.Cos(Time.time * 42f) * 0.012f * rattle);
 
                 if (st.ShotTimer <= 0f && st.ShotsLeft > 0)
                 {
@@ -469,40 +495,22 @@ namespace HowToVibeCoder.Floor2
 
         private void LaunchLatteCup(Vector3 origin)
         {
-            var cup = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var cup = RuntimeModelLoader.TryInstantiateModel("Weapons", "proj_coffee_cup", transform);
+            if (cup == null) return;
             cup.name = "VibeCode_HotLatteCup";
             cup.transform.position = origin;
-            cup.transform.localScale = new Vector3(0.11f, 0.14f, 0.11f);
-            var mr = cup.GetComponent<MeshRenderer>();
-            if (mr != null)
-                mr.material = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(236, 224, 206, 255), 0.1f, 0.4f, new Color(0.35f, 0.18f, 0.06f));
-
+            var shell = cup.AddComponent<CapsuleCollider>();
+            shell.radius = 0.08f;
+            shell.height = 0.245f;
             var rb = cup.AddComponent<Rigidbody>();
             rb.mass = 0.25f;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             Vector3 dir = (UnityEngine.Random.insideUnitSphere + Vector3.up * 0.7f).normalized;
             dir.y = Mathf.Clamp(dir.y, 0.35f, 0.85f);
             rb.linearVelocity = dir * 8.5f;
             rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 12f;
 
-            _activeCups.Add((cup, 6.0f));
-        }
-
-        private void TickLatteCups(float dt)
-        {
-            for (int i = _activeCups.Count - 1; i >= 0; i--)
-            {
-                var entry = _activeCups[i];
-                entry.life -= dt;
-                if (entry.life <= 0f || entry.cup == null)
-                {
-                    if (entry.cup != null) Destroy(entry.cup);
-                    _activeCups.RemoveAt(i);
-                }
-                else
-                {
-                    _activeCups[i] = entry;
-                }
-            }
+            if (Application.isPlaying) Destroy(cup, 6f);
         }
 
         private void TickFloatingProps(float dt)
@@ -513,9 +521,12 @@ namespace HowToVibeCoder.Floor2
                 if (fl.Target == null) { _activeFloaters.RemoveAt(i); continue; }
                 fl.Elapsed += dt;
                 float t = Mathf.Clamp01(fl.Elapsed / fl.Duration);
-                float lift = Mathf.Sin(t * Mathf.PI) * 0.85f;
+                float envelope = Mathf.SmoothStep(0f, 1f, Mathf.Sin(t * Mathf.PI));
+                float lift = envelope * 0.85f;
                 fl.Target.position = fl.OrigPos + Vector3.up * lift;
-                fl.Target.rotation = fl.OrigRot * Quaternion.Euler(0f, fl.Elapsed * 42f, Mathf.Sin(fl.Elapsed * 3f) * 8f);
+                fl.Target.rotation = fl.OrigRot * Quaternion.Euler(0f,
+                    Mathf.Sin(fl.Elapsed * 1.15f) * 32f * envelope,
+                    Mathf.Sin(fl.Elapsed * 2.4f) * 8f * envelope);
 
                 if (t >= 1f)
                 {
@@ -529,6 +540,7 @@ namespace HowToVibeCoder.Floor2
         private void SpawnFloatingTag(Vector3 worldPos, string text, Color color)
         {
             var go = new GameObject("VibeCode_FloatingTag");
+            go.transform.SetParent(transform, false);
             go.transform.position = worldPos;
             var tm = go.AddComponent<TextMesh>();
             tm.text = text;
@@ -541,26 +553,23 @@ namespace HowToVibeCoder.Floor2
             bill.Lifetime = 7.5f;
         }
 
-        private Transform FindNearestByKeywords(string[] keywords, float maxDist)
+        private Transform FindNearestProp(float maxDist, params string[] names)
         {
             Vector3 origin = GetPlayerOrigin();
             Transform best = null;
-            float bestDist = maxDist;
+            float bestDistSquared = maxDist * maxDist;
             foreach (var r in FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
                 if (r == null || !r.gameObject.activeInHierarchy) continue;
-                string nm = r.name.ToLowerInvariant();
-                bool match = false;
-                for (int k = 0; k < keywords.Length; k++)
+                float distanceSquared = (r.position - origin).sqrMagnitude;
+                if (distanceSquared >= bestDistSquared) continue;
+                string candidate = r.name;
+                foreach (string name in names)
                 {
-                    if (nm.Contains(keywords[k])) { match = true; break; }
-                }
-                if (!match) continue;
-                float d = Vector3.Distance(r.position, origin);
-                if (d < bestDist)
-                {
-                    bestDist = d;
+                    if (!candidate.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
+                    bestDistSquared = distanceSquared;
                     best = r;
+                    break;
                 }
             }
             return best;

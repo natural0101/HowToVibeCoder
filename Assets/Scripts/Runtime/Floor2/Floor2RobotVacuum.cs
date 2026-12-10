@@ -1,6 +1,7 @@
 using System;
 using HowToVibeCoder.Audio;
 using HowToVibeCoder.Player;
+using HowToVibeCoder.VFX;
 using UnityEngine;
 
 namespace HowToVibeCoder.Floor2
@@ -50,7 +51,9 @@ namespace HowToVibeCoder.Floor2
         private PhysicsMaterial _glideMaterial;
 
         private float _targetYaw;
+        private int _passDirection;
         private float _avoidTurnCooldown;
+        private float _nextScrapeSparkTime;
         private float _backupTimer;
         private float _kickRecoverTimer;
         private float _bumpChirpTimer;
@@ -60,7 +63,7 @@ namespace HowToVibeCoder.Floor2
         private bool _hasBumperRest;
         private float _bumperRecoil;
 
-        private readonly RaycastHit[] _rayHits = new RaycastHit[4];
+        private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
         private void Awake()
         {
@@ -97,6 +100,7 @@ namespace HowToVibeCoder.Floor2
             }
 
             _targetYaw = transform.eulerAngles.y;
+            _passDirection = transform.forward.z >= 0f ? 1 : -1;
             ApplyLedVisual(PatrolLedColor, 1.35f);
         }
 
@@ -137,7 +141,6 @@ namespace HowToVibeCoder.Floor2
         private void Update()
         {
             float dt = Time.deltaTime;
-            _avoidTurnCooldown = Mathf.Max(0f, _avoidTurnCooldown - dt);
             _bumpChirpTimer = Mathf.Max(0f, _bumpChirpTimer - dt);
             _ledAlertTimer = Mathf.Max(0f, _ledAlertTimer - dt);
 
@@ -168,70 +171,55 @@ namespace HowToVibeCoder.Floor2
         {
             if (_rb == null) return;
             float dt = Time.fixedDeltaTime;
+            _avoidTurnCooldown = Mathf.Max(0f, _avoidTurnCooldown - dt);
 
             if (_kickRecoverTimer > 0f)
             {
                 _kickRecoverTimer = Mathf.Max(0f, _kickRecoverTimer - dt);
-                _targetYaw = transform.eulerAngles.y;
                 return;
             }
 
             if (_backupTimer > 0f)
             {
                 _backupTimer = Mathf.Max(0f, _backupTimer - dt);
-                SteerHorizontalVelocity(-transform.forward * (cruiseSpeed * 0.55f), dt, 7.5f);
+                bool rearBlocked = CastObstacle(-transform.forward, 0.35f, out _);
+                SteerHorizontalVelocity(rearBlocked ? Vector3.zero : -transform.forward * (cruiseSpeed * 0.55f), dt, 7.5f);
                 RotateTowardTargetYaw(dt, 1.35f);
                 return;
             }
 
-            EvaluateCorridorBoundsAndSensors();
+            float clearThrottle = EvaluateCorridorBoundsAndSensors();
+            float headingError = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, _targetYaw));
+            float turnThrottle = Mathf.InverseLerp(85f, 20f, headingError);
             RotateTowardTargetYaw(dt, 1f);
             _rb.WakeUp();
-            SteerHorizontalVelocity(transform.forward * cruiseSpeed, dt, 6.5f);
+            SteerHorizontalVelocity(transform.forward * (cruiseSpeed * clearThrottle * turnThrottle), dt, 6.5f);
         }
 
-        private void EvaluateCorridorBoundsAndSensors()
+        private float EvaluateCorridorBoundsAndSensors()
         {
-            Vector3 pos = transform.position;
-            float dx = pos.x - patrolCenter.x;
-            float dz = pos.z - patrolCenter.z;
-
-            if ((Mathf.Abs(dx) > patrolHalfExtents.x || Mathf.Abs(dz) > patrolHalfExtents.y) && _avoidTurnCooldown <= 0f)
-            {
-                Vector3 toCenter = new Vector3(
-                    Mathf.Abs(dx) > patrolHalfExtents.x ? -Mathf.Sign(dx) : transform.forward.x,
-                    0f,
-                    Mathf.Abs(dz) > patrolHalfExtents.y ? -Mathf.Sign(dz) : transform.forward.z);
-                if (toCenter.sqrMagnitude > 0.01f && Vector3.Dot(transform.forward, toCenter.normalized) < 0.45f)
-                {
-                    _targetYaw = Quaternion.LookRotation(toCenter.normalized, Vector3.up).eulerAngles.y + UnityEngine.Random.Range(-18f, 18f);
-                    _avoidTurnCooldown = 0.55f;
-                    return;
-                }
-            }
-
+            // Return along the other side of the runner instead of retracing the same strip.
+            Vector3 pos = _rb.position;
+            float endZ = Mathf.Max(0.35f, patrolHalfExtents.y - sensorDistance);
+            if (_passDirection * (pos.z - patrolCenter.z) >= endZ)
+                _passDirection = -_passDirection;
+            float laneX = patrolCenter.x + _passDirection * patrolHalfExtents.x * 0.52f;
+            Vector3 course = new Vector3(laneX - pos.x, 0f, Mathf.Clamp(
+                patrolCenter.z + _passDirection * endZ - pos.z, -1.5f, 1.5f));
             bool frontBlocked = CastObstacle(transform.forward, sensorDistance, out float frontDist);
-            if (!frontBlocked) return;
-
-            if (_avoidTurnCooldown <= 0f)
+            if (_avoidTurnCooldown <= 0f && frontBlocked)
             {
-                Vector3 leftDir = Quaternion.Euler(0f, -38f, 0f) * transform.forward;
-                Vector3 rightDir = Quaternion.Euler(0f, 38f, 0f) * transform.forward;
-                bool leftBlocked = CastObstacle(leftDir, sensorDistance * 1.15f, out float leftDist);
-                bool rightBlocked = CastObstacle(rightDir, sensorDistance * 1.15f, out float rightDist);
-
-                float turnDelta;
-                if (leftBlocked && !rightBlocked)
-                    turnDelta = UnityEngine.Random.Range(58f, 92f);
-                else if (rightBlocked && !leftBlocked)
-                    turnDelta = -UnityEngine.Random.Range(58f, 92f);
-                else if (!leftBlocked && !rightBlocked)
-                    turnDelta = (leftDist >= rightDist ? -1f : 1f) * UnityEngine.Random.Range(55f, 85f);
-                else
-                    turnDelta = (UnityEngine.Random.value > 0.5f ? 1f : -1f) * UnityEngine.Random.Range(115f, 155f);
-
-                _targetYaw = Mathf.Repeat(_targetYaw + turnDelta, 360f);
-                _avoidTurnCooldown = 0.45f;
+                bool leftBlocked = CastObstacle(Quaternion.Euler(0f, -55f, 0f) * transform.forward, sensorDistance, out float leftDist);
+                bool rightBlocked = CastObstacle(Quaternion.Euler(0f, 55f, 0f) * transform.forward, sensorDistance, out float rightDist);
+                float preferredSide = Vector3.Dot(transform.right, patrolCenter - pos);
+                float side = Mathf.Abs(rightDist - leftDist) > 0.05f ? Mathf.Sign(rightDist - leftDist) : Mathf.Sign(preferredSide);
+                bool boxedIn = leftBlocked && rightBlocked;
+                if (boxedIn && _passDirection * transform.forward.z > 0.5f)
+                    _passDirection = -_passDirection;
+                float turn = boxedIn ? 125f : 68f;
+                _targetYaw = transform.eulerAngles.y + side * turn;
+                // Finish turning and gain side clearance before reacquiring the cleaning lane.
+                _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.8f;
                 TriggerLedAlert(AvoidLedColor, 0.5f);
 
                 if (frontDist < 0.34f)
@@ -241,13 +229,27 @@ namespace HowToVibeCoder.Floor2
                     PlayChirp("land_thud", 0.32f, 1.15f);
                 }
             }
+            else if (_avoidTurnCooldown <= 0f && course.sqrMagnitude > 0.0001f)
+            {
+                _targetYaw = Quaternion.LookRotation(course).eulerAngles.y;
+            }
+            return frontBlocked ? Mathf.InverseLerp(0.28f, sensorDistance, frontDist) : 1f;
         }
 
         private bool CastObstacle(Vector3 dir, float distance, out float closestDist)
         {
             closestDist = distance;
             Vector3 origin = transform.position + Vector3.up * sensorHeight;
-            int count = Physics.SphereCastNonAlloc(origin, bumperCheckRadius, dir.normalized, _rayHits, distance, obstacleMask, QueryTriggerInteraction.Ignore);
+            // Sweep across the bumper rather than letting a chair leg miss a centre-line probe.
+            Vector3 halfBumper = Vector3.Cross(Vector3.up, dir.normalized) * 0.15f;
+            int count = Physics.CapsuleCastNonAlloc(origin - halfBumper, origin + halfBumper,
+                bumperCheckRadius, dir, _rayHits, distance, obstacleMask, QueryTriggerInteraction.Ignore);
+            if (count == _rayHits.Length)
+            {
+                // NonAlloc does not guarantee that the reported hits are the nearest ones.
+                closestDist = 0f;
+                return true;
+            }
             bool hitAny = false;
             for (int i = 0; i < count; i++)
             {
@@ -287,6 +289,8 @@ namespace HowToVibeCoder.Floor2
         /// </summary>
         public void OnPlayerBumped(Vector3 pushDir, float playerSpeed)
         {
+            // The controller can report a contact every frame; one impact must not stack impulses.
+            if (_kickRecoverTimer > 0f) return;
             Vector3 flatDir = new Vector3(pushDir.x, 0f, pushDir.z);
             if (flatDir.sqrMagnitude < 0.001f) flatDir = transform.forward;
             flatDir.Normalize();
@@ -295,8 +299,8 @@ namespace HowToVibeCoder.Floor2
             _kickRecoverTimer = Mathf.Max(_kickRecoverTimer, hardKick ? kickRecoverySeconds : kickRecoverySeconds * 0.65f);
             _bumperRecoil = 0.016f;
 
-            // Deflect target patrol yaw away from the bump direction so it steers clear naturally
-            _targetYaw = Quaternion.LookRotation(flatDir, Vector3.up).eulerAngles.y + UnityEngine.Random.Range(-28f, 28f);
+            _backupTimer = 0f;
+            _avoidTurnCooldown = 0f;
 
             if (_rb != null)
             {
@@ -309,6 +313,8 @@ namespace HowToVibeCoder.Floor2
             }
 
             TriggerLedAlert(BumpLedColor, 0.75f);
+            if (hardKick)
+                ShowScrapeSparks(transform.position - flatDir * 0.22f, -flatDir);
             PlayBumpChirp(hardKick);
         }
 
@@ -324,11 +330,6 @@ namespace HowToVibeCoder.Floor2
                 if (pushDir.sqrMagnitude < 0.001f) pushDir = transform.forward;
                 pushDir.Normalize();
 
-                float speed = Mathf.Clamp(player.HorizontalSpeed, 1.35f, 5.4f);
-                if (_rb != null && _kickRecoverTimer <= 0.05f)
-                {
-                    _rb.AddForce(pushDir * (speed * 0.55f), ForceMode.VelocityChange);
-                }
                 OnPlayerBumped(pushDir, player.HorizontalSpeed);
                 return;
             }
@@ -337,6 +338,8 @@ namespace HowToVibeCoder.Floor2
             if (collision.contactCount > 0)
             {
                 ContactPoint contact = collision.GetContact(0);
+                if (Mathf.Abs(contact.normal.y) < 0.55f && Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)) >= 0.9f)
+                    ShowScrapeSparks(contact.point, contact.normal);
                 if (contact.normal.y < 0.55f && _avoidTurnCooldown <= 0f)
                 {
                     Vector3 reflect = Vector3.Reflect(transform.forward, new Vector3(contact.normal.x, 0f, contact.normal.z).normalized);
@@ -352,6 +355,13 @@ namespace HowToVibeCoder.Floor2
                     PlayChirp("land_thud", 0.28f, 1.15f);
                 }
             }
+        }
+
+        private void ShowScrapeSparks(Vector3 point, Vector3 normal)
+        {
+            if (Time.time < _nextScrapeSparkTime) return;
+            _nextScrapeSparkTime = Time.time + 0.55f;
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal + Vector3.up * 0.45f, 6, BumpLedColor, spawnScorch: false);
         }
 
         private void PlayBumpChirp(bool startled)
