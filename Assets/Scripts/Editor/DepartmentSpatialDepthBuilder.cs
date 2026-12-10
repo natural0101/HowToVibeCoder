@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object=UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
@@ -18,34 +19,41 @@ namespace HowToVibeCoder.Editor
         static readonly Dictionary<Collider,string> colliders=new();
         static GameObject created;
         static Color oldSky,oldEquator,oldGround;
+        static Scene snapshotScene;
         static bool hasSnapshot;
         static readonly List<Bounds> diffusers=new();
         static int staticBatchSources;
         static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
         static float[] V(Vector3 value)=>new[]{value.x,value.y,value.z};
-        public static object Preview(int floor)=>Apply(floor,true);
+        public static object Preview(int floor)
+        {
+            if(Application.isPlaying)AudioListener.volume = 0f;
+            return Apply(floor,true);
+        }
         public static object Build(int floor)=>Apply(floor,false);
         static object Apply(int floor,bool preview)
         {
             Require(floor==3 || floor==4,"Only F3/F4 supported");
             Require(preview || !Application.isPlaying,"Persistent build requires Edit mode");
             Require(!hasSnapshot,"Rollback or retain the previous refinement first");
-            var architecture=GameObject.Find("Floor"+floor+"_Architecture");
+            var scene=SceneManager.GetActiveScene();
+            var architecture=scene.GetRootGameObjects().SingleOrDefault(root=>root.name=="Floor"+floor+"_Architecture");
             Require(architecture,"Expected exact floor architecture");
             Require(!architecture.transform.Find(Marker),"Refinement already exists; no duplicate apply");
-            var lights=Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            var lights=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(light=>light.gameObject.scene==scene).ToArray();
             oldSky=RenderSettings.ambientSkyColor;oldEquator=RenderSettings.ambientEquatorColor;oldGround=RenderSettings.ambientGroundColor;
             lightStates.Clear();moved.Clear();colliders.Clear();
             foreach(var light in lights)lightStates.Add(new LightState{light=light,json=EditorJsonUtility.ToJson(light),name=light.name,position=light.transform.position,rotation=light.transform.rotation});
-            foreach(var collider in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None))colliders.Add(collider,EditorJsonUtility.ToJson(collider));
-            hasSnapshot=true;
-            created=new GameObject(Marker);created.transform.SetParent(architecture.transform,false);
-            // Edit previews must survive the subsequent Play scene copy; discard is managed by the QA transaction.
-            if(preview && Application.isPlaying)created.hideFlags=HideFlags.DontSave;
+            foreach(var collider in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                if(collider.gameObject.scene==scene)colliders.Add(collider,EditorJsonUtility.ToJson(collider));
+            snapshotScene=scene;hasSnapshot=true;
             try
             {
+                created=new GameObject(Marker);created.transform.SetParent(architecture.transform,false);
+                // Edit previews must survive the subsequent Play scene copy; discard is managed by the QA transaction.
+                if(preview && Application.isPlaying)created.hideFlags=HideFlags.DontSave;
                 if(floor==3)TradingArchitecture(architecture.transform);
-                ReadDiffusers();
+                ReadDiffusers(architecture.transform,floor);
                 if(floor==3)TradingLights(lights);else SecurityLights(lights);
                 foreach(var pair in colliders)Require(pair.Key && EditorJsonUtility.ToJson(pair.Key)==pair.Value,"Collider changed: "+pair.Key);
                 int shadowSpots=lights.Count(l=>l.type==LightType.Spot && l.lightmapBakeType!=LightmapBakeType.Baked && l.shadows!=LightShadows.None);
@@ -77,6 +85,12 @@ namespace HowToVibeCoder.Editor
         public static object Rollback()
         {
             if(!hasSnapshot)return new{restored=false,reason="No active preview"};
+            if(!snapshotScene.IsValid() || !snapshotScene.isLoaded)
+            {
+                Retain();
+                return new{restored=false,reason="Preview scene was unloaded"};
+            }
+            Require(SceneManager.GetActiveScene()==snapshotScene,"Reactivate the preview scene before rollback: "+snapshotScene.name);
             foreach(var state in lightStates)if(state.light)
             {
                 EditorJsonUtility.FromJsonOverwrite(state.json,state.light);
@@ -87,10 +101,10 @@ namespace HowToVibeCoder.Editor
             if(created)Object.DestroyImmediate(created);
             foreach(var state in lightStates)Require(!state.light || EditorJsonUtility.ToJson(state.light)==state.json,"Light restore mismatch");
             foreach(var pair in colliders)Require(pair.Key && EditorJsonUtility.ToJson(pair.Key)==pair.Value,"Collider restore mismatch");
-            int restored=lightStates.Count;hasSnapshot=false;created=null;lightStates.Clear();moved.Clear();colliders.Clear();
+            int restored=lightStates.Count;Retain();
             return new{restored=true,lights=restored};
         }
-        public static void Retain(){hasSnapshot=false;created=null;lightStates.Clear();moved.Clear();colliders.Clear();}
+        public static void Retain(){hasSnapshot=false;snapshotScene=default;created=null;lightStates.Clear();moved.Clear();colliders.Clear();}
         static void Move(Transform tile,Vector3 position){moved.Add(tile,tile.position);tile.position=position;}
         static void TradingArchitecture(Transform architecture)
         {
@@ -101,65 +115,83 @@ namespace HowToVibeCoder.Editor
             Require(pocket.Length==6 && canopy.Length==25,"Ceiling volume selectors drifted");
             Require(!Application.isPlaying || !pocket.Concat(canopy).SelectMany(t=>t.GetComponentsInChildren<Renderer>(true)).Any(r=>r.isPartOfStaticBatch),
                 "F3 ceiling preview must apply in Edit before Play: individual statically batched tiles cannot move reliably at runtime");
+            var finish=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/TradingAcousticSoffit.asset");
+            DepartmentWallMaterialBuilder.RequirePbr(finish,"TradingAcousticSoffit");
+            const string slabPath="Assets/Models/Floor2_CAD/f2_ceiling_plain.glb";
+            var slab=AssetDatabase.LoadAssetAtPath<GameObject>(slabPath);
+            DepartmentWallMaterialBuilder.RequireAuthoredMesh(slab,slabPath);
+            Require(slab.GetComponentsInChildren<Collider>(true).Length==0,"Unexpected collider in overhead slab");
             foreach(var tile in pocket){var p=tile.position;p.y=7.42f;Move(tile,p);}
             foreach(var tile in canopy)Move(tile,tile.position+Vector3.down*.60f);
-            var finish=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UpperFloors/TradingAcousticSoffit.asset");
-            Require(finish,"Existing acoustic soffit finish required");
             // A closed local raised volume preserves the entire 7.145m authored facade.
             // Side/front/rear returns close the opening; no holes to the sky and no stretched facade.
             const float bottom=4.665f,top=7.48f;
             foreach(int side in new[]{-1,1})
             {
                 float z=side*22f,mid=(top+bottom)*.5f,height=top-bottom;
-                Panel("LiftPocketLeft",new Vector3(-6,mid,z),new Vector3(.12f,height,4.12f),finish);
-                Panel("LiftPocketRight",new Vector3(6,mid,z),new Vector3(.12f,height,4.12f),finish);
-                Panel("LiftPocketHallReturn",new Vector3(0,mid,side*20),new Vector3(11.88f,height,.12f),finish);
-                Panel("LiftPocketRearReturn",new Vector3(0,mid,side*24),new Vector3(11.88f,height,.12f),finish);
+                Panel(slab,"LiftPocketLeft",new Vector3(-6,mid,z),new Vector3(.12f,height,4.12f),finish);
+                Panel(slab,"LiftPocketRight",new Vector3(6,mid,z),new Vector3(.12f,height,4.12f),finish);
+                Panel(slab,"LiftPocketHallReturn",new Vector3(0,mid,side*20),new Vector3(11.88f,height,.12f),finish);
+                Panel(slab,"LiftPocketRearReturn",new Vector3(0,mid,side*24),new Vector3(11.88f,height,.12f),finish);
             }
             // Human-scale trading zone occupies the existing desk bank; circulation stays untouched.
-            Panel("TradingCanopyAisleReturn",new Vector3(-6,4.425f,6),new Vector3(.12f,.60f,20.12f),finish);
-            Panel("TradingCanopyEntryReturn",new Vector3(-16,4.425f,16),new Vector3(19.88f,.60f,.12f),finish);
-            Panel("TradingCanopyRearReturn",new Vector3(-16,4.425f,-4),new Vector3(19.88f,.60f,.12f),finish);
+            Panel(slab,"TradingCanopyAisleReturn",new Vector3(-6,4.425f,6),new Vector3(.12f,.60f,20.12f),finish);
+            Panel(slab,"TradingCanopyEntryReturn",new Vector3(-16,4.425f,16),new Vector3(19.88f,.60f,.12f),finish);
+            Panel(slab,"TradingCanopyRearReturn",new Vector3(-16,4.425f,-4),new Vector3(19.88f,.60f,.12f),finish);
         }
-        static void Panel(string name,Vector3 position,Vector3 size,Material finish)
+        static void Panel(GameObject slab,string name,Vector3 position,Vector3 size,Material finish)
         {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_CAD/f2_ceiling_plain.glb");
-            Require(prefab,"Existing physical ceiling slab missing");
-            var panel=Application.isPlaying?Object.Instantiate(prefab,created.transform):(GameObject)PrefabUtility.InstantiatePrefab(prefab,created.transform);panel.name=name;
+            var panel=Application.isPlaying?Object.Instantiate(slab,created.transform):(GameObject)PrefabUtility.InstantiatePrefab(slab,created.transform);
+            Require(panel,"Could not instantiate ceiling panel: "+name);
+            panel.name=name;
             panel.transform.position=position;panel.transform.localScale=new Vector3(size.x/2,size.y/.12f,size.z/2);
             foreach(var renderer in panel.GetComponentsInChildren<Renderer>(true))renderer.sharedMaterials=renderer.sharedMaterials.Select(_=>finish).ToArray();
-            Require(panel.GetComponentsInChildren<Collider>(true).Length==0,"Unexpected collider in overhead slab");
         }
-        static void ReadDiffusers()
+        static void ReadDiffusers(Transform architecture,int floor)
         {
             diffusers.Clear();staticBatchSources=0;
-            foreach(var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            string tileName="f"+floor+"_service_ceiling";
+            foreach(Transform tile in architecture)
             {
-                var filter=renderer.GetComponent<MeshFilter>();if(!filter || !filter.sharedMesh)continue;
-                var mesh=filter.sharedMesh;var materials=renderer.sharedMaterials;
-                // Play-mode static batching replaces MeshFilter.sharedMesh with a combined mesh.
-                // Its submesh slot and coordinates no longer belong to this authored fixture.
-                // Recover the exact prefab-source mesh; transform its local bounds with the live instance.
-                if(renderer.isPartOfStaticBatch && materials.Any(m=>m && m.name=="Recessed linear diffuser"))
-                {
-                    var source=PrefabUtility.GetCorrespondingObjectFromSource(filter);
-                    Require(source && source.sharedMesh,"Batched fixture has no exact prefab mesh source: "+renderer.name);
-                    if(staticBatchSources++==0)Debug.Log("SPATIAL_DIFFUSER_BATCH source="+source.sharedMesh.name+" runtime="+mesh.name+" subMeshStartIndex="+renderer.subMeshStartIndex+" runtimeSlots="+mesh.subMeshCount+" authoredSlots="+source.sharedMesh.subMeshCount);
-                    mesh=source.sharedMesh;
-                }
-                for(int slot=0;slot<Mathf.Min(materials.Length,mesh.subMeshCount);slot++)
-                {
-                    if(!materials[slot] || materials[slot].name!="Recessed linear diffuser")continue;
-                    var b=mesh.GetSubMesh(slot).bounds;Bounds world=default;
-                    for(int i=0;i<8;i++)
-                    {
-                        var p=renderer.transform.TransformPoint(new Vector3((i&1)==0?b.min.x:b.max.x,(i&2)==0?b.min.y:b.max.y,(i&4)==0?b.min.z:b.max.z));
-                        if(i==0)world=new Bounds(p,Vector3.zero);else world.Encapsulate(p);
-                    }
-                    Require(world.size.y<.06f,"Fixture diffuser is not horizontal: renderer="+renderer.name+" mesh="+mesh.name+" slot="+slot+" batch="+renderer.isPartOfStaticBatch+" world="+world+" rotation="+renderer.transform.rotation.eulerAngles);diffusers.Add(world);
-                }
+                if(tile.name!=tileName)continue;
+                int before=diffusers.Count;
+                foreach(var renderer in tile.GetComponentsInChildren<MeshRenderer>())
+                    ReadFixture(renderer);
+                Require(diffusers.Count>before,"Service ceiling tile lacks an authored diffuser at "+tile.position);
             }
             Require(diffusers.Count>0,"Actual fixture submeshes not found");
+        }
+        static void ReadFixture(MeshRenderer renderer)
+        {
+            if(!renderer.enabled)return;
+            var materials=renderer.sharedMaterials;
+            if(!materials.Any(m=>m && m.name=="Recessed linear diffuser"))return;
+            var filter=renderer.GetComponent<MeshFilter>();
+            Require(filter && filter.sharedMesh,"Fixture has no mesh: "+renderer.name);
+            var mesh=filter.sharedMesh;
+            // Play-mode static batching replaces MeshFilter.sharedMesh with a combined mesh.
+            // Its submesh slot and coordinates no longer belong to this authored fixture.
+            // Recover the exact prefab-source mesh; transform its local bounds with the live instance.
+            if(renderer.isPartOfStaticBatch)
+            {
+                var source=PrefabUtility.GetCorrespondingObjectFromSource(filter);
+                Require(source && source.sharedMesh,"Batched fixture has no exact prefab mesh source: "+renderer.name);
+                if(staticBatchSources++==0)Debug.Log("SPATIAL_DIFFUSER_BATCH source="+source.sharedMesh.name+" runtime="+mesh.name+" subMeshStartIndex="+renderer.subMeshStartIndex+" runtimeSlots="+mesh.subMeshCount+" authoredSlots="+source.sharedMesh.subMeshCount);
+                mesh=source.sharedMesh;
+            }
+            Require(materials.Length==mesh.subMeshCount,"Fixture material slots do not match its authored mesh: "+renderer.name);
+            for(int slot=0;slot<materials.Length;slot++)
+            {
+                if(!materials[slot] || materials[slot].name!="Recessed linear diffuser")continue;
+                DepartmentWallMaterialBuilder.RequirePbr(materials[slot],renderer.name+" diffuser");
+                var b=mesh.GetSubMesh(slot).bounds;Bounds world=default;
+                for(int i=0;i<8;i++)
+                {
+                    var p=renderer.transform.TransformPoint(new Vector3((i&1)==0?b.min.x:b.max.x,(i&2)==0?b.min.y:b.max.y,(i&4)==0?b.min.z:b.max.z));
+                    if(i==0)world=new Bounds(p,Vector3.zero);else world.Encapsulate(p);
+                }
+                Require(world.size.x>0 && world.size.z>0 && world.size.y<.06f,"Fixture diffuser lacks a horizontal surface: renderer="+renderer.name+" mesh="+mesh.name+" slot="+slot+" batch="+renderer.isPartOfStaticBatch+" world="+world+" rotation="+renderer.transform.rotation.eulerAngles);diffusers.Add(world);
+            }
         }
         static Vector3 Fixture(Vector3 target,float minY,float maxY,float maxDistance=6)
         {
@@ -187,11 +219,8 @@ namespace HowToVibeCoder.Editor
             {
                 if(light.name=="TradingTask")
                 {
-                    var target=light.transform.position+light.transform.forward*3;
                     // The authored beam intersects the desktop plane; preserve its work-area target.
-                    float dy=light.transform.forward.y;
-                    Require(dy<-.1f,"Trading task is not aimed down");
-                    target=light.transform.position+light.transform.forward*((.86f-light.transform.position.y)/dy);
+                    var target=TargetOnWorktable(light,.86f);
                     bool shadow=light.shadows!=LightShadows.None;
                     Aim(light,Fixture(target,3.8f,4.8f),target,shadow?38:32,6,68,new Color(1,.95f,.86f));
                     if(shadow)light.name="TradingRowKey_"+key++;
@@ -230,23 +259,27 @@ namespace HowToVibeCoder.Editor
                 else if(light.name=="PolygraphCeilingReturn" || light.name=="ArchiveCeilingReturn")light.intensity=.4f;
                 else if(light.name=="PolygraphTask")
                 {
-                    float dy=light.transform.forward.y;
-                    var target=light.transform.position+light.transform.forward*((1.05f-light.transform.position.y)/dy);
+                    var target=TargetOnWorktable(light,1.05f);
                     Aim(light,Fixture(target,3,3.6f),target,25,5,62,new Color(1,.95f,.87f));
                 }
                 else if(light.name=="ArchiveCabinetTask")
                 {
-                    float dy=light.transform.forward.y;
-                    var target=light.transform.position+light.transform.forward*((1.28f-light.transform.position.y)/dy);
+                    var target=TargetOnWorktable(light,1.28f);
                     Aim(light,Fixture(target,3,3.6f),target,18,5,66,new Color(.91f,.96f,1));
                 }
                 else if(light.name=="ArchiveServiceTask")
                 {
-                    float dy=light.transform.forward.y;
-                    var target=light.transform.position+light.transform.forward*((.96f-light.transform.position.y)/dy);
+                    var target=TargetOnWorktable(light,.96f);
                     Aim(light,Fixture(target,3,3.6f),target,18,5,64,new Color(.96f,.98f,1));
                 }
             }
+        }
+        static Vector3 TargetOnWorktable(Light light,float height)
+        {
+            var origin=light.transform.position;
+            var direction=light.transform.forward;
+            Require(direction.y<-.1f && origin.y>height,"Task light must aim down at its worktable: "+light.name);
+            return origin+direction*((height-origin.y)/direction.y);
         }
     }
 }
