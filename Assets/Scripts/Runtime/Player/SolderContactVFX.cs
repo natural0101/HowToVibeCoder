@@ -4,16 +4,19 @@ using HowToVibeCoder.Core;
 
 namespace HowToVibeCoder.Player
 {
-    // Small rosin wisps from the authored copper tip. No lightning, beams, or primitive debris.
+    // Rosin wisps while heating; tiny incandescent flecks only on confirmed contact.
     public sealed class SolderContactVFX : MonoBehaviour
     {
         ParticleSystem _smoke;
+        ParticleSystem _sparks;
         Material _material;
+        Material _sparkMaterial;
         public bool Emitting { get; private set; }
         public ParticleSystem Smoke => _smoke;
 
         void Awake()
         {
+            CreateContactSparks();
             var texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_smoke_wisp_4x4.png");
             if (!texture) return; // Do not replace missing authored smoke with opaque particles.
             _material = new Material(RuntimeModelLoader.UrpParticleShader) { name = "Solder_RosinSmoke", renderQueue = 3015 };
@@ -45,16 +48,82 @@ namespace HowToVibeCoder.Player
             var renderer = _smoke.GetComponent<ParticleSystemRenderer>(); renderer.sharedMaterial = _material;
             renderer.renderMode = ParticleSystemRenderMode.Billboard; renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
         }
+
+        void CreateContactSparks()
+        {
+            var texture = RuntimeModelLoader.LoadTextureFromDiskOrResources("VFX", "vfx_spark_streak.png");
+            if (!texture) return;
+
+            var sparks = new GameObject("SolderTipContactSparks");
+            sparks.transform.SetParent(transform, false);
+            sparks.layer = gameObject.layer;
+            _sparks = sparks.AddComponent<ParticleSystem>();
+            _sparks.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = _sparks.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.maxParticles = 12;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.08f, .16f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(.28f, .65f);
+            main.startSize = new ParticleSystem.MinMaxCurve(.007f, .014f);
+            main.gravityModifier = .22f;
+
+            var shape = _sparks.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = .001f;
+            var emission = _sparks.emission;
+            emission.rateOverTime = 12f;
+            var color = _sparks.colorOverLifetime;
+            var cooling = new Gradient();
+            cooling.SetKeys(new[] { new GradientColorKey(new Color(1f, .83f, .53f), 0f),
+                                    new GradientColorKey(new Color(.96f, .32f, .08f), 1f) },
+                            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            color.enabled = true;
+            color.color = cooling;
+
+            _sparkMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(Color.white);
+            _sparkMaterial.name = "Solder_ContactSparks";
+            if (_sparkMaterial.HasProperty("_BaseMap")) _sparkMaterial.SetTexture("_BaseMap", texture);
+            if (_sparkMaterial.HasProperty("_MainTex")) _sparkMaterial.SetTexture("_MainTex", texture);
+            var renderer = _sparks.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = _sparkMaterial;
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.lengthScale = 1.4f;
+            renderer.velocityScale = .025f;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
         void Set(string property, float value) { if (_material.HasProperty(property)) _material.SetFloat(property, value); }
         public void SetHeating(bool heating, bool contact)
         {
+            if (_sparks && heating && contact && !_sparks.isEmitting)
+            {
+                _sparks.Play(false);
+                _sparks.Emit(3);
+            }
+            else if (_sparks && (!heating || !contact) && _sparks.isEmitting)
+            {
+                _sparks.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
             Emitting = heating && _smoke;
             if (!_smoke) return;
             var emission = _smoke.emission; emission.rateOverTime = heating ? (contact ? 16f : 7f) : 0f;
             if (heating && !_smoke.isPlaying) _smoke.Play();
             else if (!heating && _smoke.isPlaying) _smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        void OnDisable() { Emitting = false; if (_smoke) _smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
-        void OnDestroy() { if (_material) Destroy(_material); }
+        void OnDisable()
+        {
+            Emitting = false;
+            if (_smoke) _smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (_sparks) _sparks.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+        void OnDestroy()
+        {
+            if (_material) Destroy(_material);
+            if (_sparkMaterial) Destroy(_sparkMaterial);
+        }
     }
 }

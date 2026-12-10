@@ -62,7 +62,9 @@ namespace HowToVibeCoder.Player
         private readonly List<CachedWeaponMat> _weaponMatCache = new List<CachedWeaponMat>();
 
         // Slight heroic 3/4 turn toward camera & right panel (Hero natively faces +Z)
-        private float _yawDeg = -18f;
+        private const float PresentationYaw = -18f;
+        private float _yawDeg = PresentationYaw;
+        private float _heroYaw = PresentationYaw;
         private float _yawVel;
         private bool _dragging;
         private Vector2 _lastMousePos;
@@ -128,13 +130,11 @@ namespace HowToVibeCoder.Player
                 BuildTailorSalonArchitecture();
             }
 
-            if (transform.Find("StudioLight_Key") == null)
-            {
-                CreateStudioLight("StudioLight_Key", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.91f, 0.80f), 5.9f, 8f, false);
-                CreateStudioLight("StudioLight_Fill", new Vector3(-2.55f, 2.05f, 2.25f), new Color(0.74f, 0.85f, 1.0f), 5.6f, 11f, false);
-                CreateStudioLight("StudioLight_Rim", new Vector3(-0.95f, 2.55f, -1.55f), new Color(1.0f, 0.82f, 0.50f), 11.5f, 8.5f, false);
-                CreateStudioLight("StudioLight_FloorBounce", new Vector3(0.20f, 0.28f, 1.40f), new Color(0.96f, 0.74f, 0.54f), 2.8f, 5.5f, false);
-            }
+            // The face reads from the key; fill and floor bounce lift dark cloth without flattening it.
+            ConfigureStudioLight("StudioLight_Key", new Vector3(2.15f, 2.65f, 2.45f), new Color(1.0f, 0.94f, 0.87f), 3.2f, 11f);
+            ConfigureStudioLight("StudioLight_Fill", new Vector3(-2.55f, 2.05f, 2.25f), new Color(0.82f, 0.89f, 1.0f), 2.1f, 11f);
+            ConfigureStudioLight("StudioLight_Rim", new Vector3(-0.95f, 2.55f, -1.55f), new Color(1.0f, 0.82f, 0.50f), 2.6f, 12f);
+            ConfigureStudioLight("StudioLight_FloorBounce", new Vector3(0.20f, 0.28f, 1.40f), new Color(0.96f, 0.82f, 0.67f), 1.25f, 5.5f);
 
             ConfigureWardrobeCamera();
 
@@ -317,7 +317,7 @@ namespace HowToVibeCoder.Player
             WardrobeCamera.clearFlags = CameraClearFlags.SolidColor;
             WardrobeCamera.backgroundColor = new Color32(20, 14, 14, 255);
             WardrobeCamera.depth = 10f;
-            WardrobeCamera.enabled = false;
+            WardrobeCamera.enabled = Application.isPlaying && GameStateManager.Instance?.CurrentScreen == GameScreen.Wardrobe;
 
             var urpCam = WardrobeCamera.GetComponent<UniversalAdditionalCameraData>();
             if (urpCam == null) urpCam = WardrobeCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
@@ -325,17 +325,22 @@ namespace HowToVibeCoder.Player
             urpCam.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         }
 
-        private void CreateStudioLight(string label, Vector3 localPos, Color col, float intensity, float range, bool softShadows)
+        private void ConfigureStudioLight(string label, Vector3 localPos, Color col, float intensity, float range)
         {
-            var go = new GameObject(label);
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = localPos;
-            var l = go.AddComponent<Light>();
+            var mount = transform.Find(label);
+            if (mount == null)
+            {
+                mount = new GameObject(label).transform;
+                mount.SetParent(transform, false);
+            }
+            mount.localPosition = localPos;
+            var l = mount.GetComponent<Light>();
+            if (l == null) l = mount.gameObject.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = col;
             l.intensity = intensity;
             l.range = range;
-            l.shadows = softShadows ? LightShadows.Soft : LightShadows.None;
+            l.shadows = LightShadows.None;
         }
 
         private void ResolveAccessorySockets()
@@ -463,11 +468,23 @@ namespace HowToVibeCoder.Player
             else
             {
                 ShowHeroPreview();
+                _dragging = false;
+                _yawVel = 0f;
             }
+        }
+
+        private void SetPreviewYaw(float yaw)
+        {
+            _yawDeg = yaw;
+            _dragging = false;
+            _yawVel = 0f;
+            if (TurntableRoot != null) TurntableRoot.localRotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         public void ShowHeroPreview()
         {
+            if (_showingWeaponPreview)
+                SetPreviewYaw(_heroYaw);
             _showingWeaponPreview = false;
             if (_weaponShowcaseRoot != null) _weaponShowcaseRoot.gameObject.SetActive(false);
             if (HeroModelInstance != null) HeroModelInstance.SetActive(true);
@@ -475,13 +492,19 @@ namespace HowToVibeCoder.Player
 
         public void ShowWeaponPreview(WeaponType weapon, int skinId)
         {
-            BuildStageIfNeeded();
+            if (TurntableRoot == null || WardrobeCamera == null || HeroModelInstance == null)
+                BuildStageIfNeeded();
             if (weapon == WeaponType.BareHands)
             {
                 ShowHeroPreview();
                 return;
             }
 
+            if (!_showingWeaponPreview)
+            {
+                _heroYaw = _yawDeg;
+                SetPreviewYaw(PresentationYaw);
+            }
             _showingWeaponPreview = true;
             if (HeroModelInstance != null) HeroModelInstance.SetActive(false);
 
@@ -720,13 +743,16 @@ namespace HowToVibeCoder.Player
             {
                 float dx = mouse.x - _lastMousePos.x;
                 _lastMousePos = mouse;
-                _yawVel = -dx * DragSensitivity * 60f;
-                _yawDeg += -dx * DragSensitivity;
+                float dragAngle = -dx * DragSensitivity;
+                _yawVel = dt > 0f ? Mathf.Clamp(dragAngle / dt, -360f, 360f) : 0f;
+                _yawDeg += dragAngle;
             }
             else
             {
-                _yawDeg += _yawVel * dt;
-                _yawVel = Mathf.Lerp(_yawVel, 0f, 1f - Mathf.Exp(-6f * dt));
+                const float dragFriction = 6f;
+                float decay = Mathf.Exp(-dragFriction * dt);
+                _yawDeg += _yawVel * (1f - decay) / dragFriction;
+                _yawVel *= decay;
             }
 
             if (TurntableRoot != null)
