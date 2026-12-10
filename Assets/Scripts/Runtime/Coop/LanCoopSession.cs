@@ -160,6 +160,20 @@ namespace HowToVibeCoder.Coop
                     return false;
                 }
             }
+
+            public void DiscardDepartedSteamPackets(SteamCoopTransport steam)
+            {
+                // A rejoin with the same Steam ID must not revive the old peer's queued actions.
+                lock (_packets)
+                {
+                    for (int remaining = _packets.Count; remaining > 0; remaining--)
+                    {
+                        var item = _packets.Dequeue();
+                        if (item.ep != null || steam.IsOtherLobbyMember(item.sender))
+                            _packets.Enqueue(item);
+                    }
+                }
+            }
         }
 
         private RoomInbox _incoming = new RoomInbox();
@@ -374,6 +388,13 @@ namespace HowToVibeCoder.Coop
                 }
                 ResetSessionState();
             }
+            else if (_gameSocket == null && _discoverySocket != null)
+            {
+                // An invite can complete while the offline LAN browser still owns the discovery port.
+                _discoverySocket.Close();
+                _discoverySocket = null;
+                _discoveredHosts.Clear();
+            }
 
             if (_steamOwnerId != steam.LobbyOwnerId)
             {
@@ -405,6 +426,7 @@ namespace HowToVibeCoder.Coop
 
         private void RemoveDepartedSteamPeers(SteamCoopTransport steam)
         {
+            _incoming.DiscardDepartedSteamPackets(steam);
             _stalePeerIds.Clear();
             foreach (var kv in _remoteAvatars)
                 if (!_guestEndpoints.ContainsKey(kv.Key) && kv.Value != null && kv.Value.SteamId != 0 &&
@@ -550,6 +572,12 @@ namespace HowToVibeCoder.Coop
 
         private void ResetSessionState()
         {
+            if (Role == CoopRole.Offline && _hostEndpoint != null && _gameSocket != null)
+            {
+                // A cancelled or timed-out join may already have reserved a slot on the host.
+                var bye = new CoopPacketDto { kind = "bye", playerId = LocalPlayerId };
+                SendRawUdp(_hostEndpoint, Encoding.UTF8.GetBytes(JsonUtility.ToJson(bye)));
+            }
             try { _gameSocket?.Close(); } catch { }
             try { _discoverySocket?.Close(); } catch { }
             _gameSocket = null;
@@ -895,7 +923,8 @@ namespace HowToVibeCoder.Coop
                     _gameSocket?.Close();
                     _discoverySocket?.Close();
                     _gameSocket = _discoverySocket = null;
-                    _incoming = new RoomInbox();
+                    // The failed receiver has stopped. Keep pending Steam messages for this room.
+                    _incoming.ReceiverFailed = false;
                     _stalePeerIds.Clear();
                     _stalePeerIds.AddRange(_guestEndpoints.Keys);
                     foreach (int id in _stalePeerIds) RemovePeer(id);
@@ -1010,8 +1039,11 @@ namespace HowToVibeCoder.Coop
         private void RemovePeer(int id)
         {
             _peerLastSeenTime.Remove(id);
-            if (_guestEndpoints.Remove(id))
+            bool wasLanGuest = _guestEndpoints.Remove(id);
+            if (wasLanGuest)
                 SteamCoopTransport.Instance?.SetLanGuestCount(_guestEndpoints.Count);
+            if (Role == CoopRole.Host)
+                RelayPeerPacket(new CoopPacketDto { kind = "bye", playerId = id }, wasLanGuest);
             var local = PlayerFPSController.Instance;
             if (_remoteCarrierId == id)
             {
@@ -1021,6 +1053,7 @@ namespace HowToVibeCoder.Coop
             if (!_remoteAvatars.TryGetValue(id, out var avatar)) return;
             _remoteAvatars.Remove(id);
             if (avatar == null) return;
+            if (avatar.SteamId != 0) SteamProximityVoice.Instance?.RemoveEmitter(avatar.SteamId);
             if (local != null && local.CarriedPartner == avatar) local.ReleaseCarriedPartner(false);
             Destroy(avatar.gameObject);
         }
@@ -1033,6 +1066,7 @@ namespace HowToVibeCoder.Coop
             {
                 var ep = item.ep;
                 var pkt = item.pkt;
+                if (ep != null && _gameSocket == null) continue;
                 if (pkt.playerId <= 0 || pkt.playerId == LocalPlayerId) continue;
                 bool presence = pkt.kind == "hello" || pkt.kind == "pose";
                 if (_hostEndpoint != null && !Equals(_hostEndpoint, ep)) continue;
@@ -1097,28 +1131,8 @@ namespace HowToVibeCoder.Coop
                     else if (_guestEndpoints.ContainsKey(pkt.playerId) ||
                              (!_remoteAvatars.ContainsKey(pkt.playerId) && (!presence || _remoteAvatars.Count >= MaxPlayers - 1)))
                         continue;
-                    // Relay LAN packets to other LAN guests AND to Steam peers if hybrid
-                    if (ep != null)
-                    {
-                        byte[] relayBytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(pkt));
-                        foreach (var kv in _guestEndpoints)
-                        {
-                            if (kv.Key != pkt.playerId) SendRawUdp(kv.Value, relayBytes);
-                        }
-                        if (steam != null && steam.InSteamLobby)
-                        {
-                            steam.BroadcastJson(JsonUtility.ToJson(pkt), pkt.kind != "pose");
-                        }
-                    }
-                    else if (_guestEndpoints.Count > 0)
-                    {
-                        // Packet came from Steam P2P -> bridge to any LAN UDP guests
-                        byte[] relayBytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(pkt));
-                        foreach (var kv in _guestEndpoints)
-                        {
-                            if (kv.Key != pkt.playerId) SendRawUdp(kv.Value, relayBytes);
-                        }
-                    }
+                    // RemovePeer relays a single bye for both explicit leaves and timeouts.
+                    if (pkt.kind != "bye") RelayPeerPacket(pkt, ep != null);
                 }
 
                 if (Role == CoopRole.Guest && pkt.boolArg && presence)
@@ -1227,6 +1241,21 @@ namespace HowToVibeCoder.Coop
                     }
                 }
             }
+        }
+
+        private void RelayPeerPacket(CoopPacketDto pkt, bool fromLan)
+        {
+            var steam = SteamCoopTransport.Instance;
+            bool sendToSteam = fromLan && steam != null && steam.InSteamLobby;
+            if (_guestEndpoints.Count == 0 && !sendToSteam) return;
+            string json = JsonUtility.ToJson(pkt);
+            if (_guestEndpoints.Count > 0)
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(json);
+                foreach (var peer in _guestEndpoints)
+                    if (peer.Key != pkt.playerId) SendRawUdp(peer.Value, bytes);
+            }
+            if (sendToSteam) steam.BroadcastJson(json, pkt.kind != "pose");
         }
 
         private void HandleFriendlyFirePacket(CoopPacketDto pkt)
