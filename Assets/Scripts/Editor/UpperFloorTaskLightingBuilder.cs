@@ -57,8 +57,10 @@ namespace HowToVibeCoder.Editor
                 foreach(float x in new[]{-22f,-18f,-14f,14f,18f,22f})
                     Spot(root,"CoolingServiceTask",new Vector3(x,4.35f,-19.5f),new Vector3(x,1f,-21),
                         new Color(.82f,.90f,.93f),11,7,75,false);
-                Spot(root,"KristinaBriefingKey",new Vector3(-6.5f,2.9f,13.4f),new Vector3(-8,1.58f,16),
-                    new Color(1f,.84f,.68f),24,5.2f,48,true);
+                // Cross-light from the canopy edge: Kristina's face is in the core,
+                // her keyboard is on its shoulder, and the next trading desk stays cool.
+                Spot(root, "KristinaBriefingKey", new Vector3(-6.15f, 4f, 13.52f), new Vector3(-8f, 1.34f, 15.28f),
+                    new Color(1f, .80f, .62f), 38f, 6.4f, 52f, true);
                 // Pick out the approach-side arc of the 3.8 m rim, not the dark shaft below it.
                 var rim = new Vector3(0, .06f, -12.2f);
                 Spot(root, "CryptoShaftRim", DiffuserBelow(rim, 4, 5), rim,
@@ -105,14 +107,20 @@ namespace HowToVibeCoder.Editor
                         new Color(1,.93f,.83f),6,4.6f,85,false);
                 Spot(root,"PolygraphCeilingReturn",new Vector3(-18.5f,1.4f,-7.2f),new Vector3(-18.5f,3.3f,-7.2f),
                     new Color(.93f,.96f,1),4f,3,115,false);
-                Spot(root,"ViktoriaBriefingKey",new Vector3(-11.5f,2.95f,12.4f),new Vector3(-13,1.60f,15),
-                    new Color(.90f,.95f,1),22,5.2f,48,true);
+                // The agreement and Viktoria share one warm pool, distinct from the
+                // cool work lights on the two adjacent evidence lecterns.
+                Spot(root, "ViktoriaBriefingKey", new Vector3(-10.95f, 3.58f, 12.25f), new Vector3(-13f, 1.41f, 14.56f),
+                    new Color(1f, .85f, .67f), 39f, 6.4f, 46f, true);
                 foreach(float z in new[]{16f,8f,0f,-8f})
                     Spot(root,"SecurityRoute",new Vector3(-1.6f,6.8f,z),new Vector3(.8f,0,z+1),
                         new Color(.88f,.94f,1),36,11,90,true);
-                foreach(int side in new[]{-1,1})
-                    Spot(root,"SecurityWorkstation",new Vector3(side*14,6.8f,12),new Vector3(side*16,.75f,12),
-                        new Color(.90f,.96f,1),32,11,90,true);
+                // Rake the west gate from its workroom diffuser instead of washing
+                // the briefing desk with a second broad, cool key.
+                var westDiffuser = DiffuserBelow(new Vector3(-16f, 0f, 10f), 7f, 8f);
+                Spot(root, "SecurityGateWash", westDiffuser, new Vector3(-7f, 1.1f, 10f),
+                    new Color(.80f, .91f, 1f), 48f, 15f, 46f, false);
+                Spot(root, "SecurityWorkstation", new Vector3(14f, 6.8f, 12f), new Vector3(16f, .75f, 12f),
+                    new Color(.90f, .96f, 1f), 32f, 11f, 90f, true);
                 foreach(int side in new[]{-1,1})
                     Spot(root,"BalconyContact",new Vector3(side*9,6.8f,-19),new Vector3(side*10,3.2f,-20),
                         new Color(.86f,.94f,1),14,7,85,true);
@@ -128,6 +136,7 @@ namespace HowToVibeCoder.Editor
             RenderSettings.ambientEquatorColor=new Color(.49f,.52f,.55f);
             RenderSettings.ambientGroundColor=new Color(.34f,.36f,.39f);
             RenderSettings.ambientIntensity=1f;
+            var securityProps = floor == 4 ? GameObject.Find("Floor4_Props").transform : null;
             foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
             {
                 if(light.lightmapBakeType==LightmapBakeType.Baked || light.shadows!=LightShadows.None)continue;
@@ -150,12 +159,17 @@ namespace HowToVibeCoder.Editor
                 else if(floor==4 && light.name=="CeilingLight")
                 {
                     // Existing fixture slots; no extra lights or shadow maps for hazards.
-                    if(position.x==-10f && position.z==10f)
-                        Wash(light,position,new Vector3(-7f,1.1f,8f),7f,11f,95);
-                    else if(position.x==10f && position.z==0f)
-                        Wash(light,position,new Vector3(7f,1.1f,2f),7f,11f,95);
-                    else if(position.x==0f && position.z==-10f)
-                        Wash(light,position,new Vector3(0f,1.1f,-8f),7f,11f,95);
+                    Transform subject = null;
+                    if (position.x == -10f && position.z == 10f)
+                        subject = securityProps.Find("F4_Biometric_0");
+                    else if (position.x == 10f && position.z == 10f)
+                        subject = securityProps.Find("F4_LaserGate_1");
+                    else if (position.x == 0f && position.z == -10f)
+                        subject = securityProps.Find("F4_LaserGate_2");
+                    else if (position.x == 10f && position.z == 0f)
+                        subject = securityProps.Find("F4_Biometric_1");
+                    if (subject)
+                        Wash(light, position, subject.position + Vector3.up * 1.1f, 11f, 11f, 62f);
                 }
             }
         }
