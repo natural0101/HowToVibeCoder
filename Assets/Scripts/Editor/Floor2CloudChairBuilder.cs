@@ -8,14 +8,17 @@ namespace HowToVibeCoder.Editor
 {
     public static class Floor2CloudChairBuilder
     {
+        const string ChairModelPrefix = "Assets/Models/Floor2_Taxelle/office_boucle_chair_LOD";
+        static readonly string[] AnchorNames = { "TaxelleChair_Left", "TaxelleChair_Right" };
+
         public static string Apply()
         {
             var scene = SceneManager.GetActiveScene();
             if (Application.isPlaying || scene.path != Floor2SceneBuilder.ScenePath)
                 throw new InvalidOperationException("Load Floor2_HR outside Play first.");
             if (Application.isBatchMode) AudioListener.volume = 0f;
-            var names=new[]{"office_boucle_chair_LOD0","office_boucle_chair_LOD1","office_boucle_chair_LOD2"};
-            var prefabs=names.Select(n=>AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor2_Taxelle/"+n+".glb")).ToArray();
+            var prefabs = Enumerable.Range(0, 3)
+                .Select(level => AssetDatabase.LoadAssetAtPath<GameObject>(ChairModelPrefix + level + ".glb")).ToArray();
             if(prefabs.Any(p=>!p))throw new InvalidOperationException("Missing cloud chair LOD");
             var materials=prefabs.Select(p=>
             {
@@ -28,7 +31,7 @@ namespace HowToVibeCoder.Editor
                 throw new InvalidOperationException("Clean chair LODs require separate materials for their independent UV atlases");
             var reception = scene.GetRootGameObjects().SingleOrDefault(go => go.name == "F2_TaxelleReceptionPreview");
             if (!reception) throw new InvalidOperationException("Missing Taxelle reception preview");
-            var anchors = new[]{"TaxelleChair_Left","TaxelleChair_Right"}
+            var anchors = AnchorNames
                 .Select(name => reception.transform.Cast<Transform>().SingleOrDefault(child => child.name == name)).ToArray();
             if (anchors.Any(anchor => !anchor || anchor.childCount > 1))
                 throw new InvalidOperationException("Expected each reception chair anchor to contain at most one chair");
@@ -56,14 +59,75 @@ namespace HowToVibeCoder.Editor
                             collider.center = new Vector3(bounds.center.x, .02f + bounds.extents.y, bounds.center.z);
                             collider.size = bounds.size;
                         }
-                        // Each clean_atlas_v9 LOD has independent UVs. Keep its imported material and atlas.
                         lods[i]=new LOD(new[]{.20f,.075f,.012f}[i],renderers);
                     }
                     var group=Undo.AddComponent<LODGroup>(root);group.SetLODs(lods);group.RecalculateBounds();
                     if (previous) Undo.DestroyObjectImmediate(previous);
                 }
-                Undo.CollapseUndoOperations(undo);return "Two cloud chairs with separate per-LOD materials and atlases; scene not saved";
+                RefreshInstalledFabric(scene);
+                Undo.CollapseUndoOperations(undo);return "Two warm boucle chairs with separate per-LOD atlases; scene not saved";
             }catch{Undo.RevertAllDownToGroup(undo);throw;}
+        }
+
+        internal static void RefreshInstalledFabric(Scene scene)
+        {
+            var reception = scene.GetRootGameObjects().SingleOrDefault(go => go.name == "F2_TaxelleReceptionPreview");
+            if (!reception) return;
+            foreach (string anchorName in AnchorNames)
+            {
+                var chair = reception.transform.Find(anchorName + "/CloudBoucleChair");
+                if (!chair || !chair.TryGetComponent<LODGroup>(out var group)) continue;
+                bool sage = anchorName == AnchorNames[0];
+                // Sage loop pile scatters a broader highlight than the denser oatmeal weave.
+                Color tint = sage ? new Color(.97f, .98f, .86f) : new Color(1f, .94f, .83f);
+                float roughness = sage ? .96f : .81f;
+                var lods = group.GetLODs();
+                for (int level = 0; level < lods.Length; level++)
+                {
+                    var renderers = lods[level].renderers;
+                    if (renderers.Length != 1 || !renderers[0]) continue;
+                    var renderer = renderers[0];
+                    if (PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(renderer) != ChairModelPrefix + level + ".glb") continue;
+                    var original = PrefabUtility.GetCorrespondingObjectFromSource(renderer);
+                    if (!original || original.sharedMaterials.Length != 1 || renderer.sharedMaterials.Length != 1) continue;
+                    var source = original.sharedMaterial;
+                    var current = renderer.sharedMaterial;
+                    string finishName = "Reception boucle " + anchorName + " LOD" + level;
+                    var existing = current && current.name == finishName ? current : null;
+                    // Copy this LOD's own atlas; overriding the prefab slot persists the finish in the scene.
+                    var fabric = WarmFabric(source, tint, roughness, existing);
+                    if (fabric == current) continue;
+                    fabric.name = finishName;
+                    Undo.RegisterCreatedObjectUndo(fabric, "Warm chair upholstery");
+                    Undo.RecordObject(renderer, "Warm chair upholstery");
+                    renderer.sharedMaterial = fabric;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            }
+        }
+
+        internal static Material WarmFabric(Material source, Color tint, float roughness, Material existing = null)
+        {
+            DepartmentWallMaterialBuilder.RequirePbr(source, "Floor 2 upholstery");
+            bool gltf = DepartmentWallMaterialBuilder.UsesGltfPbr(source);
+            string color = gltf ? "baseColorFactor" : "_BaseColor";
+            string finish = gltf ? "roughnessFactor" : "_Smoothness";
+            // Only reuse a scene-owned copy; an imported material must never change on rebake.
+            string path = existing ? AssetDatabase.GetAssetPath(existing) : null;
+            bool reuse = existing && existing != source && (string.IsNullOrEmpty(path) || path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase));
+            Material fabric;
+            if (reuse)
+            {
+                fabric = existing;
+                Undo.RecordObject(fabric, "Refresh chair upholstery");
+                if (fabric.shader != source.shader) fabric.shader = source.shader;
+                fabric.CopyPropertiesFromMaterial(source);
+            }
+            else fabric = new Material(source) { name = source.name };
+            tint.a = 1f;
+            fabric.SetColor(color, source.GetColor(color) * tint);
+            fabric.SetFloat(finish, gltf ? roughness : 1f - roughness);
+            return fabric;
         }
 
         internal static Bounds ChairBoundsInAnchor(Renderer[] renderers, Transform anchor)
