@@ -70,17 +70,21 @@ namespace HowToVibeCoder.Floor2
             }
             if (!BossActive || Remaining <= 0) { RestoreControl(); return; }
             if (g.CurrentScreen != GameScreen.Playing) return;
-            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(1f - Remaining / Duration));
+            // Settle on the revealed boss before handing the camera back to the player.
+            const float finalHold = .4f;
+            float elapsed = Duration - Remaining;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / (Duration - finalHold));
             shotCamera.transform.position = Vector3.Lerp(CameraStart.position, CameraEnd.position, t);
             Vector3 sightline = LookTarget.position - shotCamera.transform.position;
             if (sightline.sqrMagnitude > .0001f) shotCamera.transform.rotation = Quaternion.LookRotation(sightline);
             // Keep the authored horizontal composition on narrower displays without cropping at 16:9.
             const float referenceAspect = 16f / 9f;
+            float revealFov = Mathf.Lerp(ShotFov, ShotFov * .92f, t);
             float aspect = shotCamera.aspect;
             shotCamera.fieldOfView = aspect > 0f && aspect < referenceAspect
-                ? Camera.HorizontalToVerticalFieldOfView(Camera.VerticalToHorizontalFieldOfView(ShotFov, referenceAspect), aspect)
-                : ShotFov;
-            if (EntranceLight) { EntranceLight.enabled = true; EntranceLight.intensity = LightIntensity * Mathf.Clamp01((Duration - Remaining) / .4f); }
+                ? Camera.HorizontalToVerticalFieldOfView(Camera.VerticalToHorizontalFieldOfView(revealFov, referenceAspect), aspect)
+                : revealFov;
+            if (EntranceLight) { EntranceLight.enabled = true; EntranceLight.intensity = LightIntensity * Mathf.Clamp01(elapsed / .4f); }
         }
 
         void Begin()

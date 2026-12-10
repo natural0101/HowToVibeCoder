@@ -256,7 +256,10 @@ namespace HowToVibeCoder.Entities
             // The light closes across the signed face, on the side the squad actually exits.
             Vector3 center = door.position + Vector3.up * 2.3f + door.forward * .23f;
             Vector3 halfWidth = door.right * Mathf.Lerp(.95f, .18f, progress);
-            cue.Aim(transform, center - halfWidth, center + halfWidth, progress);
+            // Pulse the stroke twice while its length still shows time to breach.
+            float pulse = .5f + .5f * Mathf.Cos(progress * 4f * Mathf.PI);
+            float intensity = .15f + .3f * progress + .55f * pulse;
+            cue.Aim(transform, center - halfWidth, center + halfWidth, intensity);
         }
 
         private void ResetBreachWarning()
