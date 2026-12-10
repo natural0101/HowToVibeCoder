@@ -22,12 +22,10 @@ namespace HowToVibeCoder.Editor
     public static class Floor2ArchitecturalLevelOverhaul
     {
         private const string ScenePath = "Assets/Scenes/Floor2_HR.unity";
-        private const string PbrTexRoot = "Assets/Textures/PBR_2026";
-        private const string PbrMatRoot = "Assets/Materials/PBR_2026";
         private const string ProfilePath = "Assets/Settings/Floor2_PostProcessProfile.asset";
         private const string OverhaulRootName = "Floor2_ArchitecturalOverhaul";
         private const string LightingRootName = "Floor2_ArchitecturalLighting";
-        private const string ShotDir = "Screenshots/Floor2_Architectural";
+        private static readonly string ShotDir = Path.Combine(Path.GetTempPath(), "HowToVibeCoder", "Floor2_Architectural");
 
         private static readonly Color32 SignSurface = new Color32(220, 224, 214, 255);
         private static readonly Color32 SignInk = new Color32(26, 40, 36, 255);
@@ -43,31 +41,45 @@ namespace HowToVibeCoder.Editor
                 AudioListener.volume = 0f;
             }
 
-            AssetDatabase.Refresh();
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var sceneRoots = scene.GetRootGameObjects();
+            var architecture = sceneRoots.SingleOrDefault(go => go.name == "Floor2_HR_Architecture");
+            if (!architecture) throw new InvalidOperationException("Missing Floor2_HR_Architecture; no fitout changes applied.");
+            // The later detail/bake pass attaches interactive fixtures to our generated geometry.
+            // Replacing its parents would lose those components and invalidate baked references.
+            if (sceneRoots.Any(go => go.name == "F2_Stanley_BakedLighting" || go.name == "F2_RoomDetails"))
+            {
+                Debug.LogWarning("[Floor2Arch] Existing final fitout retained; checking doorways and capturing without rebuilding.");
+                WarnDoorwayObstructions(scene);
+                CaptureZoneScreenshots();
+                return;
+            }
             var mats = BuildOrLoadMaterials();
 
-            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            if (!scene.IsValid())
-                throw new InvalidOperationException($"Failed to open {ScenePath}");
-
-            // 1. Remove legacy overhaul roots & clean up visual defects
-            CleanupLegacyAndDefects(mats);
-
-            // 2. Fix PBR material assignments & crisp UV tiling across architectural surfaces
-            FixArchitecturalSurfaces(mats);
-
-            // 3. Build all structured 2026 office zones
+            // Instantiate the full replacement before removing any earlier fitout.
             var root = new GameObject(OverhaulRootName).transform;
-            BuildCentralSpinePolish(root, mats);
-            BuildKitchenZone(root, mats);
-            BuildRestroomBlock(root, mats);
-            BuildExecutiveMeetingRoom(root, mats);
-            BuildOpenSpaceClusters(root, mats);
-            BuildLoungeZone(root, mats);
-            BuildArchiveAndPrintNook(root, mats);
+            var lighting = new GameObject(LightingRootName).transform;
+            try
+            {
+                BuildCentralSpinePolish(root, mats);
+                BuildKitchenZone(root, mats);
+                BuildRestroomBlock(root, mats);
+                BuildExecutiveMeetingRoom(root, mats);
+                BuildOpenSpaceClusters(root, mats);
+                BuildLoungeZone(root, mats);
+                BuildArchiveAndPrintNook(root, mats);
+                BuildCalmZoneLighting(lighting);
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(lighting.gameObject);
+                UnityEngine.Object.DestroyImmediate(root.gameObject);
+                throw;
+            }
 
-            // 4. Calm, balanced 2026 URP + ACES lighting & ReflectionProbes
-            BuildCalmZoneLighting();
+            CleanupLegacyAndDefects(sceneRoots, architecture, mats);
+            FixArchitecturalSurfaces(architecture, mats);
+            WarnDoorwayObstructions(scene);
 
             // 5. Save scene & assets
             AssetDatabase.SaveAssets();
@@ -88,7 +100,8 @@ namespace HowToVibeCoder.Editor
                 AudioListener.pause = true;
                 AudioListener.volume = 0f;
             }
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            WarnDoorwayObstructions(scene);
             CaptureZoneScreenshots();
         }
 
@@ -97,61 +110,39 @@ namespace HowToVibeCoder.Editor
         // =====================================================================
         private static Dictionary<string, Material> BuildOrLoadMaterials()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Materials"))
-                AssetDatabase.CreateFolder("Assets", "Materials");
-            if (!AssetDatabase.IsValidFolder(PbrMatRoot))
-                AssetDatabase.CreateFolder("Assets/Materials", "PBR_2026");
-
             var dict = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
-            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-
-            Material LoadOrCreate(string matName)
-            {
-                string path = $"{PbrMatRoot}/{matName}.mat";
-                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (m == null)
-                {
-                    m = new Material(urpLit) { name = matName };
-                    AssetDatabase.CreateAsset(m, path);
-                }
-                return m;
-            }
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (!urpLit) throw new InvalidOperationException("Floor 2 architectural finishes require URP/Lit.");
+            var maps = Floor2PbrAndDetailOverhaul.LoadPbrPalette();
 
             Material MakePbr(string slot, string matName, Color tint, float metallic, float smoothness, float bumpScale, Vector2 tiling)
             {
-                var colorTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PbrTexRoot}/{slot}/{slot}_Color.jpg");
-                var normalTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PbrTexRoot}/{slot}/{slot}_NormalGL.jpg");
-                var aoTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PbrTexRoot}/{slot}/{slot}_AO.jpg");
-
-                var mat = LoadOrCreate(matName);
+                var (colorTex, normalTex, aoTex) = maps[slot];
+                var mat = Floor2PbrAndDetailOverhaul.LoadOrCreateLitMaterial(matName, urpLit);
                 mat.SetColor("_BaseColor", tint);
                 mat.SetFloat("_Metallic", metallic);
                 mat.SetFloat("_Smoothness", smoothness);
-                if (colorTex != null)
-                {
-                    mat.SetTexture("_BaseMap", colorTex);
-                    mat.SetTextureScale("_BaseMap", tiling);
-                }
-                if (normalTex != null)
-                {
-                    mat.SetTexture("_BumpMap", normalTex);
-                    mat.SetTextureScale("_BumpMap", tiling);
-                    mat.SetFloat("_BumpScale", bumpScale);
-                    mat.EnableKeyword("_NORMALMAP");
-                }
+                mat.SetTexture("_BaseMap", colorTex);
+                mat.SetTextureScale("_BaseMap", tiling);
+                mat.SetTexture("_BumpMap", normalTex);
+                mat.SetTextureScale("_BumpMap", tiling);
+                mat.SetFloat("_BumpScale", bumpScale);
+                mat.EnableKeyword("_NORMALMAP");
+                mat.SetTexture("_OcclusionMap", aoTex);
                 if (aoTex != null)
                 {
-                    mat.SetTexture("_OcclusionMap", aoTex);
+                    mat.EnableKeyword("_OCCLUSIONMAP");
                     mat.SetTextureScale("_OcclusionMap", tiling);
                     mat.SetFloat("_OcclusionStrength", 0.65f);
                 }
+                else mat.DisableKeyword("_OCCLUSIONMAP");
                 EditorUtility.SetDirty(mat);
                 return mat;
             }
 
             Material MakeSolid(string matName, Color color, float metallic, float smoothness, Color? emission = null)
             {
-                var mat = LoadOrCreate(matName);
+                var mat = Floor2PbrAndDetailOverhaul.LoadOrCreateLitMaterial(matName, urpLit);
                 mat.SetColor("_BaseColor", color);
                 mat.SetFloat("_Metallic", metallic);
                 mat.SetFloat("_Smoothness", smoothness);
@@ -171,7 +162,7 @@ namespace HowToVibeCoder.Editor
 
             Material MakeTransparent(string matName, Color color, float smoothness)
             {
-                var mat = LoadOrCreate(matName);
+                var mat = Floor2PbrAndDetailOverhaul.LoadOrCreateLitMaterial(matName, urpLit);
                 mat.SetFloat("_Surface", 1f);
                 mat.SetFloat("_Blend", 0f);
                 mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -225,25 +216,25 @@ namespace HowToVibeCoder.Editor
             dict["book_cream"] = MakeSolid("PBR_BookCream", new Color(0.86f, 0.82f, 0.74f, 1f), 0f, 0.2f);
             dict["book_terra"] = MakeSolid("PBR_BookTerra", new Color(0.64f, 0.32f, 0.24f, 1f), 0f, 0.2f);
 
-            AssetDatabase.SaveAssets();
             return dict;
         }
 
         // =====================================================================
         // 2. CLEANUP LEGACY DEFECTS & CONFLICTING SCATTERED PROPS
         // =====================================================================
-        private static void CleanupLegacyAndDefects(Dictionary<string, Material> mats)
+        private static void CleanupLegacyAndDefects(GameObject[] previousRoots, GameObject archRoot, Dictionary<string, Material> mats)
         {
             // Delete previous overhaul & our own previous run for 100% idempotency
-            foreach (string goName in new[] { "Floor2_PBR_DetailAndSetDressing", "Floor2_PBR_LightAndProbes", OverhaulRootName, LightingRootName })
+            foreach (var existing in previousRoots)
             {
-                var existing = GameObject.Find(goName);
-                if (existing != null) UnityEngine.Object.DestroyImmediate(existing);
+                if (existing.name == "Floor2_PBR_DetailAndSetDressing" || existing.name == "Floor2_PBR_LightAndProbes" ||
+                    existing.name == OverhaulRootName || existing.name == LightingRootName)
+                    UnityEngine.Object.DestroyImmediate(existing);
             }
 
             // Fix dark ceiling box & low lifted corridor boxes (e.g., F2_LiftVestibule_EndReturn or any dark ceiling block below Y=4.35 in central spine)
             int fixedCeiling = 0;
-            foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var r in archRoot.GetComponentsInChildren<MeshRenderer>())
             {
                 if (r == null || !r.gameObject.activeInHierarchy) continue;
                 string nm = r.name;
@@ -254,15 +245,19 @@ namespace HowToVibeCoder.Editor
                 {
                     // Ensure vestibule returns sit above Y=4.42 (flush with ceiling) and have crisp ceiling plaster, not dark box
                     r.sharedMaterial = mats["plaster"];
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
                     EditorUtility.SetDirty(r);
                     fixedCeiling++;
                 }
-                else if (b.center.y > 2.75f && b.center.y < 4.30f && Mathf.Abs(b.center.x) < 3.6f && b.size.x > 1.5f && b.size.y > 0.35f &&
+                else if ((nm.IndexOf("ceiling", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                          nm.IndexOf("soffit", StringComparison.OrdinalIgnoreCase) >= 0) &&
+                         b.center.y > 2.75f && b.center.y < 4.30f && Mathf.Abs(b.center.x) < 3.6f && b.size.x > 1.5f && b.size.y > 0.35f &&
                          !nm.ToLowerInvariant().Contains("door") && !nm.ToLowerInvariant().Contains("portal") &&
                          !nm.ToLowerInvariant().Contains("elevator") && !nm.ToLowerInvariant().Contains("sign") &&
                          !nm.ToLowerInvariant().Contains("label") && !nm.ToLowerInvariant().Contains("hatch"))
                 {
                     r.gameObject.SetActive(false);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r.gameObject);
                     EditorUtility.SetDirty(r.gameObject);
                     fixedCeiling++;
                     Debug.Log($"[Floor2Arch] Hid obstructing corridor ceiling box '{nm}' at {b.center}");
@@ -321,49 +316,90 @@ namespace HowToVibeCoder.Editor
             }
 
             // Cut flanking doorways at X = -18 in the solid walls at Z = -6 and Z = -14 (and seal old doors at X = -10 for WC isolation)
-            var archRoot = GameObject.Find("Floor2_HR_Architecture");
-            if (archRoot != null)
+            foreach (Transform child in archRoot.transform)
             {
-                foreach (Transform child in archRoot.transform)
+                Vector3 p = child.position;
+                string n = child.name.ToLowerInvariant();
+                // Hide old wall panels / door portals along Z=-6 and Z=-14 within X in [-24, -4] so we can rebuild clean WC + flanking doors
+                if ((Mathf.Abs(p.z - (-6f)) < 0.35f || Mathf.Abs(p.z - (-14f)) < 0.35f) &&
+                    p.x >= -24.2f && p.x <= -4.0f &&
+                    (n.Contains("f2_wall_panel") || n.Contains("f2_door_portal")))
                 {
-                    if (child == null) continue;
-                    Vector3 p = child.position;
-                    string n = child.name.ToLowerInvariant();
-                    // Hide old wall panels / door portals along Z=-6 and Z=-14 within X in [-24, -4] so we can rebuild clean WC + flanking doors
-                    if ((Mathf.Abs(p.z - (-6f)) < 0.35f || Mathf.Abs(p.z - (-14f)) < 0.35f) &&
-                        p.x >= -24.2f && p.x <= -4.0f &&
-                        (n.Contains("f2_wall_panel") || n.Contains("f2_door_portal")))
-                    {
-                        child.gameObject.SetActive(false);
-                        EditorUtility.SetDirty(child.gameObject);
-                    }
-                    // Hide glass window_bay on West side of corridor X=-4, Z in [-14, -6] so WC corridor wall is 100% solid opaque!
-                    if (Mathf.Abs(p.x - (-4f)) < 0.35f && p.z >= -13.9f && p.z <= -6.1f && n.Contains("f2_window_bay"))
-                    {
-                        child.gameObject.SetActive(false);
-                        EditorUtility.SetDirty(child.gameObject);
-                    }
+                    child.gameObject.SetActive(false);
+                    EditorUtility.SetDirty(child.gameObject);
+                }
+                // Hide glass window_bay on West side of corridor X=-4, Z in [-14, -6] so WC corridor wall is 100% solid opaque!
+                if (Mathf.Abs(p.x - (-4f)) < 0.35f && p.z >= -13.9f && p.z <= -6.1f && n.Contains("f2_window_bay"))
+                {
+                    child.gameObject.SetActive(false);
+                    EditorUtility.SetDirty(child.gameObject);
+                }
+            }
+            Debug.Log($"[Floor2Arch] Cleanup complete (ceiling fixes={fixedCeiling}).");
+        }
+
+        internal static void WarnDoorwayObstructions(Scene scene)
+        {
+            // Same standing width and height as the F2 controller. Start just above the floor finish.
+            var halfExtents = new Vector3(0.40f, 0.91f, 0.65f);
+            var checkedCenters = new HashSet<Vector2>();
+            Physics.SyncTransforms();
+
+            void Check(Transform marker, Quaternion facing)
+            {
+                var p = marker.position;
+                if (!checkedCenters.Add(new Vector2(p.x, p.z))) return;
+                var center = new Vector3(p.x, 0.04f + halfExtents.y, p.z);
+                foreach (var hit in Physics.OverlapBox(center, halfExtents, facing, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (hit.gameObject.scene != scene || hit.GetComponentInParent<CharacterController>()) continue;
+                    Debug.LogWarning($"[Floor2Arch] Doorway '{marker.name}' at {center}: standing passage overlaps " +
+                                     AnimationUtility.CalculateTransformPath(hit.transform, null), hit);
                 }
             }
 
-            Debug.Log($"[Floor2Arch] Cleanup complete (ceiling fixes={fixedCeiling}).");
+            foreach (var sceneRoot in scene.GetRootGameObjects())
+            {
+                if (sceneRoot.name == "Floor2_HR_Architecture")
+                {
+                    foreach (Transform portal in sceneRoot.transform)
+                        if (portal.name == "f2_door_portal" && portal.gameObject.activeInHierarchy)
+                            Check(portal, portal.rotation);
+                }
+                else if (sceneRoot.name == OverhaulRootName)
+                {
+                    // These replacement partitions have no CAD portal. The header's long axis spans the opening.
+                    foreach (var header in sceneRoot.GetComponentsInChildren<Transform>())
+                    {
+                        switch (header.name)
+                        {
+                            case "WC_WallEast_Header":
+                            case "Meeting_EastDoorHeader":
+                                Check(header, header.rotation * Quaternion.Euler(0f, 90f, 0f));
+                                break;
+                            case "WestOS_WallNorth_Header":
+                            case "WestOS_WallSouth_Header":
+                                Check(header, header.rotation);
+                                break;
+                        }
+                    }
+                }
+            }
         }
 
         // =====================================================================
         // 3. FIX ARCHITECTURAL PBR SURFACES (NO BLURRY WOOD ON PLASTER WALLS!)
         // =====================================================================
-        private static void FixArchitecturalSurfaces(Dictionary<string, Material> mats)
+        private static void FixArchitecturalSurfaces(GameObject archRoot, Dictionary<string, Material> mats)
         {
             int fixedCount = 0;
-            var archRoot = GameObject.Find("Floor2_HR_Architecture");
-            if (archRoot == null) return;
-
             foreach (var r in archRoot.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
+                if (!r.gameObject.activeInHierarchy || r.sharedMaterials.Length != 1) continue;
                 var sm = r.sharedMaterial;
                 if (sm == null) continue;
                 if (sm.renderQueue >= 2900) continue; // Keep glass transparent!
+                if (sm.HasProperty("baseColorTexture") && sm.GetTexture("baseColorTexture")) continue; // Preserve textured CAD joinery.
 
                 string nm = r.name.ToLowerInvariant();
                 string pn = r.transform.parent != null ? r.transform.parent.name.ToLowerInvariant() : "";
@@ -385,6 +421,7 @@ namespace HowToVibeCoder.Editor
                 if (target != null && r.sharedMaterial != target)
                 {
                     r.sharedMaterial = target;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
                     EditorUtility.SetDirty(r);
                     fixedCount++;
                 }
@@ -964,7 +1001,7 @@ namespace HowToVibeCoder.Editor
         // =====================================================================
         // 11. CALM, BALANCED 2026 URP + ACES LIGHTING & REFLECTION PROBES
         // =====================================================================
-        private static void BuildCalmZoneLighting()
+        private static void BuildCalmZoneLighting(Transform rig)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color32(138, 144, 154, 255);
@@ -995,8 +1032,6 @@ namespace HowToVibeCoder.Editor
                 }
                 EditorUtility.SetDirty(profile);
             }
-
-            var rig = new GameObject(LightingRootName).transform;
 
             Color neutral3700K = new Color(1.0f, 0.96f, 0.91f);
             Color warm2900K = new Color(1.0f, 0.90f, 0.76f);
@@ -1064,21 +1099,20 @@ namespace HowToVibeCoder.Editor
         // =====================================================================
         private static void CaptureZoneScreenshots()
         {
-            // Temporarily disable realtime ReflectionProbes during batchmode Camera.Render()
-            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
-            var prevEnabled = new bool[probes.Length];
-            for (int i = 0; i < probes.Length; i++) { prevEnabled[i] = probes[i].enabled; probes[i].enabled = false; }
-
-            Directory.CreateDirectory(ShotDir);
             var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-            if (camera == null) return;
+            if (!camera) throw new InvalidOperationException("No Floor 2 camera available for architectural capture.");
+            Directory.CreateDirectory(ShotDir);
 
             Vector3 origPos = camera.transform.position;
             Quaternion origRot = camera.transform.rotation;
             float origFov = camera.fieldOfView;
-
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float origAspect = camera.aspect;
+            var origTarget = camera.targetTexture;
+            var origActive = RenderTexture.active;
+            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
+            var prevEnabled = probes.Select(probe => probe.enabled).ToArray();
+            RenderTexture rt = null;
+            Texture2D pixels = null;
 
             void CompleteForwardPlusJobs()
             {
@@ -1116,27 +1150,30 @@ namespace HowToVibeCoder.Editor
                 File.WriteAllBytes(Path.Combine(ShotDir, fileName), pixels.EncodeToPNG());
             }
 
-            // 1. Kitchen / Coffee Point (L-counter, sink, fridge, bar island + stools, pendants, dining tables)
-            Shot("f2_zone_kitchen.png",    new Vector3(14.3f, 2.05f,  9.9f),  new Vector3(20.2f, 1.15f, 15.8f), 68f);
-            // 2. Restroom / WC Block (3 partition stalls with doors + double stone vanity + glowing mirrors + hand dryer)
-            Shot("f2_zone_restroom.png",   new Vector3(-6.3f, 1.85f, -12.6f), new Vector3(-9.8f, 1.15f, -7.8f), 70f);
-            // 3. East Structured Open-Space Work Clusters (4-desk benching islands, 1.2m dividers, dual monitors, 2.4m aisles)
-            Shot("f2_zone_openspace.png",  new Vector3( 9.2f, 2.35f, -11.2f), new Vector3(17.5f, 0.95f, -18.5f), 68f);
-            // 4. Executive Glass Meeting Room (8-seat conference table, 8 chairs, 75" screen, walnut slats, clear glass)
-            Shot("f2_zone_meeting.png",    new Vector3( 5.0f, 1.95f,  0.6f),  new Vector3( 7.3f, 1.10f, -7.2f), 68f);
-            // 5. Break / Lounge Zone (sofas, woven rug, coffee table, warm floor lamp, bookshelf wall, foosball, plants)
-            Shot("f2_zone_lounge.png",     new Vector3(11.6f, 2.05f,  9.2f),  new Vector3( 6.4f, 1.05f,  4.2f), 68f);
-            // 6. Central Corridor Overview (Golden Path, clean ceiling, crisp plaster, zero doorway frosted strips, calm ACES)
-            Shot("morning_f2_hr.png",      new Vector3( 0.0f, 2.35f, -9.2f),  new Vector3( 0.0f, 1.45f,  8.0f), 68f);
-
-            // Restore main camera transform
-            camera.transform.SetPositionAndRotation(origPos, origRot);
-            camera.fieldOfView = origFov;
-            camera.targetTexture = null;
-            RenderTexture.active = null;
-            RenderTexture.ReleaseTemporary(rt);
-            UnityEngine.Object.DestroyImmediate(pixels);
-            for (int i = 0; i < probes.Length; i++) { if (probes[i] != null) probes[i].enabled = prevEnabled[i]; }
+            try
+            {
+                foreach (var probe in probes) probe.enabled = false;
+                rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                Shot("f2_zone_kitchen.png",   new Vector3(14.3f, 2.05f,   9.9f), new Vector3(20.2f, 1.15f,  15.8f), 68f);
+                Shot("f2_zone_restroom.png",  new Vector3(-6.3f, 1.85f, -12.6f), new Vector3(-9.8f, 1.15f,  -7.8f), 70f);
+                Shot("f2_zone_openspace.png", new Vector3( 9.2f, 2.35f, -11.2f), new Vector3(17.5f, 0.95f, -18.5f), 68f);
+                Shot("f2_zone_meeting.png",   new Vector3( 5.0f, 1.95f,   0.6f), new Vector3( 7.3f, 1.10f,  -7.2f), 68f);
+                Shot("f2_zone_lounge.png",    new Vector3(11.6f, 2.05f,   9.2f), new Vector3( 6.4f, 1.05f,   4.2f), 68f);
+                Shot("morning_f2_hr.png",     new Vector3( 0.0f, 2.35f,  -9.2f), new Vector3( 0.0f, 1.45f,   8.0f), 68f);
+            }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(origPos, origRot);
+                camera.targetTexture = origTarget;
+                camera.aspect = origAspect;
+                camera.fieldOfView = origFov;
+                RenderTexture.active = origActive;
+                if (rt) RenderTexture.ReleaseTemporary(rt);
+                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
+                for (int i = 0; i < probes.Length; i++)
+                    if (probes[i]) probes[i].enabled = prevEnabled[i];
+            }
         }
 
         // =====================================================================
@@ -1172,14 +1209,7 @@ namespace HowToVibeCoder.Editor
 
         private static void AddSign(Transform parent, string name, string caption, Vector3 pos, float yaw, float w, float h, Color32 surface, Color32 ink)
         {
-            try
-            {
-                OfficeSignageBuilder.Plate(parent, name, caption, pos, Quaternion.Euler(0f, yaw, 0f), w, h, surface, ink);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[Floor2Arch] Sign '{name}' fallback: {ex.Message}");
-            }
+            OfficeSignageBuilder.Plate(parent, name, caption, pos, Quaternion.Euler(0f, yaw, 0f), w, h, surface, ink);
         }
 
         private static GameObject CreateBox(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat, bool collider, bool visible = true)
@@ -1223,11 +1253,7 @@ namespace HowToVibeCoder.Editor
         private static GameObject SpawnGlb(Transform parent, string assetPath, string name, Vector3 worldPos, float yaw, float scale = 1f, float? groundY = null, bool addCollider = false, float targetHeight = 0f)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
-            if (prefab == null)
-            {
-                Debug.LogWarning($"[Floor2Arch] Missing GLB: {assetPath}");
-                return null;
-            }
+            if (!prefab) throw new FileNotFoundException($"Missing model for '{name}'", assetPath);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             if (go == null) go = UnityEngine.Object.Instantiate(prefab);
             go.name = name;
@@ -1267,7 +1293,7 @@ namespace HowToVibeCoder.Editor
         private static GameObject SpawnGlbLocal(Transform parent, string assetPath, string name, Vector3 localPos, float localYaw, float scale = 1f)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
-            if (prefab == null) return null;
+            if (!prefab) throw new FileNotFoundException($"Missing model for '{name}'", assetPath);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             if (go == null) go = UnityEngine.Object.Instantiate(prefab);
             go.name = name;
