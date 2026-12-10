@@ -1024,6 +1024,8 @@ namespace HowToVibeCoder.Entities
             _throwCooldown = Mathf.Max(0f, _throwCooldown - dt);
             _hitFlashTimer = Mathf.Max(0f, _hitFlashTimer - dt);
             _flinchT = Mathf.MoveTowards(_flinchT, 0f, dt * 4.8f);
+            if (_stunArc && _flinchT == 0f && State != CoderAIState.Subdued)
+                ClearStunArc();
             _isMovingThisFrame = false;
             _baitResistance = Mathf.Max(0f, _baitResistance - dt);
             _abilityCooldown = Mathf.Max(0f, _abilityCooldown - dt);
@@ -1598,6 +1600,9 @@ namespace HowToVibeCoder.Entities
             Vector3 toPlayer = player.transform.position - transform.position;
             toPlayer.y = 0f;
             float dist = toPlayer.magnitude;
+            if (!float.IsFinite(dist)) return;
+            // A player directly above the coder has no horizontal bearing; still step out of overlap.
+            Vector3 playerDirection = dist > 0.00001f ? toPlayer / dist : transform.forward;
 
             if (IsGuru && player.transform.position.x > -9.6f) return; // Guards the wing, not the HR spawn.
             if (!IsEnforcer && !IsGuru && dist > 18f)
@@ -1623,24 +1628,24 @@ namespace HowToVibeCoder.Entities
             if (_cryptoDashTimer > 0f)
             {
                 // Turbo Pump & Dump zig-zag dash around player
-                Vector3 sideDir = Quaternion.Euler(0f, 90f * _cryptoStrafeSign, 0f) * toPlayer.normalized;
-                Vector3 dashGoal = transform.position + (sideDir * 0.85f + toPlayer.normalized * (dist > 7f ? 0.45f : -0.35f)).normalized * 4.5f;
+                Vector3 sideDir = Quaternion.Euler(0f, 90f * _cryptoStrafeSign, 0f) * playerDirection;
+                Vector3 dashGoal = transform.position + (sideDir * 0.85f + playerDirection * (dist > 7f ? 0.45f : -0.35f)).normalized * 4.5f;
                 MoveToward(dashGoal, MoveSpeed * 2.20f, dt);
             }
             else if (dist < minKeepDist)
             {
                 // SeniorArchitect holds composure & keeps strict standoff distance while facing player
-                Vector3 retreatGoal = transform.position - toPlayer.normalized * (isSenior ? 4.0f : 3.0f);
-                MoveToward(retreatGoal, MoveSpeed * (isSenior ? 0.92f : 0.85f), dt, faceOverride: toPlayer.normalized);
+                Vector3 retreatGoal = transform.position - playerDirection * (isSenior ? 4.0f : 3.0f);
+                MoveToward(retreatGoal, MoveSpeed * (isSenior ? 0.92f : 0.85f), dt, faceOverride: playerDirection);
             }
             else if (dist > maxKeepDist || !HasLineOfFire(player))
             {
                 Vector3 goal = IsEnforcer || IsGuru ? FloorThreatDirector.Instance.NextHuntPoint(transform.position, player.transform.position) : player.transform.position;
                 MoveToward(goal, MoveSpeed, dt);
             }
-            else if (toPlayer.sqrMagnitude > 0.001f)
+            else
             {
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toPlayer.normalized), 1f - Mathf.Exp(-9f * dt));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(playerDirection), 1f - Mathf.Exp(-9f * dt));
             }
 
             if (_isWindingUpThrow)
@@ -1990,7 +1995,7 @@ namespace HowToVibeCoder.Entities
             Vector3 dir = (aimWorldPos - spawnPos).normalized;
             string asset = IsEnforcer || IsGuru ? "proj_taser_dart" : ProjectileAssets[SpeciesIndex % ProjectileAssets.Length];
             var shot = OfficeProjectile3D.Spawn(spawnPos, dir, 13.5f, IsGuru ? 8f : 12f, asset, gameObject);
-            if (IsGuru)
+            if (IsGuru && shot != null)
             {
                 shot.name = _burstRemaining % 2 == 0 ? "500 ERROR" : "API KEY LEAKED";
                 var trail = shot.gameObject.AddComponent<TrailRenderer>();
@@ -2569,11 +2574,7 @@ namespace HowToVibeCoder.Entities
             IsThrown = false;
             ClearActiveClassBuffs();
 
-            if (_stunArc != null)
-            {
-                Destroy(_stunArc.gameObject);
-                _stunArc = null;
-            }
+            if (_stunArc) ClearStunArc();
 
             State = CoderAIState.Carried;
             gsm.CarriedCoder = this;
@@ -2596,6 +2597,12 @@ namespace HowToVibeCoder.Entities
             {
                 gsm.AdvanceOnboarding(OnboardingStep.SeatFirstGalley);
             }
+        }
+
+        private void ClearStunArc()
+        {
+            Destroy(_stunArc.gameObject);
+            _stunArc = null;
         }
 
         public void SeatAtWorkstation(Vector3 seatPos, Quaternion seatRot)
@@ -2638,6 +2645,10 @@ namespace HowToVibeCoder.Entities
 
         public static OfficeProjectile3D Spawn(Vector3 pos, Vector3 dir, float speed, float damage, string modelAsset, GameObject owner)
         {
+            dir = dir.normalized;
+            if (!Floor1ProjectileBounds.Contains(pos) || !(dir.sqrMagnitude > 0f) || !float.IsFinite(speed) || speed <= 0f)
+                return null;
+
             var go = new GameObject($"Projectile_{modelAsset}");
             go.transform.position = pos;
 
@@ -2664,7 +2675,7 @@ namespace HowToVibeCoder.Entities
             body.isKinematic = true;
             body.useGravity = false;
             var proj = go.AddComponent<OfficeProjectile3D>();
-            proj._velocity = dir.normalized * speed;
+            proj._velocity = dir * speed;
             proj._damage = damage;
             proj._owner = owner;
             return proj;
@@ -2675,22 +2686,25 @@ namespace HowToVibeCoder.Entities
             float dt = Time.deltaTime;
             if (GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             _age += dt;
-            if (_age > 5f)
+            Vector3 position = transform.position;
+            Vector3 nextPosition = position + _velocity * dt;
+            if (_age > 5f || !Floor1ProjectileBounds.Contains(position) || !Floor1ProjectileBounds.Contains(nextPosition))
             {
                 Destroy(gameObject);
                 return;
             }
 
-            transform.position += _velocity * dt;
+            transform.position = nextPosition;
             transform.Rotate(new Vector3(360f, 480f, 220f) * dt);
         }
 
         public bool TryParry(Vector3 newDirection, GameObject parrier)
         {
-            if (_parried) return false;
+            newDirection = newDirection.normalized;
+            if (_parried || !(newDirection.sqrMagnitude > 0f)) return false;
             _parried = true;
             _owner = parrier;
-            _velocity = newDirection.normalized * (_velocity.magnitude * 1.55f);
+            _velocity = newDirection * (_velocity.magnitude * 1.55f);
             _damage *= 2.4f;
             _age = 0f;
             return true;

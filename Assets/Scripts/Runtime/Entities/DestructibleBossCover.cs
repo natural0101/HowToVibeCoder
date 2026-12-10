@@ -268,8 +268,8 @@ namespace HowToVibeCoder.Entities
             Hp = Mathf.Max(0f, Hp - dmg);
             _hitShakeTimer = HitKickDuration;
 
-            Vector3 hitPos = info.HitPoint.sqrMagnitude > 0.01f ? info.HitPoint : (transform.position + Vector3.up * 0.9f);
-            Vector3 hitDir = info.HitDirection.sqrMagnitude > 0.01f ? info.HitDirection.normalized : transform.forward;
+            Vector3 hitPos = HasUsableMagnitude(info.HitPoint, 0.01f) ? info.HitPoint : (transform.position + Vector3.up * 0.9f);
+            Vector3 hitDir = HasUsableMagnitude(info.HitDirection, 0.01f) ? info.HitDirection.normalized : transform.forward;
 
             // Tilt slightly away from the incoming blast/shot
             Vector3 localDir = transform.InverseTransformDirection(hitDir);
@@ -327,7 +327,7 @@ namespace HowToVibeCoder.Entities
             Hp = 0f;
 
             Vector3 center = transform.position + Vector3.up * 0.85f;
-            Vector3 dir = blastDir.sqrMagnitude > 0.001f ? blastDir.normalized : Vector3.forward;
+            Vector3 dir = HasUsableMagnitude(blastDir, 0.001f) ? blastDir.normalized : Vector3.forward;
 
             BreakGlass(dir);
             if (_visualPivot != null) _visualPivot.gameObject.SetActive(false);
@@ -354,6 +354,12 @@ namespace HowToVibeCoder.Entities
 
             // Debris uses this cover's materials but never participates in gameplay physics.
             Destroy(gameObject, 2.6f);
+        }
+
+        private static bool HasUsableMagnitude(Vector3 value, float minSquaredMagnitude)
+        {
+            float squaredMagnitude = value.sqrMagnitude;
+            return squaredMagnitude > minSquaredMagnitude && squaredMagnitude < float.PositiveInfinity;
         }
 
         private void BreakGlass(Vector3 direction)

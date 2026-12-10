@@ -4,6 +4,15 @@ using HowToVibeCoder.Player;
 
 namespace HowToVibeCoder.Entities
 {
+    internal static class Floor1ProjectileBounds
+    {
+        // Floor1_Layout's 76 m square and ceiling, plus the ground hall below the atrium.
+        private const float HalfWidth = 38f, GroundHallY = -3.8f, CeilingY = 11.2f;
+        internal static bool Contains(Vector3 point) =>
+            Mathf.Abs(point.x) <= HalfWidth && Mathf.Abs(point.z) <= HalfWidth &&
+            point.y >= GroundHallY && point.y <= CeilingY;
+    }
+
     // One reusable, depth-tested world-space warning per attacker. No hitboxes or timers here:
     // the attack state supplies its own origin, locked direction and remaining wind-up.
     internal sealed class AttackWindupCue
@@ -158,8 +167,10 @@ namespace HowToVibeCoder.Entities
 
         public static GameObject Impact(Vector3 pos, Vector3 outward)
         {
+            if (!float.IsFinite(pos.sqrMagnitude)) return null;
+            outward = outward.normalized;
             var go = new GameObject("Ordnance airburst");
-            go.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(outward));
+            go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(outward.sqrMagnitude > 0f ? outward : Vector3.up));
             Layer(go.transform,"Rolling smoke",0,new Color(.39f,.32f,.29f,.9f),1.15f,.55f,2.6f,0,23,3,80);
             Layer(go.transform,"Hot fragments",1,new Color(1,.32f,.045f),.56f,.073f,9,0,68,.14f,78);
             Layer(go.transform,"Ignition",1,new Color(1,.58f,.19f),.19f,1.4f,.3f,0,3,1.4f,40);
@@ -198,8 +209,8 @@ namespace HowToVibeCoder.Entities
             drone.laser.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             drone.laser.receiveShadows = false;
             drone.laser.useWorldSpace = true;
-            drone.Track(aim, Mathf.Infinity);
-            drone.UpdateSight(Mathf.Min(HunterPulse.Range, Vector3.Distance(drone.Muzzle, aim)));
+            bool aimed = drone.Track(aim, Mathf.Infinity);
+            drone.UpdateSight(aimed ? Mathf.Min(HunterPulse.Range, Vector3.Distance(drone.Muzzle, aim)) : 0f);
             return drone;
         }
 
@@ -222,12 +233,15 @@ namespace HowToVibeCoder.Entities
             laser.SetPosition(1, end);
         }
 
-        void Track(Vector3 aim, float maxTravel)
+        bool Track(Vector3 aim, float maxTravel)
         {
             float arc=age*.74f+phase;
             Vector3 perch=owner.transform.position+new Vector3(1.85f*Mathf.Cos(arc),2.05f+.34f*Mathf.Sin(arc*2+.3f),-1+.73f*Mathf.Sin(arc));
             transform.position = Vector3.MoveTowards(transform.position, perch, maxTravel);
-            transform.LookAt(aim);
+            Vector3 direction = (aim - transform.position).normalized;
+            if (!(direction.sqrMagnitude > 0f)) return false;
+            transform.rotation = Quaternion.LookRotation(direction);
+            return true;
         }
         void Update()
         {
@@ -242,7 +256,13 @@ namespace HowToVibeCoder.Entities
             {
                 age += Time.deltaTime;
                 var aim = player.transform.position + Vector3.up + Vector3.right * Mathf.Sin(age * 3 + phase) * Mathf.Clamp01(cooldown - .2f);
-                Track(aim, 6f * Time.deltaTime);
+                if (!Track(aim, 6f * Time.deltaTime))
+                {
+                    // No firing lane yet. Allow the full warning when a target is reacquired.
+                    cooldown = Mathf.Max(cooldown, LockWarningSeconds);
+                    UpdateSight(0f);
+                    return;
+                }
                 if (cooldown <= LockWarningSeconds)
                 {
                     // Hover through release: moving the muzzle would sweep the advertised dodge lane.
@@ -272,6 +292,8 @@ namespace HowToVibeCoder.Entities
         internal const float Range = Speed * Lifetime;
         float age;
         public static void Fire(Vector3 pos,Vector3 dir){
+            dir = dir.normalized;
+            if (!Floor1ProjectileBounds.Contains(pos) || !(dir.sqrMagnitude > 0f)) return;
             var go=new GameObject("Hunter plasma bolt");
             go.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(dir));
             var line=go.AddComponent<LineRenderer>();
@@ -287,12 +309,16 @@ namespace HowToVibeCoder.Entities
             float flightTime = Mathf.Min(Time.deltaTime, Lifetime - age);
             float step = Speed * flightTime;
             age += flightTime;
-            if(Physics.Raycast(transform.position,transform.forward,out var hit,step,~0,QueryTriggerInteraction.Ignore)){
-                hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(20,transform.position);
+            Vector3 position = transform.position;
+            if (!Floor1ProjectileBounds.Contains(position)) { Destroy(gameObject); return; }
+            if(Physics.Raycast(position,transform.forward,out var hit,step,~0,QueryTriggerInteraction.Ignore)){
+                if (Floor1ProjectileBounds.Contains(hit.point))
+                    hit.collider.GetComponentInParent<PlayerFPSController>()?.TakeDamage(20,position);
                 Destroy(gameObject);return;
             }
-            transform.position+=transform.forward*step;
-            if(age>=Lifetime)Destroy(gameObject);
+            Vector3 next = position + transform.forward * step;
+            if (age >= Lifetime || !Floor1ProjectileBounds.Contains(next)) { Destroy(gameObject); return; }
+            transform.position = next;
         }
     }
 }
