@@ -885,8 +885,7 @@ namespace HowToVibeCoder.VFX
                 heavy ? 6.8f : 4.4f,
                 heavy ? 0.085f : 0.050f);
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, heavy ? 0.92f : 0.68f);
+            ParticleBurstLifetime.Play(root);
         }
 
         /// <summary>
@@ -1194,8 +1193,7 @@ namespace HowToVibeCoder.VFX
                 SpawnScorchDecal(new Vector3(worldPos.x, 0.02f, worldPos.z), Vector3.up, 1.15f * s, 14f);
             }
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, 2.8f);
+            ParticleBurstLifetime.Play(root);
         }
 
         /// <summary>
@@ -1425,8 +1423,7 @@ namespace HowToVibeCoder.VFX
                     0.08f);
             }
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, 0.85f);
+            ParticleBurstLifetime.Play(root);
         }
 
         private void SpawnInteractionGlints(Vector3 position, Color tint, int count)
@@ -1434,6 +1431,7 @@ namespace HowToVibeCoder.VFX
             var ps = CreateParticleChild(transform, "InteractionGlints", _tintedGlowMat);
             ps.transform.SetPositionAndRotation(position, Quaternion.FromToRotation(Vector3.forward, Vector3.up));
             var main = ps.main;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.loop = false;
             main.duration = 0.15f;
             main.maxParticles = count;
@@ -1455,8 +1453,8 @@ namespace HowToVibeCoder.VFX
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+            if (Application.isPlaying) main.stopAction = ParticleSystemStopAction.Destroy;
             ps.Play(false);
-            SafeDestroy(ps.gameObject, 0.70f);
         }
 
         /// <summary>
@@ -1534,8 +1532,7 @@ namespace HowToVibeCoder.VFX
             cs.angle = 58f;
             cs.radius = 0.03f;
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, 0.70f);
+            ParticleBurstLifetime.Play(root);
         }
 
         /// <summary>
@@ -1611,8 +1608,7 @@ namespace HowToVibeCoder.VFX
             ds.radius = 0.22f;
             if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            SafeDestroy(root, 1.55f);
+            ParticleBurstLifetime.Play(root);
         }
 
         private static Color SanitizeImpactTint(Color raw)
@@ -1722,8 +1718,7 @@ namespace HowToVibeCoder.VFX
             ds.radius = 0.10f;
             if (_hasSmokeWispAtlas) ConfigureGrid4x4Flipbook(dust, cycles: 1f, randomStartOffset: true);
 
-            foreach (var system in root.GetComponentsInChildren<ParticleSystem>()) system.Play(false);
-            Destroy(root, 0.45f);
+            ParticleBurstLifetime.Play(root);
         }
 
         /// <summary>
@@ -1796,12 +1791,10 @@ namespace HowToVibeCoder.VFX
         {
             EnsureInitialized();
             Vector3 dir = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
-            var root = new GameObject("WaterCoolerSplash_VFX");
-            root.transform.position = worldPos;
-            root.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
-
-            var ps = CreateParticleChild(root.transform, "WaterDroplets", _smokeWispMat);
+            var ps = CreateParticleChild(null, "WaterCoolerSplash_VFX", _smokeWispMat);
+            ps.transform.SetPositionAndRotation(worldPos, Quaternion.LookRotation(dir, Vector3.up));
             var main = ps.main;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.duration = 0.65f;
             main.loop = false;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.62f);
@@ -1830,8 +1823,8 @@ namespace HowToVibeCoder.VFX
                 new[] { new GradientAlphaKey(0.85f, 0f), new GradientAlphaKey(0.65f, 0.55f), new GradientAlphaKey(0f, 1f) });
             colOver.color = new ParticleSystem.MinMaxGradient(grad);
 
+            if (Application.isPlaying) main.stopAction = ParticleSystemStopAction.Destroy;
             ps.Play(false);
-            SafeDestroy(root, 1.1f);
         }
 
         /// <summary>
@@ -1897,6 +1890,33 @@ namespace HowToVibeCoder.VFX
             rend.shadowCastingMode = ShadowCastingMode.Off;
             rend.receiveShadows = false;
             return ps;
+        }
+    }
+
+    // A burst can contain delayed emissions and several particle tails of different lengths.
+    internal sealed class ParticleBurstLifetime : MonoBehaviour
+    {
+        private ParticleSystem[] _systems;
+
+        internal static void Play(GameObject root)
+        {
+            var systems = root.GetComponentsInChildren<ParticleSystem>();
+            foreach (var system in systems)
+            {
+                var main = system.main;
+                main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+                system.Play(false);
+            }
+            if (Application.isPlaying) root.AddComponent<ParticleBurstLifetime>()._systems = systems;
+        }
+
+        private void LateUpdate()
+        {
+            foreach (var system in _systems)
+            {
+                if (system != null && system.IsAlive(false)) return;
+            }
+            Destroy(gameObject);
         }
     }
 
@@ -2218,6 +2238,7 @@ namespace HowToVibeCoder.VFX
 
     public sealed class MuzzleFlashFinsEffect : MonoBehaviour
     {
+        private Mesh _axialMesh;
         private Transform _finH;
         private Transform _finV;
         private float _length;
@@ -2231,10 +2252,17 @@ namespace HowToVibeCoder.VFX
             _width = width;
             _duration = Mathf.Max(0.035f, duration);
 
-            Mesh quad = CreateAxialQuadMesh();
-            _finH = CreateFinQuad("MuzzleAxialJet_H", quad, coreMat, Quaternion.identity);
-            _finV = CreateFinQuad("MuzzleAxialJet_V", quad, outerMat ?? coreMat, Quaternion.Euler(0f, 0f, 90f));
+            _axialMesh = CreateAxialQuadMesh();
+            _finH = CreateFinQuad("MuzzleAxialJet_H", _axialMesh, coreMat, Quaternion.identity);
+            _finV = CreateFinQuad("MuzzleAxialJet_V", _axialMesh, outerMat ?? coreMat, Quaternion.Euler(0f, 0f, 90f));
             UpdateFins(0.18f);
+        }
+
+        private void OnDestroy()
+        {
+            if (_axialMesh == null) return;
+            if (Application.isPlaying) Destroy(_axialMesh);
+            else DestroyImmediate(_axialMesh);
         }
 
         private static Mesh CreateAxialQuadMesh()
