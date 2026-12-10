@@ -664,6 +664,18 @@ namespace HowToVibeCoder.VFX
             return vfx;
         }
 
+        // The hand tool needs a millimetre-scale fork, not a world arc with a flash and point light.
+        internal static SolderArcSpark CreateSolderContactArc(Transform tip, Material sparkMaterial)
+        {
+            var go = new GameObject("SolderContactArc");
+            go.SetActive(false);
+            go.layer = tip.gameObject.layer;
+            go.transform.SetParent(tip, false);
+            var arc = go.AddComponent<SolderArcSpark>();
+            arc.Initialize(sparkMaterial);
+            return arc;
+        }
+
         public static VolumetricLightningVFX AttachContinuousArc(
             Transform parent,
             Vector3 localStart,
@@ -886,6 +898,76 @@ namespace HowToVibeCoder.VFX
             col.color = new ParticleSystem.MinMaxGradient(g);
 
             ps.Play(false);
+        }
+    }
+
+    [DefaultExecutionOrder(1001)] // Read the final first-person wall-avoidance pose.
+    internal sealed class SolderArcSpark : MonoBehaviour
+    {
+        private Camera _view;
+        private LineRenderer _spine, _fork;
+        private float _started;
+
+        internal void Initialize(Material material)
+        {
+            _view = GetComponentInParent<Camera>(true);
+            Vector3 joint = new Vector3(.012f, .004f, 0f);
+            _spine = MakeFilament(gameObject, material, .0024f, new[] {
+                Vector3.zero, joint, new Vector3(.019f, .001f, 0f), new Vector3(.034f, .009f, 0f)
+            });
+            var fork = new GameObject("Fork");
+            fork.layer = gameObject.layer;
+            fork.transform.SetParent(transform, false);
+            _fork = MakeFilament(fork, material, .0016f, new[] {
+                joint, new Vector3(.017f, -.004f, 0f), new Vector3(.026f, -.008f, 0f)
+            });
+            // The particle streak has transparent ends; keep the two filaments joined at the kink.
+            var maps = new MaterialPropertyBlock();
+            maps.SetTexture("_BaseMap", Texture2D.whiteTexture);
+            maps.SetTexture("_MainTex", Texture2D.whiteTexture);
+            _spine.SetPropertyBlock(maps);
+            _fork.SetPropertyBlock(maps);
+        }
+
+        private static LineRenderer MakeFilament(GameObject node, Material material, float width, Vector3[] points)
+        {
+            var line = node.AddComponent<LineRenderer>();
+            line.sharedMaterial = material;
+            line.useWorldSpace = false;
+            line.positionCount = points.Length;
+            line.SetPositions(points);
+            line.startWidth = width;
+            line.endWidth = width * .18f;
+            line.startColor = new Color(1f, .94f, .76f);
+            line.endColor = new Color(1f, .46f, .16f, .75f);
+            line.shadowCastingMode = ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            return line;
+        }
+
+        private void OnEnable() => _started = Time.time;
+
+        internal static bool ClearsReticle(Vector3 tip, float extent)
+        {
+            float radius = .045f * tip.z + extent;
+            return tip.z > 0f && tip.x * tip.x + tip.y * tip.y > radius * radius;
+        }
+
+        private void LateUpdate()
+        {
+            float pulse = (Time.time - _started) * 8f;
+            Vector3 tip = _view ? _view.transform.InverseTransformPoint(transform.position) : Vector3.zero;
+            // Reserve a cone around the sight even when wall avoidance swings the tool inward.
+            bool visible = ClearsReticle(tip, .002f) && pulse % 1f < .40f;
+            _spine.enabled = _fork.enabled = visible;
+            if (!visible) return;
+
+            var view = _view.transform;
+            Vector3 outward = (view.right * tip.x + view.up * tip.y).normalized;
+            Quaternion facing = Quaternion.LookRotation(view.forward, Vector3.Cross(view.forward, outward));
+            float beat = Mathf.Floor(pulse);
+            transform.rotation = facing * Quaternion.Euler(0f, 0f, 28f * Mathf.Sin(beat * 2.4f));
+            transform.localScale = Vector3.one * (.91f + .19f * Mathf.Cos(beat * 1.7f));
         }
     }
 

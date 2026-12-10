@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using HowToVibeCoder.Core;
@@ -5,13 +6,26 @@ using HowToVibeCoder.VFX;
 
 namespace HowToVibeCoder.Player
 {
-    // Rosin wisps while heating; tiny incandescent flecks only on confirmed contact.
+    // Effects originate on the copper chisel, never at the camera's aim point.
+    [DefaultExecutionOrder(1001)] // Check reticle clearance after viewmodel wall avoidance.
     public sealed class SolderContactVFX : MonoBehaviour
     {
         ParticleSystem _smoke;
         ParticleSystem _sparks;
         Material _material;
         Material _sparkMaterial;
+        Material _copperFallback;
+        SolderArcSpark _contactArc;
+        Camera _view;
+        ParticleSystemRenderer _sparkRenderer;
+        readonly List<(MeshRenderer renderer, int slot, bool bead, Material original)> _tipSlots = new();
+        MaterialPropertyBlock _tipBlock;
+        static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly Color Cherry = new Color(.82f, .022f, .009f);
+        static readonly Color HotCopper = new Color(2.4f, .38f, .045f);
+        static readonly Color HotBead = new Color(4.0f, 2.15f, 1.05f);
+        float _heat, _nextEmber;
+        bool _heating;
         Texture2D _ownedSmokeTexture;
         Texture2D _ownedSparkTexture;
         public bool Emitting { get; private set; }
@@ -19,6 +33,10 @@ namespace HowToVibeCoder.Player
 
         void Awake()
         {
+            _tipBlock = new MaterialPropertyBlock();
+            _view = GetComponentInParent<Camera>(true);
+            BindTip();
+            SetTipHeat(0f);
             var particleShader = RuntimeModelLoader.UrpParticleShader;
             if (!particleShader) return;
             CreateContactSparks();
@@ -55,6 +73,56 @@ namespace HowToVibeCoder.Player
             renderer.renderMode = ParticleSystemRenderMode.Billboard; renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
         }
 
+        void BindTip()
+        {
+            // The procedural fallback puts its bead under this anchor; the GLB is its parent.
+            var root = GetComponentInChildren<MeshFilter>(true) ? transform : transform.parent;
+            if (!root) return;
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.TryGetComponent(out MeshRenderer renderer) || !filter.sharedMesh) continue;
+                var mesh = filter.sharedMesh;
+                var tip = filter.transform.InverseTransformPoint(transform.position);
+                var materials = renderer.sharedMaterials;
+                bool replaced = false;
+                for (int i = 0; i < Mathf.Min(materials.Length, mesh.subMeshCount); i++)
+                {
+                    var mat = materials[i];
+                    if (!mat) continue;
+                    // The viewmodel normally assigns one emissive material to both submeshes.
+                    // Resolve by physical distance: bead touches the anchor, chisel ends 13 mm back.
+                    var nearest = filter.transform.TransformPoint(mesh.GetSubMesh(i).bounds.ClosestPoint(tip));
+                    float distance = transform.InverseTransformPoint(nearest).magnitude;
+                    if (distance > .017f) continue;
+                    Material original = null;
+                    if (!mat.HasProperty(EmissionColor) || !mat.IsKeywordEnabled("_EMISSION"))
+                    {
+                        if (mat.name != "Forged copper" && mat.name != "POS-61") continue;
+                        if (!_copperFallback)
+                            _copperFallback = RuntimeModelLoader.CreateUrpLitMaterial(new Color(.82f, .28f, .105f), .68f, .4f, Cherry);
+                        if (!_copperFallback) continue;
+                        original = mat;
+                        materials[i] = _copperFallback;
+                        replaced = true;
+                    }
+                    _tipSlots.Add((renderer, i, distance < .003f, original));
+                }
+                if (replaced) renderer.sharedMaterials = materials;
+            }
+        }
+
+        void SetTipHeat(float heat)
+        {
+            _heat = heat;
+            foreach (var part in _tipSlots)
+            {
+                if (!part.renderer) continue;
+                part.renderer.GetPropertyBlock(_tipBlock, part.slot);
+                _tipBlock.SetColor(EmissionColor, Color.Lerp(Cherry, part.bead ? HotBead : HotCopper, heat));
+                part.renderer.SetPropertyBlock(_tipBlock, part.slot);
+            }
+        }
+
         void CreateContactSparks()
         {
             var texture = CombatJuiceVFX.LoadVfxTexture("vfx_spark_streak.png", out bool ownsTexture);
@@ -70,18 +138,18 @@ namespace HowToVibeCoder.Player
             main.playOnAwake = false;
             main.loop = true;
             main.maxParticles = 12;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
             main.scalingMode = ParticleSystemScalingMode.Shape;
             main.startLifetime = new ParticleSystem.MinMaxCurve(.08f, .16f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(.28f, .65f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(.12f, .28f);
             main.startSize = new ParticleSystem.MinMaxCurve(.007f, .014f);
-            main.gravityModifier = .22f;
+            main.gravityModifier = .025f;
 
             var shape = _sparks.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = .001f;
             var emission = _sparks.emission;
-            emission.rateOverTime = 12f;
+            emission.rateOverTime = 0f;
             var color = _sparks.colorOverLifetime;
             var cooling = new Gradient();
             cooling.SetKeys(new[] { new GradientColorKey(new Color(1f, .83f, .53f), 0f),
@@ -90,46 +158,93 @@ namespace HowToVibeCoder.Player
             color.enabled = true;
             color.color = cooling;
 
-            _sparkMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(Color.white);
+            _sparkMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(2.4f, 1.9f, 1.4f));
             _sparkMaterial.name = "Solder_ContactSparks";
             if (_sparkMaterial.HasProperty("_BaseMap")) _sparkMaterial.SetTexture("_BaseMap", texture);
             if (_sparkMaterial.HasProperty("_MainTex")) _sparkMaterial.SetTexture("_MainTex", texture);
-            var renderer = _sparks.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = _sparkMaterial;
-            renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.lengthScale = 1.4f;
-            renderer.velocityScale = .025f;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            _sparkRenderer = _sparks.GetComponent<ParticleSystemRenderer>();
+            _sparkRenderer.sharedMaterial = _sparkMaterial;
+            _sparkRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            _sparkRenderer.lengthScale = 1.4f;
+            _sparkRenderer.velocityScale = .025f;
+            _sparkRenderer.maxParticleSize = .015f;
+            _sparkRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            _sparkRenderer.receiveShadows = false;
+            _contactArc = VolumetricLightningVFX.CreateSolderContactArc(transform, _sparkMaterial);
         }
 
         void Set(string property, float value) { if (_material.HasProperty(property)) _material.SetFloat(property, value); }
+        void SetContact(bool striking)
+        {
+            if (!_contactArc || _contactArc.gameObject.activeSelf == striking) return;
+            _contactArc.gameObject.SetActive(striking);
+            var emission = _sparks.emission;
+            emission.rateOverTime = striking ? 12f : 0f;
+            if (striking) _sparks.Emit(3);
+        }
+
         public void SetHeating(bool heating, bool contact)
         {
             if (!isActiveAndEnabled) return;
-            if (_sparks && heating && contact && !_sparks.isEmitting)
+            float heat = Mathf.MoveTowards(_heat, heating ? 1f : 0f, Time.deltaTime * (heating ? 3.8f : 2f));
+            if (_heat != heat) SetTipHeat(heat);
+            if (_sparks && heating != _heating)
             {
-                _sparks.Play(false);
-                _sparks.Emit(3);
+                if (heating) _sparks.Play(false);
+                else _sparks.Stop(false, ParticleSystemStopBehavior.StopEmitting);
             }
-            else if (_sparks && (!heating || !contact) && _sparks.isEmitting)
+            _heating = heating;
+            SetContact(heating && contact);
+            if (_sparks && heating && Time.time >= _nextEmber)
             {
-                _sparks.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                // Slow, rising flecks use the same cooled streak texture as the fast contact sparks.
+                var ember = new ParticleSystem.EmitParams {
+                    velocity = new Vector3(Random.Range(.018f, .038f), Random.Range(.072f, .105f), 0f),
+                    startLifetime = Random.Range(.28f, .42f),
+                    startSize = Random.Range(.005f, .009f),
+                    startColor = new Color(1f, .56f, .23f)
+                };
+                _sparks.Emit(ember, 1);
+                _nextEmber = Time.time + Random.Range(.16f, .27f);
             }
             Emitting = heating && _smoke;
             if (!_smoke) return;
-            var emission = _smoke.emission; emission.rateOverTime = heating ? (contact ? 16f : 7f) : 0f;
+            var emission = _smoke.emission; emission.rateOverTime = heating ? (contact ? 9f : 4f) : 0f;
             if (heating && !_smoke.isEmitting) _smoke.Play(false);
             else if (!heating && _smoke.isEmitting) _smoke.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
+        void LateUpdate()
+        {
+            if (!_view || !_sparkRenderer || !_sparks.IsAlive(false)) return;
+            var tip = _view.transform.InverseTransformPoint(transform.position);
+            // Include the maximum travel of a live fleck, not just its emission point.
+            _sparkRenderer.enabled = SolderArcSpark.ClearsReticle(tip, .07f);
+        }
+
         void OnDisable()
         {
             Emitting = false;
+            _heating = false;
+            _nextEmber = 0f;
+            if (_heat != 0f) SetTipHeat(0f);
+            SetContact(false);
             if (_smoke) _smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (_sparks) _sparks.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
         void OnDestroy()
         {
+            foreach (var part in _tipSlots)
+            {
+                if (!part.renderer) continue;
+                part.renderer.SetPropertyBlock(null, part.slot);
+                if (!part.original) continue;
+                var materials = part.renderer.sharedMaterials;
+                if (materials[part.slot] != _copperFallback) continue;
+                materials[part.slot] = part.original;
+                part.renderer.sharedMaterials = materials;
+            }
+            if (_copperFallback) Destroy(_copperFallback);
+            if (_contactArc) Destroy(_contactArc.gameObject);
             if (_smoke) Destroy(_smoke.gameObject);
             if (_sparks) Destroy(_sparks.gameObject);
             if (_material) Destroy(_material);
