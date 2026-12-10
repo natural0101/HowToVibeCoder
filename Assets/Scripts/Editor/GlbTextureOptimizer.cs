@@ -25,6 +25,9 @@ namespace HowToVibeCoder.Editor
     {
         private const string ModelsRoot = "Assets/Models";
         private const string CompressedTexturesRoot = "Assets/Models/_CompressedTextures";
+        private const int OfficeAnisoLevel = 8;
+        private const int GltfLinear = 9729;
+        private const int GltfLinearMipmapLinear = 9987;
         private const uint GlbMagic = 0x46546C67;       // "glTF"
         private const uint ChunkTypeJson = 0x4E4F534A;  // "JSON"
         private const uint ChunkTypeBin = 0x004E4942;   // "BIN\0"
@@ -130,6 +133,7 @@ namespace HowToVibeCoder.Editor
             int totalEmbeddedImages = 0;
 
             var safePaths = new List<string>(glbAssetPaths.Length);
+            var texturedOfficeModels = new List<string>();
             var plans = new List<GlbTexturePlan>(glbAssetPaths.Length);
             var desiredRolesByPath = new Dictionary<string, TextureRole>(StringComparer.OrdinalIgnoreCase);
             int newlyWrittenAssets = 0;
@@ -159,6 +163,7 @@ namespace HowToVibeCoder.Editor
                 }
 
                 safePaths.Add(glbPath);
+                if (IsOfficeModel(glbPath) && GetList(rootDict, "textures")?.Count > 0) texturedOfficeModels.Add(glbPath);
                 beforeTotalVramBytes += MeasureGlbSubAssetTextureBytes(glbPath, out int subTexCount);
                 beforeUncompressedTexCount += subTexCount;
                 foreach (var image in plan.Images)
@@ -202,6 +207,7 @@ namespace HowToVibeCoder.Editor
 
             if (plans.Count == 0)
             {
+                ApplyOfficeTextureFiltering(texturedOfficeModels);
                 VerifyAllGlbMaterials(safePaths, beforeTotalVramBytes);
                 return;
             }
@@ -273,7 +279,70 @@ namespace HowToVibeCoder.Editor
             }
 
             // 4. Verify every GLB's materials reference external compressed Texture2D assets (NOT uncompressed RGBA32!).
+            ApplyOfficeTextureFiltering(texturedOfficeModels);
             VerifyAllGlbMaterials(safePaths, beforeTotalVramBytes);
+        }
+
+        private static bool IsOfficeModel(string path)
+        {
+            if (path.StartsWith(ModelsRoot + "/Floor1_AAA/", StringComparison.Ordinal))
+            {
+                string name = Path.GetFileName(path);
+                return !name.StartsWith("f1_char_", StringComparison.Ordinal) && !name.StartsWith("f1_head_", StringComparison.Ordinal)
+                    && !name.StartsWith("f1_acc_", StringComparison.Ordinal) && !name.StartsWith("f1_boss_", StringComparison.Ordinal);
+            }
+            return path.StartsWith(ModelsRoot + "/Environment/", StringComparison.Ordinal)
+                || path.StartsWith(ModelsRoot + "/OfficePlants/", StringComparison.Ordinal)
+                || path.StartsWith(ModelsRoot + "/Floor2_Taxelle/", StringComparison.Ordinal)
+                || path.StartsWith(ModelsRoot + "/Upper_CAD/", StringComparison.Ordinal)
+                || (path.StartsWith(ModelsRoot + "/Floor", StringComparison.Ordinal) && path.Contains("_CAD/")
+                    && !path.Contains("/Combat/"));
+        }
+
+        private static void ApplyOfficeTextureFiltering(List<string> officeModels)
+        {
+            // Check dependencies after remapping: most office GLBs already use shared external images.
+            if (officeModels.Count == 0) return;
+            string[] paths = AssetDatabase.GetDependencies(officeModels.ToArray(), false);
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (string path in paths)
+                {
+                    if (!path.StartsWith("Assets/", StringComparison.Ordinal)
+                        || !(AssetImporter.GetAtPath(path) is TextureImporter importer)
+                        || importer.textureShape != TextureImporterShape.Texture2D || !importer.mipmapEnabled
+                        || importer.filterMode == FilterMode.Point) continue;
+
+                    // Sharpen color mips only; normal and roughness channels should keep their averaging filter.
+                    bool sharpen = importer.sRGBTexture && importer.mipmapFilter != TextureImporterMipFilter.KaiserFilter;
+                    if (!sharpen && importer.filterMode == FilterMode.Trilinear && importer.anisoLevel >= OfficeAnisoLevel) continue;
+                    if (sharpen) importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+                    importer.filterMode = FilterMode.Trilinear;
+                    importer.anisoLevel = Mathf.Max(OfficeAnisoLevel, importer.anisoLevel);
+                    importer.SaveAndReimport();
+                }
+
+                // glTFast reapplies its sampler to the external Texture2D. Only upgrade the default
+                // linear fallback; explicit glTF samplers and custom nearest fallbacks still win.
+                foreach (string path in officeModels)
+                {
+                    var importer = AssetImporter.GetAtPath(path);
+                    if (!importer) continue;
+                    using var settings = new SerializedObject(importer);
+                    var aniso = settings.FindProperty("importSettings.anisotropicFilterLevel");
+                    if (aniso != null && aniso.intValue < OfficeAnisoLevel) aniso.intValue = OfficeAnisoLevel;
+                    var min = settings.FindProperty("importSettings.defaultMinFilterMode");
+                    var mag = settings.FindProperty("importSettings.defaultMagFilterMode");
+                    if (min?.intValue == GltfLinear && mag?.intValue == GltfLinear)
+                        min.intValue = GltfLinearMipmapLinear;
+                    if (settings.ApplyModifiedPropertiesWithoutUndo()) importer.SaveAndReimport();
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
         }
 
         private static bool ProbeAddRemapSupport(GlbTexturePlan probePlan)
