@@ -33,26 +33,42 @@ namespace HowToVibeCoder.Editor
                 AudioListener.volume = 0f;
             }
 
-            AssetDatabase.Refresh();
-            var pbrMats = BuildOrLoad2KPbrMaterials();
-
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             if (!scene.IsValid())
                 throw new InvalidOperationException($"Failed to open {ScenePath}");
 
+            GameObject architecture = null;
+            foreach (var sceneRoot in scene.GetRootGameObjects())
+            {
+                if (sceneRoot.name == "Floor2_ArchitecturalOverhaul")
+                {
+                    Debug.LogWarning("[Floor2PbrAndDetailOverhaul] Existing architectural fitout retained; checking doorways and capturing without applying the legacy layout.", sceneRoot);
+                    Floor2ArchitecturalLevelOverhaul.WarnDoorwayObstructions(scene);
+                    CaptureVerificationShots();
+                    return;
+                }
+                if (sceneRoot.name == "Floor2_HR_Architecture")
+                    architecture = sceneRoot;
+            }
+            if (architecture == null)
+                throw new InvalidOperationException("Missing Floor2_HR_Architecture; no PBR changes applied.");
+
+            var pbrMats = BuildOrLoad2KPbrMaterials();
+
             // 1. Upgrade all flat greybox walls, ceilings, floors, carpets & frames to real 2K PBR Normal-mapped materials
-            UpgradeSceneSurfacesTo2KPbr(pbrMats);
+            UpgradeSceneSurfacesTo2KPbr(architecture, pbrMats);
 
             // 2. Remove/lift low horizontal brown beam blocking the central corridor sightline
-            ClearBlockingCorridorBeams();
+            ClearBlockingCorridorBeams(architecture);
 
             // 3. Add 3D architectural trim (baseboards, walnut acoustic slats, framed art, frosted glass strips, door handles)
             //    + furnish both empty left & right HR meeting/interview rooms with real 3D GLB furniture
-            BuildArchitecturalTrimAndSetDressing(pbrMats);
+            BuildArchitecturalTrimAndSetDressing(architecture.transform, pbrMats);
 
             // 4. Harmonize Floor 2 lighting + ACES + ReflectionProbes
             HarmonizeFloor2LightingAndProbes();
 
+            Floor2ArchitecturalLevelOverhaul.WarnDoorwayObstructions(scene);
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -64,59 +80,84 @@ namespace HowToVibeCoder.Editor
             Debug.Log("[Floor2PbrAndDetailOverhaul] COMPLETE: 2K PBR + 3D Trim + Set Dressing + 3 shots saved!");
         }
 
-        private static Dictionary<string, Material> BuildOrLoad2KPbrMaterials()
+        // Validate the entire palette before either fitout starts changing shared materials.
+        internal static Dictionary<string, (Texture2D color, Texture2D normal, Texture2D ao)> LoadPbrPalette()
         {
+            var maps = new Dictionary<string, (Texture2D, Texture2D, Texture2D)>();
+            foreach (var slot in new[] { "OfficeCeiling", "WallPlaster", "OfficeCarpet", "WalnutWood", "FloorTile", "BrushedMetal" })
+                maps.Add(slot, LoadPbrMaps(slot));
+            return maps;
+        }
+
+        private static (Texture2D color, Texture2D normal, Texture2D ao) LoadPbrMaps(string slot)
+        {
+            string prefix = $"{PbrTexRoot}/{slot}/{slot}";
+            string colorPath = prefix + "_Color.jpg";
+            string normalPath = prefix + "_NormalGL.jpg";
+            var color = AssetDatabase.LoadAssetAtPath<Texture2D>(colorPath);
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+            if (!color || !normal)
+                throw new FileNotFoundException("Missing required Floor 2 PBR texture", !color ? colorPath : normalPath);
+            if (!(AssetImporter.GetAtPath(normalPath) is TextureImporter importer) || importer.textureType != TextureImporterType.NormalMap)
+                throw new InvalidOperationException($"Expected an imported normal map at {normalPath}.");
+
+            // Only ceiling and carpet currently ship an AO map.
+            string aoPath = prefix + "_AO.jpg";
+            var ao = AssetDatabase.LoadAssetAtPath<Texture2D>(aoPath);
+            if (!ao && File.Exists(aoPath)) throw new InvalidDataException($"Cannot load occlusion texture: {aoPath}");
+            return (color, normal, ao);
+        }
+
+        internal static Material LoadOrCreateLitMaterial(string matName, Shader urpLit)
+        {
+            if (!urpLit)
+                throw new InvalidOperationException("Floor 2 materials require the Universal Render Pipeline/Lit shader.");
+            string path = $"{PbrMatRoot}/{matName}.mat";
+            var existing = AssetDatabase.LoadMainAssetAtPath(path);
+            if (existing is Material material && material.shader == urpLit)
+                return material;
+            if (existing || File.Exists(path))
+                throw new InvalidOperationException($"Cannot replace {path}: expected a URP Lit material.");
+
             if (!AssetDatabase.IsValidFolder("Assets/Materials"))
                 AssetDatabase.CreateFolder("Assets", "Materials");
             if (!AssetDatabase.IsValidFolder(PbrMatRoot))
                 AssetDatabase.CreateFolder("Assets/Materials", "PBR_2026");
 
+            var created = new Material(urpLit) { name = matName };
+            AssetDatabase.CreateAsset(created, path);
+            return created;
+        }
+
+        private static Dictionary<string, Material> BuildOrLoad2KPbrMaterials()
+        {
+            var urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (urpLit == null)
+                throw new InvalidOperationException("Floor 2 PBR materials require the Universal Render Pipeline/Lit shader.");
             var dict = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+            var maps = LoadPbrPalette();
 
             Material MakePbr(string slot, Color tint, float metallic, float smoothness, float bumpScale, Vector2 tiling)
             {
-                string colorPath = $"{PbrTexRoot}/{slot}/{slot}_Color.jpg";
-                string normalPath = $"{PbrTexRoot}/{slot}/{slot}_NormalGL.jpg";
-                string aoPath = $"{PbrTexRoot}/{slot}/{slot}_AO.jpg";
-
-                ConfigureTextureImporter(colorPath, isNormal: false);
-                ConfigureTextureImporter(normalPath, isNormal: true);
-                ConfigureTextureImporter(aoPath, isNormal: false);
-
-                var colorTex = AssetDatabase.LoadAssetAtPath<Texture2D>(colorPath);
-                var normalTex = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
-                var aoTex = AssetDatabase.LoadAssetAtPath<Texture2D>(aoPath);
-
-                string matPath = $"{PbrMatRoot}/PBR_{slot}.mat";
-                var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-                Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                if (mat == null)
-                {
-                    mat = new Material(urpLit) { name = $"PBR_{slot}" };
-                    AssetDatabase.CreateAsset(mat, matPath);
-                }
-
+                var (colorTex, normalTex, aoTex) = maps[slot];
+                var mat = LoadOrCreateLitMaterial($"PBR_{slot}", urpLit);
                 mat.SetColor("_BaseColor", tint);
                 mat.SetFloat("_Metallic", metallic);
                 mat.SetFloat("_Smoothness", smoothness);
-                if (colorTex != null)
-                {
-                    mat.SetTexture("_BaseMap", colorTex);
-                    mat.SetTextureScale("_BaseMap", tiling);
-                }
-                if (normalTex != null)
-                {
-                    mat.SetTexture("_BumpMap", normalTex);
-                    mat.SetTextureScale("_BumpMap", tiling);
-                    mat.SetFloat("_BumpScale", bumpScale);
-                    mat.EnableKeyword("_NORMALMAP");
-                }
+                mat.SetTexture("_BaseMap", colorTex);
+                mat.SetTextureScale("_BaseMap", tiling);
+                mat.SetTexture("_BumpMap", normalTex);
+                mat.SetTextureScale("_BumpMap", tiling);
+                mat.SetFloat("_BumpScale", bumpScale);
+                mat.EnableKeyword("_NORMALMAP");
+                mat.SetTexture("_OcclusionMap", aoTex);
                 if (aoTex != null)
                 {
-                    mat.SetTexture("_OcclusionMap", aoTex);
                     mat.SetTextureScale("_OcclusionMap", tiling);
                     mat.SetFloat("_OcclusionStrength", 0.72f);
+                    mat.EnableKeyword("_OCCLUSIONMAP");
                 }
+                else mat.DisableKeyword("_OCCLUSIONMAP");
                 EditorUtility.SetDirty(mat);
                 return mat;
             }
@@ -130,26 +171,14 @@ namespace HowToVibeCoder.Editor
             dict["metal"]   = MakePbr("BrushedMetal",  new Color(0.22f, 0.24f, 0.28f, 1f), 0.72f, 0.56f, 0.75f, new Vector2(2f, 2f));
 
             // Accent satin brass & warm emissive LED
-            string brassPath = $"{PbrMatRoot}/PBR_SatinBrass.mat";
-            var brass = AssetDatabase.LoadAssetAtPath<Material>(brassPath);
-            if (brass == null)
-            {
-                brass = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "PBR_SatinBrass" };
-                AssetDatabase.CreateAsset(brass, brassPath);
-            }
+            var brass = LoadOrCreateLitMaterial("PBR_SatinBrass", urpLit);
             brass.SetColor("_BaseColor", new Color(0.82f, 0.66f, 0.38f, 1f));
             brass.SetFloat("_Metallic", 0.88f);
             brass.SetFloat("_Smoothness", 0.68f);
             EditorUtility.SetDirty(brass);
             dict["brass"] = brass;
 
-            string frostedPath = $"{PbrMatRoot}/PBR_FrostedGlassBand.mat";
-            var frosted = AssetDatabase.LoadAssetAtPath<Material>(frostedPath);
-            if (frosted == null)
-            {
-                frosted = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "PBR_FrostedGlassBand" };
-                AssetDatabase.CreateAsset(frosted, frostedPath);
-            }
+            var frosted = LoadOrCreateLitMaterial("PBR_FrostedGlassBand", urpLit);
             frosted.SetFloat("_Surface", 1f);
             frosted.SetFloat("_Blend", 0f);
             frosted.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -162,47 +191,29 @@ namespace HowToVibeCoder.Editor
             EditorUtility.SetDirty(frosted);
             dict["frosted"] = frosted;
 
-            string ledPath = $"{PbrMatRoot}/PBR_WarmLedDiffuser.mat";
-            var led = AssetDatabase.LoadAssetAtPath<Material>(ledPath);
-            if (led == null)
-            {
-                led = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "PBR_WarmLedDiffuser" };
-                AssetDatabase.CreateAsset(led, ledPath);
-            }
+            var led = LoadOrCreateLitMaterial("PBR_WarmLedDiffuser", urpLit);
             led.SetColor("_BaseColor", new Color(1f, 0.96f, 0.88f, 1f));
             led.EnableKeyword("_EMISSION");
             led.SetColor("_EmissionColor", new Color(2.1f, 1.85f, 1.45f, 1f));
             EditorUtility.SetDirty(led);
             dict["led"] = led;
 
-            AssetDatabase.SaveAssets();
             return dict;
         }
 
-        private static void ConfigureTextureImporter(string path, bool isNormal)
-        {
-            if (!File.Exists(path)) return;
-            var imp = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (imp == null) return;
-            bool dirty = false;
-            var desiredType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            if (imp.textureType != desiredType) { imp.textureType = desiredType; dirty = true; }
-            if (imp.maxTextureSize != 2048) { imp.maxTextureSize = 2048; dirty = true; }
-            if (imp.anisoLevel < 8) { imp.anisoLevel = 8; dirty = true; }
-            if (imp.filterMode != FilterMode.Trilinear) { imp.filterMode = FilterMode.Trilinear; dirty = true; }
-            if (imp.wrapMode != TextureWrapMode.Repeat) { imp.wrapMode = TextureWrapMode.Repeat; dirty = true; }
-            if (dirty) imp.SaveAndReimport();
-        }
-
-        private static void UpgradeSceneSurfacesTo2KPbr(Dictionary<string, Material> pbr)
+        private static void UpgradeSceneSurfacesTo2KPbr(GameObject architecture, Dictionary<string, Material> pbr)
         {
             int upgraded = 0;
-            var renderers = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            var renderers = architecture.GetComponentsInChildren<MeshRenderer>();
             foreach (var r in renderers)
             {
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
+                if (r.sharedMaterials.Length != 1) continue;
                 var sm = r.sharedMaterial;
                 if (sm == null) continue;
+                // Authored CAD joinery, fitted rugs and PBR finishes are not greybox surfaces.
+                if ((sm.HasProperty("baseColorTexture") && sm.GetTexture("baseColorTexture")) ||
+                    (sm.HasProperty("_BaseMap") && sm.GetTexture("_BaseMap")) ||
+                    (sm.HasProperty("_MainTex") && sm.GetTexture("_MainTex"))) continue;
 
                 // Skip transparent glass, emissive lights, UI, text, and imported 3D character/furniture GLBs
                 if (sm.renderQueue >= 2900) continue;
@@ -224,19 +235,20 @@ namespace HowToVibeCoder.Editor
                 bool isFloor = !isCarpet && (nm.Contains("floor") || nm.Contains("slab") || (b.size.y < 0.45f && b.center.y < 0.25f && b.size.x > 2.5f && b.size.z > 2.5f));
                 bool isWall = nm.Contains("wall") || nm.Contains("pillar") || nm.Contains("column") || nm.Contains("partition") || mn.Contains("plaster") || mn.Contains("wall");
                 bool isFrameOrBeam = nm.Contains("mullion") || nm.Contains("frame") || nm.Contains("beam") || nm.Contains("trim") || nm.Contains("doorframe") || nm.Contains("rail");
-                bool isWood = nm.Contains("wood") || nm.Contains("slat") || nm.Contains("walnut") || nm.Contains("panel") || mn.Contains("wood") || mn.Contains("walnut");
+                bool isWood = nm.Contains("wood") || nm.Contains("slat") || nm.Contains("walnut") || nm.Contains("oak") || mn.Contains("wood") || mn.Contains("walnut");
 
                 Material target = null;
                 if (isFlatCeiling) target = pbr["ceiling"];
                 else if (isCarpet) target = pbr["carpet"];
-                else if (isFloor) target = pbr["tile"];
                 else if (isWood) target = pbr["walnut"];
+                else if (isFloor) target = pbr["tile"];
                 else if (isFrameOrBeam) target = pbr["metal"];
                 else if (isWall) target = pbr["plaster"];
 
-                if (target != null)
+                if (target != null && target != sm)
                 {
                     r.sharedMaterial = target;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
                     EditorUtility.SetDirty(r);
                     upgraded++;
                 }
@@ -244,14 +256,14 @@ namespace HowToVibeCoder.Editor
             Debug.Log($"[Floor2PbrAndDetailOverhaul] Upgraded {upgraded} architectural greybox surfaces to 2K PBR Normal-mapped materials.");
         }
 
-        private static void ClearBlockingCorridorBeams()
+        private static void ClearBlockingCorridorBeams(GameObject architecture)
         {
             int lifted = 0;
-            foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var r in architecture.GetComponentsInChildren<MeshRenderer>())
             {
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
                 Bounds b = r.bounds;
                 string nm = r.name.ToLowerInvariant();
+                if (!nm.Contains("beam") && !nm.Contains("soffit")) continue;
                 // Any low horizontal beam/soffit spanning across the central corridor camera sightline (Y = 2.0..3.45, X near 0, wide in X)
                 bool isLowCorridorBeam = b.center.y > 2.15f && b.center.y < 3.45f
                     && Mathf.Abs(b.center.x) < 3.5f
@@ -262,19 +274,62 @@ namespace HowToVibeCoder.Editor
                 {
                     // Lift flush into ceiling soffit (Y = 3.72) instead of hanging down into the player's face!
                     var pos = r.transform.position;
-                    r.transform.position = new Vector3(pos.x, pos.y + 0.85f, pos.z);
+                    r.transform.position = pos + Vector3.up * (3.72f - b.center.y);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r.transform);
                     EditorUtility.SetDirty(r.transform);
                     lifted++;
-                    Debug.Log($"[Floor2PbrAndDetailOverhaul] Lifted blocking corridor beam '{r.name}' from Y={pos.y:F2} to {pos.y + 0.85f:F2}");
+                    Debug.Log($"[Floor2PbrAndDetailOverhaul] Lifted blocking corridor beam '{r.name}' from Y={pos.y:F2} to {r.transform.position.y:F2}");
                 }
             }
             Debug.Log($"[Floor2PbrAndDetailOverhaul] Cleared {lifted} low corridor beams.");
         }
 
-        private static void BuildArchitecturalTrimAndSetDressing(Dictionary<string, Material> pbr)
+        private static void RemoveGeneratedRoots(string name)
         {
-            var old = GameObject.Find("Floor2_PBR_DetailAndSetDressing");
-            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            foreach (var sceneRoot in SceneManager.GetActiveScene().GetRootGameObjects())
+                if (sceneRoot.name == name) UnityEngine.Object.DestroyImmediate(sceneRoot);
+        }
+
+        // Partition() leaves 1.25 m either side of each portal; add 15 cm for its trim.
+        private static void CreateDoorClearStrip(Transform root, List<float> doors, string name, float x, float y, float width, float height, float start, float end, Material material)
+        {
+            int piece = 0;
+            void Segment(float left, float right)
+            {
+                if (right - left <= 0.001f) return;
+                string pieceName = piece == 0 ? name : $"{name}_{piece}";
+                piece++;
+                CreateBox(root, pieceName, new Vector3(x, y, (left + right) * 0.5f),
+                    new Vector3(width, height, right - left), material);
+            }
+            foreach (float door in doors)
+            {
+                if (door - 1.4f >= end) break;
+                Segment(start, door - 1.4f);
+                start = Mathf.Max(start, door + 1.4f);
+            }
+            Segment(start, end);
+        }
+
+        private static void BuildArchitecturalTrimAndSetDressing(Transform architecture, Dictionary<string, Material> pbr)
+        {
+            GameObject RequireModel(string path)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab) throw new FileNotFoundException("Missing Floor 2 fitout model", path);
+                return prefab;
+            }
+
+            var deskPrefab = RequireModel("Assets/Models/Floor1_AAA/f1_desk_empty.glb");
+            var chairPrefab = RequireModel("Assets/Models/Floor1_AAA/f1_ergo_chair.glb");
+            var monitorPrefab = RequireModel("Assets/Models/Floor1_AAA/f1_monitor_38.glb");
+            var sofaPrefab = RequireModel("Assets/Models/Floor1_AAA/f1_prop_lounge_sofa.glb");
+            var tablePrefab = RequireModel("Assets/Models/Floor1_AAA/f1_prop_coffee_table.glb");
+            var plantPrefab = RequireModel("Assets/Models/Environment/prop_concrete_plant.glb");
+            var boardPrefab = RequireModel("Assets/Models/Environment/prop_whiteboard.glb");
+            var cabPrefab = RequireModel("Assets/Models/Environment/prop_filing_cabinet.glb");
+
+            RemoveGeneratedRoots("Floor2_PBR_DetailAndSetDressing");
 
             var root = new GameObject("Floor2_PBR_DetailAndSetDressing").transform;
 
@@ -282,14 +337,17 @@ namespace HowToVibeCoder.Editor
             foreach (float side in new[] { -1f, 1f })
             {
                 float wx = side * 3.88f;
-                // Continuous brushed graphite baseboard & brass reveal along corridor glass bases
-                CreateBox(root, $"CorridorBaseboard_{side}", new Vector3(wx, 0.05f, 0f), new Vector3(0.05f, 0.10f, 22f), pbr["metal"]);
-                CreateBox(root, $"CorridorBrassReveal_{side}", new Vector3(wx - side * 0.032f, 0.11f, 0f), new Vector3(0.014f, 0.016f, 22f), pbr["brass"]);
+                var doors = new List<float>();
+                foreach (Transform child in architecture)
+                    if (child.gameObject.activeInHierarchy && child.name == "f2_door_portal" && Mathf.Abs(child.position.x - wx) < 0.25f)
+                        doors.Add(child.position.z);
+                doors.Sort();
 
-                // Frosted architectural privacy band strictly on solid glass panes (stopping cleanly clear of doorways!)
-                CreateBox(root, $"GlassFrostedBand_{side}_N", new Vector3(wx, 1.28f, -8.6f), new Vector3(0.025f, 0.36f, 3.0f), pbr["frosted"]);
-                CreateBox(root, $"GlassFrostedBand_{side}_C", new Vector3(wx, 1.28f,  0.2f), new Vector3(0.025f, 0.36f, 4.4f), pbr["frosted"]);
-                CreateBox(root, $"GlassFrostedBand_{side}_S", new Vector3(wx, 1.28f,  7.4f), new Vector3(0.025f, 0.36f, 3.6f), pbr["frosted"]);
+                CreateDoorClearStrip(root, doors, $"CorridorBaseboard_{side}", wx, 0.05f, 0.05f, 0.10f, -11f, 11f, pbr["metal"]);
+                CreateDoorClearStrip(root, doors, $"CorridorBrassReveal_{side}", wx - side * 0.032f, 0.11f, 0.014f, 0.016f, -11f, 11f, pbr["brass"]);
+                CreateDoorClearStrip(root, doors, $"GlassFrostedBand_{side}_N", wx, 1.28f, 0.025f, 0.36f, -10.1f, -7.1f, pbr["frosted"]);
+                CreateDoorClearStrip(root, doors, $"GlassFrostedBand_{side}_C", wx, 1.28f, 0.025f, 0.36f, -2f, 2.4f, pbr["frosted"]);
+                CreateDoorClearStrip(root, doors, $"GlassFrostedBand_{side}_S", wx, 1.28f, 0.025f, 0.36f, 5.6f, 9.2f, pbr["frosted"]);
             }
 
             // 2. Ceiling architectural linear LED housings & brushed metal baffle beams along corridor (flush at Y = 3.55, zero blocking!)
@@ -301,19 +359,9 @@ namespace HowToVibeCoder.Editor
             }
 
             // 3. Full Set Dressing of BOTH empty left (X = -7.2) & right (X = +7.2) HR meeting / interview rooms using real 3D GLB assets!
-            var deskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_desk_empty.glb");
-            var chairPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_ergo_chair.glb");
-            var monitorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_monitor_38.glb");
-            var sofaPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_prop_lounge_sofa.glb");
-            var tablePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_prop_coffee_table.glb");
-            var plantPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_concrete_plant.glb");
-            var boardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_whiteboard.glb");
-            var cabPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_filing_cabinet.glb");
-
             int spawnedProps = 0;
             void SpawnGlb(GameObject prefab, string name, Vector3 pos, float yaw, float scale = 1f)
             {
-                if (prefab == null) return;
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 if (inst == null) inst = UnityEngine.Object.Instantiate(prefab);
                 inst.name = name;
@@ -382,8 +430,7 @@ namespace HowToVibeCoder.Editor
                 EditorUtility.SetDirty(profile);
             }
 
-            var oldProbes = GameObject.Find("Floor2_PBR_LightAndProbes");
-            if (oldProbes != null) UnityEngine.Object.DestroyImmediate(oldProbes);
+            RemoveGeneratedRoots("Floor2_PBR_LightAndProbes");
             var rig = new GameObject("Floor2_PBR_LightAndProbes").transform;
 
             // Even warm-neutral 3500K room fills so side meeting rooms are warmly lit with soft SSAO contact shadows
@@ -429,51 +476,69 @@ namespace HowToVibeCoder.Editor
         public static void CaptureOnly()
         {
             if (Application.isBatchMode) { AudioListener.pause = true; AudioListener.volume = 0f; }
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Floor2ArchitecturalLevelOverhaul.WarnDoorwayObstructions(scene);
             CaptureVerificationShots();
         }
 
         private static void CaptureVerificationShots()
         {
-            // Temporarily disable realtime ReflectionProbes during batchmode Camera.Render() to avoid URP RenderGraph ZBinningJob collision
-            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
-            var prevEnabled = new bool[probes.Length];
-            for (int i = 0; i < probes.Length; i++) { prevEnabled[i] = probes[i].enabled; probes[i].enabled = false; }
-
-            string dir = "Screenshots/Overnight_Audit";
-            Directory.CreateDirectory(dir);
             var camera = Camera.main ?? UnityEngine.Object.FindFirstObjectByType<Camera>();
-            if (camera == null) return;
+            if (!camera)
+                throw new InvalidOperationException("Cannot capture Floor 2: no camera found.");
 
-            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
-            var pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-
-            void Shot(string name, Vector3 pos, Vector3 aim, float fov)
+            string dir = Path.Combine(Path.GetTempPath(), "HowToVibeCoder", "Overnight_Audit");
+            Directory.CreateDirectory(dir);
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            float fovBefore = camera.fieldOfView;
+            float aspectBefore = camera.aspect;
+            var targetBefore = camera.targetTexture;
+            var activeBefore = RenderTexture.active;
+            // Disable probes only during capture to avoid concurrent URP ZBinning jobs.
+            var probes = UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None);
+            var prevEnabled = Array.ConvertAll(probes, probe => probe.enabled);
+            RenderTexture rt = null;
+            Texture2D pixels = null;
+            try
             {
-                camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
-                camera.targetTexture = rt;
-                camera.aspect = 16f / 9f;
-                camera.fieldOfView = fov;
-                Canvas.ForceUpdateCanvases();
-                camera.Render();
-                RenderTexture.active = rt;
-                pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                pixels.Apply();
-                File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
+                foreach (var probe in probes) probe.enabled = false;
+                rt = RenderTexture.GetTemporary(1920, 1080, 24);
+                pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+
+                void Shot(string name, Vector3 pos, Vector3 aim, float fov)
+                {
+                    camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+                    camera.targetTexture = rt;
+                    camera.aspect = 16f / 9f;
+                    camera.fieldOfView = fov;
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    RenderTexture.active = rt;
+                    pixels.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(dir, name + ".png"), pixels.EncodeToPNG());
+                }
+
+                // 1. Exact same overview camera angle as user's screenshot (Before -> After!)
+                Shot("f2_pbr_overview", new Vector3(0f, 3.0f, -10f), new Vector3(0f, 1.3f, 8f), 72f);
+                // 2. Player eye-level corridor view showing 2K PBR carpet, plaster, ceiling, baseboards, frosted glass & furnished rooms
+                Shot("f2_pbr_eye_level", new Vector3(0f, 1.72f, -9.2f), new Vector3(0.4f, 1.55f, 4.0f), 66f);
+                // 3. Inside right HR interview room showing walnut slats, framed art, 3D desk/monitor/chairs & PBR floor/walls
+                Shot("f2_pbr_room_closeup", new Vector3(4.6f, 1.70f, -1.8f), new Vector3(8.2f, 1.25f, -5.2f), 66f);
             }
-
-            // 1. Exact same overview camera angle as user's screenshot (Before -> After!)
-            Shot("f2_pbr_overview", new Vector3(0f, 3.0f, -10f), new Vector3(0f, 1.3f, 8f), 72f);
-            // 2. Player eye-level corridor view showing 2K PBR carpet, plaster, ceiling, baseboards, frosted glass & furnished rooms
-            Shot("f2_pbr_eye_level", new Vector3(0f, 1.72f, -9.2f), new Vector3(0.4f, 1.55f, 4.0f), 66f);
-            // 3. Inside right HR interview room showing walnut slats, framed art, 3D desk/monitor/chairs & PBR floor/walls
-            Shot("f2_pbr_room_closeup", new Vector3(4.6f, 1.70f, -1.8f), new Vector3(8.2f, 1.25f, -5.2f), 66f);
-
-            camera.targetTexture = null;
-            RenderTexture.active = null;
-            RenderTexture.ReleaseTemporary(rt);
-            UnityEngine.Object.DestroyImmediate(pixels);
-            for (int i = 0; i < probes.Length; i++) { if (probes[i] != null) probes[i].enabled = prevEnabled[i]; }
+            finally
+            {
+                camera.transform.SetPositionAndRotation(position, rotation);
+                camera.targetTexture = targetBefore;
+                camera.aspect = aspectBefore;
+                camera.fieldOfView = fovBefore;
+                RenderTexture.active = activeBefore;
+                if (rt) RenderTexture.ReleaseTemporary(rt);
+                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
+                for (int i = 0; i < probes.Length; i++)
+                    if (probes[i]) probes[i].enabled = prevEnabled[i];
+            }
         }
 
         private static GameObject CreateBox(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)

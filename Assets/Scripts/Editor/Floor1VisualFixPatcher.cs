@@ -70,7 +70,7 @@ namespace HowToVibeCoder.Editor
             EnsureAllGlassPartitionsBreakable(scene, mats);
 
             // 9. Furnish empty South & East panoramic galleries with 2026 IT-office clusters & lounges
-            FurnishEmptyPanoramicWings(scene, mats);
+            FurnishEmptyPanoramicWings(scene);
 
             // 10. Replace haphazard flat ceiling rectangles with grid-aligned 3D LED fixtures + HVAC grilles
             UpgradeCeilingFixturesAndHvac(scene, mats);
@@ -393,11 +393,10 @@ namespace HowToVibeCoder.Editor
                 }
 
                 // Add crisp illuminated night Moscow-City towers clearly visible outside X = -10.15 at ground-hall eye level (Y = -3.8..0)
-                var oldBg = hall.transform.Find("LobbyNightCityBackdrop");
-                if (oldBg != null) UnityEngine.Object.DestroyImmediate(oldBg.gameObject);
-
                 if (mats.TryGetValue("skyline", out var skyWarm))
                 {
+                    var oldBg = hall.transform.Find("LobbyNightCityBackdrop");
+                    if (oldBg != null) UnityEngine.Object.DestroyImmediate(oldBg.gameObject);
                     var skyCool = mats.ContainsKey("skyline_cool") ? mats["skyline_cool"] : skyWarm;
                     var cityRoot = new GameObject("LobbyNightCityBackdrop").transform;
                     cityRoot.SetParent(hall.transform, false);
@@ -549,9 +548,13 @@ namespace HowToVibeCoder.Editor
                     tlRoot.position = new Vector3(-20.8f, -3.95f, 2.8f);
                     CreateBox(tlRoot, "TrafficPole", new Vector3(0f, 1.48f, 0f), new Vector3(0.11f, 2.96f, 0.11f), darkSoffit, false);
                     CreateBox(tlRoot, "TrafficHousing", new Vector3(0f, 2.55f, 0f), new Vector3(0.28f, 0.72f, 0.28f), darkSoffit, false);
-                    var tlGreenMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(60, 255, 140, 255), 0.1f, 0.6f, new Color(0.25f, 2.4f, 0.85f));
-                    tlGreenMat.name = "TrafficLightGreenHDR";
-                    AssetDatabase.CreateAsset(tlGreenMat, $"{MaterialsDir}/TrafficLightGreenHDR.mat");
+                    var tlGreenMat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/TrafficLightGreenHDR.mat");
+                    if (tlGreenMat == null)
+                    {
+                        tlGreenMat = RuntimeModelLoader.CreateUrpLitMaterial(new Color32(60, 255, 140, 255), 0.1f, 0.6f, new Color(0.25f, 2.4f, 0.85f));
+                        tlGreenMat.name = "TrafficLightGreenHDR";
+                        AssetDatabase.CreateAsset(tlGreenMat, $"{MaterialsDir}/TrafficLightGreenHDR.mat");
+                    }
                     CreateBox(tlRoot, "TrafficLensGreen", new Vector3(0.15f, 2.34f, 0f), new Vector3(0.05f, 0.16f, 0.16f), tlGreenMat, false);
                     CreateBox(tlRoot, "TrafficLensAmber", new Vector3(0.15f, 2.55f, 0f), new Vector3(0.05f, 0.14f, 0.14f), warmBollardGlow, false);
 
@@ -589,6 +592,10 @@ namespace HowToVibeCoder.Editor
                     // Subtle cool-warm twilight fill (NOT blowing out the wet granite into flat gray!)
                     CreateLight(cityRoot, "LobbyStreetLampGlow", new Vector3(-16.5f, -0.8f, -1.5f), new Color(1.0f, 0.84f, 0.62f), 2.2f, 14f);
                     CreateLight(cityRoot, "LobbyAvenueCoolRim", new Vector3(-26.0f, 0.5f, 2.0f), new Color(0.55f, 0.78f, 1.0f), 2.6f, 20f);
+                }
+                else
+                {
+                    Debug.LogWarning("[Floor1VisualFixPatcher] MoscowCitySkyline material missing; night backdrop left unchanged.", hall);
                 }
             }
 
@@ -710,7 +717,8 @@ namespace HowToVibeCoder.Editor
                 var tube = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 tube.name = name;
                 tube.transform.SetParent(root, false);
-                tube.transform.SetPositionAndRotation((a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, b - a));
+                tube.transform.localPosition = (a + b) * 0.5f;
+                tube.transform.localRotation = Quaternion.FromToRotation(Vector3.up, b - a);
                 tube.transform.localScale = new Vector3(diameter, Vector3.Distance(a, b) * 0.5f, diameter);
                 tube.GetComponent<Renderer>().sharedMaterial = material;
                 UnityEngine.Object.DestroyImmediate(tube.GetComponent<Collider>());
@@ -1347,13 +1355,31 @@ namespace HowToVibeCoder.Editor
         // =========================================================================
         // 9. FURNISH EMPTY SOUTH & EAST PANORAMIC WINGS (KEEP >= 2.5M WALKWAY)
         // =========================================================================
-        private static void FurnishEmptyPanoramicWings(Scene scene, Dictionary<string, Material> mats)
+        private static void FurnishEmptyPanoramicWings(Scene scene)
         {
-            var oldFitout = GameObject.Find("Floor1_PanoramicWingFitout");
-            if (oldFitout != null) UnityEngine.Object.DestroyImmediate(oldFitout);
+            const string fitoutName = "Floor1_PanoramicWingFitout";
+            var oldRoots = scene.GetRootGameObjects();
+            var replacement = new GameObject(fitoutName);
+            int spawned;
+            try
+            {
+                spawned = PopulatePanoramicWings(replacement.transform);
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(replacement);
+                throw;
+            }
 
-            var root = new GameObject("Floor1_PanoramicWingFitout").transform;
+            foreach (var oldRoot in oldRoots)
+                if (oldRoot.name == fitoutName)
+                    UnityEngine.Object.DestroyImmediate(oldRoot);
 
+            Debug.Log($"[Floor1VisualFixPatcher] 9. Furnished South & East panoramic wings with {spawned} props.");
+        }
+
+        private static int PopulatePanoramicWings(Transform root)
+        {
             var deskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_workstation_full.glb");
             var chairPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Environment/prop_office_chair.glb");
             var sofaPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/f1_prop_lounge_sofa.glb")
@@ -1367,7 +1393,8 @@ namespace HowToVibeCoder.Editor
 
             void Place(GameObject prefab, string name, Vector3 pos, float yaw, bool addCollider = true)
             {
-                if (prefab == null) return;
+                if (prefab == null)
+                    throw new InvalidOperationException($"[Floor1VisualFixPatcher] Missing prefab for {name}; existing gallery fitout retained.");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
                 if (go == null) go = UnityEngine.Object.Instantiate(prefab, root);
                 go.name = name;
@@ -1441,7 +1468,7 @@ namespace HowToVibeCoder.Editor
             }
             Place(coolerPrefab, "EastGallery_WaterCooler", new Vector3(35.8f, 0f, 5.5f), -90f);
 
-            Debug.Log($"[Floor1VisualFixPatcher] 9. Furnished empty South & East panoramic wings with {spawned} modern 2026 IT-office props.");
+            return spawned;
         }
 
         // =========================================================================
