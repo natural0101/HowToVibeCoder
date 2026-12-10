@@ -14,6 +14,7 @@ namespace HowToVibeCoder.Floor3
         private float _cooldown;
         private Quaternion _closedRotation;
         private float _handleAngle, _ventStroke;
+        private bool _encounterVent;
         private bool _hiddenForFuse;
         private void Awake()
         {
@@ -22,6 +23,8 @@ namespace HowToVibeCoder.Floor3
         private void Start() => RefreshConsumedState();
         private void Update()
         {
+            if (_encounterVent && Floor3Director.Instance && !Floor3Director.Instance.BossActive)
+                RefreshConsumedState();
             _cooldown = Mathf.Max(0, _cooldown - Time.deltaTime);
             if (!ValveHandle || !Floor3Director.Instance) return;
             _ventStroke = Mathf.MoveTowards(_ventStroke, 0f, Time.deltaTime * 2.5f);
@@ -149,7 +152,8 @@ namespace HowToVibeCoder.Floor3
             var director = Floor3Director.Instance;
             if (!director || _cooldown > 0 || (uint)Index >= 3u) return;
             if (!director.BossActive && !director.RegisterCooling(Index)) return;
-            if (director.BossActive || director.CoolingMask == 7) _ventStroke = 1f;
+            _encounterVent = director.BossActive;
+            if (_encounterVent || director.CoolingMask == 7) _ventStroke = 1f;
             bool froze = director.Boss && director.Boss.VentCryo(transform.position);
             _cooldown = froze ? 8f : 2f;
             if (AudioListener.volume > 0f) StudioAudioSystem.Instance?.PlaySfx("water_splash", .75f, .8f);
@@ -164,6 +168,7 @@ namespace HowToVibeCoder.Floor3
         {
             var director = Floor3Director.Instance;
             if (!director) return;
+            _encounterVent = false;
             _cooldown = 0f;
             if (ValveHandle)
             {
