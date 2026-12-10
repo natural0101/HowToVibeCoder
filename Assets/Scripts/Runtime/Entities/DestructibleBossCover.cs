@@ -43,8 +43,9 @@ namespace HowToVibeCoder.Entities
         private Material _glassMat;
         private Material _slatMat;
         private Material _crackMat;
+        private Mesh _splinterMesh;
 
-        private int _damageStage; // 0 = pristine, 1 = cracked (<=70%), 2 = critical (<=35%)
+        private int _damageStage; // 0 = pristine, 1 = fractured, 2 = critical
         private const float HitKickDuration = 0.18f;
         private const float StripWidth = 2.22f;
         private float _hitShakeTimer;
@@ -97,19 +98,20 @@ namespace HowToVibeCoder.Entities
         private void OnDestroy()
         {
             _activeCovers.Remove(this);
-            ReleaseOwnedMaterial(_glassMat);
-            ReleaseOwnedMaterial(_ledStripMat);
-            ReleaseOwnedMaterial(_steelMat);
-            ReleaseOwnedMaterial(_walnutMat);
-            ReleaseOwnedMaterial(_slatMat);
-            ReleaseOwnedMaterial(_crackMat);
+            ReleaseOwnedResource(_glassMat);
+            ReleaseOwnedResource(_ledStripMat);
+            ReleaseOwnedResource(_steelMat);
+            ReleaseOwnedResource(_walnutMat);
+            ReleaseOwnedResource(_slatMat);
+            ReleaseOwnedResource(_crackMat);
+            ReleaseOwnedResource(_splinterMesh);
         }
 
-        private static void ReleaseOwnedMaterial(Material material)
+        private static void ReleaseOwnedResource(Object resource)
         {
-            if (!material) return;
-            if (Application.isPlaying) Destroy(material);
-            else DestroyImmediate(material);
+            if (!resource) return;
+            if (Application.isPlaying) Destroy(resource);
+            else DestroyImmediate(resource);
         }
 
         private void BuildVisuals()
@@ -294,10 +296,13 @@ namespace HowToVibeCoder.Entities
                 scale.x = StripWidth * Mathf.Lerp(0.18f, 1f, frac);
                 strip.localScale = scale;
             }
-            int nextStage = frac <= 0.35f ? 2 : frac <= 0.70f ? 1 : 0;
+            int nextStage = frac <= 0.33f ? 2 : frac <= 0.66f ? 1 : 0;
             if (nextStage > _damageStage)
             {
                 _damageStage = nextStage;
+                bool critical = nextStage == 2;
+                if (_crackMat) _crackMat.color = critical ? new Color32(250, 72, 39, 255) : new Color32(244, 182, 91, 255);
+                if (_walnutMat) _walnutMat.color = critical ? new Color32(49, 31, 28, 255) : new Color32(113, 71, 44, 255);
                 if (_crackOverlayA != null) _crackOverlayA.SetActive(true);
                 BreakGlass(hitDir);
                 if (nextStage == 2)
@@ -335,7 +340,8 @@ namespace HowToVibeCoder.Entities
             if (_glassPanel)
             {
                 Mesh cube = _glassPanel.GetComponent<MeshFilter>().sharedMesh;
-                EmitFragments(cube, _walnutMat, dir, false);
+                _splinterMesh = CreateSplinterMesh();
+                EmitFragments(_splinterMesh, _walnutMat, dir, false);
                 EmitFragments(cube, _steelMat, dir, true);
             }
 
@@ -370,6 +376,20 @@ namespace HowToVibeCoder.Entities
             CombatJuiceVFX.Instance?.SpawnGlassShatterBurst(center, -direction, direction);
         }
 
+        private static Mesh CreateSplinterMesh()
+        {
+            // Separate triangle vertices give the broken faces hard edges under arena lights.
+            Vector3 a = new Vector3(-0.5f, -0.32f, -0.5f);
+            Vector3 b = new Vector3(0.48f, -0.5f, -0.35f);
+            Vector3 c = new Vector3(-0.1f, -0.28f, 0.5f);
+            Vector3 tip = new Vector3(0.22f, 0.5f, 0.12f);
+            var mesh = new Mesh { name = "Fractured walnut splinter" };
+            mesh.vertices = new[] { a, b, c, a, tip, b, b, tip, c, c, tip, a };
+            mesh.triangles = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+            mesh.RecalculateNormals();
+            return mesh;
+        }
+
         private void EmitFragments(Mesh mesh, Material material, Vector3 direction, bool steel)
         {
             var debris = new GameObject(steel ? "Broken steel frame" : "Walnut splinters");
@@ -386,7 +406,10 @@ namespace HowToVibeCoder.Entities
             main.startRotation3D = true;
             var spin = particles.rotationOverLifetime;
             spin.enabled = true;
-            spin.z = new ParticleSystem.MinMaxCurve(-5f, 5f);
+            spin.separateAxes = true;
+            spin.x = new ParticleSystem.MinMaxCurve(-7f, 7f);
+            spin.y = new ParticleSystem.MinMaxCurve(2.5f, 6.5f);
+            spin.z = new ParticleSystem.MinMaxCurve(-6f, 6f);
             var collision = particles.collision;
             collision.enabled = true;
             collision.type = ParticleSystemCollisionType.World;
@@ -406,11 +429,14 @@ namespace HowToVibeCoder.Entities
                 // Steel comes from the two posts; splinters span the slatted face.
                 float x = steel ? (i % 2 == 0 ? -1.16f : 1.16f) : Mathf.Lerp(-1f, 1f, i / (count - 1f));
                 float height = Random.Range(0.35f, steel ? 1.4f : 1.05f);
+                Vector3 size = steel
+                    ? new Vector3(0.09f, Random.Range(0.16f, 0.38f), Random.Range(0.12f, 0.32f))
+                    : new Vector3(Random.Range(0.08f, 0.24f), Random.Range(0.22f, 0.55f), Random.Range(0.06f, 0.15f));
                 var piece = new ParticleSystem.EmitParams
                 {
                     position = _visualPivot.TransformPoint(x, height, 0f),
-                    rotation3D = _visualPivot.eulerAngles,
-                    startSize3D = new Vector3(steel ? 0.09f : 0.055f, Random.Range(0.2f, 0.48f), steel ? 0.15f : 0.06f),
+                    rotation3D = Random.rotationUniform.eulerAngles,
+                    startSize3D = size,
                     velocity = direction * Random.Range(2f, 4f) + Vector3.up * Random.Range(1.4f, 3f) + Random.insideUnitSphere,
                     startLifetime = Random.Range(1.6f, 2.5f)
                 };
