@@ -16,11 +16,45 @@ namespace HowToVibeCoder.Floor3
         private float _handleAngle, _ventStroke;
         private bool _encounterVent;
         private bool _hiddenForFuse;
+        private Renderer _wheelRenderer;
+        private int _statusSlot;
+        private MaterialPropertyBlock _wheelBlock;
+        private Color _displayedSignal;
         private void Awake()
         {
             if (ValveHandle) _closedRotation = ValveHandle.localRotation;
         }
-        private void Start() => RefreshConsumedState();
+        private void Start()
+        {
+            if (Kind == Floor3StationKind.CryoValve && ValveHandle)
+                BindValveSignal();
+            RefreshConsumedState();
+        }
+        private void BindValveSignal()
+        {
+            foreach (var renderer in ValveHandle.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var materials = renderer.sharedMaterials;
+                for (int slot = 0; slot < materials.Length; slot++)
+                {
+                    if (!materials[slot] || !materials[slot].name.StartsWith("Cryogenic status", System.StringComparison.Ordinal)) continue;
+                    _wheelRenderer = renderer;
+                    _statusSlot = slot;
+                    _wheelBlock = new MaterialPropertyBlock();
+                    return;
+                }
+            }
+        }
+        private void RefreshValveSignal(Floor3Director director, bool force = false)
+        {
+            if (!_wheelRenderer || (uint)Index >= 3u) return;
+            Color signal = director.CircuitSignal(Index);
+            // A valve still recharging must not look as bright as a usable vent.
+            if (_encounterVent && _cooldown > 0f) signal *= .25f;
+            if (!force && signal == _displayedSignal) return;
+            Floor3Director.WriteCircuitSignal(_wheelBlock, _wheelRenderer, _statusSlot, signal);
+            _displayedSignal = signal;
+        }
         private void Update()
         {
             if (_encounterVent && Floor3Director.Instance && !Floor3Director.Instance.BossActive)
@@ -31,6 +65,7 @@ namespace HowToVibeCoder.Floor3
             float target = ValveOpenAngle() + 32f * Mathf.Sin(Mathf.PI * _ventStroke);
             float angle = Mathf.MoveTowards(_handleAngle, target, 350f * Time.deltaTime);
             if (angle != _handleAngle) SetHandleAngle(angle);
+            RefreshValveSignal(Floor3Director.Instance);
         }
         private float ValveOpenAngle() => (Floor3Director.Instance.CoolingMask & (1 << Index)) != 0 ? 90f : 0f;
         private void SetHandleAngle(float angle)
@@ -173,6 +208,7 @@ namespace HowToVibeCoder.Floor3
             {
                 _ventStroke = 0f;
                 SetHandleAngle(ValveOpenAngle());
+                RefreshValveSignal(director, true);
             }
             if (Kind != Floor3StationKind.GpuFuse || (uint)Index >= 3u) return;
             bool collected = (director.FuseMask & (1 << Index)) != 0;

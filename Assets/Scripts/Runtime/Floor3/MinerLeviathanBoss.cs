@@ -37,6 +37,13 @@ namespace HowToVibeCoder.Floor3
         private const float VentHeat = 75f, CryoOpening = 11f, ThawWarning = 2f;
         private readonly List<(Light light, Color restColor)> _rackLights = new();
         private float _displayedRackWarmth;
+        private const float PhaseShiftSeconds = 1.35f;
+        private static readonly Color PhaseCyan = new Color(.05f, .85f, 1f);
+        private static readonly Color PhaseViolet = new Color(.68f, .12f, .98f);
+        private static readonly Color PhaseCrimson = new Color(1f, .025f, .085f);
+        private Light _phaseLight;
+        private Color _phaseShiftFrom;
+        private float _phaseShiftRemaining;
         private Vector3 _center, _visualRest, _lockedAim, _surgeRight, _coverRest;
         private Quaternion _homeRotation;
         private bool _initialized;
@@ -72,6 +79,13 @@ namespace HowToVibeCoder.Floor3
                     if (materials[i] && materials[i].name.IndexOf("Reactor ceramic channels", StringComparison.OrdinalIgnoreCase) >= 0)
                     { _coreMaterialIndex = i; break; }
             }
+            // Side-light the shell and the floor, away from the core's blue vulnerability signal.
+            _phaseLight = new GameObject("Leviathan chassis spill").AddComponent<Light>();
+            _phaseLight.transform.SetParent(VisualRoot ? VisualRoot : transform, false);
+            _phaseLight.transform.localPosition = new Vector3(-1.45f, 2.45f, -.8f);
+            _phaseLight.type = LightType.Point;
+            _phaseLight.shadows = LightShadows.None;
+            _phaseLight.enabled = false;
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
             if (!Active && !Defeated) Park();
         }
@@ -79,6 +93,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (!isActiveAndEnabled || Active || Defeated) return;
             Initialize(); _presentation.Restore(); Active = true; _intro = 3.4f; Heat = 0;
+            RefreshPhaseLight();
             Park();
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.BossFight);
             _introBannerText=LocalizationDB.T("ОХЛАЖДЕНИЕ ОТКЛЮЧЕНО. МАЙНЕР-ЛЕВИАФАН ПОДНИМАЕТСЯ ИЗ ШАХТЫ!\nПробел — пропустить. Esc — пауза.", "COOLING OFFLINE. THE MINER LEVIATHAN IS RISING FROM THE SHAFT!\nSpace to skip. Esc to pause.", "冷却已关闭。矿工利维坦正从竖井升起！\n空格跳过，Esc 暂停。");
@@ -89,6 +104,11 @@ namespace HowToVibeCoder.Floor3
             if (Defeated) { _presentation?.Tick(Time.deltaTime); return; }
             if (!Active || !GameStateManager.Instance || GameStateManager.Instance.CurrentScreen != GameScreen.Playing) return;
             float dt = Time.deltaTime;
+            if (_phaseShiftRemaining > 0f)
+            {
+                _phaseShiftRemaining = Mathf.Max(0f, _phaseShiftRemaining - dt);
+                RefreshPhaseLight();
+            }
             if (_intro > 0)
             {
                 _intro = Mathf.Max(0, _intro - dt);
@@ -161,6 +181,19 @@ namespace HowToVibeCoder.Floor3
             _coreBlock.SetColor("emissiveFactor", emission);
             if (_coreMaterialIndex >= 0) CoreRenderer.SetPropertyBlock(_coreBlock, _coreMaterialIndex);
             else CoreRenderer.SetPropertyBlock(_coreBlock);
+        }
+        private void RefreshPhaseLight()
+        {
+            if (!_phaseLight) return;
+            _phaseLight.enabled = isActiveAndEnabled && Active && !Defeated;
+            if (!_phaseLight.enabled) return;
+
+            var target = Phase == 1 ? PhaseCyan : Phase == 2 ? PhaseViolet : PhaseCrimson;
+            float t = Mathf.Clamp01(1f - _phaseShiftRemaining / PhaseShiftSeconds);
+            float swell = 4f * t * (1f - t);
+            _phaseLight.color = Color.Lerp(_phaseShiftFrom, target, Mathf.SmoothStep(0f, 1f, t));
+            _phaseLight.intensity = 3f + Phase + 14f * swell;
+            _phaseLight.range = 5f + 3.5f * swell;
         }
         private void SetRackWarmth(float warmth)
         {
@@ -239,6 +272,8 @@ namespace HowToVibeCoder.Floor3
             if (Health == 0)
             {
                 Active = false; Defeated = true; _frozen = 0f;
+                _phaseShiftRemaining = 0f;
+                RefreshPhaseLight();
                 HideWindup();
                 _presentation.PowerDown();
                 Floor2Projectile.ClearFrom(gameObject);
@@ -247,6 +282,9 @@ namespace HowToVibeCoder.Floor3
             }
             else if (Phase != previousPhase)
             {
+                _phaseShiftFrom = _phaseLight.color;
+                _phaseShiftRemaining = PhaseShiftSeconds;
+                RefreshPhaseLight();
                 ClearCombatNotice();
                 string phaseText = LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Phase);
                 _combatNotice = CombatJuiceVFX.Instance?.SpawnHologramBubble(SurgeOrigin + Vector3.up * 1.5f, phaseText, 1.3f);
@@ -283,9 +321,12 @@ namespace HowToVibeCoder.Floor3
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
+        private void OnEnable() => RefreshPhaseLight();
         private void OnDisable()
         {
             if (Active) Floor2Projectile.ClearFrom(gameObject);
+            _phaseShiftRemaining = 0f;
+            if (_phaseLight) _phaseLight.enabled = false;
             SetRackWarmth(0f);
             _windup = 0f;
             HideWindup();
@@ -296,6 +337,8 @@ namespace HowToVibeCoder.Floor3
             ClearIntroBanner();
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth; Heat = _frozen = _windup = _intro = 0; _attack = 2f;
+            _phaseShiftRemaining = 0f;
+            RefreshPhaseLight();
             _attackIndex = 0; HideWindup();
             transform.SetPositionAndRotation(_center, _homeRotation); Park();
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
@@ -318,6 +361,8 @@ namespace HowToVibeCoder.Floor3
             // Legacy snapshots did not record the scaled maximum. Keep at least the surviving HP.
             else if (Active && float.IsFinite(saved.Health)) MaxHealth = Mathf.Max(MaxHealth, saved.Health);
             Health = Defeated ? 0f : float.IsFinite(saved.Health) ? Mathf.Clamp(saved.Health, 0f, MaxHealth) : MaxHealth;
+            _phaseShiftRemaining = 0f;
+            RefreshPhaseLight();
             Heat = Active && float.IsFinite(saved.Heat) ? Mathf.Clamp(saved.Heat, 0f, 100f) : 0f;
             _frozen = Active && float.IsFinite(saved.Frozen) ? Mathf.Clamp(saved.Frozen, 0f, CryoOpening + WindupSeconds) : 0f;
             // Only the visual descends into the shaft. Never restore the combat body outside the sealed arena.

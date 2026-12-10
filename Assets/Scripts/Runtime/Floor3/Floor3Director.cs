@@ -100,6 +100,7 @@ namespace HowToVibeCoder.Floor3
             if (!EntryAnchor) EntryAnchor = GameObject.Find("F3_Entry")?.transform;
             if (!Boss) Boss = FindFirstObjectByType<MinerLeviathanBoss>();
             BindTradingFloor();
+            RefreshCircuitSignals(snap: true);
             var gsm = GameStateManager.Instance;
             if (!gsm) return;
             gsm.CurrentFloor = 3; gsm.HasStartedShift = true;
@@ -113,17 +114,14 @@ namespace HowToVibeCoder.Floor3
             var gsm = GameStateManager.Instance;
             if (!gsm || gsm.CurrentScreen != GameScreen.Playing) return;
             if (!Finished) Elapsed += Time.deltaTime;
-            if (Time.time >= _nextFanRefresh)
-            {
-                _nextFanRefresh = Time.time + 1f / 15f;
-                RefreshFanRings();
-            }
+            if (Time.time - _lastSignalRefresh >= 1f / 15f) RefreshCircuitSignals();
             RefreshQuotePreview();
         }
 
         // The middle LCD and the rack fan rings are separate material slots in the authored CAD.
         // Keep the side screens, localized textures, copper pipework and collision meshes intact.
-        private readonly List<(Renderer renderer, int slot)> _fanRings = new();
+        private readonly List<(Renderer renderer, int slot, int circuit)> _fanRings = new();
+        private readonly Color[] _circuitSignals = new Color[3];
         private readonly List<(Renderer renderer, int slot, MaterialPropertyBlock original)> _marketScreens = new();
         private MaterialPropertyBlock _telemetryBlock;
         private static readonly int BaseColorFactor = Shader.PropertyToID("baseColorFactor");
@@ -138,16 +136,17 @@ namespace HowToVibeCoder.Floor3
         private const int ChartWidth = 128, ChartHeight = 64;
         private Color32[] _chartPixels;
         private bool _chartDisplayed;
-        private float _nextFanRefresh, _nextChartRefresh, _quotePreviewUntil;
+        private float _lastSignalRefresh, _nextChartRefresh, _quotePreviewUntil;
 
         private void BindTradingFloor()
         {
             var props = GameObject.Find("Floor3_Props");
             if (!props || props.scene != gameObject.scene) return;
             _telemetryBlock = new MaterialPropertyBlock();
-            BindTradingProps(props.transform);
+            var stations = props.GetComponentsInChildren<Floor3Station>(true);
+            BindTradingProps(props.transform, stations);
             var fitout = props.transform.Find("DepartmentFunctionalFitout");
-            if (fitout) BindTradingProps(fitout);
+            if (fitout) BindTradingProps(fitout, stations);
             if (_marketScreens.Count > 0)
             {
                 _quoteChart = new Texture2D(ChartWidth, ChartHeight, TextureFormat.RGBA32, false)
@@ -156,12 +155,30 @@ namespace HowToVibeCoder.Floor3
             }
         }
 
-        private void BindTradingProps(Transform parent)
+        // Fuse cabinets occupy different aisles. Match their depth along the floor
+        // so the trading, cage and service rows each go dark with their own fuse.
+        private static int RackCircuit(float rackZ, Floor3Station[] stations)
+        {
+            float nearest = float.PositiveInfinity;
+            int circuit = 0;
+            foreach (var station in stations)
+            {
+                if (station.Kind != Floor3StationKind.GpuFuse || (uint)station.Index >= 3u) continue;
+                float distance = Mathf.Abs(rackZ - station.transform.position.z);
+                if (distance >= nearest) continue;
+                nearest = distance;
+                circuit = station.Index;
+            }
+            return circuit;
+        }
+
+        private void BindTradingProps(Transform parent, Floor3Station[] stations)
         {
             foreach (Transform prop in parent)
             {
                 bool rack = prop.name == "f3_gpu_rack";
                 if (!rack && !prop.name.StartsWith("f3_trading_terminal_", StringComparison.Ordinal)) continue;
+                int circuit = rack ? RackCircuit(prop.position.z, stations) : -1;
                 foreach (var renderer in prop.GetComponentsInChildren<MeshRenderer>())
                 {
                     var materials = renderer.sharedMaterials;
@@ -170,7 +187,7 @@ namespace HowToVibeCoder.Floor3
                         var material = materials[slot];
                         if (!material) continue;
                         if (rack && material.name.StartsWith("GPU heat", StringComparison.Ordinal))
-                            _fanRings.Add((renderer, slot));
+                            _fanRings.Add((renderer, slot, circuit));
                         else if (!rack && (material.name.StartsWith("LCD market_1.png", StringComparison.Ordinal)
                             || material.name.StartsWith("LCD market_4.png", StringComparison.Ordinal)))
                         {
@@ -186,26 +203,51 @@ namespace HowToVibeCoder.Floor3
             }
         }
 
-        private void RefreshFanRings()
+        internal Color CircuitSignal(int circuit) => _circuitSignals[circuit];
+
+        private Color TargetCircuitSignal(int circuit)
         {
-            bool throttled = ThermalThrottle;
-            for (int i = 0; i < _fanRings.Count; i++)
+            int bit = 1 << circuit;
+            float pulse = .5f + .5f * Mathf.Sin(Time.time * 3f);
+            if (!PowerOnline)
+                return (FuseMask & bit) != 0 ? new Color(.018f, .045f, .055f)
+                    : new Color(.85f + .4f * pulse, .24f, .025f);
+            if (ThermalThrottle) return new Color(1.45f + 1.1f * pulse, .055f, .025f);
+            if ((CoolingMask & bit) != 0) return new Color(.07f, 1.1f, 1.35f);
+            if (circuit == NextCoolingValve) return new Color(1.15f + pulse, .56f + .4f * pulse, .065f);
+            return new Color(.28f, .115f, .025f);
+        }
+
+        private void RefreshCircuitSignals(bool snap = false)
+        {
+            float blend = 1f - Mathf.Exp(-8f * (Time.time - _lastSignalRefresh));
+            _lastSignalRefresh = Time.time;
+            int changed = 0;
+            for (int circuit = 0; circuit < _circuitSignals.Length; circuit++)
             {
-                var (renderer, slot) = _fanRings[i];
-                if (!renderer || !renderer.isVisible) continue;
-                float activity = .5f + .5f * Mathf.Sin(Elapsed * 3f + i);
-                Color tint = !PowerOnline ? new Color(.23f, .09f, .02f)
-                    : throttled ? new Color(1f, .055f, .018f)
-                    : CoolingMask == 7 ? new Color(.07f, .74f, .81f) : new Color(1f, .43f, .06f);
-                float glow = !PowerOnline ? .12f + .68f * activity * activity * activity
-                    : throttled ? .45f + 1.55f * activity : .6f + .35f * activity;
-                renderer.GetPropertyBlock(_telemetryBlock, slot);
-                _telemetryBlock.SetColor(BaseColorFactor, tint);
-                _telemetryBlock.SetColor(BaseColor, tint);
-                _telemetryBlock.SetColor(EmissiveFactor, tint * glow);
-                _telemetryBlock.SetColor(EmissionColor, tint * glow);
-                renderer.SetPropertyBlock(_telemetryBlock, slot);
+                Color previous = _circuitSignals[circuit];
+                Color target = TargetCircuitSignal(circuit);
+                Color signal = snap ? target : Color.Lerp(previous, target, blend);
+                if (!snap && signal == previous) continue;
+                _circuitSignals[circuit] = signal;
+                changed |= 1 << circuit;
             }
+            if (changed == 0) return;
+            foreach (var (renderer, slot, circuit) in _fanRings)
+                if (renderer && (changed & (1 << circuit)) != 0)
+                    WriteCircuitSignal(_telemetryBlock, renderer, slot, _circuitSignals[circuit]);
+        }
+
+        internal static void WriteCircuitSignal(MaterialPropertyBlock block, Renderer renderer, int slot, Color signal)
+        {
+            renderer.GetPropertyBlock(block, slot);
+            signal.a = 1f;
+            Color lens = new Color(Mathf.Clamp01(signal.r), Mathf.Clamp01(signal.g), Mathf.Clamp01(signal.b));
+            block.SetColor(BaseColorFactor, lens);
+            block.SetColor(BaseColor, lens);
+            block.SetColor(EmissiveFactor, signal);
+            block.SetColor(EmissionColor, signal);
+            renderer.SetPropertyBlock(block, slot);
         }
 
         private void RefreshQuotePreview()
@@ -410,6 +452,7 @@ namespace HowToVibeCoder.Floor3
                 for (int i = 0; i < completed; i++) CoolingMask |= 1 << CoolingOrder[i];
             }
             if (Boss) Boss.RestoreState(data.Boss);
+            RefreshCircuitSignals(snap: true);
             if (Arena) Arena.RestoreAfterLoad();
             foreach (var station in FindObjectsByType<Floor3Station>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
