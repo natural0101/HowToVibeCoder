@@ -53,7 +53,7 @@ namespace HowToVibeCoder.Floor2
             if (CeilingHatch) _hatchRest = CeilingHatch.localPosition;
             if (!GetComponent<Collider>()) { var c = gameObject.AddComponent<CapsuleCollider>(); c.height = 2.4f; c.radius = .65f; c.center = Vector3.up * 1.2f; }
             _bodyCollider = GetComponent<Collider>();
-            for (int i = 0; i < Mathf.Min(3, MonitorAnchors.Length); i++)
+            for (int i = 0; MonitorAnchors != null && i < Mathf.Min(_wings.Length, MonitorAnchors.Length); i++)
             {
                 var anchor = MonitorAnchors[i];
                 if (!anchor) continue;
@@ -75,6 +75,7 @@ namespace HowToVibeCoder.Floor2
                 _tellLines[i] = line;
             }
             _presentation = new DepartmentBossPresentation(transform, VisualRoot);
+            RestoreMonitors(MonitorHealth);
             if (CeilingHatch && !Active && !Defeated) Park();
         }
         public void BeginEncounter()
@@ -277,7 +278,7 @@ namespace HowToVibeCoder.Floor2
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 12, Color.cyan);
             if (MonitorHealth[index] == 0)
             {
-                if (index < MonitorAnchors.Length && MonitorAnchors[index]) MonitorAnchors[index].gameObject.SetActive(false);
+                if (_wings[index]) _wings[index].gameObject.SetActive(false);
                 StudioAudioSystem.Instance?.PlaySfx("glass_break", .85f);
                 PlayerFPSController.Instance?.AddCameraShake(.18f);
                 PlayerFPSController.Instance?.TriggerHitstop(.04f);
@@ -310,6 +311,7 @@ namespace HowToVibeCoder.Floor2
             if (Health <= 0)
             {
                 Defeated = true; Active = false; CancelWindup();
+                Floor2Projectile.ClearFrom(gameObject);
                 _presentation.PowerDown();
                 Floor2Director.Instance?.BossCompleted();
             }
@@ -327,6 +329,7 @@ namespace HowToVibeCoder.Floor2
         }
         private void OnDisable()
         {
+            if (Active) Floor2Projectile.ClearFrom(gameObject);
             CancelWindup();
             ClearIntroBanner();
         }
@@ -335,7 +338,7 @@ namespace HowToVibeCoder.Floor2
             ClearIntroBanner();
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth;
-            for (int i = 0; i < 3; i++) { MonitorHealth[i] = MonitorMaxHealth; if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(true); }
+            RestoreMonitors(null);
             _intro = 0;
             ResetAttackState();
             transform.position = _center;
@@ -343,7 +346,7 @@ namespace HowToVibeCoder.Floor2
             if (CeilingHatch) CeilingHatch.localPosition = _hatchRest;
             if (CeilingHatch) Park();
             else if (_bodyCollider) _bodyCollider.enabled = true;
-            foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
+            Floor2Projectile.ClearFrom(gameObject);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
         private void ResetAttackState()
@@ -354,22 +357,45 @@ namespace HowToVibeCoder.Floor2
             foreach (var wing in _wings)
                 if (wing) wing.ResetPose();
         }
+        private void RestoreMonitors(float[] savedHealth)
+        {
+            if (MonitorHealth == null || MonitorHealth.Length != _wings.Length)
+                MonitorHealth = new float[_wings.Length];
+            for (int i = 0; i < _wings.Length; i++)
+            {
+                var wing = _wings[i];
+                // An unbound hit target must not keep the body permanently shielded.
+                if (!wing) { MonitorHealth[i] = 0f; continue; }
+                float health = savedHealth != null && i < savedHealth.Length ? savedHealth[i] : MonitorMaxHealth;
+                MonitorHealth[i] = float.IsNaN(health) ? MonitorMaxHealth : Mathf.Clamp(health, 0f, MonitorMaxHealth);
+                wing.gameObject.SetActive(MonitorHealth[i] > 0f);
+                if (MonitorHealth[i] > 0f && MonitorHealth[i] < MonitorMaxHealth)
+                    wing.Pose(MonitorHealth[i] / MonitorMaxHealth, 0f, false, 0f);
+            }
+        }
         [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Intro; public float[] Monitors; public Vector3 Position; public Quaternion Rotation; }
         public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Intro = _intro, Monitors = (float[])MonitorHealth.Clone(), Position = transform.position, Rotation = transform.rotation };
         public void RestoreState(Snapshot saved)
         {
-            if (saved == null) return;
+            if (saved == null)
+            {
+                if (Active || Defeated) ResetEncounter();
+                return;
+            }
             ClearIntroBanner();
+            Floor2Projectile.ClearFrom(gameObject);
             Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated; Health = Mathf.Clamp(saved.Health, 0, MaxHealth);
             ResetAttackState();
-            for (int i = 0; i < 3; i++)
-            {
-                MonitorHealth[i] = saved.Monitors != null && i < saved.Monitors.Length ? Mathf.Clamp(saved.Monitors[i], 0, MonitorMaxHealth) : MonitorMaxHealth;
-                if (i < MonitorAnchors.Length && MonitorAnchors[i]) MonitorAnchors[i].gameObject.SetActive(MonitorHealth[i] > 0);
-                if (_wings[i] && MonitorHealth[i] > 0f && MonitorHealth[i] < MonitorMaxHealth)
-                    _wings[i].Pose(MonitorHealth[i] / MonitorMaxHealth, 0f, false, 0f);
-            }
-            transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attackTimer = 2f;
+            RestoreMonitors(saved.Monitors);
+            // Only the visual changes height. A missing legacy position must not strand Max outside the gates.
+            Vector3 position = saved.Position;
+            position.y = _center.y;
+            var arena = Floor2Director.Instance ? Floor2Director.Instance.Arena : null;
+            if (!float.IsFinite(position.sqrMagnitude) || (arena && arena.Contains(_center) && !arena.Contains(position)))
+                position = _center;
+            var rotation = float.IsFinite(Quaternion.Dot(saved.Rotation, saved.Rotation)) ? saved.Rotation.normalized : transform.rotation;
+            transform.SetPositionAndRotation(position, rotation);
+            _attackTimer = 2f;
             _intro = Mathf.Clamp(saved.Intro, 0, 3.2f);
             if (Defeated) { _intro = 0; if (CeilingHatch) CeilingHatch.localPosition = _hatchRest; _presentation.PowerDown(true); }
             else if (_intro > 0) AnimateEntrance();
