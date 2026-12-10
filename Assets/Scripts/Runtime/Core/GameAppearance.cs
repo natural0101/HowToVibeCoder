@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Core
     /// <summary>
     /// Full Floor 1 character customization model:
     /// 6 skin tones, 8 1990s blazer colors, 8 eye / 3D eyewear styles, 9 hats.
-    /// Persisted as JSON at Application.persistentDataPath/character.json and packed into 16 bits for LAN co-op.
+    /// Saved as character.json in the active profile and packed into 16 bits for LAN co-op.
     /// </summary>
     [Serializable]
     public sealed class GameAppearance
@@ -216,36 +216,21 @@ namespace HowToVibeCoder.Core
 
         public static void LoadFromDisk()
         {
+            var appearance = new GameAppearance();
             try
             {
                 string path = SavePath;
-                if (!File.Exists(path))
+                if (File.Exists(path))
                 {
-                    Current = new GameAppearance();
-                    return;
-                }
-
-                string json = File.ReadAllText(path);
-                var loaded = JsonUtility.FromJson<GameAppearance>(json);
-                if (loaded != null)
-                {
-                    loaded.SkinIndex = loaded.skinIndex;
-                    loaded.OutfitIndex = loaded.outfitIndex;
-                    loaded.EyeIndex = loaded.eyeIndex;
-                    loaded.HatIndex = loaded.hatIndex;
-                    Current = loaded;
-                }
-                else
-                {
-                    Current = new GameAppearance();
+                    appearance.CopyFrom(JsonUtility.FromJson<GameAppearance>(File.ReadAllText(path)));
                 }
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[GameAppearance] Failed to load character.json: {ex.Message}");
-                Current = new GameAppearance();
             }
 
+            Current = appearance;
             NotifyChanged();
         }
 
