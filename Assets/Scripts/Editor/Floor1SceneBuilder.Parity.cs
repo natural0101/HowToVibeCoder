@@ -219,6 +219,7 @@ namespace HowToVibeCoder.Editor
 
         static void BuildQuarantine(Transform parent, Floor1LayoutDto layout, Dictionary<string, Material> mats)
         {
+            var bandMaterial = GetOrCreateAtriumFrostedBandMaterial();
             foreach (QuarantineZone zone in Enum.GetValues(typeof(QuarantineZone)))
             {
                 var root = new GameObject(zone + "QuarantineGate");
@@ -235,7 +236,7 @@ namespace HowToVibeCoder.Editor
                     var pane = CreateBoxMesh(root.transform, "GlassLeaf", center, new Vector3(width, height, .1f), mats["glass"], true);
                     pane.transform.rotation = Quaternion.Euler(0, yaw, 0);
                     // Frame each sliding security door leaf from floor to lintel so it reads as a solid architectural airlock door
-                    BuildAtriumGlazingFrame(pane.transform, mats["plaque"], mats["letter_brass"], GetOrCreateAtriumFrostedBandMaterial());
+                    BuildAtriumGlazingFrame(pane.transform, mats["plaque"], mats["letter_brass"], bandMaterial, mats["brushed_steel"]);
                     leaves.Add(pane.transform);
                     var lintelCenter = foot + Vector3.up * (height + .08f);
                     var header = CreateBoxMesh(root.transform, "BronzeLintel", lintelCenter,
@@ -272,13 +273,14 @@ namespace HowToVibeCoder.Editor
                     Leaf(new Vector3(side * 12f, 0, -7.4f), 4.8f, 3.2f, 0, addSign: false);
                     var glazing = CreateBoxMesh(root.transform, "AtriumGlazing", new Vector3(side * 26.2f, 2.4f, -7.4f),
                         new Vector3(23.6f, 4.8f, .14f), mats["glass"], true);
-                    BuildAtriumGlazingFrame(glazing.transform, mats["plaque"], mats["letter_brass"], GetOrCreateAtriumFrostedBandMaterial());
+                    // The individual breakable panes carry their own film; only the frame survives a break.
+                    BuildAtriumGlazingFrame(glazing.transform, mats["plaque"], mats["letter_brass"], null, mats["brushed_steel"]);
                     glazing.GetComponent<Renderer>().enabled = false;
                     glazing.GetComponent<Collider>().enabled = false;
                     const float pitch = 23.6f / 8f;
                     for (int bay = 0; bay < 8; bay++)
                         InstallGlass(root.transform, $"AtriumPane_{side}_{bay}", new Vector3(side * 26.2f - 11.8f + (bay + .5f) * pitch, 2.4f, -7.4f),
-                            pitch - .10f, 4.48f, 0, mats);
+                            pitch - .10f, 4.48f, 0, mats, bandMaterial);
                 }
 
                 gate.Leaves = leaves.ToArray();
@@ -1022,11 +1024,12 @@ namespace HowToVibeCoder.Editor
             CreateBoxMesh(root, "OfficeDoor_WelcomeMat", new Vector3(0f, 0.008f, zLine - 0.72f), new Vector3(3.55f, 0.016f, 1.12f), matDark, false);
 
             // Two open modern office glass doors with aluminum stiles & vertical brushed-steel pull bars tucked cleanly inside
+            var bandMaterial = GetOrCreateAtriumFrostedBandMaterial();
             foreach (float s in new[] { -1f, 1f })
             {
                 string tag = s < 0f ? "L" : "R";
                 float dx = s * (doorHalfW - 0.10f);
-                InstallGlass(root, $"OfficeDoorLeaf_{tag}", new Vector3(dx, (doorH - .08f) * .5f, zLine + .62f), 1.06f, doorH - .10f, 90f, mats);
+                InstallGlass(root, $"OfficeDoorLeaf_{tag}", new Vector3(dx, (doorH - .08f) * .5f, zLine + .62f), 1.06f, doorH - .10f, 90f, mats, bandMaterial);
                 CreateBoxMesh(root, $"OfficeDoorStile_{tag}", new Vector3(dx, (doorH - 0.08f) * 0.5f, zLine + 1.12f), new Vector3(0.07f, doorH - 0.10f, 0.08f), graphite, false);
                 CreateBoxMesh(root, $"OfficeDoorPullBar_{tag}", new Vector3(dx - s * 0.06f, 1.12f, zLine + 0.96f), new Vector3(0.035f, 0.92f, 0.035f), steel, false);
             }
@@ -1152,9 +1155,12 @@ namespace HowToVibeCoder.Editor
             return SaveGeneratedMat(assetName, mat);
         }
 
-        internal static bool BuildAtriumGlazingFrame(Transform glazing, Material darkFrameMat, Material brassMat, Material frostedBandMat)
+        internal static bool BuildAtriumGlazingFrame(Transform glazing, Material darkFrameMat, Material brassMat,
+            Material frostedBandMat, Material brushedSteel = null)
         {
             if (glazing == null || glazing.Find("GlazingMullions") != null) return false;
+            if (!brushedSteel) brushedSteel = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/brushed_steel.mat");
+            var transomMat = brushedSteel ? brushedSteel : darkFrameMat;
 
             Vector3 s = glazing.localScale;
             float width = Mathf.Max(0.5f, Mathf.Abs(s.x));
@@ -1200,18 +1206,15 @@ namespace HowToVibeCoder.Editor
                 AddPart($"MullionBrassInlay_{i}", new Vector3(x, 0f, 0f), new Vector3(0.026f, Mathf.Max(0.2f, height - 0.34f), 0.236f), brassMat);
             }
 
-            // Mid-height horizontal transom bar at y = 1.15m + upper architectural tie bar at y = 3.20m
-            AddPart("MidTransomBar", new Vector3(0f, floorY + 1.15f, 0f), new Vector3(width, 0.08f, 0.21f), darkFrameMat);
-            AddPart("MidTransomBrassTop", new Vector3(0f, floorY + 1.198f, 0f), new Vector3(width, 0.018f, 0.222f), brassMat);
-            AddPart("MidTransomBrassBottom", new Vector3(0f, floorY + 1.102f, 0f), new Vector3(width, 0.018f, 0.222f), brassMat);
+            // Continue the wall's 1.18–1.25 m dado in brushed steel, recessed behind the brass mullion faces.
+            AddPart("MidTransomBar", new Vector3(0f, floorY + 1.215f, 0f), new Vector3(width, .07f, .20f), transomMat);
             if (height >= 3.6f)
             {
-                AddPart("UpperTransomBar", new Vector3(0f, floorY + 3.20f, 0f), new Vector3(width, 0.068f, 0.195f), darkFrameMat);
+                AddPart("UpperTransomBar", new Vector3(0f, floorY + 3.20f, 0f), new Vector3(width, .055f, .195f), transomMat);
             }
 
-            // Translucent frosted-gold/amber caution strip (h = 0.14m) across chest/eye level + crisp hairline accent
-            AddPart("FrostedAmberCautionBand", new Vector3(0f, floorY + 1.32f, 0f), new Vector3(width - 0.04f, 0.14f, depth + 0.032f), frostedBandMat);
-            AddPart("FrostedAmberPinStripe", new Vector3(0f, floorY + 1.46f, 0f), new Vector3(width - 0.04f, 0.026f, depth + 0.034f), frostedBandMat);
+            if (frostedBandMat)
+                AddGlassPrivacyBands(frameRoot.transform, glazing.position, new Vector3(width, height, depth), height * .5f, frostedBandMat);
             return true;
         }
 
