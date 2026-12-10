@@ -13,7 +13,10 @@ namespace HowToVibeCoder.Narrative
         public float Travel=1.35f, OpenDuration=2f;
         public Floor4Director Director;
         enum Phase { Idle, Dialogue, Opening, Open, Complete }
+        const float FarewellSeconds = 6.3f;
         Phase phase;
+        MeshRenderer cove;
+        MaterialPropertyBlock authoredFinish, signalFinish;
         float elapsed, activeTotal, openElapsed, lastInteraction=-10f;
         bool failureReported, passageRequested;
         // Report actual leaf geometry, including after completion/load; fallback is not an open door.
@@ -27,7 +30,49 @@ namespace HowToVibeCoder.Narrative
         public string Prompt => phase==Phase.Dialogue || phase==Phase.Opening
             ? LocalizationDB.T("[E] Пропустить разговор и выйти", "[E] Skip conversation and leave", "[E] 跳过对话并离开")
             : phase==Phase.Open ? LocalizationDB.T("[E] Выйти из башни", "[E] Leave the tower", "[E] 离开大楼")
+            : !Eligible ? LocalizationDB.T("[E] Проверить блокировку выхода", "[E] Check the exit lock", "[E] 检查出口门锁")
             : LocalizationDB.T("[E] Открыть аварийный выход", "[E] Open emergency exit", "[E] 打开紧急出口");
+        // Only the frosted light strip on this exit changes, never the entry lift or its shared material.
+        void OnEnable()
+        {
+            if (!Portal) return;
+            foreach (var renderer in Portal.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.name != "elevator_lobby_facade_aaa_warm_cove") continue;
+                cove = renderer;
+                authoredFinish = new MaterialPropertyBlock();
+                signalFinish = new MaterialPropertyBlock();
+                cove.GetPropertyBlock(authoredFinish);
+                ShowSignal();
+                break;
+            }
+        }
+
+        void OnDisable()
+        {
+            if (cove) cove.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
+        }
+
+        void ShowSignal()
+        {
+            if (!cove || !isActiveAndEnabled) return;
+            bool clear = DoorOpen;
+            if (phase != Phase.Dialogue && !clear)
+            {
+                // The normal warm strip returns as the backup motor takes over.
+                cove.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
+                return;
+            }
+
+            Color tint = clear ? new Color(.15f, .78f, .50f) : new Color(.88f, .34f, .07f);
+            cove.GetPropertyBlock(signalFinish);
+            signalFinish.SetColor("baseColorFactor", tint);
+            signalFinish.SetColor("emissiveFactor", tint);
+            signalFinish.SetColor("_BaseColor", tint);
+            signalFinish.SetColor("_EmissionColor", tint);
+            cove.SetPropertyBlock(signalFinish);
+        }
+
         public void RequestExit(Floor4Director currentDirector)
         {
             if (!Director) Director=currentDirector;
@@ -47,17 +92,14 @@ namespace HowToVibeCoder.Narrative
             bool alreadyHeard=(g.StoryBeatsMask & LunNarrative.CorporateDenial)!=0;
             LunNarrative.BeginExitPresentation();
             if (alreadyHeard) phase=Phase.Opening;
+            ShowSignal();
         }
         void Update()
         {
             var g=GameStateManager.Instance;
-            if (!g || g.CurrentScreen!=GameScreen.Playing || !Eligible || Director.Finished) return;
-            if (phase==Phase.Idle && (g.StoryBeatsMask & LunNarrative.ExitOpened)!=0 && ReferencesValid)
-            {
-                // Text bits never gate progression. A saved open door is reconstructed without replay.
-                SetDoorFraction(1f); phase=Phase.Open;openElapsed=6.3f;
-            }
-            if (phase==Phase.Idle || phase==Phase.Complete) return;
+            if (!g || g.CurrentScreen != GameScreen.Playing || !Eligible) return;
+            if (phase == Phase.Idle && !TryRestoreOpenDoor(g)) return;
+            if (phase == Phase.Complete || Director.Finished) return;
             if (!ReferencesValid) { Fallback("door reference lost during presentation"); return; }
             if (phase==Phase.Open)
             {
@@ -69,13 +111,18 @@ namespace HowToVibeCoder.Narrative
                     if (Mathf.Abs(local.x)<1.15f && local.z<-.55f && local.z>-4.3f && local.y<2f) passageRequested=true;
                 }
                 // CompleteFloor replaces the banner queue. Let the ordinary exit finish its thanks first.
-                if(passageRequested && openElapsed>=6.3f) Finish();
+                if (passageRequested && openElapsed >= FarewellSeconds) Finish();
                 return;
             }
             // Menus/pause do not advance dialogue, door movement or watchdog.
             float dt=Mathf.Min(Time.unscaledDeltaTime,.1f); elapsed+=dt; activeTotal+=dt;
             if (activeTotal>20f) { Fallback("opening watchdog exceeded"); return; }
-            if (phase==Phase.Dialogue && elapsed>=9.5f) { phase=Phase.Opening; elapsed=0; }
+            if (phase == Phase.Dialogue && elapsed >= 9.5f)
+            {
+                phase = Phase.Opening;
+                elapsed = 0f;
+                ShowSignal();
+            }
             if (phase==Phase.Opening)
             {
                 float t=Mathf.Clamp01(elapsed/OpenDuration);
@@ -94,7 +141,10 @@ namespace HowToVibeCoder.Narrative
             if (Vector3.Distance(LeftLeaf.localPosition,LeftClosed+Vector3.left*Travel)>.005f
                 || Vector3.Distance(RightLeaf.localPosition,RightClosed+Vector3.right*Travel)>.005f)
             { Fallback("door did not reach open position"); return; }
-            phase=Phase.Open;openElapsed=0; LunNarrative.OnDoorActuallyOpened();
+            phase = Phase.Open;
+            openElapsed = 0f;
+            ShowSignal();
+            LunNarrative.OnDoorActuallyOpened();
         }
         void Finish()
         {
@@ -106,12 +156,31 @@ namespace HowToVibeCoder.Narrative
             if (!Eligible || Director.Finished) return;
             if (!failureReported) { Debug.LogWarning("[LunExit] Original exit completion fallback: "+reason,this); failureReported=true; }
             phase=Phase.Complete;
+            ShowSignal();
             Director.CompleteFloor();
         }
         public void ResetAfterLoad()
         {
-            phase=Phase.Idle; elapsed=activeTotal=openElapsed=0; lastInteraction=-10; failureReported=passageRequested=false;
-            if (ReferencesValid) SetDoorFraction(0);
+            var g = GameStateManager.Instance;
+            phase = Phase.Idle;
+            elapsed = activeTotal = openElapsed = 0f;
+            lastInteraction = -10f;
+            failureReported = passageRequested = false;
+
+            if (g && TryRestoreOpenDoor(g)) return;
+            if (ReferencesValid) SetDoorFraction(0f);
+            ShowSignal();
+        }
+
+        bool TryRestoreOpenDoor(GameStateManager g)
+        {
+            if ((g.StoryBeatsMask & LunNarrative.ExitOpened) == 0 || !Eligible || !ReferencesValid) return false;
+            // Restore before the saved player pose, including finished runs. Do not replay the farewell.
+            SetDoorFraction(1f);
+            phase = Director.Finished ? Phase.Complete : Phase.Open;
+            openElapsed = FarewellSeconds;
+            ShowSignal();
+            return true;
         }
     }
 }

@@ -6,7 +6,9 @@ namespace HowToVibeCoder.Narrative
 {
     public sealed class LunReserveTerminal : MonoBehaviour, IInteractable
     {
-        float nextTalk;
+        // The introduction has three banners; later check-ins have just one.
+        private const float IntroductionCooldown = 12f;
+        private float nextTalk;
         public string GetPromptText() => "[E] " + LunNarrative.TerminalPrompt;
         public bool CanInteract() => GameStateManager.Instance
             && GameStateManager.Instance.CurrentScreen == GameScreen.Playing
@@ -15,7 +17,8 @@ namespace HowToVibeCoder.Narrative
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
-            nextTalk=Time.unscaledTime+12f;
+            float cooldown = LunNarrative.HasMet ? LunNarrative.CheckInDuration : IntroductionCooldown;
+            nextTalk = Time.unscaledTime + cooldown;
             LunNarrative.Introduce();
         }
     }
