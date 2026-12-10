@@ -25,6 +25,10 @@ namespace HowToVibeCoder.Entities
 
         private float _crystalPhase;
         private int _greetingIndex;
+        private const string ReadyIdleClip = "idle_loop|idle|stand|breath";
+        private Transform _receptionBody;
+        private string _receptionClip;
+        private bool _visitorAtCounter;
         private static readonly string[] TarotGreetingsVo =
         {
             "vo_veronika_tarot_0",
@@ -40,6 +44,7 @@ namespace HowToVibeCoder.Entities
                 return;
             }
             Instance = this;
+            _receptionBody = transform.Find("Veronika_AAA_Body");
             if (LipSync == null) LipSync = GetComponentInChildren<VeronikaAudioLipSync>();
             if (LevelDesignStageConfig.HideAllCharacters)
             {
@@ -52,6 +57,7 @@ namespace HowToVibeCoder.Entities
 
         private void Start()
         {
+            HowToVibeCoder.Narrative.FloorOneShiftNote.Bind(gameObject.scene);
             if (LevelDesignStageConfig.HideAllCharacters)
             {
                 HideVeronikaCharacterMeshes();
@@ -75,7 +81,8 @@ namespace HowToVibeCoder.Entities
             GameObject target = GetVeronikaBodyRoot();
             if (target != null)
             {
-                AaaGlbMeshFixer.EnsureAnimationPlaying(target, "idle_loop|idle|stand|breath", 0.35f);
+                AaaGlbMeshFixer.EnsureAnimationPlaying(target, ReadyIdleClip, 0.35f);
+                _receptionClip = ReadyIdleClip;
             }
         }
 
@@ -84,7 +91,7 @@ namespace HowToVibeCoder.Entities
             GameObject target = GetVeronikaBodyRoot();
             if (target != null)
             {
-                AaaGlbMeshFixer.SampleAnimationForShowcase(target, "idle_loop|idle|stand|breath", sampleTime, regroundY: true);
+                AaaGlbMeshFixer.SampleAnimationForShowcase(target, ReadyIdleClip, sampleTime, regroundY: true);
             }
         }
 
@@ -127,6 +134,8 @@ namespace HowToVibeCoder.Entities
 
         private void Update()
         {
+            if (Time.deltaTime <= 0f) return;
+            UpdateReceptionPose();
             _crystalPhase += Time.deltaTime;
             if (CrystalBallLight != null)
             {
@@ -141,6 +150,27 @@ namespace HowToVibeCoder.Entities
             {
                 RightCandleLight.intensity = 0.19f + 0.045f * Mathf.PerlinNoise(8.3f, _crystalPhase * 8.7f);
             }
+        }
+
+        private void UpdateReceptionPose()
+        {
+            var gsm = GameStateManager.Instance;
+            if (_receptionBody == null || !_receptionBody.gameObject.activeInHierarchy || gsm == null) return;
+            if (gsm.CurrentScreen != GameScreen.Playing && gsm.CurrentScreen != GameScreen.Shop) return;
+
+            var player = Player.PlayerFPSController.Instance;
+            if (player == null) return;
+            Vector3 offset = player.transform.position - transform.position;
+            float radius = _visitorAtCounter ? 4.5f : 3.5f;
+            _visitorAtCounter = offset.sqrMagnitude < radius * radius && Vector3.Dot(transform.forward, offset) > 0f;
+
+            string clip = _visitorAtCounter ? ReadyIdleClip : "idle_foldarms";
+            if (LipSync != null && LipSync.IsSpeaking) clip = "idle_talking";
+            if (_receptionClip == clip) return;
+
+            // Crossfade the authored body clips only. The split-head rig owns its own gestures.
+            AaaGlbMeshFixer.EnsureAnimationPlaying(_receptionBody.gameObject, clip);
+            _receptionClip = clip;
         }
 
         public bool CanInteract()

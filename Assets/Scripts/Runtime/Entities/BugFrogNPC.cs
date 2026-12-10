@@ -33,6 +33,8 @@ namespace HowToVibeCoder.Entities
         private Vector3 _hopEnd;
         private float _hopElapsed;
         private const float HopDuration = 0.46f;
+        private const float LandingSettle = 0.16f;
+        private float _landingTimeLeft;
         private bool _caught;
         private Vector3 _spawnAnchor;
         private bool _departmentWander;
@@ -164,13 +166,24 @@ namespace HowToVibeCoder.Entities
                     float stretch = 1f + arc * 0.22f;
                     float inv = 1f / Mathf.Sqrt(stretch);
                     _visualRoot.localScale = new Vector3(inv, stretch, inv);
+                    if (!_departmentWander)
+                        _visualRoot.localRotation = Quaternion.Euler(-14f * Mathf.Sin(t * 2f * Mathf.PI), 0f, 0f);
                 }
 
                 if (t >= 1f)
                 {
                     _airborne = false;
                     _hopCooldown = UnityEngine.Random.Range(0.65f, 1.65f);
-                    if (_visualRoot != null) _visualRoot.localScale = Vector3.one;
+                    if (_visualRoot != null)
+                    {
+                        _visualRoot.localScale = Vector3.one;
+                        if (!_departmentWander)
+                        {
+                            _landingTimeLeft = LandingSettle;
+                            _visualRoot.localScale = new Vector3(1.09f, 0.84f, 1.09f);
+                            _visualRoot.localRotation = Quaternion.identity;
+                        }
+                    }
                 }
             }
             else
@@ -179,6 +192,14 @@ namespace HowToVibeCoder.Entities
                 if (_visualRoot != null)
                 {
                     float idleSquash = 1f + Mathf.Sin(Time.time * 6.5f + GetInstanceID()) * 0.04f;
+                    if (!_departmentWander)
+                    {
+                        // The spring unwinds after touchdown, then compresses just before takeoff.
+                        _landingTimeLeft = Mathf.Max(0f, _landingTimeLeft - dt);
+                        float windup = Mathf.SmoothStep(0f, 1f, 1f - _hopCooldown / 0.22f);
+                        idleSquash = Mathf.Lerp(idleSquash, 0.78f, windup);
+                        idleSquash = Mathf.Lerp(idleSquash, 0.84f, _landingTimeLeft / LandingSettle);
+                    }
                     _visualRoot.localScale = new Vector3(1f / Mathf.Sqrt(idleSquash), idleSquash, 1f / Mathf.Sqrt(idleSquash));
                 }
                 if (_hopCooldown <= 0f)
