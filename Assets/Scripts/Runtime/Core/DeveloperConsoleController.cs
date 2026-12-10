@@ -299,7 +299,8 @@ namespace HowToVibeCoder.Core
                     Log(LocalizationDB.T("  <color=#8EE8FF>god</color> — режим бога (бессмертие + бесконечная стамина)", "  <color=#8EE8FF>god</color> — god mode (invincibility + unlimited stamina)", "  <color=#8EE8FF>god</color> — 无敌模式（无敌及无限体力）"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>money amount</color> — выдать доллары (например: money 5000)", "  <color=#8EE8FF>money amount</color> — grant dollars (e.g. money 5000)", "  <color=#8EE8FF>money amount</color> — 获得美元（例如 money 5000）"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>speed 0.5..5</color> — множитель скорости ходьбы/полёта", "  <color=#8EE8FF>speed 0.5..5</color> — walking/flight speed multiplier", "  <color=#8EE8FF>speed 0.5..5</color> — 行走/飞行速度倍率"));
-                    Log(LocalizationDB.T("  <color=#8EE8FF>fov 60..110</color> — угол обзора камеры", "  <color=#8EE8FF>fov 60..110</color> — camera field of view", "  <color=#8EE8FF>fov 60..110</color> — 摄像机视野角度"));
+                    string fovRange = $"fov {PlayerLookPreferences.MinimumFov:0}..{PlayerLookPreferences.MaximumFov:0}";
+                    Log(LocalizationDB.T("  <color=#8EE8FF>fov 60..110</color> — угол обзора камеры", "  <color=#8EE8FF>fov 60..110</color> — camera field of view", "  <color=#8EE8FF>fov 60..110</color> — 摄像机视野角度").Replace("fov 60..110", fovRange));
                     Log(LocalizationDB.T("  <color=#8EE8FF>fps 1|0</color> — счётчик FPS в углу экрана", "  <color=#8EE8FF>fps 1|0</color> — toggle FPS counter", "  <color=#8EE8FF>fps 1|0</color> — 显示/隐藏帧率计数器"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>unlock_all</color> — открыть всё оружие, моды и скины", "  <color=#8EE8FF>unlock_all</color> — unlock all weapons, mods and skins", "  <color=#8EE8FF>unlock_all</color> — 解锁所有武器、改装和皮肤"));
                     Log(LocalizationDB.T("  <color=#8EE8FF>tp x y z / pos</color> — телепорт / текущие координаты", "  <color=#8EE8FF>tp x y z / pos</color> — teleport / current coordinates", "  <color=#8EE8FF>tp x y z / pos</color> — 传送 / 当前位置"));
@@ -342,7 +343,7 @@ namespace HowToVibeCoder.Core
                         Log(LocalizationDB.T("<color=#FF9C8A>Вайбкод-промпт доступен на Этаже 2 (используй 'floor 2').</color>", "<color=#FF9C8A>Vibecode prompt is available on Floor 2 (use 'floor 2').</color>", "<color=#FF9C8A>氛围编程终端位于二楼（使用 floor 2）。</color>"));
                         return;
                     }
-                    string sub = parts.Length > 1 ? parts[1].ToLowerInvariant() : "menu";
+                    string sub = parts.Length == 1 ? "menu" : parts.Length == 2 ? parts[1].ToLowerInvariant() : null;
                     switch (sub)
                     {
                         case "door": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.GiantDoor)); break;
@@ -350,7 +351,19 @@ namespace HowToVibeCoder.Core
                         case "coffee": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.BerserkCoffeeMachine)); break;
                         case "boss": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.RenameBossNaN)); break;
                         case "gravity": Log(vc.TriggerHallucination(HowToVibeCoder.Floor2.VibeHallucinationKind.AntiGravityFurniture)); break;
-                        default: vc.SetMenuOpen(true); Log(LocalizationDB.T("Открыт терминал «Вайбкод-промпт в прод» (1/2/3 или door/frogs/coffee/boss/gravity).", "Vibecode prompt terminal opened (1/2/3 or door/frogs/coffee/boss/gravity).", "氛围编程终端已打开（1/2/3 或 door/frogs/coffee/boss/gravity）。")); break;
+                        case "menu":
+                            if (GameStateManager.Instance == null || GameStateManager.Instance.CurrentScreen != GameScreen.Playing)
+                            {
+                                Log(LocalizationDB.T("Терминал доступен во время игры.", "Open the terminal during gameplay.", "请在游戏过程中打开终端。"));
+                                return;
+                            }
+                            SetConsoleOpen(false);
+                            vc.SetMenuOpen(true);
+                            Log(LocalizationDB.T("Открыт терминал «Вайбкод-промпт в прод» (1/2/3 или door/frogs/coffee/boss/gravity).", "Vibecode prompt terminal opened (1/2/3 or door/frogs/coffee/boss/gravity).", "氛围编程终端已打开（1/2/3 或 door/frogs/coffee/boss/gravity）。"));
+                            break;
+                        default:
+                            Log("vibecode [menu|door|frogs|coffee|boss|gravity]");
+                            return;
                     }
                     break;
 
@@ -413,7 +426,7 @@ namespace HowToVibeCoder.Core
                 case "money":
                 case "give_money":
                     if (!RequireCheats()) return;
-                    if (parts.Length < 2 || !int.TryParse(parts[1], out int amount))
+                    if (parts.Length != 2 || !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount))
                     {
                         Log(LocalizationDB.T("<color=#FF9C8A>Использование: money 5000</color>", "<color=#FF9C8A>Usage: money 5000</color>", "<color=#FF9C8A>用法：money 5000</color>"));
                         return;
@@ -446,8 +459,7 @@ namespace HowToVibeCoder.Core
                         Log($"fov = {PlayerLookPreferences.ReadFov():F0}");
                         return;
                     }
-                    fovVal = Mathf.Clamp(fovVal, 60f, 110f);
-                    PlayerLookPreferences.StoreFov(fovVal);
+                    fovVal = PlayerLookPreferences.StoreFov(fovVal);
                     if (PlayerFPSController.Instance != null)
                     {
                         PlayerFPSController.Instance.FieldOfView = fovVal;
@@ -458,8 +470,9 @@ namespace HowToVibeCoder.Core
                     break;
 
                 case "fps":
-                    if (parts.Length < 2) ShowFpsCounter = !ShowFpsCounter;
-                    else ShowFpsCounter = parts[1] == "1" || parts[1].Equals("true", StringComparison.OrdinalIgnoreCase);
+                    bool showFps = !ShowFpsCounter;
+                    if (parts.Length > 1 && !TryReadSwitch(parts, out showFps)) return;
+                    ShowFpsCounter = showFps;
                     if (_fpsBadgeGo != null) _fpsBadgeGo.SetActive(ShowFpsCounter);
                     Log(LocalizationDB.T($"Счётчик FPS: {(ShowFpsCounter ? "ВКЛ" : "ВЫКЛ")}", $"FPS counter: {(ShowFpsCounter ? "ON" : "OFF")}", $"帧率计数器：{(ShowFpsCounter ? "开" : "关")}"));
                     break;

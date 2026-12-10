@@ -8,6 +8,8 @@ using HowToVibeCoder.Floor2;
 using HowToVibeCoder.Player;
 using HowToVibeCoder.Progression;
 using HowToVibeCoder.Soul;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -191,9 +193,52 @@ namespace HowToVibeCoder.Core
             if (floor == 0) throw new InvalidDataException("Unknown checkpoint scene.");
             if (!Application.CanStreamedLevelBeLoaded(data.SceneName)) throw new InvalidDataException("Checkpoint scene is not in this build.");
             data.CurrentFloor = floor;
+            var snapshot = ReadSnapshotObject(json, allowPlayerPoseRecovery: true);
+            if (snapshot[nameof(SaveData.Cash)]?.Type != JTokenType.Integer)
+                throw new InvalidDataException("Invalid checkpoint cash value.");
+            data.UpperFloorProgress = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.UpperFloorProgress)]);
+            data.WeaponProgressionJson = ReadEmbeddedSnapshot(snapshot[nameof(SaveData.WeaponProgressionJson)]);
+            if (data.Boss != null && !Enum.IsDefined(typeof(ElevatorBossState), data.Boss.State))
+                throw new InvalidDataException("Unknown checkpoint boss state.");
             if (data.Coders != null && Array.Exists(data.Coders, coder => coder == null))
                 data.Coders = Array.FindAll(data.Coders, coder => coder != null);
+            if (data.Coders != null && Array.Exists(data.Coders, coder => !Enum.IsDefined(typeof(CoderAIState), coder.State)))
+                throw new InvalidDataException("Unknown checkpoint coder state.");
             return data;
+        }
+
+        // These are JSON objects stored as strings. Validate before replacing the scene
+        // so a broken inner snapshot uses the same backup path as a broken outer save.
+        private static string ReadEmbeddedSnapshot(JToken field)
+        {
+            if (field == null || field.Type == JTokenType.Null) return null;
+            if (field.Type != JTokenType.String) throw new InvalidDataException("Expected a JSON string at " + field.Path);
+            string json = (string)field;
+            return string.IsNullOrWhiteSpace(json) ? null : ReadSnapshotObject(json, allowPlayerPoseRecovery: false).ToString(Formatting.None);
+        }
+
+        private static JObject ReadSnapshotObject(string json, bool allowPlayerPoseRecovery)
+        {
+            try
+            {
+                using var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None };
+                var snapshot = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+                if (reader.Read()) throw new InvalidDataException("Unexpected data after checkpoint object.");
+                foreach (var token in snapshot.Descendants())
+                {
+                    if (token.Type == JTokenType.Constructor || token.Type == JTokenType.Undefined)
+                        throw new InvalidDataException("Invalid checkpoint value: " + token.Path);
+                    if (token.Type != JTokenType.Float && token.Type != JTokenType.Integer) continue;
+                    if (Finite((float)token)) continue;
+                    // ApplyPendingLoad already recovers these individual player fields at spawn.
+                    if (allowPlayerPoseRecovery && (token.Path.StartsWith("PlayerPos.", StringComparison.Ordinal) ||
+                        token.Path == nameof(SaveData.PlayerYaw) || token.Path == nameof(SaveData.PlayerPitch) ||
+                        token.Path == nameof(SaveData.PlayerHp) || token.Path == nameof(SaveData.PlayerStamina))) continue;
+                    throw new InvalidDataException("Non-finite checkpoint value: " + token.Path);
+                }
+                return snapshot;
+            }
+            catch (JsonException ex) { throw new InvalidDataException("Invalid checkpoint JSON.", ex); }
         }
 
         private static void BeginLoad(SaveData data, bool saveAfterArrival)
