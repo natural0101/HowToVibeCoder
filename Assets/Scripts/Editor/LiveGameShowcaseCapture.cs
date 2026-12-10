@@ -3,28 +3,30 @@ using System;
 using System.IO;
 using System.Reflection;
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Floor2;
 using HowToVibeCoder.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
 {
     /// <summary>
-    /// Captures real 1920x1080 live-game showcase screenshots directly from Unity 6:
-    /// 1. showcase_settings_console.png — Settings -> "Язык и упр." tab showing Developer Console (~ / Ё) toggle.
-    /// 2. showcase_console_open.png — Live 3D Floor 2 scene with Developer Console (~) dropped down showing sv_cheats 1, noclip, god, floor 2 output.
-    /// 3. showcase_floor2_live.png — Live 3D player-height view inside Floor 2 (HR) showing structured office zones.
+    /// Captures 1920x1080 department landmarks and settings/console composites from the authored scenes.
     /// </summary>
     public static class LiveGameShowcaseCapture
     {
         private const string ShotDir = "Screenshots/Live_Showcase";
         private const string AuditDir = @"C:\Users\se-20\.gemini\antigravity\brain\fca70d60-4996-49ee-ad82-7bcc86980de1";
         private const double CaptureTimeoutSeconds = 180;
+        private static readonly Vector3 CorridorEye = new Vector3(-0.7f, 1.65f, -7f);
+        private static readonly Vector3 CorridorAim = new Vector3(0.15f, 1.35f, 12.5f);
+        private const float CorridorFov = 56f;
 
-        [MenuItem("HowToVibeCoder/Capture Live Game Showcase (3 Shots)")]
+        [MenuItem("HowToVibeCoder/Capture Live Game Showcase")]
         public static void CaptureAll() => RunCapture(false);
 
         [MenuItem("HowToVibeCoder/Capture Full Audit Shots")]
@@ -48,6 +50,8 @@ namespace HowToVibeCoder.Editor
 
             string directory = fullAudit ? AuditDir : ShotDir;
             Directory.CreateDirectory(directory);
+            Directory.CreateDirectory(AuditDir); // Existing Floor 2 before/after comparison set.
+            string prefix = fullAudit ? "audit" : "showcase";
             RenderTexture rt = null;
             HideFlags previousRtFlags = HideFlags.None;
             Texture2D pixels = null;
@@ -70,16 +74,24 @@ namespace HowToVibeCoder.Editor
                         $"after {elapsed:F1}s (limit {CaptureTimeoutSeconds}s); output: {directory}");
             }
 
-            void SceneStage(string scene, string shots, bool excludeUi, Action<Camera> capture)
+            void SceneStage(string scene, string shots, Action<Camera> capture)
             {
-                Stage($"{scene}: {shots}", () => CaptureScene(scene, excludeUi, capture));
+                Stage($"{scene}: {shots}", () => CaptureScene(scene, capture));
+            }
+
+            void WorldShot(Camera camera, string path, Vector3 eye, Vector3 aim, float fov,
+                string comparisonName = null, bool refreshMirrors = false)
+            {
+                Render3DIntoRT(camera, rt, eye, aim, fov, refreshMirrors);
+                SaveRT(rt, pixels, path);
+                if (comparisonName != null)
+                    File.Copy(path, Path.Combine(AuditDir, comparisonName), true);
             }
 
             try
             {
                 if (Application.isBatchMode) AudioListener.pause = true;
                 LocalizationDB.SetLanguage(LocalizationDB.LangRu);
-                Stage("Floor2_HR corridor and main shots", Floor2StanleyBakeOverhaul.CaptureLivingCorridorAndMain);
                 rt = RenderTexture.GetTemporary(1920, 1080, 24);
                 // Single-scene loads can unload native textures held only by capture locals.
                 previousRtFlags = rt.hideFlags;
@@ -87,25 +99,46 @@ namespace HowToVibeCoder.Editor
                 pixels = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
                 pixels.hideFlags = HideFlags.HideAndDontSave;
                 if (fullAudit)
-                {
-                    SceneStage("Floor1_Entropic", "lobby, menu and intro", true, cam => CaptureAuditFloor1(cam, rt, pixels));
-                    SceneStage("Floor2_HR", "HUD and console", true, cam => CaptureAuditFloor2(cam, rt, pixels));
-                    SceneStage("Floor3_Fintech", "audit_floor3.png", false, cam =>
-                    {
-                        Render3DIntoRT(cam, rt, new Vector3(0.0f, 2.15f, 16.5f), new Vector3(0.0f, 1.35f, -6.0f), 68f);
-                        SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor3.png"));
-                    });
-                    SceneStage("Floor4_Security", "audit_floor4.png", false, cam =>
-                    {
-                        Render3DIntoRT(cam, rt, new Vector3(0.0f, 2.25f, 16.5f), new Vector3(0.0f, 1.50f, -6.0f), 68f);
-                        SaveRT(rt, pixels, Path.Combine(AuditDir, "audit_floor4.png"));
-                    });
-                }
+                    SceneStage("Floor1_Entropic", "lobby, menu and intro", cam => CaptureAuditFloor1(cam, rt, pixels));
                 else
+                    SceneStage("Floor1_Entropic", "settings", cam => CaptureSettingsConsoleShot(cam, rt, pixels));
+
+                SceneStage("Floor2_HR", "corridor, kitchen, restroom and console", cam =>
                 {
-                    SceneStage("Floor1_Entropic", "showcase_settings_console.png", true, cam => CaptureSettingsConsoleShot(cam, rt, pixels));
-                    SceneStage("Floor2_HR", "live, kitchen and console", true, cam => CaptureFloor2AndConsoleShots(cam, rt, pixels));
-                }
+                    string corridor = fullAudit ? "audit_floor2_corridor.png" : "showcase_floor2_live.png";
+                    WorldShot(cam, Path.Combine(directory, corridor), CorridorEye, CorridorAim, CorridorFov,
+                        "f2_stanley_corridor_after.png");
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor2_kitchen.png"),
+                        new Vector3(14.45f, 1.66f, 9.95f), new Vector3(19.9f, 1.41f, 15.2f), 58f,
+                        "f2_stanley_kitchen_after.png");
+                    // Inside the privacy baffle: stall fronts on the left, both vanity mirrors on the right.
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor2_restroom.png"),
+                        new Vector3(-6.05f, 1.60f, -13.45f), new Vector3(-9.45f, 1.17f, -9.70f), 62f,
+                        "f2_stanley_restroom_after.png", refreshMirrors: true);
+
+                    // Keep the two other comparison frames without running the scene baker.
+                    WorldShot(cam, Path.Combine(AuditDir, "Floor2_LivingCorridor_After.png"),
+                        new Vector3(6.65f, 1.02f, 11.15f), new Vector3(7.70f, 0.36f, 12.25f), 52f);
+                    WorldShot(cam, Path.Combine(AuditDir, "f2_stanley_meeting_after.png"),
+                        new Vector3(5f, 1.95f, 0.6f), new Vector3(7.3f, 1.10f, -7.2f), 68f);
+                    if (fullAudit) CaptureAuditFloor2(cam, rt, pixels);
+                    else CaptureFloor2ConsoleShot(cam, rt, pixels);
+                });
+                SceneStage("Floor3_Fintech", "trading line and Leviathan shaft", cam =>
+                {
+                    // Read the suspended quote tape from its front, with the trading desks behind it.
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor3.png"),
+                        new Vector3(-13.9f, 1.70f, 20f), new Vector3(-15f, 2.15f, 15.2f), 46f);
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor3_shaft.png"),
+                        new Vector3(4.8f, 2.70f, -5.7f), new Vector3(0f, 0f, -15.8f), 50f);
+                });
+                SceneStage("Floor4_Security", "Warden balcony and central checkpoint", cam =>
+                {
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor4.png"),
+                        new Vector3(4.4f, 4.70f, -13.6f), new Vector3(0f, 4.85f, -20.9f), 43f);
+                    WorldShot(cam, Path.Combine(directory, prefix + "_floor4_checkpoint.png"),
+                        new Vector3(1f, 1.65f, -4f), new Vector3(0f, 1.45f, -8f), 48f);
+                });
             }
             finally
             {
@@ -156,7 +189,7 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void CaptureScene(string sceneName, bool excludeUi, Action<Camera> capture)
+        private static void CaptureScene(string sceneName, Action<Camera> capture)
         {
             var scene = EditorSceneManager.OpenScene($"Assets/Scenes/{sceneName}.unity", OpenSceneMode.Single);
             var camera = Camera.main;
@@ -168,7 +201,7 @@ namespace HowToVibeCoder.Editor
             var probes = DisableRealtimeProbes(out bool[] previousProbes);
             try
             {
-                if (excludeUi) camera.cullingMask &= ~(1 << UiLayer);
+                camera.cullingMask &= ~(1 << UiLayer);
                 capture(camera);
             }
             finally
@@ -257,7 +290,7 @@ namespace HowToVibeCoder.Editor
                 ConfigureCanvases(console2, uiCam2, 500);
 
                 Render3DAndCompositeUI(cam2, uiCam2, rt, pixels,
-                    new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
+                    CorridorEye, CorridorAim, CorridorFov,
                     Path.Combine(AuditDir, "audit_hud_console.png"));
             }
             finally
@@ -318,24 +351,13 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void CaptureFloor2AndConsoleShots(Camera mainCam, RenderTexture rt, Texture2D pixels)
+        private static void CaptureFloor2ConsoleShot(Camera mainCam, RenderTexture rt, Texture2D pixels)
         {
             GameObject tempConsoleGo = null;
             GameObject uiCamGo = null;
 
             try
             {
-                // Shot 3: Live 3D Floor 2 (HR) player-height view of structured office zones (Kitchen + Coffee Point / Corridor)
-                // Capture central corridor + glass meeting room + open space view
-                Render3DIntoRT(mainCam, rt, new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f);
-                SaveRT(rt, pixels, Path.Combine(ShotDir, "showcase_floor2_live.png"));
-                Debug.Log("[LiveGameShowcaseCapture] Saved showcase_floor2_live.png");
-
-                // Also capture Kitchen & Lounge zone as reference backup if needed
-                Render3DIntoRT(mainCam, rt, new Vector3(14.3f, 2.05f, 9.9f), new Vector3(20.2f, 1.15f, 15.8f), 68f);
-                SaveRT(rt, pixels, Path.Combine(ShotDir, "showcase_floor2_kitchen.png"));
-
-                // Shot 2: Live 3D Floor 2 scene with Developer Console (~) dropped down showing sv_cheats 1, noclip, god, floor 2
                 DeveloperConsoleController.IsConsoleEnabledInSettings = true;
                 tempConsoleGo = new GameObject("_TempShowcaseConsole");
                 var console = tempConsoleGo.AddComponent<DeveloperConsoleController>();
@@ -355,7 +377,7 @@ namespace HowToVibeCoder.Editor
                 ConfigureCanvases(console, uiCam);
 
                 Render3DAndCompositeUI(mainCam, uiCam, rt, pixels,
-                    new Vector3(0.0f, 1.95f, -9.2f), new Vector3(2.8f, 1.35f, 8.0f), 68f,
+                    CorridorEye, CorridorAim, CorridorFov,
                     Path.Combine(ShotDir, "showcase_console_open.png"));
                 Debug.Log("[LiveGameShowcaseCapture] Saved showcase_console_open.png");
             }
@@ -475,7 +497,8 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void Render3DIntoRT(Camera camera, RenderTexture rt, Vector3 pos, Vector3 aim, float fov)
+        private static void Render3DIntoRT(Camera camera, RenderTexture rt, Vector3 pos, Vector3 aim, float fov,
+            bool refreshMirrors = false)
         {
             var previousActive = RenderTexture.active;
             var previousTarget = camera.targetTexture;
@@ -488,8 +511,17 @@ namespace HowToVibeCoder.Editor
             {
                 camera.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
                 camera.targetTexture = rt;
-                camera.aspect = 16f / 9f;
+                camera.aspect = (float)rt.width / rt.height;
                 camera.fieldOfView = fov;
+                if (refreshMirrors)
+                {
+                    // Edit Mode does not run the mirrors' player-facing LateUpdate.
+                    foreach (var mirror in UnityEngine.Object.FindObjectsByType<PlanarMirrorReflection>(FindObjectsSortMode.None))
+                    {
+                        mirror.RenderMirrorNow(camera);
+                        CompleteForwardPlusJobs(camera);
+                    }
+                }
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
                 CompleteForwardPlusJobs(camera);
@@ -552,7 +584,7 @@ namespace HowToVibeCoder.Editor
             {
                 if (probes[i] == null) continue;
                 prevEnabled[i] = probes[i].enabled;
-                probes[i].enabled = false;
+                if (probes[i].mode == ReflectionProbeMode.Realtime) probes[i].enabled = false;
             }
             return probes;
         }
