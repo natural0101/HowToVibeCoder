@@ -763,6 +763,7 @@ namespace HowToVibeCoder.Entities
             if (BossIntroCutsceneController.Instance != null && BossIntroCutsceneController.Instance.IsPlaying)
                 BossIntroCutsceneController.Instance.SkipCutscene();
             if (!IsActive || State == ElevatorBossState.EscapedPursuit) return;
+            StudioAudioSystem.Instance?.StopBossVo();
             StopAllCoroutines();
             ClearEncounterAttacks(keepSubdued: false);
             _wallShattered = false;
@@ -1718,6 +1719,7 @@ namespace HowToVibeCoder.Entities
             {
                 State = ElevatorBossState.EscapedPursuit;
                 ClearEncounterAttacks();
+                StudioAudioSystem.Instance?.StopBossVo();
                 gsm.IsFloor2Unlocked = true;
                 gsm.BossEscapedPursuit = true;
                 gsm.BossDefeated = false;
