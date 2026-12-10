@@ -24,6 +24,563 @@ namespace HowToVibeCoder.Editor
         private const string ScenePath = "Assets/Scenes/Floor2_HR.unity";
         private const string ProfilePath = "Assets/Settings/Floor2_PostProcessProfile.asset";
 
+        private const string KitchenPass = "F2_KitchenVisuals";
+
+        [MenuItem("HowToVibeCoder/Floor 2/Rebuild kitchen visuals")]
+        public static void ApplyKitchenVisualsBatch()
+        {
+            AudioListener.volume = 0f;
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var fitout = GameObject.Find("Floor2_ArchitecturalOverhaul");
+            var zone = fitout ? fitout.transform.Find("Zone_01_KitchenCoffeePoint") : null;
+            var oldOven = GameObject.Find("f2_microwave");
+            if (!zone || !oldOven)
+                throw new InvalidOperationException("Rebuild the architectural kitchen before its visual pass.");
+
+            Bounds BoundsOf(string name)
+            {
+                var part = zone.Find(name);
+                if (!part || !part.TryGetComponent<MeshRenderer>(out var renderer))
+                    throw new InvalidOperationException("Missing kitchen fixture: " + name);
+                return renderer.bounds;
+            }
+
+            Bounds upper = BoundsOf("Kitchen_UpperCabs"), north = BoundsOf("Kitchen_BaseNorth");
+            Bounds east = BoundsOf("Kitchen_BaseEast"), counter = BoundsOf("Kitchen_QuartzNorth");
+            Bounds eastCounter = BoundsOf("Kitchen_QuartzEast");
+            var finishes = new KitchenFinishes();
+            MeshRenderer islandTop = null;
+            // Reception uses the same model. Only the bar directly below the oven is its support.
+            foreach (Transform bar in oldOven.transform.parent)
+            {
+                if (bar.name != "f2_matcha_bar") continue;
+                foreach (var renderer in bar.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var bounds = renderer.bounds;
+                    Vector3 p = oldOven.transform.position;
+                    if (p.x >= bounds.min.x && p.x <= bounds.max.x && p.z >= bounds.min.z && p.z <= bounds.max.z &&
+                        (!islandTop || bounds.max.y > islandTop.bounds.max.y))
+                        islandTop = renderer;
+                }
+            }
+            if (!islandTop) throw new InvalidOperationException("Missing island countertop below f2_microwave.");
+
+            var previous = zone.Find(KitchenPass);
+            if (previous) UnityEngine.Object.DestroyImmediate(previous.gameObject);
+            var root = KitchenGroup(zone, KitchenPass);
+            // All replacement geometry lives under this group. Keep the GLB, existing collisions,
+            // station trigger, lightmaps and the rest of Stanley's shared room-detail root intact.
+            foreach (var renderer in oldOven.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                renderer.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+            foreach (Transform child in zone)
+                if (child.name.StartsWith("Kitchen_CabHandle", StringComparison.Ordinal))
+                    child.GetComponent<MeshRenderer>().enabled = false;
+            var oldDetails = GameObject.Find("F2_RoomDetails");
+            if (oldDetails)
+                foreach (Transform child in oldDetails.transform)
+                    if (child.name.StartsWith("Upper cabinet door ", StringComparison.Ordinal) ||
+                        child.name == "Pull mount" || child.name == "Satin brass pull")
+                        child.GetComponent<MeshRenderer>().enabled = false;
+
+            var oven = KitchenGroup(root, "Island microwave");
+            Vector3 anchor = oldOven.transform.position;
+            // Centre across the slab depth so even the rotated pull clears the rounded front edge.
+            oven.position = new Vector3(anchor.x, islandTop.bounds.max.y, islandTop.bounds.center.z);
+            oven.rotation = Quaternion.Euler(0, 48, 0); // present door and vented flank to the kitchen entrance
+            BuildIslandOven(oven, finishes);
+
+            // Local +X follows each run; local -Z faces the room. Stop before the blind L corner.
+            BuildCabinetRun(root, "Upper", new Vector3(upper.min.x, upper.min.y, upper.min.z),
+                upper.size.x, upper.size.y, 10, 0, true, finishes);
+            BuildCabinetRun(root, "North", new Vector3(north.min.x, north.min.y + .105f, north.min.z),
+                east.min.x - .055f - north.min.x, north.size.y - .105f, 10, 0, false, finishes);
+            BuildCabinetRun(root, "East", new Vector3(east.min.x, east.min.y + .105f, east.max.z),
+                east.size.z, east.size.y - .105f, 9, 90, false, finishes);
+            var tiles = SubwayTileTexture();
+            foreach (string wall in new[] { "North", "East" })
+            {
+                var backsplash = zone.Find("Kitchen_Backsplash" + wall).GetComponent<MeshRenderer>();
+                var glaze = finishes.Lit("Ivory subway ceramic " + wall, new Color(.90f,.94f,.91f), .02f, .52f);
+                glaze.SetTexture("_BaseMap", tiles);
+                var size = backsplash.bounds.size;
+                glaze.SetTextureScale("_BaseMap", new Vector2(Mathf.Max(size.x, size.z) / .48f, size.y / .18f));
+                backsplash.sharedMaterial = glaze;
+            }
+            // Keep the continuous diffuser already built beneath the upper carcass. Its three
+            // overlapping downlights give the ceramic glaze a wash without new bake dependencies.
+            zone.Find("Kitchen_UnderCabLed").GetComponent<MeshRenderer>().sharedMaterial = finishes.diffuser;
+            for (int i = 0; i < 3; i++)
+            {
+                var lamp = KitchenGroup(root, "Under-cabinet wash").gameObject.AddComponent<Light>();
+                lamp.transform.position = new Vector3(upper.min.x + (i + .5f) * upper.size.x / 3,
+                    upper.min.y - .024f, upper.min.z + .15f);
+                lamp.transform.rotation = Quaternion.Euler(81, 0, 0);
+                lamp.type = LightType.Spot;
+                lamp.spotAngle = 122;
+                lamp.innerSpotAngle = 82;
+                lamp.range = 1.65f;
+                lamp.intensity = .75f;
+                lamp.color = new Color(1f, .80f, .57f);
+                lamp.shadows = LightShadows.None;
+            }
+            DressCountertops(root, finishes, counter, eastCounter);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save kitchen visuals in " + ScenePath);
+        }
+
+        private static Transform KitchenGroup(Transform parent, string name)
+        {
+            var group = new GameObject(name).transform;
+            group.SetParent(parent, false);
+            return group;
+        }
+
+        private sealed class KitchenFinishes
+        {
+            private readonly Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            public readonly Material steel, brass, rubber, enamel, sage, porcelain, oak, diffuser, amber, linen, stripe;
+
+            public KitchenFinishes()
+            {
+                if (!shader) throw new InvalidOperationException("Missing URP Lit shader.");
+                Material Existing(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{PbrMatRoot}/PBR_{name}.mat")
+                    ?? throw new FileNotFoundException("Missing kitchen finish: " + name);
+                steel = new Material(Existing("BrushedMetal")) { name = "Brushed pewter steel" };
+                steel.SetColor("_BaseColor", new Color(.76f,.81f,.82f));
+                steel.SetFloat("_Metallic", .64f);
+                brass = new Material(Existing("SatinBrass")) { name = "Brushed brass pulls" };
+                brass.SetTexture("_BumpMap",steel.GetTexture("_BumpMap"));
+                brass.SetFloat("_BumpScale",.12f);
+                brass.EnableKeyword("_NORMALMAP");
+                diffuser = new Material(Existing("WarmLedDiffuser")) { name = "Warm kitchen diffuser" };
+                diffuser.EnableKeyword("_EMISSION");
+                diffuser.SetColor("_EmissionColor",new Color(2.2f,1.63f,.99f));
+                oak = Existing("WalnutWood");
+                porcelain = Lit("Warm porcelain", new Color(.88f,.87f,.79f), .02f,.60f);
+                rubber = Lit("Graphite gasket", new Color(.072f,.084f,.087f), .03f,.32f);
+                enamel = Lit("Oven charcoal enamel", new Color(.23f,.27f,.27f), .30f,.50f);
+                sage = Lit("Celadon lacquer", new Color(.40f,.51f,.46f), .07f,.42f);
+                linen = Lit("Oatmeal linen", new Color(.81f,.76f,.62f), 0,.15f);
+                stripe = Lit("Indigo ticking", new Color(.22f,.33f,.40f), 0,.16f);
+                amber = Lit("Kettle indicator", new Color(1,.50f,.08f), 0,.46f);
+                amber.EnableKeyword("_EMISSION");
+                amber.SetColor("_EmissionColor", new Color(2.4f,.65f,.04f));
+            }
+
+            public Material Lit(string name, Color color, float metallic, float smoothness)
+            {
+                var material = new Material(shader) { name = name };
+                material.SetColor("_BaseColor", color);
+                material.SetFloat("_Metallic", metallic);
+                material.SetFloat("_Smoothness", smoothness);
+                return material;
+            }
+        }
+
+        // A two-brick, two-course repeat. Grout and the narrow glazed bevel filter together at distance.
+        private static Texture2D SubwayTileTexture()
+        {
+            const int w = 256, h = 96, brick = w / 2, course = h / 2;
+            var pixels = new Color32[w*h];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int shifted = x + (y / course) * (brick / 2);
+                int u = shifted % brick, v = y % course;
+                int edge = Mathf.Min(Mathf.Min(u, brick-1-u), Mathf.Min(v, course-1-v));
+                int tone = 229 + ((shifted / brick + y / course) % 2) * 5;
+                if (edge < 1) tone = 165;
+                if (edge == 1) tone = v == 1 || u == 1 ? 202 : 240;
+                pixels[y*w+x] = new Color32((byte)(tone+3), (byte)tone, (byte)(tone-5), 255);
+            }
+            var map = new Texture2D(w,h,TextureFormat.RGBA32,true) { name = "Ivory running bond",
+                wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            map.SetPixels32(pixels);
+            map.Apply();
+            return map;
+        }
+
+        // Bake one probe-lit mesh per fixture, with one submesh per finish. No runtime scripts,
+        // temporary primitive colliders, UV2 bake, or separately imported mesh/texture assets.
+        private sealed class KitchenMesh
+        {
+            private readonly List<Vector3> vertices = new List<Vector3>();
+            private readonly List<Vector2> uv = new List<Vector2>();
+            private readonly List<Material> materials = new List<Material>();
+            private readonly List<List<int>> indices = new List<List<int>>();
+
+            private List<int> Faces(Material m)
+            {
+                int slot = materials.IndexOf(m);
+                if (slot >= 0) return indices[slot];
+                materials.Add(m);
+                var faces = new List<int>();
+                indices.Add(faces);
+                return faces;
+            }
+
+            public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int i = vertices.Count;
+                vertices.AddRange(new[] { a,b,c,d });
+                uv.AddRange(new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right });
+                Faces(m).AddRange(new[] { i,i+1,i+2,i,i+2,i+3 });
+            }
+
+            // Eight clipped corners plus a bevel at both end faces, not a scaled sharp-edged cube.
+            public void Box(Material m, Vector3 center, Vector3 size, float bevel = .003f)
+            {
+                Vector3 half = size * .5f;
+                float cut = Mathf.Min(bevel, Mathf.Min(half.x, half.y) * .45f);
+                float lip = Mathf.Min(cut * .55f, half.z * .45f);
+                Vector3[] Ring(float z, float shrink)
+                {
+                    float x = half.x - shrink, y = half.y - shrink, c = cut - shrink * .5f;
+                    return Array.ConvertAll(new Vector2[] { new(-x+c,-y),new(x-c,-y),new(x,-y+c),new(x,y-c),
+                        new(x-c,y),new(-x+c,y),new(-x,y-c),new(-x,-y+c) }, p => center + new Vector3(p.x,p.y,z));
+                }
+                var front = Ring(-half.z, lip);
+                var near = Ring(-half.z + lip, 0);
+                var far = Ring(half.z - lip, 0);
+                var back = Ring(half.z, lip);
+                for (int i = 0; i < front.Length; i++)
+                {
+                    int j = (i+1) % front.Length;
+                    Quad(m,front[i],front[j],near[j],near[i]);
+                    Quad(m,near[i],near[j],far[j],far[i]);
+                    Quad(m,far[i],far[j],back[j],back[i]);
+                }
+                Cap(front, true);
+                Cap(back, false);
+                void Cap(Vector3[] ring, bool reverse)
+                {
+                    var faces = Faces(m);
+                    int start = vertices.Count;
+                    foreach (var p in ring)
+                    {
+                        vertices.Add(p);
+                        uv.Add(new Vector2(.5f+(p.x-center.x)/size.x, .5f+(p.y-center.y)/size.y));
+                    }
+                    for (int i=1; i<ring.Length-1; i++)
+                        faces.AddRange(new[] { start, start+(reverse ? i+1 : i), start+(reverse ? i : i+1) });
+                }
+            }
+
+            // The profile is (radius, axial height), traced from the underside up the outside and
+            // back down the inside. The same lathe makes a ceramic lip, rolled steel rim or rubber foot.
+            public void Lathe(Material m, Vector3 origin, Vector3 axis, params Vector2[] profile)
+            {
+                const int sides = 32;
+                Quaternion rotation = Quaternion.FromToRotation(Vector3.up, axis.normalized);
+                var faces = Faces(m);
+                for (int band = 1; band < profile.Length; band++)
+                {
+                    int start = vertices.Count;
+                    for (int i = 0; i <= sides; i++)
+                    {
+                        float angle = 2*Mathf.PI*(i % sides)/sides;
+                        Vector3 radial = new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                        for (int k = 0; k < 2; k++)
+                        {
+                            Vector2 p = profile[band-1+k];
+                            vertices.Add(origin + rotation * (radial * p.x + Vector3.up * p.y));
+                            uv.Add(new Vector2((float)i/sides, k));
+                        }
+                        if (i == sides) break;
+                        int a = start + i*2;
+                        if (profile[band].x > 0) faces.AddRange(new[] { a,a+1,a+3 });
+                        if (profile[band-1].x > 0) faces.AddRange(new[] { a,a+3,a+2 });
+                    }
+                }
+            }
+
+            public void Rod(Material m, Vector3 a, Vector3 b, float radius)
+            {
+                float h = (b-a).magnitude;
+                Lathe(m, a, b-a, new(0,0), new(radius,0), new(radius,h), new(0,h));
+            }
+
+            // Sweep a continuously joined round pull or ear along a planar centreline.
+            public void Tube(Material m, float radius, Vector3 planeNormal, params Vector3[] path)
+            {
+                const int sides = 12;
+                int start = vertices.Count;
+                var faces = Faces(m);
+                for (int i=0; i<path.Length; i++)
+                {
+                    Vector3 tangent = (path[Mathf.Min(i+1,path.Length-1)] - path[Mathf.Max(0,i-1)]).normalized;
+                    Vector3 lateral = Vector3.Cross(tangent, planeNormal).normalized;
+                    for (int j=0; j<sides; j++)
+                    {
+                        float a = j * (2*Mathf.PI/sides);
+                        vertices.Add(path[i] + radius*(Mathf.Cos(a)*planeNormal + Mathf.Sin(a)*lateral));
+                        uv.Add(new Vector2((float)j/sides, (float)i/(path.Length-1)));
+                        if (i == 0) continue;
+                        int b = start + (i-1)*sides + j, c = start + (i-1)*sides + (j+1)%sides;
+                        faces.AddRange(new[] { b,c,c+sides,b,c+sides,b+sides });
+                    }
+                }
+            }
+
+            public Transform Finish(Transform parent, string name, Vector3 localPosition)
+            {
+                var part = KitchenGroup(parent,name);
+                part.localPosition = localPosition;
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(vertices);
+                mesh.SetUVs(0,uv);
+                mesh.subMeshCount = materials.Count;
+                for (int i=0; i<materials.Count; i++) mesh.SetTriangles(indices[i],i);
+                mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
+                mesh.RecalculateBounds();
+                part.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = part.gameObject.AddComponent<MeshRenderer>();
+                r.sharedMaterials = materials.ToArray();
+                r.receiveGI = ReceiveGI.LightProbes;
+                GameObjectUtility.SetStaticEditorFlags(part.gameObject, StaticEditorFlags.BatchingStatic);
+                return part;
+            }
+        }
+
+        private static void BuildCabinetRun(Transform parent, string name, Vector3 start, float length,
+            float height, int count, float yaw, bool upper, KitchenFinishes f)
+        {
+            var run = KitchenGroup(parent, name + " shaker doors");
+            run.SetPositionAndRotation(start, Quaternion.Euler(0,yaw,0));
+            float pitch = length / count, w = pitch-.009f, h = height-.016f, rail = .053f;
+            var door = new KitchenMesh();
+            door.Box(f.sage, new(0,0,-.008f), new(w,h,.016f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                door.Box(f.sage, new(side*(w-rail)*.5f,0,-.025f), new(rail,h,.018f));
+                door.Box(f.sage, new(0,side*(h-rail)*.5f,-.025f), new(w-2*rail,rail,.018f));
+            }
+            float y = (upper ? -1 : 1) * (h*.5f-.102f);
+            door.Tube(f.brass, .009f, Vector3.up, new(-.082f,y,-.015f),new(-.082f,y,-.052f),
+                new(-.077f,y,-.060f),new(.077f,y,-.060f),new(.082f,y,-.052f),new(.082f,y,-.015f));
+            // Doors on the same run share the same baked mesh and finishes, not duplicate geometry.
+            var first = door.Finish(run, "Door 1", new(pitch*.5f,height*.5f,0));
+            for (int i=1; i<count; i++)
+            {
+                var leaf = UnityEngine.Object.Instantiate(first,run,false);
+                leaf.name = "Door " + (i+1);
+                leaf.localPosition = new Vector3((i+.5f)*pitch,height*.5f,0);
+            }
+        }
+
+        private static void BuildIslandOven(Transform oven, KitchenFinishes f)
+        {
+            var shell = new KitchenMesh();
+            foreach (float x in new[] { -.244f,.244f })
+            foreach (float z in new[] { -.156f,.156f })
+                shell.Lathe(f.rubber,new(x,0,z),Vector3.up,new(0,0),new(.023f,0),new(.027f,.006f),
+                    new(.026f,.023f),new(0,.023f));
+            shell.Box(f.steel,new(0,.039f,0),new(.64f,.032f,.43f),.010f);
+            shell.Box(f.steel,new(0,.373f,0),new(.64f,.026f,.43f),.012f);
+            shell.Box(f.enamel,new(0,.2075f,.204f),new(.60f,.305f,.022f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = side*.31f;
+                // Vents are actual breaks in the side skin, with a recessed black baffle and folded lips.
+                shell.Box(f.steel,new(x,.105f,0),new(.020f,.100f,.430f));
+                shell.Box(f.steel,new(x,.3135f,0),new(.020f,.093f,.430f));
+                shell.Box(f.steel,new(x,.211f,-.134f),new(.020f,.112f,.162f));
+                shell.Box(f.steel,new(x,.211f,.180f),new(.020f,.112f,.070f));
+                shell.Box(f.rubber,new(side*.294f,.211f,.046f),new(.012f,.120f,.206f));
+                for (int i=0; i<7; i++)
+                    shell.Box(f.steel,new(x,.161f+i*.016f,.046f),new(.021f,.005f,.198f),.002f);
+            }
+            shell.Box(f.enamel,new(.128f,.2075f,-.005f),new(.016f,.305f,.398f));
+            shell.Box(f.enamel,new(-.089f,.058f,-.005f),new(.420f,.012f,.398f));
+            shell.Box(f.enamel,new(-.089f,.350f,-.005f),new(.420f,.020f,.398f));
+            // Stamped back liner, a roller hub and a pale ceramic-glass turntable in an open chamber.
+            shell.Box(f.steel,new(-.089f,.212f,.189f),new(.367f,.206f,.009f),.019f);
+            for (int i=0; i<3; i++)
+                shell.Box(f.enamel,new(-.089f,.165f+i*.042f,.182f),new(.275f,.005f,.006f));
+            shell.Lathe(f.rubber,new(-.089f,.064f,-.008f),Vector3.up,new(0,0),new(.048f,0),new(.048f,.012f),new(0,.012f));
+            shell.Lathe(f.porcelain,new(-.089f,.076f,-.008f),Vector3.up,new(0,0),new(.147f,0),new(.156f,.005f),
+                new(.156f,.010f),new(.151f,.012f),new(.140f,.008f),new(0,.008f));
+            shell.Box(f.diffuser,new(.118f,.277f,.071f),new(.004f,.027f,.072f));
+
+            const float doorZ = -.224f;
+            shell.Box(f.rubber,new(-.296f,.205f,doorZ),new(.046f,.314f,.028f),.009f);
+            shell.Box(f.rubber,new(.102f,.205f,doorZ),new(.060f,.314f,.028f),.009f);
+            shell.Box(f.rubber,new(-.1005f,.069f,doorZ),new(.345f,.042f,.028f),.006f);
+            shell.Box(f.rubber,new(-.1005f,.341f,doorZ),new(.345f,.042f,.028f),.006f);
+            shell.Tube(f.steel,.011f,Vector3.right,new(.101f,.081f,-.235f),new(.101f,.086f,-.267f),
+                new(.101f,.097f,-.276f),new(.101f,.312f,-.276f),new(.101f,.323f,-.267f),new(.101f,.328f,-.235f));
+            shell.Box(f.rubber,new(.225f,.205f,-.216f),new(.174f,.314f,.040f),.009f);
+            var keypad = KeypadMaterial(f);
+            shell.Quad(keypad,new(.146f,.059f,-.237f),new(.146f,.350f,-.237f),
+                new(.304f,.350f,-.237f),new(.304f,.059f,-.237f));
+            // Raised start/stop caps with inlaid play and stop symbols, not touchscreen decals.
+            shell.Box(f.sage,new(.260f,.087f,-.241f),new(.066f,.036f,.009f),.006f);
+            shell.Box(f.enamel,new(.187f,.087f,-.241f),new(.066f,.036f,.009f),.006f);
+            shell.Box(f.porcelain,new(.187f,.087f,-.246f),new(.011f,.011f,.001f));
+            shell.Tube(f.porcelain,.0016f,Vector3.back,new(.256f,.094f,-.246f),new(.267f,.087f,-.246f),
+                new(.256f,.080f,-.246f),new(.256f,.094f,-.246f));
+            shell.Finish(oven,"Steel body, chamber and controls",Vector3.zero);
+
+            var smoke = f.Lit("Smoked oven glass",new Color(.14f,.22f,.24f,.27f),.12f,.90f);
+            smoke.SetOverrideTag("RenderType","Transparent");
+            smoke.SetFloat("_Surface",1);
+            smoke.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+            smoke.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+            smoke.SetFloat("_ZWrite",0);
+            smoke.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            smoke.renderQueue = (int)RenderQueue.Transparent;
+            var pane = new KitchenMesh();
+            pane.Quad(smoke,new(-.274f,.089f,-.229f),new(-.274f,.321f,-.229f),
+                new(.073f,.321f,-.229f),new(.073f,.089f,-.229f));
+            pane.Finish(oven,"Smoked door window",Vector3.zero).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private static Material KeypadMaterial(KitchenFinishes f)
+        {
+            const int w = 128, h = 224;
+            var ink = new Color32[w*h];
+            var emission = new Color32[w*h];
+            var cyan = new Color32(102,248,255,255);
+            var ivory = new Color32(239,239,222,255);
+            void Rect(int x,int y,int width,int height,Color32 color,bool glow = false)
+            {
+                for (int row=y; row<y+height; row++)
+                for (int col=x; col<x+width; col++)
+                {
+                    ink[row*w+col] = color;
+                    if (glow) emission[row*w+col] = Color.white;
+                }
+            }
+            // Five scanlines of a 3-column LED glyph, packed from top to bottom.
+            int[] glyphs = { 0x7B6F,0x2C97,0x73E7,0x73CF,0x5BC9,0x79CF,0x79EF,0x7249,0x7BEF,0x7BCF };
+            void Digit(int n,int x,int y,int scale,Color32 color,bool lit)
+            {
+                for (int row=0; row<5; row++)
+                for (int col=0; col<3; col++)
+                    if ((glyphs[n] & (1 << (14-row*3-col))) != 0)
+                        Rect(x+col*scale,y+(4-row)*scale,scale,scale,color,lit);
+            }
+            Rect(0,0,w,h,new Color32(42,49,49,255));
+            Rect(4,169,120,49,new Color32(115,130,128,255));
+            Rect(6,171,116,45,new Color32(10,27,32,255));
+            Digit(0,15,183,5,cyan,true);
+            Digit(9,38,183,5,cyan,true);
+            Rect(62,188,4,4,cyan,true);
+            Rect(62,199,4,4,cyan,true);
+            Digit(4,75,183,5,cyan,true);
+            Digit(2,98,183,5,cyan,true);
+            for (int i=0; i<9; i++)
+            {
+                int x = 7+(i%3)*39, y = 124-(i/3)*36;
+                Rect(x,y,35,29,new Color32(131,142,138,255));
+                Rect(x+1,y+1,33,26,new Color32(69,78,78,255));
+                Digit(i+1,x+13,y+7,3,ivory,false);
+            }
+            Texture2D Map(string name,Color32[] data)
+            {
+                var map = new Texture2D(w,h,TextureFormat.RGBA32,true) { name = name,
+                    wrapMode = TextureWrapMode.Clamp,filterMode = FilterMode.Trilinear,anisoLevel = 4 };
+                map.SetPixels32(data);
+                map.Apply();
+                return map;
+            }
+            var panel = f.Lit("Clock 09:42 and enamel keypad",Color.white,.12f,.38f);
+            panel.SetTexture("_BaseMap",Map("Printed numeral pad",ink));
+            panel.SetTexture("_EmissionMap",Map("09:42 LED mask",emission));
+            panel.EnableKeyword("_EMISSION");
+            panel.SetColor("_EmissionColor",new Color(.36f,2.1f,2.4f));
+            return panel;
+        }
+
+        private static void DressCountertops(Transform root, KitchenFinishes f, Bounds north, Bounds east)
+        {
+            // Free bays measured between the north matcha set, sink and soap, and south of the
+            // east espresso station. All four origins are on the quartz, not the base cabinet.
+            Vector3 NorthBay(float offset) => new Vector3(north.min.x+offset,north.max.y,north.center.z);
+            Transform At(KitchenMesh mesh,string name,Vector3 position)
+            {
+                var part = mesh.Finish(root,name,Vector3.zero);
+                part.position = position;
+                return part;
+            }
+
+            var kettle = new KitchenMesh();
+            kettle.Lathe(f.rubber,Vector3.zero,Vector3.up,new(0,0),new(.102f,0),new(.106f,.009f),
+                new(.103f,.022f),new(0,.022f));
+            kettle.Lathe(f.steel,new(0,.022f,0),Vector3.up,new(0,0),new(.097f,0),new(.109f,.034f),
+                new(.111f,.112f),new(.099f,.190f),new(.075f,.227f),new(.068f,.234f),new(0,.234f));
+            kettle.Lathe(f.rubber,new(0,.255f,0),Vector3.up,new(0,0),new(.074f,0),new(.068f,.010f),new(0,.012f));
+            kettle.Lathe(f.steel,new(0,.267f,0),Vector3.up,new(0,0),new(.020f,0),new(.021f,.010f),new(0,.013f));
+            kettle.Tube(f.rubber,.012f,Vector3.forward,new(.073f,.235f,0),new(.124f,.246f,0),
+                new(.152f,.229f,0),new(.157f,.187f,0),new(.149f,.116f,0),new(.128f,.081f,0),new(.104f,.078f,0));
+            kettle.Lathe(f.steel,new(-.088f,.184f,0),new(-.77f,.64f,0),new(.038f,0),
+                new(.036f,.048f),new(.027f,.080f),new(.023f,.080f),new(.020f,.059f));
+            kettle.Rod(f.amber,new(0,.015f,-.103f),new(0,.015f,-.106f),.004f);
+            At(kettle,"Cordless kettle",NorthBay(.58f));
+
+            var tree = new KitchenMesh();
+            tree.Lathe(f.oak,Vector3.zero,Vector3.up,new(0,0),new(.087f,0),new(.091f,.007f),
+                new(.082f,.018f),new(0,.018f));
+            tree.Lathe(f.brass,Vector3.up*.018f,Vector3.up,new(.013f,0),new(.012f,.221f),new(.008f,.228f),new(0,.228f));
+            for (int i=0; i<3; i++)
+            {
+                float a = i * 2*Mathf.PI/3;
+                Vector3 d = new Vector3(Mathf.Cos(a),0,Mathf.Sin(a)), across = Vector3.Cross(Vector3.up,d);
+                Vector3 cup = d*.118f+Vector3.up*.106f;
+                var glaze = i==1 ? f.sage : f.porcelain;
+                tree.Lathe(glaze,cup,Vector3.up,new(0,0),new(.032f,0),new(.040f,.012f),
+                    new(.045f,.095f),new(.043f,.099f),new(.040f,.097f),new(.035f,.015f),new(0,.012f));
+                Vector3 Ear(float r,float y) => cup - d*r + Vector3.up*y;
+                tree.Tube(glaze,.005f,across,Ear(.042f,.085f),Ear(.052f,.094f),Ear(.068f,.090f),
+                    Ear(.075f,.075f),Ear(.069f,.056f),Ear(.040f,.043f));
+                // The cross-pin passes through the ear; the upper inner lip rests on it.
+                Vector3 pin = d*.062f + Vector3.up*.190f;
+                tree.Rod(f.oak,Vector3.up*.165f,pin-across*.015f,.006f);
+                tree.Rod(f.brass,pin-across*.017f,pin+across*.015f,.005f);
+            }
+            At(tree,"Oak mug tree and hanging cups",NorthBay(5.36f));
+
+            var crock = new KitchenMesh();
+            crock.Lathe(f.porcelain,Vector3.zero,Vector3.up,new(0,0),new(.062f,0),new(.069f,.009f),
+                new(.071f,.140f),new(.074f,.147f),new(.071f,.154f),new(.063f,.154f),new(.061f,.016f),new(0,.016f));
+            crock.Rod(f.oak,new(-.010f,.019f,0),new(-.059f,.245f,0),.007f);
+            crock.Lathe(f.oak,new(-.060f,.253f,.010f),Vector3.back,new(0,0),new(.019f,.004f),
+                new(.027f,.010f),new(.024f,.012f),new(.017f,.008f),new(0,.006f));
+            crock.Rod(f.steel,new(.002f,.015f,.022f),new(.034f,.234f,.029f),.004f);
+            crock.Box(f.steel,new(.034f,.237f,.029f),new(.044f,.012f,.006f));
+            for (int i=0; i<4; i++)
+                crock.Box(f.steel,new(.016f+i*.012f,.264f,.029f),new(.008f,.047f,.005f));
+            crock.Box(f.steel,new(.034f,.289f,.029f),new(.044f,.008f,.006f));
+            crock.Rod(f.brass,new(.018f,.018f,-.012f),new(.028f,.214f,-.038f),.006f);
+            for (int i=0; i<3; i++)
+            {
+                float a = i*Mathf.PI/3;
+                Vector3 d = new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                Vector3 stem = new Vector3(.028f,.214f,-.038f);
+                crock.Tube(f.steel,.0017f,Vector3.Cross(d,Vector3.up),stem,stem+d*.016f+Vector3.up*.031f,
+                    stem+d*.013f+Vector3.up*.064f,stem+Vector3.up*.074f,stem-d*.013f+Vector3.up*.064f,
+                    stem-d*.016f+Vector3.up*.031f,stem);
+            }
+            At(crock,"Stoneware utensil crock",NorthBay(6.39f));
+
+            var towel = new KitchenMesh();
+            // Three folded hems and continuous dyed selvedges wrapping over the front edge.
+            for (int layer=0; layer<3; layer++)
+                towel.Box(f.linen,new(layer*.002f,.004f+layer*.008f,0),new(.304f-layer*.003f,.008f,.196f),.005f);
+            foreach (float x in new[] { -.105f,-.092f,.094f,.107f })
+            {
+                towel.Box(f.stripe,new(x,.0243f,0),new(.005f,.0006f,.195f));
+                towel.Box(f.stripe,new(x,.020f,-.0982f),new(.005f,.008f,.0005f));
+            }
+            At(towel,"Folded striped tea towel",new Vector3(east.center.x,east.max.y,east.min.z+.87f))
+                .rotation = Quaternion.Euler(0,78,0);
+        }
+
         [MenuItem("HowToVibeCoder/Overhaul Floor 2 (2K PBR + 3D Trim + Full Set Dressing)")]
         public static void ApplyAllAndCapture()
         {
