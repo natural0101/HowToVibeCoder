@@ -16,12 +16,18 @@ namespace HowToVibeCoder.UI
         public static int QualityLevel => _runtimePipeline != null ? _appliedQuality : SavedQuality;
         public static bool IsFullscreen => Screen.fullScreenMode != FullScreenMode.Windowed;
 
-        public static List<Vector2Int> GetAvailableResolutions()
+        public static List<Vector2Int> GetAvailableResolutions() => GetAvailableResolutions(IsFullscreen);
+
+        private static List<Vector2Int> GetAvailableResolutions(bool fullscreen)
         {
             var sizes = new HashSet<Vector2Int>();
-            foreach (var resolution in Screen.resolutions)
-                AddResolution(sizes, resolution.width, resolution.height);
             var desktop = Screen.currentResolution;
+            bool limitToDesktop = !fullscreen && desktop.width > 0 && desktop.height > 0;
+            foreach (var resolution in Screen.resolutions)
+            {
+                if (!limitToDesktop || (resolution.width <= desktop.width && resolution.height <= desktop.height))
+                    AddResolution(sizes, resolution.width, resolution.height);
+            }
             AddResolution(sizes, desktop.width, desktop.height);
             AddResolution(sizes, Screen.width, Screen.height);
             var result = new List<Vector2Int>(sizes);
@@ -72,13 +78,16 @@ namespace HowToVibeCoder.UI
 
         public static void ApplyDisplay()
         {
-            var resolution = new Vector2Int(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), PlayerPrefs.GetInt("HTVC_ResH", Screen.height));
+            var resolution = new Vector2Int(Screen.width, Screen.height);
+            if (PlayerPrefs.HasKey("HTVC_ResW") && PlayerPrefs.HasKey("HTVC_ResH"))
+                resolution = new Vector2Int(PlayerPrefs.GetInt("HTVC_ResW", Screen.width), PlayerPrefs.GetInt("HTVC_ResH", Screen.height));
             bool fullscreen = PlayerPrefs.GetInt("HTVC_Fullscreen", IsFullscreen ? 1 : 0) != 0;
             var desktop = Screen.currentResolution;
             // A resized window is not necessarily a monitor mode. Keep its saved size if it still fits.
-            bool fitsWindow = !fullscreen && resolution.x > 0 && resolution.y > 0 &&
-                              resolution.x <= desktop.width && resolution.y <= desktop.height;
-            if (!fitsWindow && !GetAvailableResolutions().Contains(resolution))
+            bool usable = !fullscreen && desktop.width > 0 && desktop.height > 0
+                ? resolution.x > 0 && resolution.y > 0 && resolution.x <= desktop.width && resolution.y <= desktop.height
+                : GetAvailableResolutions(fullscreen).Contains(resolution);
+            if (!usable)
             {
                 resolution = new Vector2Int(desktop.width, desktop.height);
                 if (resolution.x <= 0 || resolution.y <= 0) resolution = new Vector2Int(Screen.width, Screen.height);
