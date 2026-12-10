@@ -129,13 +129,21 @@ namespace HowToVibeCoder.Core
                     if (uv < 0 || uv > 7 || !mesh.HasVertexAttribute((VertexAttribute)((int)VertexAttribute.TexCoord0 + uv))) return true;
                 }
             }
-            else if (!mesh.HasVertexAttribute(VertexAttribute.TexCoord0) && material.shader &&
+            else if (material.shader &&
                 (material.shader.name == "Standard" || material.shader.name.StartsWith("Universal Render Pipeline/", System.StringComparison.Ordinal)))
             {
-                string map = BaseMapProperty(material);
-                if (map != null && material.GetTexture(map) != Texture2D.whiteTexture) return true;
+                string map = material.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex";
+                if (material.HasProperty(map))
+                {
+                    var atlas = material.GetTexture(map);
+                    if (!atlas && (material.GetTextureScale(map) != Vector2.one || material.GetTextureOffset(map) != Vector2.zero))
+                        return true;
+                    if (atlas && atlas != Texture2D.whiteTexture && !mesh.HasVertexAttribute(VertexAttribute.TexCoord0))
+                        return true;
+                }
             }
-            return material.IsKeywordEnabled("_NORMALMAP") && material.HasProperty("_BumpMap") && !material.GetTexture("_BumpMap")
+            return material.IsKeywordEnabled("_NORMALMAP") && (material.HasProperty("_BumpMap") || material.HasProperty("normalTexture"))
+                && !(material.HasProperty("_BumpMap") && material.GetTexture("_BumpMap"))
                 && !(material.HasProperty("normalTexture") && material.GetTexture("normalTexture"));
         }
 
@@ -181,7 +189,7 @@ namespace HowToVibeCoder.Core
                 source.renderQueue >= (int)RenderQueue.AlphaTest || source.IsKeywordEnabled("_ALPHATEST_ON") ||
                 source.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) return null;
             string map = BaseMapProperty(source);
-            if (map == null) return null;
+            if (map == null || source.GetTexture(map) == Texture2D.whiteTexture) return null;
             var material = new Material(lit) { name = source.name + "_Recovered" };
             CopyBaseMap(source, map, material);
             if (source.HasProperty("_Metallic")) material.SetFloat("_Metallic", source.GetFloat("_Metallic"));
@@ -550,29 +558,43 @@ namespace HowToVibeCoder.Core
         /// </summary>
         public static bool NormalizeSkinnedHeightAndGround(GameObject root, float targetHeightMeters)
         {
-            if (root == null) return false;
+            if (root == null || !float.IsFinite(targetHeightMeters)) return false;
             if (!TryMeasureBakedSkinnedBounds(root, out Vector3 minW, out Vector3 maxW))
             {
                 return false;
             }
 
             float posedHeight = maxW.y - minW.y;
-            if (targetHeightMeters > 0.001f && posedHeight > 0.01f)
+            if (!float.IsFinite(posedHeight)) return false;
+            var originalScale = root.transform.localScale;
+            if (targetHeightMeters > 0.001f)
             {
-                float ratio = targetHeightMeters / posedHeight;
-                root.transform.localScale *= ratio;
+                if (posedHeight <= 0.01f) return false;
+                var scaled = originalScale * (targetHeightMeters / posedHeight);
+                if (!IsFinite(scaled)) return false;
+                root.transform.localScale = scaled;
                 if (!TryMeasureBakedSkinnedBounds(root, out minW, out maxW))
                 {
+                    root.transform.localScale = originalScale;
                     return false;
                 }
             }
 
             Vector3 anchor = root.transform.parent != null ? root.transform.parent.position : Vector3.zero;
-            float cx = (minW.x + maxW.x) * 0.5f;
-            float cz = (minW.z + maxW.z) * 0.5f;
-            root.transform.position += new Vector3(anchor.x - cx, anchor.y - minW.y, anchor.z - cz);
+            float cx = minW.x * 0.5f + maxW.x * 0.5f;
+            float cz = minW.z * 0.5f + maxW.z * 0.5f;
+            var position = root.transform.position + new Vector3(anchor.x - cx, anchor.y - minW.y, anchor.z - cz);
+            if (!IsFinite(position))
+            {
+                root.transform.localScale = originalScale;
+                return false;
+            }
+            root.transform.position = position;
             return true;
         }
+
+        private static bool IsFinite(Vector3 point) =>
+            float.IsFinite(point.x) && float.IsFinite(point.y) && float.IsFinite(point.z);
 
         /// <summary>
         /// Finds the real Head bone in a skinned character's bone list (accepting prefixes like mixamorig:Head,
@@ -665,7 +687,7 @@ namespace HowToVibeCoder.Core
                 for (int i = 0; i < smrs.Length; i++)
                 {
                     var smr = smrs[i];
-                    if (smr == null || smr.sharedMesh == null || !smr.gameObject.activeInHierarchy) continue;
+                    if (smr == null || !smr.enabled || smr.sharedMesh == null || !smr.gameObject.activeInHierarchy) continue;
                     tmpMesh.Clear();
                     smr.BakeMesh(tmpMesh, true);
                     var verts = tmpMesh.vertices;
@@ -676,6 +698,7 @@ namespace HowToVibeCoder.Core
                     for (int v = 0; v < verts.Length; v++)
                     {
                         Vector3 wp = mat.MultiplyPoint3x4(verts[v]);
+                        if (!IsFinite(wp)) return false;
                         if (wp.x < minWorld.x) minWorld.x = wp.x;
                         if (wp.y < minWorld.y) minWorld.y = wp.y;
                         if (wp.z < minWorld.z) minWorld.z = wp.z;

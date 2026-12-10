@@ -154,31 +154,27 @@ namespace HowToVibeCoder.Core
 
         public GameObject GetModel(string subFolder, string assetName)
         {
-            var candidate = GetModelForRepair(subFolder, assetName);
-            if (candidate == null || AaaGlbMeshFixer.IsModelReady(candidate)) return candidate;
+            string key = NormalizeModelKey(assetName);
+            if (key.Length == 0) return null;
+            string folder = NormalizeKey(subFolder);
+            string scoped = folder.Length == 0 ? key : folder + "/" + key;
+            var candidate = GetModelForRepair(scoped);
+            if (candidate != null && AaaGlbMeshFixer.IsModelReady(candidate)) return candidate;
+            if (scoped.IndexOf('/') < 0) return null;
 
-            var alias = GetModelForRepair(subFolder, assetName, candidate);
-            return alias != null && AaaGlbMeshFixer.IsModelReady(alias) ? alias : null;
+            var alias = GetModelForRepair(key.Substring(key.LastIndexOf('/') + 1));
+            return alias != null && alias != candidate && AaaGlbMeshFixer.IsModelReady(alias) ? alias : null;
         }
 
         public GameObject GetModel(string key) => GetModel(null, key);
 
         // Only the loader may consume an unverified prefab; it repairs the instance
         // before exposing it. Direct GetModel callers instantiate without that step.
-        internal GameObject GetModelForRepair(string subFolder, string assetName, GameObject rejected = null)
+        internal GameObject GetModelForRepair(string normalizedKey)
         {
-            string key = NormalizeModelKey(assetName);
-            if (key.Length == 0) return null;
             BuildCachesIfNeeded();
-
-            string folder = NormalizeKey(subFolder);
-            string scoped = folder.Length == 0 ? key : folder + "/" + key;
-            if (scoped.IndexOf('/') >= 0 && _modelMap.TryGetValue(scoped, out var prefab)
-                && prefab != null && prefab != rejected)
-                return prefab;
-
-            string leaf = key.Substring(key.LastIndexOf('/') + 1);
-            return _modelAliases.TryGetValue(leaf, out var alias) && alias != rejected ? alias : null;
+            var map = normalizedKey.IndexOf('/') >= 0 ? _modelMap : _modelAliases;
+            return map.TryGetValue(normalizedKey, out var prefab) ? prefab : null;
         }
 
         internal static string NormalizeModelKey(string raw)
