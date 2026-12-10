@@ -40,6 +40,9 @@ namespace HowToVibeCoder.Core
             public TMPro.TMP_FontAsset PlateFont;
             public string OrigText;
             public Font OrigFont;
+            public float AuthoredSize;
+            public MeshRenderer MeshRenderer;
+            public Vector2 AuthoredMeshBounds;
         }
 
         private readonly List<DecalEntry> _decals = new List<DecalEntry>();
@@ -351,7 +354,7 @@ namespace HowToVibeCoder.Core
                 {
                     var t = txts[i];
                     if (t == null || string.IsNullOrWhiteSpace(t.text) || IsControllerOwnedText(t)) continue;
-                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text.Trim(), OrigFont = t.font });
+                    _texts.Add(new WorldTextEntry { UiText = t, OrigText = t.text.Trim(), OrigFont = t.font, AuthoredSize = t.fontSize });
                 }
             }
 
@@ -359,7 +362,7 @@ namespace HowToVibeCoder.Core
             {
                 if (string.IsNullOrWhiteSpace(plate.text) || IsControllerOwnedText(plate)) continue;
                 if (plate.name.EndsWith("Inscription", StringComparison.Ordinal) || WorldTextOverrides.ContainsKey(CanonicalSignText(plate.text)))
-                    _texts.Add(new WorldTextEntry { Plate = plate, PlateFont = plate.font, OrigText = plate.text });
+                    _texts.Add(new WorldTextEntry { Plate = plate, PlateFont = plate.font, OrigText = plate.text, AuthoredSize = plate.fontSize });
             }
 
             // 2. 3D TextMesh signs (e.g., desk nameplates, wall labels)
@@ -368,7 +371,12 @@ namespace HowToVibeCoder.Core
             {
                 var tm = tms[i];
                 if (tm == null || string.IsNullOrWhiteSpace(tm.text) || IsControllerOwnedText(tm)) continue;
-                _texts.Add(new WorldTextEntry { MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font });
+                var renderer = tm.GetComponent<MeshRenderer>();
+                _texts.Add(new WorldTextEntry
+                {
+                    MeshText = tm, OrigText = tm.text.Trim(), OrigFont = tm.font, AuthoredSize = tm.characterSize,
+                    MeshRenderer = renderer, AuthoredMeshBounds = renderer ? (Vector2)renderer.localBounds.size : Vector2.zero
+                });
             }
 
             // The entrance word is assembled from individual mesh strokes, not text.
@@ -642,34 +650,83 @@ namespace HowToVibeCoder.Core
             }
 
             // 3. Translate 3D WorldSpace Text & TextMesh signs
-            Font cjkFont = isZh ? LocalizationDB.GetWorldFont() : null;
             Font worldBodyFont = LocalizationDB.GetWorldFont();
             for (int i = 0; i < _texts.Count; i++)
             {
                 var te = _texts[i];
                 string translated = TranslateWorldString(te.OrigText, isEn, isZh);
+                bool fitTranslation = isEn || isZh || translated != te.OrigText;
                 if (te.Plate)
                 {
-                    if (isZh && cjkFont && !_chinesePlateFont)
-                        _chinesePlateFont=TMPro.TMP_FontAsset.CreateFontAsset(cjkFont);
-                    te.Plate.font=isZh && _chinesePlateFont ? _chinesePlateFont : te.PlateFont;
-                    te.Plate.text=translated;
+                    if (isZh && worldBodyFont && !_chinesePlateFont)
+                        _chinesePlateFont = TMPro.TMP_FontAsset.CreateFontAsset(worldBodyFont);
+                    te.Plate.font = isZh && _chinesePlateFont ? _chinesePlateFont : te.PlateFont;
+                    te.Plate.text = translated;
+                    // The authored office plaques already fit their own rectangles.
+                    if (!te.Plate.enableAutoSizing && IsUsableDimension(te.AuthoredSize))
+                    {
+                        te.Plate.fontSize = te.AuthoredSize;
+                        if (fitTranslation && te.Plate.font)
+                        {
+                            var rect = te.Plate.rectTransform.rect.size;
+                            var margin = te.Plate.margin;
+                            rect -= new Vector2(margin.x + margin.z, margin.y + margin.w);
+                            if (IsUsableSize(rect))
+                            {
+                                var preferred = te.Plate.GetPreferredValues(translated, rect.x, Mathf.Infinity);
+                                // TMP includes positive outer margins in its preferred size.
+                                preferred.x -= Mathf.Max(0f, margin.x) + Mathf.Max(0f, margin.z);
+                                preferred.y -= Mathf.Max(0f, margin.y) + Mathf.Max(0f, margin.w);
+                                te.Plate.fontSize *= FitScale(rect, preferred);
+                            }
+                        }
+                    }
                 }
                 if (te.UiText != null)
                 {
                     te.UiText.text = translated;
                     te.UiText.font = worldBodyFont != null ? worldBodyFont : te.OrigFont;
+                    if (!te.UiText.resizeTextForBestFit && te.AuthoredSize > 0f)
+                    {
+                        te.UiText.fontSize = (int)te.AuthoredSize;
+                        if (fitTranslation && te.UiText.font && te.UiText.font.dynamic)
+                        {
+                            var rect = te.UiText.rectTransform.rect.size;
+                            // preferredHeight respects wrapping; preferredWidth is always unwrapped.
+                            float width = te.UiText.horizontalOverflow == HorizontalWrapMode.Wrap ? rect.x : te.UiText.preferredWidth;
+                            float scale = FitScale(rect, new Vector2(width, te.UiText.preferredHeight));
+                            te.UiText.fontSize = Mathf.Max(1, Mathf.FloorToInt(te.AuthoredSize * scale));
+                        }
+                    }
                 }
                 if (te.MeshText != null)
                 {
                     te.MeshText.text = translated;
                     te.MeshText.font = worldBodyFont != null ? worldBodyFont : te.OrigFont;
-                    var renderer = te.MeshText.GetComponent<MeshRenderer>();
-                    if (renderer && te.MeshText.font && te.MeshText.font.material)
-                        renderer.sharedMaterial = te.MeshText.font.material;
+                    if (te.MeshRenderer && te.MeshText.font && te.MeshText.font.material)
+                        te.MeshRenderer.sharedMaterial = te.MeshText.font.material;
+                    if (IsUsableDimension(te.AuthoredSize))
+                    {
+                        te.MeshText.characterSize = te.AuthoredSize;
+                        if (fitTranslation && te.MeshRenderer)
+                            te.MeshText.characterSize *= FitScale(te.AuthoredMeshBounds, te.MeshRenderer.localBounds.size);
+                    }
                 }
             }
         }
+
+        // Shrink from the authored size, never from the previous translation. Inactive
+        // labels may not have geometry yet; zero or non-finite bounds are not a size.
+        private static float FitScale(Vector2 available, Vector2 measured)
+        {
+            if (!IsUsableSize(available) || !IsUsableSize(measured))
+                return 1f;
+            float scale = Mathf.Min(available.x / measured.x, available.y / measured.y);
+            return scale > 0f && scale < 1f ? scale : 1f;
+        }
+
+        private static bool IsUsableSize(Vector2 size) => IsUsableDimension(size.x) && IsUsableDimension(size.y);
+        private static bool IsUsableDimension(float value) => value > 0f && !float.IsInfinity(value);
 
         private static string CanonicalSignText(string source)
         {

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using PlayerPrefs = HowToVibeCoder.Core.GameProfile;
 using UnityEngine;
 
@@ -24,12 +26,20 @@ namespace HowToVibeCoder.Core
             new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
         private static bool _initialized;
+        private static string _requestedLanguage = LangRu;
         private static string _currentLanguage = LangRu;
 
-        public static string CurrentLanguage => _currentLanguage;
-        public static bool IsEn => string.Equals(_currentLanguage, LangEn, StringComparison.OrdinalIgnoreCase);
-        public static bool IsRu => string.Equals(_currentLanguage, LangRu, StringComparison.OrdinalIgnoreCase);
-        public static bool IsZh => string.Equals(_currentLanguage, LangZh, StringComparison.OrdinalIgnoreCase);
+        public static string CurrentLanguage
+        {
+            get
+            {
+                EnsureInitialized();
+                return _currentLanguage;
+            }
+        }
+        public static bool IsEn => CurrentLanguage == LangEn;
+        public static bool IsRu => CurrentLanguage == LangRu;
+        public static bool IsZh => CurrentLanguage == LangZh;
 
         public static event Action<string> OnLanguageChanged;
 
@@ -38,8 +48,8 @@ namespace HowToVibeCoder.Core
             if (_initialized) return;
             _initialized = true;
 
-            _currentLanguage = PlayerPrefs.GetString(PrefKey, LangRu);
-            if (string.IsNullOrEmpty(_currentLanguage)) _currentLanguage = LangRu;
+            _requestedLanguage = NormalizeLanguage(PlayerPrefs.GetString(PrefKey, LangRu));
+            _currentLanguage = ResolveLanguage(_requestedLanguage);
 
             var enTable = new Dictionary<string, string>(StringComparer.Ordinal);
             LocaleTables[LangEn] = enTable;
@@ -55,14 +65,13 @@ namespace HowToVibeCoder.Core
         public static void SetLanguage(string languageCode)
         {
             EnsureInitialized();
-            if (string.IsNullOrWhiteSpace(languageCode)) languageCode = LangRu;
-            string normalized = languageCode.Trim().ToLowerInvariant();
-            if (string.Equals(_currentLanguage, normalized, StringComparison.OrdinalIgnoreCase)) return;
+            string normalized = NormalizeLanguage(languageCode);
+            if (_requestedLanguage == normalized) return;
 
-            _currentLanguage = normalized;
-            PlayerPrefs.SetString(PrefKey, _currentLanguage);
+            _requestedLanguage = normalized;
+            PlayerPrefs.SetString(PrefKey, normalized);
             PlayerPrefs.Save();
-            OnLanguageChanged?.Invoke(_currentLanguage);
+            RefreshLanguage();
         }
 
         public static void ToggleLanguage()
@@ -73,108 +82,96 @@ namespace HowToVibeCoder.Core
             else SetLanguage(LangRu);
         }
 
-        public static string T(string ru, string en)
+        private static string NormalizeLanguage(string code)
         {
-            EnsureInitialized();
-            if (IsRu) return ru;
-            if (IsEn) return en;
-            if (!string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(_currentLanguage, out var table) &&
-                table.TryGetValue(ru, out var mapped) && !string.IsNullOrEmpty(mapped))
-            {
-                return mapped;
-            }
-            return en;
+            return string.IsNullOrWhiteSpace(code) ? LangRu : code.Trim().Replace('_', '-').ToLowerInvariant();
         }
+
+        private static string ResolveLanguage(string normalized)
+        {
+            if (LocaleTables.ContainsKey(normalized)) return normalized;
+            int separator = normalized.IndexOf('-');
+            if (separator > 0)
+            {
+                string primary = normalized.Substring(0, separator);
+                if (primary == LangRu || primary == LangEn || primary == LangZh) return primary;
+            }
+            return normalized;
+        }
+
+        private static void RefreshLanguage()
+        {
+            string language = ResolveLanguage(_requestedLanguage);
+            if (language == _currentLanguage) return;
+            _currentLanguage = language;
+            OnLanguageChanged?.Invoke(language);
+        }
+
+        public static string T(string ru, string en) => T(ru, en, null);
 
         public static string T(string ru, string en, string zh)
         {
-            EnsureInitialized();
-            if (IsRu) return ru;
-            if (IsEn) return en;
-            if (IsZh)
-            {
-                if (!string.IsNullOrEmpty(zh)) return zh;
-                if (!string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(LangZh, out var zhTable) &&
-                    zhTable.TryGetValue(ru, out var zhMapped) && !string.IsNullOrEmpty(zhMapped))
-                {
-                    return zhMapped;
-                }
-                return en;
-            }
-            if (!string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(_currentLanguage, out var table) &&
-                table.TryGetValue(ru, out var mapped) && !string.IsNullOrEmpty(mapped))
+            string language = CurrentLanguage;
+            if (language == LangRu && !string.IsNullOrWhiteSpace(ru)) return ru;
+            if (language == LangZh && !string.IsNullOrWhiteSpace(zh)) return zh;
+            if (language != LangEn && language != LangRu && TryLookup(language, ru, out var mapped))
             {
                 return mapped;
             }
-            return en;
+            if (!string.IsNullOrWhiteSpace(en)) return en;
+            if (TryLookup(LangEn, ru, out var english)) return english;
+            if (!string.IsNullOrWhiteSpace(ru)) return ru;
+            return zh ?? ru ?? string.Empty;
         }
 
         // Unlike Tr, an audit lookup must distinguish the requested table from a fallback.
         internal static bool TryGetCurrentTranslation(string ru, out string translated)
         {
-            EnsureInitialized();
+            return TryLookup(CurrentLanguage, ru, out translated);
+        }
+
+        private static bool TryLookup(string language, string ru, out string translated)
+        {
+            if (!string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(language, out var table) &&
+                table.TryGetValue(ru, out translated) && !string.IsNullOrWhiteSpace(translated)) return true;
             translated = null;
-            return !string.IsNullOrEmpty(ru) && LocaleTables.TryGetValue(_currentLanguage, out var table) &&
-                table.TryGetValue(ru, out translated) && !string.IsNullOrEmpty(translated);
+            return false;
         }
 
         public static string Tr(string ru)
         {
-            EnsureInitialized();
-            if (string.IsNullOrEmpty(ru) || IsRu) return ru;
-            if (TryGetCurrentTranslation(ru, out var mapped))
-            {
-                return mapped;
-            }
-            if (LocaleTables.TryGetValue(LangEn, out var enTable) &&
-                enTable.TryGetValue(ru, out var enMapped) && !string.IsNullOrEmpty(enMapped))
-            {
-                return enMapped;
-            }
-            return ru;
+            return string.IsNullOrWhiteSpace(ru) ? ru : T(ru, null);
         }
 
         public static string Format(string ruTemplate, params object[] args)
         {
-            EnsureInitialized();
-            string template = Tr(ruTemplate);
-            if (args == null || args.Length == 0) return template;
-            try
-            {
-                return string.Format(CultureInfo.InvariantCulture, template, args);
-            }
-            catch (FormatException)
-            {
-                try
-                {
-                    return string.Format(CultureInfo.InvariantCulture, ruTemplate, args);
-                }
-                catch (FormatException)
-                {
-                    return template;
-                }
-            }
+            return FormatT(ruTemplate, null, args);
         }
 
         public static string FormatT(string ruTemplate, string enTemplate, params object[] args)
         {
-            EnsureInitialized();
             string template = T(ruTemplate, enTemplate);
             if (args == null || args.Length == 0) return template;
+            if (TryFormat(template, args, out var result)) return result;
+            if (enTemplate != template && TryFormat(enTemplate, args, out result)) return result;
+            if (TryLookup(LangEn, ruTemplate, out var mapped) && mapped != template && mapped != enTemplate &&
+                TryFormat(mapped, args, out result)) return result;
+            if (ruTemplate != template && TryFormat(ruTemplate, args, out result)) return result;
+            return template;
+        }
+
+        private static bool TryFormat(string template, object[] args, out string result)
+        {
+            result = null;
+            if (string.IsNullOrWhiteSpace(template)) return false;
             try
             {
-                return string.Format(CultureInfo.InvariantCulture, template, args);
+                result = string.Format(CultureInfo.InvariantCulture, template, args);
+                return true;
             }
             catch (FormatException)
             {
-                try
-                {
-                    return string.Format(CultureInfo.InvariantCulture, IsRu ? ruTemplate : enTemplate, args);
-                }
-                catch (FormatException)
-                {
-                    return template;
-                }
+                return false;
             }
         }
 
@@ -225,7 +222,8 @@ namespace HowToVibeCoder.Core
         {
             EnsureInitialized();
             if (string.IsNullOrWhiteSpace(langCode) || ruToTarget == null) return;
-            LocaleTables[langCode.Trim().ToLowerInvariant()] = ruToTarget;
+            LocaleTables[NormalizeLanguage(langCode)] = ruToTarget;
+            RefreshLanguage();
         }
 
         private static void SeedBuiltInZhFallbacks(Dictionary<string, string> zh)
@@ -312,128 +310,55 @@ namespace HowToVibeCoder.Core
 
         private static void TryLoadJsonSection(string configBaseName, string sectionName, Dictionary<string, string> target)
         {
-            string json = null;
-
-            // 1. Standalone-safe GameAssetRegistry FIRST (guarantees bundled localization tables in EXE)
+            // Keep the registry first for standalone; a damaged source must not hide a usable mirror.
             var registry = GameAssetRegistry.Instance;
-            if (registry != null)
-            {
-                var regAsset = registry.GetConfig(configBaseName);
-                if (regAsset != null) json = regAsset.text;
-            }
+            var bundled = registry != null ? registry.GetConfig(configBaseName) : null;
+            if (bundled != null && TryReadTable(bundled.text, sectionName, target)) return;
+            if (TryReadFile(Application.streamingAssetsPath) || TryReadFile(Application.dataPath)) return;
 
-            // 2. StreamingAssets/Config fallback (also supports external modder/override files)
-            if (string.IsNullOrEmpty(json))
+            var resource = Resources.Load<TextAsset>("Config/" + configBaseName);
+            if (resource != null) TryReadTable(resource.text, sectionName, target);
+
+            bool TryReadFile(string root)
             {
-                string streamingPath = Path.Combine(Application.streamingAssetsPath, "Config", configBaseName + ".json");
-                if (File.Exists(streamingPath))
+                string path = Path.Combine(root, "Config", configBaseName + ".json");
+                try
                 {
-                    json = File.ReadAllText(streamingPath, Encoding.UTF8);
+                    return File.Exists(path) && TryReadTable(File.ReadAllText(path, Encoding.UTF8), sectionName, target);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"[LocalizationDB] Could not read {path}: {ex.Message}");
+                    return false;
                 }
             }
+        }
 
-            // 3. Assets/Config fallback (Editor)
-            if (string.IsNullOrEmpty(json))
-            {
-                string dataPath = Path.Combine(Application.dataPath, "Config", configBaseName + ".json");
-                if (File.Exists(dataPath))
-                {
-                    json = File.ReadAllText(dataPath, Encoding.UTF8);
-                }
-            }
-
-            // 4. Resources fallback
-            if (string.IsNullOrEmpty(json))
-            {
-                var textAsset = Resources.Load<TextAsset>("Config/" + configBaseName);
-                if (textAsset != null) json = textAsset.text;
-            }
-
-            if (string.IsNullOrEmpty(json)) return;
-
+        private static bool TryReadTable(string json, string sectionName, Dictionary<string, string> target)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return false;
             try
             {
-                ParseStringMapSection(json, sectionName, target);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[LocalizationDB] JSON parse warning ({configBaseName}/{sectionName}): {ex.Message}");
-            }
-        }
+                var document = JsonConvert.DeserializeObject<JObject>(json,
+                    new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+                if (!(document?[sectionName] is JObject entries)) return false;
 
-        private static void ParseStringMapSection(string json, string sectionName, Dictionary<string, string> target)
-        {
-            int anchor = json.IndexOf("\"" + sectionName + "\"", StringComparison.Ordinal);
-            if (anchor < 0) return;
-            int openBrace = json.IndexOf('{', anchor);
-            if (openBrace < 0) return;
-
-            int i = openBrace + 1;
-            int len = json.Length;
-            while (i < len)
-            {
-                SkipWhitespace(json, ref i);
-                if (i >= len || json[i] == '}') break;
-                if (json[i] == ',') { i++; continue; }
-                if (json[i] != '"') { i++; continue; }
-
-                string key = ReadJsonString(json, ref i);
-                SkipWhitespace(json, ref i);
-                if (i >= len || json[i] != ':') break;
-                i++;
-                SkipWhitespace(json, ref i);
-                if (i >= len || json[i] != '"') break;
-                string val = ReadJsonString(json, ref i);
-                if (!string.IsNullOrEmpty(key))
+                bool loaded = false;
+                foreach (var entry in entries.Properties())
                 {
-                    target[key] = val;
+                    if (entry.Value.Type != JTokenType.String) continue;
+                    string value = (string)entry.Value;
+                    if (string.IsNullOrWhiteSpace(entry.Name) || string.IsNullOrWhiteSpace(value)) continue;
+                    target[entry.Name] = value;
+                    loaded = true;
                 }
+                return loaded;
             }
-        }
-
-        private static void SkipWhitespace(string s, ref int i)
-        {
-            while (i < s.Length && char.IsWhiteSpace(s[i])) i++;
-        }
-
-        private static string ReadJsonString(string s, ref int i)
-        {
-            if (i >= s.Length || s[i] != '"') return string.Empty;
-            i++; // skip opening quote
-            var sb = new StringBuilder(64);
-            while (i < s.Length)
+            catch (JsonException ex)
             {
-                char c = s[i++];
-                if (c == '"') break;
-                if (c == '\\' && i < s.Length)
-                {
-                    char esc = s[i++];
-                    switch (esc)
-                    {
-                        case '"': sb.Append('"'); break;
-                        case '\\': sb.Append('\\'); break;
-                        case '/': sb.Append('/'); break;
-                        case 'n': sb.Append('\n'); break;
-                        case 'r': sb.Append('\r'); break;
-                        case 't': sb.Append('\t'); break;
-                        case 'u':
-                            if (i + 4 <= s.Length)
-                            {
-                                string hex = s.Substring(i, 4);
-                                if (int.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out int code))
-                                    sb.Append((char)code);
-                                i += 4;
-                            }
-                            break;
-                        default: sb.Append(esc); break;
-                    }
-                }
-                else
-                {
-                    sb.Append(c);
-                }
+                Debug.LogWarning($"[LocalizationDB] Invalid {sectionName} table: {ex.Message}");
+                return false;
             }
-            return sb.ToString();
         }
     }
 }
