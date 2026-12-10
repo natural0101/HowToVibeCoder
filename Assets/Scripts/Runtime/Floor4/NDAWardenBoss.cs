@@ -30,7 +30,7 @@ namespace HowToVibeCoder.Floor4
         private readonly float[] _droneHealth = new float[4];
         private readonly NDAWardenDrone[] _drones = new NDAWardenDrone[4];
         private Vector3 _home, _ground, _upper, _lockedAim, _landingFrom, _chargeDirection;
-        private Quaternion _homeRotation;
+        private Quaternion _homeRotation, _visualRestRotation;
         private Vector3 _visualRest, _entranceLeftRest, _entranceRightRest;
         private float _intro, _landing, _attack = 2f, _windup, _charge, _recovery, _elapsed;
         private int _attackIndex, _droneCursor;
@@ -43,6 +43,7 @@ namespace HowToVibeCoder.Floor4
         private const float SlamRadius = 5f, ChargeSpeed = 13f, ChargeSeconds = .6f;
         private const float VolleyWindup = 1.25f, VolleyCooldown = 1.8f;
         private const float SlamWindup = 1.15f, ChargeWindup = 1f;
+        private const float LandingRecovery = 1.8f, ChargeRecovery = 2.2f;
         private bool _initialized;
         private DepartmentBossPresentation _presentation;
         private string _introBannerText;
@@ -52,7 +53,11 @@ namespace HowToVibeCoder.Floor4
         {
             if (_initialized) return;
             _initialized = true; _home = transform.position; _homeRotation = transform.rotation;
-            if (VisualRoot) _visualRest = VisualRoot.localPosition;
+            if (VisualRoot)
+            {
+                _visualRest = VisualRoot.localPosition;
+                _visualRestRotation = VisualRoot.localRotation;
+            }
             if (EntranceLeft) _entranceLeftRest = EntranceLeft.localPosition;
             if (EntranceRight) _entranceRightRest = EntranceRight.localPosition;
             _ground = GroundAnchor ? GroundAnchor.position : _home;
@@ -90,7 +95,11 @@ namespace HowToVibeCoder.Floor4
             {
                 _landing = Mathf.Max(0, _landing - dt);
                 transform.position = Vector3.Lerp(_landingFrom, _ground, Mathf.SmoothStep(0, 1, 1 - _landing / 2f));
-                if (_landing == 0) CombatJuiceVFX.Instance?.SpawnShockwaveRing(_ground + Vector3.up * .05f, 3f, .5f);
+                if (_landing == 0)
+                {
+                    SetRecovery(LandingRecovery);
+                    CombatJuiceVFX.Instance?.SpawnShockwaveRing(_ground + Vector3.up * .05f, 3f, .5f);
+                }
                 return;
             }
             var player = PlayerFPSController.Instance;
@@ -113,12 +122,13 @@ namespace HowToVibeCoder.Floor4
                 {
                     player.TakeDamage(30f, transform.position); _charge = 0;
                 }
+                if (_charge <= 0f && Active) SetRecovery(ChargeRecovery);
                 return;
             }
             if (_recovery > 0f)
             {
                 // Hold the landing spot so the player can close in and punish the strike.
-                _recovery = Mathf.Max(0f, _recovery - dt);
+                SetRecovery(Mathf.Max(0f, _recovery - dt));
                 return;
             }
             Vector3 facing = _windup > 0f && _lockedCharge ? _chargeDirection : delta;
@@ -194,18 +204,24 @@ namespace HowToVibeCoder.Floor4
             else if (_lockedCharge)
             {
                 _charge = ChargeSeconds;
-                _recovery = 1.8f;
                 _attack = .7f;
             }
             else
             {
                 bool purge = Phase == 3;
-                _recovery = purge ? 1.1f : 1.5f;
+                SetRecovery(purge ? 1.35f : 1.65f);
                 _attack = purge ? .7f : 1f;
                 CombatJuiceVFX.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * .08f, SlamRadius, .6f);
                 var p = PlayerFPSController.Instance;
                 if (p && p.IsGrounded && Vector3.Distance(p.transform.position, transform.position) < SlamRadius) p.TakeDamage(purge ? 27 : 22, transform.position);
             }
+        }
+        private void SetRecovery(float seconds)
+        {
+            _recovery = seconds;
+            // Only the visual bows; the ground collider and facing stay fixed during the opening.
+            if (VisualRoot)
+                VisualRoot.localRotation = _visualRestRotation * Quaternion.Euler(10f * Mathf.Clamp01(seconds / .35f), 0f, 0f);
         }
         private void CancelWindup()
         {
@@ -241,7 +257,7 @@ namespace HowToVibeCoder.Floor4
                 }
                 if (RemainingDroneHealth <= 0)
                 {
-                    _landingFrom = transform.position; _landing = 2; _windup = 0; _attack = 2.5f;
+                    _landingFrom = transform.position; _landing = 2; _windup = 0; _attack = .7f;
                     GameStateManager.Instance?.RequestBanner(Hint, 3f);
                 }
             }
@@ -252,8 +268,8 @@ namespace HowToVibeCoder.Floor4
             if (!Active || Defeated || _intro > 0) return false;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 8, Grounded ? Color.yellow : Color.cyan);
             if (!Grounded) return false;
-            // Only a completed ground attack exposes the joints, not a phase change or reload.
-            float opening = _charge <= 0f && _recovery > 0f ? 2.5f : 1f;
+            // Landing, a spent charge, or a completed slam exposes the joints.
+            float opening = _recovery > 0f ? 2.5f : 1f;
             int previousPhase = Phase;
             Health = Mathf.Max(0, Health - info.Amount * opening * GetBossDamageMultiplier());
             if (Health == 0)
@@ -325,8 +341,8 @@ namespace HowToVibeCoder.Floor4
             ParkEntrance();
             ClearProjectiles(); StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
-        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Landing, Intro; public float[] DroneHealth; public Vector3 Position, LandingFrom; public Quaternion Rotation; }
-        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Landing = _landing, Intro = _intro, DroneHealth = (float[])_droneHealth.Clone(), Position = transform.position, Rotation = transform.rotation, LandingFrom = _landingFrom };
+        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Landing, Intro, Recovery; public float[] DroneHealth; public Vector3 Position, LandingFrom; public Quaternion Rotation; }
+        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Landing = _landing, Intro = _intro, Recovery = _recovery, DroneHealth = (float[])_droneHealth.Clone(), Position = transform.position, Rotation = transform.rotation, LandingFrom = _landingFrom };
         public void RestoreState(Snapshot saved)
         {
             if (saved == null) return;
@@ -346,7 +362,12 @@ namespace HowToVibeCoder.Floor4
             if (Defeated) { SetEntranceDoors(1f); _presentation.PowerDown(true); }
             else if (!Active) { transform.position = _upper; _presentation.SetColliders(false); ParkEntrance(); }
             else if (_intro > 0) AnimateEntrance();
-            else { SetEntranceDoors(1f); if (VisualRoot) VisualRoot.localPosition = _visualRest; }
+            else
+            {
+                SetEntranceDoors(1f);
+                if (VisualRoot) VisualRoot.localPosition = _visualRest;
+                if (Grounded) SetRecovery(Mathf.Clamp(saved.Recovery, 0f, ChargeRecovery));
+            }
         }
     }
 }
