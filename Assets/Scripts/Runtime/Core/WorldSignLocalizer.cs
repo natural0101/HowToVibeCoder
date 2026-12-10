@@ -67,6 +67,7 @@ namespace HowToVibeCoder.Core
         private GameObject _entranceRail;
         private bool _entranceRailState;
         private bool _scanned;
+        private bool _fitLocalizedPlateInk;
         // Only localized slots need mutable materials. Keep ordinary meshes shared.
         private readonly Dictionary<Material, Material> _localizedMaterialCopies = new Dictionary<Material, Material>();
         private readonly Dictionary<Renderer, Material[]> _originalSignBindings = new Dictionary<Renderer, Material[]>();
@@ -276,6 +277,11 @@ namespace HowToVibeCoder.Core
             // A replacement localizer must read authored text, not the previous translation.
             foreach (var entry in _texts)
             {
+                if (entry.Plate && _fitLocalizedPlateInk)
+                {
+                    entry.Plate.OnPreRenderText -= FitPlateInk;
+                    entry.Plate.havePropertiesChanged = true;
+                }
                 if (entry.Plate && entry.Plate.text == entry.AppliedText)
                 {
                     entry.Plate.font = entry.PlateFont;
@@ -411,7 +417,7 @@ namespace HowToVibeCoder.Core
                     plate.alignment = TMPro.TextAlignmentOptions.MidlineGeoAligned;
                 plate.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
                 if (!plate.enableAutoSizing) plate.fontSizeMax = plate.fontSize;
-                plate.fontSizeMin = Mathf.Min(.1f, plate.fontSizeMin, plate.fontSizeMax);
+                plate.fontSizeMin = Mathf.Min(.1f, Mathf.Min(plate.fontSizeMin, plate.fontSizeMax));
                 plate.enableAutoSizing = true;
             }
 
@@ -735,6 +741,7 @@ namespace HowToVibeCoder.Core
             }
 
             // 3. Translate 3D WorldSpace Text & TextMesh signs
+            bool fitPlateInk = isEn || isZh;
             for (int i = 0; i < _texts.Count; i++)
             {
                 var te = _texts[i];
@@ -743,6 +750,12 @@ namespace HowToVibeCoder.Core
                 _texts[i] = te;
                 if (te.Plate)
                 {
+                    if (fitPlateInk != _fitLocalizedPlateInk)
+                    {
+                        if (fitPlateInk) te.Plate.OnPreRenderText += FitPlateInk;
+                        else te.Plate.OnPreRenderText -= FitPlateInk;
+                        te.Plate.havePropertiesChanged = true;
+                    }
                     if (isZh && worldBodyFont && !_chinesePlateFont)
                         _chinesePlateFont = TMPro.TMP_FontAsset.CreateFontAsset(worldBodyFont);
                     te.Plate.font = isZh && _chinesePlateFont ? _chinesePlateFont : te.PlateFont;
@@ -780,6 +793,50 @@ namespace HowToVibeCoder.Core
                         if (te.MeshRenderer)
                             te.MeshText.characterSize *= FitScale(te.AuthoredMeshBounds, te.MeshRenderer.localBounds.size);
                     }
+                }
+            }
+            _fitLocalizedPlateInk = fitPlateInk;
+        }
+
+        // TMP auto-sizing uses advances; bearings and SDF padding can still cross a
+        // plate edge. Fit the finished mesh, including fallback-font submeshes.
+        private static void FitPlateInk(TMPro.TMP_TextInfo info)
+        {
+            var plate = info.textComponent;
+            Rect rect = plate.rectTransform.rect;
+            var margin = plate.margin;
+            var lower = rect.min + new Vector2(margin.x, margin.w);
+            var upper = rect.max - new Vector2(margin.z, margin.y);
+            if (!IsUsableSize(upper - lower)) return;
+
+            var min = Vector2.positiveInfinity;
+            var max = Vector2.negativeInfinity;
+            for (int m = 0; m < info.materialCount; m++)
+            {
+                var mesh = info.meshInfo[m];
+                for (int v = 0; v < mesh.vertexCount; v++)
+                {
+                    min = Vector2.Min(min, mesh.vertices[v]);
+                    max = Vector2.Max(max, mesh.vertices[v]);
+                }
+            }
+            if (min.x >= lower.x && min.y >= lower.y && max.x <= upper.x && max.y <= upper.y) return;
+
+            Vector2 size = max - min;
+            float scale = FitScale(upper - lower, size);
+            Vector2 start = (min + max - size * scale) * .5f;
+            start.x = Mathf.Clamp(start.x, lower.x, upper.x - size.x * scale);
+            start.y = Mathf.Clamp(start.y, lower.y, upper.y - size.y * scale);
+            for (int m = 0; m < info.materialCount; m++)
+            {
+                var mesh = info.meshInfo[m];
+                for (int v = 0; v < mesh.vertexCount; v++)
+                {
+                    Vector3 vertex = mesh.vertices[v];
+                    vertex.x = start.x + (vertex.x - min.x) * scale;
+                    vertex.y = start.y + (vertex.y - min.y) * scale;
+                    mesh.vertices[v] = vertex;
+                    mesh.uvs0[v].w *= scale;
                 }
             }
         }

@@ -14,6 +14,16 @@ namespace HowToVibeCoder.Core
     /// </summary>
     public static class RuntimeModelLoader
     {
+        private const string SimpleLitShaderName = "Universal Render Pipeline/Simple Lit";
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+        private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+        private static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
+        private static readonly int SpecColorId = Shader.PropertyToID("_SpecColor");
+        private static readonly int SpecularHighlightsId = Shader.PropertyToID("_SpecularHighlights");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
         private static Shader _cachedUrpLit;
         private static Shader _cachedUrpUnlit;
         private static Shader _cachedParticleUnlit;
@@ -47,9 +57,9 @@ namespace HowToVibeCoder.Core
                     var pipeline = GraphicsSettings.currentRenderPipeline;
                     _cachedUrpLit = pipeline != null
                         ? FindSupportedShader("Universal Render Pipeline/Lit")
-                            ?? FindSupportedShader("Universal Render Pipeline/Simple Lit")
-                            ?? FindSupportedShader("Universal Render Pipeline/Unlit")
+                            ?? FindSupportedShader(SimpleLitShaderName)
                             ?? ShaderFromMaterial(pipeline.defaultMaterial)
+                            ?? FindSupportedShader("Universal Render Pipeline/Unlit")
                         : FindSupportedShader("Standard");
                     if (_cachedUrpLit == null)
                         _cachedUrpLit = FindSupportedShader("Sprites/Default") ?? ShaderFromMaterial(Canvas.GetDefaultCanvasMaterial());
@@ -88,19 +98,33 @@ namespace HowToVibeCoder.Core
             }
         }
 
-        public static Material CreateUrpLitMaterial(Color baseColor, float metallic = 0.05f, float smoothness = 0.35f, Color? emission = null)
+        public static Material CreateUrpLitMaterial(Color baseColor, float metallic = 0.05f, float smoothness = 0.45f, Color? emission = null)
         {
             var shader = UrpLitShader;
             if (shader == null) return null;
             var mat = new Material(shader);
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
-            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
-            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
-            if (emission.HasValue && mat.HasProperty("_EmissionColor"))
+            metallic = Mathf.Clamp01(metallic);
+            smoothness = Mathf.Clamp01(smoothness);
+            if (mat.HasProperty(BaseColorId)) mat.SetColor(BaseColorId, baseColor);
+            if (mat.HasProperty(ColorId)) mat.SetColor(ColorId, baseColor);
+            if (mat.HasProperty(SmoothnessId)) mat.SetFloat(SmoothnessId, smoothness);
+            else if (mat.HasProperty(GlossinessId)) mat.SetFloat(GlossinessId, smoothness);
+
+            if (mat.HasProperty(MetallicId)) mat.SetFloat(MetallicId, metallic);
+            else if (shader.name == SimpleLitShaderName)
+            {
+                // Simple Lit reads the highlight width from specular alpha, not _Smoothness.
+                var specular = Color.Lerp(new Color(0.22f, 0.22f, 0.22f), baseColor, metallic);
+                specular.a = smoothness;
+                mat.SetColor(SpecColorId, specular);
+                mat.SetFloat(SpecularHighlightsId, 0f); // Simple Lit: SpecularTextureAndColor
+                mat.EnableKeyword("_SPECULAR_COLOR");
+            }
+
+            if (emission.HasValue && mat.HasProperty(EmissionColorId))
             {
                 mat.EnableKeyword("_EMISSION");
-                mat.SetColor("_EmissionColor", emission.Value);
+                mat.SetColor(EmissionColorId, emission.Value);
             }
             return mat;
         }
@@ -116,8 +140,8 @@ namespace HowToVibeCoder.Core
             if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
             if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", hdrColor);
-            if (mat.HasProperty("_Color")) mat.SetColor("_Color", hdrColor);
+            if (mat.HasProperty(BaseColorId)) mat.SetColor(BaseColorId, hdrColor);
+            if (mat.HasProperty(ColorId)) mat.SetColor(ColorId, hdrColor);
             mat.renderQueue = 3000;
             return mat;
         }
@@ -355,6 +379,8 @@ namespace HowToVibeCoder.Core
                     if (!texture.LoadImage(bytes)) continue;
                     texture.name = clean;
                     texture.filterMode = FilterMode.Trilinear;
+                    if (string.Equals(subFolder, "Decals", StringComparison.OrdinalIgnoreCase))
+                        texture.anisoLevel = 4;
                     decoded = true;
                     ownsTexture = true;
                     return texture;
