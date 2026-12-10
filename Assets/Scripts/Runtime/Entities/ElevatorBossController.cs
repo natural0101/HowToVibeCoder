@@ -104,6 +104,7 @@ namespace HowToVibeCoder.Entities
         private float _slamCooldown = 6.5f;
         private bool _isLeapingSlam;
         private float _slamElapsed;
+        private Vector3 _slamGround;
         private const float SlamLeapDuration = 0.62f;
         private const float SlamCoverRadius = 5.8f;
         private float SlamWaveRadius => Phase >= 3 ? 12.6f : 11.2f;
@@ -1053,10 +1054,8 @@ namespace HowToVibeCoder.Entities
             else _chargeCue.Hide();
             if (State == ElevatorBossState.Combat && _isLeapingSlam)
             {
-                // The mech rises during the tell; the landing footprint stays on the arena floor.
-                var center = new Vector3(transform.position.x, .05f, transform.position.z);
                 _slamWarning ??= BossGroundWarning.Create(transform, new Color(1f, .22f, .045f));
-                _slamWarning.Show(center, SlamWaveRadius, _slamElapsed / SlamLeapDuration);
+                _slamWarning.Show(_slamGround, SlamWaveRadius, _slamElapsed / SlamLeapDuration);
             }
             else _slamWarning?.Hide();
             if (PortalAlarms == null) return;
@@ -1291,6 +1290,7 @@ namespace HowToVibeCoder.Entities
         {
             _isLeapingSlam = true;
             _slamElapsed = 0f;
+            _slamGround = transform.position;
             _slamCooldown = Phase >= 3 ? 5.8f : 7.8f;
             StudioAudioSystem.Instance?.PlaySfx("boss_siren", 0.78f, 1.55f);
             CombatJuiceVFX.Instance?.SpawnHologramBubble(
@@ -1312,21 +1312,16 @@ namespace HowToVibeCoder.Entities
         {
             _slamElapsed += dt;
             float t = Mathf.Clamp01(_slamElapsed / SlamLeapDuration);
-            float leapY = 0.05f + Mathf.Sin(t * Mathf.PI) * 1.38f;
-            Vector3 p = transform.position;
-            p.y = leapY;
-            transform.position = p;
+            transform.position = _slamGround + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 1.38f);
 
             if (_slamElapsed >= SlamLeapDuration)
             {
                 _isLeapingSlam = false;
-                p.y = 0.05f;
-                transform.position = p;
+                transform.position = _slamGround;
                 _attackCooldown = Phase >= 3 ? 1.85f : 2.35f;
 
-                Vector3 slamOrigin = new Vector3(p.x, 0.05f, p.z);
+                Vector3 slamOrigin = _slamGround;
                 float maxRadius = SlamWaveRadius;
-                CombatJuiceVFX.Instance?.SpawnShockwaveRing(slamOrigin, maxRadius, 0.72f);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(slamOrigin + Vector3.up * 0.28f, 1.15f);
                 OfficePropChaos.TriggerBlast(slamOrigin, maxRadius + 1.2f, 14.0f);
                 BossSlamShockwaveRing.Spawn(slamOrigin, maxRadius, 0.88f, Phase >= 3 ? 24f : 20f);
@@ -1654,7 +1649,7 @@ namespace HowToVibeCoder.Entities
             if (_isLeapingSlam)
             {
                 _isLeapingSlam = false;
-                transform.position = new Vector3(transform.position.x, .05f, transform.position.z);
+                transform.position = _slamGround;
             }
             CancelSalvoWarning();
             State = ElevatorBossState.StunnedWallCrash;
@@ -1964,9 +1959,8 @@ namespace HowToVibeCoder.Entities
     /// </summary>
     public sealed class BossSlamShockwaveRing : MonoBehaviour
     {
-        private LineRenderer _outerLr;
-        private LineRenderer _innerLr;
-        private Material _outerMaterial, _innerMaterial;
+        private BossGroundWarning _outerRing;
+        private BossGroundWarning _innerRing;
         private Light _waveLight;
         private float _maxRadius;
         private float _duration;
@@ -1974,12 +1968,11 @@ namespace HowToVibeCoder.Entities
         private float _age;
         private float _prevRadius;
         private bool _hitLocalPlayer;
-        private const int Segments = 64;
 
         public static void Spawn(Vector3 floorCenter, float maxRadius, float duration, float damage)
         {
             var go = new GameObject("BossSlamShockwaveRing");
-            go.transform.position = new Vector3(floorCenter.x, 0.14f, floorCenter.z);
+            go.transform.position = floorCenter;
             var wave = go.AddComponent<BossSlamShockwaveRing>();
             wave.Initialize(maxRadius, duration, damage);
         }
@@ -1991,10 +1984,8 @@ namespace HowToVibeCoder.Entities
             _damage = damage;
             _prevRadius = 0.5f;
 
-            _outerMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(3.2f, 0.24f, 0.14f, 0.95f));
-            _innerMaterial = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4.5f, 0.72f, 0.35f, 1.0f));
-            _outerLr = CreateRing("CrimsonWaveOuter", _outerMaterial, 0.32f, 1);
-            _innerLr = CreateRing("CrimsonWaveCore", _innerMaterial, 0.11f, 2);
+            _outerRing = BossGroundWarning.CreateRing(transform, "CrimsonWaveOuter");
+            _innerRing = BossGroundWarning.CreateRing(transform, "CrimsonWaveCore");
 
             var lightGo = new GameObject("SlamWaveLight");
             lightGo.transform.SetParent(transform, false);
@@ -2007,29 +1998,6 @@ namespace HowToVibeCoder.Entities
             _waveLight.shadows = LightShadows.None;
 
             UpdateGeometry(0.5f, 1f);
-        }
-
-        private void OnDestroy()
-        {
-            ElevatorBossController.ReleaseOwnedMaterial(_outerMaterial);
-            ElevatorBossController.ReleaseOwnedMaterial(_innerMaterial);
-        }
-
-        private LineRenderer CreateRing(string label, Material material, float width, int sortingOrder)
-        {
-            var child = new GameObject(label);
-            child.transform.SetParent(transform, false);
-            var lr = child.AddComponent<LineRenderer>();
-            lr.sharedMaterial = material;
-            lr.useWorldSpace = false;
-            lr.loop = true;
-            lr.positionCount = Segments;
-            lr.startWidth = width;
-            lr.endWidth = width;
-            lr.sortingOrder = sortingOrder;
-            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lr.receiveShadows = false;
-            return lr;
         }
 
         private void Update()
@@ -2085,27 +2053,10 @@ namespace HowToVibeCoder.Entities
 
         private void UpdateGeometry(float radius, float fade)
         {
-            if (_outerLr != null)
-            {
-                float w = Mathf.Lerp(0.38f, 0.06f, 1f - fade);
-                _outerLr.startWidth = w;
-                _outerLr.endWidth = w;
-            }
-            if (_innerLr != null)
-            {
-                float w = Mathf.Lerp(0.14f, 0.02f, 1f - fade);
-                _innerLr.startWidth = w;
-                _innerLr.endWidth = w;
-            }
-
-            for (int i = 0; i < Segments; i++)
-            {
-                float ang = (i / (float)Segments) * Mathf.PI * 2f;
-                float c = Mathf.Cos(ang);
-                float s = Mathf.Sin(ang);
-                if (_outerLr != null) _outerLr.SetPosition(i, new Vector3(c * radius, 0.04f, s * radius));
-                if (_innerLr != null) _innerLr.SetPosition(i, new Vector3(c * (radius * 0.98f), 0.14f, s * (radius * 0.98f)));
-            }
+            _outerRing.ShowRing(transform.position, radius, Mathf.Lerp(.06f, .38f, fade),
+                new Color(3.2f, .24f, .14f, .95f), _maxRadius);
+            _innerRing.ShowRing(transform.position, radius * .98f, Mathf.Lerp(.02f, .14f, fade),
+                new Color(4.5f, .72f, .35f, 1f), _maxRadius);
         }
     }
 }

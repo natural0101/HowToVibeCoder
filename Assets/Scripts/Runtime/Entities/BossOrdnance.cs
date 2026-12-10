@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Player;
@@ -19,6 +20,7 @@ namespace HowToVibeCoder.Entities
     {
         private static Material _material;
         private LineRenderer _line;
+        private BossGroundWarning _groundRing;
         public static Material Material
         {
             get
@@ -31,6 +33,7 @@ namespace HowToVibeCoder.Entities
 
         private void Prepare(Transform owner, int count, bool loop, float progress)
         {
+            if (_groundRing) _groundRing.Hide();
             if (!_line)
             {
                 var cue = new GameObject("Attack wind-up");
@@ -57,7 +60,10 @@ namespace HowToVibeCoder.Entities
 
         public void Radius(Transform owner, float radius, float progress)
         {
-            RadiusAt(owner, owner.position + Vector3.up * .09f, radius, progress);
+            if (_line) _line.enabled = false;
+            if (!_groundRing) _groundRing = BossGroundWarning.CreateRing(owner, "Ground wind-up");
+            Color color = Color.Lerp(new Color(1f, .36f, .06f), new Color(1f, .8f, .42f), progress);
+            _groundRing.ShowRing(owner.position, radius, Mathf.Lerp(.055f, .14f, progress), color, radius);
         }
 
         public void RadiusAt(Transform owner, Vector3 center, float radius, float progress)
@@ -71,94 +77,322 @@ namespace HowToVibeCoder.Entities
             }
         }
 
-        public void Hide() { if (_line) _line.enabled = false; }
+        public void Hide()
+        {
+            if (_line) _line.enabled = false;
+            if (_groundRing) _groundRing.Hide();
+        }
     }
 
-    // One depth-tested mesh per radial attack: the rim advertises reach, the disc advertises time.
+    // Clip the footprint to individual walkable faces. A fan projected just at its vertices
+    // would bridge empty space at a ledge and cut diagonally through stair risers.
     internal sealed class BossGroundWarning : MonoBehaviour
     {
         private const int Segments = 64;
-        private const int Stride = 5; // Moving fill edge, two hot rim vertices, two dark keyline vertices.
-        private const int Center = Segments * Stride;
-        private readonly Vector2[] _circle = new Vector2[Segments];
-        private readonly Vector3[] _vertices = new Vector3[Center + 1];
+        private const float SurfaceLift = .022f;
+        // The F1 slabs also carry non-colliding runners and slightly raised brass inlays.
+        private const float DressedSlabLift = .038f;
+        private static readonly Vector2[] Circle = MakeCircle();
+
+        private struct Face
+        {
+            public Vector3 A, B, C;
+            public Rect Bounds;
+            public Vector3 Normal;
+
+            public float Height(Vector2 p) => A.y -
+                (Normal.x * (p.x - A.x) + Normal.z * (p.y - A.z)) / Normal.y;
+        }
+
+        private readonly List<Face> _faces = new();
+        private readonly List<Vector3> _vertices = new();
+        private readonly List<Color> _colors = new();
+        private readonly List<Vector2> _uv = new();
+        private readonly List<int> _indices = new();
+        // A triangle clipped by four half-planes has at most seven corners.
+        private readonly Vector2[] _clipA = new Vector2[8], _clipB = new Vector2[8];
+        private Vector3 _center;
+        private float _coverage = -1f;
         private Mesh _mesh;
         private Material _surface;
+        private Color _tint;
 
         internal static BossGroundWarning Create(Transform parent, Color tint)
         {
-            var go = new GameObject("Ground impact warning");
-            go.transform.SetParent(parent, false);
-            var warning = go.AddComponent<BossGroundWarning>();
-            warning.Build(tint);
-            warning.Hide();
+            var warning = CreateRing(parent, "Ground impact warning");
+            warning._tint = tint;
+            warning._surface.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             return warning;
         }
 
-        private void Build(Color tint)
+        internal static BossGroundWarning CreateRing(Transform parent, string name)
         {
-            var colors = new Color[_vertices.Length];
-            var uv = new Vector2[_vertices.Length];
-            var triangles = new int[Segments * 21]; // Fill fan and three perimeter strips.
-            colors[Center] = new Color(tint.r, tint.g, tint.b, .31f);
-            Color rim = Color.Lerp(tint, Color.white, .22f) * 2.2f;
-            rim.a = 1f;
-            for (int i = 0, t = 0; i < Segments; i++)
-            {
-                float angle = i * (2f * Mathf.PI / Segments);
-                _circle[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                int current = i * Stride, next = (i + 1) % Segments * Stride;
-                colors[current] = new Color(tint.r, tint.g, tint.b, .65f);
-                colors[current + 1] = colors[current + 2] = rim;
-                colors[current + 3] = colors[current + 4] = new Color(.035f, .012f, .008f, 1f);
-                triangles[t++] = Center; triangles[t++] = next; triangles[t++] = current;
-                for (int band = 1; band <= 3; band++)
-                {
-                    int a = current + band, b = next + band;
-                    triangles[t++] = a; triangles[t++] = b; triangles[t++] = a + 1;
-                    triangles[t++] = a + 1; triangles[t++] = b; triangles[t++] = b + 1;
-                }
-            }
-            // Sample the solid center of the unlit ordnance profile; geometry supplies the edges.
-            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(.5f, .5f);
-            _mesh = new Mesh { name = "Impact footprint" };
-            _mesh.MarkDynamic();
-            _mesh.vertices = _vertices;
-            _mesh.colors = colors;
-            _mesh.uv = uv;
-            _mesh.triangles = triangles;
-            gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
-            _surface = new Material(BossOrdnance.Profile(1));
-            _surface.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            var renderer = gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = _surface;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var warning = go.AddComponent<BossGroundWarning>();
+            warning._mesh = new Mesh { name = "Projected impact footprint" };
+            warning._mesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = warning._mesh;
+            warning._surface = new Material(BossOrdnance.Profile(1));
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = warning._surface;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            go.SetActive(false);
+            return warning;
         }
 
-        internal void Show(Vector3 groundCenter, float radius, float progress)
+        private static Vector2[] MakeCircle()
         {
-            transform.position = groundCenter + Vector3.up * .06f;
-            // Work in world metres even when the owner leaps, rotates or has nonuniform scale.
-            Vector3 right = transform.InverseTransformVector(Vector3.right * radius);
-            Vector3 forward = transform.InverseTransformVector(Vector3.forward * radius);
-            float fill = .96f * Mathf.Clamp01(progress);
+            var circle = new Vector2[Segments + 1];
             for (int i = 0; i < Segments; i++)
             {
-                Vector3 edge = right * _circle[i].x + forward * _circle[i].y;
-                int v = i * Stride;
-                _vertices[v] = edge * fill;
-                _vertices[v + 1] = edge * .96f;
-                _vertices[v + 2] = edge * .98f;
-                _vertices[v + 3] = edge * .985f;
-                _vertices[v + 4] = edge;
+                float angle = i * (2f * Mathf.PI / Segments);
+                circle[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             }
-            _mesh.vertices = _vertices;
-            _mesh.RecalculateBounds();
+            circle[Segments] = circle[0];
+            return circle;
+        }
+
+        internal void Show(Vector3 center, float radius, float progress)
+        {
+            Begin(center, radius);
+            Color fill = _tint;
+            fill.a = .43f;
+            DrawBand(0f, .96f * radius * Mathf.Clamp01(progress), fill);
+            Color rim = Color.Lerp(_tint, Color.white, .22f) * 2.2f;
+            rim.a = 1f;
+            DrawBand(.96f * radius, .982f * radius, rim);
+            DrawBand(.982f * radius, radius, new Color(.035f, .012f, .008f, 1f));
+            Upload();
+        }
+
+        internal void ShowRing(Vector3 groundHint, float radius, float width, Color color, float maxRadius)
+        {
+            Begin(groundHint, maxRadius + width * .5f);
+            DrawBand(Mathf.Max(0f, radius - width * .5f), radius + width * .5f, color);
+            Upload();
+        }
+
+        private void Begin(Vector3 center, float reach)
+        {
+            transform.position = center;
+            if (_coverage < reach || (_center - center).sqrMagnitude > .0001f)
+            {
+                // Round up so an expanding tell need not query physics every frame.
+                _coverage = Mathf.Ceil(reach);
+                _center = center;
+                FindFaces();
+            }
+            _vertices.Clear();
+            _colors.Clear();
+            _uv.Clear();
+            _indices.Clear();
+        }
+
+        private void FindFaces()
+        {
+            _faces.Clear();
+            // The F1 stairwell descends 3.8 m. Bound the query to this attack, not the scene.
+            var halfSize = new Vector3(_coverage, 4f, _coverage);
+            var bounds = new Bounds(_center, halfSize * 2f);
+            foreach (var collider in Physics.OverlapBox(bounds.center, halfSize, Quaternion.identity,
+                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (collider.attachedRigidbody || collider is CharacterController ||
+                    collider.GetComponentInParent<IDamageable>() != null) continue;
+                if (collider is BoxCollider box)
+                {
+                    if (box.name.EndsWith("_SmoothRampCollider", System.StringComparison.Ordinal) &&
+                        AddStairTreads(box, bounds)) continue;
+                    AddBoxTop(box.transform, new Bounds(box.center, box.size), bounds);
+                }
+                else if (collider is MeshCollider meshCollider && meshCollider.sharedMesh &&
+                         meshCollider.sharedMesh.isReadable)
+                {
+                    var mesh = meshCollider.sharedMesh;
+                    var points = mesh.vertices;
+                    var triangles = mesh.triangles;
+                    var matrix = collider.transform.localToWorldMatrix;
+                    for (int i = 0; i < triangles.Length; i += 3)
+                        AddFace(matrix.MultiplyPoint3x4(points[triangles[i]]),
+                            matrix.MultiplyPoint3x4(points[triangles[i + 1]]),
+                            matrix.MultiplyPoint3x4(points[triangles[i + 2]]), bounds);
+                }
+            }
+            KeepConnectedGround();
+        }
+
+        // Do not paint a second floor, floating desktops or shelves merely because they
+        // overlap the blast in plan view. Follow adjacent walkable faces a step at a time.
+        private void KeepConnectedGround()
+        {
+            if (_faces.Count < 2) return;
+            Vector2 origin = XZ(_center);
+            int seed = 0;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < _faces.Count; i++)
+            {
+                var face = _faces[i];
+                Vector2 nearest = new Vector2(Mathf.Clamp(origin.x, face.Bounds.xMin, face.Bounds.xMax),
+                    Mathf.Clamp(origin.y, face.Bounds.yMin, face.Bounds.yMax));
+                float dy = face.Height(nearest) - _center.y;
+                float score = (nearest - origin).sqrMagnitude + dy * dy;
+                if (score < best) { best = score; seed = i; }
+            }
+            (_faces[0], _faces[seed]) = (_faces[seed], _faces[0]);
+            int connected = 1;
+            for (int i = 0; i < connected; i++)
+            {
+                var from = _faces[i];
+                for (int j = connected; j < _faces.Count; j++)
+                {
+                    var to = _faces[j];
+                    Vector2 min = Vector2.Max(from.Bounds.min, to.Bounds.min);
+                    Vector2 max = Vector2.Min(from.Bounds.max, to.Bounds.max);
+                    if (min.x > max.x + .03f || min.y > max.y + .03f) continue;
+                    // A ramp can meet a slab at one end even when the middle is well above it.
+                    Vector2 seam = (min + max) * .5f;
+                    Vector2 half = (max - min) * .5f;
+                    Vector3 slope = from.Normal / from.Normal.y - to.Normal / to.Normal.y;
+                    float variation = Mathf.Abs(slope.x * half.x) + Mathf.Abs(slope.z * half.y);
+                    if (Mathf.Abs(from.Height(seam) - to.Height(seam)) > .24f + variation) continue;
+                    (_faces[connected], _faces[j]) = (_faces[j], _faces[connected]);
+                    connected++;
+                }
+            }
+            _faces.RemoveRange(connected, _faces.Count - connected);
+        }
+
+        private bool AddStairTreads(BoxCollider ramp, Bounds bounds)
+        {
+            // F1 renders individual box treads over a smooth movement-only ramp collider.
+            string prefix = ramp.name.Substring(0, ramp.name.IndexOf('_')) + "_Step_";
+            bool found = false;
+            if (!ramp.transform.parent) return false;
+            foreach (Transform sibling in ramp.transform.parent)
+            {
+                if (!sibling.name.StartsWith(prefix, System.StringComparison.Ordinal) ||
+                    !sibling.TryGetComponent<MeshRenderer>(out var tread) || !tread.enabled ||
+                    !tread.gameObject.activeInHierarchy) continue;
+                found = true;
+                AddBoxTop(sibling, tread.localBounds, bounds);
+            }
+            return found;
+        }
+
+        private void AddBoxTop(Transform box, Bounds local, Bounds area)
+        {
+            Vector3 x = box.TransformVector(Vector3.right * local.extents.x);
+            Vector3 y = box.TransformVector(Vector3.up * local.extents.y);
+            Vector3 z = box.TransformVector(Vector3.forward * local.extents.z);
+            // Any local axis can be up (including an imported box rotated onto its side).
+            Vector3 normal = Vector3.Cross(z, x).normalized;
+            if (Mathf.Abs(normal.y) < .6f)
+            {
+                if (Mathf.Abs(Vector3.Cross(y, z).normalized.y) >= .6f) (x, y) = (y, x);
+                else (z, y) = (y, z);
+                normal = Vector3.Cross(z, x).normalized;
+            }
+            if (Mathf.Abs(normal.y) < .6f) return;
+            Vector3 top = box.TransformPoint(local.center) + (y.y >= 0f ? y : -y);
+            // Tall obstacle tops aren't the floor of the attack.
+            if (y.magnitude > Mathf.Min(x.magnitude, z.magnitude)) return;
+            if (normal.y < 0f) x = -x;
+            if (box.name.StartsWith("FloorSlab_", System.StringComparison.Ordinal))
+                top.y += DressedSlabLift - SurfaceLift;
+            AddFace(top - x - z, top - x + z, top + x + z, area);
+            AddFace(top - x - z, top + x + z, top + x - z, area);
+        }
+
+        private void AddFace(Vector3 a, Vector3 b, Vector3 c, Bounds area)
+        {
+            Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
+            if (normal.y < .6f) return;
+            Vector3 min = Vector3.Min(a, Vector3.Min(b, c));
+            Vector3 max = Vector3.Max(a, Vector3.Max(b, c));
+            if (min.y > area.max.y || max.y < area.min.y || min.x > area.max.x ||
+                max.x < area.min.x || min.z > area.max.z || max.z < area.min.z) return;
+            _faces.Add(new Face { A = a, B = b, C = c, Normal = normal,
+                Bounds = Rect.MinMaxRect(min.x, min.z, max.x, max.z) });
+        }
+
+        private static Vector2 XZ(Vector3 v) => new Vector2(v.x, v.z);
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+        // Keep the left half-plane of a directed band edge (Sutherland-Hodgman).
+        private static int Clip(Vector2[] input, int count, Vector2[] output, Vector2 a, Vector2 b)
+        {
+            if (count == 0) return 0;
+            Vector2 edge = b - a;
+            Vector2 prev = input[count - 1];
+            float prevSide = Cross(edge, prev - a);
+            int written = 0;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 cur = input[i];
+                float side = Cross(edge, cur - a);
+                if ((side < 0f) != (prevSide < 0f))
+                    output[written++] = Vector2.LerpUnclamped(prev, cur, prevSide / (prevSide - side));
+                if (side >= 0f) output[written++] = cur;
+                prev = cur;
+                prevSide = side;
+            }
+            return written;
+        }
+
+        private void DrawBand(float inner, float outer, Color color)
+        {
+            if (outer <= inner || color.a <= 0f) return;
+            var center = XZ(_center);
+            var worldToLocal = transform.worldToLocalMatrix;
+            for (int i = 0; i < Segments; i++)
+            {
+                Vector2 a = center + inner * Circle[i], b = center + outer * Circle[i];
+                Vector2 c = center + outer * Circle[i + 1], d = center + inner * Circle[i + 1];
+                Vector2 min = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
+                Vector2 max = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
+                var extent = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                foreach (var face in _faces)
+                {
+                    if (!extent.Overlaps(face.Bounds)) continue;
+                    _clipA[0] = XZ(face.A); _clipA[1] = XZ(face.B); _clipA[2] = XZ(face.C);
+                    int n = Clip(_clipA, 3, _clipB, a, b);
+                    n = Clip(_clipB, n, _clipA, b, c);
+                    n = Clip(_clipA, n, _clipB, c, d);
+                    n = Clip(_clipB, n, _clipA, d, a);
+                    if (n < 3) continue;
+                    int first = _vertices.Count;
+                    for (int j = 0; j < n; j++)
+                    {
+                        Vector2 p = _clipA[j];
+                        float h = face.Height(p);
+                        _vertices.Add(worldToLocal.MultiplyPoint3x4(
+                            new Vector3(p.x, h + SurfaceLift / face.Normal.y, p.y)));
+                        _colors.Add(color);
+                        _uv.Add(new Vector2(.5f, .5f));
+                        if (j < 2) continue;
+                        _indices.Add(first); _indices.Add(first + j - 1); _indices.Add(first + j);
+                    }
+                }
+            }
+        }
+
+        private void Upload()
+        {
+            _mesh.Clear();
+            _mesh.SetVertices(_vertices);
+            _mesh.SetColors(_colors);
+            _mesh.SetUVs(0, _uv);
+            _mesh.SetTriangles(_indices, 0);
             if (!gameObject.activeSelf) gameObject.SetActive(true);
         }
 
-        internal void Hide() { if (gameObject.activeSelf) gameObject.SetActive(false); }
+        internal void Hide()
+        {
+            _coverage = -1f;
+            if (gameObject.activeSelf) gameObject.SetActive(false);
+        }
 
         private void OnDestroy()
         {

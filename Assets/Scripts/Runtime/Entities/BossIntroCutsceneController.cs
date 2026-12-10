@@ -37,6 +37,7 @@ namespace HowToVibeCoder.Entities
 
         // Normalized beat anchors (Repairing: r in 0..1; IntroSpeech: u in 0..1)
         private const float CalmPhaseEndR = 0.52f;
+        private const float DoorCrackR = 0.76f;
         private const float EyeSnapR = 0.88f;
         private const float GrabConnectU = 0.065f;
         private const float ThrowWindupU = 0.165f;
@@ -157,8 +158,7 @@ namespace HowToVibeCoder.Entities
             public GameObject BlastRoot;
             public Transform FireballMesh;
             public Material FireballMat;
-            public LineRenderer ShockwaveRing;
-            public Material ShockwaveMat;
+            public BossGroundWarning ShockwaveRing;
             public LineRenderer[] SparkRays;
             public Material SparkMat;
             public Light BlastLight;
@@ -205,6 +205,10 @@ namespace HowToVibeCoder.Entities
         private Transform _bossThighR;
         private Transform _bossShinR;
         private Light _bossEyeLight;
+        private Light _armorKeyLight;
+        private Light _armorRimLight;
+        private float _restKeyIntensity;
+        private float _restRimIntensity;
         private Renderer _bossVisorRenderer;
         private float _restEyeIntensity;
         private float _restEyeRange;
@@ -602,7 +606,7 @@ namespace HowToVibeCoder.Entities
                     _boss.EnergyShieldMesh.SetActive(false);
 
                 // Doors stay closed during Beat 1A false calm, then crack open slightly right at Beat 2 eye snap
-                float doorOpen = r < 0.76f ? 0f : SmoothStep((r - 0.76f) / 0.24f) * 0.22f;
+                float doorOpen = SmoothStep((r - DoorCrackR) / (1f - DoorCrackR)) * 0.22f;
                 ApplyNorthDoorOpen(doorOpen);
 
                 if (_boss.DestructibleArenaWall != null && !_boss.DestructibleArenaWall.activeSelf)
@@ -662,6 +666,16 @@ namespace HowToVibeCoder.Entities
 
         private void ApplyBossArticulation(bool isRepair, float r, float u, IntroWalkSample walk)
         {
+            // Let the blue back edge read through the door slit before the crimson eye ignites.
+            // The front plates emerge during the grab and regain their combat fill on the low-angle look up.
+            float doorEdge = isRepair ? SmoothStep((r - DoorCrackR) / (EyeSnapR - DoorCrackR)) : 1f;
+            float grab = SmoothStep(u / GrabConnectU);
+            float lookUp = SmoothStep((u - GlanceShotgunU) / (LookUpEndU - GlanceShotgunU));
+            if (_armorRimLight != null)
+                _armorRimLight.intensity = _restRimIntensity * doorEdge * Mathf.Lerp(1.65f, 1f, lookUp);
+            if (_armorKeyLight != null)
+                _armorKeyLight.intensity = _restKeyIntensity * Mathf.Lerp(0.06f + 0.32f * grab, 1f, lookUp);
+
             // One envelope for the visor and its spill: ignite, hold through the grab,
             // then settle to the rig's own light as the camera returns to the player.
             float ignition = isRepair ? SmoothStep((r - EyeSnapR) / 0.06f) : 1f;
@@ -915,10 +929,8 @@ namespace HowToVibeCoder.Entities
                         var vfx = CombatJuiceVFX.Instance;
                         if (vfx != null)
                         {
-                            float scale = (i == 1 || i == 2) ? 1.65f : 1.15f;
                             BossOrdnance.Impact(target + Vector3.up * .55f,Vector3.up);
                             vfx.SpawnImpactSparks(target + Vector3.up * 0.35f, Vector3.up, (i == 1 || i == 2) ? 44 : 28, new Color(1f, 0.62f, 0.18f));
-                            vfx.SpawnShockwaveRing(target, (i == 1 || i == 2) ? 11.5f : 7.5f, 0.55f);
                         }
                         _player?.AddCameraShake((i == 1 || i == 2) ? 0.65f : 0.42f);
                     }
@@ -949,22 +961,12 @@ namespace HowToVibeCoder.Entities
 
                         if (mv.ShockwaveRing != null)
                         {
-                            float ringR = (0.55f + (1f - Mathf.Pow(1f - e, 2.2f)) * 4.2f) * wallBoost;
-                            int segs = mv.ShockwaveRing.positionCount;
-                            mv.ShockwaveRing.startWidth = Mathf.Lerp(0.32f, 0.03f, e);
-                            mv.ShockwaveRing.endWidth = mv.ShockwaveRing.startWidth;
-                            Vector3 groundOrigin = new Vector3(target.x, 0.14f, target.z);
-                            for (int s = 0; s < segs; s++)
-                            {
-                                float ang = (s / (float)segs) * Mathf.PI * 2f;
-                                mv.ShockwaveRing.SetPosition(s, groundOrigin + new Vector3(Mathf.Cos(ang) * ringR, 0f, Mathf.Sin(ang) * ringR));
-                            }
-                            if (mv.ShockwaveMat != null)
-                            {
-                                Color swc = new Color(4.5f, 1.9f, 0.45f, fade * 0.92f);
-                                if (mv.ShockwaveMat.HasProperty("_BaseColor")) mv.ShockwaveMat.SetColor("_BaseColor", swc);
-                                if (mv.ShockwaveMat.HasProperty("_Color")) mv.ShockwaveMat.SetColor("_Color", swc);
-                            }
+                            float maxRadius = 4.75f * wallBoost;
+                            float radius = Mathf.Lerp(0.55f * wallBoost, maxRadius, 1f - Mathf.Pow(1f - e, 2.2f));
+                            float width = Mathf.Lerp(0.32f, 0.03f, e);
+                            Color color = new Color(4.5f, 1.9f, 0.45f, fade * 0.92f);
+                            var groundHint = new Vector3(target.x, NorthElevatorPos.y, target.z);
+                            mv.ShockwaveRing.ShowRing(groundHint, radius, width, color, maxRadius);
                         }
 
                         if (mv.SparkRays != null)
@@ -1741,7 +1743,7 @@ namespace HowToVibeCoder.Entities
         private void SuspendPlayerControl()
         {
             if (_controlsSuspended) return;
-            CaptureVisorLighting();
+            CaptureBossLighting();
             _controlsSuspended = true;
 
             if (_player != null)
@@ -1764,13 +1766,7 @@ namespace HowToVibeCoder.Entities
 
         private void RestorePlayerControl(bool enterCombat)
         {
-            if (_bossEyeLight != null)
-            {
-                _bossEyeLight.intensity = _restEyeIntensity;
-                _bossEyeLight.range = _restEyeRange;
-            }
-            if (_bossVisorRenderer != null && _visorProperties != null)
-                _bossVisorRenderer.SetPropertyBlock(_restVisorProperties.isEmpty ? null : _restVisorProperties);
+            RestoreBossLighting();
 
             if (enterCombat && !_shotgunEquippedInCutscene)
             {
@@ -1861,6 +1857,7 @@ namespace HowToVibeCoder.Entities
             }
 
             if (_boss.BossVisualRoot == null || _cachedBossVisualRoot == _boss.BossVisualRoot) return;
+            if (_controlsSuspended) RestoreBossLighting();
             _cachedBossVisualRoot = _boss.BossVisualRoot;
 
             Transform root = _boss.BossVisualRoot.transform;
@@ -1878,13 +1875,17 @@ namespace HowToVibeCoder.Entities
 
             Transform eyeLightT = FindDescendant(root, "BossCrimsonEyeLight");
             _bossEyeLight = eyeLightT != null ? eyeLightT.GetComponent<Light>() : null;
+            _armorKeyLight = FindDescendant(root, "BossCrispKeyLight")?.GetComponent<Light>();
+            _armorRimLight = FindDescendant(root, "BossCrispRimLight")?.GetComponent<Light>();
             Transform visorT = FindDescendant(root, "BossCrimsonVisorCore");
             _bossVisorRenderer = visorT != null ? visorT.GetComponent<Renderer>() : null;
-            if (_controlsSuspended) CaptureVisorLighting();
+            if (_controlsSuspended) CaptureBossLighting();
         }
 
-        private void CaptureVisorLighting()
+        private void CaptureBossLighting()
         {
+            if (_armorKeyLight != null) _restKeyIntensity = _armorKeyLight.intensity;
+            if (_armorRimLight != null) _restRimIntensity = _armorRimLight.intensity;
             if (_bossEyeLight != null)
             {
                 _restEyeIntensity = _bossEyeLight.intensity;
@@ -1902,6 +1903,19 @@ namespace HowToVibeCoder.Entities
                 _restVisorEmission = _restVisorProperties.HasColor(EmissionColor) ? _restVisorProperties.GetColor(EmissionColor)
                     : _bossVisorRenderer.sharedMaterial.GetColor(EmissionColor);
             }
+        }
+
+        private void RestoreBossLighting()
+        {
+            if (_armorKeyLight != null) _armorKeyLight.intensity = _restKeyIntensity;
+            if (_armorRimLight != null) _armorRimLight.intensity = _restRimIntensity;
+            if (_bossEyeLight != null)
+            {
+                _bossEyeLight.intensity = _restEyeIntensity;
+                _bossEyeLight.range = _restEyeRange;
+            }
+            if (_bossVisorRenderer != null && _visorProperties != null)
+                _bossVisorRenderer.SetPropertyBlock(_restVisorProperties.isEmpty ? null : _restVisorProperties);
         }
 
         private void ApplyNorthDoorOpen(float openT)
@@ -2000,9 +2014,7 @@ namespace HowToVibeCoder.Entities
             fbRend.receiveShadows = false;
             mv.FireballMesh = fireball.transform;
 
-            mv.ShockwaveMat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(4.5f, 1.9f, 0.45f, 0.92f));
-            _ownedMaterials.Add(mv.ShockwaveMat);
-            mv.ShockwaveRing = CreateWorldLine(mv.BlastRoot.transform, "BlastShockwave", mv.ShockwaveMat, 36, true);
+            mv.ShockwaveRing = BossGroundWarning.CreateRing(mv.BlastRoot.transform, "BlastShockwave");
 
             mv.SparkMat = RuntimeModelLoader.CreateAdditiveHdrMaterial(new Color(5.2f, 2.9f, 0.65f, 1f));
             _ownedMaterials.Add(mv.SparkMat);
