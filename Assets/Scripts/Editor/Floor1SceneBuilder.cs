@@ -1704,6 +1704,112 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        private static void DressReception(Scene scene)
+        {
+            var sanctuary = Array.Find(scene.GetRootGameObjects(), go => go.name == "HR_Veronika_SanctuaryArchitecture");
+            if (!sanctuary) throw new InvalidOperationException("Floor 1 is missing Veronika's sanctuary.");
+            var counter = sanctuary.transform.Find("f1_reception_desk");
+            if (!counter) return; // The legacy tarot table has a different footprint and candle layout.
+
+            // Preserve baked renderer bindings when patching a scene that is already dressed.
+            if (!sanctuary.transform.Find("ReceptionIntakeFurniture"))
+            {
+                var furniture = FixtureRoot(sanctuary.transform, "ReceptionIntakeFurniture", counter.position, -counter.forward);
+                try
+                {
+                    BuildReceptionIntakeFurniture(furniture);
+                }
+                catch
+                {
+                    UnityEngine.Object.DestroyImmediate(furniture.gameObject);
+                    throw;
+                }
+            }
+
+            // Keep the existing lamp and its two lights: one warm pool at the diffuser,
+            // one much shorter bounce onto the adjacent visitor table, not across the HR sign.
+            var lamp = RequireChild(sanctuary.transform, "f1_cad_desk_lamp");
+            var lens = Array.Find(lamp.GetComponentsInChildren<Transform>(), t => t.name == "Warm inner lens");
+            foreach (var light in sanctuary.GetComponentsInChildren<Light>())
+            {
+                if (light.name != "BankerLampPool") continue;
+                if (light.type == LightType.Spot)
+                {
+                    var source = lens ? lens.position : lamp.TransformPoint(new Vector3(0, .203f, .042f));
+                    light.transform.SetPositionAndRotation(source - lamp.up * .008f, Quaternion.LookRotation(-lamp.up, lamp.forward));
+                    SetFixtureLight(light, .42f, .8f, 2850f);
+                }
+                else if (light.type == LightType.Point)
+                {
+                    SetFixtureLight(light, .09f, .85f, 2850f);
+                }
+            }
+        }
+
+        private static void BuildReceptionIntakeFurniture(Transform furniture)
+        {
+            const string detailFolder = "Floor1_AAA/Arch_Detail";
+            var walnut = LobbyFinish("WalnutWood");
+            var brass = LobbyFinish("SatinBrass");
+            var rubber = LobbyFinish("AcousticFeltDark");
+
+            // Both tables fit wholly within the counter's existing wing blockers. Keep
+            // their tops separate from the travertine, the nameplate and the rear slot lever.
+            var tableScale = new Vector3(.42f, 1.52f, .62f);
+            float topY = .44f * tableScale.y;
+            Vector3 left = new Vector3(-2.12f, topY, -.18f);
+            Vector3 right = new Vector3(2.12f, topY, -.18f);
+            float yaw = furniture.eulerAngles.y;
+            foreach (Vector3 top in new[] { left, right })
+            {
+                var foot = furniture.TransformPoint(new Vector3(top.x, 0, top.z));
+                var table = PlaceStageProp(furniture, "coffee_table", foot, yaw);
+                table.transform.localScale = tableScale;
+            }
+
+            FixtureBox(furniture, "WalnutIntakeTray", left + Vector3.up * .006f, new Vector3(.31f, .012f, .36f), walnut);
+            foreach (float x in new[] { -.15f, .15f })
+                FixtureBox(furniture, "TraySide", left + new Vector3(x, .025f, 0), new Vector3(.01f, .026f, .36f), walnut);
+            FixtureBox(furniture, "TrayBack", left + new Vector3(0, .025f, .175f), new Vector3(.29f, .026f, .01f), walnut);
+            FixtureBox(furniture, "TrayThumbLip", left + new Vector3(0, .015f, -.175f), new Vector3(.29f, .006f, .01f), brass);
+            PlaceModel(furniture, "intake_folders", furniture.TransformPoint(left + Vector3.up * .012f), yaw, detailFolder);
+            PlaceModel(furniture, "memo_pad", furniture.TransformPoint(right + new Vector3(-.085f, 0, .015f)), yaw - 7f, detailFolder);
+            PlaceModel(furniture, "porcelain_cup", furniture.TransformPoint(right + new Vector3(.132f, 0, -.045f)), yaw + 22f, detailFolder);
+
+            // The lowered west writing surface is 0.95 m high before normalization. The
+            // small front-facing legends stay on the stamp bodies, away from the desk sign.
+            const float writingSurface = .95f * 1.12f / 1.10f;
+            const string fontPath = "Assets/Fonts/Unbounded-Plate.asset";
+            var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(fontPath) ?? throw new FileNotFoundException(fontPath);
+            void Stamp(string legend, float x, float angle, Material body)
+            {
+                var stamp = FixtureRoot(furniture, legend + "DeskStamp",
+                    furniture.TransformPoint(new Vector3(x, writingSurface, -.23f)), furniture.forward);
+                stamp.Rotate(0, angle, 0);
+                FixtureBox(stamp, "RubberDie", Vector3.up * .003f, new Vector3(.128f, .006f, .072f), rubber);
+                FixtureBox(stamp, "LacqueredBlock", Vector3.up * .016f, new Vector3(.132f, .020f, .076f), body);
+                FixtureBox(stamp, "BrassCollar", Vector3.up * .031f, new Vector3(.031f, .010f, .029f), brass);
+                var grip = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                grip.name = "TurnedWalnutGrip";
+                grip.transform.SetParent(stamp, false);
+                grip.transform.localPosition = Vector3.up * .056f;
+                grip.transform.localScale = new Vector3(.052f, .050f, .044f);
+                grip.GetComponent<Renderer>().sharedMaterial = walnut;
+                UnityEngine.Object.DestroyImmediate(grip.GetComponent<Collider>());
+
+                var label = new GameObject("DieLegend", typeof(RectTransform)).AddComponent<TMPro.TextMeshPro>();
+                label.transform.SetParent(stamp, false);
+                label.transform.localPosition = new Vector3(0, .016f, -.0385f);
+                label.rectTransform.sizeDelta = new Vector2(.125f, .018f);
+                label.font = font;
+                label.fontSize = .14f;
+                label.alignment = TMPro.TextAlignmentOptions.Center;
+                label.text = legend;
+            }
+            Stamp("APPROVED", -1.51f, 4f, LobbyFinish("BookSage"));
+            Stamp("DENIED", -1.32f, -5f, LobbyFinish("BookTerra"));
+        }
+
         private static void BuildBankerLamp(Transform parent, Vector3 foot)
         {
             PlaceModel(parent, "f1_cad_desk_lamp", foot, 0f, "Floor1_AAA/Arch_Detail");

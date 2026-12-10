@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace HowToVibeCoder.Editor
@@ -405,9 +406,205 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
+            ApplyLobbyPolish(scene);
             SceneShadowBudget.Apply(1);
 
             Debug.Log($"[Sprint2Scene] Rebuilt {gates.Length} quarantine zones; KYC at entrance: {(kyc ? kyc.transform.position.ToString() : "MISSING")}.");
+        }
+
+        // Shared by full builds and in-place patches, after the lift and reception hardware exist.
+        internal static void ApplyLobbyPolish(Scene scene)
+        {
+            DressReception(scene);
+            PolishCorridorAndStairwell(scene);
+
+            // Reuse the installed fixtures. Short pools leave a dark return between wall bays;
+            // neither exposure nor the sign materials need to change to bring out the metal.
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var light in root.GetComponentsInChildren<Light>(true))
+            {
+                switch (light.name)
+                {
+                    case "SconceDownBeam":
+                        SetFixtureLight(light, .62f, 1.85f, 3050f);
+                        break;
+                    case "SconceUpBeam":
+                        SetFixtureLight(light, .38f, 1.35f, 3050f);
+                        break;
+                    case "SconceGlow":
+                        SetFixtureLight(light, .17f, 1.4f, 3050f);
+                        break;
+                    case "HallWash":
+                        SetFixtureLight(light, 1.2f, 4.6f, 3650f);
+                        break;
+                    case "RecessedDownlight":
+                        SetFixtureLight(light, 1.15f, 4.3f, 3450f);
+                        break;
+                    case "StairWallWash":
+                    case "LandingWash":
+                        SetFixtureLight(light, .85f, 3.2f, 3500f);
+                        break;
+                    case "WallSconceLight_-1":
+                    case "WallSconceLight_1":
+                    case "EntranceSconceLight_L":
+                    case "EntranceSconceLight_R":
+                        SetFixtureLight(light, .52f, 2.15f, 3100f);
+                        break;
+                    case "FoyerEntrance_KeyL":
+                    case "FoyerEntrance_KeyR":
+                        SetFixtureLight(light, 1.6f, 5.2f, 3700f);
+                        break;
+                    case "StreetGlazingFill":
+                        SetFixtureLight(light, .95f, 3.8f, 6100f);
+                        break;
+                    case "LiftPortalFill":
+                        // Rake across the steel leaves below the indicator, away from the call plate.
+                        SetFixtureLight(light, .86f, 2.9f, 5300f);
+                        light.spotAngle = 64f;
+                        light.innerSpotAngle = 32f;
+                        var leafTarget = new Vector3(2.02f, -2.55f, -1.68f);
+                        light.transform.localRotation = Quaternion.LookRotation(leafTarget - light.transform.localPosition);
+                        break;
+                }
+            }
+        }
+
+        private static void SetFixtureLight(Light light, float intensity, float range, float kelvin)
+        {
+            light.intensity = intensity;
+            light.range = range;
+            light.useColorTemperature = true;
+            light.colorTemperature = kelvin;
+            light.color = Color.white;
+        }
+
+        private static void PolishCorridorAndStairwell(Scene scene)
+        {
+            var props = scene.GetRootGameObjects().Single(go => go.name == "Floor1_Props_And_Stations");
+            var hall = RequireChild(props.transform, "Floor1_GroundHallAndTechStairs");
+            var brass = LobbyFinish("SatinBrass");
+            var steel = LobbyFinish("BrushedMetal");
+            var rubber = RequireChild(hall, "MaintenanceMat").GetComponent<Renderer>().sharedMaterial;
+            Mesh stripeMesh = null;
+            foreach (Transform item in hall)
+            {
+                switch (item.name)
+                {
+                    case "BeltStripe":
+                        // Shear the old rectangular print inside the ribbon height. Both faces
+                        // are inked; the original direct child still disappears on lift repair.
+                        var filter = item.GetComponent<MeshFilter>();
+                        if (!filter.sharedMesh.name.StartsWith("BiasCutTapeStripe", StringComparison.Ordinal))
+                        {
+                            if (!stripeMesh)
+                            {
+                                stripeMesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
+                                stripeMesh.name = "BiasCutTapeStripe";
+                                var vertices = stripeMesh.vertices;
+                                for (int i = 0; i < vertices.Length; i++)
+                                    vertices[i].z += vertices[i].y * .70f;
+                                stripeMesh.vertices = vertices;
+                                stripeMesh.RecalculateNormals();
+                                stripeMesh.RecalculateBounds();
+                            }
+                            filter.sharedMesh = stripeMesh;
+                        }
+                        var position = item.localPosition;
+                        position.x = .46f;
+                        item.localPosition = position;
+                        item.localScale = new Vector3(.015f, .074f, .065f);
+                        break;
+                    case "f1_prop_safety_cone":
+                        // Molded traction pads sit on the square foot, inside the GLB bounds.
+                        if (!item.Find("TreadPad"))
+                            foreach (float x in new[] { -.10f, .10f })
+                                foreach (float z in new[] { -.10f, .10f })
+                                    FixtureBox(item, "TreadPad", new Vector3(x, .033f, z),
+                                        new Vector3(.048f, .004f, .014f), rubber);
+                        break;
+                    case "f1_prop_aframe_repair":
+                        // Paired folding stays, below the imported caution pictograms.
+                        if (!item.Find("FoldingStay"))
+                            foreach (float x in new[] { -.128f, .128f })
+                                FixtureBox(item, "FoldingStay", new Vector3(x, .18f, 0f),
+                                    new Vector3(.012f, .014f, .276f), steel);
+                        break;
+                    case "prop_ficus_tree":
+                        if (!item.Find("WaterGaugeTube"))
+                        {
+                            // Between the pebbles and inside the fluted pot, not in the walkway.
+                            FixtureBox(item, "WaterGaugeTube", new Vector3(.22f, .588f, .13f),
+                                new Vector3(.018f, .13f, .014f), steel);
+                            FixtureBox(item, "WaterGaugeFloat", new Vector3(.22f, .643f, .14f),
+                                new Vector3(.011f, .017f, .007f), LobbyFinish("BookSage"));
+                        }
+                        break;
+                }
+            }
+
+            if (hall.Find("StairHallFinish")) return;
+            var finish = new GameObject("StairHallFinish").transform;
+            finish.SetParent(hall, false);
+            try
+            {
+                // Cap the existing returns individually, never across the stair or lift openings.
+                foreach (Transform skirt in hall)
+                {
+                    if (skirt.name != "DividerSkirt" && skirt.name != "LiftSkirtLeft" &&
+                        skirt.name != "LiftSkirtRight" && skirt.name != "PerimeterSkirt") continue;
+                    var size = skirt.localScale;
+                    var top = skirt.localPosition + Vector3.up * (size.y * .5f + .004f);
+                    FixtureBox(finish, "SkirtingCap", top, new Vector3(size.x, .008f, size.z), brass);
+                }
+                BuildShiftNoticeboard(finish, brass);
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(finish.gameObject);
+                throw;
+            }
+        }
+
+        private static Material LobbyFinish(string name) =>
+            AssetDatabase.LoadAssetAtPath<Material>($"Assets/Materials/PBR_2026/PBR_{name}.mat") ??
+            throw new InvalidOperationException("Missing Floor 1 lobby finish: " + name);
+
+        private static void BuildShiftNoticeboard(Transform parent, Material brass)
+        {
+            // Opposite the stair entrance, on a blank north-wall bay between its bronze fins.
+            var board = FixtureRoot(parent, "ShiftCorkboard",
+                parent.TransformPoint(new Vector3(-5.18f, -2.13f, -5.26f)), parent.forward);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/UI/contracts_corkboard.png");
+            if (!texture) throw new InvalidOperationException("Missing contracts cork texture.");
+            // Sample just the actual cork grain; the UI artwork's bezel and pin never appear.
+            var cork = new Material(LobbyFinish("KraftCardboard")) { name = "ShiftBoardCork" };
+            cork.SetTexture("_BaseMap", texture);
+            cork.SetTextureScale("_BaseMap", new Vector2(.42f, .45f));
+            cork.SetTextureOffset("_BaseMap", new Vector2(.35f, .27f));
+            cork.SetColor("_BaseColor", Color.white);
+            FixtureBox(board, "WalnutFrame", new Vector3(0f, 0f, .022f),
+                new Vector3(.99f, .66f, .044f), LobbyFinish("WalnutWood"));
+            FixtureBox(board, "CorkInfill", new Vector3(0f, 0f, .044f),
+                new Vector3(.95f, .62f, .014f), cork);
+
+            var paper = LobbyFinish("A4Paper");
+            var ink = LobbyFinish("BookNavy");
+            var stickyPaper = LobbyFinish("BookOchre");
+            var roster = FixtureRoot(board, "ShiftRoster", board.TransformPoint(new Vector3(-.20f, .005f, .053f)), board.forward);
+            roster.localRotation = Quaternion.Euler(0, 0, 3f);
+            FixtureBox(roster, "RosterSheet", Vector3.zero, new Vector3(.24f, .34f, .002f), paper);
+            FixtureBox(roster, "Header", new Vector3(-.027f, .11f, .002f), new Vector3(.14f, .014f, .001f), ink);
+            for (int i = 0; i < 4; i++)
+                FixtureBox(roster, "ShiftRow", new Vector3(0f, .055f - i * .041f, .002f),
+                    new Vector3(.19f, .004f, .001f), ink);
+            FixtureBox(roster, "CurrentShiftTab", new Vector3(.105f, .014f, .003f), new Vector3(.052f, .025f, .0015f), stickyPaper);
+            FixtureBox(roster, "PaperClip", new Vector3(.048f, .16f, .005f), new Vector3(.034f, .021f, .008f), brass);
+            var workOrder = FixtureRoot(board, "WorkOrder", board.TransformPoint(new Vector3(.132f, .052f, .054f)), board.forward);
+            workOrder.localRotation = Quaternion.Euler(0, 0, -4f);
+            FixtureBox(workOrder, "MemoSheet", Vector3.zero, new Vector3(.23f, .16f, .002f), paper);
+            FixtureBox(workOrder, "MemoClip", new Vector3(-.056f, .071f, .005f), new Vector3(.031f, .018f, .008f), brass);
+            FixtureBox(workOrder, "FollowUpSticky", new Vector3(.085f, -.076f, .003f),
+                new Vector3(.084f, .085f, .003f), stickyPaper);
         }
 
         internal static void BuildGroundHallAndTechStairs(Transform parent, Dictionary<string, Material> mats)
