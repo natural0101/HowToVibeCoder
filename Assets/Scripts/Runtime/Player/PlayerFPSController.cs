@@ -83,11 +83,14 @@ namespace HowToVibeCoder.Player
         private Vector3 _remoteCarrierShoulderPos;
 
         private CharacterController _cc;
+        private float _pushSpeed;
         private float _pitch;
         private float _verticalVel;
+        private float _jumpBufferedUntil = float.NegativeInfinity;
+        private float _groundGraceUntil = float.NegativeInfinity;
         private float _bobPhase;
+        private float _bobAmplitude;
         private float _currentEyeY;
-        private bool _wasGrounded = true;
         private float _airTime;
         private float _landDipOffset;
         private float _landDipVelocity;
@@ -109,6 +112,10 @@ namespace HowToVibeCoder.Player
         private float _pagerCooldown;
         private float _reviveHoldTimer;
         private RemotePartnerAvatar _revivingPartner;
+        private bool _revivePromptHeld;
+        private const float PromptRefreshSeconds = 0.08f;
+        private float _nextPromptRefresh;
+        private string _promptLanguage;
         private GameObject _deployedBaitProp;
         private Light _baitLight;
         public bool DamageSlowed => _damageSlowTimer > 0;
@@ -118,6 +125,7 @@ namespace HowToVibeCoder.Player
 
         public void TeleportToEntranceSpawn()
         {
+            ResetLocomotion();
             if (_cc != null) _cc.enabled = false;
             var floor2 = HowToVibeCoder.Floor2.Floor2Director.Instance;
             var upperFloor = CampaignProgress.Active;
@@ -131,8 +139,7 @@ namespace HowToVibeCoder.Player
         public void RestoreSavedPose(Vector3 position, float yaw, float pitch, float health, float stamina)
         {
             CancelHitstop();
-            _verticalVel = 0f;
-            _externalImpulseVel = Vector3.zero;
+            ResetLocomotion();
             _damageSlowTimer = 0f;
             _recoilOffset = _recoilVelocity = Vector2.zero;
             _shakeTrauma = _fovKick = 0f;
@@ -191,6 +198,7 @@ namespace HowToVibeCoder.Player
         private void OnDisable()
         {
             CancelHitstop();
+            ClearGameplayInput();
         }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -200,10 +208,15 @@ namespace HowToVibeCoder.Player
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
-            if (DeveloperConsoleController.IsOpen) return;
+            if (DeveloperConsoleController.IsOpen)
+            {
+                ClearGameplayInput();
+                return;
+            }
 
             if (gsm.CurrentScreen == GameScreen.Knockout)
             {
+                ClearGameplayInput();
                 // Keep the medical report readable until an explicit recovery action.
                 if (gsm.ScreenChangedFrame != Time.frameCount && GameInput.GetKeyDown(KeyCode.Space))
                     RecoverFromKnockout();
@@ -216,6 +229,7 @@ namespace HowToVibeCoder.Player
             {
                 if (gsm.CurrentScreen == GameScreen.Playing)
                 {
+                    ClearGameplayInput();
                     CancelHitstop();
                     gsm.SetScreen(GameScreen.Pause);
                     return;
@@ -229,8 +243,7 @@ namespace HowToVibeCoder.Player
 
             if (gsm.CurrentScreen != GameScreen.Playing)
             {
-                CurrentInteractable = null;
-                CurrentPromptText = string.Empty;
+                ClearGameplayInput();
                 return;
             }
 
@@ -240,7 +253,6 @@ namespace HowToVibeCoder.Player
             _emoteCooldown = Mathf.Max(0f, _emoteCooldown - dt);
             _staticDashCooldown = Mathf.Max(0f, _staticDashCooldown - dt);
             DamageIndicatorAlpha = Mathf.Max(0f, DamageIndicatorAlpha - dt * 1.45f);
-            SyncPassiveVitals(gsm);
 
             if (IsDowned)
             {
@@ -258,8 +270,8 @@ namespace HowToVibeCoder.Player
 
             if (HowToVibeCoder.Floor2.VibeCodePromptSystem.IsModalOpen)
             {
-                CurrentInteractable = null;
-                CurrentPromptText = string.Empty;
+                SyncPassiveVitals(gsm.GetActivePassiveStats());
+                ClearGameplayInput();
                 return;
             }
 
@@ -341,10 +353,12 @@ namespace HowToVibeCoder.Player
 
         private void HandleMovement(float dt)
         {
+            var gsm = GameStateManager.Instance;
+            var passives = gsm != null ? gsm.GetActivePassiveStats() : default;
+            if (gsm != null) SyncPassiveVitals(passives);
             if (DeveloperConsoleController.NoclipEnabled)
             {
-                _verticalVel = 0f;
-                _externalImpulseVel = Vector3.zero;
+                ResetLocomotion();
                 Vector2 flyIn = GameInput.MoveAxis;
                 Transform basis = PlayerCamera != null ? PlayerCamera.transform : transform;
                 Vector3 dir = basis.forward * flyIn.y + basis.right * flyIn.x;
@@ -361,9 +375,7 @@ namespace HowToVibeCoder.Player
 
             if (IsDowned && _carriedByRemotePartner)
             {
-                _verticalVel = 0f;
-                _externalImpulseVel = Vector3.zero;
-                HorizontalSpeed = 0f;
+                ResetLocomotion();
                 Vector3 nextPos = Vector3.Lerp(transform.position, _remoteCarrierShoulderPos, 1f - Mathf.Exp(-14f * dt));
                 nextPos.x = Mathf.Clamp(nextPos.x, -37.2f, 37.2f);
                 nextPos.z = Mathf.Clamp(nextPos.z, -37.2f, 37.2f);
@@ -381,12 +393,10 @@ namespace HowToVibeCoder.Player
             if (Stamina <= 0f) _sprintExhausted = true;
             if (!shiftHeld || Stamina >= MaxStamina * 0.25f) _sprintExhausted = false;
             bool wantsSprint = shiftHeld && input.y > 0.1f && !IsCrouching && !_sprintExhausted && Stamina > 0f;
-            var gsm = GameStateManager.Instance;
             bool carryingCoder = gsm != null && gsm.CarriedCoder != null && !gsm.HasUpgrade(Sidegrade.CarryHarness);
             bool carryingAny = carryingCoder || CarriedPartner != null;
             IsSprinting = wantsSprint && !carryingAny && !IsDowned;
 
-            var passives = gsm != null ? gsm.GetActivePassiveStats() : default;
             float staminaMult = passives.StaminaMultiplier > 0.01f ? passives.StaminaMultiplier : 1f;
             float carrySpeedMult = passives.CarrySpeedMultiplier > 0.01f ? passives.CarrySpeedMultiplier : 1f;
 
@@ -415,28 +425,44 @@ namespace HowToVibeCoder.Player
 
             Vector3 moveDir = (transform.right * input.x + transform.forward * input.y);
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
+            _pushSpeed = moveDir.magnitude * speed;
 
-            if (_cc.isGrounded)
+            float now = Time.time;
+            if (_cc.isGrounded && _verticalVel <= 0f)
             {
-                if (_verticalVel < 0f) _verticalVel = -2.5f;
-                if (!IsDowned && GameInput.GetKeyDown(KeyCode.Space) && !IsCrouching)
-                {
-                    _verticalVel = Mathf.Sqrt(JumpHeight * -2f * Gravity);
-                    Stamina = Mathf.Max(0f, Stamina - 10f);
-                }
+                _verticalVel = -2.5f;
+                _groundGraceUntil = now + 0.08f;
             }
-
+            if (IsDowned || IsCrouching)
+                _jumpBufferedUntil = float.NegativeInfinity;
+            else if (GameInput.GetKeyDown(KeyCode.Space))
+                _jumpBufferedUntil = now + 0.10f;
+            if (now <= _jumpBufferedUntil && now <= _groundGraceUntil && _verticalVel <= 0f)
+            {
+                _verticalVel = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
+                Stamina = Mathf.Max(0f, Stamina - 10f);
+            }
+            float verticalStepSpeed = _verticalVel + Gravity * dt * 0.5f;
             _verticalVel += Gravity * dt;
 
             // Smooth crouch / downed height transition
             float targetHeight = IsDowned ? DownedCapsuleHeight : (IsCrouching ? CrouchHeight : StandHeight);
-            _cc.height = Mathf.Lerp(_cc.height, targetHeight, 1f - Mathf.Exp(-14f * dt));
-            _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
+            float height = _cc.height;
+            if (height != targetHeight)
+            {
+                height = Mathf.Lerp(height, targetHeight, 1f - Mathf.Exp(-14f * dt));
+                if (Mathf.Abs(targetHeight - height) < 0.001f) height = targetHeight;
+                _cc.height = height;
+            }
+            Vector3 center = new Vector3(0f, height * 0.5f, 0f);
+            if (_cc.center != center) _cc.center = center;
 
-            bool groundedBefore = _wasGrounded;
+            Vector3 start = transform.position;
             Vector3 horizontalImpulse = new Vector3(_externalImpulseVel.x, 0f, _externalImpulseVel.z);
-            Vector3 velocity = moveDir * speed + horizontalImpulse + Vector3.up * _verticalVel;
-            _cc.Move(velocity * dt);
+            Vector3 velocity = moveDir * speed + horizontalImpulse + Vector3.up * verticalStepSpeed;
+            CollisionFlags contacts = _cc.Move(velocity * dt);
+            if ((contacts & CollisionFlags.Above) != 0 && _verticalVel > 0f) _verticalVel = 0f;
             _externalImpulseVel = Vector3.Lerp(_externalImpulseVel, Vector3.zero, 1f - Mathf.Exp(-6.5f * dt));
 
             bool groundedNow = _cc.isGrounded;
@@ -446,30 +472,43 @@ namespace HowToVibeCoder.Player
             }
             else
             {
-                if (!groundedBefore && _airTime > 0.10f)
+                if (_airTime > 0.10f)
                 {
-                    _landDipVelocity -= Mathf.Clamp(_airTime * 3.0f, 0.42f, 1.25f);
+                    _landDipVelocity = -Mathf.Clamp(-_verticalVel * 0.15f, 0f, 1.25f);
                 }
                 _airTime = 0f;
             }
-            _wasGrounded = groundedNow;
 
             // Clamp inside Floor 1 skyscraper bounds (-37.2 .. 37.2)
-            Vector3 p = transform.position;
+            Vector3 afterMove = transform.position;
+            Vector3 p = afterMove;
             p.x = Mathf.Clamp(p.x, -37.2f, 37.2f);
             p.z = Mathf.Clamp(p.z, -37.2f, 37.2f);
-            transform.position = p;
+            if (p != afterMove) transform.position = p;
 
-            // Head bob timer
-            HorizontalSpeed = new Vector3(moveDir.x * speed, 0f, moveDir.z * speed).magnitude;
-            if (_cc.isGrounded && HorizontalSpeed > 0.35f)
-            {
-                _bobPhase += dt * (IsSprinting ? 13.5f : 9.2f);
-            }
-            else
-            {
-                _bobPhase = Mathf.Lerp(_bobPhase, 0f, dt * 6f);
-            }
+            Vector3 travel = p - start;
+            travel.y = 0f;
+            // Count only travel along the input, not pushing into a wall or being knocked back.
+            float stride = Mathf.Clamp(Vector3.Dot(travel, moveDir.normalized), 0f, speed * dt);
+            HorizontalSpeed = dt > 0f ? stride / dt : 0f;
+            float gait = groundedNow ? Mathf.Clamp01(HorizontalSpeed / Mathf.Max(WalkSpeed, 0.1f)) : 0f;
+            float amplitude = IsDowned || IsCrouching ? 0.010f : IsSprinting ? 0.029f : 0.020f;
+            _bobAmplitude = Mathf.Lerp(_bobAmplitude, amplitude * gait, 1f - Mathf.Exp(-12f * dt));
+            if (groundedNow)
+                _bobPhase = Mathf.Repeat(_bobPhase + stride * (IsSprinting ? 2.0f : 2.6f), 4f * Mathf.PI);
+        }
+
+        private void ResetLocomotion()
+        {
+            _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
+            _verticalVel = 0f;
+            _airTime = 0f;
+            _landDipOffset = _landDipVelocity = 0f;
+            _bobPhase = _bobAmplitude = 0f;
+            _pushSpeed = HorizontalSpeed = 0f;
+            _externalImpulseVel = Vector3.zero;
+            IsCrouching = false;
+            IsSprinting = _wasSprinting = false;
         }
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
@@ -482,9 +521,10 @@ namespace HowToVibeCoder.Player
             if (pushDir.sqrMagnitude < 0.001f) return;
             pushDir.Normalize();
 
-            hit.collider.GetComponentInParent<HowToVibeCoder.Floor2.Floor2RobotVacuum>()?.OnPlayerBumped(pushDir, HorizontalSpeed);
+            // Move invokes this callback before the frame's actual displacement is known.
+            hit.collider.GetComponentInParent<HowToVibeCoder.Floor2.Floor2RobotVacuum>()?.OnPlayerBumped(pushDir, _pushSpeed);
 
-            float targetSpeed = Mathf.Clamp(HorizontalSpeed * 0.78f, 1.35f, 5.4f);
+            float targetSpeed = Mathf.Clamp(_pushSpeed * 0.78f, 1.35f, 5.4f);
             float currentAlongPush = Vector3.Dot(new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z), pushDir);
             float neededDelta = targetSpeed - currentAlongPush;
             if (neededDelta <= 0.01f) return;
@@ -500,22 +540,25 @@ namespace HowToVibeCoder.Player
             float targetEye = IsDowned ? DownedEyeY : (IsCrouching ? CrouchEyeY : StandEyeY);
             _currentEyeY = Mathf.Lerp(_currentEyeY, targetEye, 1f - Mathf.Exp(-12f * dt));
 
-            // Spring-damper camera landing dip
-            const float dipStiffness = 180f;
-            const float dipDamping = 18f;
-            float dipForce = -dipStiffness * _landDipOffset - dipDamping * _landDipVelocity;
-            _landDipVelocity += dipForce * dt;
-            _landDipOffset = Mathf.Clamp(_landDipOffset + _landDipVelocity * dt, -0.14f, 0.04f);
+            // Exact critically damped recovery: a slow frame can't flip the landing dip into a kick.
+            const float dipRate = 15f;
+            float decay = Mathf.Exp(-dipRate * dt);
+            float spring = _landDipVelocity + dipRate * _landDipOffset;
+            _landDipOffset = (_landDipOffset + spring * dt) * decay;
+            _landDipVelocity = (_landDipVelocity - dipRate * spring * dt) * decay;
 
-            float bobAmp = IsDowned ? 0.014f : (IsSprinting ? 0.052f : 0.030f);
-            float bobY = Mathf.Sin(_bobPhase) * bobAmp;
-            float bobX = Mathf.Cos(_bobPhase * 0.5f) * bobAmp * 0.5f;
+            float bobY = Mathf.Sin(_bobPhase) * _bobAmplitude;
+            float bobX = Mathf.Cos(_bobPhase * 0.5f) * _bobAmplitude * 0.3f;
 
             _shakeTrauma = Mathf.Max(0f, _shakeTrauma - dt * 2.1f);
-            float shakeSq = _shakeTrauma * _shakeTrauma;
-            float shakePitch = (Mathf.PerlinNoise(Time.time * 28f, 1.1f) * 2f - 1f) * 3.8f * shakeSq;
-            float shakeYaw = (Mathf.PerlinNoise(2.3f, Time.time * 28f) * 2f - 1f) * 3.2f * shakeSq;
-            float shakeRoll = (Mathf.PerlinNoise(Time.time * 24f, 7.7f) * 2f - 1f) * 2.4f * shakeSq;
+            float shakePitch = 0f, shakeYaw = 0f, shakeRoll = 0f;
+            if (_shakeTrauma > 0f)
+            {
+                float shakeSq = _shakeTrauma * _shakeTrauma;
+                shakePitch = (Mathf.PerlinNoise(Time.time * 28f, 1.1f) * 2f - 1f) * 3.8f * shakeSq;
+                shakeYaw = (Mathf.PerlinNoise(2.3f, Time.time * 28f) * 2f - 1f) * 3.2f * shakeSq;
+                shakeRoll = (Mathf.PerlinNoise(Time.time * 24f, 7.7f) * 2f - 1f) * 2.4f * shakeSq;
+            }
 
             _comedyRollTilt = Mathf.Lerp(_comedyRollTilt, 0f, 1f - Mathf.Exp(-8f * dt));
             float downedRoll = IsDowned ? 9.5f : 0f;
@@ -527,50 +570,81 @@ namespace HowToVibeCoder.Player
             _fovKick = Mathf.Lerp(_fovKick, 0f, 1f - Mathf.Exp(-14f * dt));
             if (PlayerCamera != null)
             {
-                float targetFov = FieldOfView + (IsSprinting ? 5.5f : 0f) + _fovKick;
-                PlayerCamera.fieldOfView = Mathf.Lerp(PlayerCamera.fieldOfView, targetFov, 1f - Mathf.Exp(-10f * dt));
+                float sprintWeight = IsSprinting ? Mathf.Clamp01(HorizontalSpeed / Mathf.Max(0.1f, SprintSpeed)) : 0f;
+                float targetFov = FieldOfView + 3f * sprintWeight + _fovKick;
+                float currentFov = PlayerCamera.fieldOfView;
+                if (currentFov != targetFov)
+                    PlayerCamera.fieldOfView = Mathf.Abs(currentFov - targetFov) < 0.001f
+                        ? targetFov : Mathf.Lerp(currentFov, targetFov, 1f - Mathf.Exp(-10f * dt));
             }
         }
 
-        private readonly RaycastHit[] _sightHits = new RaycastHit[64];
+        private RaycastHit[] _sightHits = new RaycastHit[64];
 
         public bool WorldRay(Ray ray, float range, out RaycastHit nearest, QueryTriggerInteraction triggers = QueryTriggerInteraction.Collide)
+            => TrySightHit(ray, range, triggers, false, out nearest);
+
+        private bool TrySightHit(Ray ray, float range, QueryTriggerInteraction triggers, bool forInteraction, out RaycastHit nearest)
         {
-            // Looking down from the rounded shoulder of the controller can hit the
-            // player's own capsule before a frog or a floor panel.
-            int count = Physics.RaycastNonAlloc(ray,_sightHits,range,~0,triggers);
+            if (!Physics.Raycast(ray, out nearest, range, ~0, triggers)) return false;
+            if (IsSightCandidate(nearest.collider, forInteraction)) return true;
+
+            // A self collider or a passive trigger is in front. NonAlloc results are
+            // unordered, so a full buffer cannot prove that the closest wall was returned.
+            int count;
+            while ((count = Physics.RaycastNonAlloc(ray, _sightHits, range, ~0, triggers)) == _sightHits.Length)
+                _sightHits = new RaycastHit[_sightHits.Length * 2];
             nearest = default;
             float closest = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 var hit = _sightHits[i];
-                if (hit.collider == null) continue;
-                if (triggers == QueryTriggerInteraction.Ignore && hit.collider.isTrigger) continue;
-                if (hit.transform.IsChildOf(transform) || hit.distance >= closest) continue;
+                if (hit.distance >= closest || !IsSightCandidate(hit.collider, forInteraction)) continue;
                 nearest = hit;
                 closest = hit.distance;
             }
             return closest < float.PositiveInfinity;
         }
 
-        private void HandleInteractionRaycast()
+        private bool IsSightCandidate(Collider col, bool forInteraction)
+        {
+            return col && !col.transform.IsChildOf(transform) &&
+                (!forInteraction || !col.isTrigger || col.GetComponentInParent<IInteractable>() != null);
+        }
+
+        private void ClearGameplayInput()
+        {
+            _jumpBufferedUntil = _groundGraceUntil = float.NegativeInfinity;
+            ClearInteraction();
+        }
+
+        private void ClearInteraction()
         {
             CurrentInteractable = null;
             CurrentPromptText = string.Empty;
+            _reviveHoldTimer = 0f;
+            _revivingPartner = null;
+        }
+
+        private void HandleInteractionRaycast()
+        {
             if (PlayerCamera == null)
             {
-                _reviveHoldTimer = 0f;
-                _revivingPartner = null;
+                ClearInteraction();
                 return;
             }
 
             Ray ray = new Ray(PlayerCamera.transform.position, PlayerCamera.transform.forward);
-            if (WorldRay(ray, InteractDistance, out RaycastHit hit))
+            if (TrySightHit(ray, InteractDistance, QueryTriggerInteraction.Collide, true, out RaycastHit hit))
             {
                 var interactable = hit.collider.GetComponentInParent<IInteractable>();
                 if (interactable != null && interactable.CanInteract())
                 {
+                    // Resolve aim, eligibility and input every frame. Only throttle rebuilding HUD strings.
+                    bool refresh = interactable != CurrentInteractable || _promptLanguage != LocalizationDB.CurrentLanguage
+                        || Time.unscaledTime >= _nextPromptRefresh;
                     CurrentInteractable = interactable;
+                    _promptLanguage = LocalizationDB.CurrentLanguage;
 
                     // Co-op free revive: hold [E] for 4 seconds on a downed partner (20s bleedout window)
                     if (!IsDowned && interactable is RemotePartnerAvatar downedPartner && downedPartner.IsDowned)
@@ -579,20 +653,27 @@ namespace HowToVibeCoder.Player
                         {
                             _revivingPartner = downedPartner;
                             _reviveHoldTimer = 0f;
+                            refresh = true;
                         }
-                        if (GameInput.GetKey(KeyCode.E))
+                        bool held = GameInput.GetKey(KeyCode.E);
+                        refresh |= held != _revivePromptHeld;
+                        _revivePromptHeld = held;
+                        if (refresh) _nextPromptRefresh = Time.unscaledTime + PromptRefreshSeconds;
+                        if (held)
                         {
                             GameStateManager.Instance?.NotifyPlayerActivity();
                             _reviveHoldTimer += Time.deltaTime;
-                            int pct = Mathf.Clamp(Mathf.RoundToInt(ReviveHoldProgress * 100f), 0, 100);
-                            CurrentPromptText = LocalizationDB.FormatT(
-                                "[E] Поднимаем {0}... {1}% (бесплатно)",
-                                "[E] Reviving {0}... {1}% (free)",
-                                downedPartner.DisplayName, pct);
+                            if (refresh)
+                            {
+                                int pct = Mathf.Clamp(Mathf.RoundToInt(ReviveHoldProgress * 100f), 0, 100);
+                                CurrentPromptText = LocalizationDB.FormatT(
+                                    "[E] Поднимаем {0}... {1}% (бесплатно)",
+                                    "[E] Reviving {0}... {1}% (free)",
+                                    downedPartner.DisplayName, pct);
+                            }
                             if (_reviveHoldTimer >= EconomyProgressionConfig.CoopReviveHoldSeconds)
                             {
-                                _reviveHoldTimer = 0f;
-                                _revivingPartner = null;
+                                ClearInteraction();
                                 downedPartner.SetDownedState(false);
                                 LanCoopSession.Instance?.BroadcastReviveAction(downedPartner.PlayerId, true);
                                 StudioAudioSystem.Instance?.PlaySfx("slot_win_fanfare", 0.9f, 1.15f);
@@ -607,28 +688,34 @@ namespace HowToVibeCoder.Player
                         else
                         {
                             _reviveHoldTimer = Mathf.Max(0f, _reviveHoldTimer - Time.deltaTime * 2f);
-                            CurrentPromptText = LocalizationDB.FormatT(
-                                "[E] Зажми 4с — поднять {0} (бесплатно) | [R] Нести",
-                                "[E] Hold 4s to revive {0} (free) | [R] Carry",
-                                downedPartner.DisplayName);
+                            if (refresh)
+                                CurrentPromptText = LocalizationDB.FormatT(
+                                    "[E] Зажми 4с — поднять {0} (бесплатно) | [R] Нести",
+                                    "[E] Hold 4s to revive {0} (free) | [R] Carry",
+                                    downedPartner.DisplayName);
                         }
                         return;
                     }
 
+                    refresh |= _revivingPartner != null;
                     _reviveHoldTimer = 0f;
                     _revivingPartner = null;
-                    CurrentPromptText = interactable.GetPromptText();
+                    if (refresh)
+                    {
+                        CurrentPromptText = interactable.GetPromptText();
+                        _nextPromptRefresh = Time.unscaledTime + PromptRefreshSeconds;
+                    }
                     if (GameInput.GetKeyDown(KeyCode.E))
                     {
                         GameStateManager.Instance?.NotifyPlayerActivity();
                         interactable.Interact(gameObject);
+                        _nextPromptRefresh = 0f;
                     }
                     return;
                 }
             }
 
-            _reviveHoldTimer = 0f;
-            _revivingPartner = null;
+            ClearInteraction();
         }
 
         private void HandleCarriedPartner(float dt, GameStateManager gsm)
@@ -880,10 +967,8 @@ namespace HowToVibeCoder.Player
             else if (GameInput.GetKeyDown(KeyCode.Alpha0)) TryUseConsumableHotkey(gsm, ConsumableId.DeadlineBar);
         }
 
-        private void SyncPassiveVitals(GameStateManager gsm)
+        private void SyncPassiveVitals(AggregatedPassiveStats passives)
         {
-            if (gsm == null) return;
-            var passives = gsm.GetActivePassiveStats();
             float targetMaxHp = Mathf.Max(50f, _baseMaxHealth + passives.BonusMaxHp);
             if (!Mathf.Approximately(MaxHealth, targetMaxHp))
             {
@@ -1297,7 +1382,7 @@ namespace HowToVibeCoder.Player
             IsDowned = false;
             DownedBleedoutTimer = 0f;
             _carriedByRemotePartner = false;
-            _externalImpulseVel = Vector3.zero;
+            ResetLocomotion();
             ReleaseCarriedPartner(true);
             SteamProximityVoice.Instance?.SetLocalKnockedOut(false);
             LanCoopSession.Instance?.NotifyLocalDowned(false);

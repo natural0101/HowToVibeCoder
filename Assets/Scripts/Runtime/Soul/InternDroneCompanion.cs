@@ -68,8 +68,10 @@ namespace HowToVibeCoder.Soul
         private readonly List<Transform> _wheels = new List<Transform>(4);
         private Light _beaconLight;
         private Material _eyeMaterial;
+        private Color _lastEyeEmission;
         private Material _beaconDomeMat;
         private TextMesh _statusLabel;
+        private string _displayedStatus;
 
         // World POI highlight marker
         private GameObject _poiMarkerRoot;
@@ -84,6 +86,7 @@ namespace HowToVibeCoder.Soul
         private Transform _highlightedPoi;
         private string _highlightedPoiLabel;
         private bool _highlightedPoiIsP1;
+        private bool _lastMarkerWasP1;
 
         private float _poiScanTimer;
         private float _highlightHoldTimer;
@@ -515,9 +518,9 @@ namespace HowToVibeCoder.Soul
             Vector3 flatDelta = new Vector3(targetPos.x - current.x, 0f, targetPos.z - current.z);
             float dist = flatDelta.magnitude;
 
-            float groundY = ResolveGroundY(current, targetPos.y);
             if (dist <= stopRadius)
             {
+                float groundY = ResolveGroundY(current, targetPos.y);
                 transform.position = new Vector3(current.x, Mathf.Lerp(current.y, groundY, dt * 8f), current.z);
                 return true;
             }
@@ -581,7 +584,8 @@ namespace HowToVibeCoder.Soul
             bool showMarker = _highlightedPoi != null && _highlightedPoi.gameObject.activeInHierarchy && !IsHaulingCoder;
             if (_poiMarkerRoot != null)
             {
-                _poiMarkerRoot.SetActive(showMarker);
+                bool wasVisible = _poiMarkerRoot.activeSelf;
+                if (showMarker != wasVisible) _poiMarkerRoot.SetActive(showMarker);
                 if (showMarker)
                 {
                     Vector3 p = _highlightedPoi.position;
@@ -596,14 +600,15 @@ namespace HowToVibeCoder.Soul
                     {
                         _poiBeam.localScale = new Vector3(0.08f, 1.6f + Mathf.Sin(Time.time * 3f) * 0.2f, 0.08f);
                     }
-                    Color c = _highlightedPoiIsP1 ? new Color(1f, 0.24f, 0.18f) : new Color(0.25f, 0.92f, 1f);
-                    if (_poiMat != null)
+                    if (!wasVisible || _lastMarkerWasP1 != _highlightedPoiIsP1)
                     {
-                        SetMaterialColor(_poiMat, c, c * 2.2f);
+                        _lastMarkerWasP1 = _highlightedPoiIsP1;
+                        Color c = _highlightedPoiIsP1 ? new Color(1f, 0.24f, 0.18f) : new Color(0.25f, 0.92f, 1f);
+                        if (_poiMat != null) SetMaterialColor(_poiMat, c, c * 2.2f);
+                        if (_poiLight != null) _poiLight.color = c;
                     }
                     if (_poiLight != null)
                     {
-                        _poiLight.color = c;
                         _poiLight.intensity = 1.6f + Mathf.Sin(Time.time * 6f) * 0.6f;
                     }
                 }
@@ -617,7 +622,9 @@ namespace HowToVibeCoder.Soul
             isP1 = false;
             if (gsm == null) return false;
 
-            var stations = FindObjectsByType<InteractableStation>(FindObjectsSortMode.None);
+            var stations = gsm.InOutage || !gsm.ElevatorRepaired
+                ? FindObjectsByType<InteractableStation>(FindObjectsSortMode.None)
+                : Array.Empty<InteractableStation>();
 
             // Priority 1: Active P1 Outage (ServerRack or BugTerminal)
             if (gsm.InOutage)
@@ -808,10 +815,11 @@ namespace HowToVibeCoder.Soul
                         ? new Color(1f, 0.78f, 0.22f)
                         : new Color(0.24f, 0.9f, 1f);
 
-            if (_eyeMaterial != null)
+            Color emission = stateColor * (blinking ? 0.12f : 2.1f);
+            if (_eyeMaterial != null && emission != _lastEyeEmission)
             {
-                float mul = blinking ? 0.12f : 2.1f;
-                SetMaterialColor(_eyeMaterial, stateColor, stateColor * mul);
+                _lastEyeEmission = emission;
+                SetMaterialColor(_eyeMaterial, stateColor, emission);
             }
             if (_beaconLight != null)
             {
@@ -825,10 +833,15 @@ namespace HowToVibeCoder.Soul
             if (_statusLabel != null)
             {
                 bool showTag = State != InternDroneState.FollowPlayer;
-                _statusLabel.gameObject.SetActive(showTag);
+                if (_statusLabel.gameObject.activeSelf != showTag) _statusLabel.gameObject.SetActive(showTag);
                 if (showTag)
                 {
-                    _statusLabel.text = CurrentStatusLabel;
+                    string status = CurrentStatusLabel;
+                    if (_displayedStatus != status)
+                    {
+                        _displayedStatus = status;
+                        _statusLabel.text = status;
+                    }
                     var cam = Camera.main;
                     if (cam != null)
                     {
