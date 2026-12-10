@@ -46,7 +46,8 @@ namespace HowToVibeCoder.Core
         private readonly List<MatEntry> _mats = new List<MatEntry>();
         private readonly List<WorldTextEntry> _texts = new List<WorldTextEntry>();
         private readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
-        private TMPro.TMP_FontAsset _chinesePlateFont;
+        private readonly List<Texture2D> _correctedPrints = new List<Texture2D>();
+        private static TMPro.TMP_FontAsset _chinesePlateFont;
         private readonly List<GameObject> _entranceLetters = new List<GameObject>();
         private readonly List<bool> _entranceLetterStates = new List<bool>();
         private readonly List<TextMesh> _entranceLocalizedLayers = new List<TextMesh>();
@@ -131,11 +132,11 @@ namespace HowToVibeCoder.Core
             { "РЕСЕПШЕН / HR-ИНТЕЙК", ("RECEPTION / HR INTAKE", "前台 / 人事接待") },
             { "РЕСЕПШЕН / HR-БУТИК", ("RECEPTION / HR BOUTIQUE", "前台 / 人事专区") },
             { "ПЕРЕГОВОРНАЯ «ПРОД»", ("PRODUCT MEETING ROOM", "产品会议室") },
-            { "КУХНЯ / КОФЕ-ПОИНТ", ("KITCHEN / COFFEE POINT", "厨房 / 咖啡区") },
+            { "КУХНЯ / КОФЕ-ПОИНТ", ("KITCHEN / COFFEE", "厨房 / 咖啡区") },
             { "САНУЗЕЛ / WC", ("RESTROOM / WC", "卫生间 / WC") },
             { "WC / САНУЗЕЛ", ("WC / RESTROOM", "WC / 卫生间") },
-            { "ЛАУНЖ И КУХНЯ", ("LOUNGE AND KITCHEN", "休息区与厨房") },
-            { "ЛАУНЖ И ОТДЫХ", ("LOUNGE / BREAK AREA", "休息区") },
+            { "ЛАУНЖ И КУХНЯ", ("LOUNGE / KITCHEN", "休息区与厨房") },
+            { "ЛАУНЖ И ОТДЫХ", ("BREAK ROOM", "休息区") },
             { "АРХИВ И ПРИНТ-ЗОНА", ("ARCHIVE / PRINT AREA", "档案室 / 打印区") },
             { "ОСТОРОЖНО:\nУТЕЧКА\nПАМЯТИ", ("CAUTION:\nMEMORY\nLEAK", "注意：\n内存\n泄漏") },
             { "АРХИВ КАНДИДАТОВ", ("CANDIDATE ARCHIVE", "候选人档案") },
@@ -170,14 +171,20 @@ namespace HowToVibeCoder.Core
             { "ОПУБЛИКОВАТЬ УЛИКИ", ("PUBLISH EVIDENCE", "公开证据") },
             { "ВЫХОД", ("EXIT", "出口") },
             { "ЭНТРОПИК", ("ENTROPIC", "熵能") },
-            { "ЭТАЖ 1 / ВХОД В ОФИС", ("FLOOR 1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
-            { "ЭТАЖ 1  /  ВХОД В ОФИС", ("FLOOR 1  /  OFFICE ENTRANCE", "1楼  /  办公区入口") },
+            { "ЭНТРОПИК   •   НАВИГАЦИЯ", ("ENTROPIC DIRECTORY", "熵能楼层指南") },
+            { "ЭТАЖ 1  —  ЭНТРОПИК", ("FLOOR 1 — ENTROPIC", "1楼 — 熵能") },
+            { "ЭТАЖ 2  —  HR", ("FLOOR 2 — HR", "2楼 — 人事") },
+            { "ЭТАЖ 3  —  ФИНТЕХ", ("FLOOR 3 — FINTECH", "3楼 — 金融科技") },
+            { "ЭТАЖ 4  —  СБ", ("FLOOR 4 — SECURITY", "4楼 — 安保") },
+            { "ТЕХНО-СИТИ", ("TECHNO-CITY", "科技城") },
+            { "ЭТАЖ 1 / ВХОД В ОФИС", ("F1 / OFFICE ENTRANCE", "1楼 / 办公区入口") },
+            { "ЭТАЖ 1  /  ВХОД В ОФИС", ("F1 / OFFICE ENTRANCE", "1楼  /  办公区入口") },
             { "СЕРВЕРНАЯ / NOC", ("SERVER ROOM / NOC", "服务器机房 / NOC") },
             { "ЛЕСТНИЦА", ("STAIRS", "楼梯") },
             { "<size=150%>↑ 01</size>\nЛЕСТНИЦА", ("<size=150%>↑ 01</size>\nSTAIRS", "<size=150%>↑ 01</size>\n楼梯") },
             { "РЕМОНТ", ("REPAIR", "检修") },
             { "HR  ВЕРОНИКА", ("HR  VERONIKA", "人事  维罗妮卡") },
-            { "ТЕХ. ЧАСТЬ\nДОСТУП СБ", ("TECH SECTION\nSECURITY ACCESS", "技术区\n安保门禁") },
+            { "ТЕХ. ЧАСТЬ\nДОСТУП СБ", ("TECH AREA\nSEC PASS", "技术区\n安保门禁") },
             { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» →", ("FLOOR 1   /   ENTROPIC OFFICE →", "1楼   /   熵能办公区 →") },
             { "ЭТАЖ 1   /   ОФИС «ЭНТРОПИК» ↗", ("FLOOR 1   /   ENTROPIC OFFICE ↗", "1楼   /   熵能办公区 ↗") },
             { "HR: ТАРО", ("HR: TAROT", "人事：塔罗") },
@@ -262,6 +269,11 @@ namespace HowToVibeCoder.Core
             foreach (var material in owned)
                 if (material) { if (Application.isPlaying) Destroy(material); else DestroyImmediate(material); }
             _localizedMaterialCopies.Clear();
+            foreach (var decal in _decals)
+                if (decal.Image && _correctedPrints.Contains(decal.Image.texture as Texture2D))
+                    decal.Image.texture = decal.OrigRu;
+            foreach (var print in _correctedPrints)
+                if (Application.isPlaying) Destroy(print); else DestroyImmediate(print);
         }
 
         private static bool MatchesGlbSignRule(string token, string key, string materialName, string textureName, string sceneName)
@@ -343,9 +355,12 @@ namespace HowToVibeCoder.Core
                 }
             }
 
-            foreach (var plate in FindObjectsByType<TMPro.TextMeshPro>(FindObjectsInactive.Include,FindObjectsSortMode.None))
-                if (plate.name.EndsWith("Inscription",StringComparison.Ordinal))
-                    _texts.Add(new WorldTextEntry { Plate=plate, PlateFont=plate.font, OrigText=plate.text });
+            foreach (var plate in FindObjectsByType<TMPro.TextMeshPro>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (string.IsNullOrWhiteSpace(plate.text) || IsControllerOwnedText(plate)) continue;
+                if (plate.name.EndsWith("Inscription", StringComparison.Ordinal) || WorldTextOverrides.ContainsKey(CanonicalSignText(plate.text)))
+                    _texts.Add(new WorldTextEntry { Plate = plate, PlateFont = plate.font, OrigText = plate.text });
+            }
 
             // 2. 3D TextMesh signs (e.g., desk nameplates, wall labels)
             var tms = FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -404,7 +419,7 @@ namespace HowToVibeCoder.Core
                 {
                     var mat = mats[m];
                     if (mat == null) continue;
-                    if (Application.isPlaying && _localizedMaterialCopies.TryGetValue(mat, out var existingCopy))
+                    if (_localizedMaterialCopies.TryGetValue(mat, out var existingCopy))
                     {
                         if (!_originalSignBindings.ContainsKey(rend))
                             _originalSignBindings.Add(rend, (Material[])mats.Clone());
@@ -421,16 +436,13 @@ namespace HowToVibeCoder.Core
                         var rule = GlbSignRules[k];
                         if (MatchesGlbSignRule(rule.MatchToken, rule.BaseKey, matName, texName, rend.gameObject.scene.name))
                         {
-                            if (Application.isPlaying)
-                            {
-                                if (!_originalSignBindings.ContainsKey(rend))
-                                    _originalSignBindings.Add(rend, (Material[])mats.Clone());
-                                var copy = new Material(mat) { name = mat.name + " (Localized)" };
-                                _localizedMaterialCopies.Add(mat, copy);
-                                mats[m] = copy;
-                                mat = copy;
-                                bindingsChanged = true;
-                            }
+                            if (!_originalSignBindings.ContainsKey(rend))
+                                _originalSignBindings.Add(rend, (Material[])mats.Clone());
+                            var copy = new Material(mat) { name = mat.name + " (Localized)" };
+                            _localizedMaterialCopies.Add(mat, copy);
+                            mats[m] = copy;
+                            mat = copy;
+                            bindingsChanged = true;
                             seenMats.Add(mat);
                             var basePropNames = new List<string>();
                             var baseTexList = new List<Texture>();
@@ -482,12 +494,90 @@ namespace HowToVibeCoder.Core
                    text.GetComponentInParent<HowToVibeCoder.Coop.RemotePartnerAvatar>(true) != null;
         }
 
-        private Texture2D LoadDecalTex(string fileName)
+        private Texture2D LoadDecalTex(string key, string suffix)
         {
+            string fileName = key + suffix;
             if (_texCache.TryGetValue(fileName, out var cached) && cached != null) return cached;
             var tex = RuntimeModelLoader.LoadTextureFromDiskOrResources("Decals", fileName);
-            if (tex != null) _texCache[fileName] = tex;
+            if (!tex) return null;
+            if ((key == "vending_plaque" || key == "vending_snacks" || key == "review_f1_poster" || key == "decal_poster_option")
+                && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                tex = CorrectLegacyPrint(tex, key, suffix);
+                _correctedPrints.Add(tex);
+            }
+            _texCache[fileName] = tex;
             return tex;
+        }
+
+        // These four prints have the old city name baked into their pixels. Copy only the
+        // offending line from adjacent paper/ink; keep the artwork, type and UV layout at
+        // native resolution. Coordinates refer to the authored PNG, before Unity import scaling.
+        private static Texture2D CorrectLegacyPrint(Texture2D source, string key, string suffix)
+        {
+            var oldTarget = RenderTexture.active;
+            bool oldSrgbWrite = GL.sRGBWrite;
+            var descriptor = new RenderTextureDescriptor(source.width, source.height,
+                UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB, 0);
+            var staging = RenderTexture.GetTemporary(descriptor);
+            descriptor.useMipMap = source.mipmapCount > 1;
+            descriptor.autoGenerateMips = false;
+            var corrected = RenderTexture.GetTemporary(descriptor);
+            try
+            {
+                GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                Graphics.Blit(source, staging);
+                Graphics.CopyTexture(staging, 0, 0, corrected, 0, 0);
+
+                void CopyInk(int pageWidth, int pageHeight, int x, int y, int width, int height, int left, int top)
+                {
+                    float sx = (float)source.width / pageWidth, sy = (float)source.height / pageHeight;
+                    Graphics.CopyTexture(staging, 0, 0, Mathf.RoundToInt(x * sx), Mathf.RoundToInt((pageHeight - y - height) * sy),
+                        Mathf.RoundToInt(width * sx), Mathf.RoundToInt(height * sy), corrected, 0, 0,
+                        Mathf.RoundToInt(left * sx), Mathf.RoundToInt((pageHeight - top - height) * sy));
+                }
+
+                bool en = suffix == "_en.png", zh = suffix == "_zh.png";
+                switch (key)
+                {
+                    case "vending_plaque":
+                        CopyInk(512, 256, 150, 216, 212, 34, 150, 176);
+                        break;
+                    case "vending_snacks":
+                        // The generic confectionery brand on the next row uses the same foil tag.
+                        CopyInk(2048, 1024, 1162, 586, 236, 39, 1162, 74);
+                        break;
+                    case "review_f1_poster":
+                        CopyInk(512, 700, 120, 84, 272, 25, 120, 57);
+                        int publisherX = en ? 141 : zh ? 177 : 122;
+                        int publisherWidth = en ? 107 : zh ? 83 : 139;
+                        CopyInk(512, 700, publisherX, 57, publisherWidth, 25, (512 - publisherWidth) / 2, 57);
+                        break;
+                    case "decal_poster_option":
+                        CopyInk(768, 1024, 88, 876, 592, 28, 88, 907);
+                        int towerX = en ? 325 : zh ? 338 : 309;
+                        int towerWidth = en ? 322 : zh ? 227 : 369;
+                        CopyInk(768, 1024, towerX, 907, towerWidth, 28, (768 - towerWidth) / 2, 907);
+                        break;
+                }
+                if (descriptor.useMipMap) corrected.GenerateMips();
+                var print = new Texture2D(source.width, source.height, TextureFormat.RGBA32, descriptor.useMipMap)
+                {
+                    name = source.name, filterMode = source.filterMode, anisoLevel = source.anisoLevel,
+                    wrapMode = source.wrapMode, mipMapBias = source.mipMapBias,
+                    hideFlags = HideFlags.DontSave, ignoreMipmapLimit = true
+                };
+                print.Apply(false, true);
+                Graphics.CopyTexture(corrected, print);
+                return print;
+            }
+            finally
+            {
+                RenderTexture.active = oldTarget;
+                GL.sRGBWrite = oldSrgbWrite;
+                RenderTexture.ReleaseTemporary(corrected);
+                RenderTexture.ReleaseTemporary(staging);
+            }
         }
 
         public void ApplyLanguage(string lang)
@@ -528,7 +618,7 @@ namespace HowToVibeCoder.Core
                 if (d.Image == null) continue;
                 // Authored typography variants also cover RU; keep original art as a
                 // fallback when a surface has no localized replacement.
-                var loc = LoadDecalTex(d.Key + suffix);
+                var loc = LoadDecalTex(d.Key, suffix);
                 d.Image.texture = loc != null ? loc : d.OrigRu;
             }
 
@@ -539,8 +629,8 @@ namespace HowToVibeCoder.Core
                 if (me.Mat == null) continue;
                 // Explicit variants take precedence in every language, including the
                 // source language of embedded GLB artwork. Geometry remains untouched.
-                Texture2D locTex = LoadDecalTex(me.BaseKey + suffix);
-                Texture2D locEmTex = LoadDecalTex(me.BaseKey + "_em" + suffix) ?? locTex;
+                Texture2D locTex = LoadDecalTex(me.BaseKey, suffix);
+                Texture2D locEmTex = LoadDecalTex(me.BaseKey + "_em", suffix) ?? locTex;
                 for (int p = 0; p < me.BaseProps.Length; p++)
                 {
                     me.Mat.SetTexture(me.BaseProps[p], (locTex != null) ? (Texture)locTex : me.OrigBaseTexs[p]);
@@ -581,8 +671,14 @@ namespace HowToVibeCoder.Core
             }
         }
 
+        private static string CanonicalSignText(string source)
+        {
+            return string.Equals(source, "МОСКВА-СИТИ", StringComparison.OrdinalIgnoreCase) ? "ТЕХНО-СИТИ" : source;
+        }
+
         private static string TranslateWorldString(string origRu, bool isEn, bool isZh)
         {
+            origRu = CanonicalSignText(origRu);
             if (!isEn && !isZh) return origRu;
             if (WorldTextOverrides.TryGetValue(origRu, out var pair))
                 return isZh ? pair.Zh : pair.En;

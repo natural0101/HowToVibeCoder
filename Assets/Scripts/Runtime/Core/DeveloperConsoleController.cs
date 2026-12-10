@@ -8,9 +8,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace HowToVibeCoder.Core
 {
@@ -19,12 +16,15 @@ namespace HowToVibeCoder.Core
     /// (off by default for players, persisted in PlayerPrefs).
     /// Supports sv_cheats 1, noclip (3D fly-through), floor 1..4 instant teleport, god, money, speed, fov, fps, unlock_all, tp, pos, clear, help.
     /// </summary>
+    [DefaultExecutionOrder(-1000)] // Capture the console key before gameplay and the EventSystem poll it.
     public sealed class DeveloperConsoleController : MonoBehaviour
     {
         public const string PrefKeyEnabled = "htvc_dev_console_enabled";
 
         public static DeveloperConsoleController Instance { get; private set; }
         public static bool IsOpen { get; private set; }
+        internal static int InputTransitionFrame { get; private set; } = -1;
+        internal static bool IsFloorChangePending { get; private set; }
         public static bool SvCheatsEnabled { get; private set; }
         public static bool GodModeEnabled { get; private set; }
         public static bool NoclipEnabled { get; private set; }
@@ -38,9 +38,15 @@ namespace HowToVibeCoder.Core
             {
                 PlayerPrefs.SetInt(PrefKeyEnabled, value ? 1 : 0);
                 PlayerPrefs.Save();
-                if (!value && Instance != null && IsOpen)
+                if (!value)
                 {
-                    Instance.SetConsoleOpen(false);
+                    DisableCheats();
+                    ShowFpsCounter = false;
+                    if (Instance != null)
+                    {
+                        Instance.SetConsoleOpen(false);
+                        if (Instance._fpsBadgeGo != null) Instance._fpsBadgeGo.SetActive(false);
+                    }
                 }
             }
         }
@@ -53,6 +59,7 @@ namespace HowToVibeCoder.Core
 
         private Canvas _canvas;
         private GameObject _panelRoot;
+        private GameObject _pointerBlocker;
         private Text _logText;
         private ScrollRect _scrollRect;
         private InputField _inputField;
@@ -71,7 +78,8 @@ namespace HowToVibeCoder.Core
         private CursorLockMode _prevLockMode = CursorLockMode.Locked;
         private bool _prevCursorVisible;
         private bool _focusNextFrame;
-        private bool _pendingStartPlayingOnLoad;
+        private GameScreen? _screenBeforeConsole;
+        private GameObject _previousSelection;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBootstrap()
@@ -110,6 +118,10 @@ namespace HowToVibeCoder.Core
             if (Instance == this)
             {
                 IsOpen = false;
+                IsFloorChangePending = false;
+                InputTransitionFrame = -1;
+                DisableCheats();
+                ShowFpsCounter = false;
                 Instance = null;
             }
         }
@@ -147,17 +159,18 @@ namespace HowToVibeCoder.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (!_pendingStartPlayingOnLoad) return;
-            _pendingStartPlayingOnLoad = false;
-            StartCoroutine(EnterPlayingAfterLoad());
+            if (mode == LoadSceneMode.Single && IsOpen) SetConsoleOpen(false);
         }
 
-        private System.Collections.IEnumerator EnterPlayingAfterLoad()
+        private System.Collections.IEnumerator EnterPlayingAfterLoad(AsyncOperation load, string sceneName)
         {
+            yield return load;
+            // Let the destination directors and GameStateManager.Start initialize the shift.
             yield return null;
-            yield return null;
+            IsFloorChangePending = false;
+            if (_pointerBlocker != null) _pointerBlocker.SetActive(false);
             var gsm = GameStateManager.Instance;
-            if (gsm != null && gsm.CurrentScreen != GameScreen.Playing)
+            if (gsm != null && gsm.gameObject.scene.name == sceneName && gsm.CurrentScreen == GameScreen.MainMenu)
             {
                 if (gsm.CurrentFloor == 1 && !gsm.HasStartedShift)
                     gsm.StartNewShift(true);
@@ -171,7 +184,7 @@ namespace HowToVibeCoder.Core
         {
             UpdateFpsBadge();
 
-            if (WasBackquotePressedThisFrame())
+            if (GameInput.GetRawKeyDown(KeyCode.BackQuote))
             {
                 if (IsConsoleEnabledInSettings)
                 {
@@ -182,28 +195,28 @@ namespace HowToVibeCoder.Core
 
             if (!IsOpen) return;
 
-            if (_focusNextFrame && _inputField != null)
+            if (GameInput.GetRawKeyDown(KeyCode.Escape))
+            {
+                SetConsoleOpen(false);
+                return;
+            }
+
+            if (_inputField != null && (_focusNextFrame || !_inputField.isFocused))
             {
                 _focusNextFrame = false;
                 _inputField.ActivateInputField();
                 _inputField.MoveTextEnd(false);
             }
 
-            if (WasEscapePressedThisFrame())
-            {
-                SetConsoleOpen(false);
-                return;
-            }
-
-            if (WasTabPressedThisFrame())
+            if (GameInput.GetRawKeyDown(KeyCode.Tab))
             {
                 AutocompleteInput();
             }
-            else if (WasUpPressedThisFrame())
+            else if (GameInput.GetRawKeyDown(KeyCode.UpArrow))
             {
                 BrowseHistory(-1);
             }
-            else if (WasDownPressedThisFrame())
+            else if (GameInput.GetRawKeyDown(KeyCode.DownArrow))
             {
                 BrowseHistory(+1);
             }
@@ -211,14 +224,20 @@ namespace HowToVibeCoder.Core
 
         public void SetConsoleOpen(bool open)
         {
-            if (open && !IsConsoleEnabledInSettings) return;
+            if (open && (!IsConsoleEnabledInSettings || IsFloorChangePending || GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive)) return;
             if (IsOpen == open) return;
 
             IsOpen = open;
+            InputTransitionFrame = Time.frameCount;
+            var events = EventSystem.current;
+            if (open && events != null) _previousSelection = events.currentSelectedGameObject;
+            if (_pointerBlocker != null) _pointerBlocker.SetActive(open || IsFloorChangePending);
             if (_panelRoot != null) _panelRoot.SetActive(open);
 
+            var gsm = GameStateManager.Instance;
             if (open)
             {
+                _screenBeforeConsole = gsm != null ? gsm.CurrentScreen : (GameScreen?)null;
                 _prevLockMode = Cursor.lockState;
                 _prevCursorVisible = Cursor.visible;
                 Cursor.lockState = CursorLockMode.None;
@@ -226,17 +245,23 @@ namespace HowToVibeCoder.Core
                 RefreshStatusPill();
                 if (_inputField != null)
                 {
+                    if (events != null && !events.alreadySelecting) events.SetSelectedGameObject(_inputField.gameObject);
                     _inputField.text = string.Empty;
+                    _historyCursor = _history.Count;
                     _focusNextFrame = true;
                 }
             }
             else
             {
                 if (_inputField != null) _inputField.DeactivateInputField();
-                var gsm = GameStateManager.Instance;
+                _focusNextFrame = false;
+                bool sameScreen = gsm == null || gsm.CurrentScreen == _screenBeforeConsole;
                 bool shouldLock = gsm != null && gsm.CurrentScreen == GameScreen.Playing;
-                Cursor.lockState = shouldLock ? CursorLockMode.Locked : _prevLockMode;
-                Cursor.visible = shouldLock ? false : _prevCursorVisible;
+                Cursor.lockState = sameScreen ? _prevLockMode : (shouldLock ? CursorLockMode.Locked : CursorLockMode.None);
+                Cursor.visible = sameScreen ? _prevCursorVisible : !shouldLock;
+                if (events != null && !events.alreadySelecting)
+                    events.SetSelectedGameObject(!IsFloorChangePending && sameScreen && _previousSelection != null && _previousSelection.activeInHierarchy ? _previousSelection : null);
+                _previousSelection = null;
             }
         }
 
@@ -251,17 +276,17 @@ namespace HowToVibeCoder.Core
             }
             if (string.IsNullOrEmpty(cmd)) return;
 
+            if (_history.Count == 64) _history.RemoveAt(0);
             _history.Add(cmd);
             _historyCursor = _history.Count;
             Log($"> <color=#FFFFFF>{cmd}</color>");
             ExecuteCommand(cmd);
-            RefreshStatusPill();
         }
 
         public void ExecuteCommand(string raw)
         {
-            string[] parts = raw.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 0) return;
+            if (string.IsNullOrWhiteSpace(raw) || !IsConsoleEnabledInSettings) return;
+            string[] parts = raw.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
 
             string cmd = parts[0].ToLowerInvariant();
             switch (cmd)
@@ -292,14 +317,9 @@ namespace HowToVibeCoder.Core
                         Log($"sv_cheats = {(SvCheatsEnabled ? 1 : 0)}");
                         return;
                     }
-                    bool on = parts[1] == "1" || parts[1].Equals("true", StringComparison.OrdinalIgnoreCase) || parts[1].Equals("on", StringComparison.OrdinalIgnoreCase);
-                    SvCheatsEnabled = on;
-                    if (!on)
-                    {
-                        GodModeEnabled = false;
-                        NoclipEnabled = false;
-                        SpeedMultiplier = 1f;
-                    }
+                    if (!TryReadSwitch(parts, out bool on)) return;
+                    if (on) SvCheatsEnabled = true;
+                    else DisableCheats();
                     Log(on
                         ? LocalizationDB.T("<color=#7CFF8B>sv_cheats 1 — ЧИТЫ ВКЛЮЧЕНЫ. Теперь работают noclip, floor 1..4, god, money.</color>", "<color=#7CFF8B>sv_cheats 1 — CHEATS ON. noclip, floor 1..4, god, money enabled.</color>", "<color=#7CFF8B>sv_cheats 1 — 作弊已开启。noclip、floor 1..4、god、money 可用。</color>")
                         : LocalizationDB.T("<color=#FF9C8A>sv_cheats 0 — читы выключены (god/noclip сброшены).</color>", "<color=#FF9C8A>sv_cheats 0 — cheats off (god/noclip reset).</color>", "<color=#FF9C8A>sv_cheats 0 — 作弊已关闭（god/noclip 已重置）。</color>"));
@@ -307,7 +327,9 @@ namespace HowToVibeCoder.Core
 
                 case "noclip":
                     if (!RequireCheats()) return;
-                    NoclipEnabled = !NoclipEnabled;
+                    bool fly = !NoclipEnabled;
+                    if (parts.Length > 1 && !TryReadSwitch(parts, out fly)) return;
+                    NoclipEnabled = fly;
                     Log(NoclipEnabled
                         ? LocalizationDB.T("<color=#7CFF8B>noclip ВКЛ — свободный полёт сквозь стены (WASD + Space/Ctrl + Shift).</color>", "<color=#7CFF8B>noclip ON — fly through walls (WASD + Space/Ctrl + Shift).</color>", "<color=#7CFF8B>noclip 开启 — 穿墙飞行（WASD + Space/Ctrl + Shift）。</color>")
                         : LocalizationDB.T("<color=#FFD27D>noclip ВЫКЛ — возврат к обычной физике.</color>", "<color=#FFD27D>noclip OFF — normal physics restored.</color>", "<color=#FFD27D>noclip 关闭 — 恢复正常物理。</color>"));
@@ -334,7 +356,9 @@ namespace HowToVibeCoder.Core
 
                 case "god":
                     if (!RequireCheats()) return;
-                    GodModeEnabled = !GodModeEnabled;
+                    bool god = !GodModeEnabled;
+                    if (parts.Length > 1 && !TryReadSwitch(parts, out god)) return;
+                    GodModeEnabled = god;
                     if (GodModeEnabled && PlayerFPSController.Instance != null)
                     {
                         PlayerFPSController.Instance.Health = PlayerFPSController.Instance.MaxHealth;
@@ -347,29 +371,43 @@ namespace HowToVibeCoder.Core
 
                 case "floor":
                     if (!RequireCheats()) return;
-                    if (parts.Length < 2 || !int.TryParse(parts[1], out int floorNum) || floorNum < 1 || floorNum > 4)
+                    string floorArg = parts.Length == 2 ? parts[1] : null;
+                    string sceneName = int.TryParse(floorArg, NumberStyles.None, CultureInfo.InvariantCulture, out int floorNum)
+                        ? GameSaveSystem.SceneForFloor(floorNum) : null;
+                    if (sceneName == null)
                     {
                         Log(LocalizationDB.T("<color=#FF9C8A>Использование: floor 1 | floor 2 | floor 3 | floor 4</color>", "<color=#FF9C8A>Usage: floor 1 | floor 2 | floor 3 | floor 4</color>", "<color=#FF9C8A>用法：floor 1 | floor 2 | floor 3 | floor 4</color>"));
                         return;
                     }
-                    string sceneName = floorNum switch
+                    if (IsFloorChangePending || GameSaveSystem.IsLoadPending || CampaignLiftTransition.IsActive)
                     {
-                        1 => "Floor1_Entropic",
-                        2 => "Floor2_HR",
-                        3 => "Floor3_Fintech",
-                        4 => "Floor4_Security",
-                        _ => "Floor1_Entropic"
-                    };
+                        Log(LocalizationDB.T("Дождись окончания перехода.", "Wait for the current transition to finish.", "请等待当前切换完成。"));
+                        return;
+                    }
                     if (!Application.CanStreamedLevelBeLoaded(sceneName))
                     {
                         Log(LocalizationDB.T($"<color=#FF9C8A>Сцена {sceneName} не найдена в сборке.</color>", $"<color=#FF9C8A>Scene {sceneName} not found in build.</color>", $"<color=#FF9C8A>构建中找不到场景 {sceneName}。</color>"));
                         return;
                     }
+                    AsyncOperation load;
+                    try
+                    {
+                        load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning($"[DeveloperConsole] Cannot load {sceneName}: {ex.Message}");
+                        load = null;
+                    }
+                    if (load == null)
+                    {
+                        Log(LocalizationDB.T("Не удалось загрузить этаж.", "Could not load the floor.", "楼层加载失败。"));
+                        return;
+                    }
+                    IsFloorChangePending = true;
                     Log(LocalizationDB.T($"<color=#7CFF8B>Переход на Этаж {floorNum} ({sceneName})...</color>", $"<color=#7CFF8B>Going to Floor {floorNum} ({sceneName})...</color>", $"<color=#7CFF8B>正在前往第 {floorNum} 层（{sceneName}）...</color>"));
                     SetConsoleOpen(false);
-                    _pendingStartPlayingOnLoad = true;
-                    Time.timeScale = 1f;
-                    SceneManager.LoadScene(sceneName);
+                    StartCoroutine(EnterPlayingAfterLoad(load, sceneName));
                     break;
 
                 case "money":
@@ -393,7 +431,7 @@ namespace HowToVibeCoder.Core
 
                 case "speed":
                     if (!RequireCheats()) return;
-                    if (parts.Length < 2 || !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float mult))
+                    if (parts.Length != 2 || !TryReadFinite(parts[1], out float mult))
                     {
                         Log($"speed = {SpeedMultiplier:F2}");
                         return;
@@ -403,7 +441,7 @@ namespace HowToVibeCoder.Core
                     break;
 
                 case "fov":
-                    if (parts.Length < 2 || !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float fovVal))
+                    if (parts.Length != 2 || !TryReadFinite(parts[1], out float fovVal))
                     {
                         Log($"fov = {PlayerLookPreferences.ReadFov():F0}");
                         return;
@@ -451,10 +489,8 @@ namespace HowToVibeCoder.Core
 
                 case "tp":
                     if (!RequireCheats()) return;
-                    if (parts.Length < 4 ||
-                        !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float tx) ||
-                        !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ty) ||
-                        !float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float tz))
+                    if (parts.Length != 4 || !TryReadFinite(parts[1], out float tx) ||
+                        !TryReadFinite(parts[2], out float ty) || !TryReadFinite(parts[3], out float tz))
                     {
                         Log(LocalizationDB.T("<color=#FF9C8A>Использование: tp <x> <y> <z></color>", "<color=#FF9C8A>Usage: tp <x> <y> <z></color>", "<color=#FF9C8A>用法：tp <x> <y> <z></color>"));
                         return;
@@ -462,9 +498,10 @@ namespace HowToVibeCoder.Core
                     if (PlayerFPSController.Instance != null)
                     {
                         var cc = PlayerFPSController.Instance.GetComponent<CharacterController>();
-                        if (cc != null) cc.enabled = false;
+                        bool wasEnabled = cc != null && cc.enabled;
+                        if (wasEnabled) cc.enabled = false;
                         PlayerFPSController.Instance.transform.position = new Vector3(tx, ty, tz);
-                        if (cc != null) cc.enabled = true;
+                        if (wasEnabled) cc.enabled = true;
                         Log(LocalizationDB.T($"<color=#7CFF8B>Телепорт в ({tx:F1}, {ty:F1}, {tz:F1})</color>", $"<color=#7CFF8B>Teleported to ({tx:F1}, {ty:F1}, {tz:F1})</color>", $"<color=#7CFF8B>已传送至 ({tx:F1}, {ty:F1}, {tz:F1})</color>"));
                     }
                     break;
@@ -474,6 +511,34 @@ namespace HowToVibeCoder.Core
                     break;
             }
             RefreshStatusPill();
+        }
+
+        private static bool TryReadFinite(string text, out float value) =>
+            float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+            && !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private bool TryReadSwitch(string[] parts, out bool value)
+        {
+            if (parts.Length == 2)
+            {
+                switch (parts[1].ToLowerInvariant())
+                {
+                    case "1": case "true": case "on": value = true; return true;
+                    case "0": case "false": case "off": value = false; return true;
+                }
+            }
+            value = false;
+            string usage = parts[0] + " 1|0";
+            Log(LocalizationDB.T("Использование: " + usage, "Usage: " + usage, "用法：" + usage));
+            return false;
+        }
+
+        private static void DisableCheats()
+        {
+            SvCheatsEnabled = false;
+            GodModeEnabled = false;
+            NoclipEnabled = false;
+            SpeedMultiplier = 1f;
         }
 
         private bool RequireCheats()
@@ -599,6 +664,15 @@ namespace HowToVibeCoder.Core
             fpsTxtRt.anchorMin = Vector2.zero; fpsTxtRt.anchorMax = Vector2.one;
             fpsTxtRt.offsetMin = fpsTxtRt.offsetMax = Vector2.zero;
             _fpsBadgeGo.SetActive(false);
+
+            // The console is modal even below the drop-down. Keep the underlying menu visible, not clickable.
+            _pointerBlocker = new GameObject("ConsolePointerBlocker", typeof(RectTransform), typeof(Image));
+            _pointerBlocker.transform.SetParent(canvasGo.transform, false);
+            var blockerRt = (RectTransform)_pointerBlocker.transform;
+            blockerRt.anchorMin = Vector2.zero; blockerRt.anchorMax = Vector2.one;
+            blockerRt.offsetMin = blockerRt.offsetMax = Vector2.zero;
+            _pointerBlocker.GetComponent<Image>().color = Color.clear;
+            _pointerBlocker.SetActive(false);
 
             // Drop-down console root (top 48% of screen)
             _panelRoot = new GameObject("ConsolePanel");
@@ -731,56 +805,16 @@ namespace HowToVibeCoder.Core
 
             _inputField = inputGo.AddComponent<InputField>();
             _inputField.textComponent = inTxt;
+            _inputField.characterLimit = 256;
             _inputField.placeholder = phTxt;
+            _inputField.navigation = new Navigation { mode = Navigation.Mode.None };
+            _inputField.onValidateInput = (text, index, added) => InputTransitionFrame == Time.frameCount
+                && (added == '`' || added == '~' || added == 'ё' || added == 'Ё') ? '\0' : added;
             _inputField.caretColor = new Color(0.95f, 0.78f, 0.42f, 1f);
             _inputField.onSubmit.AddListener(OnSubmitCommand);
 
             _panelRoot.SetActive(false);
         }
 
-        private static bool WasBackquotePressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.BackQuote);
-#endif
-        }
-
-        private static bool WasEscapePressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.Escape);
-#endif
-        }
-
-        private static bool WasTabPressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.Tab);
-#endif
-        }
-
-        private static bool WasUpPressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.upArrowKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.UpArrow);
-#endif
-        }
-
-        private static bool WasDownPressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.DownArrow);
-#endif
-        }
     }
 }
