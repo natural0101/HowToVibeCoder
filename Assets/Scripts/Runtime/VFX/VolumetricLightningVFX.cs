@@ -121,9 +121,9 @@ namespace HowToVibeCoder.VFX
             {
                 _sharedMainArcMat = CreateElectricArcShaderMat(
                     coreIntensity: 4.8f,
-                    coronaIntensity: 2.3f,
-                    coreWidth: 0.085f,
-                    coronaWidth: 0.36f,
+                    coronaIntensity: 1.65f,
+                    coreWidth: 0.12f,
+                    coronaWidth: 0.32f,
                     displacement: 0.24f,
                     endTaper: 0.09f,
                     endpointFlare: 0.65f,
@@ -134,9 +134,9 @@ namespace HowToVibeCoder.VFX
             {
                 _sharedForkArcMat = CreateElectricArcShaderMat(
                     coreIntensity: 3.4f,
-                    coronaIntensity: 1.75f,
-                    coreWidth: 0.075f,
-                    coronaWidth: 0.36f,
+                    coronaIntensity: 1.15f,
+                    coreWidth: 0.09f,
+                    coronaWidth: 0.30f,
                     displacement: 0.30f,
                     endTaper: 0.14f,
                     endpointFlare: 0.18f,
@@ -183,7 +183,7 @@ namespace HowToVibeCoder.VFX
             int renderQueue)
         {
             Shader arcShader = Shader.Find("HowToVibeCoder/VFX/ElectricArc");
-            if (arcShader != null)
+            if (arcShader != null && arcShader.isSupported)
             {
                 var mat = new Material(arcShader);
                 mat.name = "VFX_ElectricArc_Shared";
@@ -209,7 +209,7 @@ namespace HowToVibeCoder.VFX
                 return mat;
             }
 
-            return CreateAdditiveMat(new Color(0.45f * 3.8f, 0.88f * 3.8f, 1.0f * 3.8f, 0.95f), _beamFallbackTex, renderQueue);
+            return CreateAdditiveMat(new Color(coreIntensity, coreIntensity, coreIntensity, 0.95f), _beamFallbackTex, renderQueue);
         }
 
         private static Material CreateAdditiveMat(Color hdrColor, Texture2D tex, int renderQueue)
@@ -261,13 +261,15 @@ namespace HowToVibeCoder.VFX
             {
                 float ny = Mathf.Abs(y - midY) / Mathf.Max(1f, midY);
                 float core = Mathf.Exp(-Mathf.Pow(ny / 0.16f, 2.2f));
-                float halo = Mathf.Exp(-Mathf.Pow(ny / 0.50f, 1.7f)) * 0.48f;
+                float halo = Mathf.Exp(-Mathf.Pow(ny / 0.40f, 1.7f)) * 0.34f;
                 float cross = Mathf.Clamp01(core + halo);
+                Color filament = Color.Lerp(new Color(0.14f, 0.68f, 1f), Color.white, core);
                 for (int x = 0; x < w; x++)
                 {
                     float nx = x / (float)(w - 1);
                     float endTaper = Mathf.SmoothStep(0f, 1f, Mathf.Min(nx, 1f - nx) * 8f);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, cross * endTaper));
+                    filament.a = cross * endTaper;
+                    tex.SetPixel(x, y, filament);
                 }
             }
             tex.Apply();
@@ -360,7 +362,7 @@ namespace HowToVibeCoder.VFX
 
         private float GetEffectiveRibbonWidth()
         {
-            // Slim razor-sharp filament ribbon (0.026-0.044m ribbon with _CoreWidth=0.085 yields crisp ~3-4mm core + sleek cyan halo!)
+            // Keep the ribbon narrow; the material separates the white filament from its cyan corona.
             return Mathf.Clamp(BaseWidth * 0.52f, 0.026f, 0.048f);
         }
 
@@ -769,6 +771,8 @@ namespace HowToVibeCoder.VFX
             var m = ps.main;
             m.duration = 0.55f;
             m.loop = false;
+            m.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            if (Application.isPlaying) m.stopAction = ParticleSystemStopAction.Destroy;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.24f, 0.58f);
             m.startSpeed = new ParticleSystem.MinMaxCurve(4.6f, 12.2f);
             // Razor-thin 0.012-0.020m welding spark needles — crisp visible streaks, ZERO fat triangles!
@@ -809,7 +813,6 @@ namespace HowToVibeCoder.VFX
             floorCol.radiusScale = 0.2f;
 
             ps.Play(false);
-            if (Application.isPlaying) Destroy(go, 0.72f);
         }
 
         private static void SpawnRosinSmokeWisp(Vector3 pos, Vector3 normal)
@@ -827,6 +830,8 @@ namespace HowToVibeCoder.VFX
             var m = ps.main;
             m.duration = 1.05f;
             m.loop = false;
+            m.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            if (Application.isPlaying) m.stopAction = ParticleSystemStopAction.Destroy;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.65f, 1.08f);
             m.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.78f);
             m.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.36f);
@@ -878,7 +883,6 @@ namespace HowToVibeCoder.VFX
             col.color = new ParticleSystem.MinMaxGradient(g);
 
             ps.Play(false);
-            if (Application.isPlaying) Destroy(go, 1.15f);
         }
     }
 
