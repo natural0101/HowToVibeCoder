@@ -28,6 +28,7 @@ namespace HowToVibeCoder.Core
 
         internal static void StyleObjectiveText(Transform hudRoot)
         {
+            if (!hudRoot) return;
             var card = hudRoot.Find("ObjectiveCard");
             if (!card) return;
 

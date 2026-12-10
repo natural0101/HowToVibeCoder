@@ -20,6 +20,7 @@ namespace HowToVibeCoder.UI
 
         internal static void Style(UnityEngine.UI.Image image, bool edge = false)
         {
+            if (image == null) return;
             EnsureAtlas();
             image.sprite = edge ? _edge : _fill;
             image.type = UnityEngine.UI.Image.Type.Sliced;
