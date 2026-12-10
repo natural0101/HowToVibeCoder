@@ -1,4 +1,5 @@
 using HowToVibeCoder.Core;
+using HowToVibeCoder.Entities;
 using HowToVibeCoder.Player;
 using UnityEngine;
 
@@ -10,51 +11,113 @@ namespace HowToVibeCoder.Floor4
         public Transform BeamStart, BeamEnd;
         public LineRenderer Line;
         public float Damage = 10f;
-        private float _time, _hitCooldown;
-        private PlayerFPSController _cachedPlayer;
-        private CharacterController _capsule;
+
+        private const float WarningSeconds = 1f, LiveSeconds = 2f, SafeSeconds = 2f;
+        private const float NodeStagger = .65f, LiveWidth = .06f, HitInterval = .8f;
+        // All three beams of a node may touch the same capsule on the same frame.
+        private static readonly double[] NextNodeHit = new double[sizeof(int) * 8];
+        private static PlayerFPSController _damagePlayer;
+        private static CharacterController _damageCapsule;
+        private float _cycle;
+        private bool _armed;
+
+        private void Start()
+        {
+            if (!Line && !TryGetComponent(out Line))
+            {
+                Line = gameObject.AddComponent<LineRenderer>();
+                Line.sharedMaterial = AttackWindupCue.Material;
+            }
+            Line.useWorldSpace = true;
+            Line.positionCount = 2;
+            Line.enabled = false;
+        }
+
+        private void OnDisable()
+        {
+            _armed = false;
+            if (Line) Line.enabled = false;
+        }
+
         private void Update()
         {
-            var d = Floor4Director.Instance;
-            bool enabled = d && (d.LaserMask & (1 << Index)) == 0;
-            var g = GameStateManager.Instance;
-            if (g && g.CurrentScreen == GameScreen.Playing) { _time += Time.deltaTime; _hitCooldown -= Time.deltaTime; }
-            // One second dim warning, two seconds dangerous, two seconds safe.
-            float cycle = Mathf.Repeat(_time + Index * 1.3f, 5f);
-            bool live = enabled && cycle >= 1 && cycle < 3;
-            if (Line)
+            var director = Floor4Director.Instance;
+            if (!director || Index < 0 || Index >= NextNodeHit.Length || (director.LaserMask & (1 << Index)) != 0 ||
+                !BeamStart || !BeamEnd || !Line)
             {
-                Line.enabled = enabled && cycle < 3;
-                if (BeamStart && BeamEnd)
-                {
-                    Line.useWorldSpace = true; Line.positionCount = 2; Line.SetPosition(0, BeamStart.position); Line.SetPosition(1, BeamEnd.position);
-                    // The amber trace thickens toward the trip point; a steady full-width red beam is live.
-                    float charge = Mathf.SmoothStep(0f, 1f, cycle);
-                    Line.startWidth = Line.endWidth = live ? .05f : Mathf.Lerp(.012f, .032f, charge);
-                    Line.startColor = Line.endColor = live ? new Color(1f, .1f, .08f)
-                        : Color.Lerp(new Color(.72f, .36f, .08f), new Color(1f, .72f, .18f), charge);
-                }
+                _armed = false;
+                if (Line) Line.enabled = false;
+                return;
             }
-            var p = PlayerFPSController.Instance;
-            if (!live || !g || g.CurrentScreen != GameScreen.Playing || !p || !BeamStart || !BeamEnd || _hitCooldown > 0) return;
-            Vector3 a = BeamStart.position, b = BeamEnd.position;
-            if (_cachedPlayer != p) { _cachedPlayer = p; _capsule = p.GetComponent<CharacterController>(); }
-            var capsule = _capsule;
-            float radius = capsule ? capsule.radius : .32f;
-            float height = capsule ? capsule.height : p.IsCrouching ? p.CrouchHeight : p.StandHeight;
-            Vector3 center = capsule ? p.transform.TransformPoint(capsule.center) : p.transform.position + Vector3.up * (height * .5f);
-            Vector3 feet = center - Vector3.up * (height * .5f - radius);
-            Vector3 head = center + Vector3.up * (height * .5f - radius);
-            float contactRadius = radius + .025f;
-            // Use the real, smoothly changing capsule; a crouched head can pass below high beams.
-            for (int i = 0; i <= 5; i++)
+
+            var game = GameStateManager.Instance;
+            if (!game || game.CurrentScreen != GameScreen.Playing || Time.deltaTime <= 0f) return;
+            if (!_armed)
             {
-                Vector3 point = Vector3.Lerp(feet, head, i / 5f);
-                Vector3 segment = b - a;
-                float t = Mathf.Clamp01(Vector3.Dot(point - a, segment) / Mathf.Max(.001f, segment.sqrMagnitude));
-                if ((point - (a + segment * t)).sqrMagnitude > contactRadius * contactRadius) continue;
-                p.TakeDamage(Damage, a); _hitCooldown = .8f; break;
+                // Stagger the banks BEFORE the warning, never into an already live beam.
+                _cycle = -Index * NodeStagger;
+                _armed = true;
             }
+            else if (_cycle < 0f)
+            {
+                _cycle = Mathf.Min(0f, _cycle + Time.deltaTime);
+            }
+            else
+            {
+                _cycle += Time.deltaTime;
+                if (_cycle >= WarningSeconds + LiveSeconds + SafeSeconds)
+                    _cycle = 0f; // Even after a long frame, give the next warning its full duration.
+            }
+
+            Line.enabled = _cycle >= 0f && _cycle < WarningSeconds + LiveSeconds;
+            if (!Line.enabled) return;
+
+            Vector3 start = BeamStart.position, end = BeamEnd.position;
+            Line.SetPosition(0, start);
+            Line.SetPosition(1, end);
+            bool live = _cycle >= WarningSeconds;
+            if (!live)
+            {
+                // Two amber pulses build in thickness; the live beam is wider and steady.
+                float progress = _cycle / WarningSeconds;
+                float pulse = .5f - .5f * Mathf.Cos(progress * 4f * Mathf.PI);
+                Line.startWidth = Line.endWidth = .016f + .012f * progress + .010f * pulse;
+                Line.startColor = Line.endColor = Color.Lerp(new Color(.88f, .43f, .08f), new Color(1f, .82f, .24f), pulse);
+                return;
+            }
+
+            Line.startWidth = Line.endWidth = LiveWidth;
+            Line.startColor = Line.endColor = new Color(1f, .10f, .08f);
+            var player = PlayerFPSController.Instance;
+            if (!player) return;
+            if (_damagePlayer != player)
+            {
+                System.Array.Clear(NextNodeHit, 0, NextNodeHit.Length);
+                _damagePlayer = player;
+                _damageCapsule = player.GetComponent<CharacterController>();
+            }
+            if (Time.timeAsDouble < NextNodeHit[Index] || !_damageCapsule || !TouchesCapsule(start, end, _damageCapsule)) return;
+
+            NextNodeHit[Index] = Time.timeAsDouble + HitInterval;
+            player.TakeDamage(Damage, start);
+        }
+
+        private static bool TouchesCapsule(Vector3 start, Vector3 end, CharacterController capsule)
+        {
+            Transform body = capsule.transform;
+            Vector3 center = body.TransformPoint(capsule.center), axis = body.up, scale = body.lossyScale;
+            float radius = capsule.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float halfSpine = Mathf.Max(0f, capsule.height * Mathf.Abs(scale.y) * .5f - radius);
+
+            // Closest approach to the infinite spine, then clamp to the two rounded ends.
+            Vector3 beam = end - start;
+            Vector3 lateral = Vector3.ProjectOnPlane(beam, axis);
+            float t = lateral.sqrMagnitude > 0f ? Mathf.Clamp01(Vector3.Dot(center - start, lateral) / lateral.sqrMagnitude) : 0f;
+            float alongSpine = Mathf.Clamp(Vector3.Dot(start + beam * t - center, axis), -halfSpine, halfSpine);
+            Vector3 spinePoint = center + axis * alongSpine;
+            t = beam.sqrMagnitude > 0f ? Mathf.Clamp01(Vector3.Dot(spinePoint - start, beam) / beam.sqrMagnitude) : 0f;
+            float contactRadius = radius + LiveWidth * .5f;
+            return (start + beam * t - spinePoint).sqrMagnitude <= contactRadius * contactRadius;
         }
     }
 }

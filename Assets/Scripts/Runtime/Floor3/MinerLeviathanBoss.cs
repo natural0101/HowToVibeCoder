@@ -27,9 +27,11 @@ namespace HowToVibeCoder.Floor3
             : LocalizationDB.FormatT("ПЕРЕГРЕВ {0:0}%. УКЛОНЯЙСЯ ОТ КАБЕЛЕЙ И ЖДИ КРАСНЫХ КУЛЕРОВ.", "HEAT {0:0}%. DODGE CABLES AND WAIT FOR RED FANS.", Heat);
         private float _frozen, _intro, _attack = 2f, _windup;
         private int _attackIndex;
-        private readonly AttackWindupCue _cue = new();
+        private readonly AttackWindupCue _sweepCue = new();
+        private readonly AttackWindupCue[] _surgeLanes = { new(), new(), new(), new(), new() };
+        private GameObject _attackWarning;
         private const float WindupSeconds = 1.15f, SweepRadius = 9f;
-        private Vector3 _center, _visualRest, _lockedAim, _coverRest;
+        private Vector3 _center, _visualRest, _lockedAim, _surgeRight, _coverRest;
         private bool _initialized;
         private MaterialPropertyBlock _coreBlock;
         private int _coreMaterialIndex = -1;
@@ -87,6 +89,9 @@ namespace HowToVibeCoder.Floor3
             if (CoreRenderer)
             {
                 Color emission = CoreExposed ? new Color(.05f, 4f, 8f) : new Color(Heat * .06f, .05f, .01f);
+                // In the last two seconds of the opening the blue reactor starts to flicker.
+                if (CoreExposed && _frozen < 2f)
+                    emission *= .45f + .55f * Mathf.PingPong(_frozen * 3f, 1f);
                 // At close range the sweep boundary can be behind the player. The reactor
                 // also winds up on the boss itself; cyan stays exclusive to the frozen weak point.
                 if (!CoreExposed && _windup > 0f)
@@ -101,6 +106,14 @@ namespace HowToVibeCoder.Floor3
             if (CoreExposed) return;
             var player = PlayerFPSController.Instance;
             if (!player) return;
+            // Plant the boss from the first warning frame until impact: neither the
+            // sweep boundary nor the origin of the volley should chase a dodge.
+            if (_windup > 0)
+            {
+                _windup -= dt;
+                if (_windup <= 0) Attack();
+                return;
+            }
             Vector3 delta = player.transform.position - transform.position; delta.y = 0;
             if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta), dt * 1.5f);
             if (delta.magnitude > 7f)
@@ -109,31 +122,38 @@ namespace HowToVibeCoder.Floor3
                 target.x = Mathf.Clamp(target.x, _center.x - 6, _center.x + 6); target.z = Mathf.Clamp(target.z, _center.z - 5, _center.z + 4);
                 Floor2Movement.Move(transform, target - transform.position, 1.1f, 3.2f);
             }
-            if (_windup > 0)
-            {
-                _windup -= dt;
-                if (_windup <= 0) Attack();
-                return;
-            }
             if ((_attack -= dt) <= 0)
             {
-                _lockedAim = player.transform.position;
+                _lockedAim = player.transform.position + Vector3.up;
+                Vector3 side = Vector3.Cross(Vector3.up, _lockedAim - SurgeOrigin);
+                _surgeRight = side.sqrMagnitude > .0001f ? side.normalized : transform.right;
                 _windup = WindupSeconds;
-                CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
-                    _attackIndex % 2 == 0 ? LocalizationDB.T("КАБЕЛИ! ПРЫГАЙ!", "CABLE SWEEP! JUMP!") : LocalizationDB.T("СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!", "POWER SURGE! DODGE!"), 1.2f);
+                _attackWarning = CombatJuiceVFX.Instance?.SpawnHologramBubble(transform.position + Vector3.up * 3.5f,
+                    _attackIndex % 2 == 0 ? LocalizationDB.T("КАБЕЛИ! ПРЫГАЙ!", "CABLE SWEEP! JUMP!") : LocalizationDB.T("СКАЧОК НАПРЯЖЕНИЯ! В СТОРОНУ!", "POWER SURGE! DODGE!"), WindupSeconds);
                 StudioAudioSystem.Instance?.PlaySfx("boss_siren", .6f, .7f);
             }
         }
         private void LateUpdate()
         {
-            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); return; }
+            if (!Active || Defeated || _windup <= 0f) return;
             float progress = 1f - _windup / WindupSeconds;
-            if (_attackIndex % 2 == 0) _cue.Radius(transform, SweepRadius, progress);
-            else _cue.Aim(transform, SurgeOrigin, _lockedAim + Vector3.up, progress);
+            if (_attackIndex % 2 == 0) _sweepCue.Radius(transform, SweepRadius, progress);
+            else
+                for (int i = 0; i < SurgeCount; i++)
+                    _surgeLanes[i].Aim(transform, SurgeOrigin, SurgeTarget(i), progress);
         }
         private Vector3 SurgeOrigin => CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 2f;
+        private int SurgeCount => 2 + Phase;
+        private Vector3 SurgeTarget(int lane) => _lockedAim + _surgeRight * ((lane - (SurgeCount - 1) * .5f) * .8f);
+        private void HideWindup()
+        {
+            _sweepCue.Hide();
+            foreach (var lane in _surgeLanes) lane.Hide();
+            if (_attackWarning) Destroy(_attackWarning);
+        }
         private void Attack()
         {
+            HideWindup();
             var player = PlayerFPSController.Instance;
             if (_attackIndex++ % 2 == 0)
             {
@@ -144,11 +164,8 @@ namespace HowToVibeCoder.Floor3
             else
             {
                 Vector3 origin = SurgeOrigin;
-                for (int i = 0; i < 2 + Phase; i++)
-                {
-                    Vector3 aim = _lockedAim + Vector3.up + Vector3.right * (i - (1 + Phase) * .5f) * .8f;
-                    Floor2Projectile.Launch(origin, aim - origin, 11f, 16f, gameObject, ProjectilePrefab);
-                }
+                for (int i = 0; i < SurgeCount; i++)
+                    Floor2Projectile.Launch(origin, SurgeTarget(i) - origin, 11f, 16f, gameObject, ProjectilePrefab);
             }
             _attack = Phase == 3 ? 2.2f : 3f;
         }
@@ -156,6 +173,7 @@ namespace HowToVibeCoder.Floor3
         {
             if (!Active || Defeated || _intro > 0 || Heat < 75f || CoreExposed) return false;
             _frozen = 11f; Heat = 0; _windup = 0; _attack = 2.5f;
+            HideWindup();
             Vector3 core = CoreAnchor ? CoreAnchor.position : transform.position + Vector3.up * 1.7f;
             VolumetricLightningVFX.SpawnArc(valvePosition + Vector3.up, core, .8f, .16f, 3);
             CombatJuiceVFX.Instance?.SpawnWaterSplash(core, Vector3.up);
@@ -176,6 +194,7 @@ namespace HowToVibeCoder.Floor3
             if (!Active || Defeated || _intro > 0) return false;
             CombatJuiceVFX.Instance?.SpawnImpactSparks(info.HitPoint, -info.HitDirection, 8, CoreExposed ? Color.cyan : new Color(1f, .4f, .05f));
             if (!CoreExposed) return false;
+            int previousPhase = Phase;
             Health = Mathf.Max(0, Health - info.Amount * multiplier * GetBossDamageMultiplier());
             if (Health == 0)
             {
@@ -183,6 +202,11 @@ namespace HowToVibeCoder.Floor3
                 foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
                 CombatJuiceVFX.Instance?.SpawnExplosionBurst(transform.position + Vector3.up, 1.5f);
                 Floor3Director.Instance?.BossCompleted();
+            }
+            else if (Phase != previousPhase)
+            {
+                string phaseText = LocalizationDB.FormatT("ФАЗА {0}", "PHASE {0}", Phase);
+                CombatJuiceVFX.Instance?.SpawnHologramBubble(SurgeOrigin + Vector3.up * 1.5f, phaseText, 1.3f);
             }
             return true;
         }
@@ -216,25 +240,32 @@ namespace HowToVibeCoder.Floor3
             if(!string.IsNullOrEmpty(_introBannerText))HowToVibeCoder.UI.GameUIManager.Instance?.DismissBannerIfCurrent(_introBannerText);
             _introBannerText=null;
         }
-        private void OnDisable() { _cue.Hide(); ClearIntroBanner(); }
+        private void OnDisable()
+        {
+            _windup = 0f;
+            HideWindup();
+            ClearIntroBanner();
+        }
         public void ResetEncounter()
         {
             ClearIntroBanner();
             Initialize(); _presentation.Restore();
             Active = false; Defeated = false; Health = MaxHealth; Heat = _frozen = _windup = _intro = 0; _attack = 2f;
+            _attackIndex = 0; HideWindup();
             transform.position = _center; Park();
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
             foreach (var projectile in FindObjectsByType<Floor2Projectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
             StudioAudioSystem.Instance?.PlayMusic(MusicTrack.Office90s);
         }
-        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Heat, Frozen, Intro; public Vector3 Position; public Quaternion Rotation; }
-        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, Position = transform.position, Rotation = transform.rotation };
+        [Serializable] public sealed class Snapshot { public bool Active, Defeated; public float Health, Heat, Frozen, Intro; public int AttackIndex; public Vector3 Position; public Quaternion Rotation; }
+        public Snapshot CaptureState() => new Snapshot { Active = Active, Defeated = Defeated, Health = Health, Heat = Heat, Frozen = _frozen, Intro = _intro, AttackIndex = _attackIndex, Position = transform.position, Rotation = transform.rotation };
         public void RestoreState(Snapshot saved)
         {
             ClearIntroBanner();
             if (saved == null) return; Initialize(); _presentation.Restore(); Active = saved.Active && !saved.Defeated; Defeated = saved.Defeated;
             Health = Mathf.Clamp(saved.Health, 0, MaxHealth); Heat = Mathf.Clamp(saved.Heat, 0, 100); _frozen = Mathf.Max(0, saved.Frozen);
             transform.SetPositionAndRotation(saved.Position, saved.Rotation); _attack = 2f; _windup = 0; _intro = Mathf.Clamp(saved.Intro, 0, 3.4f);
+            _attackIndex = saved.AttackIndex; HideWindup();
             if (VisualRoot) VisualRoot.localPosition = _visualRest;
             if (ShaftCover) ShaftCover.localPosition = _coverRest;
             if(ShaftHatch)ShaftHatch.SetOpen(0);
