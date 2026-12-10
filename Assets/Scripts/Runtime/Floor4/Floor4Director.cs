@@ -338,6 +338,120 @@ namespace HowToVibeCoder.Floor4
         }
     }
 
+    // Both emitters live on the encounter, not on the camera that disappears on impact.
+    internal sealed class WardenDroneBreakup : MonoBehaviour
+    {
+        private const int Samples = 24;
+        private const float FallSeconds = .58f;
+        private ParticleSystem _smoke, _sparks;
+        private int _activeTraces;
+
+        internal static void Play(NDAWardenDrone drone)
+        {
+            var boss = drone.Owner;
+            if (!boss.TryGetComponent(out WardenDroneBreakup effect))
+                effect = boss.gameObject.AddComponent<WardenDroneBreakup>();
+            effect.StartCoroutine(effect.SpinDown(drone.transform.position, drone.Index));
+        }
+
+        internal static void ClearFor(NDAWardenBoss boss)
+        {
+            if (boss && boss.TryGetComponent(out WardenDroneBreakup effect)) effect.ClearTraces();
+        }
+
+        private void Awake()
+        {
+            _smoke = CreatePlume(false);
+            _sparks = CreatePlume(true);
+        }
+
+        private void OnDisable() => ClearTraces();
+
+        private void ClearTraces()
+        {
+            StopAllCoroutines();
+            _activeTraces = 0;
+            if (_smoke) _smoke.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (_sparks) _sparks.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        private ParticleSystem CreatePlume(bool sparks)
+        {
+            var child = new GameObject(sparks ? "Rotor sparks" : "Rotor exhaust");
+            child.transform.SetParent(transform, false);
+            var plume = child.AddComponent<ParticleSystem>();
+            plume.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = plume.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.maxParticles = Samples * 4;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.gravityModifier = sparks ? .75f : 0f;
+            main.startSize = sparks ? new ParticleSystem.MinMaxCurve(.07f, .11f)
+                                    : new ParticleSystem.MinMaxCurve(.34f, .47f);
+            main.startLifetime = sparks ? new ParticleSystem.MinMaxCurve(.28f, .54f)
+                                        : new ParticleSystem.MinMaxCurve(.8f, 1.05f);
+            var emission = plume.emission;
+            emission.enabled = false;
+            var shape = plume.shape;
+            shape.enabled = false;
+            var color = plume.colorOverLifetime;
+            color.enabled = true;
+            var fade = new Gradient();
+            var hot = sparks ? new Color(1f, .86f, .47f) : new Color(.41f, .37f, .35f);
+            var cold = sparks ? new Color(1f, .20f, .035f) : new Color(.52f, .58f, .64f);
+            fade.SetKeys(new[] { new GradientColorKey(hot, 0), new GradientColorKey(cold, 1) },
+                new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.84f, .35f), new GradientAlphaKey(0, 1) });
+            color.color = fade;
+            var size = plume.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, sparks ? .18f : 1.7f));
+            var renderer = plume.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = BossOrdnance.Profile(sparks ? 1 : 0);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            if (sparks)
+            {
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = .06f;
+                renderer.lengthScale = 2.2f;
+            }
+            return plume;
+        }
+
+        private System.Collections.IEnumerator SpinDown(Vector3 origin, int index)
+        {
+            if (_activeTraces++ == 0)
+            {
+                _smoke.Play(false);
+                _sparks.Play(false);
+            }
+            float start = Time.time;
+            float spin = (index & 1) == 0 ? 1f : -1f;
+            for (int i = 0; i < Samples; i++)
+            {
+                float t = i / (Samples - 1f);
+                while (Time.time - start < FallSeconds * t) yield return null;
+                // Trace the falling rotor tip. Smoke lingers on the coil;
+                // hot fragments peel off tangentially and drop under gravity.
+                float angle = index * 1.4f + spin * t * Mathf.PI * 3.5f;
+                var radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                var tangent = spin * new Vector3(-radial.z, 0f, radial.x);
+                var tip = origin + radial * Mathf.Lerp(.53f, .23f, t) + Vector3.down * (1.55f * t * t);
+                var puff = new ParticleSystem.EmitParams { position = tip, velocity = Vector3.up * .39f + radial * .13f };
+                _smoke.Emit(puff, 1);
+                puff.velocity = tangent * Mathf.Lerp(3.9f, 1.4f, t) + radial * .72f + Vector3.up * (.65f - t);
+                _sparks.Emit(puff, 1);
+            }
+            if (--_activeTraces == 0)
+            {
+                _smoke.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                _sparks.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+    }
+
     // The cameras already have separate optical glass and tally lenses. Drive the
     // lenses only; never recolour the cladding or duplicate the shared CAD materials.
     internal sealed class Floor4SecurityPanel
