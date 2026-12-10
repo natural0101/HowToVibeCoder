@@ -36,6 +36,7 @@ namespace HowToVibeCoder.Editor
             var shaftCover=Architecture3();
             Gameplay3(entry,shaftCover);
             DepartmentEnvironmentFitoutBuilder.Build(3,_props);
+            FinishTradingDisplays();
             Systems();
             Lighting();
             DepartmentSpatialDepthBuilder.Build(3);
@@ -371,6 +372,38 @@ namespace HowToVibeCoder.Editor
             Label("F3_Cooling","КРИОКОНТУР / СЕРВИС",new Vector3(-18,2.6f,-23.896f),180,2.1f);
             return lid;
         }
+        static void FinishTradingDisplays()
+        {
+            // Share one scene-owned finish per LCD, including the desks facing the opposite aisle.
+            // Keep the imported maps and exact material names for localization and the live quote feed.
+            var finishes = new Dictionary<Material, Material>();
+            foreach (var renderer in _props.GetComponentsInChildren<MeshRenderer>())
+            {
+                var slots = renderer.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var source = slots[i];
+                    if (!source || !source.name.StartsWith("LCD market_", StringComparison.Ordinal)) continue;
+                    if (!finishes.TryGetValue(source, out var display))
+                    {
+                        DepartmentWallMaterialBuilder.RequirePbr(source, source.name);
+                        bool gltf = DepartmentWallMaterialBuilder.UsesGltfPbr(source);
+                        display = new Material(source) { name = source.name };
+                        // The image, not the reflected desk lamp, supplies the panel's whites.
+                        display.SetColor(gltf ? "baseColorFactor" : "_BaseColor", new Color(.32f, .32f, .32f, 1));
+                        display.SetColor(gltf ? "emissiveFactor" : "_EmissionColor", new Color(.96f, .96f, .96f, 1));
+                        display.SetFloat(gltf ? "roughnessFactor" : "_Smoothness", gltf ? .82f : .18f);
+                        finishes.Add(source, display);
+                    }
+                    slots[i] = display;
+                    changed = true;
+                }
+                if (!changed) continue;
+                renderer.sharedMaterials = slots;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+        }
 
         static Floor3Station S3(Floor3StationKind kind,string name,Vector3 p,int index=0,Vector3? size=null)
         {
@@ -539,6 +572,13 @@ namespace HowToVibeCoder.Editor
             var s=Anchor("F4_"+name,p).gameObject.AddComponent<Floor4Station>();s.Kind=kind;s.Index=index;
             var c=s.gameObject.AddComponent<BoxCollider>();c.size=size??new Vector3(.85f,1.6f,.7f);c.center=Vector3.up*c.size.y*.5f;c.isTrigger=true;return s;
         }
+        static void PlaceSecurityReader(Floor4StationKind kind, string name, int index, Vector3 position, float yaw)
+        {
+            var reader = Place("f4_biometric_reader", position, yaw, collision: true).transform;
+            // Both the display and the palm rest are on local +Z; approach from that face.
+            var station = S4(kind, name, reader.TransformPoint(Vector3.forward * .30f), index);
+            station.transform.rotation = reader.rotation;
+        }
         static void Gameplay4(Transform entry)
         {
             Character("f4_hr_viktoria",new Vector3(-13,0,15),180,1.76f);
@@ -556,16 +596,17 @@ namespace HowToVibeCoder.Editor
                 var at=auditPositions[i];Place("audit_terminal_"+i,at,0,collision:true,folder:"Assets/Models/Upper_CAD/");
                 S4(Floor4StationKind.AuditTerminal,"AuditTerminal_"+i,at+Vector3.forward*.5f,i);
             }
-            var keys=new[]{new Vector3(-13,0,10),new Vector3(13,0,-4)};
-            for(int i=0;i<2;i++){Place("f4_biometric_reader",keys[i],180,collision:true);S4(Floor4StationKind.BiometricKey,"Biometric_"+i,keys[i]+Vector3.forward*.3f,i);}
+            PlaceSecurityReader(Floor4StationKind.BiometricKey, "Biometric_0", 0, new Vector3(-13, 0, 10), 90f);
+            // Archive side of the arena glazing, clear of the glass corner at (13, -3.5).
+            PlaceSecurityReader(Floor4StationKind.BiometricKey, "Biometric_1", 1, new Vector3(13.65f, 0, -2.5f), 0f);
             S4(Floor4StationKind.Polygraph,"Polygraph",new Vector3(-15,0,-7));
             // Both side doors run from z=8 to z=12 between wall cassettes. The lower
             // east gap is crossed by the arena glazing at z=-3.5; it is not a gate site.
             var finishes = new LaserGateFinishes();
-            BuildLaserGate(0, new Vector3(-7, 0, 10), -90f, 2f, finishes);
-            BuildLaserGate(1, new Vector3(7, 0, 10), 90f, 2f, finishes);
+            BuildLaserGate(0, new Vector3(-7, 0, 10), -90f, 2f, new Vector3(-4.6f, 0, 11.2f), 110f, finishes);
+            BuildLaserGate(1, new Vector3(7, 0, 10), 90f, 2f, new Vector3(4.6f, 0, 11.2f), -110f, finishes);
             // Inside faces of the central portal rib, not its outer bounding box.
-            BuildLaserGate(2, new Vector3(0, 0, -8), 0f, 2.051f, finishes);
+            BuildLaserGate(2, new Vector3(0, 0, -8), 0f, 2.051f, new Vector3(-2.4f, 0, -6.8f), 20f, finishes);
             Place("f4_contract_lectern",new Vector3(0,0,-6),180,collision:true);S4(Floor4StationKind.BossStart,"BossStart",new Vector3(0,0,-5.5f));
             foreach(int side in new[]{-1,1})
             {
@@ -664,13 +705,20 @@ namespace HowToVibeCoder.Editor
                 float diameter = emitter ? .185f : .24f;
                 GatePart(post, emitter ? "Muzzle" : "SensorBezel", new Vector3(.22f + depth * .5f, height, 0),
                     new Vector3(diameter, depth, diameter), finish.Trim, PrimitiveType.Cylinder, 90f);
-                lenses[row] = GatePart(post, emitter ? "BeamStart" : "BeamEnd", new Vector3(.22f + depth, height, 0),
-                    new Vector3(.035f, diameter * .68f, diameter * .68f), finish.Glass, PrimitiveType.Sphere, animatedFinish: true);
+                // A matte gasket separates the optic from the brushed barrel. The domed cap
+                // projects past both so its live colour is visible along the approach aisle.
+                float barrelTip = .22f + depth;
+                GatePart(post, "OpticalGasket", new Vector3(barrelTip + .003f, height, 0),
+                    new Vector3(diameter * .88f, .008f, diameter * .88f), finish.Casing, PrimitiveType.Cylinder, 90f);
+                lenses[row] = GatePart(post, emitter ? "BeamStart" : "BeamEnd", new Vector3(barrelTip + .013f, height, 0),
+                    new Vector3(emitter ? .082f : .062f, diameter * .68f, diameter * .68f),
+                    finish.Glass, PrimitiveType.Sphere, animatedFinish: true);
             }
             return lenses;
         }
 
-        static void BuildLaserGate(int index, Vector3 center, float yaw, float halfOpening, LaserGateFinishes finish)
+        static void BuildLaserGate(int index, Vector3 center, float yaw, float halfOpening,
+            Vector3 readerPosition, float readerYaw, LaserGateFinishes finish)
         {
             var gate = Anchor("F4_LaserGate_" + index, center);
             gate.rotation = Quaternion.Euler(0, yaw, 0);
@@ -688,9 +736,7 @@ namespace HowToVibeCoder.Editor
                     new Vector3(span - .60f, .006f, .019f), finish.Amber);
             }
 
-            var reader = center + new Vector3(-2.4f, 0, 1.2f);
-            Place("f4_biometric_reader", reader, 180, collision: true);
-            S4(Floor4StationKind.LaserNode, "LaserNode_" + index, reader + Vector3.forward * .3f, index);
+            PlaceSecurityReader(Floor4StationKind.LaserNode, "LaserNode_" + index, index, readerPosition, readerYaw);
             for (int row = 0; row < emitters.Length; row++)
             {
                 var beam = Anchor("F4_LaserBeam_" + index + "_" + row, center, gate).gameObject;
