@@ -658,7 +658,6 @@ namespace HowToVibeCoder.Editor
             // 3 Stall front pilasters, doors (stall #1 slightly ajar for realism!), and porcelain toilets
             for (int s = 0; s < 3; s++)
             {
-                float cz = (stallDivZ[s] + stallDivZ[s + 1]) * 0.5f;
                 // Front pilasters
                 CreateBox(zone, $"WC_Pilaster_{s}_A", new Vector3(-9.85f, 1.16f, stallDivZ[s] + 0.14f), new Vector3(0.05f, 1.98f, 0.24f), mats["hpl_stall"], true);
                 CreateBox(zone, $"WC_Pilaster_{s}_B", new Vector3(-9.85f, 1.16f, stallDivZ[s + 1] - 0.14f), new Vector3(0.05f, 1.98f, 0.24f), mats["hpl_stall"], true);
@@ -669,22 +668,9 @@ namespace HowToVibeCoder.Editor
                 doorPivot.position = new Vector3(-9.85f, 0f, stallDivZ[s] + 0.26f);
                 doorPivot.rotation = Quaternion.Euler(0f, s == 1 ? -22f : 0f, 0f); // Middle stall slightly ajar!
                 CreateBox(doorPivot, $"WC_StallDoor_{s}", new Vector3(0f, 1.16f, 0.515f), new Vector3(0.04f, 1.94f, 0.99f), mats["hpl_stall"], true);
-                // Seat the brass rose in the leaf's +X face and mount the oval turn on its rim plane.
-                var latchCenter = new Vector3(0.024f, 1.08f, 0.90f);
-                var latchRotation = Quaternion.Euler(0f, 0f, 90f);
-                var rose = CreateCylinder(doorPivot, $"WC_StallLock_{s}", latchCenter, new Vector3(0.064f, 0.005f, 0.064f), mats["brass"]);
-                rose.transform.localRotation = latchRotation;
-                var turn = CreateCylinder(doorPivot, $"WC_StallHandle_{s}", latchCenter + Vector3.right * 0.014f, new Vector3(0.018f, 0.010f, 0.050f), mats["stainless"]);
-                turn.transform.localRotation = latchRotation;
-
-                // Sculpted Porcelain Toilet inside stall
-                CreateBox(zone, $"WC_ToiletTank_{s}", new Vector3(-11.72f, 0.66f, cz), new Vector3(0.22f, 0.48f, 0.44f), mats["porcelain"], false);
-                CreateCylinder(zone, $"WC_ToiletBase_{s}", new Vector3(-11.40f, 0.21f, cz), new Vector3(0.36f, 0.21f, 0.44f), mats["porcelain"]);
-                CreateCylinder(zone, $"WC_ToiletBowl_{s}", new Vector3(-11.36f, 0.42f, cz), new Vector3(0.42f, 0.05f, 0.48f), mats["porcelain"]);
-                CreateBox(zone, $"WC_FlushButton_{s}", new Vector3(-11.72f, 0.91f, cz), new Vector3(0.06f, 0.015f, 0.12f), mats["stainless"], false);
-                // TP holder on stall wall
-                CreateCylinder(zone, $"WC_TP_{s}", new Vector3(-11.15f, 0.72f, stallDivZ[s] + 0.09f), new Vector3(0.11f, 0.06f, 0.11f), mats["porcelain"]);
             }
+
+            Floor2StanleyBakeOverhaul.RebuildRestroomStalls(zone);
 
             // --- STONE VANITY COUNTER + 2 SINKS + 2 GLOWING BACKLIT MIRRORS + HAND DRYER (North wall Z = -6.1) ---
             CreateBox(zone, "WC_VanityCounter", new Vector3(-8.7f, 0.84f, -6.42f), new Vector3(4.2f, 0.10f, 0.64f), mats["quartz"], true);
@@ -709,6 +695,310 @@ namespace HowToVibeCoder.Editor
             CreateBox(zone, "WC_HandDryer", new Vector3(-6.18f, 1.24f, -6.18f), new Vector3(0.28f, 0.34f, 0.18f), mats["stainless"], false);
             CreateBox(zone, "WC_HandDryerNozzle", new Vector3(-6.18f, 1.08f, -6.20f), new Vector3(0.14f, 0.04f, 0.08f), mats["metal"], false);
             SpawnGlb(zone, "Assets/Models/Environment/prop_trash_bin.glb", "WC_TrashBin", new Vector3(-6.18f, 0f, -6.38f), 0f, 0.95f, groundY: 0f);
+        }
+
+        // =====================================================================
+        // The lathe runs from the underside up the outside and back down the inside.
+        // Each section is (X radius, Z radius, height); a closed profile has a real opening.
+        private static Mesh CeramicProfile(string name, float power, bool closed,
+            params (float x, float z, float y)[] profile)
+        {
+            const int sides = 64;
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            float Shape(float n) => Mathf.Abs(n) < 0.00001f ? 0f : Mathf.Sign(n) * Mathf.Pow(Mathf.Abs(n), power);
+            foreach (var ring in profile)
+            {
+                for (int i = 0; i < sides; i++)
+                {
+                    float angle = 2f * Mathf.PI * i / sides;
+                    vertices.Add(new Vector3(ring.x * Shape(Mathf.Cos(angle)), ring.y, ring.z * Shape(Mathf.Sin(angle))));
+                }
+            }
+            void Triangle(int a, int b, int c) { triangles.Add(a); triangles.Add(b); triangles.Add(c); }
+            int rows = closed ? profile.Length : profile.Length - 1;
+            for (int r = 0; r < rows; r++)
+            {
+                int next = (r + 1) % profile.Length;
+                for (int i = 0; i < sides; i++)
+                {
+                    int j = (i + 1) % sides;
+                    Triangle(r * sides + i, next * sides + i, r * sides + j);
+                    Triangle(r * sides + j, next * sides + i, next * sides + j);
+                }
+            }
+            if (!closed)
+            {
+                int bottom = vertices.Count, top = bottom + 1, last = (profile.Length - 1) * sides;
+                vertices.Add(Vector3.up * profile[0].y);
+                vertices.Add(Vector3.up * profile[profile.Length - 1].y);
+                for (int i = 0; i < sides; i++)
+                {
+                    int j = (i + 1) % sides;
+                    Triangle(bottom, i, j);
+                    Triangle(top, last + j, last + i);
+                }
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            // Use the surface unwrap for the brushed finish too, including the flat escutcheon faces.
+            if (!Unwrapping.GenerateSecondaryUVSet(mesh))
+                throw new InvalidOperationException($"Could not unwrap restroom mesh: {name}");
+            mesh.uv = mesh.uv2;
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
+        private static Material StallTileMaterial(Shader lit)
+        {
+            // A 300 x 300 mm repeat contains two offset courses of glazed 300 x 150 mm tiles.
+            const int n = 256;
+            var texture = new Texture2D(n, n, TextureFormat.RGB24, true)
+            {
+                name = "WC kiln glaze and mortar", wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Trilinear, anisoLevel = 8
+            };
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                int u = (x + (y < n / 2 ? 0 : n / 2)) % n, v = y % (n / 2);
+                int edge = Mathf.Min(Mathf.Min(u, n - 1 - u), Mathf.Min(v, n / 2 - 1 - v));
+                float glaze = 0.98f + 0.025f * Mathf.PerlinNoise(u * 0.045f, v * 0.05f);
+                Color face = new Color(0.82f, 0.86f, 0.83f) * glaze;
+                pixels[y * n + x] = Color.Lerp(new Color(0.55f, 0.59f, 0.56f), face, Mathf.Clamp01(edge * 0.55f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            var tile = new Material(lit) { name = "WC celadon glazed subway tile" };
+            tile.SetTexture("_BaseMap", texture);
+            tile.SetFloat("_Smoothness", 0.61f);
+            tile.SetTextureScale("_BaseMap", new Vector2(2.04f / 0.30f, 1.98f / 0.30f));
+            return tile;
+        }
+
+        internal static void ApplyRestroomStallVisuals(Transform zone)
+        {
+            // Own only our decorative children. Keep gameplay objects, colliders and references in place.
+            Transform Group(Transform parent, string name)
+            {
+                var existing = parent.Find(name);
+                if (existing) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+                var group = new GameObject(name).transform;
+                group.SetParent(parent, false);
+                return group;
+            }
+            var details = Group(zone, "WC_StallFinish");
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (!lit) throw new InvalidOperationException("Restroom fixtures require URP/Lit.");
+            Material Finish(string name, Color color, float smoothness, float metallic = 0f)
+            {
+                var mat = new Material(lit) { name = name };
+                mat.SetColor("_BaseColor", color);
+                mat.SetFloat("_Smoothness", smoothness);
+                mat.SetFloat("_Metallic", metallic);
+                return mat;
+            }
+            var china = Finish("WC vitreous china", new Color(0.95f, 0.96f, 0.94f), 0.86f);
+            var seat = Finish("WC warm white seat", new Color(0.88f, 0.90f, 0.87f), 0.65f);
+            var stainless = Finish("WC satin stainless", new Color(0.77f, 0.79f, 0.80f), 0.56f, 0.88f);
+            stainless.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(
+                "Assets/Textures/PBR_2026/BrushedMetal/BrushedMetal_NormalGL.jpg"));
+            stainless.SetFloat("_BumpScale", 0.12f);
+            stainless.EnableKeyword("_NORMALMAP");
+            var anodized = Finish("WC clear anodized aluminium", new Color(0.65f, 0.70f, 0.72f), 0.40f, 0.76f);
+            var chrome = Finish("WC polished chrome", new Color(0.80f, 0.83f, 0.85f), 0.9f, 0.95f);
+            var graphite = Finish("WC gasket", new Color(0.16f, 0.18f, 0.17f), 0.24f);
+            var green = Finish("WC vacant enamel", new Color(0.14f, 0.56f, 0.38f), 0.59f);
+            var red = Finish("WC occupied enamel", new Color(0.75f, 0.16f, 0.12f), 0.59f);
+            var paper = Finish("WC soft paper", new Color(0.93f, 0.91f, 0.83f), 0.15f);
+            var tile = StallTileMaterial(lit);
+
+            var pedestal = CeramicProfile("WC tapered pedestal", 0.84f, false,
+                (0.214f,0.139f,0f),(0.229f,0.151f,0.008f),(0.231f,0.152f,0.020f),
+                (0.209f,0.14f,0.046f),(0.168f,0.106f,0.15f),(0.16f,0.107f,0.20f),(0.19f,0.13f,0.255f));
+            var shroud = CeramicProfile("WC back-to-wall service shroud", 0.52f, false,
+                (0.162f,0.118f,0f),(0.169f,0.124f,0.012f),(0.158f,0.112f,0.051f),
+                (0.146f,0.108f,0.29f),(0.148f,0.147f,0.393f),(0.146f,0.169f,0.426f),(0.14f,0.165f,0.436f));
+            var bowl = CeramicProfile("WC rolled rim and washdown basin", 0.91f, false,
+                (0.15f,0.104f,-0.208f),(0.184f,0.128f,-0.192f),(0.220f,0.153f,-0.165f),
+                (0.255f,0.18f,-0.122f),(0.28f,0.201f,-0.061f),(0.286f,0.207f,-0.014f),
+                (0.285f,0.206f,0.003f),(0.279f,0.200f,0.013f),(0.261f,0.181f,0.017f),
+                (0.243f,0.162f,0.013f),(0.235f,0.157f,0.002f),(0.222f,0.151f,-0.032f),
+                (0.169f,0.117f,-0.084f),(0.138f,0.098f,-0.107f),(0.074f,0.056f,-0.14f),
+                (0.041f,0.035f,-0.15f),(0.032f,0.026f,-0.162f));
+            var seatRing = CeramicProfile("WC shaped seat ring", 0.90f, true,
+                (0.267f,0.191f,0f),(0.280f,0.199f,0.006f),(0.280f,0.199f,0.018f),
+                (0.269f,0.188f,0.028f),(0.242f,0.157f,0.032f),(0.216f,0.135f,0.026f),
+                (0.211f,0.131f,0.017f),(0.213f,0.133f,0.006f),(0.226f,0.145f,0f));
+            var lid = CeramicProfile("WC domed upright cover", 0.84f, false,
+                (0.206f,0.167f,-0.008f),(0.246f,0.192f,-0.006f),(0.254f,0.197f,-0.001f),
+                (0.255f,0.198f,0.009f),(0.248f,0.194f,0.016f),(0.220f,0.172f,0.022f),(0.15f,0.11f,0.026f));
+            var tank = CeramicProfile("WC soft corner cistern", 0.37f, false,
+                (0.087f,0.16f,0f),(0.103f,0.184f,0.012f),(0.112f,0.192f,0.044f),
+                (0.123f,0.210f,0.355f),(0.122f,0.209f,0.386f),(0.117f,0.202f,0.397f));
+            var tankCap = CeramicProfile("WC cistern lid with recessed socket", 0.37f, false,
+                (0.118f,0.204f,0f),(0.124f,0.213f,0.005f),(0.126f,0.215f,0.014f),
+                (0.123f,0.211f,0.026f),(0.114f,0.202f,0.031f),(0.032f,0.050f,0.033f),
+                (0.027f,0.045f,0.030f),(0.026f,0.044f,0.012f));
+            var collar = CeramicProfile("WC flush bezel", 0.37f, true,
+                (0.030f,0.048f,-0.006f),(0.031f,0.049f,0.001f),(0.029f,0.047f,0.003f),
+                (0.024f,0.041f,0.002f),(0.023f,0.040f,-0.006f));
+            // Reusable unit forms for the hinge barrels, fittings and moulded button keys.
+            var pin = CeramicProfile("WC turned metal fitting", 1f, false,
+                (0.43f,0.43f,-0.5f),(0.485f,0.485f,-0.482f),(0.5f,0.5f,-0.45f),
+                (0.5f,0.5f,0.45f),(0.485f,0.485f,0.482f),(0.43f,0.43f,0.5f));
+            var key = CeramicProfile("WC radiused key", 0.44f, false,
+                (0.44f,0.44f,-0.5f),(0.50f,0.50f,-0.32f),(0.50f,0.50f,0.24f),(0.46f,0.46f,0.5f));
+            var roll = CeramicProfile("WC wound paper roll", 1f, true,
+                (0.060f,0.060f,-0.063f),(0.063f,0.063f,-0.061f),(0.063f,0.063f,0.061f),
+                (0.06f,0.06f,0.063f),(0.020f,0.020f,0.063f),(0.020f,0.020f,-0.063f));
+
+            Transform At(Transform parent, string name, Vector3 position)
+            {
+                Transform part = parent.Find(name);
+                if (!part)
+                {
+                    part = new GameObject(name).transform;
+                    part.SetParent(parent, false);
+                }
+                part.localPosition = position;
+                part.localRotation = Quaternion.identity;
+                part.localScale = Vector3.one;
+                return part;
+            }
+            Transform Part(Transform parent, string name, Mesh mesh, Material material, Vector3 position)
+            {
+                Transform part = At(parent, name, position);
+                var filter = part.GetComponent<MeshFilter>() ?? part.gameObject.AddComponent<MeshFilter>();
+                var renderer = part.GetComponent<MeshRenderer>() ?? part.gameObject.AddComponent<MeshRenderer>();
+                filter.sharedMesh = mesh;
+                renderer.sharedMaterial = material;
+                renderer.lightmapIndex = -1;
+                renderer.realtimeLightmapIndex = -1;
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+                return part;
+            }
+            void Bar(Transform parent, string name, Vector3 a, Vector3 b, float diameter, Material mat)
+            {
+                Vector3 axis = b - a;
+                Transform bar = Part(parent, name, pin, mat, (a + b) * 0.5f);
+                bar.localRotation = Quaternion.FromToRotation(Vector3.up, axis.normalized);
+                bar.localScale = new Vector3(diameter, axis.magnitude, diameter);
+            }
+            var backTile = new Material(tile) { name = "WC back wall tile" };
+            backTile.SetTextureScale("_BaseMap", new Vector2(4.55f / 0.30f, 2.16f / 0.30f));
+            CreateBox(details, "StallBackTile", new Vector3(-11.903f, 1.108f, -11.40f),
+                new Vector3(4.55f, 2.16f, 0.012f), backTile, false).transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            for (int i = 0; i < 4; i++)
+            {
+                Transform panel = zone.Find($"WC_StallDivider_{i}");
+                panel.GetComponent<MeshRenderer>().sharedMaterial = tile;
+                Vector3 top = panel.localPosition + Vector3.up * (panel.localScale.y * 0.5f);
+                CreateBox(details, $"DividerChannelWeb_{i}", top + Vector3.up * 0.004f, new Vector3(2.05f,0.008f,0.058f), anodized, false);
+                foreach (int side in new[] { -1, 1 })
+                    CreateBox(details, $"DividerChannelLip_{i}_{side}", top + new Vector3(0f,-0.015f,side * 0.026f),
+                        new Vector3(2.05f,0.032f,0.006f), anodized, false);
+            }
+            for (int s = 0; s < 3; s++)
+            {
+                Transform pivot = zone.Find($"WC_StallDoorPivot_{s}");
+                float wallZ = zone.Find($"WC_StallDivider_{s}").localPosition.z;
+                float cz = (wallZ + zone.Find($"WC_StallDivider_{s + 1}").localPosition.z) * 0.5f;
+                Transform hardware = Group(pivot, "WC_DoorHardware");
+                foreach (string legacy in new[] { $"WC_StallLock_{s}", $"WC_StallHandle_{s}" })
+                {
+                    var old = pivot.Find(legacy);
+                    if (old) UnityEngine.Object.DestroyImmediate(old.gameObject);
+                }
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 face = new Vector3(side * 0.020f, 1.06f, 0.88f);
+                    Vector3 outward = Vector3.right * side;
+                    Bar(hardware, $"HandleRose_{side}", face, face + outward * 0.009f, 0.081f, stainless);
+                    Bar(hardware, $"LeverNeck_{side}", face + outward * 0.008f, face + outward * 0.059f, 0.027f, chrome);
+                    Vector3 grip = face + outward * 0.06f;
+                    Bar(hardware, $"ReturnLever_{side}", grip, grip + new Vector3(0f,-0.006f,-0.121f), 0.023f, stainless);
+                    var latch = face + Vector3.up * 0.13f;
+                    Bar(hardware, $"DeadboltRose_{side}", latch, latch + outward * 0.009f, 0.057f, stainless);
+                    if (side > 0)
+                    {
+                        Bar(hardware, "IndicatorLens", latch + outward * 0.009f, latch + outward * 0.012f, 0.031f, graphite);
+                        Bar(hardware, "VacantWindow", latch + outward * 0.012f, latch + outward * 0.013f, 0.023f, green);
+                    }
+                    else
+                    {
+                        foreach (int mark in new[] { -1, 1 })
+                        {
+                            Vector3 p = latch + new Vector3(-0.009f,0.014f,mark * 0.014f);
+                            Bar(hardware, $"LockMark_{mark}", p, p + outward * 0.002f, 0.008f, mark < 0 ? red : green);
+                        }
+                        Bar(hardware, "ThumbTurnSpindle", latch + outward * 0.009f, latch + outward * 0.022f, 0.023f, chrome);
+                        Vector3 thumb = latch + outward * 0.022f;
+                        Bar(hardware, "ThumbTurnPaddle", thumb - Vector3.forward * 0.021f, thumb + Vector3.forward * 0.021f, 0.016f, stainless);
+                    }
+                }
+                foreach (float height in new[] { 0.44f, 1.84f })
+                {
+                    Vector3 axis = Vector3.up * height;
+                    Vector3 jamb = pivot.localPosition + axis;
+                    // Fixed centre knuckle and moving outer knuckles share the gameplay pivot axis.
+                    Bar(details, $"FixedKnuckle_{s}_{height}", jamb - Vector3.up * 0.021f, jamb + Vector3.up * 0.021f, 0.032f, stainless);
+                    CreateBox(details, $"HingeJambLeaf_{s}_{height}", jamb + new Vector3(-0.026f,0f,-0.030f),
+                        new Vector3(0.006f,0.080f,0.060f), stainless, false);
+                    foreach (int end in new[] { -1, 1 })
+                        Bar(hardware, $"HingeKnuckle_{height}_{end}", axis + Vector3.up * (end * 0.023f),
+                            axis + Vector3.up * (end * 0.060f), 0.032f, stainless);
+                    CreateBox(hardware, $"HingeLeaf_{height}", axis + new Vector3(-0.021f,0f,0.030f),
+                        new Vector3(0.008f,0.084f,0.060f), stainless, false);
+                }
+                Vector3 hook = new Vector3(-0.020f, 1.68f, 0.81f);
+                Bar(hardware, "HookMount", hook, hook + Vector3.left * 0.009f, 0.051f, stainless);
+                Bar(hardware, "HookArm", hook + Vector3.left * 0.008f, hook + Vector3.left * 0.064f, 0.016f, chrome);
+                Bar(hardware, "HookReturn", hook + Vector3.left * 0.064f, hook + new Vector3(-0.071f,0.031f,0f), 0.018f, stainless);
+
+                Part(zone, $"WC_ToiletBase_{s}", pedestal, china, new Vector3(-11.43f,0.028f,cz));
+                Part(details, $"ServiceShroud_{s}", shroud, china, new Vector3(-11.76f,0.028f,cz));
+                Part(zone, $"WC_ToiletBowl_{s}", bowl, china, new Vector3(-11.36f,0.42f,cz));
+                Part(zone, $"WC_ToiletTank_{s}", tank, china, new Vector3(-11.76f,0.459f,cz));
+                Part(details, $"CisternCap_{s}", tankCap, china, new Vector3(-11.76f,0.859f,cz));
+                var seam = Part(details, $"LidSeal_{s}", key, graphite, new Vector3(-11.76f,0.857f,cz));
+                seam.localScale = new Vector3(0.23f,0.006f,0.398f);
+                Part(details, $"FlushCollar_{s}", collar, chrome, new Vector3(-11.76f,0.892f,cz));
+                var button = At(zone, $"WC_FlushButton_{s}", new Vector3(-11.76f,0.890f,cz - 0.014f));
+                // Both pads travel together. Mesh dimensions live on children, not the animated transform.
+                if (button.TryGetComponent(out MeshFilter oldMesh)) UnityEngine.Object.DestroyImmediate(oldMesh);
+                if (button.TryGetComponent(out MeshRenderer oldRenderer)) UnityEngine.Object.DestroyImmediate(oldRenderer);
+                var full = Part(button, "FullFlush", key, stainless, Vector3.zero);
+                full.localScale = new Vector3(0.044f,0.004f,0.049f);
+                var eco = Part(button, "HalfFlush", key, chrome, Vector3.forward * 0.039f);
+                eco.localScale = new Vector3(0.044f,0.004f,0.025f);
+                Part(details, $"SeatRing_{s}", seatRing, seat, new Vector3(-11.36f,0.444f,cz));
+                Vector3 axle = new Vector3(-11.585f,0.468f,cz);
+                Quaternion open = Quaternion.AngleAxis(94f, Vector3.forward);
+                Part(details, $"OpenLid_{s}", lid, seat, axle + open * (Vector3.right * 0.244f)).localRotation = open;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 post = axle + Vector3.forward * (side * 0.092f);
+                    Bar(details, $"SeatPost_{s}_{side}", post - Vector3.up * 0.063f, post, 0.024f, chrome);
+                    Bar(details, $"SeatHinge_{s}_{side}", post - Vector3.forward * 0.033f, post + Vector3.forward * 0.033f, 0.029f, stainless);
+                }
+
+                Vector3 rollPos = new Vector3(-11.06f,0.70f,wallZ + 0.103f);
+                CreateBox(details, $"PaperHolderMount_{s}", rollPos + Vector3.back * 0.073f,
+                    new Vector3(0.176f,0.126f,0.016f), stainless, false);
+                foreach (int side in new[] { -1, 1 })
+                    CreateBox(details, $"HolderCheek_{s}_{side}", rollPos + new Vector3(side * 0.080f,0.008f,-0.029f),
+                        new Vector3(0.009f,0.082f,0.095f), stainless, false);
+                Bar(details, $"PaperSpindle_{s}", rollPos - Vector3.right * 0.084f, rollPos + Vector3.right * 0.084f, 0.028f, graphite);
+                Part(zone, $"WC_TP_{s}", roll, paper, rollPos).localRotation = Quaternion.AngleAxis(90f, Vector3.forward);
+                CreateBox(details, $"PaperCover_{s}", rollPos + new Vector3(0f,0.07f,-0.002f),
+                    new Vector3(0.170f,0.008f,0.140f), stainless, false).transform.localRotation = Quaternion.Euler(6f,0f,0f);
+                CreateBox(details, $"PaperTail_{s}", rollPos + new Vector3(0f,-0.047f,0.065f),
+                    new Vector3(0.121f,0.10f,0.0015f), paper, false).transform.localRotation = Quaternion.Euler(-3f,0f,0f);
+            }
         }
 
         // =====================================================================

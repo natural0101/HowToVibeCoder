@@ -51,7 +51,7 @@ namespace HowToVibeCoder.Editor
             // 1b. Upgrade corridor glass partitions (chamfered brushed-anthracite frames, ajar glass doors, subtle etched privacy band)
             UpgradeCorridorArchitecturalGlazing();
 
-            // 1c. Upgrade restroom large-format travertine/marble porcelain, ceiling downlights, mirror halos, planar reflections, & flushable toilets
+            // Includes the same in-place stall rebuild used by ApplyRestroomVisualsBatch.
             UpgradeRestroomMarbleAndFixtures();
 
             // 2. Restore clean original GLB skyline facades (avoid UV-stretched overrides), polish kitchen microwave & cafe chair physics
@@ -98,6 +98,17 @@ namespace HowToVibeCoder.Editor
             PolishRoomDetails();
             if (!EditorSceneManager.SaveScene(scene))
                 throw new InvalidOperationException("Could not save Floor 2 detail pass.");
+        }
+
+        [MenuItem("Tools/HowToVibeCoder/Floor 2 Restroom Visuals (No Lighting Bake)")]
+        public static void ApplyRestroomVisualsBatch()
+        {
+            AudioListener.volume = 0f;
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            RebuildRestroomStalls(RequireDetailObject("Zone_02_RestroomWC").transform);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save the Floor 2 restroom.");
         }
 
         private const string DetailRootName = "F2_RoomDetails";
@@ -1182,77 +1193,67 @@ namespace HowToVibeCoder.Editor
                 }
             }
 
-            // 4. Wire interactive Floor2ToiletFlush + BoxCollider + water disc to all 3 toilets (s = 0, 1, 2)
-            int wiredToilets = 0;
-            for (int s = 0; s < 3; s++)
-            {
-                var bowlGo = GameObject.Find($"WC_ToiletBowl_{s}");
-                if (bowlGo == null) continue;
-
-                // Ensure reliable interaction collider covering the bowl + tank area
-                var col = bowlGo.GetComponent<BoxCollider>();
-                if (col == null) col = bowlGo.AddComponent<BoxCollider>();
-                col.isTrigger = false;
-                col.center = new Vector3(-0.18f, 3.0f, 0f);
-                col.size = new Vector3(1.85f, 12.0f, 1.15f);
-
-                // Clean water surface disc inside the bowl
-                var waterTransform = bowlGo.transform.Find($"WC_ToiletWater_{s}");
-                if (waterTransform == null)
-                {
-                    var waterGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    waterGo.name = $"WC_ToiletWater_{s}";
-                    waterGo.transform.SetParent(bowlGo.transform, false);
-                    waterGo.transform.localPosition = new Vector3(0.02f, 0.55f, 0f);
-                    waterGo.transform.localScale = new Vector3(0.72f, 0.16f, 0.72f);
-                    UnityEngine.Object.DestroyImmediate(waterGo.GetComponent<Collider>());
-                    var wmr = waterGo.GetComponent<MeshRenderer>();
-                    wmr.sharedMaterial = waterMat;
-                    wmr.shadowCastingMode = ShadowCastingMode.Off;
-                    wmr.receiveShadows = false;
-                    waterTransform = waterGo.transform;
-                }
-
-                var flushBtnGo = GameObject.Find($"WC_FlushButton_{s}");
-                var flushComp = bowlGo.GetComponent<Floor2ToiletFlush>();
-                if (flushComp == null) flushComp = bowlGo.AddComponent<Floor2ToiletFlush>();
-                flushComp.ConfigureReferences(flushBtnGo != null ? flushBtnGo.transform : null, waterTransform);
-                EditorUtility.SetDirty(flushComp);
-                EditorUtility.SetDirty(bowlGo);
-                wiredToilets++;
-            }
-
-            // 5. Make all 3 WC stall doors interactive (Floor2StallDoor) & non-static, with middle stall (#1) wide open (-82°) so toilets are immediately reachable!
-            int wiredStallDoors = 0;
-            for (int s = 0; s < 3; s++)
-            {
-                var pivotGo = GameObject.Find($"WC_StallDoorPivot_{s}");
-                var doorGo = GameObject.Find($"WC_StallDoor_{s}");
-                if (pivotGo == null || doorGo == null) continue;
-
-                // Keep entire stall door pivot hierarchy non-static & probe-lit so doors swing smoothly at runtime!
-                foreach (var t in pivotGo.GetComponentsInChildren<Transform>(true))
-                {
-                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
-                }
-                foreach (var r in pivotGo.GetComponentsInChildren<MeshRenderer>(true))
-                {
-                    r.receiveGI = ReceiveGI.LightProbes;
-                    EditorUtility.SetDirty(r);
-                }
-
-                var stallDoor = doorGo.GetComponent<Floor2StallDoor>();
-                if (stallDoor == null) stallDoor = doorGo.AddComponent<Floor2StallDoor>();
-                // Middle stall (#1) starts ajar (-52° -> walkable entrance while keeping the dark-green door leaf clearly visible); stalls #0 & #2 openable with [E]!
-                stallDoor.Configure(pivotGo.transform, startOpen: s == 1, openAngleDeg: -52f);
-                EditorUtility.SetDirty(stallDoor);
-                EditorUtility.SetDirty(pivotGo.transform);
-                EditorUtility.SetDirty(doorGo);
-                wiredStallDoors++;
-            }
-
-            Debug.Log($"[Floor2Stanley] Restroom upgraded: large-format travertine/marble porcelain on floor + {wcWallCount} walls, 6 recessed 4000K downlights, {mirrorCount} PlanarMirrorReflection mirrors, {wiredToilets} flushable Floor2ToiletFlush toilets, and {wiredStallDoors} interactive Floor2StallDoor doors.");
+            RebuildRestroomStalls(RequireDetailObject("Zone_02_RestroomWC").transform);
+            Debug.Log($"[Floor2Stanley] Restroom upgraded: {wcWallCount} marble walls, {mirrorCount} mirrors and three fitted, interactive stalls.");
         }
+
+        // Both freshly constructed architecture and already-baked scenes use the same local anchors.
+        internal static void RebuildRestroomStalls(Transform zone)
+        {
+            var waterMaterial = DetailMaterial("ToiletWater");
+            Floor2ArchitecturalLevelOverhaul.ApplyRestroomStallVisuals(zone);
+            for (int s = 0; s < 3; s++)
+            {
+                Transform bowl = RequireStallPart(zone, $"WC_ToiletBowl_{s}");
+                Transform button = RequireStallPart(zone, $"WC_FlushButton_{s}");
+                Transform pivot = RequireStallPart(zone, $"WC_StallDoorPivot_{s}");
+                Transform door = RequireStallPart(pivot, $"WC_StallDoor_{s}");
+
+                // The sculpted bowl is authored in metres; the old collider used a scaled cylinder.
+                var hitBox = bowl.GetComponent<BoxCollider>() ?? bowl.gameObject.AddComponent<BoxCollider>();
+                hitBox.center = new Vector3(-0.075f, 0.045f, 0f);
+                hitBox.size = new Vector3(0.84f, 0.87f, 0.48f);
+                hitBox.isTrigger = false;
+                hitBox.enabled = true;
+
+                string waterName = $"WC_ToiletWater_{s}";
+                var water = bowl.Find(waterName);
+                if (water == null)
+                {
+                    water = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform;
+                    water.name = waterName;
+                    water.SetParent(bowl, false);
+                    UnityEngine.Object.DestroyImmediate(water.GetComponent<Collider>());
+                }
+                // Also migrate the old discs on saved bowls, not only newly created discs.
+                // The ceramic cuts the waterline into an oval. Its hidden circular edge can rotate
+                // through a full flush without exposing a gap or poking outside the bowl wall.
+                water.localPosition = new Vector3(0f, -0.092f, 0f);
+                water.localRotation = Quaternion.identity;
+                water.localScale = new Vector3(0.366f, 0.002f, 0.366f);
+                var surface = water.GetComponent<MeshRenderer>();
+                surface.sharedMaterial = waterMaterial;
+                surface.shadowCastingMode = ShadowCastingMode.Off;
+                surface.receiveShadows = false;
+
+                var flush = bowl.GetComponent<Floor2ToiletFlush>() ?? bowl.gameObject.AddComponent<Floor2ToiletFlush>();
+                flush.ConfigureReferences(button, water);
+                EditorUtility.SetDirty(flush);
+
+                var doorCollider = door.GetComponent<BoxCollider>() ?? door.gameObject.AddComponent<BoxCollider>();
+                doorCollider.enabled = true;
+                doorCollider.isTrigger = false;
+                var swing = door.GetComponent<Floor2StallDoor>() ?? door.gameObject.AddComponent<Floor2StallDoor>();
+                swing.Configure(pivot, startOpen: s == 1);
+                GameObjectUtility.SetStaticEditorFlags(pivot.gameObject, 0);
+                GameObjectUtility.SetStaticEditorFlags(button.gameObject, 0);
+                EditorUtility.SetDirty(swing);
+            }
+            ConfigureStaticGI(zone.GetComponentsInChildren<MeshRenderer>());
+        }
+
+        private static Transform RequireStallPart(Transform parent, string name) =>
+            parent.Find(name) ?? throw new InvalidOperationException($"Missing {name} under {parent.name}.");
 
         private static Texture2D GenerateArchitecturalEtchedGlassTexture(string assetPath)
         {
@@ -2084,7 +2085,7 @@ namespace HowToVibeCoder.Editor
             var door1 = GameObject.Find("WC_StallDoor_1")?.GetComponent<Floor2StallDoor>();
             if (pivot1 != null && door1 != null)
             {
-                door1.Configure(pivot1.transform, startOpen: true, openAngleDeg: -52f);
+                door1.Configure(pivot1.transform, startOpen: true);
                 EditorUtility.SetDirty(door1);
                 EditorUtility.SetDirty(pivot1.transform);
             }
@@ -2152,22 +2153,41 @@ namespace HowToVibeCoder.Editor
             }
         }
 
-        private static void ConfigureStaticGI()
+        private static bool IsMovingRestroomPart(Transform part)
+        {
+            // Hardware is nested under the pivot, not necessarily under the interactive door leaf.
+            for (; part != null; part = part.parent)
+            {
+                if (part.name.StartsWith("WC_StallDoorPivot_", StringComparison.Ordinal) ||
+                    part.name.StartsWith("WC_FlushButton_", StringComparison.Ordinal) ||
+                    part.name.StartsWith("WC_ToiletWater_", StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
+        private static void ConfigureStaticGI(IEnumerable<MeshRenderer> renderers = null)
         {
             int lightmappedCount = 0;
             int probeLitCount = 0;
 
-            foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var mr in renderers ?? UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (mr == null || !mr.gameObject.activeInHierarchy) continue;
 
                 // Skip characters, NPCs, player, UI, particles, glass, exterior skyline, interactive swinging stall doors, and ANY dynamic Rigidbody hierarchy (e.g. physics chairs!)
+                bool movingStallPart = IsMovingRestroomPart(mr.transform);
                 if (mr.GetComponentInParent<Rigidbody>() != null ||
                     mr.GetComponentInParent<Floor2StallDoor>() != null ||
-                    (mr.transform.parent != null && mr.transform.parent.name.StartsWith("WC_StallDoorPivot_", StringComparison.OrdinalIgnoreCase)))
+                    movingStallPart)
                 {
                     GameObjectUtility.SetStaticEditorFlags(mr.gameObject, 0);
                     mr.receiveGI = ReceiveGI.LightProbes;
+                    if (movingStallPart)
+                    {
+                        mr.lightmapIndex = -1;
+                        mr.realtimeLightmapIndex = -1;
+                    }
                     probeLitCount++;
                     continue;
                 }
@@ -2189,10 +2209,10 @@ namespace HowToVibeCoder.Editor
                     continue;
                 }
 
-                // Skip transparent glass / frosted glass / mirror glass / toilet water from baking lightmaps (keep crisp & clean)
+                // Skip transparent glass / frosted glass / mirror glass from baking lightmaps.
                 // Note: allow WC_MirrorHalo_* (emissive LED halo) to keep ContributeGI so it emits warm baked glow!
                 bool isTransparent = nm.Contains("glass") || nm.Contains("frosted") || nm.Contains("etched") ||
-                                     nm.Contains("window") || nm.Contains("toiletwater") ||
+                                     nm.Contains("window") ||
                                      (nm.Contains("mirror") && !nm.Contains("halo") && !nm.Contains("frame"));
                 if (isTransparent)
                 {
