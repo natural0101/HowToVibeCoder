@@ -180,6 +180,9 @@ namespace HowToVibeCoder.Soul
 
         // 3D First-person Enamel Mug prop
         private GameObject _mugRoot;
+        private LineRenderer _steamCurl;
+        private LineRenderer _coffeeRipple;
+        private readonly Vector3[] _rippleCircle = new Vector3[24];
         private Material[] _mugMaterials = Array.Empty<Material>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -242,6 +245,8 @@ namespace HowToVibeCoder.Soul
                 Destroy(_mugRoot);
             }
             _mugRoot = null;
+            _steamCurl = null;
+            _coffeeRipple = null;
             foreach (var material in _mugMaterials)
                 if (material != null) Destroy(material);
             _mugMaterials = Array.Empty<Material>();
@@ -490,10 +495,20 @@ namespace HowToVibeCoder.Soul
             Camera cam = player != null && player.PlayerCamera != null ? player.PlayerCamera : Camera.main;
             if (cam == null) return;
 
-            if (_mugRoot == null || _mugRoot.transform.parent != cam.transform)
+            // Use the weapon overlay when available so a toast beside a wall isn't cut in half.
+            var overlay = player != null ? player.GetComponent<FirstPersonViewmodelCamera>()?.OverlayCamera : null;
+            bool useOverlay = overlay != null && overlay.isActiveAndEnabled;
+            Transform mugParent = useOverlay ? overlay.transform : cam.transform;
+            if (_mugRoot == null || _mugRoot.transform.parent != mugParent)
             {
                 ClearMug();
-                _mugRoot = BuildEnamelMugProp(cam.transform);
+                _mugRoot = BuildEnamelMugProp(mugParent);
+                if (useOverlay)
+                {
+                    int layer = LayerMask.NameToLayer(FirstPersonViewmodelCamera.LayerName);
+                    foreach (var part in _mugRoot.GetComponentsInChildren<Transform>(true))
+                        part.gameObject.layer = layer;
+                }
             }
 
             _mugRoot.SetActive(true);
@@ -512,33 +527,52 @@ namespace HowToVibeCoder.Soul
                 return;
             }
 
-            float t = 1f - (_mugAnimTimer / MugSaluteDuration); // 0 -> 1
-            float raise = Mathf.SmoothStep(0f, 1f, t / 0.28f)
-                        - Mathf.SmoothStep(0f, 1f, (t - 0.72f) / 0.28f);
-            // Tip the raised mug once, independently of the clamped raise interpolation.
-            float tip = Mathf.SmoothStep(0f, 1f, (t - 0.28f) / 0.16f)
-                      - Mathf.SmoothStep(0f, 1f, (t - 0.48f) / 0.20f);
-
-            Vector3 lowPos = new Vector3(0.32f, -0.42f, 0.50f);
-            Vector3 highPos = new Vector3(0.24f, -0.13f, 0.56f);
-            _mugRoot.transform.localPosition = Vector3.Lerp(lowPos, highPos, raise);
+            float t = 1f - _mugAnimTimer / MugSaluteDuration;
+            float raise = Mathf.SmoothStep(0f, 1f, t / 0.18f)
+                        - Mathf.SmoothStep(0f, 1f, (t - 0.68f) / 0.32f);
+            // A short wrist follow-through at the top, then a held toast and a slower withdrawal.
+            float clink = Mathf.SmoothStep(0f, 1f, (t - 0.10f) / 0.10f)
+                        - Mathf.SmoothStep(0f, 1f, (t - 0.20f) / 0.14f);
+            Vector3 lowPos = new Vector3(-0.27f, -0.44f, 0.47f);
+            Vector3 highPos = new Vector3(-0.17f, -0.11f, 0.46f);
+            _mugRoot.transform.localPosition = Vector3.Lerp(lowPos, highPos, raise)
+                + new Vector3(0.015f, 0.035f, 0.045f) * clink;
             _mugRoot.transform.localRotation = Quaternion.Euler(
-                Mathf.Lerp(28f, -12f, raise) - 12f * tip,
-                Mathf.Lerp(-35f, -16f, raise),
-                Mathf.Lerp(-12f, 8f, raise));
+                Mathf.Lerp(20f, -19f, raise) - 9f * clink,
+                Mathf.Lerp(32f, 14f, raise),
+                Mathf.Lerp(14f, -6f, raise) - 8f * clink);
+
+            // The crest sends one wave across the coffee, thinning out at the lip.
+            float wave = Mathf.InverseLerp(0.18f, 0.49f, t);
+            _coffeeRipple.enabled = wave > 0f && wave < 1f;
+            if (_coffeeRipple.enabled)
+            {
+                float radius = Mathf.Lerp(0.006f, 0.044f, wave);
+                _coffeeRipple.widthMultiplier = 0.003f * (1f - wave);
+                for (int i = 0; i < _rippleCircle.Length; i++)
+                    _coffeeRipple.SetPosition(i, _rippleCircle[i] * radius);
+            }
+            for (int i = 0; i < _steamCurl.positionCount; i++)
+            {
+                float height = (float)i / (_steamCurl.positionCount - 1);
+                float drift = Mathf.Sin(height * 6f - t * 9f) * 0.013f;
+                _steamCurl.SetPosition(i, new Vector3((drift - clink * 0.017f) * height,
+                    0.08f + height * 0.081f, -clink * height * 0.018f));
+            }
         }
 
         private GameObject BuildEnamelMugProp(Transform camParent)
         {
             var root = new GameObject("EnamelMugSalute_Soul");
             root.transform.SetParent(camParent, false);
-            root.transform.localPosition = new Vector3(0.32f, -0.42f, 0.50f);
 
             Material whiteEnamel = CreateUrpLitMaterial(new Color(0.93f, 0.94f, 0.90f), 0.15f, 0.82f);
             Material blueRim = CreateUrpLitMaterial(new Color(0.11f, 0.29f, 0.62f), 0.2f, 0.75f);
             Material coffeeMat = CreateUrpLitMaterial(new Color(0.16f, 0.08f, 0.04f), 0.05f, 0.9f);
             Material steamMat = CreateUrpLitMaterial(new Color(0.95f, 0.97f, 1f), 0f, 0.2f, new Color(0.7f, 0.78f, 0.85f) * 0.5f);
-            _mugMaterials = new[] { whiteEnamel, blueRim, coffeeMat, steamMat };
+            Material crema = CreateUrpLitMaterial(new Color(0.94f, 0.65f, 0.35f), 0f, 0.65f,
+                new Color(0.45f, 0.23f, 0.08f));
+            _mugMaterials = new[] { whiteEnamel, blueRim, coffeeMat, steamMat, crema };
 
             // Mug cylinder body
             CreatePart("MugBody", PrimitiveType.Cylinder, root.transform,
@@ -548,22 +582,43 @@ namespace HowToVibeCoder.Soul
                 new Vector3(0f, 0.066f, 0f), new Vector3(0.110f, 0.008f, 0.110f), Quaternion.identity, blueRim);
             // Coffee surface
             CreatePart("CoffeeSurface", PrimitiveType.Cylinder, root.transform,
-                new Vector3(0f, 0.062f, 0f), new Vector3(0.095f, 0.005f, 0.095f), Quaternion.identity, coffeeMat);
+                new Vector3(0f, 0.074f, 0f), new Vector3(0.098f, 0.001f, 0.098f), Quaternion.identity, coffeeMat);
             // Mug handle
             CreatePart("HandleTop", PrimitiveType.Cube, root.transform,
-                new Vector3(0.068f, 0.032f, 0f), new Vector3(0.045f, 0.014f, 0.018f), Quaternion.identity, whiteEnamel);
+                new Vector3(-0.068f, 0.032f, 0f), new Vector3(0.045f, 0.014f, 0.018f), Quaternion.identity, whiteEnamel);
             CreatePart("HandleBottom", PrimitiveType.Cube, root.transform,
-                new Vector3(0.068f, -0.032f, 0f), new Vector3(0.045f, 0.014f, 0.018f), Quaternion.identity, whiteEnamel);
+                new Vector3(-0.068f, -0.032f, 0f), new Vector3(0.045f, 0.014f, 0.018f), Quaternion.identity, whiteEnamel);
             CreatePart("HandleOuter", PrimitiveType.Cube, root.transform,
-                new Vector3(0.088f, 0f, 0f), new Vector3(0.014f, 0.078f, 0.018f), Quaternion.identity, whiteEnamel);
-            // Tiny rising steam puffs
-            CreatePart("Steam1", PrimitiveType.Sphere, root.transform,
-                new Vector3(-0.015f, 0.115f, 0f), new Vector3(0.025f, 0.025f, 0.025f), Quaternion.identity, steamMat);
-            CreatePart("Steam2", PrimitiveType.Sphere, root.transform,
-                new Vector3(0.018f, 0.155f, 0.01f), new Vector3(0.020f, 0.020f, 0.020f), Quaternion.identity, steamMat);
+                new Vector3(-0.088f, 0f, 0f), new Vector3(0.014f, 0.078f, 0.018f), Quaternion.identity, whiteEnamel);
+            _steamCurl = CreateMugStroke(root.transform, "SteamCurl", steamMat, 10);
+            _steamCurl.widthCurve = new AnimationCurve(new Keyframe(0f, 0f),
+                new Keyframe(0.30f, 1f), new Keyframe(1f, 0f));
+            _steamCurl.widthMultiplier = 0.0045f;
+
+            _coffeeRipple = CreateMugStroke(root.transform, "CremaRipple", crema, _rippleCircle.Length);
+            _coffeeRipple.transform.localPosition = Vector3.up * 0.077f;
+            _coffeeRipple.loop = true;
+            for (int i = 0; i < _coffeeRipple.positionCount; i++)
+            {
+                float angle = 2f * Mathf.PI * i / _coffeeRipple.positionCount;
+                _rippleCircle[i] = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            }
 
             root.SetActive(false);
             return root;
+        }
+
+        private static LineRenderer CreateMugStroke(Transform parent, string name, Material material, int points)
+        {
+            var stroke = new GameObject(name).AddComponent<LineRenderer>();
+            stroke.transform.SetParent(parent, false);
+            stroke.useWorldSpace = false;
+            stroke.positionCount = points;
+            stroke.sharedMaterial = material;
+            stroke.generateLightingData = true;
+            stroke.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            stroke.receiveShadows = false;
+            return stroke;
         }
 
         private void BuildPingMarker()
