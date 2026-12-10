@@ -259,9 +259,35 @@ namespace HowToVibeCoder.Progression
 
             entry.Level = Mathf.Clamp(entry.Level + 1, MinWeaponLevel, MaxWeaponLevel);
             var visualTier = OverclockCatalog.GetVisualTierForLevel(entry.Level);
+            int handlingBonus = GetEvolutionBonusPercent(entry.Level);
+            if (handlingBonus != GetEvolutionBonusPercent(entry.Level - 1))
+                AnnounceEvolution(weapon, handlingBonus);
             OnWeaponUpgraded?.Invoke(weapon, entry.Level, visualTier);
             OnProgressionChanged?.Invoke();
             return true;
+        }
+
+        // A handling upgrade at each visual evolution, plus one final step at mastery.
+        private static int GetEvolutionBonusPercent(int level)
+        {
+            int steps = (int)OverclockCatalog.GetVisualTierForLevel(level) - (int)WeaponVisualTier.Tier1_Junk90s;
+            if (level == MaxWeaponLevel) steps++;
+            return 8 * steps;
+        }
+
+        private static void AnnounceEvolution(WeaponType weapon, int bonusPercent)
+        {
+            string template = weapon switch
+            {
+                WeaponType.CaptureNet => LocalizationDB.T("Сачок: +{0}% к дальности взмаха.", "Net swing reach: +{0}%.", "捕网挥动距离：+{0}%。"),
+                WeaponType.Belt => LocalizationDB.T("Ремень: +{0} п. п. к шансу критического удара.", "Belt crit chance: +{0} percentage points.", "皮带暴击率：提高 {0} 个百分点。"),
+                WeaponType.SolderingIron => LocalizationDB.T("Паяльник: на {0}% меньше нагрева при контакте.", "Soldering iron: {0}% less heat buildup during contact.", "电烙铁接触时的热量积累减少 {0}%。"),
+                WeaponType.MicroUzi => LocalizationDB.T("Микро-Узи: отдача снижена на {0}%.", "Micro Uzi recoil: −{0}%.", "微型乌兹后坐力降低 {0}%。"),
+                WeaponType.SawedOff => LocalizationDB.T("Обрез: перезарядка на {0}% короче.", "Sawed-off reload time: −{0}%.", "短管霰弹枪装填时间缩短 {0}%。"),
+                _ => null
+            };
+            if (template != null)
+                GameStateManager.Instance?.QueueBanner(string.Format(template, bonusPercent));
         }
 
         // ==================== MOD FORKS (LV 4 & LV 8) ====================
@@ -598,6 +624,26 @@ namespace HowToVibeCoder.Progression
             var combined = WeaponStatModifiers.Identity;
             combined.DamageMultiplier = levelDmgMult;
             combined.FireRateMultiplier = levelRateMult;
+            float evolutionBonus = GetEvolutionBonusPercent(level) * 0.01f;
+            float meleeCritBonus = 0f;
+            switch (weapon)
+            {
+                case WeaponType.CaptureNet:
+                    combined.RadiusOrRangeMultiplier += evolutionBonus;
+                    break;
+                case WeaponType.Belt:
+                    meleeCritBonus = evolutionBonus;
+                    break;
+                case WeaponType.SolderingIron:
+                    combined.OverheatRateMultiplier -= evolutionBonus;
+                    break;
+                case WeaponType.MicroUzi:
+                    combined.RecoilMultiplier -= evolutionBonus;
+                    break;
+                case WeaponType.SawedOff:
+                    combined.ReloadTimeMultiplier -= evolutionBonus;
+                    break;
+            }
 
             string equippedOcId = string.Empty;
             if (_weapons.TryGetValue(weapon, out var entry))
@@ -619,7 +665,6 @@ namespace HowToVibeCoder.Progression
             // Apply badge & consumable bonuses relevant to weapon handling
             float reloadSpeedBonus = 0f;
             float bossSbDmgBonus = 0f;
-            float meleeCritBonus = 0f;
             float solderOverheatDelta = 0f;
             bool firstShotSwapBonus = false;
 

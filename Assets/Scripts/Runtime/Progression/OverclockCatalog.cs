@@ -161,9 +161,9 @@ namespace HowToVibeCoder.Progression
 
         public string LocalizedTierLabel => Tier switch
         {
-            OverclockTier.Clean => LocalizationDB.T("Чистый OC", "Clean OC"),
-            OverclockTier.Balanced => LocalizationDB.T("Сбалансированный OC", "Balanced OC"),
-            OverclockTier.Unstable => LocalizationDB.T("Нестабильный OC", "Unstable OC"),
+            OverclockTier.Clean => LocalizationDB.T("Чистый разгон", "Clean overclock", "纯净超频"),
+            OverclockTier.Balanced => LocalizationDB.T("Сбалансированный разгон", "Balanced overclock", "均衡超频"),
+            OverclockTier.Unstable => LocalizationDB.T("Нестабильный разгон", "Unstable overclock", "不稳定超频"),
             _ => Tier.ToString()
         };
 
