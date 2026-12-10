@@ -55,6 +55,46 @@ namespace HowToVibeCoder.Editor
             }
         }
 
+        static void RefineKitchenPendantCones(Transform overhaul)
+        {
+            var kitchen = overhaul.Find("Zone_01_KitchenCoffeePoint");
+            if (!kitchen) return;
+
+            foreach (Transform pendant in kitchen)
+            {
+                if (!pendant.name.StartsWith("Kitchen_Pendant_", System.StringComparison.Ordinal)) continue;
+                var bulb = pendant.Find("BulbGlow");
+                if (!bulb) continue;
+
+                // A Unity cylinder extends one local unit below its centre. Emit just below the opal.
+                var spot = FixtureSpot(pendant, "PendantCounterPool", bulb.TransformPoint(0, -1.08f, 0), -bulb.up);
+                spot.color = new Color32(255, 213, 165, 255);
+                // At the counter the 40-degree cores stay separate; the 64-degree edges overlap.
+                spot.spotAngle = 64f;
+                spot.innerSpotAngle = 40f;
+                spot.range = 2.45f;
+                spot.intensity = 3.2f;
+            }
+        }
+
+        static Light FixtureSpot(Transform fixture, string name, Vector3 source, Vector3 direction)
+        {
+            var pool = fixture.Find(name);
+            if (!pool)
+            {
+                pool = new GameObject(name).transform;
+                pool.SetParent(fixture, false);
+            }
+            pool.SetPositionAndRotation(source, Quaternion.FromToRotation(Vector3.forward, direction));
+            if (!pool.TryGetComponent<Light>(out var spot)) spot = pool.gameObject.AddComponent<Light>();
+            spot.type = LightType.Spot;
+            spot.lightmapBakeType = LightmapBakeType.Realtime;
+            spot.shadows = LightShadows.None;
+            // The GI pass disables existing local lights before saving. Restore only this fixture's pool.
+            pool.gameObject.SetActive(true);
+            return spot;
+        }
+
         static Transform NearestCeilingStrip(Vector3 target)
         {
             Transform nearest=null;
