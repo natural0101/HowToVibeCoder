@@ -37,6 +37,7 @@ namespace HowToVibeCoder.Editor
             public string fixture = "Employees Subdued=true after Start, in place with colliders enabled, to isolate navigation from combat. Live hopping frogs. No quest/boss completion fixture.";
             public int passed, exceptions, frames, replans;
             public float meters;
+            public bool kitchenVisualsVerified;
             public List<Stop> stops = new();
             public List<string> errors = new();
             public List<string> replanReasons = new();
@@ -260,6 +261,24 @@ namespace HowToVibeCoder.Editor
                 Assert(selected, "Cannot select interactable from reachable floor: " + name);
             });
         }
+        static void CheckKitchenVisuals()
+        {
+            const string kitchenPath = "/Floor2_ArchitecturalOverhaul/Zone_01_KitchenCoffeePoint/F2_KitchenVisuals";
+            var kitchen = GameObject.Find(kitchenPath);
+            Assert(kitchen, "Missing or inactive kitchen visual pass: " + kitchenPath);
+            ArchOverhaulQA.RequireVisibleMesh(kitchen.transform, "Island microwave/Steel body, chamber and controls");
+            ArchOverhaulQA.RequireVisibleMesh(kitchen.transform, "Island microwave/Smoked door window");
+
+            void CheckPanels(string run, int count)
+            {
+                for (int door = 1; door <= count; door++)
+                    ArchOverhaulQA.RequireVisibleMesh(kitchen.transform, $"{run} shaker doors/Door {door}");
+            }
+            CheckPanels("Upper", 10);
+            CheckPanels("North", 10);
+            CheckPanels("East", 9);
+            report.kitchenVisualsVerified = true;
+        }
         static void CampaignRoute()
         {
             Assert(D && G.CurrentFloor == 2, "Floor 2 director missing");
@@ -309,6 +328,7 @@ namespace HowToVibeCoder.Editor
             try
             {
                 EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
+                CheckKitchenVisuals();
                 using (loop = new BatchPlayModeLoop())
                 {
                     UnityEngine.Random.InitState(20261130); loop.Enter();

@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace HowToVibeCoder.Editor
 {
-    /// <summary>Floor 2 gameplay/save subsystem regression. Does not certify visual art or navigation.</summary>
+    /// <summary>Checks authored restroom fixtures and Floor 2 gameplay/save regressions; does not certify rendering or navigation.</summary>
     public static class Floor2RegressionValidator
     {
         [Serializable] private sealed class Report { public string utc, status = "RUNNING", failure; public int passed, exceptions; public List<string> checks = new(), errors = new(); }
@@ -25,7 +25,8 @@ namespace HowToVibeCoder.Editor
         private static Floor2Director D => Floor2Director.Instance;
         private static HRDirectorBoss B => D.Boss;
         private static void Frames(int count) { for (int i = 0; i < count; i++) DepartmentRegressionFixture.Frame(loop); }
-        private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); report.checks.Add(message); report.passed++; }
+        private static void Passed(string message) { report.checks.Add(message); report.passed++; }
+        private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); Passed(message); }
         private static DamageInfo Hit(float amount) => new DamageInfo { Amount = amount, Kind = DamageKind.SolderingIron, EgoBreakMultiplier = 1.8f, HitPoint = Vector3.up, HitDirection = Vector3.forward, Instigator = P.gameObject };
         private static Floor2Employee Employee(Floor2EmployeeRole role) => Object.FindObjectsByType<Floor2Employee>(FindObjectsSortMode.None).First(n => n.Role == role);
         private static Floor2InteractableStation Station(Floor2StationKind kind) => Object.FindObjectsByType<Floor2InteractableStation>(FindObjectsSortMode.None).First(s => s.Kind == kind);
@@ -35,6 +36,63 @@ namespace HowToVibeCoder.Editor
         {
             Check(GameSaveSystem.SaveNow(), "Atomic save succeeds"); int previous = G.GetInstanceID();
             Check(GameSaveSystem.LoadNow(), "Save accepted for load"); Frames(6); Check(G.GetInstanceID() != previous, "Load recreates Floor 2 scene");
+        }
+        private static void CheckRestroomFixtures()
+        {
+            const string zonePath = "/Floor2_ArchitecturalOverhaul/Zone_02_RestroomWC";
+            var zone = GameObject.Find(zonePath);
+            Check(zone, "Restroom is active at " + zonePath);
+            Transform Part(string path) => ArchOverhaulQA.RequireVisibleMesh(zone.transform, path);
+
+            for (int stall = 0; stall < 3; stall++)
+            {
+                string bowlPath = $"WC_ToiletBowl_{stall}";
+                var bowl = Part(bowlPath);
+                Check(bowl.GetComponent<MeshFilter>().sharedMesh.name == "WC rolled rim and washdown basin",
+                    $"{bowlPath} uses the sculpted washdown basin");
+                Part($"WC_ToiletBase_{stall}");
+                Part($"WC_ToiletTank_{stall}");
+                Part($"{bowlPath}/WC_ToiletWater_{stall}");
+                Part($"WC_StallFinish/ServiceShroud_{stall}");
+                Part($"WC_StallFinish/SeatRing_{stall}");
+                Part($"WC_StallFinish/OpenLid_{stall}");
+                Part($"WC_StallFinish/CisternCap_{stall}");
+                Part($"WC_FlushButton_{stall}/FullFlush");
+                Part($"WC_FlushButton_{stall}/HalfFlush");
+                Passed($"Stall {stall}: sculpted toilet, water and dual-flush fittings are present");
+
+                string pivot = $"WC_StallDoorPivot_{stall}";
+                var door = Part($"{pivot}/WC_StallDoor_{stall}");
+                Check(door.TryGetComponent<Floor2StallDoor>(out var swing) && swing.isActiveAndEnabled,
+                    $"Stall {stall}: door has an active swing component");
+                string hardware = pivot + "/WC_DoorHardware";
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Part($"{hardware}/HandleRose_{side}");
+                    Part($"{hardware}/ReturnLever_{side}");
+                    Part($"{hardware}/DeadboltRose_{side}");
+                }
+                Part(hardware + "/ThumbTurnPaddle");
+                Part(hardware + "/VacantWindow");
+                const string leafPrefix = "HingeLeaf_";
+                // Heights in baked names may use decimal commas. Match moving and fixed halves by the baked suffix.
+                var heights = zone.transform.Find(hardware).Cast<Transform>()
+                    .Where(part => part.name.StartsWith(leafPrefix, StringComparison.Ordinal))
+                    .Select(part => part.name.Substring(leafPrefix.Length)).Distinct().ToArray();
+                Check(heights.Length == 2, $"Stall {stall}: door has two separate hinge mounts");
+                foreach (string height in heights)
+                {
+                    Part($"{hardware}/{leafPrefix}{height}");
+                    Part($"{hardware}/HingeKnuckle_{height}_-1");
+                    Part($"{hardware}/HingeKnuckle_{height}_1");
+                    Part($"WC_StallFinish/FixedKnuckle_{stall}_{height}");
+                    Part($"WC_StallFinish/HingeJambLeaf_{stall}_{height}");
+                }
+                Passed($"Stall {stall}: levers, lock and moving hinges follow the door pivot; fixed hinges remain on the jamb");
+            }
+
+            ArchOverhaulQA.ValidateFloor2Mirrors(zone.transform);
+            Passed("Both restroom mirrors have active planar reflections");
         }
         public static async void Run()
         {
@@ -47,7 +105,8 @@ namespace HowToVibeCoder.Editor
             Application.logMessageReceived += OnLog;
             try
             {
-                EditorSceneManager.OpenScene("Assets/Scenes/Floor2_HR.unity");
+                EditorSceneManager.OpenScene(Floor2SceneBuilder.ScenePath);
+                CheckRestroomFixtures();
                 using (loop = new BatchPlayModeLoop())
                 {
                     loop.Enter(); Frames(6);

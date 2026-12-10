@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using HowToVibeCoder.Floor2;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -7,6 +8,39 @@ namespace HowToVibeCoder.Editor
 {
     public static class ArchOverhaulQA
     {
+        internal static Transform RequireVisibleMesh(Transform parent, string path)
+        {
+            var part = parent.Find(path);
+            string location = $"{parent.name}/{path}";
+            if (!part || !part.gameObject.activeInHierarchy)
+                throw new System.InvalidOperationException($"Missing or inactive fixture: {location}");
+            if (!part.TryGetComponent<MeshRenderer>(out var renderer) || !renderer.enabled ||
+                renderer.forceRenderingOff || !renderer.sharedMaterial)
+                throw new System.InvalidOperationException($"Fixture has no visible renderer and material: {location}");
+            var mesh = part.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+            if (!mesh || mesh.vertexCount == 0 || mesh.subMeshCount == 0 || mesh.GetIndexCount(0) == 0)
+                throw new System.InvalidOperationException($"Fixture has no drawable mesh: {location}");
+            return part;
+        }
+
+        internal static void ValidateFloor2Mirrors(Transform restroom)
+        {
+            // The baker formats the coordinate suffix using the editor's locale.
+            var panes = restroom.Cast<Transform>()
+                .Where(child => child.name.StartsWith("WC_MirrorGlass_", System.StringComparison.Ordinal)).ToArray();
+            if (panes.Length != 2 || panes[0].name == panes[1].name)
+                throw new System.InvalidOperationException($"Expected two distinct mirror panes under {restroom.name}, found: " +
+                    string.Join(", ", panes.Select(pane => pane.name)));
+
+            foreach (var pane in panes)
+            {
+                var glass = RequireVisibleMesh(restroom, pane.name);
+                if (!glass.TryGetComponent<PlanarMirrorReflection>(out var reflection) ||
+                    !reflection.isActiveAndEnabled || !reflection.HasTemplateMaterial)
+                    throw new System.InvalidOperationException($"{restroom.name}/{pane.name} needs an active planar reflection with a template material.");
+            }
+        }
+
         public static void Rebuild()
         {
             BatchPlayModeLoop.MuteAudio();
