@@ -26,7 +26,7 @@ namespace HowToVibeCoder.Floor4
         public string Hint => Phase == 1 ? LocalizationDB.T("ЧЕТЫРЕ КАМЕРЫ ДЕРЖАТ ЩИТ. ПОДНИМИСЬ НА БАЛКОН И РАЗБЕЙ ИХ!", "FOUR CAMERAS HOLD THE SHIELD. USE THE BALCONY AND DESTROY THEM!")
             : _landing > 0 ? LocalizationDB.T("КАМЕРЫ ОСЛЕПЛИ. ХРАНИТЕЛЬ СПУСКАЕТСЯ!", "CAMERAS BLINDED. THE WARDEN IS DESCENDING!")
             : Phase == 3 ? LocalizationDB.T("ПРОТОКОЛ ЛИКВИДАЦИИ! УКЛОНИСЬ ОТ РЫВКА И БЕЙ В ПАУЗЕ!", "PURGE PROTOCOL! DODGE THE CHARGE AND STRIKE DURING RECOVERY!")
-            : LocalizationDB.T("ЩИТ СНЯТ. ПЕРЕПРЫГНИ УДАР И АТАКУЙ ХРАНИТЕЛЯ!", "SHIELD DOWN. JUMP THE SLAM AND ATTACK THE WARDEN!");
+            : LocalizationDB.T("ЩИТ СНЯТ. ПЕРЕПРЫГИВАЙ КРУГ, УХОДИ В СТОРОНУ ОТ РЫВКА!", "SHIELD DOWN. JUMP THE RING, SIDESTEP THE CHARGE!", "护盾已破。跳过冲击环，向侧面躲开冲锋！");
         private readonly float[] _droneHealth = new float[4];
         private readonly NDAWardenDrone[] _drones = new NDAWardenDrone[4];
         private Vector3 _home, _ground, _upper, _lockedAim, _landingFrom, _chargeDirection;
@@ -36,6 +36,8 @@ namespace HowToVibeCoder.Floor4
         private int _attackIndex, _droneCursor;
         private readonly AttackWindupCue _cue = new();
         private readonly AttackWindupCue _cameraLock = new();
+        private readonly AttackWindupCue _dashLeftRail = new();
+        private readonly AttackWindupCue _dashRightRail = new();
         private readonly LineRenderer[] _droneShimmers = new LineRenderer[4];
         private LineRenderer _recoveryShimmer;
         private GameObject _attackWarning;
@@ -158,7 +160,8 @@ namespace HowToVibeCoder.Floor4
             if ((_attack -= dt) > 0) return;
             int phase = Phase;
             _lockedAim = player.transform.position;
-            _lockedCharge = phase == 3 && _attackIndex % 2 == 0 && delta.sqrMagnitude > .01f;
+            bool chargeTurn = (phase == 2 && _attackIndex % 3 == 2) || (phase == 3 && _attackIndex % 2 == 0);
+            _lockedCharge = chargeTurn && delta.sqrMagnitude > .01f;
             _lockedDrone = phase == 1 ? NextFiringDrone() : -1;
             if (phase == 1 && _lockedDrone < 0) return; // All surviving cameras are temporarily disabled.
             _windup = _windupDuration = phase == 1 ? VolleyWindup : _lockedCharge ? ChargeWindup : SlamWindup;
@@ -187,7 +190,7 @@ namespace HowToVibeCoder.Floor4
                     vulnerable && CanFireDrone(i), .55f, -.06f, _elapsed * 1.25f + i * .24f);
             SetWeakpointShimmer(ref _recoveryShimmer, transform, vulnerable && Grounded && _recovery > 0f,
                 .76f, 1.55f, _elapsed * 2f);
-            if (!Active || Defeated || _windup <= 0f) { _cue.Hide(); _cameraLock.Hide(); return; }
+            if (!Active || Defeated || _windup <= 0f) { HideWindupCues(); return; }
             float progress = 1f - _windup / _windupDuration;
             if (Phase == 1)
             {
@@ -203,11 +206,17 @@ namespace HowToVibeCoder.Floor4
             {
                 Vector3 start = transform.position + Vector3.up * .09f;
                 Vector3 travel = _chargeDirection * (ChargeSpeed * ChargeSeconds);
-                _cue.Aim(transform, start, start + travel, progress);
-                // Sweep across the locked path, reaching the far end as the dash releases.
-                Vector3 front = start + travel * progress;
                 Vector3 halfWidth = Vector3.Cross(Vector3.up, _chargeDirection) * ChargeHitRadius;
-                _cameraLock.Aim(transform, front - halfWidth, front + halfWidth, progress);
+                _dashLeftRail.Aim(transform, start - halfWidth, start + travel - halfWidth, progress);
+                _dashRightRail.Aim(transform, start + halfWidth, start + travel + halfWidth, progress);
+
+                // The arrow advances down the locked lane, then holds bright at the tip before release.
+                Vector3 arrowDepth = _chargeDirection * .85f;
+                float sweep = Mathf.SmoothStep(0f, 1f, progress / .8f);
+                Vector3 tip = start + Vector3.Lerp(arrowDepth, travel, sweep);
+                float lockGlow = Mathf.InverseLerp(.6f, .8f, progress);
+                _cue.Aim(transform, tip - arrowDepth - halfWidth, tip, lockGlow);
+                _cameraLock.Aim(transform, tip, tip - arrowDepth + halfWidth, lockGlow);
             }
             else
             {
@@ -284,13 +293,19 @@ namespace HowToVibeCoder.Floor4
             if (VisualRoot)
                 VisualRoot.localRotation = _visualRestRotation * Quaternion.Euler(10f * Mathf.Clamp01(seconds / .35f), 0f, 0f);
         }
+        private void HideWindupCues()
+        {
+            _cue.Hide();
+            _cameraLock.Hide();
+            _dashLeftRail.Hide();
+            _dashRightRail.Hide();
+        }
         private void CancelWindup()
         {
             _windup = 0;
             _lockedDrone = -1;
             _lockedCharge = false;
-            _cue.Hide();
-            _cameraLock.Hide();
+            HideWindupCues();
             if (_attackWarning) Destroy(_attackWarning);
         }
         private static float GetBossDamageMultiplier()
@@ -336,6 +351,7 @@ namespace HowToVibeCoder.Floor4
             CancelWindup();
             _landingFrom = transform.position;
             _landing = 2f;
+            _attackIndex = 0;
             _attack = .7f;
         }
         public bool ApplyDamage(DamageInfo info)
@@ -356,7 +372,7 @@ namespace HowToVibeCoder.Floor4
             }
             else if (previousPhase == 2 && Phase == 3)
             {
-                // Don't release a slam from the old protocol under a charge warning.
+                // Cancel an unspent warning; a charge already underway keeps its locked course and recovery.
                 CancelWindup();
                 _attackIndex = 0;
                 _attack = 1.5f;
