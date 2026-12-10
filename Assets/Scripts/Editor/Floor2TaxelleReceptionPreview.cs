@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HowToVibeCoder.Floor2;
@@ -22,8 +21,9 @@ namespace HowToVibeCoder.Editor
         public static string Preview(string chairAssetPath = null)
         {
             var scene = SceneManager.GetActiveScene();
-            if (Application.isPlaying || scene.name != "Floor2_HR") throw new InvalidOperationException("Load Floor2_HR outside Play first.");
-            if (GameObject.Find(RootName)) throw new InvalidOperationException("A Taxelle preview already exists. Undo that operation before another preview.");
+            if (Application.isPlaying || scene.path != Floor2SceneBuilder.ScenePath) throw new InvalidOperationException("Load Floor2_HR outside Play first.");
+            if (Application.isBatchMode) AudioListener.volume = 0f;
+            if (scene.GetRootGameObjects().Any(go => go.name == RootName)) throw new InvalidOperationException("A Taxelle preview already exists. Undo that operation before another preview.");
             foreach (string id in Required)
                 if (!AssetDatabase.LoadAssetAtPath<GameObject>(Assets+id+".glb")) throw new FileNotFoundException(Assets+id+".glb");
             GameObject chair = string.IsNullOrEmpty(chairAssetPath) ? null : AssetDatabase.LoadAssetAtPath<GameObject>(chairAssetPath);
@@ -61,16 +61,18 @@ namespace HowToVibeCoder.Editor
                     var anchor=new GameObject(p.x < -7.3f ? "TaxelleChair_Left" : "TaxelleChair_Right");Undo.RegisterCreatedObjectUndo(anchor,"Create chair anchor");anchor.transform.SetParent(root.transform,false);anchor.transform.position=p;
                     anchor.transform.rotation=Quaternion.Euler(0,p.x < -7.3f ? 12 : -12,0);
                     if (!chair) continue; // An explicit empty anchor, never a placeholder cube/old sofa.
-                    var go=(GameObject)PrefabUtility.InstantiatePrefab(chair,scene);Undo.RegisterCreatedObjectUndo(go,"Place reference chair");go.transform.SetParent(anchor.transform,false);
-                    var b=BoundsOf(go); if (b.size.y<.65f || b.size.y>1.15f) throw new InvalidOperationException("Chair must be authored at human scale; do not silently rescale it.");
-                    go.transform.position+=Vector3.up*(.020f-b.min.y);b=BoundsOf(go);
-                    if (b.size.x>.95f || b.size.z>.95f) throw new InvalidOperationException("Chair exceeds reserved footprint.");
-                    var c=Undo.AddComponent<BoxCollider>(anchor);c.center=new Vector3(0,b.size.y*.5f+.02f,0);c.size=new Vector3(.74f,b.size.y,.77f);
+                    var go = Place(chair, anchor.transform);
+                    var renderers = go.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
+                    var bounds = Floor2CloudChairBuilder.ChairBoundsInAnchor(renderers, anchor.transform);
+                    var lift = Vector3.up * (.02f - bounds.min.y);
+                    go.transform.localPosition += lift;
+                    Solid(anchor, bounds.size, bounds.center + lift);
                 }
                 foreach(var pair in before)
                     if (!pair.Key || pair.Key.transform.position!=pair.Value.Item1 || pair.Key.Kind!=pair.Value.Item2 || pair.Key.StationId!=pair.Value.Item3)
                         throw new InvalidOperationException("A quest station changed during preview.");
                 if(alisa.transform.position!=alisaPosition) throw new InvalidOperationException("Alisa moved during preview.");
+                FramePreview(root);
                 Undo.CollapseUndoOperations(undo);
                 return chair ? "Taxelle reception staged in loaded scene; all quest stations and Alisa preserved; scene NOT saved." : "Architecture-only preview staged; chair anchors EMPTY pending authored model; scene NOT saved.";
             }
@@ -84,11 +86,53 @@ namespace HowToVibeCoder.Editor
         static void HideRenderers(GameObject go)
         { foreach(var r in go.GetComponentsInChildren<Renderer>(true)){Undo.RecordObject(r,"Replace legacy reception visual");r.enabled=false;} }
         static GameObject Model(string id,Vector3 p,float yaw,Transform root)
-        { var go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Assets+id+".glb"),root.gameObject.scene);Undo.RegisterCreatedObjectUndo(go,"Place reception CAD");go.name=id;go.transform.SetParent(root,false);go.transform.SetPositionAndRotation(p,Quaternion.Euler(0,yaw,0));return go; }
+        {
+            var go = Place(AssetDatabase.LoadAssetAtPath<GameObject>(Assets+id+".glb"), root);
+            go.name = id;
+            go.transform.SetPositionAndRotation(p, Quaternion.Euler(0,yaw,0));
+            return go;
+        }
+        static GameObject Place(GameObject prefab, Transform parent)
+        {
+            var go = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+            if (!go) throw new InvalidOperationException("Cannot place reception prefab: " + prefab.name);
+            Undo.RegisterCreatedObjectUndo(go, "Place reception model");
+            if (!go.activeInHierarchy || !go.GetComponentsInChildren<Renderer>().Any(r => r.enabled))
+                throw new InvalidOperationException("Reception model has no visible renderer: " + prefab.name);
+            return go;
+        }
         static void Solid(GameObject go,Vector3 size,Vector3 center)
         { var c=Undo.AddComponent<BoxCollider>(go);c.size=size;c.center=center; }
-        static Bounds BoundsOf(GameObject go)
-        { var rs=go.GetComponentsInChildren<Renderer>();if(rs.Length==0)throw new InvalidOperationException("Missing chair renderer");var b=rs[0].bounds;foreach(var r in rs.Skip(1))b.Encapsulate(r.bounds);return b; }
+        // The saved floor already contains the preview. Inspect it without staging another copy.
+        [MenuItem("HowToVibeCoder/Frame Floor 2 Reception Preview")]
+        static void FrameExistingPreview()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (Application.isPlaying || scene.path != Floor2SceneBuilder.ScenePath) return;
+            var root = scene.GetRootGameObjects().SingleOrDefault(go => go.name == RootName);
+            if (root && root.activeInHierarchy) FramePreview(root);
+        }
+
+        static void FramePreview(GameObject root)
+        {
+            var view = Application.isBatchMode ? null : SceneView.lastActiveSceneView;
+            if (!view) return;
+            var bounds = new Bounds();
+            bool found = false;
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.enabled) continue;
+                var part = renderer.bounds;
+                if (!float.IsFinite(part.min.sqrMagnitude) || !float.IsFinite(part.max.sqrMagnitude))
+                    throw new InvalidOperationException("Invalid reception bounds: " + renderer.name);
+                if (part.size == Vector3.zero) continue;
+                if (found) bounds.Encapsulate(part);
+                else bounds = part;
+                found = true;
+            }
+            if (!found) throw new InvalidOperationException("Reception preview has no visible geometry to frame.");
+            view.Frame(bounds, true);
+        }
     }
 }
 #endif

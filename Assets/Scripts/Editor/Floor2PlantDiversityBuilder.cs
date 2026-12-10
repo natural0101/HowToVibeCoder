@@ -15,34 +15,56 @@ namespace HowToVibeCoder.Editor
         const string ChildName="DistinctOfficePlant";
         public static string Build()
         {
-            if(Application.isPlaying || (!string.IsNullOrEmpty(SceneManager.GetActiveScene().path) && SceneManager.GetActiveScene().name!="Floor2_HR"))
+            var scene=SceneManager.GetActiveScene();
+            bool isFloor2=string.IsNullOrEmpty(scene.path)
+                ? scene.GetRootGameObjects().Any(g=>g.name=="Floor2_HR_Architecture")
+                : scene.path==Floor2SceneBuilder.ScenePath;
+            if(Application.isPlaying || !isFloor2)
                 throw new InvalidOperationException("Requires Floor2 edit scene");
+            if (Application.isBatchMode) AudioListener.volume = 0f;
             var plants=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
-                .Where(t=>t.name=="prop_ficus_tree").OrderBy(t=>t.position.z).ThenBy(t=>t.position.x).ToArray();
+                .Where(t=>t.gameObject.scene==scene && t.name=="prop_ficus_tree").OrderBy(t=>t.position.z).ThenBy(t=>t.position.x).ToArray();
             if(plants.Length!=12)throw new InvalidOperationException("Expected exactly twelve authored Floor2 floor plants");
+            const string desktopName="F2_DesktopPlants";
+            var prior=scene.GetRootGameObjects().SingleOrDefault(g=>g.name==desktopName);
+            var root=new GameObject(desktopName).transform;
+            var replacements=new GameObject[plants.Length];
+            var originals=new Renderer[plants.Length][];
+            try
+            {
+                // Stage every LOD before removing an existing plant or hiding its source renderers.
+                for(int i=0;i<plants.Length;i++)
+                {
+                    var plant=plants[i];
+                    var old=plant.Find(ChildName);
+                    originals[i]=plant.GetComponentsInChildren<Renderer>(true)
+                        .Where(r=>!old || !r.transform.IsChildOf(old)).ToArray();
+                    var bounds=PlantBounds(originals[i],plant.name);
+                    if(i%3==0)continue; // Retain four existing mature trees.
+                    string species=i%3==1?"calathea_orbifolia_01":"pachira_aquatica_01";
+                    var foot=new Vector3(plant.position.x,bounds.min.y,plant.position.z);
+                    replacements[i]=Plant(root,species,foot,i%3==1?1.05f:1.65f,(i*67)%360);
+                }
+                foreach(var p in new[]{new Vector3(-10.2f,1.025f,4.76f),new Vector3(10.65f,1.025f,2.76f)})
+                    Plant(root,"potted_plant_04",p,.23f,p.x<0?35:210);
+            }
+            catch { Object.DestroyImmediate(root.gameObject);throw; }
             for(int i=0;i<plants.Length;i++)
             {
-                var plant=plants[i];var old=plant.Find(ChildName);
+                var old=plants[i].Find(ChildName);
                 if(old)Object.DestroyImmediate(old.gameObject);
-                var originals=plant.GetComponentsInChildren<Renderer>(true);
-                foreach(var r in originals)r.enabled=true;
-                var b=originals[0].bounds;foreach(var r in originals.Skip(1))b.Encapsulate(r.bounds);
-                if(i%3==0)continue; // Retain a few existing mature trees, not a row of twelve clones.
-                string species=i%3==1?"calathea_orbifolia_01":"pachira_aquatica_01";
-                var child=Plant(species,new Vector3(plant.position.x,b.min.y,plant.position.z),i%3==1?1.05f:1.65f,(i*67)%360);
-                child.transform.SetParent(plant,true);child.name=ChildName;
-                foreach(var r in originals)r.enabled=false;
+                var child=replacements[i];
+                if(child){child.transform.SetParent(plants[i],true);child.name=ChildName;}
+                foreach(var r in originals[i])r.enabled=!child;
             }
-            const string desktopName="F2_DesktopPlants";
-            var prior=GameObject.Find(desktopName);if(prior)Object.DestroyImmediate(prior);
-            var root=new GameObject(desktopName).transform;
-            foreach(var p in new[]{new Vector3(-10.2f,1.025f,4.76f),new Vector3(10.65f,1.025f,2.76f)})
-                Plant("potted_plant_04",p,.23f,p.x<0?35:210).transform.SetParent(root,true);
+            if(prior)Object.DestroyImmediate(prior);
             return "Four ficus, four calathea, four pachira and two desktop haworthia; three LOD levels per new plant";
         }
-        static GameObject Plant(string species,Vector3 position,float height,float yaw)
+        static GameObject Plant(Transform staging,string species,Vector3 position,float height,float yaw)
         {
-            var go=new GameObject(species);go.transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));
+            var go=new GameObject(species);
+            go.transform.SetParent(staging,false);
+            go.transform.SetPositionAndRotation(position,Quaternion.Euler(0,yaw,0));
             var levels=new LOD[3];Bounds bounds=default;
             var materials=new Dictionary<string,Material>(StringComparer.Ordinal);
             for(int level=0;level<3;level++)
@@ -50,11 +72,16 @@ namespace HowToVibeCoder.Editor
                 string path="Assets/Models/OfficePlants/"+species+"_LOD"+level+".glb";
                 var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if(!prefab)throw new FileNotFoundException(path);
-                var mesh=(GameObject)PrefabUtility.InstantiatePrefab(prefab);mesh.transform.SetParent(go.transform,false);
+                var mesh=(GameObject)PrefabUtility.InstantiatePrefab(prefab,staging.gameObject.scene);
+                if(!mesh)throw new InvalidOperationException("Could not instantiate "+path);
+                mesh.transform.SetParent(go.transform,false);
                 var rs=mesh.GetComponentsInChildren<Renderer>();
+                var levelBounds=PlantBounds(rs,path);
+                if(rs.Any(r=>r.sharedMaterials.Length==0 || r.sharedMaterials.Any(m=>!m)))
+                    throw new InvalidOperationException("Missing plant material: "+path);
                 if(level==0)
                 {
-                    bounds=rs[0].bounds;foreach(var r in rs.Skip(1))bounds.Encapsulate(r.bounds);
+                    bounds=levelBounds;
                     foreach(var material in rs.SelectMany(r=>r.sharedMaterials).Distinct())
                         materials.Add(material.name,material);
                 }
@@ -64,11 +91,43 @@ namespace HowToVibeCoder.Editor
                 levels[level]=new LOD(new[]{.16f,.065f,.012f}[level],rs);
             }
             go.transform.localScale=Vector3.one*(height/bounds.size.y);
-            var rs0=levels[0].renderers;bounds=rs0[0].bounds;foreach(var r in rs0.Skip(1))bounds.Encapsulate(r.bounds);
+            bounds=PlantBounds(levels[0].renderers,species);
             go.transform.position+=Vector3.up*(position.y-bounds.min.y);
             var group=go.AddComponent<LODGroup>();group.SetLODs(levels);group.RecalculateBounds();
             return go;
         }
+
+        static Bounds PlantBounds(Renderer[] renderers,string source)
+        {
+            if(renderers.Length==0)throw new InvalidOperationException("Missing plant geometry: "+source);
+            // A previous build may have disabled the originals. Measure without re-enabling them.
+            var worldMin = Vector3.positiveInfinity;
+            var worldMax = Vector3.negativeInfinity;
+            foreach (var renderer in renderers)
+            {
+                var local = renderer.localBounds;
+                var min = local.min;
+                var max = local.max;
+                var toWorld = renderer.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3((i & 1) == 0 ? min.x : max.x,
+                        (i & 2) == 0 ? min.y : max.y,
+                        (i & 4) == 0 ? min.z : max.z);
+                    var world = toWorld.MultiplyPoint3x4(corner);
+                    if (!Finite(world)) throw new InvalidOperationException("Invalid plant bounds: " + source);
+                    worldMin = Vector3.Min(worldMin, world);
+                    worldMax = Vector3.Max(worldMax, world);
+                }
+            }
+            var bounds = new Bounds();
+            bounds.SetMinMax(worldMin, worldMax);
+            if(!float.IsFinite(bounds.size.y) || bounds.size.y<.0001f)
+                throw new InvalidOperationException("Unusable plant height: "+source);
+            return bounds;
+        }
+
+        static bool Finite(Vector3 v)=>float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
     }
 }
 #endif
