@@ -79,8 +79,11 @@ namespace HowToVibeCoder.Entities
         private float _raidCooldown;
         private const float RaidCooldownSeconds = 65f;
         private const float FieldSupportSeconds = 45f;
-        private const float BreachWarningSeconds = .8f;
+        private const float PatrolWarningSeconds = 1.4f, EscalatedWarningSeconds = 2f;
+        private const float BreachLockSeconds = .38f;
         private float _breachElapsed;
+        private float _lastBreachBeat = -1f, _nextBreachAttempt;
+        private bool _escalatedBreach;
         private int _breachEntrances = -1;
         private float _guruSpawnRetry;
         private readonly AttackWindupCue _serviceWarning = new();
@@ -216,11 +219,14 @@ namespace HowToVibeCoder.Entities
             Transform service = serviceWelded ? null : ServiceDoor;
             if (westWelded) west = null;
             int entrances = (service ? 1 : 0) | (west ? 2 : 0);
-            if (_breachEntrances != entrances)
+            int count = !defenseDue && state.SecurityLevel >= 75 ? 3 : 2;
+            bool escalated = count > 2 || (defenseDue && DefenseWaves == 1);
+            if (_breachEntrances != entrances || (entrances != 0 && _escalatedBreach != escalated))
             {
                 // A newly available door must show its own full warning before anyone exits.
                 ResetBreachWarning();
                 _breachEntrances = entrances;
+                _escalatedBreach = escalated;
                 if (entrances == 0 && (westWelded || serviceWelded))
                     state.RequestBanner(LocalizationDB.T(
                         "Пайка шлюза: дверь СБ заварена — рейд задержан!",
@@ -231,22 +237,35 @@ namespace HowToVibeCoder.Entities
                 _breachElapsed += dt;
             }
             if (entrances == 0) return;
-            if (_breachElapsed < BreachWarningSeconds)
+            float duration = escalated ? EscalatedWarningSeconds : PatrolWarningSeconds;
+            float lockTime = duration - BreachLockSeconds;
+            bool locked = _breachElapsed >= lockTime;
+            float beat = locked ? lockTime : 0f;
+            if (!locked && escalated && _breachElapsed >= 1f) beat = 1f;
+            bool newBeat = beat != _lastBreachBeat;
+            _lastBreachBeat = beat;
+
+            float progress = Mathf.Clamp01(_breachElapsed / lockTime);
+            float intensity = locked ? 1f : .25f + .65f * Mathf.Clamp01(1f - (_breachElapsed - beat) / .32f);
+            float pitch = Mathf.Lerp(.86f, 1.26f, progress);
+            ShowBreachWarning(_serviceWarning, service, progress, intensity, newBeat, pitch);
+            ShowBreachWarning(_westWarning, west, progress, intensity, newBeat, pitch);
+            if (_breachElapsed < duration || _breachElapsed < _nextBreachAttempt) return;
+
+            // Coincident triggers get separate warnings; a blocked doorway consumes neither trigger.
+            if (!TrySpawnRaid(count, service, west, serviceWelded || westWelded))
             {
-                float progress = _breachElapsed / BreachWarningSeconds;
-                ShowBreachWarning(_serviceWarning, service, progress);
-                ShowBreachWarning(_westWarning, west, progress);
+                // Keep the door lit while the landing is occupied, without replaying the alarm.
+                _nextBreachAttempt = _breachElapsed + .8f;
                 return;
             }
             ResetBreachWarning();
-            // Coincident triggers get separate warnings; a blocked doorway consumes neither trigger.
-            int count = !defenseDue && state.SecurityLevel >= 75 ? 3 : 2;
-            if (!TrySpawnRaid(count, service, west, serviceWelded || westWelded)) return;
             if (defenseDue) DefenseWaves++;
             else _raidCooldown = RaidCooldownSeconds;
         }
 
-        private void ShowBreachWarning(AttackWindupCue cue, Transform door, float progress)
+        private void ShowBreachWarning(AttackWindupCue cue, Transform door, float progress,
+            float intensity, bool newBeat, float pitch)
         {
             if (!door)
             {
@@ -256,15 +275,15 @@ namespace HowToVibeCoder.Entities
             // The light closes across the signed face, on the side the squad actually exits.
             Vector3 center = door.position + Vector3.up * 2.3f + door.forward * .23f;
             Vector3 halfWidth = door.right * Mathf.Lerp(.95f, .18f, progress);
-            // Pulse the stroke twice while its length still shows time to breach.
-            float pulse = .5f + .5f * Mathf.Cos(progress * 4f * Mathf.PI);
-            float intensity = .15f + .3f * progress + .55f * pulse;
             cue.Aim(transform, center - halfWidth, center + halfWidth, intensity);
+            if (newBeat) StudioAudioSystem.Instance?.PlaySfxAtPoint("radio_chirp", center, .56f, pitch);
         }
 
         private void ResetBreachWarning()
         {
             _breachElapsed = 0f;
+            _lastBreachBeat = -1f;
+            _nextBreachAttempt = 0f;
             _breachEntrances = -1;
             _serviceWarning.Hide();
             _westWarning.Hide();
