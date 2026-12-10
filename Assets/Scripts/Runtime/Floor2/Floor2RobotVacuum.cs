@@ -49,6 +49,7 @@ namespace HowToVibeCoder.Floor2
         private Rigidbody _rb;
         private MaterialPropertyBlock _ledBlock;
         private PhysicsMaterial _glideMaterial;
+        private float _hullBottomOffset;
 
         private float _targetYaw;
         private int _passDirection;
@@ -123,7 +124,10 @@ namespace HowToVibeCoder.Floor2
             };
             foreach (var col in GetComponentsInChildren<Collider>(true))
             {
-                if (col != null) col.sharedMaterial = _glideMaterial;
+                if (col == null) continue;
+                col.sharedMaterial = _glideMaterial;
+                if (col.enabled && col.gameObject.activeInHierarchy && !col.isTrigger)
+                    _hullBottomOffset = Mathf.Min(_hullBottomOffset, col.bounds.min.y - _rb.position.y);
             }
         }
 
@@ -239,7 +243,8 @@ namespace HowToVibeCoder.Floor2
         private bool CastObstacle(Vector3 dir, float distance, out float closestDist)
         {
             closestDist = distance;
-            Vector3 origin = transform.position + Vector3.up * sensorHeight;
+            // Measure from the collision hull, not the floating visual pivot.
+            Vector3 origin = _rb.position + Vector3.up * (_hullBottomOffset + sensorHeight);
             // Sweep across the bumper rather than letting a chair leg miss a centre-line probe.
             Vector3 halfBumper = Vector3.Cross(Vector3.up, dir.normalized) * 0.15f;
             int count = Physics.CapsuleCastNonAlloc(origin - halfBumper, origin + halfBumper,
@@ -314,7 +319,7 @@ namespace HowToVibeCoder.Floor2
 
             TriggerLedAlert(BumpLedColor, 0.75f);
             if (hardKick)
-                ShowScrapeSparks(transform.position - flatDir * 0.22f, -flatDir);
+                ShowScrapeSparks(transform.position - flatDir * 0.22f, -flatDir, playerSpeed);
             PlayBumpChirp(hardKick);
         }
 
@@ -334,34 +339,41 @@ namespace HowToVibeCoder.Floor2
                 return;
             }
 
-            // React cleanly to walls, furniture, or kicked corridor props
-            if (collision.contactCount > 0)
+            // A furniture collider can report a floor-like contact before its side contact.
+            ContactPoint sideContact = default;
+            float impactSpeed = -1f;
+            for (int i = 0; i < collision.contactCount; i++)
             {
-                ContactPoint contact = collision.GetContact(0);
-                if (Mathf.Abs(contact.normal.y) < 0.55f && Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)) >= 0.9f)
-                    ShowScrapeSparks(contact.point, contact.normal);
-                if (contact.normal.y < 0.55f && _avoidTurnCooldown <= 0f)
-                {
-                    Vector3 reflect = Vector3.Reflect(transform.forward, new Vector3(contact.normal.x, 0f, contact.normal.z).normalized);
-                    if (reflect.sqrMagnitude > 0.01f)
-                        _targetYaw = Quaternion.LookRotation(reflect.normalized, Vector3.up).eulerAngles.y;
-                    else
-                        _targetYaw = Mathf.Repeat(_targetYaw + 130f, 360f);
-
-                    _avoidTurnCooldown = 0.45f;
-                    _backupTimer = 0.16f;
-                    _bumperRecoil = 0.014f;
-                    TriggerLedAlert(AvoidLedColor, 0.45f);
-                    PlayChirp("land_thud", 0.28f, 1.15f);
-                }
+                ContactPoint contact = collision.GetContact(i);
+                if (Mathf.Abs(contact.normal.y) >= 0.55f) continue;
+                float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
+                if (speed <= impactSpeed) continue;
+                impactSpeed = speed;
+                sideContact = contact;
             }
+            if (impactSpeed < 0f) return;
+            if (impactSpeed >= 0.9f)
+                ShowScrapeSparks(sideContact.point, sideContact.normal, impactSpeed);
+
+            Vector3 away = Vector3.ProjectOnPlane(sideContact.normal, Vector3.up).normalized;
+            // If already driving away, reversing would push the robot back into the prop.
+            if (_avoidTurnCooldown > 0f || Vector3.Dot(transform.forward, away) >= 0f) return;
+            Vector3 exit = Vector3.Reflect(transform.forward, away) + away * 0.35f;
+            _targetYaw = Quaternion.LookRotation(exit).eulerAngles.y;
+            float turn = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, _targetYaw));
+            _avoidTurnCooldown = turn / Mathf.Max(1f, turnSpeedDeg) + 0.25f;
+            _backupTimer = 0.16f;
+            _bumperRecoil = 0.014f;
+            TriggerLedAlert(AvoidLedColor, 0.45f);
+            PlayChirp("land_thud", 0.28f, 1.15f);
         }
 
-        private void ShowScrapeSparks(Vector3 point, Vector3 normal)
+        private void ShowScrapeSparks(Vector3 point, Vector3 normal, float impactSpeed)
         {
             if (Time.time < _nextScrapeSparkTime) return;
             _nextScrapeSparkTime = Time.time + 0.55f;
-            CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal + Vector3.up * 0.45f, 6, BumpLedColor, spawnScorch: false);
+            int count = Mathf.RoundToInt(Mathf.Lerp(6f, 10f, Mathf.InverseLerp(0.9f, 4.8f, impactSpeed)));
+            CombatJuiceVFX.Instance?.SpawnImpactSparks(point, normal + Vector3.up * 0.45f, count, BumpLedColor, spawnScorch: false);
         }
 
         private void PlayBumpChirp(bool startled)
