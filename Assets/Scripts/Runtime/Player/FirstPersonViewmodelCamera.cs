@@ -10,6 +10,7 @@ namespace HowToVibeCoder.Player
     {
         public const string LayerName = "Viewmodel";
         public const float ViewmodelFov = 74f;
+        const float ClearGraceSeconds = .06f;
         public Camera OverlayCamera { get; private set; }
         public float ObstructionWeight { get; private set; }
         readonly RaycastHit[] _hits = new RaycastHit[24];
@@ -18,6 +19,7 @@ namespace HowToVibeCoder.Player
         Transform _anchor, _presentation, _owner;
         UniversalAdditionalCameraData _worldData;
         int _layerMask, _originalLayerBit;
+        float _clearGraceRemaining;
 
         public void Initialize(Camera world, Transform anchor, Transform owner)
         {
@@ -62,7 +64,7 @@ namespace HowToVibeCoder.Player
             int count = Physics.SphereCastNonAlloc(origin, .09f, forward, _hits, .65f, mask, QueryTriggerInteraction.Ignore);
             float nearest = .65f;
             for (int i = 0; i < count; i++) if (IsWorldSurface(_hits[i].collider)) nearest = Mathf.Min(nearest, _hits[i].distance);
-            return Mathf.Clamp01((.65f - nearest) / .55f);
+            return Mathf.SmoothStep(0f, 1f, (.65f - nearest) / .55f);
         }
 
         void LateUpdate() => UpdatePresentation(Time.unscaledDeltaTime);
@@ -70,12 +72,32 @@ namespace HowToVibeCoder.Player
         {
             if (!_world || !_anchor || !OverlayCamera) return;
             bool visible = _world.enabled && _anchor.gameObject.activeInHierarchy;
+            bool wasVisible = OverlayCamera.enabled;
             OverlayCamera.enabled = visible;
             OverlayCamera.rect = _world.rect;
             OverlayCamera.targetDisplay = _world.targetDisplay;
             OverlayCamera.fieldOfView = ViewmodelFov;
             float target = visible ? FindObstruction() : 0f;
-            ObstructionWeight = dt > 0 ? Mathf.Lerp(ObstructionWeight, target, 1f - Mathf.Exp(-18f * dt)) : target;
+            // A new view starts at its measured clearance, not the pose from the last screen.
+            if (!visible || !wasVisible || dt <= 0f)
+            {
+                ObstructionWeight = target;
+                _clearGraceRemaining = target > 0f ? ClearGraceSeconds : 0f;
+            }
+            else
+            {
+                // A single missed cast at a door jamb shouldn't swing the hands back out.
+                if (target > 0f)
+                    _clearGraceRemaining = ClearGraceSeconds;
+                else
+                {
+                    float held = Mathf.Min(dt, _clearGraceRemaining);
+                    _clearGraceRemaining -= held;
+                    dt -= held;
+                }
+                float rate = target > ObstructionWeight ? 22f : 12f;
+                ObstructionWeight = Mathf.Lerp(ObstructionWeight, target, 1f - Mathf.Exp(-rate * dt));
+            }
             // Pivot about the grip instead of swinging the entire forearm around the camera.
             var grip = new Vector3(.18f, -.15f, .62f);
             var rotation = Quaternion.Euler(12f * ObstructionWeight, -20f * ObstructionWeight, 6f * ObstructionWeight);

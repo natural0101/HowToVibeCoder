@@ -40,6 +40,7 @@ namespace HowToVibeCoder.Player
             public Vector3 Barycentric;
             public BoundInfluence[][] Vertices;
             public Matrix4x4 Offset;
+            public Matrix4x4 SupportFrame;
             public Transform[] ParentPath;
             public readonly List<Material> Materials = new List<Material>(2);
             public readonly List<Material> MaterialScratch = new List<Material>(2);
@@ -112,6 +113,7 @@ namespace HowToVibeCoder.Player
                 bindings[i] = new Binding { Target = target, Original = skin, OriginalEnabled = skin.enabled,
                     RestPosition = target.localPosition, RestRotation = target.localRotation, RestScale = target.localScale,
                     Barycentric = row.barycentric, Vertices = vertices,
+                    SupportFrame = frame,
                     Offset = frame.inverse * RelativeMatrix(PathToRoot(target, root.transform)),
                     ParentPath = PathToRoot(target.parent, root.transform) };
             }
@@ -170,8 +172,18 @@ namespace HowToVibeCoder.Player
                 if (!materialsChanged) for (int i = 0; i < binding.Materials.Count; i++)
                     if (binding.MaterialScratch[i] != binding.Materials[i]) { materialsChanged = true; break; }
                 if (materialsChanged) { binding.Rigid.SetSharedMaterials(binding.MaterialScratch); binding.Materials.Clear(); binding.Materials.AddRange(binding.MaterialScratch); }
-                if (!TryFrame(Skin(binding.Vertices[0]), Skin(binding.Vertices[1]), Skin(binding.Vertices[2]),
-                    binding.Barycentric, out var frame)) continue;
+                Vector3 a = Skin(binding.Vertices[0]), b = Skin(binding.Vertices[1]), c = Skin(binding.Vertices[2]);
+                if (!TryFrame(a, b, c, binding.Barycentric, out var frame))
+                {
+                    // A folded seam can lose its normal. Keep the last orientation,
+                    // but follow the stitch rather than leaving the button behind.
+                    Vector3 weights = binding.Barycentric;
+                    Vector3 anchor = a * weights.x + b * weights.y + c * weights.z;
+                    if (!Finite(anchor)) continue;
+                    frame = binding.SupportFrame;
+                    frame.SetColumn(3, new Vector4(anchor.x, anchor.y, anchor.z, 1f));
+                }
+                binding.SupportFrame = frame;
                 Matrix4x4 local = RelativeMatrix(binding.ParentPath).inverse * frame * binding.Offset;
                 binding.Target.localPosition = local.GetColumn(3);
                 binding.Target.localRotation = local.rotation;
@@ -187,12 +199,18 @@ namespace HowToVibeCoder.Player
         {
             frame = Matrix4x4.identity;
             Vector3 x = b - a, normal = Vector3.Cross(x, c - a);
-            if (!Finite(a) || !Finite(b) || !Finite(c) || x.sqrMagnitude < 1e-12f || normal.sqrMagnitude < 1e-16f) return false;
-            x.Normalize(); normal.Normalize(); Vector3 y = Vector3.Cross(normal, x);
+            float edgeLength = x.magnitude, doubleArea = normal.magnitude;
+            if (!Finite(edgeLength) || !Finite(doubleArea) || edgeLength < 1e-6f || doubleArea < 1e-8f) return false;
+            Vector3 p = a * barycentric.x + b * barycentric.y + c * barycentric.z;
+            if (!Finite(p)) return false;
+            // Vector3.Normalize discards lengths below 1e-5. A valid button
+            // triangle's cross product is measured in square metres, not metres.
+            x /= edgeLength;
+            normal /= doubleArea;
+            Vector3 y = Vector3.Cross(normal, x);
             frame.SetColumn(0, new Vector4(x.x, x.y, x.z, 0));
             frame.SetColumn(1, new Vector4(y.x, y.y, y.z, 0));
             frame.SetColumn(2, new Vector4(normal.x, normal.y, normal.z, 0));
-            Vector3 p = a * barycentric.x + b * barycentric.y + c * barycentric.z;
             frame.SetColumn(3, new Vector4(p.x, p.y, p.z, 1));
             return true;
         }

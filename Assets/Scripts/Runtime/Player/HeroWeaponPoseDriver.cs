@@ -91,7 +91,7 @@ namespace HowToVibeCoder.Player
             if (profile == null || (profile.version != 1 && profile.version != 2) || profile.model != "Hero90s_Unity" ||
                 profile.bones == null || profile.bones.Length != 49 ||
                 profile.modules == null || profile.modules.Length != 33 ||
-                !Finite(profile.mountPosition) || !Unit(profile.mountRotation) ||
+                !Finite(profile.mountPosition) || !Unit(profile.mountRotation) || !Finite(profile.mountScale) ||
                 (profile.mountScale - Vector3.one).sqrMagnitude > 1e-10f)
             {
                 error = "Shotgun profile does not match the neutral 49-bone/33-module contract.";
@@ -183,6 +183,7 @@ namespace HowToVibeCoder.Player
         {
             if (!useShotgunPose) { Release(); return false; }
             IsActive = true;
+            if (!Finite(blend) || blend <= 0f) return true;
             blend = Mathf.Clamp01(blend);
             foreach (var binding in _arms)
                 binding.Bone.localRotation = Quaternion.Slerp(binding.Bone.localRotation, binding.Target, blend);
@@ -190,9 +191,14 @@ namespace HowToVibeCoder.Player
             // Both shoulders, both arms and the mounted gun share Chest. Aim in
             // hero-root X, converted to Chest's actual parent basis; never assume
             // imported bone-local X is Unity world X or move only the firing arm.
-            Vector3 axis = _chest.parent.InverseTransformDirection(_root.TransformDirection(Vector3.right));
-            Quaternion aim = Quaternion.AngleAxis(Mathf.Clamp(pitchDegrees, -45f, 45f), axis) * _chestRest;
-            _chest.localRotation = Quaternion.Slerp(_chest.localRotation, aim, blend);
+            // Pitch comes directly from a remote snapshot. Keep the last aim
+            // on a bad sample; the hand grip can still settle independently.
+            if (Finite(pitchDegrees))
+            {
+                Vector3 axis = _chest.parent.InverseTransformDirection(_root.TransformDirection(Vector3.right));
+                Quaternion aim = Quaternion.AngleAxis(Mathf.Clamp(pitchDegrees, -45f, 45f), axis) * _chestRest;
+                _chest.localRotation = Quaternion.Slerp(_chest.localRotation, aim, blend);
+            }
             _rigid?.RefreshNow();
             return true;
         }
