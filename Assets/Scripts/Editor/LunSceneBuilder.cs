@@ -3,8 +3,12 @@ using System;
 using System.IO;
 using System.Linq;
 using HowToVibeCoder.Narrative;
+using TMPro;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace HowToVibeCoder.Editor
@@ -132,7 +136,90 @@ namespace HowToVibeCoder.Editor
             presenter.RightLeaf = leaves[1];
             presenter.LeftClosed = leaves[0].localPosition;
             presenter.RightClosed = leaves[1].localPosition;
+            FitThresholdSignal(portal.transform, presenter);
             return presenter;
+        }
+
+        static void FitThresholdSignal(Transform portal, LunEmergencyExitPresentation presenter)
+        {
+            // Seat the lens against the underside of the CAD header, in front of the sliding leaves.
+            const string lensName = "LunHeaderLens";
+            var lens = portal.Find(lensName);
+            if (!lens)
+            {
+                var bezel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Floor1_AAA/Arch_Detail/plaque_bezel.glb");
+                lens = new GameObject(lensName, typeof(MeshFilter), typeof(MeshRenderer)).transform;
+                lens.SetParent(portal, false);
+                lens.GetComponent<MeshFilter>().sharedMesh = bezel.GetComponentInChildren<MeshFilter>().sharedMesh;
+            }
+            lens.localPosition = new Vector3(0f, 2.501f, .577f);
+            lens.localScale = new Vector3(2.02f, .018f / .4f, .08f / .032f);
+            presenter.SignalLens = lens.GetComponent<MeshRenderer>();
+            var cove = portal.GetComponentsInChildren<MeshRenderer>(true)
+                .First(r => r.name == "elevator_lobby_facade_aaa_warm_cove");
+            presenter.SignalLens.sharedMaterial = cove.sharedMaterial;
+            presenter.SignalLens.shadowCastingMode = ShadowCastingMode.Off;
+            presenter.ThresholdLight = FitThresholdWash(portal, lens.localPosition, Vector3.forward);
+        }
+
+        internal static Light FitThresholdWash(Transform parent, Vector3 lensPosition, Vector3 towardHall)
+        {
+            const string washName = "LunThresholdWash";
+            var mount = parent.Find(washName);
+            if (!mount)
+            {
+                mount = new GameObject(washName, typeof(Light)).transform;
+                mount.SetParent(parent, false);
+            }
+            mount.localPosition = lensPosition + Vector3.down * .015f;
+            mount.localRotation = Quaternion.LookRotation(Vector3.down + towardHall * .25f);
+            var wash = mount.GetComponent<Light>();
+            wash.type = LightType.Spot;
+            wash.spotAngle = 78f;
+            wash.innerSpotAngle = 46f;
+            wash.color = new Color(1f, .88f, .70f);
+            wash.intensity = 4f;
+            wash.range = 3.8f;
+            wash.shadows = LightShadows.None;
+            return wash;
+        }
+    }
+
+    // Apply the same wayfinding treatment to the play/build copy, not to source scenes or shared materials.
+    internal sealed class LunExitSignagePass : IProcessSceneWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnProcessScene(Scene scene, BuildReport report)
+        {
+            string platePath;
+            string finish;
+            switch (scene.path)
+            {
+                case Floor1SceneBuilder.ScenePath: platePath = "Floor1_GroundHallAndTechStairs/ExitBlade"; finish = "SignSafetyGreen"; break;
+                case Floor2SceneBuilder.ScenePath: platePath = "F2_PitchLabel"; finish = "OfficeSign_Enamel_222A28"; break;
+                case UpperFloorSceneBuilder.Floor3Path: platePath = "F3_LiftLabel"; finish = "OfficeSign_Enamel_222A28"; break;
+                case UpperFloorSceneBuilder.Floor4Path: platePath = "F4_LiftLabel"; finish = "SignSafetyGreen"; break;
+                default: return;
+            }
+            var sign = scene.GetRootGameObjects().Select(root => root.transform.Find(platePath)).FirstOrDefault(t => t);
+            if (!sign) return;
+            var face = sign.Find(sign.name + "SatinPlate");
+            var inscription = sign.Find(sign.name + "Inscription");
+            var enamel = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Generated/" + finish + ".mat");
+            if (!face || !enamel || !inscription || !inscription.TryGetComponent<TextMeshPro>(out var text)) return;
+
+            var plateRenderer = face.GetComponentInChildren<MeshRenderer>();
+            if (plateRenderer) plateRenderer.sharedMaterial = enamel;
+            text.color = new Color32(250, 248, 236, 255);
+            // The six-millimetre plate is centred on its mount. Keep letters clear of its front face.
+            var offset = text.transform.localPosition;
+            offset.z = -.005f;
+            text.transform.localPosition = offset;
+
+            // F2/F3 share the same CAD header. Their cove stays warm; only the finale changes state.
+            if (scene.path == Floor2SceneBuilder.ScenePath || scene.path == UpperFloorSceneBuilder.Floor3Path)
+                LunSceneBuilder.FitThresholdWash(sign, new Vector3(0f, -.699f, .165f), Vector3.back);
         }
     }
 }

@@ -1,3 +1,4 @@
+using HowToVibeCoder.Audio;
 using HowToVibeCoder.Core;
 using HowToVibeCoder.Floor4;
 using HowToVibeCoder.Player;
@@ -12,10 +13,13 @@ namespace HowToVibeCoder.Narrative
         public Vector3 LeftClosed, RightClosed;
         public float Travel=1.35f, OpenDuration=2f;
         public Floor4Director Director;
+        public MeshRenderer SignalLens;
+        public Light ThresholdLight;
         enum Phase { Idle, Dialogue, Opening, Open, Complete }
         const float FarewellSeconds = 6.3f;
         Phase phase;
-        MeshRenderer cove;
+        MeshRenderer signalRenderer;
+        Color authoredLightColor;
         MaterialPropertyBlock authoredFinish, signalFinish;
         float elapsed, activeTotal, openElapsed, lastInteraction=-10f;
         bool failureReported, passageRequested;
@@ -33,45 +37,60 @@ namespace HowToVibeCoder.Narrative
             : phase==Phase.Open ? LocalizationDB.T("[E] Выйти из башни", "[E] Leave the tower", "[E] 离开大楼")
             : !Eligible ? LocalizationDB.T("[E] Проверить блокировку выхода", "[E] Check the exit lock", "[E] 检查出口门锁")
             : LocalizationDB.T("[E] Открыть аварийный выход", "[E] Open emergency exit", "[E] 打开紧急出口");
-        // Only the frosted light strip on this exit changes, never the entry lift or its shared material.
         void OnEnable()
         {
-            if (!Portal) return;
-            foreach (var renderer in Portal.GetComponentsInChildren<MeshRenderer>(true))
+            signalRenderer = SignalLens;
+            if (!signalRenderer && Portal)
             {
-                if (renderer.name != "elevator_lobby_facade_aaa_warm_cove") continue;
-                cove = renderer;
+                // Older scenes use the original frosted cove as the indicator.
+                foreach (var renderer in Portal.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (renderer.name != "elevator_lobby_facade_aaa_warm_cove") continue;
+                    signalRenderer = renderer;
+                    break;
+                }
+            }
+            if (signalRenderer)
+            {
                 authoredFinish = new MaterialPropertyBlock();
                 signalFinish = new MaterialPropertyBlock();
-                cove.GetPropertyBlock(authoredFinish);
-                ShowSignal();
-                break;
+                signalRenderer.GetPropertyBlock(authoredFinish);
             }
+            if (ThresholdLight) authoredLightColor = ThresholdLight.color;
+            ShowSignal();
         }
 
         void OnDisable()
         {
-            if (cove) cove.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
+            RestoreSignal();
+        }
+
+        void RestoreSignal()
+        {
+            if (signalRenderer) signalRenderer.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
+            if (ThresholdLight) ThresholdLight.color = authoredLightColor;
         }
 
         void ShowSignal()
         {
-            if (!cove || !isActiveAndEnabled) return;
+            if (!isActiveAndEnabled) return;
             bool clear = DoorOpen;
-            if (phase != Phase.Dialogue && !clear)
+            if (phase != Phase.Dialogue && phase != Phase.Opening && !clear)
             {
-                // The normal warm strip returns as the backup motor takes over.
-                cove.SetPropertyBlock(authoredFinish.isEmpty ? null : authoredFinish);
+                RestoreSignal();
                 return;
             }
 
-            Color tint = clear ? new Color(.15f, .78f, .50f) : new Color(.88f, .34f, .07f);
-            cove.GetPropertyBlock(signalFinish);
+            Color tint = clear ? new Color(.15f, .78f, .50f)
+                : phase == Phase.Opening ? new Color(.95f, .82f, .55f) : new Color(.88f, .34f, .07f);
+            if (ThresholdLight) ThresholdLight.color = tint;
+            if (!signalRenderer) return;
+            signalRenderer.GetPropertyBlock(signalFinish);
             signalFinish.SetColor("baseColorFactor", tint);
             signalFinish.SetColor("emissiveFactor", tint);
             signalFinish.SetColor("_BaseColor", tint);
             signalFinish.SetColor("_EmissionColor", tint);
-            cove.SetPropertyBlock(signalFinish);
+            signalRenderer.SetPropertyBlock(signalFinish);
         }
 
         public void RequestExit(Floor4Director currentDirector)
@@ -98,8 +117,8 @@ namespace HowToVibeCoder.Narrative
             phase=Phase.Dialogue; elapsed=activeTotal=0;
             bool alreadyHeard=(g.StoryBeatsMask & LunNarrative.CorporateDenial)!=0;
             LunNarrative.BeginExitPresentation();
-            if (alreadyHeard) phase=Phase.Opening;
-            ShowSignal();
+            if (alreadyHeard) BeginOpening();
+            else ShowSignal();
         }
         void Update()
         {
@@ -124,12 +143,7 @@ namespace HowToVibeCoder.Narrative
             // Menus/pause do not advance dialogue, door movement or watchdog.
             float dt=Mathf.Min(Time.unscaledDeltaTime,.1f); elapsed+=dt; activeTotal+=dt;
             if (activeTotal>20f) { Fallback("opening watchdog exceeded"); return; }
-            if (phase == Phase.Dialogue && elapsed >= 9.5f)
-            {
-                phase = Phase.Opening;
-                elapsed = 0f;
-                ShowSignal();
-            }
+            if (phase == Phase.Dialogue && elapsed >= 9.5f) BeginOpening();
             if (phase==Phase.Opening)
             {
                 float t=Mathf.Clamp01(elapsed/OpenDuration);
@@ -137,6 +151,16 @@ namespace HowToVibeCoder.Narrative
                 if (t>=1) ConfirmOpen();
             }
         }
+        Vector3 DoorCenter => (LeftLeaf.position + RightLeaf.position) * .5f;
+
+        void BeginOpening()
+        {
+            phase = Phase.Opening;
+            elapsed = 0f;
+            ShowSignal();
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("door_slide", DoorCenter, .7f, .82f);
+        }
+
         void SetDoorFraction(float fraction)
         {
             LeftLeaf.localPosition=LeftClosed+Vector3.left*(Travel*fraction);
@@ -151,6 +175,14 @@ namespace HowToVibeCoder.Narrative
             phase = Phase.Open;
             openElapsed = 0f;
             ShowSignal();
+            Vector3 stop = DoorCenter;
+            StudioAudioSystem.Instance?.PlaySfxAtPoint("land_thud", stop, .34f, .85f);
+            var player = PlayerFPSController.Instance;
+            if (player)
+            {
+                float proximity = Mathf.Clamp01(1f - Vector3.Distance(player.transform.position, stop) / 6f);
+                player.AddCameraShake(.20f * proximity);
+            }
             LunNarrative.OnDoorActuallyOpened();
         }
         void Finish()
