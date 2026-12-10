@@ -59,6 +59,8 @@ namespace HowToVibeCoder.Coop
         public static CoopWorldSync Instance { get; private set; }
 
         public const float SnapshotInterval = 0.12f;
+        // Full roster, including seated coders and scripted spawns, not just active enemies.
+        private const int MaxSnapshotCoders = 128;
 
         private LanCoopSession _session;
         private float _sendTimer;
@@ -108,6 +110,8 @@ namespace HowToVibeCoder.Coop
             _sendTimer = 0f;
             _hasBossTarget = false;
             _coderLookup.Clear();
+            _seenNetIds.Clear();
+            _outgoingSnapshot.coders.Clear();
             _coolersCached = false;
         }
 
@@ -237,6 +241,8 @@ namespace HowToVibeCoder.Coop
             {
                 var npc = coders[i];
                 if (npc == null || npc.NetId <= 0) continue;
+                // Guests remove absent coders. Never send a truncated roster as a full snapshot.
+                if (_outgoingSnapshot.coders.Count == MaxSnapshotCoders) return;
                 // After host migration, local spawns can reuse IDs inherited from the old host.
                 if (_coderLookup.ContainsKey(npc.NetId)) npc.NetId = ++highestId;
                 _coderLookup[npc.NetId] = npc;
@@ -273,25 +279,23 @@ namespace HowToVibeCoder.Coop
 
         private void HandleWorldSnapshotJson(string json)
         {
-            if (_session == null || _session.Role != CoopRole.Guest || string.IsNullOrEmpty(json)) return;
+            if (_session == null || _session.Role != CoopRole.Guest || string.IsNullOrEmpty(json) ||
+                json.Length > LanCoopSession.MaxJsonPacketBytes) return;
 
             WorldSnapshotDto snap;
             try
             {
                 snap = JsonUtility.FromJson<WorldSnapshotDto>(json);
             }
-            catch
+            catch (ArgumentException)
             {
                 return;
             }
-            if (snap == null || snap.coders == null || snap.sequence < 0 || snap.bossPhase < 1 || snap.bossPhase > 3) return;
+            if (snap == null || snap.sequence < 0) return;
             if (!string.IsNullOrEmpty(snap.sceneName) && snap.sceneName != gameObject.scene.name) return;
             // Legacy hosts send no sequence; accept them until the first sequenced snapshot.
             if (_lastReceivedSequence > 0 && snap.sequence <= _lastReceivedSequence) return;
-            foreach (var coder in snap.coders)
-            {
-                if (coder.netId <= 0 || coder.speciesIdx < 0 || coder.speciesIdx >= GameStateManager.VibeCoderSpecies.Length) return;
-            }
+            if (!IsValidSnapshot(snap)) return;
 
             var gsm = GameStateManager.Instance;
             if (gsm == null) return;
@@ -307,6 +311,34 @@ namespace HowToVibeCoder.Coop
             ApplyBossSnapshot(snap);
             ApplyCodersSnapshot(snap.coders, gsm);
         }
+
+        private bool IsValidSnapshot(WorldSnapshotDto snap)
+        {
+            if (snap.coders == null || snap.coders.Count > MaxSnapshotCoders || snap.cash < 0 || snap.seated < 0 ||
+                snap.spilledCoolersMask < 0 || snap.bossPhase < 1 || snap.bossPhase > 3 ||
+                snap.bossState < (int)ElevatorBossState.Inactive || snap.bossState > (int)ElevatorBossState.EscapedPursuit ||
+                !IsValidHealth(snap.bossHp) || !IsValidHealth(snap.bossShield) ||
+                !IsValidPosition(snap.baitX, snap.baitY, snap.baitZ) ||
+                !IsValidPosition(snap.bossX, snap.bossY, snap.bossZ) || !LanCoopSession.IsValidYaw(snap.bossYaw))
+                return false;
+
+            _seenNetIds.Clear();
+            foreach (var coder in snap.coders)
+            {
+                if (coder.netId <= 0 || !_seenNetIds.Add(coder.netId) ||
+                    coder.speciesIdx < 0 || coder.speciesIdx >= GameStateManager.VibeCoderSpecies.Length ||
+                    coder.state < (int)CoderAIState.Patrolling || coder.state > (int)CoderAIState.SeatedAtDesk ||
+                    !IsValidHealth(coder.hp) || !IsValidPosition(coder.px, coder.py, coder.pz) ||
+                    !LanCoopSession.IsValidYaw(coder.yaw))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool IsValidPosition(float x, float y, float z) =>
+            LanCoopSession.IsWorldCoordinate(x) && LanCoopSession.IsWorldCoordinate(y) && LanCoopSession.IsWorldCoordinate(z);
+
+        private static bool IsValidHealth(float hp) => hp >= 0f && !float.IsInfinity(hp);
 
         private void ApplyCoolerBitmask(int mask)
         {
@@ -335,10 +367,10 @@ namespace HowToVibeCoder.Coop
             var boss = ElevatorBossController.Instance;
             if (boss == null) return;
 
-            boss.State = (ElevatorBossState)Mathf.Clamp(snap.bossState, 0, 8);
+            boss.State = (ElevatorBossState)snap.bossState;
             boss.Hp = snap.bossHp;
             boss.ShieldHp = snap.bossShield;
-            boss.Phase = Mathf.Clamp(snap.bossPhase, 1, 3);
+            boss.Phase = snap.bossPhase;
 
             if (boss.IsActive)
             {
@@ -374,11 +406,9 @@ namespace HowToVibeCoder.Coop
                 }
             }
 
-            _seenNetIds.Clear();
             for (int i = 0; i < coders.Count; i++)
             {
                 var c = coders[i];
-                if (!_seenNetIds.Add(c.netId)) continue;
 
                 _coderLookup.TryGetValue(c.netId, out var npc);
                 if (npc != null)
@@ -405,7 +435,7 @@ namespace HowToVibeCoder.Coop
                 }
 
                 npc.ApplyNetworkSnapshot(position, c.yaw,
-                    (CoderAIState)Mathf.Clamp(c.state, 0, (int)CoderAIState.SeatedAtDesk), c.hp, c.isShiny);
+                    (CoderAIState)c.state, c.hp, c.isShiny);
             }
 
             for (int i = 0; i < existing.Length; i++)
