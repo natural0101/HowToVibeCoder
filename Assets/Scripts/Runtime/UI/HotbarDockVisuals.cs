@@ -1,20 +1,22 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HowToVibeCoder.UI
 {
-    /// <summary>Small shared nine-slice atlas for the weapon dock. Uses the standard uGUI material.</summary>
-    internal static class HotbarDockVisuals
+    /// <summary>Shared nine-slice styling; weapon slot frames also ease between selection states.</summary>
+    internal sealed class HotbarDockVisuals : BaseMeshEffect
     {
         internal static readonly Color32 DockColor = new Color32(16, 19, 23, 198);
         internal static readonly Color32 IdleSlotColor = new Color32(235, 241, 248, 7);
-        internal static readonly Color32 SelectedSlotColor = new Color32(235, 241, 248, 18);
-        internal static readonly Color32 SelectionColor = new Color32(235, 241, 248, 164);
+        internal static readonly Color32 SelectedSlotColor = new Color32(234, 196, 128, 27);
+        internal static readonly Color32 SelectionColor = new Color32(234, 196, 128, 210);
         internal static readonly Color32 NumberColor = new Color32(225, 230, 238, 240);
         internal static readonly Color32 EmptyNumberColor = new Color32(210, 217, 226, 240);
         internal static readonly Color32 SelectedNumberColor = new Color32(234, 196, 128, 255);
 
         private static Sprite _fill;
         private static Sprite _edge;
+        private float _frameOpacity;
 
         internal static void Style(UnityEngine.UI.Image image, bool edge = false)
         {
@@ -24,6 +26,43 @@ namespace HowToVibeCoder.UI
             image.fillCenter = !edge;
             image.pixelsPerUnitMultiplier = 1f;
             image.raycastTarget = false;
+            if (!edge && image.name == "WeaponDock")
+                HowToVibeCoder.Core.CampaignHud.StyleObjectiveText(image.transform.parent);
+            if (edge && image.name == "Frame" && image.transform.parent != null
+                && image.transform.parent.name.StartsWith("WeaponSlot", System.StringComparison.Ordinal)
+                && !image.TryGetComponent<HotbarDockVisuals>(out _))
+                image.gameObject.AddComponent<HotbarDockVisuals>();
+        }
+
+        protected override void OnEnable()
+        {
+            if (graphic != null)
+                _frameOpacity = graphic.color.a;
+            base.OnEnable();
+        }
+
+        private void LateUpdate()
+        {
+            if (!Application.isPlaying || graphic == null) return;
+            // The HUD owns Image.color. Only ease the rendered rim, never overwrite its target.
+            float target = graphic.color.a;
+            if (_frameOpacity == target) return;
+            _frameOpacity = Mathf.MoveTowards(_frameOpacity, target, Time.unscaledDeltaTime * 8f);
+            graphic.SetVerticesDirty();
+        }
+
+        public override void ModifyMesh(VertexHelper vertices)
+        {
+            if (!Application.isPlaying || !IsActive()) return;
+            Color32 tint = SelectionColor;
+            tint.a = (byte)Mathf.RoundToInt(_frameOpacity * 255f);
+            var vertex = default(UIVertex);
+            for (int i = 0; i < vertices.currentVertCount; i++)
+            {
+                vertices.PopulateUIVertex(ref vertex, i);
+                vertex.color = tint;
+                vertices.SetUIVertex(vertex, i);
+            }
         }
 
         private static void EnsureAtlas()

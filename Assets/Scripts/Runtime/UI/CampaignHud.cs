@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HowToVibeCoder.Core
 {
@@ -23,6 +24,34 @@ namespace HowToVibeCoder.Core
         {
             get => _source is Object unityObject && !unityObject ? null : _source;
             set => _source = value;
+        }
+
+        internal static void StyleObjectiveText(Transform hudRoot)
+        {
+            var card = hudRoot.Find("ObjectiveCard");
+            if (!card) return;
+
+            // Use the existing cells and localized fonts. Long objectives keep their
+            // original fit range; short instructions can use the space at 720p.
+            var nextStep = card.Find("ObjNextStep");
+            if (nextStep && nextStep.TryGetComponent<Text>(out var instruction))
+            {
+                instruction.fontSize = 20;
+                instruction.resizeTextMaxSize = 20;
+            }
+
+            var equipment = card.Find("EquipmentRow");
+            if (!equipment) return;
+            foreach (var label in equipment.GetComponentsInChildren<Text>(true))
+            {
+                label.resizeTextForBestFit = true;
+                // Allow the taller CJK line metrics to fit the 22-unit checklist cell.
+                label.resizeTextMinSize = 12;
+                label.fontSize = 18;
+                label.resizeTextMaxSize = 18;
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

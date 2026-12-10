@@ -41,11 +41,14 @@ namespace HowToVibeCoder.UI
             }
         }
 
+        private const string HrRu = "Вероника, HR";
+        private const string HrEn = "Veronika, HR";
+        private const string HrZh = "维罗妮卡，人力资源";
         private static readonly ChatBeat[] Beats =
         {
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
+                HrRu, HrEn, HrZh,
                 "09:00",
                 "Добро пожаловать в башню «ЭНТРОПИК». Вы правда совладелец завода электроники 1998 года, который стоял на этом месте?",
                 "Welcome to ENTROPIC Tower. Are you really the 1998 electronics factory co-owner who owned this plot?",
@@ -61,7 +64,7 @@ namespace HowToVibeCoder.UI
                 4.0f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
+                HrRu, HrEn, HrZh,
                 "09:01",
                 "Фаундер ночью улетел с кассой в Дубай. За главного остался ИИ-директор «Нулевой Промпт» — он запер лифт наверх и развёл по этажам «жабычей».",
                 "The founder flew to Dubai with the treasury last night. AI Director 'Zero Prompt' is in charge now — locked the upper elevator and flooded the floors with 'froggies'.",
@@ -69,7 +72,7 @@ namespace HowToVibeCoder.UI
                 4.6f),
             new ChatBeat(
                 fromHero: false, isSystemBadge: false,
-                "Вероника (HR)", "Veronika (HR)", "维罗妮卡 (HR)",
+                HrRu, HrEn, HrZh,
                 "09:01",
                 "Хочешь вернуть свои деньги — начинай с ресепшена на первом этаже. Паяльник у тебя с собой, так что прорвёшься.",
                 "Want your money back? Start at Floor 1 reception. You brought your soldering iron, so you'll manage.",
@@ -100,6 +103,7 @@ namespace HowToVibeCoder.UI
         private Font _bodyFont;
 
         private GameObject _root;
+        private RectTransform _cardRect;
         private CanvasGroup _canvasGroup;
         private Transform _messagesContainer;
         private Text _typingIndicator;
@@ -109,7 +113,9 @@ namespace HowToVibeCoder.UI
         private Text _skipHintLabel;
 
         private int _shownCount;
+        private int _openedFrame;
         private float _beatAge;
+        private float _readingDelay;
         private bool _dissolving;
         private float _dissolveTimer;
 
@@ -136,6 +142,7 @@ namespace HowToVibeCoder.UI
                 "indie_panel_cream.png", new Vector4(30, 42, 38, 30),
                 new Vector2(0f, 4f), new Vector2(1020f, 820f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _cardRect = card.GetComponent<RectTransform>();
 
             // Diagonal masking tape strips on top corners
             AddIndieTapeStrip(card.transform, "IntroTapeTL", new Vector2(36f, -12f), new Vector2(0f, 1f), 28f, 144f);
@@ -175,7 +182,7 @@ namespace HowToVibeCoder.UI
             dotRt.sizeDelta = new Vector2(20f, 20f);
 
             _headerSub = MakeText(card.transform, "Sub",
-                LocalizationDB.T("Вероника (HR) — в сети, Техно-Сити, Башня А", "Veronika (HR) — online, Techno-City, Tower A", "维罗妮卡 (HR) — 在线，科技城 A座"),
+                LocalizationDB.T(HrRu, HrEn, HrZh),
                 16, IndieInk, GetBoldFont(), TextAnchor.MiddleLeft);
             SetRect(_headerSub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(66f, -108f), new Vector2(-38f, -80f));
 
@@ -244,6 +251,7 @@ namespace HowToVibeCoder.UI
         public void ResetAndStart()
         {
             _shownCount = 0;
+            _openedFrame = Time.frameCount;
             _beatAge = 0f;
             _dissolving = false;
             _dissolveTimer = 0f;
@@ -254,6 +262,7 @@ namespace HowToVibeCoder.UI
                 for (int i = _messagesContainer.childCount - 1; i >= 0; i--)
                 {
                     var childGo = _messagesContainer.GetChild(i).gameObject;
+                    childGo.SetActive(false); // Destroy is deferred; old rows must leave the layout now.
                     if (Application.isPlaying)
                         UnityEngine.Object.Destroy(childGo);
                     else
@@ -269,7 +278,7 @@ namespace HowToVibeCoder.UI
             if (_headerSub != null)
             {
                 _headerSub.font = GetBoldFont();
-                _headerSub.text = LocalizationDB.T("Вероника (HR) — в сети, Техно-Сити, Башня А", "Veronika (HR) — online, Techno-City, Tower A", "维罗妮卡 (HR) — 在线，科技城 A座");
+                _headerSub.text = LocalizationDB.T(HrRu, HrEn, HrZh);
             }
             if (_nextHintLabel != null)
             {
@@ -284,11 +293,25 @@ namespace HowToVibeCoder.UI
                 ResizeHintLabel(_skipHintLabel);
             }
 
+            FitCardToCanvas();
             RevealNextBeat();
+        }
+
+        private void FitCardToCanvas()
+        {
+            if (_cardRect == null || !(_cardRect.parent is RectTransform viewport)) return;
+            Vector2 available = viewport.rect.size;
+            if (available.x <= 0f || available.y <= 0f) return;
+            // Preserve the five-row layout and space for the corner tape even on ultrawide canvases.
+            Vector2 size = _cardRect.rect.size + new Vector2(80f, 64f);
+            float scale = Mathf.Min(1f, Mathf.Min(available.x / size.x, available.y / size.y));
+            if (!Mathf.Approximately(_cardRect.localScale.x, scale))
+                _cardRect.localScale = Vector3.one * scale;
         }
 
         public void Tick(float unscaledDt)
         {
+            FitCardToCanvas();
             if (_dissolving)
             {
                 _dissolveTimer += unscaledDt;
@@ -310,12 +333,10 @@ namespace HowToVibeCoder.UI
             }
 
             _beatAge += unscaledDt;
-            float delay = _shownCount > 0 && _shownCount <= Beats.Length
-                ? Beats[_shownCount - 1].AutoDelay
-                : 3.5f;
-
-            bool manualAdvance = GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0);
-            if (manualAdvance || _beatAge >= delay)
+            // Ignore the press that opened the chat, not a deliberate press on the next frame.
+            bool manualAdvance = Time.frameCount != _openedFrame &&
+                (GameInput.GetKeyDown(KeyCode.Space) || GameInput.GetMouseButtonDown(0));
+            if (manualAdvance || _beatAge >= _readingDelay)
             {
                 if (_shownCount >= Beats.Length)
                     BeginDissolveIntoLobby();
@@ -339,7 +360,10 @@ namespace HowToVibeCoder.UI
             _shownCount++;
             _beatAge = 0f;
 
-            SpawnMessageBubble(beat);
+            string bodyText = LocalizationDB.T(beat.BodyRu, beat.BodyEn, beat.BodyZh);
+            float charactersPerSecond = LocalizationDB.IsZh ? 7f : 20f;
+            _readingDelay = Mathf.Max(beat.AutoDelay, 0.5f + bodyText.Length / charactersPerSecond);
+            SpawnMessageBubble(beat, bodyText);
             StudioAudioSystem.Instance?.PlaySfx("comic_page_turn", 0.55f);
 
             if (_typingIndicator != null)
@@ -361,7 +385,7 @@ namespace HowToVibeCoder.UI
             }
         }
 
-        private void SpawnMessageBubble(ChatBeat beat)
+        private void SpawnMessageBubble(ChatBeat beat, string bodyText)
         {
             var row = new GameObject($"MsgRow_{_shownCount}");
             row.transform.SetParent(_messagesContainer, false);
@@ -419,7 +443,6 @@ namespace HowToVibeCoder.UI
                 meta.gameObject.AddComponent<LayoutElement>().minHeight = 18f;
             }
 
-            string bodyText = LocalizationDB.T(beat.BodyRu, beat.BodyEn, beat.BodyZh);
             var body = MakeText(bubble.transform, "Body", bodyText,
                 beat.IsSystemBadge ? 16 : 17,
                 beat.IsSystemBadge ? IndieInk : (beat.FromHero ? IndieCream : IndieInk),
